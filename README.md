@@ -1,2 +1,2 @@
 # aether
-My father Gemini app
+Making AI Easy
