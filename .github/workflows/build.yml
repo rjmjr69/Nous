@@ -1,24 +1,178 @@
-name: Build APK
+name: NOUS Android CI
+
 on:
-  workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - '**.zip'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+    inputs:
+      archive_file:
+        description: 'Optional exact source ZIP path in the repository root (leave blank to use the only NOUS-*.zip)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: nous-android-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
+    name: Validate, test and build APK
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PROJECT_DIR: AetherAI
+      DIAGNOSTICS_DIR: ${{ github.workspace }}/diagnostics
+
     steps:
-      - uses: actions/checkout@v4
-      - run: unzip -q -o ./*.zip
-      - uses: actions/setup-java@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Select exactly one source archive
+        id: archive
+        shell: bash
+        env:
+          REQUESTED_ARCHIVE: ${{ inputs.archive_file }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$DIAGNOSTICS_DIR"
+          if [[ -n "$REQUESTED_ARCHIVE" ]]; then
+            archive="$REQUESTED_ARCHIVE"
+            [[ "$archive" != */* ]] || { echo "Choose a ZIP in the repository root; subdirectories are not accepted."; exit 1; }
+            [[ -f "$archive" ]] || { echo "Requested archive not found: $archive"; exit 1; }
+          else
+            mapfile -t archives < <(find . -maxdepth 1 -type f -iname 'NOUS-*.zip' -printf '%f\n' | sort)
+            if [[ "${#archives[@]}" -ne 1 ]]; then
+              echo "Expected exactly one root-level NOUS-*.zip; found ${#archives[@]}."
+              printf '%s\n' "${archives[@]}"
+              echo "Remove/archive older ZIPs or select an exact archive using Run workflow."
+              exit 1
+            fi
+            archive="${archives[0]}"
+          fi
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "Selected source archive: $archive" | tee "$DIAGNOSTICS_DIR/archive-selection.txt"
+          sha256sum "$archive" | tee -a "$DIAGNOSTICS_DIR/archive-selection.txt"
+          unzip -t "$archive" | tee "$DIAGNOSTICS_DIR/zip-validation.txt"
+          mkdir -p source
+          unzip -q "$archive" -d source
+          test -d "source/$PROJECT_DIR" || {
+            echo "Expected project directory '$PROJECT_DIR' was not found in the ZIP."
+            find source -maxdepth 3 -type d | sort
+            exit 1
+          }
+          echo "project_path=$GITHUB_WORKSPACE/source/$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
-      - run: gradle assembleDebug --no-daemon --console=plain
-        working-directory: AetherAI
-      - uses: actions/upload-artifact@v4
+
+      - name: Capture project and Kotlin version diagnostics
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          {
+            echo "## Build environment"
+            java -version 2>&1
+            gradle --version
+            echo
+            echo "## Gradle configuration files"
+            find . -type f \( -name 'settings.gradle' -o -name 'settings.gradle.kts' -o -name 'build.gradle' -o -name 'build.gradle.kts' -o -name 'gradle.properties' -o -name 'libs.versions.toml' \) -not -path '*/build/*' -print
+            echo
+            echo "## Kotlin / Android Gradle Plugin declarations"
+            grep -RInE 'kotlin([.-](android|jvm|plugin|stdlib))?|org.jetbrains.kotlin|com.android.tools.build:gradle|agp[[:space:]]*=' . --include='*.gradle' --include='*.gradle.kts' --include='*.toml' --include='gradle.properties' --exclude-dir=build || true
+          } > "$DIAGNOSTICS_DIR/project-versions.txt" 2>&1
+          cat "$DIAGNOSTICS_DIR/project-versions.txt"
+
+      - name: Inspect resolved Kotlin standard library
+        shell: bash
+        continue-on-error: true
+        run: |
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          gradle :app:dependencyInsight --dependency kotlin-stdlib --configuration debugCompileClasspath --no-daemon --console=plain > "$DIAGNOSTICS_DIR/kotlin-dependency-insight.txt" 2>&1 || true
+          cat "$DIAGNOSTICS_DIR/kotlin-dependency-insight.txt"
+
+      - name: Run unit tests and assemble debug APK
+        id: build
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          set +e
+          gradle testDebugUnitTest assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee "$DIAGNOSTICS_DIR/gradle-build.log"
+          result=${PIPESTATUS[0]}
+          set -e
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          if [[ "$result" -ne 0 ]]; then
+            echo "Build failed with exit code $result" | tee "$DIAGNOSTICS_DIR/build-result.txt"
+            exit "$result"
+          fi
+          echo "Build and unit-test tasks completed successfully." | tee "$DIAGNOSTICS_DIR/build-result.txt"
+
+      - name: Record APK metadata
+        if: success()
+        shell: bash
+        run: |
+          apk="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$apk"
+          {
+            echo "APK: $apk"
+            sha256sum "$apk"
+            ls -lh "$apk"
+          } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+
+      - name: Upload build diagnostics and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: aether-debug-apk
-          path: AetherAI/app/build/outputs/apk/debug/app-debug.apk
+          name: nous-diagnostics-run-${{ github.run_number }}
+          path: |
+            diagnostics/
+            source/AetherAI/app/build/reports/tests/
+            source/AetherAI/app/build/test-results/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nous-debug-apk-run-${{ github.run_number }}
+          path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Write GitHub Actions summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "# NOUS Android build"
+            echo
+            echo "- Source archive: ${{ steps.archive.outputs.archive || 'selection failed' }}"
+            echo "- Commit: `$GITHUB_SHA`"
+            echo "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            if [[ "${{ steps.build.outputs.exit_code }}" == "0" ]]; then
+              echo "## Result: SUCCESS"
+              echo "The debug APK and diagnostics are available under Artifacts."
+            else
+              echo "## Result: FAILED"
+              echo "Download the `nous-diagnostics-run-${GITHUB_RUN_NUMBER}` artifact. It contains the build log, Kotlin dependency report, and test reports when generated."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
