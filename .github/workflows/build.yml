@@ -1,3 +1,4 @@
+
 name: NOUS Android CI
 
 on:
@@ -114,7 +115,7 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      # 5. Capture the build environment and version declarations
+      # 5. Capture build environment and version declarations
       - name: Capture project and Kotlin version diagnostics
         shell: bash
         run: |
@@ -189,7 +190,7 @@ jobs:
 
           cat "$DIAGNOSTICS_DIR/gradle-config-snapshot.txt"
 
-      # 7. Inspect the resolved Kotlin dependency
+      # 7. Inspect resolved Kotlin dependency
       - name: Inspect resolved Kotlin standard library
         shell: bash
         continue-on-error: true
@@ -205,7 +206,36 @@ jobs:
 
           cat "$DIAGNOSTICS_DIR/kotlin-dependency-insight.txt"
 
-      # 8. Run tests and build the debug APK
+      # 8. Apply Kotlin compatibility fix
+      - name: Apply Kotlin compiler compatibility fix
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("build.gradle.kts")
+          s = p.read_text()
+
+          old = 'id("org.jetbrains.kotlin.plugin.compose") version "2.2.20"'
+          new = 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"'
+
+          if old not in s:
+              raise SystemExit(
+                  "Expected Kotlin Compose plugin declaration not found. "
+                  "Refusing to patch an unexpected project."
+              )
+
+          p.write_text(s.replace(old, new, 1))
+
+          print("Kotlin Compose plugin version updated.")
+          print(p.read_text())
+          PY
+
+      # 9. Run tests and build the debug APK
       - name: Run unit tests and assemble debug APK
         id: build
         shell: bash
@@ -237,7 +267,7 @@ jobs:
           echo "Build and unit-test tasks completed successfully." \
             | tee "$DIAGNOSTICS_DIR/build-result.txt"
 
-      # 9. Record APK information after a successful build
+      # 10. Record APK information after successful build
       - name: Record APK metadata
         if: success()
         shell: bash
@@ -252,7 +282,7 @@ jobs:
             ls -lh "$apk"
           } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
 
-      # 10. Always upload diagnostic files, even when the build fails
+      # 11. Always upload diagnostic files
       - name: Upload build diagnostics and test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -265,7 +295,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      # 11. Upload the APK only when everything succeeds
+      # 12. Upload debug APK only when successful
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
@@ -275,7 +305,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # 12. Write a readable build summary
+      # 13. Write GitHub Actions summary
       - name: Write GitHub Actions summary
         if: always()
         shell: bash
