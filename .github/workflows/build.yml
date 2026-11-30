@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       archive_file:
-        description: 'Optional exact source ZIP path in the repository root (leave blank to use the only NOUS-*.zip)'
+        description: 'Optional exact source ZIP path in the repository root'
         required: false
         type: string
 
@@ -24,71 +24,48 @@ concurrency:
 
 jobs:
   build:
-    name: Validate, test and build APK
+    name: Validate, diagnose, test and build APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     env:
       PROJECT_DIR: AetherAI
       DIAGNOSTICS_DIR: ${{ github.workspace }}/diagnostics
 
     steps:
-      # 1. Download repository contents
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # 2. Select and validate the source ZIP
-      - name: Select exactly one source archive
+      - name: Select and validate source ZIP
         id: archive
         shell: bash
         env:
           REQUESTED_ARCHIVE: ${{ inputs.archive_file }}
         run: |
           set -euo pipefail
-
           mkdir -p "$DIAGNOSTICS_DIR"
 
           if [[ -n "$REQUESTED_ARCHIVE" ]]; then
             archive="$REQUESTED_ARCHIVE"
-
-            [[ "$archive" != */* ]] || {
-              echo "Only ZIP files in the repository root are accepted."
-              exit 1
-            }
-
-            [[ -f "$archive" ]] || {
-              echo "Requested archive not found: $archive"
-              exit 1
-            }
+            [[ "$archive" != */* ]] || { echo "Only root-level ZIP files are accepted."; exit 1; }
+            [[ -f "$archive" ]] || { echo "Archive not found: $archive"; exit 1; }
           else
-            mapfile -t archives < <(
-              find . -maxdepth 1 -type f \
-                -iname 'NOUS-*.zip' \
-                -printf '%f\n' | sort
-            )
-
+            mapfile -t archives < <(find . -maxdepth 1 -type f -iname 'NOUS-*.zip' -printf '%f\n' | sort)
             if [[ "${#archives[@]}" -ne 1 ]]; then
-              echo "Expected exactly one root-level NOUS-*.zip."
-              echo "Found ${#archives[@]} archive(s):"
+              echo "Expected exactly one root-level NOUS-*.zip; found ${#archives[@]}."
               printf '%s\n' "${archives[@]}"
-              echo "Remove older ZIPs or select an exact archive using Run workflow."
               exit 1
             fi
-
             archive="${archives[0]}"
           fi
 
           echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          {
+            echo "Selected source archive: $archive"
+            sha256sum "$archive"
+          } | tee "$DIAGNOSTICS_DIR/archive-selection.txt"
 
-          echo "Selected source archive: $archive" \
-            | tee "$DIAGNOSTICS_DIR/archive-selection.txt"
-
-          sha256sum "$archive" \
-            | tee -a "$DIAGNOSTICS_DIR/archive-selection.txt"
-
-          unzip -t "$archive" \
-            | tee "$DIAGNOSTICS_DIR/zip-validation.txt"
-
+          unzip -t "$archive" | tee "$DIAGNOSTICS_DIR/zip-validation.txt"
           mkdir -p source
           unzip -q "$archive" -d source
 
@@ -97,11 +74,8 @@ jobs:
             find source -maxdepth 3 -type d | sort
             exit 1
           fi
+          echo "project_path=$GITHUB_WORKSPACE/source/$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
-          echo "project_path=$GITHUB_WORKSPACE/source/$PROJECT_DIR" \
-            >> "$GITHUB_OUTPUT"
-
-      # 3. Configure Java
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -109,109 +83,58 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      # 4. Configure Gradle
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
 
-      # 5. Capture build environment and version declarations
-      - name: Capture project and Kotlin version diagnostics
+      - name: Capture original project configuration
         shell: bash
         run: |
           set -uo pipefail
-
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
           {
-            echo "## Build environment"
+            echo "## Java"
             java -version 2>&1
+            echo
+            echo "## Gradle"
             gradle --version
-
             echo
-            echo "## Gradle configuration files"
-
-            find . -type f \( \
-              -name 'settings.gradle' -o \
-              -name 'settings.gradle.kts' -o \
-              -name 'build.gradle' -o \
-              -name 'build.gradle.kts' -o \
-              -name 'gradle.properties' -o \
-              -name 'libs.versions.toml' \
-            \) -not -path '*/build/*' -print
-
-            echo
-            echo "## Kotlin and Android Gradle Plugin declarations"
-
-            grep -RInE \
-              'kotlin([.-](android|jvm|plugin|stdlib))?|org.jetbrains.kotlin|com.android.tools.build:gradle|agp[[:space:]]*=' \
-              . \
-              --include='*.gradle' \
-              --include='*.gradle.kts' \
-              --include='*.toml' \
-              --include='gradle.properties' \
-              --exclude-dir=build || true
-
-          } > "$DIAGNOSTICS_DIR/project-versions.txt" 2>&1
-
-          cat "$DIAGNOSTICS_DIR/project-versions.txt"
-
-      # 6. Capture complete Gradle configuration files
-      - name: Capture exact Gradle configuration
-        shell: bash
-        run: |
-          set -uo pipefail
-
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+            echo "## Kotlin / Compose / Android plugin declarations"
+            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)|com\.android\.tools\.build:gradle' . \
+              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \
+              --include='gradle.properties' --exclude-dir=build || true
+          } > "$DIAGNOSTICS_DIR/project-versions-before-patch.txt" 2>&1
 
           {
-            echo "# Exact Gradle configuration snapshot"
-            echo "Source archive: ${{ steps.archive.outputs.archive }}"
-
             while IFS= read -r file; do
               echo
-              echo "========================================"
-              echo "FILE: $file"
-              echo "========================================"
+              echo "===== $file ====="
               cat "$file"
-            done < <(
-              find . -maxdepth 4 -type f \( \
-                -name 'settings.gradle' -o \
-                -name 'settings.gradle.kts' -o \
-                -name 'build.gradle' -o \
-                -name 'build.gradle.kts' -o \
-                -name 'gradle.properties' -o \
-                -name 'libs.versions.toml' -o \
-                -name 'gradle-wrapper.properties' \
-              \) -not -path '*/build/*' | sort
-            )
+            done < <(find . -maxdepth 4 -type f \( \
+              -name 'settings.gradle' -o -name 'settings.gradle.kts' -o \
+              -name 'build.gradle' -o -name 'build.gradle.kts' -o \
+              -name 'gradle.properties' -o -name 'libs.versions.toml' -o \
+              -name 'gradle-wrapper.properties' \
+            \) -not -path '*/build/*' | sort)
+          } > "$DIAGNOSTICS_DIR/gradle-config-before-patch.txt"
 
-          } > "$DIAGNOSTICS_DIR/gradle-config-snapshot.txt"
-
-          cat "$DIAGNOSTICS_DIR/gradle-config-snapshot.txt"
-
-      # 7. Inspect resolved Kotlin dependency
       - name: Inspect resolved Kotlin standard library
         shell: bash
         continue-on-error: true
         run: |
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-
           gradle :app:dependencyInsight \
             --dependency kotlin-stdlib \
             --configuration debugCompileClasspath \
-            --no-daemon \
-            --console=plain \
+            --no-daemon --console=plain \
             > "$DIAGNOSTICS_DIR/kotlin-dependency-insight.txt" 2>&1 || true
 
-          cat "$DIAGNOSTICS_DIR/kotlin-dependency-insight.txt"
-
-      # 8. Apply Kotlin compatibility fix
-      - name: Apply Kotlin compiler compatibility fix
+      - name: Apply recorded Kotlin Compose compatibility patch
         shell: bash
         run: |
           set -euo pipefail
-
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
           python3 - <<'PY'
@@ -219,71 +142,125 @@ jobs:
 
           p = Path("build.gradle.kts")
           s = p.read_text()
-
           old = 'id("org.jetbrains.kotlin.plugin.compose") version "2.2.20"'
           new = 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"'
 
-          if old not in s:
-              raise SystemExit(
-                  "Expected Kotlin Compose plugin declaration not found. "
-                  "Refusing to patch an unexpected project."
-              )
+          if old in s:
+              p.write_text(s.replace(old, new, 1))
+              print("Patched Compose plugin declaration: 2.2.20 -> 2.4.21")
+          elif new in s:
+              print("Compose plugin declaration is already 2.4.21; no change needed.")
+          else:
+              raise SystemExit("Expected Compose plugin declaration not found; refusing to guess.")
 
-          p.write_text(s.replace(old, new, 1))
-
-          print("Kotlin Compose plugin version updated.")
+          print("\nEffective root build.gradle.kts:")
           print(p.read_text())
           PY
 
-      # 9. Run tests and build the debug APK
+          {
+            echo "## Effective Kotlin / Compose plugin declarations after patch"
+            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)' . \
+              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \
+              --include='gradle.properties' --exclude-dir=build || true
+          } > "$DIAGNOSTICS_DIR/plugin-declarations-after-patch.txt"
+
+      - name: Capture resolved Gradle plugin build environment
+        shell: bash
+        continue-on-error: true
+        run: |
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          gradle buildEnvironment --no-daemon --console=plain \
+            > "$DIAGNOSTICS_DIR/build-environment-after-patch.txt" 2>&1 || true
+
+      - name: Capture exact failing Kotlin source snippets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          mkdir -p "$DIAGNOSTICS_DIR/source-snippets"
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          root = Path(".")
+          out = Path(os.environ["DIAGNOSTICS_DIR"]) / "source-snippets"
+
+          def capture(filename, start, end, output_name):
+              matches = list(root.rglob(filename))
+              matches = [
+                  p for p in matches
+                  if "build" not in p.parts and ".gradle" not in p.parts
+              ]
+              target = out / output_name
+
+              if not matches:
+                  target.write_text(f"ERROR: Could not locate {filename}\n")
+                  print(f"Missing source file: {filename}")
+                  return
+
+              if len(matches) > 1:
+                  target.write_text(
+                      "Multiple matches found:\n"
+                      + "\n".join(map(str, matches)) + "\n"
+                  )
+                  print(f"Multiple matches for {filename}; see {target}")
+                  return
+
+              path = matches[0]
+              lines = path.read_text(errors="replace").splitlines()
+              lo = max(1, start)
+              hi = min(len(lines), end)
+
+              with target.open("w") as f:
+                  f.write(f"FILE: {path}\n")
+                  f.write(f"LINES: {lo}-{hi} (requested {start}-{end})\n\n")
+                  for n in range(lo, hi + 1):
+                      f.write(f"{n:5}: {lines[n-1]}\n")
+
+              print(f"Captured {path}:{lo}-{hi}")
+
+          capture("MainActivity.kt", 770, 805, "MainActivity-770-805.txt")
+          capture("NousMemoryStore.kt", 125, 155, "NousMemoryStore-125-155.txt")
+          PY
+
+          echo "## Source snippets captured" >> "$GITHUB_STEP_SUMMARY"
+          find "$DIAGNOSTICS_DIR/source-snippets" -maxdepth 1 -type f -printf '%f\n' \
+            >> "$GITHUB_STEP_SUMMARY"
+
       - name: Run unit tests and assemble debug APK
         id: build
         shell: bash
         run: |
           set -uo pipefail
-
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-
           set +e
-
           gradle testDebugUnitTest assembleDebug \
-            --no-daemon \
-            --console=plain \
-            --stacktrace \
+            --no-daemon --console=plain --stacktrace \
             2>&1 | tee "$DIAGNOSTICS_DIR/gradle-build.log"
-
           result=${PIPESTATUS[0]}
-
           set -e
 
           echo "exit_code=$result" >> "$GITHUB_OUTPUT"
-
           if [[ "$result" -ne 0 ]]; then
-            echo "Build failed with exit code $result" \
-              | tee "$DIAGNOSTICS_DIR/build-result.txt"
+            echo "Build failed with exit code $result" | tee "$DIAGNOSTICS_DIR/build-result.txt"
             exit "$result"
           fi
+          echo "Build and unit-test tasks completed successfully." | tee "$DIAGNOSTICS_DIR/build-result.txt"
 
-          echo "Build and unit-test tasks completed successfully." \
-            | tee "$DIAGNOSTICS_DIR/build-result.txt"
-
-      # 10. Record APK information after successful build
       - name: Record APK metadata
         if: success()
         shell: bash
         run: |
           apk="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-
           test -f "$apk"
-
           {
             echo "APK: $apk"
             sha256sum "$apk"
             ls -lh "$apk"
           } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
 
-      # 11. Always upload diagnostic files
-      - name: Upload build diagnostics and test reports
+      - name: Upload diagnostics and test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -295,7 +272,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      # 12. Upload debug APK only when successful
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
@@ -305,7 +281,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # 13. Write GitHub Actions summary
       - name: Write GitHub Actions summary
         if: always()
         shell: bash
@@ -317,13 +292,11 @@ jobs:
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo
-
             if [[ "${{ steps.build.outputs.exit_code }}" == "0" ]]; then
               echo "## Result: SUCCESS"
               echo "The debug APK and diagnostics are available under Artifacts."
             else
               echo "## Result: FAILED"
-              echo "Download the diagnostics artifact."
-              echo "It includes the Gradle configuration snapshot, dependency report, and build log when generated."
+              echo "Download the diagnostics artifact. It includes source snippets, plugin environment, dependency details, and build logs when generated."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
