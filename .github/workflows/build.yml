@@ -98,6 +98,28 @@ jobs:
             grep -RInE 'kotlin([.-](android|jvm|plugin|stdlib))?|org.jetbrains.kotlin|com.android.tools.build:gradle|agp[[:space:]]*=' . --include='*.gradle' --include='*.gradle.kts' --include='*.toml' --include='gradle.properties' --exclude-dir=build || true
           } > "$DIAGNOSTICS_DIR/project-versions.txt" 2>&1
           cat "$DIAGNOSTICS_DIR/project-versions.txt"
+                - name: Capture exact Gradle configuration
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          {
+            echo "# Exact Gradle configuration"
+            while IFS= read -r file; do
+              echo
+              echo "===== $file ====="
+              cat "$file"
+            done < <(find . -maxdepth 4 -type f \( \
+              -name 'settings.gradle' -o \
+              -name 'settings.gradle.kts' -o \
+              -name 'build.gradle' -o \
+              -name 'build.gradle.kts' -o \
+              -name 'gradle.properties' -o \
+              -name 'libs.versions.toml' -o \
+              -name 'gradle-wrapper.properties' \
+              \) -not -path '*/build/*' | sort)
+          } > "$DIAGNOSTICS_DIR/gradle-config-snapshot.txt"
+          cat "$DIAGNOSTICS_DIR/gradle-config-snapshot.txt"
 
       - name: Inspect resolved Kotlin standard library
         shell: bash
