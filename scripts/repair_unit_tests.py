@@ -45,6 +45,12 @@ if "testOptions {" not in s:
         "    testOptions {\n        unitTests.isIncludeAndroidResources = true\n    }\n    buildFeatures { compose = true }\n",
         1
     )
+if "robolectric.dependency.repo.url" not in s:
+    s = s.replace(
+        "        unitTests.isIncludeAndroidResources = true\n",
+        "        unitTests.isIncludeAndroidResources = true\n        unitTests.all {\n            it.systemProperty(\"robolectric.dependency.repo.url\", \"https://repo.maven.apache.org/maven2\")\n        }\n",
+        1
+    )
 gradle.write_text(s)
 
 print("Repaired three stale unit-test source issues and configured Robolectric.")
