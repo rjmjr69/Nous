@@ -75,6 +75,15 @@ jobs:
           fi
           echo "project_path=$GITHUB_WORKSPACE/source/$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
+      - name: Upload exact source archive for repair
+        if: always() && steps.archive.outputs.archive != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nous-source-archive-run-${{ github.run_number }}
+          path: ${{ steps.archive.outputs.archive }}
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -154,21 +163,6 @@ jobs:
 
           print("\nEffective root build.gradle.kts:")
           print(p.read_text())
-          PY
-
-          # Experimental mitigation for the oversized generated Compose lambda in NousApp.
-          # Keep this runner-only until a source-level composable refactor is validated.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("app/build.gradle.kts")
-          s = p.read_text()
-          needle = '        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)'
-          replacement = needle + '\n        freeCompilerArgs.add("-Xno-optimize")'
-          if needle not in s:
-              raise SystemExit("Could not locate Kotlin compilerOptions.jvmTarget; refusing to guess.")
-          if '-Xno-optimize' not in s:
-              p.write_text(s.replace(needle, replacement, 1))
-          print("Experimental compiler flag: -Xno-optimize")
           PY
 
           {
