@@ -4,7 +4,7 @@
 
 NOUS is the Android application formerly developed under the Aether AI name. This repository currently distributes the Android Studio project as a versioned ZIP archive and uses GitHub Actions to validate the archive, run unit tests, and assemble a debug APK.
 
-> **Development status:** Build 178 (version 1.10.132) is the current source archive in this repository. A successful Android build and device-level verification have not yet been established for this archive. Check the latest [Actions runs](../../actions/workflows/build.yml) before treating an APK as verified.
+> **Development status:** Build 178 (version 1.10.132) is the current source archive. The latest inspected CI run (run 252) reached Kotlin compilation but failed with `org.jetbrains.org.objectweb.asm.MethodTooLargeException` for the generated `NousApp` lambda in `MainActivity.kt`. No debug APK was produced by that run. The current build blocker is recorded here so it is not mistaken for a successful build. Check [Actions runs](../../actions/workflows/build.yml) for subsequent results.
 
 ## Current project
 
