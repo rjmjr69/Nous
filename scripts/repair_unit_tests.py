@@ -139,3 +139,46 @@ s = s.replace(anchor, generic_block + anchor, 1)
 social.write_text(s)
 
 print("Added Robolectric coverage, corrected provider metadata assertions, and fixed generic social-post parsing.")
+
+
+# The on-device provider is keyless and must have explicit auth metadata rather
+# than falling through to the generic custom-provider entry.
+provider_source = Path("app/src/main/java/com/aetherai/app/data/ProviderAccountLinker.kt")
+provider_code = provider_source.read_text()
+local_device_entry = '''        "local_device" to ProviderAuthMetadata(
+            providerId = "local_device",
+            supportMode = ProviderAuthSupportMode.KEYLESS_FREE,
+            consoleLoginUrl = "",
+            apiKeysPortalUrl = "",
+            ssoSummary = "Runs supported local models directly on this device. No API key or external provider account is required.",
+            keySetupSteps = listOf(
+                "No API key is required. Import a supported LiteRT-LM model in NOUS Local AI settings."
+            )
+        ),
+'''
+if '"local_device" to ProviderAuthMetadata(' not in provider_code:
+    marker = '        "gemini" to ProviderAuthMetadata('
+    if marker not in provider_code:
+        raise SystemExit("Provider catalog insertion point for local_device was not found")
+    provider_code = provider_code.replace(marker, local_device_entry + marker, 1)
+    provider_source.write_text(provider_code)
+
+# Validate the local provider's explicit keyless mode in the metadata test.
+provider_test = root / "ProviderAccountLinkerTest.kt"
+s = provider_test.read_text()
+if '"local_device" -> {' not in s:
+    marker = '''                "custom" -> {
+                    assertEquals(ProviderAuthSupportMode.API_KEY_ONLY, meta.supportMode)
+                }'''
+    replacement = '''                "local_device" -> {
+                    assertEquals(ProviderAuthSupportMode.KEYLESS_FREE, meta.supportMode)
+                    assertTrue(meta.apiKeysPortalUrl.isBlank())
+                }
+                "custom" -> {
+                    assertEquals(ProviderAuthSupportMode.API_KEY_ONLY, meta.supportMode)
+                }'''
+    if marker not in s:
+        raise SystemExit("Provider metadata test insertion point for local_device was not found")
+    provider_test.write_text(s.replace(marker, replacement, 1))
+
+print("Added explicit keyless Local Device provider authentication metadata.")
