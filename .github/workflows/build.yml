@@ -101,8 +101,8 @@ jobs:
             gradle --version
             echo
             echo "## Kotlin / Compose / Android plugin declarations"
-            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)|com\.android\.tools\.build:gradle' . \\
-              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \\
+            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)|com\.android\.tools\.build:gradle' . \
+              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \
               --include='gradle.properties' --exclude-dir=build || true
           } > "$DIAGNOSTICS_DIR/project-versions-before-patch.txt" 2>&1
 
@@ -111,11 +111,11 @@ jobs:
               echo
               echo "===== $file ====="
               cat "$file"
-            done < <(find . -maxdepth 4 -type f \( \\
-              -name 'settings.gradle' -o -name 'settings.gradle.kts' -o \\
-              -name 'build.gradle' -o -name 'build.gradle.kts' -o \\
-              -name 'gradle.properties' -o -name 'libs.versions.toml' -o \\
-              -name 'gradle-wrapper.properties' \\
+            done < <(find . -maxdepth 4 -type f \( \
+              -name 'settings.gradle' -o -name 'settings.gradle.kts' -o \
+              -name 'build.gradle' -o -name 'build.gradle.kts' -o \
+              -name 'gradle.properties' -o -name 'libs.versions.toml' -o \
+              -name 'gradle-wrapper.properties' \
             \) -not -path '*/build/*' | sort)
           } > "$DIAGNOSTICS_DIR/gradle-config-before-patch.txt"
 
@@ -124,10 +124,10 @@ jobs:
         continue-on-error: true
         run: |
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-          gradle :app:dependencyInsight \\
-            --dependency kotlin-stdlib \\
-            --configuration debugCompileClasspath \\
-            --no-daemon --console=plain \\
+          gradle :app:dependencyInsight \
+            --dependency kotlin-stdlib \
+            --configuration debugCompileClasspath \
+            --no-daemon --console=plain \
             > "$DIAGNOSTICS_DIR/kotlin-dependency-insight.txt" 2>&1 || true
 
       - name: Apply recorded Kotlin Compose compatibility patch
@@ -158,8 +158,8 @@ jobs:
 
           {
             echo "## Effective Kotlin / Compose plugin declarations after patch"
-            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)' . \\
-              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \\
+            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)' . \
+              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \
               --include='gradle.properties' --exclude-dir=build || true
           } > "$DIAGNOSTICS_DIR/plugin-declarations-after-patch.txt"
 
@@ -168,7 +168,7 @@ jobs:
         continue-on-error: true
         run: |
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-          gradle buildEnvironment --no-daemon --console=plain \\
+          gradle buildEnvironment --no-daemon --console=plain \
             > "$DIAGNOSTICS_DIR/build-environment-after-patch.txt" 2>&1 || true
 
       - name: Capture complete Kotlin source files for repair
@@ -219,7 +219,7 @@ jobs:
           PY
 
           echo "## Complete Kotlin source files captured" >> "$GITHUB_STEP_SUMMARY"
-          find "$DIAGNOSTICS_DIR/source-snippets" -maxdepth 1 -type f -printf '%f\n' \\
+          find "$DIAGNOSTICS_DIR/source-snippets" -maxdepth 1 -type f -printf '%f\n' \
             >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run unit tests and assemble debug APK
@@ -229,8 +229,8 @@ jobs:
           set -uo pipefail
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
           set +e
-          gradle testDebugUnitTest assembleDebug \\
-            --no-daemon --console=plain --stacktrace \\
+          gradle testDebugUnitTest assembleDebug \
+            --no-daemon --console=plain --stacktrace \
             2>&1 | tee "$DIAGNOSTICS_DIR/gradle-build.log"
           result=${PIPESTATUS[0]}
           set -e
