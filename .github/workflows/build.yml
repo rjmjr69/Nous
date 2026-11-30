@@ -5,6 +5,7 @@ on:
     branches: [main, chatgpt-write-access-test]
     paths:
       - '**.zip'
+      - 'ci/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
     inputs:
@@ -74,6 +75,12 @@ jobs:
             exit 1
           fi
           echo "project_path=$GITHUB_WORKSPACE/source/$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Apply source-level Compose refactor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_compose_refactor.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Upload exact source archive for repair
         if: always() && steps.archive.outputs.archive != ''
