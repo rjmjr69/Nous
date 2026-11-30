@@ -156,6 +156,21 @@ jobs:
           print(p.read_text())
           PY
 
+          # Experimental mitigation for the oversized generated Compose lambda in NousApp.
+          # Keep this runner-only until a source-level composable refactor is validated.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          needle = '        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)'
+          replacement = needle + '\n        freeCompilerArgs.add("-Xno-optimize")'
+          if needle not in s:
+              raise SystemExit("Could not locate Kotlin compilerOptions.jvmTarget; refusing to guess.")
+          if '-Xno-optimize' not in s:
+              p.write_text(s.replace(needle, replacement, 1))
+          print("Experimental compiler flag: -Xno-optimize")
+          PY
+
           {
             echo "## Effective Kotlin / Compose plugin declarations after patch"
             grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)' . \
