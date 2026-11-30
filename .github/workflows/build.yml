@@ -276,16 +276,40 @@ jobs:
           echo "Build and unit-test tasks completed successfully." | tee "$DIAGNOSTICS_DIR/build-result.txt"
 
       - name: Record APK metadata
-        if: success()
+        if: always()
         shell: bash
         run: |
           apk="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$apk"
-          {
-            echo "APK: $apk"
-            sha256sum "$apk"
-            ls -lh "$apk"
-          } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+          if [[ -f "$apk" ]]; then
+            {
+              echo "APK: $apk"
+              sha256sum "$apk"
+              ls -lh "$apk"
+            } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+          else
+            echo "No debug APK was produced." | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+          fi
+
+      - name: Package patched source archive
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/source"
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.133-Build179.zip" AetherAI \
+            -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
+               'AetherAI/build/*' 'AetherAI/build/**' \
+               'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
+               'AetherAI/local.properties'
+
+      - name: Upload patched source archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOUS-v1.10.133-Build179-source-run-${{ github.run_number }}
+          path: NOUS-v1.10.133-Build179.zip
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Upload diagnostics and test reports
         if: always()
@@ -300,12 +324,12 @@ jobs:
           retention-days: 30
 
       - name: Upload debug APK
-        if: success()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nous-debug-apk-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Write GitHub Actions summary
