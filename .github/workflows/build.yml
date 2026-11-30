@@ -1,4 +1,3 @@
-
 name: NOUS Android CI
 
 on:
@@ -102,8 +101,8 @@ jobs:
             gradle --version
             echo
             echo "## Kotlin / Compose / Android plugin declarations"
-            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)|com\.android\.tools\.build:gradle' . \
-              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \
+            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)|com\.android\.tools\.build:gradle' . \\
+              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \\
               --include='gradle.properties' --exclude-dir=build || true
           } > "$DIAGNOSTICS_DIR/project-versions-before-patch.txt" 2>&1
 
@@ -112,11 +111,11 @@ jobs:
               echo
               echo "===== $file ====="
               cat "$file"
-            done < <(find . -maxdepth 4 -type f \( \
-              -name 'settings.gradle' -o -name 'settings.gradle.kts' -o \
-              -name 'build.gradle' -o -name 'build.gradle.kts' -o \
-              -name 'gradle.properties' -o -name 'libs.versions.toml' -o \
-              -name 'gradle-wrapper.properties' \
+            done < <(find . -maxdepth 4 -type f \( \\
+              -name 'settings.gradle' -o -name 'settings.gradle.kts' -o \\
+              -name 'build.gradle' -o -name 'build.gradle.kts' -o \\
+              -name 'gradle.properties' -o -name 'libs.versions.toml' -o \\
+              -name 'gradle-wrapper.properties' \\
             \) -not -path '*/build/*' | sort)
           } > "$DIAGNOSTICS_DIR/gradle-config-before-patch.txt"
 
@@ -125,10 +124,10 @@ jobs:
         continue-on-error: true
         run: |
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-          gradle :app:dependencyInsight \
-            --dependency kotlin-stdlib \
-            --configuration debugCompileClasspath \
-            --no-daemon --console=plain \
+          gradle :app:dependencyInsight \\
+            --dependency kotlin-stdlib \\
+            --configuration debugCompileClasspath \\
+            --no-daemon --console=plain \\
             > "$DIAGNOSTICS_DIR/kotlin-dependency-insight.txt" 2>&1 || true
 
       - name: Apply recorded Kotlin Compose compatibility patch
@@ -159,8 +158,8 @@ jobs:
 
           {
             echo "## Effective Kotlin / Compose plugin declarations after patch"
-            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)' . \
-              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \
+            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)' . \\
+              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \\
               --include='gradle.properties' --exclude-dir=build || true
           } > "$DIAGNOSTICS_DIR/plugin-declarations-after-patch.txt"
 
@@ -169,10 +168,10 @@ jobs:
         continue-on-error: true
         run: |
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-          gradle buildEnvironment --no-daemon --console=plain \
+          gradle buildEnvironment --no-daemon --console=plain \\
             > "$DIAGNOSTICS_DIR/build-environment-after-patch.txt" 2>&1 || true
 
-      - name: Capture exact failing Kotlin source snippets
+      - name: Capture complete Kotlin source files for repair
         shell: bash
         run: |
           set -euo pipefail
@@ -186,10 +185,9 @@ jobs:
           root = Path(".")
           out = Path(os.environ["DIAGNOSTICS_DIR"]) / "source-snippets"
 
-          def capture(filename, start, end, output_name):
-              matches = list(root.rglob(filename))
+          def capture(filename, output_name):
               matches = [
-                  p for p in matches
+                  p for p in root.rglob(filename)
                   if "build" not in p.parts and ".gradle" not in p.parts
               ]
               target = out / output_name
@@ -208,24 +206,20 @@ jobs:
                   return
 
               path = matches[0]
-              lines = path.read_text(errors="replace").splitlines()
-              lo = max(1, start)
-              hi = min(len(lines), end)
+              content = path.read_text(errors="replace")
+              target.write_text(
+                  f"FILE: {path}\n"
+                  f"TOTAL LINES: {len(content.splitlines())}\n\n"
+                  + content
+              )
+              print(f"Captured complete source: {path}")
 
-              with target.open("w") as f:
-                  f.write(f"FILE: {path}\n")
-                  f.write(f"LINES: {lo}-{hi} (requested {start}-{end})\n\n")
-                  for n in range(lo, hi + 1):
-                      f.write(f"{n:5}: {lines[n-1]}\n")
-
-              print(f"Captured {path}:{lo}-{hi}")
-
-          capture("MainActivity.kt", 770, 805, "MainActivity-770-805.txt")
-          capture("NousMemoryStore.kt", 125, 155, "NousMemoryStore-125-155.txt")
+          capture("MainActivity.kt", "MainActivity-full.txt")
+          capture("NousMemoryStore.kt", "NousMemoryStore-full.txt")
           PY
 
-          echo "## Source snippets captured" >> "$GITHUB_STEP_SUMMARY"
-          find "$DIAGNOSTICS_DIR/source-snippets" -maxdepth 1 -type f -printf '%f\n' \
+          echo "## Complete Kotlin source files captured" >> "$GITHUB_STEP_SUMMARY"
+          find "$DIAGNOSTICS_DIR/source-snippets" -maxdepth 1 -type f -printf '%f\n' \\
             >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run unit tests and assemble debug APK
@@ -235,8 +229,8 @@ jobs:
           set -uo pipefail
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
           set +e
-          gradle testDebugUnitTest assembleDebug \
-            --no-daemon --console=plain --stacktrace \
+          gradle testDebugUnitTest assembleDebug \\
+            --no-daemon --console=plain --stacktrace \\
             2>&1 | tee "$DIAGNOSTICS_DIR/gradle-build.log"
           result=${PIPESTATUS[0]}
           set -e
@@ -297,6 +291,6 @@ jobs:
               echo "The debug APK and diagnostics are available under Artifacts."
             else
               echo "## Result: FAILED"
-              echo "Download the diagnostics artifact. It includes source snippets, plugin environment, dependency details, and build logs when generated."
+              echo "Download the diagnostics artifact. It includes complete Kotlin source files, plugin environment, dependency details, and build logs when generated."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
