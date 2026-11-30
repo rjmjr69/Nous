@@ -2,7 +2,7 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, chatgpt-write-access-test]
     paths:
       - '**.zip'
       - '.github/workflows/build.yml'
