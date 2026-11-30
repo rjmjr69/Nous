@@ -100,6 +100,14 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/refactor_settings_composables.py"
           echo "Provider and Behavior settings sections extracted into dedicated composables."
 
+      - name: Repair stale unit test sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/repair_unit_tests.py"
+          python3 "$GITHUB_WORKSPACE/scripts/repair_unit_tests.py"
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
