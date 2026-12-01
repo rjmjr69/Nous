@@ -37,7 +37,8 @@ Runtime adaptations must use app-approved profiles. Source changes require the v
  fun clearLearning(c:Context){c.applicationContext.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().clear().apply()}
 }
 '''
-engine=engine.replace(r'\${', '
+engine=engine.replace(r'\${', chr(36)+'{')
+(app/'data/AdaptiveInterfaceIntelligence.kt').write_text(engine)
 p=app/'MainActivity.kt';s=p.read_text()
 a='''                    if (memoryEnabled) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null
                 ).joinToString("\\n\\n")'''
