@@ -133,8 +133,8 @@ def bubble(s):
                             if (onRetry != null) IconButton(onClick = onRetry, modifier = Modifier.size(34.dp)) { NousCustomIcon(type = NousIconType.RETRY, tint = Muted, size = 17.dp) }'''
  new3='''                            IconButton(onClick=onSpeak,modifier=Modifier.size(34.dp)){NousCustomIcon(type=NousIconType.SPEAK,tint=Muted,size=17.dp)}
                             IconButton(onClick=onShare,modifier=Modifier.size(34.dp)){NousCustomIcon(type=NousIconType.SHARE,tint=Muted,size=17.dp)}
-                            IconButton(onClick={onFeedback(true)},modifier=Modifier.size(34.dp)){Icon(Icons.Default.ThumbUpOffAlt,contentDescription="Helpful response",tint=Muted,modifier=Modifier.size(16.dp))}
-                            IconButton(onClick={onFeedback(false)},modifier=Modifier.size(34.dp)){Icon(Icons.Default.ThumbDownOffAlt,contentDescription="Not helpful response",tint=Muted,modifier=Modifier.size(16.dp))}
+                            IconButton(onClick={onFeedback(true)},modifier=Modifier.size(34.dp)){Icon(Icons.Default.ThumbUp,contentDescription="Helpful response",tint=Muted,modifier=Modifier.size(16.dp))}
+                            IconButton(onClick={onFeedback(false)},modifier=Modifier.size(34.dp)){Icon(Icons.Default.ThumbDown,contentDescription="Not helpful response",tint=Muted,modifier=Modifier.size(16.dp))}
                             if(onRetry!=null) IconButton(onClick=onRetry,modifier=Modifier.size(34.dp)){NousCustomIcon(type=NousIconType.RETRY,tint=Muted,size=17.dp)}'''
  if old3 not in s:raise Exception("Assistant action row missing")
  return s.replace(old3,new3,1)
