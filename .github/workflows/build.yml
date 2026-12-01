@@ -48,7 +48,7 @@ jobs:
               sha: context.sha,
               state: 'pending',
               context: 'NOUS Android CI',
-              description: 'Build193 APK and tests are running',
+              description: 'Build193 APK and tests are running (Flow import repair)',
               target_url: context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId
             });
 
