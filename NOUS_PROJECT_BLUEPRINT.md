@@ -97,7 +97,7 @@ The model may request an action; it does not grant itself permission. The Androi
 - Preserve all established app behavior and settings while applying the fix.
 - Do not declare routing fixed or ask for another device retest until diagnostics and automated acceptance tests are present and passing.
 
-## Build185 scope — adaptive interface intelligence (in progress)
+## Build185 scope — adaptive interface intelligence (delivered foundation)
 
 - Learn aggregate interaction counts on-device for message sending, voice, tool-panel use, attachments, and image generation; do not upload raw interaction histories or message content.
 - Reorder welcome-screen quick actions according to repeated use, preserving the available actions and their behavior.
@@ -106,7 +106,19 @@ The model may request an action; it does not grant itself permission. The Androi
 - Keep source-code modification behind a validated update pipeline; the model cannot self-authorize app updates or claim changes that have not been applied and tested.
 - Keep the “How can I help?” welcome state tied to the actual empty message list, not draft text or keyboard focus.
 - Add deterministic tests for adaptive action ranking and preserve the no-new-dependency size policy.
+- Build185 / 1.10.139 completed the local aggregate usage learner and adaptive welcome-screen quick-action ordering foundation. GitHub Actions run #287 succeeded; 23 suites / 91 tests passed with zero failures, errors, or skips.
 - Longer-term adaptive UI work: AI-authored layout proposals, preview/diff, approval or explicit auto-apply policy, rollback, accessibility checks, device-size checks, and regression tests before publishing updates.
+
+## Build186 scope — provider execution trace and chat-only pinch zoom (built)
+
+- Build186 / 1.10.140 records each actual streaming-router route attempt, including provider/model, skipped routes, request start, success, typed failure, HTTP status, and a concise failure detail.
+- The assistant message distinguishes the planned route order from the actual attempt history and shows why fallback occurred. Provider/model identity comes from the executing provider adapter, never model self-report.
+- Route count wording explicitly says “routes eligible” so two Gemini model versions are not misrepresented as two distinct providers.
+- Adds a deterministic multi-provider regression test in which two Gemini model attempts fail with distinct errors and Pollinations succeeds; the final event must expose both failures and the actual answering provider/model.
+- Adds pinch-to-zoom for message content in the conversation window only, from 80% to 240%; double-tap resets it to 100%. Composer, navigation, settings, and app-wide text scale are unchanged. The gesture handler consumes only multi-touch events so one-finger scrolling remains available.
+- No new runtime dependencies were added.
+- GitHub Actions run #294 succeeded: 23 test suites, 92 tests, zero failures, zero errors, zero skipped. Debug APK size: 45,684,810 bytes. SHA-256: `3f1717041d497ad86701c868e3b1dd5e7246530f0a21a013dceee5e0fe0edf12`.
+- Device-level acceptance remains pending. In particular, confirm pinch zoom/scroll behavior and use the new attempt trace to identify why the user's Gemini requests fall through to Pollinations. This build does not yet prove all routing modes against several live providers.
 
 ## Build183 scope / delivered foundation
 
@@ -159,8 +171,8 @@ Keeping NOUS as small and efficient as practical is a standing product and relea
 ## Current status and next work
 
 - Build182 / 1.10.136 and Build183 / 1.10.137 were user-tested; routing modes returned the same provider/model. Routing is a confirmed unresolved defect.
-- Build184 / 1.10.138 was built successfully in GitHub Actions (run #279). Debug APK SHA-256: `9a518d3921e4ef2d4882a5addaf623e4c42f2090c1fb543f592e3b5f3a0a7e8d`; size 45,668,426 bytes. Build and unit tests succeeded. The UI currently labels the route plan, not the actual attempted route sequence; this wording is corrected in Build185. Router mode acceptance across multiple providers is still pending.
-- Build184 was successfully built; continue auditing its router execution diagnostics. In particular, distinguish planned route order from routes actually attempted, and prove Fastest/Reasoning/Free Only behavior with multi-provider execution tests.
-- Build185 is now wired into CI with the adaptive interface learner and quick-action ordering foundation; do not deliver until the corrected patch compiles and all tests pass.
+- Build184 / 1.10.138 was built successfully in GitHub Actions (run #279). Debug APK SHA-256: `9a518d3921e4ef2d4882a5addaf623e4c42f2090c1fb543f592e3b5f3a0a7e8d`; size 45,668,426 bytes. Build and unit tests succeeded. Build186 adds the actual attempt trace; router mode acceptance across multiple live providers is still pending.
+- Build186 now exposes actual attempted routes and failure reasons. Continue proving Fastest/Reasoning/Free Only behavior with multi-provider execution tests and real provider credentials.
+- Build185's adaptive interface learner and quick-action ordering foundation are built and unit-tested; device-level acceptance is pending.
 - After routing acceptance is complete, continue the agent roadmap: connect model tool-calling to trusted app-owned dispatch, task planning/progress/recovery, then Google OAuth/Gmail as the first major connector.
 - The PDF edition of this blueprint is a separate deliverable and remains pending.
