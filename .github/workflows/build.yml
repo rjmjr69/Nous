@@ -155,24 +155,12 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/refactor_settings_composables.py"
           echo "Provider and Behavior settings sections extracted into dedicated composables."
 
-      - name: Apply Build189 owner access security
+      - name: Apply Build191 clean chat layout and persistent composer
         shell: bash
         run: |
           set -euo pipefail
-          python3 ci/patch_build189.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          python3 ci/patch_build191.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
-      - name: Restore compressed Build190 guest access patch
-        shell: bash
-        run: |
-          set -euo pipefail
-          tr -d '=\r\n' < ci/patch_build190.py.gz.b64 | base64 -d | gzip -dc > ci/patch_build190.py
-          python3 -m py_compile ci/patch_build190.py
-
-      - name: Apply Build190 temporary guest access
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 ci/patch_build190.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Repair stale unit test sources
         shell: bash
@@ -378,7 +366,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.144-Build190.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.145-Build191.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -388,8 +376,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v1.10.144-Build190-source-run-${{ github.run_number }}
-          path: NOUS-v1.10.144-Build190.zip
+          name: NOUS-v1.10.145-Build191-source-run-${{ github.run_number }}
+          path: NOUS-v1.10.145-Build191.zip
           if-no-files-found: warn
           retention-days: 30
 
@@ -409,7 +397,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build190-debug-APK-run-${{ github.run_number }}
+          name: NOUS-Build191-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
