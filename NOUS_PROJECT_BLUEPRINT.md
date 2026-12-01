@@ -105,6 +105,23 @@ The model may request an action; it does not grant itself permission. The Androi
 - The typed registry foundation is not a completed autonomous agent: real model tool-calling, trusted dispatch integration, multi-step execution, and verification remain future work.
 - Gmail is not connected or implemented until OAuth, API operations, token handling, permissions, and end-to-end tests exist.
 
+## APK size and resource-efficiency policy
+
+Keeping NOUS as small and efficient as practical is a standing product and release requirement. New capabilities must not automatically mean a larger APK or heavier runtime.
+
+- Prefer Android/platform APIs and existing shared libraries over adding overlapping dependencies.
+- Before adding a dependency, check whether the feature can be implemented with code and libraries already present; justify any material size/runtime cost.
+- Do not bundle model weights, large datasets, development tools, test fixtures, or unnecessary sample assets in the production APK.
+- Keep optional or rarely used capabilities modular where practical; load large resources only when needed rather than at startup.
+- Enable and verify release code shrinking, resource shrinking, and optimization (R8/ProGuard) without breaking reflection, serialization, Compose, or provider integrations.
+- Inspect APK contents and size after meaningful dependency or asset changes; track size trends across builds and investigate unexpected growth.
+- Remove unused resources, duplicate assets, dead code, and unnecessary transitive dependencies.
+- Prefer efficient image/audio handling, bounded caches, and streaming over loading large payloads into memory.
+- Avoid unnecessary background services, polling, startup work, and persistent allocations; protect battery, RAM, and responsiveness as well as download size.
+- Consider ABI splits or Android App Bundle delivery for release distribution when supported and appropriate; do not sacrifice install reliability or create confusing user downloads merely to reduce one artifact.
+- Report debug APK size separately from optimized release size. Debug builds contain tooling/metadata and are not a fair measure of final user-facing size.
+- Add size checks or documented size baselines to CI when practical. A size increase is acceptable when the capability justifies it, but it must be measured and explained.
+
 ## Definition of done for every build
 
 - Version code, version name, changelog, and artifact names agree.
