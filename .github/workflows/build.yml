@@ -353,7 +353,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.140-Build186.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.141-Build187.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -363,8 +363,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v1.10.140-Build186-source-run-${{ github.run_number }}
-          path: NOUS-v1.10.140-Build186.zip
+          name: NOUS-v1.10.141-Build187-source-run-${{ github.run_number }}
+          path: NOUS-v1.10.141-Build187.zip
           if-no-files-found: warn
           retention-days: 30
 
@@ -384,7 +384,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build186-debug-APK-run-${{ github.run_number }}
+          name: NOUS-Build187-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
