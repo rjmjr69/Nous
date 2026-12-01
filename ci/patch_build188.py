@@ -11,7 +11,7 @@ def main(s):
  s=s[:a]+'''            if (selectedTab == "Chat") {
                 ChatTopBar(
                     title = currentChatTitle, hasMessages = messages.isNotEmpty(), isExpanded = chatFocusMode,
-                    onNewChat = { openChat(null) }, onHistory = { navigateToTab("History") },
+                    onNewChat = { if (busy) interruptThinking(); openChat(null) }, onHistory = { navigateToTab("History") },
                     onSettings = { showSettings = true },
                     onCopyChat = { copyText(messages.joinToString("\\n\\n") { (if (it.fromUser) "You: " else "NOUS: ") + it.text }) },
                     onExport = { exportTarget = currentChatTitle to messages.toList() },
@@ -39,7 +39,7 @@ def chat(s):
  a=s.index('            if (selectedTab == "Chat" && chatFocusMode) {'); b=s.index('            if (flashlightEnabled) {',a)
  block='''            if (selectedTab == "Chat") {
                 ChatTopBar(title=currentChatTitle, hasMessages=messages.isNotEmpty(), isExpanded=chatFocusMode,
-                    onNewChat={ openChat(null) }, onHistory={ navigateToTab("History") }, onSettings={ showSettings=true },
+                    onNewChat={ if(busy) interruptThinking(); openChat(null) }, onHistory={ navigateToTab("History") }, onSettings={ showSettings=true },
                     onCopyChat={ copyText(messages.joinToString("\\n\\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text }) },
                     onExport={ exportTarget=currentChatTitle to messages.toList() },
                     onToggleExpand={ chatFocusMode=!chatFocusMode; if(chatFocusMode){showPhoneShortcuts=false;showSystemShortcuts=false} })
