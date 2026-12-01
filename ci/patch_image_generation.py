@@ -120,6 +120,8 @@ def main(project: Path) -> None:
         "import org.json.JSONArray\n",
         "import org.json.JSONObject\n",
     ]: s=s.replace(imp,"")
+    if "import android.graphics.Bitmap\\n" not in s:
+        s=s.replace("import android.graphics.BitmapFactory\\n", "import android.graphics.Bitmap\\nimport android.graphics.BitmapFactory\\n", 1)
     s=s.replace(".trimEnd('.', '!')",".trimEnd('.', '!', '?')")
     service.write_text(s,encoding="utf-8")
 
