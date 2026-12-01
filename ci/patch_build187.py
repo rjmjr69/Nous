@@ -2,7 +2,7 @@ from pathlib import Path
 import sys
 root=Path(sys.argv[1])
 def edit(rel, fn):
- p=root/rel; s=p.read_text(); n=fn(s)
+ p=root/rel; s=p.read_text() if p.exists() else ""; n=fn(s)
  if n!=s: p.write_text(n); print("Updated",rel)
 edit("app/build.gradle.kts",lambda s:s.replace("versionCode = 186","versionCode = 187",1).replace('versionName = "1.10.140"','versionName = "1.10.141"',1))
 edit("app/src/main/java/com/aetherai/app/data/AiProvider.kt",lambda s:s.replace('''    val statusCode: Int? = null,
