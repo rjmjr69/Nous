@@ -116,6 +116,12 @@ jobs:
           set -euo pipefail
           python3 ci/patch_build183.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build 184 runtime routing diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build184.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Extract oversized settings composables
         shell: bash
         run: |
@@ -329,7 +335,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.137-Build183.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.138-Build184.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -339,8 +345,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v1.10.137-Build183-source-run-${{ github.run_number }}
-          path: NOUS-v1.10.137-Build183.zip
+          name: NOUS-v1.10.138-Build184-source-run-${{ github.run_number }}
+          path: NOUS-v1.10.138-Build184.zip
           if-no-files-found: warn
           retention-days: 30
 
@@ -360,7 +366,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build183-debug-APK-run-${{ github.run_number }}
+          name: NOUS-Build184-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
