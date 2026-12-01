@@ -134,6 +134,12 @@ jobs:
           set -euo pipefail
           python3 ci/patch_build186.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build187 Gemini quota intelligence and diagnostics copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build187.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Extract oversized settings composables
         shell: bash
         run: |
