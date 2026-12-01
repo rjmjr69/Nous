@@ -104,10 +104,10 @@ def main(project: Path) -> None:
             val bytes = response.body?.bytes()?.takeIf { it.isNotEmpty() }
                 ?: throw IllegalStateException("Pollinations returned an empty image response.")
             val attachment = bytesToAttachment(bytes, "Pollinations Flux: ${parsed.subject.take(36)}")
-            return@withContext GeneratedImageOutcome(
+            GeneratedImageOutcome(
                 attachment = attachment,
                 engineLabel = "Pollinations Flux",
-                caption = "Generated with Pollinations Flux for \"${parsed.subject}\" ($metaSuffix · seed $seed)",
+                caption = "Generated with Pollinations Flux for ${parsed.subject} ($metaSuffix · seed $seed)",
                 resolvedPrompt = parsed.subject
             )
         }
