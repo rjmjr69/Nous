@@ -171,10 +171,10 @@ def main(s):
     onCopyDiagnostics: () -> Unit = {},
     onSpeak: () -> Unit = {},''',1)
  old4='''                    if (message.routeExecutionTrace.isNotBlank()) {
-                        Text("Actual attempts:\n${message.routeExecutionTrace}", color = if (message.didFailOver) Color(0xFFFFC078) else Muted, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 5)
+                        Text("Actual attempts:\\n${message.routeExecutionTrace}", color = if (message.didFailOver) Color(0xFFFFC078) else Muted, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 5)
                     }'''
  new4='''                    if (message.routeExecutionTrace.isNotBlank()) {
-                        Text("Actual attempts:\n${message.routeExecutionTrace}", color = if (message.didFailOver) Color(0xFFFFC078) else Muted, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 7)
+                        Text("Actual attempts:\\n${message.routeExecutionTrace}", color = if (message.didFailOver) Color(0xFFFFC078) else Muted, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 7)
                         Text("Copy diagnostics",color=Cyan,fontSize=11.sp,fontWeight=FontWeight.SemiBold,
                             modifier=Modifier.clickable{onCopyDiagnostics()}.padding(top=3.dp))
                     }'''
