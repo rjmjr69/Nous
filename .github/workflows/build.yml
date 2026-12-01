@@ -170,6 +170,12 @@ jobs:
           python3 -m py_compile "$GITHUB_WORKSPACE/scripts/repair_unit_tests.py"
           python3 "$GITHUB_WORKSPACE/scripts/repair_unit_tests.py"
 
+      - name: Apply Build192 OpenRouter live pricing and routing safeguards
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build192.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
