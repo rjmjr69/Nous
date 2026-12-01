@@ -4,6 +4,17 @@ Notable project changes are recorded here. Entries describe source changes known
 
 ## Unreleased
 
+## 1.10.136 — Build 182
+
+- Hardened provider routing so paid routes remain blocked unless **Allow Paid Fallback** is explicitly enabled, even if **Free-Tier Only** is switched off.
+- Added credential-aware failover to avoid retrying alternate models after a provider rejects its API key.
+- Classified Gemini quota exhaustion, unavailable models, and transient network failures for safe fallback.
+- Corrected streaming requests to use the selected routing mode's computed route order and options.
+- Added regression coverage for paid authorization, missing credentials, Gemini error classification, and fallback.
+- Corrected CI source packaging and produced the patched Build 182 source archive.
+- **Validation:** GitHub Actions run 268 succeeded; 21 test suites, 80 tests, 0 failures, 0 errors, 0 skipped. Debug APK generated. Physical-device validation remains pending.
+
+
 - Repository documentation and contribution guidance.
 - GitHub issue and pull-request templates.
 - Clearer CI/build-status and release-signing guidance.
