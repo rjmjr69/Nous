@@ -85,7 +85,7 @@ The model may request an action; it does not grant itself permission. The Androi
 - Smart preserves the selected primary provider and ranks eligible fallbacks.
 - Pollinations image generation remains distinct from text routing and must return actual image output.
 
-## Build184 scope — routing evidence and diagnostics (in progress)
+## Build184 scope — routing evidence and diagnostics (built; routing acceptance still pending)
 
 - Expose app-generated selected routing mode, eligible route count, and planned provider/model order with each response.
 - Show the actual provider ID and model ID returned by the router execution event; never rely on the model's self-identification.
@@ -96,6 +96,17 @@ The model may request an action; it does not grant itself permission. The Androi
 - Test paid-route exclusion at both planning and execution, quota fallback, credential failures, and missing handlers.
 - Preserve all established app behavior and settings while applying the fix.
 - Do not declare routing fixed or ask for another device retest until diagnostics and automated acceptance tests are present and passing.
+
+## Build185 scope — adaptive interface intelligence (in progress)
+
+- Learn aggregate interaction counts on-device for message sending, voice, tool-panel use, attachments, and image generation; do not upload raw interaction histories or message content.
+- Reorder welcome-screen quick actions according to repeated use, preserving the available actions and their behavior.
+- Surface an adaptive-interface insight only after sufficient evidence.
+- Provide the model with aggregate, non-sensitive usage context so it can identify and recommend relevant layout improvements.
+- Keep source-code modification behind a validated update pipeline; the model cannot self-authorize app updates or claim changes that have not been applied and tested.
+- Keep the “How can I help?” welcome state tied to the actual empty message list, not draft text or keyboard focus.
+- Add deterministic tests for adaptive action ranking and preserve the no-new-dependency size policy.
+- Longer-term adaptive UI work: AI-authored layout proposals, preview/diff, approval or explicit auto-apply policy, rollback, accessibility checks, device-size checks, and regression tests before publishing updates.
 
 ## Build183 scope / delivered foundation
 
@@ -148,7 +159,8 @@ Keeping NOUS as small and efficient as practical is a standing product and relea
 ## Current status and next work
 
 - Build182 / 1.10.136 and Build183 / 1.10.137 were user-tested; routing modes returned the same provider/model. Routing is a confirmed unresolved defect.
-- Build184 / 1.10.138 diagnostics changes have been committed to the `chatgpt-write-access-test` branch and wired into CI. The workflow is queued/running; no Build184 APK or successful test result is claimed yet.
-- Build184 must be audited against this checklist before delivery. In particular, verify that diagnostics are attached at the router execution layer, distinguish planned route order from routes actually attempted, and prove Fastest/Reasoning/Free Only behavior with multi-provider execution tests.
+- Build184 / 1.10.138 was built successfully in GitHub Actions (run #279). Debug APK SHA-256: `9a518d3921e4ef2d4882a5addaf623e4c42f2090c1fb543f592e3b5f3a0a7e8d`; size 45,668,426 bytes. Build and unit tests succeeded. The UI currently labels the route plan, not the actual attempted route sequence; this wording is corrected in Build185. Router mode acceptance across multiple providers is still pending.
+- Build184 was successfully built; continue auditing its router execution diagnostics. In particular, distinguish planned route order from routes actually attempted, and prove Fastest/Reasoning/Free Only behavior with multi-provider execution tests.
+- Build185 is now wired into CI with the adaptive interface learner and quick-action ordering foundation; do not deliver until the corrected patch compiles and all tests pass.
 - After routing acceptance is complete, continue the agent roadmap: connect model tool-calling to trusted app-owned dispatch, task planning/progress/recovery, then Google OAuth/Gmail as the first major connector.
 - The PDF edition of this blueprint is a separate deliverable and remains pending.
