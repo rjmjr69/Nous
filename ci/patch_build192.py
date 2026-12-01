@@ -197,6 +197,16 @@ p("app/src/test/java/com/aetherai/app/NousSecurityHardeningTest.kt",'''        a
         assertEquals(ModelBillingTier.UNKNOWN,NousSecurityHardening.classifyModelBillingTier("openrouter","unlisted/model:free"))
         OpenRouterModelCatalog.replace(emptyList())
 ''',"test live pricing classifier")
+p("app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt",'''            code in listOf(500, 502, 503, 504) || "overloaded" in lower || "unavailable" in lower ->
+                ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE
+''','''            code in listOf(404, 500, 502, 503, 504) || "overloaded" in lower || "unavailable" in lower || "no endpoints" in lower ->
+                ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE
+''',"fail over on missing model or unavailable endpoint")
+p("app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt",'''            code == 429 || "quota" in lower || "rate limit" in lower || "insufficient_quota" in lower ->
+                ProviderFailureKind.QUOTA_OR_RATE_LIMIT
+''','''            code in listOf(402, 429) || "quota" in lower || "rate limit" in lower || "insufficient_quota" in lower ->
+                ProviderFailureKind.QUOTA_OR_RATE_LIMIT
+''',"fail over on OpenRouter payment or quota gate")
 p("app/src/main/java/com/aetherai/app/data/ProviderAccountLinker.kt",'''                "2. If creating manually, click 'Create Key', name it 'NOUS', and leave the credit limit blank for free models.",
 ''','''                "2. If creating manually, click 'Create Key', name it 'NOUS', and set a strict hard spending limit (prefer a zero-dollar limit if supported); never leave the key unlimited.",
 ''',"recommend a hard OpenRouter key limit")
