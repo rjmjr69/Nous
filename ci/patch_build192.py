@@ -198,7 +198,7 @@ p("app/src/test/java/com/aetherai/app/NousSecurityHardeningTest.kt",'''        a
         OpenRouterModelCatalog.replace(emptyList())
 ''',"test live pricing classifier")
 p("app/src/main/java/com/aetherai/app/data/ProviderAccountLinker.kt",'''                "2. If creating manually, click 'Create Key', name it 'NOUS', and leave the credit limit blank for free models.",
-''','''                "2. If creating manually, click 'Create Key', name it 'NOUS', and set a strict hard spending limit (prefer $0 if supported); never leave the key unlimited.",
+''','''                "2. If creating manually, click 'Create Key', name it 'NOUS', and set a strict hard spending limit (prefer a zero-dollar limit if supported); never leave the key unlimited.",
 ''',"recommend a hard OpenRouter key limit")
 p("app/src/main/java/com/aetherai/app/MainActivity.kt",'''            try {
                 val routes = buildList {
