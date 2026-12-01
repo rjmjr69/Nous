@@ -91,7 +91,7 @@ p(m,'''                    scope.launch {
                         val ids = prov.fetchAvailableModelIds(currentKey)
                         if (ids.isNotEmpty()) {
                             fetchedLiveModels = ids
-                            android.widget.Toast.makeText(context, "Loaded \${ids.size} models", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, "Loaded ${ids.size} models", android.widget.Toast.LENGTH_SHORT).show()
                         } else {
                             android.widget.Toast.makeText(context, "No additional models returned", android.widget.Toast.LENGTH_SHORT).show()
                         }
