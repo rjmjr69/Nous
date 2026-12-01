@@ -208,7 +208,7 @@ if "freeOnlyModeBlocksPaidRouteEvenWhenPaidAuthorizationWasPreviouslyGranted" no
 gradle_path = root / "app/build.gradle.kts"
 gradle = gradle_path.read_text(encoding="utf-8")
 gradle, code_count = re.subn(r"versionCode\s*=\s*\d+", "versionCode = 183", gradle, count=1)
-gradle, name_count = re.subn(r'versionName\s*=\s*"[^"]+", 'versionName = "1.10.137"', gradle, count=1)
+gradle, name_count = re.subn(r'versionName\s*=\s*"[^"]+"', 'versionName = "1.10.137"', gradle, count=1)
 if code_count != 1 or name_count != 1:
     raise SystemExit("Could not safely set Build183 version metadata.")
 gradle_path.write_text(gradle, encoding="utf-8")
