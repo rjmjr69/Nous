@@ -4,7 +4,7 @@
 
 NOUS is the Android application formerly developed under the Aether AI name. This repository currently distributes the Android Studio project as a versioned ZIP archive and uses GitHub Actions to validate the archive, run unit tests, and assemble a debug APK.
 
-> **Development status:** Build 178 (version 1.10.132) is the current source archive. The latest inspected CI run (run 252) reached Kotlin compilation but failed with `org.jetbrains.org.objectweb.asm.MethodTooLargeException` for the generated `NousApp` lambda in `MainActivity.kt`. No debug APK was produced by that run. The current build blocker is recorded here so it is not mistaken for a successful build. Check [Actions runs](../../actions/workflows/build.yml) for subsequent results.
+> **Development status:** Build 182 (version 1.10.136, versionCode 182) completed successfully in [GitHub Actions run 268](../../actions/runs/46574327076). The debug APK was produced, and all 80 unit tests across 21 test suites passed with zero failures, errors, or skips. The Build 182 source archive is available from the run's artifacts. The repository-root ZIP remains the older Build 178 baseline; CI applies the maintained patch scripts to produce the current build.
 
 ## Current project
 
@@ -12,9 +12,9 @@ NOUS is the Android application formerly developed under the Aether AI name. Thi
 |---|---|
 | App name | NOUS |
 | Android application ID | `com.aetherai.app` |
-| Current source archive | `NOUS-v1.10.132-Build178.zip` |
-| Version name | `1.10.132` |
-| Build number | `178` |
+| Repository source baseline | `NOUS-v1.10.132-Build178.zip` (Build 178) |
+| Latest verified version name | `1.10.136` |
+| Latest verified build number | `182` |
 | Primary AI provider | Google Gemini |
 | Preferred model | Gemini Flash |
 | Default provider policy | Free-only; paid providers require explicit user authorization |
@@ -52,10 +52,10 @@ The **NOUS Android CI** workflow is at [`.github/workflows/build.yml`](.github/w
 4. Optionally enter the exact root-level ZIP filename in `archive_file`. Leave it blank when there is exactly one root-level `NOUS-*.zip`.
 5. Start the workflow and inspect the run.
 
-The workflow validates the ZIP, extracts the `AetherAI` project, sets up Java 17 and Gradle, applies the documented Kotlin Compose plugin compatibility adjustment in the runner workspace, then runs:
+The workflow validates the ZIP, extracts the `AetherAI` project, applies the source maintenance patches, sets up Java 21 and Gradle 9.3.1, applies the Kotlin Compose plugin compatibility adjustment in the runner workspace, then runs:
 
 ```bash
-gradle testDebugUnitTest assembleDebug --no-daemon --console=plain --stacktrace
+gradle assembleDebug --no-daemon --console=plain --stacktrace\ngradle testDebugUnitTest --no-daemon --console=plain --stacktrace
 ```
 
 On success, the debug APK is uploaded as a workflow artifact. Diagnostics and test reports are uploaded even when the build fails. Open the run's **Artifacts** section to retrieve them.
@@ -64,7 +64,7 @@ On success, the debug APK is uploaded as a workflow artifact. Diagnostics and te
 
 ## Local development requirements
 
-Use a current Android Studio installation compatible with the project's Gradle and Android Gradle Plugin versions, JDK 17, and the Android SDK level configured by the project. The workflow's exact Gradle/plugin setup is defined in the CI file; check the project files inside the source archive before changing toolchain versions.
+Use a current Android Studio installation compatible with the project's Gradle and Android Gradle Plugin versions, JDK 21, and the Android SDK level configured by the project. The workflow's exact Gradle/plugin setup is defined in the CI file; check the project files inside the source archive before changing toolchain versions.
 
 ## Development and contribution workflow
 
