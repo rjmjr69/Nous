@@ -75,6 +75,28 @@ for old,new,label in [
                 com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.ATTACHMENT_ADDED)
             }.onFailure { error = it.message ?: "Could not load the selected files." }''',"documents")]:
  once(old,new,label)
+once('''    onOpenVoice: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {''',
+'''    onOpenVoice: () -> Unit = {},
+    onOpenAttachments: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {''',"welcome voice signature")
+once('''                    runCatching { voiceLauncher.launch(intent) }.onFailure { error = "Speech recognition is unavailable on this device." }
+                },
+                modifier = Modifier.weight(1f)''',
+'''                    runCatching { voiceLauncher.launch(intent) }.onFailure { error = "Speech recognition is unavailable on this device." }
+                },
+                onOpenAttachments = { docPicker.launch(arrayOf("text/*", "application/pdf", "application/json")) },
+                modifier = Modifier.weight(1f)''',"welcome attachment callback")
+once('''                        if (action == "__TOOLS__") onOpenTools()
+                        else onPrompt(action)''',
+'''                        when (action) {
+                            "__TOOLS__" -> onOpenTools()
+                            "__VOICE__" -> onOpenVoice()
+                            "__ATTACHMENTS__" -> onOpenAttachments()
+                            else -> onPrompt(action)
+                        }''',"quick action dispatch")
 # Welcome is already shown iff the actual message list is empty.
 once('''    Column(
         modifier = modifier
