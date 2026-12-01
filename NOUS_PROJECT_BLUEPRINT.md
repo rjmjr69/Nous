@@ -118,4 +118,4 @@ The model may request an action; it does not grant itself permission. The Androi
 
 ## Current status
 
-Build182 / 1.10.136 was user-tested. The user reported that routing modes returned identical answers. Source inspection found that the optimizer retained the selected primary provider at the front even in specialized modes. Build183 is correcting that behavior and adding the first tool-registry foundation. The PDF edition of this blueprint is a separate deliverable and remains pending.
+Build182 / 1.10.136 was user-tested. The user reported that routing modes returned identical answers. Source inspection found that the optimizer retained the selected primary provider at the front even in specialized modes. Build183 / 1.10.137 has now built successfully in GitHub Actions, with 22 test suites, 87 tests, zero failures, zero errors, and zero skipped tests. It includes mode-aware routing, a hard Free Only gate, provider failure telemetry, and the first app-owned tool-registry foundation. Device testing remains the next acceptance step. The PDF edition of this blueprint is a separate deliverable and remains pending.
