@@ -210,6 +210,9 @@ p("app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt",'''     
 p("app/src/main/java/com/aetherai/app/data/ProviderAccountLinker.kt",'''                "2. If creating manually, click 'Create Key', name it 'NOUS', and leave the credit limit blank for free models.",
 ''','''                "2. If creating manually, click 'Create Key', name it 'NOUS', and set a strict hard spending limit (prefer a zero-dollar limit if supported); never leave the key unlimited.",
 ''',"recommend a hard OpenRouter key limit")
+p("app/src/main/java/com/aetherai/app/data/ProviderAccountLinker.kt",'''                "3. Copy the key starting with 'sk-or-v1-' and paste it below, then select 'openrouter/free'."
+''','''                "3. Copy the key starting with 'sk-or-v1-' and paste it below. Refresh the live catalog and choose a model marked 'Free · price verified'."
+''',"guide user to choose a price-verified free model")
 p("app/src/main/java/com/aetherai/app/MainActivity.kt",'''            try {
                 val routes = buildList {
 ''','''            try {
