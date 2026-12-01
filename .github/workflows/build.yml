@@ -18,6 +18,7 @@ on:
 permissions:
   contents: read
   actions: read
+  statuses: write
 
 concurrency:
   group: nous-android-${{ github.ref }}
@@ -427,3 +428,21 @@ jobs:
               echo "Download the diagnostics artifact. It includes complete Kotlin source files, plugin environment, dependency details, and build logs when generated."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish NOUS Android CI commit status
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          BUILD_EXIT_CODE: ${{ steps.build.outputs.exit_code }}
+        with:
+          script: |
+            const state = process.env.BUILD_EXIT_CODE === '0' ? 'success' : 'failure';
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.sha,
+              state,
+              context: 'NOUS Android CI',
+              description: state === 'success' ? 'APK build and unit tests passed' : 'APK build or unit tests failed',
+              target_url: context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId
+            });
