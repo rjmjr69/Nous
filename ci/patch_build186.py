@@ -129,9 +129,18 @@ rep(p,'''.fillMaxWidth()
                             do {
                                 val event = awaitPointerEvent()
                                 if (event.changes.count { it.pressed } >= 2) {
-                                    val zoom = event.calculateZoom()
-                                    if (zoom.isFinite() && zoom != 1f) chatTextScale = (chatTextScale * zoom).coerceIn(0.8f, 2.4f)
-                                    event.changes.forEach { it.consume() }
+                                    val pointers = event.changes.filter { it.pressed }.take(2)
+                                    if (pointers.size == 2) {
+                                        val oldX = pointers[0].previousPosition.x - pointers[1].previousPosition.x
+                                        val oldY = pointers[0].previousPosition.y - pointers[1].previousPosition.y
+                                        val newX = pointers[0].position.x - pointers[1].position.x
+                                        val newY = pointers[0].position.y - pointers[1].position.y
+                                        val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
+                                        val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
+                                        val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
+                                        if (zoom.isFinite() && zoom != 1f) chatTextScale = (chatTextScale * zoom).coerceIn(0.8f, 2.4f)
+                                        event.changes.forEach { it.consume() }
+                                    }
                                 }
                             } while (event.changes.any { it.pressed })
                         }
