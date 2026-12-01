@@ -198,8 +198,8 @@ def composer(s):
 change("app/src/main/java/com/aetherai/app/MainActivity.kt",composer)
 policy='''package com.aetherai.app.data
 object ChatScreenPolicy {
- fun shouldShowWelcome(messageCount:Int):Boolean = messageCount<=0
- fun shouldShowConversation(messageCount:Int):Boolean = messageCount>0
+ fun shouldShowWelcome(messageCount:Int,isBusy:Boolean=false):Boolean = messageCount<=0 && !isBusy
+ fun shouldShowConversation(messageCount:Int,isBusy:Boolean=false):Boolean = messageCount>0 || isBusy
 }
 '''
 change("app/src/main/java/com/aetherai/app/data/ChatScreenPolicy.kt",lambda s:policy)
@@ -208,12 +208,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 class ChatScreenPolicyTest {
- @Test fun welcomeOnlyAppearsForEmptyConversation(){assertTrue(ChatScreenPolicy.shouldShowWelcome(0));assertFalse(ChatScreenPolicy.shouldShowWelcome(1));assertFalse(ChatScreenPolicy.shouldShowWelcome(20))}
- @Test fun messagesUseConversationSurface(){assertFalse(ChatScreenPolicy.shouldShowConversation(0));assertTrue(ChatScreenPolicy.shouldShowConversation(1));assertTrue(ChatScreenPolicy.shouldShowConversation(20))}
+ @Test fun welcomeOnlyAppearsForEmptyConversation(){assertTrue(ChatScreenPolicy.shouldShowWelcome(0));assertFalse(ChatScreenPolicy.shouldShowWelcome(0,true));assertFalse(ChatScreenPolicy.shouldShowWelcome(1));assertFalse(ChatScreenPolicy.shouldShowWelcome(20))}
+ @Test fun messagesUseConversationSurface(){assertFalse(ChatScreenPolicy.shouldShowConversation(0));assertTrue(ChatScreenPolicy.shouldShowConversation(0,true));assertTrue(ChatScreenPolicy.shouldShowConversation(1));assertTrue(ChatScreenPolicy.shouldShowConversation(20))}
 }
 '''
 change("app/src/test/java/com/aetherai/app/data/ChatScreenPolicyTest.kt",lambda s:test)
-change("app/src/main/java/com/aetherai/app/MainActivity.kt",lambda s:s.replace('if (messages.isEmpty()) {\n            WelcomeScreen(','if (com.aetherai.app.data.ChatScreenPolicy.shouldShowWelcome(messages.size)) {\n            WelcomeScreen(',1))
+change("app/src/main/java/com/aetherai/app/MainActivity.kt",lambda s:s.replace('if (messages.isEmpty()) {\n            WelcomeScreen(','if (com.aetherai.app.data.ChatScreenPolicy.shouldShowWelcome(messages.size,busy)) {\n            WelcomeScreen(',1))
 changelog='''# Build188 / NOUS 1.10.142
 
 ## Main chat experience redesign
