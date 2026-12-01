@@ -199,6 +199,10 @@ def main(s):
                     onToggleExpand={''',1)
  s=re.sub(r'(onCopyChat=\{copyText\(messages\.joinToString\("\\n\\n"\) \{ \(if\(it\.fromUser\) "You: " else "NOUS: "\)\+it\.text \}\)\})\)',r'\1, onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); ownerUnlocked=false })',s,count=1)
  s=s.replace(r'onCopyChat={copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text })})',r'onCopyChat={copyText(messages.joinToString("\n\n") { (if(it.fromUser) "You: " else "NOUS: ")+it.text })}, onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); ownerUnlocked=false })',1)
+ s=s.replace('''                    onExport={ exportTarget=currentChatTitle to messages.toList() },
+                    onToggleExpand={''','''                    onExport={ exportTarget=currentChatTitle to messages.toList() },
+                    onLock={ com.aetherai.app.data.OwnerAccessController.clearSession(context); ownerUnlocked=false },
+                    onToggleExpand={''',1)
  ending='''    }
 
 }
