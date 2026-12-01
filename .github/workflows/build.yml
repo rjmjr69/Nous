@@ -98,6 +98,12 @@ jobs:
           set -euo pipefail
           python3 ci/patch_image_generation.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Repair chat tips for touchscreens (Build 181)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_persistent_tips.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Extract oversized settings composables
         shell: bash
         run: |
@@ -311,7 +317,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.134-Build180.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.135-Build181.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -321,7 +327,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v1.10.134-Build180-source-run-${{ github.run_number }}
+          name: NOUS-v1.10.135-Build181-source-run-${{ github.run_number }}
           path: NOUS-v1.10.134-Build180.zip
           if-no-files-found: warn
           retention-days: 30
@@ -342,7 +348,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nous-debug-apk-run-${{ github.run_number }}
+          name: NOUS-Build181-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
