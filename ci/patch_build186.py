@@ -2,192 +2,215 @@
 from pathlib import Path
 import re,sys
 root=Path(sys.argv[1]); app=root/'app/src/main/java/com/aetherai/app'
-engine=r'''package com.aetherai.app.data
-import android.content.Context
-/** Private, on-device aggregate usage learning for adaptive UI. */
-object AdaptiveInterfaceIntelligence {
- const val MESSAGE_SENT="message_sent"; const val VOICE_USED="voice_used"
- const val TOOLS_OPENED="tools_opened"; const val ATTACHMENT_ADDED="attachment_added"; const val IMAGE_GENERATED="image_generated"
- private const val PREFS="nous_adaptive_interface"; private const val TOTAL="total_events"
- data class Snapshot(val totalEvents:Int,val messages:Int,val voice:Int,val tools:Int,val attachments:Int,val images:Int)
- fun record(c:Context,a:String) {
-  if(a !in setOf(MESSAGE_SENT,VOICE_USED,TOOLS_OPENED,ATTACHMENT_ADDED,IMAGE_GENERATED)) return
-  val p=c.applicationContext.getSharedPreferences(PREFS,Context.MODE_PRIVATE)
-  p.edit().putInt(a,(p.getInt(a,0)+1).coerceAtMost(10000)).putInt(TOTAL,(p.getInt(TOTAL,0)+1).coerceAtMost(50000)).apply()
- }
- fun snapshot(c:Context):Snapshot {val p=c.applicationContext.getSharedPreferences(PREFS,Context.MODE_PRIVATE)
-  return Snapshot(p.getInt(TOTAL,0),p.getInt(MESSAGE_SENT,0),p.getInt(VOICE_USED,0),p.getInt(TOOLS_OPENED,0),p.getInt(ATTACHMENT_ADDED,0),p.getInt(IMAGE_GENERATED,0))}
- fun quickActionScore(id:String,s:Snapshot):Int=when(id){"voice"->s.voice*4;"tools"->s.tools*3;"attachments"->s.attachments*3;"image"->s.images*4;else->0}
- fun orderedQuickActions(c:Context,ids:List<String>):List<String>{val s=snapshot(c);return ids.withIndex().sortedWith(compareByDescending<IndexedValue<String>>{quickActionScore(it.value,s)}.thenBy{it.index}).map{it.value}}
- fun buildContextBlock(c:Context):String? {val s=snapshot(c);if(s.totalEvents<5)return null
-  val usage=listOf("voice: "+s.voice,"phone tools: "+s.tools,"attachments: "+s.attachments,"image generation: "+s.images).joinToString(", ")
-  return "ADAPTIVE INTERFACE LEARNING (local aggregate counts only): Observed actions: "+usage+"; messages sent: "+s.messages+". When relevant, identify concrete UI improvements that make frequently used capabilities easier to reach. You may recommend changes; never claim the interface or source code changed unless the app confirms it. Runtime adaptations must use app-approved profiles. Source changes require the validated update pipeline."
- }
- fun recommendation(c:Context):String? {val s=snapshot(c);if(s.totalEvents<8)return null
-  return when {s.voice>=3&&s.voice>=s.tools&&s.voice>=s.attachments->"Voice is frequently used; NOUS has moved it higher in quick actions."
-   s.tools>=3&&s.tools>=s.attachments->"Phone Tools are frequently used; NOUS has moved them higher in quick actions."
-   s.attachments>=3->"Attachments are frequently used; NOUS has prioritized attachment actions."
-   s.images>=2->"Image generation is frequently used; NOUS has prioritized it in quick actions."
-   else->null}
- }
- fun clearLearning(c:Context){c.applicationContext.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().clear().apply()}
-}
-'''
-(app/'data/AdaptiveInterfaceIntelligence.kt').write_text(engine)
-p=app/'MainActivity.kt';s=p.read_text()
-a='''                    if (memoryEnabled) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null
-                ).joinToString("\\n\\n")'''
-if s.count(a)!=1: raise SystemExit("base prompt anchor")
-s=s.replace(a,'''                    if (memoryEnabled) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,
-                    com.aetherai.app.data.AdaptiveInterfaceIntelligence.buildContextBlock(context)
-                ).joinToString("\\n\\n")''',1)
-a='                            if (memoryEnabled) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,'
-if s.count(a)!=3: raise SystemExit("mode prompt anchors")
-s=s.replace(a,a+'\n                            com.aetherai.app.data.AdaptiveInterfaceIntelligence.buildContextBlock(context),')
-def once(old,new,label):
- global s
- if s.count(old)!=1: raise SystemExit(label+" anchor mismatch: "+str(s.count(old)))
- s=s.replace(old,new,1)
-once('        messages.add(ChatMessage(text = userText, fromUser = true, images = outgoingImages))',
-'        com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.MESSAGE_SENT)\n        messages.add(ChatMessage(text = userText, fromUser = true, images = outgoingImages))',"message")
-once('        if (imagePrompt != null) {','        if (imagePrompt != null) {\n            com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.IMAGE_GENERATED)',"image")
-once('''                onOpenTools = { showSystemShortcuts = false; showPhoneShortcuts = !showPhoneShortcuts },''',
-'''                onOpenTools = {
-                    com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.TOOLS_OPENED)
-                    showSystemShortcuts = false; showPhoneShortcuts = !showPhoneShortcuts
-                },''',"tools")
-once('''                onOpenVoice = {
-                    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {''',
-'''                onOpenVoice = {
-                    com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.VOICE_USED)
-                    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {''',"voice")
-for old,new,label in [
-('''                pendingImages = pendingImages + added
-            }.onFailure { error = it.message ?: "Could not load selected images." }''','''                pendingImages = pendingImages + added
-                com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.ATTACHMENT_ADDED)
-            }.onFailure { error = it.message ?: "Could not load selected images." }''',"picker"),
-('''                pendingImages = pendingImages + image
-            }.onFailure { error = it.message ?: "Could not process camera image." }''','''                pendingImages = pendingImages + image
-                com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.ATTACHMENT_ADDED)
-            }.onFailure { error = it.message ?: "Could not process camera image." }''',"camera"),
-('''                pendingImages = pendingImages + added
-            }.onFailure { error = it.message ?: "Could not load the selected files." }''','''                pendingImages = pendingImages + added
-                com.aetherai.app.data.AdaptiveInterfaceIntelligence.record(context, com.aetherai.app.data.AdaptiveInterfaceIntelligence.ATTACHMENT_ADDED)
-            }.onFailure { error = it.message ?: "Could not load the selected files." }''',"documents")]:
- once(old,new,label)
-once('''    onOpenVoice: () -> Unit = {},
-    modifier: Modifier = Modifier
-) {''',
-'''    onOpenVoice: () -> Unit = {},
-    onOpenAttachments: () -> Unit = {},
-    modifier: Modifier = Modifier
-) {''',"welcome voice signature")
-once('''                    runCatching { voiceLauncher.launch(intent) }.onFailure { error = "Speech recognition is unavailable on this device." }
-                },
-                modifier = Modifier.weight(1f)''',
-'''                    runCatching { voiceLauncher.launch(intent) }.onFailure { error = "Speech recognition is unavailable on this device." }
-                },
-                onOpenAttachments = { docPicker.launch(arrayOf("text/*", "application/pdf", "application/json")) },
-                modifier = Modifier.weight(1f)''',"welcome attachment callback")
-once('''                        if (action == "__TOOLS__") onOpenTools()
-                        else onPrompt(action)''',
-'''                        when (action) {
-                            "__TOOLS__" -> onOpenTools()
-                            "__VOICE__" -> onOpenVoice()
-                            "__ATTACHMENTS__" -> onOpenAttachments()
-                            else -> onPrompt(action)
-                        }''',"quick action dispatch")
-# Welcome is already shown iff the actual message list is empty.
-once('''    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
-    ) {
-        Spacer(Modifier.height(4.dp))''',
-'''    val context = LocalContext.current
-    val adaptiveUsage = com.aetherai.app.data.AdaptiveInterfaceIntelligence.snapshot(context)
-    val adaptiveRecommendation = remember(adaptiveUsage) { com.aetherai.app.data.AdaptiveInterfaceIntelligence.recommendation(context) }
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
-    ) {
-        Spacer(Modifier.height(4.dp))''',"welcome")
-s=s.replace('"What can I help you find?"','"How can I help?"',1)
-once('''            fontSize = 26.sp,
-            lineHeight = 32.sp,
-            fontWeight = FontWeight.Bold
-        )
+def rep(path,old,new,label):
+ s=path.read_text(); n=s.count(old)
+ if n!=1: raise SystemExit(f'{label}: expected 1 anchor, found {n}')
+ path.write_text(s.replace(old,new,1))
+p=app/'data/AiProvider.kt'
+rep(p,'    val eligibleRouteCount: Int = 0\n)\n\n/** Structured failure reason','''    val eligibleRouteCount: Int = 0,
+    val routeExecutionTrace: String = "",
+    val fallbackReason: String = ""
+)
 
-
-        Row(''',
-'''            fontSize = 28.sp,
-            lineHeight = 34.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
-        if (adaptiveRecommendation != null) {
-            Surface(color = Panel, shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, Cyan.copy(alpha = 0.32f)), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Adaptive interface", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(adaptiveRecommendation, color = OnInk, fontSize = 12.sp, lineHeight = 17.sp)
-                    Text("Quick actions are prioritized from private, on-device usage counts.", color = Muted, fontSize = 10.sp)
-                }
+/** Structured failure reason''','event fields')
+p=app/'data/ChatMessage.kt'
+rep(p,'    val eligibleRouteCount: Int = 0\n)','''    val eligibleRouteCount: Int = 0,
+    val routeExecutionTrace: String = "",
+    val fallbackReason: String = ""
+)''','message fields')
+p=app/'data/OpenAiCompatibleProvider.kt'; s=p.read_text(); stream=s.index('    fun streamExecute(')
+old='''        var lastError: Throwable? = null
+        val providersWithRejectedCredentials = mutableSetOf<String>()
+        for ((index, route) in eligibleRoutes.withIndex()) {
+            if (route.providerId in providersWithRejectedCredentials) continue
+            val provider = providers[route.providerId] ?: continue
+            if ((hasImages && !provider.supportsImages) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {'''
+new='''        var lastError: Throwable? = null
+        val providersWithRejectedCredentials = mutableSetOf<String>()
+        val routeExecutionTrace = mutableListOf<String>()
+        for ((index, route) in eligibleRoutes.withIndex()) {
+            if (route.providerId in providersWithRejectedCredentials) {
+                routeExecutionTrace.add("${route.providerId}:${route.model} — skipped: credentials already rejected")
+                continue
             }
-        }
-        Row(''',"welcome title")
-once('''            listOf(
-                "Web Research" to "Search the web for the latest news and summarize key takeaways",
-                "Write & Edit" to "Help me write a clear, professional message",
-                "Generate Image" to "Generate an image of a futuristic cybernetic wolf under neon aurora lights",
-                "Code Help" to "Help me write or debug code",
-                "Phone Tools" to "__TOOLS__"
-            ).forEach { (label, action) ->''',
-'''            val quickActions = listOf(
-                Triple("research", "Web Research", "Search the web for the latest news and summarize key takeaways"),
-                Triple("writing", "Write & Edit", "Help me write a clear, professional message"),
-                Triple("image", "Generate Image", "Generate an image of a futuristic cybernetic wolf under neon aurora lights"),
-                Triple("code", "Code Help", "Help me write or debug code"),
-                Triple("tools", "Phone Tools", "__TOOLS__"),
-                Triple("voice", "Voice", "__VOICE__"),
-                Triple("attachments", "Attach File", "__ATTACHMENTS__")
-            )
-            val order = com.aetherai.app.data.AdaptiveInterfaceIntelligence.orderedQuickActions(context, quickActions.map { it.first })
-            quickActions.sortedBy { order.indexOf(it.first) }.forEach { (_, label, action) ->''',"quick actions")
-dollar=chr(36)
-s=s.replace('Tried in order: '+dollar+'{message.plannedRouteOrder}','Planned route order: '+dollar+'{message.plannedRouteOrder}',1)
-p.write_text(s)
-test=root/'app/src/test/java/com/aetherai/app/AdaptiveInterfaceIntelligenceTest.kt';test.parent.mkdir(parents=True,exist_ok=True)
-test.write_text(r'''package com.aetherai.app
-import com.aetherai.app.data.AdaptiveInterfaceIntelligence
-import org.junit.Assert.assertEquals
-import org.junit.Test
-class AdaptiveInterfaceIntelligenceTest {
- @Test fun frequentVoiceUsageGetsHigherPriority(){val u=AdaptiveInterfaceIntelligence.Snapshot(20,12,6,1,0,0);assertEquals(24,AdaptiveInterfaceIntelligence.quickActionScore("voice",u));assertEquals(0,AdaptiveInterfaceIntelligence.quickActionScore("research",u))}
- @Test fun frequentImageUsageGetsHigherPriority(){val u=AdaptiveInterfaceIntelligence.Snapshot(10,6,0,0,0,3);assertEquals(12,AdaptiveInterfaceIntelligence.quickActionScore("image",u));assertEquals(0,AdaptiveInterfaceIntelligence.quickActionScore("code",u))}
- @Test fun unknownActionHasNoPriority(){val u=AdaptiveInterfaceIntelligence.Snapshot(10,8,2,2,1,1);assertEquals(0,AdaptiveInterfaceIntelligence.quickActionScore("unknown",u))}
-}
-''')
-g=root/'app/build.gradle.kts';t=g.read_text()
-t,n1=re.subn(r'versionCode\s*=\s*184','versionCode = 185',t,count=1)
-t,n2=re.subn(r'versionName\s*=\s*"1\.10\.138"','versionName = "1.10.139"',t,count=1)
-if n1!=1 or n2!=1: raise SystemExit("version anchors")
-g.write_text(t)
-(root/'BUILD185_CHANGELOG.md').write_text("""# NOUS Build 185 — Adaptive Interface Intelligence
+            val provider = providers[route.providerId]
+            if (provider == null) {
+                routeExecutionTrace.add("${route.providerId}:${route.model} — skipped: provider not registered")
+                continue
+            }
+            if ((hasImages && !provider.supportsImages) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {
+                routeExecutionTrace.add("${provider.displayName}:${route.model} — skipped: unsupported attachment capability")'''
+pos=s.index(old,stream); s=s[:pos]+s[pos:].replace(old,new,1)
+old='''                lastError = missingKey
+                providersWithRejectedCredentials.add(provider.id)
+                if (!options.automaticFallback || index == eligibleRoutes.lastIndex) throw missingKey
+                continue
+            }
+            val perCallOptions = options.copy('''
+new='''                lastError = missingKey
+                routeExecutionTrace.add("${provider.displayName}:${route.model} — skipped: missing or invalid API key")
+                providersWithRejectedCredentials.add(provider.id)
+                if (!options.automaticFallback || index == eligibleRoutes.lastIndex) throw missingKey
+                continue
+            }
+            val perCallOptions = options.copy('''
+pos=s.index(old,stream); s=s[:pos]+s[pos:].replace(old,new,1)
+old='''            val didFailOver = index > 0
+            var emittedAnyChunk = false
+            var latestText = ""
 
-- Adds private on-device usage learning for messages, voice, tools, attachments, and image generation.
-- Supplies only aggregate counts (never message contents or raw interaction history) to the assistant as context.
-- Automatically reprioritizes welcome-screen quick actions from repeated use.
-- Shows an adaptive interface insight after sufficient evidence.
-- Centers the empty-chat “How can I help?” headline; actual messages.isEmpty() remains the visibility condition.
-- Corrects Build184 diagnostic wording: planned route order is not actual attempt history.
-- Adds deterministic action-scoring unit tests; no new runtime dependencies.
-- Version 1.10.139 (versionCode 185).
+            try {'''
+new='''            var emittedAnyChunk = false
+            var latestText = ""
+            routeExecutionTrace.add("${provider.displayName}:${route.model} — request started")
+            val currentAttemptIndex = routeExecutionTrace.lastIndex
+            val actualFallback = routeExecutionTrace.dropLast(1).any { it.contains(" — failed:") || it.contains(" — skipped:") }
+            val fallbackReason = routeExecutionTrace.dropLast(1).filter { it.contains(" — failed:") || it.contains(" — skipped:") }.joinToString("; ")
+
+            try {'''
+pos=s.index(old,stream); s=s[:pos]+s[pos:].replace(old,new,1)
+old='''                if (latestText.isNotBlank()) {
+                    emit(
+                        StreamRouteEvent('''
+new='''                if (latestText.isNotBlank()) {
+                    routeExecutionTrace[currentAttemptIndex] = "${provider.displayName}:${route.model} — succeeded"
+                    emit(
+                        StreamRouteEvent('''
+pos=s.index(old,stream); s=s[:pos]+s[pos:].replace(old,new,1)
+end=s.index('\n    }\n}',stream); part=s[stream:end]
+part=part.replace('didFailOver = didFailOver,','didFailOver = actualFallback,',2)
+part=part.replace('''                            eligibleRouteCount = eligibleRoutes.size
+                        )''','''                            eligibleRouteCount = eligibleRoutes.size,
+                            routeExecutionTrace = routeExecutionTrace.joinToString("\\n"),
+                            fallbackReason = fallbackReason
+                        )''',2)
+s=s[:stream]+part+s[end:]
+needle='''                    return@flow
+                }
+            } catch (ex: ProviderException) {'''
+replacement='''                    return@flow
+                } else {
+                    val emptyResponse = ProviderException(
+                        providerId = provider.id,
+                        model = route.model,
+                        kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
+                        message = "Provider returned an empty response."
+                    )
+                    lastError = emptyResponse
+                    routeExecutionTrace[currentAttemptIndex] = "${provider.displayName}:${route.model} — failed: MODEL_OR_SERVICE_UNAVAILABLE — Provider returned an empty response"
+                    if (!options.automaticFallback || index == eligibleRoutes.lastIndex) throw emptyResponse
+                }
+            } catch (ex: ProviderException) {'''
+pos=s.index(needle,stream); s=s[:pos]+s[pos:].replace(needle,replacement,1)
+old='''            } catch (ex: ProviderException) {
+                lastError = ex
+                if (ex.kind == ProviderFailureKind.MISSING_OR_INVALID_KEY) {'''
+new='''            } catch (ex: ProviderException) {
+                lastError = ex
+                val status = ex.statusCode?.let { " HTTP ${it}" }.orEmpty()
+                val detail = ex.message.orEmpty().replace('\\n', ' ').replace('\\r', ' ').take(180)
+                routeExecutionTrace[currentAttemptIndex] = "${provider.displayName}:${route.model} — failed: ${ex.kind}${status} — ${detail}"
+                if (ex.kind == ProviderFailureKind.MISSING_OR_INVALID_KEY) {'''
+pos=s.index(old,stream); s=s[:pos]+s[pos:].replace(old,new,1); p.write_text(s)
+
+p=app/'MainActivity.kt'; s=p.read_text()
+for imp in ['import androidx.compose.foundation.gestures.awaitEachGesture\n','import androidx.compose.foundation.gestures.awaitFirstDown\n','import androidx.compose.ui.input.pointer.calculateZoom\n']:
+ if imp.strip() not in s: s=s.replace('import androidx.compose.foundation.gestures.detectDragGestures\n','import androidx.compose.foundation.gestures.detectDragGestures\n'+imp,1)
+rep(p,'.put("plannedRouteOrder", message.plannedRouteOrder)\n                .put("eligibleRouteCount", message.eligibleRouteCount)','.put("plannedRouteOrder", message.plannedRouteOrder)\n                .put("eligibleRouteCount", message.eligibleRouteCount)\n                .put("routeExecutionTrace", message.routeExecutionTrace)\n                .put("fallbackReason", message.fallbackReason)','serialize')
+rep(p,'            plannedRouteOrder = item.optString("plannedRouteOrder", ""),\n            eligibleRouteCount = item.optInt("eligibleRouteCount", 0)','            plannedRouteOrder = item.optString("plannedRouteOrder", ""),\n            eligibleRouteCount = item.optInt("eligibleRouteCount", 0),\n            routeExecutionTrace = item.optString("routeExecutionTrace", ""),\n            fallbackReason = item.optString("fallbackReason", "")','deserialize')
+rep(p,'                        plannedRouteOrder = event.plannedRouteOrder,\n                        eligibleRouteCount = event.eligibleRouteCount\n                    )','                        plannedRouteOrder = event.plannedRouteOrder,\n                        eligibleRouteCount = event.eligibleRouteCount,\n                        routeExecutionTrace = event.routeExecutionTrace,\n                        fallbackReason = event.fallbackReason\n                    )','stream message')
+rep(p,'    @Composable\n    fun ColumnScope.ChatTabContent() {\n        if (messages.isEmpty()) {','    @Composable\n    fun ColumnScope.ChatTabContent() {\n        var chatTextScale by remember { mutableStateOf(1f) }\n        if (messages.isEmpty()) {','chat state')
+rep(p,'''.fillMaxWidth()
+                    .padding(horizontal = if (chatFocusMode) 10.dp else 16.dp),
+                contentPadding = PaddingValues(vertical = if (chatFocusMode) 8.dp else 14.dp),''','''.fillMaxWidth()
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            do {
+                                val event = awaitPointerEvent()
+                                if (event.changes.count { it.pressed } >= 2) {
+                                    val zoom = event.calculateZoom()
+                                    if (zoom.isFinite() && zoom != 1f) chatTextScale = (chatTextScale * zoom).coerceIn(0.8f, 2.4f)
+                                    event.changes.forEach { it.consume() }
+                                }
+                            } while (event.changes.any { it.pressed })
+                        }
+                    }
+                    .pointerInput(Unit) { detectTapGestures(onDoubleTap = { chatTextScale = 1f }) }
+                    .padding(horizontal = if (chatFocusMode) 10.dp else 16.dp),
+                contentPadding = PaddingValues(vertical = if (chatFocusMode) 8.dp else 14.dp),''','chat pinch')
+rep(p,'                        message = m,\n                        expandedWidth = chatFocusMode,','                        message = m,\n                        expandedWidth = chatFocusMode,\n                        textScale = chatTextScale,','bubble call')
+rep(p,'text = "Route: ${message.routingModeLabel} · ${message.eligibleRouteCount} eligible · ${if (message.didFailOver) "failover used" else "first route succeeded"}",','text = "Route: ${message.routingModeLabel} · ${message.eligibleRouteCount} routes eligible · ${if (message.didFailOver) "fallback used" else "first route succeeded"}",','route label')
+rep(p,'''                    if (message.plannedRouteOrder.isNotBlank()) {
+                        Text("Planned route order: ${message.plannedRouteOrder}", color = Muted.copy(alpha = 0.82f), fontSize = 9.sp, maxLines = 2)
+                    }''','''                    if (message.plannedRouteOrder.isNotBlank()) {
+                        Text("Planned order: ${message.plannedRouteOrder}", color = Muted.copy(alpha = 0.82f), fontSize = 10.sp, maxLines = 2)
+                    }
+                    if (message.routeExecutionTrace.isNotBlank()) {
+                        Text("Actual attempts:\\n${message.routeExecutionTrace}", color = if (message.didFailOver) Color(0xFFFFC078) else Muted, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 5)
+                    }
+                    if (message.fallbackReason.isNotBlank()) {
+                        Text("Fallback reason: ${message.fallbackReason}", color = Color(0xFFFFC078), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 3)
+                    }''','diagnostics UI')
+rep(p,'private fun MessageBubble(\n    message: ChatMessage,\n    expandedWidth: Boolean = false,','private fun MessageBubble(\n    message: ChatMessage,\n    expandedWidth: Boolean = false,\n    textScale: Float = 1f,','bubble signature')
+rep(p,'val fs = LocalNousUi.current.fontScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)','val fs = LocalNousUi.current.fontScale * textScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)','user text scale')
+rep(p,'RichMessageText(text = message.text, onCopyCode = onCopyCode, onUseCode = onUseCode, onPreviewCode = onPreviewCode, onSaveCode = onSaveCode, onOpenImage = onOpenImage)','RichMessageText(text = message.text, textScale = textScale, onCopyCode = onCopyCode, onUseCode = onUseCode, onPreviewCode = onPreviewCode, onSaveCode = onSaveCode, onOpenImage = onOpenImage)','rich text call')
+p.write_text(s)
+
+p=app/'RichMessageRenderer.kt'; s=p.read_text()
+rep(p,'fun RichMessageText(\n    text: String,\n    textColor: Color = LocalNousUi.current.textBody,','fun RichMessageText(\n    text: String,\n    textColor: Color = LocalNousUi.current.textBody,\n    textScale: Float = 1f,','renderer signature')
+rep(p,'    val fs = ui.fontScale','    val fs = ui.fontScale * textScale.coerceIn(0.8f, 2.4f)','renderer scale')
+
+p=root/'app/src/test/java/com/aetherai/app/RouterAndExportTest.kt'; s=p.read_text()
+anchor='''    @Test
+    fun streamEventsExposeActualProviderModelAndRoutingPlan() = runBlocking {'''
+test='''    @Test
+    fun streamTraceShowsEachGeminiModelFailureBeforePollinationsSucceeds() = runBlocking {
+        val gemini = FakeProvider("gemini", "Google Gemini", supportsImages = true) { model ->
+            val code = if (model == "gemini-3.8-flash") 404 else 429
+            val kind = if (code == 404) ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE else ProviderFailureKind.QUOTA_OR_RATE_LIMIT
+            throw ProviderException("gemini", model, kind, if (code == 404) "Model not found" else "Quota exceeded", code)
+        }
+        val pollinations = FakeProvider("pollinations", "Pollinations") { "Actual Pollinations answer" }
+        val router = QuotaAwareRouter(
+            providers = mapOf("gemini" to gemini, "pollinations" to pollinations),
+            apiKeys = mapOf("gemini" to "gemini-key", "pollinations" to "pollinations-key")
+        )
+        val events = router.streamExecute(
+            routes = listOf(
+                ProviderRoute("gemini", "gemini-3.8-flash", isFreeTier = true),
+                ProviderRoute("gemini", "gemini-3.5-flash-lite", isFreeTier = true),
+                ProviderRoute("pollinations", "openai", isFreeTier = true)
+            ),
+            history = listOf(ChatMessage(text = "Explain an alternator", fromUser = true)),
+            options = ChatOptions(freeOnlyMode = true, automaticFallback = true, routingModeLabel = "Smart")
+        ).toList()
+        val final = events.last()
+        assertEquals("pollinations", final.providerId)
+        assertTrue(final.didFailOver)
+        assertTrue(final.routeExecutionTrace.contains("gemini-3.8-flash — failed: MODEL_OR_SERVICE_UNAVAILABLE HTTP 404"))
+        assertTrue(final.routeExecutionTrace.contains("gemini-3.5-flash-lite — failed: QUOTA_OR_RATE_LIMIT HTTP 429"))
+        assertTrue(final.routeExecutionTrace.contains("Pollinations:openai — succeeded"))
+        assertTrue(final.fallbackReason.contains("Model not found"))
+        assertTrue(final.fallbackReason.contains("Quota exceeded"))
+    }
+
+    @Test
+    fun streamEventsExposeActualProviderModelAndRoutingPlan() = runBlocking {'''
+assert s.count(anchor)==1,'trace test anchor'; s=s.replace(anchor,test,1); p.write_text(s)
+
+p=root/'app/build.gradle.kts'; s=p.read_text()
+s,n1=re.subn(r'versionCode\s*=\s*185','versionCode = 186',s,count=1)
+s,n2=re.subn(r'versionName\s*=\s*"1\.10\.139"','versionName = "1.10.140"',s,count=1)
+if n1!=1 or n2!=1: raise SystemExit(f'version anchors {n1}/{n2}')
+p.write_text(s)
+(root/'BUILD186_CHANGELOG.md').write_text("""# NOUS Build 186 — Provider execution evidence and chat-only text zoom
+
+- Record actual provider/model attempts, skipped routes, success, typed failure, HTTP status, and fallback reason inside the streaming router.
+- Show actual attempt history separately from planned route order; provider/model badge identifies the adapter that returned the answer.
+- Add a multi-provider regression test covering two Gemini model failures followed by Pollinations success.
+- Add pinch-to-zoom for conversation text only (80%–240%); double-tap in the conversation window resets to 100%.
+- Preserve one-finger scrolling and leave composer, navigation, buttons, and app-wide text unchanged.
+- No new runtime dependencies. Version 1.10.140 (versionCode 186).
 """)
-print("Applied Build185 adaptive interface intelligence patch.")
+print("Applied Build186 provider execution trace and chat-only pinch zoom.")
