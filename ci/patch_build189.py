@@ -177,6 +177,7 @@ def main(s):
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP && ownerUnlocked) {
                 com.aetherai.app.data.OwnerAccessController.clearSession(context)
+                (context as? android.app.Activity)?.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
                 ownerUnlocked = false
             }
         }
