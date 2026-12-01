@@ -146,6 +146,12 @@ jobs:
           set -euo pipefail
           python3 ci/patch_build188.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build189 owner access security
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build189.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Extract oversized settings composables
         shell: bash
         run: |
@@ -359,7 +365,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.142-Build188.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.143-Build189.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -369,8 +375,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v1.10.142-Build188-source-run-${{ github.run_number }}
-          path: NOUS-v1.10.142-Build188.zip
+          name: NOUS-v1.10.143-Build189-source-run-${{ github.run_number }}
+          path: NOUS-v1.10.143-Build189.zip
           if-no-files-found: warn
           retention-days: 30
 
@@ -390,7 +396,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build188-debug-APK-run-${{ github.run_number }}
+          name: NOUS-Build189-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
