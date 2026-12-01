@@ -197,6 +197,22 @@ p("app/src/test/java/com/aetherai/app/NousSecurityHardeningTest.kt",'''        a
         assertEquals(ModelBillingTier.UNKNOWN,NousSecurityHardening.classifyModelBillingTier("openrouter","unlisted/model:free"))
         OpenRouterModelCatalog.replace(emptyList())
 ''',"test live pricing classifier")
+p("app/src/main/java/com/aetherai/app/data/ProviderAccountLinker.kt",'''                "2. If creating manually, click 'Create Key', name it 'NOUS', and leave the credit limit blank for free models.",
+''','''                "2. If creating manually, click 'Create Key', name it 'NOUS', and set a strict hard spending limit (prefer $0 if supported); never leave the key unlimited.",
+''',"recommend a hard OpenRouter key limit")
+p("app/src/main/java/com/aetherai/app/MainActivity.kt",'''            try {
+                val routes = buildList {
+''','''            try {
+                if (!OpenRouterModelCatalog.isFresh() && !providerKeys["openrouter"].isNullOrBlank()) {
+                    try {
+                        val liveCatalog = OpenRouterModelCatalog.refresh(providerKeys["openrouter"].orEmpty())
+                        OpenRouterModelCatalog.persist(prefs, liveCatalog)
+                    } catch (_: Exception) {
+                        // Stale pricing remains ineligible; continue with other configured free providers.
+                    }
+                }
+                val routes = buildList {
+''',"refresh OpenRouter pricing before first fallback attempt")
 g=root/"app/build.gradle.kts";s=g.read_text()
 if "versionCode = 192" not in s:
  if "versionCode = 191" not in s or 'versionName = "1.10.145"' not in s: raise SystemExit("Unexpected version baseline")
