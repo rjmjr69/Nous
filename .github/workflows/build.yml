@@ -104,6 +104,12 @@ jobs:
           set -euo pipefail
           python3 ci/patch_persistent_tips.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Harden intelligent provider routing (Build 182)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_quota_aware_routing.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Extract oversized settings composables
         shell: bash
         run: |
@@ -317,7 +323,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.135-Build181.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.136-Build182.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -328,7 +334,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: NOUS-v1.10.135-Build181-source-run-${{ github.run_number }}
-          path: NOUS-v1.10.134-Build180.zip
+          path: NOUS-v1.10.136-Build182.zip
           if-no-files-found: warn
           retention-days: 30
 
@@ -348,7 +354,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build181-debug-APK-run-${{ github.run_number }}
+          name: NOUS-Build182-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
