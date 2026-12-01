@@ -85,24 +85,35 @@ The model may request an action; it does not grant itself permission. The Androi
 - Smart preserves the selected primary provider and ranks eligible fallbacks.
 - Pollinations image generation remains distinct from text routing and must return actual image output.
 
-## Build183 scope
+## Build184 scope — routing evidence and diagnostics (in progress)
 
-- Correct Fastest, Reasoning, Free Only, and Smart route ordering.
-- Add regression tests proving that modes can select different first providers.
-- Enforce the paid-provider policy at both route selection and router execution.
-- Record provider failures and successful latency/success counts.
-- Add the first app-owned agent tool registry with typed arguments, availability state, risk classification, approval requirements, and trusted handler dispatch.
-- Preserve image generation, tips behavior, toolbar visibility, keyboard dismissal, and existing working settings.
-- Gmail is the first major connector after the agent foundation; do not claim Gmail is connected or implemented until OAuth, API operations, token handling, permissions, and end-to-end tests exist.
+- Expose app-generated selected routing mode, eligible route count, and planned provider/model order with each response.
+- Show the actual provider ID and model ID returned by the router execution event; never rely on the model's self-identification.
+- Record whether failover occurred and, where available, why it occurred.
+- Distinguish measured latency from unmeasured estimates; Fastest must not describe an unmeasured route as empirically fastest.
+- Add deterministic router execution tests that assert the provider/model actually emitted by execution, not just optimizer ordering.
+- Verify all four modes against multiple eligible providers and include a one-eligible-route case that explicitly reports the limitation.
+- Test paid-route exclusion at both planning and execution, quota fallback, credential failures, and missing handlers.
+- Preserve all established app behavior and settings while applying the fix.
+- Do not declare routing fixed or ask for another device retest until diagnostics and automated acceptance tests are present and passing.
+
+## Build183 scope / delivered foundation
+
+- Build183 / 1.10.137 was built successfully in GitHub Actions with 22 test suites, 87 tests, zero failures, zero errors, and zero skipped tests.
+- It introduced mode-aware route ordering, a hard Free Only execution gate, provider failure telemetry, and the first app-owned tool-registry foundation.
+- Build183 did not pass the user's device routing acceptance test: the user observed the same provider and model across modes. Treat routing as unresolved.
+- The typed registry foundation is not a completed autonomous agent: real model tool-calling, trusted dispatch integration, multi-step execution, and verification remain future work.
+- Gmail is not connected or implemented until OAuth, API operations, token handling, permissions, and end-to-end tests exist.
 
 ## Definition of done for every build
 
 - Version code, version name, changelog, and artifact names agree.
 - Changes are committed to the intended repository and branch.
 - Unit tests pass; failures are investigated, not hidden.
-- Debug APK builds successfully and is retrievable.
+- Add regression and integration tests for the actual behavior being changed; optimizer/unit-only tests are not enough for routing.
+- Debug APK builds successfully and is retrievable, with verified SHA-256.
 - Device behavior is tested where required.
-- Existing working features are preserved.
+- Existing working features are preserved and regression-tested.
 - Provider/tool diagnostics report actual execution and fallback details.
 - Security and paid-use invariants have regression tests.
 - Release notes list completed work, test evidence, limitations, and user actions required.
@@ -113,9 +124,14 @@ The model may request an action; it does not grant itself permission. The Androi
 - Gemini Flash preferred; free-only and quota-aware fallback by default.
 - No automatic paid-provider use; explicit authorization required.
 - Preserve Pollinations authentication and real image generation.
-- Preserve toolbar, keyboard-dismissal, and persistent Tips fixes.
-- Defer release-signing secrets until official release preparation; protect and back up the keystore.
+- Preserve toolbar visibility, keyboard dismissal after send, and persistent Tips behavior (tips remain visible until dismissed, with Next Tip and Close).
+- Preserve existing settings and conversation history compatibility when adding persisted fields.
+- Defer release-signing secrets until official release preparation; protect and back up the keystore. Do not configure release-signing secrets early.
 
-## Current status
+## Current status and next work
 
-Build182 / 1.10.136 was user-tested. The user reported that routing modes returned identical answers. Source inspection found that the optimizer retained the selected primary provider at the front even in specialized modes. Build183 / 1.10.137 has now built successfully in GitHub Actions, with 22 test suites, 87 tests, zero failures, zero errors, and zero skipped tests. It includes mode-aware routing, a hard Free Only gate, provider failure telemetry, and the first app-owned tool-registry foundation. Device testing remains the next acceptance step. The PDF edition of this blueprint is a separate deliverable and remains pending.
+- Build182 / 1.10.136 and Build183 / 1.10.137 were user-tested; routing modes returned the same provider/model. Routing is a confirmed unresolved defect.
+- Build184 / 1.10.138 diagnostics changes have been committed to the `chatgpt-write-access-test` branch and wired into CI. The workflow is queued/running; no Build184 APK or successful test result is claimed yet.
+- Build184 must be audited against this checklist before delivery. In particular, verify that diagnostics are attached at the router execution layer, distinguish planned route order from routes actually attempted, and prove Fastest/Reasoning/Free Only behavior with multi-provider execution tests.
+- After routing acceptance is complete, continue the agent roadmap: connect model tool-calling to trusted app-owned dispatch, task planning/progress/recovery, then Google OAuth/Gmail as the first major connector.
+- The PDF edition of this blueprint is a separate deliverable and remains pending.
