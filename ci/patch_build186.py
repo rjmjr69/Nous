@@ -114,7 +114,6 @@ new='''            } catch (ex: ProviderException) {
 pos=s.index(old,stream); s=s[:pos]+s[pos:].replace(old,new,1); p.write_text(s)
 
 p=app/'MainActivity.kt'; s=p.read_text()
-for imp in ['import androidx.compose.foundation.gestures.awaitEachGesture\n','import androidx.compose.foundation.gestures.awaitFirstDown\n','import androidx.compose.ui.input.pointer.calculateZoom\n']:
  if imp.strip() not in s: s=s.replace('import androidx.compose.foundation.gestures.detectDragGestures\n','import androidx.compose.foundation.gestures.detectDragGestures\n'+imp,1)
 rep(p,'.put("plannedRouteOrder", message.plannedRouteOrder)\n                .put("eligibleRouteCount", message.eligibleRouteCount)','.put("plannedRouteOrder", message.plannedRouteOrder)\n                .put("eligibleRouteCount", message.eligibleRouteCount)\n                .put("routeExecutionTrace", message.routeExecutionTrace)\n                .put("fallbackReason", message.fallbackReason)','serialize')
 rep(p,'            plannedRouteOrder = item.optString("plannedRouteOrder", ""),\n            eligibleRouteCount = item.optInt("eligibleRouteCount", 0)','            plannedRouteOrder = item.optString("plannedRouteOrder", ""),\n            eligibleRouteCount = item.optInt("eligibleRouteCount", 0),\n            routeExecutionTrace = item.optString("routeExecutionTrace", ""),\n            fallbackReason = item.optString("fallbackReason", "")','deserialize')
