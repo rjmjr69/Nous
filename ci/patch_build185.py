@@ -115,7 +115,7 @@ once('''            fontSize = 26.sp,
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Adaptive interface", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Text(adaptiveRecommendation, color = OnInk, fontSize = 12.sp, lineHeight = 17.sp)
-                    Text("Quick actions are prioritized from on-device usage. Learning can be reset in Settings.", color = Muted, fontSize = 10.sp)
+                    Text("Quick actions are prioritized from private, on-device usage counts.", color = Muted, fontSize = 10.sp)
                 }
             }
         }
@@ -132,7 +132,9 @@ once('''            listOf(
                 Triple("writing", "Write & Edit", "Help me write a clear, professional message"),
                 Triple("image", "Generate Image", "Generate an image of a futuristic cybernetic wolf under neon aurora lights"),
                 Triple("code", "Code Help", "Help me write or debug code"),
-                Triple("tools", "Phone Tools", "__TOOLS__")
+                Triple("tools", "Phone Tools", "__TOOLS__"),
+                Triple("voice", "Voice", "__VOICE__"),
+                Triple("attachments", "Attach File", "__ATTACHMENTS__")
             )
             val order = com.aetherai.app.data.AdaptiveInterfaceIntelligence.orderedQuickActions(context, quickActions.map { it.first })
             quickActions.sortedBy { order.indexOf(it.first) }.forEach { (_, label, action) ->''',"quick actions")
