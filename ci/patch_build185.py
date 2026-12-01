@@ -41,7 +41,7 @@ if s.count(a)!=1: raise SystemExit("base prompt anchor")
 s=s.replace(a,'''                    if (memoryEnabled) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,
                     com.aetherai.app.data.AdaptiveInterfaceIntelligence.buildContextBlock(context)
                 ).joinToString("\\n\\n")''',1)
-a='                    if (memoryEnabled) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,'
+a='                            if (memoryEnabled) com.aetherai.app.data.NousMemoryStore.buildMemorySystemBlock(memoryFacts) else null,'
 if s.count(a)!=3: raise SystemExit("mode prompt anchors")
 s=s.replace(a,a+'\n                            com.aetherai.app.data.AdaptiveInterfaceIntelligence.buildContextBlock(context),')
 def once(old,new,label):
