@@ -161,6 +161,19 @@ jobs:
           set -euo pipefail
           python3 ci/patch_build189.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Restore compressed Build190 guest access patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d ci/patch_build190.py.gz.b64 | gzip -dc > ci/patch_build190.py
+          python3 -m py_compile ci/patch_build190.py
+
+      - name: Apply Build190 temporary guest access
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build190.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Repair stale unit test sources
         shell: bash
         run: |
@@ -365,7 +378,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.143-Build189.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.144-Build190.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -375,8 +388,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v1.10.143-Build189-source-run-${{ github.run_number }}
-          path: NOUS-v1.10.143-Build189.zip
+          name: NOUS-v1.10.144-Build190-source-run-${{ github.run_number }}
+          path: NOUS-v1.10.144-Build190.zip
           if-no-files-found: warn
           retention-days: 30
 
@@ -396,7 +409,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build189-debug-APK-run-${{ github.run_number }}
+          name: NOUS-Build190-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
