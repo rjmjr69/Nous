@@ -165,7 +165,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base64 -d ci/patch_build190.py.gz.b64 | gzip -dc > ci/patch_build190.py
+          tr -d '=\r\n' < ci/patch_build190.py.gz.b64 | base64 -d | gzip -dc > ci/patch_build190.py
           python3 -m py_compile ci/patch_build190.py
 
       - name: Apply Build190 temporary guest access
