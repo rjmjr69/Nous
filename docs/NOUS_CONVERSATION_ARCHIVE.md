@@ -335,3 +335,21 @@ Build202 / NOUS 1.10.156 / code 202 completed successfully on feature/guest-agen
 - **Request:** The owner reported that selecting a backup in Android's system file picker causes NOUS to lock and lose the selected file. The owner clarified that NOUS must not lock whenever the screen/activity changes; automatic app locking should occur only when the phone itself locks. The owner also requested an on/off setting for people who do not want NOUS's extra lock, noting that they personally are not concerned about someone having the phone.
 - **Accepted implementation:** Treat Android Activity ON_STOP as a normal lifecycle transition, not a lock signal. Use the device screen-off/Keyguard state for optional automatic locking. Add a persisted App Lock toggle. Preserve guest-session expiry and explicit manual Lock NOUS behavior.
 - **Status:** Build205 patch committed on feature branch; CI and device verification pending.
+
+
+
+## 2026-12-02 — Owner requirement: NOUS should develop missing capabilities
+
+The owner agreed with the governing principle that NOUS should figure out how to accomplish a task, find a legitimate available capability, obtain authorization when needed, execute and prove what it accomplished. The owner added an important extension: when NOUS cannot do something because an add-on is missing or there is a coding limitation, it should explain what is missing, investigate legitimate ways around the limitation, and get to work developing the required capability rather than often replying “no.”
+
+Product interpretation:
+- Missing capability is an engineering/discovery problem, not an automatic terminal refusal.
+- NOUS should research official APIs/SDKs, Android platform capabilities, existing tools and maintained open-source projects; assess feasibility, licensing, cost, security, privacy and device impact.
+- It should proactively prepare designs, isolated prototypes and tests within bounded resource limits, with progress updates and resumability.
+- It must not silently install generated code, grant itself permissions, connect accounts, transfer private data, use paid services, or perform consequential external actions.
+- It must not bypass authentication, provider quotas, paywalls, licensing, platform protections or terms of service.
+- Once a reviewed module is explicitly approved and activated, NOUS should return to the original task, execute it through trusted tools and independently verify the result.
+- It should ask only when an owner decision, permission, credential, paid resource, device-only action or consequential approval is genuinely required; do not repeatedly interrupt routine safe research and prototype work.
+
+Design specification: docs/NOUS_CAPABILITY_ENGINEERING_DESIGN.md.
+Planned sequence: Build205 reliability verification; Build206 Capability Manager/gap detection; Build207 research and isolated engineering workspace; Build208 CI/security/supply-chain gate; Build209+ controlled activation and task continuation.
