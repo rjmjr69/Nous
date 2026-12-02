@@ -327,10 +327,10 @@ jobs:
               raise SystemExit("Unexpected OwnerAppLockPolicy implementation; refusing to guess.")
           test_source = tests.read_text()
           old_test = """        assertTrue(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true))
-        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false))"""
+          assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false))"""
           new_test = """        assertTrue(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = true))
-        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = false))
-        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false, phoneIsLocked = true))"""
+          assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = false))
+          assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false, phoneIsLocked = true))"""
           if old_test in test_source:
               tests.write_text(test_source.replace(old_test, new_test, 1))
           elif new_test not in test_source:
