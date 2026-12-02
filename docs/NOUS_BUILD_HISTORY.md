@@ -104,3 +104,26 @@ The detailed current state and next actions are in docs/NOUS_MASTER_HANDOFF.md.
 - **Size report:** `diagnostics/apk-size-report.md` generated and attached to diagnostics artifact ID `15590151773`. Breakdown: native libraries 21.65 MiB (49.6%); DEX stored 20.14 MiB (46.2%); Android resources 1.77 MiB (4.1%); other 0.06 MiB.
 - **APK artifact:** `NOUS-v1.10.154-Build200-debug-APK-run-399`; artifact ID `15589727610`.
 - **Status:** Stability rerun and automated size-report pipeline verified.
+
+
+## 2026-12-02 — Build203 scoped approval and task-state foundation verified
+
+- **Build:** NOUS 1.10.157 / versionCode 203.
+- **Branch:** `feature/guest-agent-foundation`.
+- **Workflow:** [Run #405](https://github.com/rjmjr69/Nous/actions/runs/46856047385) — SUCCESS.
+- **Commit:** `7f0db439fbcd9ec9997137a99005d2c73dba74d2`.
+- **Tests:** 34 suites; 137 tests; 0 failures; 0 errors; 0 skipped.
+- **APK artifact:** `NOUS-v1.10.157-Build203-debug-APK-run-405`; APK size 45,832,266 bytes (43.71 MiB).
+- **APK SHA-256:** `75a89448d0a8f9bc0cd8604c5b5d33418e4d58652550d7e927dc266ab258ec87`.
+- **Signing:** NOUS development signing certificate; SHA-256 fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`. Matches Build199–202; not a release signature.
+- **Source verification:** Packaged source confirms version 1.10.157 / 203; `AgentApprovalGrantManager.kt`, `AgentTaskStateMachine.kt`, and updated `AgentToolRegistry.kt`; no `userApproved` Boolean remains in the registry.
+- **Scoped approval design:** One-time process-local grants bind exact task ID, step ID, tool name, SHA-256 of canonical arguments, risk class, owner-session ID and expiry (maximum 2 minutes). Grants are atomically consumed once; replay, changed arguments/task/tool, expired grants or inactive owner sessions are rejected. Pending grants are bounded and can be revoked.
+- **Registry guard:** AgentToolRegistry now requires both GuestSessionManager and an owner-session validator; it checks owner authentication before dispatch and again immediately before invoking a trusted handler. Consequential tools require a scoped grant.
+- **Task state machine:** Adds app-owned states for draft, planning, validation, approval wait, ready, running, verifying, completed, partial, failed, cancelled, blocked and needs-user-input; invalid transitions are rejected.
+- **Scope limitation:** This is the security/task-state foundation, not a complete agent runtime. No provider-neutral planner/executor, owner approval UI, production registry wiring, real external tools, independent result verifier or durable task recovery is complete yet. Do not enable real side-effect tools until those layers are integrated and tested.
+- **Size report:** 43.71 MiB debug APK; native libraries 21.65 MiB (49.6%); DEX stored 20.18 MiB (46.2%); Android resources 1.77 MiB (4.1%). Largest entry remains `liblitertlm_jni.so` at 21.64 MiB.
+- **Build delta:** +16,384 bytes versus Build202 debug APK (45,815,882 bytes).
+- **Device acceptance:** Build202 guest mode and owner lock/recovery still require physical-device acceptance.
+- **Artifacts:** APK artifact ID `15590799487`; source artifact ID `15590829304`; diagnostics artifact ID `15590834363`.
+- **Status:** CI, tests, APK creation, artifact name, hash, source version, source inspection, signing fingerprint and size report verified.
+- **Next:** Build204 — provider-neutral planner/executor foundation, scoped approval UI handoff, bounded task loop, progress/cancellation and verification; preserve the rule that model output never authorizes or verifies actions.
