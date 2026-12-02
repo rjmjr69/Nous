@@ -241,3 +241,18 @@ Every meaningful change must record:
 - **Verification:** Patch script syntax-checked and applied successfully to a Build204 MainActivity source snapshot; idempotence checked. GitHub Actions build/test verification pending. Real-device file-picker/restore and screen-lock tests pending.
 - **Status:** Source patch committed to feature branch; CI/device verification pending.
 - **References:** Build205 patch commit 3edd82bdb765093c9f653d0c7acfdf505fcd8f1c; workflow integration commit 18a384c03619330e5e49c8b9135aff84e7158fe1; follow-up lock/guest correction commit 79d27b262377e8e6d2b5d5a06448d60dcec44f33.
+
+
+
+### 2026-12-02 — Define capability discovery and controlled self-development
+
+- **Timestamp:** 2026-12-02 (exact time not recorded).
+- **Changed by:** ChatGPT AI project assistant (design/documentation contributor).
+- **Requested/approved by:** NOUS project owner; explicitly requested proactive research and development when NOUS encounters a missing add-on or coding limitation.
+- **Area:** Product architecture, agent autonomy, capability management, security, roadmap.
+- **What changed:** Added docs/NOUS_CAPABILITY_ENGINEERING_DESIGN.md. Defined capability-gap classification, evidence-backed legitimate route discovery, bounded autonomous research/prototyping, isolated code generation/build/test, supply-chain checks, exact owner-approval boundaries, controlled promotion/rollback, and resumption/verification of the original task. Updated roadmap, master handoff, build history and conversation archive.
+- **Why:** The owner wants NOUS to find ways to accomplish tasks and develop missing capabilities instead of frequently stopping at “can't do that,” while retaining owner control, free-first behavior, security and honest verification.
+- **Files/components:** docs/NOUS_CAPABILITY_ENGINEERING_DESIGN.md; docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md; docs/NOUS_MASTER_HANDOFF.md; docs/NOUS_BUILD_HISTORY.md; docs/NOUS_CONVERSATION_ARCHIVE.md.
+- **Verification:** Documentation review only. No application code, APK, build or automated tests are claimed.
+- **Status:** Design and roadmap recorded; implementation pending Build205 verification.
+- **References:** Feature branch feature/guest-agent-foundation; design commit 19d81206aefe2b65ac4615fc28a125e40493cb8e.
