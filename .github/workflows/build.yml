@@ -1,9 +1,9 @@
 name: NOUS Android CI
-# Parallel NOUS development tracks: Build205 App Lock reliability, Build206 capability catalog/gap analysis, Build207 Research Workspace, plus preserved provider, agent and integration foundations.
+# Parallel NOUS development tracks: Build205 App Lock reliability, Build206 capability catalog/gap analysis, Build207 Research Workspace and Build208 source intelligence, plus preserved provider, agent and integration foundations.
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence]
     paths:
       - '**.zip'
       - 'ci/**'
@@ -361,6 +361,25 @@ jobs:
           set -euo pipefail
           python3 -m py_compile ci/patch_build207.py
           python3 ci/patch_build207.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build208 Research Source Intelligence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          files = [
+              ("ci/patch_build208.py.gz.b64", "ci/patch_build208.py"),
+              ("ci/build208/ResearchSourceIntelligence.kt.gz.b64", "ci/build208/ResearchSourceIntelligence.kt"),
+              ("ci/build208/ResearchSourceIntelligenceTest.kt.gz.b64", "ci/build208/ResearchSourceIntelligenceTest.kt"),
+          ]
+          for source, target in files:
+              Path(target).parent.mkdir(parents=True, exist_ok=True)
+              Path(target).write_bytes(gzip.decompress(base64.b64decode(Path(source).read_bytes())))
+          PY
+          python3 -m py_compile ci/patch_build208.py
+          python3 ci/patch_build208.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Read verified NOUS app version
         id: app_version
