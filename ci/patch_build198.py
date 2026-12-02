@@ -245,7 +245,7 @@ def patch_main(s):
                                     } else {
                                         emptyMap()
                                     }''', 1)
-    s = s.replace('''                                    val restoredLinked = ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson)''', '''                                    val restoredLinked = if (restoreCredentialsSelected) ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson) else emptyList()''', 1)
+    s = s.replace('''                                    val restoredLinked = ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson)''', '''                                    val restoredLinked: Map<String, LinkedProviderAccount> = if (restoreCredentialsSelected) ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson) else emptyMap()''', 1)
     start = '''                                    restored.settings["provider"]?.toString()?.takeIf { it.isNotBlank() }?.let { selectedProvider = it }'''
     end = '''                                    onAppearanceChanged(rTheme, rScale, rAccent)'''
     a = s.find(start)
