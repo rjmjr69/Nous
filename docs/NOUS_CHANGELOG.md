@@ -216,3 +216,15 @@ Every meaningful change must record:
 - **Verification:** Run #399 SUCCESS; APK 45,799,498 bytes; SHA-256 `466763240312de46cd6a2ed6b2b4c7fa33749e9bafcb3706fa98272e0c121057`; diagnostics report verified.
 - **Status:** Complete.
 - **References:** https://github.com/rjmjr69/Nous/actions/runs/46853437762; diagnostics artifact ID 15590151773; APK artifact ID 15589727610.
+
+### 2026-12-02 — Verify Build203 scoped approval and task-state foundation
+- **Timestamp:** 2026-12-02T04:59:55-05:00 (America/New_York); UTC: 2026-12-02T09:59:55Z.
+- **Changed by:** ChatGPT AI project assistant (implementation, CI verification and documentation contributor).
+- **Requested/approved by:** NOUS project owner; requested continuous development, research and per-build updates.
+- **Area:** Agent authorization, tool dispatch, task lifecycle, CI and APK observability.
+- **What changed:** Verified Build203 Run #405, downloaded and inspected APK/source/diagnostics, parsed all JUnit XML reports, verified source version and removed Boolean approval path from AgentToolRegistry, and extracted APK v2 certificate fingerprint.
+- **Why:** Replace a weak Boolean approval prototype with exact-action, single-use owner-session grants and create an app-owned task lifecycle foundation before real external tools are implemented.
+- **Files/components:** AgentApprovalGrantManager.kt; AgentTaskStateMachine.kt; AgentToolRegistry.kt; AgentApprovalGrantManagerTest.kt; AgentTaskStateMachineTest.kt; AgentToolRegistryTest.kt; app/build.gradle.kts; docs/NOUS_BUILD_HISTORY.md; docs/NOUS_CHANGELOG.md; docs/NOUS_AGENT_EXECUTION_DESIGN.md.
+- **Verification:** Workflow SUCCESS; 34 suites / 137 tests passed, 0 failures/errors/skips; APK 45,832,266 bytes; SHA-256 `75a89448d0a8f9bc0cd8604c5b5d33418e4d58652550d7e927dc266ab258ec87`; certificate SHA-256 `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`; packaged source version 1.10.157 / 203 confirmed.
+- **Status:** Build and artifact verification complete; approval UI, planner/executor, production registry wiring and device acceptance remain pending.
+- **References:** https://github.com/rjmjr69/Nous/actions/runs/46856047385; artifact ID 15590799487; docs/NOUS_AGENT_EXECUTION_DESIGN.md.
