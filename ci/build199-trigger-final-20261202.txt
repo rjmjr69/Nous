@@ -1,0 +1,2 @@
+Trigger corrected NOUS Build199 after making the Build198/199 Gradle patch idempotent. PKCS12 store type is explicit and Gemini 3.5 Flash-Lite is selected.
+No credentials are stored here.
