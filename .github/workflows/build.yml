@@ -506,6 +506,8 @@ jobs:
               sha256sum "$apk"
               ls -lh "$apk"
             } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            python3 "$GITHUB_WORKSPACE/ci/apk_size_report.py" "$apk" "$DIAGNOSTICS_DIR/apk-size-report.md"
+            cat "$DIAGNOSTICS_DIR/apk-size-report.md" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "No debug APK was produced." | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
           fi
