@@ -216,6 +216,12 @@ jobs:
           set -euo pipefail
           python3 ci/patch_build195.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build196 direct Gemini diagnostics and model corrections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build196.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
