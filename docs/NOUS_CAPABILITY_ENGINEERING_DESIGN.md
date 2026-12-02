@@ -15,3 +15,14 @@ The current app has no Gmail/Drive API adapter. The generic HTTPS connector, enc
 ## Build207 verification status — 2026-12-02
 
 The Research Workspace foundation is CI-verified on Build207 run #425 (41 suites / 172 tests, no failures/errors/skips). The APK is available as a debug artifact; owner phone acceptance remains pending. The next research-engineering increment should integrate source discovery and document extraction while recording provenance, retrieval time and verification state.
+
+
+## Build208 — Research Source Intelligence
+
+Build208 adds an owner-triggered source preview to saved Research evidence. It reuses existing WebSearchHelper HTML-to-readable-text extraction and existing OkHttp/coroutines dependencies. A capture records requested URL, final redirected URL, retrieval timestamp, bounded excerpt, excerpt SHA-256 and retrieval state. The user must initiate each fetch; there is no polling/background worker. Redirects are manually followed at most four hops and every hop is revalidated against local/private destinations. Response size is capped at 1 MiB. Retrieval does not set owner review status and does not prove factual accuracy. Build207 schema-v1 records remain readable with NOT_FETCHED defaults.
+
+The next capability-engineering layers remain: compare source versions/conflicts, parse owner-selected documents with DocumentExtractor, create evidence-backed engineering proposals, then implement through isolated CI and owner approval. Arbitrary generated code must not be run in the production app or promoted without dependency, license, secret, static-analysis and test gates.
+
+## Dots benchmark
+
+OpenAI's December 2 Dots announcement is a useful benchmark for durable delegated work, proactive monitoring, visible task status, connected apps and subagent delegation. NOUS should implement the durable job state, activity timeline and app-owned approval ledger first, retaining free-first/local-first execution and owner-configured monitors. Do not rely on paid Dots access, a permanent cloud computer or unapproved always-on access.

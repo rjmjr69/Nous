@@ -95,3 +95,12 @@ Build207 reuses the app's existing SharedPreferences/JSON convention and encrypt
 - Open a source link and verify the chat handoff includes project, tasks and source records while preserving the “not automatically verified” disclaimer.
 - Export and restore the encrypted System Backup; verify the research preference file is included.
 - Verify App Lock and existing owner/guest isolation behavior remain unchanged.
+
+
+## Build208 extension — Research Source Intelligence
+
+Build208 adds a user-triggered Fetch preview action to each saved evidence record. The fetch uses a dedicated OkHttp client with automatic redirects disabled, manually follows at most four redirects, validates every target, rejects local/private/link-local/loopback/shared-address destinations, rejects URL credentials and nonstandard ports, accepts text-like content and caps response bodies at 1 MiB. Connect/read timeouts are 8/12 seconds. Existing WebSearchHelper.htmlToReadableText performs HTML cleanup. Captures persist requested URL, final URL, retrieval timestamp, title, excerpt (maximum 1,800 characters), excerpt SHA-256 and retrieval state.
+
+Retrieval is not independent verification. It does not change the evidence review state; owner review/conflict flags remain separate. No source is fetched until the owner taps Fetch preview. No background worker or polling is added. The workspace JSON schema advances to v2 while decoding Build207 v1 records with empty retrieval metadata. Existing encrypted System Backup preference allowlist is reused. The feature adds no runtime dependency.
+
+Build208 source patch and tests are staged; CI compilation, unit tests and APK verification are pending. Local patcher syntax/idempotency passed; local Gradle distribution download was blocked by unavailable DNS/network.
