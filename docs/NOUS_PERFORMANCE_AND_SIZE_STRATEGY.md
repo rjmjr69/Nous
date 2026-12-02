@@ -196,3 +196,28 @@ References:
 - Gallery model downloader: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/data/LiteRtLmModelDownloader.kt
 - Gallery download planner: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/ui/modelmanager/ModelDownloadPlanner.kt
 - Gallery benchmark view model: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/ui/benchmark/BenchmarkViewModel.kt
+
+
+## 12. Prior art review — Google AI Edge Gallery agent architecture
+
+The Gallery also provides a useful reference for on-device agent orchestration:
+- `DefaultAgentRuntimeExecutor` separates runtime/session lifecycle, tool definitions, a tool dispatcher and conversation-scoped execution context. It emits progress/stream events through Kotlin Flow and uses an atomic active-session state for thread-safe lifecycle management.
+- `ToolExecutionContext` binds an action channel and a `SensitiveDataGuard` to a conversation. The guard serializes concurrent consent prompts with a Mutex, fails closed when no UI action channel is available, supports allow-once or allow-for-the-conversation decisions, and marks when sensitive data has entered the conversation.
+- The Gallery's documented executor does not implement its own outer agent loop; multi-step calls occur only when the underlying model runtime natively supports them. This is a limitation NOUS should avoid because NOUS routes across Gemini, OpenRouter and other providers. NOUS needs a provider-neutral, app-owned planner/loop with bounded steps and tool execution.
+- Gallery mobile-action examples demonstrate model-generated function schemas and callback-based action handling. NOUS must add stronger authorization: external sends, purchases, deletions and consequential actions require owner approval; a model-returned “success” must never be accepted as proof that the Android action completed.
+
+NOUS design adaptations:
+1. Keep provider/model generation separate from the app-owned task planner.
+2. Use immutable per-task execution context with task ID, cancellation token, progress channel, permission scope and data provenance.
+3. Add conversation/task-scoped sensitive-data consent; fail closed when approval UI is unavailable.
+4. Serialize concurrent permission prompts and prevent stale approvals from carrying into a different task.
+5. Make the dispatcher validate typed arguments, connection state, capability availability, risk level, owner/guest state and approvals immediately before every action.
+6. Require each tool handler to return a structured, independently verified outcome; only then may NOUS tell the user the action succeeded.
+7. Add an outer provider-neutral loop with maximum steps, token/time budgets, retry bounds, duplicate-call detection and explicit recovery.
+
+References:
+- Gallery executor: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/agent/DefaultAgentRuntimeExecutor.kt
+- Gallery tool dispatcher: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/tools/ToolDispatcher.kt
+- Gallery execution context and tool definitions: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/tools/ToolDefinition.kt
+- Gallery conversation-scoped sensitive-data guard: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/tools/SensitiveDataGuard.kt
+- Gallery tool action channel: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/tools/ToolAction.kt
