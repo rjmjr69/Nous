@@ -50,3 +50,21 @@ The detailed current state and next actions are in docs/NOUS_MASTER_HANDOFF.md.
 - **Status:** CI, unit tests, APK creation, artifact naming, APK hash, source version, and signing fingerprint verified. Device-level owner PIN/recovery, first-launch restore, and install/upgrade acceptance remain pending.
 - **Artifact ID:** `15587229468`; source artifact ID `15588577120`; diagnostics artifact ID `15586994711`.
 - **Important install note:** Build200's signing fingerprint matches Build199, not Build198. Preserve a verified backup before changing installation state.
+
+
+## 2026-12-02 — Build201 guest-session foundation verified
+
+- **Build:** NOUS 1.10.155 / versionCode 201.
+- **Branch:** `feature/guest-agent-foundation`.
+- **Workflow:** [Run #393](https://github.com/rjmjr69/Nous/actions/runs/46849279241) — SUCCESS.
+- **Commit:** `c54cd1be899f8ce4c3525a7014974e7498d700d1`.
+- **Source patches:** Build183–188, Build191, Build192–197, Build198 selective backup/restore, Build200 first-launch restore flow, Build201 guest-session foundation, and Build189 owner-only access applied after all other source patches.
+- **Tests:** 31 suites; 118 tests; 0 failures; 0 errors; 0 skipped.
+- **APK artifact:** `NOUS-v1.10.155-Build201-debug-APK-run-393`; extracted APK size 45,799,498 bytes (43.68 MiB).
+- **APK SHA-256:** `ce58b1398050ae7acb7a31c32427d789508111c5e68f0282447f8087b1317e68`.
+- **Signing:** NOUS development signing certificate; SHA-256 fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`. Matches Build199 and Build200 development signing identity; not a release signature.
+- **Source verification:** Packaged source confirms versionCode 201 / versionName 1.10.155, `GuestSessionManager.kt`, its test suite, `OwnerAccessController.kt`, owner access gate, and PhoneCommandExecutor owner-session guard.
+- **Important scope limitation:** GuestSessionManager is only a process-local foundation. It is not yet integrated into owner-granted UI, conversation-store isolation, memory access, tab restrictions, or the trusted tool dispatcher. Do not describe Build201 as complete guest mode.
+- **Status:** CI, unit tests, APK creation, artifact naming, APK hash, source version, and signing fingerprint verified. Guest feature integration and device acceptance remain pending.
+- **Artifact ID:** `15587258835`; source artifact ID `15586794266`; diagnostics artifact ID `15586884202`.
+- **Next:** Integrate guest sessions end-to-end, then proceed to the trusted agent execution engine.
