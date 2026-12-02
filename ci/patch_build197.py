@@ -198,6 +198,11 @@ def patch_main(s):
                 check(verified.keys.keys.containsAll(providerKeys.filterValues { it.isNotBlank() }.keys)) { "Backup verification failed: provider credentials are incomplete." }
                 check(verified.conversationsJson.isNotBlank()) { "Backup verification failed: conversation history is missing." }
                 check(verified.workspaceDataJson.isNotBlank()) { "Backup verification failed: workspace configuration is missing." }
+                val workspaceCheck = JSONObject(verified.workspaceDataJson)
+                check(workspaceCheck.has("triggerRules") && workspaceCheck.has("pendingTriggerActions") &&
+                    workspaceCheck.has("preferenceFiles") && workspaceCheck.has("connectorTokens")) {
+                    "Backup verification failed: assistant workspace data is incomplete."
+                }
                 check(verified.settings.keys.containsAll(settingsSnapshot.keys)) { "Backup verification failed: app settings are incomplete." }
                 check(verified.linkedAccountsJson.isNotBlank()) { "Backup verification failed: linked-account section is missing." }
                 context.contentResolver.openOutputStream(uri)?.use { out ->
@@ -241,7 +246,9 @@ def patch_main(s):
                                     if (restoredChats > 0) chats = store.list()'''
     if old_restore not in s: raise SystemExit("Restore block not found")
     s = s.replace(old_restore, new_restore, 1)
-    s = re.sub(r'                                    vaultStatusMsg = if \(cleanRestoredKeys\.isEmpty\(\)\) \{.*?                                    \}', '                                    vaultStatusMsg = "NOUS System Backup restored. Review the backup manifest for excluded items and re-grant Android permissions where requested."', s, count=1, flags=re.S)
+    s = re.sub(r'                                    vaultStatusMsg = if \(cleanRestoredKeys\.isEmpty\(\)\) \{.*?                                    \}', '''                                    val manifest = JSONObject(restored.backupManifestJson)
+                                    val excluded = manifest.optJSONArray("excluded")?.let { a -> (0 until a.length()).joinToString(", ") { a.optString(it) } }.orEmpty()
+                                    vaultStatusMsg = "NOUS System Backup restored. Excluded items: " + excluded + ". Re-grant Android permissions where requested."''', s, count=1, flags=re.S)
     s = s.replace('Text("Decrypt & Restore Now", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)', 'Text("Verify & Restore System Backup", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)', 1)
     s = s.replace('exportVaultLauncher.launch("NOUS-KeyVault-Backup.json")', 'exportVaultLauncher.launch("NOUS-System-Backup.json")')
     s = s.replace('Text("Restore Key Vault Backup", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)', 'Text("Restore System Backup", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)')
