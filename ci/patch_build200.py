@@ -67,8 +67,8 @@ main.write_text(s)
 
 gradle = root / "app/build.gradle.kts"
 g = gradle.read_text()
-code_matches = list(re.finditer(r'(?m)^\\s*versionCode\\s*=\\s*(\\d+)\\s*$', g))
-name_matches = list(re.finditer(r'(?m)^\\s*versionName\\s*=\\s*"([^"]+)"\\s*$', g))
+code_matches = list(re.finditer(r'(?m)^\s*versionCode\s*=\s*(\d+)\s*$', g))
+name_matches = list(re.finditer(r'(?m)^\s*versionName\s*=\s*"([^"]+)"\s*$', g))
 if len(code_matches) != 1 or len(name_matches) != 1:
     raise SystemExit(
         f"Expected one versionCode and one versionName in {gradle}; "
@@ -84,7 +84,7 @@ if current_code == 200 and current_name != "1.10.154":
 if current_code < 200:
     g = g[:code_matches[0].start(1)] + "200" + g[code_matches[0].end(1):]
     # Re-scan after the first replacement so offsets remain correct.
-    name_matches = list(re.finditer(r'(?m)^\\s*versionName\\s*=\\s*"([^"]+)"\\s*$', g))
+    name_matches = list(re.finditer(r'(?m)^\s*versionName\s*=\s*"([^"]+)"\s*$', g))
     if len(name_matches) != 1:
         raise SystemExit("Could not uniquely locate versionName after versionCode update.")
     g = g[:name_matches[0].start(1)] + "1.10.154" + g[name_matches[0].end(1):]
@@ -93,8 +93,8 @@ elif current_name != "1.10.154":
 
 gradle.write_text(g)
 verified = gradle.read_text()
-if not re.search(r'(?m)^\\s*versionCode\\s*=\\s*200\\s*$', verified):
+if not re.search(r'(?m)^\s*versionCode\s*=\s*200\s*$', verified):
     raise SystemExit("Build200 versionCode verification failed.")
-if not re.search(r'(?m)^\\s*versionName\\s*=\\s*"1\\.10\\.154"\\s*$', verified):
+if not re.search(r'(?m)^\s*versionName\s*=\s*"1\.10\.154"\s*$', verified):
     raise SystemExit("Build200 versionName verification failed.")
 print(f"Build200 version metadata set and verified (1.10.154 / 200; source was {current_name} / {current_code}).")
