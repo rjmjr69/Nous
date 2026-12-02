@@ -49,7 +49,7 @@ jobs:
               sha: context.sha,
               state: 'pending',
               context: 'NOUS Android CI',
-              description: 'Build193 APK and tests are running (Flow import repair)',
+              description: 'Build195 APK and tests are running',
               target_url: context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId
             });
 
@@ -209,6 +209,12 @@ jobs:
         run: |
           set -euo pipefail
           python3 ci/patch_build194.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build195 OpenRouter usage ledger and monthly budget guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build195.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -406,7 +412,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.147-Build193.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.149-Build195.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -416,7 +422,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v1.10.147-Build193-source-run-${{ github.run_number }}
+          name: NOUS-v1.10.149-Build195-source-run-${{ github.run_number }}
           path: NOUS-v1.10.147-Build193.zip
           if-no-files-found: warn
           retention-days: 30
@@ -437,7 +443,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build193-debug-APK-run-${{ github.run_number }}
+          name: NOUS-Build195-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
