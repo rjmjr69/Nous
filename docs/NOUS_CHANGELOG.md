@@ -147,3 +147,15 @@ Every meaningful change must record:
 - **Verification:** Build201 APK inspected with Python ZIP analysis; LiteRT-LM native library measured at 21.64 MiB; DEX stored size 20.15 MiB; WebP conversion tested at quality 90; local Build202 patch applied to fresh Build201 source and structural assertions passed; 12 standalone Kotlin assertions passed for owner gate and guest-session manager. Full Android Gradle compile/test requires CI because local environment could not download Gradle 9.3.1.
 - **Status:** Research and local prototype checks complete; Build202 CI verification pending.
 - **References:** Android Developers R8, modularization, App Bundle, Play Feature Delivery, Baseline Profiles, Macrobenchmark and Now in Android documentation listed in NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
+
+### 2026-12-02 — Add Google AI Edge Gallery prior-art review
+- **Timestamp:** 2026-12-02T04:38:19-05:00 (America/New_York); UTC: 2026-12-02T09:38:19Z.
+- **Changed by:** ChatGPT AI project assistant (research contributor).
+- **Requested/approved by:** NOUS project owner; requested deep research into existing projects and reusable implementations.
+- **Area:** Local AI, model management, download lifecycle, benchmarking.
+- **What changed:** Added an implementation-focused review of Google's open-source AI Edge Gallery: downloader abstraction, resumable partial downloads, storage preflight including unzip space, import/delete/cancel handling, and model initialization/TTFT/prefill/decode benchmarks.
+- **Why:** Reuse mature patterns instead of inventing NOUS-specific equivalents without learning from existing Android AI applications.
+- **Files/components:** docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md; docs/NOUS_CHANGELOG.md; docs/NOUS_CONVERSATION_ARCHIVE.md.
+- **Verification:** Inspected official Google AI Edge Gallery Android source paths and official LiteRT-LM Android documentation. No Gallery runtime dependency was added.
+- **Status:** Research captured; selected patterns are future NOUS implementation candidates.
+- **References:** https://github.com/google-ai-edge/gallery; https://developers.google.com/edge/litert-lm/android.
