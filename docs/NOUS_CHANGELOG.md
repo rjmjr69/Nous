@@ -88,3 +88,15 @@ Every meaningful change must record:
 - **Verification:** All four files fetched successfully from both `chatgpt-write-access-test` and `feature/guest-agent-foundation`; expected sections were present and content hashes matched across branches. No app source or APK was changed.
 - **Status:** Read-back verification complete. The archive is a digest of accessible project history, not a verbatim export of every historical ChatGPT message.
 - **References:** docs/NOUS_START_HERE.md.
+
+### 2026-12-02 — Enrich conversation archive with earlier Aether AI history
+- **Timestamp:** 2026-12-02T04:17:18-05:00 (America/New_York); UTC: 2026-12-02T09:17:18Z.
+- **Changed by:** ChatGPT AI project assistant (documentation contributor).
+- **Requested/approved by:** NOUS project owner; requested consolidation of prior project conversations and preservation of ideas.
+- **Area:** Product history, requirements, roadmap continuity.
+- **What changed:** Added recovered Aether AI 1.5.0 persistence/migration requirements, Aether AI 2.0/3.0 feature proposals, original project goals, attachment-size history, and checkpoint ZIP delivery request to the consolidated conversation archive. Clearly distinguished owner requirements from assistant proposals.
+- **Why:** Preserve earlier requirements and ideas that were missing from the first archive draft, especially the requirement not to regress 1.4.0 behavior and the earlier Room database migration plan.
+- **Files/components:** docs/NOUS_CONVERSATION_ARCHIVE.md; docs/NOUS_CHANGELOG.md.
+- **Verification:** GitHub read-back verification pending after writes. Content was based on accessible prior-conversation summaries; it is not a verbatim export.
+- **Status:** Documentation update in progress.
+- **References:** Prior Aether AI project discussions dated 2026-11-26; docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md.
