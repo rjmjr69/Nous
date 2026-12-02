@@ -124,3 +124,15 @@ Every meaningful change must record:
 - **Verification:** Workflow SUCCESS; 114 tests passed, 0 failures/errors/skips; APK 45,799,498 bytes; SHA-256 `466763240312de46cd6a2ed6b2b4c7fa33749e9bafcb3706fa98272e0c121057`; certificate fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`; source version 1.10.154 / 200 and owner security source confirmed.
 - **Status:** Build and artifact verification complete; device acceptance pending.
 - **References:** https://github.com/rjmjr69/Nous/actions/runs/46849274473; artifact ID 15587229468; docs/NOUS_BUILD_HISTORY.md.
+
+### 2026-12-02 — Verify Build201 guest-session foundation APK
+- **Timestamp:** 2026-12-02T04:20:42-05:00 (America/New_York); UTC: 2026-12-02T09:20:42Z.
+- **Changed by:** ChatGPT AI project assistant (build verification and documentation contributor).
+- **Requested/approved by:** NOUS project owner; continuous development and per-build reporting explicitly requested.
+- **Area:** Build/CI, owner security, guest-session foundation.
+- **What changed:** Verified Build201 Run #393, downloaded and inspected the APK, parsed all JUnit XML reports, checked packaged source/version and owner/guest source files, and extracted the APK v2 signing certificate fingerprint.
+- **Why:** Confirm the guest-session foundation builds and tests cleanly while owner-only security is retained in the actual APK.
+- **Files/components:** docs/NOUS_BUILD_HISTORY.md; docs/NOUS_CHANGELOG.md; workflow .github/workflows/build.yml; generated NOUS 1.10.155 Build201 APK.
+- **Verification:** Workflow SUCCESS; 31 suites / 118 tests passed, 0 failures/errors/skips; APK 45,799,498 bytes; SHA-256 `ce58b1398050ae7acb7a31c32427d789508111c5e68f0282447f8087b1317e68`; certificate fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`; source version 1.10.155 / 201 and OwnerAccessController + GuestSessionManager confirmed.
+- **Status:** Build and artifact verification complete; full guest-session integration and device acceptance remain pending.
+- **References:** https://github.com/rjmjr69/Nous/actions/runs/46849279241; artifact ID 15587258835; docs/NOUS_BUILD_HISTORY.md.
