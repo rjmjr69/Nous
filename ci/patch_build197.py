@@ -212,6 +212,31 @@ def patch_main(s):
                 vaultStatusMsg = "System backup created and cryptographically verified. " + verified.keys.size + " provider key(s), " + store.list().size + " conversation(s), " + NousTriggerEngine.loadRules(context).size + " trigger rule(s), linked accounts, and settings included."
                 android.widget.Toast.makeText(context, "NOUS System Backup verified", android.widget.Toast.LENGTH_SHORT).show()''', 1)
     s = s.replace('Text("Encrypted Key Vault Backup", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)', 'Text("System Backup & Restore", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)')
+    s = s.replace('''                SecureKeyVault.saveVaultDocumentUri(context, prefs, uri)
+                vaultPendingRestoreJson = raw
+                vaultStatusMsg = "Backup file loaded. Enter your passphrase below and tap Decrypt & Restore."''', '''                vaultPendingRestoreJson = raw
+                if (JSONObject(raw).optString("format") == "nous-workspace-bundle-v1") {
+                    vaultStatusMsg = "Legacy workspace bundle loaded. It contains chats and trigger rules but is not encrypted. Tap Restore System Backup to import it."
+                } else {
+                    SecureKeyVault.saveVaultDocumentUri(context, prefs, uri)
+                    vaultStatusMsg = "Backup file loaded. Enter your passphrase below and tap Decrypt & Restore."
+                }''', 1)
+    s = s.replace('''                                    val enteredPass = vaultPassphrase.trim()
+                                    if (enteredPass.isBlank()) {''', '''                                    val selectedRaw = vaultPendingRestoreJson.orEmpty()
+                                    if (JSONObject(selectedRaw).optString("format") == "nous-workspace-bundle-v1") {
+                                        val legacy = JSONObject(selectedRaw)
+                                        val legacyChats = SecureKeyVault.restoreAllConversations(store, legacy.optJSONArray("conversations")?.toString().orEmpty())
+                                        val legacyWorkspace = JSONObject().put("triggerRules", legacy.optJSONArray("triggerRules") ?: JSONArray())
+                                            .put("pendingTriggerActions", JSONArray())
+                                        val legacyRules = SecureKeyVault.restoreWorkspaceData(context, legacyWorkspace.toString()).first
+                                        chats = store.list()
+                                        vaultPendingRestoreJson = null
+                                        vaultPassphrase = ""
+                                        vaultStatusMsg = "Legacy workspace bundle imported: " + legacyChats + " conversation(s), " + legacyRules + " trigger rule(s). This older format was not encrypted; new System Backups are encrypted."
+                                        return@runCatching
+                                    }
+                                    val enteredPass = vaultPassphrase.trim()
+                                    if (enteredPass.isBlank()) {''', 1)
     s = s.replace('Tip: Export an encrypted vault backup in Settings so keys and chats survive reinstalls.', 'Tip: Create a full encrypted NOUS System Backup in Settings so credentials, chats, settings and assistant configuration survive reinstalls.')
     s = s.replace('Text("Key Vault Backup (Survives Reinstalls)"', 'Text("System Backup & Restore (Survives Reinstalls)"')
     s = s.replace('Restore an existing Key Vault backup file in one tap', 'Restore an existing NOUS System Backup file in one tap')
