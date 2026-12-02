@@ -248,6 +248,14 @@ jobs:
           python3 -m py_compile ci/patch_build201.py
           python3 ci/patch_build201.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+
+      - name: Apply Build189 owner-only access foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build189.py
+          python3 ci/patch_build189.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Apply Build202 end-to-end guest access integration
         shell: bash
         run: |
@@ -260,13 +268,6 @@ jobs:
           PY
           python3 -m py_compile ci/patch_build202.py
           python3 ci/patch_build202.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-
-      - name: Apply Build189 owner-only access foundation
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m py_compile ci/patch_build189.py
-          python3 ci/patch_build189.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Read verified NOUS app version
         id: app_version
