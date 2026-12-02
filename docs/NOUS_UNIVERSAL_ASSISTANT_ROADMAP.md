@@ -235,3 +235,10 @@ Include secure token storage, refresh, disconnect, revocation, scope explanation
 **Understand the task. Find a legitimate way. Obtain permission when necessary. Execute. Verify. Report honestly.**
 
 The long-term objective is a capable, expandable personal assistant that remains as free, lightweight, private, and owner-controlled as practical.
+
+
+## 2026-12-02 live build verification update
+
+- **Build200 stability track:** Run #392 succeeded. NOUS 1.10.154 / versionCode 200; 30 suites / 114 tests passed; APK artifact, SHA-256, packaged source version, owner-security implementation, and development signing fingerprint verified. Device acceptance remains pending.
+- **Build201 feature track:** Run #393 is the corrected guest-session foundation build, now applying Build189 owner security after all other source/UI patches. Compilation and tests are still in progress at the time of this update; do not mark complete until workflow and artifacts are verified.
+- **CI correction:** Both branches now apply Build189 owner-only access; artifact names and source ZIP filenames derive from actual Gradle version metadata. Earlier workflow attempts failed because the owner patch was ordered before Build191; the patch was moved after the other source patches.
