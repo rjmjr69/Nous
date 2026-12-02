@@ -1,5 +1,5 @@
 name: NOUS Android CI
-# Build197 system backup, Gemini diagnostics and stable debug-signing milestone.
+# Build198 selective restore, backup hardening and private development signing.
 
 on:
   push:
@@ -49,7 +49,7 @@ jobs:
               sha: context.sha,
               state: 'pending',
               context: 'NOUS Android CI',
-              description: 'Build197 APK and tests are running',
+              description: 'Build198 APK and tests are running',
               target_url: context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId
             });
 
@@ -228,6 +228,12 @@ jobs:
           set -euo pipefail
           python3 ci/patch_build197.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build198 selective restore and backup hardening
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build198.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -246,6 +252,27 @@ jobs:
         shell: bash
         run: |
           gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/caches?key=nous-debug-keystore-v1" || true
+      - name: Configure private NOUS development signing
+        env:
+          NOUS_DEV_SIGNING_KEYSTORE_BASE64: ${{ secrets.NOUS_DEV_SIGNING_KEYSTORE_BASE64 }}
+          NOUS_DEV_SIGNING_STORE_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_STORE_PASSWORD }}
+          NOUS_DEV_SIGNING_KEY_ALIAS: ${{ secrets.NOUS_DEV_SIGNING_KEY_ALIAS }}
+          NOUS_DEV_SIGNING_KEY_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [[ -n "${NOUS_DEV_SIGNING_KEYSTORE_BASE64:-}" ]]; then
+            printf '%s' "$NOUS_DEV_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nous-dev-signing.p12"
+            chmod 600 "$RUNNER_TEMP/nous-dev-signing.p12"
+            {
+              echo "NOUS_DEV_KEYSTORE_PATH=$RUNNER_TEMP/nous-dev-signing.p12"
+              echo "NOUS_DEV_SIGNING_STORE_PASSWORD=$NOUS_DEV_SIGNING_STORE_PASSWORD"
+              echo "NOUS_DEV_SIGNING_KEY_ALIAS=$NOUS_DEV_SIGNING_KEY_ALIAS"
+              echo "NOUS_DEV_SIGNING_KEY_PASSWORD=$NOUS_DEV_SIGNING_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Private development signing is configured."
+          else
+            echo "Private development signing is not configured; this build will use runner-generated debug signing."
+          fi
 
       - name: Capture original project configuration
         shell: bash
@@ -442,7 +469,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.151-Build197.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.152-Build198.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -452,7 +479,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v1.10.151-Build197-source-run-${{ github.run_number }}
+          name: NOUS-v1.10.152-Build198-source-run-${{ github.run_number }}
           path: NOUS-v1.10.151-Build197.zip
           if-no-files-found: warn
           retention-days: 30
@@ -473,7 +500,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build197-debug-APK-run-${{ github.run_number }}
+          name: NOUS-Build198-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
