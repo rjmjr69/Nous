@@ -316,7 +316,7 @@ jobs:
           from pathlib import Path
           import sys
           policy = Path(sys.argv[1])
-          tests = Path(sys.argv[2])
+          test_dir = Path(sys.argv[2]).parent
           source = policy.read_text()
           old = "fun shouldLockOnScreenOff(enabled: Boolean): Boolean = enabled"
           new = "fun shouldLockOnScreenOff(enabled: Boolean, phoneIsLocked: Boolean = true): Boolean = enabled && phoneIsLocked"
@@ -325,17 +325,24 @@ jobs:
               print("Added keyguard-state requirement to screen-off lock policy.")
           elif new not in source:
               raise SystemExit("Unexpected OwnerAppLockPolicy implementation; refusing to guess.")
-          test_source = tests.read_text()
-          old_test = """        assertTrue(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true))
-          assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false))"""
-          new_test = """        assertTrue(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = true))
-          assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = false))
-          assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false, phoneIsLocked = true))"""
-          if old_test in test_source:
-              tests.write_text(test_source.replace(old_test, new_test, 1))
-          elif new_test not in test_source:
-              raise SystemExit("Unexpected OwnerAppLockPolicyTest assertions; refusing to guess.")
-          print("Updated lock-policy tests for locked/unlocked keyguard states.")
+          test_file = test_dir / "OwnerAppLockPolicyKeyguardTest.kt"
+          test_file.parent.mkdir(parents=True, exist_ok=True)
+          test_file.write_text("""package com.aetherai.app.data
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class OwnerAppLockPolicyKeyguardTest {
+    @Test
+    fun screenOffLockRequiresEnabledFeatureAndLockedPhone() {
+        assertTrue(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = true))
+        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = false))
+        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false, phoneIsLocked = true))
+    }
+}
+""")
+          print("Created independent keyguard-state regression test.")
           PY
 
       - name: Read verified NOUS app version
