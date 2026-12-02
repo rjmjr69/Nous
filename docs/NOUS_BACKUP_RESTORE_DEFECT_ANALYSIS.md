@@ -1,0 +1,39 @@
+# NOUS Backup & Restore Defect Analysis — 2026-12-02
+
+## Owner-reported symptoms
+- A restore operation displayed a completion/success message, but no expected data appeared in the app.
+- Retrying from the Settings restore flow produced another denial/error, similar to the previous attempt.
+- Project-name persistence was separately confirmed by the owner after closing and reopening NOUS.
+
+## Source audit (Build209 patched source, based on Build208)
+Files inspected:
+- `AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt`
+- `AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt`
+
+### Confirmed defects / risk points
+1. **False-positive restore success:** the encrypted restore UI always assigns the success string `NOUS System Backup restored...` after the restore calls, even if `restoreAllConversations()` returns 0 and workspace restore imports zero records. The UI does not report category-level counts or distinguish empty sections from failed imports.
+2. **Silent conversation import failure:** `restoreAllConversations()` wraps the entire import in `runCatching { ... }.getOrDefault(0)`. A malformed JSON/message record, store exception, or parsing error is collapsed into a zero count with no error detail. Individual invalid entries are skipped.
+3. **Existing-ID collision behavior:** conversation restore skips an imported conversation if the same ID already exists. This is reasonable for duplicate protection but is not reported as skipped/duplicate in the UI.
+4. **SAF permission mismatch:** the document picker uses `ActivityResultContracts.OpenDocument()` for reading, but `saveVaultDocumentUri()` attempts to persist both READ and WRITE permissions. The call is swallowed by `runCatching`, and the URI is saved regardless. The importer should persist only the granted read flag for an opened backup, and should not treat persistence failure as proof that a later read will work.
+5. **No restore preflight summary:** the UI decrypts a backup but does not first show detected counts (keys, settings, conversations, assistant preference files, trigger rules, pending actions) or clearly state which selected categories contain data.
+6. **Restore result is under-specified:** workspace restore returns only trigger/pending counts and ignores preference-file counts; it does not provide a structured report of restored, skipped, rejected and failed records.
+
+### Important distinction about the reported “denied” retry
+The code has at least two separate failure surfaces: (a) a passphrase/authentication failure during AES-GCM decryption, and (b) a Storage Access Framework URI permission/read failure. They must be reported separately. Do not weaken encryption, bypass the passphrase, silently fall back to a different key, or claim a successful import when decryption/read fails.
+
+## Required implementation plan
+- **Build210:** fix the compile defect in Build209 tool-calling patch and validate CI first; then add a structured restore report and honest completion state.
+- Make conversation import return per-item results: imported, duplicate, invalid ID (regenerated), malformed/skipped, and failed. Preserve the original store and continue safely only for independently valid entries.
+- Remove broad silent exception swallowing from the restore path. Surface a concise actionable error and retain diagnostic detail without logging secrets, passphrases, API keys, or backup plaintext.
+- Preflight decrypted payload and show category counts before the user confirms import.
+- Persist only URI permission flags actually granted by the picker. For OpenDocument import, request READ only; for CreateDocument export, use the exact returned write/read grant flags where available. Preserve a usable URI only after confirming access.
+- Report “restored X, skipped Y, failed Z” per category; if zero records were imported, say so explicitly and do not show a generic success toast.
+- Add tests for valid backup round-trip, wrong passphrase, corrupted ciphertext, empty sections, duplicate IDs, malformed conversation records, legacy v1/v2/v3 compatibility, and URI permission grant handling where testable.
+- Verify the restored project/workspace names and other records after process restart.
+
+## Security and compatibility constraints
+- Never export or log passphrases, provider keys, OAuth tokens, plaintext backup payloads, or credential-bearing settings.
+- Preserve AES-256-GCM and PBKDF2-HMAC-SHA256 format compatibility; do not alter existing backup format unless versioned and migration-tested.
+- Do not overwrite existing conversations silently. Duplicate handling must be explicit and predictable.
+- A successful decrypt is not the same as a successful restore; these are separate phases and separate statuses.
+- CI tests do not replace owner-side Android document-picker and real-device restore acceptance.
