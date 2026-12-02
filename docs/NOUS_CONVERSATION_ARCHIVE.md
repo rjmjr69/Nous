@@ -328,3 +328,10 @@ A further prior-conversation search recovered these details:
 ## 2026-12-02 — Build202 guest integration verified
 
 Build202 / NOUS 1.10.156 / code 202 completed successfully on feature/guest-agent-foundation. Run #403 passed 124 tests across 32 suites with no failures, errors or skips. The APK SHA-256 is b1f2246420f9ae6ba4f7a15fe4b1236dc4745b8ce36829564a1f12a6ed5e9c8d; the development signing certificate fingerprint matches the Build199/200/201 certificate. Guest sessions are code-integrated with owner approval, expiry/revocation, chat-only UI, owner conversation-store gate, non-persistence, free-only routing and backup auto-mirror protection. Physical-device acceptance remains pending. Next phase is the trusted agent execution engine; see docs/NOUS_AGENT_EXECUTION_DESIGN.md.
+
+
+## 2026-12-02 — Owner feedback: optional app lock and backup restore
+
+- **Request:** The owner reported that selecting a backup in Android's system file picker causes NOUS to lock and lose the selected file. The owner clarified that NOUS must not lock whenever the screen/activity changes; automatic app locking should occur only when the phone itself locks. The owner also requested an on/off setting for people who do not want NOUS's extra lock, noting that they personally are not concerned about someone having the phone.
+- **Accepted implementation:** Treat Android Activity ON_STOP as a normal lifecycle transition, not a lock signal. Use the device screen-off/Keyguard state for optional automatic locking. Add a persisted App Lock toggle. Preserve guest-session expiry and explicit manual Lock NOUS behavior.
+- **Status:** Build205 patch committed on feature branch; CI and device verification pending.
