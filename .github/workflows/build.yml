@@ -1,9 +1,9 @@
 name: NOUS Android CI
-# Parallel NOUS development tracks: Build200 stability, Build201 guest-session foundation, Build202 guest access, Build203 scoped approvals, Build204 task execution, Build205 optional screen-lock-only app lock, and APK size reporting.
+# Parallel NOUS development tracks: Build205 App Lock reliability, Build206 capability catalog/gap analysis, Build207 Research Workspace, plus preserved provider, agent and integration foundations.
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace]
     paths:
       - '**.zip'
       - 'ci/**'
@@ -354,6 +354,13 @@ jobs:
           set -euo pipefail
           python3 -m py_compile ci/patch_build206.py
           python3 ci/patch_build206.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build207 Research & Engineering Workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build207.py
+          python3 ci/patch_build207.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Read verified NOUS app version
         id: app_version
