@@ -228,3 +228,16 @@ Every meaningful change must record:
 - **Verification:** Workflow SUCCESS; 34 suites / 137 tests passed, 0 failures/errors/skips; APK 45,832,266 bytes; SHA-256 `75a89448d0a8f9bc0cd8604c5b5d33418e4d58652550d7e927dc266ab258ec87`; certificate SHA-256 `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`; packaged source version 1.10.157 / 203 confirmed.
 - **Status:** Build and artifact verification complete; approval UI, planner/executor, production registry wiring and device acceptance remain pending.
 - **References:** https://github.com/rjmjr69/Nous/actions/runs/46856047385; artifact ID 15590799487; docs/NOUS_AGENT_EXECUTION_DESIGN.md.
+
+
+### 2026-12-02 — Make NOUS app locking optional and screen-lock-only
+- **Timestamp:** 2026-12-02 (exact commit time is authoritative; local timezone/time not recorded here).
+- **Changed by:** ChatGPT AI coding assistant.
+- **Requested/approved by:** NOUS project owner; requested correction after Android backup restore file selection caused NOUS to lock and lose the selected file.
+- **Area:** Security, lifecycle, settings, backup/restore usability, tests, build/CI.
+- **What changed:** Added an optional persisted App Lock setting. Existing PIN-configured installs retain the prior secure default; new installs are not forced to enable the optional lock. Automatic owner locking now listens for Android screen-off plus Keyguard state rather than Activity ON_STOP. Ordinary screen transitions, Android document pickers, permission dialogs, and app switching no longer lock the owner session. Guest sessions continue to expire on background/screen-off. The settings UI explains the behavior and lets the owner enable/disable it.
+- **Why:** Activity ON_STOP fires when Android launches the system document picker, so the previous lifecycle rule incorrectly locked NOUS during backup restore and similar normal workflows.
+- **Files/components:** ci/patch_build205.py.gz.b64; .github/workflows/build.yml; generated app/src/main/java/com/aetherai/app/MainActivity.kt; generated app/src/main/java/com/aetherai/app/data/OwnerAppLockPolicy.kt; generated app/src/test/java/com/aetherai/app/data/OwnerAppLockPolicyTest.kt.
+- **Verification:** Patch script syntax-checked and applied successfully to a Build204 MainActivity source snapshot; idempotence checked. GitHub Actions build/test verification pending. Real-device file-picker/restore and screen-lock tests pending.
+- **Status:** Source patch committed to feature branch; CI/device verification pending.
+- **References:** Build205 patch commit 3edd82bdb765093c9f653d0c7acfdf505fcd8f1c; workflow integration commit 18a384c03619330e5e49c8b9135aff84e7158fe1; follow-up lock/guest correction commit 79d27b262377e8e6d2b5d5a06448d60dcec44f33.
