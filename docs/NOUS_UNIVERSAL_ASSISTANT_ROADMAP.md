@@ -235,3 +235,10 @@ The long-term objective is a capable, expandable personal assistant that remains
 - Build201 guest-session foundation workflow #387 succeeded on feature/guest-agent-foundation: https://github.com/rjmjr69/Nous/actions/runs/46845884305. The manager and tests compile, but app-wide enforcement is not complete.
 - Build201 artifact naming still says Build200 and must be corrected.
 - Immediate next work: fix artifact naming and restore dispatcher, then integrate guest-session security into all data and action paths.
+
+
+## 2026-12-02 live build verification update
+
+- **Build200 stability track:** Run #392 succeeded. NOUS 1.10.154 / versionCode 200; 30 suites / 114 tests passed; APK artifact, SHA-256, packaged source version, owner-security implementation, and development signing fingerprint verified. Device acceptance remains pending.
+- **Build201 feature track:** Run #393 is the corrected guest-session foundation build, now applying Build189 owner security after all other source/UI patches. Compilation and tests are still in progress at the time of this update; do not mark complete until workflow and artifacts are verified.
+- **CI correction:** Both branches now apply Build189 owner-only access; artifact names and source ZIP filenames derive from actual Gradle version metadata. Earlier workflow attempts failed because the owner patch was ordered before Build191; the patch was moved after the other source patches.
