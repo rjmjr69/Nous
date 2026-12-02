@@ -212,12 +212,23 @@ Include secure token storage, refresh, disconnect, revocation, scope explanation
 
 ## 9. Immediate implementation sequence
 
-1. Fix Build200 CI patch/version metadata and restore-format routing.
-2. Build and test the temporary guest-session boundary.
+1. Complete Build200 restore reliability: use one format-aware import path for first-launch and Settings, then validate on a real device.
+2. Complete Build201 guest-session enforcement at the owner lock, repositories, conversation persistence, and tool dispatcher layers. The current GuestSessionManager is a foundation only.
 3. Implement the execution engine's typed tool contracts and approval-aware dispatcher.
 4. Implement Capability Manager and modular connector framework.
 5. Start official Google OAuth and Gmail.
 6. Expand into Drive, Calendar, documents, research, memory, and automation.
+
+## 10. Current project status — 2026-12-02
+
+- Master handoff: docs/NOUS_MASTER_HANDOFF.md
+- Build/CI history: docs/NOUS_BUILD_HISTORY.md
+- Build200 stability workflow #385 succeeded: https://github.com/rjmjr69/Nous/actions/runs/46830896213. First-launch restore still requires device validation and shared format-aware restore routing.
+- Build201 guest foundation workflow #387 succeeded on feature/guest-agent-foundation: https://github.com/rjmjr69/Nous/actions/runs/46845884305. The session manager and tests compile; app-wide enforcement is not complete.
+- Build201 workflow artifact naming still says Build200 and must be corrected.
+- Next: fix artifact naming and restore dispatch, then integrate guest-session security into all data and action paths.
+
+
 
 ## 10. Governing principle
 
