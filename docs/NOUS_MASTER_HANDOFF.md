@@ -1,0 +1,171 @@
+# NOUS — Master Project Handoff
+**Last verified update:** 2026-12-02  
+**Repository:** https://github.com/rjmjr69/Nous  
+**Primary branch:** chatgpt-write-access-test  
+**Parallel feature branch:** feature/guest-agent-foundation
+
+> Starting point for every new NOUS development chat. Read this file first, then verify live GitHub state. This handoff can become stale; GitHub source and CI evidence remain authoritative.
+
+## 1. Product vision
+
+NOUS is a **free-first, mobile-first, modular personal AI operating assistant**, not merely a chatbot or single-provider wrapper.
+
+Governing principle:
+
+**Understand the task. Find a legitimate way. Obtain permission when necessary. Execute. Verify. Report honestly.**
+
+The end state combines:
+- Multimodal AI, reasoning, research, documents, images, voice, and coding through selectable providers and tools.
+- A trusted execution engine for multi-step tasks.
+- Modular capabilities and add-ons.
+- Personal integrations: Gmail, Drive, Calendar, Dropbox, and supported Android functions.
+- Owner-controlled memory, project continuity, proactive tasks, and automation.
+- Capability catalog, task history, audit trail, recovery, and verification.
+
+## 2. Non-negotiable product rules
+
+### Free-first / no surprise charges
+- Prioritize free tiers, open-source tools, public APIs, and Android platform capabilities.
+- No paid provider, API, subscription, cloud service, purchase, or recurring charge may activate automatically.
+- Paid use requires explicit, specific owner authorization. Free Only remains a hard execution restriction.
+- Never promise unlimited free AI; external providers control quotas and terms.
+- No mandatory NOUS-hosted backend or subscription.
+- Disclose when a task cannot be completed within free limits.
+
+### Mobile-first / resource-conscious
+- Keep the base APK lean; no bundled model weights or large datasets by default.
+- Avoid new runtime dependencies unless necessary and measured.
+- Account for APK size, installed storage, RAM, CPU, battery, background work, bandwidth, and API quotas.
+- Prefer Android platform APIs and existing dependencies.
+- Use bounded caches, retention controls, streaming, image resizing, and deduplication.
+- Optional integrations stay disabled until connected/enabled.
+- Keep useful local functions available offline.
+- Background monitoring is opt-in and respects Android restrictions.
+
+### Security / permissions / truthfulness
+- The model may request an action; it cannot grant itself permission.
+- App-owned code validates tool, arguments, connection state, permissions, risk, and result.
+- Approval is required for sending, sharing, purchases, consequential calendar changes, deletions, account/security changes, and sensitive actions.
+- Treat webpages, email, attachments, and tool outputs as untrusted data.
+- Protect API keys, OAuth tokens, passwords, and signing material. Never commit secrets or print them in logs.
+- Distinguish attempted, completed, partially completed, failed, and blocked.
+- Never claim success without evidence.
+- Use bounded retries, idempotency, backups, rollback, and recovery where practical.
+
+## 3. Repository map and development workflow
+
+- Repository: https://github.com/rjmjr69/Nous
+- Primary development branch: chatgpt-write-access-test
+- Feature branch: feature/guest-agent-foundation
+- Vision roadmap: docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md
+- Engineering blueprint: NOUS_PROJECT_BLUEPRINT.md
+- Build log: docs/NOUS_BUILD_HISTORY.md
+
+### Parallel development policy
+1. Stability/reliability track on the primary development branch.
+2. Feature track on a separate branch.
+3. Integrate only after review, regression tests, signing/version checks, and a successful combined build.
+4. Artifact names must include build number, version, branch, and run ID.
+5. Parallel builds intended as upgrades must use the same development signing identity. Verify the APK certificate fingerprint before asking the owner to install.
+
+### Honest build reporting
+A green workflow only proves the steps that actually passed. Compilation does not prove device behavior. A patch passing does not prove full feature integration. Report test counts only when confirmed by reports. A debug APK is not automatically a release build.
+
+## 4. Current verified position — 2026-12-02
+
+### Stability track: Build200
+- Branch: chatgpt-write-access-test
+- GitHub Actions run #385, ID 46830896213
+- Link: https://github.com/rjmjr69/Nous/actions/runs/46830896213
+- Conclusion: SUCCESS.
+- Build200 first-launch restore patch ran; Java/Gradle/build workflow completed.
+- Earlier run #383 failed before compilation because the patch script expected version metadata absent from the selected source archive. Run #385 corrected that patch-stage failure.
+- Device-level first-launch restore validation remains outstanding.
+- Important functional issue: first-launch restore must use the same format-aware import path as Settings, supporting Key Vault v1, System Backup v2/v3, and supported legacy Workspace Bundle imports. Deferring the file picker/dialog alone is not sufficient.
+- Do not uninstall/clear app data before verifying an external backup and signing compatibility.
+
+### Feature track: Build201 guest-session foundation
+- Branch: feature/guest-agent-foundation
+- Latest successful run #387, ID 46845884305
+- Link: https://github.com/rjmjr69/Nous/actions/runs/46845884305
+- Commit built: b2089e4f29818eac18facf9733afcded8ff9492b
+- Workflow conclusion: SUCCESS. Build201 patch, Gradle setup, signing configuration, APK build/unit-test step, and artifact upload all completed.
+- Added GuestSessionManager.kt: process-local guest sessions, owner-approval argument, 5-minute to 8-hour duration bounds, expiry, revocation, authorization decisions, and no-persistence policy.
+- Added GuestSessionManagerTest.kt: owner approval, expiry, allowed low-risk operations, blocked owner/sensitive operations, revocation, non-persistence, invalid duration.
+- Source version metadata set to versionName 1.10.155, versionCode 201.
+- Workflow artifact was mistakenly labeled NOUS-Build200-debug-APK-run-387 because its artifact label was not updated. Fix naming next.
+- Downloaded APK size: 45,783,114 bytes.
+- APK SHA-256: 7651cb4fe5c91ba3c18301333a463e8c3432e62ff3af70608045d819abac3f32
+- Build log confirms Gradle BUILD SUCCESSFUL for build and test tasks. Exact test count was not extracted; do not claim a numeric count without inspecting test reports.
+- Critical limitation: this is only a foundation. The manager is not integrated into owner lock/session UI, repositories, conversation persistence, or trusted tool dispatcher. Do not describe it as a complete guest mode or use it as a security boundary until enforcement is integrated and tested.
+- Run #386 was cancelled during an intermediate correction; run #387 is the successful corrected run.
+
+### Earlier relevant milestones
+- Build194: Smart fallback ordering; 103 tests passed; OpenRouter actual-provider/model reporting verified by owner device test.
+- Build195: OpenRouter local usage ledger and monthly budget guard; 109 tests passed. Not a concurrency-safe pre-request reservation system.
+- Build197: System Backup v2 and Gemini diagnostics foundation; 111 tests passed.
+- Build198: System Backup v3; AES-256-GCM with PBKDF2-HMAC-SHA256 310,000 iterations for new backups; backup history and selective restore; 111 tests passed. Its temporary debug certificate differs from later development signing.
+- Build199: source compiled but tests were blocked by Maven Central HTTP 429; APK signing continuity issue surfaced.
+- Detailed run links and caveats: docs/NOUS_BUILD_HISTORY.md.
+
+## 5. Signing and installation safety
+
+GitHub Actions private development signing secret names:
+- NOUS_DEV_SIGNING_KEYSTORE_BASE64
+- NOUS_DEV_SIGNING_STORE_PASSWORD
+- NOUS_DEV_SIGNING_KEY_ALIAS (alias: nous-dev)
+- NOUS_DEV_SIGNING_KEY_PASSWORD
+
+Secrets page: https://github.com/rjmjr69/Nous/settings/secrets/actions
+
+Expected decoded keystore SHA-256, verified in workflow log:
+959111f1c77b2277a17559f4f1a8877afad5c16e667022c3b70908e64b9593b7
+
+A workflow log confirmed this keystore hash in run #387. Still verify the APK certificate fingerprint itself before installing over an existing version. Never expose secret values. Do not uninstall a working NOUS installation without a verified external backup and a clear data-loss warning.
+
+## 6. Immediate next actions
+
+### P0 — finish reliability
+1. Inspect Build200/201 test reports and APK metadata.
+2. Fix artifact naming so Build201 is not labeled Build200.
+3. Implement one shared format-aware restore dispatcher for first-launch and Settings.
+4. Cover Key Vault v1, System Backup v2/v3, legacy Workspace Bundle, wrong passphrase, corrupt file, cancellation, selective restore, and partial failure.
+5. Perform real-device first-launch restore validation.
+6. Verify signing certificate continuity before upgrade installation.
+
+### P1 — complete guest sessions
+1. Inspect existing owner PIN/session/lock architecture and all data repositories.
+2. Add owner UI to grant a guest session with expiry; model output must never count as owner approval.
+3. Add guest indicator and remaining time; expire on timeout and app restart; allow owner revocation.
+4. Enforce isolation at repository/service and tool-dispatch layers, not only UI.
+5. Block owner history, settings, API keys, connected accounts, memory, backups, projects, phone actions, agent actions, external sends, sharing, purchases, and deletion.
+6. Keep guest chat in a separate transient in-memory store; prove it never enters owner history, logs, backups, analytics, or persistent preferences.
+7. Test expiry, revocation, restart, race conditions, repositories, dispatch routes, and leakage.
+8. Only then call guest mode implemented.
+
+### P2 — agent execution engine
+Typed tool contracts and schemas; capability availability states; risk classifications and approval gates; planner, dependencies, execution state machine, progress, cancellation, checkpoints; trusted dispatcher; bounded retries, idempotency, recovery, partial completion; independent verification and task audit.
+
+### P3 — capability/add-on manager
+Searchable catalog with status, version, permissions, cost, storage/network impact, test status, and limitations. Optional modules remain dormant until enabled. NOUS may research official APIs/SDKs and propose capabilities, but owner approval, security review, tests, and rollback precede activation.
+
+### Subsequent phases
+Google OAuth/Gmail, Drive, Calendar; research and document workflows; project memory/adaptive learning; reminders and proactive automation; Android assistance; developer workflows; modular packaging and optimization.
+
+## 7. New-chat continuity procedure
+
+At the start of every new NOUS chat:
+1. Read this Master Project Handoff.
+2. Read the Universal Assistant Roadmap, Build History, and Project Blueprint.
+3. Check live GitHub commits, branches, workflow runs, job steps, artifacts, and test reports. This handoff may be stale.
+4. Resume from Section 6; do not ask the owner to repeat recorded project details.
+5. Continue until an actual owner decision, permission, device test, or missing credential blocks progress.
+6. Before ending a development session, update this handoff and build history with exact branch, commit, run ID, status, artifact, size/hash, test count, unresolved issues, and next action.
+7. Never invent progress or claim an APK is installable without verifying artifact existence and signing compatibility.
+
+### Copy/paste prompt for a new chat
+
+Continue the NOUS Android project from the repository handoff. First read docs/NOUS_MASTER_HANDOFF.md, docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md, docs/NOUS_BUILD_HISTORY.md, and NOUS_PROJECT_BLUEPRINT.md on GitHub. Then check live repository and GitHub Actions state because the documents may be stale. Preserve the free-first, no-surprise-cost, mobile-first, lightweight, owner-controlled design. Do not ask me to repeat recorded details. Resume from the immediate next action in the handoff, work directly in the repository, run tests/builds, and report only verified results. Maintain parallel stability and feature tracks without unsafe merges or signing changes.
+
+---
+**Source of truth:** GitHub repository and live CI evidence. This handoff is the navigation index and continuity record.
