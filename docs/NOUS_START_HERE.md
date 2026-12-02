@@ -20,3 +20,12 @@ The engineering source of truth also includes the repository-root file NOUS_PROJ
 - Never store API keys, OAuth tokens, passwords, keystore data, or signing-secret values in project documentation.
 
 - [Performance, APK size and modular delivery strategy](NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md) — measured APK footprint, compression research, optional feature delivery and optimization plan.
+
+
+## Continuity and history
+- [Master handoff](NOUS_MASTER_HANDOFF.md) — current branches, verified builds, signing and next actions.
+- [Conversation archive](NOUS_CONVERSATION_ARCHIVE.md) — consolidated project ideas, earlier requirements and recovered history (not a verbatim transcript export).
+- [Build history](NOUS_BUILD_HISTORY.md) — workflow runs, tests, APK hashes and signing fingerprints.
+- [Changelog](NOUS_CHANGELOG.md) — timestamped changes, reasons and contributors.
+- [Universal assistant roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md) — phases and milestones.
+- [Performance and size strategy](NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md) — Android prior art, compression, modular delivery and APK measurements.
