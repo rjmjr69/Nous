@@ -198,3 +198,32 @@ Never attribute an AI-made change to the owner. If attribution or historical tim
 At the start of a new development chat, read the conversation archive as well as the handoff, roadmap, build history, and blueprint. When additional old-chat material becomes accessible, add it to the archive with source/date and clearly mark it as accepted, proposed, deferred, implemented, rejected, or unresolved. The archive is a consolidated knowledge digest, not a literal merge of ChatGPT threads or a claim that every historic message has been recovered.
 
 Before ending each meaningful development session, update the change log, build history when applicable, and handoff. Keep secrets out of all documentation.
+
+
+## 9. Continuous development and owner-update protocol
+
+The owner has explicitly directed NOUS work to proceed continuously without waiting for approval between ordinary development steps.
+
+### Required operating behavior
+- Continue to the next safe roadmap task after a build, test, documentation update, or implementation milestone.
+- Do not ask whether to proceed after every build. Continue unless a real owner decision or authorization is required.
+- Keep the owner informed of each build at meaningful stages: queued/started, source patches complete, compile/test, APK generated, artifact/signing verification, and final result.
+- Report build number, branch, purpose, run URL, test outcome, APK details when verified, and remaining issues.
+- Never report success based only on a workflow being queued or on source patches completing.
+- If a run fails, identify the failing step, inspect diagnostics, correct the cause, and rerun where safe.
+- Preserve separate stability and feature tracks; do not merge unverified work.
+- Update the change log for meaningful changes, build history for CI/APK events, and handoff/roadmap when priorities or status change.
+
+### Stop and ask the owner only when necessary
+Pause for explicit owner input when the next action requires:
+- Paid service/API usage, a purchase, subscription, or recurring charge.
+- A credential, secret, signing key, OAuth consent, account connection, or permission that only the owner can supply/authorize.
+- A device-only test or physical action that cannot be reliably performed remotely.
+- A consequential external action (send, share, delete, publish, account/security change, purchase).
+- A product decision where multiple materially different choices cannot safely be resolved from existing requirements.
+- A recovery action that risks owner data, signing continuity, or existing installation state.
+
+Do not ask for permission for routine coding, documentation, tests, CI runs, safe refactoring, or other reversible work already covered by the roadmap and owner constraints.
+
+### Progress reporting is not a stop condition
+Status updates are informational. Continue development after providing them unless one of the stop conditions above is reached.
