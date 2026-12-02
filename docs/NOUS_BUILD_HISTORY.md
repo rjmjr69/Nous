@@ -90,3 +90,17 @@ The detailed current state and next actions are in docs/NOUS_MASTER_HANDOFF.md.
 - **Artifacts:** APK artifact ID `15589653865`; source artifact ID `15590976087`; diagnostics artifact ID `15590667678`.
 - **Status:** CI, unit tests, APK creation, artifact name, APK hash, packaged source/version, and signing fingerprint verified. Feature is code-integrated; device acceptance remains pending.
 - **Next:** Begin Phase 2 trusted agent execution engine using docs/NOUS_AGENT_EXECUTION_DESIGN.md; retain Build202 APK as the guest-session baseline.
+
+
+## 2026-12-02 — Build200 stability rerun with automated APK size report
+
+- **Build:** NOUS 1.10.154 / versionCode 200.
+- **Branch:** `chatgpt-write-access-test`.
+- **Workflow:** [Run #399](https://github.com/rjmjr69/Nous/actions/runs/46853437762) — SUCCESS.
+- **Purpose:** Validate the new APK-size reporting step on the stable Build200 branch.
+- **Tests:** 30 suites; 114 tests; 0 failures; 0 errors; 0 skipped.
+- **APK:** 45,799,498 bytes (43.68 MiB).
+- **APK SHA-256:** `466763240312de46cd6a2ed6b2b4c7fa33749e9bafcb3706fa98272e0c121057` (identical to Run #392).
+- **Size report:** `diagnostics/apk-size-report.md` generated and attached to diagnostics artifact ID `15590151773`. Breakdown: native libraries 21.65 MiB (49.6%); DEX stored 20.14 MiB (46.2%); Android resources 1.77 MiB (4.1%); other 0.06 MiB.
+- **APK artifact:** `NOUS-v1.10.154-Build200-debug-APK-run-399`; artifact ID `15589727610`.
+- **Status:** Stability rerun and automated size-report pipeline verified.
