@@ -28,6 +28,30 @@ def patch_vault(s):
                     .put("createdAtMillis", a.createdAtMillis))
             }
         })
+        put("connectorTokens", JSONObject().apply {
+            com.aetherai.app.data.NousSkillPackEngine.loadConnectors(context).forEach { connector ->
+                val token = com.aetherai.app.data.NousSkillPackEngine.loadConnectorToken(context, connector.id)
+                if (token.isNotBlank()) put(connector.id, token)
+            }
+        })
+        put("preferenceFiles", JSONObject().apply {
+            listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
+                "nous_assistant_persona", "nous_persistent_memory").forEach { fileName ->
+                val source = context.getSharedPreferences(fileName, Context.MODE_PRIVATE)
+                val safe = JSONObject()
+                source.all.forEach { (key, value) ->
+                    val sensitive = key in setOf("provider_keys_json", "gemini_key", "openai_key",
+                        "linked_provider_accounts_json", "encrypted_provider_keys_b64",
+                        "encrypted_linked_accounts_b64", "persistent_vault_backup_uri", "chat_history") ||
+                        key.contains("token", true) || key.contains("secret", true) || key.contains("password", true)
+                    if (!sensitive) when (value) {
+                        is String, is Boolean, is Int, is Long, is Float -> safe.put(key, value)
+                        is Set<*> -> safe.put(key, JSONArray(value.filterIsInstance<String>()))
+                    }
+                }
+                put(fileName, safe)
+            }
+        })
     }.toString()
 
     fun restoreWorkspaceData(context: Context, rawJson: String): Pair<Int, Int> {
@@ -54,6 +78,29 @@ def patch_vault(s):
             )
         }
         com.aetherai.app.data.NousTriggerEngine.savePendingActions(context, pending)
+        val prefFiles = workspace.optJSONObject("preferenceFiles")
+        if (prefFiles != null) {
+            prefFiles.keys().forEach { fileName ->
+                val values = prefFiles.optJSONObject(fileName) ?: return@forEach
+                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
+                values.keys().forEach { key ->
+                    when (val value = values.opt(key)) {
+                        is Boolean -> editor.putBoolean(key, value)
+                        is Int -> editor.putInt(key, value)
+                        is Long -> editor.putLong(key, value)
+                        is Double -> editor.putFloat(key, value.toFloat())
+                        is String -> editor.putString(key, value)
+                        is JSONArray -> editor.putStringSet(key, (0 until value.length()).map { value.optString(it) }.toSet())
+                    }
+                }
+                editor.apply()
+            }
+        }
+        val connectorTokens = workspace.optJSONObject("connectorTokens")
+        if (connectorTokens != null) connectorTokens.keys().forEach { connectorId ->
+            val token = connectorTokens.optString(connectorId)
+            if (token.isNotBlank()) com.aetherai.app.data.NousSkillPackEngine.saveConnectorToken(context, connectorId, token)
+        }
         return rules.size to pending.size
     }
 
@@ -74,7 +121,7 @@ def patch_vault(s):
                 put("product", "NOUS")
                 put("backupType", "FULL_SYSTEM_BACKUP")
                 put("formatVersion", 2)
-                put("included", JSONArray(listOf("provider_api_keys", "linked_account_tokens", "provider_and_routing_settings", "appearance_and_assistant_preferences", "conversation_history_and_saved_previews", "trigger_rules", "pending_trigger_actions")))
+                put("included", JSONArray(listOf("provider_api_keys", "linked_account_tokens", "provider_and_routing_settings", "appearance_and_assistant_preferences", "conversation_history_and_saved_previews", "trigger_rules", "pending_trigger_actions", "custom_skills_and_connectors", "connector_credentials", "assistant_persona", "persistent_memory", "safety_configuration")))
                 put("excluded", JSONArray(listOf("installed_apk_and_android_os", "downloaded_local_ai_models_and_rebuildable_cache", "android_permission_grants_and_device_bound_keystore_keys", "original_full_resolution_chat_attachments_not_retained_by_chat_history")))
                 put("notes", "Credentials are re-encrypted on restore. Android permissions must be granted again. Chat history includes retained text and saved previews; original full-resolution attachments are not retained by the current chat store.")
             })
