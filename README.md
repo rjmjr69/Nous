@@ -2,7 +2,7 @@
 
 ## Current development status
 
-- Latest verified CI APKs: Build205 (1.10.159) and Build206 (1.10.160); see [Build History](docs/NOUS_BUILD_HISTORY.md) for exact test counts, hashes, artifacts and device-test caveats.
+- Latest verified CI APK: Build207 (1.10.161); Build208 (1.10.162) is staged and awaits CI verification. see [Build History](docs/NOUS_BUILD_HISTORY.md) for exact test counts, hashes, artifacts and device-test caveats.
 - Active feature branch: `feature/build207-research-workspace` (Research & Engineering Workspace).
 - The Android project source is currently assembled from the versioned source ZIP by the CI patch pipeline. Build-specific patch scripts and regression tests live under `ci/`.
 - Project continuity and decision records are indexed in [docs/NOUS_START_HERE.md](docs/NOUS_START_HERE.md). The conversation archive is a consolidated knowledge digest, not a verbatim transcript export.
@@ -14,3 +14,8 @@ Build207 first CI attempt compiled and produced an APK, but its test gate expose
 ## Latest verified Build207 result
 
 NOUS 1.10.161 / Build207 passed GitHub Actions run #425: 41 suites, 172 tests, zero failures/errors/skips. Debug APK: 45,946,954 bytes; SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`. The APK artifact is attached to [run #425](https://github.com/rjmjr69/Nous/actions/runs/46984617793). Owner phone testing is still pending; it is not a release build.
+
+
+## Build208 development status
+
+Build208 (NOUS 1.10.162 / code 208) stages an owner-triggered source preview in the Research workspace. It reuses existing HTML extraction, records requested/final URL, retrieval time, bounded excerpt and excerpt SHA-256, and keeps retrieval state separate from owner review. Redirects are manually limited and every hop is checked against local/private destinations; response size is capped at 1 MiB. Existing Build207 records migrate from schema v1. The patcher passed local syntax and two-pass idempotency checks. Local Gradle could not download Gradle 9.3.1 because DNS/network access to services.gradle.org was unavailable. GitHub Actions is the authoritative next compile/test/APK gate; Build208 is not yet verified.

@@ -78,3 +78,21 @@ The Build206 source audit found no Gmail or Drive API implementation. The generi
 2. Build208 Research Source Intelligence: reuse existing WebSearchHelper and DocumentExtractor for evidence discovery/extraction; retain source URLs, retrieval timestamps and provenance; distinguish snippets from independently reviewed evidence.
 3. Continue OpenRouter real-device routing/usage acceptance and Gmail/Drive OAuth/API implementation as parallel tracks.
 4. Keep agent execution bounded and approval-gated; do not promote arbitrary generated code or self-installed modules.
+
+
+## 2026-12-02 — Dots capability research and Build208 priorities
+
+OpenAI's December 2 Dots expansion is a useful product benchmark: persistent delegated responsibilities, proactive monitoring, a task activity view, connected-app workflows, multi-channel reachability and subagent delegation. The official announcement lists Plus, Pro and Business plans (with Enterprise availability); Plus rollout is gradual. NOUS must not assume this paid ChatGPT capability is available on the owner's Free plan or make it a dependency.
+
+**NOUS adaptation (free-first and owner-controlled):**
+1. Durable job/task records with explicit owner, goal, acceptance criteria, next action, status, timestamps and result references.
+2. An activity center showing queued/running/paused/completed/blocked jobs, recent changes, approvals waiting and verified outcomes.
+3. Opt-in event-driven monitors with explicit schedules, bounded battery/network use, pause/disable controls and no hidden always-on polling.
+4. A connector catalog with scopes, prerequisites, privacy impact, free/paid classification, connection health and last-used time.
+5. A persistent approval ledger: exact action, target, scope, expiry, owner decision and post-action verification.
+6. Later, bounded specialist subagents that return evidence and proposed actions to the parent task; no independent permission granting or uncontrolled tool execution.
+7. Cross-channel notifications only where Android permissions and owner setup explicitly permit them; no cloud service is required for the local job manager.
+
+**Build208 — Research Source Intelligence:** add user-triggered source preview retrieval to saved evidence; capture requested/final URL, retrieval time, excerpt, excerpt hash and retrieval state; bounded response/redirects; reject private/local destinations; preserve legacy records; keep review status separate from retrieval. Reuse existing WebSearchHelper parsing and the existing OkHttp/coroutines dependencies. No new runtime dependency, background polling or paid API.
+
+**Parallel tracks remain active:** OpenRouter route/usage acceptance, Gmail/Drive incremental OAuth and read-only APIs, Android capability discovery, and Build205/206 device acceptance. See `NOUS_CHATGPT_DOTS_RESEARCH.md` and `NOUS_RESEARCH_SOURCE_INTELLIGENCE_DESIGN.md`.

@@ -60,3 +60,16 @@
 - **Size comparison:** Build206 was 45,897,802 bytes; Build207 is +49,152 bytes (+48 KiB), with no new runtime dependency.
 - **Correction history:** Run #424 had a test-only Robolectric initialization mismatch (API 35 maximum vs targetSdk 37). Run #425 replaced that test runner dependency with an in-memory SharedPreferences fake and passed all 172 tests. The app target SDK was not downgraded.
 - **Remaining acceptance:** owner phone install and functional checks for Research navigation, create/save/reopen, source links, chat handoff, guest isolation and encrypted backup/restore. CI success is not phone testing.
+
+
+## 2026-12-02 — Build208 Research Source Intelligence (implementation staged; CI pending)
+
+- **Branch:** `feature/build208-research-source-intelligence`; parent: Build207 docs commit `698f305bcd7e2430eec8a7fc1ee23bec83c70f95`.
+- **Target:** NOUS 1.10.162 / versionCode 208.
+- **Implementation:** owner-triggered Fetch preview on saved Research evidence; reuse `WebSearchHelper.htmlToReadableText`; capture requested URL, final redirected URL, retrieval timestamp, bounded 1,800-character excerpt, excerpt SHA-256 and retrieval state.
+- **Network controls:** no automatic/background retrieval; 8-second connect and 12-second read timeouts; at most four redirects; every redirect target is revalidated; block local/private/link-local/loopback/shared-address destinations, credentials and nonstandard ports; accept text-like content only; cap response at 1 MiB.
+- **Evidence semantics:** retrieval is not fact verification. The source remains UNREVIEWED until the owner reviews it. Failed retrieval never upgrades evidence status.
+- **Compatibility:** schema version 2 reads Build207 schema-version-1 records with NOT_FETCHED defaults; encrypted backup continues using the existing preference allowlist.
+- **Tests added:** private/local fetch-target checks, Build207-to-Build208 persistence migration, and retrieval metadata round-trip coverage.
+- **Local validation:** patcher Python syntax and two-pass idempotency passed on a clean Build207 source archive. Local Gradle could not download its distribution because `services.gradle.org` DNS/network was unavailable. No Android compile/test/APK claim is made before GitHub Actions.
+- **Status:** source and CI pipeline staged; CI verification pending. No new runtime dependency was added.
