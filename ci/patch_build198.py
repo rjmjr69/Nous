@@ -8,7 +8,8 @@ def edit(rel, fn):
     before = p.read_text()
     after = fn(before)
     if after == before:
-        raise SystemExit(f"No changes made: {rel}")
+        print(f"Already applied: {rel}")
+        return
     p.write_text(after)
     print(f"Updated {rel}")
 
@@ -295,9 +296,11 @@ edit("app/src/main/java/com/aetherai/app/MainActivity.kt", patch_main)
 
 
 def patch_gradle(s):
-    marker = '''    signingConfigs {
+    dev_marker = '        create("nousDevelopment") {'
+    if dev_marker not in s:
+        marker = '''    signingConfigs {
         create("release") {'''
-    replacement = '''    signingConfigs {
+        replacement = '''    signingConfigs {
         create("nousDevelopment") {
             storeType = "PKCS12"
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
@@ -309,8 +312,12 @@ def patch_gradle(s):
             }
         }
         create("release") {'''
-    if marker not in s: raise SystemExit("Signing config insertion point missing")
-    s = s.replace(marker, replacement, 1)
+        if marker not in s:
+            raise SystemExit("Signing config insertion point missing")
+        s = s.replace(marker, replacement, 1)
+    elif 'storeType = "PKCS12"' not in s:
+        s = s.replace(dev_marker, dev_marker + '\\n            storeType = "PKCS12"', 1)
+
     old = '''        getByName("debug") {
             val storePath = System.getenv("AETHER_KEYSTORE_PATH")
             if (!storePath.isNullOrBlank()) {
@@ -326,10 +333,10 @@ def patch_gradle(s):
                 signingConfig = signingConfigs.getByName("release")
             }
         }'''
-    if old not in s: raise SystemExit("Debug signing block not found")
-    s = s.replace(old, new, 1)
+    if old in s:
+        s = s.replace(old, new, 1)
     return s
 
 edit("app/build.gradle.kts", patch_gradle)
-edit("app/build.gradle.kts", lambda s: s.replace("versionCode = 198", "versionCode = 199", 1).replace('versionName = "1.10.153"', 'versionName = "1.10.152"', 1))
+edit("app/build.gradle.kts", lambda s: s.replace("versionCode = 198", "versionCode = 199", 1).replace('versionName = "1.10.152"', 'versionName = "1.10.153"', 1))
 print("Build198 selective restore, backup history, stronger encryption, and optional private signing patch applied.")
