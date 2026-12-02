@@ -289,3 +289,12 @@ These milestone numbers are planning labels, not evidence that a build is comple
 - The Aether AI 1.5.0 and 2.0/3.0 notes are recovered from prior-conversation summaries, not verbatim transcript exports.
 - The 2026-12-02 universal assistant principle and Build200–204 roadmap are recorded from the recent planning conversation.
 - Where exact timestamps, complete wording, or original thread links are unavailable, do not invent them. Add direct transcript references if they become accessible later.
+
+
+## 2026-12-02 — Performance research and lightweight architecture ideas
+
+The owner requested ongoing research into prior art, compression, modular app design and ways to add capability without bloating the core APK. A dedicated performance strategy document was created. Key finding from Build201: the optional LiteRT-LM runtime contributes a 21.64 MiB native library to the core APK. A separately signed Local AI companion package is proposed for direct-APK distribution, while Android App Bundle / Play Feature Delivery remains an option for Google Play distribution. This is a researched proposal, not an implemented feature. The two largest NOUS brand PNG assets were experimentally converted to WebP quality 90 with about 90.6% combined byte reduction; visual/device acceptance is still required.
+
+## 2026-12-02 — Build202 guest access integration prototype
+
+A Build202 prototype was prepared to integrate temporary guest sessions end-to-end: owner-approved grant/revoke UI, expiry indicator, chat-only navigation, conversation-store isolation, non-persistence, free-only routing, and dispatcher restrictions. The owner-data store gate blocks history reads and writes in guest mode. The backup auto-mirror effect is explicitly gated so the empty guest-visible conversation list cannot overwrite the owner's encrypted backup. The owner grant dialog discloses that configured free-tier API keys may be used and their free quotas consumed; paid routes remain blocked. The agent registry now requires a GuestSessionManager dependency, preventing callers from accidentally omitting guest policy. Local structural checks and a 12-assertion Kotlin smoke test passed; full Android Gradle CI remains pending.
