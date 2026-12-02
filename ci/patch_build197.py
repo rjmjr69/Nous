@@ -302,5 +302,27 @@ def patch_main(s):
     return s
 
 edit("app/src/main/java/com/aetherai/app/MainActivity.kt", patch_main)
+
+# Keep app defaults and regression fixtures aligned with the corrected live Gemini model catalog.
+main_path = root / "app/src/main/java/com/aetherai/app/MainActivity.kt"
+main_text = main_path.read_text().replace("gemini-3.8-flash", "gemini-3.5-flash")
+main_path.write_text(main_text)
+
+security_test = root / "app/src/test/java/com/aetherai/app/NousSecurityHardeningTest.kt"
+if security_test.exists():
+    t = security_test.read_text()
+    t = t.replace('classifyModelBillingTier("gemini", "gemini-3.8-flash")', 'classifyModelBillingTier("gemini", "gemini-3.5-flash")')
+    t = t.replace('classifyModelBillingTier("gemini", "gemini-4-argon")', 'classifyModelBillingTier("deepseek", "deepseek-flash")')
+    security_test.write_text(t)
+
+for rel in (
+    "app/src/test/java/com/aetherai/app/RouterAndExportTest.kt",
+    "app/src/test/java/com/aetherai/app/QuantumRouteOptimizerTest.kt",
+    "app/src/test/java/com/aetherai/app/data/GeminiQuotaManagerTest.kt"
+):
+    p = root / rel
+    if p.exists():
+        p.write_text(p.read_text().replace("gemini-3.8-flash", "gemini-3.5-flash"))
+
 edit("app/build.gradle.kts", lambda s: s.replace("versionCode = 196", "versionCode = 197", 1).replace('versionName = "1.10.150"', 'versionName = "1.10.151"', 1))
 print("Build197 System Backup & Restore patch applied.")
