@@ -28,7 +28,7 @@ old = ".thenBy { it.hamiltonianCost }"
 if "defaultSmartFallbackRank" not in block:
     if old not in block:
         raise SystemExit("Build194: SMART comparator missing; refusing unsafe edit")
-    block = block.replace(old, ".thenBy { defaultSmartFallbackRank(it.route.providerId) }\\n                        .thenBy { it.hamiltonianCost }", 1)
+    block = block.replace(old, ".thenBy { defaultSmartFallbackRank(it.route.providerId) }\n                        .thenBy { it.hamiltonianCost }", 1)
     source = source[:start] + block + source[end:]
 optimizer.write_text(source)
 
@@ -62,6 +62,6 @@ test = '''
     }
 '''
 if "smartModeKeepsOpenRouterAheadOfPollinationsAcrossChangingTelemetry" not in tests:
-    test_file.write_text(tests.rstrip() + "\\n" + test + "\\n")
+    test_file.write_text(tests.rstrip() + "\n" + test + "\n")
 
 print("Build194 stable Smart fallback ordering and regression test applied.")
