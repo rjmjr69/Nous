@@ -11,3 +11,10 @@ Status recovered and verified during this development session:
 - Build207 is being developed from the Build206 branch. It adds a local Research Workspace but does not claim automatic web retrieval, source verification or arbitrary code execution.
 
 The owner reaffirmed the principle that work should not stall on one blocker: keep independent workstreams progressing, preserve branch boundaries, research existing implementations before adding dependencies, and report source changes, compilation, tests, APK generation and phone testing as separate evidence states.
+
+
+## 2026-12-02 — Build207 first CI run and evidence-based correction
+
+Build207 run #424 successfully applied the new patch and compiled NOUS 1.10.161 / Build207. The debug APK was produced (45,946,954 bytes; SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`), but the full CI gate failed: 170 tests completed, 169 passed and one new test class failed before its methods ran. The cause was Robolectric 4.14.1's maximum SDK 35 conflicting with NOUS targetSdk 37, not a failed persistence assertion. The corrective change replaces Robolectric with a lightweight in-memory SharedPreferences implementation. The APK is not considered validated until the next CI run passes.
+
+Parallel research found that the existing generic HTTPS connector and encrypted Tink/Android Keystore token store are reusable, but no Gmail/Drive API adapters or Google AuthorizationClient integration exist. A dedicated Google Workspace research document records the recommended incremental-scope Android authorization path, least-privilege Gmail/Drive scopes, owner approvals and current debug signing identity.

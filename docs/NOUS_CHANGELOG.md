@@ -23,3 +23,16 @@
 - **Verification:** Python patcher syntax check passed; patch applied twice to a clean Build206 source snapshot without duplicate changes; version metadata set to 1.10.161 / 207. Gradle compile, automated tests, APK production and device acceptance are pending the Build207 CI run.
 - **Status:** Implementation committed to feature branch; CI pending.
 - **References:** feature/build207-research-workspace; parent Build206 run #423.
+
+
+### 2026-12-02 — Diagnose Build207 CI test-runner failure and remove Robolectric dependency from store test
+- **Timestamp:** 2026-12-02; exact GitHub commit/run timestamps are authoritative.
+- **Changed by:** ChatGPT AI project assistant (diagnosis, test correction and documentation).
+- **Requested/approved by:** NOUS project owner; authorized direct GitHub development and CI troubleshooting.
+- **Area:** Build207 persistence tests and CI reliability.
+- **What changed:** Run #424 compiled the APK and ran 170 tests; 169 passed and the new ResearchWorkspaceStoreTest failed during Robolectric initialization because Robolectric 4.14.1 supports at most API 35 while the app target SDK is 37. Replaced the Robolectric application-context dependency with an in-memory SharedPreferences test double so the store serialization/load contract can be tested without changing targetSdk or adding/upgrading dependencies.
+- **Why:** Fix the actual compatibility issue without weakening the Android target or masking a product-code failure.
+- **Files/components:** ci/build207/ResearchWorkspaceStoreTest.kt; docs/NOUS_BUILD_HISTORY.md; docs/NOUS_MASTER_HANDOFF.md; docs/NOUS_RESEARCH_WORKSPACE_DESIGN.md.
+- **Verification:** Android assembleDebug succeeded; APK 45,946,954 bytes, SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`. Run #424 test gate failed only at Robolectric class initialization; the replacement test source passed a local Kotlin compile check. Full Android CI rerun is required.
+- **Status:** Test correction committed; Build207 remains incomplete until next CI passes.
+- **References:** https://github.com/rjmjr69/Nous/actions/runs/46983276163.

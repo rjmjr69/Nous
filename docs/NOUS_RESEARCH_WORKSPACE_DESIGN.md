@@ -55,3 +55,24 @@ Provide an owner-controlled place to organize investigations, engineering work, 
 - Add conflict/outdated-source comparison and feasibility, licensing, cost, permission, privacy and device-impact scoring.
 - Integrate project task plans with the existing bounded agent state machine and trusted dispatcher only after exact-action approval and verification remain app-enforced.
 - Add an isolated engineering workspace and CI/security/supply-chain gate before any generated code can be promoted.
+
+
+### Build207 first CI attempt — run #424
+- **Run:** [#424](https://github.com/rjmjr69/Nous/actions/runs/46983276163), commit `a1037b4990cc4b843bcf0a9a16042625ad3916ef`.
+- **Compilation:** `assembleDebug` succeeded for NOUS 1.10.161 / versionCode 207.
+- **APK:** 45,946,954 bytes (43.82 MiB); SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`; artifact ID `15660003698`.
+- **Signing:** SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`; SHA-256 `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`, matching Build205/206.
+- **Tests:** 170 completed; 169 passed; 1 failed; 0 errors; 0 skipped. Six ResearchWorkspacePolicy tests passed. ResearchWorkspaceStoreTest failed before its methods ran.
+- **Cause:** Robolectric 4.14.1 max SDK 35 conflicts with NOUS targetSdkVersion 37 (`Package targetSdkVersion=37 > maxSdkVersion=35`). This is a test-runner initialization failure, not a product compile failure.
+- **Fix:** replace Robolectric with an in-memory SharedPreferences test double; preserve targetSdk 37 and avoid adding/upgrading dependencies.
+- **Artifacts:** diagnostics ID `15658629370`; source ID `15659783714`; APK ID `15660003698`.
+- **Status:** APK produced, but Build207 is not complete until the corrected test suite passes.
+
+
+## Test-runner compatibility decision
+
+Robolectric 4.14.1 in the current test dependency set supports at most API 35, while the app targets API 37. The first store-test class therefore failed during runner initialization before executing its test methods. The test now uses a lightweight in-memory implementation of Android's SharedPreferences interface. This exercises the store's encode/decode behavior without downgrading targetSdk, upgrading Robolectric or introducing a new dependency.
+
+## Storage decision
+
+Build207 reuses the app's existing SharedPreferences/JSON convention and encrypted backup allowlist. Android DataStore remains a future migration candidate if concurrent writers or transactional multi-record updates become necessary; this milestone stores one bounded JSON snapshot and avoids another runtime dependency.
