@@ -76,7 +76,7 @@ object GeminiDiagnostics {
             }
         }
 
-        val preferred = listOf("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite")
+        val preferred = listOf("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash")
         val selected = preferred.firstOrNull { it in models }.orEmpty()
         if (selected.isBlank()) {
             return@withContext GeminiDiagnosticResult(modelsStatus, modelsStatus, models, "", 0, "", listError.ifBlank { "No supported known free-tier test model was found in the model list." }, "")
@@ -127,9 +127,8 @@ end = p.index('            isFreeTierDefault = true,', start)
 new = '''            defaultModel = "gemini-3.5-flash",
             presetModels = listOf(
                 ModelPreset("gemini-3.5-flash", "Gemini 3.5 Flash (Google model catalog)", isFreeTier = true),
-                ModelPreset("gemini-3.5-flash-lite", "Gemini 3.1 Flash-Lite (Google model catalog)", isFreeTier = true),
+                ModelPreset("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite (Google model catalog)", isFreeTier = true),
                 ModelPreset("gemini-2.5-flash", "Gemini 2.5 Flash", isFreeTier = true),
-                ModelPreset("gemini-3.5-flash-lite", "Gemini 2.5 Flash-Lite", isFreeTier = true)
             ),
 '''
 p = p[:start] + new + p[end:]
@@ -202,12 +201,12 @@ import org.junit.Test
 class GeminiDiagnosticsModelSelectionTest {
     @Test fun onlyKnownModelsAreSelectedFromLiveCatalog() {
         val available = setOf("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash")
-        val preferred = listOf("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite")
+        val preferred = listOf("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash")
         assertEquals("gemini-3.5-flash", preferred.firstOrNull { it in available })
     }
     @Test fun unknownOrUnavailableModelsAreNotSelected() {
         val available = setOf("gemini-3.8-flash", "gemini-4-argon")
-        val preferred = listOf("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite")
+        val preferred = listOf("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash")
         assertNull(preferred.firstOrNull { it in available })
     }
 }
