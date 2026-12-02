@@ -49,7 +49,7 @@ jobs:
               sha: context.sha,
               state: 'pending',
               context: 'NOUS Android CI',
-              description: 'Build200 APK and tests are running',
+              description: 'NOUS APK and tests are running',
               target_url: context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId
             });
 
@@ -162,6 +162,13 @@ jobs:
           set -euo pipefail
           python3 ci/patch_build188.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build189 owner-only access foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build189.py
+          python3 ci/patch_build189.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Extract oversized settings composables
         shell: bash
         run: |
@@ -239,6 +246,25 @@ jobs:
         run: |
           set -euo pipefail
           python3 ci/patch_build200.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Read verified NOUS app version
+        id: app_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build.gradle.kts" "$GITHUB_OUTPUT" <<'PY'
+          import re, sys
+          from pathlib import Path
+          content = Path(sys.argv[1]).read_text()
+          code = re.findall(r'(?m)^\\s*versionCode\\s*=\\s*(\\d+)\\s*$', content)
+          name = re.findall(r'(?m)^\\s*versionName\\s*=\\s*"([^"]+)"\\s*$', content)
+          if len(code) != 1 or len(name) != 1:
+              raise SystemExit("Expected exactly one versionCode and versionName.")
+          with open(sys.argv[2], "a") as out:
+              out.write("version_code=" + code[0] + "\\n")
+              out.write("version_name=" + name[0] + "\\n")
+          print("Verified NOUS version " + name[0] + " / build " + code[0])
+          PY
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -486,10 +512,14 @@ jobs:
       - name: Package patched source archive
         if: always()
         shell: bash
+        env:
+          APP_VERSION_NAME: ${{ steps.app_version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.154-Build200.zip" AetherAI \
+          archive="NOUS-v${APP_VERSION_NAME}-Build${APP_VERSION_CODE}.zip"
+          zip -qr "$GITHUB_WORKSPACE/$archive" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -499,8 +529,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v1.10.154-Build200-source-run-${{ github.run_number }}
-          path: NOUS-v1.10.154-Build200.zip
+          name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-source-run-${{ github.run_number }}
+          path: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}.zip
           if-no-files-found: warn
           retention-days: 30
 
@@ -520,7 +550,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build200-debug-APK-run-${{ github.run_number }}
+          name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
