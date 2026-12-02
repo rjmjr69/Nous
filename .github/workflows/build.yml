@@ -1,5 +1,5 @@
 name: NOUS Android CI
-# Parallel NOUS development tracks: Build200 stability, Build201 guest-session foundation, Build202 guest-access integration and APK size reporting.
+# Parallel NOUS development tracks: Build200 stability, Build201 guest-session foundation, Build202 guest-access integration and APK size reporting (payload integrity verified).
 
 on:
   push:
