@@ -3,7 +3,7 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager]
     paths:
       - '**.zip'
       - 'ci/**'
