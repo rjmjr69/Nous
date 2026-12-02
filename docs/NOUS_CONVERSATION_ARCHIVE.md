@@ -34,3 +34,10 @@ The owner asked to pause briefly for a ChatGPT app update, then asked for projec
 Live GitHub audit reconfirmed Build207 as the latest verified APK: run #425, 41 suites / 172 tests, zero failures/errors/skips; APK 45,946,954 bytes and SHA-256 2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1. The Build207 branch had no later workflow run. README's older top-level status was found inconsistent and corrected in the Build208 documentation update.
 
 Build208 is staged on a separate branch. It adds owner-triggered Research source preview retrieval with bounded response/redirects, private-network target checks, requested/final URL, retrieval timestamp, excerpt and excerpt SHA-256. Retrieval state is separate from owner review state. Build207 records migrate to the new schema. Patcher syntax and two-pass idempotency passed locally; local Gradle could not download Gradle 9.3.1 due DNS/network failure, so CI is pending and no Build208 build success is claimed.
+
+
+## 2026-12-02 — Build208 source intelligence passes CI
+
+Build208 / NOUS 1.10.162 was successfully built by GitHub Actions run #426. The full Gradle build and unit tests passed. JUnit XML totals 42 suites / 175 tests with zero failures, errors or skips. The APK is 45,963,338 bytes (43.83 MiB), SHA-256 f4af3226a9bfbcd3c70f8704be45e0c4949e461cb52850142215aa1879409801. Its v2 certificate SHA-1 CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8 and SHA-256 25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33 match Build205–207. The APK grew only 16 KiB from Build207 and adds no runtime dependency. Device acceptance remains pending.
+
+The new Research Fetch preview is user-triggered, bounded and provenance-aware. It does not automatically verify claims or mark evidence reviewed. Build209 is planned around a persistent Agent Job Center, reusing the existing WorkManager scheduler and owner-opt-in heartbeat rather than adding a duplicate background system.

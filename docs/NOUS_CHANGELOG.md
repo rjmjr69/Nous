@@ -57,3 +57,13 @@
 - **Safety:** No background polling; redirect limit of four; each redirect is revalidated; private/local/link-local/loopback/shared-address destinations, credentials and nonstandard ports are rejected; response body capped at 1 MiB; retrieval never marks evidence reviewed or verified.
 - **Compatibility:** Schema v2 reads Build207 schema v1 with default NOT_FETCHED metadata. Existing encrypted System Backup preference allowlist remains the backup path.
 - **Verification:** Patcher syntax and idempotency verified locally. Local Gradle could not download its distribution due unavailable DNS/network to services.gradle.org. GitHub Actions compile/tests/APK are pending; no Build208 APK is claimed.
+
+
+### 2026-12-02 — Build208 CI and APK verified
+- **Version/branch:** NOUS 1.10.162 / code 208; `feature/build208-research-source-intelligence`.
+- **Workflow:** run #426 SUCCESS; Gradle build and test task succeeded.
+- **Tests:** 42 suites, 175 tests, 0 failures, 0 errors, 0 skipped (independently summed from JUnit XML).
+- **APK:** 45,963,338 bytes (43.83 MiB); SHA-256 `f4af3226a9bfbcd3c70f8704be45e0c4949e461cb52850142215aa1879409801`.
+- **Signing:** v2 SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`; SHA-256 `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`, matching prior debug builds.
+- **Artifacts:** APK `15665181032`, source `15664607925`, diagnostics `15664573010`, original source `15663219106`.
+- **Device status:** phone acceptance pending; debug build only.
