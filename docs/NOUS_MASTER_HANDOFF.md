@@ -236,3 +236,12 @@ Status updates are informational. Continue development after providing them unle
 - **Workflow correction:** Build189 owner-security patch was missing from the workflow and then initially placed too early, conflicting with Build191. It is now applied after the remaining source patches on both branches. Artifact/source names are derived from verified Gradle metadata.
 - **Immediate next task:** Build202 — integrate guest access across the owner UI, conversation storage, memory, navigation and trusted tool dispatcher. Maintain a stability build path and feature build path; do not merge until tests and integration review pass.
 - **Device testing:** Still required for owner PIN/recovery, guest grant/expiry/revocation, first-launch backup restore, and install/upgrade continuity. Do not ask the owner to uninstall or clear app data until backup and certificate implications are explained and a safe restore path is confirmed.
+
+
+## 11. New-chat continuation prompt — updated 2026-12-02
+
+Paste this into a new ChatGPT conversation to resume the project:
+
+> Continue the NOUS Android project from its GitHub handoff. First read `docs/NOUS_START_HERE.md`, `docs/NOUS_MASTER_HANDOFF.md`, `docs/NOUS_CONVERSATION_ARCHIVE.md`, `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`, `docs/NOUS_BUILD_HISTORY.md`, `docs/NOUS_CHANGELOG.md`, `docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md`, and `NOUS_PROJECT_BLUEPRINT.md` on the primary branch. Then inspect the feature branch and verify live GitHub commits, workflows, artifacts, APK hashes, tests and signing. The docs are a continuity record, not proof that the live repository has not changed. Preserve free-first/no-surprise-cost, lightweight/mobile-first, owner-controlled security and honest verification. Continue coding, research, testing and CI without waiting for approval between routine steps. Update me at meaningful milestones for every build. Stop only when owner credentials, payment, OAuth/device permissions, a device-only test, consequential action, data/signing risk or a genuine product decision requires my input. Never claim an APK or feature is complete until source, tests, artifact and relevant behavior are verified.
+
+The conversation archive consolidates the prior project history available to the assistant, including recovered summaries and design requirements. It is not a literal export or merge of every ChatGPT transcript. If an old chat becomes accessible later, extract its unique decisions and add a dated provenance entry rather than duplicating the entire thread.
