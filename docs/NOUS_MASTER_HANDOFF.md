@@ -169,3 +169,32 @@ Continue the NOUS Android project from the repository handoff. First read docs/N
 
 ---
 **Source of truth:** GitHub repository and live CI evidence. This handoff is the navigation index and continuity record.
+
+
+## 8. Documentation governance and conversation continuity
+
+The following repository documents are mandatory continuity references:
+- `docs/NOUS_START_HERE.md` — documentation index and process.
+- `docs/NOUS_CONVERSATION_ARCHIVE.md` — consolidated digest of accessible NOUS-related ideas, decisions, requirements, experiments, and unresolved items from earlier chats.
+- `docs/NOUS_CHANGELOG.md` — append-only, timestamped change and attribution record.
+- `docs/NOUS_BUILD_HISTORY.md` — build/CI/APK evidence.
+- `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md` — product direction and phased plan.
+
+### Mandatory change-record rule
+
+For every meaningful code, configuration, workflow, or documentation change, record:
+1. Timestamp in ISO 8601 with timezone (and UTC when available).
+2. **Changed by** — the actual human, AI assistant/agent, or automation that made the change.
+3. **Requested/approved by** — who asked for or authorized it.
+4. What changed and why.
+5. Main files/components affected.
+6. Verification evidence and any limitations.
+7. Status and related commit/PR/workflow/build references.
+
+Never attribute an AI-made change to the owner. If attribution or historical time is unknown, say so. For old changes, preserve the known date and mark exact time unavailable rather than inventing it. The change log is append-only; corrections are new entries.
+
+### Conversation archive rule
+
+At the start of a new development chat, read the conversation archive as well as the handoff, roadmap, build history, and blueprint. When additional old-chat material becomes accessible, add it to the archive with source/date and clearly mark it as accepted, proposed, deferred, implemented, rejected, or unresolved. The archive is a consolidated knowledge digest, not a literal merge of ChatGPT threads or a claim that every historic message has been recovered.
+
+Before ending each meaningful development session, update the change log, build history when applicable, and handoff. Keep secrets out of all documentation.
