@@ -323,3 +323,8 @@ A further prior-conversation search recovered these details:
 - Aether AI 1.2.0 was described as adding image understanding and voice dictation. The image upload cap was initially 5 MB and the owner explicitly requested increasing it to 12 MB per image at 2026-11-26 04:40:53 UTC.
 - Early assistant-generated builds were repeatedly described as uncompiled/untested. Do not treat those historical feature claims as verified implementations. The current Build/CI history and live source are authoritative for what is actually built.
 - The 12 MB per-image upload requirement remains a recovered owner constraint unless superseded by a later explicit decision. Any further increase should be measured against device memory, compression, network and provider limits.
+
+
+## 2026-12-02 — Build202 guest integration verified
+
+Build202 / NOUS 1.10.156 / code 202 completed successfully on feature/guest-agent-foundation. Run #403 passed 124 tests across 32 suites with no failures, errors or skips. The APK SHA-256 is b1f2246420f9ae6ba4f7a15fe4b1236dc4745b8ce36829564a1f12a6ed5e9c8d; the development signing certificate fingerprint matches the Build199/200/201 certificate. Guest sessions are code-integrated with owner approval, expiry/revocation, chat-only UI, owner conversation-store gate, non-persistence, free-only routing and backup auto-mirror protection. Physical-device acceptance remains pending. Next phase is the trusted agent execution engine; see docs/NOUS_AGENT_EXECUTION_DESIGN.md.
