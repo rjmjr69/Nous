@@ -256,13 +256,13 @@ jobs:
           import re, sys
           from pathlib import Path
           content = Path(sys.argv[1]).read_text()
-          code = re.findall(r'(?m)^\\s*versionCode\\s*=\\s*(\\d+)\\s*$', content)
-          name = re.findall(r'(?m)^\\s*versionName\\s*=\\s*"([^"]+)"\\s*$', content)
+          code = re.findall(r'(?m)^\s*versionCode\s*=\s*(\d+)\s*$', content)
+          name = re.findall(r'(?m)^\s*versionName\s*=\s*"([^"]+)"\s*$', content)
           if len(code) != 1 or len(name) != 1:
               raise SystemExit("Expected exactly one versionCode and versionName.")
           with open(sys.argv[2], "a") as out:
-              out.write("version_code=" + code[0] + "\\n")
-              out.write("version_name=" + name[0] + "\\n")
+              out.write("version_code=" + code[0] + "\n")
+              out.write("version_name=" + name[0] + "\n")
           print("Verified NOUS version " + name[0] + " / build " + code[0])
           PY
 
