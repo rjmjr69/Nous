@@ -100,3 +100,15 @@ Every meaningful change must record:
 - **Verification:** GitHub read-back verification pending after writes. Content was based on accessible prior-conversation summaries; it is not a verbatim export.
 - **Status:** Documentation update in progress.
 - **References:** Prior Aether AI project discussions dated 2026-11-26; docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md.
+
+### 2026-12-02 — Establish continuous development and build reporting protocol
+- **Timestamp:** 2026-12-02T04:18:24-05:00 (America/New_York); UTC: 2026-12-02T09:18:24Z.
+- **Changed by:** ChatGPT AI project assistant (documentation contributor).
+- **Requested/approved by:** NOUS project owner; explicitly instructed continuous progress, per-build status updates, and no waiting between routine steps unless owner intervention is genuinely required.
+- **Area:** Development workflow, owner communications, project continuity.
+- **What changed:** Added mandatory continuous-development behavior, build progress reporting stages, failure recovery expectations, and clear stop conditions to the master handoff.
+- **Why:** Avoid unnecessary idle time and repeated approval requests while preserving owner control over paid use, credentials, permissions, device-only tasks, consequential actions, and major product decisions.
+- **Files/components:** docs/NOUS_MASTER_HANDOFF.md; docs/NOUS_CHANGELOG.md.
+- **Verification:** GitHub writes and read-back verification pending.
+- **Status:** Documentation update in progress.
+- **References:** docs/NOUS_START_HERE.md; docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md.
