@@ -298,3 +298,8 @@ The owner requested ongoing research into prior art, compression, modular app de
 ## 2026-12-02 — Build202 guest access integration prototype
 
 A Build202 prototype was prepared to integrate temporary guest sessions end-to-end: owner-approved grant/revoke UI, expiry indicator, chat-only navigation, conversation-store isolation, non-persistence, free-only routing, and dispatcher restrictions. The owner-data store gate blocks history reads and writes in guest mode. The backup auto-mirror effect is explicitly gated so the empty guest-visible conversation list cannot overwrite the owner's encrypted backup. The owner grant dialog discloses that configured free-tier API keys may be used and their free quotas consumed; paid routes remain blocked. The agent registry now requires a GuestSessionManager dependency, preventing callers from accidentally omitting guest policy. Local structural checks and a 12-assertion Kotlin smoke test passed; full Android Gradle CI remains pending.
+
+
+## 2026-12-02 — Google AI Edge Gallery prior art
+
+Research identified Google's open-source AI Edge Gallery as a strong reference for NOUS local AI/model management. Its Kotlin Android source separates model downloader abstractions, a LiteRT-LM downloader, storage manager and download planner. Notable ideas include resumable partial downloads, free-storage checks that account for ZIP extraction space, model import/delete/cancel, and benchmarks for initialization, TTFT, prefill throughput and decode throughput. These patterns are candidates to adapt, not a dependency to import wholesale. See docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
