@@ -1,0 +1,226 @@
+# NOUS Universal Assistant — Vision and Master Capability Roadmap
+
+**Project:** NOUS Android  
+**Repository:** https://github.com/rjmjr69/Nous  
+**Active development branch:** chatgpt-write-access-test  
+**Product direction:** A free-first, mobile-first, modular personal AI operating assistant.
+
+## 1. Vision
+
+NOUS is not intended to be merely a chatbot or a wrapper around one AI provider. It is intended to combine modern multimodal AI with a trusted execution engine, personal integrations, project knowledge, automation, and a controlled capability-expansion system.
+
+The user should be able to state an outcome. NOUS should understand it, determine what tools and permissions are needed, plan the work, request approval at the right points, execute the authorized steps, verify the result, recover where possible, and report honestly.
+
+## 2. Non-negotiable product principles
+
+1. **Free-first and no surprise charges.** Prioritize free tiers, open-source software, public APIs, and Android platform capabilities. No paid provider, API, cloud service, subscription, or purchase may be activated automatically. Paid use requires explicit owner authorization for that use.
+2. **No false promise of unlimited free AI.** External providers control their own quotas and terms. NOUS must disclose limits, provide alternatives, and never silently route to paid usage.
+3. **Mobile-first.** Optimize for Android phones, limited storage, RAM, battery, intermittent connectivity, small screens, and phone-based setup/maintenance.
+4. **Small core, modular capabilities.** Keep the base APK lean. Optional features should be lazy-loaded or separately packaged where practical. Avoid bundling model weights, large datasets, development tools, or duplicate libraries.
+5. **Local-first and privacy-conscious.** Use on-device storage and Android APIs when practical. Do not upload private content or usage history without a clear user-authorized purpose.
+6. **Owner control.** The owner controls connections, permissions, memory, retention, sharing, paid services, guest access, and consequential actions.
+7. **Honest capability states.** Clearly distinguish available, needs connection, needs permission, needs implementation, unsupported, temporarily unavailable, and blocked.
+8. **Trusted execution.** The model may propose an action but cannot authorize itself. App-owned code validates the tool, arguments, permissions, risk, and execution result.
+9. **Verified outcomes.** Distinguish attempted, completed, partially completed, failed, and blocked. Never claim success without evidence.
+10. **Recoverability.** Protect backups, provide rollback where practical, use bounded retries, and avoid duplicate side effects.
+11. **Provider portability.** NOUS must not depend on one model vendor. Keep provider adapters modular and preserve Free Only as a hard execution restriction.
+12. **Continuous, controlled expansion.** NOUS may discover and propose capabilities, but new code, permissions, credentials, and sensitive actions pass review and testing.
+
+## 3. Cost, storage, and resource budget
+
+Every feature proposal must include an impact assessment for:
+- Base APK and optional module size.
+- Installed app storage and user-data growth.
+- RAM and CPU use.
+- Battery and background execution.
+- Network traffic and external API quota.
+- Any recurring or usage-based cost.
+- Offline behavior and graceful degradation.
+
+Engineering rules:
+- Prefer Android platform APIs and dependencies already present.
+- Add no runtime dependency without documenting why existing APIs are insufficient and measuring its cost.
+- Do not download model weights by default. Local models, if later supported, are optional, user-selected downloads with size estimates, storage checks, and delete controls.
+- Use bounded caches, streaming, compression where appropriate, image resizing, and deduplication.
+- Give users controls for retention, cache clearing, attachment storage, and optional modules.
+- Avoid unnecessary polling and always-on services. Use Android WorkManager/JobScheduler-compatible scheduling for work that can be deferred.
+- No mandatory NOUS-hosted backend. Cloud execution is optional and only if a genuinely free, sustainable option exists or the owner explicitly authorizes a paid service.
+- Track APK size over time and distinguish debug APK size from optimized release size.
+- Keep the app useful when external providers are offline: local notes, file operations, saved projects, settings, and other platform-only functions should remain available.
+
+## 4. Capability architecture
+
+### Layer A — Assistant experience
+Chat, voice, image/document input, conversation history, project context, accessibility, and clear progress/status presentation.
+
+### Layer B — Intelligence and model routing
+Provider adapters, model catalog, task-specific model selection, quota-aware routing, measured latency, fallback, actual provider/model reporting, usage limits, and Free Only enforcement.
+
+### Layer C — Agent execution engine
+Task understanding, acceptance criteria, plans, dependencies, capability discovery, approval gates, trusted dispatch, progress, retries, recovery, verification, and audit history.
+
+### Layer D — Capability and integration modules
+Typed tools and modular connectors for research, email, files, calendar, documents, Android actions, developer workflows, and future integrations.
+
+### Layer E — Memory and project knowledge
+Owner-controlled personal preferences, project state, approved knowledge sources, task history, and adaptive preferences with retention/export/delete controls.
+
+### Layer F — Security and owner control
+PIN/recovery, owner and guest sessions, encrypted credential storage, scoped permissions, paid-use controls, audit trail, backups, and revocation.
+
+## 5. Master roadmap
+
+### Phase 0 — Reliability and safe foundation
+- Repair and validate the first-launch System Backup restore path.
+- Route all supported backup formats through the same tested import/restore logic as Settings.
+- Preserve Key Vault v1, System Backup v2/v3, and supported legacy workspace imports.
+- Verify signing continuity before asking the owner to install an update.
+- Keep backup export/restore, data compatibility, and recovery tests mandatory.
+
+**Acceptance:** first-launch and Settings restore the same supported backup formats; tests cover wrong passphrase, corrupt file, cancellation, partial/selective restore, and legacy compatibility; APK builds and tests pass.
+
+### Phase 1 — Owner-authorized guest sessions
+- Add temporary guest sessions with explicit expiry and owner revocation.
+- Keep guest conversations isolated and non-persistent by default.
+- Block guest access to owner chat history, provider keys/settings, connected accounts, memory controls, backup/restore, security settings, and owner projects.
+- Block phone commands, agent actions, sending/sharing, purchases, and other sensitive operations in guest mode.
+- Show a clear guest-session indicator and remaining session duration.
+- Ensure expiry and app restart return to the owner lock screen.
+
+**Acceptance:** tests prove access is blocked at repository/service/dispatcher layers, not merely hidden in UI; no guest content or credentials leak into owner stores; expiry and revocation work.
+
+### Phase 2 — Trusted agent execution engine
+- Convert requests into task descriptions, goals, constraints, and verifiable acceptance criteria.
+- Build typed tool contracts with schemas, risk classifications, connection requirements, and availability states.
+- Add planner, dependency graph, execution state machine, progress events, checkpoints, cancellation, bounded retries, and recovery.
+- Require explicit approval for consequential actions.
+- Add idempotency and duplicate-action protections where possible.
+- Verify external results and preserve a task audit record.
+- Support partial completion and safe resume after interruption.
+
+**Acceptance:** deterministic tests cover multi-step success, missing tool, denied permission, user cancellation, transient failure, duplicate prevention, partial completion, recovery, and verification failure.
+
+### Phase 3 — Capability Manager and add-on framework
+- Provide a searchable catalog of installed and available capabilities.
+- Show status, description, version, prerequisites, permissions, data access, storage/network impact, cost, test status, and limitations.
+- Separate built-in tools from optional integrations.
+- Enable/disable optional modules without breaking the core app.
+- Allow NOUS to research official APIs/SDKs and propose a capability when a request cannot be completed.
+- Require review, security checks, tests, and owner approval before installation or activation.
+
+**Acceptance:** every registered tool has a typed contract, availability state, permission/risk declaration, and tests; no model response can install code or grant itself permissions.
+
+### Phase 4 — Personal integrations
+Prioritize free, official, least-privilege integrations:
+1. Google OAuth foundations and connection management.
+2. Gmail search/read/thread/metadata/attachment retrieval; draft replies; send only after approval.
+3. Google Drive search/read/create/update with sharing approval.
+4. Google Calendar search and scheduling; confirm consequential changes.
+5. Contacts and other Google services where supported.
+6. Dropbox and additional file providers.
+
+Include secure token storage, refresh, disconnect, revocation, scope explanations, and data minimization. A connector must not be described as working until end-to-end tests pass.
+
+### Phase 5 — Research, documents, and knowledge
+- Web research with evidence and citations.
+- Multi-source comparison and source-quality signals.
+- PDF/document extraction including scanned pages where practical.
+- Create/edit/export documents, spreadsheets, presentations, and reports.
+- Compare document versions and identify changes.
+- Project workspaces that retain approved files, decisions, and task context.
+- Local searchable knowledge library with user-controlled indexing and retention.
+
+### Phase 6 — Memory and adaptive learning
+- Separate personal preferences, project memory, operational knowledge, and task history.
+- Keep sensitive information out of memory unless explicitly authorized and supported.
+- Learn from corrections and repeated workflows; ask before promoting uncertain patterns into persistent preferences.
+- Use privacy-preserving on-device aggregate signals for adaptive UI.
+- Provide review, edit, export, and deletion controls.
+- Never use raw private message content as an analytics upload.
+
+### Phase 7 — Proactive assistance and automation
+- Reminders, recurring tasks, scheduled summaries, and event-triggered workflows.
+- Monitor only user-authorized sources and conditions.
+- Use Android scheduling and notifications within OS limits.
+- Pause gracefully under battery saver, network restrictions, or revoked permissions.
+- Make background execution opt-in and transparent.
+
+### Phase 8 — Android device assistance
+- Authorized file search and management.
+- App launching and supported Android intents.
+- Screenshot and document understanding.
+- Troubleshooting guidance and approved device automation.
+- Accessibility-based interactions only with explicit informed consent and narrowly scoped use.
+- Clear status and audit trail for every device action.
+
+### Phase 9 — Developer and self-improvement workflows
+- Repository browsing, source analysis, issue diagnosis, code changes, tests, and CI monitoring.
+- Build APKs and other artifacts where a supported build environment exists.
+- Analyze logs and propose fixes.
+- Maintain project roadmaps and changelogs.
+- Use branches, review, backup, tests, signing checks, and rollback.
+- NOUS may improve its own source only through a controlled development pipeline; it cannot silently rewrite or deploy itself.
+
+### Phase 10 — Optimization and distribution
+- Keep debug and release builds separately measured.
+- Verify R8/resource shrinking and release behavior.
+- Consider Android App Bundle and optional feature delivery where it improves user experience without complicating sideloading.
+- Remove dead code, duplicate assets, and unused dependencies.
+- Add regression checks for APK size, startup, memory, storage, battery, and network behavior.
+- Preserve a dependable APK path for phone-based installation.
+
+## 6. Capability families — target end state
+
+- **Intelligence:** multi-provider, multimodal, task-specific model selection and comparison.
+- **Research:** web search, source evaluation, monitoring, reports.
+- **Communication:** email and supported messaging workflows with approval.
+- **Files:** local/cloud search, read, create, edit, organize, export, share.
+- **Documents:** PDF, forms, office files, OCR, charts, presentations.
+- **Planning:** tasks, projects, deadlines, dependencies, reminders.
+- **Automation:** recurring and event-triggered workflows.
+- **Android:** authorized device assistance and supported automation.
+- **Developer:** repositories, coding, tests, CI, APK builds, diagnostics.
+- **Memory:** owner-controlled context and project continuity.
+- **Capabilities:** discovery, installation proposals, enablement, health and version status.
+- **Control Center:** security, privacy, permissions, costs, storage, quotas, backups, audit history.
+
+## 7. Mandatory paid-use and provider rules
+
+- Free Only is a hard restriction at both route planning and execution.
+- No paid provider or model may be used automatically.
+- Paid usage requires Free Only disabled and a separate explicit owner authorization.
+- Authorization should be specific, visible, revocable, and preferably bounded by a budget/limit.
+- A provider's credit balance is not the same as NOUS's measured USD usage.
+- Invalid, missing, or uncertain budget information must fail closed.
+- No feature may silently create a subscription, cloud resource, or recurring charge.
+- The user must be told when a task cannot be completed within free limits.
+
+## 8. Definition of done for every feature/build
+
+- Requirements and acceptance tests documented.
+- Free/cost impact assessed.
+- APK/storage/RAM/network/battery impact measured when relevant.
+- Existing settings and user data remain compatible.
+- Permissions and security risks reviewed.
+- Tests cover success, failure, cancellation, permission denial, and recovery.
+- Paid-route and credential safeguards remain passing.
+- CI completes successfully and artifacts are retrievable.
+- APK version, signing certificate, SHA-256, and size are verified.
+- Device testing is requested where emulator/unit tests cannot prove behavior.
+- Release notes distinguish implemented, tested, device-verified, and pending items.
+- Never call a feature complete based solely on code compilation.
+
+## 9. Immediate implementation sequence
+
+1. Fix Build200 CI patch/version metadata and restore-format routing.
+2. Build and test the temporary guest-session boundary.
+3. Implement the execution engine's typed tool contracts and approval-aware dispatcher.
+4. Implement Capability Manager and modular connector framework.
+5. Start official Google OAuth and Gmail.
+6. Expand into Drive, Calendar, documents, research, memory, and automation.
+
+## 10. Governing principle
+
+**Understand the task. Find a legitimate way. Obtain permission when necessary. Execute. Verify. Report honestly.**
+
+The long-term objective is a capable, expandable personal assistant that remains as free, lightweight, private, and owner-controlled as practical.
