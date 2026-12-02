@@ -29,3 +29,5 @@ The engineering source of truth also includes the repository-root file NOUS_PROJ
 - [Changelog](NOUS_CHANGELOG.md) — timestamped changes, reasons and contributors.
 - [Universal assistant roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md) — phases and milestones.
 - [Performance and size strategy](NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md) — Android prior art, compression, modular delivery and APK measurements.
+
+- [Trusted agent execution design](NOUS_AGENT_EXECUTION_DESIGN.md) — provider-neutral planning, typed tools, approval, recovery and verification.
