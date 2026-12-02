@@ -1,5 +1,5 @@
 name: NOUS Android CI
-# Parallel NOUS development tracks: Build200 stability, Build201 guest-session foundation, Build202 guest-access integration and APK size reporting (payload integrity verified).
+# Parallel NOUS development tracks: Build200 stability, Build201 guest-session foundation, Build202 guest-access integration, Build203 scoped approvals and APK size reporting.
 
 on:
   push:
@@ -268,6 +268,19 @@ jobs:
           PY
           python3 -m py_compile ci/patch_build202.py
           python3 ci/patch_build202.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build203 scoped approval and task state foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          source = Path("ci/patch_build203.py.gz.b64").read_bytes()
+          Path("ci/patch_build203.py").write_bytes(gzip.decompress(base64.b64decode(source)))
+          PY
+          python3 -m py_compile ci/patch_build203.py
+          python3 ci/patch_build203.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Read verified NOUS app version
         id: app_version
