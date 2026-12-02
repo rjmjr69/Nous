@@ -127,3 +127,15 @@ The detailed current state and next actions are in docs/NOUS_MASTER_HANDOFF.md.
 - **Artifacts:** APK artifact ID `15590799487`; source artifact ID `15590829304`; diagnostics artifact ID `15590834363`.
 - **Status:** CI, tests, APK creation, artifact name, hash, source version, source inspection, signing fingerprint and size report verified.
 - **Next:** Build204 — provider-neutral planner/executor foundation, scoped approval UI handoff, bounded task loop, progress/cancellation and verification; preserve the rule that model output never authorizes or verifies actions.
+
+
+## 2026-12-02 — Build205 source patch staged; CI dispatch pending
+
+- **Target build:** NOUS 1.10.159 / versionCode 205.
+- **Branch:** `feature/guest-agent-foundation`.
+- **Patch:** Optional App Lock; automatic owner lock only on Android screen-off when Keyguard reports the phone locked; no owner lock on Activity ON_STOP; App Lock toggle in Settings; backward-compatible enabled default for already PIN-configured installs; new installs are not forced to enable it; guest sessions still expire on background/screen-off; FLAG_SECURE remains active while the owner gate is displayed.
+- **Source commits:** `3edd82bdb765093c9f653d0c7acfdf505fcd8f1c` (patch file); `18a384c03619330e5e49c8b9135aff84e7158fe1` (workflow step); `79d27b262377e8e6d2b5d5a06448d60dcec44f33` (screen-lock/guest lifecycle correction).
+- **Local verification:** Python patcher syntax check passed; patch applied successfully and idempotently to the captured Build204 MainActivity source snapshot; Build205 version metadata set to 1.10.159 / 205. Kotlin/Gradle CI has not yet run.
+- **Workflow status:** No Build205 Actions run is currently associated with the patch commit. The repository workflow supports manual dispatch; a manual Run workflow on `feature/guest-agent-foundation` is required to obtain Gradle/test/APK evidence.
+- **APK/artifact/hash/signing:** Not yet available for Build205.
+- **Device acceptance:** Pending; specifically test backup restore through Android's OpenDocument picker with App Lock enabled and disabled, plus phone lock/unlock and guest expiry.
