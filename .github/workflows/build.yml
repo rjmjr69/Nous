@@ -263,9 +263,20 @@ jobs:
           if [[ -n "${NOUS_DEV_SIGNING_KEYSTORE_BASE64:-}" ]]; then
             printf '%s' "$NOUS_DEV_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nous-dev-signing.p12"
             chmod 600 "$RUNNER_TEMP/nous-dev-signing.p12"
-            keytool -list -keystore "$RUNNER_TEMP/nous-dev-signing.p12" -storetype PKCS12 \
-              -storepass "$NOUS_DEV_SIGNING_STORE_PASSWORD" -alias "$NOUS_DEV_SIGNING_KEY_ALIAS" >/dev/null
-            echo "Private PKCS12 keystore validated."
+            actual_keystore_sha="$(sha256sum "$RUNNER_TEMP/nous-dev-signing.p12" | cut -d' ' -f1)"
+            echo "Decoded keystore SHA-256: $actual_keystore_sha"
+            expected_keystore_sha="959111f1c77b2277a17559f4f1a8877afad5c16e667022c3b70908e64b9593b7"
+            if [[ "$actual_keystore_sha" != "$expected_keystore_sha" ]]; then
+              echo "::error::The Base64 keystore secret does not match the prepared private keystore. Re-copy the complete NOUS_DEV_SIGNING_KEYSTORE_BASE64 value."
+              exit 1
+            fi
+            if ! keytool -list -keystore "$RUNNER_TEMP/nous-dev-signing.p12" -storetype PKCS12 \
+              -storepass "$NOUS_DEV_SIGNING_STORE_PASSWORD" -alias "$NOUS_DEV_SIGNING_KEY_ALIAS" >/dev/null 2>"$RUNNER_TEMP/keystore-validation.txt"; then
+              echo "::error::Keystore bytes match, but the store password or alias secret did not validate."
+              cat "$RUNNER_TEMP/keystore-validation.txt"
+              exit 1
+            fi
+            echo "Private PKCS12 keystore and alias validated."
             {
               echo "NOUS_DEV_KEYSTORE_PATH=$RUNNER_TEMP/nous-dev-signing.p12"
               echo "NOUS_DEV_SIGNING_STORE_PASSWORD=$NOUS_DEV_SIGNING_STORE_PASSWORD"
