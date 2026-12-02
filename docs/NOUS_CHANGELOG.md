@@ -64,3 +64,15 @@ Every meaningful change must record:
 - **Verification:** Repository file creation/update and commit SHA to be recorded after GitHub confirms the writes. This entry is not considered committed until verified.
 - **Status:** Documentation change in progress at time of entry; repository commit confirmation pending.
 - **References:** docs/NOUS_START_HERE.md; docs/NOUS_MASTER_HANDOFF.md; docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md.
+
+### 2026-12-02 — Verify publication of archive and governance documents
+- **Timestamp:** 2026-12-02T04:11:38-05:00 (America/New_York); UTC: 2026-12-02T09:11:38Z (documentation verification recorded in this session; individual GitHub commit timestamps remain authoritative).
+- **Changed by:** ChatGPT AI project assistant (documentation contributor).
+- **Requested/approved by:** NOUS project owner.
+- **Area:** Documentation, project continuity, governance.
+- **What changed:** Published the consolidated conversation archive and change log, linked both from the documentation index, and added mandatory documentation/continuity rules to the master handoff on both development branches.
+- **Why:** Make historical project knowledge discoverable across future chats and make changes traceable by time, reason, author, requester, and verification.
+- **Files/components:** docs/NOUS_CHANGELOG.md; docs/NOUS_CONVERSATION_ARCHIVE.md; docs/NOUS_START_HERE.md; docs/NOUS_MASTER_HANDOFF.md.
+- **Verification:** GitHub create/update operations returned successful commit SHAs on both branches. Final content verification is being checked separately; no APK or app source code was changed by this documentation task.
+- **Status:** GitHub writes acknowledged; final read-back verification pending.
+- **References:** Primary branch archive commit 0b663b994b7f86368b17b7ad9db690a49ddbc0c6; change log commit d205ae49f9c5c198eaa0d7489f4afff8dc03d95a; index commit 67ec251bcf495b33ee8463c4140a1b8ea27e8a24; handoff commit 68c92790a9053fcfb9e5612272416aff4e225b0b. Feature branch archive commit d10312d9ae23e2affb0333402fb14f1d5c23d140; change log commit 2e76d5fe30ad18437c7114faf6c154aecd593bfb; index commit c483913e501db4fea42c54cc2e743b65e92d6008; handoff commit c8580bf596cf4e06027ab5592b8a70f5f513d798.
