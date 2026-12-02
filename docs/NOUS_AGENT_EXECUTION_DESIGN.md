@@ -1,0 +1,225 @@
+# NOUS Trusted Agent Execution Engine — Design Specification
+
+**Status:** Design prepared; implementation not yet complete.  
+**Prepared:** 2026-12-02 04:46 America/New_York (UTC-05:00).  
+**Prepared by:** ChatGPT AI project assistant.  
+**Owner direction:** NOUS should become a full personal assistant while remaining free-first, owner-controlled, lightweight and honest.
+
+## 1. Objective
+
+Create a provider-neutral, app-owned execution engine that can turn a natural-language goal into a bounded plan, request permission at the correct point, execute trusted app tools, verify outcomes, recover safely and report progress.
+
+The model is an untrusted planner and argument proposer. It is never the authorization authority and never the source of truth for whether an external action succeeded.
+
+## 2. Existing foundation and gaps
+
+The current source contains:
+- `AgentToolSpec`: name, description, primitive argument types, risk, availability and capability tags.
+- `AgentToolRegistry`: registration, availability lookup, argument validation and dispatch.
+- `GuestSessionManager`: temporary guest-session policy.
+- `AgentToolResult`: status, message and output map.
+
+The Build202 prototype makes the guest-session manager a required dependency of the registry. That is an important fail-closed improvement.
+
+Before enabling real external tools, the registry must be hardened:
+- `userApproved: Boolean` is too weak for consequential actions. A boolean is not proof that the owner approved this exact tool call and exact arguments.
+- Replace it with a single-use, app-generated `ApprovalGrant` scoped to task ID, tool ID, canonical argument hash, risk, expiration and approval nonce.
+- Approval must be consumed atomically immediately before dispatch. A model cannot construct or reuse it.
+- Re-check owner/guest state, connection, permissions and capability status at dispatch time.
+- Do not trust a tool's natural-language success message. Require structured result and independent evidence appropriate to the action.
+
+The current registry is a foundation only; it is not yet a complete task planner, scheduler, durable executor or approval UI.
+
+## 3. Architecture
+
+Keep the engine in native Kotlin and reuse the app's existing coroutine stack. Do not add LangChain/LangGraph or another full agent framework merely to orchestrate a bounded mobile workflow. Borrow proven design patterns, not a heavy dependency surface.
+
+Suggested components:
+
+### Provider-neutral planning
+- `AgentModelAdapter`: translates provider-specific tool/function-call formats into one internal plan/call representation.
+- `TaskPlanner`: receives goal, constraints and capability catalog; returns a structured plan with acceptance criteria.
+- `PlanValidator`: checks schema, step count, dependency graph, unknown tools, cycles, unavailable capabilities, cost policy and risk before execution.
+
+Gemini, OpenRouter and other providers must all feed the same internal tool-call representation. Provider-specific code must not directly invoke Android or external services.
+
+### Trusted tool layer
+- `AgentToolRegistry`: immutable typed tool specifications and trusted handlers.
+- `CapabilityResolver`: determines whether a tool is available, needs connection, needs permission, needs installation, is unsupported or blocked.
+- `ExecutionPolicy`: evaluates owner/guest session, Free Only, cost/budget, data scope, tool risk, permissions and approvals.
+- `TrustedToolDispatcher`: final app-owned authority immediately before every side effect.
+- `ToolResultVerifier`: verifies the result using service response, database read-back, content URI, Android package state or another trusted signal.
+
+### Task runtime
+- `AgentTaskExecutor`: bounded provider-neutral execution loop.
+- `TaskStateStore`: minimal task status/checkpoint persistence for owner tasks.
+- `TaskEventStream`: progress, approval, result and error events using Kotlin Flow/StateFlow.
+- `TaskRecoveryManager`: handles cancellation, retry, resume and partial completion.
+- `TaskAuditRecorder`: records tool, approval, state transition and verification evidence without logging credentials or unnecessary private content.
+
+## 4. Task state machine
+
+```text
+DRAFT
+  -> PLANNING
+  -> VALIDATING
+  -> AWAITING_APPROVAL (only when required)
+  -> READY
+  -> RUNNING
+  -> VERIFYING
+  -> COMPLETED
+
+RUNNING / VERIFYING may instead end as:
+  PARTIALLY_COMPLETED
+  FAILED
+  CANCELLED
+  BLOCKED
+  NEEDS_USER_INPUT
+```
+
+Every transition is app-owned and recorded. A model response cannot directly set a task to COMPLETED.
+
+## 5. Tool contracts and risk policy
+
+A tool contract should declare:
+- Stable tool ID and version.
+- Typed JSON-like input schema with required/optional fields, bounds, enums and maximum string/array sizes.
+- Typed output schema and verification method.
+- Risk classification and required approval policy.
+- Capability tags and connection requirements.
+- Required Android permissions and account scopes.
+- Data classes accessed (public, owner-private, sensitive).
+- Timeout, retry policy, idempotency strategy and resource estimates.
+- Guest-session eligibility.
+- Whether the tool can be safely cancelled or resumed.
+
+Initial risk categories:
+1. Public read-only research.
+2. Owner-private read (history, files, messages, contacts).
+3. Local reversible write (draft, note, local file creation).
+4. External write (send email/message, publish, share).
+5. Destructive or security-sensitive (delete, revoke, credential/account changes).
+6. Financial (purchase, subscription, payment, paid API use).
+
+Approval rules:
+- Public read-only research can run without approval when web research is enabled.
+- Owner-private reads require the relevant connection/permission and may require an explicit task-scoped consent depending on the data.
+- Local writes can be reversible, but still require explicit user intent and safe destination validation.
+- External sends, shares, publishes, deletes, account/security changes and financial actions require owner approval for the exact action and arguments.
+- Paid API use always requires explicit owner authorization and must pass the hard Free Only execution gate.
+- Guest sessions may only use the explicitly allowed chat/public research paths; no trusted tools, owner data or external side effects.
+
+## 6. Approval grant design
+
+Do not pass a boolean such as `userApproved = true` from a model or general call site.
+
+An app-generated approval grant should contain:
+- Random, unguessable nonce.
+- Task ID and step ID.
+- Exact tool ID and canonical argument hash.
+- Risk class and human-readable action summary.
+- Created/expiry timestamps.
+- One-time consumption state.
+- Owner session identity/version.
+- Required connection/permission scope.
+
+At dispatch:
+1. Validate current owner session and ensure not guest.
+2. Recompute canonical argument hash.
+3. Match task, step, tool, arguments, risk and owner session.
+4. Verify the grant is unexpired and unused.
+5. Atomically consume it.
+6. Re-check connection and Android permission.
+7. Execute with timeout/cancellation.
+8. Verify outcome and record evidence.
+
+If arguments change, the task changes, the owner locks the app, the grant expires, or approval UI is unavailable, fail closed and request a new approval.
+
+## 7. Execution loop and resource limits
+
+A first implementation should be deliberately bounded:
+- Maximum 12 planned steps per task (configurable after measurement).
+- Maximum 2 automatic retries for retryable transient failures.
+- No automatic retry for sends, purchases, deletes or other non-idempotent side effects.
+- Per-tool timeout based on operation type; network reads may be longer than local operations.
+- Task-wide deadline and provider token/cost budget.
+- Maximum tool-call output size and prompt/context size.
+- Cancellation checked before planning, before every dispatch, between streamed chunks and before verification.
+- Detect repeated identical tool calls and dependency cycles.
+- Cache only safe idempotent public reads with explicit freshness limits.
+- Never retry a paid route or switch to a paid provider without explicit authorization.
+
+These are initial engineering limits, not a promise that every provider or tool will finish within them. Tune using real-device and provider measurements.
+
+## 8. Idempotency, checkpoints and recovery
+
+- Every task and step receives a stable ID.
+- Side-effecting tools use an idempotency key where the target API supports it.
+- Before retrying an external write, check whether the first attempt already succeeded.
+- Persist only the minimum owner-task checkpoint needed for recovery.
+- Do not persist guest tasks, guest chat, guest tool outputs or guest audit entries in owner history.
+- On process restart, revalidate owner session, permissions, connections, grants and tool availability before resuming.
+- Pending approvals never survive owner lock or process restart; require new approval.
+- If a step cannot be safely retried, mark PARTIALLY_COMPLETED and explain what needs manual inspection.
+- Keep recovery actions reversible where practical.
+
+## 9. Honest verification and reporting
+
+Tool handlers return typed outcomes such as:
+- `SUCCEEDED_VERIFIED`
+- `SUCCEEDED_UNVERIFIED`
+- `NEEDS_APPROVAL`
+- `BLOCKED`
+- `FAILED_RETRYABLE`
+- `FAILED_FINAL`
+- `PARTIAL`
+- `CANCELLED`
+
+Verification examples:
+- Email send: provider returns message/thread ID; optionally read back the sent item.
+- Calendar event: API returns event ID; read it back and verify date/time/attendees.
+- File write: verify file exists, expected size/hash and correct destination.
+- Delete: verify target no longer exists; if uncertain, report unverified.
+- Android app action: inspect PackageManager/Activity result where possible.
+- Research: retain source URLs, timestamps and evidence; a model statement is not evidence.
+
+User-facing task reports should show planned, completed, blocked and failed steps; actual provider/model used; permissions requested; any quota/cost implications; and what remains incomplete.
+
+## 10. Prior-art lessons
+
+Google AI Edge Gallery demonstrates useful separation of runtime executor, tool definitions, dispatcher, execution context and action channel. Its conversation-scoped SensitiveDataGuard serializes consent prompts and fails closed when an approval channel is absent. However, its default executor delegates multi-step tool loops to the underlying model runtime. NOUS should keep the separation/consent patterns but implement its own provider-neutral bounded loop.
+
+Now in Android is a useful reference for separating app features and shared core APIs. NOUS should keep the core interfaces small and avoid creating excessive tiny modules.
+
+## 11. Deterministic test plan
+
+Use fake model adapters, fake clock, fake tool handlers and a fake approval UI. Do not call real external services in unit tests.
+
+Required cases:
+- One-step success and multi-step dependency order.
+- Unknown tool, missing capability, missing connection and missing permission.
+- Invalid, oversized, unexpected and malformed arguments.
+- Owner approval required, denied, expired, replayed, wrong-task, wrong-tool and changed-argument grant.
+- Guest session active, expired, revoked and started during task.
+- Owner locks app while waiting for approval or while a tool is running.
+- User cancellation before dispatch, during streaming and before verification.
+- Transient read failure and bounded retry.
+- Non-idempotent side effect must not retry blindly.
+- Duplicate tool-call detection and idempotency-key reuse.
+- Provider failure and provider-neutral fallback without paid-route escalation.
+- Partial completion, process restart and safe resume.
+- Verification succeeds, fails or is inconclusive.
+- No credentials or private data appear in logs, audit records or guest stores.
+
+## 12. Implementation order
+
+1. Harden `AgentToolRegistry`: typed schemas, scoped one-time approval grants, execution context and mandatory guest policy.
+2. Add `TaskState`, `TaskStep`, `TaskEvent` and a deterministic state machine.
+3. Add provider-neutral planner interface and fake provider tests.
+4. Add bounded executor with progress, cancellation, retry and recovery.
+5. Add risk-aware approval UI and owner confirmation.
+6. Add verification handlers and audit history.
+7. Integrate only safe read-only tools first; add external write tools only after approval and recovery tests.
+8. Add real Gmail/Drive/Calendar connectors only after OAuth, scope and end-to-end testing.
+
+No new third-party runtime dependency is recommended for this phase. The current Kotlin/Compose/coroutine stack is sufficient for the first trusted execution engine.
