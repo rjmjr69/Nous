@@ -33,7 +33,8 @@ class CapabilityGapAnalyzerTest {
         val paid = CapabilityDescriptor("mail.paid", "Paid mail", "Paid connector", setOf("email", "search"),
             CapabilityState.READY, cost = CapabilityCost.PAID)
         val denied = analyzer.analyze(requirement, listOf(paid))
-        assertEquals(CapabilityResolutionKind.NEEDS_IMPLEMENTATION, denied.kind)
+        assertEquals(CapabilityResolutionKind.NEEDS_OWNER_ACTION, denied.kind)
+        assertTrue(denied.explanation.contains("explicit owner authorization"))
         val authorized = analyzer.analyze(requirement.copy(paidUseAuthorized = true), listOf(paid))
         assertEquals(CapabilityResolutionKind.READY, authorized.kind)
     }
