@@ -36,3 +36,16 @@
 - **Verification:** Android assembleDebug succeeded; APK 45,946,954 bytes, SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`. Run #424 test gate failed only at Robolectric class initialization; the replacement test source passed a local Kotlin compile check. Full Android CI rerun is required.
 - **Status:** Test correction committed; Build207 remains incomplete until next CI passes.
 - **References:** https://github.com/rjmjr69/Nous/actions/runs/46983276163.
+
+
+### 2026-12-02 — Build207 CI verification completed
+- **Timestamp:** 2026-12-02; exact GitHub run/commit timestamps are authoritative.
+- **Changed by:** ChatGPT AI project assistant (verification and documentation).
+- **Requested/approved by:** NOUS project owner; authorized continuous GitHub development through a verified APK.
+- **Area:** Research Workspace, Android build, persistence tests, APK artifact and project documentation.
+- **What changed:** Corrected the Build207 persistence test to use an in-memory SharedPreferences fake rather than Robolectric 4.14.1, whose API 35 ceiling conflicted with targetSdk 37. Run #425 then completed successfully and uploaded the debug APK, patched source and diagnostics. Updated all project continuity documents with the verified result.
+- **Why:** Preserve targetSdk 37 and validate persistence without changing production behavior or adding a dependency.
+- **Files/components:** ci/build207/ResearchWorkspaceStoreTest.kt; docs/NOUS_BUILD_HISTORY.md; docs/NOUS_MASTER_HANDOFF.md; docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md; docs/NOUS_CHANGELOG.md; docs/NOUS_CONVERSATION_ARCHIVE.md; docs/NOUS_RESEARCH_WORKSPACE_DESIGN.md; README.md; NOUS_PROJECT_BLUEPRINT.md.
+- **Verification:** GitHub Actions run #425 passed; 41 suites / 172 tests, zero failures/errors/skips. APK 45,946,954 bytes, SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`; signing SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`.
+- **Status:** CI build, tests and APK artifact verified. Device acceptance pending.
+- **References:** https://github.com/rjmjr69/Nous/actions/runs/46984617793.

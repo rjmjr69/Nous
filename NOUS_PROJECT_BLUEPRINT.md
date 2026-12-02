@@ -22,3 +22,16 @@
 
 
 Google Workspace research is now documented separately. The generic connector framework is not to be represented as Gmail/Drive API integration until OAuth, typed API operations, scope/approval tests and device verification exist.
+
+
+### Build207 — CI and APK verified (run #425)
+- **Version:** NOUS 1.10.161 / versionCode 207; branch feature/build207-research-workspace; commit `1debccbbfe3fe7a0f177e87ce5b2b2f09efe59e9`.
+- **Workflow:** [Run #425](https://github.com/rjmjr69/Nous/actions/runs/46984617793) — SUCCESS.
+- **Tests:** 41 suites; 172 tests; zero failures, errors or skips.
+- **APK:** 45,946,954 bytes (43.82 MiB); SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`.
+- **Artifacts:** APK ID `15661314113`; source ID `15661915608`; diagnostics ID `15662190447`.
+- **Signing:** SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`, matching Build205/206.
+- **Device status:** Not yet phone-tested. This is a debug APK, not a release-signed build.
+
+
+Build207 is CI-verified but not device-verified. The owner must confirm Research navigation, local persistence, source opening, chat handoff, guest isolation and encrypted backup/restore before this milestone is considered fully accepted.

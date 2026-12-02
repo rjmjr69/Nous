@@ -55,3 +55,26 @@ Build207 starts the Research & Engineering Workspace with local project/task/evi
 ## Parallel Google Workspace integration track
 
 The Build206 source audit found no Gmail or Drive API implementation. The generic HTTPS connector and encrypted token vault are reusable foundations, but Gmail/Drive require dedicated OAuth and typed API adapters. See [Google Workspace Integration Research](NOUS_GOOGLE_INTEGRATION_RESEARCH.md). Build the least-privilege, owner-invoked read-only path first; add sending and Drive mutations only behind separate app-owned confirmations.
+
+
+### Build207 — CI, test suite and debug APK verified (run #425)
+- **Version:** NOUS 1.10.161 / versionCode 207.
+- **Branch:** feature/build207-research-workspace.
+- **Commit built:** `1debccbbfe3fe7a0f177e87ce5b2b2f09efe59e9`.
+- **Workflow:** [Run #425](https://github.com/rjmjr69/Nous/actions/runs/46984617793) — SUCCESS.
+- **Build:** Android `assembleDebug` succeeded; unit-test task succeeded.
+- **Tests:** 41 suites; 172 tests; 0 failures; 0 errors; 0 skipped.
+- **APK:** 45,946,954 bytes (43.82 MiB); SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`.
+- **Artifacts:** debug APK ID `15661314113`; patched source ID `15661915608`; diagnostics ID `15662190447`; original source archive ID `15659814056`.
+- **Signing:** APK v2 SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`; SHA-256 `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`. Both match Build205 and Build206, so the development signing identity is continuous.
+- **Size comparison:** Build206 was 45,897,802 bytes; Build207 is +49,152 bytes (+48 KiB), with no new runtime dependency.
+- **Correction history:** Run #424 had a test-only Robolectric initialization mismatch (API 35 maximum vs targetSdk 37). Run #425 replaced that test runner dependency with an in-memory SharedPreferences fake and passed all 172 tests. The app target SDK was not downgraded.
+- **Remaining acceptance:** owner phone install and functional checks for Research navigation, create/save/reopen, source links, chat handoff, guest isolation and encrypted backup/restore. CI success is not phone testing.
+
+
+### Next active work after Build207
+
+1. Owner phone acceptance of Build207.
+2. Build208 Research Source Intelligence: reuse existing WebSearchHelper and DocumentExtractor for evidence discovery/extraction; retain source URLs, retrieval timestamps and provenance; distinguish snippets from independently reviewed evidence.
+3. Continue OpenRouter real-device routing/usage acceptance and Gmail/Drive OAuth/API implementation as parallel tracks.
+4. Keep agent execution bounded and approval-gated; do not promote arbitrary generated code or self-installed modules.

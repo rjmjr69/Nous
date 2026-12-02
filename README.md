@@ -9,3 +9,8 @@
 
 
 Build207 first CI attempt compiled and produced an APK, but its test gate exposed a Robolectric SDK ceiling mismatch (Robolectric 4.14.1 max API 35 vs app target SDK 37). The persistence test has been corrected to use an in-memory SharedPreferences fake. See [Build History](docs/NOUS_BUILD_HISTORY.md) and [Master Handoff](docs/NOUS_MASTER_HANDOFF.md). Do not treat the first Build207 APK as a verified build.
+
+
+## Latest verified Build207 result
+
+NOUS 1.10.161 / Build207 passed GitHub Actions run #425: 41 suites, 172 tests, zero failures/errors/skips. Debug APK: 45,946,954 bytes; SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`. The APK artifact is attached to [run #425](https://github.com/rjmjr69/Nous/actions/runs/46984617793). Owner phone testing is still pending; it is not a release build.
