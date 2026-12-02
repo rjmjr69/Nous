@@ -171,3 +171,14 @@ Every meaningful change must record:
 - **Verification:** Inspected official Google AI Edge Gallery source files; no third-party agent runtime was added to NOUS.
 - **Status:** Research captured; patterns are future implementation candidates.
 - **References:** Google AI Edge Gallery source paths listed in NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
+### 2026-12-02 — Prepare trusted agent execution engine design
+- **Timestamp:** 2026-12-02T04:46:16-05:00 (America/New_York); UTC: 2026-12-02T09:46:16Z.
+- **Changed by:** ChatGPT AI project assistant (architecture research contributor).
+- **Requested/approved by:** NOUS project owner; requested deep research into features and reusable designs, with continuous progression.
+- **Area:** Agent planning, tool execution, approval security, recovery and verification.
+- **What changed:** Added a provider-neutral agent execution design covering typed tool schemas, scoped one-time approval grants, execution state machine, bounded planner/loop, task checkpoints, idempotency, cancellation, recovery, verification and deterministic tests.
+- **Why:** Build a genuinely useful assistant without allowing model output to authorize actions or falsely report external success. The design also identifies the current AgentToolRegistry Boolean approval parameter as insufficient for real external actions.
+- **Files/components:** docs/NOUS_AGENT_EXECUTION_DESIGN.md; docs/NOUS_CHANGELOG.md; docs/NOUS_START_HERE.md; docs/NOUS_CONVERSATION_ARCHIVE.md.
+- **Verification:** Cross-checked current AgentToolRegistry and GuestSessionManager source; reviewed Google AI Edge Gallery executor, tool dispatcher, action channel and SensitiveDataGuard. Design is documentation only; no agent execution feature is claimed complete.
+- **Status:** Design ready for implementation after Build202 guest integration is verified.
+- **References:** Google AI Edge Gallery source; NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
