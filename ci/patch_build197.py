@@ -212,6 +212,12 @@ def patch_main(s):
                 vaultStatusMsg = "System backup created and cryptographically verified. " + verified.keys.size + " provider key(s), " + store.list().size + " conversation(s), " + NousTriggerEngine.loadRules(context).size + " trigger rule(s), linked accounts, and settings included."
                 android.widget.Toast.makeText(context, "NOUS System Backup verified", android.widget.Toast.LENGTH_SHORT).show()''', 1)
     s = s.replace('Text("Encrypted Key Vault Backup", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)', 'Text("System Backup & Restore", color = OnInk, fontWeight = FontWeight.Bold, fontSize = 17.sp)')
+    s = s.replace('Tip: Export an encrypted vault backup in Settings so keys and chats survive reinstalls.', 'Tip: Create a full encrypted NOUS System Backup in Settings so credentials, chats, settings and assistant configuration survive reinstalls.')
+    s = s.replace('Text("Key Vault Backup (Survives Reinstalls)"', 'Text("System Backup & Restore (Survives Reinstalls)"')
+    s = s.replace('Restore an existing Key Vault backup file in one tap', 'Restore an existing NOUS System Backup file in one tap')
+    s = s.replace('exported key vault backups', 'NOUS system backup files')
+    s = s.replace('"Vault Backup"', '"System Backup"')
+    s = s.replace('"Could not export vault backup."', '"Could not create system backup."')
     s = s.replace('''                        "Protect your exported API keys with a passphrase (AES-256-GCM). Save the file to Downloads or Google Drive so uninstalling NOUS never loses your keys.",''', '''                        "Create one encrypted NOUS system backup (AES-256-GCM). It includes provider API keys, linked-account tokens, routing and app settings, conversations, saved chat previews, trigger rules, and pending trigger actions. Android permissions and downloaded local models must be restored separately; original full-resolution attachments not retained by chat history are excluded and listed in the manifest.",''', 1)
     s = s.replace('Text("Export File", fontSize = 12.sp)', 'Text("Create Full System Backup", fontSize = 12.sp)', 1)
     s = s.replace('Text("Choose File", color = Cyan, fontSize = 12.sp)', 'Text("Restore System Backup", color = Cyan, fontSize = 12.sp)', 1)
