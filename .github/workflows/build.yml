@@ -327,21 +327,24 @@ jobs:
               raise SystemExit("Unexpected OwnerAppLockPolicy implementation; refusing to guess.")
           test_file = test_dir / "OwnerAppLockPolicyKeyguardTest.kt"
           test_file.parent.mkdir(parents=True, exist_ok=True)
-          test_file.write_text("""package com.aetherai.app.data
-
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
-
-class OwnerAppLockPolicyKeyguardTest {
-    @Test
-    fun screenOffLockRequiresEnabledFeatureAndLockedPhone() {
-        assertTrue(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = true))
-        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = false))
-        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false, phoneIsLocked = true))
-    }
-}
-""")
+          test_content = "\\n".join([
+              "package com.aetherai.app.data",
+              "",
+              "import org.junit.Assert.assertFalse",
+              "import org.junit.Assert.assertTrue",
+              "import org.junit.Test",
+              "",
+              "class OwnerAppLockPolicyKeyguardTest {",
+              "    @Test",
+              "    fun screenOffLockRequiresEnabledFeatureAndLockedPhone() {",
+              "        assertTrue(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = true))",
+              "        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = false))",
+              "        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false, phoneIsLocked = true))",
+              "    }",
+              "}",
+              ""
+          ])
+          test_file.write_text(test_content)
           print("Created independent keyguard-state regression test.")
           PY
 
