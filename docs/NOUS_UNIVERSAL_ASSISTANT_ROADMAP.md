@@ -271,3 +271,13 @@ The long-term objective is a capable, expandable personal assistant that remains
 - **Next milestone — Build204:** Implement provider-neutral task planning and bounded execution using the Build203 approval/state foundations. Add task progress events, cancellation, dependency validation, time/step/token budgets, idempotency and independent result verification. Connect owner confirmation UI only after the exact action is shown. No external side-effect tool should be enabled before this is complete.
 - **Following milestone — Build205:** Capability Manager/add-on framework; then official Google OAuth/Gmail, Drive and Calendar connectors.
 - **Device tests:** Build202 owner lock, guest grant/expiry/revoke, background expiry, owner history isolation and backup preservation still require real-device acceptance.
+
+
+## 2026-12-02 — Build205 reliability correction (priority before Capability Manager)
+
+- Correct the owner-lock lifecycle defect discovered during backup restore: Android document picker and other external activities trigger Activity ON_STOP, which must not be treated as the phone being locked.
+- Add optional **App Lock** setting. When enabled, request the owner PIN only after the phone is actually locked (screen-off signal plus Keyguard state). When disabled, NOUS remains unlocked across normal app/screen transitions; the phone's own lock remains unchanged.
+- Preserve existing PIN/recovery protection for installs that already configured an owner PIN by defaulting App Lock to enabled for those installs. New installs may leave the optional lock disabled.
+- Preserve guest-session background expiry and FLAG_SECURE while the owner gate is displayed.
+- Acceptance: automated tests cover preference defaults, screen-off/Keyguard gating, and Activity ON_STOP not locking; CI build/tests pass; on-device restore picker returns the selected backup and the restore dialog continues; phone lock/unlock behavior matches the toggle.
+- Capability Manager is deferred until this reliability correction is built and device-tested.
