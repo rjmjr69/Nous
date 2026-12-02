@@ -227,3 +227,12 @@ Do not ask for permission for routine coding, documentation, tests, CI runs, saf
 
 ### Progress reporting is not a stop condition
 Status updates are informational. Continue development after providing them unless one of the stop conditions above is reached.
+
+
+## 10. Live verified position — 2026-12-02
+
+- **Build200 / stability:** Run #392 SUCCESS; NOUS 1.10.154 / code 200; 114 tests passed; APK SHA-256 and development certificate verified. Owner-only access is now actually applied in the CI pipeline.
+- **Build201 / feature:** Run #393 SUCCESS; NOUS 1.10.155 / code 201; 118 tests passed; APK SHA-256 and same development certificate verified. GuestSessionManager exists but is not end-to-end integrated.
+- **Workflow correction:** Build189 owner-security patch was missing from the workflow and then initially placed too early, conflicting with Build191. It is now applied after the remaining source patches on both branches. Artifact/source names are derived from verified Gradle metadata.
+- **Immediate next task:** Build202 — integrate guest access across the owner UI, conversation storage, memory, navigation and trusted tool dispatcher. Maintain a stability build path and feature build path; do not merge until tests and integration review pass.
+- **Device testing:** Still required for owner PIN/recovery, guest grant/expiry/revocation, first-launch backup restore, and install/upgrade continuity. Do not ask the owner to uninstall or clear app data until backup and certificate implications are explained and a safe restore path is confirmed.
