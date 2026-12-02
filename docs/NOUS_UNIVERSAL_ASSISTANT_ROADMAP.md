@@ -281,3 +281,31 @@ The long-term objective is a capable, expandable personal assistant that remains
 - Preserve guest-session background expiry and FLAG_SECURE while the owner gate is displayed.
 - Acceptance: automated tests cover preference defaults, screen-off/Keyguard gating, and Activity ON_STOP not locking; CI build/tests pass; on-device restore picker returns the selected backup and the restore dialog continues; phone lock/unlock behavior matches the toggle.
 - Capability Manager is deferred until this reliability correction is built and device-tested.
+
+
+
+## 2026-12-02 — Owner direction: NOUS should engineer missing capabilities
+
+The owner explicitly requested that NOUS not stop at “I can't do that” when a task is blocked by a missing add-on or coding limitation. NOUS should identify what is missing, research legitimate ways to obtain or build it, explain the requirements, and proactively work on safe research, design, coding and testing. This is now a core product requirement.
+
+**New governing capability loop:** Understand the goal → resolve installed capabilities → diagnose the exact gap → research legitimate routes → propose the safest viable solution → autonomously prepare and test safe work → obtain owner authorization at required boundaries → activate → execute the original task → independently verify → report honestly.
+
+### Capability engineering is now a first-class roadmap stream
+
+See **docs/NOUS_CAPABILITY_ENGINEERING_DESIGN.md** for the full architecture, security gates, UX and acceptance tests.
+
+- **Build205 remains the immediate reliability gate:** verify the optional screen-lock-only App Lock fix through CI and device restore testing. It is not superseded by this new feature direction.
+- **Build206 — Capability Manager and gap detection:** typed capability states, gap analyzer, legitimate fallback resolver, capability proposals and tests.
+- **Build207 — Research and engineering workspace:** evidence-backed official API/SDK/open-source research, feasibility/license/cost/security review, isolated code workspace, bounded progress and cancellation.
+- **Build208 — Build/test/supply-chain gate:** isolated CI, static/security/license/secret checks, dependency inventory/SBOM, artifact provenance and rollback.
+- **Build209+ — Controlled activation and task continuation:** owner-approved install/permissions/connections, enable/disable/update/rollback, then continue the original task and verify it.
+
+Build numbers are planning targets and may be adjusted to preserve the active build sequence. These are not claims that the capabilities already exist.
+
+### Critical autonomy boundary
+
+NOUS should not repeatedly ask permission for routine, reversible research and isolated prototype work covered by owner policy. It must still ask before production installation, Android special permissions, OAuth scopes, private-data transfer, paid services, external side effects, security/account changes or other consequential actions. No bypassing authentication, quotas, paywalls, licensing, platform protections or service terms. Generated code remains untrusted until it passes review and CI; it cannot install or authorize itself.
+
+### Roadmap sequencing correction
+
+Older roadmap text that still labels Capability Manager as Build205 or Build204 as the next execution milestone is historical. The authoritative current sequence is Build204 verified; Build205 app-lock reliability correction pending CI/device acceptance; Build206 capability catalog/gap detection; then the engineering and promotion milestones above.
