@@ -299,6 +299,7 @@ def patch_gradle(s):
         create("release") {'''
     replacement = '''    signingConfigs {
         create("nousDevelopment") {
+            storeType = "PKCS12"
             val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
             if (!devStorePath.isNullOrBlank()) {
                 storeFile = file(devStorePath)
