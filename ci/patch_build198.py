@@ -331,5 +331,5 @@ def patch_gradle(s):
     return s
 
 edit("app/build.gradle.kts", patch_gradle)
-edit("app/build.gradle.kts", lambda s: s.replace("versionCode = 197", "versionCode = 198", 1).replace('versionName = "1.10.151"', 'versionName = "1.10.152"', 1))
+edit("app/build.gradle.kts", lambda s: s.replace("versionCode = 198", "versionCode = 199", 1).replace('versionName = "1.10.153"', 'versionName = "1.10.152"', 1))
 print("Build198 selective restore, backup history, stronger encryption, and optional private signing patch applied.")
