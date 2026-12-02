@@ -150,11 +150,11 @@ m = main.read_text()
 prefs_line = '    val prefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }'
 if 'val openRouterUsageLedger = remember(prefs)' not in m:
     assert prefs_line in m
-    m = m.replace(prefs_line, prefs_line + '\\n    val openRouterUsageLedger = remember(prefs) { com.aetherai.app.data.OpenRouterUsageLedger(prefs) }', 1)
-options_anchor = '                    allowPaidApi = allowPaidApi\\n                )'
+    m = m.replace(prefs_line, prefs_line + '\n    val openRouterUsageLedger = remember(prefs) { com.aetherai.app.data.OpenRouterUsageLedger(prefs) }', 1)
+options_anchor = '                    allowPaidApi = allowPaidApi\n                )'
 if 'openRouterBudgetCredits = openRouterUsageLedger.budgetCredits()' not in m:
     assert options_anchor in m
-    m = m.replace(options_anchor, '                    allowPaidApi = allowPaidApi,\\n                    openRouterBudgetCredits = openRouterUsageLedger.budgetCredits(),\\n                    openRouterMonthSpendCredits = openRouterUsageLedger.monthToDateSpendCredits()\\n                )', 1)
+    m = m.replace(options_anchor, '                    allowPaidApi = allowPaidApi,\n                    openRouterBudgetCredits = openRouterUsageLedger.budgetCredits(),\n                    openRouterMonthSpendCredits = openRouterUsageLedger.monthToDateSpendCredits()\n                )', 1)
 event_anchor = '                    val combinedText = if (!resumePartialThought.isNullOrBlank()) {'
 if 'openRouterUsageLedger.record(' not in m:
     assert event_anchor in m
@@ -174,7 +174,7 @@ if 'openRouterUsageLedger.record(' not in m:
 settings_anchor = '            Text(catalog.size.toString() + " catalog entries · " + free + " verified free · " + paid + " paid. " + status,'
 if 'Monthly OpenRouter credit budget' not in m:
     # Insert dashboard after the catalog status Text block, using the following known close.
-    end_anchor = '                color = if (OpenRouterModelCatalog.isFresh()) Muted else Color(0xFFFFC66D), fontSize = 11.sp, lineHeight = 15.sp)\\n'
+    end_anchor = '                color = if (OpenRouterModelCatalog.isFresh()) Muted else Color(0xFFFFC66D), fontSize = 11.sp, lineHeight = 15.sp)\n'
     assert end_anchor in m
     dashboard = '''
             val ledger = remember(prefs) { com.aetherai.app.data.OpenRouterUsageLedger(prefs) }
