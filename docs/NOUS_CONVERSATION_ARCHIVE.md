@@ -303,3 +303,8 @@ A Build202 prototype was prepared to integrate temporary guest sessions end-to-e
 ## 2026-12-02 — Google AI Edge Gallery prior art
 
 Research identified Google's open-source AI Edge Gallery as a strong reference for NOUS local AI/model management. Its Kotlin Android source separates model downloader abstractions, a LiteRT-LM downloader, storage manager and download planner. Notable ideas include resumable partial downloads, free-storage checks that account for ZIP extraction space, model import/delete/cancel, and benchmarks for initialization, TTFT, prefill throughput and decode throughput. These patterns are candidates to adapt, not a dependency to import wholesale. See docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
+
+
+## 2026-12-02 — Agent execution prior art and safety lessons
+
+Google AI Edge Gallery separates agent runtime/session lifecycle, tool definitions, dispatcher, per-task execution context and action events. Its SensitiveDataGuard is conversation-scoped, serializes consent prompts, fails closed without an approval channel, and supports allow-once/allow-for-conversation. Its default executor does not implement a provider-neutral outer agent loop; tool-call loops depend on the underlying runtime. NOUS should reuse the separation and consent ideas but implement its own bounded provider-neutral planner/loop and stronger action verification/owner approvals. See docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
