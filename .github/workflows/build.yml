@@ -1,5 +1,5 @@
 name: NOUS Android CI
-# Parallel NOUS development tracks: Build200 stability, Build201 guest-session foundation, Build202 guest access, Build203 scoped approvals, Build204 task execution and APK size reporting.
+# Parallel NOUS development tracks: Build200 stability, Build201 guest-session foundation, Build202 guest access, Build203 scoped approvals, Build204 task execution, Build205 optional screen-lock-only app lock, and APK size reporting.
 
 on:
   push:
@@ -294,6 +294,19 @@ jobs:
           PY
           python3 -m py_compile ci/patch_build204.py
           python3 ci/patch_build204.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build205 optional screen-lock-only app lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          source = Path("ci/patch_build205.py.gz.b64").read_bytes()
+          Path("ci/patch_build205.py").write_bytes(gzip.decompress(base64.b64decode(source)))
+          PY
+          python3 -m py_compile ci/patch_build205.py
+          python3 ci/patch_build205.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Read verified NOUS app version
         id: app_version
