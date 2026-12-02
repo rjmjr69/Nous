@@ -224,3 +224,14 @@ Include secure token storage, refresh, disconnect, revocation, scope explanation
 **Understand the task. Find a legitimate way. Obtain permission when necessary. Execute. Verify. Report honestly.**
 
 The long-term objective is a capable, expandable personal assistant that remains as free, lightweight, private, and owner-controlled as practical.
+
+
+## 10. Current project status — 2026-12-02
+
+- Project continuity documents are indexed at docs/NOUS_START_HERE.md.
+- Current handoff: docs/NOUS_MASTER_HANDOFF.md.
+- Build history: docs/NOUS_BUILD_HISTORY.md.
+- Build200 stability workflow #385 succeeded: https://github.com/rjmjr69/Nous/actions/runs/46830896213. First-launch restore still needs real-device validation and shared format-aware restore routing.
+- Build201 guest-session foundation workflow #387 succeeded on feature/guest-agent-foundation: https://github.com/rjmjr69/Nous/actions/runs/46845884305. The manager and tests compile, but app-wide enforcement is not complete.
+- Build201 artifact naming still says Build200 and must be corrected.
+- Immediate next work: fix artifact naming and restore dispatcher, then integrate guest-session security into all data and action paths.
