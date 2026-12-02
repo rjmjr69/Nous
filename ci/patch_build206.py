@@ -2,7 +2,6 @@
 """Stage the first Build206 capability catalog into the Android project."""
 from pathlib import Path
 import re
-import shutil
 import sys
 
 project = Path(sys.argv[1]).resolve()
@@ -31,14 +30,14 @@ if len(gradle_candidates) != 1:
 
 gradle = gradle_candidates[0]
 text = gradle.read_text()
-code_pattern = re.compile(r"(versionCode\\s*=?\\s*)205\\b")
-name_pattern = re.compile(r'(versionName\\s*=?\\s*)"1\\.10\\.159"')
+code_pattern = re.compile(r"(versionCode\s*=?\s*)205\b")
+name_pattern = re.compile(r'(versionName\s*=?\s*)"1\.10\.159"')
 if code_pattern.search(text):
-    text = code_pattern.sub(r"\\g<1>206", text, count=1)
-elif not re.search(r"versionCode\\s*=?\\s*206\\b", text):
+    text = code_pattern.sub(r"\g<1>206", text, count=1)
+elif not re.search(r"versionCode\s*=?\s*206\b", text):
     raise SystemExit("Unexpected versionCode; refusing to guess.")
 if name_pattern.search(text):
-    text = name_pattern.sub(r'\\g<1>"1.10.160"', text, count=1)
+    text = name_pattern.sub(r'\g<1>"1.10.160"', text, count=1)
 elif '"1.10.160"' not in text:
     raise SystemExit("Unexpected versionName; refusing to guess.")
 gradle.write_text(text)
