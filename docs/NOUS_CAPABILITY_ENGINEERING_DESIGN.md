@@ -49,3 +49,10 @@ Before adding Dots-like background features, Build207 source was audited for exi
 6. Use WorkManager constraints for network/battery/charging where appropriate, unique work to prevent duplicate scheduling and bounded exponential backoff for transient failures.
 
 Official Android guidance: [persistent background work](https://developer.android.com/develop/background-work/background-tasks/persistent), [defining work and backoff](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work), and [managing unique work](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/manage-work).
+
+
+## Build208 verification — 2026-12-02
+
+Build208 / NOUS 1.10.162 is CI-verified on run #426: 42 suites / 175 tests, no failures/errors/skips. APK 45,963,338 bytes; SHA-256 `f4af3226a9bfbcd3c70f8704be45e0c4949e461cb52850142215aa1879409801`. The APK v2 certificate matches Build205–207. Device acceptance remains pending. Research retrieval is owner-triggered and bounded; it does not mark evidence reviewed or verified.
+
+Next: Build209 persistent job state/activity center, reusing WorkManager and the opt-in heartbeat. See `NOUS_PERSISTENT_AGENT_JOBS_RESEARCH.md`.

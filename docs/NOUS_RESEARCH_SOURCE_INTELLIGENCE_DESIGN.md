@@ -2,7 +2,7 @@
 
 **Target:** NOUS 1.10.162 / versionCode 208  
 **Branch:** `feature/build208-research-source-intelligence`  
-**Status:** Source staged; GitHub Actions verification pending.
+**Status:** CI verified on run #426; device acceptance pending.
 
 ## Purpose
 
@@ -40,3 +40,10 @@ Tests cover local/private destination rejection, unsupported schemes/ports/crede
 ## Explicit non-goals
 
 No automatic fact verification, source ranking claims, arbitrary code execution, module installation, paid provider requirement, background crawler or autonomous browser session. A retrieved excerpt is source material for owner review, not proof that the source is trustworthy or its claims are correct.
+
+
+## Build208 verification result
+
+**Status:** CI verified, device acceptance pending. Run #426 passed Gradle build and unit tests: 42 suites / 175 tests, zero failures/errors/skips. APK 45,963,338 bytes (43.83 MiB); SHA-256 `f4af3226a9bfbcd3c70f8704be45e0c4949e461cb52850142215aa1879409801`. Development signing certificate matches Build205–207.
+
+The JUnit suite covers local/private target rejection, unsupported schemes/ports/credentials, enriched evidence persistence and Build207 schema-v1 migration. No live network-fetch integration test or physical-device test is claimed. Owner should verify Fetch preview against a public page, offline failure handling, restart persistence and backup/restore.
