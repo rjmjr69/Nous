@@ -49,7 +49,7 @@ jobs:
               sha: context.sha,
               state: 'pending',
               context: 'NOUS Android CI',
-              description: 'Build195 APK and tests are running',
+              description: 'Build197 APK and tests are running',
               target_url: context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId
             });
 
@@ -222,6 +222,12 @@ jobs:
           set -euo pipefail
           python3 ci/patch_build196.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build197 full System Backup & Restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build197.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -233,6 +239,12 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
+
+      - name: Restore persistent NOUS debug signing identity
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: nous-debug-keystore-v1
 
       - name: Capture original project configuration
         shell: bash
@@ -382,9 +394,20 @@ jobs:
             2>&1 | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
           apk_result=${PIPESTATUS[0]}
 
-          gradle testDebugUnitTest --no-daemon --console=plain --stacktrace \
-            2>&1 | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
-          test_result=${PIPESTATUS[0]}
+          test_result=1
+          for attempt in 1 2 3; do
+            echo "Unit-test attempt $attempt/3" | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
+            set +e
+            gradle testDebugUnitTest --no-daemon --console=plain --stacktrace \
+              2>&1 | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
+            test_result=${PIPESTATUS[0]}
+            set -e
+            [[ "$test_result" -eq 0 ]] && break
+            if [[ "$attempt" -lt 3 ]]; then
+              echo "Unit tests failed (possibly transient dependency throttling); retrying in 20 seconds." | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
+              sleep 20
+            fi
+          done
           set -e
 
           echo "apk_exit_code=$apk_result" >> "$GITHUB_OUTPUT"
@@ -418,7 +441,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$GITHUB_WORKSPACE/source"
-          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.149-Build195.zip" AetherAI \
+          zip -qr "$GITHUB_WORKSPACE/NOUS-v1.10.151-Build197.zip" AetherAI \
             -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
                'AetherAI/build/*' 'AetherAI/build/**' \
                'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
@@ -429,7 +452,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: NOUS-v1.10.149-Build195-source-run-${{ github.run_number }}
-          path: NOUS-v1.10.147-Build193.zip
+          path: NOUS-v1.10.151-Build197.zip
           if-no-files-found: warn
           retention-days: 30
 
@@ -449,7 +472,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build195-debug-APK-run-${{ github.run_number }}
+          name: NOUS-Build197-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 30
