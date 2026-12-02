@@ -4,15 +4,12 @@ import sys
 root = Path(sys.argv[1])
 optimizer = root / "app/src/main/java/com/aetherai/app/data/QuantumRouteOptimizer.kt"
 source = optimizer.read_text()
-
-old = """.thenBy { idx -> scoredFallbacks[idx].second.first }"""
-new = """.thenBy { idx ->
-                    if (scoredFallbacks[idx].first.providerId.equals("pollinations", ignoreCase = true)) 1 else 0
-                }
-                    .thenBy { idx -> scoredFallbacks[idx].second.first }"""
-if "scoredFallbacks[idx].first.providerId.equals(\\"pollinations\\"" not in source:
+old = """.thenBy { it.hamiltonianCost }"""
+new = """.thenBy { if (it.route.providerId.equals("pollinations", ignoreCase = true)) 1 else 0 }
+                        .thenBy { it.hamiltonianCost }"""
+if 'it.route.providerId.equals("pollinations"' not in source:
     if old not in source:
-        raise SystemExit("Build194: expected Smart fallback comparator not found; refusing unsafe edit")
+        raise SystemExit("Build194: Smart comparator anchor missing; refusing unsafe edit")
     source = source.replace(old, new, 1)
 optimizer.write_text(source)
 
@@ -41,7 +38,8 @@ test = """
                 routes = routes,
                 primaryProviderId = "gemini",
                 telemetryByProvider = telemetry,
-                options = ChatOptions(freeOnlyMode = true, automaticFallback = true)
+                options = ChatOptions(freeOnlyMode = true, automaticFallback = true),
+                selectionMode = com.aetherai.app.data.RouteSelectionMode.SMART
             )
             assertEquals("gemini", ordered[0].providerId)
             assertTrue(
