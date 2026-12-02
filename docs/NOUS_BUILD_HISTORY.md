@@ -68,3 +68,25 @@ The detailed current state and next actions are in docs/NOUS_MASTER_HANDOFF.md.
 - **Status:** CI, unit tests, APK creation, artifact naming, APK hash, source version, and signing fingerprint verified. Guest feature integration and device acceptance remain pending.
 - **Artifact ID:** `15587258835`; source artifact ID `15586794266`; diagnostics artifact ID `15586884202`.
 - **Next:** Integrate guest sessions end-to-end, then proceed to the trusted agent execution engine.
+
+
+## 2026-12-02 — Build202 end-to-end guest integration verified
+
+- **Build:** NOUS 1.10.156 / versionCode 202.
+- **Branch:** `feature/guest-agent-foundation`.
+- **Workflow:** [Run #403](https://github.com/rjmjr69/Nous/actions/runs/46854186886) — SUCCESS.
+- **Commit:** `910c705d16c8f7b2a8dbd638aa5614a54e0d2f41`.
+- **Source patches:** Build183–188, Build191, Build192–197, Build198 selective backup/restore, Build200 first-launch restore, Build201 guest foundation, Build189 owner security, Build202 guest integration.
+- **Tests:** 32 suites; 124 tests; 0 failures; 0 errors; 0 skipped.
+- **APK artifact:** `NOUS-v1.10.156-Build202-debug-APK-run-403`; APK size 45,815,882 bytes (43.69 MiB).
+- **APK SHA-256:** `b1f2246420f9ae6ba4f7a15fe4b1236dc4745b8ce36829564a1f12a6ed5e9c8d`.
+- **Signing:** NOUS development signing certificate; SHA-256 fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`. Matches Build199, Build200 and Build201. Not a release signature.
+- **Source verification:** Packaged source confirms version 1.10.156 / 202, `GuestSessionManager`, `OwnerDataAccessGate`, conversation-store read/write enforcement, owner backup auto-mirror guard, guest-session UI/lifecycle logic, and `AgentToolRegistry` requiring `GuestSessionManager`.
+- **Guest restrictions:** Guest sessions are temporary, owner-approved and revocable; chat-only; owner history and store operations blocked; guest conversation persistence and adaptive analytics blocked; attachments/image generation/device context/agent tools hidden or blocked; Free Only routing forced and paid routes disabled. Owner grant dialog warns that configured free-tier provider keys may be used and free quotas consumed.
+- **Backup protection:** Auto-mirror is now gated on authenticated owner access so a guest-visible empty conversation list cannot overwrite the owner's encrypted backup.
+- **Size report:** APK 43.69 MiB; native libraries 21.65 MiB (49.6% of stored ZIP contents); DEX 20.17 MiB stored (46.2%); resources 1.77 MiB. The 21.64 MiB `liblitertlm_jni.so` remains the largest single entry.
+- **Build delta:** +16,384 bytes versus Build201 debug APK (45,799,498 bytes). This is a debug APK comparison, not optimized release size.
+- **Device acceptance pending:** Install/upgrade, owner PIN/recovery, guest grant, countdown, background auto-revocation, manual revocation, owner-data isolation and backup preservation still need physical-device acceptance. Do not ask the owner to uninstall/clear data without verifying backup and certificate state.
+- **Artifacts:** APK artifact ID `15589653865`; source artifact ID `15590976087`; diagnostics artifact ID `15590667678`.
+- **Status:** CI, unit tests, APK creation, artifact name, APK hash, packaged source/version, and signing fingerprint verified. Feature is code-integrated; device acceptance remains pending.
+- **Next:** Begin Phase 2 trusted agent execution engine using docs/NOUS_AGENT_EXECUTION_DESIGN.md; retain Build202 APK as the guest-session baseline.
