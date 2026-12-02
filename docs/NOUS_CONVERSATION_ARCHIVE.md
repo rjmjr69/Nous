@@ -313,3 +313,13 @@ Google AI Edge Gallery separates agent runtime/session lifecycle, tool definitio
 ## 2026-12-02 — Trusted agent execution design
 
 A dedicated design specification was prepared for NOUS's provider-neutral task planner and trusted execution engine. It requires typed tool contracts, app-generated single-use approvals scoped to exact arguments, a bounded state machine, progress/cancellation, idempotency, recovery, verification and audit. The current AgentToolRegistry's Boolean `userApproved` parameter is not sufficient for real external side effects and must be replaced before those tools are enabled. The design draws on Google AI Edge Gallery's execution-context and sensitive-data consent patterns but avoids adopting its runtime dependency or relying on provider-specific agent loops. See docs/NOUS_AGENT_EXECUTION_DESIGN.md.
+
+
+## 2026-11-26 — Original Aether AI project launch and Aether AI 1.2.0 history (recovered)
+
+A further prior-conversation search recovered these details:
+- At 2026-11-26 04:32:36 UTC, the owner requested a complete Android Studio project and installable APK, an original app name/logo, Gemini as the primary AI provider, and the ability to add/switch other AI engines.
+- The project was branded AETHER AI and used Kotlin with Jetpack Compose and modular provider adapters. An earlier status note said a verified APK was not yet available because the initial environment lacked Android SDK/Gradle; treat this as historical context, not current build status.
+- Aether AI 1.2.0 was described as adding image understanding and voice dictation. The image upload cap was initially 5 MB and the owner explicitly requested increasing it to 12 MB per image at 2026-11-26 04:40:53 UTC.
+- Early assistant-generated builds were repeatedly described as uncompiled/untested. Do not treat those historical feature claims as verified implementations. The current Build/CI history and live source are authoritative for what is actually built.
+- The 12 MB per-image upload requirement remains a recovered owner constraint unless superseded by a later explicit decision. Any further increase should be measured against device memory, compression, network and provider limits.
