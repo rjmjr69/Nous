@@ -261,3 +261,13 @@ The long-term objective is a capable, expandable personal assistant that remains
 - **Next phase:** Phase 2 — implement the provider-neutral trusted agent execution engine using docs/NOUS_AGENT_EXECUTION_DESIGN.md. First harden AgentToolRegistry with typed schemas and scoped one-time approval grants; then add task state machine, bounded planner/executor, progress/cancellation, idempotency, recovery and independent verification.
 - **After agent execution:** Phase 3 Capability Manager/add-on framework; then Google OAuth/Gmail, Drive, Calendar and wider integrations.
 - **Performance work:** APK size report is generated in CI. Build201/202 debug APKs are ~43.7 MiB; LiteRT-LM native library is ~21.64 MiB and is the primary candidate for optional companion packaging. See docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
+
+
+## 2026-12-02 — Build203 verified; provider-neutral execution is next
+
+- **Build202:** Guest-session integration passed 124 tests; APK and signing verified. Device acceptance remains pending.
+- **Build203:** Run #405 SUCCESS; NOUS 1.10.157 / code 203; 34 suites / 137 tests; 0 failures/errors/skips. APK SHA-256 `75a89448d0a8f9bc0cd8604c5b5d33418e4d58652550d7e927dc266ab258ec87`; development signing identity matches Build199–202.
+- **Build203 scope:** Process-local single-use approvals bound to exact task/step/tool/argument hash/risk/owner session and expiry; owner-session revalidation in registry; app-owned task lifecycle state machine. This is a foundation only: no approval UI, provider-neutral planner/executor, production registry wiring or external tools yet.
+- **Next milestone — Build204:** Implement provider-neutral task planning and bounded execution using the Build203 approval/state foundations. Add task progress events, cancellation, dependency validation, time/step/token budgets, idempotency and independent result verification. Connect owner confirmation UI only after the exact action is shown. No external side-effect tool should be enabled before this is complete.
+- **Following milestone — Build205:** Capability Manager/add-on framework; then official Google OAuth/Gmail, Drive and Calendar connectors.
+- **Device tests:** Build202 owner lock, guest grant/expiry/revoke, background expiry, owner history isolation and backup preservation still require real-device acceptance.
