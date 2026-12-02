@@ -221,3 +221,12 @@ References:
 - Gallery execution context and tool definitions: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/tools/ToolDefinition.kt
 - Gallery conversation-scoped sensitive-data guard: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/tools/SensitiveDataGuard.kt
 - Gallery tool action channel: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/tools/ToolAction.kt
+
+
+## 2026-12-02 — Build203 size baseline
+
+- Build203 debug APK: 45,832,266 bytes (43.71 MiB), SHA-256 `75a89448d0a8f9bc0cd8604c5b5d33418e4d58652550d7e927dc266ab258ec87`.
+- Native libraries: 21.65 MiB (49.6%); DEX stored: 20.18 MiB (46.2%); Android resources: 1.77 MiB (4.1%).
+- Largest item remains `lib/arm64-v8a/liblitertlm_jni.so` at 21.64 MiB.
+- Build203 added only 16,384 bytes versus Build202 debug APK, despite new approval and task-state classes/tests.
+- The APK size report is generated automatically by CI. These are debug APK measurements; optimized release size must be measured separately.
