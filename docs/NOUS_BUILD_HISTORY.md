@@ -139,3 +139,14 @@ The detailed current state and next actions are in docs/NOUS_MASTER_HANDOFF.md.
 - **Workflow status:** No Build205 Actions run is currently associated with the patch commit. The repository workflow supports manual dispatch; a manual Run workflow on `feature/guest-agent-foundation` is required to obtain Gradle/test/APK evidence.
 - **APK/artifact/hash/signing:** Not yet available for Build205.
 - **Device acceptance:** Pending; specifically test backup restore through Android's OpenDocument picker with App Lock enabled and disabled, plus phone lock/unlock and guest expiry.
+
+
+
+## 2026-12-02 — Capability engineering/self-development roadmap approved
+
+- **Owner direction:** When NOUS lacks an add-on or encounters a coding limitation, it should diagnose the gap, find legitimate alternatives, explain what is needed, and proactively research/design/code/test a solution rather than stopping at a bare refusal.
+- **Design:** docs/NOUS_CAPABILITY_ENGINEERING_DESIGN.md (new).
+- **Planned sequence:** Build205 remains app-lock/backup-restore reliability and requires CI plus device acceptance. Build206 Capability Manager and gap detection; Build207 evidence-backed research and isolated engineering workspace; Build208 isolated build/test/security/supply-chain gate; Build209+ owner-approved module activation, rollback and continuation of the original task.
+- **Security/cost:** Autonomous work is limited to bounded research and isolated reversible prototypes. Production install, privileged permissions, OAuth scopes, private-data transfer, paid use, external side effects and consequential actions require explicit owner authorization. No bypass of authentication, quotas, paywalls, licenses, platform security or terms.
+- **Verification:** Documentation/design only. No implementation, APK, CI run or feature acceptance is claimed by this entry.
+- **Status:** Product requirement and design recorded; implementation queued behind Build205 reliability verification.
