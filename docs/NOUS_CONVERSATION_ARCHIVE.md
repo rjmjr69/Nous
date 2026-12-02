@@ -308,3 +308,8 @@ Research identified Google's open-source AI Edge Gallery as a strong reference f
 ## 2026-12-02 — Agent execution prior art and safety lessons
 
 Google AI Edge Gallery separates agent runtime/session lifecycle, tool definitions, dispatcher, per-task execution context and action events. Its SensitiveDataGuard is conversation-scoped, serializes consent prompts, fails closed without an approval channel, and supports allow-once/allow-for-conversation. Its default executor does not implement a provider-neutral outer agent loop; tool-call loops depend on the underlying runtime. NOUS should reuse the separation and consent ideas but implement its own bounded provider-neutral planner/loop and stronger action verification/owner approvals. See docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
+
+
+## 2026-12-02 — Trusted agent execution design
+
+A dedicated design specification was prepared for NOUS's provider-neutral task planner and trusted execution engine. It requires typed tool contracts, app-generated single-use approvals scoped to exact arguments, a bounded state machine, progress/cancellation, idempotency, recovery, verification and audit. The current AgentToolRegistry's Boolean `userApproved` parameter is not sufficient for real external side effects and must be replaced before those tools are enabled. The design draws on Google AI Edge Gallery's execution-context and sensitive-data consent patterns but avoids adopting its runtime dependency or relying on provider-specific agent loops. See docs/NOUS_AGENT_EXECUTION_DESIGN.md.
