@@ -171,3 +171,28 @@ A standard-library-only `ci/apk_size_report.py` reports APK file size, compresse
 ## 10. Change provenance
 
 This document records research, measurements and proposed engineering decisions. Build201 measurements and the WebP conversion experiment were performed on the available Build201 artifact in this development session. The LiteRT-LM companion package is a proposal requiring a prototype; it is not claimed as implemented.
+
+
+## 11. Prior art review — Google AI Edge Gallery
+
+The official Google AI Edge Gallery project is a particularly relevant open-source Android reference (Kotlin/Jetpack Compose, Apache-2.0). Its current app demonstrates model selection/management, Hugging Face model discovery and import, local offline inference, mobile actions, performance metrics and benchmarking.
+
+Useful implementation patterns observed in its Android source:
+- A dedicated `ModelDownloader` abstraction separates runtime-specific model download behavior.
+- `LiteRtLmModelDownloader` delegates transfer work to a shared `DownloadRepository` and uses a `DownloadStorageManager` for status, deletion and storage accounting.
+- `ModelDownloadPlanner` computes total and remaining bytes, reserves extra space for ZIP extraction, resumes partial `.tmp` downloads, avoids duplicate extra-data downloads, and handles batch model downloads.
+- The model manager tracks download state, supports imported models, cancellation and deletion, and distinguishes the runtime from the model weights.
+- Benchmarking measures first initialization separately from subsequent initialization, time-to-first-token, prefill throughput and decode throughput, and cleans temporary benchmark cache directories.
+- The project organizes specialized tasks and services into distinct packages/modules, instead of putting every feature's state and UI into a single model manager.
+
+These patterns are worth adapting to NOUS's local model system. In particular, a future Local AI Model Manager should add safe resumable downloads, free-storage preflight checks including decompression space, partial-file cleanup, cancel/resume, imported-vs-managed model distinction, bounded model storage, and per-device performance benchmarks. Model files should remain separate from the core APK.
+
+The AI Edge Gallery source is a reference, not a dependency to copy wholesale. It has a much broader on-device ML scope and a large dependency surface. Reuse the ideas and small isolated algorithms where appropriate; avoid adding its entire framework or its dependencies to NOUS.
+
+References:
+- Google AI Edge Gallery source: https://github.com/google-ai-edge/gallery
+- Google AI Edge Gallery Play Store feature overview: https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery
+- LiteRT-LM Android guide: https://developers.google.com/edge/litert-lm/android
+- Gallery model downloader: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/data/LiteRtLmModelDownloader.kt
+- Gallery download planner: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/ui/modelmanager/ModelDownloadPlanner.kt
+- Gallery benchmark view model: https://github.com/google-ai-edge/gallery/blob/main/Android/src/app/src/main/java/com/google/ai/edge/gallery/ui/benchmark/BenchmarkViewModel.kt
