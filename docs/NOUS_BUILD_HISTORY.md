@@ -33,3 +33,20 @@ The detailed current state and next actions are in docs/NOUS_MASTER_HANDOFF.md.
 - Record APK SHA-256 and signing certificate fingerprint separately.
 - Do not ask the owner to install an APK until version, artifact contents, package ID, and signing fingerprint are verified.
 - Never recommend uninstall/data-clear without a verified external backup.
+
+
+## 2026-12-02 — Build200 corrected stability build verified
+
+- **Build:** NOUS 1.10.154 / versionCode 200.
+- **Branch:** `chatgpt-write-access-test`.
+- **Workflow:** [Run #392](https://github.com/rjmjr69/Nous/actions/runs/46849274473) — SUCCESS.
+- **Commit:** `79b11ca46f85abf09e6b5defa85451e21418a9d9`.
+- **Source patches:** Build183–188, Build191, Build192–197, Build198 selective backup/restore, Build200 first-launch restore flow, and the restored Build189 owner-only access patch.
+- **Tests:** 30 suites; 114 tests; 0 failures; 0 errors; 0 skipped.
+- **APK artifact:** `NOUS-v1.10.154-Build200-debug-APK-run-392`; extracted APK size 45,799,498 bytes (43.68 MiB).
+- **APK SHA-256:** `466763240312de46cd6a2ed6b2b4c7fa33749e9bafcb3706fa98272e0c121057`.
+- **Signing:** NOUS development signing certificate; SHA-256 fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`. Matches the expected Build199 development certificate. It is not a release-signed APK and differs from Build198's temporary runner certificate.
+- **Source verification:** Packaged source confirms versionCode 200 / versionName 1.10.154, OwnerAccessController.kt, OwnerAccessGate, Lock NOUS UI, and PhoneCommandExecutor owner-session guard.
+- **Status:** CI, unit tests, APK creation, artifact naming, APK hash, source version, and signing fingerprint verified. Device-level owner PIN/recovery, first-launch restore, and install/upgrade acceptance remain pending.
+- **Artifact ID:** `15587229468`; source artifact ID `15588577120`; diagnostics artifact ID `15586994711`.
+- **Important install note:** Build200's signing fingerprint matches Build199, not Build198. Preserve a verified backup before changing installation state.
