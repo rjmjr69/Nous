@@ -159,3 +159,15 @@ Every meaningful change must record:
 - **Verification:** Inspected official Google AI Edge Gallery Android source paths and official LiteRT-LM Android documentation. No Gallery runtime dependency was added.
 - **Status:** Research captured; selected patterns are future NOUS implementation candidates.
 - **References:** https://github.com/google-ai-edge/gallery; https://developers.google.com/edge/litert-lm/android.
+
+### 2026-12-02 — Add AI Edge Gallery agent execution and consent prior-art review
+- **Timestamp:** 2026-12-02T04:38:19-05:00 (America/New_York); UTC: 2026-12-02T09:38:19Z.
+- **Changed by:** ChatGPT AI project assistant (research contributor).
+- **Requested/approved by:** NOUS project owner; requested deep research into existing projects and reusable agent implementations.
+- **Area:** Agent execution, tool dispatch, sensitive-data consent, approval safety.
+- **What changed:** Added a source-level review of Gallery's runtime executor, tool dispatcher, execution context, action channel and conversation-scoped SensitiveDataGuard. Recorded the important limitation that Gallery's default executor has no provider-neutral outer agent loop.
+- **Why:** Use proven concurrency and consent patterns while designing NOUS's stronger owner-controlled, provider-neutral agent runtime.
+- **Files/components:** docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md; docs/NOUS_CHANGELOG.md; docs/NOUS_CONVERSATION_ARCHIVE.md.
+- **Verification:** Inspected official Google AI Edge Gallery source files; no third-party agent runtime was added to NOUS.
+- **Status:** Research captured; patterns are future implementation candidates.
+- **References:** Google AI Edge Gallery source paths listed in NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
