@@ -250,3 +250,14 @@ The long-term objective is a capable, expandable personal assistant that remains
 - **Build201:** Verified successful feature build; 118/118 tests; includes GuestSessionManager foundation and owner security. This does not yet constitute complete guest mode.
 - **Next implementation:** Build202 should integrate temporary guest sessions end-to-end: owner-approved grant/revoke UI, duration and expiry indicator, app lifecycle handling, chat-only navigation, conversation-store non-persistence, no owner memory/history/settings/credentials access, and trusted-dispatch enforcement. Add repository and dispatcher tests for leakage, expiry, revocation, restart and race conditions.
 - **After guest integration:** Continue to trusted multi-step agent execution (typed tool dispatch, task planning, approval gates, progress, recovery, and verification), then Capability Manager and official personal-service integrations.
+
+
+## 2026-12-02 — Build202 guest integration verified; next phase is agent execution
+
+- **Build200 stability:** Run #399 succeeded; APK size-report generation is now included in CI. Build200 APK hash remains `466763240312de46cd6a2ed6a2ed4b4c7fa33749e9bafcb3706fa98272e0c121057` (see Build History for exact SHA-256).
+- **Build202 feature:** Run #403 SUCCESS; NOUS 1.10.156 / code 202; 32 suites / 124 tests; 0 failures/errors/skips. Owner-only security and guest integration are in the packaged source. APK hash, signing fingerprint and APK size report verified.
+- **Phase 1 status:** Guest access is code-integrated: owner approval, explicit duration, countdown, revocation, background/restart expiry, chat-only navigation, owner conversation-store isolation, non-persistence, free-only routing, hidden/blocked sensitive actions, and owner backup auto-mirror guard. Physical-device acceptance remains pending.
+- **Important guest quota disclosure:** Guest chat may use the owner's configured free-tier provider keys and consume free quotas; paid routes are disabled. This is disclosed in the owner grant dialog.
+- **Next phase:** Phase 2 — implement the provider-neutral trusted agent execution engine using docs/NOUS_AGENT_EXECUTION_DESIGN.md. First harden AgentToolRegistry with typed schemas and scoped one-time approval grants; then add task state machine, bounded planner/executor, progress/cancellation, idempotency, recovery and independent verification.
+- **After agent execution:** Phase 3 Capability Manager/add-on framework; then Google OAuth/Gmail, Drive, Calendar and wider integrations.
+- **Performance work:** APK size report is generated in CI. Build201/202 debug APKs are ~43.7 MiB; LiteRT-LM native library is ~21.64 MiB and is the primary candidate for optional companion packaging. See docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
