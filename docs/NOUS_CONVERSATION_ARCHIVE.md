@@ -236,3 +236,56 @@ Do not turn a suggestion into a committed requirement without owner confirmation
 - docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md
 - docs/NOUS_BUILD_HISTORY.md
 - docs/NOUS_CHANGELOG.md
+
+
+## 11. Earlier Aether AI product history recovered from prior conversations
+
+The following details were recovered from earlier project discussions and should remain part of NOUS's design history. They are separated into owner requirements and assistant proposals so that historical suggestions are not mistaken for final approval.
+
+### Original project and Aether AI 2.0 / 3.0 ideas
+- On 2026-11-26, the owner requested a complete Android Studio project and installable APK, original branding/logo, Gemini as the primary provider, and the ability to add/switch to other AI engines.
+- Earlier architecture proposals included modular provider adapters, multi-turn context, local conversation history, per-provider model/key settings, attachments, voice, research, image generation, agents, themes, and extension support.
+- A 2.0 proposal described Gemini/OpenAI switching, multi-turn context, local history (up to 300 messages in that proposal), and per-provider models/keys.
+- A 3.0 proposal suggested voice, an image studio, deep research with citations, PDF/document handling, agents/workflows, multiple conversations, TTS, custom agents, and a plugin marketplace. These are historical proposals; prioritize against the current roadmap and do not assume every proposal was approved or implemented.
+
+### Aether AI 1.5.0 conversation and persistence requirements
+The owner explicitly required that a 1.5.0 effort preserve the working 1.4.0 behavior, especially:
+- Image handling.
+- Provider switching.
+- Draft recovery.
+- Camera fixes.
+
+The owner also requested a more robust conversation system:
+- Room-backed conversations and messages.
+- Automatic conversation titles.
+- Rename, search, delete, and reopen conversations.
+- Migration of existing SharedPreferences history.
+- Preserve attachment associations.
+- Test database migrations, app restarts, and provider switching.
+
+This history is relevant to future conversation-store refactoring: do not replace the current persistence implementation casually or regress attachment/history continuity. The current repository uses per-conversation JSON files; compare this against the earlier Room proposal before deciding whether a Room migration is worthwhile.
+
+### Project checkpoint / delivery packaging
+- The owner requested a ZIP containing the complete Android Studio project, project checkpoint, roadmap, test report, README, and changelog.
+- The request was explicit; the earlier conversation summary indicated the ZIP had not yet been created at that time.
+- Keep this as a delivery/documentation requirement when a complete source snapshot or milestone handoff is requested. Avoid confusing a source-only archive with an installable APK or a full project checkpoint.
+
+### Attachment-size and media handling proposals
+- An earlier Aether AI iteration raised the image upload cap from 5 MB to 12 MB.
+- Assistant proposals included exploring 20–50 MB inputs with compression/resizing, multi-image selection, camera capture, and gallery import. Treat the larger size range as a proposal rather than a confirmed owner requirement.
+- Any increase must be balanced against memory, bandwidth, API provider limits, processing time, and APK/device resource use.
+
+### Current milestone naming captured in the earlier roadmap discussion
+The 2026-12-02 roadmap discussion proposed:
+- Build200: first-launch backup/restore correction.
+- Build201: guest sessions.
+- Build202: trusted agent execution foundation.
+- Build203: Capability Manager.
+- Build204 and later: Google OAuth/Gmail, Drive, Calendar and broader integrations.
+
+These milestone numbers are planning labels, not evidence that a build is complete. Always verify current source, workflow, artifacts, and tests before marking a milestone done.
+
+### Provenance and confidence
+- The Aether AI 1.5.0 and 2.0/3.0 notes are recovered from prior-conversation summaries, not verbatim transcript exports.
+- The 2026-12-02 universal assistant principle and Build200–204 roadmap are recorded from the recent planning conversation.
+- Where exact timestamps, complete wording, or original thread links are unavailable, do not invent them. Add direct transcript references if they become accessible later.
