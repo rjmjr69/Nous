@@ -96,3 +96,26 @@ OpenAI's December 2 Dots expansion is a useful product benchmark: persistent del
 **Build208 — Research Source Intelligence:** add user-triggered source preview retrieval to saved evidence; capture requested/final URL, retrieval time, excerpt, excerpt hash and retrieval state; bounded response/redirects; reject private/local destinations; preserve legacy records; keep review status separate from retrieval. Reuse existing WebSearchHelper parsing and the existing OkHttp/coroutines dependencies. No new runtime dependency, background polling or paid API.
 
 **Parallel tracks remain active:** OpenRouter route/usage acceptance, Gmail/Drive incremental OAuth and read-only APIs, Android capability discovery, and Build205/206 device acceptance. See `NOUS_CHATGPT_DOTS_RESEARCH.md` and `NOUS_RESEARCH_SOURCE_INTELLIGENCE_DESIGN.md`.
+
+
+## Existing persistent-work foundation audit — 2026-12-02
+
+Before adding Dots-like background features, Build207 source was audited for existing scheduling and execution infrastructure:
+
+- `androidx.work:work-runtime-ktx:2.12.0` is already included. Do not add another scheduler dependency.
+- `NousHeartbeatWorker` already uses WorkManager periodic and one-time work. Scheduled heartbeat is opt-in and defaults off; the interval is clamped to 15–720 minutes. It reads enabled schedule rules and recent notification context, then queues draft actions for owner review. It does **not** autonomously invoke the model or run the AgentTaskExecutor.
+- `NousTriggerEngine` persists trigger rules and pending actions as bounded SharedPreferences/JSON. Pending actions are capped at 25 and primarily represent notification replies/connector drafts, not general agent jobs with durable step progress.
+- `AgentTaskStateMachine` keeps status/events in memory. `AgentTaskExecutor` validates plans, uses trusted tool registry dispatch, requires app-owned approval for consequential steps and independently verifies results; it has a 5-minute task budget and 30-second per-step default.
+- `AgentApprovalGrantManager` grants are process-local, single-use and expire within 2 minutes. They must never be serialized to resume a task. A resumed consequential step must be revalidated and obtain a fresh owner confirmation.
+- The app does not currently include Room; avoid adding it until measured transactional/concurrent data requirements justify the dependency. WorkManager itself persists scheduled work in its internal SQLite database.
+
+### Build209 proposal — Persistent Agent Job Center
+
+1. Add a bounded `AgentJobStore` for job metadata, current state, current step, attempt count, timestamps, idempotency key and compact event history. Keep secrets, approval grants and raw private payloads out of the store.
+2. Use WorkManager unique one-time work per job. Execute bounded steps and checkpoint after each verified step rather than trying to run an entire long task inside one worker. WorkManager's worker execution limit is finite; it must not be treated as an unlimited cloud computer.
+3. On process restart, reload the job, revalidate the plan against the current capability registry and current owner session, and request fresh approval for consequential steps. Never replay a non-idempotent write without a verified idempotency/reconciliation check.
+4. Add an Activity Center showing queued/running/paused/blocked/awaiting approval/completed/failed/partial/cancelled, last event, next step, verification and owner decisions. Provide pause/cancel/resume controls.
+5. Reuse the existing opt-in heartbeat only for user-configured checks and approval drafts. Keep it disabled by default; do not silently turn on monitoring or send messages.
+6. Use WorkManager constraints for network/battery/charging where appropriate, unique work to prevent duplicate scheduling and bounded exponential backoff for transient failures.
+
+Official Android guidance: [persistent background work](https://developer.android.com/develop/background-work/background-tasks/persistent), [defining work and backoff](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work), and [managing unique work](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/manage-work).
