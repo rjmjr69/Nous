@@ -76,3 +76,15 @@ Every meaningful change must record:
 - **Verification:** GitHub create/update operations returned successful commit SHAs on both branches. Final content verification is being checked separately; no APK or app source code was changed by this documentation task.
 - **Status:** GitHub writes acknowledged; final read-back verification pending.
 - **References:** Primary branch archive commit 0b663b994b7f86368b17b7ad9db690a49ddbc0c6; change log commit d205ae49f9c5c198eaa0d7489f4afff8dc03d95a; index commit 67ec251bcf495b33ee8463c4140a1b8ea27e8a24; handoff commit 68c92790a9053fcfb9e5612272416aff4e225b0b. Feature branch archive commit d10312d9ae23e2affb0333402fb14f1d5c23d140; change log commit 2e76d5fe30ad18437c7114faf6c154aecd593bfb; index commit c483913e501db4fea42c54cc2e743b65e92d6008; handoff commit c8580bf596cf4e06027ab5592b8a70f5f513d798.
+
+### 2026-12-02 — Read-back verification completed
+- **Timestamp:** 2026-12-02T04:12:41-05:00 (America/New_York); UTC: 2026-12-02T09:12:41Z.
+- **Changed by:** ChatGPT AI project assistant (documentation contributor).
+- **Requested/approved by:** NOUS project owner.
+- **Area:** Documentation verification.
+- **What changed:** Read back all four governance and continuity documents on both development branches.
+- **Why:** Confirm actual persisted content rather than relying only on write acknowledgements.
+- **Files/components:** docs/NOUS_START_HERE.md; docs/NOUS_MASTER_HANDOFF.md; docs/NOUS_CHANGELOG.md; docs/NOUS_CONVERSATION_ARCHIVE.md.
+- **Verification:** All four files fetched successfully from both `chatgpt-write-access-test` and `feature/guest-agent-foundation`; expected sections were present and content hashes matched across branches. No app source or APK was changed.
+- **Status:** Read-back verification complete. The archive is a digest of accessible project history, not a verbatim export of every historical ChatGPT message.
+- **References:** docs/NOUS_START_HERE.md.
