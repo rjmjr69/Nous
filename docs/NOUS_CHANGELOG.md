@@ -49,3 +49,11 @@
 - **Verification:** GitHub Actions run #425 passed; 41 suites / 172 tests, zero failures/errors/skips. APK 45,946,954 bytes, SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`; signing SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`.
 - **Status:** CI build, tests and APK artifact verified. Device acceptance pending.
 - **References:** https://github.com/rjmjr69/Nous/actions/runs/46984617793.
+
+
+### 2026-12-02 — Stage Build208 Research Source Intelligence
+- **Area:** Research workspace, source retrieval, provenance, network safety and persistence migration.
+- **What changed:** Added an explicit owner-triggered Fetch preview action. The capture stores requested and final URL, retrieval time, bounded excerpt, excerpt SHA-256 and retrieval state. Existing WebSearchHelper HTML extraction is reused; no new runtime dependency is introduced.
+- **Safety:** No background polling; redirect limit of four; each redirect is revalidated; private/local/link-local/loopback/shared-address destinations, credentials and nonstandard ports are rejected; response body capped at 1 MiB; retrieval never marks evidence reviewed or verified.
+- **Compatibility:** Schema v2 reads Build207 schema v1 with default NOT_FETCHED metadata. Existing encrypted System Backup preference allowlist remains the backup path.
+- **Verification:** Patcher syntax and idempotency verified locally. Local Gradle could not download its distribution due unavailable DNS/network to services.gradle.org. GitHub Actions compile/tests/APK are pending; no Build208 APK is claimed.

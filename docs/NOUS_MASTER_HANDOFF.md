@@ -83,3 +83,16 @@ The Build207 debug APK exists, but it must not be offered as a verified install 
 Install the Build207 debug APK from the run #425 artifact and perform the phone acceptance checklist: (1) Research tab visible in owner mode and unavailable in guest mode; (2) create a project, task and source, close/reopen NOUS and confirm persistence; (3) open a saved source and use Continue in chat; (4) export encrypted System Backup and verify research records are restored; (5) verify Build205 App Lock still ignores document-picker/app-switch transitions and only responds to the configured phone-lock behavior. The development certificate matches Build205/206, so Build207 should install as an in-place update over those debug builds.
 
 Do not call Build207 release-ready: this is a debug APK, and no phone test or release-signing step has occurred.
+
+
+## 2026-12-02 — Current handoff superseding earlier Build207-only status
+
+**Current branch:** `feature/build208-research-source-intelligence`. Build207 remains the last CI-verified APK: NOUS 1.10.161, run #425, 172 tests, APK SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`. Owner phone acceptance remains pending.
+
+**Build208 target:** NOUS 1.10.162 / code 208. The new Research evidence action fetches a bounded preview only when the owner taps Fetch preview. It stores requested/final URL, retrieval timestamp, excerpt, excerpt SHA-256 and retrieval state. It uses manual redirects with per-hop private/local destination checks, caps response bytes at 1 MiB and preserves the distinction between retrieval and owner review. Existing Build207 JSON records migrate with empty retrieval metadata. No new runtime dependency or background service is introduced.
+
+**Validation:** patcher syntax and two-pass idempotency passed locally against a clean Build207 source archive. The local Gradle wrapper could not fetch Gradle 9.3.1 because `services.gradle.org` DNS/network resolution failed. Therefore Build208 has not yet been compiled, unit-tested or packaged. The new GitHub Actions branch trigger and patch step are included; CI is the next authoritative validation gate.
+
+**New ChatGPT benchmark research:** OpenAI's December 2 Dots announcement highlights persistent responsibilities, proactive monitoring, task activity visibility, connected apps, multiple access channels and delegation. These are product-design references only. The owner's current ChatGPT Free plan is not listed among Dots eligible plans; NOUS remains free-first and must not depend on Dots or paid cloud infrastructure. See `NOUS_CHATGPT_DOTS_RESEARCH.md`.
+
+**Next engineering actions:** inspect Build208 workflow, run CI, inspect failing logs rather than guessing, fix only the Build208 branch, then verify JUnit XML, APK hash/size/signature and source archive. Continue OpenRouter, Gmail/Drive and Android capability tracks in parallel. Do not merge or overwrite Build205/206 branches. Device installation/acceptance remains an owner-only step.
