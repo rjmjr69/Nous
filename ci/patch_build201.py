@@ -233,7 +233,7 @@ if current_code < 201:
     name = list(re.finditer(r'(?m)^\s*versionName\s*=\s*"([^"]+)"\s*$', g))
     if len(name) != 1:
         raise SystemExit("Could not re-locate versionName.")
-    g = g[:name[0].start(1)] + '"1.10.155"' + g[name[0].end(1):]
+    g = g[:name[0].start(1)] + "1.10.155" + g[name[0].end(1):]
 elif current_name != "1.10.155":
     raise SystemExit(f"Build201 versionCode exists with unexpected versionName {current_name!r}.")
 gradle.write_text(g)
