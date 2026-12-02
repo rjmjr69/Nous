@@ -136,3 +136,14 @@ Every meaningful change must record:
 - **Verification:** Workflow SUCCESS; 31 suites / 118 tests passed, 0 failures/errors/skips; APK 45,799,498 bytes; SHA-256 `ce58b1398050ae7acb7a31c32427d789508111c5e68f0282447f8087b1317e68`; certificate fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`; source version 1.10.155 / 201 and OwnerAccessController + GuestSessionManager confirmed.
 - **Status:** Build and artifact verification complete; full guest-session integration and device acceptance remain pending.
 - **References:** https://github.com/rjmjr69/Nous/actions/runs/46849279241; artifact ID 15587258835; docs/NOUS_BUILD_HISTORY.md.
+### 2026-12-02 — Add NOUS performance and APK-size engineering strategy
+- **Timestamp:** 2026-12-02T04:33:32-05:00 (America/New_York); UTC: 2026-12-02T09:33:32Z.
+- **Changed by:** ChatGPT AI project assistant (research and documentation contributor).
+- **Requested/approved by:** NOUS project owner; requested deep research into compression, modular delivery, and ways to grow functionality without growing the base app unnecessarily.
+- **Area:** Architecture, performance, APK size, modular delivery.
+- **What changed:** Added measured Build201 APK baseline, LiteRT-LM native library analysis, WebP asset experiment, current R8 configuration findings, modular delivery trade-offs, CI size-report plan, and staged optimization roadmap.
+- **Why:** Replace guesswork with measured evidence and prioritize the largest optional components before making architectural changes.
+- **Files/components:** docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md; docs/NOUS_CHANGELOG.md; docs/NOUS_CONVERSATION_ARCHIVE.md; ci/apk_size_report.py; ci/patch_build202.py.gz.b64; .github/workflows/build.yml.
+- **Verification:** Build201 APK inspected with Python ZIP analysis; LiteRT-LM native library measured at 21.64 MiB; DEX stored size 20.15 MiB; WebP conversion tested at quality 90; local Build202 patch applied to fresh Build201 source and structural assertions passed; 12 standalone Kotlin assertions passed for owner gate and guest-session manager. Full Android Gradle compile/test requires CI because local environment could not download Gradle 9.3.1.
+- **Status:** Research and local prototype checks complete; Build202 CI verification pending.
+- **References:** Android Developers R8, modularization, App Bundle, Play Feature Delivery, Baseline Profiles, Macrobenchmark and Now in Android documentation listed in NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
