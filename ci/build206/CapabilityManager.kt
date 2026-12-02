@@ -127,6 +127,13 @@ class CapabilityGapAnalyzer {
             return CapabilityResolution(requirement.id, CapabilityResolutionKind.BLOCKED, blocked,
                 explanation = "The matching route is blocked by policy or law; it will not be bypassed.")
         }
+        val paidOnly = relevant.firstOrNull {
+            it.first.cost == CapabilityCost.PAID || it.first.cost == CapabilityCost.UNKNOWN
+        }?.first
+        if (paidOnly != null && !requirement.paidUseAuthorized) {
+            return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_OWNER_ACTION, paidOnly,
+                explanation = "The matching route may incur charges or has unknown cost; explicit owner authorization is required before use.")
+        }
         val missing = requirement.tags - catalog.flatMap { it.tags }.toSet()
         return CapabilityResolution(requirement.id, CapabilityResolutionKind.NEEDS_IMPLEMENTATION,
             missingTags = missing.ifEmpty { requirement.tags },
