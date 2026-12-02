@@ -256,3 +256,14 @@ The conversation archive consolidates the prior project history available to the
 - **Performance:** CI now generates apk-size-report.md in diagnostics and Actions summary. Build201/202 debug APKs are ~43.7 MiB; the optional LiteRT-LM JNI library accounts for 21.64 MiB. See docs/NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
 - **Device safety:** Build202's signing fingerprint matches Build199/200/201, but not Build198's temporary runner certificate. Do not ask the owner to uninstall or clear data until installed build, backup and certificate state are confirmed.
 - **Build workflow efficiency:** Batch related repository edits into one commit and avoid pushing to a feature branch while its build is running; the workflow cancels earlier runs when a newer commit arrives.
+
+
+## 13. Live verified position — 2026-12-02 04:59 America/New_York
+
+- **Build200 stability:** Run #399 SUCCESS; 114 tests; automated APK size report verified.
+- **Build202 guest integration:** Run #403 SUCCESS; 124 tests; APK SHA-256 `b1f2246420f9ae6ba4f7a15fe4b1236dc4745b8ce36829564a1f12a6ed5e9c8d`; device acceptance pending.
+- **Build203 agent foundation:** Run #405 SUCCESS; 137 tests / 34 suites; APK SHA-256 `75a89448d0a8f9bc0cd8604c5b5d33418e4d58652550d7e927dc266ab258ec87`; development certificate fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`.
+- **Build203 scope:** exact-action one-time approval grants, owner-session revalidation, and task state machine. Not yet a complete agent runtime; approval UI, production registry wiring, planner/executor, result verification and external tools remain.
+- **Immediate next:** Build204 provider-neutral bounded planner/executor with progress, cancellation, idempotency, recovery and verification. Use docs/NOUS_AGENT_EXECUTION_DESIGN.md.
+- **Performance:** CI size report now runs on every build. Build203 debug APK 43.71 MiB; LiteRT-LM native library remains 21.64 MiB. Companion packaging remains the largest potential base-APK reduction.
+- **Workflow efficiency:** Batch related file changes into one commit and avoid pushes while a branch build is running; new commits cancel earlier runs.
