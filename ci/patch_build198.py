@@ -241,7 +241,7 @@ def patch_main(s):
                                             val ck = k.trim().lowercase()
                                             val cv = v.trim()
                                             if (ck.isNotBlank() && cv.isNotBlank()) ck to cv else null
-                                        }.toMap() else emptyMap()''', 1)
+                                        }.toMap() else emptyMap<String, String>()''', 1)
     s = s.replace('''                                    val restoredLinked = ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson)''', '''                                    val restoredLinked = if (restoreCredentialsSelected) ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson) else emptyList()''', 1)
     start = '''                                    restored.settings["provider"]?.toString()?.takeIf { it.isNotBlank() }?.let { selectedProvider = it }'''
     end = '''                                    onAppearanceChanged(rTheme, rScale, rAccent)'''
