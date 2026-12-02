@@ -254,7 +254,7 @@ The long-term objective is a capable, expandable personal assistant that remains
 
 ## 2026-12-02 — Build202 guest integration verified; next phase is agent execution
 
-- **Build200 stability:** Run #399 succeeded; APK size-report generation is now included in CI. Build200 APK hash remains `466763240312de46cd6a2ed6a2ed4b4c7fa33749e9bafcb3706fa98272e0c121057` (see Build History for exact SHA-256).
+- **Build200 stability:** Run #399 succeeded; APK size-report generation is now included in CI. Build200 APK hash remains `466763240312de46cd6a2ed6b2b4c7fa33749e9bafcb3706fa98272e0c121057` (see Build History for exact SHA-256).
 - **Build202 feature:** Run #403 SUCCESS; NOUS 1.10.156 / code 202; 32 suites / 124 tests; 0 failures/errors/skips. Owner-only security and guest integration are in the packaged source. APK hash, signing fingerprint and APK size report verified.
 - **Phase 1 status:** Guest access is code-integrated: owner approval, explicit duration, countdown, revocation, background/restart expiry, chat-only navigation, owner conversation-store isolation, non-persistence, free-only routing, hidden/blocked sensitive actions, and owner backup auto-mirror guard. Physical-device acceptance remains pending.
 - **Important guest quota disclosure:** Guest chat may use the owner's configured free-tier provider keys and consume free quotas; paid routes are disabled. This is disclosed in the owner grant dialog.
