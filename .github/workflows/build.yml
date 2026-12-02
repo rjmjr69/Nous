@@ -203,6 +203,12 @@ jobs:
           set -euo pipefail
           python3 ci/patch_build193_provider.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build194 stable Smart fallback ordering
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build194.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
