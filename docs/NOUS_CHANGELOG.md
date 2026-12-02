@@ -67,3 +67,12 @@
 - **Signing:** v2 SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`; SHA-256 `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`, matching prior debug builds.
 - **Artifacts:** APK `15665181032`, source `15664607925`, diagnostics `15664573010`, original source `15663219106`.
 - **Device status:** phone acceptance pending; debug build only.
+
+
+### 2026-12-02 — Stage Build209 OpenRouter tool-calling protocol
+- Added model-specific `supportsTools` metadata from OpenRouter's `supported_parameters` catalog, defaulting to false for stale/legacy cache entries.
+- Added typed client function definitions and untrusted tool-call records; bounded to 8 calls and 16 KiB arguments.
+- Added OpenRouter-only function schema request payloads, streamed delta accumulation, non-stream parsing, tool-only router success and structured event propagation.
+- Router now refuses to route tool definitions to providers/models that do not advertise support; no automatic fallback silently drops a requested tool capability.
+- No server-hosted tools, tool execution, or user-visible chat tool loop is enabled yet. This milestone is protocol-only; Build210 wires trusted app-side dispatch and approvals.
+- CI run #427 is in progress; no Build209 build/test/APK success is claimed.

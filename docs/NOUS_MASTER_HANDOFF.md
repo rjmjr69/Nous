@@ -116,3 +116,14 @@ A further source audit for the Dots benchmark found that NOUS already has WorkMa
 **Device acceptance remains outstanding:** install as an in-place debug update; create a source record; tap Fetch preview; confirm title/excerpt/final URL/retrieval time/excerpt hash; confirm status remains UNREVIEWED; test offline/failure behavior; restart and verify persistence; test backup/restore. This remains a debug build, not release-signed.
 
 **Next engineering milestone:** Build209 Persistent Agent Job Center. Reuse WorkManager 2.12.0 and the existing opt-in heartbeat. Audit confirms the heartbeat queues drafts only; AgentTaskStateMachine is in-memory and approval grants are process-local. Add durable job state/event history, checkpointed bounded steps, fresh approvals after restart, and an activity center. See `NOUS_PERSISTENT_AGENT_JOBS_RESEARCH.md`.
+
+
+## Build209 active handoff — OpenRouter tool-call protocol
+
+**Branch:** `feature/build209-openrouter-tool-calling`; source commit `61f0190f9e717f917ef83a5d8877372a2e8e0847`; target NOUS 1.10.163 / code 209. GitHub Actions run #427 has started; compile/test/APK result is pending.
+
+Build209 adds provider tool definitions (empty by default), a structured ProviderToolCall representation, bounded parsing of OpenRouter non-stream and SSE tool calls, stream-router propagation including tool-only responses, and model capability detection from fresh `supported_parameters`. Only client-defined function tools are supported; definitions are routed only to OpenRouter models whose catalog advertises tool support. Calls are sequential (`parallel_tool_calls=false`), max 8 per response, max 16 KiB arguments. Non-stream tool requests fail explicitly. No server-hosted OpenRouter tools are enabled, no tools are executed by the app yet, and no UI currently passes tool definitions. This is protocol groundwork, not a claim that NOUS can execute tools end-to-end.
+
+Build209 tests cover message tool-call parsing, SSE delta accumulation, function-schema validation/uniqueness, function-tool payload shape and catalog capability detection. Expected +5 tests over Build208 (175 → 180) if all pass; CI is authoritative.
+
+**Next:** Build210 wires the app-owned typed registry and a constrained read-only tool loop into chat, with proper tool-result message roles, owner-session/guest isolation and approvals for writes. Build211 then persists jobs and adds the activity center using existing WorkManager. See `NOUS_OPENROUTER_TOOL_CALLING_DESIGN.md` and `NOUS_PERSISTENT_AGENT_JOBS_RESEARCH.md`.

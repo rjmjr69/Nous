@@ -126,3 +126,14 @@ Official Android guidance: [persistent background work](https://developer.androi
 Build208 / NOUS 1.10.162 passed run #426: 42 suites / 175 tests, zero failures/errors/skips. APK 45,963,338 bytes (43.83 MiB), SHA-256 `f4af3226a9bfbcd3c70f8704be45e0c4949e461cb52850142215aa1879409801`. The APK v2 certificate matches Build205–207. Device acceptance is pending. See Build History and Master Handoff.
 
 **Next milestone: Build209 Persistent Agent Job Center.** Reuse existing WorkManager 2.12.0 and the opt-in heartbeat rather than adding another scheduler. First add a durable job store and event history; checkpoint bounded steps; revalidate after restart; require fresh owner approval for consequential steps; add pause/cancel/resume and a transparent activity center. Do not turn the existing heartbeat into hidden autonomous execution.
+
+
+## Build209–211 sequence after the Build208 CI milestone
+
+**Build209 — OpenRouter client tool-calling protocol (in CI):** detect model-specific tool support from the fresh OpenRouter `supported_parameters` catalog; add strict client-defined function schemas; parse non-streaming and streamed `tool_calls`; carry structured calls through router events; cap calls/argument size; force sequential calls; never pass function definitions to non-OpenRouter fallback routes. Tool calls are untrusted proposals and are not executed by this milestone. No OpenRouter hosted/server tools are enabled, avoiding unpriced server-side tool charges and preserving Free Only.
+
+**Build210 — App-owned Agent Runtime:** wire the typed AgentToolRegistry into the chat flow; expose only owner-authorized read-only tools initially (public web search/source fetch and owner-selected local document extraction); validate every argument; treat tool output as untrusted; append proper tool-result messages; enforce owner session and guest isolation; add approval UI before consequential writes; independently verify actions. This follows the audit finding that AgentTaskExecutor and AgentToolRegistry exist but have no app-level runtime instantiation.
+
+**Build211 — Persistent Agent Job Center:** after the execution loop is proven, add durable job/event state, bounded WorkManager checkpointed steps, activity center, pause/cancel/resume, idempotent retry and fresh owner approval after process restart. Reuse WorkManager 2.12.0 and the existing opt-in heartbeat; do not add a second scheduler or hidden monitoring.
+
+The sequence is deliberate: protocol → trusted execution → persistence. Persistent jobs without an operational tool runtime would create a task dashboard that cannot do useful work.
