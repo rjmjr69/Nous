@@ -308,6 +308,36 @@ jobs:
           python3 -m py_compile ci/patch_build205.py
           python3 ci/patch_build205.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Align Build205 screen-lock policy API
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/src/main/java/com/aetherai/app/data/OwnerAppLockPolicy.kt" "$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/src/test/java/com/aetherai/app/data/OwnerAppLockPolicyTest.kt" <<'PY'
+          from pathlib import Path
+          import sys
+          policy = Path(sys.argv[1])
+          tests = Path(sys.argv[2])
+          source = policy.read_text()
+          old = "fun shouldLockOnScreenOff(enabled: Boolean): Boolean = enabled"
+          new = "fun shouldLockOnScreenOff(enabled: Boolean, phoneIsLocked: Boolean = true): Boolean = enabled && phoneIsLocked"
+          if old in source:
+              policy.write_text(source.replace(old, new, 1))
+              print("Added keyguard-state requirement to screen-off lock policy.")
+          elif new not in source:
+              raise SystemExit("Unexpected OwnerAppLockPolicy implementation; refusing to guess.")
+          test_source = tests.read_text()
+          old_test = """        assertTrue(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true))
+        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false))"""
+          new_test = """        assertTrue(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = true))
+        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = true, phoneIsLocked = false))
+        assertFalse(OwnerAppLockPolicy.shouldLockOnScreenOff(enabled = false, phoneIsLocked = true))"""
+          if old_test in test_source:
+              tests.write_text(test_source.replace(old_test, new_test, 1))
+          elif new_test not in test_source:
+              raise SystemExit("Unexpected OwnerAppLockPolicyTest assertions; refusing to guess.")
+          print("Updated lock-policy tests for locked/unlocked keyguard states.")
+          PY
+
       - name: Read verified NOUS app version
         id: app_version
         shell: bash
