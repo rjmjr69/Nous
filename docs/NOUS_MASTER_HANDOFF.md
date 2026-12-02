@@ -277,3 +277,33 @@ The conversation archive consolidates the prior project history available to the
 - **Build205 source commits:** patch script `3edd82bdb765093c9f653d0c7acfdf505fcd8f1c`; workflow integration `18a384c03619330e5e49c8b9135aff84e7158fe1`; lifecycle/guest correction `79d27b262377e8e6d2b5d5a06448d60dcec44f33`.
 - **Verification:** Patch script compiles and applies to a captured Build204 MainActivity snapshot; unit tests added for enabled defaults, new-install defaults, Keyguard gating, and no lock on Activity ON_STOP. CI has not yet been confirmed for Build205. Physical-device restore selection, phone lock/unlock, optional toggle, guest expiry, and manual lock acceptance remain required.
 - **Next:** Verify Build205 workflow and APK; inspect test reports and signing identity; then request a focused device test of restoring a real backup through the Android file picker. Do not call this device-verified until the user confirms it.
+
+
+
+## 2026-12-02 — New owner requirement: capability discovery and self-development
+
+The owner directed that NOUS should not stop at a missing add-on or coding limitation. It should diagnose the gap, research legitimate alternatives, explain what is needed, and proactively work on safe design, code generation, prototype and tests. This is a core product requirement, not an optional convenience.
+
+**Design authority:** docs/NOUS_CAPABILITY_ENGINEERING_DESIGN.md.
+
+The intended lifecycle is:
+1. Understand the requested outcome and constraints.
+2. Resolve the task against installed capabilities and diagnose the exact gap.
+3. Research legitimate official APIs, Android APIs, maintained open-source options, existing tools or a new module.
+4. Explain the proposed route, requirements, costs, permissions, privacy/security implications and limitations.
+5. Proceed autonomously with bounded, reversible research and isolated prototype/build/test work.
+6. Obtain explicit owner approval at permission, account connection, private-data, paid-use, production installation, external side-effect and consequential-action boundaries.
+7. Activate only reviewed, tested and approved modules.
+8. Resume the original task and independently verify its outcome.
+
+Do not repeatedly ask the owner to approve routine research or safe prototype steps already covered by policy. Do not silently install generated code, grant permissions, expose secrets, spend money, bypass security/quota/paywall/licensing/terms controls, or let a model-generated artifact authorize itself.
+
+### Updated active sequence
+
+- **P0 — Build205:** CI/APK/test verification and real-device restore/App Lock acceptance remain the immediate blocker. No Build205 APK is verified in the recorded state.
+- **P1 — Build206:** Capability Manager, typed capability availability states, gap analyzer, fallback resolver and proposal model.
+- **P2 — Build207:** Evidence-backed capability research and isolated engineering workspace.
+- **P3 — Build208:** Build/test/security/license/secret/dependency provenance gate and rollback.
+- **P4 — Build209+:** Exact-version owner approval, controlled activation and task continuation with independent verification.
+
+These build numbers are targets; update them if the reliability sequence requires another correction. Build204 remains the last CI-verified feature APK in the recorded history. Re-check live GitHub state before making any new completion claim.
