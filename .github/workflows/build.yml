@@ -1,9 +1,9 @@
 name: NOUS Android CI
-# Build200 selective restore, backup hardening and private development signing.
+# Parallel NOUS development tracks: Build200 stability and Build201 guest-session foundation.
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation]
     paths:
       - '**.zip'
       - 'ci/**'
@@ -239,6 +239,13 @@ jobs:
         run: |
           set -euo pipefail
           python3 ci/patch_build200.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build201 guest session foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build201.py
+          python3 ci/patch_build201.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
