@@ -96,3 +96,10 @@ Do not call Build207 release-ready: this is a debug APK, and no phone test or re
 **New ChatGPT benchmark research:** OpenAI's December 2 Dots announcement highlights persistent responsibilities, proactive monitoring, task activity visibility, connected apps, multiple access channels and delegation. These are product-design references only. The owner's current ChatGPT Free plan is not listed among Dots eligible plans; NOUS remains free-first and must not depend on Dots or paid cloud infrastructure. See `NOUS_CHATGPT_DOTS_RESEARCH.md`.
 
 **Next engineering actions:** inspect Build208 workflow, run CI, inspect failing logs rather than guessing, fix only the Build208 branch, then verify JUnit XML, APK hash/size/signature and source archive. Continue OpenRouter, Gmail/Drive and Android capability tracks in parallel. Do not merge or overwrite Build205/206 branches. Device installation/acceptance remains an owner-only step.
+
+
+### Build208 live CI status — 2026-12-02
+
+Workflow [run #426](https://github.com/rjmjr69/Nous/actions/runs/46991301735), triggered by source/CI commit `d9130fc1489a1326aaa7ac3b0740b4507ac442f3`, has successfully applied the Build208 patch, recognized NOUS 1.10.162 / code 208 and completed Java/Gradle setup. At the time of this note, `assembleDebug` / unit tests are still running; no result or APK is claimed yet. Later commits on this branch are documentation-only and do not alter the source built by run #426.
+
+A further source audit for the Dots benchmark found that NOUS already has WorkManager 2.12.0 and an opt-in `NousHeartbeatWorker`, but the heartbeat only queues approval drafts. The agent task state machine and approval grants are process-local. See `NOUS_PERSISTENT_AGENT_JOBS_RESEARCH.md`; this informs a later Build209 durable job store/activity center rather than duplicating the existing scheduler.
