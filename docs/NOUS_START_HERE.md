@@ -18,3 +18,5 @@ The engineering source of truth also includes the repository-root file NOUS_PROJ
 - Add newly recovered conversation ideas to the conversation archive, with date/source and status (accepted, proposed, deferred, implemented, rejected, unresolved).
 - Preserve historical entries; append corrections rather than silently rewriting history.
 - Never store API keys, OAuth tokens, passwords, keystore data, or signing-secret values in project documentation.
+
+- [Performance, APK size and modular delivery strategy](NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md) — measured APK footprint, compression research, optional feature delivery and optimization plan.
