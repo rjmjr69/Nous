@@ -242,3 +242,25 @@ Still required before real external tools:
 - Add typed verification results and trusted evidence.
 - Add tool-specific idempotency and recovery.
 - Do not interpret Build203 as completed Gmail/Drive/Calendar actions or an operational autonomous agent.
+
+
+## 2026-12-02 extension — Capability discovery and engineering subtasks
+
+The owner requires NOUS to treat missing capabilities and coding limitations as problems to investigate and solve, rather than defaulting to a terminal refusal. See **docs/NOUS_CAPABILITY_ENGINEERING_DESIGN.md** for the full capability research, self-development, supply-chain and promotion specification.
+
+The provider-neutral task engine should support two additional subtask types:
+
+- **CAPABILITY_DISCOVERY:** inspect the catalog, classify the gap, research legitimate alternatives, collect evidence, evaluate cost/licensing/privacy/security/device constraints, and produce a ranked proposal.
+- **CAPABILITY_DEVELOPMENT:** create an isolated engineering task/workspace, draft typed contracts and code, write tests, run bounded CI/security checks, and produce a reviewable artifact/change set.
+
+These subtasks return a structured outcome to the parent task:
+- capability found and ready;
+- capability exists but needs owner connection/permission;
+- proposal prepared and awaiting owner decision;
+- prototype/build failed with diagnostics;
+- no legitimate or feasible route found;
+- blocked by policy, cost, unavailable input or resource budget.
+
+The parent task may resume only after the capability is available and trusted policy is re-evaluated. A generated module is never trusted merely because the model created it or its own tests pass. It must pass independent security/build checks and the relevant owner-approval/promotion gate.
+
+**No new authorization powers are granted by this extension.** The existing exact-action approval grants, owner-session validation, GuestSessionManager restrictions, Free Only enforcement and trusted dispatcher remain mandatory. Generated code cannot read production secrets, self-install, grant permissions, authorize paid usage or invoke external side effects outside the same trusted controls.
