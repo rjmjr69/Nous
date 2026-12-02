@@ -242,3 +242,11 @@ The long-term objective is a capable, expandable personal assistant that remains
 - **Build200 stability track:** Run #392 succeeded. NOUS 1.10.154 / versionCode 200; 30 suites / 114 tests passed; APK artifact, SHA-256, packaged source version, owner-security implementation, and development signing fingerprint verified. Device acceptance remains pending.
 - **Build201 feature track:** Run #393 is the corrected guest-session foundation build, now applying Build189 owner security after all other source/UI patches. Compilation and tests are still in progress at the time of this update; do not mark complete until workflow and artifacts are verified.
 - **CI correction:** Both branches now apply Build189 owner-only access; artifact names and source ZIP filenames derive from actual Gradle version metadata. Earlier workflow attempts failed because the owner patch was ordered before Build191; the patch was moved after the other source patches.
+
+
+## 2026-12-02 — Build201 verification and guest integration plan
+
+- **Build200:** Verified successful stability build; 114/114 tests; owner security included; APK and development signing identity inspected.
+- **Build201:** Verified successful feature build; 118/118 tests; includes GuestSessionManager foundation and owner security. This does not yet constitute complete guest mode.
+- **Next implementation:** Build202 should integrate temporary guest sessions end-to-end: owner-approved grant/revoke UI, duration and expiry indicator, app lifecycle handling, chat-only navigation, conversation-store non-persistence, no owner memory/history/settings/credentials access, and trusted-dispatch enforcement. Add repository and dispatcher tests for leakage, expiry, revocation, restart and race conditions.
+- **After guest integration:** Continue to trusted multi-step agent execution (typed tool dispatch, task planning, approval gates, progress, recovery, and verification), then Capability Manager and official personal-service integrations.
