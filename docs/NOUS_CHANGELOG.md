@@ -182,3 +182,13 @@ Every meaningful change must record:
 - **Verification:** Cross-checked current AgentToolRegistry and GuestSessionManager source; reviewed Google AI Edge Gallery executor, tool dispatcher, action channel and SensitiveDataGuard. Design is documentation only; no agent execution feature is claimed complete.
 - **Status:** Design ready for implementation after Build202 guest integration is verified.
 - **References:** Google AI Edge Gallery source; NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md.
+### 2026-12-02 — Add recovered original Aether AI 1.2.0 requirements to archive
+- **Timestamp:** 2026-12-02T04:47:54-05:00 (America/New_York); UTC: 2026-12-02T09:47:54Z.
+- **Changed by:** ChatGPT AI project assistant (conversation-history archivist).
+- **Requested/approved by:** NOUS project owner; requested consolidation of earlier project conversations and preservation of all useful ideas.
+- **Area:** Product history, media requirements, project provenance.
+- **What changed:** Added recovered original project launch details, Aether AI 1.2.0 image-understanding/voice-dictation history, and the explicit 5 MB to 12 MB per-image upload requirement.
+- **Why:** Preserve an earlier owner constraint and distinguish historical feature claims from actually compiled and tested implementations.
+- **Files/components:** docs/NOUS_CONVERSATION_ARCHIVE.md; docs/NOUS_CHANGELOG.md.
+- **Verification:** Retrieved from prior-conversation context search; timestamps and owner instruction preserved. Historical build claims are explicitly marked unverified.
+- **Status:** Archived on both development branches.
