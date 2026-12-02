@@ -345,6 +345,13 @@ class OwnerAppLockPolicyKeyguardTest {
           print("Created independent keyguard-state regression test.")
           PY
 
+      - name: Apply Build206 capability catalog and gap analyzer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build206.py
+          python3 ci/patch_build206.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Read verified NOUS app version
         id: app_version
         shell: bash
