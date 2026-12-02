@@ -223,3 +223,22 @@ Required cases:
 8. Add real Gmail/Drive/Calendar connectors only after OAuth, scope and end-to-end testing.
 
 No new third-party runtime dependency is recommended for this phase. The current Kotlin/Compose/coroutine stack is sufficient for the first trusted execution engine.
+
+
+## 13. Build203 implementation status — 2026-12-02
+
+Implemented in NOUS 1.10.157 / Build203:
+- `AgentApprovalGrantManager` with process-local, one-time grants bound to task, step, tool, canonical argument SHA-256, risk, owner session and short expiry.
+- Atomic one-time grant consumption, expiry pruning, bounded pending grants and owner-session invalidation.
+- `AgentToolRegistry` no longer accepts `userApproved: Boolean`; it requires guest-session policy and owner-session validation.
+- `AgentTaskStateMachine` with guarded lifecycle transitions and task events.
+- Deterministic tests for exact-action approval, replay, changed arguments/task, owner-session invalidation, argument canonicalization, guest restrictions and state transitions.
+
+Still required before real external tools:
+- Connect the owner-session validator to the real OwnerAccessController session identity.
+- Add the owner confirmation UI and ensure only the UI confirmation path issues grants.
+- Revoke all pending grants on owner lock, guest start, app stop and process restart.
+- Add provider-neutral planner/executor, cancellation and per-task context.
+- Add typed verification results and trusted evidence.
+- Add tool-specific idempotency and recovery.
+- Do not interpret Build203 as completed Gmail/Drive/Calendar actions or an operational autonomous agent.
