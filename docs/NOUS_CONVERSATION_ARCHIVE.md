@@ -328,3 +328,8 @@ A further prior-conversation search recovered these details:
 ## 2026-12-02 — Build202 guest integration verified
 
 Build202 / NOUS 1.10.156 / code 202 completed successfully on feature/guest-agent-foundation. Run #403 passed 124 tests across 32 suites with no failures, errors or skips. The APK SHA-256 is b1f2246420f9ae6ba4f7a15fe4b1236dc4745b8ce36829564a1f12a6ed5e9c8d; the development signing certificate fingerprint matches the Build199/200/201 certificate. Guest sessions are code-integrated with owner approval, expiry/revocation, chat-only UI, owner conversation-store gate, non-persistence, free-only routing and backup auto-mirror protection. Physical-device acceptance remains pending. Next phase is the trusted agent execution engine; see docs/NOUS_AGENT_EXECUTION_DESIGN.md.
+
+
+## 2026-12-02 — Build203 scoped approval and task-state foundation verified
+
+Build203 / NOUS 1.10.157 / code 203 succeeded on feature/guest-agent-foundation. Run #405 passed 137 tests across 34 suites with zero failures, errors or skips. APK SHA-256: 75a89448d0a8f9bc0cd8604c5b5d33418e4d58652550d7e927dc266ab258ec87. The new foundation replaces Boolean approval with one-time grants bound to exact task, step, tool, canonical argument hash, risk, owner session and expiry; AgentToolRegistry requires owner-session validation and guest policy; AgentTaskStateMachine constrains task lifecycle transitions. This is not yet a complete agent runtime or approval UI. See docs/NOUS_AGENT_EXECUTION_DESIGN.md.
