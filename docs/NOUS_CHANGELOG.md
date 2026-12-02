@@ -204,3 +204,15 @@ Every meaningful change must record:
 - **Verification:** Workflow SUCCESS; 32 suites / 124 tests passed, 0 failures/errors/skips; APK 45,815,882 bytes; SHA-256 `b1f2246420f9ae6ba4f7a15fe4b1236dc4745b8ce36829564a1f12a6ed5e9c8d`; certificate SHA-256 `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`; source version 1.10.156 / 202 confirmed.
 - **Status:** Build and artifact verification complete; device acceptance pending.
 - **References:** https://github.com/rjmjr69/Nous/actions/runs/46854186886; artifact ID 15589653865; docs/NOUS_AGENT_EXECUTION_DESIGN.md.
+
+### 2026-12-02 — Verify Build200 stability rerun and APK size report
+- **Timestamp:** 2026-12-02T04:49:44-05:00 (America/New_York); UTC: 2026-12-02T09:49:44Z.
+- **Changed by:** ChatGPT AI project assistant (CI verification and documentation contributor).
+- **Requested/approved by:** NOUS project owner; requested per-build reporting and ongoing project progression.
+- **Area:** Build/CI, APK size observability.
+- **What changed:** Verified Build200 Run #399, parsed 30 JUnit reports (114 tests, zero failures/errors/skips), downloaded diagnostics and confirmed the new APK size report reproduced the Build200 APK size/hash from Run #392.
+- **Why:** Ensure size regression monitoring works on the stable branch, not only the feature branch.
+- **Files/components:** docs/NOUS_BUILD_HISTORY.md; docs/NOUS_CHANGELOG.md; ci/apk_size_report.py; .github/workflows/build.yml.
+- **Verification:** Run #399 SUCCESS; APK 45,799,498 bytes; SHA-256 `466763240312de46cd6a2ed6b2b4c7fa33749e9bafcb3706fa98272e0c121057`; diagnostics report verified.
+- **Status:** Complete.
+- **References:** https://github.com/rjmjr69/Nous/actions/runs/46853437762; diagnostics artifact ID 15590151773; APK artifact ID 15589727610.
