@@ -277,9 +277,15 @@ def patch_main(s):
                                     if (restoredChats > 0) chats = store.list()'''
     if old_restore not in s: raise SystemExit("Restore block not found")
     s = s.replace(old_restore, new_restore, 1)
-    s = re.sub(r'                                    vaultStatusMsg = if \(cleanRestoredKeys\.isEmpty\(\)\) \{.*?                                    \}', '''                                    val manifest = JSONObject(restored.backupManifestJson)
+    s = s.replace('''                                    vaultStatusMsg = if (cleanRestoredKeys.isEmpty()) {
+                                        "Decrypted backup (0 API keys in file, $restoredChats chat(s) restored). Check if your export included keys."
+                                    } else {
+                                        "Decrypted & imported ${cleanRestoredKeys.size} API key(s): ${cleanRestoredKeys.keys.joinToString(", ")}"
+                                    }''', '''                                    val manifest = JSONObject(restored.backupManifestJson)
                                     val excluded = manifest.optJSONArray("excluded")?.let { a -> (0 until a.length()).joinToString(", ") { a.optString(it) } }.orEmpty()
-                                    vaultStatusMsg = "NOUS System Backup restored. Excluded items: " + excluded + ". Re-grant Android permissions where requested."''', s, count=1, flags=re.S)
+                                    vaultStatusMsg = "NOUS System Backup restored. Excluded items: " + excluded + ". Re-grant Android permissions where requested."''', 1)
+    s = s.replace('''                                        if (cleanRestoredKeys.isEmpty()) "Vault decrypted (0 keys in backup)"
+                                        else "Imported ${cleanRestoredKeys.size} API key(s)",''', '''                                        "NOUS System Backup restored",''', 1)
     s = s.replace('Text("Decrypt & Restore Now", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)', 'Text("Verify & Restore System Backup", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)', 1)
     s = s.replace('exportVaultLauncher.launch("NOUS-KeyVault-Backup.json")', 'exportVaultLauncher.launch("NOUS-System-Backup.json")')
     s = s.replace('Text("Restore Key Vault Backup", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)', 'Text("Restore System Backup", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)')
