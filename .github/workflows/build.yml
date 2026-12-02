@@ -248,6 +248,19 @@ jobs:
           python3 -m py_compile ci/patch_build201.py
           python3 ci/patch_build201.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build202 end-to-end guest access integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          source = Path("ci/patch_build202.py.gz.b64").read_bytes()
+          Path("ci/patch_build202.py").write_bytes(gzip.decompress(base64.b64decode(source)))
+          PY
+          python3 -m py_compile ci/patch_build202.py
+          python3 ci/patch_build202.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Apply Build189 owner-only access foundation
         shell: bash
         run: |
@@ -513,6 +526,8 @@ jobs:
               sha256sum "$apk"
               ls -lh "$apk"
             } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            python3 "$GITHUB_WORKSPACE/ci/apk_size_report.py" "$apk" "$DIAGNOSTICS_DIR/apk-size-report.md"
+            cat "$DIAGNOSTICS_DIR/apk-size-report.md" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "No debug APK was produced." | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
           fi
