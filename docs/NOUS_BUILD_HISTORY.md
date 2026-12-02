@@ -73,3 +73,16 @@
 - **Tests added:** private/local fetch-target checks, Build207-to-Build208 persistence migration, and retrieval metadata round-trip coverage.
 - **Local validation:** patcher Python syntax and two-pass idempotency passed on a clean Build207 source archive. Local Gradle could not download its distribution because `services.gradle.org` DNS/network was unavailable. No Android compile/test/APK claim is made before GitHub Actions.
 - **Status:** source and CI pipeline staged; CI verification pending. No new runtime dependency was added.
+
+
+## Build208 — CI, tests and debug APK independently verified (run #426)
+
+- **Version:** NOUS 1.10.162 / versionCode 208.
+- **Branch/source commit:** `feature/build208-research-source-intelligence`; source commit `d9130fc1489a1326aaa7ac3b0740b4507ac442f3`.
+- **Workflow:** [Run #426](https://github.com/rjmjr69/Nous/actions/runs/46991301735) — SUCCESS.
+- **Build/test:** Gradle `assembleDebug` and `testDebugUnitTest` succeeded. JUnit XML independently totals 42 suites / 175 tests, 0 failures, 0 errors, 0 skipped.
+- **APK:** 45,963,338 bytes (43.83 MiB); SHA-256 `f4af3226a9bfbcd3c70f8704be45e0c4949e461cb52850142215aa1879409801`.
+- **Size:** Build207 was 45,946,954 bytes; Build208 is +16,384 bytes (+16 KiB). No new runtime dependency.
+- **Artifacts:** APK ID `15665181032`; patched source ID `15664607925`; diagnostics/test reports ID `15664573010`; original source archive ID `15663219106`.
+- **Signing:** APK v2 certificate SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`; SHA-256 `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`. Both match the Build205/206/207 development signing identity.
+- **Device acceptance:** still pending. CI does not prove the Fetch preview UI/network flow on a physical phone. This is a debug APK, not release-signed.
