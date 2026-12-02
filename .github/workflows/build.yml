@@ -1,10 +1,13 @@
 name: NOUS Android CI
+# Build200 selective restore, backup hardening and private development signing.
 
 on:
   push:
-    branches: [main]
+    branches: [main, chatgpt-write-access-test]
     paths:
       - '**.zip'
+      - 'ci/**'
+      - 'scripts/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
     inputs:
@@ -15,11 +18,12 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
+  statuses: write
 
 concurrency:
   group: nous-android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
@@ -34,6 +38,20 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Publish NOUS Android CI pending status
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.sha,
+              state: 'pending',
+              context: 'NOUS Android CI',
+              description: 'NOUS APK and tests are running',
+              target_url: context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId
+            });
 
       - name: Select and validate source ZIP
         id: archive
@@ -75,17 +93,233 @@ jobs:
           fi
           echo "project_path=$GITHUB_WORKSPACE/source/$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
-      - name: Set up Java 17
+      - name: Apply source-level Compose refactor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_compose_refactor.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Upload exact source archive for repair
+        if: always() && steps.archive.outputs.archive != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: nous-source-archive-run-${{ github.run_number }}
+          path: ${{ steps.archive.outputs.archive }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Repair natural-language image generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_image_generation.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Repair chat tips for touchscreens (Build 181)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_persistent_tips.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Harden intelligent provider routing (Build 182 compatibility layer)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_quota_aware_routing.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build 183 routing corrections and agent foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build183.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build 184 runtime routing diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build184.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build185 adaptive interface intelligence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build185.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build186 provider execution diagnostics and chat-only pinch zoom
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build186.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build187 Gemini quota intelligence and diagnostics copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build187.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build188 complete chat window redesign
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build188.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+
+      - name: Extract oversized settings composables
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/refactor_settings_composables.py"
+          python3 "$GITHUB_WORKSPACE/scripts/refactor_settings_composables.py"
+          echo "Provider and Behavior settings sections extracted into dedicated composables."
+
+      - name: Apply Build191 clean chat layout and persistent composer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build191.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+
+      - name: Repair stale unit test sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          python3 -m py_compile "$GITHUB_WORKSPACE/scripts/repair_unit_tests.py"
+          python3 "$GITHUB_WORKSPACE/scripts/repair_unit_tests.py"
+
+      - name: Apply Build192 OpenRouter live pricing and routing safeguards
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build192.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build193 OpenRouter execution transparency
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build193.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Repair Build193 OpenRouter provider streaming implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build193_provider.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build194 stable Smart fallback ordering
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build194.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build195 OpenRouter usage ledger and monthly budget guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build195.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build196 direct Gemini diagnostics and model corrections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build196.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build197 full System Backup & Restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build197.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build200 selective restore and backup hardening
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build198.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build200 first-launch restore flow fix
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/patch_build200.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build189 owner-only access foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build189.py
+          python3 ci/patch_build189.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Read verified NOUS app version
+        id: app_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build.gradle.kts" "$GITHUB_OUTPUT" <<'PY'
+          import re, sys
+          from pathlib import Path
+          content = Path(sys.argv[1]).read_text()
+          code = re.findall(r'(?m)^\s*versionCode\s*=\s*(\d+)\s*$', content)
+          name = re.findall(r'(?m)^\s*versionName\s*=\s*"([^"]+)"\s*$', content)
+          if len(code) != 1 or len(name) != 1:
+              raise SystemExit("Expected exactly one versionCode and versionName.")
+          with open(sys.argv[2], "a") as out:
+              out.write("version_code=" + code[0] + "\n")
+              out.write("version_name=" + name[0] + "\n")
+          print("Verified NOUS version " + name[0] + " / build " + code[0])
+          PY
+
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
+
+      - name: Remove previously cached debug signing key
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/caches?key=nous-debug-keystore-v1" || true
+      - name: Configure private NOUS development signing
+        env:
+          NOUS_DEV_SIGNING_KEYSTORE_BASE64: ${{ secrets.NOUS_DEV_SIGNING_KEYSTORE_BASE64 }}
+          NOUS_DEV_SIGNING_STORE_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_STORE_PASSWORD }}
+          NOUS_DEV_SIGNING_KEY_ALIAS: ${{ secrets.NOUS_DEV_SIGNING_KEY_ALIAS }}
+          NOUS_DEV_SIGNING_KEY_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [[ -n "${NOUS_DEV_SIGNING_KEYSTORE_BASE64:-}" ]]; then
+            printf '%s' "$NOUS_DEV_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nous-dev-signing.p12"
+            chmod 600 "$RUNNER_TEMP/nous-dev-signing.p12"
+            actual_keystore_sha="$(sha256sum "$RUNNER_TEMP/nous-dev-signing.p12" | cut -d' ' -f1)"
+            echo "Decoded keystore SHA-256: $actual_keystore_sha"
+            expected_keystore_sha="959111f1c77b2277a17559f4f1a8877afad5c16e667022c3b70908e64b9593b7"
+            if [[ "$actual_keystore_sha" != "$expected_keystore_sha" ]]; then
+              echo "::error::The Base64 keystore secret does not match the prepared private keystore. Re-copy the complete NOUS_DEV_SIGNING_KEYSTORE_BASE64 value."
+              exit 1
+            fi
+            if ! keytool -list -keystore "$RUNNER_TEMP/nous-dev-signing.p12" -storetype PKCS12 \
+              -storepass "$NOUS_DEV_SIGNING_STORE_PASSWORD" -alias "$NOUS_DEV_SIGNING_KEY_ALIAS" >/dev/null 2>"$RUNNER_TEMP/keystore-validation.txt"; then
+              echo "::error::Keystore bytes match, but the store password or alias secret did not validate."
+              cat "$RUNNER_TEMP/keystore-validation.txt"
+              exit 1
+            fi
+            echo "Private PKCS12 keystore and alias validated."
+            {
+              echo "NOUS_DEV_KEYSTORE_PATH=$RUNNER_TEMP/nous-dev-signing.p12"
+              echo "NOUS_DEV_SIGNING_STORE_PASSWORD=$NOUS_DEV_SIGNING_STORE_PASSWORD"
+              echo "NOUS_DEV_SIGNING_KEY_ALIAS=$NOUS_DEV_SIGNING_KEY_ALIAS"
+              echo "NOUS_DEV_SIGNING_KEY_PASSWORD=$NOUS_DEV_SIGNING_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Private development signing is configured."
+          else
+            echo "Private development signing is not configured; this build will use runner-generated debug signing."
+          fi
 
       - name: Capture original project configuration
         shell: bash
@@ -222,37 +456,86 @@ jobs:
           find "$DIAGNOSTICS_DIR/source-snippets" -maxdepth 1 -type f -printf '%f\n' \
             >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run unit tests and assemble debug APK
+      - name: Build APK and run unit tests
         id: build
         shell: bash
         run: |
           set -uo pipefail
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          : > "$DIAGNOSTICS_DIR/gradle-build.log"
+
           set +e
-          gradle testDebugUnitTest assembleDebug \
-            --no-daemon --console=plain --stacktrace \
-            2>&1 | tee "$DIAGNOSTICS_DIR/gradle-build.log"
-          result=${PIPESTATUS[0]}
+          gradle assembleDebug --no-daemon --console=plain --stacktrace \
+            2>&1 | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
+          apk_result=${PIPESTATUS[0]}
+
+          test_result=1
+          for attempt in 1 2 3; do
+            echo "Unit-test attempt $attempt/3" | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
+            set +e
+            gradle testDebugUnitTest --no-daemon --console=plain --stacktrace \
+              2>&1 | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
+            test_result=${PIPESTATUS[0]}
+            set -e
+            [[ "$test_result" -eq 0 ]] && break
+            if [[ "$attempt" -lt 3 ]]; then
+              echo "Unit tests failed (possibly transient dependency throttling); retrying in 20 seconds." | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
+              sleep 20
+            fi
+          done
           set -e
 
-          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
-          if [[ "$result" -ne 0 ]]; then
-            echo "Build failed with exit code $result" | tee "$DIAGNOSTICS_DIR/build-result.txt"
-            exit "$result"
+          echo "apk_exit_code=$apk_result" >> "$GITHUB_OUTPUT"
+          echo "test_exit_code=$test_result" >> "$GITHUB_OUTPUT"
+          if [[ "$apk_result" -ne 0 || "$test_result" -ne 0 ]]; then
+            echo "APK build exit code: $apk_result; unit-test exit code: $test_result" | tee "$DIAGNOSTICS_DIR/build-result.txt"
+            echo "exit_code=1" >> "$GITHUB_OUTPUT"
+            exit 1
           fi
-          echo "Build and unit-test tasks completed successfully." | tee "$DIAGNOSTICS_DIR/build-result.txt"
+          echo "APK build and all unit tests completed successfully." | tee "$DIAGNOSTICS_DIR/build-result.txt"
+          echo "exit_code=0" >> "$GITHUB_OUTPUT"
 
       - name: Record APK metadata
-        if: success()
+        if: always()
         shell: bash
         run: |
           apk="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$apk"
-          {
-            echo "APK: $apk"
-            sha256sum "$apk"
-            ls -lh "$apk"
-          } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+          if [[ -f "$apk" ]]; then
+            {
+              echo "APK: $apk"
+              sha256sum "$apk"
+              ls -lh "$apk"
+            } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            python3 "$GITHUB_WORKSPACE/ci/apk_size_report.py" "$apk" "$DIAGNOSTICS_DIR/apk-size-report.md"
+            cat "$DIAGNOSTICS_DIR/apk-size-report.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No debug APK was produced." | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+          fi
+
+      - name: Package patched source archive
+        if: always()
+        shell: bash
+        env:
+          APP_VERSION_NAME: ${{ steps.app_version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/source"
+          archive="NOUS-v${APP_VERSION_NAME}-Build${APP_VERSION_CODE}.zip"
+          zip -qr "$GITHUB_WORKSPACE/$archive" AetherAI \
+            -x 'AetherAI/app/build/*' 'AetherAI/app/build/**' \
+               'AetherAI/build/*' 'AetherAI/build/**' \
+               'AetherAI/.gradle/*' 'AetherAI/.gradle/**' \
+               'AetherAI/local.properties'
+
+      - name: Upload patched source archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-source-run-${{ github.run_number }}
+          path: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}.zip
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Upload diagnostics and test reports
         if: always()
@@ -267,12 +550,12 @@ jobs:
           retention-days: 30
 
       - name: Upload debug APK
-        if: success()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nous-debug-apk-run-${{ github.run_number }}
+          name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Write GitHub Actions summary
@@ -294,3 +577,21 @@ jobs:
               echo "Download the diagnostics artifact. It includes complete Kotlin source files, plugin environment, dependency details, and build logs when generated."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish NOUS Android CI commit status
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          BUILD_EXIT_CODE: ${{ steps.build.outputs.exit_code }}
+        with:
+          script: |
+            const state = process.env.BUILD_EXIT_CODE === '0' ? 'success' : 'failure';
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.sha,
+              state,
+              context: 'NOUS Android CI',
+              description: state === 'success' ? 'APK build and unit tests passed' : 'APK build or unit tests failed',
+              target_url: context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId
+            });

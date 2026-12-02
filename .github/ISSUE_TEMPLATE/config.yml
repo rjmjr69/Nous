@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Build and installation workflow
+    url: https://github.com/rjmjr69/Nous/actions/workflows/build.yml
+    about: Check CI build results and download debug APK or diagnostics artifacts.

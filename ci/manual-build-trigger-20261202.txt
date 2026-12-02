@@ -1,0 +1,3 @@
+Manual NOUS Build198 stable-signing verification trigger.
+Created after repository signing secrets were configured.
+No credentials or secret values are stored in this file.

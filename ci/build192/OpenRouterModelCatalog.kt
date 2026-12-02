@@ -1,0 +1,70 @@
+package com.aetherai.app.data
+import android.content.SharedPreferences
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
+
+data class OpenRouterModelInfo(val id:String,val name:String,val tier:ModelBillingTier,val promptPrice:String,val completionPrice:String,val supportsImages:Boolean)
+object OpenRouterModelCatalog {
+ const val CATALOG_URL="https://openrouter.ai/api/v1/models"
+ const val PREF_CATALOG="openrouter_model_catalog_json"
+ const val PREF_UPDATED_AT="openrouter_model_catalog_updated_at"
+ const val MAX_AGE_MILLIS=12L*60L*60L*1000L
+ private val client=OkHttpClient.Builder().connectTimeout(15,TimeUnit.SECONDS).readTimeout(30,TimeUnit.SECONDS).callTimeout(40,TimeUnit.SECONDS).build()
+ @Volatile private var models:Map<String,OpenRouterModelInfo> = emptyMap()
+ @Volatile private var verifiedAtMillis=0L
+ fun parseCatalog(json:String):List<OpenRouterModelInfo>{
+  val data=JSONObject(json).optJSONArray("data")?:JSONArray()
+  val out=ArrayList<OpenRouterModelInfo>(data.length())
+  for(i in 0 until data.length()){
+   val item=data.optJSONObject(i)?:continue
+   val id=item.optString("id","").trim(); if(id.isBlank()) continue
+   val pricing=item.optJSONObject("pricing")?:JSONObject()
+   val prompt=pricing.optString("prompt","").trim(); val completion=pricing.optString("completion","").trim()
+   val p=prompt.toBigDecimalOrNull(); val c=completion.toBigDecimalOrNull()
+   var tier=if(p==null||c==null||p.signum()<0||c.signum()<0) ModelBillingTier.UNKNOWN else if(p.signum()>0||c.signum()>0) ModelBillingTier.PAID else ModelBillingTier.FREE
+   if(tier==ModelBillingTier.FREE) for(field in listOf("request","image","input_cache_read","input_cache_write","web_search","audio","audio_input","audio_output","video")){
+    if(!pricing.has(field)||pricing.isNull(field)) continue
+    val v=pricing.optString(field,"").toBigDecimalOrNull()
+    if(v==null||v.signum()<0){tier=ModelBillingTier.UNKNOWN;break}
+    if(v.signum()>0){tier=ModelBillingTier.PAID;break}
+   }
+   val modalities=item.optJSONObject("architecture")?.optJSONArray("input_modalities")?:JSONArray()
+   val images=(0 until modalities.length()).any{modalities.optString(it).equals("image",true)}
+   out+=OpenRouterModelInfo(id,item.optString("name",id).ifBlank{id},tier,prompt,completion,images)
+  }
+  return out.distinctBy{it.id}
+ }
+ suspend fun refresh(apiKey:String=""):List<OpenRouterModelInfo> = withContext(Dispatchers.IO){
+  val b=Request.Builder().url(CATALOG_URL).header("Accept","application/json").header("HTTP-Referer","https://github.com/rjmjr69/Nous").header("X-Title","NOUS").get()
+  if(apiKey.isNotBlank()) b.header("Authorization","Bearer "+apiKey)
+  client.newCall(b.build()).execute().use{r->
+   val body=r.body?.string().orEmpty()
+   if(!r.isSuccessful) throw IllegalStateException("OpenRouter model catalog request failed, HTTP "+r.code)
+   val list=parseCatalog(body); if(list.isEmpty()) throw IllegalStateException("OpenRouter returned no model pricing metadata.")
+   replace(list); list
+  }
+ }
+ @Synchronized fun replace(items:List<OpenRouterModelInfo>,updatedAt:Long=System.currentTimeMillis()){models=items.associateBy{it.id};verifiedAtMillis=updatedAt}
+ fun restore(prefs:SharedPreferences){
+  val raw=prefs.getString(PREF_CATALOG,null)?:return; val stamp=prefs.getLong(PREF_UPDATED_AT,0L)
+  val list=runCatching{val a=JSONArray(raw);(0 until a.length()).mapNotNull{i->
+   val o=a.optJSONObject(i)?:return@mapNotNull null;val id=o.optString("id","").trim()
+   val tier=runCatching{ModelBillingTier.valueOf(o.optString("tier","UNKNOWN"))}.getOrDefault(ModelBillingTier.UNKNOWN)
+   if(id.isBlank())null else OpenRouterModelInfo(id,o.optString("name",id),tier,o.optString("prompt",""),o.optString("completion",""),o.optBoolean("images",false))
+  }}.getOrNull()?:return
+  replace(list,stamp)
+ }
+ fun persist(prefs:SharedPreferences,items:List<OpenRouterModelInfo>){
+  val a=JSONArray();items.forEach{o->a.put(JSONObject().put("id",o.id).put("name",o.name).put("tier",o.tier.name).put("prompt",o.promptPrice).put("completion",o.completionPrice).put("images",o.supportsImages))}
+  val now=System.currentTimeMillis();prefs.edit().putString(PREF_CATALOG,a.toString()).putLong(PREF_UPDATED_AT,now).apply();replace(items,now)
+ }
+ fun isFresh(now:Long=System.currentTimeMillis())=verifiedAtMillis>0L&&now>=verifiedAtMillis&&now-verifiedAtMillis<=MAX_AGE_MILLIS
+ fun tierFor(id:String,now:Long=System.currentTimeMillis())=if(isFresh(now))models[id.trim()]?.tier?:ModelBillingTier.UNKNOWN else ModelBillingTier.UNKNOWN
+ fun verifiedFreeModels(now:Long=System.currentTimeMillis())=if(isFresh(now))models.values.filter{it.tier==ModelBillingTier.FREE}.sortedBy{it.id}else emptyList()
+ fun allModels(now:Long=System.currentTimeMillis())=if(isFresh(now))models.values.sortedBy{it.id}else emptyList()
+}
