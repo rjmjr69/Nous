@@ -55,4 +55,4 @@ Build211 validation is pending. Workflow run #448: https://github.com/rjmjr69/No
 
 ## Build212 — linked credential persistence hardening
 
-Branch `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212. Adds synchronous encrypted linked-account writes, post-restore linked-account read-back verification, and encrypted System Backup credential round-trip/wrong-passphrase tests. Workflow run #449: https://github.com/rjmjr69/Nous/actions/runs/47010641726 — in progress at documentation time.
+Branch `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212. Adds synchronous encrypted linked-account writes, post-restore linked-account read-back verification, and encrypted System Backup credential round-trip/wrong-passphrase tests. Workflow run #451: https://github.com/rjmjr69/Nous/actions/runs/47011134722 — in progress at documentation time.
