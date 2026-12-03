@@ -219,3 +219,7 @@ The bounded OpenRouter chat tool-call loop is specified in `docs/NOUS_BUILD214_O
 ### Build214 current implementation
 
 Branch: `feature/build214-openrouter-chat-tool-loop`. The patch now adds assistant tool-call/tool result transcript serialization, bounded recent-history handling, app-owned read-only call execution via the plan validator/executor, owner-session/guest rechecks, capability preflight and a bounded two-round/four-call chat loop. Run #458 is the first validation attempt; later queued commits tighten four-call parser limits, duplicate IDs and aggregate result size. Do not call Build214 complete until the final queued run passes and its APK is verified.
+
+### Build214 compile correction
+
+Build214 run #458 failed at Kotlin compile because the new transcript/runtime symbols were not imported in MainActivity and NousAgentToolRuntime. The missing imports are now included in the patcher. Additional queued corrections enforce a four-call parser cap, unique per-turn call IDs, aggregate result-output bounds and OpenRouter-only routing after a tool transcript has begun. Latest queued CI run #462: https://github.com/rjmjr69/Nous/actions/runs/47015760111. Build213 remains latest verified APK.
