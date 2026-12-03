@@ -104,3 +104,15 @@
 - **Workflow:** [Run #451](https://github.com/rjmjr69/Nous/actions/runs/47011134722).
 - **Scope:** synchronous encrypted linked-account persistence/read-back; independent linked-account verification after restore; Robolectric-backed encrypted backup credential round-trip and wrong-passphrase tests using synthetic credentials only.
 - **Status:** workflow has applied the Build212 patch and is running Gradle build/unit tests. No Build212 APK is claimed until run #449 completes successfully and its artifact is verified.
+
+## Build212 — encrypted credential restore hardening (CI verified)
+
+- **Version:** NOUS 1.10.166 / versionCode 212.
+- **Branch/source:** feature/build212-credential-restore-roundtrip; source commit `f7e70a8c39cd46c6929164e07ac4d55bac945cb1`.
+- **Workflow:** [Run #451](https://github.com/rjmjr69/Nous/actions/runs/47011134722) — SUCCESS.
+- **Tests:** 46 suites / 187 tests; 0 failures, 0 errors, 0 skipped. Both SystemBackupCredentialRoundTripTest cases passed.
+- **APK:** 45,979,722 bytes (43.85 MiB); SHA-256 `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`.
+- **Artifacts:** debug APK `15674259019`; diagnostics/test reports `15674986310`; patched source `15674139199`; original source archive `15675775412`.
+- **Scope:** provider API-key persistence/read-back from Build211; linked-account encrypted persistence changed to synchronous commit and decrypt/read-back; restore verifies both API-key map and linked-account IDs; encrypted backup round-trip and wrong-passphrase tests use synthetic test credentials. Backup format and PBKDF2/AES-GCM parameters are unchanged.
+- **Test harness correction:** use java.util.Base64 in backup export/import for standard unwrapped Base64, allowing crypto round-trip tests to run on the JVM without Robolectric's API 35 ceiling. NOUS target SDK remains unchanged.
+- **Owner acceptance:** phone-side restore of a copied backup containing real configured keys/accounts is still pending. This build is a debug APK, not a release-signed APK.
