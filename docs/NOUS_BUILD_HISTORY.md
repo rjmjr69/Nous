@@ -86,3 +86,21 @@
 - **Artifacts:** APK ID `15665181032`; patched source ID `15664607925`; diagnostics/test reports ID `15664573010`; original source archive ID `15663219106`.
 - **Signing:** APK v2 certificate SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`; SHA-256 `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`. Both match the Build205/206/207 development signing identity.
 - **Device acceptance:** still pending. CI does not prove the Fetch preview UI/network flow on a physical phone. This is a debug APK, not release-signed.
+
+## Build211 — backup provider-key restore verification (CI verified)
+
+- **Version:** NOUS 1.10.165 / versionCode 211.
+- **Branch/source:** `feature/build211-restore-keys-pin-autounlock`; source commit `254a570513198fe4f398044ac8b4e42185fd9b93`.
+- **Workflow:** [Run #448](https://github.com/rjmjr69/Nous/actions/runs/47008308834) — SUCCESS.
+- **Tests:** 45 suites / 185 tests; zero failures, errors or skips.
+- **APK:** 45,979,722 bytes (43.85 MiB); SHA-256 `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`.
+- **Artifacts:** APK `15673432828`; diagnostics `15673432818`; patched source `15673574147`.
+- **Scope:** encrypted provider-key persistence now commits synchronously and verifies decrypted read-back; restore checks the nonblank restored key map before credential success is reported.
+- **Acceptance:** owner phone restore test pending. CI does not prove Android Keystore and document-picker behavior on device.
+
+## Build212 — encrypted credential round-trip and linked-account durability (CI in progress)
+
+- **Branch:** `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212.
+- **Workflow:** [Run #449](https://github.com/rjmjr69/Nous/actions/runs/47010641726).
+- **Scope:** synchronous encrypted linked-account persistence/read-back; independent linked-account verification after restore; Robolectric-backed encrypted backup credential round-trip and wrong-passphrase tests using synthetic credentials only.
+- **Status:** workflow has applied the Build212 patch and is running Gradle build/unit tests. No Build212 APK is claimed until run #449 completes successfully and its artifact is verified.
