@@ -107,7 +107,7 @@ if "chatAdvertisementIncludesOnlyExecutableReadOnlyTools" not in s:
 for rules_path in (backup_rules, data_extraction_rules):
     rules_text = rules_path.read_text()
     rules_text = rules_text.replace(
-        '    <exclude domain="sharedpref" path="aether_tink_keyset_prefs.xml" />\\n',
+        '    <exclude domain="sharedpref" path="aether_tink_keyset_prefs.xml" />\n',
         ''
     )
     rules_path.write_text(rules_text)
