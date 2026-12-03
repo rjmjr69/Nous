@@ -1,3 +1,11 @@
+## 2026-12-02 — Build210 device feedback and Build211 reliability correction
+
+Build210 was installed on the owner's Android phone. The app upgrade succeeded, but API keys were still not imported by backup restore and PIN entry still required the Unlock button. These are device-confirmed acceptance failures and take priority for correction without pausing the other roadmap tracks.
+
+**Build211 — Backup credential durability and PIN metadata persistence:** save encrypted provider credentials synchronously; decrypt/read back the stored vault immediately; compare the restored nonblank key set after the restore callback; report failure if any credential is absent or changed; add regression tests. Commit legacy PIN digit-count metadata synchronously after successful verification. Do not probe partial PINs or weaken lockout. CI run #448 is pending. The first unlock on an old installation may require one manual verification if no digit-count metadata exists; later unlocks should auto-submit.
+
+**Parallel development continues:** once this reliability patch is validated, resume the planned trusted OpenRouter tool execution and durable agent-job work. Do not treat CI as a substitute for the owner's on-device restore/PIN retest.
+
 
 
 ## 2026-12-02 — Live verification and Build207 research workspace implementation
