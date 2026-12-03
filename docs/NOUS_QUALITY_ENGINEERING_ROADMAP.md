@@ -33,12 +33,12 @@ Every automated check and code review must evaluate these NOUS-specific rules:
 - Add tests for routing consent, secret redaction, guest/owner separation, tool schema validation, approval expiry/replay, restore boundaries, cancellation, provider transcript integrity, signed/encrypted OpenRouter reasoning preservation, exact-model pinning and bounded tool-output envelopes.
 - Keep a device acceptance checklist for install/update signature continuity, startup, chat, image generation, provider routing, backup/restore and owner/guest behavior.
 
-### Layer 2 — CodeRabbit (already connected and verified)
+### Layer 2 — CodeRabbit (connected; permission scope not verified as read-only)
 
-- Use CodeRabbit on real, focused pull requests; its repository integration was verified with the isolated documentation probe PR #3.
-- Require review of changed code, security implications, test gaps and unintended behavior.
+- CodeRabbit completed a changed-file review of PR #5, selecting 11 workflow, patcher and documentation files. It did not review the Kotlin source extracted from the versioned ZIP.
+- A later full-review attempt on PR #4 failed because the documentation-only pull request was already closed; it produced no completed code review.
+- CodeRabbit's GitHub App permissions have not been verified as read-only. The bot can post PR review comments/statuses, and its standard integration documentation requests write permissions. Do not enable Autofix or grant Contents: Read & write. Pause further CodeRabbit runs until the owner confirms the installed permission screen; continue independent read-only review and CI analysis meanwhile.
 - Treat bot output as review evidence, not authority. A human/project-owner review remains required.
-- Do not create further artificial test PRs unless the integration breaks.
 
 ### Layer 3 — GitHub CodeQL (advisory CI integration added)
 
@@ -115,6 +115,13 @@ Evaluate **Snyk** only if its free allowance and data-sharing terms are acceptab
 ## Cost, privacy and approval policy
 
 Prefer GitHub-native and open-source tooling. No paid plan, external subscription, private repository conversion, new secret, third-party data upload or paid API use is authorized merely by inclusion in this roadmap. Before enabling an optional service, verify its current free-tier limits, permissions, data retention and privacy terms. Ask the owner only when their account-level action or an explicit cost/privacy decision is required.
+
+## Build216 security review and active work
+
+- The independent Build214 source audit found that static model-level flags do not prove account billing tier. Gemini, Mistral, Groq, Cerebras and Pollinations must fail closed under Free Only until the exact API account/key has a verified no-cost entitlement. OpenRouter remains governed by fresh live model pricing; local models remain eligible.
+- The source-preview fetcher validated DNS before the HTTP client performed a second lookup. Build216 pins the validated address set to the connection and repeats validation for every redirect.
+- Further confirmed review candidates are notification-reply handle cleanup/expiry, background heartbeat access to notification previews while owner-locked, encryption of owner memory/conversations at rest, SMS permission release compliance, and strict rejection of over-limit OpenRouter tool-call batches.
+- Scope note: the current audit is a targeted first-pass review of extracted source and high-risk modules, not a line-by-line certification of every source file. CodeQL and Android Lint reports are required evidence, not substitutes for manual review.
 
 ## Current repository constraint
 
