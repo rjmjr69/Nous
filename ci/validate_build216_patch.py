@@ -59,6 +59,8 @@ checks = [
     (research_text, ".dns(pinnedDns(target.host, target.addresses))", "connection uses validated DNS answers"),
     (research_text, ".proxy(Proxy.NO_PROXY)", "validated direct connection"),
     (research_text, ".callTimeout(20, TimeUnit.SECONDS)", "overall source-preview timeout"),
+    (research_text, "val deadlineNanos = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)", "single deadline across redirects"),
+    (research_text, ".callTimeout(remainingNanos, TimeUnit.NANOSECONDS)", "per-hop timeout bounded by shared deadline"),
     (security_test_text, 'classifyModelBillingTier("gemini", "gemini-3.5-flash")', "Gemini unknown-tier regression test"),
     (security_test_text, 'classifyModelBillingTier(provider, "default-model")', "API provider unknown-tier regression test"),
     (research_test_text, "pinnedDnsReturnsOnlyPreviouslyValidatedAddresses", "DNS pinning regression test"),
