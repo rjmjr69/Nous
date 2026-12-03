@@ -2,7 +2,7 @@
 
 - **Latest verified APK:** NOUS 1.10.168 / Build214, run #463, 48 suites / 194 tests, SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Debug build; phone acceptance pending.
 - **Build215:** active on `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run #538 is in progress.
-- **Build216:** active on `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. Run #543 is queued; it adds fail-closed account-billing classification and DNS-pinned source previews.
+- **Build216:** active on `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. Run #546 is queued; it adds fail-closed account-billing classification and DNS-pinned source previews.
 - **Paid-use invariant:** Free Only must reject UNKNOWN account billing status. A model preset saying "free" is not proof that the exact provider account/API key is on a free plan. Only fresh zero-priced OpenRouter models and local models are currently eligible without account-level billing verification. Paid/unknown routes must not be silently selected.
 - **Owner authority invariant:** model-generated tool calls are proposals, not authorization. Only registered app-owned handlers can execute; owner/guest/session state is rechecked at the execution boundary; consequential external writes require fresh, exact owner approval.
 - **Code review scope:** CodeRabbit's completed PR #5 review covered 11 changed workflow/patcher/docs files, not the extracted Kotlin source. PR #4's attempted full review failed after the docs-only PR closed. CodeRabbit's GitHub App permissions are not verified as read-only; no Autofix or Contents write is authorized. Continue independent source review and CI scanning.
