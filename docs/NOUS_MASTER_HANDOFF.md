@@ -22,7 +22,7 @@
 - **Branch:** `feature/build216-free-only-security-hardening`.
 - **Target:** NOUS 1.10.170 / versionCode 216.
 - **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; correction of a hard-coded Gemini fallback that bypassed Free Only classification; DNS-pinned source-preview connections, per-redirect revalidation and overall request timeout.
-- **Latest run:** [Run #543](https://github.com/rjmjr69/Nous/actions/runs/47087389673) is queued with the corrected Build215 patcher, Maven mirror fallback and Build216 changes. Earlier run #532 caught a billing-classifier idempotency defect; the patcher now deduplicates the inserted block. The new run must pass patch validation, compile, unit tests, CodeQL and advisory Android Lint before Build216 is considered complete.
+- **Latest run:** [Run #546](https://github.com/rjmjr69/Nous/actions/runs/47087596390) is queued with the corrected Build215 patcher, Maven mirror fallback and Build216 changes. Earlier run #532 caught a billing-classifier idempotency defect; the patcher now deduplicates the inserted block. The new run must pass patch validation, compile, unit tests, CodeQL and advisory Android Lint before Build216 is considered complete.
 - **Important behavior:** until account-level free-tier verification is implemented, the above API providers are UNKNOWN and therefore blocked in Free Only. Local models and fresh zero-priced OpenRouter models remain eligible. This is intentionally fail-closed; it may skip Gemini even when the owner believes the account is free.
 
 ## Independent quality and security controls
