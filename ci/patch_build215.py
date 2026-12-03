@@ -375,6 +375,8 @@ if "socialBrowserNavigationRequiresHttpsAndKnownHosts" not in social_test_text:
         assertFalse(SocialHubHelper.isAllowedBrowserNavigation("http://x.com/"))
         assertFalse(SocialHubHelper.isAllowedBrowserNavigation("javascript:alert(1)"))
         assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://evil.example/"))
+        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://user@x.com/"))
+        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://x.com:8443/"))
     }
 
 '''
