@@ -15,8 +15,11 @@ app = root / "app"
 main = app / "src/main/java/com/aetherai/app/MainActivity.kt"
 coordinator = app / "src/main/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinator.kt"
 test = app / "src/test/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinatorTest.kt"
+builder = app / "src/main/java/com/aetherai/app/agent/AgentToolSchemaBuilder.kt"
+runtime = app / "src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt"
+builder_test = app / "src/test/java/com/aetherai/app/agent/AgentToolSchemaBuilderTest.kt"
 gradle = app / "build.gradle.kts"
-required = [main, coordinator, test, gradle]
+required = [main, coordinator, test, builder, runtime, builder_test, gradle]
 missing = [str(path) for path in required if not path.is_file()]
 if missing:
     raise SystemExit("Build215 expected files are missing:\n" + "\n".join(missing))
@@ -44,6 +47,9 @@ if before != after:
 main_text = main.read_text()
 coordinator_text = coordinator.read_text()
 test_text = test.read_text()
+builder_text = builder.read_text()
+runtime_text = runtime.read_text()
+builder_test_text = builder_test.read_text()
 gradle_text = gradle.read_text()
 
 checks = [
@@ -61,6 +67,9 @@ checks = [
     (test_text, "unadvertisedRegisteredToolCallIsRejectedBeforeAnyHandlerRuns", "unadvertised-tool regression test"),
     (test_text, "guestSessionBeginningAfterProviderResponseBlocksExecution", "guest-session regression test"),
     (test_text, "fourCallsExhaustBudgetThenRequestFinalAnswerWithoutTools", "per-turn budget regression test"),
+    (builder_text, "fun executableReadOnlyDefinitions", "read-only-only tool advertisement filter"),
+    (runtime_text, "AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry)", "runtime read-only advertisement wiring"),
+    (builder_test_text, "chatAdvertisementIncludesOnlyExecutableReadOnlyTools", "approval-gated tool advertisement regression test"),
     (gradle_text, 'versionName = "1.10.169"', "Build215 version name"),
     (gradle_text, "versionCode = 215", "Build215 version code"),
 ]
