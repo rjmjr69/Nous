@@ -25,3 +25,4 @@
 - Unit tests cover fresh-install prompt, first launch after upgrade, suppression for the same version, re-prompt after the next update, no prompt without a locked backup and invalid version fail-closed behavior.
 - Build220 CI must verify patch idempotency, Kotlin compilation, all unit tests, CodeQL, Android Lint and APK metadata.
 - Physical-device acceptance remains required: first install, update, dismiss/restore, fully exit and relaunch repeatedly, open manual Restore from Settings, and navigate Chat/Research/Explore/History/Tools.
+undefined

@@ -208,3 +208,17 @@
 - Main bottom navigation is visible on Chat by default; it hides only while the keyboard is open, in guest mode, or when the owner explicitly enables chat-focus mode.
 - Automated policy tests cover first install, update, same-version suppression, next update and no-backup behavior. CI/build and phone acceptance are pending.
 
+
+
+## Build220 — restore prompt lifecycle and main navigation (CI/APK verified)
+
+- **Version:** NOUS 1.10.174 / versionCode 220.
+- **Branch/source commit:** `feature/build220-restore-navigation-ux`; workflow source SHA `3bacf2545cab317879c300915e0ff6bd6c9fc5c2`.
+- **Workflow:** [Run #585](https://github.com/rjmjr69/Nous/actions/runs/47213132649) — SUCCESS.
+- **Tests:** 52 suites / 245 tests; 0 failures, 0 errors, 0 skipped (JUnit HTML report independently inspected).
+- **Checks:** source validators, APK compilation, CodeQL analysis, Android Lint and all artifact uploads succeeded.
+- **Android Lint:** 157 advisory warnings; 0 fatal findings. Largest categories: UseKtx 105, IconLauncherShape 10, HardcodedText 8, GradleDependency 7.
+- **APK:** 46,028,786 bytes (43.90 MiB), debug APK; SHA-256 `09dd06148013ef94e69e86d9274366766ab8bad3757a2e8becacb90f24193cff`.
+- **Artifacts:** APK [15777946993](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15777946993); diagnostics/JUnit/Lint [15778896665](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15778896665); source [15779071591](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15779071591).
+- **Scope:** restore prompt version gating, owner-invoked manual restore retained, Chat bottom navigation visible by default outside keyboard/guest/explicit focus mode.
+- **Acceptance:** CI artifact independently inspected; physical phone testing still required for fresh install, update, repeated relaunch, manual restore and navigation. Debug APK; do not uninstall existing NOUS if Android reports a signature conflict.

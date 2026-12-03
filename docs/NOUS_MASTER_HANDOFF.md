@@ -354,3 +354,17 @@ Do not expose API keys or other secrets in screenshots or messages. Keep the exi
 - Existing WorkManager heartbeat is opt-in and disabled by default; it supports 15–720 minute intervals, skips when the owner session is inactive, and queues approval drafts rather than executing external actions.
 - Build221 will focus on durable task resumption, status transparency, event-driven triggers, and narrowly scoped foreground execution only for genuinely long-running owner-started tasks. No permanent always-on foreground service or network polling.
 - See [Build221 Assistant Availability](NOUS_BUILD221_ASSISTANT_AVAILABILITY.md).
+
+
+## Latest verified CI build — Build220 (2026-12-03)
+
+- **Version:** NOUS 1.10.174 / versionCode 220.
+- **Branch:** `feature/build220-restore-navigation-ux`; workflow built source SHA `3bacf2545cab317879c300915e0ff6bd6c9fc5c2`.
+- **Workflow:** [Run #585](https://github.com/rjmjr69/Nous/actions/runs/47213132649) — SUCCESS.
+- **Tests:** 52 suites / 245 tests; 0 failures, 0 errors, 0 skipped.
+- **CodeQL:** analysis completed successfully. Do not infer zero alerts from workflow success.
+- **Android Lint:** 157 advisory warnings, zero fatal findings.
+- **APK:** 46,028,786 bytes (43.90 MiB); SHA-256 `09dd06148013ef94e69e86d9274366766ab8bad3757a2e8becacb90f24193cff`; debug-signed.
+- **Artifacts:** APK [15777946993](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15777946993) · diagnostics/JUnit/Lint [15778896665](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15778896665) · source [15779071591](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15779071591).
+- **Phone acceptance:** pending. Specifically test restore prompt once on first install/update, no repeat on ordinary relaunch, manual Restore from Settings, and visible Chat navigation. If Android reports a signature conflict, do not uninstall the existing app.
+- **Next engineering phase:** Build221 assistant availability and durable task resumption, documented in `NOUS_BUILD221_ASSISTANT_AVAILABILITY.md`. This will preserve safe progress but never persist reusable owner approvals or keep a permanent background service alive.

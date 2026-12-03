@@ -149,3 +149,12 @@ The current repository default branch is still a Build178 ZIP baseline. The acti
 - Never keep the app alive by continuous polling, hidden services or unnecessary wake locks. Respect Doze, Battery Saver, background-start restrictions and foreground-service types.
 - Revalidate owner session, guest isolation, Free Only/provider billing, task expiry and fresh single-use approvals after every process restart. Persist task progress, not reusable approval grants.
 - See [Build221 Assistant Availability](NOUS_BUILD221_ASSISTANT_AVAILABILITY.md) for phased implementation and acceptance tests.
+
+
+## Build220 verification — 2026-12-03
+
+- Run #585 succeeded on `feature/build220-restore-navigation-ux`; the post-patch source compiled and all 245 unit tests passed (52 suites, no failures/errors/skips).
+- CodeQL analysis completed successfully. Alert count is not asserted from workflow status alone.
+- Android Lint report contained 157 Warning-severity issues and no fatal findings; retain the report and triage incrementally rather than mechanically rewriting all warnings.
+- APK artifact was downloaded and inspected: 46,028,786 bytes; SHA-256 `09dd06148013ef94e69e86d9274366766ab8bad3757a2e8becacb90f24193cff`.
+- Restore/navigation policy tests passed, but physical-device lifecycle and layout acceptance remain outstanding.
