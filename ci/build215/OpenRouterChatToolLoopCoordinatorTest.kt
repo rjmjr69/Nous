@@ -119,6 +119,39 @@ class OpenRouterChatToolLoopCoordinatorTest {
     }
 
     @Test
+    fun unadvertisedRegisteredToolCallIsRejectedBeforeAnyHandlerRuns() = runBlocking {
+        var executed = 0
+        val unadvertised = ProviderToolCall(
+            "call_hidden", "nous.fetch_source_preview", """{"url":"https://example.org"}"""
+        )
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "openrouter", providerName = "OpenRouter",
+                        modelId = "free-tool-model", didFailOver = false,
+                        accumulatedText = "", isDone = true, toolCalls = listOf(unadvertised)
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeReadOnlyCall = { _, _ ->
+                executed += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
+            }
+        )
+
+        val result = coordinator.execute(
+            listOf(ChatMessage(text = "Search", fromUser = true)),
+            ordinaryRoutes, toolRoutes, toolOptions
+        )
+
+        assertEquals(0, executed)
+        assertTrue(result.stopReason.orEmpty().contains("not advertised"))
+    }
+
+    @Test
     fun duplicateToolCallIdsStopBeforeAnyHandlerRuns() = runBlocking {
         var executed = 0
         val duplicate = call.copy(argumentsJson = """{"query":"different"}""")
@@ -266,7 +299,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
     @Test
     fun cancellationFromProviderIsPropagated() = runBlocking {
         val coordinator = OpenRouterChatToolLoopCoordinator(
-            stream = { _, _, _ -> flow { throw CancellationException("cancelled") } },
+            stream = { _, _, _ -> flow<StreamRouteEvent> { throw CancellationException("cancelled") } },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
             executeReadOnlyCall = { _, _ -> error("No tool should execute.") }
