@@ -409,6 +409,13 @@ jobs:
           python3 -m py_compile ci/patch_build210.py
           python3 ci/patch_build210.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build210 owner PIN auto-unlock
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build210_pin_autounlock.py
+          python3 ci/patch_build210_pin_autounlock.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
           PY
           python3 -m py_compile ci/patch_build209.py
           python3 ci/patch_build209.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
