@@ -215,3 +215,7 @@ The bounded OpenRouter chat tool-call loop is specified in `docs/NOUS_BUILD214_O
 - APK artifact 15675078572; size 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`.
 - Verified APK download available as NOUS-Build213.apk in the current conversation.
 - Device acceptance remains pending for the Build212 backup restore and Build213 owner/guest read-only tool controls.
+
+### Build214 current implementation
+
+Branch: `feature/build214-openrouter-chat-tool-loop`. The patch now adds assistant tool-call/tool result transcript serialization, bounded recent-history handling, app-owned read-only call execution via the plan validator/executor, owner-session/guest rechecks, capability preflight and a bounded two-round/four-call chat loop. Run #458 is the first validation attempt; later queued commits tighten four-call parser limits, duplicate IDs and aggregate result size. Do not call Build214 complete until the final queued run passes and its APK is verified.
