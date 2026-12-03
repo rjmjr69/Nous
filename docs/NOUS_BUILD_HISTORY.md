@@ -12,7 +12,7 @@
 ### Build215 — corrected CI retry in progress; not yet verified
 - **Target:** NOUS 1.10.169 / versionCode 215.
 - **Branch:** `feature/build215-tool-loop-coordinator`.
-- **Latest workflow:** [Run #550](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is in progress. Run #528 failed Kotlin compilation because the already-present Canvas helper call was unqualified; the patcher now normalizes that legacy call.
+- **Latest workflow:** [Run #550](https://github.com/rjmjr69/Nous/actions/runs/47088848752) is in progress. Run #531 exposed a second Canvas patch pass and Maven Central throttling; both patch passes now use the fully qualified helper and CI uses a public Maven Central mirror fallback. Run #538 compiled the APK but unit tests exposed two generated test blocks outside their Kotlin classes; the patcher now inserts inside the class and the validator checks brace balance and literal newline artifacts.
 - **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
 - **Acceptance:** do not install failed-run artifacts or call Build215 complete until a successful CI run and exact APK artifact are verified.
 
