@@ -141,8 +141,8 @@ try:
 except ValueError:
     raise SystemExit("NOUS versionCode is not an integer.")
 if current == 210:
-    newline = "\\n" if code_line.endswith("\\n") else ""
-    lines[code_index] = code_left.rstrip() + " = 211" + newline
+    ending = chr(10) if code_line.endswith(chr(10)) else ""
+    lines[code_index] = code_left.rstrip() + " = 211" + ending
     name_line = lines[name_index]
     first_quote = name_line.find('"')
     second_quote = name_line.find('"', first_quote + 1)
