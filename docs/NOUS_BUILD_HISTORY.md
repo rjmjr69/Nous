@@ -187,3 +187,24 @@
 - Branch: feature/build218-strict-openrouter-tool-batches; target NOUS 1.10.172 / versionCode 218.
 - Strict non-stream and streaming parsing rejects malformed or over-limit batches without partial execution; coordinator revalidates JSON-object arguments.
 - Run #581 passed Build214–218 source validation and patch idempotency. CodeQL initialization is running; compile, tests and APK verification remain pending.
+
+
+## Build219 — combined strict OpenRouter and notification expiry hardening (CI verified)
+
+- Version: NOUS 1.10.173 / versionCode 219.
+- Branch: `feature/build219-combined-openrouter-notification-hardening`; commit `6ef49505059be0f8c4c23467e53a4df6ce726d2f`.
+- Workflow: [run #584](https://github.com/rjmjr69/Nous/actions/runs/47211205534) — SUCCESS.
+- Tests: 52 suites / 239 tests; 0 failures, 0 errors, 0 skipped.
+- APK: 46,028,786 bytes; SHA-256 `119175a9b81432912eebfcfad0da69e1c3fe9db7aa018ae70fa065856f01c1a1`; debug-signed.
+- Strict OpenRouter tool-call batch parsing rejects malformed, duplicate, over-limit, non-contiguous and invalid JSON-object argument batches before any handler executes.
+- Notification reply handles and pending approvals expire after 15 minutes; clock rollback fails closed, including at the reply-handle registry.
+- Device acceptance remains pending.
+
+## Build220 — restore prompt lifecycle and main navigation UX (in progress)
+
+- Branch: `feature/build220-restore-navigation-ux`.
+- Target: NOUS 1.10.174 / versionCode 220.
+- Restore dialog is version-gated when a locked backup is discovered: first launch after install/update may prompt once; subsequent launches on the same version do not. Manual Restore from Settings remains available.
+- Main bottom navigation is visible on Chat by default; it hides only while the keyboard is open, in guest mode, or when the owner explicitly enables chat-focus mode.
+- Automated policy tests cover first install, update, same-version suppression, next update and no-backup behavior. CI/build and phone acceptance are pending.
+

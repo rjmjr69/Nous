@@ -1,5 +1,29 @@
 # NOUS current engineering handoff — 2026-12-03
 
+## Latest verified CI build — Build219
+
+- **Version:** NOUS 1.10.173 / versionCode 219.
+- **Branch:** `feature/build219-combined-openrouter-notification-hardening`; source commit `6ef49505059be0f8c4c23467e53a4df6ce726d2f`.
+- **Workflow:** [Run #584](https://github.com/rjmjr69/Nous/actions/runs/47211205534) — SUCCESS.
+- **Tests:** 52 suites / 239 tests; zero failures, errors or skips (JUnit XML aggregated from diagnostics artifact).
+- **Checks:** source patch validators, idempotency checks, CodeQL workflow, Android Lint, APK build and artifact uploads succeeded.
+- **APK:** 46,028,786 bytes (43.90 MiB), debug APK.
+- **APK SHA-256:** `119175a9b81432912eebfcfad0da69e1c3fe9db7aa018ae70fa065856f01c1a1`.
+- **Artifacts:** APK [15777691947](https://github.com/rjmjr69/Nous/actions/runs/47211205534/artifacts/15777691947) · diagnostics/JUnit [15778875297](https://github.com/rjmjr69/Nous/actions/runs/47211205534/artifacts/15778875297) · patched source [15778880309](https://github.com/rjmjr69/Nous/actions/runs/47211205534/artifacts/15778880309).
+- **Scope:** strict OpenRouter tool-batch rejection and 15-minute owner-approved notification reply expiry, including clock-rollback-safe handle invalidation.
+- **Device acceptance:** not yet confirmed. Debug signing; do not uninstall existing NOUS if Android reports a signature conflict.
+
+## Active development — Build220
+
+- **Branch:** `feature/build220-restore-navigation-ux`.
+- **Target:** NOUS 1.10.174 / versionCode 220.
+- **Scope:** show a discovered locked-backup prompt only once per installed version (first launch after install/update), retain manual Restore access in Settings, and keep the primary bottom navigation visible on Chat unless keyboard or explicit chat-focus mode is active.
+- **CI:** branch trigger and Build220 patch/validator are being wired; source patch validation and tests are pending.
+- **Owner-reported defect:** Build210/Build219 startup restore/import screen reappears after ordinary app relaunch. Root cause candidate is the unconditional `initialLockedVaultJson != null` dialog initialization combined with locked backup discovery when provider keys remain empty. Build220 version-gates the prompt and persists the version handled.
+- **Navigation finding:** current source suppresses bottom navigation on Chat via `selectedTab != "Chat"`; Build220 removes that suppression.
+
+# NOUS current engineering handoff — 2026-12-03
+
 ## Latest verified build
 
 - **Latest verified APK:** NOUS 1.10.171 / Build217, versionCode 217.

@@ -134,3 +134,11 @@ The current repository default branch is still a Build178 ZIP baseline. The acti
 **Build217 integrated build:** run #579 passed Build214/215/216/217 source validation, APK compilation, 222 unit tests, CodeQL, advisory Android Lint and artifact upload. It is the authoritative candidate because it includes the latest IPv6 hardening. APK SHA-256: `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
 
 **Build218 run #581:** all source patch validators and idempotency checks passed; CodeQL initialization succeeded. The Gradle build, 11 new strict parser/coordinator regression tests, full unit suite, CodeQL analysis, Android Lint and artifact verification are pending.
+
+
+## Build220 — restore and navigation usability
+
+- Make restore discovery a one-time-per-version prompt, not a launch-time recurring modal. Preserve owner-invoked restore from Settings. A locked backup must remain available for manual restore even when the startup prompt has already been handled.
+- Keep the main destinations reachable from the chat surface through persistent bottom navigation; hide only when the keyboard is open, guest mode is active, or the owner explicitly selects chat-focus mode.
+- Add lifecycle regression tests and validate on a physical Android device, including fresh install, update, ordinary relaunch, manual restore and navigation from Chat.
+
