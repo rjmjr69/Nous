@@ -538,6 +538,20 @@ jobs:
           python3 -m py_compile ci/validate_build219.py
           python3 ci/validate_build219.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build220 restore-prompt and main-navigation UX fixes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build220.py
+          python3 ci/patch_build220.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Validate Build220 restore-prompt lifecycle, navigation and patch idempotency
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/validate_build220.py
+          python3 ci/validate_build220.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Initialize CodeQL for Kotlin and Android
         uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
         continue-on-error: true
