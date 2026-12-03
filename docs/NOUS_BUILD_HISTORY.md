@@ -1,3 +1,24 @@
+# Current status — 2026-12-03
+
+### Build214 — verified CI/APK baseline
+- **Version:** NOUS 1.10.168 / versionCode 214.
+- **Branch:** `feature/build214-openrouter-chat-tool-loop`; built commit `34b4a467557d01cfbbf7899687f0d537fc0ab2a6`.
+- **Workflow:** [Run #463](https://github.com/rjmjr69/Nous/actions/runs/47036046238) — SUCCESS.
+- **Tests:** 48 suites / 194 tests; 0 failures, 0 errors, 0 skipped.
+- **APK:** 44 MB debug APK; SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
+- **Artifacts:** [APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [diagnostics/test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
+- **Acceptance:** CI verified; owner phone install and functional acceptance pending.
+
+### Build215 — active implementation; not yet verified
+- **Target:** NOUS 1.10.169 / versionCode 215.
+- **Branch:** `feature/build215-tool-loop-coordinator`.
+- **Current workflow:** [Run #526](https://github.com/rjmjr69/Nous/actions/runs/47040278001) — pending at the time of this update.
+- **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
+- **Quality controls:** advisory CodeQL scan on post-patch Kotlin/Android source; weekly Dependabot GitHub Actions updates; Android Lint triage; CodeRabbit review findings carried into Build215.
+- **Acceptance:** do not claim Build215 complete or install until a successful CI run and exact APK artifact are verified. Phone acceptance remains pending.
+
+---
+
 
 
 ## 2026-12-02 — Live verification and Build207 research workspace implementation
