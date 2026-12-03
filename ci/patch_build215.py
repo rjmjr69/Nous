@@ -21,8 +21,8 @@ for path in (main, source_coordinator, source_test, gradle):
 
 target_coordinator.parent.mkdir(parents=True, exist_ok=True)
 target_test.parent.mkdir(parents=True, exist_ok=True)
-target_coordinator.write_text(source_coordinator.read_text(encoding="utf-8"))
-target_test.write_text(source_test.read_text(encoding="utf-8"))
+target_coordinator.write_text(source_coordinator.read_text(encoding="utf-8"), encoding="utf-8")
+target_test.write_text(source_test.read_text(encoding="utf-8"), encoding="utf-8")
 
 # Chat-driven tool advertisement is deliberately narrower than the general
 # registry: only executable READ_ONLY tools may be offered to a model.
