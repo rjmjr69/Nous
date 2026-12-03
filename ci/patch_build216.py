@@ -145,14 +145,22 @@ if "internal fun pinnedDns(" not in research_text:
 '''
     research_text = research_text[:start] + replacement + research_text[end:]
 
+old_current = "            var currentUrl = rawUrl.trim()\\n            repeat(MAX_REDIRECTS + 1) { redirectCount ->"
+new_current = "            var currentUrl = rawUrl.trim()\\n            val deadlineNanos = System.nanoTime() + TimeUnit.SECONDS.toNanos(20)\\n            repeat(MAX_REDIRECTS + 1) { redirectCount ->\\n                if (deadlineNanos - System.nanoTime() <= 0L) return@withContext null"
+if old_current in research_text:
+    research_text = research_text.replace(old_current, new_current, 1)
+elif new_current not in research_text:
+    raise SystemExit("Build216 could not find the source-preview loop deadline anchor.")
+
 old_guard = "                if (!isSafeFetchTarget(currentUrl)) return@withContext null"
-new_guard = "                val target = resolveSafeFetchTarget(currentUrl) ?: return@withContext null"
+new_guard = "                val target = resolveSafeFetchTarget(currentUrl) ?: return@withContext null\\n                val remainingNanos = deadlineNanos - System.nanoTime()\\n                if (remainingNanos <= 0L) return@withContext null"
 if old_guard in research_text:
     research_text = research_text.replace(old_guard, new_guard, 1)
 elif new_guard not in research_text:
     raise SystemExit("Build216 could not find the source-preview destination guard.")
 old_call = "                    client.newCall(request).execute().use { response ->"
 new_call = '''                    client.newBuilder()
+                        .callTimeout(remainingNanos, TimeUnit.NANOSECONDS)
                         .proxy(Proxy.NO_PROXY)
                         .dns(pinnedDns(target.host, target.addresses))
                         .build()
