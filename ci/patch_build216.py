@@ -245,8 +245,8 @@ if "pinnedDnsReturnsOnlyPreviouslyValidatedAddresses" not in research_test_text:
 if "fetchPolicyRejectsIanaIpv6SpecialPurposeRanges" not in research_test_text:
     if "import org.junit.Assert.assertNotNull" not in research_test_text:
         research_test_text = research_test_text.replace(
-            "import org.junit.Assert.assertFalse\\n",
-            "import org.junit.Assert.assertFalse\\nimport org.junit.Assert.assertNotNull\\n",
+            "import org.junit.Assert.assertFalse\n",
+            "import org.junit.Assert.assertFalse\nimport org.junit.Assert.assertNotNull\n",
             1
         )
     test_methods = '''
@@ -266,10 +266,10 @@ if "fetchPolicyRejectsIanaIpv6SpecialPurposeRanges" not in research_test_text:
         )
     }
 '''
-    class_end = research_test_text.rfind("\\n}")
+    class_end = research_test_text.rfind("\n}")
     if class_end < 0:
         raise SystemExit("Build216 could not find the research test class terminator for IPv6 regression tests.")
-    research_test_text = research_test_text[:class_end] + "\\n" + test_methods + research_test_text[class_end:]
+    research_test_text = research_test_text[:class_end] + "\n" + test_methods + research_test_text[class_end:]
 
 research_test.write_text(research_test_text, encoding="utf-8")
 
