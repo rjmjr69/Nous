@@ -9,13 +9,6 @@ on:
       - 'ci/**'
       - 'scripts/**'
       - '.github/workflows/build.yml'
-  pull_request:
-    branches: [main, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator]
-    paths:
-      - '**.zip'
-      - 'ci/**'
-      - 'scripts/**'
-      - '.github/workflows/build.yml'
   workflow_dispatch:
     inputs:
       archive_file:
