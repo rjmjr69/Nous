@@ -3,8 +3,8 @@
 ## Current development status — 2026-12-03
 
 - **Latest verified APK:** NOUS 1.10.168 / Build214, CI run #463; 48 suites / 194 tests, zero failures/errors/skips. Debug APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Phone acceptance remains pending.
-- **Build215:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#538](https://github.com/rjmjr69/Nous/actions/runs/47088848752) is in progress.
-- **Build216:** branch `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. CI run [#546](https://github.com/rjmjr69/Nous/actions/runs/47088871218) has passed all source-patch validators and is initializing CodeQL; Gradle compilation, tests and analysis remain ahead. It hardens Free Only account-billing classification and pins DNS-validated source previews to the actual connection.
+- **Build215:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#550](https://github.com/rjmjr69/Nous/actions/runs/47088848752) is queued.
+- **Build216:** branch `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. CI run [#552](https://github.com/rjmjr69/Nous/actions/runs/47088871218) has passed all source-patch validators and is initializing CodeQL; Gradle compilation, tests and analysis remain ahead. It hardens Free Only account-billing classification and pins DNS-validated source previews to the actual connection.
 - **CodeRabbit:** completed PR #5 review covered 11 changed workflow/patcher/docs files, not the extracted Kotlin source. PR #4's review attempt failed after the docs-only PR closed. GitHub App permissions are not confirmed read-only; no Autofix or Contents write is authorized.
 - The Android source is assembled from a versioned ZIP by the CI patch pipeline. Build-specific patch scripts and regression tests live under `ci/`.
 - Project continuity and decisions are indexed in [docs/NOUS_START_HERE.md](docs/NOUS_START_HERE.md), [Master Handoff](docs/NOUS_MASTER_HANDOFF.md), and [Build History](docs/NOUS_BUILD_HISTORY.md).
