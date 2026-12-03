@@ -80,3 +80,7 @@ Update OpenAI-compatible history serialization:
 
 ## Acceptance gate
 Build214 is not complete until all tests pass, APK and checksum are captured, and an owner phone test confirms that a supported OpenRouter model can perform a read-only search and source preview, show the tool activity, and return cited/attributed output without executing any unapproved action.
+
+## Implementation status — 2026-12-03
+
+Build214 implementation has started on `feature/build214-openrouter-chat-tool-loop`. The patch applies the protocol transcript model, assistant tool-call/tool-result serialization, orphan-leading-result trimming, read-only runtime execution through AgentTaskPlanValidator/AgentTaskExecutor, provenance-aware result verification, exact model capability preflight, and the bounded MainActivity tool loop. The first CI attempt is run #458: https://github.com/rjmjr69/Nous/actions/runs/47015399637. It is not yet verified. Subsequent queued patch commits tighten the provider parser to four calls and enforce unique IDs plus a per-turn aggregate output cap.
