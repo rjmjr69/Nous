@@ -137,9 +137,11 @@ if "fun configurePreviewWebView" not in s:
     private fun applyCanvasContentSecurityPolicy(html: String): String {
         val meta = """<meta http-equiv="Content-Security-Policy" content="$CANVAS_CSP">"""
         val head = Regex("(?i)<head[^>]*>")
-        if (head.containsMatchIn(html)) return head.replaceFirst(html) { it.value + meta }
+        val headMatch = head.find(html)
+        if (headMatch != null) return html.replaceRange(headMatch.range.last + 1, headMatch.range.last + 1, meta)
         val htmlTag = Regex("(?i)<html[^>]*>")
-        if (htmlTag.containsMatchIn(html)) return htmlTag.replaceFirst(html) { it.value + "<head>$meta</head>" }
+        val htmlMatch = htmlTag.find(html)
+        if (htmlMatch != null) return html.replaceRange(htmlMatch.range.last + 1, htmlMatch.range.last + 1, "<head>$meta</head>")
         return "<!DOCTYPE html><html><head>$meta</head><body>$html</body></html>"
     }
 
@@ -302,7 +304,7 @@ old_canvas = '''                                android.webkit.WebView(ctx).appl
                                 }
 '''
 new_canvas = '''                                android.webkit.WebView(ctx).apply {
-                                    CodeCanvasExporter.configurePreviewWebView(this)
+                                    com.aetherai.app.data.CodeCanvasExporter.configurePreviewWebView(this)
                                     settings.builtInZoomControls = true
                                     settings.displayZoomControls = false
                                     loadDataWithBaseURL("https://nous.local/", htmlDoc, "text/html", "UTF-8", null)
@@ -823,7 +825,7 @@ if old_start in s:
                             ))
                         }
                         val combinedText = if (!resumePartialThought.isNullOrBlank()) {
-                            resumePartialThought.trimEnd() + "\n" + event.accumulatedText
+                            resumePartialThought.trimEnd() + "\\n" + event.accumulatedText
                         } else {
                             event.accumulatedText
                         }
