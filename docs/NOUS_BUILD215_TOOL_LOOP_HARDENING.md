@@ -2,13 +2,13 @@
 
 **Target:** NOUS 1.10.169 / versionCode 215  
 **Branch:** `feature/build215-tool-loop-coordinator`  
-**Status:** Implementation committed; corrected CI run #538 is in progress. Build214 remains the latest verified APK until Build215 passes the full gate.
+**Status:** Implementation committed; corrected CI run #568 has passed APK compilation, the full unit suite and CodeQL; advisory Android Lint and artifact packaging remain. Build214 remains the latest verified APK until the complete workflow and metadata checks pass.
 
 ## Live validation note — 2026-12-03
 
 - CodeRabbit's PR #5 review identified loss of OpenRouter `reasoning_details`, omission of tool schemas after the call budget, and an aggregate tool-output budget edge case. Build215 carries transcript preservation, `tool_choice=none` with schemas retained, and reserved failure-envelope budgeting into the coordinator with regression tests.
 - The independent review confirmed that CodeRabbit did not inspect the Kotlin source inside the CI-extracted ZIP; the Build215 CI now initializes CodeQL after source extraction and patching and runs Android Lint after a successful build.
-- Build215 run #531 exposed that the second MainActivity patch pass reintroduced the unqualified Canvas helper after the first pass had corrected it. Both passes now normalize the call to the fully qualified data-package name. That run also encountered Maven Central HTTP 429 throttling; CI now tries the public Google Cloud Storage Maven Central mirror first and retains Maven Central as fallback. Run #538 is the corrected validation attempt.
+- Build215 run #531 exposed that the second MainActivity patch pass reintroduced the unqualified Canvas helper after the first pass had corrected it. Both passes now normalize the call to the fully qualified data-package name. That run also encountered Maven Central HTTP 429 throttling; CI now tries the public Google Cloud Storage Maven Central mirror first and retains Maven Central as fallback. Run #568 has passed Build214/215 source validation, APK compilation, unit tests and CodeQL. Android Lint and artifact packaging remain.
 - Do not install artifacts from failed runs. Build215 is not verified until the complete CI workflow and APK metadata are inspected.
 
 ## Why this milestone exists
