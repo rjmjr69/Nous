@@ -142,3 +142,23 @@ Build209 adds provider tool definitions (empty by default), a structured Provide
 Build209 tests cover message tool-call parsing, SSE delta accumulation, function-schema validation/uniqueness, function-tool payload shape and catalog capability detection. Expected +5 tests over Build208 (175 → 180) if all pass; CI is authoritative.
 
 **Next:** Build210 wires the app-owned typed registry and a constrained read-only tool loop into chat, with proper tool-result message roles, owner-session/guest isolation and approvals for writes. Build211 then persists jobs and adds the activity center using existing WorkManager. See `NOUS_OPENROUTER_TOOL_CALLING_DESIGN.md` and `NOUS_PERSISTENT_AGENT_JOBS_RESEARCH.md`.
+
+## Current handoff — 2026-12-03
+
+### Build211 verified
+- NOUS 1.10.165 / versionCode 211; branch `feature/build211-restore-keys-pin-autounlock`.
+- GitHub Actions [run #448](https://github.com/rjmjr69/Nous/actions/runs/47008308834) succeeded.
+- 45 suites / 185 tests; zero failures, errors or skipped tests.
+- APK: 45,979,722 bytes; SHA-256 `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`; artifact 15673432828.
+- Download delivered to owner. The API-key restore behavior still requires real-device confirmation. PIN first-unlock behavior is accepted; do not revisit absent a regression.
+
+### Build212 in progress
+- Branch: `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212.
+- Adds durable encrypted linked-account credential writes, post-restore linked-account read-back verification, and Robolectric encrypted backup round-trip/wrong-passphrase tests with dummy keys only.
+- CI run #449: https://github.com/rjmjr69/Nous/actions/runs/47010641726.
+
+### Next engineering priorities
+1. Complete and inspect Build212 CI and its new tests; download and hash the APK only after success.
+2. Owner phone retest: restore a copy of a backup containing API keys; verify provider IDs/keys appear without exposing key values. Keep original backup and keys safe.
+3. Continue OpenRouter trusted tool execution: wire advertised client tools to the app-owned AgentToolRegistry/AgentTaskExecutor, preserve guest isolation and owner session binding, enforce paid-route/Free Only policy, and require approval for consequential writes.
+4. Continue durable Agent Job Center using WorkManager and bounded local JSON state; approval grants remain process-local and must be renewed after restart.
