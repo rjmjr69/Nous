@@ -2,13 +2,13 @@
 
 **Target:** NOUS 1.10.169 / versionCode 215  
 **Branch:** `feature/build215-tool-loop-coordinator`  
-**Status:** Implementation committed; corrected CI run #568 is in progress. Build214 remains the latest verified APK until Build215 passes the full gate.
+**Status:** CI run #568 completed successfully: APK compilation, full unit suite, CodeQL and advisory Android Lint passed. Build216 run #569 includes these Build215 fixes plus Free Only/DNS hardening.
 
 ## Live validation note — 2026-12-03
 
 - CodeRabbit's PR #5 review identified loss of OpenRouter `reasoning_details`, omission of tool schemas after the call budget, and an aggregate tool-output budget edge case. Build215 carries transcript preservation, `tool_choice=none` with schemas retained, and reserved failure-envelope budgeting into the coordinator with regression tests.
 - The independent review confirmed that CodeRabbit did not inspect the Kotlin source inside the CI-extracted ZIP; the Build215 CI now initializes CodeQL after source extraction and patching and runs Android Lint after a successful build.
-- Build215 run #531 exposed that the second MainActivity patch pass reintroduced the unqualified Canvas helper after the first pass had corrected it. Both passes now normalize the call to the fully qualified data-package name. That run also encountered Maven Central HTTP 429 throttling; CI now tries the public Google Cloud Storage Maven Central mirror first and retains Maven Central as fallback. Run #538 then compiled the APK but exposed a second patcher defect: two regression-test blocks were appended outside their Kotlin classes because of literal newline escapes. The patcher now inserts before the class terminator, and the validator checks Kotlin brace balance and rejects literal newline lines. Run #568 has passed the Build215 source validator; CodeQL initialization is underway. Gradle compilation and the full unit suite remain pending.
+- Build215 run #531 exposed that the second MainActivity patch pass reintroduced the unqualified Canvas helper after the first pass had corrected it. Both passes now normalize the call to the fully qualified data-package name. That run also encountered Maven Central HTTP 429 throttling; CI now tries the public Google Cloud Storage Maven Central mirror first and retains Maven Central as fallback. Run #538 then compiled the APK but exposed a second patcher defect: two regression-test blocks were appended outside their Kotlin classes because of literal newline escapes. The patcher now inserts before the class terminator, and the validator checks Kotlin brace balance and rejects literal newline lines. Run #568 completed successfully: Build214/215 source validation, APK compilation, unit tests, CodeQL and advisory Android Lint passed.
 - Do not install artifacts from failed runs. Build215 is not verified until the complete CI workflow and APK metadata are inspected.
 
 ## Why this milestone exists
