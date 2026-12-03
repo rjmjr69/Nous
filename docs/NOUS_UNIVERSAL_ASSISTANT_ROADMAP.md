@@ -175,3 +175,29 @@ The detailed design is recorded in `docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP
 ## 2026-12-03 — Build213 CI verified
 
 Build213 / NOUS 1.10.167 passed run #457 (47 suites / 190 tests, zero failures/errors/skips). APK SHA-256: `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`. The app-owned runtime and owner-session/guest gates are now CI-verified. Next is Build214: end-to-end OpenRouter transcript/tool-result loop with bounded read-only execution, as detailed in `docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md`.
+
+
+## Quality engineering and security program — 2026-12-03
+
+The independent quality and security program is now a first-class cross-cutting roadmap item. See [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md) for the detailed rollout and acceptance criteria.
+
+**Planned layers:** existing Gradle/Kotlin/unit-test CI and Android Lint; CodeRabbit PR review; GitHub CodeQL on the actual extracted Kotlin/Java source; Gradle dependency vulnerability alerts and SBOM generation; one selected independent code-quality analyzer (SonarQube or Qodana); and optional Snyk evaluation only if free-tier, privacy and data-sharing terms are acceptable.
+
+**NOUS-specific security gates:** explicit owner consent for paid APIs; no credential or session-token leakage; trusted app-owned tool handlers only; immediate owner/guest/session rechecks; exact-action approval for consequential operations; safe provider failover; memory/backup privacy; and transparent actual provider/model metadata.
+
+**Implementation order:** stabilize Build214 first; add low-cost native checks and patch-script idempotency validation; then CodeQL and dependency scanning after the ZIP-based source pipeline is made analyzable; finally evaluate one external quality analyzer without duplicating tools or creating recurring costs.
+
+No paid service, new subscription, data upload, secret, paid API usage or repository visibility change is authorized by this roadmap.
+
+## 2026-12-03 — Build214 CI verified; next parallel tracks
+
+**Build214 / NOUS 1.10.168 / versionCode 214** passed GitHub Actions run #463. The build and unit tests succeeded: 48 suites / 194 tests, zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. The APK signer certificate matches the Build205–213 development signing identity. Physical-device acceptance is still required.
+
+**Next engineering work while owner phone testing is pending:**
+- Add a generated Kotlin source sanity check and clean-archive patch idempotency gate.
+- Add Android Lint in advisory mode and triage baseline warnings.
+- Prepare CodeQL and dependency/SBOM scanning only after CI exposes the actual extracted Kotlin/Java/Gradle source.
+- Continue durable Agent Job Center using the existing WorkManager foundation, bounded state, pause/cancel/resume and fresh approval after restart.
+- Compare SonarQube and Qodana before selecting one optional analyzer. Snyk remains optional and only after free-tier/privacy review.
+
+The quality/security roadmap is linked at [NOUS_QUALITY_ENGINEERING_ROADMAP.md](NOUS_QUALITY_ENGINEERING_ROADMAP.md). No paid subscription, external data upload or paid API use is authorized by these plans.

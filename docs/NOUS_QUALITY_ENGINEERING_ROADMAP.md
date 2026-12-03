@@ -1,0 +1,115 @@
+# NOUS Quality Engineering & Security Roadmap
+
+Date: 2026-12-03
+Status: Approved roadmap; staged implementation. No third-party paid service is authorized by this document.
+
+## Purpose
+
+Build a repeatable, independent quality and security system around NOUS. The objective is to catch defects before an APK reaches the owner, protect owner-controlled execution and privacy, and keep development sustainable on free tiers wherever possible.
+
+This roadmap supplements the feature roadmap; it does not replace build-specific acceptance criteria or physical-device testing.
+
+## Non-negotiable product invariants
+
+Every automated check and code review must evaluate these NOUS-specific rules:
+
+1. **Paid-use consent:** Free-only remains the default. A paid provider, paid model, paid hosted tool or billable external integration must never be activated without explicit, informed owner authorization for that use.
+2. **Credential protection:** Never commit API keys, OAuth tokens, passwords, keystores, private signing material, owner-session IDs or approval tokens. Never expose secrets in logs, diagnostics, crash reports, prompts or model-visible tool output.
+3. **Owner authority:** Model-generated tool calls are untrusted proposals. Only app-owned, registered handlers may execute. Validate schemas, arguments, permissions, owner session and guest state immediately before execution.
+4. **Approval before consequences:** Any consequential external action (sending, writing, deleting, sharing, purchasing, account changes, device changes) requires a clear approval screen showing the exact action and target. Approval must be scoped, short-lived and single-use.
+5. **Guest isolation:** Guest sessions cannot access owner memory, credentials, private research, linked accounts or owner-only tools. Re-check session state at the execution boundary.
+6. **Memory and privacy:** Persist only necessary information; provide transparent controls and safe export/restore. Do not silently promote retrieved content to verified facts.
+7. **Safe routing:** Provider failover must honor free/paid authorization, model capabilities and user-selected routing. Never retry a partial tool transcript on another provider without resetting to a safe protocol state.
+8. **Reliability and transparency:** Show actual provider/model and execution outcome. A successful compile is not a successful test suite; a generated APK is not physical-device acceptance.
+
+## Independent review and analysis layers
+
+### Layer 1 — Existing CI and native checks (first priority; no new service cost)
+
+- Keep Kotlin compilation, unit tests, archive validation, APK assembly, test reports and diagnostics as mandatory build evidence.
+- Add Android Lint with a reviewed baseline; fail on new high-confidence errors while tracking pre-existing warnings separately.
+- Add Gradle dependency insight/reporting and dependency-update visibility.
+- Add deterministic patch-script validation: Python syntax checks, clean-archive application, second-pass idempotency, and explicit anchor failure rather than silent partial edits.
+- Add tests for routing consent, secret redaction, guest/owner separation, tool schema validation, approval expiry/replay, restore boundaries, cancellation, and provider transcript integrity.
+- Keep a device acceptance checklist for install/update signature continuity, startup, chat, image generation, provider routing, backup/restore and owner/guest behavior.
+
+### Layer 2 — CodeRabbit (already connected and verified)
+
+- Use CodeRabbit on real, focused pull requests; its repository integration was verified with the isolated documentation probe PR #3.
+- Require review of changed code, security implications, test gaps and unintended behavior.
+- Treat bot output as review evidence, not authority. A human/project-owner review remains required.
+- Do not create further artificial test PRs unless the integration breaks.
+
+### Layer 3 — GitHub CodeQL (planned; enable only when source is analyzable)
+
+- Run Kotlin/Java security analysis on the actual extracted Android source.
+- Start in a non-blocking evaluation mode, inspect findings, tune false positives, then make actionable high-confidence findings blocking.
+- Do not point CodeQL at the repository's ZIP archive and claim source coverage. The current repository stores the Android project inside a versioned ZIP and applies CI patch scripts; establish a reliable source extraction/build step or migrate to a conventional source tree first.
+- Review workflow permissions, pin third-party actions to immutable SHAs where practical, and avoid exposing secrets to untrusted pull-request code.
+
+### Layer 4 — Dependency and supply-chain checks
+
+- **Dependabot:** enable/update Gradle dependency alerts and update PRs once Gradle manifests/lockfiles are visible to GitHub. ZIP-only manifests are not automatically equivalent to normal repository dependency manifests.
+- **OSV-Scanner or equivalent free scanner:** evaluate Gradle dependency lockfiles/SBOMs and report known vulnerable versions.
+- Generate an SBOM for release candidates; record dependency versions and license metadata.
+- Review transitive dependencies before adding libraries. Prefer platform APIs and existing project utilities when they meet the need.
+- Never auto-merge dependency updates that alter security-sensitive behavior or Android toolchain versions.
+
+### Layer 5 — Independent code-quality analysis (select one after trial)
+
+Evaluate **SonarQube/SonarCloud** and **JetBrains Qodana** against the same representative Kotlin source and test report. Select at most one as the primary maintainability analyzer initially; avoid overlapping subscriptions, duplicate warnings and unnecessary CI minutes. Prefer free/self-hosted options only if their maintenance cost is lower than their value.
+
+### Layer 6 — Optional external security review
+
+Evaluate **Snyk** only if its free allowance and data-sharing terms are acceptable. Do not upload private user data, production credentials, signing keys or proprietary artifacts. It is optional and must not block progress if account setup, billing or permissions require owner action.
+
+## Rollout sequence
+
+### Phase A — Stabilize the current Build214 work
+
+1. Keep Build213 as the latest verified baseline until Build214 passes all compile and test gates.
+2. Resolve the Build214 Kotlin compilation failure using the actual CI log and patch script; do not install an artifact from a failed run.
+3. Re-run the full workflow and inspect the APK artifact, checksum, test counts and signing certificate.
+4. Ask the owner only for phone-side acceptance that cannot be automated.
+
+### Phase B — Establish the quality gate
+
+1. Add this document to the active project index and keep build history current.
+2. Add a machine-readable CI quality checklist and Android Lint report.
+3. Add source/patch idempotency and secret-scanning checks.
+4. Add CodeQL after source extraction is reliable; start advisory, then enforce reviewed high-confidence results.
+5. Add dependency alerting/SBOM once Gradle manifests and lockfiles are discoverable to the scanner.
+6. Use CodeRabbit on every substantive PR; request an independent second review for security-sensitive changes.
+
+### Phase C — Improve repository structure
+
+- Move toward a conventional, reviewable Android source tree while preserving a reproducible, versioned source archive if that packaging workflow remains useful.
+- Make source-of-truth explicit: identify the exact source commit/archive and patch sequence used for every APK.
+- Avoid duplicated or stale build instructions and version claims across README, changelog, blueprint, handoff and build history.
+- Keep build workflows least-privileged and separate untrusted PR validation from signing/release workflows.
+
+### Phase D — Release readiness
+
+- Verify development-signing continuity and separately confirm the intended production signing key before any official release.
+- Run clean-install and in-place-update tests on a physical device.
+- Verify backup/restore, credential redaction, guest isolation, paid-provider consent and tool approval behavior.
+- Publish checksums, version/build metadata, SBOM and release notes with the APK.
+- Never expose signing secrets to pull-request builds or diagnostic artifacts.
+
+## Definition of done for the quality system
+
+- Each APK maps to a specific source commit, source archive hash and patch set.
+- Build, unit tests and Android Lint produce retained reports.
+- Security scanning runs on the actual Kotlin/Java source, not just repository documentation or ZIP metadata.
+- Dependencies are inventoried and known high-severity vulnerabilities are triaged before release.
+- CodeRabbit review and independent review are recorded for security-sensitive changes.
+- All eight NOUS-specific invariants above have automated regression tests where technically testable.
+- Owner-only physical-device checks are clearly listed and never misrepresented as CI-verified.
+
+## Cost, privacy and approval policy
+
+Prefer GitHub-native and open-source tooling. No paid plan, external subscription, private repository conversion, new secret, third-party data upload or paid API use is authorized merely by inclusion in this roadmap. Before enabling an optional service, verify its current free-tier limits, permissions, data retention and privacy terms. Ask the owner only when their account-level action or an explicit cost/privacy decision is required.
+
+## Current repository constraint
+
+The current repository default branch is still a Build178 ZIP baseline. The active Build214 development branch contains the more recent CI patch sequence and project documentation, but Android source is still extracted from an archive and modified by ordered Python patch scripts in CI. Quality tools must target the actual post-patch source tree. Repository structure and branch state must be rechecked before each implementation step.

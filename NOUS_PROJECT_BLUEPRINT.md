@@ -64,3 +64,13 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 - APK SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact 15675078572.
 - Build213 adds opaque owner-session binding, strict tool schemas and an app-owned runtime with two read-only research tools. Chat execution is not yet connected.
 - Build214 design: `docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md`.
+
+
+## 2026-12-03 — Build214 verified and quality/security roadmap adopted
+
+- Latest CI-verified build: NOUS 1.10.168 / Build214 / versionCode 214; run #463 succeeded.
+- Tests: 48 suites / 194 tests; zero failures/errors/skips.
+- APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
+- Development signing certificate matches Build205–213.
+- Build214 completes the bounded OpenRouter client tool-call loop for app-owned read-only research tools; physical-device acceptance remains pending.
+- The quality/security program is a cross-cutting requirement: see [docs/NOUS_QUALITY_ENGINEERING_ROADMAP.md](docs/NOUS_QUALITY_ENGINEERING_ROADMAP.md). Paid services remain unauthorized; free/open-source tools are preferred.

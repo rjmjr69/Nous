@@ -115,3 +115,15 @@
 - Added opaque owner-session binding, strict app-owned function schemas, runtime composition and two fixed read-only research handlers, gated by owner session and guest status.
 - APK size 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact 15675078572.
 - End-to-end OpenRouter chat execution remains next milestone; this build does not yet consume model-returned calls in MainActivity.
+
+
+### 2026-12-03 — Build214 verified; repair patcher import generation
+
+- **Version:** NOUS 1.10.168 / versionCode 214.
+- **Workflow:** [run #463](https://github.com/rjmjr69/Nous/actions/runs/47036046238) — successful Android build and unit tests.
+- **Tests:** 48 suites / 194 tests; zero failures, errors or skips.
+- **APK:** 45,996,106 bytes; SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
+- **Signing:** signer certificate matches the established Build205–213 development certificate.
+- **Defect fixed:** Build214 patcher inserted literal backslash-n sequences in Kotlin imports. Corrected the patcher's Python replacement strings and reran the complete CI pipeline successfully.
+- **CodeRabbit:** reviewed the separate quality/security roadmap PR #4; no actionable comments; minimal merge risk. The roadmap was merged into the active development branch.
+- **Status:** CI/APK verified; physical-device acceptance pending.
