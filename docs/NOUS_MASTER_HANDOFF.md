@@ -9,26 +9,35 @@
 - **Artifacts:** [Build214 debug APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [Build214 diagnostics and test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
 - **Device acceptance:** not yet confirmed for Build214. The verified artifact is debug-only.
 
-## Build215 — active, not yet verified
+## Build215 — corrected CI retry in progress
 
 - **Branch:** `feature/build215-tool-loop-coordinator`.
 - **Target:** NOUS 1.10.169 / versionCode 215.
-- **Current workflow:** [Run #526](https://github.com/rjmjr69/Nous/actions/runs/47040278001) — pending at this handoff update. Do not install or describe Build215 as complete until its CI result and APK artifact are verified.
-- **Scope:** end-to-end OpenRouter read-only tool loop; only executable and advertised read-only handlers; owner/guest/session rechecks; untrusted retrieved-source labels; reasoning and encrypted reasoning-details round-trip; exact responding-model pinning; retained tool schemas with `tool_choice=none` for final synthesis; bounded tool-call and aggregate-output budgets; cancellation; WebView hardening; Android backup-rule cleanup.
+- **Latest run:** [Run #531](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is running the corrected patch. Earlier run #528 failed Kotlin compilation because the existing Build214 Canvas helper call remained unqualified. The patcher now normalizes that pre-existing call to the fully qualified data-package name. Do not install an artifact from failed runs #527/#528.
+- **Scope:** end-to-end OpenRouter read-only tool loop; executable/advertised read-only handlers; owner/guest/session rechecks; untrusted-source labels; reasoning and encrypted reasoning-details round-trip; exact responding-model pinning; retained tool schemas with `tool_choice=none` for final synthesis; bounded tool-call and aggregate-output budgets; cancellation; WebView hardening; Android backup-rule cleanup.
 - **Build215 acceptance criteria:** see [Build215 tool-loop hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md).
+
+## Build216 — Free Only and source-preview security hardening
+
+- **Branch:** `feature/build216-free-only-security-hardening`.
+- **Target:** NOUS 1.10.170 / versionCode 216.
+- **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; correction of a hard-coded Gemini fallback that bypassed Free Only classification; DNS-pinned source-preview connections, per-redirect revalidation and overall request timeout.
+- **Latest run:** [Run #535](https://github.com/rjmjr69/Nous/actions/runs/47086102573) is queued behind Build215. Run #532 caught an idempotency defect in the new billing-classifier patch; the patcher was corrected to deduplicate the inserted block. The new run must pass patch validation, compile, unit tests, CodeQL and advisory Android Lint before Build216 is considered complete.
+- **Important behavior:** until account-level free-tier verification is implemented, the above API providers are UNKNOWN and therefore blocked in Free Only. Local models and fresh zero-priced OpenRouter models remain eligible. This is intentionally fail-closed; it may skip Gemini even when the owner believes the account is free.
 
 ## Independent quality and security controls
 
-- CodeRabbit is connected and verified. The first substantive review identified reasoning-transcript loss, missing tool schemas after budget exhaustion, aggregate result-budget overflow and documentation-link/encoding issues. Fixes are being carried into Build215; do not merge the earlier review branch until the fixes are verified.
+- **CodeRabbit coverage is limited:** PR #5's completed review selected 11 changed workflow, patcher and documentation files; it did not inspect the Kotlin source extracted from the versioned ZIP. PR #4's final review attempt failed because the documentation-only PR was already closed. No full-repository CodeRabbit review has been completed.
+- **CodeRabbit permissions are not verified as read-only.** Its GitHub App can post PR review comments/statuses, and its standard integration documentation requests write permissions. Do not enable Autofix or grant Contents: Read & write. Pause further CodeRabbit reviews until the owner confirms the installed permission screen. Independent read-only source review and CI scanning continue meanwhile.
+- CodeRabbit's two major OpenRouter findings (reasoning-details transcript preservation and retaining tool schemas after the call budget) plus the aggregate-output budget issue are addressed in the Build215 coordinator patch and regression tests; final confirmation depends on Build215 CI.
 - Android Lint's Build214 baseline reported 3 fatal backup-rule findings and 158 warnings. Build215 removes redundant Tink keyset exclusions without adding the keyset to backups, and hardens the JavaScript-enabled WebViews. See [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
-- The Build215 CI workflow now runs advisory CodeQL analysis against the extracted and patched Kotlin/Android source, not the ZIP file. The workflow remains push-only while it has access to private development-signing secrets; a separate secretless PR workflow is a follow-up.
-- Weekly Dependabot updates are enabled for GitHub Actions. Gradle dependency automation is deferred until Gradle manifests/lockfiles are visible as tracked files.
+- Build215 CI initializes advisory CodeQL against the extracted and patched Kotlin/Android source. The report must be inspected; initialization alone is not a completed scan.
+- The independent source audit also found account-billing uncertainty and a DNS-rebinding/TOCTOU gap, now assigned to Build216. Further findings are recorded in [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md).
 - Full plan: [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md) · [Security Review Checklist](NOUS_SECURITY_REVIEW_CHECKLIST.md) · [PR template](../.github/pull_request_template.md).
 
 ## Owner assistance
 
-No owner action is currently required. Continue CI repair, independent review, documentation and roadmap implementation in parallel. Ask for phone-side installation or acceptance only when there is a successful Build215 run and a verified APK. Never ask the owner to expose API keys, signing secrets or private session tokens in chat.
-
+No phone-side action is required for the current CI work. The one unresolved account-security check is CodeRabbit: when convenient, open https://github.com/settings/installations, select CodeRabbit, and send a screenshot of its permission list before any further review is run. If Contents is Read & write, uninstall it for a strict no-write policy. This does not block Build215/216 development. Ask for phone-side installation and acceptance only after a successful APK is verified. Never ask the owner to expose API keys, signing secrets or private session tokens in chat.
 ---
 
 ## Build210 device acceptance update — 2026-12-02
