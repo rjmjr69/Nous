@@ -24,9 +24,17 @@ needle = '            clearFailures(p); null\n'
 if needle in s:
     s = s.replace(needle, '            p.edit().putInt(PIN_LENGTH, pin.length).apply()\n            clearFailures(p); null\n', 1)
 # Recovery rotation also updates length.
-needle = '.putString(RECOVERY_SALT, encode(recoverySalt)).putString(RECOVERY_HASH, encode(recoveryHash))\n            .putInt(FAILURES, 0)'
-if needle in s:
-    s = s.replace(needle, '.putString(RECOVERY_SALT, encode(recoverySalt)).putString(RECOVERY_HASH, encode(recoveryHash))\n            .putInt(PIN_LENGTH, newPin.length)\n            .putInt(FAILURES, 0)', 1)
+# Scope the recovery update to resetPinWithRecovery; registration also writes recovery hashes.
+start = s.find('    fun resetPinWithRecovery(')
+if start < 0: raise SystemExit("PIN recovery function missing")
+end = s.find('    fun startOwnerSession(', start)
+if end < 0: raise SystemExit("PIN recovery function end missing")
+recovery = s[start:end]
+needle = '.putString(RECOVERY_SALT, encode(recoverySalt)).putString(RECOVERY_HASH, encode(recoveryHash))'
+if '.putInt(PIN_LENGTH, newPin.length)' not in recovery:
+    if needle not in recovery: raise SystemExit("PIN recovery persistence anchor missing")
+    recovery = recovery.replace(needle, needle + '\n            .putInt(PIN_LENGTH, newPin.length)', 1)
+s = s[:start] + recovery + s[end:]
 controller.write_text(s)
 
 s = activity.read_text()
