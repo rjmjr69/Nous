@@ -263,7 +263,7 @@ if legacy_stream_anchor in s:
                     rounds += 1
                     val accepted = calls.filter { it.id !in usedCallIds }.distinctBy { it.id }.take(OpenRouterToolTranscript.MAX_CALLS_PER_TURN)
                     loopHistory.add(ChatMessage(text = completed.accumulatedText, fromUser = false, protocolRole = "assistant", toolCalls = accepted))
-                    for (call in accepted) {
+                    for ((callIndex, call) in accepted.withIndex()) {
                         val result = when {
                             !usedCallIds.add(call.id) -> com.aetherai.app.agent.AgentToolResult(com.aetherai.app.agent.AgentToolResultStatus.INVALID_ARGUMENTS, "Duplicate tool call ID rejected.")
                             callsUsed >= OpenRouterToolTranscript.MAX_CALLS_PER_TURN -> com.aetherai.app.agent.AgentToolResult(com.aetherai.app.agent.AgentToolResultStatus.UNAVAILABLE, "Per-turn tool-call limit reached.")
@@ -282,9 +282,14 @@ if legacy_stream_anchor in s:
                         }
                         val payload = org.json.JSONObject().put("status", result.status.name)
                             .put("message", result.message.take(1_000)).put("output", org.json.JSONObject(result.output)).toString()
+                        val failureEnvelope = org.json.JSONObject().put("status", "FAILED")
+                            .put("message", "Tool output omitted at the safe size limit.").toString()
+                        val remainingAcceptedCalls = accepted.size - callIndex
+                        val reservedFailureChars = failureEnvelope.length * remainingAcceptedCalls
+                        val payloadBudget = (OpenRouterToolTranscript.MAX_TOTAL_RESULT_CHARS -
+                            aggregateToolOutputChars - reservedFailureChars).coerceAtLeast(0)
                         val bounded = if (payload.length <= OpenRouterToolTranscript.MAX_RESULT_CHARS &&
-                            aggregateToolOutputChars + payload.length <= OpenRouterToolTranscript.MAX_TOTAL_RESULT_CHARS) payload
-                            else org.json.JSONObject().put("status", "FAILED").put("message", "Tool output omitted at the safe size limit.").toString()
+                            payload.length <= payloadBudget) payload else failureEnvelope
                         aggregateToolOutputChars += bounded.length
                         loopHistory.add(ChatMessage(text = bounded, fromUser = false, protocolRole = "tool", toolCallId = call.id, toolName = call.name))
                     }
