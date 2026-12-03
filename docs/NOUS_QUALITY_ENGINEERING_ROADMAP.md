@@ -27,10 +27,10 @@ Every automated check and code review must evaluate these NOUS-specific rules:
 ### Layer 1 — Existing CI and native checks (first priority; no new service cost)
 
 - Keep Kotlin compilation, unit tests, archive validation, APK assembly, test reports and diagnostics as mandatory build evidence.
-- Add Android Lint with a reviewed baseline; fail on new high-confidence errors while tracking pre-existing warnings separately.
+- Add Android Lint with a reviewed baseline; the first run found three fatal backup-rule configuration findings and 158 warnings. Build215 removes the redundant Tink keyset exclusions without adding the keyset to backups, and hardens both JavaScript-enabled WebViews. Track remaining warnings separately.
 - Add Gradle dependency insight/reporting and dependency-update visibility.
 - Add deterministic patch-script validation: Python syntax checks, clean-archive application, second-pass idempotency, and explicit anchor failure rather than silent partial edits.
-- Add tests for routing consent, secret redaction, guest/owner separation, tool schema validation, approval expiry/replay, restore boundaries, cancellation, and provider transcript integrity.
+- Add tests for routing consent, secret redaction, guest/owner separation, tool schema validation, approval expiry/replay, restore boundaries, cancellation, provider transcript integrity, signed/encrypted OpenRouter reasoning preservation, exact-model pinning and bounded tool-output envelopes.
 - Keep a device acceptance checklist for install/update signature continuity, startup, chat, image generation, provider routing, backup/restore and owner/guest behavior.
 
 ### Layer 2 — CodeRabbit (already connected and verified)
@@ -40,16 +40,17 @@ Every automated check and code review must evaluate these NOUS-specific rules:
 - Treat bot output as review evidence, not authority. A human/project-owner review remains required.
 - Do not create further artificial test PRs unless the integration breaks.
 
-### Layer 3 — GitHub CodeQL (planned; enable only when source is analyzable)
+### Layer 3 — GitHub CodeQL (advisory CI integration added)
 
-- Run Kotlin/Java security analysis on the actual extracted Android source.
-- Start in a non-blocking evaluation mode, inspect findings, tune false positives, then make actionable high-confidence findings blocking.
-- Do not point CodeQL at the repository's ZIP archive and claim source coverage. The current repository stores the Android project inside a versioned ZIP and applies CI patch scripts; establish a reliable source extraction/build step or migrate to a conventional source tree first.
-- Review workflow permissions, pin third-party actions to immutable SHAs where practical, and avoid exposing secrets to untrusted pull-request code.
+- The Build215 workflow now initializes CodeQL for `java-kotlin` after the versioned ZIP has been extracted and all source patches have been applied; it analyzes the same Gradle-built source tree used for the APK.
+- The first rollout is non-blocking while extractor compatibility and findings are verified. Do not treat a failed/unavailable CodeQL upload as a clean scan.
+- Use manual build mode so CodeQL observes the actual Gradle compilation. The repository ZIP itself is not the scan target.
+- The latest published CodeQL support note found during rollout lists Kotlin 2.4.20 support; the NOUS workflow's Compose plugin compatibility patch is 2.4.21, so the first run must confirm actual extractor compatibility before this becomes a required gate.
+- Review workflow permissions, avoid exposing secrets to untrusted pull-request code, and pin third-party actions to immutable SHAs where practical.
 
 ### Layer 4 — Dependency and supply-chain checks
 
-- **Dependabot:** enable/update Gradle dependency alerts and update PRs once Gradle manifests/lockfiles are visible to GitHub. ZIP-only manifests are not automatically equivalent to normal repository dependency manifests.
+- **Dependabot:** weekly GitHub Actions update PRs are now enabled through `.github/dependabot.yml`. Gradle dependency alerts/update PRs remain deferred because the Gradle manifests are inside the source ZIP and are not visible as normal tracked manifests.
 - **OSV-Scanner or equivalent free scanner:** evaluate Gradle dependency lockfiles/SBOMs and report known vulnerable versions.
 - Generate an SBOM for release candidates; record dependency versions and license metadata.
 - Review transitive dependencies before adding libraries. Prefer platform APIs and existing project utilities when they meet the need.
@@ -65,11 +66,11 @@ Evaluate **Snyk** only if its free allowance and data-sharing terms are acceptab
 
 ## Rollout sequence
 
-### Phase A — Stabilize the current Build214 work
+### Phase A — Stabilize the current Build215 work
 
-1. Keep Build213 as the latest verified baseline until Build214 passes all compile and test gates.
-2. Resolve the Build214 Kotlin compilation failure using the actual CI log and patch script; do not install an artifact from a failed run.
-3. Re-run the full workflow and inspect the APK artifact, checksum, test counts and signing certificate.
+1. Keep the last successful Build214 APK as the verified baseline while Build215's expanded tool-loop, reasoning-transcript, WebView and backup-rule changes pass compile and test gates.
+2. Resolve failures from the actual CI log and patch script; do not install an artifact from a failed run.
+3. Re-run the full workflow and inspect the APK artifact, checksum, test counts, Android Lint report, CodeQL result and signing certificate.
 4. Ask the owner only for phone-side acceptance that cannot be automated.
 
 ### Phase B — Establish the quality gate
@@ -77,8 +78,8 @@ Evaluate **Snyk** only if its free allowance and data-sharing terms are acceptab
 1. Add this document to the active project index and keep build history current.
 2. Add a machine-readable CI quality checklist and Android Lint report.
 3. Add source/patch idempotency and secret-scanning checks.
-4. Add CodeQL after source extraction is reliable; start advisory, then enforce reviewed high-confidence results.
-5. Add dependency alerting/SBOM once Gradle manifests and lockfiles are discoverable to the scanner.
+4. Verify the advisory CodeQL run against the post-patch Kotlin/Android source; then enforce reviewed high-confidence findings.
+5. Keep Dependabot GitHub Actions updates enabled; add Gradle dependency alerts and an SBOM when Gradle manifests/lockfiles become directly discoverable.
 6. Use CodeRabbit on every substantive PR; request an independent second review for security-sensitive changes.
 
 ### Phase C — Improve repository structure
@@ -112,4 +113,4 @@ Prefer GitHub-native and open-source tooling. No paid plan, external subscriptio
 
 ## Current repository constraint
 
-The current repository default branch is still a Build178 ZIP baseline. The active Build214 development branch contains the more recent CI patch sequence and project documentation, but Android source is still extracted from an archive and modified by ordered Python patch scripts in CI. Quality tools must target the actual post-patch source tree. Repository structure and branch state must be rechecked before each implementation step.
+The current repository default branch is still a Build178 ZIP baseline. The active Build215 development branch contains the current CI patch sequence and project documentation, but Android source is still extracted from an archive and modified by ordered Python patch scripts in CI. CodeQL therefore runs only after extraction and patching. Dependabot currently monitors GitHub Actions only; Gradle dependency automation must wait until the source tree/manifests are made visible to GitHub. Quality tools must target the actual post-patch source tree. Repository structure and branch state must be rechecked before each implementation step.
