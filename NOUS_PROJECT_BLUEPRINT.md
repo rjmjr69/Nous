@@ -42,3 +42,11 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 - Build212 / target 1.10.166 / code 212: adds synchronous encrypted linked-account persistence and restore read-back checks plus encrypted backup round-trip/wrong-passphrase tests. CI run #451 is underway.
 - PIN legacy first-unlock behavior is accepted by the owner; do not spend additional work on it absent a regression.
 - After restore reliability is confirmed on-device, resume OpenRouter trusted tool execution and durable Agent Job Center implementation. Model tool calls remain untrusted proposals; only app-owned registry/approval gates may authorize actions.
+
+## Live development position — 2026-12-03 (Build212 verified)
+
+- Latest verified APK: NOUS 1.10.166 / Build212 / versionCode 212; GitHub Actions run #451 passed 46 suites / 187 tests with zero failures/errors/skips.
+- APK SHA-256: `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`; artifact 15674259019.
+- Build212 adds durable encrypted linked-account persistence/read-back and independent restore verification for both provider keys and linked accounts. Phone-side acceptance remains pending.
+- PIN legacy first-unlock behavior is accepted by the owner; do not spend additional work on it absent a regression.
+- Build213 is planned for owner-session binding and trusted read-only tool runtime foundations; see docs/NOUS_OPENROUTER_RUNTIME_WIRING_AUDIT.md. Consequential actions remain owner-approved, guest-isolated and paid-route restricted.
