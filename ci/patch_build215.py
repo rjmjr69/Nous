@@ -781,7 +781,7 @@ old_canvas = '''                                android.webkit.WebView(ctx).appl
                                 }
 '''
 new_canvas = '''                                android.webkit.WebView(ctx).apply {
-                                    CodeCanvasExporter.configurePreviewWebView(this)
+                                    com.aetherai.app.data.CodeCanvasExporter.configurePreviewWebView(this)
                                     settings.builtInZoomControls = true
                                     settings.displayZoomControls = false
                                     loadDataWithBaseURL("https://nous.local/", htmlDoc, "text/html", "UTF-8", null)
@@ -789,7 +789,13 @@ new_canvas = '''                                android.webkit.WebView(ctx).appl
 '''
 if old_canvas in s:
     s = s.replace(old_canvas, new_canvas, 1)
-elif "CodeCanvasExporter.configurePreviewWebView(this)" not in s:
+elif "                                    CodeCanvasExporter.configurePreviewWebView(this)" in s:
+    s = s.replace(
+        "                                    CodeCanvasExporter.configurePreviewWebView(this)",
+        "                                    com.aetherai.app.data.CodeCanvasExporter.configurePreviewWebView(this)",
+        1
+    )
+elif "com.aetherai.app.data.CodeCanvasExporter.configurePreviewWebView(this)" not in s:
     raise SystemExit("Canvas WebView construction anchor is missing")
 
 import_line = "import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator"
