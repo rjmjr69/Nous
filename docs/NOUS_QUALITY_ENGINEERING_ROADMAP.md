@@ -64,6 +64,11 @@ Evaluate **SonarQube/SonarCloud** and **JetBrains Qodana** against the same repr
 
 Evaluate **Snyk** only if its free allowance and data-sharing terms are acceptable. Do not upload private user data, production credentials, signing keys or proprietary artifacts. It is optional and must not block progress if account setup, billing or permissions require owner action.
 
+## Repository enforcement added
+
+- `.github/pull_request_template.md` requires a security/owner-control checklist, verification results and documentation status for each pull request.
+- [NOUS Security Review Checklist](NOUS_SECURITY_REVIEW_CHECKLIST.md) covers paid-provider consent, secrets, tool execution and approvals, memory/restore, WebView/network boundaries, Android reliability and CI evidence.
+
 ## Rollout sequence
 
 ### Phase A — Stabilize the current Build215 work
