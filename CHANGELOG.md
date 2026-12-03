@@ -1,42 +1,7 @@
-# Changelog
 
-Notable project changes are recorded here. Entries describe source changes known to have been made; they do not imply that a build passed CI or was verified on a device unless explicitly stated.
+### Build217 — in progress
+- Bound and expire notification reply handles; remove handles on notification removal/disconnect and consume approved handles once.
+- Require exact active owner-session approval at the final notification reply send boundary; expire pending reply approvals after 24 hours.
+- Skip scheduled heartbeat work before reading private trigger rules or notification previews while the owner session is locked or guest.
+- CI run #553 has started; no Build217 APK is declared verified.
 
-## Unreleased
-
-### Build215 — in progress
-- Added an owner/guest/session-bound OpenRouter read-only tool-loop coordinator with bounded calls and output, exact model pinning, cancellation and transcript integrity protections.
-- Preserved signed/encrypted OpenRouter reasoning details across assistant tool-call transcripts and retained tool definitions for final synthesis while disabling further tool selection after the call budget is exhausted.
-- Hardened Canvas/social WebViews and Android backup-rule allowlists.
-- CI is still validating the generated source; no Build215 APK is declared verified.
-
-### Build216 — in progress
-- Fail closed under Free Only when the provider API account's billing tier is unknown; model-name flags alone are not proof of a free account.
-- Corrected the secondary Gemini fallback so it cannot bypass Free Only classification.
-- Pin the DNS addresses validated for research source previews to the actual HTTP connection; revalidate every redirect and enforce an overall request timeout.
-- CI has not yet passed; no Build216 APK is declared verified.
-
-
-## 1.10.136 — Build 182
-
-- Hardened provider routing so paid routes remain blocked unless **Allow Paid Fallback** is explicitly enabled, even if **Free-Tier Only** is switched off.
-- Added credential-aware failover to avoid retrying alternate models after a provider rejects its API key.
-- Classified Gemini quota exhaustion, unavailable models, and transient network failures for safe fallback.
-- Corrected streaming requests to use the selected routing mode's computed route order and options.
-- Added regression coverage for paid authorization, missing credentials, Gemini error classification, and fallback.
-- Corrected CI source packaging and produced the patched Build 182 source archive.
-- **Validation:** GitHub Actions run 268 succeeded; 21 test suites, 80 tests, 0 failures, 0 errors, 0 skipped. Debug APK generated. Physical-device validation remains pending.
-
-
-- Repository documentation and contribution guidance.
-- GitHub issue and pull-request templates.
-- Clearer CI/build-status and release-signing guidance.
-
-## 1.10.132 — Build 178
-
-- Packaged source baseline recorded in the repository as `NOUS-v1.10.132-Build178.zip`.
-- Prior source maintenance notes for this archive:
-  - Moved Compose state declarations into the `NousApp()` composable.
-  - Restored the `@Composable` annotation immediately before `NousApp()`.
-  - Corrected the memory-store facts key reference from `KEY_FACTS_JSON` to the existing `KEY_FACTS` constant.
-- **Validation status:** archive integrity had been checked previously; a successful Gradle build and physical-device verification are not established by this changelog entry. Consult GitHub Actions for current results.
