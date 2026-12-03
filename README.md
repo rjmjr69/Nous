@@ -3,7 +3,7 @@
 ## Current development status — 2026-12-03
 
 - **Latest verified APK:** NOUS 1.10.168 / Build214, CI run #463; 48 suites / 194 tests, zero failures/errors/skips. Debug APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Phone acceptance remains pending.
-- **Build215:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#538](https://github.com/rjmjr69/Nous/actions/runs/47086879822) is in progress.
+- **Build215:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) has passed APK compilation, unit tests and CodeQL; Android Lint is running.
 - **Build216:** branch `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. CI run [#546](https://github.com/rjmjr69/Nous/actions/runs/47087596390) has passed all source-patch validators and is initializing CodeQL; Gradle compilation, tests and analysis remain ahead. It hardens Free Only account-billing classification and pins DNS-validated source previews to the actual connection.
 - **Build217:** branch `feature/build217-notification-owner-session-hardening`, target 1.10.171 / code 217. [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) caught a patcher idempotency defect; the fix and latest Build215/216 patches are pushed, and a fresh manual workflow dispatch is needed before compilation.
 - **CodeRabbit:** completed PR #5 review covered 11 changed workflow/patcher/docs files, not the extracted Kotlin source. PR #4's review attempt failed after the docs-only PR closed. GitHub App permissions are not confirmed read-only; no Autofix or Contents write is authorized.
