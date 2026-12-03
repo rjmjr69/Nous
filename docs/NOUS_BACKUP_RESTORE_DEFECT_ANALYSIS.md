@@ -66,3 +66,9 @@ Source review found linked-account credential writes still used asynchronous `ap
 
 
 Build212 test-harness adjustment: Robolectric 4.14.1 has an API 35 ceiling while NOUS targets SDK 37. The backup export/import path now uses standard JVM `java.util.Base64` (same unwrapped Base64 representation) so cryptographic round-trip tests can run on the JVM without Robolectric. The test suite uses synthetic values only. Run #449/#450 were superseded/cancelled by concurrency after this correction; run #451 is the authoritative validation attempt.
+
+## Build212 verified CI result — 2026-12-03
+
+Build212 run #451 passed for NOUS 1.10.166 / versionCode 212. JUnit XML independently totals 46 suites / 187 tests, zero failures/errors/skips. Both new encrypted backup tests passed: credential export/import preserves synthetic provider credentials and blank-value filtering; incorrect passphrase is rejected. APK: 45,979,722 bytes; SHA-256 `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`; artifact 15674259019. Diagnostics artifact 15674986310; source artifact 15674139199.
+
+Build212 also commits encrypted linked-account storage synchronously, decrypts/read-backs the persisted JSON, and checks restored linked-account IDs before reporting credential success. This is automated verification only. Owner-side test of an actual backup containing API keys and linked accounts is still required before the defect can be marked device-accepted.
