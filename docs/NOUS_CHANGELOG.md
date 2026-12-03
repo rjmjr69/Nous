@@ -98,3 +98,12 @@
 - **Implementation:** synchronous encrypted linked-account writes, immediate decrypt/read-back comparison, independent post-restore linked-account ID verification, and JVM-only encrypted backup tests using synthetic credentials.
 - **APK:** 45,979,722 bytes; SHA-256 `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`; artifact 15674259019.
 - **Status:** CI/APK verified; owner phone restore acceptance remains pending.
+
+### 2026-12-03 — Stage Build213 owner-bound trusted tool runtime foundations
+
+- **Target:** NOUS 1.10.167 / versionCode 213; branch feature/build213-trusted-tool-runtime.
+- Added random opaque owner-session IDs to bind app-owned execution approvals to the authenticated session; IDs rotate on new session and clear on lock.
+- Added strict function-schema generation from app-owned tool specs and a trusted runtime composition root for registry, approval manager, plan validator and executor.
+- Registered only two read-only handlers: bounded public web search and safe text-only source preview. Both are withheld in guest mode and without an active owner session.
+- **Important limitation:** provider tool-call protocol is still not connected to chat. No model-requested tool is executed in MainActivity yet. Build214 will add transcript/tool-result loop and UI progress/cancellation.
+- CI run #455: https://github.com/rjmjr69/Nous/actions/runs/47012186423; validation pending.
