@@ -145,3 +145,11 @@ Build208 / NOUS 1.10.162 passed run #426: 42 suites / 175 tests, zero failures/e
 **Build211 — Persistent Agent Job Center:** after the execution loop is proven, add durable job/event state, bounded WorkManager checkpointed steps, activity center, pause/cancel/resume, idempotent retry and fresh owner approval after process restart. Reuse WorkManager 2.12.0 and the existing opt-in heartbeat; do not add a second scheduler or hidden monitoring.
 
 The sequence is deliberate: protocol → trusted execution → persistence. Persistent jobs without an operational tool runtime would create a task dashboard that cannot do useful work.
+
+## 2026-12-03 — Build211 verified; Build212 credential hardening underway
+
+**Build211 (NOUS 1.10.165 / 211) CI verified:** run #448 succeeded; 45 suites / 185 tests, zero failures/errors/skips. APK SHA-256: `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`. Owner-side API-key restore acceptance remains pending.
+
+**Build212 (target 1.10.166 / 212):** extends the restore reliability work to linked-account tokens, uses synchronous encrypted persistence and read-back checks, and adds actual encrypted-backup credential round-trip and wrong-passphrase tests. Run #449 is in progress. PIN behavior remains accepted; no further PIN work is planned.
+
+After credential restore is confirmed on-device, return to the planned OpenRouter tool execution integration and durable Agent Job Center. Do not let the backup work block safe parallel documentation/research, but do not claim credential restore is fixed until the phone test passes.
