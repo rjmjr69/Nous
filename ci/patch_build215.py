@@ -334,6 +334,12 @@ if "canvasDocumentsBlockExternalResources" not in canvas_test_text:
     canvas_test.write_text(canvas_test_text)
 
 social_test_text = social_test.read_text()
+if "import org.junit.Assert.assertFalse" not in social_test_text:
+    social_test_text = social_test_text.replace(
+        "import org.junit.Assert.assertEquals",
+        "import org.junit.Assert.assertEquals\\nimport org.junit.Assert.assertFalse",
+        1
+    )
 if "socialBrowserNavigationRequiresHttpsAndKnownHosts" not in social_test_text:
     new_social_test = '''
     @Test
