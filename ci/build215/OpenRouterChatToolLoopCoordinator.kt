@@ -169,7 +169,7 @@ class OpenRouterChatToolLoopCoordinator(
             )
 
             var stopAfterResults: String? = null
-            for (call in calls) {
+            for ((callIndex, call) in calls.withIndex()) {
                 usedCallIds += call.id
                 val result = when {
                     isGuestSession() ->
@@ -214,17 +214,20 @@ class OpenRouterChatToolLoopCoordinator(
                         .put("message", "Tool output could not be safely encoded.")
                         .toString()
                 }
+                val failureEnvelope = JSONObject()
+                    .put("status", "FAILED")
+                    .put("message", "Tool output omitted at the safe size limit.")
+                    .toString()
+                val remainingAcceptedCalls = calls.size - callIndex
+                val reservedFailureChars = failureEnvelope.length * remainingAcceptedCalls
+                val payloadBudget = (
+                    OpenRouterToolTranscript.MAX_TOTAL_RESULT_CHARS -
+                        aggregateOutputChars - reservedFailureChars
+                    ).coerceAtLeast(0)
                 val bounded = if (
                     payload.length <= OpenRouterToolTranscript.MAX_RESULT_CHARS &&
-                    aggregateOutputChars + payload.length <= OpenRouterToolTranscript.MAX_TOTAL_RESULT_CHARS
-                ) {
-                    payload
-                } else {
-                    JSONObject()
-                        .put("status", "FAILED")
-                        .put("message", "Tool output omitted at the safe size limit.")
-                        .toString()
-                }
+                    payload.length <= payloadBudget
+                ) payload else failureEnvelope
                 aggregateOutputChars += bounded.length
                 loopHistory.add(
                     ChatMessage(
