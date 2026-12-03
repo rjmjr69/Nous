@@ -1,0 +1,38 @@
+# Build213 — Owner-Bound Trusted Tool Runtime Foundations
+
+Date: 2026-12-03
+Target: NOUS 1.10.167 / versionCode 213
+
+## Scope
+
+Build213 begins connecting the existing agent security foundation to a concrete app-owned runtime. It does not yet enable model-driven tool execution in the chat loop.
+
+### Implemented in this milestone
+- Owner sessions receive a random opaque UUID stored with the existing owner-session expiry. The ID is rotated when a new owner session starts, removed when the session is cleared, and lazily generated for an already-authenticated legacy session without extending its expiry.
+- The session identifier is not derived from PIN material, API keys, email or account identity.
+- Added AgentToolSchemaBuilder to generate strict OpenAI-compatible function schemas from app-owned AgentToolSpec definitions. Schemas use an object root and additionalProperties=false.
+- Only tools with registered trusted handlers are eligible for schema advertisement.
+- Added NousAgentToolRuntime as an app-owned composition root for AgentToolRegistry, AgentApprovalGrantManager, AgentTaskPlanValidator and AgentTaskExecutor.
+- Registered two fixed read-only handlers: bounded public web search via existing WebSearchHelper, and text-only source preview via ResearchSourceIntelligence.
+- Tool definitions are withheld unless an active owner session exists and there is no active guest session.
+- MainActivity creates the runtime using its process-local GuestSessionManager. Model output cannot register handlers or modify tool availability.
+
+## Explicit limitations
+
+- MainActivity does not yet pass tool definitions to OpenRouter or consume tool calls returned by the provider.
+- ChatMessage still needs explicit assistant tool-call and tool-result transcript representation.
+- No external write, destructive, financial, messaging, file-sharing, or Android device action is registered.
+- The initial web tools are read-only; source retrieval is provenance, not independent fact verification.
+- No OpenRouter server-hosted web search/browser/subagent service is used.
+- Paid providers/routes remain excluded by Free Only and require explicit owner authorization.
+
+## Build/test status
+
+- Branch: feature/build213-trusted-tool-runtime.
+- Current validation attempt: GitHub Actions run #455 — https://github.com/rjmjr69/Nous/actions/runs/47012186423.
+- Target APK: NOUS 1.10.167 / code 213.
+- Do not mark Build213 verified until the latest run completes and APK/test artifacts are independently checked.
+
+## Next milestone
+
+Build214 should implement the bounded OpenRouter chat tool-call transcript loop: assistant tool_calls history, structured tool-result messages, per-round/call/result limits, cancellation, visible progress and strict routing to models advertising client tool support. It must invoke only the app-owned runtime and re-check owner-session and guest gates immediately before each execution. Consequential writes remain unavailable until an exact-action owner approval UI exists.
