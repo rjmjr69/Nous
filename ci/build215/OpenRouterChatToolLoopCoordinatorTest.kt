@@ -19,7 +19,10 @@ class OpenRouterChatToolLoopCoordinatorTest {
     )
     private val toolOptions = ChatOptions(toolDefinitions = listOf(toolDefinition))
     private val ordinaryRoutes = listOf(ProviderRoute("gemini", "models/gemini-flash"))
-    private val toolRoutes = listOf(ProviderRoute("openrouter", "free-tool-model", supportsTools = true))
+    private val toolRoutes = listOf(
+        ProviderRoute("openrouter", "free-tool-model", supportsTools = true),
+        ProviderRoute("openrouter", "second-tool-model", supportsTools = true)
+    )
     private val call = ProviderToolCall("call_1", "nous.web_search", """{"query":"NOUS"}""")
 
     @Test
@@ -76,7 +79,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertEquals(1, result.toolCallsExecuted)
         assertEquals("The final answer.", result.lastEvent?.accumulatedText)
         assertEquals(toolRoutes, seen[0].first)
-        assertEquals(toolRoutes, seen[1].first)
+        assertEquals(listOf(toolRoutes.first()), seen[1].first)
         assertTrue(seen[0].third.toolDefinitions.isNotEmpty())
         assertTrue(seen[1].second.any {
             it.protocolRole == "assistant" && it.toolCalls.singleOrNull()?.id == call.id &&
@@ -301,6 +304,38 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertEquals(1, secondOptions?.toolDefinitions?.size)
         assertEquals("none", secondOptions?.toolChoice)
         assertEquals("Final after four calls.", result.lastEvent?.accumulatedText)
+    }
+
+    @Test
+    fun automaticModelAliasWithoutExactResolvedRouteStopsBeforeExecution() = runBlocking {
+        var executed = 0
+        val autoRoute = listOf(ProviderRoute("openrouter", "openrouter/auto", supportsTools = true))
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "openrouter", providerName = "OpenRouter",
+                        modelId = "openrouter/auto", actualModelId = "anthropic/claude-model",
+                        didFailOver = false, accumulatedText = "", isDone = true,
+                        toolCalls = listOf(call)
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeReadOnlyCall = { _, _ ->
+                executed += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
+            }
+        )
+
+        val result = coordinator.execute(
+            listOf(ChatMessage(text = "Research", fromUser = true)),
+            ordinaryRoutes, autoRoute, toolOptions
+        )
+
+        assertEquals(0, executed)
+        assertTrue(result.stopReason.orEmpty().contains("exact OpenRouter model"))
     }
 
     @Test
