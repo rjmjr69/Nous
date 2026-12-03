@@ -337,7 +337,7 @@ social_test_text = social_test.read_text()
 if "import org.junit.Assert.assertFalse" not in social_test_text:
     social_test_text = social_test_text.replace(
         "import org.junit.Assert.assertEquals",
-        "import org.junit.Assert.assertEquals\\nimport org.junit.Assert.assertFalse",
+        "import org.junit.Assert.assertEquals\nimport org.junit.Assert.assertFalse",
         1
     )
 if "socialBrowserNavigationRequiresHttpsAndKnownHosts" not in social_test_text:
