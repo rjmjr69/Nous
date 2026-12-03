@@ -17,7 +17,7 @@ if 'val protocolRole: String = ""' not in s:
 )''')
 chat.write_text(s)
 
-s=calling.read_text()
+s=calling.read_text().replace("const val MAX_TOOL_CALLS = 8", "const val MAX_TOOL_CALLS = 4")
 if "object OpenRouterToolTranscript" not in s:
  s += '''
 
