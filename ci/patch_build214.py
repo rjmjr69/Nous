@@ -95,8 +95,11 @@ new='''            when (item.protocolRole) {
                     messages.put(JSONObject().put("role", "user").put("content", contentArray))
                 } else messages.put(JSONObject().put("role", if (item.fromUser) "user" else "assistant").put("content", item.text))
             }'''
-if old not in s: raise SystemExit("Provider message serialization anchor missing")
-provider.write_text(s.replace(old,new,1))
+if old in s:
+    s = s.replace(old, new, 1)
+elif "when (item.protocolRole)" not in s:
+    raise SystemExit("Provider message serialization anchor missing and replacement is absent")
+provider.write_text(s)
 
 s=executor.read_text()
 s=s.replace('''    val verified: Boolean,
@@ -203,14 +206,18 @@ new='''                val availableAgentTools = if (!guestMode) agentToolRuntim
                     eligibleRouteCount = executionRoutes.size,
                     toolDefinitions = if (enableClientTools) availableAgentTools.take(OpenRouterToolTranscript.MAX_CALLS_PER_TURN) else emptyList()
                 )'''
-if old not in s: raise SystemExit("Execution options anchor missing")
-s=s.replace(old,new,1)
+if old in s:
+ s=s.replace(old,new,1)
+elif "val availableAgentTools =" not in s:
+ raise SystemExit("Execution options anchor missing and replacement is absent")
 
 # Replace one-shot stream call with bounded tool loop.
-start=s.index("                var lastAnsweredProviderId = selectedProvider\n                router.streamExecute(modeRoutes, effectiveHistory, executionOptions).collect { event ->")
-end_marker="                val elapsedMs = (android.os.SystemClock.elapsedRealtime() - requestStartMs).coerceAtLeast(1L)"
-end=s.index(end_marker,start)
-newblock='''                var lastAnsweredProviderId = selectedProvider
+legacy_stream_anchor = "                var lastAnsweredProviderId = selectedProvider\n                router.streamExecute(modeRoutes, effectiveHistory, executionOptions).collect { event ->"
+if legacy_stream_anchor in s:
+ start=s.index(legacy_stream_anchor)
+ end_marker="                val elapsedMs = (android.os.SystemClock.elapsedRealtime() - requestStartMs).coerceAtLeast(1L)"
+ end=s.index(end_marker,start)
+ newblock='''                var lastAnsweredProviderId = selectedProvider
                 val loopHistory = effectiveHistory.toMutableList()
                 var activeOptions = executionOptions
                 var rounds = 0
@@ -295,7 +302,10 @@ newblock='''                var lastAnsweredProviderId = selectedProvider
                     }
                 }
 '''
-s=s[:start]+newblock+s[end:]
+ s=s[:start]+newblock+s[end:]
+elif "val loopHistory = effectiveHistory.toMutableList()" not in s:
+ raise SystemExit("Bounded tool-loop replacement is missing")
+
 activity.write_text(s)
 
 test.write_text("""package com.aetherai.app.data
