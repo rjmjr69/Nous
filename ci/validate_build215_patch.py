@@ -53,6 +53,8 @@ checks = [
     (coordinator_text, "isGuestSession", "guest-session gate"),
     (coordinator_text, "usedCallIds", "duplicate/reused call-ID protection"),
     (coordinator_text, "advertisedToolNames", "per-request advertised-tool allowlist"),
+    (coordinator_text, "UNTRUSTED_EXTERNAL_CONTENT", "untrusted retrieved-content label"),
+    (test_text, "UNTRUSTED_EXTERNAL_CONTENT", "untrusted tool-output regression assertion"),
     (coordinator_text, "MAX_TOTAL_RESULT_CHARS", "aggregate tool-output limit"),
     (test_text, "fakeProviderToolCallExecutesTrustedHandlerAndReturnsToolTranscript", "fake-provider end-to-end test"),
     (test_text, "duplicateToolCallIdsStopBeforeAnyHandlerRuns", "duplicate call-ID regression test"),
