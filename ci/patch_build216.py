@@ -101,11 +101,13 @@ if "internal fun pinnedDns(" not in research_text:
         require(expectedHost.isNotBlank() && addresses.isNotEmpty())
         val normalizedHost = expectedHost.lowercase().trimEnd('.')
         val pinned = addresses.map { InetAddress.getByAddress(normalizedHost, it.address) }
-        return Dns { hostname ->
-            if (!hostname.equals(normalizedHost, ignoreCase = true)) {
-                throw UnknownHostException("Unexpected hostname requested by pinned source-preview client.")
+        return object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> {
+                if (!hostname.equals(normalizedHost, ignoreCase = true)) {
+                    throw UnknownHostException("Unexpected hostname requested by pinned source-preview client.")
+                }
+                return pinned
             }
-            pinned
         }
     }
 
