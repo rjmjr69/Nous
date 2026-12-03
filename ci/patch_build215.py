@@ -773,7 +773,10 @@ if old_start in s:
                             actualModelId = event.actualModelId, actualProviderName = event.actualProviderName,
                             requestId = event.requestId, promptTokens = event.promptTokens,
                             completionTokens = event.completionTokens, totalTokens = event.totalTokens,
-                            costCredits = event.costCredits
+                            costCredits = event.costCredits,
+                            reasoningText = event.reasoningText,
+                            reasoningDetailsJson = event.reasoningDetailsJson,
+                            reasoningDetailsComplete = event.reasoningDetailsComplete
                         )
                         if (!insertedBubble) {
                             messages.add(updatedMsg)
