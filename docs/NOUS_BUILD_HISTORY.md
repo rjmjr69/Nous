@@ -126,3 +126,20 @@
 - APK: 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact 15675078572.
 - Diagnostics artifact 15674618839; source archive artifact 15674264394.
 - Device acceptance remains pending.
+ 
+
+## Build214 — bounded OpenRouter chat tool loop (CI verified; phone acceptance pending)
+
+- **Version:** NOUS 1.10.168 / versionCode 214.
+- **Branch:** `feature/build214-openrouter-chat-tool-loop`.
+- **Source commit:** `34b4a467557d01cfbbf7899687f0d537fc0ab2a6`.
+- **Workflow:** [Run #463](https://github.com/rjmjr69/Nous/actions/runs/47036046238) — SUCCESS.
+- **Build/test:** Gradle `assembleDebug` and `testDebugUnitTest` succeeded.
+- **Tests:** 48 suites / 194 tests; 0 failures, 0 errors, 0 skipped. JUnit XML was independently aggregated from the diagnostics artifact.
+- **APK:** 45,996,106 bytes (43.87 MiB); SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
+- **Artifacts:** debug APK `15685443730`; patched source `15686094455`; diagnostics/test reports `15685289122`.
+- **Signing:** extracted APK v2 signer certificate and independently computed SHA-256 `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33` and SHA-1 `CF28333AF482908E5161C6B93B19D9A9079B2BC8`; both match Build205–213 development signing.
+- **Fix:** Build214 run #462 exposed literal escaped newline sequences in the patcher's generated Kotlin import blocks. The patch script was corrected to emit real line breaks; run #463 then passed.
+- **Scope:** assistant tool-call and tool-result transcript support; bounded two-round/four-call OpenRouter loop; exact route capability gating; app-owned read-only handlers; owner-session and guest checks; output bounds; visible progress; cancellation handling and provider metadata.
+- **Limitations:** only two read-only web research tools are available. No email/SMS, file writes, purchases, destructive operations or device-control tools are enabled. CI does not replace physical-device acceptance.
+- **Owner acceptance:** install on the Android phone and test a tool-capable OpenRouter model's read-only search/source-preview flow, visible activity, guest isolation, cancellation and ordinary chat fallback. This is a debug APK, not a production release.
