@@ -43,14 +43,14 @@ Every automated check and code review must evaluate these NOUS-specific rules:
 ### Layer 3 — GitHub CodeQL (advisory CI integration added)
 
 - The Build215 workflow now initializes CodeQL for `java-kotlin` after the versioned ZIP has been extracted and all source patches have been applied; it analyzes the same Gradle-built source tree used for the APK.
-- The first rollout is non-blocking while extractor compatibility and findings are verified. Do not treat a failed/unavailable CodeQL upload as a clean scan.
+- The first rollout is non-blocking while extractor compatibility and findings are verified. Do not treat a failed/unavailable CodeQL upload as a clean scan. The current build workflow remains push-only because it can access private development-signing secrets; a separate secretless PR-scanning workflow is a follow-up before making CodeQL a required PR gate.
 - Use manual build mode so CodeQL observes the actual Gradle compilation. The repository ZIP itself is not the scan target.
 - The latest published CodeQL support note found during rollout lists Kotlin 2.4.20 support; the NOUS workflow's Compose plugin compatibility patch is 2.4.21, so the first run must confirm actual extractor compatibility before this becomes a required gate.
 - Review workflow permissions, avoid exposing secrets to untrusted pull-request code, and pin third-party actions to immutable SHAs where practical.
 
 ### Layer 4 — Dependency and supply-chain checks
 
-- **Dependabot:** weekly GitHub Actions update PRs are now enabled through `.github/dependabot.yml`. Gradle dependency alerts/update PRs remain deferred because the Gradle manifests are inside the source ZIP and are not visible as normal tracked manifests.
+- **Dependabot:** weekly GitHub Actions update PRs are now enabled through `.github/dependabot.yml`. Gradle dependency alerts/update PRs remain deferred because the Gradle manifests are inside the source ZIP and are not visible as normal tracked manifests. Dependabot PRs need a separate secretless validation workflow before automatic merge decisions are considered.
 - **OSV-Scanner or equivalent free scanner:** evaluate Gradle dependency lockfiles/SBOMs and report known vulnerable versions.
 - Generate an SBOM for release candidates; record dependency versions and license metadata.
 - Review transitive dependencies before adding libraries. Prefer platform APIs and existing project utilities when they meet the need.
