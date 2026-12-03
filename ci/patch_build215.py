@@ -14,8 +14,9 @@ source_test = Path("ci/build215/OpenRouterChatToolLoopCoordinatorTest.kt")
 target_coordinator = app / "src/main/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinator.kt"
 target_test = app / "src/test/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinatorTest.kt"
 gradle = app / "build.gradle.kts"
+settings = root / "settings.gradle.kts"
 
-for path in (main, source_coordinator, source_test, gradle):
+for path in (main, source_coordinator, source_test, gradle, settings):
     if not path.is_file():
         raise SystemExit(f"Required Build215 input is missing: {path}")
 
@@ -906,6 +907,24 @@ elif old_cancel in s:
 else:
     raise SystemExit("MainActivity cancellation cleanup anchor is missing")
 main.write_text(s, encoding="utf-8")
+
+# Prefer the public Google Cloud Storage mirror of Maven Central, retaining
+# Maven Central as fallback to reduce transient HTTP 429 build failures.
+settings_text = settings.read_text(encoding="utf-8")
+mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
+plugin_old = "google(); mavenCentral(); gradlePluginPortal()"
+plugin_new = f"google(); {mirror}; mavenCentral(); gradlePluginPortal()"
+dependency_old = "repositories { google(); mavenCentral() }"
+dependency_new = f"repositories {{ google(); {mirror}; mavenCentral() }}"
+if plugin_old in settings_text:
+    settings_text = settings_text.replace(plugin_old, plugin_new, 1)
+elif plugin_new not in settings_text:
+    raise SystemExit("Build215 plugin repository mirror anchor is missing")
+if dependency_old in settings_text:
+    settings_text = settings_text.replace(dependency_old, dependency_new, 1)
+elif dependency_new not in settings_text:
+    raise SystemExit("Build215 dependency repository mirror anchor is missing")
+settings.write_text(settings_text, encoding="utf-8")
 
 s = gradle.read_text(encoding="utf-8")
 s = s.replace('versionName = "1.10.168"', 'versionName = "1.10.169"', 1)
