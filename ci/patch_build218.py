@@ -29,8 +29,14 @@ def write(root: Path, relative: str, content: str) -> None:
 def patch(root: Path) -> None:
     gradle_path = "app/build.gradle.kts"
     gradle = read(root, gradle_path)
-    gradle = replace_once(gradle, 'versionCode = 217', 'versionCode = 218', "versionCode 217→218")
-    gradle = replace_once(gradle, 'versionName = "1.10.171"', 'versionName = "1.10.172"', "versionName 1.10.171→1.10.172")
+    if 'versionCode = 217' in gradle:
+        gradle = replace_once(gradle, 'versionCode = 217', 'versionCode = 218', "versionCode 217→218")
+    elif 'versionCode = 218' not in gradle:
+        raise SystemExit("Build218 expected versionCode 217 or 218.")
+    if 'versionName = "1.10.171"' in gradle:
+        gradle = replace_once(gradle, 'versionName = "1.10.171"', 'versionName = "1.10.172"', "versionName 1.10.171→1.10.172")
+    elif 'versionName = "1.10.172"' not in gradle:
+        raise SystemExit("Build218 expected versionName 1.10.171 or 1.10.172.")
     write(root, gradle_path, gradle)
 
     tool_path = "app/src/main/java/com/aetherai/app/data/OpenRouterToolCalling.kt"
@@ -175,8 +181,8 @@ def patch(root: Path) -> None:
         }
     }
 }
-    
-    
+
+
 object OpenRouterToolTranscript'''
     tool = replace_regex_once(
         tool,
@@ -188,10 +194,11 @@ object OpenRouterToolTranscript'''
 
     provider_path = "app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt"
     provider = read(root, provider_path)
-    provider = replace_once(
-        provider,
-        '                    val obj = runCatching { JSONObject(dataStr) }.getOrNull() ?: continue',
-        '''                    val parsedObject = runCatching { JSONObject(dataStr) }.getOrNull()
+    if "val parsedObject = runCatching { JSONObject(dataStr) }.getOrNull()" not in provider:
+        provider = replace_once(
+            provider,
+            '                    val obj = runCatching { JSONObject(dataStr) }.getOrNull() ?: continue',
+            '''                    val parsedObject = runCatching { JSONObject(dataStr) }.getOrNull()
                     if (parsedObject == null) {
                         if (id == "openrouter" && options.toolDefinitions.isNotEmpty()) {
                             throw IllegalArgumentException("OpenRouter streamed malformed JSON during a tool-enabled response.")
@@ -199,22 +206,24 @@ object OpenRouterToolTranscript'''
                         continue
                     }
                     val obj = parsedObject''',
-        "strict malformed SSE event handling"
-    )
-    provider = replace_once(
-        provider,
-        '                    toolCallAccumulator.add(deltaObject.optJSONArray("tool_calls"))',
-        '''                    if (id == "openrouter" && deltaObject.has("tool_calls") &&
+            "strict malformed SSE event handling"
+        )
+    if "OpenRouter tool_calls delta was not an array." not in provider:
+        provider = replace_once(
+            provider,
+            '                    toolCallAccumulator.add(deltaObject.optJSONArray("tool_calls"))',
+            '''                    if (id == "openrouter" && deltaObject.has("tool_calls") &&
                         !deltaObject.isNull("tool_calls") && deltaObject.optJSONArray("tool_calls") == null) {
                         throw IllegalArgumentException("OpenRouter tool_calls delta was not an array.")
                     }
                     toolCallAccumulator.add(deltaObject.optJSONArray("tool_calls"))''',
-        "strict streamed tool_calls field type"
-    )
-    provider = replace_once(
-        provider,
-        '        } catch (e: ProviderException) { throw e }\n        catch (e: IOException) {',
-        '''        } catch (e: ProviderException) { throw e }
+            "strict streamed tool_calls field type"
+        )
+    if "catch (e: IllegalArgumentException)" not in provider:
+        provider = replace_once(
+            provider,
+            '        } catch (e: ProviderException) { throw e }\n        catch (e: IOException) {',
+            '''        } catch (e: ProviderException) { throw e }
         catch (e: IllegalArgumentException) {
             throw ProviderException(
                 providerId = id,
@@ -225,18 +234,19 @@ object OpenRouterToolTranscript'''
             )
         }
         catch (e: IOException) {''',
-        "safe provider error conversion for malformed tool calls"
-    )
+            "safe provider error conversion for malformed tool calls"
+        )
     write(root, provider_path, provider)
 
     coordinator_path = "app/src/main/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinator.kt"
     coordinator = read(root, coordinator_path)
-    coordinator = replace_once(
-        coordinator,
-        '                    it.argumentsJson.length > OpenRouterToolCalling.MAX_ARGUMENTS_CHARS }) {',
-        '                    it.argumentsJson.length > OpenRouterToolCalling.MAX_ARGUMENTS_CHARS ||\n                    !runCatching { JSONObject(it.argumentsJson) }.isSuccess }) {',
-        "coordinator JSON-object argument validation"
-    )
+    if "!runCatching { JSONObject(it.argumentsJson) }.isSuccess" not in coordinator:
+        coordinator = replace_once(
+            coordinator,
+            '                    it.argumentsJson.length > OpenRouterToolCalling.MAX_ARGUMENTS_CHARS }) {',
+            '                    it.argumentsJson.length > OpenRouterToolCalling.MAX_ARGUMENTS_CHARS ||\n                    !runCatching { JSONObject(it.argumentsJson) }.isSuccess }) {',
+            "coordinator JSON-object argument validation"
+        )
     write(root, coordinator_path, coordinator)
 
     tool_test_path = "app/src/test/java/com/aetherai/app/OpenRouterToolCallingTest.kt"
