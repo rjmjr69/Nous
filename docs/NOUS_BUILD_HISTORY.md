@@ -101,6 +101,6 @@
 ## Build212 — encrypted credential round-trip and linked-account durability (CI in progress)
 
 - **Branch:** `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212.
-- **Workflow:** [Run #449](https://github.com/rjmjr69/Nous/actions/runs/47010641726).
+- **Workflow:** [Run #451](https://github.com/rjmjr69/Nous/actions/runs/47011134722).
 - **Scope:** synchronous encrypted linked-account persistence/read-back; independent linked-account verification after restore; Robolectric-backed encrypted backup credential round-trip and wrong-passphrase tests using synthetic credentials only.
 - **Status:** workflow has applied the Build212 patch and is running Gradle build/unit tests. No Build212 APK is claimed until run #449 completes successfully and its artifact is verified.
