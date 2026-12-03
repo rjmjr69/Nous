@@ -89,3 +89,12 @@
 - **Build211 verification:** NOUS 1.10.165 / versionCode 211; GitHub Actions run #448 succeeded with 45 suites / 185 tests and zero failures/errors/skips. APK SHA-256 `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`; artifact 15673432828.
 - **Build212 implementation:** add synchronous encrypted linked-account credential persistence and decrypt/read-back verification; independently verify linked-account IDs after restore; add encrypted System Backup credential round-trip and incorrect-passphrase regression tests using dummy credentials.
 - **Branch:** `feature/build212-credential-restore-roundtrip`; CI run #451 is in progress. Device acceptance remains pending; CI success alone is not proof of phone-side API key restore.
+
+### 2026-12-03 — Build212 encrypted credential restore hardening verified
+
+- **Version:** NOUS 1.10.166 / versionCode 212.
+- **Workflow:** [GitHub Actions run #451](https://github.com/rjmjr69/Nous/actions/runs/47011134722) — SUCCESS.
+- **Tests:** 46 suites / 187 tests; zero failures, errors or skipped. New encrypted backup credential round-trip and wrong-passphrase tests passed.
+- **Implementation:** synchronous encrypted linked-account writes, immediate decrypt/read-back comparison, independent post-restore linked-account ID verification, and JVM-only encrypted backup tests using synthetic credentials.
+- **APK:** 45,979,722 bytes; SHA-256 `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`; artifact 15674259019.
+- **Status:** CI/APK verified; owner phone restore acceptance remains pending.
