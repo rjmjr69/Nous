@@ -31,6 +31,7 @@ compatible_provider = app / "src/main/java/com/aetherai/app/data/OpenAiCompatibl
 transcript_test = app / "src/test/java/com/aetherai/app/data/OpenRouterToolTranscriptTest.kt"
 calling_test = app / "src/test/java/com/aetherai/app/OpenRouterToolCallingTest.kt"
 gradle = app / "build.gradle.kts"
+settings = root / "settings.gradle.kts"
 required = [main, coordinator, test, builder, runtime, builder_test, canvas, social, canvas_test, social_test, backup_rules, data_extraction_rules, ai_provider, chat_message, tool_calling, compatible_provider, transcript_test, calling_test, gradle]
 missing = [str(path) for path in required if not path.is_file()]
 if missing:
@@ -40,7 +41,7 @@ if missing:
 def snapshot() -> dict[str, str]:
     paths = sorted((app / "src/main/java").rglob("*.kt"))
     paths += sorted((app / "src/test/java").rglob("*.kt"))
-    paths.extend([backup_rules, data_extraction_rules, gradle])
+    paths.extend([backup_rules, data_extraction_rules, gradle, settings])
     return {
         str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in paths
@@ -57,6 +58,7 @@ if before != after:
     raise SystemExit("Build215 patcher is not idempotent: " + ", ".join(changed))
 
 main_text = main.read_text(encoding="utf-8")
+settings_text = settings.read_text(encoding="utf-8")
 coordinator_text = coordinator.read_text(encoding="utf-8")
 test_text = test.read_text(encoding="utf-8")
 builder_text = builder.read_text(encoding="utf-8")
@@ -141,6 +143,8 @@ if "SocialHubHelper.configureSecureSocialWebView(webView, socialBrowserUrl)" not
     raise SystemExit("MainActivity social login must use the HTTPS-restricted WebView helper.")
 if "CodeCanvasExporter.configurePreviewWebView(this)" not in main_text:
     raise SystemExit("MainActivity Canvas must use the offline WebView helper.")
+if settings_text.count("maven-central.storage-download.googleapis.com/maven2/") != 2:
+    raise SystemExit("Maven Central mirror must be configured for plugins and dependencies exactly once.")
 if "reasoningDetailsJson = event.reasoningDetailsJson" not in main_text:
     raise SystemExit("MainActivity must persist OpenRouter reasoning metadata in the transcript.")
 if compatible_provider_text.count('else if (!item.fromUser && id == "openrouter")') != 1:
