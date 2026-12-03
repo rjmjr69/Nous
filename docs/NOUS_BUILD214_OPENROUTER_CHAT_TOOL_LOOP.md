@@ -88,3 +88,27 @@ Build214 implementation has started on `feature/build214-openrouter-chat-tool-lo
 ## First compile feedback — 2026-12-03
 
 Run #458 reached Kotlin compilation and correctly stopped on missing imports for the newly added `OpenRouterToolTranscript`, `ProviderToolCall`, `OpenRouterToolCalling` and `JSONObject` symbols in MainActivity/runtime. No APK from #458 is valid for installation. The patcher has since been corrected to add these imports, cap provider-parsed tool calls at four, deduplicate tool-call IDs per turn, apply a single aggregate output budget across rounds, and keep any transcript containing tool messages on OpenRouter-compatible routes only. The latest queued validation is run #462: https://github.com/rjmjr69/Nous/actions/runs/47015760111.
+
+
+## CI, tests, APK and signing verified — 2026-12-03
+
+- **Status:** SUCCESS, GitHub Actions [run #463](https://github.com/rjmjr69/Nous/actions/runs/47036046238).
+- **Source commit:** `34b4a467557d01cfbbf7899687f0d537fc0ab2a6`.
+- **Version:** NOUS 1.10.168 / versionCode 214.
+- **Tests:** 48 suites / 194 tests; zero failures, errors or skips. JUnit XML was independently counted from the diagnostics artifact.
+- **APK:** 45,996,106 bytes; SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
+- **Artifacts:** APK `15685443730`; patched source `15686094455`; diagnostics `15685289122`.
+- **Signer:** APK v2 certificate SHA-256 `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`; SHA-1 `CF28333AF482908E5161C6B93B19D9A9079B2BC8`. Both match Build205–213.
+- **Compile correction:** run #462 exposed double-escaped newline sequences in two Python patcher import-insertion strings. The patcher was fixed in commit `34b4a467557d01cfbbf7899687f0d537fc0ab2a6`; run #463 passed.
+
+### Remaining device acceptance
+
+Build214 is CI-verified, but the owner must still install it on a physical Android device and verify:
+1. A model whose current OpenRouter catalog metadata advertises client-side tool support can perform a public web search and safe source preview.
+2. NOUS displays visible search/preview progress and the final provider/model attribution.
+3. A guest session cannot advertise or execute owner tools.
+4. Cancelling a request stops the tool loop.
+5. A model without tool support still uses ordinary provider routing.
+6. Free-only and paid-provider authorization settings remain unchanged.
+
+No consequential write-capable tools are included in Build214. The debug APK is not a production-signed release.
