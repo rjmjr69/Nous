@@ -29,7 +29,9 @@ target_test.write_text(source_test.read_text())
 builder = app / "src/main/java/com/aetherai/app/agent/AgentToolSchemaBuilder.kt"
 runtime = app / "src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt"
 builder_test = app / "src/test/java/com/aetherai/app/agent/AgentToolSchemaBuilderTest.kt"
-for path in (builder, runtime, builder_test):
+backup_rules = app / "src/main/res/xml/backup_rules.xml"
+data_extraction_rules = app / "src/main/res/xml/data_extraction_rules.xml"
+for path in (builder, runtime, builder_test, backup_rules, data_extraction_rules):
     if not path.is_file():
         raise SystemExit(f"Required Build215 tool-schema source is missing: {path}")
 
@@ -98,6 +100,17 @@ if "chatAdvertisementIncludesOnlyExecutableReadOnlyTools" not in s:
         raise SystemExit("Tool schema test insertion point is missing")
     s = s.replace(marker, new_test + marker, 1)
     builder_test.write_text(s)
+
+# The backup allowlists include only the app settings file and explicit app
+# directories. The Tink keyset is therefore already excluded; remove redundant
+# exclusions that Android Lint correctly reports as outside included paths.
+for rules_path in (backup_rules, data_extraction_rules):
+    rules_text = rules_path.read_text()
+    rules_text = rules_text.replace(
+        '    <exclude domain="sharedpref" path="aether_tink_keyset_prefs.xml" />\\n',
+        ''
+    )
+    rules_path.write_text(rules_text)
 
 s = main.read_text()
 import_line = "import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator"
