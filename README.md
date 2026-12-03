@@ -1,15 +1,13 @@
 
 
-## Current development status
+## Current development status — 2026-12-03
 
-- Latest verified CI APK: Build207 (1.10.161); Build208 (1.10.162) is staged and awaits CI verification. see [Build History](docs/NOUS_BUILD_HISTORY.md) for exact test counts, hashes, artifacts and device-test caveats.
-- Active feature branch: `feature/build207-research-workspace` (Research & Engineering Workspace).
-- The Android project source is currently assembled from the versioned source ZIP by the CI patch pipeline. Build-specific patch scripts and regression tests live under `ci/`.
-- Project continuity and decision records are indexed in [docs/NOUS_START_HERE.md](docs/NOUS_START_HERE.md). The conversation archive is a consolidated knowledge digest, not a verbatim transcript export.
-
-
-Build207 first CI attempt compiled and produced an APK, but its test gate exposed a Robolectric SDK ceiling mismatch (Robolectric 4.14.1 max API 35 vs app target SDK 37). The persistence test has been corrected to use an in-memory SharedPreferences fake. See [Build History](docs/NOUS_BUILD_HISTORY.md) and [Master Handoff](docs/NOUS_MASTER_HANDOFF.md). Do not treat the first Build207 APK as a verified build.
-
+- **Latest verified APK:** NOUS 1.10.168 / Build214, CI run #463; 48 suites / 194 tests, zero failures/errors/skips. Debug APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Phone acceptance remains pending.
+- **Build215:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#531](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is in progress.
+- **Build216:** branch `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. CI run [#535](https://github.com/rjmjr69/Nous/actions/runs/47086102573) is queued. It hardens Free Only account-billing classification and pins DNS-validated source previews to the actual connection.
+- **CodeRabbit:** completed PR #5 review covered 11 changed workflow/patcher/docs files, not the extracted Kotlin source. PR #4's review attempt failed after the docs-only PR closed. GitHub App permissions are not confirmed read-only; no Autofix or Contents write is authorized.
+- The Android source is assembled from a versioned ZIP by the CI patch pipeline. Build-specific patch scripts and regression tests live under `ci/`.
+- Project continuity and decisions are indexed in [docs/NOUS_START_HERE.md](docs/NOUS_START_HERE.md), [Master Handoff](docs/NOUS_MASTER_HANDOFF.md), and [Build History](docs/NOUS_BUILD_HISTORY.md).
 
 ## Latest verified Build207 result
 
