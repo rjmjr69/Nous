@@ -161,3 +161,9 @@ After credential restore is confirmed on-device, return to the planned OpenRoute
 **Remaining owner acceptance:** install Build212 and test restoring a copy of a backup containing API keys and linked accounts. Keep the original backup and credentials untouched. Do not claim the phone-side issue is fixed until that test succeeds.
 
 **Next engineering milestone:** Build213 owner-session binding and trusted read-only tool runtime foundations, followed by a bounded OpenRouter transcript/tool loop. The source audit is in NOUS_OPENROUTER_RUNTIME_WIRING_AUDIT.md. Consequential actions remain approval-gated; guest sessions cannot invoke tools; paid routes remain owner-authorized only.
+
+## 2026-12-03 — Build213 trusted tool runtime foundations in progress
+
+Build213 target NOUS 1.10.167 / code 213 adds opaque owner-session IDs, strict JSON schema generation from app-owned AgentToolSpec, and an app-owned NousAgentToolRuntime composition root. It registers only bounded read-only public search and safe source preview handlers, with guest-session and owner-session checks. CI run #455 is in progress.
+
+This is not yet the completed OpenRouter chat tool loop: MainActivity does not yet pass tool definitions or consume returned tool calls. Build214 is planned to add transcript roles, bounded execution rounds, structured tool results, progress/cancellation and provider metadata gating. Consequential writes remain unavailable until a separate exact-action approval UI exists.
