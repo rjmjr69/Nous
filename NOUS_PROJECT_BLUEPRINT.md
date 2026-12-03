@@ -57,3 +57,10 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 - Adds owner-session UUID binding, strict app-owned tool JSON schemas, runtime composition and two fixed read-only tools (web search and safe source preview).
 - Does not yet execute model-returned tool calls from chat. Build214 is the bounded OpenRouter transcript/result loop milestone.
 - Latest verified APK remains Build212 / 1.10.166. Build212 device restore acceptance remains pending.
+
+## Latest verified build — Build213
+
+- NOUS 1.10.167 / Build213 / versionCode 213 passed run #457: 47 suites / 190 tests, zero failures/errors/skips.
+- APK SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact 15675078572.
+- Build213 adds opaque owner-session binding, strict tool schemas and an app-owned runtime with two read-only research tools. Chat execution is not yet connected.
+- Build214 design: `docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md`.
