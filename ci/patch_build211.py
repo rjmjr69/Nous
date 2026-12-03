@@ -127,4 +127,31 @@ class ProviderKeyRestoreVerificationTest {
     }
 }
 """)
+# Build number/version are advanced only once, after all source edits have been applied.
+gradle_file = root / "app/build.gradle.kts"
+g = gradle_file.read_text()
+import re
+code = re.search(r'(?m)^(\\s*versionCode\\s*=\\s*)(\\d+)(\\s*)
+, g)
+name = re.search(r'(?m)^(\\s*versionName\\s*=\\s*")([^"]+)(".*)
+, g)
+if not code or not name:
+    raise SystemExit("Could not safely locate NOUS version declarations.")
+current = int(code.group(2))
+if current == 210:
+    g = g[:code.start()] + code.group(1) + "211" + code.group(3) + g[code.end():]
+    name = re.search(r'(?m)^(\\s*versionName\\s*=\\s*")([^"]+)(".*)
+, g)
+    parts = name.group(2).split(".")
+    if len(parts) >= 3 and parts[-1].isdigit():
+        parts[-1] = str(int(parts[-1]) + 1)
+        updated_version = ".".join(parts)
+    else:
+        updated_version = name.group(2) + ".1"
+    g = g[:name.start()] + name.group(1) + updated_version + name.group(3) + g[name.end():]
+    gradle_file.write_text(g)
+elif current != 211:
+    raise SystemExit(f"Unexpected NOUS versionCode {current}; expected 210 or 211.")
+print("Build211 version metadata verified.")
+
 print("Build211 provider-key persistence and restore read-back verification patch applied.")
