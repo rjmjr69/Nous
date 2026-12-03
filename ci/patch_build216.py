@@ -15,9 +15,11 @@ security = app / "src/main/java/com/aetherai/app/data/NousSecurityHardening.kt"
 research = app / "src/main/java/com/aetherai/app/agent/ResearchSourceIntelligence.kt"
 security_test = app / "src/test/java/com/aetherai/app/NousSecurityHardeningTest.kt"
 research_test = app / "src/test/java/com/aetherai/app/agent/ResearchSourceIntelligenceTest.kt"
+build176_test = app / "src/test/java/com/aetherai/app/Build176HardeningTest.kt"
+router_test = app / "src/test/java/com/aetherai/app/RouterAndExportTest.kt"
 gradle = app / "build.gradle.kts"
 
-required = [main, security, research, security_test, research_test, gradle]
+required = [main, security, research, security_test, research_test, build176_test, router_test, gradle]
 missing = [str(p) for p in required if not p.is_file()]
 if missing:
     raise SystemExit("Build216 expected files are missing:\n" + "\n".join(missing))
@@ -188,6 +190,25 @@ if old_expectation in test_text:
 elif new_expectation not in test_text:
     raise SystemExit("Build216 could not find the old Gemini billing-tier test expectation.")
 security_test.write_text(test_text, encoding="utf-8")
+
+# Free Only deliberately blocks providers whose exact API-key billing tier is unknown.
+build176_text = build176_test.read_text(encoding="utf-8")
+old_pollinations_expectation = 'assertTrue(ProviderCatalog.isModelFreeTier("pollinations", "openai"))'
+new_pollinations_expectation = 'assertFalse(ProviderCatalog.isModelFreeTier("pollinations", "openai"))'
+if old_pollinations_expectation in build176_text:
+    build176_text = build176_text.replace(old_pollinations_expectation, new_pollinations_expectation, 1)
+elif new_pollinations_expectation not in build176_text:
+    raise SystemExit("Build216 could not find the Pollinations Free Only test expectation.")
+build176_test.write_text(build176_text, encoding="utf-8")
+
+router_text = router_test.read_text(encoding="utf-8")
+old_gemini_expectation = 'assertTrue(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash"))'
+new_gemini_expectation = 'assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash"))'
+if old_gemini_expectation in router_text:
+    router_text = router_text.replace(old_gemini_expectation, new_gemini_expectation, 1)
+elif new_gemini_expectation not in router_text:
+    raise SystemExit("Build216 could not find the Gemini Free Only catalog test expectation.")
+router_test.write_text(router_text, encoding="utf-8")
 
 research_test_text = research_test.read_text(encoding="utf-8")
 if "pinnedDnsReturnsOnlyPreviouslyValidatedAddresses" not in research_test_text:
