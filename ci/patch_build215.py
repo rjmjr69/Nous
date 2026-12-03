@@ -21,8 +21,8 @@ for path in (main, source_coordinator, source_test, gradle):
 
 target_coordinator.parent.mkdir(parents=True, exist_ok=True)
 target_test.parent.mkdir(parents=True, exist_ok=True)
-target_coordinator.write_text(source_coordinator.read_text())
-target_test.write_text(source_test.read_text())
+target_coordinator.write_text(source_coordinator.read_text(encoding="utf-8"))
+target_test.write_text(source_test.read_text(encoding="utf-8"))
 
 # Chat-driven tool advertisement is deliberately narrower than the general
 # registry: only executable READ_ONLY tools may be offered to a model.
@@ -45,7 +45,7 @@ for path in (builder, runtime, builder_test, backup_rules, data_extraction_rules
     if not path.is_file():
         raise SystemExit(f"Required Build215 tool-schema source is missing: {path}")
 
-s = builder.read_text()
+s = builder.read_text(encoding="utf-8")
 if "fun executableReadOnlyDefinitions" not in s:
     method = '''
     /** Chat only advertises executable read-only handlers; approval-gated actions use a separate owner UI. */
@@ -58,17 +58,17 @@ if "fun executableReadOnlyDefinitions" not in s:
     if marker not in s:
         raise SystemExit("Tool schema builder insertion point is missing")
     s = s.replace(marker, method + "\n" + marker, 1)
-    builder.write_text(s)
+    builder.write_text(s, encoding="utf-8")
 
-s = runtime.read_text()
+s = runtime.read_text(encoding="utf-8")
 if "AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry)" not in s:
     old_definitions = "AgentToolSchemaBuilder.executableDefinitions(registry)"
     if old_definitions not in s:
         raise SystemExit("Runtime tool-definition call site is missing")
     s = s.replace(old_definitions, "AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry)", 1)
-    runtime.write_text(s)
+    runtime.write_text(s, encoding="utf-8")
 
-s = builder_test.read_text()
+s = builder_test.read_text(encoding="utf-8")
 if "chatAdvertisementIncludesOnlyExecutableReadOnlyTools" not in s:
     new_test = '''
     @Test
@@ -109,22 +109,22 @@ if "chatAdvertisementIncludesOnlyExecutableReadOnlyTools" not in s:
     if marker not in s:
         raise SystemExit("Tool schema test insertion point is missing")
     s = s.replace(marker, new_test + marker, 1)
-    builder_test.write_text(s)
+    builder_test.write_text(s, encoding="utf-8")
 
 # The backup allowlists include only the app settings file and explicit app
 # directories. The Tink keyset is therefore already excluded; remove redundant
 # exclusions that Android Lint correctly reports as outside included paths.
 for rules_path in (backup_rules, data_extraction_rules):
-    rules_text = rules_path.read_text()
+    rules_text = rules_path.read_text(encoding="utf-8")
     rules_text = rules_text.replace(
         '    <exclude domain="sharedpref" path="aether_tink_keyset_prefs.xml" />\n',
         ''
     )
-    rules_path.write_text(rules_text)
+    rules_path.write_text(rules_text, encoding="utf-8")
 
 # The Canvas intentionally executes local snippets, but it must not have
 # network, file, content-provider or external-navigation access.
-s = canvas.read_text()
+s = canvas.read_text(encoding="utf-8")
 if "fun configurePreviewWebView" not in s:
     if "import android.annotation.SuppressLint" not in s:
         s = s.replace("import android.content.Context", "import android.annotation.SuppressLint\nimport android.content.Context", 1)
@@ -198,12 +198,12 @@ $trimmed
 
 '''
     s = s[:start] + method + s[end:]
-    canvas.write_text(s)
+    canvas.write_text(s, encoding="utf-8")
 
 # The social login WebView requires JavaScript, but only HTTPS navigation to
 # known social/auth hosts is allowed; local file/content access and mixed
 # content remain disabled, with Safe Browsing enabled.
-s = social.read_text()
+s = social.read_text(encoding="utf-8")
 if "fun configureSecureSocialWebView" not in s:
     if "import android.annotation.SuppressLint" not in s:
         s = s.replace("import android.content.Context", "import android.annotation.SuppressLint\nimport android.content.Context", 1)
@@ -262,10 +262,10 @@ if "fun configureSecureSocialWebView" not in s:
     if marker not in s:
         raise SystemExit("SocialHubHelper insertion point is missing")
     s = s.replace(marker, method + marker, 1)
-    social.write_text(s)
+    social.write_text(s, encoding="utf-8")
 
 # Replace direct JavaScript-enabled WebView construction with the hardened helpers.
-s = main.read_text()
+s = main.read_text(encoding="utf-8")
 old_social = '''                                    WebView(ctx).apply {
                                         CookieManager.getInstance().setAcceptCookie(true)
                                         CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
@@ -313,7 +313,7 @@ if old_canvas in s:
 elif "CodeCanvasExporter.configurePreviewWebView(this)" not in s:
     raise SystemExit("Canvas WebView construction anchor is missing")
 
-canvas_test_text = canvas_test.read_text()
+canvas_test_text = canvas_test.read_text(encoding="utf-8")
 if "canvasDocumentsBlockExternalResources" not in canvas_test_text:
     canvas_test_text = canvas_test_text.replace(
         '        val fullDoc = "<!DOCTYPE html><html><body>Ready</body></html>"\n        assertEquals(fullDoc, CodeCanvasExporter.wrapAsHtmlDocument("html", fullDoc))',
@@ -337,9 +337,9 @@ if "canvasDocumentsBlockExternalResources" not in canvas_test_text:
 
 '''
     canvas_test_text = canvas_test_text.rsplit("\n}", 1)[0] + "\n" + new_canvas_test + "}\n"
-    canvas_test.write_text(canvas_test_text)
+    canvas_test.write_text(canvas_test_text, encoding="utf-8")
 
-social_test_text = social_test.read_text()
+social_test_text = social_test.read_text(encoding="utf-8")
 if "import org.junit.Assert.assertFalse" not in social_test_text:
     social_test_text = social_test_text.replace(
         "import org.junit.Assert.assertEquals",
@@ -360,12 +360,12 @@ if "socialBrowserNavigationRequiresHttpsAndKnownHosts" not in social_test_text:
 
 '''
     social_test_text = social_test_text.rsplit("\n}", 1)[0] + "\n" + new_social_test + "}\n"
-    social_test.write_text(social_test_text)
+    social_test.write_text(social_test_text, encoding="utf-8")
 
 # Preserve OpenRouter reasoning context across tool calls. OpenRouter requires the
 # complete ordered reasoning_details sequence to be returned with the assistant
 # tool-call message; encrypted/signed blocks must never be silently dropped.
-s = ai_provider.read_text()
+s = ai_provider.read_text(encoding="utf-8")
 if "val toolChoice: String? = null" not in s:
     s = s.replace(
         "val toolDefinitions: List<ProviderToolDefinition> = emptyList()",
@@ -393,18 +393,18 @@ if "reasoningDetailsComplete: Boolean = true" not in s:
         1
     )
     s = s[:route_start] + route_tail
-ai_provider.write_text(s)
+ai_provider.write_text(s, encoding="utf-8")
 
-s = chat_message.read_text()
+s = chat_message.read_text(encoding="utf-8")
 if "val reasoningDetailsJson: String? = null" not in s:
     s = s.replace(
         '    val toolName: String = ""\n)',
         '    val toolName: String = "",\n    val reasoningText: String? = null,\n    val reasoningDetailsJson: String? = null,\n    val reasoningDetailsComplete: Boolean = true\n)',
         1
     )
-chat_message.write_text(s)
+chat_message.write_text(s, encoding="utf-8")
 
-s = tool_calling.read_text()
+s = tool_calling.read_text(encoding="utf-8")
 if "MAX_REASONING_DETAILS_CHARS" not in s:
     s = s.replace(
         "    const val MAX_ARGUMENTS_CHARS = 16_384",
@@ -551,9 +551,9 @@ if old_assistant in s:
     s = s.replace(old_assistant, new_assistant, 1)
 elif "fun addReasoningFields(" not in s:
     raise SystemExit("Assistant transcript serializer anchor is missing")
-tool_calling.write_text(s)
+tool_calling.write_text(s, encoding="utf-8")
 
-s = compatible_provider.read_text()
+s = compatible_provider.read_text(encoding="utf-8")
 old_tool_config = '''        if (id == "openrouter" && options.toolDefinitions.isNotEmpty()) {
             payload.put("tools", OpenRouterToolCalling.buildFunctionTools(options.toolDefinitions))
                 .put("tool_choice", "auto")
@@ -664,10 +664,10 @@ s = s.replace(
     "                            toolCalls = latestToolCalls,\n                            reasoningText = latestReasoningText,\n                            reasoningDetailsJson = latestReasoningDetailsJson,\n                            reasoningDetailsComplete = reasoningDetailsComplete\n",
     1
 )
-compatible_provider.write_text(s)
+compatible_provider.write_text(s, encoding="utf-8")
 
 # Add focused regression coverage for signed/encrypted reasoning and tool_choice=none.
-s = transcript_test.read_text()
+s = transcript_test.read_text(encoding="utf-8")
 if "assistantToolCallMessagePreservesReasoningBlocks" not in s:
     test = '''
     @Test fun assistantToolCallMessagePreservesReasoningBlocks() {
@@ -682,9 +682,9 @@ if "assistantToolCallMessagePreservesReasoningBlocks" not in s:
 
 '''
     s = s.rsplit("\\n}", 1)[0] + "\\n" + test + "}\\n"
-    transcript_test.write_text(s)
+    transcript_test.write_text(s, encoding="utf-8")
 
-s = calling_test.read_text()
+s = calling_test.read_text(encoding="utf-8")
 if "reasoningDetailsAccumulatorMergesFragmentsInOrder" not in s:
     test = '''
     @Test fun reasoningDetailsAccumulatorMergesFragmentsInOrder() {
@@ -730,9 +730,9 @@ if "reasoningDetailsAccumulatorMergesFragmentsInOrder" not in s:
 
 '''
     s = s.rsplit("\\n}", 1)[0] + "\\n" + test + "}\\n"
-    calling_test.write_text(s)
+    calling_test.write_text(s, encoding="utf-8")
 
-s = main.read_text()
+s = main.read_text(encoding="utf-8")
 import_line = "import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator"
 if import_line not in s:
     anchor = "import com.aetherai.app.data.OpenRouterToolTranscript"
@@ -840,13 +840,13 @@ elif old_cancel in s:
     s = s.replace(old_cancel, new_cancel, 1)
 else:
     raise SystemExit("MainActivity cancellation cleanup anchor is missing")
-main.write_text(s)
+main.write_text(s, encoding="utf-8")
 
-s = gradle.read_text()
+s = gradle.read_text(encoding="utf-8")
 s = s.replace('versionName = "1.10.168"', 'versionName = "1.10.169"', 1)
 s = s.replace("versionCode = 214", "versionCode = 215", 1)
 if 'versionName = "1.10.169"' not in s or "versionCode = 215" not in s:
     raise SystemExit("Build215 version metadata could not be applied")
-gradle.write_text(s)
+gradle.write_text(s, encoding="utf-8")
 
 print("Applied Build215 testable tool-loop coordinator and end-to-end tests.")
