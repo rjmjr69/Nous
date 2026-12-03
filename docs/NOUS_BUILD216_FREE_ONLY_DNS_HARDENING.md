@@ -13,7 +13,7 @@ The independent source review therefore inspected the extracted Kotlin applicati
 ## Live validation note — 2026-12-03
 
 - Build216's first workflow attempt (#532) applied the Kotlin changes but the second-pass validator found that the billing-classifier insertion was duplicated. The patcher now normalizes duplicates and is intended to be idempotent.
-- The corrected CI attempt is queued as [run #535](https://github.com/rjmjr69/Nous/actions/runs/47086102573). It must pass patch validation, Gradle compilation, all unit tests, CodeQL and advisory Android Lint before the build is considered verified.
+- The corrected CI attempt is queued as [run #540](https://github.com/rjmjr69/Nous/actions/runs/47086102573). It must pass patch validation, Gradle compilation, all unit tests, CodeQL and advisory Android Lint before the build is considered verified.
 - Build214 remains the latest verified APK. No Build216 artifact from failed run #532 is eligible for installation.
 
 ## Build216 changes
