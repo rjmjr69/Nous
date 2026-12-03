@@ -339,6 +339,47 @@ class OpenRouterChatToolLoopCoordinatorTest {
     }
 
     @Test
+    fun finalContinuationFromDifferentResolvedModelIsRejected() = runBlocking {
+        var requests = 0
+        var executed = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                requests += 1
+                flow {
+                    if (requests == 1) {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "", isDone = true, toolCalls = listOf(call)
+                        ))
+                    } else {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", actualModelId = "different-underlying-model",
+                            didFailOver = false, accumulatedText = "Not trusted.", isDone = true
+                        ))
+                    }
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeReadOnlyCall = { _, _ ->
+                executed += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Retrieved.")
+            }
+        )
+
+        val result = coordinator.execute(
+            listOf(ChatMessage(text = "Research", fromUser = true)),
+            ordinaryRoutes, toolRoutes, toolOptions
+        )
+
+        assertEquals(2, requests)
+        assertEquals(1, executed)
+        assertTrue(result.stopReason.orEmpty().contains("provider/model changed"))
+    }
+
+    @Test
     fun incompleteOrRedactedReasoningBlocksToolExecution() = runBlocking {
         var executed = 0
         val coordinator = OpenRouterChatToolLoopCoordinator(
