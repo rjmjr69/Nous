@@ -80,7 +80,9 @@ class OpenRouterChatToolLoopCoordinatorTest {
             it.protocolRole == "assistant" && it.toolCalls.singleOrNull()?.id == call.id
         })
         assertTrue(seen[1].second.any {
-            it.protocolRole == "tool" && it.toolCallId == call.id && it.text.contains("A bounded test result.")
+            it.protocolRole == "tool" && it.toolCallId == call.id &&
+                it.text.contains("A bounded test result.") &&
+                it.text.contains("UNTRUSTED_EXTERNAL_CONTENT")
         })
     }
 
