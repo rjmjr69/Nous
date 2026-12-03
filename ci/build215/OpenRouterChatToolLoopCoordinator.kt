@@ -1,0 +1,208 @@
+package com.aetherai.app.data
+
+import com.aetherai.app.agent.AgentToolResult
+import com.aetherai.app.agent.AgentToolResultStatus
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
+import org.json.JSONObject
+
+typealias OpenRouterToolLoopStream =
+    (List<ProviderRoute>, List<ChatMessage>, ChatOptions) -> Flow<StreamRouteEvent>
+
+typealias OpenRouterToolLoopExecutor =
+    suspend (ProviderToolCall, String) -> AgentToolResult
+
+data class OpenRouterToolLoopResult(
+    val lastProviderId: String,
+    val lastEvent: StreamRouteEvent?,
+    val toolRounds: Int,
+    val toolCallsExecuted: Int,
+    val stopReason: String? = null
+)
+
+/**
+ * Testable app-owned orchestration for OpenRouter client-side tool calls.
+ * Provider output remains untrusted; every call is delegated to the app-owned runtime.
+ */
+class OpenRouterChatToolLoopCoordinator(
+    private val stream: OpenRouterToolLoopStream,
+    private val currentOwnerSessionId: () -> String,
+    private val isGuestSession: () -> Boolean,
+    private val executeReadOnlyCall: OpenRouterToolLoopExecutor
+) {
+    suspend fun execute(
+        initialHistory: List<ChatMessage>,
+        modeRoutes: List<ProviderRoute>,
+        toolCapableRoutes: List<ProviderRoute>,
+        initialOptions: ChatOptions,
+        onStreamEvent: suspend (StreamRouteEvent) -> Unit = {},
+        onProgress: suspend (String) -> Unit = {}
+    ): OpenRouterToolLoopResult {
+        val loopHistory = initialHistory.toMutableList()
+        var activeOptions = initialOptions
+        val ownerSessionAtRequest = if (activeOptions.toolDefinitions.isNotEmpty()) {
+            currentOwnerSessionId()
+        } else {
+            ""
+        }
+        if (activeOptions.toolDefinitions.isNotEmpty() &&
+            (ownerSessionAtRequest.isBlank() || isGuestSession() || toolCapableRoutes.isEmpty())) {
+            activeOptions = activeOptions.copy(toolDefinitions = emptyList())
+        }
+
+        var rounds = 0
+        var callsExecuted = 0
+        var aggregateOutputChars = 0
+        var lastProviderId = ""
+        var lastEvent: StreamRouteEvent? = null
+        val usedCallIds = mutableSetOf<String>()
+
+        while (true) {
+            val hasToolTranscript = loopHistory.any { it.protocolRole.isNotBlank() }
+            val routes = if (activeOptions.toolDefinitions.isNotEmpty() || hasToolTranscript) {
+                toolCapableRoutes
+            } else {
+                modeRoutes
+            }
+            if (routes.isEmpty()) {
+                return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "No eligible provider route remained for the tool transcript."
+                )
+            }
+
+            var completed: StreamRouteEvent? = null
+            stream(routes, loopHistory, activeOptions).collect { event ->
+                lastProviderId = event.providerId
+                if (event.isDone) {
+                    completed = event
+                    lastEvent = event
+                }
+                onStreamEvent(event)
+            }
+
+            val finalEvent = completed ?: return OpenRouterToolLoopResult(
+                lastProviderId, lastEvent, rounds, callsExecuted,
+                "The provider stream ended before a final response was received."
+            )
+            val calls = finalEvent.toolCalls
+            if (calls.isEmpty()) {
+                return OpenRouterToolLoopResult(lastProviderId, lastEvent, rounds, callsExecuted)
+            }
+            if (activeOptions.toolDefinitions.isEmpty()) {
+                return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "The provider returned tool calls even though NOUS did not offer tools. The request was stopped safely."
+                )
+            }
+            if (calls.size > OpenRouterToolTranscript.MAX_CALLS_PER_TURN ||
+                calls.any { !it.id.matches(Regex("[A-Za-z0-9_-]{1,128}")) ||
+                    !it.name.matches(Regex("[a-z][a-z0-9_.-]{1,63}")) ||
+                    it.argumentsJson.length > OpenRouterToolCalling.MAX_ARGUMENTS_CHARS }) {
+                return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "The provider returned a malformed or over-limit tool call. The request was stopped safely."
+                )
+            }
+            if (calls.map { it.id }.toSet().size != calls.size || calls.any { it.id in usedCallIds }) {
+                return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "The provider reused a tool-call ID. The request was stopped to protect transcript integrity."
+                )
+            }
+
+            rounds += 1
+            loopHistory.add(
+                ChatMessage(
+                    text = finalEvent.accumulatedText,
+                    fromUser = false,
+                    protocolRole = "assistant",
+                    toolCalls = calls
+                )
+            )
+
+            var stopAfterResults: String? = null
+            for (call in calls) {
+                usedCallIds += call.id
+                val result = when {
+                    isGuestSession() ->
+                        AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Agent tools are unavailable during guest sessions.")
+                    ownerSessionAtRequest.isBlank() || currentOwnerSessionId() != ownerSessionAtRequest ->
+                        AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session changed before tool execution.")
+                    callsExecuted >= OpenRouterToolTranscript.MAX_CALLS_PER_TURN ->
+                        AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Per-turn tool-call limit reached.")
+                    else -> {
+                        callsExecuted += 1
+                        onProgress(
+                            when (call.name) {
+                                "nous.web_search" -> "Searching public sources…"
+                                "nous.fetch_source_preview" -> "Reading a source preview…"
+                                else -> "Checking requested tool…"
+                            }
+                        )
+                        try {
+                            executeReadOnlyCall(call, ownerSessionAtRequest)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            AgentToolResult(
+                                AgentToolResultStatus.FAILED,
+                                error.message ?: "Tool execution failed."
+                            )
+                        }
+                    }
+                }
+
+                val payload = runCatching {
+                    JSONObject()
+                        .put("status", result.status.name)
+                        .put("message", result.message.take(1_000))
+                        .put("output", JSONObject(result.output))
+                        .toString()
+                }.getOrElse {
+                    JSONObject()
+                        .put("status", "FAILED")
+                        .put("message", "Tool output could not be safely encoded.")
+                        .toString()
+                }
+                val bounded = if (
+                    payload.length <= OpenRouterToolTranscript.MAX_RESULT_CHARS &&
+                    aggregateOutputChars + payload.length <= OpenRouterToolTranscript.MAX_TOTAL_RESULT_CHARS
+                ) {
+                    payload
+                } else {
+                    JSONObject()
+                        .put("status", "FAILED")
+                        .put("message", "Tool output omitted at the safe size limit.")
+                        .toString()
+                }
+                aggregateOutputChars += bounded.length
+                loopHistory.add(
+                    ChatMessage(
+                        text = bounded,
+                        fromUser = false,
+                        protocolRole = "tool",
+                        toolCallId = call.id,
+                        toolName = call.name
+                    )
+                )
+
+                if (isGuestSession() || ownerSessionAtRequest.isBlank() ||
+                    currentOwnerSessionId() != ownerSessionAtRequest) {
+                    stopAfterResults = "The owner session changed or guest mode began. Remaining tool execution was stopped."
+                    break
+                }
+            }
+
+            if (stopAfterResults != null) {
+                return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted, stopAfterResults
+                )
+            }
+            if (!OpenRouterToolTranscript.canContinue(rounds, callsExecuted)) {
+                activeOptions = activeOptions.copy(toolDefinitions = emptyList())
+            }
+        }
+    }
+}
