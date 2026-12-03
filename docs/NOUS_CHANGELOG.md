@@ -1,3 +1,10 @@
+### 2026-12-02 — Build210 phone retest and Build211 correction in progress
+
+- Owner confirmed Build210 upgrades successfully, but API keys still fail to import from System Backup and PIN entry still requires pressing Unlock.
+- Build211 adds synchronous encrypted provider-key persistence, post-save decryption/read-back verification, and restore-path verification before credential success can be reported.
+- Build211 makes the legacy successful PIN-length metadata write synchronous; existing PIN lockout and no-partial-probe rules remain unchanged.
+- Added regression tests for missing/changed/blank provider key entries. Build211 CI run #448 is pending; no APK or test success is claimed until it completes.
+
 
 
 ### 2026-12-02 — Verify Build205 and Build206 CI/APK outputs
