@@ -15,6 +15,18 @@
 - Continue notification-handle cleanup, owner-session checks for background notification processing, encrypted owner memory/conversations, and Android SMS permission release review.
 - Build a layered quality system: source-aware CodeQL, Android Lint, unit tests, patch idempotency, dependency/SBOM checks and independent review.
 
+**Build217 — notification and owner-session privacy hardening (implementation branch active):**
+- Bound notification reply handles, remove them when notifications disappear, expire stale handles and consume each approved handle exactly once.
+- Recheck the active owner session and exact session ID immediately before sending a notification reply; expire pending reply approvals after 24 hours.
+- Skip scheduled heartbeat work before reading trigger rules or notification previews when the owner session is locked or in guest mode.
+- Add unit tests for handle expiry, capacity, removal, one-shot use and the locked-heartbeat policy.
+
+**Build218 — planned owner-data and tool-protocol hardening:**
+- Strictly reject malformed or over-limit OpenRouter tool-call batches rather than silently truncating/merging them.
+- Move all owner memory/conversation loading behind authentication and encrypt owner data at rest with Android Keystore-backed authenticated encryption.
+- Add an owner-visible per-provider billing verification flow bound to a hash of the exact API key, with expiry/reverification. Only an explicitly owner-verified free account may restore Gemini/Groq eligibility under Free Only; Mistral API and other non-zero-priced models remain blocked unless explicitly authorized as paid. Never infer free entitlement from a model name.
+- Complete Google Play SMS/Assistant role and permission review before Play distribution.
+
 **CodeRabbit review limitation:** completed PR #5 review selected 11 changed workflow/patcher/documentation files; it did not inspect the Kotlin source extracted from the ZIP. PR #4's full-review attempt failed after the docs-only PR closed. CodeRabbit's GitHub App permissions are not verified read-only; no Autofix or Contents write is authorized. Independent source review and CI scans continue.
 
 See [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md), [Build215 hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md), [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md) and [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
