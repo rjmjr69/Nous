@@ -11,6 +11,15 @@ Report: diagnostics artifact `15686662288` (includes `lint-results-debug.xml` an
 - 158 warnings.
 - Lint was deliberately advisory at this stage; it did not block the verified Build214 APK.
 
+## Latest result — Build216 run #578
+
+- Report artifact: `nous-diagnostics-run-578` from [CI run #578](https://github.com/rjmjr69/Nous/actions/runs/47175232737).
+- **0 fatal findings; 156 warnings.** The three backup-rule fatal findings from the Build214 baseline are cleared.
+- Warning breakdown: UseKtx 104; IconLauncherShape 10; HardcodedText 8; GradleDependency 7; IconDuplicates 5; DefaultLocale 4; UnusedAttribute 4; NewerVersionAvailable 4; ObsoleteSdkInt 3; ApplySharedPref 2; UnusedResources 2; AndroidGradlePluginVersion 1; ChromeOsAbiSupport 1; DataExtractionRules 1.
+- The two synchronous SharedPreferences warnings remain intentional because the current persistence sequence relies on synchronous completion; do not replace mechanically with `apply()`.
+- The remaining `DataExtractionRules` warning is informational while `android:allowBackup="false"` remains in force. Build218 should assess adding the manifest `android:dataExtractionRules` reference while preserving platform backup disablement and keeping the Tink keyset excluded.
+- Lint remains advisory until a baseline-aware no-new-fatal gate is implemented. No new fatal findings appeared in #578.
+
 ## Fatal findings — fix in Build215
 
 All three fatal findings were the same configuration issue: the backup XML excludes `aether_tink_keyset_prefs.xml` even though the allowlists only include `aether_settings.xml`, `conversations` and `AetherAI`. An exclude outside the include set is redundant and fails Android's `FullBackupContent` validation.
@@ -62,4 +71,4 @@ Keep these commits unless the persistence sequence is redesigned and tested. Do 
 - Keep Lint advisory until the fatal backup-rule issue is cleared and the remaining warnings are reviewed.
 - Do not create a broad baseline that hides new findings.
 - Preserve the full XML/HTML report as a CI artifact for every candidate APK.
-- After the Build215 run confirms zero fatal findings, make new fatal findings blocking while keeping the reviewed warning baseline advisory.
+- Build216 run #578 confirms zero fatal findings. Next, implement a baseline-aware CI gate that blocks new fatal findings while keeping the 156 reviewed warnings advisory.

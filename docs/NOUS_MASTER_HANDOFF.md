@@ -1,36 +1,50 @@
 # NOUS current engineering handoff — 2026-12-03
 
-## Verified baseline and active build
+## Verified build and active candidate
 
-- **Latest verified APK:** NOUS 1.10.168 / Build214, versionCode 214.
-- **Workflow:** [Build214 run #463](https://github.com/rjmjr69/Nous/actions/runs/47036046238) — success.
-- **Tests:** 48 suites / 194 tests; zero failures, errors or skips.
-- **APK:** 44 MB debug build; SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
-- **Artifacts:** [Build214 debug APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [Build214 diagnostics and test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
-- **Device acceptance:** not yet confirmed for Build214. The verified artifact is debug-only.
+- **Latest fully verified build:** NOUS 1.10.170 / Build216, versionCode 216.
+- **CI:** [Build216 run #578](https://github.com/rjmjr69/Nous/actions/runs/47175232737) — success.
+- **Tests:** 216 passed; zero failures or skips.
+- **Checks:** source-patch validation, APK compilation, CodeQL analysis, advisory Android Lint and artifact uploads passed.
+- **APK:** 46,028,786 bytes (43.90 MiB), debug-signed, not release-signed.
+- **SHA-256:** `9a3da1159e2485d711e6a264801aa9ef1a35cfadce99d2422fa8c2c8e6f1263d`.
+- **New IPv6 controls:** explicit rejection of IANA `2001:2::/48`, `2001:20::/28` and `2620:4f:8000::/48); bracketed IPv6 literals normalized; validated DNS answers are pinned to the actual OkHttp connection, with proxy bypass disabled and each redirect revalidated.
 
-## Build215 — verified tool-loop coordinator
+## Preserved branches and safe integration
 
-- **Branch:** `feature/build215-tool-loop-coordinator`.
-- **Target:** NOUS 1.10.169 / versionCode 215.
-- **Latest run:** [Run #531](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is running the corrected patch. Earlier run #528 failed Kotlin compilation because the existing Build214 Canvas helper call remained unqualified. The patcher now normalizes that pre-existing call to the fully qualified data-package name. Do not install an artifact from failed runs #527/#528.
-- **Scope:** end-to-end OpenRouter read-only tool loop; executable/advertised read-only handlers; owner/guest/session rechecks; untrusted-source labels; reasoning and encrypted reasoning-details round-trip; exact responding-model pinning; retained tool schemas with `tool_choice=none` for final synthesis; bounded tool-call and aggregate-output budgets; cancellation; WebView hardening; Android backup-rule cleanup.
-- **Build215 acceptance criteria:** see [Build215 tool-loop hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md).
+- **Build215:** `feature/build215-tool-loop-coordinator`, head `b552222319dbdb3c0f01306df85812af3b1adbdf`. Run #568 passed 213 tests, CodeQL, Android Lint and artifact upload.
+- **Build216:** `feature/build216-free-only-security-hardening`, head `dea581bff66f51fecdb369131a4361dac7ce9248`. This remains the verified security baseline.
+- **Original Build217:** `feature/build217-notification-owner-session-hardening`, head `653496d1a959b25da1b5bc35b7e36248839933b3`. Preserved unchanged; its run #575 passed 220 tests but used the older Build216 IPv6 patcher.
+- **Integrated Build217 candidate:** `feature/build217-integrated-from-build216`, latest documentation head `852bf33d02ba3359c47d2b2f3583bd6c41c036b3`. It was created from Build216 and selectively carries Build217 notification/heartbeat hardening; no blind merge or force-push was performed.
+- Build215 and Build216 contain identical Build215 coordinator, patcher and validator files; no cherry-pick was necessary. Their workflow files differ only in branch-trigger coverage.
+- Build215/216 remain divergent (merge base `5e360a729f262bf54174c48be76e1a36a707f2c2`). Build217 is also divergent; do not merge either original Build217 or Build215 wholesale into the integration line.
 
-## Build216 — Free Only and source-preview security hardening
+## Build217 integrated candidate — verification in progress
 
-- **Branch:** `feature/build216-free-only-security-hardening`.
-- **Target:** NOUS 1.10.170 / versionCode 216.
-- **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; correction of a hard-coded Gemini fallback that bypassed Free Only classification; DNS-pinned source-preview connections, per-redirect revalidation and overall request timeout.
-- **Latest run:** [Run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) completed successfully: Build214/215/216 source validation, APK compilation, 213 unit tests, CodeQL analysis and advisory Android Lint all passed. APK size 46,028,786 bytes (43.90 MiB); SHA-256 `0db1f0ce82823ebf143327bde2065ab3efa1e8c4fbd1a2199ddc79ead5dd21df`. Debug build only, not release-signed. Do not install artifacts from failed runs #532/#535/#540/#546. Earlier run #532 caught a billing-classifier idempotency defect; the patcher now deduplicates the inserted block. The new run must pass patch validation, compile, unit tests, CodeQL and advisory Android Lint before Build216 is considered complete.
-- **Important behavior:** until account-level free-tier verification is implemented, the above API providers are UNKNOWN and therefore blocked in Free Only. Local models and fresh zero-priced OpenRouter models remain eligible. This is intentionally fail-closed; it may skip Gemini even when the owner believes the account is free.
+- **Target:** NOUS 1.10.171 / versionCode 217.
+- **CI:** [Run #579](https://github.com/rjmjr69/Nous/actions/runs/47176128966).
+- Build214/215/216/217 source validators and patch idempotency passed.
+- APK compilation, unit tests and CodeQL passed. Android Lint and artifact packaging are running.
+- The integrated run is the authoritative Build217 candidate because it includes the latest Build216 IPv6 protections. Do not install or declare it verified until the workflow completes and the APK, test report, lint report and checksum are inspected.
+
+## Build215 implementation
+
+- OpenRouter read-only tool-loop coordinator; app-owned executable read-only tool allowlist; owner/guest/session rechecks; untrusted-source labeling; reasoning transcript preservation and exact model pinning; bounded calls/results; cancellation; WebView and backup-rule hardening.
+- Run #568 completed successfully with 213 unit tests, CodeQL, advisory Android Lint and uploaded APK/source/diagnostic artifacts.
+
+## Build216 implementation
+
+- Free Only fails closed for API providers whose account billing tier is UNKNOWN; secondary Gemini fallback uses the same classifier.
+- DNS-pinned source previews resolve once per redirect hop, reject private/special-purpose results, disable proxies, and pass the validated address set directly to OkHttp.
+- IANA IPv6 ranges above are explicitly tested. Run #578 passed 216 tests, CodeQL and Android Lint.
+- The debug APK is not release-signed. Device installation and acceptance remain separate from CI verification.
 
 ## Independent quality and security controls
 
 - **CodeRabbit coverage is limited:** PR #5's completed review selected 11 changed workflow, patcher and documentation files; it did not inspect the Kotlin source extracted from the versioned ZIP. PR #4's final review attempt failed because the documentation-only PR was already closed. No full-repository CodeRabbit review has been completed.
 - **CodeRabbit permissions are not verified as read-only.** Its GitHub App can post PR review comments/statuses, and its standard integration documentation requests write permissions. Do not enable Autofix or grant Contents: Read & write. Pause further CodeRabbit reviews until the owner confirms the installed permission screen. Independent read-only source review and CI scanning continue meanwhile.
 - CodeRabbit's two major OpenRouter findings (reasoning-details transcript preservation and retaining tool schemas after the call budget) plus the aggregate-output budget issue are addressed in the Build215 coordinator patch and regression tests; final confirmation depends on Build215 CI.
-- Android Lint's Build214 baseline reported 3 fatal backup-rule findings and 158 warnings. Build215 removes redundant Tink keyset exclusions without adding the keyset to backups, and hardens the JavaScript-enabled WebViews. See [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
+- Build214's Android Lint baseline had 3 fatal backup-rule findings and 158 warnings. Build216 run #578 now reports zero fatal findings and 156 warnings; Build215 removed redundant Tink keyset exclusions without adding the keyset to backups and hardened the JavaScript-enabled WebViews. See [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
 - Build215 CI initializes advisory CodeQL against the extracted and patched Kotlin/Android source. The report must be inspected; initialization alone is not a completed scan.
 - The independent source audit also found account-billing uncertainty and a DNS-rebinding/TOCTOU gap, now assigned to Build216. Further findings are recorded in [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md).
 - Full plan: [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md) · [Security Review Checklist](NOUS_SECURITY_REVIEW_CHECKLIST.md) · [PR template](../.github/pull_request_template.md).
