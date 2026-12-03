@@ -129,27 +129,27 @@ class ProviderKeyRestoreVerificationTest {
 """)
 # Build number/version are advanced only once, after all source edits have been applied.
 gradle_file = root / "app/build.gradle.kts"
-g = gradle_file.read_text()
+lines = gradle_file.read_text().splitlines(keepends=True)
 import re
-code = re.search(r'(?m)^(\\s*versionCode\\s*=\\s*)(\\d+)(\\s*)
-, g)
-name = re.search(r'(?m)^(\\s*versionName\\s*=\\s*")([^"]+)(".*)
-, g)
-if not code or not name:
+code_index = next((i for i, line in enumerate(lines) if "versionCode" in line and "=" in line), None)
+name_index = next((i for i, line in enumerate(lines) if "versionName" in line and "=" in line), None)
+if code_index is None or name_index is None:
     raise SystemExit("Could not safely locate NOUS version declarations.")
-current = int(code.group(2))
+code_match = re.match(r"(\\s*versionCode\\s*=\\s*)(\\d+)", lines[code_index])
+name_match = re.match(r'(\\s*versionName\\s*=\\s*")([^"]+)(".*)', lines[name_index])
+if not code_match or not name_match:
+    raise SystemExit("NOUS version declarations have an unexpected format.")
+current = int(code_match.group(2))
 if current == 210:
-    g = g[:code.start()] + code.group(1) + "211" + code.group(3) + g[code.end():]
-    name = re.search(r'(?m)^(\\s*versionName\\s*=\\s*")([^"]+)(".*)
-, g)
-    parts = name.group(2).split(".")
+    lines[code_index] = code_match.group(1) + "211" + lines[code_index][code_match.end(2):]
+    parts = name_match.group(2).split(".")
     if len(parts) >= 3 and parts[-1].isdigit():
         parts[-1] = str(int(parts[-1]) + 1)
         updated_version = ".".join(parts)
     else:
-        updated_version = name.group(2) + ".1"
-    g = g[:name.start()] + name.group(1) + updated_version + name.group(3) + g[name.end():]
-    gradle_file.write_text(g)
+        updated_version = name_match.group(2) + ".1"
+    lines[name_index] = name_match.group(1) + updated_version + name_match.group(3) + lines[name_index][name_match.end():]
+    gradle_file.write_text("".join(lines))
 elif current != 211:
     raise SystemExit(f"Unexpected NOUS versionCode {current}; expected 210 or 211.")
 print("Build211 version metadata verified.")
