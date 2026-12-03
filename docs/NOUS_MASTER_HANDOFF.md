@@ -29,7 +29,7 @@
 
 - **Branch:** `feature/build217-notification-owner-session-hardening`.
 - **Target:** NOUS 1.10.171 / versionCode 217.
-- **Latest run:** [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) has started; Build215/216/217 source-patch validation is pending.
+- **Latest run:** [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) failed the Build217 idempotency validator because the new notification-removal block retained its old anchor and was inserted twice. The helper now checks the completed replacement first, and validation requires exactly one removal callback and one heartbeat gate. The corrected commit is pushed; the next CI retry is awaiting run creation.
 - **Scope:** bounded, expiring, one-shot notification reply handles; cleanup on notification removal and listener disconnect; exact owner-session recheck immediately before PendingIntent send; 24-hour expiry for pending reply approvals; scheduled heartbeat skips before reading owner rules or notification previews when the owner session is locked or guest.
 - **Acceptance:** do not call Build217 complete until source patch validation, unit tests, CodeQL and advisory Android Lint pass.
 
