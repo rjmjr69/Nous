@@ -356,7 +356,7 @@ social_test_text = social_test.read_text(encoding="utf-8")
 if 'assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://user@x.com/"))' not in social_test_text:
     social_test_text = social_test_text.replace(
         'assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://evil.example/"))',
-        'assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://evil.example/"))\\n        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://user@x.com/"))\\n        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://x.com:8443/"))',
+        'assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://evil.example/"))\n        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://user@x.com/"))\n        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://x.com:8443/"))',
         1
     )
 if "import org.junit.Assert.assertFalse" not in social_test_text:
