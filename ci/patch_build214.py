@@ -356,7 +356,7 @@ class OpenRouterToolTranscriptTest {
         OpenRouterToolTranscript.toolResultMessage("c1","nous.web_search","x".repeat(OpenRouterToolTranscript.MAX_RESULT_CHARS+1))
     }
 }
-""")
+""", encoding="utf-8")
 
 lines=gradle.read_text(encoding="utf-8").splitlines(keepends=True)
 ci=next((i for i,x in enumerate(lines) if "versionCode" in x and "=" in x),None)
