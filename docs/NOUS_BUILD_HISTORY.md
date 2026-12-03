@@ -19,7 +19,7 @@
 ### Build216 — security hardening in parallel; not yet verified
 - **Target:** NOUS 1.10.170 / versionCode 216.
 - **Branch:** `feature/build216-free-only-security-hardening`.
-- **Latest workflow:** [Run #543](https://github.com/rjmjr69/Nous/actions/runs/47086102573) is queued behind Build215. Run #532 applied the patch but failed the idempotency validator because the billing-classifier block was inserted twice; the patcher now deduplicates it before the second-pass check.
+- **Latest workflow:** [Run #546](https://github.com/rjmjr69/Nous/actions/runs/47086102573) is queued behind Build215. Run #532 applied the patch but failed the idempotency validator because the billing-classifier block was inserted twice; the patcher now deduplicates it before the second-pass check.
 - **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; secondary Gemini fallback no longer bypasses Free Only; research-preview DNS answers are pinned to the actual connection and each redirect is revalidated.
 - **Behavioral note:** those API providers remain UNKNOWN and are blocked by Free Only until account-level free-tier verification exists. Local models and fresh zero-priced OpenRouter models remain eligible.
 - **Acceptance:** Build216 must pass patch validation, Gradle compilation, unit tests, CodeQL and advisory Android Lint before an APK is considered verified.
