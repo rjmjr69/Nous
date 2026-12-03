@@ -107,3 +107,11 @@
 - Registered only two read-only handlers: bounded public web search and safe text-only source preview. Both are withheld in guest mode and without an active owner session.
 - **Important limitation:** provider tool-call protocol is still not connected to chat. No model-requested tool is executed in MainActivity yet. Build214 will add transcript/tool-result loop and UI progress/cancellation.
 - CI run #455: https://github.com/rjmjr69/Nous/actions/runs/47012186423; validation pending.
+
+### 2026-12-03 — Build213 trusted runtime foundations verified
+
+- NOUS 1.10.167 / versionCode 213 passed GitHub Actions run #457.
+- 47 suites / 190 tests; zero failures/errors/skips.
+- Added opaque owner-session binding, strict app-owned function schemas, runtime composition and two fixed read-only research handlers, gated by owner session and guest status.
+- APK size 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact 15675078572.
+- End-to-end OpenRouter chat execution remains next milestone; this build does not yet consume model-returned calls in MainActivity.
