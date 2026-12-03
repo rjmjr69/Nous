@@ -6,7 +6,7 @@ chat=base/"data/ChatMessage.kt"; provider=base/"data/OpenAiCompatibleProvider.kt
 runtime=base/"agent/NousAgentToolRuntime.kt"; executor=base/"agent/AgentTaskExecutor.kt"; activity=base/"MainActivity.kt"
 test=root/"app/src/test/java/com/aetherai/app/data/OpenRouterToolTranscriptTest.kt"; gradle=root/"app/build.gradle.kts"
 
-s=chat.read_text()
+s=chat.read_text(encoding="utf-8")
 if 'val protocolRole: String = ""' not in s:
  s=s.replace('    val costCredits: String = ""\n)', '''    val costCredits: String = "",
     /** Ephemeral OpenAI-compatible transcript role; blank preserves legacy behavior. */
@@ -15,9 +15,9 @@ if 'val protocolRole: String = ""' not in s:
     val toolCallId: String = "",
     val toolName: String = ""
 )''')
-chat.write_text(s)
+chat.write_text(s, encoding="utf-8")
 
-s=calling.read_text().replace("const val MAX_TOOL_CALLS = 8", "const val MAX_TOOL_CALLS = 4")
+s=calling.read_text(encoding="utf-8").replace("const val MAX_TOOL_CALLS = 8", "const val MAX_TOOL_CALLS = 4")
 if "object OpenRouterToolTranscript" not in s:
  s += '''
 
@@ -58,9 +58,9 @@ object OpenRouterToolTranscript {
         rounds < MAX_ROUNDS && calls < MAX_CALLS_PER_TURN
 }
 '''
-calling.write_text(s)
+calling.write_text(s, encoding="utf-8")
 
-s=provider.read_text().replace("        val recent = history.takeLast(24)","        val recent = OpenRouterToolTranscript.completeHistoryWindow(history, 24)")
+s=provider.read_text(encoding="utf-8").replace("        val recent = history.takeLast(24)","        val recent = OpenRouterToolTranscript.completeHistoryWindow(history, 24)")
 old='''            if (validImageParts.isNotEmpty()) {
                 val contentArray = JSONArray()
                 if (item.text.isNotBlank()) {
@@ -99,9 +99,9 @@ if old in s:
     s = s.replace(old, new, 1)
 elif "when (item.protocolRole)" not in s:
     raise SystemExit("Provider message serialization anchor missing and replacement is absent")
-provider.write_text(s)
+provider.write_text(s, encoding="utf-8")
 
-s=executor.read_text()
+s=executor.read_text(encoding="utf-8")
 s=s.replace('''    val verified: Boolean,
     val message: String
 )''','''    val verified: Boolean,
@@ -110,9 +110,9 @@ s=s.replace('''    val verified: Boolean,
 )''',1)
 s=s.replace('results += AgentStepExecutionResult(step.id, step.toolName, result.status, verified, result.message)',
             'results += AgentStepExecutionResult(step.id, step.toolName, result.status, verified, result.message, result.output)',1)
-executor.write_text(s)
+executor.write_text(s, encoding="utf-8")
 
-s=runtime.read_text()
+s=runtime.read_text(encoding="utf-8")
 if "import org.json.JSONObject" not in s:
  s=s.replace("import com.aetherai.app.data.WebSearchHelper", "import com.aetherai.app.data.WebSearchHelper\nimport com.aetherai.app.data.ProviderToolCall\nimport com.aetherai.app.data.OpenRouterToolCalling\nimport com.aetherai.app.data.OpenRouterToolTranscript\nimport org.json.JSONObject")
 if "suspend fun executeReadOnlyCall" not in s:
@@ -174,10 +174,10 @@ if "suspend fun executeReadOnlyCall" not in s:
  anchor="    /** Tools are not even advertised in guest mode or without a live owner session. */"
  if anchor not in s: raise SystemExit("Runtime insertion anchor missing")
  s=s.replace(anchor,insert+anchor,1)
-runtime.write_text(s)
+runtime.write_text(s, encoding="utf-8")
 
 # Pass runtime into NousApp.
-s=activity.read_text()
+s=activity.read_text(encoding="utf-8")
 if "import com.aetherai.app.data.OpenRouterToolTranscript" not in s:
  s=s.replace("import com.aetherai.app.data.ChatMessage", "import com.aetherai.app.data.ChatMessage\nimport com.aetherai.app.data.OpenRouterToolTranscript")
 if "agentToolRuntime = nousAgentToolRuntime" not in s:
@@ -311,7 +311,7 @@ if legacy_stream_anchor in s:
 elif "val loopHistory = effectiveHistory.toMutableList()" not in s:
  raise SystemExit("Bounded tool-loop replacement is missing")
 
-activity.write_text(s)
+activity.write_text(s, encoding="utf-8")
 
 test.write_text("""package com.aetherai.app.data
 
@@ -358,7 +358,7 @@ class OpenRouterToolTranscriptTest {
 }
 """)
 
-lines=gradle.read_text().splitlines(keepends=True)
+lines=gradle.read_text(encoding="utf-8").splitlines(keepends=True)
 ci=next((i for i,x in enumerate(lines) if "versionCode" in x and "=" in x),None)
 ni=next((i for i,x in enumerate(lines) if "versionName" in x and "=" in x),None)
 if ci is None or ni is None: raise SystemExit("Version declarations not found")
@@ -369,6 +369,6 @@ if current==213:
  parts=line[q1+1:q2].split(".")
  if len(parts)<3 or not parts[-1].isdigit(): raise SystemExit("Unexpected versionName")
  parts[-1]=str(int(parts[-1])+1); lines[ni]=line[:q1+1]+".".join(parts)+line[q2:]
- gradle.write_text("".join(lines))
+ gradle.write_text("".join(lines), encoding="utf-8")
 elif current!=214: raise SystemExit(f"Unexpected versionCode {current}")
 print("Build214 bounded OpenRouter tool loop applied")
