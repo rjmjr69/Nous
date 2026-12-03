@@ -48,7 +48,7 @@ class OpenRouterChatToolLoopCoordinator(
         }
         if (activeOptions.toolDefinitions.isNotEmpty() &&
             (ownerSessionAtRequest.isBlank() || isGuestSession() || toolCapableRoutes.isEmpty())) {
-            activeOptions = activeOptions.copy(toolChoice = "none")
+            activeOptions = activeOptions.copy(toolChoice = "none", toolDefinitions = emptyList())
         }
 
         var rounds = 0
@@ -241,7 +241,7 @@ class OpenRouterChatToolLoopCoordinator(
 
                 if (isGuestSession() || ownerSessionAtRequest.isBlank() ||
                     currentOwnerSessionId() != ownerSessionAtRequest) {
-                    stopAfterResults = "The owner session changed or guest mode began. Remaining tool execution was stopped."
+                    stopAfterResults = "Owner session changed or guest mode began. Remaining tool execution was stopped."
                     break
                 }
             }
