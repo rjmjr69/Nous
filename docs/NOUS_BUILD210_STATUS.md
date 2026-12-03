@@ -56,3 +56,13 @@ Build211 validation is pending. Workflow run #448: https://github.com/rjmjr69/No
 ## Build212 — linked credential persistence hardening
 
 Branch `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212. Adds synchronous encrypted linked-account writes, post-restore linked-account read-back verification, and encrypted System Backup credential round-trip/wrong-passphrase tests. Workflow run #451: https://github.com/rjmjr69/Nous/actions/runs/47011134722 — in progress at documentation time.
+
+## Build212 verified CI result — 2026-12-03
+
+- **Version:** NOUS 1.10.166 / versionCode 212.
+- **Branch/source:** feature/build212-credential-restore-roundtrip; source commit f7e70a8c39cd46c6929164e07ac4d55bac945cb1.
+- **Workflow:** [Run #451](https://github.com/rjmjr69/Nous/actions/runs/47011134722) — SUCCESS.
+- **Tests:** 46 suites; 187 tests; 0 failures; 0 errors; 0 skipped. New encrypted backup round-trip and wrong-passphrase tests both passed.
+- **APK:** 45,979,722 bytes (43.85 MiB); SHA-256 `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`.
+- **Artifacts:** APK 15674259019; diagnostics 15674986310; patched source 15674139199; original source archive 15675775412.
+- **Device acceptance:** owner must still test a backup containing API keys and linked accounts on the phone. CI cannot prove Android Keystore/document-picker behavior on a real device.
