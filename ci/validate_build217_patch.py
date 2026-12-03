@@ -54,6 +54,9 @@ g = gradle.read_text(encoding="utf-8")
 
 checks = [
     (n, "override fun onNotificationRemoved", "notification-removal cleanup"),
+    (n, "replyHandles.remove(alertId)", "notification-removal handle deletion"),
+    (n, "replyHandles.clear()", "listener-disconnect handle cleanup"),
+    (n, "replyHandles.put(alertId, replyHandle)", "bounded reply-handle insertion"),
     (n, "replyHandles.take(alertId)", "atomic one-shot reply-handle consumption"),
     (n, "OwnerAccessController.isOwnerSessionActive(appContext)", "active owner session at send boundary"),
     (n, "OwnerAccessController.currentOwnerSessionId(appContext) != expectedOwnerSessionId", "exact owner-session binding"),
