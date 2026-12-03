@@ -93,6 +93,8 @@ checks = [
     (coordinator_text, 'activeOptions = activeOptions.copy(toolChoice = "none")', "tool schema preservation with tool_choice=none"),
     (coordinator_text, "reasoningDetailsComplete", "reasoning integrity gate"),
     (coordinator_text, "pinnedToolRoute", "exact responding model pinning"),
+    (coordinator_text, "reservedFailureChars", "aggregate tool-output failure-envelope reservation"),
+    (test_text, "failureEnvelopesRemainInsideAggregateOutputBudget", "aggregate tool-output budget regression test"),
     (test_text, "automaticModelAliasWithoutExactResolvedRouteStopsBeforeExecution", "auto-model transcript pinning regression test"),
     (test_text, "finalContinuationFromDifferentResolvedModelIsRejected", "final model identity regression test"),
     (ai_provider_text, "val toolChoice: String? = null", "OpenRouter tool-choice option"),
