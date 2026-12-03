@@ -171,7 +171,7 @@ Build209 tests cover message tool-call parsing, SSE delta accumulation, function
 - Tests: 46 suites / 187 tests; zero failures, errors or skipped.
 - APK: 45,979,722 bytes; SHA-256 `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`.
 - APK artifact 15674259019; diagnostics 15674986310; patched source 15674139199.
-- Download: [NOUS Build212 APK](sandbox:/mnt/data/NOUS-Build212.apk).
+- Download: [NOUS Build212 APK](https://github.com/rjmjr69/Nous/actions/runs/47011134722/artifacts/15674259019).
 
 ### What Build212 changes
 - Provider API-key encrypted storage remains synchronous and read-back verified from Build211.
@@ -236,7 +236,7 @@ Build214 run #458 failed at Kotlin compile because the new transcript/runtime sy
 - APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
 - APK artifact: `15685443730`; diagnostics `15685289122`; patched source `15686094455`.
 - APK signing certificate SHA-256: `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`, matching Build205–213.
-- Download: [NOUS Build214 APK](sandbox:/mnt/data/NOUS-v1.10.168-Build214-debug-APK.apk).
+- Download: [NOUS Build214 APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730).
 
 ### Build214 feature boundary
 The chat loop now connects OpenRouter client tool calls to NOUS's app-owned runtime. It is limited to two read-only research tools, bounded tool rounds/calls/output, owner-session/guest checks, capability metadata, progress/cancellation and structured transcript messages. It does not enable email, messaging, file writes, purchases, destructive actions or Android device control.
