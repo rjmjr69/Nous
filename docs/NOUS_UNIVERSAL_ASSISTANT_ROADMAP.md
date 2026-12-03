@@ -232,3 +232,5 @@ No paid service, new subscription, data upload, secret, paid API usage or reposi
 The quality/security roadmap is linked at [NOUS_QUALITY_ENGINEERING_ROADMAP.md](NOUS_QUALITY_ENGINEERING_ROADMAP.md). No paid subscription, external data upload or paid API use is authorized by these plans.
 
 **IPv6 source-preview update:** Explicit regression tests reject IANA 2001:2::/48, 2001:20::/28 and 2620:4f:8000::/48, while confirming a public IPv6 literal is normalized and pinned. See [IANA IPv6 Special-Purpose Registry](https://www.iana.org/assignments/iana-ipv6-special-registry).
+
+**Build218 — strict OpenRouter tool-call batches:** branch `feature/build218-strict-openrouter-tool-batches`, target 1.10.172 / code 218. Run #581 passed Build214–218 source validation and idempotency. CodeQL initialization succeeded; APK build and tests are pending. The parser rejects malformed, over-limit, duplicated and non-contiguous tool-call batches without partial execution.

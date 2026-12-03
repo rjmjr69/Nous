@@ -51,3 +51,8 @@ Notable project changes are recorded here. Entries describe source changes known
 - Notification reply handles are bounded, expiring and one-shot; removal/disconnect cleanup is enforced.
 - Reply sends require a fresh exact owner-session check at the PendingIntent boundary; scheduled heartbeat skips private processing while locked/guest.
 - Integrated run #579 passed all source validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact uploads. Debug APK SHA-256: `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
+
+### Build218 — strict OpenRouter tool-batch validation (in progress)
+- Reject malformed or over-limit tool-call batches as a whole; no truncation, silent skipping, index clamping or partial execution.
+- Strict streaming/non-stream JSON object validation; coordinator independently validates arguments before any handler runs.
+- Run #581 passed Build214–218 source validation and idempotency. CodeQL initialization succeeded; APK build, tests, Android Lint and artifact upload remain pending.
