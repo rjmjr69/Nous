@@ -154,7 +154,7 @@ for source, needle, label in checks:
     if needle not in source:
         raise SystemExit(f"Missing {label}: {needle}")
 
-coordinator_text = target_coordinator.read_text(encoding="utf-8")
+coordinator_text = coordinator.read_text(encoding="utf-8")
 social_text = social.read_text(encoding="utf-8")
 social_test_text = social_test.read_text(encoding="utf-8")
 for source, needle, label in (
