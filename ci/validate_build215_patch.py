@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -76,6 +77,26 @@ transcript_test_text = transcript_test.read_text(encoding="utf-8")
 calling_test_text = calling_test.read_text(encoding="utf-8")
 gradle_text = gradle.read_text(encoding="utf-8")
 backup_text = backup_rules.read_text(encoding="utf-8")
+
+def has_balanced_kotlin_braces(source: str) -> bool:
+    cleaned = re.sub(r'""".*?"""', '""', source, flags=re.DOTALL)
+    cleaned = re.sub(r'"(?:\\.|[^"\\])*"', '""', cleaned)
+    cleaned = re.sub(r"//.*", "", cleaned)
+    depth = 0
+    for char in cleaned:
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0
+
+for path, source in ((calling_test, calling_test_text), (transcript_test, transcript_test_text)):
+    if not has_balanced_kotlin_braces(source):
+        raise SystemExit(f"Build215 generated malformed Kotlin test class: {path}")
+    if any(line.strip() == r"\n" for line in source.splitlines()):
+        raise SystemExit(f"Build215 generated a literal \\n line in Kotlin test source: {path}")
 data_extraction_text = data_extraction_rules.read_text(encoding="utf-8")
 
 for path, source in ((backup_rules, backup_text), (data_extraction_rules, data_extraction_text)):
