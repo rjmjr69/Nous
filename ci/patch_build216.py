@@ -116,7 +116,7 @@ if "internal fun pinnedDns(" not in research_text:
             // Permit only global-unicast 2000::/3; exclude documentation, transition and special-use ranges.
             if ((first and 0xe0) != 0x20) return true
             if (first == 0x20 && second == 0x01 && third == 0x0d && fourth == 0xb8) return true
-            if (first == 0x20 && second == 0x01 && third == 0x00 && fourth <= 0x01) return true
+            if (first == 0x20 && second == 0x01 && third <= 0x01) return true
             if (first == 0x20 && second == 0x02) return true
             if (first == 0x3f && second == 0xff && (third and 0xf0) == 0x00) return true
         }
@@ -181,10 +181,11 @@ if "pinnedDnsReturnsOnlyPreviouslyValidatedAddresses" not in research_test_text:
         "import java.net.InetAddress\nimport java.net.UnknownHostException\nimport org.junit.Assert.assertEquals\nimport org.junit.Assert.assertFalse\nimport org.junit.Assert.fail\n",
         1
     )
-    research_test_text += '''
-
+    if not research_test_text.rstrip().endswith("}"):
+        raise SystemExit("Build216 could not locate the research test class terminator.")
+    test_method = '''
     @Test fun pinnedDnsReturnsOnlyPreviouslyValidatedAddresses() {
-        val address = InetAddress.getByAddress("example.com", byteArrayOf(93, 184.toByte(), 216.toByte(), 34))
+        val address = InetAddress.getByAddress("example.com", byteArrayOf(93.toByte(), 184.toByte(), 216.toByte(), 34.toByte()))
         val dns = ResearchSourceIntelligence.pinnedDns("example.com", listOf(address))
         assertEquals(listOf(address), dns.lookup("example.com"))
         try {
@@ -195,6 +196,10 @@ if "pinnedDnsReturnsOnlyPreviouslyValidatedAddresses" not in research_test_text:
         }
     }
 '''
+    class_end = research_test_text.rfind("\n}")
+    if class_end < 0:
+        raise SystemExit("Build216 could not find the research test class terminator.")
+    research_test_text = research_test_text[:class_end] + "\n" + test_method + research_test_text[class_end:]
 research_test.write_text(research_test_text, encoding="utf-8")
 
 gradle_text = gradle.read_text(encoding="utf-8")
