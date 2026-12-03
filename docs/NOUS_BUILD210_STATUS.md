@@ -41,3 +41,18 @@ The owner installed Build210 and confirmed the app upgrade succeeded. Two accept
 These are confirmed device-reported defects; Build210 CI success must not be represented as device acceptance. Build211 adds synchronous encrypted-key persistence plus read-back verification so a credential restore cannot be reported successful unless the saved provider-key map can be decrypted and compared with the restored credentials. PIN behavior is accepted as-is: the first successful unlock on a legacy installation may require manual submission; subsequent correct entries auto-unlock. No additional PIN work is planned. Existing PIN security/lockout policy is unchanged.
 
 Build211 validation is pending. Workflow run #448: https://github.com/rjmjr69/Nous/actions/runs/47008308834
+
+## Build211 verified CI result — 2026-12-03
+
+- **Version:** NOUS 1.10.165 / versionCode 211.
+- **Branch:** feature/build211-restore-keys-pin-autounlock.
+- **Workflow:** [Run #448](https://github.com/rjmjr69/Nous/actions/runs/47008308834) — SUCCESS.
+- **Source commit built:** 254a570513198fe4f398044ac8b4e42185fd9b93.
+- **Tests:** 45 suites; 185 tests; 0 failures; 0 errors; 0 skipped.
+- **APK:** 45,979,722 bytes (43.85 MiB); SHA-256 `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`.
+- **APK artifact:** 15673432828; diagnostics artifact 15673432818; source artifact 15673574147.
+- **Device acceptance:** pending owner retest of API-key restore. CI validates build and automated tests, not Android document-picker/Keystore behavior on the phone.
+
+## Build212 — linked credential persistence hardening
+
+Branch `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212. Adds synchronous encrypted linked-account writes, post-restore linked-account read-back verification, and encrypted System Backup credential round-trip/wrong-passphrase tests. Workflow run #449: https://github.com/rjmjr69/Nous/actions/runs/47010641726 — in progress at documentation time.
