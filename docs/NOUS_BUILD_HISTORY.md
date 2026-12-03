@@ -116,3 +116,13 @@
 - **Scope:** provider API-key persistence/read-back from Build211; linked-account encrypted persistence changed to synchronous commit and decrypt/read-back; restore verifies both API-key map and linked-account IDs; encrypted backup round-trip and wrong-passphrase tests use synthetic test credentials. Backup format and PBKDF2/AES-GCM parameters are unchanged.
 - **Test harness correction:** use java.util.Base64 in backup export/import for standard unwrapped Base64, allowing crypto round-trip tests to run on the JVM without Robolectric's API 35 ceiling. NOUS target SDK remains unchanged.
 - **Owner acceptance:** phone-side restore of a copied backup containing real configured keys/accounts is still pending. This build is a debug APK, not a release-signed APK.
+
+## Build213 — owner-bound trusted tool runtime foundations (verified)
+
+- Version: NOUS 1.10.167 / versionCode 213.
+- Source branch: feature/build213-trusted-tool-runtime; tested SHA `5817f74951f0dda903dd913857fe62989e09de6d`.
+- Workflow: run #457 SUCCESS — https://github.com/rjmjr69/Nous/actions/runs/47014268348.
+- Tests: 47 suites / 190 tests; 0 failures, 0 errors, 0 skipped.
+- APK: 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact 15675078572.
+- Diagnostics artifact 15674618839; source archive artifact 15674264394.
+- Device acceptance remains pending.
