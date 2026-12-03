@@ -252,7 +252,7 @@ class OpenRouterChatToolLoopCoordinator(
                 )
             }
             if (!OpenRouterToolTranscript.canContinue(rounds, callsExecuted)) {
-                activeOptions = activeOptions.copy(toolDefinitions = emptyList())
+                activeOptions = activeOptions.copy(toolChoice = "none")
             }
         }
     }
