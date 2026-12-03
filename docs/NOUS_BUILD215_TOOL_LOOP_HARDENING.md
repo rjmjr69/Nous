@@ -61,4 +61,4 @@ Build214 compiles and passes 194 unit tests, but the actual orchestration loop s
 
 ## Acceptance
 
-Build215 is not complete until the end-to-end fake-provider test passes, all regression tests pass, Android Lint results are reviewed, the APK and signer are verified, and the owner confirms on-device search/source preview, guest isolation, cancellation and ordinary chat fallback.
+Build215 CI is verified. Phone-side acceptance remains separate: on-device OpenRouter read-only tool flow, cancellation, guest isolation and ordinary chat fallback must be tested before release acceptance.

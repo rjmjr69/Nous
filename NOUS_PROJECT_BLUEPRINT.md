@@ -1,8 +1,8 @@
 # Current implementation and safety position — 2026-12-03
 
 - **Latest verified APK:** NOUS 1.10.168 / Build214, run #463, 48 suites / 194 tests, SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Debug build; phone acceptance pending.
-- **Build215:** active on `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run #568 is in progress.
-- **Build216:** active on `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. Run #569 has passed all source-patch validators and is in CodeQL initialization; it adds fail-closed account-billing classification and DNS-pinned source previews.
+- **Build215:** active on `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Run #568 completed successfully with 213 tests, CodeQL and advisory Android Lint.
+- **Build216:** active on `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. Run #569 passed 213 tests, CodeQL and advisory Android Lint. Follow-up #578 adds explicit IANA IPv6 special-purpose exclusions and IPv6 literal DNS pinning; source validation, APK compilation, unit tests and CodeQL passed, Android Lint remains.
 - **Paid-use invariant:** Free Only must reject UNKNOWN account billing status. A model preset saying "free" is not proof that the exact provider account/API key is on a free plan. Only fresh zero-priced OpenRouter models and local models are currently eligible without account-level billing verification. Paid/unknown routes must not be silently selected.
 - **Owner authority invariant:** model-generated tool calls are proposals, not authorization. Only registered app-owned handlers can execute; owner/guest/session state is rechecked at the execution boundary; consequential external writes require fresh, exact owner approval.
 - **Code review scope:** CodeRabbit's completed PR #5 review covered 11 changed workflow/patcher/docs files, not the extracted Kotlin source. PR #4's attempted full review failed after the docs-only PR closed. CodeRabbit's GitHub App permissions are not verified as read-only; no Autofix or Contents write is authorized. Continue independent source review and CI scanning.
@@ -84,3 +84,5 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 - Development signing certificate matches Build205–213.
 - Build214 completes the bounded OpenRouter client tool-call loop for app-owned read-only research tools; physical-device acceptance remains pending.
 - The quality/security program is a cross-cutting requirement: see [docs/NOUS_QUALITY_ENGINEERING_ROADMAP.md](docs/NOUS_QUALITY_ENGINEERING_ROADMAP.md). Paid services remain unauthorized; free/open-source tools are preferred.
+
+- **Build217 integration:** `feature/build217-integrated-from-build216` carries bounded notification reply handles, one-shot owner-approved sends and locked-heartbeat privacy on the Build216 security baseline. Run #579 passed all patch validators; full build/test verification is pending.
