@@ -17,8 +17,10 @@ security = app / "src/main/java/com/aetherai/app/data/NousSecurityHardening.kt"
 research = app / "src/main/java/com/aetherai/app/agent/ResearchSourceIntelligence.kt"
 security_test = app / "src/test/java/com/aetherai/app/NousSecurityHardeningTest.kt"
 research_test = app / "src/test/java/com/aetherai/app/agent/ResearchSourceIntelligenceTest.kt"
+build176_test = app / "src/test/java/com/aetherai/app/Build176HardeningTest.kt"
+router_test = app / "src/test/java/com/aetherai/app/RouterAndExportTest.kt"
 gradle = app / "build.gradle.kts"
-required = [main, security, research, security_test, research_test, gradle]
+required = [main, security, research, security_test, research_test, build176_test, router_test, gradle]
 missing = [str(p) for p in required if not p.is_file()]
 if missing:
     raise SystemExit("Build216 expected files are missing:\n" + "\n".join(missing))
@@ -48,6 +50,8 @@ security_text = security.read_text(encoding="utf-8")
 research_text = research.read_text(encoding="utf-8")
 security_test_text = security_test.read_text(encoding="utf-8")
 research_test_text = research_test.read_text(encoding="utf-8")
+build176_test_text = build176_test.read_text(encoding="utf-8")
+router_test_text = router_test.read_text(encoding="utf-8")
 gradle_text = gradle.read_text(encoding="utf-8")
 
 checks = [
@@ -66,6 +70,8 @@ checks = [
     (security_test_text, 'classifyModelBillingTier(provider, "default-model")', "API provider unknown-tier regression test"),
     (research_test_text, "pinnedDnsReturnsOnlyPreviouslyValidatedAddresses", "DNS pinning regression test"),
     (research_test_text, 'dns.lookup("other.example")', "unexpected DNS hostname rejection test"),
+    (build176_test_text, 'assertFalse(ProviderCatalog.isModelFreeTier("pollinations", "openai"))', "Pollinations unknown billing regression expectation"),
+    (router_test_text, 'assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash"))', "Gemini unknown billing regression expectation"),
     (gradle_text, 'versionName = "1.10.170"', "Build216 version name"),
     (gradle_text, "versionCode = 216", "Build216 version code"),
 ]
