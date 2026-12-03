@@ -1,3 +1,18 @@
+## Build210 device acceptance update — 2026-12-02
+
+Owner installed Build210 and confirmed the upgrade worked. Two failures remain: provider API keys did not import during System Backup restore, and the correct PIN still required a manual Unlock button press. These are confirmed device defects, despite Build210's passing CI tests.
+
+Build211 branch: `feature/build211-restore-keys-pin-autounlock`.
+- Encrypted provider key saves now use synchronous persistence and immediate decrypt/read-back validation.
+- Restore flow independently reloads the encrypted vault and checks that all restored nonblank credentials are present before claiming credential success.
+- Added tests for exact key-map match, missing/changed credentials and blank values.
+- Successful legacy PIN verification commits the learned digit count synchronously. No partial PIN probes; no changes to lockout policy.
+- CI run #448: https://github.com/rjmjr69/Nous/actions/runs/47008308834 — validation pending at handoff update.
+
+Important: first unlock of a legacy installation with no saved PIN-length metadata can still require manual submission; after a successful verification, subsequent entries should auto-submit. If that does not occur on Build211, inspect Compose field event handling separately.
+
+Next after Build211 CI: finish device-feedback fixes, then continue OpenRouter trusted tool execution wiring and persistent agent jobs. Keep owner permissions, guest isolation, paid-route restrictions and independent verification intact.
+
 
 
 ## 2026-12-02 — Live verification and Build207 research workspace implementation
