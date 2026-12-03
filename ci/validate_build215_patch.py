@@ -70,6 +70,8 @@ for source, needle, label in checks:
 
 if "val loopHistory = effectiveHistory.toMutableList()" in main_text:
     raise SystemExit("The inline MainActivity tool loop was not replaced by the coordinator.")
+if main_text.count('text = latestAccumulated.ifBlank { "Request cancelled." }') != 1:
+    raise SystemExit("MainActivity cancellation cleanup must appear exactly once.")
 
 print("PASS: Build215 coordinator, owner/guest gates, cancellation and integration tests are present.")
 print("PASS: Build215 patcher is idempotent on the generated Kotlin source and version metadata.")
