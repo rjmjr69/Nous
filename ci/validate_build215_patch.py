@@ -154,6 +154,21 @@ for source, needle, label in checks:
     if needle not in source:
         raise SystemExit(f"Missing {label}: {needle}")
 
+coordinator_text = target_coordinator.read_text(encoding="utf-8")
+social_text = social.read_text(encoding="utf-8")
+social_test_text = social_test.read_text(encoding="utf-8")
+for source, needle, label in (
+    (coordinator_text, 'toolChoice = "none", toolDefinitions = emptyList()', "ordinary-provider fallback without tool schemas"),
+    (coordinator_text, "Owner session changed or guest mode began.", "owner-session stop reason"),
+    (social_text, "java.net.URI(rawUrl)", "JVM-safe social URL parser"),
+    (social_text, "uri.rawUserInfo != null || uri.rawFragment != null", "social URL credential/fragment rejection"),
+    (social_text, "uri.port != -1 && uri.port != 443", "social URL port restriction"),
+    (social_test_text, 'https://user@x.com/', "social URL credential regression test"),
+    (social_test_text, 'https://x.com:8443/', "social URL nonstandard-port regression test"),
+):
+    if needle not in source:
+        raise SystemExit(f"Missing {label}: {needle}")
+
 if "val loopHistory = effectiveHistory.toMutableList()" in main_text:
     raise SystemExit("The inline MainActivity tool loop was not replaced by the coordinator.")
 if main_text.count('text = latestAccumulated.ifBlank { "Request cancelled." }') != 1:
