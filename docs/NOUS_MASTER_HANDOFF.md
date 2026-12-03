@@ -202,3 +202,7 @@ Install Build212 as an upgrade. Use a COPY of the existing encrypted System Back
 - Run #456 was cancelled by CI concurrency while the follow-up workflow file change triggered the newer run.
 - Run #457 is currently running: https://github.com/rjmjr69/Nous/actions/runs/47014268348.
 - Build212 remains the latest verified APK. Do not install the failed-run Build213 APK artifact.
+
+### Build214 design
+
+The bounded OpenRouter chat tool-call loop is specified in `docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md`. Key requirements: backward-compatible ChatMessage transcript roles; proper assistant tool_calls/tool result serialization; exact route supportsTools gating; max two rounds/four calls; strict JSON/size limits; owner-session and guest rechecks immediately before each execution; trusted registry/plan executor; independent provenance-aware result verification; cancellation and visible progress. If no eligible tool-capable model exists, ordinary provider routing must still work. No external writes.
