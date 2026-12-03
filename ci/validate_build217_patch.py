@@ -79,6 +79,10 @@ for source, needle, label in checks:
     if needle not in source:
         raise SystemExit(f"Missing {label}: {needle}")
 
+if n.count("override fun onNotificationRemoved") != 1:
+    raise SystemExit("Notification removal callback must appear exactly once.")
+if h.count("HeartbeatOwnerSessionPolicy.shouldSkip") != 1:
+    raise SystemExit("Heartbeat owner-session gate must appear exactly once.")
 if "ConcurrentHashMap<String, ReplyActionHandle>" in n:
     raise SystemExit("Unbounded ConcurrentHashMap reply handles remain.")
 if "sendNotificationReply(alertId: String, replyText: String)" in n:
