@@ -9,20 +9,20 @@
 - **Artifacts:** [APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [diagnostics/test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
 - **Acceptance:** CI verified; owner phone install and functional acceptance pending.
 
-### Build215 — corrected CI retry in progress; not yet verified
+### Build215 — verified tool-loop coordinator
 - **Target:** NOUS 1.10.169 / versionCode 215.
 - **Branch:** `feature/build215-tool-loop-coordinator`.
-- **Latest workflow:** [Run #568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) is in progress. Run #531 exposed a second Canvas patch pass and Maven Central throttling; both patch passes now use the fully qualified helper and CI uses a public Maven Central mirror fallback. Run #538 compiled the APK but unit tests exposed two generated test blocks outside their Kotlin classes; the patcher now inserts inside the class and the validator checks brace balance and literal newline artifacts.
+- **Latest workflow:** [Run #568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) completed successfully: APK compilation, 213 unit tests, CodeQL, advisory Android Lint and artifact uploads passed. Debug APK SHA-256 `ac4db328ca821328aac6f0b59acfb758d8d0c36e9884beef9543c430991dcd19`.
 - **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
 - **Acceptance:** do not install failed-run artifacts or call Build215 complete until a successful CI run and exact APK artifact are verified.
 
-### Build216 — security hardening in parallel; not yet verified
+### Build216 — Free Only and IPv6/DNS hardening
 - **Target:** NOUS 1.10.170 / versionCode 216.
 - **Branch:** `feature/build216-free-only-security-hardening`.
 - **Latest workflow:** [Run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) completed successfully: source validation, APK compilation, all 213 unit tests, CodeQL and advisory Android Lint passed. Debug APK 46,028,786 bytes (43.90 MiB); SHA-256 `0db1f0ce82823ebf143327bde2065ab3efa1e8c4fbd1a2199ddc79ead5dd21df`. Run #535 had two compile defects (the older Canvas patcher and OkHttp Dns SAM assumption); both are corrected in the current branch.
 - **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; secondary Gemini fallback no longer bypasses Free Only; research-preview DNS answers are pinned to the actual connection and each redirect is revalidated.
 - **Behavioral note:** those API providers remain UNKNOWN and are blocked by Free Only until account-level free-tier verification exists. Local models and fresh zero-priced OpenRouter models remain eligible.
-- **Acceptance:** Build216 must pass patch validation, Gradle compilation, unit tests, CodeQL and advisory Android Lint before an APK is considered verified.
+- **Acceptance:** Run #578 must finish Android Lint, artifact upload, test-count inspection and APK SHA-256 verification before the IPv6-hardened APK is considered verified.
 
 ### Review coverage and permissions
 - CodeRabbit's completed PR #5 review covered 11 changed workflow, patcher and documentation files—not the Kotlin application source extracted from the ZIP. PR #4's full-review attempt failed after the documentation-only PR was closed.
@@ -177,3 +177,8 @@
 - **Scope:** assistant tool-call and tool-result transcript support; bounded two-round/four-call OpenRouter loop; exact route capability gating; app-owned read-only handlers; owner-session and guest checks; output bounds; visible progress; cancellation handling and provider metadata.
 - **Limitations:** only two read-only web research tools are available. No email/SMS, file writes, purchases, destructive operations or device-control tools are enabled. CI does not replace physical-device acceptance.
 - **Owner acceptance:** install on the Android phone and test a tool-capable OpenRouter model's read-only search/source-preview flow, visible activity, guest isolation, cancellation and ordinary chat fallback. This is a debug APK, not a production release.
+
+### Build217 — integrated on Build216 lineage
+- Original Build217 branch preserved; its run #575 passed 220 tests but used the older Build216 patcher.
+- Integration branch: `feature/build217-integrated-from-build216`.
+- Run #579 passed Build214/215/216/217 source validators and idempotency; APK compilation and unit tests are running.

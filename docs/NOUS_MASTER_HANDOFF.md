@@ -9,7 +9,7 @@
 - **Artifacts:** [Build214 debug APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [Build214 diagnostics and test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
 - **Device acceptance:** not yet confirmed for Build214. The verified artifact is debug-only.
 
-## Build215 — corrected CI retry in progress
+## Build215 — verified tool-loop coordinator
 
 - **Branch:** `feature/build215-tool-loop-coordinator`.
 - **Target:** NOUS 1.10.169 / versionCode 215.

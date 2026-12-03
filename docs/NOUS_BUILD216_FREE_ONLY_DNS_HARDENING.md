@@ -13,7 +13,7 @@ The independent source review therefore inspected the extracted Kotlin applicati
 ## Live validation note — 2026-12-03
 
 - Build216's first workflow attempt (#532) applied the Kotlin changes but the second-pass validator found that the billing-classifier insertion was duplicated. The patcher now normalizes duplicates and is intended to be idempotent.
-- The corrected CI attempt is [run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002). It has passed Build214/215/216 source validation, APK compilation and the full unit-test stage; CodeQL analysis is running. Run #546 compiled the APK but its unit tests exposed malformed Build215 test insertion; that patcher defect and a structural validator are corrected in this run. APK compilation and unit tests passed. CodeQL analysis is in progress; advisory Android Lint and artifact verification remain before the build is considered verified.
+- The original Build216 CI run [#569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) passed 213 unit tests, CodeQL and advisory Android Lint. Follow-up [run #578](https://github.com/rjmjr69/Nous/actions/runs/47175232737) includes explicit IANA IPv6 exclusions and IPv6-literal normalization. It passed Build214/215/216 source validation, APK compilation, the full unit-test stage and CodeQL; advisory Android Lint and artifact upload remain.
 - Run #535 passed both patch validators but exposed two compile errors: the older Build215 patch chain left the Canvas helper unqualified, and OkHttp's Kotlin `Dns` interface does not support SAM construction. Both are corrected in the current branch; the DNS resolver now uses an explicit object implementation and a shared 20-second HTTP deadline across redirect hops. The Build215 patcher now normalizes both Canvas patch passes and adds a public Maven Central mirror fallback. Build214 remains the latest verified APK; no artifacts from failed runs #532/#535 are eligible for installation.
 
 ## Build216 changes
@@ -53,7 +53,7 @@ The independent source review therefore inspected the extracted Kotlin applicati
 - Unit tests prove account-billed provider tiers are UNKNOWN and cannot pass Free Only.
 - Unit tests prove the request-scoped DNS resolver returns only the validated address set and rejects a different hostname.
 - Full Gradle unit-test suite, APK assembly, CodeQL against the extracted post-patch Kotlin/Android source, and advisory Android Lint.
-- Do not call Build216 complete until the CI run is successful and its APK, diagnostics, test count, SHA-256 and signing certificate are inspected.
+- Do not call the IPv6 follow-up complete until run #578 passes Android Lint, artifact upload, test-count inspection and APK SHA-256 verification.
 
 ## Final Build216 result — 2026-12-03
 
@@ -61,3 +61,7 @@ The independent source review therefore inspected the extracted Kotlin applicati
 - 213 unit tests passed; CodeQL analysis and advisory Android Lint completed successfully.
 - Debug APK: 46,028,786 bytes (43.90 MiB); SHA-256: `0db1f0ce82823ebf143327bde2065ab3efa1e8c4fbd1a2199ddc79ead5dd21df`.
 - This is an installable debug APK, not a release-signed build. The lint task completed, but findings remain advisory until the baseline is reviewed.
+
+## IANA references
+- [IANA IPv6 Special-Purpose Address Space](https://www.iana.org/assignments/iana-ipv6-special-registry) — current special-purpose assignments and reachability attributes.
+- [IANA IPv6 Global Unicast Address Space](https://www.iana.org/assignments/ipv6-unicast-address-assignments) — 2000::/3 allocation context.
