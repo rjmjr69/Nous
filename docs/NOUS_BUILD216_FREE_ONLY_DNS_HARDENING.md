@@ -1,0 +1,41 @@
+# NOUS Build216 — Free Only and source-preview security hardening
+
+Date: 2026-12-03  
+Branch: `feature/build216-free-only-security-hardening`  
+Target: NOUS 1.10.170 / versionCode 216
+
+## Why this build exists
+
+The completed CodeRabbit review of PR #5 was a changed-file review, not a whole-application audit. It selected 11 changed files, all workflow, patcher and documentation files; the Android source is extracted from a versioned ZIP during CI. PR #4 contained documentation only and CodeRabbit's final review attempt failed because that PR had already been closed.
+
+The independent source review therefore inspected the extracted Kotlin application and prioritized security-sensitive paths. It is a targeted first-pass audit, not a claim that every line has received manual review.
+
+## Build216 changes
+
+1. **Free Only fails closed for account-billed API providers.** A model name or static preset flag cannot prove the billing tier of the API account/key. Gemini, Mistral, Groq, Cerebras and Pollinations are classified UNKNOWN until account-level free-tier verification exists. UNKNOWN is not eligible in Free Only. OpenRouter remains eligible only when its live model catalog is fresh and explicitly reports zero pricing; local on-device models remain free. The secondary Gemini fallback must use the same classifier as the primary route.
+2. **Research source previews pin DNS results.** The app resolves and validates all A/AAAA answers once for each URL hop, rejects mixed or non-public results, and configures the request-scoped OkHttp client to connect only to those validated addresses. Redirects remain manual and each redirect destination is independently resolved and pinned. The URL hostname remains in the request so normal Host, TLS SNI and certificate verification continue to apply. The request also has an overall call timeout and does not delegate target resolution to an HTTP proxy.
+
+## Research basis
+
+- Mistral's current billing documentation states that Free mode includes Vibe/Studio allowances but not API usage; API usage requires pay-as-you-go. The API pricing catalog lists prices for normal chat models.
+- Groq distinguishes its Free tier from its pay-as-you-go Developer tier; Developer tier requires a valid payment method.
+- Cerebras' Developer API tier is pay-per-token; the promotional $5 credit requires a valid payment method and is not an automatic paid enrollment.
+- Pollinations' API uses account/key balances and per-model pricing; requests can draw from Quest or paid balances. A static alias is not proof that a request is zero-priced.
+- OWASP's SSRF guidance warns that validating DNS and then allowing a second lookup during connection leaves a DNS-rebinding/TOCTOU gap. The validated address must be the address actually used for the connection, and every redirect must be revalidated.
+
+## Additional findings retained for follow-up
+
+- Notification reply handles are stored in an unbounded map and are not removed when notifications disappear. Add removal cleanup, expiry, bounded storage and owner-session checks at the final send boundary.
+- Scheduled heartbeat can read notification previews while the owner session is locked. Background processing should skip private notification context unless explicitly authorized.
+- The app PIN currently acts primarily as a UI/session gate; conversations and memory are not yet encrypted at rest with a Keystore-backed key. Move owner-data loading behind the gate and evaluate authenticated encryption.
+- Google Play restricts SMS permissions to default SMS/Assistant handlers or approved exceptions. Verify the complete RoleManager assistant/permission flow before Play Store distribution.
+- OpenRouter's streaming tool-call parser should reject an over-limit or malformed call batch as a whole rather than silently truncating/merging excess calls.
+- MainActivity remains a large monolith; continue incremental modularization after security correctness.
+
+## Validation requirements
+
+- Build216 patcher syntax and deterministic/idempotent generated-source validation.
+- Unit tests prove account-billed provider tiers are UNKNOWN and cannot pass Free Only.
+- Unit tests prove the request-scoped DNS resolver returns only the validated address set and rejects a different hostname.
+- Full Gradle unit-test suite, APK assembly, CodeQL against the extracted post-patch Kotlin/Android source, and advisory Android Lint.
+- Do not call Build216 complete until the CI run is successful and its APK, diagnostics, test count, SHA-256 and signing certificate are inspected.
