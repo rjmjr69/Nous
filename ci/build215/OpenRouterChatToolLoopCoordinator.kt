@@ -57,10 +57,11 @@ class OpenRouterChatToolLoopCoordinator(
         var lastProviderId = ""
         var lastEvent: StreamRouteEvent? = null
         val usedCallIds = mutableSetOf<String>()
+        var pinnedToolRoute: ProviderRoute? = null
 
         while (true) {
             val hasToolTranscript = loopHistory.any { it.protocolRole.isNotBlank() }
-            val routes = if (activeOptions.toolDefinitions.isNotEmpty() || hasToolTranscript) {
+            val routes = pinnedToolRoute?.let { listOf(it) } ?: if (activeOptions.toolDefinitions.isNotEmpty() || hasToolTranscript) {
                 toolCapableRoutes
             } else {
                 modeRoutes
@@ -101,6 +102,24 @@ class OpenRouterChatToolLoopCoordinator(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "The provider returned a tool call after NOUS disabled tool execution for the final response."
                 )
+            }
+            if (pinnedToolRoute == null) {
+                val responseModel = finalEvent.actualModelId.takeIf { it.isNotBlank() } ?: finalEvent.modelId
+                pinnedToolRoute = toolCapableRoutes.firstOrNull {
+                    it.providerId == finalEvent.providerId && it.model == responseModel
+                } ?: return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "NOUS could not pin the exact OpenRouter model that issued the tool call. Execution was stopped."
+                )
+            } else {
+                val pinned = pinnedToolRoute
+                val actualModel = finalEvent.actualModelId.takeIf { it.isNotBlank() } ?: finalEvent.modelId
+                if (finalEvent.providerId != pinned.providerId || actualModel != pinned.model) {
+                    return OpenRouterToolLoopResult(
+                        lastProviderId, lastEvent, rounds, callsExecuted,
+                        "The provider/model changed during a tool transcript. NOUS stopped to protect reasoning integrity."
+                    )
+                }
             }
             if (!finalEvent.reasoningDetailsComplete ||
                 finalEvent.reasoningDetailsJson?.contains("[REDACTED]") == true) {
