@@ -31,3 +31,9 @@
 ## Safety and product constraints
 
 NOUS remains free-first and local-first. The user chooses each monitor and can pause/disable it. No model or subagent can grant itself permissions. Sending, sharing, deletion, purchases and other consequential changes require fresh, specific owner approval. Task content from websites, emails and documents is untrusted. Every completed job must show independent verification and distinguish completed, partial, failed and blocked outcomes.
+
+## 2026-12-03 — Runtime wiring update
+
+Build213 now adds the missing owner-session binding and app-owned NousAgentToolRuntime composition root. The runtime instantiates AgentToolRegistry, AgentApprovalGrantManager, AgentTaskPlanValidator and AgentTaskExecutor and registers only bounded read-only public search and safe source-preview handlers. Owner session IDs are opaque UUIDs, rotate on new sessions and clear on lock. Tool schemas are generated from trusted AgentToolSpec and only executable handlers can be advertised. Active guest sessions and missing owner sessions suppress tool definitions.
+
+The chat loop still does not send tool definitions or consume provider-returned tool calls. Build214 remains responsible for transcript roles, bounded tool-call/result loop, UI progress/cancellation and end-to-end verification. Existing WorkManager/heartbeat findings remain unchanged; durable jobs must be added after chat tool execution is reliable, with approval grants process-local and renewed after restart.
