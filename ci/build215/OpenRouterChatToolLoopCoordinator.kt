@@ -48,7 +48,7 @@ class OpenRouterChatToolLoopCoordinator(
         }
         if (activeOptions.toolDefinitions.isNotEmpty() &&
             (ownerSessionAtRequest.isBlank() || isGuestSession() || toolCapableRoutes.isEmpty())) {
-            activeOptions = activeOptions.copy(toolDefinitions = emptyList())
+            activeOptions = activeOptions.copy(toolChoice = "none")
         }
 
         var rounds = 0
@@ -96,6 +96,19 @@ class OpenRouterChatToolLoopCoordinator(
                     "The provider returned tool calls even though NOUS did not offer tools. The request was stopped safely."
                 )
             }
+            if (activeOptions.toolChoice == "none") {
+                return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "The provider returned a tool call after NOUS disabled tool execution for the final response."
+                )
+            }
+            if (!finalEvent.reasoningDetailsComplete ||
+                finalEvent.reasoningDetailsJson?.contains("[REDACTED]") == true) {
+                return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "The model's signed/encrypted reasoning details were incomplete. NOUS stopped before executing tools."
+                )
+            }
             if (calls.size > OpenRouterToolTranscript.MAX_CALLS_PER_TURN ||
                 calls.any { !it.id.matches(Regex("[A-Za-z0-9_-]{1,128}")) ||
                     !it.name.matches(Regex("[a-z][a-z0-9_.-]{1,63}")) ||
@@ -125,7 +138,10 @@ class OpenRouterChatToolLoopCoordinator(
                     text = finalEvent.accumulatedText,
                     fromUser = false,
                     protocolRole = "assistant",
-                    toolCalls = calls
+                    toolCalls = calls,
+                    reasoningText = finalEvent.reasoningText,
+                    reasoningDetailsJson = finalEvent.reasoningDetailsJson,
+                    reasoningDetailsComplete = finalEvent.reasoningDetailsComplete
                 )
             )
 
