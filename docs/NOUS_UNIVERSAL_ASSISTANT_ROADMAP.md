@@ -188,3 +188,16 @@ The independent quality and security program is now a first-class cross-cutting 
 **Implementation order:** stabilize Build214 first; add low-cost native checks and patch-script idempotency validation; then CodeQL and dependency scanning after the ZIP-based source pipeline is made analyzable; finally evaluate one external quality analyzer without duplicating tools or creating recurring costs.
 
 No paid service, new subscription, data upload, secret, paid API usage or repository visibility change is authorized by this roadmap.
+
+## 2026-12-03 — Build214 CI verified; next parallel tracks
+
+**Build214 / NOUS 1.10.168 / versionCode 214** passed GitHub Actions run #463. The build and unit tests succeeded: 48 suites / 194 tests, zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. The APK signer certificate matches the Build205–213 development signing identity. Physical-device acceptance is still required.
+
+**Next engineering work while owner phone testing is pending:**
+- Add a generated Kotlin source sanity check and clean-archive patch idempotency gate.
+- Add Android Lint in advisory mode and triage baseline warnings.
+- Prepare CodeQL and dependency/SBOM scanning only after CI exposes the actual extracted Kotlin/Java/Gradle source.
+- Continue durable Agent Job Center using the existing WorkManager foundation, bounded state, pause/cancel/resume and fresh approval after restart.
+- Compare SonarQube and Qodana before selecting one optional analyzer. Snyk remains optional and only after free-tier/privacy review.
+
+The quality/security roadmap is linked at [NOUS_QUALITY_ENGINEERING_ROADMAP.md](NOUS_QUALITY_ENGINEERING_ROADMAP.md). No paid subscription, external data upload or paid API use is authorized by these plans.
