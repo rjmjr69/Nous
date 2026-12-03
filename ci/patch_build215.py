@@ -733,6 +733,55 @@ if "reasoningDetailsAccumulatorMergesFragmentsInOrder" not in s:
     calling_test.write_text(s, encoding="utf-8")
 
 s = main.read_text(encoding="utf-8")
+# Re-apply WebView construction changes after loading MainActivity again; the
+# reasoning-model patch above edits other files and deliberately reloads it.
+old_social = '''                                    WebView(ctx).apply {
+                                        CookieManager.getInstance().setAcceptCookie(true)
+                                        CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+                                        settings.allowFileAccess = false
+                                        settings.allowContentAccess = false
+                                        settings.javaScriptEnabled = true
+                                        settings.domStorageEnabled = true
+                                        settings.userAgentString = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+                                        webViewClient = WebViewClient()
+                                        webChromeClient = WebChromeClient()
+                                        loadUrl(socialBrowserUrl)
+                                        activeSocialWebView = this
+                                    }
+'''
+new_social = '''                                    WebView(ctx).also { webView ->
+                                        SocialHubHelper.configureSecureSocialWebView(webView, socialBrowserUrl)
+                                        activeSocialWebView = webView
+                                    }
+'''
+if old_social in s:
+    s = s.replace(old_social, new_social, 1)
+elif "SocialHubHelper.configureSecureSocialWebView(webView, socialBrowserUrl)" not in s:
+    raise SystemExit("Social browser WebView construction anchor is missing")
+
+old_canvas = '''                                android.webkit.WebView(ctx).apply {
+                                    settings.javaScriptEnabled = true
+                                    settings.domStorageEnabled = true
+                                    settings.allowFileAccess = false
+                                    settings.allowContentAccess = false
+                                    settings.builtInZoomControls = true
+                                    settings.displayZoomControls = false
+                                    webViewClient = android.webkit.WebViewClient()
+                                    loadDataWithBaseURL("https://nous.local/", htmlDoc, "text/html", "UTF-8", null)
+                                }
+'''
+new_canvas = '''                                android.webkit.WebView(ctx).apply {
+                                    CodeCanvasExporter.configurePreviewWebView(this)
+                                    settings.builtInZoomControls = true
+                                    settings.displayZoomControls = false
+                                    loadDataWithBaseURL("https://nous.local/", htmlDoc, "text/html", "UTF-8", null)
+                                }
+'''
+if old_canvas in s:
+    s = s.replace(old_canvas, new_canvas, 1)
+elif "CodeCanvasExporter.configurePreviewWebView(this)" not in s:
+    raise SystemExit("Canvas WebView construction anchor is missing")
+
 import_line = "import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator"
 if import_line not in s:
     anchor = "import com.aetherai.app.data.OpenRouterToolTranscript"
