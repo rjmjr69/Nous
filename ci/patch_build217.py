@@ -25,10 +25,12 @@ if missing:
 
 
 def replace_once(source: str, old: str, new: str, label: str) -> str:
-    if old in source:
-        return source.replace(old, new, 1)
+    # Check the completed replacement first because some new blocks intentionally
+    # retain the old anchor as a prefix (for example onNotificationPosted).
     if new in source:
         return source
+    if old in source:
+        return source.replace(old, new, 1)
     raise SystemExit(f"Build217 could not find {label}.")
 
 
