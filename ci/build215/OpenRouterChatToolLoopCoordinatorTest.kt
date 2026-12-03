@@ -412,6 +412,54 @@ class OpenRouterChatToolLoopCoordinatorTest {
     }
 
     @Test
+    fun failureEnvelopesRemainInsideAggregateOutputBudget() = runBlocking {
+        val calls = (1..4).map { index ->
+            ProviderToolCall("large_$index", "nous.web_search", """{"query":"large $index"}""")
+        }
+        var requests = 0
+        var toolHistory: List<ChatMessage> = emptyList()
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, history, _ ->
+                requests += 1
+                if (requests == 2) toolHistory = history
+                flow {
+                    if (requests == 1) {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "", isDone = true, toolCalls = calls
+                        ))
+                    } else {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "Final answer.", isDone = true
+                        ))
+                    }
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeReadOnlyCall = { _, _ ->
+                AgentToolResult(
+                    AgentToolResultStatus.SUCCEEDED,
+                    "Retrieved.",
+                    mapOf("summary" to "x".repeat(10_500))
+                )
+            }
+        )
+
+        coordinator.execute(
+            listOf(ChatMessage(text = "Research", fromUser = true)),
+            ordinaryRoutes, toolRoutes, toolOptions
+        )
+
+        val results = toolHistory.filter { it.protocolRole == "tool" }
+        assertEquals(4, results.size)
+        assertTrue(results.sumOf { it.text.length } <= OpenRouterToolTranscript.MAX_TOTAL_RESULT_CHARS)
+    }
+
+    @Test
     fun cancellationFromProviderIsPropagated() = runBlocking {
         val coordinator = OpenRouterChatToolLoopCoordinator(
             stream = { _, _, _ -> flow<StreamRouteEvent> { throw CancellationException("cancelled") } },
