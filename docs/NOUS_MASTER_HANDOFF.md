@@ -13,7 +13,7 @@
 
 - **Branch:** `feature/build215-tool-loop-coordinator`.
 - **Target:** NOUS 1.10.169 / versionCode 215.
-- **Latest run:** [Run #568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) passed Build214/215 source validation and patch idempotency; CodeQL initialization and Gradle environment capture succeeded. APK compilation and the full unit suite are running.
+- **Latest run:** [Run #568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) passed Build214/215 source validation and patch idempotency; CodeQL initialization and Gradle environment capture succeeded. APK compilation and the full unit suite passed; CodeQL analysis is running and advisory Android Lint remains.
 - **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
 - **Fixes in this run:** ordinary-provider fallback now clears tool definitions when no tool-capable route is available; owner-session stop messaging is normalized; social URL validation uses JVM-safe `java.net.URI` and rejects credentials, fragments and nonstandard ports.
 
@@ -21,7 +21,7 @@
 
 - **Branch:** `feature/build216-free-only-security-hardening`.
 - **Target:** NOUS 1.10.170 / versionCode 216.
-- **Latest run:** [Run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) passed Build214/215/216 source validation and patch idempotency; CodeQL initialization and Gradle environment capture succeeded. APK compilation and the full unit suite are running.
+- **Latest run:** [Run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) passed Build214/215/216 source validation and patch idempotency; CodeQL initialization and Gradle environment capture succeeded. APK compilation and the full unit suite passed; CodeQL analysis is running and advisory Android Lint remains.
 - **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; correction of a hard-coded Gemini fallback that bypassed Free Only; DNS-pinned source-preview connections, per-redirect revalidation and a shared 20-second HTTP deadline across redirect hops.
 - **Test alignment:** stale catalog tests now expect Gemini and Pollinations to be blocked while account billing remains UNKNOWN. This is intentional fail-closed behavior.
 
