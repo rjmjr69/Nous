@@ -87,6 +87,19 @@ class OpenRouterChatToolLoopCoordinator(
                 lastProviderId, lastEvent, rounds, callsExecuted,
                 "The provider stream ended before a final response was received."
             )
+            if (pinnedToolRoute != null) {
+                val pinned = pinnedToolRoute ?: return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "The exact tool transcript route was lost. Execution was stopped."
+                )
+                val actualModel = finalEvent.actualModelId.takeIf { it.isNotBlank() } ?: finalEvent.modelId
+                if (finalEvent.providerId != pinned.providerId || actualModel != pinned.model) {
+                    return OpenRouterToolLoopResult(
+                        lastProviderId, lastEvent, rounds, callsExecuted,
+                        "The provider/model changed during a tool transcript. NOUS stopped to protect reasoning integrity."
+                    )
+                }
+            }
             val calls = finalEvent.toolCalls
             if (calls.isEmpty()) {
                 return OpenRouterToolLoopResult(lastProviderId, lastEvent, rounds, callsExecuted)
@@ -111,18 +124,6 @@ class OpenRouterChatToolLoopCoordinator(
                     lastProviderId, lastEvent, rounds, callsExecuted,
                     "NOUS could not pin the exact OpenRouter model that issued the tool call. Execution was stopped."
                 )
-            } else {
-                val pinned = pinnedToolRoute ?: return OpenRouterToolLoopResult(
-                    lastProviderId, lastEvent, rounds, callsExecuted,
-                    "The exact tool transcript route was lost. Execution was stopped."
-                )
-                val actualModel = finalEvent.actualModelId.takeIf { it.isNotBlank() } ?: finalEvent.modelId
-                if (finalEvent.providerId != pinned.providerId || actualModel != pinned.model) {
-                    return OpenRouterToolLoopResult(
-                        lastProviderId, lastEvent, rounds, callsExecuted,
-                        "The provider/model changed during a tool transcript. NOUS stopped to protect reasoning integrity."
-                    )
-                }
             }
             if (!finalEvent.reasoningDetailsComplete ||
                 finalEvent.reasoningDetailsJson?.contains("[REDACTED]") == true) {
