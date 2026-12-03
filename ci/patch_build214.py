@@ -212,6 +212,7 @@ newblock='''                var lastAnsweredProviderId = selectedProvider
                 var rounds = 0
                 var callsUsed = 0
                 val usedCallIds = mutableSetOf<String>()
+                var aggregateToolOutputChars = 0
                 val ownerSessionAtRequest = if (activeOptions.toolDefinitions.isNotEmpty()) agentToolRuntime?.currentOwnerSessionId().orEmpty() else ""
                 while (true) {
                     var finalEvent: com.aetherai.app.data.StreamRouteEvent? = null
@@ -248,9 +249,8 @@ newblock='''                var lastAnsweredProviderId = selectedProvider
                     val calls = completed.toolCalls
                     if (calls.isEmpty() || activeOptions.toolDefinitions.isEmpty()) break
                     rounds += 1
-                    val accepted = calls.take(OpenRouterToolTranscript.MAX_CALLS_PER_TURN)
+                    val accepted = calls.filter { it.id !in usedCallIds }.distinctBy { it.id }.take(OpenRouterToolTranscript.MAX_CALLS_PER_TURN)
                     loopHistory.add(ChatMessage(text = completed.accumulatedText, fromUser = false, protocolRole = "assistant", toolCalls = accepted))
-                    var totalOutputChars = 0
                     for (call in accepted) {
                         val result = when {
                             !usedCallIds.add(call.id) -> com.aetherai.app.agent.AgentToolResult(com.aetherai.app.agent.AgentToolResultStatus.INVALID_ARGUMENTS, "Duplicate tool call ID rejected.")
@@ -271,9 +271,9 @@ newblock='''                var lastAnsweredProviderId = selectedProvider
                         val payload = org.json.JSONObject().put("status", result.status.name)
                             .put("message", result.message.take(1_000)).put("output", org.json.JSONObject(result.output)).toString()
                         val bounded = if (payload.length <= OpenRouterToolTranscript.MAX_RESULT_CHARS &&
-                            totalOutputChars + payload.length <= OpenRouterToolTranscript.MAX_TOTAL_RESULT_CHARS) payload
+                            aggregateToolOutputChars + payload.length <= OpenRouterToolTranscript.MAX_TOTAL_RESULT_CHARS) payload
                             else org.json.JSONObject().put("status", "FAILED").put("message", "Tool output omitted at the safe size limit.").toString()
-                        totalOutputChars += bounded.length
+                        aggregateToolOutputChars += bounded.length
                         loopHistory.add(ChatMessage(text = bounded, fromUser = false, protocolRole = "tool", toolCallId = call.id, toolName = call.name))
                     }
                     calls.drop(accepted.size).forEach { call ->
