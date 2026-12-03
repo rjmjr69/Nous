@@ -228,8 +228,10 @@ if "fun configureSecureSocialWebView" not in s:
     )
 
     fun isAllowedBrowserNavigation(rawUrl: String): Boolean {
-        val uri = runCatching { Uri.parse(rawUrl) }.getOrNull() ?: return false
+        val uri = runCatching { java.net.URI(rawUrl) }.getOrNull() ?: return false
         if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        if (uri.rawUserInfo != null || uri.rawFragment != null) return false
+        if (uri.port != -1 && uri.port != 443) return false
         val host = uri.host?.lowercase(Locale.ROOT) ?: return false
         return socialBrowserAllowedHosts.any { host == it || host.endsWith(".$it") }
     }
@@ -351,6 +353,12 @@ if "canvasDocumentsBlockExternalResources" not in canvas_test_text:
     canvas_test.write_text(canvas_test_text, encoding="utf-8")
 
 social_test_text = social_test.read_text(encoding="utf-8")
+if 'assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://user@x.com/"))' not in social_test_text:
+    social_test_text = social_test_text.replace(
+        'assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://evil.example/"))',
+        'assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://evil.example/"))\n        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://user@x.com/"))\n        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://x.com:8443/"))',
+        1
+    )
 if "import org.junit.Assert.assertFalse" not in social_test_text:
     social_test_text = social_test_text.replace(
         "import org.junit.Assert.assertEquals",
@@ -367,6 +375,8 @@ if "socialBrowserNavigationRequiresHttpsAndKnownHosts" not in social_test_text:
         assertFalse(SocialHubHelper.isAllowedBrowserNavigation("http://x.com/"))
         assertFalse(SocialHubHelper.isAllowedBrowserNavigation("javascript:alert(1)"))
         assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://evil.example/"))
+        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://user@x.com/"))
+        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://x.com:8443/"))
     }
 
 '''
