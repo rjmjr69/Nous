@@ -446,7 +446,7 @@ jobs:
           python3 -m py_compile ci/patch_build212.py
           python3 ci/patch_build212.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
-      - name: Apply Build213 owner-session and trusted tool runtime foundations # app-owned read-only handlers only
+      - name: Apply Build213 owner-session and trusted tool runtime foundations # exact owner session binding # app-owned read-only handlers only
         shell: bash
         run: |
           set -euo pipefail
