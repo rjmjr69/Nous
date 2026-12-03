@@ -4,17 +4,17 @@ Notable project changes are recorded here. Entries describe source changes known
 
 ## Unreleased
 
-### Build215 — in progress
+### Build215 — verified CI build
 - Added an owner/guest/session-bound OpenRouter read-only tool-loop coordinator with bounded calls and output, exact model pinning, cancellation and transcript integrity protections.
 - Preserved signed/encrypted OpenRouter reasoning details across assistant tool-call transcripts and retained tool definitions for final synthesis while disabling further tool selection after the call budget is exhausted.
 - Hardened Canvas/social WebViews and Android backup-rule allowlists.
-- CI is still validating the generated source; no Build215 APK is declared verified.
+- Run #568 passed source validation, APK compilation, 213 unit tests, CodeQL, Android Lint and artifact upload.
 
-### Build216 — in progress
+### Build216 — verified CI build
 - Fail closed under Free Only when the provider API account's billing tier is unknown; model-name flags alone are not proof of a free account.
 - Corrected the secondary Gemini fallback so it cannot bypass Free Only classification.
 - Pin the DNS addresses validated for research source previews to the actual HTTP connection; revalidate every redirect and enforce an overall request timeout.
-- CI has not yet passed; no Build216 APK is declared verified.
+- Run #578 passed source validation, APK compilation, 216 unit tests, CodeQL, Android Lint and artifact upload. Debug APK SHA-256: `9a3da1159e2485d711e6a264801aa9ef1a35cfadce99d2422fa8c2c8e6f1263d`.
 
 
 ## 1.10.136 — Build 182
@@ -50,4 +50,4 @@ Notable project changes are recorded here. Entries describe source changes known
 ### Build217 — integrated validation in progress
 - Notification reply handles are bounded, expiring and one-shot; removal/disconnect cleanup is enforced.
 - Reply sends require a fresh exact owner-session check at the PendingIntent boundary; scheduled heartbeat skips private processing while locked/guest.
-- Integration branch `feature/build217-integrated-from-build216` is based on the latest Build216 IPv6 hardening. Run #579 passed all source validators; APK build and tests are running.
+- Integrated run #579 passed all source validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact uploads. Debug APK SHA-256: `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.

@@ -131,4 +131,4 @@ The current repository default branch is still a Build178 ZIP baseline. The acti
 
 **Build217 integration:** `feature/build217-integrated-from-build216` carries notification privacy changes on top of the latest Build216 IPv6 hardening. Run #579 passed all four source-patch validators and idempotency checks; APK build and tests are running.
 
-**Build217 integrated candidate:** run #579 has passed Build214/215/216/217 source validation, APK compilation, the full unit-test stage and CodeQL. Android Lint and artifact packaging are running. Original Build217 run #575 passed 220 tests, but #579 is the authoritative candidate because it includes the latest IPv6 hardening.
+**Build217 integrated build:** run #579 passed Build214/215/216/217 source validation, APK compilation, 222 unit tests, CodeQL, advisory Android Lint and artifact upload. It is the authoritative candidate because it includes the latest IPv6 hardening. APK SHA-256: `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.

@@ -15,7 +15,7 @@
 - Continue notification-handle cleanup, owner-session checks for background notification processing, encrypted owner memory/conversations, and Android SMS permission release review.
 - Build a layered quality system: source-aware CodeQL, Android Lint, unit tests, patch idempotency, dependency/SBOM checks and independent review.
 
-**Build217 integration:** branch `feature/build217-integrated-from-build216` is based on Build216's latest IPv6 security work. Run #579 passed all Build214–217 source validators, APK compilation, unit tests and CodeQL; Android Lint and artifact upload are running. The original Build217 branch remains preserved.
+**Build217 integration:** branch `feature/build217-integrated-from-build216` is based on Build216's latest IPv6 security work. Run #579 passed all Build214–217 source validators, APK compilation, 222 unit tests, CodeQL, advisory Android Lint and artifact upload. The original Build217 branch remains preserved.
 - Add an owner-visible, per-provider billing verification flow bound to a hash of the exact API key, with an expiry/reverification requirement. Only an explicitly owner-verified free account may restore Gemini/Groq eligibility under Free Only; Mistral API and other non-zero-priced models remain blocked unless explicitly authorized as paid. Never infer free entitlement from a model name.
 - Bound notification reply handles, remove them when notifications disappear, expire stale handles, and recheck the active owner session immediately before sending.
 - Prevent heartbeat/background processing from consuming private notification previews while the owner session is locked unless the owner explicitly enables that behavior.
