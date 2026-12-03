@@ -152,8 +152,7 @@ Build209 tests cover message tool-call parsing, SSE delta accumulation, function
 - APK: 45,979,722 bytes; SHA-256 `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`; artifact 15673432828.
 - Download delivered to owner. The API-key restore behavior still requires real-device confirmation. PIN first-unlock behavior is accepted; do not revisit absent a regression.
 
-### Build212 in progress
-- Branch: `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212.
+### Build212 CI/APK verification completed successfully; owner phone restore acceptance remains pending.nch: `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212.
 - Adds durable encrypted linked-account credential writes, post-restore linked-account read-back verification, and Robolectric encrypted backup round-trip/wrong-passphrase tests with dummy keys only.
 - CI run #451: https://github.com/rjmjr69/Nous/actions/runs/47011134722.
 
@@ -162,3 +161,29 @@ Build209 tests cover message tool-call parsing, SSE delta accumulation, function
 2. Owner phone retest: restore a copy of a backup containing API keys; verify provider IDs/keys appear without exposing key values. Keep original backup and keys safe.
 3. Continue OpenRouter trusted tool execution: wire advertised client tools to the app-owned AgentToolRegistry/AgentTaskExecutor, preserve guest isolation and owner session binding, enforce paid-route/Free Only policy, and require approval for consequential writes.
 4. Continue durable Agent Job Center using WorkManager and bounded local JSON state; approval grants remain process-local and must be renewed after restart.
+
+## Current handoff — 2026-12-03 (Build212 verified)
+
+### Latest verified APK
+- **NOUS 1.10.166 / Build212 / versionCode 212**.
+- Branch: feature/build212-credential-restore-roundtrip.
+- Workflow [run #451](https://github.com/rjmjr69/Nous/actions/runs/47011134722) — SUCCESS; source SHA f7e70a8c39cd46c6929164e07ac4d55bac945cb1.
+- Tests: 46 suites / 187 tests; zero failures, errors or skipped.
+- APK: 45,979,722 bytes; SHA-256 `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`.
+- APK artifact 15674259019; diagnostics 15674986310; patched source 15674139199.
+- Download: [NOUS Build212 APK](sandbox:/mnt/data/NOUS-Build212.apk).
+
+### What Build212 changes
+- Provider API-key encrypted storage remains synchronous and read-back verified from Build211.
+- Linked-account credentials now use synchronous encrypted persistence and immediate decrypt/read-back verification.
+- Restore independently verifies provider API-key values and linked-account IDs before credential success can be reported.
+- Added two cryptographic backup regression tests using synthetic test credentials only: successful credential round-trip and incorrect-passphrase rejection.
+
+### Required owner phone test
+Install Build212 as an upgrade. Use a COPY of the existing encrypted System Backup, select the API keys/linked accounts category, restore with its passphrase, and check that the configured providers/accounts appear. Do not delete the old backup or manually expose/copy API key values. Report the exact success or error text; a screenshot of the restore result is useful, but must not show any secrets.
+
+### Next engineering priorities
+1. Await and record owner device acceptance of Build212 backup restore.
+2. Implement Build213 owner-session ID binding and app-owned trusted read-only tool runtime; follow docs/NOUS_OPENROUTER_RUNTIME_WIRING_AUDIT.md.
+3. Implement the OpenRouter tool-call transcript loop only after the app-owned tool registry, owner session binding, guest gate and bounded result handling are tested.
+4. Continue durable Agent Job Center with WorkManager and bounded local state. Approval grants remain process-local and require fresh owner approval after restart.
