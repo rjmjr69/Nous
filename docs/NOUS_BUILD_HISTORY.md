@@ -9,13 +9,26 @@
 - **Artifacts:** [APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [diagnostics/test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
 - **Acceptance:** CI verified; owner phone install and functional acceptance pending.
 
-### Build215 — active implementation; not yet verified
+### Build215 — corrected CI retry in progress; not yet verified
 - **Target:** NOUS 1.10.169 / versionCode 215.
 - **Branch:** `feature/build215-tool-loop-coordinator`.
-- **Current workflow:** [Run #526](https://github.com/rjmjr69/Nous/actions/runs/47040278001) — pending at the time of this update.
+- **Latest workflow:** [Run #531](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is in progress. Run #528 failed Kotlin compilation because the already-present Canvas helper call was unqualified; the patcher now normalizes that legacy call.
 - **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
-- **Quality controls:** advisory CodeQL scan on post-patch Kotlin/Android source; weekly Dependabot GitHub Actions updates; Android Lint triage; CodeRabbit review findings carried into Build215.
-- **Acceptance:** do not claim Build215 complete or install until a successful CI run and exact APK artifact are verified. Phone acceptance remains pending.
+- **Acceptance:** do not install failed-run artifacts or call Build215 complete until a successful CI run and exact APK artifact are verified.
+
+### Build216 — security hardening in parallel; not yet verified
+- **Target:** NOUS 1.10.170 / versionCode 216.
+- **Branch:** `feature/build216-free-only-security-hardening`.
+- **Latest workflow:** [Run #535](https://github.com/rjmjr69/Nous/actions/runs/47086102573) is queued behind Build215. Run #532 applied the patch but failed the idempotency validator because the billing-classifier block was inserted twice; the patcher now deduplicates it before the second-pass check.
+- **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; secondary Gemini fallback no longer bypasses Free Only; research-preview DNS answers are pinned to the actual connection and each redirect is revalidated.
+- **Behavioral note:** those API providers remain UNKNOWN and are blocked by Free Only until account-level free-tier verification exists. Local models and fresh zero-priced OpenRouter models remain eligible.
+- **Acceptance:** Build216 must pass patch validation, Gradle compilation, unit tests, CodeQL and advisory Android Lint before an APK is considered verified.
+
+### Review coverage and permissions
+- CodeRabbit's completed PR #5 review covered 11 changed workflow, patcher and documentation files—not the Kotlin application source extracted from the ZIP. PR #4's full-review attempt failed after the documentation-only PR was closed.
+- CodeRabbit's GitHub App permissions have not been verified as read-only. Do not enable Autofix or grant Contents: Read & write; pause further CodeRabbit reviews until the owner confirms the permission screen. Independent source review and CI scans continue.
+- The independent review is a targeted first-pass audit, not a line-by-line certification of every source file. Findings and authoritative references are documented in [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md).
+
 
 ---
 
