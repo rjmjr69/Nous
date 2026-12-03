@@ -10,6 +10,23 @@ test = root / "app/src/test/java/com/aetherai/app/SystemBackupCredentialRoundTri
 gradle = root / "app/build.gradle.kts"
 
 s = vault.read_text()
+# Backup serialization is pure JVM crypto/JSON; use java.util.Base64 here so the
+# round-trip tests do not need Robolectric (the app target SDK exceeds its API ceiling).
+base64_replacements = {
+    'Base64.encodeToString(salt, Base64.NO_WRAP)': 'java.util.Base64.getEncoder().encodeToString(salt)',
+    'Base64.encodeToString(iv, Base64.NO_WRAP)': 'java.util.Base64.getEncoder().encodeToString(iv)',
+    'Base64.encodeToString(cipherText, Base64.NO_WRAP)': 'java.util.Base64.getEncoder().encodeToString(cipherText)',
+    'Base64.decode(wrapper.getString("saltB64"), Base64.NO_WRAP)': 'java.util.Base64.getDecoder().decode(wrapper.getString("saltB64"))',
+    'Base64.decode(wrapper.getString("ivB64"), Base64.NO_WRAP)': 'java.util.Base64.getDecoder().decode(wrapper.getString("ivB64"))',
+    'Base64.decode(wrapper.getString("cipherB64"), Base64.NO_WRAP)': 'java.util.Base64.getDecoder().decode(wrapper.getString("cipherB64"))',
+}
+for before, after in base64_replacements.items():
+    if before in s:
+        s = s.replace(before, after, 1)
+    elif after not in s:
+        raise SystemExit("Backup Base64 conversion anchor missing: " + before)
+vault.write_text(s)
+s = vault.read_text()
 old = """        editor.apply()
     }
 
@@ -59,10 +76,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-@RunWith(RobolectricTestRunner::class)
 class SystemBackupCredentialRoundTripTest {
     @Test
     fun encryptedSystemBackupPreservesProviderCredentials() {
