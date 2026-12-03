@@ -30,3 +30,14 @@ Target: NOUS 1.10.164 / versionCode 210
 - Source archive artifact ID: `15672207509`
 
 CI compilation and automated unit tests passed. This is not yet device acceptance: owner must install Build210 and verify (1) a real backup restore imports the expected records and reports accurate counts, and (2) PIN unlock works as intended. On a legacy installation without stored PIN-length metadata, the first unlock uses the keyboard Done action; after successful verification, later unlocks auto-submit at the known PIN length.
+
+
+## Owner phone acceptance feedback — 2026-12-02
+
+The owner installed Build210 and confirmed the app upgrade succeeded. Two acceptance failures remain:
+- Provider API keys still do not appear after restoring the encrypted System Backup.
+- The owner still has to press **Unlock NOUS** after entering the correct PIN.
+
+These are confirmed device-reported defects; Build210 CI success must not be represented as device acceptance. Build211 adds synchronous encrypted-key persistence plus read-back verification so a credential restore cannot be reported successful unless the saved provider-key map can be decrypted and compared with the restored credentials. Successful legacy PIN verification now commits the learned digit count synchronously. Existing PIN security/lockout policy is unchanged. The first successful unlock on an older installation may still need manual submission if no PIN-length metadata exists; subsequent unlocks should auto-submit.
+
+Build211 validation is pending. Workflow run #448: https://github.com/rjmjr69/Nous/actions/runs/47008308834
