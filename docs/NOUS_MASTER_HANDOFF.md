@@ -39,6 +39,14 @@
 - Scheduled heartbeat skips before reading owner rules or notification previews while locked/guest.
 - Run #579 passed 222 tests, CodeQL, Android Lint and artifact upload. This integrated candidate retains the Build216 IPv6 controls.
 
+## Build218 — strict OpenRouter tool-batch handling (active)
+
+- Branch: feature/build218-strict-openrouter-tool-batches.
+- Target: NOUS 1.10.172 / versionCode 218.
+- CI: run #581; all Build214–218 source validators and patch-idempotency checks passed. CodeQL initialization is running; APK compilation and tests are next.
+- The parser rejects malformed, duplicated, over-limit, non-contiguous, wrong-type or non-JSON-object tool-call batches as a whole. It no longer truncates arrays, skips malformed entries, clamps stream indexes or silently drops oversized calls.
+- The coordinator independently rejects invalid JSON arguments before any handler runs. Full unit tests and artifact verification remain pending.
+
 ## Independent quality and security controls
 
 - **CodeRabbit coverage is limited:** PR #5's completed review selected 11 changed workflow, patcher and documentation files; it did not inspect the Kotlin source extracted from the versioned ZIP. PR #4's final review attempt failed because the documentation-only PR was already closed. No full-repository CodeRabbit review has been completed.

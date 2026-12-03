@@ -182,3 +182,8 @@
 - Original Build217 branch preserved; its run #575 passed 220 tests but used the older Build216 patcher.
 - Integration branch: `feature/build217-integrated-from-build216`.
 - Run #579 passed Build214/215/216/217 source validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact uploads.
+
+### Build218 — strict OpenRouter tool-batch handling
+- Branch: feature/build218-strict-openrouter-tool-batches; target NOUS 1.10.172 / versionCode 218.
+- Strict non-stream and streaming parsing rejects malformed or over-limit batches without partial execution; coordinator revalidates JSON-object arguments.
+- Run #581 passed Build214–218 source validation and patch idempotency. CodeQL initialization is running; compile, tests and APK verification remain pending.
