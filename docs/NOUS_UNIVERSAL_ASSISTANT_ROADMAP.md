@@ -153,3 +153,11 @@ The sequence is deliberate: protocol → trusted execution → persistence. Pers
 **Build212 (target 1.10.166 / 212):** extends the restore reliability work to linked-account tokens, uses synchronous encrypted persistence and read-back checks, and adds actual encrypted-backup credential round-trip and wrong-passphrase tests. Run #449 is in progress. PIN behavior remains accepted; no further PIN work is planned.
 
 After credential restore is confirmed on-device, return to the planned OpenRouter tool execution integration and durable Agent Job Center. Do not let the backup work block safe parallel documentation/research, but do not claim credential restore is fixed until the phone test passes.
+
+## 2026-12-03 — Build212 CI verified; return to trusted execution roadmap
+
+**Build212 (NOUS 1.10.166 / code 212) passed** GitHub Actions run #451: 46 suites / 187 tests, zero failures/errors/skips. APK SHA-256: `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`. It adds durable encrypted linked-account persistence/read-back, linked-account restore verification, and real encrypted-backup credential round-trip/wrong-passphrase tests.
+
+**Remaining owner acceptance:** install Build212 and test restoring a copy of a backup containing API keys and linked accounts. Keep the original backup and credentials untouched. Do not claim the phone-side issue is fixed until that test succeeds.
+
+**Next engineering milestone:** Build213 owner-session binding and trusted read-only tool runtime foundations, followed by a bounded OpenRouter transcript/tool loop. The source audit is in NOUS_OPENROUTER_RUNTIME_WIRING_AUDIT.md. Consequential actions remain approval-gated; guest sessions cannot invoke tools; paid routes remain owner-authorized only.
