@@ -19,7 +19,7 @@
 ### Build216 — security hardening in parallel; not yet verified
 - **Target:** NOUS 1.10.170 / versionCode 216.
 - **Branch:** `feature/build216-free-only-security-hardening`.
-- **Latest workflow:** [Run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) has passed the Build214/215/216 source validators, APK compilation and unit tests. CodeQL analysis is running; advisory Android Lint and artifact packaging remain. Run #535 had two compile defects (the older Canvas patcher and OkHttp Dns SAM assumption); both are corrected in the current branch.
+- **Latest workflow:** [Run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) completed successfully: source validation, APK compilation, all 213 unit tests, CodeQL and advisory Android Lint passed. Debug APK 46,028,786 bytes (43.90 MiB); SHA-256 `0db1f0ce82823ebf143327bde2065ab3efa1e8c4fbd1a2199ddc79ead5dd21df`. Run #535 had two compile defects (the older Canvas patcher and OkHttp Dns SAM assumption); both are corrected in the current branch.
 - **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; secondary Gemini fallback no longer bypasses Free Only; research-preview DNS answers are pinned to the actual connection and each redirect is revalidated.
 - **Behavioral note:** those API providers remain UNKNOWN and are blocked by Free Only until account-level free-tier verification exists. Local models and fresh zero-priced OpenRouter models remain eligible.
 - **Acceptance:** Build216 must pass patch validation, Gradle compilation, unit tests, CodeQL and advisory Android Lint before an APK is considered verified.
