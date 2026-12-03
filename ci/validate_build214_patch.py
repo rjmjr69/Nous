@@ -36,7 +36,7 @@ def tracked_snapshot() -> dict[str, str]:
 
 before = tracked_snapshot()
 patcher = Path(__file__).with_name("patch_build214.py")
-patcher_text = patcher.read_text()
+patcher_text = patcher.read_text(encoding="utf-8")
 subprocess.run([sys.executable, str(patcher), str(root)], check=True)
 after = tracked_snapshot()
 if before != after:
@@ -47,11 +47,11 @@ if before != after:
         + ", ".join(changed)
     )
 
-main_text = main.read_text()
-runtime_text = runtime.read_text()
-provider_text = provider.read_text()
-calling_text = calling.read_text()
-gradle_text = gradle.read_text()
+main_text = main.read_text(encoding="utf-8")
+runtime_text = runtime.read_text(encoding="utf-8")
+provider_text = provider.read_text(encoding="utf-8")
+calling_text = calling.read_text(encoding="utf-8")
+gradle_text = gradle.read_text(encoding="utf-8")
 
 for path, source in ((main, main_text), (runtime, runtime_text), (provider, provider_text), (calling, calling_text)):
     if "\\nimport " in source:
@@ -67,7 +67,7 @@ required_imports = {
     ],
 }
 for path, imports in required_imports.items():
-    lines = set(path.read_text().splitlines())
+    lines = set(path.read_text(encoding="utf-8").splitlines())
     for declaration in imports:
         if declaration not in lines:
             raise SystemExit(f"Missing Kotlin import in {path}: {declaration}")
