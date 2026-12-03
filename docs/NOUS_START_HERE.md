@@ -6,6 +6,8 @@
 
 **Build216 active in parallel:** branch `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. [Run #546](https://github.com/rjmjr69/Nous/actions/runs/47087596390) has passed all source-patch validators and is initializing CodeQL. Gradle compilation, unit tests, full CodeQL analysis and Android Lint remain ahead. It closes account-billing uncertainty under Free Only and pins DNS validation to the actual research-preview connection. See [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md).
 
+**Build217 active:** branch `feature/build217-notification-owner-session-hardening`, target 1.10.171 / code 217. [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) has started. It hardens notification reply handle lifecycle, owner-session checks at send time and locked-heartbeat privacy. See [Build217 hardening](NOUS_BUILD217_NOTIFICATION_OWNER_SESSION_HARDENING.md).
+
 **CodeRabbit review scope:** completed PR #5 review covered 11 changed workflow/patcher/documentation files, not the extracted Kotlin application source. PR #4's review attempt failed after that docs-only PR was closed. CodeRabbit's GitHub App permissions are not verified as read-only; do not enable Autofix or Contents write. Independent source review and CodeQL/Android Lint CI work continue. See [Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md).
 
 **Owner action:** none is required for CI. The CodeRabbit permission screenshot is the only outstanding security-settings check; it does not block development. Phone-side install and acceptance will be requested only after a successful APK and artifact are independently verified.
