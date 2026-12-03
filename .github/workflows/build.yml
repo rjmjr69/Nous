@@ -3,7 +3,7 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator, feature/build216-free-only-security-hardening]
     paths:
       - '**.zip'
       - 'ci/**'
@@ -481,6 +481,20 @@ jobs:
           set -euo pipefail
           python3 -m py_compile ci/validate_build215_patch.py
           python3 ci/validate_build215_patch.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build216 Free Only and DNS pinning hardening
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build216.py
+          python3 ci/patch_build216.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Validate Build216 fail-closed routing and DNS pinning
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/validate_build216_patch.py
+          python3 ci/validate_build216_patch.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Initialize CodeQL for Kotlin and Android
         uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
