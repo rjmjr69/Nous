@@ -12,14 +12,14 @@
 ### Build215 — corrected CI retry in progress; not yet verified
 - **Target:** NOUS 1.10.169 / versionCode 215.
 - **Branch:** `feature/build215-tool-loop-coordinator`.
-- **Latest workflow:** [Run #538](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is in progress. Run #528 failed Kotlin compilation because the already-present Canvas helper call was unqualified; the patcher now normalizes that legacy call.
+- **Latest workflow:** [Run #550](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is in progress. Run #528 failed Kotlin compilation because the already-present Canvas helper call was unqualified; the patcher now normalizes that legacy call.
 - **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
 - **Acceptance:** do not install failed-run artifacts or call Build215 complete until a successful CI run and exact APK artifact are verified.
 
 ### Build216 — security hardening in parallel; not yet verified
 - **Target:** NOUS 1.10.170 / versionCode 216.
 - **Branch:** `feature/build216-free-only-security-hardening`.
-- **Latest workflow:** [Run #546](https://github.com/rjmjr69/Nous/actions/runs/47087596390) has passed the Build214/215/216 source validators and patch idempotency checks; CodeQL initialization is underway. Gradle compilation, unit tests, full CodeQL analysis and Android Lint remain pending. Run #535 had two compile defects (the older Canvas patcher and OkHttp Dns SAM assumption); both are corrected in the current branch.
+- **Latest workflow:** [Run #552](https://github.com/rjmjr69/Nous/actions/runs/47088871218) has passed the Build214/215/216 source validators and patch idempotency checks; CodeQL initialization is underway. Gradle compilation, unit tests, full CodeQL analysis and Android Lint remain pending. Run #535 had two compile defects (the older Canvas patcher and OkHttp Dns SAM assumption); both are corrected in the current branch.
 - **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; secondary Gemini fallback no longer bypasses Free Only; research-preview DNS answers are pinned to the actual connection and each redirect is revalidated.
 - **Behavioral note:** those API providers remain UNKNOWN and are blocked by Free Only until account-level free-tier verification exists. Local models and fresh zero-priced OpenRouter models remain eligible.
 - **Acceptance:** Build216 must pass patch validation, Gradle compilation, unit tests, CodeQL and advisory Android Lint before an APK is considered verified.
