@@ -4,7 +4,7 @@
 
 **Build215:** active on `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#538](https://github.com/rjmjr69/Nous/actions/runs/47086879822) is in progress. It extracts a testable OpenRouter read-only tool-loop coordinator, preserves signed/encrypted reasoning transcript data, pins tool transcripts to the exact model, keeps schemas for final synthesis while disabling further tool selection, and enforces bounded calls/results, cancellation, owner/guest/session checks and untrusted-source labeling.
 
-**Build216:** active in parallel on `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. CI run [#546](https://github.com/rjmjr69/Nous/actions/runs/47087596390) is queued. It fails closed when API account billing status is unknown, fixes a secondary Gemini fallback that bypassed Free Only, and pins validated DNS addresses to source-preview connections with per-redirect revalidation.
+**Build216:** active in parallel on `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. CI run [#546](https://github.com/rjmjr69/Nous/actions/runs/47087596390) has passed all source-patch validators and is initializing CodeQL; Gradle compilation, tests and analysis remain ahead. It fails closed when API account billing status is unknown, fixes a secondary Gemini fallback that bypassed Free Only, and pins validated DNS addresses to source-preview connections with per-redirect revalidation.
 
 **Universal-assistant engineering priorities:**
 - Complete safe model-to-app-owned read-only tool execution with exact tool allowlisting, owner/guest/session rechecks, bounded outputs, cancellation and visible progress.
