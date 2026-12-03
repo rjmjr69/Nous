@@ -137,6 +137,10 @@ if main_text.count('text = latestAccumulated.ifBlank { "Request cancelled." }') 
     raise SystemExit("MainActivity cancellation cleanup must appear exactly once.")
 if "settings.javaScriptEnabled = true" in main_text:
     raise SystemExit("MainActivity must use the hardened WebView configuration helpers.")
+if "SocialHubHelper.configureSecureSocialWebView(webView, socialBrowserUrl)" not in main_text:
+    raise SystemExit("MainActivity social login must use the HTTPS-restricted WebView helper.")
+if "CodeCanvasExporter.configurePreviewWebView(this)" not in main_text:
+    raise SystemExit("MainActivity Canvas must use the offline WebView helper.")
 if "reasoningDetailsJson = event.reasoningDetailsJson" not in main_text:
     raise SystemExit("MainActivity must persist OpenRouter reasoning metadata in the transcript.")
 if compatible_provider_text.count('else if (!item.fromUser && id == "openrouter")') != 1:
