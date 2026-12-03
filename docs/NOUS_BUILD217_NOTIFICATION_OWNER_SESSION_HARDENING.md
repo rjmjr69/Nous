@@ -24,6 +24,11 @@ Close the notification-reply lifecycle and background owner-session gaps identif
 
 Build218 should address strict rejection of malformed/over-limit OpenRouter tool-call batches, owner-memory/conversation encryption at rest, and moving all owner-data loading behind authentication. Google Play SMS/Assistant role and permission compliance remains a release-readiness item.
 
+## Live validation note — 2026-12-03
+
+- Run #553 reached the Build217 validator and caught a patcher idempotency defect: the new `onNotificationRemoved` block retained the old `onNotificationPosted` anchor, so the second pass duplicated the callback. The patch helper now checks the completed replacement before the old anchor, and the validator requires exactly one removal callback and one heartbeat gate.
+- The current branch contains that correction. The next CI attempt must pass Build217 validation before compilation proceeds; run #553 produced no APK.
+
 ## Safety note
 
 The current UI's explicit Approve & Send action remains required. The stored `autoExecute` trigger field does not authorize direct notification sends; Build217 adds a final owner-session check at the actual `PendingIntent` boundary.
