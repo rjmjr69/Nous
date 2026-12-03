@@ -304,7 +304,7 @@ old_canvas = '''                                android.webkit.WebView(ctx).appl
                                 }
 '''
 new_canvas = '''                                android.webkit.WebView(ctx).apply {
-                                    com.aetherai.app.data.com.aetherai.app.data.CodeCanvasExporter.configurePreviewWebView(this)
+                                    com.aetherai.app.data.CodeCanvasExporter.configurePreviewWebView(this)
                                     settings.builtInZoomControls = true
                                     settings.displayZoomControls = false
                                     loadDataWithBaseURL("https://nous.local/", htmlDoc, "text/html", "UTF-8", null)
