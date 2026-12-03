@@ -102,6 +102,7 @@ checks = [
     (compatible_provider_text, "reasoningDetailsAccumulator.add", "streaming reasoning parser"),
     (transcript_test_text, "assistantToolCallMessagePreservesReasoningBlocks", "reasoning transcript regression test"),
     (calling_test_text, "reasoningDetailsAccumulatorMergesFragmentsInOrder", "reasoning delta merge regression test"),
+    (calling_test_text, "encryptedReasoningDataFragmentsAreConcatenatedWithoutLoss", "encrypted reasoning fragment regression test"),
     (calling_test_text, "toolChoiceNoneKeepsFunctionDefinitionsInRequest", "tool-choice serialization regression test"),
     (test_text, "UNTRUSTED_EXTERNAL_CONTENT", "untrusted tool-output regression assertion"),
     (coordinator_text, "MAX_TOTAL_RESULT_CHARS", "aggregate tool-output limit"),
