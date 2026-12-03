@@ -61,6 +61,7 @@ checks = [
     (research_text, "internal fun resolveSafeFetchTarget", "single validated DNS resolution"),
     (research_text, 'third == 0x00 && fourth == 0x02', "explicit IANA 2001:2::/48 rejection"),
     (research_text, 'fourth and 0xf0) == 0x20', "explicit IANA 2001:20::/28 rejection"),
+    (research_text, 'bytes[4] == 0x80.toByte()', "explicit IANA 2620:4f:8000::/48 AS112 rejection"),
     (research_text, 'removePrefix("[")?.removeSuffix("]")', "normalized bracketed IPv6 literal host"),
 
     (research_text, "internal fun pinnedDns", "pinned OkHttp DNS resolver"),
@@ -76,6 +77,7 @@ checks = [
     (research_test_text, "fetchPolicyRejectsIanaIpv6SpecialPurposeRanges", "IANA IPv6 special-purpose range regression test"),
     (research_test_text, '"https://[2001:2::1]/"', "2001:2::/48 rejection test"),
     (research_test_text, '"https://[2001:20::1]/"', "2001:20::/28 rejection test"),
+    (research_test_text, '"https://[2620:4f:8000::1]/"', "2620:4f:8000::/48 AS112 rejection test"),
     (research_test_text, "ipv6LiteralHostIsNormalizedBeforePinnedDns", "IPv6 literal DNS pinning regression test"),
 
     (research_test_text, 'dns.lookup("other.example")', "unexpected DNS hostname rejection test"),

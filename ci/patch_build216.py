@@ -129,6 +129,10 @@ if "internal fun pinnedDns(" not in research_text:
             // 2001:2::/48 is benchmarking space; 2001:20::/28 is ORCHIDv2.
             if (first == 0x20 && second == 0x01 && third == 0x00 && fourth == 0x02) return true
             if (first == 0x20 && second == 0x01 && third == 0x00 && (fourth and 0xf0) == 0x20) return true
+            // IANA AS112 direct-delegation service: 2620:4f:8000::/48.
+            if (bytes[0] == 0x26.toByte() && bytes[1] == 0x20.toByte() &&
+                bytes[2] == 0x00.toByte() && bytes[3] == 0x4f.toByte() &&
+                bytes[4] == 0x80.toByte() && bytes[5] == 0x00.toByte()) return true
             // Reject the full 2001::/23 IETF protocol-assignment block by default.
             if (first == 0x20 && second == 0x01 && third <= 0x01) return true
             if (first == 0x20 && second == 0x02) return true
@@ -253,6 +257,7 @@ if "fetchPolicyRejectsIanaIpv6SpecialPurposeRanges" not in research_test_text:
     @Test fun fetchPolicyRejectsIanaIpv6SpecialPurposeRanges() {
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://[2001:2::1]/"))
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://[2001:20::1]/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://[2620:4f:8000::1]/"))
     }
 
     @Test fun ipv6LiteralHostIsNormalizedBeforePinnedDns() {
