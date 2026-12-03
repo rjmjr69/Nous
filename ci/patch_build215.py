@@ -194,6 +194,70 @@ $trimmed
     s = s[:start] + method + s[end:]
     canvas.write_text(s)
 
+# The social login WebView requires JavaScript, but only HTTPS navigation to
+# known social/auth hosts is allowed; local file/content access and mixed
+# content remain disabled, with Safe Browsing enabled.
+s = social.read_text()
+if "fun configureSecureSocialWebView" not in s:
+    if "import android.annotation.SuppressLint" not in s:
+        s = s.replace("import android.content.Context", "import android.annotation.SuppressLint\\nimport android.content.Context", 1)
+    webview_imports = [
+        "import android.webkit.WebChromeClient",
+        "import android.webkit.WebResourceRequest",
+        "import android.webkit.WebSettings",
+        "import android.webkit.WebView",
+        "import android.webkit.WebViewClient"
+    ]
+    for declaration in webview_imports:
+        if declaration not in s:
+            s = s.replace("import android.webkit.CookieManager", "import android.webkit.CookieManager\\n" + declaration, 1)
+    method = '''
+    private val socialBrowserAllowedHosts = setOf(
+        "x.com", "twitter.com", "reddit.com", "instagram.com", "facebook.com",
+        "tiktok.com", "threads.net", "bsky.app", "linkedin.com",
+        "accounts.google.com", "appleid.apple.com", "login.microsoftonline.com"
+    )
+
+    fun isAllowedBrowserNavigation(rawUrl: String): Boolean {
+        val uri = runCatching { Uri.parse(rawUrl) }.getOrNull() ?: return false
+        if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return false
+        return socialBrowserAllowedHosts.any { host == it || host.endsWith(".$it") }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    fun configureSecureSocialWebView(webView: WebView, initialUrl: String) {
+        require(isAllowedBrowserNavigation(initialUrl)) { "Social browser URL is not on the HTTPS allowlist." }
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+            safeBrowsingEnabled = true
+            userAgentString = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+        }
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val url = request?.url?.toString() ?: return true
+                return request.isForMainFrame && !isAllowedBrowserNavigation(url)
+            }
+        }
+        webView.webChromeClient = WebChromeClient()
+        webView.loadUrl(initialUrl)
+    }
+
+'''
+    marker = "    private val client = OkHttpClient.Builder()"
+    if marker not in s:
+        raise SystemExit("SocialHubHelper insertion point is missing")
+    s = s.replace(marker, method + marker, 1)
+    social.write_text(s)
+
 s = main.read_text()
 import_line = "import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator"
 if import_line not in s:
