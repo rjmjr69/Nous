@@ -95,7 +95,7 @@ def has_balanced_kotlin_braces(source: str) -> bool:
 for path, source in ((calling_test, calling_test_text), (transcript_test, transcript_test_text)):
     if not has_balanced_kotlin_braces(source):
         raise SystemExit(f"Build215 generated malformed Kotlin test class: {path}")
-    if any(line.strip() == r"\\n" for line in source.splitlines()):
+    if any(line.strip() == r"\n" for line in source.splitlines()):
         raise SystemExit(f"Build215 generated a literal \\n line in Kotlin test source: {path}")
 data_extraction_text = data_extraction_rules.read_text(encoding="utf-8")
 
