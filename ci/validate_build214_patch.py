@@ -36,6 +36,7 @@ def tracked_snapshot() -> dict[str, str]:
 
 before = tracked_snapshot()
 patcher = Path(__file__).with_name("patch_build214.py")
+patcher_text = patcher.read_text()
 subprocess.run([sys.executable, str(patcher), str(root)], check=True)
 after = tracked_snapshot()
 if before != after:
@@ -72,6 +73,7 @@ for path, imports in required_imports.items():
             raise SystemExit(f"Missing Kotlin import in {path}: {declaration}")
 
 checks = [
+    (patcher_text, "reservedFailureChars", "aggregate failure-envelope reservation"),
     (provider_text, "when (item.protocolRole)", "protocol-role transcript serializer"),
     (runtime_text, "suspend fun executeReadOnlyCall", "trusted read-only runtime entry point"),
     (main_text, "val loopHistory = effectiveHistory.toMutableList()", "bounded chat tool loop"),
