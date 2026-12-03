@@ -1,52 +1,52 @@
 # NOUS current engineering handoff — 2026-12-03
 
-## Verified build and active candidate
+## Latest verified build
 
-- **Latest fully verified build:** NOUS 1.10.170 / Build216, versionCode 216.
-- **CI:** [Build216 run #578](https://github.com/rjmjr69/Nous/actions/runs/47175232737) — success.
-- **Tests:** 216 passed; zero failures or skips.
-- **Checks:** source-patch validation, APK compilation, CodeQL analysis, advisory Android Lint and artifact uploads passed.
+- **Latest verified APK:** NOUS 1.10.171 / Build217, versionCode 217.
+- **Workflow:** [Build217 integrated run #579](https://github.com/rjmjr69/Nous/actions/runs/47176128966) — success.
+- **Tests:** 222 passed; zero failures or skips.
+- **Checks:** Build214/215/216/217 patch validation and idempotency, APK compilation, CodeQL, advisory Android Lint and all artifact uploads passed.
+- **Lint:** 0 fatal findings, 156 warnings (same warning baseline as Build216 #578).
 - **APK:** 46,028,786 bytes (43.90 MiB), debug-signed, not release-signed.
-- **SHA-256:** `9a3da1159e2485d711e6a264801aa9ef1a35cfadce99d2422fa8c2c8e6f1263d`.
-- **New IPv6 controls:** explicit rejection of IANA `2001:2::/48`, `2001:20::/28` and `2620:4f:8000::/48); bracketed IPv6 literals normalized; validated DNS answers are pinned to the actual OkHttp connection, with proxy bypass disabled and each redirect revalidated.
+- **SHA-256:** `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
+- **Artifacts:** [Build217 debug APK](https://github.com/rjmjr69/Nous/actions/runs/47176128966/artifacts/15759678766) · [diagnostics and JUnit reports](https://github.com/rjmjr69/Nous/actions/runs/47176128966/artifacts/15761036534) · [patched source archive](https://github.com/rjmjr69/Nous/actions/runs/47176128966/artifacts/15761401276).
+- **Device acceptance:** not yet confirmed. The APK is a debug build and may not upgrade an existing installation if its signing certificate differs. Do not uninstall existing NOUS data to resolve a signature conflict; report it first.
 
 ## Preserved branches and safe integration
 
 - **Build215:** `feature/build215-tool-loop-coordinator`, head `b552222319dbdb3c0f01306df85812af3b1adbdf`. Run #568 passed 213 tests, CodeQL, Android Lint and artifact upload.
-- **Build216:** `feature/build216-free-only-security-hardening`, head `dea581bff66f51fecdb369131a4361dac7ce9248`. This remains the verified security baseline.
-- **Original Build217:** `feature/build217-notification-owner-session-hardening`, head `653496d1a959b25da1b5bc35b7e36248839933b3`. Preserved unchanged; its run #575 passed 220 tests but used the older Build216 IPv6 patcher.
-- **Integrated Build217 candidate:** `feature/build217-integrated-from-build216`, latest documentation head `852bf33d02ba3359c47d2b2f3583bd6c41c036b3`. It was created from Build216 and selectively carries Build217 notification/heartbeat hardening; no blind merge or force-push was performed.
+- **Build216:** `feature/build216-free-only-security-hardening`, head `dea581bff66f51fecdb369131a4361dac7ce9248`. Run #578 passed 216 tests and the explicit IPv6 security regression suite.
+- **Original Build217:** `feature/build217-notification-owner-session-hardening`, head `653496d1a959b25da1b5bc35b7e36248839933b3`. Preserved unchanged; its run #575 passed 220 tests but used the older Build216 patcher.
+- **Integrated Build217:** `feature/build217-integrated-from-build216`, current head `402c6b7f28eeac78d2a6973ac90ba145283b196e`. It was created from Build216 and selectively carries Build217 notification/heartbeat hardening. Run #579 is the authoritative integrated APK.
 - Build215 and Build216 contain identical Build215 coordinator, patcher and validator files; no cherry-pick was necessary. Their workflow files differ only in branch-trigger coverage.
 - Build215/216 remain divergent (merge base `5e360a729f262bf54174c48be76e1a36a707f2c2`). Build217 is also divergent; do not merge either original Build217 or Build215 wholesale into the integration line.
 
-## Build217 integrated candidate — verification in progress
+## Build215 — OpenRouter tool-loop coordinator
 
-- **Target:** NOUS 1.10.171 / versionCode 217.
-- **CI:** [Run #579](https://github.com/rjmjr69/Nous/actions/runs/47176128966).
-- Build214/215/216/217 source validators and patch idempotency passed.
-- APK compilation, unit tests and CodeQL passed. Android Lint and artifact packaging are running.
-- The integrated run is the authoritative Build217 candidate because it includes the latest Build216 IPv6 protections. Do not install or declare it verified until the workflow completes and the APK, test report, lint report and checksum are inspected.
+- App-owned read-only tool allowlist, owner/guest/session rechecks, untrusted-source labeling, reasoning transcript preservation, exact model pinning, bounded calls/results and cancellation.
+- Run #568 passed 213 unit tests, CodeQL, Android Lint and artifact upload.
 
-## Build215 implementation
+## Build216 — Free Only and DNS/IPv6 hardening
 
-- OpenRouter read-only tool-loop coordinator; app-owned executable read-only tool allowlist; owner/guest/session rechecks; untrusted-source labeling; reasoning transcript preservation and exact model pinning; bounded calls/results; cancellation; WebView and backup-rule hardening.
-- Run #568 completed successfully with 213 unit tests, CodeQL, advisory Android Lint and uploaded APK/source/diagnostic artifacts.
+- Unknown API account billing is UNKNOWN and blocked by Free Only; no static model-name assumption can silently enable billable Gemini/Mistral/Groq/Cerebras/Pollinations routes.
+- Source previews resolve once per redirect hop, reject private and special-purpose addresses, disable proxies and pass the validated address set directly to OkHttp.
+- Explicit IPv6 regression coverage rejects `2001:2::/48`, `2001:20::/28` and `2620:4f:8000::/48`; public IPv6 literals are normalized before pinning.
+- Run #578 passed 216 tests, CodeQL, Android Lint and artifact upload. APK SHA-256: `9a3da1159e2485d711e6a264801aa9ef1a35cfadce99d2422fa8c2c8e6f1263d`.
 
-## Build216 implementation
+## Build217 — notification and owner-session privacy
 
-- Free Only fails closed for API providers whose account billing tier is UNKNOWN; secondary Gemini fallback uses the same classifier.
-- DNS-pinned source previews resolve once per redirect hop, reject private/special-purpose results, disable proxies, and pass the validated address set directly to OkHttp.
-- IANA IPv6 ranges above are explicitly tested. Run #578 passed 216 tests, CodeQL and Android Lint.
-- The debug APK is not release-signed. Device installation and acceptance remain separate from CI verification.
+- Bounded, expiring, one-shot notification reply handles; removal/disconnect cleanup; exact active owner-session recheck at the final PendingIntent send boundary; 24-hour pending approval expiry.
+- Scheduled heartbeat skips before reading owner rules or notification previews while locked/guest.
+- Run #579 passed 222 tests, CodeQL, Android Lint and artifact upload. This integrated candidate retains the Build216 IPv6 controls.
 
 ## Independent quality and security controls
 
 - **CodeRabbit coverage is limited:** PR #5's completed review selected 11 changed workflow, patcher and documentation files; it did not inspect the Kotlin source extracted from the versioned ZIP. PR #4's final review attempt failed because the documentation-only PR was already closed. No full-repository CodeRabbit review has been completed.
 - **CodeRabbit permissions are not verified as read-only.** Its GitHub App can post PR review comments/statuses, and its standard integration documentation requests write permissions. Do not enable Autofix or grant Contents: Read & write. Pause further CodeRabbit reviews until the owner confirms the installed permission screen. Independent read-only source review and CI scanning continue meanwhile.
-- CodeRabbit's two major OpenRouter findings (reasoning-details transcript preservation and retaining tool schemas after the call budget) plus the aggregate-output budget issue are addressed in the Build215 coordinator patch and regression tests; final confirmation depends on Build215 CI.
+- CodeRabbit's two major OpenRouter findings (reasoning-details transcript preservation and retaining tool schemas after the call budget) plus the aggregate-output budget issue are addressed in the Build215 coordinator patch and regression tests; Build215 run #568 passed.
 - Build214's Android Lint baseline had 3 fatal backup-rule findings and 158 warnings. Build216 run #578 now reports zero fatal findings and 156 warnings; Build215 removed redundant Tink keyset exclusions without adding the keyset to backups and hardened the JavaScript-enabled WebViews. See [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
-- Build215 CI initializes advisory CodeQL against the extracted and patched Kotlin/Android source. The report must be inspected; initialization alone is not a completed scan.
-- The independent source audit also found account-billing uncertainty and a DNS-rebinding/TOCTOU gap, now assigned to Build216. Further findings are recorded in [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md).
+- Build215 run #568, Build216 run #578 and integrated Build217 run #579 completed CodeQL analysis against the extracted and patched Kotlin/Android source. The code-scanning alert count is not available through the downloaded artifacts; do not interpret scan success as zero alerts.
+- The independent source audit found account-billing uncertainty and a DNS-rebinding/TOCTOU gap; Build216 now fails closed on unknown billing and pins validated DNS answers to the actual connection. IPv6 special-purpose exclusions are tested. Remaining findings are tracked in [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md).
 - Full plan: [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md) · [Security Review Checklist](NOUS_SECURITY_REVIEW_CHECKLIST.md) · [PR template](../.github/pull_request_template.md).
 
 ## Owner assistance

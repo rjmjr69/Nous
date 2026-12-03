@@ -178,7 +178,7 @@
 - **Limitations:** only two read-only web research tools are available. No email/SMS, file writes, purchases, destructive operations or device-control tools are enabled. CI does not replace physical-device acceptance.
 - **Owner acceptance:** install on the Android phone and test a tool-capable OpenRouter model's read-only search/source-preview flow, visible activity, guest isolation, cancellation and ordinary chat fallback. This is a debug APK, not a production release.
 
-### Build217 — integrated on Build216 lineage
+### Build217 — verified integrated build
 - Original Build217 branch preserved; its run #575 passed 220 tests but used the older Build216 patcher.
 - Integration branch: `feature/build217-integrated-from-build216`.
-- Run #579 passed Build214/215/216/217 source validators and idempotency; APK compilation and unit tests are running.
+- Run #579 passed Build214/215/216/217 source validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact uploads.

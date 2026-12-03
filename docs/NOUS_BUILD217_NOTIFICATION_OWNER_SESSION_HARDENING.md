@@ -26,8 +26,9 @@ Build218 should address strict rejection of malformed/over-limit OpenRouter tool
 
 ## Live validation note — 2026-12-03
 
-- Original Build217 branch run #575 completed successfully: APK compilation, 220 unit tests, CodeQL and advisory Android Lint passed. Its Build216 patcher predates the additional IPv6 special-purpose tests.
-- The integrated branch is based on Build216 commit `dea581bff66f51fecdb369131a4361dac7ce9248`, preserving the newer IPv6 checks. Run #579 passed Build214/215/216/217 source validators and patch idempotency. APK compilation and unit tests are running.
+- Integrated run #579 completed successfully: APK compilation, 222 unit tests, CodeQL and advisory Android Lint passed; all four source patchers and idempotency validators passed. The APK is 46,028,786 bytes; SHA-256 `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
+- Original Build217 branch run #575 also passed 220 tests, but used the older Build216 patcher.
+- The integrated branch is based on Build216 commit `dea581bff66f51fecdb369131a4361dac7ce9248`, preserving the newer IPv6 checks. Run #579 passed Build214/215/216/217 source validators, 222 tests, CodeQL, Android Lint and artifact uploads.
 - Build215 and Build216 original branches and the original Build217 branch are preserved; no blind merge or force-push was performed.
 
 ## Safety note
