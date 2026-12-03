@@ -312,15 +312,15 @@ new_canvas = '''                                android.webkit.WebView(ctx).appl
 '''
 if old_canvas in s:
     s = s.replace(old_canvas, new_canvas, 1)
-elif "CodeCanvasExporter.configurePreviewWebView(this)" in s:
+elif "                                    CodeCanvasExporter.configurePreviewWebView(this)" in s:
     # Build214 may already have installed the helper with an unqualified name.
-    # Normalize that pre-existing call instead of trusting the old import set.
+    # Normalize only that unqualified line; do not duplicate an existing package.
     s = s.replace(
-        "CodeCanvasExporter.configurePreviewWebView(this)",
-        "com.aetherai.app.data.CodeCanvasExporter.configurePreviewWebView(this)",
+        "                                    CodeCanvasExporter.configurePreviewWebView(this)",
+        "                                    com.aetherai.app.data.CodeCanvasExporter.configurePreviewWebView(this)",
         1
     )
-else:
+elif "com.aetherai.app.data.CodeCanvasExporter.configurePreviewWebView(this)" not in s:
     raise SystemExit("Canvas WebView construction anchor is missing")
 
 canvas_test_text = canvas_test.read_text(encoding="utf-8")
