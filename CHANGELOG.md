@@ -4,6 +4,19 @@ Notable project changes are recorded here. Entries describe source changes known
 
 ## Unreleased
 
+### Build215 — in progress
+- Added an owner/guest/session-bound OpenRouter read-only tool-loop coordinator with bounded calls and output, exact model pinning, cancellation and transcript integrity protections.
+- Preserved signed/encrypted OpenRouter reasoning details across assistant tool-call transcripts and retained tool definitions for final synthesis while disabling further tool selection after the call budget is exhausted.
+- Hardened Canvas/social WebViews and Android backup-rule allowlists.
+- CI is still validating the generated source; no Build215 APK is declared verified.
+
+### Build216 — in progress
+- Fail closed under Free Only when the provider API account's billing tier is unknown; model-name flags alone are not proof of a free account.
+- Corrected the secondary Gemini fallback so it cannot bypass Free Only classification.
+- Pin the DNS addresses validated for research source previews to the actual HTTP connection; revalidate every redirect and enforce an overall request timeout.
+- CI has not yet passed; no Build216 APK is declared verified.
+
+
 ## 1.10.136 — Build 182
 
 - Hardened provider routing so paid routes remain blocked unless **Allow Paid Fallback** is explicitly enabled, even if **Free-Tier Only** is switched off.
