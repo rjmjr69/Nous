@@ -12,14 +12,14 @@
 ### Build215 — corrected CI retry in progress; not yet verified
 - **Target:** NOUS 1.10.169 / versionCode 215.
 - **Branch:** `feature/build215-tool-loop-coordinator`.
-- **Latest workflow:** [Run #538](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is in progress. Run #528 failed Kotlin compilation because the already-present Canvas helper call was unqualified; the patcher now normalizes that legacy call.
+- **Latest workflow:** [Run #568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) has passed source validation and CodeQL initialization; APK compilation and unit tests are running. Earlier attempts exposed Canvas patch-pass and Maven throttling issues, generated test placement, the ordinary-provider fallback retaining tool definitions, a stop-message mismatch and a JVM-incompatible social URL parser. Those are corrected in run #568; the latest run has passed source validation and CodeQL initialization.
 - **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
 - **Acceptance:** do not install failed-run artifacts or call Build215 complete until a successful CI run and exact APK artifact are verified.
 
 ### Build216 — security hardening in parallel; not yet verified
 - **Target:** NOUS 1.10.170 / versionCode 216.
 - **Branch:** `feature/build216-free-only-security-hardening`.
-- **Latest workflow:** [Run #546](https://github.com/rjmjr69/Nous/actions/runs/47087596390) has passed the Build214/215/216 source validators and patch idempotency checks; CodeQL initialization is underway. Gradle compilation, unit tests, full CodeQL analysis and Android Lint remain pending. Run #535 had two compile defects (the older Canvas patcher and OkHttp Dns SAM assumption); both are corrected in the current branch.
+- **Latest workflow:** [Run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) has passed the Build214/215/216 source validators and CodeQL initialization; APK compilation and unit tests are running. Gradle compilation, unit tests, full CodeQL analysis and Android Lint remain pending. Run #546 compiled but five tests failed: three Build215 social/coordinator issues and two stale Gemini/Pollinations Free Only expectations. All five are corrected in run #569.
 - **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; secondary Gemini fallback no longer bypasses Free Only; research-preview DNS answers are pinned to the actual connection and each redirect is revalidated.
 - **Behavioral note:** those API providers remain UNKNOWN and are blocked by Free Only until account-level free-tier verification exists. Local models and fresh zero-priced OpenRouter models remain eligible.
 - **Acceptance:** Build216 must pass patch validation, Gradle compilation, unit tests, CodeQL and advisory Android Lint before an APK is considered verified.
@@ -33,7 +33,7 @@
 ### Build217 — notification and owner-session privacy hardening; CI active
 - **Target:** NOUS 1.10.171 / versionCode 217.
 - **Branch:** `feature/build217-notification-owner-session-hardening`.
-- **Latest workflow:** [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) failed its idempotency validator because the notification-removal callback was inserted twice. The helper now checks the completed replacement first and the validator requires exactly one callback; a fresh workflow dispatch is needed to validate the fix.
+- **Latest workflow:** [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) failed its idempotency validator because the notification-removal callback was inserted twice. The helper now checks the completed replacement first, the validator requires exactly one callback, and the branch includes the latest Build215/216 patches. A fresh manual workflow dispatch is required to validate the current branch.
 - **Scope:** bounded/expiring/one-shot notification reply handles; cleanup on notification removal/disconnect; exact owner-session binding at final PendingIntent send; 24-hour pending-approval expiry; scheduled heartbeat skips private owner data when locked or guest.
 - **Acceptance:** wait for patch validation, unit tests, CodeQL and Android Lint. No Build217 APK is verified yet.
 
