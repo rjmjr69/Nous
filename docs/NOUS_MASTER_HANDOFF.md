@@ -195,3 +195,10 @@ Install Build212 as an upgrade. Use a COPY of the existing encrypted System Back
 - Adds random opaque owner-session IDs bound to the current authenticated session and cleared on lock; strict app-owned function-schema generation; runtime composition of registry, approval manager, plan validator and executor; two read-only tools (bounded public search and safe source preview).
 - The runtime is instantiated by MainActivity but is not yet connected to the OpenRouter chat tool-call loop. No model-requested tool is executed in chat yet.
 - Build214 is planned for the bounded transcript/tool-result loop, visible progress and cancellation. External writes remain disabled until exact-action owner approval UI is implemented.
+
+### Build213 CI retry update — 2026-12-03
+
+- Run #455 failed one new schema test because the test expected required argument insertion order; production schema intentionally sorts keys. The test now expects deterministic alphabetical order.
+- Run #456 was cancelled by CI concurrency while the follow-up workflow file change triggered the newer run.
+- Run #457 is currently running: https://github.com/rjmjr69/Nous/actions/runs/47014268348.
+- Build212 remains the latest verified APK. Do not install the failed-run Build213 APK artifact.
