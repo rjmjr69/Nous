@@ -83,3 +83,9 @@
 - Router now refuses to route tool definitions to providers/models that do not advertise support; no automatic fallback silently drops a requested tool capability.
 - No server-hosted tools, tool execution, or user-visible chat tool loop is enabled yet. This milestone is protocol-only; Build210 wires trusted app-side dispatch and approvals.
 - CI run #427 is in progress; no Build209 build/test/APK success is claimed.
+
+### 2026-12-03 — Verify Build211 and stage Build212 credential restore hardening
+
+- **Build211 verification:** NOUS 1.10.165 / versionCode 211; GitHub Actions run #448 succeeded with 45 suites / 185 tests and zero failures/errors/skips. APK SHA-256 `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`; artifact 15673432828.
+- **Build212 implementation:** add synchronous encrypted linked-account credential persistence and decrypt/read-back verification; independently verify linked-account IDs after restore; add encrypted System Backup credential round-trip and incorrect-passphrase regression tests using dummy credentials.
+- **Branch:** `feature/build212-credential-restore-roundtrip`; CI run #449 is in progress. Device acceptance remains pending; CI success alone is not proof of phone-side API key restore.
