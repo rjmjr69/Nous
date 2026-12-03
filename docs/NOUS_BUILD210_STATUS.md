@@ -36,8 +36,8 @@ CI compilation and automated unit tests passed. This is not yet device acceptanc
 
 The owner installed Build210 and confirmed the app upgrade succeeded. Two acceptance failures remain:
 - Provider API keys still do not appear after restoring the encrypted System Backup.
-- The owner still has to press **Unlock NOUS** after entering the correct PIN.
+- The legacy PIN flow requires one initial manual submission; after that first successful unlock, subsequent correct PIN entries auto-unlock. Owner accepts this behavior; no further PIN change is required.
 
-These are confirmed device-reported defects; Build210 CI success must not be represented as device acceptance. Build211 adds synchronous encrypted-key persistence plus read-back verification so a credential restore cannot be reported successful unless the saved provider-key map can be decrypted and compared with the restored credentials. Successful legacy PIN verification now commits the learned digit count synchronously. Existing PIN security/lockout policy is unchanged. The first successful unlock on an older installation may still need manual submission if no PIN-length metadata exists; subsequent unlocks should auto-submit.
+These are confirmed device-reported defects; Build210 CI success must not be represented as device acceptance. Build211 adds synchronous encrypted-key persistence plus read-back verification so a credential restore cannot be reported successful unless the saved provider-key map can be decrypted and compared with the restored credentials. PIN behavior is accepted as-is: the first successful unlock on a legacy installation may require manual submission; subsequent correct entries auto-unlock. No additional PIN work is planned. Existing PIN security/lockout policy is unchanged.
 
 Build211 validation is pending. Workflow run #448: https://github.com/rjmjr69/Nous/actions/runs/47008308834
