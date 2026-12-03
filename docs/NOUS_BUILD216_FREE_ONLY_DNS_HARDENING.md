@@ -54,3 +54,10 @@ The independent source review therefore inspected the extracted Kotlin applicati
 - Unit tests prove the request-scoped DNS resolver returns only the validated address set and rejects a different hostname.
 - Full Gradle unit-test suite, APK assembly, CodeQL against the extracted post-patch Kotlin/Android source, and advisory Android Lint.
 - Do not call Build216 complete until the CI run is successful and its APK, diagnostics, test count, SHA-256 and signing certificate are inspected.
+
+## Final Build216 result — 2026-12-03
+
+- [CI run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) completed successfully.
+- 213 unit tests passed; CodeQL analysis and advisory Android Lint completed successfully.
+- Debug APK: 46,028,786 bytes (43.90 MiB); SHA-256: `0db1f0ce82823ebf143327bde2065ab3efa1e8c4fbd1a2199ddc79ead5dd21df`.
+- This is an installable debug APK, not a release-signed build. The lint task completed, but findings remain advisory until the baseline is reviewed.
