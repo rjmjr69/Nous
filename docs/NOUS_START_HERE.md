@@ -1,3 +1,17 @@
+# NOUS current project state — 2026-12-03
+
+**Latest verified APK:** NOUS 1.10.168 / Build214 (versionCode 214), GitHub Actions run #463 — 48 test suites, 194 tests, zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. This is a debug build; owner phone acceptance is still pending.
+
+**Active development:** Build215 / target NOUS 1.10.169 (versionCode 215), branch `feature/build215-tool-loop-coordinator`. Current CI run #526 is queued/running; do not call Build215 complete or install an APK until the run succeeds and the exact artifact is verified.
+
+Build215 adds the end-to-end OpenRouter read-only tool-loop coordinator, exact advertised-tool enforcement, untrusted-source labels, signed/encrypted reasoning transcript preservation, exact model pinning, safe final synthesis with retained tool schemas and `tool_choice=none`, aggregate output budget reservation, hardened Canvas/social WebViews, and corrected Android backup-rule lint errors. See [Build215 hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md).
+
+**Quality/security work:** CodeRabbit is connected and has completed a real review; its findings are being addressed in Build215. Android Lint baseline and triage are documented in [NOUS_ANDROID_LINT_TRIAGE.md](NOUS_ANDROID_LINT_TRIAGE.md). The build workflow now includes advisory CodeQL analysis of the extracted/patched Kotlin source, and weekly GitHub Actions dependency updates are enabled through Dependabot. See [Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md). Gradle dependency automation remains deferred until the project manifests are visible outside the source ZIP.
+
+**Owner action:** none is required for the current CI work. Phone-side install/update, provider routing, tool safety and backup/restore acceptance will be requested only after a verified Build215 APK exists.
+
+---
+
 
 
 ## Current active engineering documents
