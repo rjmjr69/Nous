@@ -362,6 +362,357 @@ if "socialBrowserNavigationRequiresHttpsAndKnownHosts" not in social_test_text:
     social_test_text = social_test_text.rsplit("\n}", 1)[0] + "\n" + new_social_test + "}\n"
     social_test.write_text(social_test_text)
 
+# Preserve OpenRouter reasoning context across tool calls. OpenRouter requires the
+# complete ordered reasoning_details sequence to be returned with the assistant
+# tool-call message; encrypted/signed blocks must never be silently dropped.
+s = ai_provider.read_text()
+if "val toolChoice: String? = null" not in s:
+    s = s.replace(
+        "val toolDefinitions: List<ProviderToolDefinition> = emptyList()",
+        "val toolDefinitions: List<ProviderToolDefinition> = emptyList(),\n    val toolChoice: String? = null",
+        1
+    )
+if "reasoningDetailsComplete: Boolean = true" not in s:
+    s = s.replace(
+        "data class ProviderStreamChunk(val text: String, val metadata: ProviderResponseMetadata? = null, val toolCalls: List<ProviderToolCall> = emptyList())",
+        """data class ProviderStreamChunk(
+    val text: String,
+    val metadata: ProviderResponseMetadata? = null,
+    val toolCalls: List<ProviderToolCall> = emptyList(),
+    val reasoningText: String? = null,
+    val reasoningDetailsJson: String? = null,
+    val reasoningDetailsComplete: Boolean = true
+)""",
+        1
+    )
+    route_start = s.index("data class StreamRouteEvent(")
+    route_tail = s[route_start:]
+    route_tail = route_tail.replace(
+        "    val toolCalls: List<ProviderToolCall> = emptyList()\n)",
+        "    val toolCalls: List<ProviderToolCall> = emptyList(),\n    val reasoningText: String? = null,\n    val reasoningDetailsJson: String? = null,\n    val reasoningDetailsComplete: Boolean = true\n)",
+        1
+    )
+    s = s[:route_start] + route_tail
+ai_provider.write_text(s)
+
+s = chat_message.read_text()
+if "val reasoningDetailsJson: String? = null" not in s:
+    s = s.replace(
+        '    val toolName: String = ""\n)',
+        '    val toolName: String = "",\n    val reasoningText: String? = null,\n    val reasoningDetailsJson: String? = null,\n    val reasoningDetailsComplete: Boolean = true\n)',
+        1
+    )
+chat_message.write_text(s)
+
+s = tool_calling.read_text()
+if "MAX_REASONING_DETAILS_CHARS" not in s:
+    s = s.replace(
+        "    const val MAX_ARGUMENTS_CHARS = 16_384",
+        "    const val MAX_ARGUMENTS_CHARS = 16_384\n    const val MAX_REASONING_DETAILS_CHARS = 256 * 1024",
+        1
+    )
+    marker = "    fun buildFunctionTools(definitions: List<ProviderToolDefinition>): JSONArray {"
+    helpers = '''
+    fun parseMessageReasoningDetails(message: JSONObject): String? =
+        message.optJSONArray("reasoning_details")?.toString()
+
+    fun isReasoningDetailsComplete(json: String?): Boolean =
+        json == null || (json.length <= MAX_REASONING_DETAILS_CHARS && !json.contains("[REDACTED]"))
+
+    fun addToolConfiguration(payload: JSONObject, options: ChatOptions) {
+        if (options.toolDefinitions.isEmpty()) return
+        val choice = options.toolChoice?.takeIf { it in setOf("auto", "none", "required") } ?: "auto"
+        payload.put("tools", buildFunctionTools(options.toolDefinitions))
+            .put("tool_choice", choice)
+            .put("parallel_tool_calls", false)
+    }
+
+    data class ReasoningDetailsSnapshot(val json: String?, val complete: Boolean)
+
+    class ReasoningDetailsDeltaAccumulator {
+        private val ordered = mutableListOf<JSONObject>()
+        private val byKey = mutableMapOf<String, JSONObject>()
+        var complete: Boolean = true
+            private set
+
+        fun add(deltaArray: JSONArray?) {
+            if (!complete || deltaArray == null) return
+            for (index in 0 until deltaArray.length()) {
+                val incoming = deltaArray.optJSONObject(index) ?: continue
+                val item = JSONObject(incoming.toString())
+                val type = item.optString("type", "")
+                val id = item.optString("id", "")
+                val itemIndex = item.optInt("index", -1)
+                val format = item.optString("format", "")
+                val key = when {
+                    id.isNotBlank() -> "$type|$id"
+                    itemIndex >= 0 -> "$type|$itemIndex|$format"
+                    else -> ""
+                }
+                val existing = key.takeIf { it.isNotBlank() }?.let { byKey[it] }
+                if (existing == null) {
+                    ordered += item
+                    if (key.isNotBlank()) byKey[key] = item
+                } else {
+                    listOf("text", "summary", "data").forEach { field ->
+                        if (item.has(field) && !item.isNull(field)) {
+                            existing.put(field, existing.optString(field) + item.optString(field))
+                        }
+                    }
+                    if (item.has("signature") && !item.isNull("signature")) {
+                        existing.put("signature", item.opt("signature"))
+                    }
+                    val keys = item.keys()
+                    while (keys.hasNext()) {
+                        val field = keys.next()
+                        if (!existing.has(field)) existing.put(field, item.opt(field))
+                    }
+                }
+                if (item.toString().contains("[REDACTED]")) complete = false
+                if (ordered.joinToString("") { it.toString() }.length > MAX_REASONING_DETAILS_CHARS) {
+                    complete = false
+                    return
+                }
+            }
+        }
+
+        fun build(): ReasoningDetailsSnapshot {
+            if (ordered.isEmpty()) return ReasoningDetailsSnapshot(null, complete)
+            val json = JSONArray().apply { ordered.forEach { put(it) } }.toString()
+            val valid = complete && json.length <= MAX_REASONING_DETAILS_CHARS && !json.contains("[REDACTED]")
+            return ReasoningDetailsSnapshot(json.takeIf { it.length <= MAX_REASONING_DETAILS_CHARS }, valid)
+        }
+    }
+
+'''
+    if marker not in s:
+        raise SystemExit("OpenRouter tool configuration insertion point is missing")
+    s = s.replace(marker, helpers + marker, 1)
+
+old_assistant = '''    fun assistantToolCallMessage(content: String, calls: List<ProviderToolCall>): JSONObject {
+        require(calls.isNotEmpty() && calls.size <= MAX_CALLS_PER_TURN)
+        val array = JSONArray()
+        calls.forEach { call ->
+            require(call.id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+            require(call.name.matches(Regex("[a-z][a-z0-9_.-]{1,63}")))
+            require(call.argumentsJson.length <= OpenRouterToolCalling.MAX_ARGUMENTS_CHARS)
+            array.put(JSONObject().put("id", call.id).put("type", "function")
+                .put("function", JSONObject().put("name", call.name).put("arguments", call.argumentsJson)))
+        }
+        return JSONObject().put("role", "assistant").put("content", content).put("tool_calls", array)
+    }
+'''
+new_assistant = '''    private fun addReasoningFields(
+        message: JSONObject,
+        reasoningText: String?,
+        reasoningDetailsJson: String?
+    ): JSONObject {
+        reasoningText?.takeIf { it.isNotBlank() }?.let { message.put("reasoning", it) }
+        reasoningDetailsJson?.takeIf { it.isNotBlank() }?.let {
+            require(it.length <= OpenRouterToolCalling.MAX_REASONING_DETAILS_CHARS)
+            message.put("reasoning_details", JSONArray(it))
+        }
+        return message
+    }
+
+    fun assistantMessage(
+        content: String,
+        reasoningText: String? = null,
+        reasoningDetailsJson: String? = null
+    ): JSONObject = addReasoningFields(
+        JSONObject().put("role", "assistant").put("content", content),
+        reasoningText,
+        reasoningDetailsJson
+    )
+
+    fun assistantToolCallMessage(
+        content: String,
+        calls: List<ProviderToolCall>,
+        reasoningText: String? = null,
+        reasoningDetailsJson: String? = null
+    ): JSONObject {
+        require(calls.isNotEmpty() && calls.size <= MAX_CALLS_PER_TURN)
+        val array = JSONArray()
+        calls.forEach { call ->
+            require(call.id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+            require(call.name.matches(Regex("[a-z][a-z0-9_.-]{1,63}")))
+            require(call.argumentsJson.length <= OpenRouterToolCalling.MAX_ARGUMENTS_CHARS)
+            array.put(JSONObject().put("id", call.id).put("type", "function")
+                .put("function", JSONObject().put("name", call.name).put("arguments", call.argumentsJson)))
+        }
+        return addReasoningFields(
+            JSONObject().put("role", "assistant").put("content", content).put("tool_calls", array),
+            reasoningText,
+            reasoningDetailsJson
+        )
+    }
+'''
+if old_assistant in s:
+    s = s.replace(old_assistant, new_assistant, 1)
+elif "fun addReasoningFields(" not in s:
+    raise SystemExit("Assistant transcript serializer anchor is missing")
+tool_calling.write_text(s)
+
+s = compatible_provider.read_text()
+old_tool_config = '''        if (id == "openrouter" && options.toolDefinitions.isNotEmpty()) {
+            payload.put("tools", OpenRouterToolCalling.buildFunctionTools(options.toolDefinitions))
+                .put("tool_choice", "auto")
+                .put("parallel_tool_calls", false)
+        }
+'''
+new_tool_config = '''        if (id == "openrouter") {
+            OpenRouterToolCalling.addToolConfiguration(payload, options)
+        }
+'''
+if old_tool_config in s:
+    s = s.replace(old_tool_config, new_tool_config, 1)
+elif "OpenRouterToolCalling.addToolConfiguration(payload, options)" not in s:
+    raise SystemExit("OpenRouter request tool configuration anchor is missing")
+
+s = s.replace(
+    "OpenRouterToolTranscript.assistantToolCallMessage(item.text, item.toolCalls)",
+    "OpenRouterToolTranscript.assistantToolCallMessage(item.text, item.toolCalls, item.reasoningText, item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete })",
+    1
+)
+s = s.replace(
+    'messages.put(JSONObject().put("role", "assistant").put("content", item.text))',
+    'messages.put(OpenRouterToolTranscript.assistantMessage(item.text, item.reasoningText, item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete }))',
+    1
+)
+old_plain_assistant = '''                } else messages.put(JSONObject().put("role", if (item.fromUser) "user" else "assistant").put("content", item.text))
+'''
+new_plain_assistant = '''                } else if (!item.fromUser && id == "openrouter") {
+                    messages.put(OpenRouterToolTranscript.assistantMessage(
+                        item.text, item.reasoningText, item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete }
+                    ))
+                } else messages.put(JSONObject().put("role", if (item.fromUser) "user" else "assistant").put("content", item.text))
+'''
+if old_plain_assistant in s:
+    s = s.replace(old_plain_assistant, new_plain_assistant, 1)
+elif "item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete }" not in s:
+    raise SystemExit("Plain assistant reasoning serialization anchor is missing")
+
+old_json_chunk = '''                    val toolCalls = if (id == "openrouter") OpenRouterToolCalling.parseMessageToolCalls(message) else emptyList()
+                    if (full.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
+                    emit(ProviderStreamChunk(full, metadata.takeIf { id == "openrouter" }, toolCalls))
+'''
+new_json_chunk = '''                    val toolCalls = if (id == "openrouter") OpenRouterToolCalling.parseMessageToolCalls(message) else emptyList()
+                    val reasoningText = if (id == "openrouter") message.optString("reasoning", "").takeIf { it.isNotBlank() && it != "null" } else null
+                    val reasoningDetails = if (id == "openrouter") OpenRouterToolCalling.parseMessageReasoningDetails(message) else null
+                    val reasoningComplete = OpenRouterToolCalling.isReasoningDetailsComplete(reasoningDetails)
+                    if (full.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
+                    emit(ProviderStreamChunk(
+                        full, metadata.takeIf { id == "openrouter" }, toolCalls,
+                        reasoningText, reasoningDetails, reasoningComplete
+                    ))
+'''
+if old_json_chunk in s:
+    s = s.replace(old_json_chunk, new_json_chunk, 1)
+elif "parseMessageReasoningDetails(message)" not in s:
+    raise SystemExit("Non-streaming reasoning parse anchor is missing")
+
+s = s.replace(
+    "                val toolCallAccumulator = OpenRouterToolCalling.ToolCallDeltaAccumulator()",
+    "                val toolCallAccumulator = OpenRouterToolCalling.ToolCallDeltaAccumulator()\n                val reasoningTextAccumulator = StringBuilder()\n                val reasoningDetailsAccumulator = OpenRouterToolCalling.ReasoningDetailsDeltaAccumulator()",
+    1
+)
+s = s.replace(
+    "                    toolCallAccumulator.add(deltaObject.optJSONArray(\\"tool_calls\\"))",
+    "                    toolCallAccumulator.add(deltaObject.optJSONArray(\\"tool_calls\\"))\n                    if (id == \\"openrouter\\") {\n                        val reasoningDelta = deltaObject.optString(\\"reasoning\\", \\"\\")\n                        if (reasoningDelta.isNotEmpty()) reasoningTextAccumulator.append(reasoningDelta)\n                        reasoningDetailsAccumulator.add(deltaObject.optJSONArray(\\"reasoning_details\\"))\n                    }",
+    1
+)
+old_stream_final = '''                val toolCalls = if (id == "openrouter") toolCallAccumulator.build() else emptyList()
+                if (accumulated.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
+                emit(ProviderStreamChunk(accumulated.toString(), metadata.takeIf { id == "openrouter" }, toolCalls))
+'''
+new_stream_final = '''                val toolCalls = if (id == "openrouter") toolCallAccumulator.build() else emptyList()
+                val reasoningSnapshot = if (id == "openrouter") reasoningDetailsAccumulator.build() else OpenRouterToolCalling.ReasoningDetailsSnapshot(null, true)
+                val reasoningText = reasoningTextAccumulator.toString().takeIf { it.isNotBlank() }
+                if (accumulated.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
+                emit(ProviderStreamChunk(
+                    accumulated.toString(), metadata.takeIf { id == "openrouter" }, toolCalls,
+                    reasoningText, reasoningSnapshot.json, reasoningSnapshot.complete
+                ))
+'''
+if old_stream_final in s:
+    s = s.replace(old_stream_final, new_stream_final, 1)
+elif "reasoningDetailsAccumulator.build()" not in s:
+    raise SystemExit("Streaming reasoning finalization anchor is missing")
+
+s = s.replace(
+    "            var latestToolCalls = emptyList<ProviderToolCall>()",
+    "            var latestToolCalls = emptyList<ProviderToolCall>()\n            var latestReasoningText: String? = null\n            var latestReasoningDetailsJson: String? = null\n            var reasoningDetailsComplete = true",
+    1
+)
+s = s.replace(
+    "                    if (chunk.toolCalls.isNotEmpty()) latestToolCalls = chunk.toolCalls",
+    "                    if (chunk.toolCalls.isNotEmpty()) latestToolCalls = chunk.toolCalls\n                    if (chunk.reasoningText != null) latestReasoningText = chunk.reasoningText\n                    if (chunk.reasoningDetailsJson != null) latestReasoningDetailsJson = chunk.reasoningDetailsJson\n                    if (!chunk.reasoningDetailsComplete) reasoningDetailsComplete = false",
+    1
+)
+s = s.replace(
+    "                            toolCalls = chunk.toolCalls\n",
+    "                            toolCalls = chunk.toolCalls,\n                            reasoningText = latestReasoningText,\n                            reasoningDetailsJson = latestReasoningDetailsJson,\n                            reasoningDetailsComplete = reasoningDetailsComplete\n",
+    1
+)
+s = s.replace(
+    "                            toolCalls = latestToolCalls\n",
+    "                            toolCalls = latestToolCalls,\n                            reasoningText = latestReasoningText,\n                            reasoningDetailsJson = latestReasoningDetailsJson,\n                            reasoningDetailsComplete = reasoningDetailsComplete\n",
+    1
+)
+compatible_provider.write_text(s)
+
+# Add focused regression coverage for signed/encrypted reasoning and tool_choice=none.
+s = transcript_test.read_text()
+if "assistantToolCallMessagePreservesReasoningBlocks" not in s:
+    test = '''
+    @Test fun assistantToolCallMessagePreservesReasoningBlocks() {
+        val call = ProviderToolCall("call_reasoning", "nous.web_search", """{"query":"NOUS"}""")
+        val details = """[{"type":"reasoning.encrypted","data":"ciphertext","id":"r1","format":"anthropic-claude-v1"}]"""
+        val assistant = OpenRouterToolTranscript.assistantToolCallMessage(
+            "Searching", listOf(call), "reasoning text", details
+        )
+        assertEquals("reasoning text", assistant.getString("reasoning"))
+        assertEquals("ciphertext", assistant.getJSONArray("reasoning_details").getJSONObject(0).getString("data"))
+    }
+
+'''
+    s = s.rsplit("\\n}", 1)[0] + "\\n" + test + "}\\n"
+    transcript_test.write_text(s)
+
+s = calling_test.read_text()
+if "reasoningDetailsAccumulatorMergesFragmentsInOrder" not in s:
+    test = '''
+    @Test fun reasoningDetailsAccumulatorMergesFragmentsInOrder() {
+        val accumulator = OpenRouterToolCalling.ReasoningDetailsDeltaAccumulator()
+        accumulator.add(JSONArray().put(JSONObject()
+            .put("type", "reasoning.text").put("id", "r1").put("index", 0)
+            .put("text", "first ").put("signature", JSONObject.NULL)))
+        accumulator.add(JSONArray().put(JSONObject()
+            .put("type", "reasoning.text").put("id", "r1").put("index", 0)
+            .put("text", "second").put("signature", "sig-1")))
+        val snapshot = accumulator.build()
+        val item = JSONArray(snapshot.json).getJSONObject(0)
+        assertTrue(snapshot.complete)
+        assertEquals("first second", item.getString("text"))
+        assertEquals("sig-1", item.getString("signature"))
+    }
+
+    @Test fun toolChoiceNoneKeepsFunctionDefinitionsInRequest() {
+        val options = com.aetherai.app.data.ChatOptions(
+            toolDefinitions = listOf(ProviderToolDefinition("nous.web_search", "Search", """{"type":"object"}""")),
+            toolChoice = "none"
+        )
+        val payload = JSONObject()
+        OpenRouterToolCalling.addToolConfiguration(payload, options)
+        assertEquals("none", payload.getString("tool_choice"))
+        assertEquals(1, payload.getJSONArray("tools").length())
+    }
+
+'''
+    s = s.rsplit("\\n}", 1)[0] + "\\n" + test + "}\\n"
+    calling_test.write_text(s)
+
+s = main.read_text()
 import_line = "import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator"
 if import_line not in s:
     anchor = "import com.aetherai.app.data.OpenRouterToolTranscript"
