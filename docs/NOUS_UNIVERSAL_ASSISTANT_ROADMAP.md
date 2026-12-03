@@ -1,3 +1,21 @@
+## 2026-12-03 — Build215 and engineering-quality expansion
+
+**Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
+
+**Active build:** Build215 / target NOUS 1.10.169 / versionCode 215 on `feature/build215-tool-loop-coordinator`. Current run #526 is pending; do not mark complete until the APK and reports are verified.
+
+**Universal-assistant engineering improvements now in scope:**
+- Complete OpenRouter tool execution from model proposal through app-owned read-only handler, including exact tool allowlisting, owner/guest/session rechecks, bounded outputs, cancellation and progress reporting.
+- Preserve reasoning and encrypted reasoning details across tool calls; pin a transcript to the exact model that produced it; retain tool schemas and use `tool_choice=none` for final synthesis after the call budget.
+- Keep retrieved content explicitly untrusted and separate source evidence from instructions.
+- Harden WebViews and Android backup configuration; keep the Tink encryption keyset outside platform backups.
+- Build a layered quality system: CodeRabbit review, Kotlin/Android CodeQL, Android Lint, unit tests, patch idempotency checks and Dependabot GitHub Actions updates.
+- Maintain the free-first rule: no paid scanner, subscription, provider, hosted tool or API may be activated without explicit owner authorization. Gradle dependency automation remains deferred until its manifests are visible outside the source ZIP.
+
+See [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md), [Build215 hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md) and [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
+
+---
+
 ## 2026-12-02 — Build210 device feedback and Build211 reliability correction
 
 Build210 was installed on the owner's Android phone. The app upgrade succeeded, but API keys were still not imported by backup restore and PIN entry still required the Unlock button. These are device-confirmed acceptance failures and take priority for correction without pausing the other roadmap tracks.
