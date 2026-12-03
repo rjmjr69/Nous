@@ -155,7 +155,7 @@ Build209 tests cover message tool-call parsing, SSE delta accumulation, function
 ### Build212 in progress
 - Branch: `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212.
 - Adds durable encrypted linked-account credential writes, post-restore linked-account read-back verification, and Robolectric encrypted backup round-trip/wrong-passphrase tests with dummy keys only.
-- CI run #449: https://github.com/rjmjr69/Nous/actions/runs/47010641726.
+- CI run #451: https://github.com/rjmjr69/Nous/actions/runs/47011134722.
 
 ### Next engineering priorities
 1. Complete and inspect Build212 CI and its new tests; download and hash the APK only after success.
