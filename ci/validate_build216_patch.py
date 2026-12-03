@@ -56,6 +56,7 @@ checks = [
     (main_text, 'ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite")', "secondary Gemini route uses billing classifier"),
     (research_text, "internal fun resolveSafeFetchTarget", "single validated DNS resolution"),
     (research_text, "internal fun pinnedDns", "pinned OkHttp DNS resolver"),
+    (research_text, "return object : Dns", "explicit OkHttp DNS implementation"),
     (research_text, ".dns(pinnedDns(target.host, target.addresses))", "connection uses validated DNS answers"),
     (research_text, ".proxy(Proxy.NO_PROXY)", "validated direct connection"),
     (research_text, ".callTimeout(20, TimeUnit.SECONDS)", "overall source-preview timeout"),
