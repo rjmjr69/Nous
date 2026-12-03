@@ -145,7 +145,7 @@ if "reasoningDetailsJson = event.reasoningDetailsJson" not in main_text:
     raise SystemExit("MainActivity must persist OpenRouter reasoning metadata in the transcript.")
 if compatible_provider_text.count('else if (!item.fromUser && id == "openrouter")') != 1:
     raise SystemExit("OpenRouter assistant message serializer must be applied exactly once.")
-if 'activeOptions = activeOptions.copy(toolDefinitions = emptyList())' in coordinator_text:
+if 'if (!OpenRouterToolTranscript.canContinue(rounds, callsExecuted)) {\n                activeOptions = activeOptions.copy(toolDefinitions = emptyList())' in coordinator_text:
     raise SystemExit("Budget exhaustion must retain tool schemas and use tool_choice=none.")
 
 print("PASS: Build215 coordinator, owner/guest gates, cancellation and integration tests are present.")
