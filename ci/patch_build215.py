@@ -701,6 +701,21 @@ if "reasoningDetailsAccumulatorMergesFragmentsInOrder" not in s:
         assertEquals("sig-1", item.getString("signature"))
     }
 
+    @Test fun encryptedReasoningDataFragmentsAreConcatenatedWithoutLoss() {
+        val accumulator = OpenRouterToolCalling.ReasoningDetailsDeltaAccumulator()
+        accumulator.add(JSONArray().put(JSONObject()
+            .put("type", "reasoning.encrypted").put("id", "enc-1")
+            .put("data", "cipher-part-a").put("format", "provider-signed-v1")))
+        accumulator.add(JSONArray().put(JSONObject()
+            .put("type", "reasoning.encrypted").put("id", "enc-1")
+            .put("data", "cipher-part-b").put("signature", "signature-1")))
+        val snapshot = accumulator.build()
+        val item = JSONArray(snapshot.json).getJSONObject(0)
+        assertTrue(snapshot.complete)
+        assertEquals("cipher-part-acipher-part-b", item.getString("data"))
+        assertEquals("signature-1", item.getString("signature"))
+    }
+
     @Test fun toolChoiceNoneKeepsFunctionDefinitionsInRequest() {
         val options = com.aetherai.app.data.ChatOptions(
             toolDefinitions = listOf(ProviderToolDefinition("nous.web_search", "Search", """{"type":"object"}""")),
