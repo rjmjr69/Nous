@@ -13,13 +13,13 @@ The independent source review therefore inspected the extracted Kotlin applicati
 ## Live validation note — 2026-12-03
 
 - Build216's first workflow attempt (#532) applied the Kotlin changes but the second-pass validator found that the billing-classifier insertion was duplicated. The patcher now normalizes duplicates and is intended to be idempotent.
-- The corrected CI attempt is queued as [run #540](https://github.com/rjmjr69/Nous/actions/runs/47086102573). It must pass patch validation, Gradle compilation, all unit tests, CodeQL and advisory Android Lint before the build is considered verified.
+- The corrected CI attempt is queued as [run #543](https://github.com/rjmjr69/Nous/actions/runs/47086102573). It must pass patch validation, Gradle compilation, all unit tests, CodeQL and advisory Android Lint before the build is considered verified.
 - Build214 remains the latest verified APK. No Build216 artifact from failed run #532 is eligible for installation.
 
 ## Build216 changes
 
 1. **Free Only fails closed for account-billed API providers.** A model name or static preset flag cannot prove the billing tier of the API account/key. Gemini, Mistral, Groq, Cerebras and Pollinations are classified UNKNOWN until account-level free-tier verification exists. UNKNOWN is not eligible in Free Only. OpenRouter remains eligible only when its live model catalog is fresh and explicitly reports zero pricing; local on-device models remain free. The secondary Gemini fallback must use the same classifier as the primary route.
-2. **Research source previews pin DNS results.** The app resolves and validates all A/AAAA answers once for each URL hop, rejects mixed or non-public results, and configures the request-scoped OkHttp client to connect only to those validated addresses. Redirects remain manual and each redirect destination is independently resolved and pinned. The URL hostname remains in the request so normal Host, TLS SNI and certificate verification continue to apply. The request also has an overall call timeout and does not delegate target resolution to an HTTP proxy.
+2. **Research source previews pin DNS results.** The app resolves and validates all A/AAAA answers once for each URL hop, rejects mixed or non-public results, and configures the request-scoped OkHttp client to connect only to those validated addresses. Redirects remain manual and each redirect destination is independently resolved and pinned. The URL hostname remains in the request so normal Host, TLS SNI and certificate verification continue to apply. The request also has a shared 20-second HTTP deadline across all redirect hops and does not delegate target resolution to an HTTP proxy.
 
 ## Research basis
 
