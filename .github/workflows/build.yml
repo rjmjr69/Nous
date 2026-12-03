@@ -439,7 +439,7 @@ jobs:
           python3 -m py_compile ci/patch_build211.py
           python3 ci/patch_build211.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
-      - name: Apply Build212 credential backup round-trip verification
+      - name: Apply Build212 credential backup round-trip verification # JVM-only crypto tests; no Robolectric SDK dependency
         shell: bash
         run: |
           set -euo pipefail
