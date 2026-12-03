@@ -13,7 +13,7 @@
 
 - **Branch:** `feature/build215-tool-loop-coordinator`.
 - **Target:** NOUS 1.10.169 / versionCode 215.
-- **Latest run:** [Run #568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) passed Build214/215 source validation and patch idempotency; CodeQL initialization and Gradle environment capture succeeded. APK compilation and the full unit suite passed; CodeQL analysis is running and advisory Android Lint remains.
+- **Latest run:** [Run #568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) passed Build214/215 source validation and patch idempotency; CodeQL initialization and Gradle environment capture succeeded. APK compilation, the full unit suite, CodeQL analysis and advisory Android Lint passed.
 - **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
 - **Fixes in this run:** ordinary-provider fallback now clears tool definitions when no tool-capable route is available; owner-session stop messaging is normalized; social URL validation uses JVM-safe `java.net.URI` and rejects credentials, fragments and nonstandard ports.
 
