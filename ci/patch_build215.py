@@ -35,7 +35,13 @@ canvas = app / "src/main/java/com/aetherai/app/data/CodeCanvasExporter.kt"
 social = app / "src/main/java/com/aetherai/app/data/SocialHubHelper.kt"
 canvas_test = app / "src/test/java/com/aetherai/app/CodeCanvasExporterTest.kt"
 social_test = app / "src/test/java/com/aetherai/app/SocialHubHelperTest.kt"
-for path in (builder, runtime, builder_test, backup_rules, data_extraction_rules, canvas, social, canvas_test, social_test):
+ai_provider = app / "src/main/java/com/aetherai/app/data/AiProvider.kt"
+chat_message = app / "src/main/java/com/aetherai/app/data/ChatMessage.kt"
+tool_calling = app / "src/main/java/com/aetherai/app/data/OpenRouterToolCalling.kt"
+compatible_provider = app / "src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt"
+transcript_test = app / "src/test/java/com/aetherai/app/data/OpenRouterToolTranscriptTest.kt"
+calling_test = app / "src/test/java/com/aetherai/app/OpenRouterToolCallingTest.kt"
+for path in (builder, runtime, builder_test, backup_rules, data_extraction_rules, canvas, social, canvas_test, social_test, ai_provider, chat_message, tool_calling, compatible_provider, transcript_test, calling_test):
     if not path.is_file():
         raise SystemExit(f"Required Build215 tool-schema source is missing: {path}")
 
