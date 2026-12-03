@@ -23,6 +23,15 @@ The independent source review therefore inspected the extracted Kotlin applicati
 - Pollinations' API uses account/key balances and per-model pricing; requests can draw from Quest or paid balances. A static alias is not proof that a request is zero-priced.
 - OWASP's SSRF guidance warns that validating DNS and then allowing a second lookup during connection leaves a DNS-rebinding/TOCTOU gap. The validated address must be the address actually used for the connection, and every redirect must be revalidated.
 
+## Primary references
+
+- Mistral billing and API allowance: https://docs.mistral.ai/admin/billing-usage
+- Mistral API model pricing: https://docs.mistral.ai/inference/pricing?currency=usd
+- Groq Free vs Developer tier billing: https://console.groq.com/docs/billing-faqs
+- Cerebras Developer pricing and promotional-credit conditions: https://www.cerebras.ai/pricing
+- Pollinations API authentication, balances and model pricing: https://gen.pollinations.ai/
+- OWASP SSRF Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
+
 ## Additional findings retained for follow-up
 
 - Notification reply handles are stored in an unbounded map and are not removed when notifications disappear. Add removal cleanup, expiry, bounded storage and owner-session checks at the final send boundary.
