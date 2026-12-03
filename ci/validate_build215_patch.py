@@ -18,8 +18,10 @@ test = app / "src/test/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordina
 builder = app / "src/main/java/com/aetherai/app/agent/AgentToolSchemaBuilder.kt"
 runtime = app / "src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt"
 builder_test = app / "src/test/java/com/aetherai/app/agent/AgentToolSchemaBuilderTest.kt"
+backup_rules = app / "src/main/res/xml/backup_rules.xml"
+data_extraction_rules = app / "src/main/res/xml/data_extraction_rules.xml"
 gradle = app / "build.gradle.kts"
-required = [main, coordinator, test, builder, runtime, builder_test, gradle]
+required = [main, coordinator, test, builder, runtime, builder_test, backup_rules, data_extraction_rules, gradle]
 missing = [str(path) for path in required if not path.is_file()]
 if missing:
     raise SystemExit("Build215 expected files are missing:\n" + "\n".join(missing))
@@ -28,7 +30,7 @@ if missing:
 def snapshot() -> dict[str, str]:
     paths = sorted((app / "src/main/java").rglob("*.kt"))
     paths += sorted((app / "src/test/java").rglob("*.kt"))
-    paths.append(gradle)
+    paths.extend([backup_rules, data_extraction_rules, gradle])
     return {
         str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in paths
@@ -51,6 +53,14 @@ builder_text = builder.read_text()
 runtime_text = runtime.read_text()
 builder_test_text = builder_test.read_text()
 gradle_text = gradle.read_text()
+backup_text = backup_rules.read_text()
+data_extraction_text = data_extraction_rules.read_text()
+
+for path, source in ((backup_rules, backup_text), (data_extraction_rules, data_extraction_text)):
+    if "aether_tink_keyset_prefs.xml" in source:
+        raise SystemExit(f"Tink keyset must remain outside Android backup allowlists: {path}")
+    if '<include domain="sharedpref" path="aether_settings.xml" />' not in source:
+        raise SystemExit(f"Expected explicit settings-only shared-preferences backup allowlist is missing: {path}")
 
 checks = [
     (main_text, "val loopResult = coordinator.execute(", "MainActivity coordinator wiring"),
