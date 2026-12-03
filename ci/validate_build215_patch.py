@@ -24,8 +24,14 @@ canvas_test = app / "src/test/java/com/aetherai/app/CodeCanvasExporterTest.kt"
 social_test = app / "src/test/java/com/aetherai/app/SocialHubHelperTest.kt"
 backup_rules = app / "src/main/res/xml/backup_rules.xml"
 data_extraction_rules = app / "src/main/res/xml/data_extraction_rules.xml"
+ai_provider = app / "src/main/java/com/aetherai/app/data/AiProvider.kt"
+chat_message = app / "src/main/java/com/aetherai/app/data/ChatMessage.kt"
+tool_calling = app / "src/main/java/com/aetherai/app/data/OpenRouterToolCalling.kt"
+compatible_provider = app / "src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt"
+transcript_test = app / "src/test/java/com/aetherai/app/data/OpenRouterToolTranscriptTest.kt"
+calling_test = app / "src/test/java/com/aetherai/app/OpenRouterToolCallingTest.kt"
 gradle = app / "build.gradle.kts"
-required = [main, coordinator, test, builder, runtime, builder_test, canvas, social, canvas_test, social_test, backup_rules, data_extraction_rules, gradle]
+required = [main, coordinator, test, builder, runtime, builder_test, canvas, social, canvas_test, social_test, backup_rules, data_extraction_rules, ai_provider, chat_message, tool_calling, compatible_provider, transcript_test, calling_test, gradle]
 missing = [str(path) for path in required if not path.is_file()]
 if missing:
     raise SystemExit("Build215 expected files are missing:\n" + "\n".join(missing))
@@ -60,6 +66,12 @@ canvas_text = canvas.read_text()
 social_text = social.read_text()
 canvas_test_text = canvas_test.read_text()
 social_test_text = social_test.read_text()
+ai_provider_text = ai_provider.read_text()
+chat_message_text = chat_message.read_text()
+tool_calling_text = tool_calling.read_text()
+compatible_provider_text = compatible_provider.read_text()
+transcript_test_text = transcript_test.read_text()
+calling_test_text = calling_test.read_text()
 gradle_text = gradle.read_text()
 backup_text = backup_rules.read_text()
 data_extraction_text = data_extraction_rules.read_text()
@@ -78,13 +90,25 @@ checks = [
     (coordinator_text, "usedCallIds", "duplicate/reused call-ID protection"),
     (coordinator_text, "advertisedToolNames", "per-request advertised-tool allowlist"),
     (coordinator_text, "UNTRUSTED_EXTERNAL_CONTENT", "untrusted retrieved-content label"),
+    (coordinator_text, 'activeOptions = activeOptions.copy(toolChoice = "none")', "tool schema preservation with tool_choice=none"),
+    (coordinator_text, "reasoningDetailsComplete", "reasoning integrity gate"),
+    (ai_provider_text, "val toolChoice: String? = null", "OpenRouter tool-choice option"),
+    (ai_provider_text, "reasoningDetailsJson: String? = null", "provider reasoning metadata"),
+    (chat_message_text, "reasoningDetailsJson: String? = null", "chat reasoning transcript storage"),
+    (tool_calling_text, "ReasoningDetailsDeltaAccumulator", "streaming reasoning block accumulator"),
+    (compatible_provider_text, "OpenRouterToolCalling.addToolConfiguration(payload, options)", "tool_choice request serialization"),
+    (compatible_provider_text, "reasoningDetailsAccumulator.add", "streaming reasoning parser"),
+    (transcript_test_text, "assistantToolCallMessagePreservesReasoningBlocks", "reasoning transcript regression test"),
+    (calling_test_text, "reasoningDetailsAccumulatorMergesFragmentsInOrder", "reasoning delta merge regression test"),
+    (calling_test_text, "toolChoiceNoneKeepsFunctionDefinitionsInRequest", "tool-choice serialization regression test"),
     (test_text, "UNTRUSTED_EXTERNAL_CONTENT", "untrusted tool-output regression assertion"),
     (coordinator_text, "MAX_TOTAL_RESULT_CHARS", "aggregate tool-output limit"),
     (test_text, "fakeProviderToolCallExecutesTrustedHandlerAndReturnsToolTranscript", "fake-provider end-to-end test"),
     (test_text, "duplicateToolCallIdsStopBeforeAnyHandlerRuns", "duplicate call-ID regression test"),
     (test_text, "unadvertisedRegisteredToolCallIsRejectedBeforeAnyHandlerRuns", "unadvertised-tool regression test"),
     (test_text, "guestSessionBeginningAfterProviderResponseBlocksExecution", "guest-session regression test"),
-    (test_text, "fourCallsExhaustBudgetThenRequestFinalAnswerWithoutTools", "per-turn budget regression test"),
+    (test_text, "fourCallsExhaustBudgetThenRequestFinalAnswerWithToolChoiceNone", "per-turn budget finalization regression test"),
+    (test_text, "incompleteOrRedactedReasoningBlocksToolExecution", "incomplete reasoning safety regression test"),
     (builder_text, "fun executableReadOnlyDefinitions", "read-only-only tool advertisement filter"),
     (runtime_text, "AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry)", "runtime read-only advertisement wiring"),
     (builder_test_text, "chatAdvertisementIncludesOnlyExecutableReadOnlyTools", "approval-gated tool advertisement regression test"),
@@ -107,6 +131,10 @@ if main_text.count('text = latestAccumulated.ifBlank { "Request cancelled." }') 
     raise SystemExit("MainActivity cancellation cleanup must appear exactly once.")
 if "settings.javaScriptEnabled = true" in main_text:
     raise SystemExit("MainActivity must use the hardened WebView configuration helpers.")
+if "reasoningDetailsJson = event.reasoningDetailsJson" not in main_text:
+    raise SystemExit("MainActivity must persist OpenRouter reasoning metadata in the transcript.")
+if 'activeOptions = activeOptions.copy(toolDefinitions = emptyList())' in coordinator_text:
+    raise SystemExit("Budget exhaustion must retain tool schemas and use tool_choice=none.")
 
 print("PASS: Build215 coordinator, owner/guest gates, cancellation and integration tests are present.")
 print("PASS: Build215 patcher is idempotent on the generated Kotlin source and version metadata.")
