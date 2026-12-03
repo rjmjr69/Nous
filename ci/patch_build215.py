@@ -31,7 +31,11 @@ runtime = app / "src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt"
 builder_test = app / "src/test/java/com/aetherai/app/agent/AgentToolSchemaBuilderTest.kt"
 backup_rules = app / "src/main/res/xml/backup_rules.xml"
 data_extraction_rules = app / "src/main/res/xml/data_extraction_rules.xml"
-for path in (builder, runtime, builder_test, backup_rules, data_extraction_rules):
+canvas = app / "src/main/java/com/aetherai/app/data/CodeCanvasExporter.kt"
+social = app / "src/main/java/com/aetherai/app/data/SocialHubHelper.kt"
+canvas_test = app / "src/test/java/com/aetherai/app/CodeCanvasExporterTest.kt"
+social_test = app / "src/test/java/com/aetherai/app/SocialHubHelperTest.kt"
+for path in (builder, runtime, builder_test, backup_rules, data_extraction_rules, canvas, social, canvas_test, social_test):
     if not path.is_file():
         raise SystemExit(f"Required Build215 tool-schema source is missing: {path}")
 
@@ -111,6 +115,84 @@ for rules_path in (backup_rules, data_extraction_rules):
         ''
     )
     rules_path.write_text(rules_text)
+
+# The Canvas intentionally executes local snippets, but it must not have
+# network, file, content-provider or external-navigation access.
+s = canvas.read_text()
+if "fun configurePreviewWebView" not in s:
+    if "import android.annotation.SuppressLint" not in s:
+        s = s.replace("import android.content.Context", "import android.annotation.SuppressLint\nimport android.content.Context", 1)
+    if "import android.webkit.WebView" not in s:
+        s = s.replace("import androidx.core.content.FileProvider", "import android.webkit.WebView\nimport android.webkit.WebViewClient\nimport android.webkit.WebSettings\nimport androidx.core.content.FileProvider", 1)
+    start = s.index("    fun wrapAsHtmlDocument(language: String, code: String): String {")
+    end = s.index("    fun exportCodeSnippet", start)
+    method = '''    private const val CANVAS_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+
+    private fun applyCanvasContentSecurityPolicy(html: String): String {
+        val meta = """<meta http-equiv="Content-Security-Policy" content="$CANVAS_CSP">"""
+        val head = Regex("(?i)<head[^>]*>")
+        if (head.containsMatchIn(html)) return head.replaceFirst(html) { it.value + meta }
+        val htmlTag = Regex("(?i)<html[^>]*>")
+        if (htmlTag.containsMatchIn(html)) return htmlTag.replaceFirst(html) { it.value + "<head>$meta</head>" }
+        return "<!DOCTYPE html><html><head>$meta</head><body>$html</body></html>"
+    }
+
+    fun wrapAsHtmlDocument(language: String, code: String): String {
+        val norm = language.trim().lowercase(Locale.US)
+        val trimmed = code.trim()
+        val html = when {
+            trimmed.contains("<html", ignoreCase = true) || trimmed.startsWith("<!DOCTYPE", ignoreCase = true) -> trimmed
+            norm == "css" -> """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>$trimmed</style></head>
+<body><div class="preview-card"><h2>CSS Preview</h2><p>Styled sample content inside NOUS Canvas.</p><button>Sample Button</button></div></body></html>"""
+            norm == "js" || norm == "javascript" -> """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;background:#090d1a;color:#eef2ff;padding:16px;}pre{background:#12182b;padding:12px;border-radius:10px;overflow:auto;}</style>
+</head><body><h3>JS Canvas Output</h3><pre id="out"></pre>
+<script>
+const out = document.getElementById('out');
+const log = (...a) => { out.textContent += a.map(x => typeof x === 'object' ? JSON.stringify(x, null, 2) : String(x)).join(' ') + '\\n'; };
+console.log = log; console.warn = log; console.error = log;
+try {
+$trimmed
+} catch (e) { log('Error:', e.message); }
+</script></body></html>"""
+            norm == "svg" || trimmed.startsWith("<svg", ignoreCase = true) -> """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;padding:16px;background:#090d1a;display:flex;justify-content:center;align-items:center;min-height:90vh;}svg{max-width:100%;height:auto;}</style>
+</head><body>$trimmed</body></html>"""
+            else -> """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui,-apple-system,sans-serif;background:#090d1a;color:#eef2ff;padding:16px;line-height:1.5;}</style></head>
+<body>$trimmed</body></html>"""
+        }
+        return applyCanvasContentSecurityPolicy(html)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    fun configurePreviewWebView(webView: WebView) {
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = false
+            allowFileAccess = false
+            allowContentAccess = false
+            allowFileAccessFromFileURLs = false
+            allowUniversalAccessFromFileURLs = false
+            blockNetworkLoads = true
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+            safeBrowsingEnabled = true
+        }
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest?): Boolean = true
+        }
+    }
+
+'''
+    s = s[:start] + method + s[end:]
+    canvas.write_text(s)
 
 s = main.read_text()
 import_line = "import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator"
