@@ -24,6 +24,81 @@ target_test.parent.mkdir(parents=True, exist_ok=True)
 target_coordinator.write_text(source_coordinator.read_text())
 target_test.write_text(source_test.read_text())
 
+# Chat-driven tool advertisement is deliberately narrower than the general
+# registry: only executable READ_ONLY tools may be offered to a model.
+builder = app / "src/main/java/com/aetherai/app/agent/AgentToolSchemaBuilder.kt"
+runtime = app / "src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt"
+builder_test = app / "src/test/java/com/aetherai/app/agent/AgentToolSchemaBuilderTest.kt"
+for path in (builder, runtime, builder_test):
+    if not path.is_file():
+        raise SystemExit(f"Required Build215 tool-schema source is missing: {path}")
+
+s = builder.read_text()
+if "fun executableReadOnlyDefinitions" not in s:
+    method = '''
+    /** Chat only advertises executable read-only handlers; approval-gated actions use a separate owner UI. */
+    fun executableReadOnlyDefinitions(registry: AgentToolRegistry): List<ProviderToolDefinition> =
+        registry.listTools()
+            .filter { it.risk == AgentActionRisk.READ_ONLY && registry.isExecutable(it.name) }
+            .map(::fromSpec)
+'''
+    marker = "    /** Only tools with registered trusted handlers are eligible for model advertisement. */"
+    if marker not in s:
+        raise SystemExit("Tool schema builder insertion point is missing")
+    s = s.replace(marker, method + "\n" + marker, 1)
+    builder.write_text(s)
+
+s = runtime.read_text()
+if "AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry)" not in s:
+    old_definitions = "AgentToolSchemaBuilder.executableDefinitions(registry)"
+    if old_definitions not in s:
+        raise SystemExit("Runtime tool-definition call site is missing")
+    s = s.replace(old_definitions, "AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry)", 1)
+    runtime.write_text(s)
+
+s = builder_test.read_text()
+if "chatAdvertisementIncludesOnlyExecutableReadOnlyTools" not in s:
+    new_test = '''
+    @Test
+    fun chatAdvertisementIncludesOnlyExecutableReadOnlyTools() {
+        val grants = AgentApprovalGrantManager({ false })
+        val registry = AgentToolRegistry(GuestSessionManager(), grants) { false }
+        registry.register(
+            AgentToolSpec(
+                name = "nous.read",
+                description = "Read-only test capability.",
+                argumentTypes = mapOf("query" to AgentArgumentType.STRING),
+                requiredArguments = setOf("query"),
+                risk = AgentActionRisk.READ_ONLY,
+                availability = AgentToolAvailability.AVAILABLE
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+        )
+        registry.register(
+            AgentToolSpec(
+                name = "gmail.send",
+                description = "Approval-gated external write.",
+                argumentTypes = mapOf("to" to AgentArgumentType.STRING),
+                requiredArguments = setOf("to"),
+                risk = AgentActionRisk.EXTERNAL_WRITE,
+                availability = AgentToolAvailability.AVAILABLE
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "sent") }
+        )
+
+        assertEquals(
+            listOf("nous.read"),
+            AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry).map { it.name }
+        )
+    }
+
+'''
+    marker = "    @Test\n    fun rejectsExtraArgumentsAtRegistryBoundary()"
+    if marker not in s:
+        raise SystemExit("Tool schema test insertion point is missing")
+    s = s.replace(marker, new_test + marker, 1)
+    builder_test.write_text(s)
+
 s = main.read_text()
 import_line = "import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator"
 if import_line not in s:
