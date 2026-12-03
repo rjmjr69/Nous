@@ -3,7 +3,7 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability]
     paths:
       - '**.zip'
       - 'ci/**'
@@ -396,6 +396,19 @@ jobs:
           for source, target in files:
               Path(target).parent.mkdir(parents=True, exist_ok=True)
               Path(target).write_bytes(gzip.decompress(base64.b64decode(Path(source).read_bytes())))
+      - name: Apply Build210 backup restore reliability
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          src = Path("ci/patch_build210.py.gz.b64").read_bytes()
+          Path("ci/patch_build210.py").write_bytes(gzip.decompress(base64.b64decode(src)))
+          PY
+          python3 -m py_compile ci/patch_build210.py
+          python3 ci/patch_build210.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
           PY
           python3 -m py_compile ci/patch_build209.py
           python3 ci/patch_build209.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
