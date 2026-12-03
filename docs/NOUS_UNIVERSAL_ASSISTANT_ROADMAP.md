@@ -1,19 +1,23 @@
-## 2026-12-03 — Build215 and engineering-quality expansion
+## 2026-12-03 — Build215/216 implementation and security expansion
 
 **Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
 
-**Active build:** Build215 / target NOUS 1.10.169 / versionCode 215 on `feature/build215-tool-loop-coordinator`. Current run #526 is pending; do not mark complete until the APK and reports are verified.
+**Build215:** active on `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#531](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is in progress. It extracts a testable OpenRouter read-only tool-loop coordinator, preserves signed/encrypted reasoning transcript data, pins tool transcripts to the exact model, keeps schemas for final synthesis while disabling further tool selection, and enforces bounded calls/results, cancellation, owner/guest/session checks and untrusted-source labeling.
 
-**Universal-assistant engineering improvements now in scope:**
-- Complete OpenRouter tool execution from model proposal through app-owned read-only handler, including exact tool allowlisting, owner/guest/session rechecks, bounded outputs, cancellation and progress reporting.
-- Preserve reasoning and encrypted reasoning details across tool calls; pin a transcript to the exact model that produced it; retain tool schemas and use `tool_choice=none` for final synthesis after the call budget.
+**Build216:** active in parallel on `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. CI run [#535](https://github.com/rjmjr69/Nous/actions/runs/47086102573) is queued. It fails closed when API account billing status is unknown, fixes a secondary Gemini fallback that bypassed Free Only, and pins validated DNS addresses to source-preview connections with per-redirect revalidation.
+
+**Universal-assistant engineering priorities:**
+- Complete safe model-to-app-owned read-only tool execution with exact tool allowlisting, owner/guest/session rechecks, bounded outputs, cancellation and visible progress.
+- Preserve reasoning and encrypted reasoning details across tool calls; pin transcripts to the exact responding model; retain tool schemas and use `tool_choice=none` for final synthesis after the call budget.
 - Keep retrieved content explicitly untrusted and separate source evidence from instructions.
-- Harden WebViews and Android backup configuration; keep the Tink encryption keyset outside platform backups.
-- Build a layered quality system: CodeRabbit review, Kotlin/Android CodeQL, Android Lint, unit tests, patch idempotency checks and Dependabot GitHub Actions updates.
-- Maintain the free-first rule: no paid scanner, subscription, provider, hosted tool or API may be activated without explicit owner authorization. Gradle dependency automation remains deferred until its manifests are visible outside the source ZIP.
+- Enforce Free Only against account-level billing status, not static model names. UNKNOWN must never be routed automatically. Local models and fresh zero-priced OpenRouter models remain eligible.
+- Harden source fetching against DNS rebinding, private/reserved destinations, redirect abuse and slow responses.
+- Continue notification-handle cleanup, owner-session checks for background notification processing, encrypted owner memory/conversations, and Android SMS permission release review.
+- Build a layered quality system: source-aware CodeQL, Android Lint, unit tests, patch idempotency, dependency/SBOM checks and independent review.
 
-See [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md), [Build215 hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md) and [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
+**CodeRabbit review limitation:** completed PR #5 review selected 11 changed workflow/patcher/documentation files; it did not inspect the Kotlin source extracted from the ZIP. PR #4's full-review attempt failed after the docs-only PR closed. CodeRabbit's GitHub App permissions are not verified read-only; no Autofix or Contents write is authorized. Independent source review and CI scans continue.
 
+See [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md), [Build215 hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md), [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md) and [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
 ---
 
 ## 2026-12-02 — Build210 device feedback and Build211 reliability correction
