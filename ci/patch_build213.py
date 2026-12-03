@@ -252,8 +252,8 @@ class AgentToolSchemaBuilderTest {
         assertEquals("string", properties.getJSONObject("query").getString("type"))
         assertEquals("number", properties.getJSONObject("limit").getString("type"))
         assertEquals("boolean", properties.getJSONObject("includeArchived").getString("type"))
-        assertEquals("query", schema.getJSONArray("required").getString(0))
-        assertEquals("limit", schema.getJSONArray("required").getString(1))
+        assertEquals("limit", schema.getJSONArray("required").getString(0))
+        assertEquals("query", schema.getJSONArray("required").getString(1))
     }
 
     @Test
