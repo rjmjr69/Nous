@@ -59,6 +59,10 @@ checks = [
     (security_text, "return ModelBillingTier.UNKNOWN", "unknown billing rejection"),
     (main_text, 'ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite")', "secondary Gemini route uses billing classifier"),
     (research_text, "internal fun resolveSafeFetchTarget", "single validated DNS resolution"),
+    (research_text, 'third == 0x00 && fourth == 0x02', "explicit IANA 2001:2::/48 rejection"),
+    (research_text, 'fourth and 0xf0) == 0x20', "explicit IANA 2001:20::/28 rejection"),
+    (research_text, 'removePrefix("[")?.removeSuffix("]")', "normalized bracketed IPv6 literal host"),
+
     (research_text, "internal fun pinnedDns", "pinned OkHttp DNS resolver"),
     (research_text, "return object : Dns", "explicit OkHttp DNS implementation"),
     (research_text, ".dns(pinnedDns(target.host, target.addresses))", "connection uses validated DNS answers"),
@@ -69,6 +73,11 @@ checks = [
     (security_test_text, 'classifyModelBillingTier("gemini", "gemini-3.5-flash")', "Gemini unknown-tier regression test"),
     (security_test_text, 'classifyModelBillingTier(provider, "default-model")', "API provider unknown-tier regression test"),
     (research_test_text, "pinnedDnsReturnsOnlyPreviouslyValidatedAddresses", "DNS pinning regression test"),
+    (research_test_text, "fetchPolicyRejectsIanaIpv6SpecialPurposeRanges", "IANA IPv6 special-purpose range regression test"),
+    (research_test_text, '"https://[2001:2::1]/"', "2001:2::/48 rejection test"),
+    (research_test_text, '"https://[2001:20::1]/"', "2001:20::/28 rejection test"),
+    (research_test_text, "ipv6LiteralHostIsNormalizedBeforePinnedDns", "IPv6 literal DNS pinning regression test"),
+
     (research_test_text, 'dns.lookup("other.example")', "unexpected DNS hostname rejection test"),
     (build176_test_text, 'assertFalse(ProviderCatalog.isModelFreeTier("pollinations", "openai"))', "Pollinations unknown billing regression expectation"),
     (router_test_text, 'assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash"))', "Gemini unknown billing regression expectation"),

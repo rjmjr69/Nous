@@ -87,7 +87,7 @@ if "internal fun pinnedDns(" not in research_text:
     internal fun resolveSafeFetchTarget(rawUrl: String): SafeFetchTarget? {
         val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return null
         val scheme = uri.scheme?.lowercase()
-        val host = uri.host?.lowercase()?.trimEnd('.') ?: return null
+        val host = uri.host?.removePrefix("[")?.removeSuffix("]")?.lowercase()?.trimEnd('.') ?: return null
         if (scheme !in setOf("http", "https") || uri.userInfo != null) return null
         if (uri.port != -1 && uri.port !in setOf(80, 443)) return null
         if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return null
@@ -125,6 +125,11 @@ if "internal fun pinnedDns(" not in research_text:
             // Permit only global-unicast 2000::/3; exclude documentation, transition and special-use ranges.
             if ((first and 0xe0) != 0x20) return true
             if (first == 0x20 && second == 0x01 && third == 0x0d && fourth == 0xb8) return true
+            // Explicitly reject IANA special-purpose prefixes called out in review.
+            // 2001:2::/48 is benchmarking space; 2001:20::/28 is ORCHIDv2.
+            if (first == 0x20 && second == 0x01 && third == 0x00 && fourth == 0x02) return true
+            if (first == 0x20 && second == 0x01 && third == 0x00 && (fourth and 0xf0) == 0x20) return true
+            // Reject the full 2001::/23 IETF protocol-assignment block by default.
             if (first == 0x20 && second == 0x01 && third <= 0x01) return true
             if (first == 0x20 && second == 0x02) return true
             if (first == 0x3f && second == 0xff && (third and 0xf0) == 0x00) return true
@@ -236,6 +241,36 @@ if "pinnedDnsReturnsOnlyPreviouslyValidatedAddresses" not in research_test_text:
     if class_end < 0:
         raise SystemExit("Build216 could not find the research test class terminator.")
     research_test_text = research_test_text[:class_end] + "\n" + test_method + research_test_text[class_end:]
+
+if "fetchPolicyRejectsIanaIpv6SpecialPurposeRanges" not in research_test_text:
+    if "import org.junit.Assert.assertNotNull" not in research_test_text:
+        research_test_text = research_test_text.replace(
+            "import org.junit.Assert.assertFalse\\n",
+            "import org.junit.Assert.assertFalse\\nimport org.junit.Assert.assertNotNull\\n",
+            1
+        )
+    test_methods = '''
+    @Test fun fetchPolicyRejectsIanaIpv6SpecialPurposeRanges() {
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://[2001:2::1]/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://[2001:20::1]/"))
+    }
+
+    @Test fun ipv6LiteralHostIsNormalizedBeforePinnedDns() {
+        val target = ResearchSourceIntelligence.resolveSafeFetchTarget("https://[2606:4700:4700::1111]/")
+        assertNotNull(target)
+        val resolved = target!!
+        assertEquals("2606:4700:4700::1111", resolved.host)
+        assertEquals(
+            resolved.addresses,
+            ResearchSourceIntelligence.pinnedDns(resolved.host, resolved.addresses).lookup(resolved.host)
+        )
+    }
+'''
+    class_end = research_test_text.rfind("\\n}")
+    if class_end < 0:
+        raise SystemExit("Build216 could not find the research test class terminator for IPv6 regression tests.")
+    research_test_text = research_test_text[:class_end] + "\\n" + test_methods + research_test_text[class_end:]
+
 research_test.write_text(research_test_text, encoding="utf-8")
 
 gradle_text = gradle.read_text(encoding="utf-8")
