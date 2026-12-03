@@ -8,7 +8,7 @@
 
 - CodeRabbit's PR #5 review identified loss of OpenRouter `reasoning_details`, omission of tool schemas after the call budget, and an aggregate tool-output budget edge case. Build215 carries transcript preservation, `tool_choice=none` with schemas retained, and reserved failure-envelope budgeting into the coordinator with regression tests.
 - The independent review confirmed that CodeRabbit did not inspect the Kotlin source inside the CI-extracted ZIP; the Build215 CI now initializes CodeQL after source extraction and patching and runs Android Lint after a successful build.
-- First Build215 compile attempts exposed an existing Build214 Canvas helper reference that the patcher did not normalize. The patcher now handles both the old unqualified call and already-qualified output; run #538 is the corrected validation attempt.
+- Build215 run #531 exposed that the second MainActivity patch pass reintroduced the unqualified Canvas helper after the first pass had corrected it. Both passes now normalize the call to the fully qualified data-package name. That run also encountered Maven Central HTTP 429 throttling; CI now tries the public Google Cloud Storage Maven Central mirror first and retains Maven Central as fallback. Run #538 is the corrected validation attempt.
 - Do not install artifacts from failed runs. Build215 is not verified until the complete CI workflow and APK metadata are inspected.
 
 ## Why this milestone exists
