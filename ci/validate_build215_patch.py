@@ -18,10 +18,14 @@ test = app / "src/test/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordina
 builder = app / "src/main/java/com/aetherai/app/agent/AgentToolSchemaBuilder.kt"
 runtime = app / "src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt"
 builder_test = app / "src/test/java/com/aetherai/app/agent/AgentToolSchemaBuilderTest.kt"
+canvas = app / "src/main/java/com/aetherai/app/data/CodeCanvasExporter.kt"
+social = app / "src/main/java/com/aetherai/app/data/SocialHubHelper.kt"
+canvas_test = app / "src/test/java/com/aetherai/app/CodeCanvasExporterTest.kt"
+social_test = app / "src/test/java/com/aetherai/app/SocialHubHelperTest.kt"
 backup_rules = app / "src/main/res/xml/backup_rules.xml"
 data_extraction_rules = app / "src/main/res/xml/data_extraction_rules.xml"
 gradle = app / "build.gradle.kts"
-required = [main, coordinator, test, builder, runtime, builder_test, backup_rules, data_extraction_rules, gradle]
+required = [main, coordinator, test, builder, runtime, builder_test, canvas, social, canvas_test, social_test, backup_rules, data_extraction_rules, gradle]
 missing = [str(path) for path in required if not path.is_file()]
 if missing:
     raise SystemExit("Build215 expected files are missing:\n" + "\n".join(missing))
@@ -52,6 +56,10 @@ test_text = test.read_text()
 builder_text = builder.read_text()
 runtime_text = runtime.read_text()
 builder_test_text = builder_test.read_text()
+canvas_text = canvas.read_text()
+social_text = social.read_text()
+canvas_test_text = canvas_test.read_text()
+social_test_text = social_test.read_text()
 gradle_text = gradle.read_text()
 backup_text = backup_rules.read_text()
 data_extraction_text = data_extraction_rules.read_text()
@@ -80,6 +88,12 @@ checks = [
     (builder_text, "fun executableReadOnlyDefinitions", "read-only-only tool advertisement filter"),
     (runtime_text, "AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry)", "runtime read-only advertisement wiring"),
     (builder_test_text, "chatAdvertisementIncludesOnlyExecutableReadOnlyTools", "approval-gated tool advertisement regression test"),
+    (canvas_text, "blockNetworkLoads = true", "Canvas network isolation"),
+    (canvas_text, "connect-src 'none'", "Canvas CSP network restriction"),
+    (social_text, "isAllowedBrowserNavigation", "social browser HTTPS host allowlist"),
+    (social_text, "MIXED_CONTENT_NEVER_ALLOW", "social browser mixed-content restriction"),
+    (canvas_test_text, "canvasDocumentsBlockExternalResources", "Canvas CSP regression test"),
+    (social_test_text, "socialBrowserNavigationRequiresHttpsAndKnownHosts", "social navigation allowlist regression test"),
     (gradle_text, 'versionName = "1.10.169"', "Build215 version name"),
     (gradle_text, "versionCode = 215", "Build215 version code"),
 ]
@@ -91,6 +105,8 @@ if "val loopHistory = effectiveHistory.toMutableList()" in main_text:
     raise SystemExit("The inline MainActivity tool loop was not replaced by the coordinator.")
 if main_text.count('text = latestAccumulated.ifBlank { "Request cancelled." }') != 1:
     raise SystemExit("MainActivity cancellation cleanup must appear exactly once.")
+if "settings.javaScriptEnabled = true" in main_text:
+    raise SystemExit("MainActivity must use the hardened WebView configuration helpers.")
 
 print("PASS: Build215 coordinator, owner/guest gates, cancellation and integration tests are present.")
 print("PASS: Build215 patcher is idempotent on the generated Kotlin source and version metadata.")
