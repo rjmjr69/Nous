@@ -33,3 +33,11 @@ Tool calls are proposals, not instructions or permission. Build209 does not exec
 ## Tests
 
 Build209 adds tests for complete tool-call parsing, streamed delta accumulation, definition/schema validation, duplicate names, function-tool request payload and model catalog tool-support detection. GitHub Actions run #427 is the compile/test/APK gate. No Build209 APK is claimed until it passes.
+
+## 2026-12-03 — Build213/214 implementation status correction
+
+The original Build209 protocol milestone is now in the source tree: provider tool declarations, model capability detection, streamed/non-streamed call parsing and router event propagation. A separate source audit found the chat loop still does not pass tool definitions or consume returned calls, and ChatMessage/OpenAI-compatible history still lacks assistant tool-call and tool-result roles. AgentToolRegistry/AgentTaskExecutor were not instantiated in the chat runtime at that point.
+
+Build213 is implementing owner-session UUID binding, strict schemas from app-owned AgentToolSpec, an app-owned runtime composition root and two fixed read-only handlers (bounded public search and safe source preview). Current CI run #455 validates this milestone. It does not yet enable model-driven execution from chat.
+
+Build214 should complete the bounded OpenRouter transcript loop, with assistant tool_calls and tool result messages, max two tool rounds, bounded call/result sizes, visible progress/cancel, current model supportsTools gate, owner-session and guest rechecks immediately before each execution, and independent result verification. Consequential writes remain disabled until exact-action owner approval UI exists. No hosted OpenRouter web search/browser/subagent services or paid tools are enabled.
