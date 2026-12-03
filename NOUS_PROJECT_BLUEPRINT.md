@@ -39,6 +39,6 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 ## Live development position — 2026-12-03
 
 - Build211 / NOUS 1.10.165 / code 211: CI run #448 passed, 45 suites / 185 tests, zero failures/errors/skips. APK SHA-256 `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`. Owner-side API-key restore acceptance is still pending.
-- Build212 / target 1.10.166 / code 212: adds synchronous encrypted linked-account persistence and restore read-back checks plus encrypted backup round-trip/wrong-passphrase tests. CI run #449 is underway.
+- Build212 / target 1.10.166 / code 212: adds synchronous encrypted linked-account persistence and restore read-back checks plus encrypted backup round-trip/wrong-passphrase tests. CI run #451 is underway.
 - PIN legacy first-unlock behavior is accepted by the owner; do not spend additional work on it absent a regression.
 - After restore reliability is confirmed on-device, resume OpenRouter trusted tool execution and durable Agent Job Center implementation. Model tool calls remain untrusted proposals; only app-owned registry/approval gates may authorize actions.
