@@ -9,29 +9,29 @@
 - **Artifacts:** [Build214 debug APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [Build214 diagnostics and test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
 - **Device acceptance:** not yet confirmed for Build214. The verified artifact is debug-only.
 
-## Build215 — corrected CI retry queued
+## Build215 — corrected CI build and test run active
 
 - **Branch:** `feature/build215-tool-loop-coordinator`.
 - **Target:** NOUS 1.10.169 / versionCode 215.
-- **Latest run:** [Run #550](https://github.com/rjmjr69/Nous/actions/runs/47088848752) is queued. Run #531 exposed a second Canvas patch pass and Maven Central throttling; both passes now use the fully qualified helper and CI uses a public Google-hosted Maven Central mirror with Central fallback. Run #538 compiled the APK but unit tests exposed two generated test blocks outside their Kotlin classes. The patcher now inserts inside the class and the validator checks brace balance and rejects literal newline artifacts. Do not install failed-run artifacts.
+- **Latest run:** [Run #568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) passed Build214/215 source validation and patch idempotency; CodeQL initialization and Gradle environment capture succeeded. APK compilation and the full unit suite are running.
 - **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
-- **Acceptance:** Build215 is not verified until the corrected APK and full unit suite pass.
+- **Fixes in this run:** ordinary-provider fallback now clears tool definitions when no tool-capable route is available; owner-session stop messaging is normalized; social URL validation uses JVM-safe `java.net.URI` and rejects credentials, fragments and nonstandard ports.
 
 ## Build216 — Free Only and source-preview security hardening
 
 - **Branch:** `feature/build216-free-only-security-hardening`.
 - **Target:** NOUS 1.10.170 / versionCode 216.
-- **Latest run:** [Run #552](https://github.com/rjmjr69/Nous/actions/runs/47088871218) has passed Build214/215/216 source validation and patch idempotency; CodeQL initialization succeeded and Gradle environment capture is in progress. Run #546 compiled the APK but its unit tests failed because of the Build215 test-insertion defect; the current patcher and structural validator fix that. Gradle compilation, all unit tests, full CodeQL analysis and Android Lint remain required.
+- **Latest run:** [Run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) passed Build214/215/216 source validation and patch idempotency; CodeQL initialization and Gradle environment capture succeeded. APK compilation and the full unit suite are running.
 - **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; correction of a hard-coded Gemini fallback that bypassed Free Only; DNS-pinned source-preview connections, per-redirect revalidation and a shared 20-second HTTP deadline across redirect hops.
-- **Important behavior:** until account-level free-tier verification is implemented, those API providers are UNKNOWN and therefore blocked in Free Only. Local models and fresh zero-priced OpenRouter models remain eligible. This is intentionally fail-closed; it may skip Gemini even when the owner believes the account is free.
+- **Test alignment:** stale catalog tests now expect Gemini and Pollinations to be blocked while account billing remains UNKNOWN. This is intentional fail-closed behavior.
 
 ## Build217 — notification and owner-session privacy hardening
 
 - **Branch:** `feature/build217-notification-owner-session-hardening`.
 - **Target:** NOUS 1.10.171 / versionCode 217.
-- **Latest run:** [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) failed the Build217 idempotency validator because the new notification-removal block retained its old anchor and was inserted twice. The helper now checks the completed replacement first, and validation requires exactly one removal callback and one heartbeat gate. The corrected commit is pushed; the next CI retry is awaiting run creation.
+- **Latest completed run:** [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) failed the idempotency validator because the notification-removal callback was inserted twice. The helper now checks the completed replacement first, validation requires exactly one callback and one heartbeat gate, and the branch now includes the latest Build215/216 patchers and tests.
+- **Next action:** a fresh manual workflow dispatch is required; automatic push did not create a new run after the correction. Choose branch `feature/build217-notification-owner-session-hardening` and leave `archive_file` blank.
 - **Scope:** bounded, expiring, one-shot notification reply handles; cleanup on notification removal and listener disconnect; exact owner-session recheck immediately before PendingIntent send; 24-hour expiry for pending reply approvals; scheduled heartbeat skips before reading owner rules or notification previews when the owner session is locked or guest.
-- **Acceptance:** do not call Build217 complete until source patch validation, unit tests, CodeQL and advisory Android Lint pass.
 
 ## Independent quality and security controls
 
