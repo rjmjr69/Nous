@@ -368,3 +368,14 @@ Do not expose API keys or other secrets in screenshots or messages. Keep the exi
 - **Artifacts:** APK [15777946993](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15777946993) · diagnostics/JUnit/Lint [15778896665](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15778896665) · source [15779071591](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15779071591).
 - **Phone acceptance:** pending. Specifically test restore prompt once on first install/update, no repeat on ordinary relaunch, manual Restore from Settings, and visible Chat navigation. If Android reports a signature conflict, do not uninstall the existing app.
 - **Next engineering phase:** Build221 assistant availability and durable task resumption, documented in `NOUS_BUILD221_ASSISTANT_AVAILABILITY.md`. This will preserve safe progress but never persist reusable owner approvals or keep a permanent background service alive.
+
+
+## Current development branch — Build221
+
+- Branch: `feature/build221-durable-task-checkpoints`, based on verified Build220.
+- Target: 1.10.175 / versionCode 221.
+- First-stage implementation adds Tink/Android-Keystore-encrypted task checkpoints and records verified step IDs at executor state transitions.
+- Process restart converts all active/approval states to `INTERRUPTED_NEEDS_REVIEW`; no auto-resume, no persisted approvals, credentials, owner-session IDs, arguments or tool outputs.
+- Patch and static/idempotency validator are integrated into CI; build/test/CodeQL/Lint/APK results are pending.
+- Local patch application and validator passed twice against the exact Build220 source archive. Local Gradle execution could not run because this environment cannot resolve `services.gradle.org`; GitHub Actions is the authoritative build/test check.
+- Phone acceptance and WorkManager/UI integration remain later steps. Do not call Build221 installable until its artifact is independently inspected.

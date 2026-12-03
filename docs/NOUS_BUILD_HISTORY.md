@@ -222,3 +222,31 @@
 - **Artifacts:** APK [15777946993](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15777946993); diagnostics/JUnit/Lint [15778896665](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15778896665); source [15779071591](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15779071591).
 - **Scope:** restore prompt version gating, owner-invoked manual restore retained, Chat bottom navigation visible by default outside keyboard/guest/explicit focus mode.
 - **Acceptance:** CI artifact independently inspected; physical phone testing still required for fresh install, update, repeated relaunch, manual restore and navigation. Debug APK; do not uninstall existing NOUS if Android reports a signature conflict.
+
+
+
+## Build221 implementation status — 2026-12-03
+
+**Branch:** `feature/build221-durable-task-checkpoints`  
+**Target:** NOUS 1.10.175 / versionCode 221.  
+**Status:** first implementation stage prepared; GitHub CI compilation and Android unit-test verification pending.
+
+### Implemented in source patch
+
+- Reuses the existing Tink AES-256-GCM / Android Keystore keyset via purpose-separated local-data encryption APIs in `SecureKeyVault`.
+- Adds `AgentTaskCheckpointStore` with encrypted SharedPreferences persistence, a maximum of 20 tasks, a seven-day retention ceiling, a 128 KiB plaintext cap, bounded goal/summary/step metadata, expiry cleanup and deletion.
+- Integrates optional `AgentTaskCheckpointRecorder` into `AgentTaskExecutor`; each state transition records the goal, status and IDs of verified steps only.
+- On process-death recovery, all nonterminal states including approval-waiting work become `INTERRUPTED_NEEDS_REVIEW`. No task is automatically resumed.
+- The checkpoint schema deliberately omits approval grants, owner-session identifiers, credentials, raw tool arguments and tool outputs.
+- Adds deterministic tests for encrypted-at-rest representation (using a fake test cipher), restart review, approval invalidation, completed-task retention, expiry, input bounds and the 20-task cap.
+
+### Verification still required
+
+- GitHub Actions compilation, complete unit-test run, CodeQL, Android Lint, APK metadata and artifact upload.
+- Device-level verification that Android Keystore/Tink encrypt/decrypt works across process death and app restart.
+- Later phases must wire task-list/review UI and WorkManager scheduling; this patch does not yet create background scheduling or automatic resume.
+- No foreground service or permanent process is introduced.
+
+### Safety boundary
+
+A checkpoint is a recovery note, not a permission token. Process death always invalidates live approval and requires owner review before any further action. External writes must be independently checked for idempotency before a user-approved retry.

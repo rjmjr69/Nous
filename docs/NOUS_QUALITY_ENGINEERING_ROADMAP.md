@@ -158,3 +158,13 @@ The current repository default branch is still a Build178 ZIP baseline. The acti
 - Android Lint report contained 157 Warning-severity issues and no fatal findings; retain the report and triage incrementally rather than mechanically rewriting all warnings.
 - APK artifact was downloaded and inspected: 46,028,786 bytes; SHA-256 `09dd06148013ef94e69e86d9274366766ab8bad3757a2e8becacb90f24193cff`.
 - Restore/navigation policy tests passed, but physical-device lifecycle and layout acceptance remain outstanding.
+
+
+## Build221 first-stage checkpoint implementation
+
+- Added encrypted checkpoint persistence using the existing Tink/Android Keystore vault with purpose-specific associated data.
+- Checkpoints are bounded (20 tasks, seven-day TTL, 128 KiB plaintext, bounded goal/summary/step metadata) and record only verified step identifiers.
+- Process-death recovery moves all nonterminal work to `INTERRUPTED_NEEDS_REVIEW`; approvals, owner-session identity, credentials, tool arguments and tool outputs are excluded.
+- Executor transition recording is optional and backwards-compatible at the constructor boundary.
+- Static validation and patch idempotency passed locally against the exact Build220 source archive. Gradle could not be run locally because Gradle distribution DNS resolution is unavailable; GitHub Actions verification is pending.
+- Remaining: CI compilation/tests, device Keystore test, review UI and WorkManager integration. No automatic resume or always-on foreground service is included.
