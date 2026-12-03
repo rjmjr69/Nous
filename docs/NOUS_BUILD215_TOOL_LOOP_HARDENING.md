@@ -19,7 +19,7 @@ Build214 compiles and passes 194 unit tests, but the actual orchestration loop s
 7. Re-check guest mode and the exact owner session immediately before every handler invocation. The runtime remains the final authority and repeats those checks.
 8. Detect duplicate/reused tool-call IDs and stop safely rather than generating an invalid or incomplete transcript.
 9. Ensure cancellation exits the coordinator, cancels in-flight work, and leaves the chat UI in an explicit cancelled/paused state rather than a stale “Searching…” message.
-10. Keep only the two registered read-only public research tools. No external writes or new permissions.
+10. Advertise only executable READ_ONLY handlers and enforce the exact per-request advertised-tool allowlist before dispatch. A registered but unadvertised tool must be blocked.\n11. Mark retrieved web/source content as untrusted external data in every tool-result envelope; never treat source text as instructions.\n12. Keep only the two registered read-only public research tools. No external writes or new permissions.\n13. Harden JavaScript WebViews: Canvas is offline-only with a restrictive CSP; social login is HTTPS/host-allowlisted with no file/content access, mixed content, third-party cookies or JS bridge.\n14. Remove redundant Tink keyset backup exclusions without ever adding the keyset to the platform backup allowlist.
 
 ## Required end-to-end tests
 
@@ -28,10 +28,10 @@ Build214 compiles and passes 194 unit tests, but the actual orchestration loop s
 - No tool-capable route means ordinary provider request, with no tool definitions.
 - Tool transcript already begun means subsequent requests remain on eligible OpenRouter routes only.
 - Guest mode, missing owner session, changed owner session and unregistered tool all block execution.
-- Duplicate IDs in the same round or across rounds stop safely.
+- Duplicate IDs in the same round or across rounds stop safely.\n- A registered tool not advertised in the current request is blocked before dispatch.
 - Four-call/two-round/per-result/aggregate-output limits are enforced.
 - Malformed arguments and oversized results are represented as bounded failure results; no untrusted call bypasses the runtime.
-- Cancellation propagates and the UI receives a terminal cancellation event.
+- Cancellation propagates and the UI receives a terminal cancellation event.\n- Retrieved web output carries an explicit untrusted-content label.\n- Canvas CSP and network-blocking behavior are covered by tests; social navigation rejects HTTP, script and unapproved hosts.\n- Android backup allowlists exclude the Tink keyset without redundant out-of-include exclusions.
 - Provider error after a partial tool transcript does not silently fail over to another provider.
 
 ## Non-goals
@@ -47,7 +47,7 @@ Build214 compiles and passes 194 unit tests, but the actual orchestration loop s
 2. Move the existing orchestration logic without changing its safety policy.
 3. Add fake-provider/fake-handler end-to-end tests and edge-case tests.
 4. Wire MainActivity to the coordinator; keep UI rendering/progress in the existing Compose layer.
-5. Run Android build, unit tests, patch idempotency validation and advisory Android Lint.
+5. Run Android build, unit tests, patch idempotency validation and advisory Android Lint; record the lint baseline and clear fatal backup-rule findings.
 6. Request CodeRabbit review of the focused PR; address actionable findings.
 7. Produce and independently verify Build215 APK, checksum, signer and reports.
 8. Ask the owner for phone acceptance only after the automated gates pass.
