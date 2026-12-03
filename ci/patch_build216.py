@@ -42,12 +42,15 @@ addition = '''if (spec.id == "openrouter") return OpenRouterModelCatalog.tierFor
         if (spec.id in setOf("gemini", "mistral", "groq", "cerebras", "pollinations")) {
             return ModelBillingTier.UNKNOWN
         }'''
-if addition in security_text:
-    pass
-elif needle in security_text:
+addition_count = security_text.count(addition)
+if addition_count == 0:
+    if needle not in security_text:
+        raise SystemExit("Build216 could not find the provider billing classification anchor.")
     security_text = security_text.replace(needle, addition, 1)
-else:
-    raise SystemExit("Build216 could not find the provider billing classification anchor.")
+elif addition_count > 1:
+    first = security_text.find(addition)
+    tail = security_text[first + len(addition):].replace(addition, "")
+    security_text = security_text[:first + len(addition)] + tail
 security.write_text(security_text, encoding="utf-8")
 
 # Pin the validated DNS answer to the actual OkHttp connection for each redirect hop.
