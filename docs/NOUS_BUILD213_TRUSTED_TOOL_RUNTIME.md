@@ -40,3 +40,13 @@ Build214 should implement the bounded OpenRouter chat tool-call transcript loop:
 ## CI correction and retry — 2026-12-03
 
 Run #455 completed with a single test failure in AgentToolSchemaBuilderTest: the schema builder intentionally sorts required field names alphabetically, but the test asserted the original insertion order. The production schema output was deterministic; this was an incorrect test expectation. The assertion now expects `limit` then `query`. No Kotlin compilation error was reported, and the remaining tests in the diagnostic XML passed. Run #456 was cancelled by the branch's cancel-in-progress concurrency policy while a follow-up workflow edit was pushed. Run #457 is the active full validation attempt using source commit 5817f74951f0dda903dd913857fe62989e09de6d. Do not call Build213 verified until #457 completes successfully and the APK is checked.
+
+## Verified CI and APK — 2026-12-03
+
+- **Status:** SUCCESS, GitHub Actions run #457 — https://github.com/rjmjr69/Nous/actions/runs/47014268348.
+- **Source commit tested:** `5817f74951f0dda903dd913857fe62989e09de6d`.
+- **Version:** NOUS 1.10.167 / versionCode 213.
+- **Tests:** 47 suites / 190 tests; zero failures, errors or skipped tests.
+- **APK:** 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact ID 15675078572.
+- **Diagnostics:** artifact 15674618839. **Source archive:** artifact 15674264394.
+- Build213 is CI verified. Phone-side validation of the app's owner/guest restrictions and read-only research tools is still pending.
