@@ -92,6 +92,8 @@ checks = [
     (coordinator_text, "UNTRUSTED_EXTERNAL_CONTENT", "untrusted retrieved-content label"),
     (coordinator_text, 'activeOptions = activeOptions.copy(toolChoice = "none")', "tool schema preservation with tool_choice=none"),
     (coordinator_text, "reasoningDetailsComplete", "reasoning integrity gate"),
+    (coordinator_text, "pinnedToolRoute", "exact responding model pinning"),
+    (test_text, "automaticModelAliasWithoutExactResolvedRouteStopsBeforeExecution", "auto-model transcript pinning regression test"),
     (ai_provider_text, "val toolChoice: String? = null", "OpenRouter tool-choice option"),
     (ai_provider_text, "reasoningDetailsJson: String? = null", "provider reasoning metadata"),
     (chat_message_text, "reasoningDetailsJson: String? = null", "chat reasoning transcript storage"),
