@@ -36,7 +36,9 @@ class OpenRouterChatToolLoopCoordinatorTest {
                         emit(StreamRouteEvent(
                             providerId = "openrouter", providerName = "OpenRouter",
                             modelId = "free-tool-model", didFailOver = false,
-                            accumulatedText = "", isDone = true, toolCalls = listOf(call)
+                            accumulatedText = "", isDone = true, toolCalls = listOf(call),
+                            reasoningText = "reasoning chunk",
+                            reasoningDetailsJson = """[{"type":"reasoning.text","text":"reasoning chunk","signature":"sig-1","id":"r1"}]"""
                         ))
                     } else {
                         emit(StreamRouteEvent(
@@ -77,7 +79,9 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertEquals(toolRoutes, seen[1].first)
         assertTrue(seen[0].third.toolDefinitions.isNotEmpty())
         assertTrue(seen[1].second.any {
-            it.protocolRole == "assistant" && it.toolCalls.singleOrNull()?.id == call.id
+            it.protocolRole == "assistant" && it.toolCalls.singleOrNull()?.id == call.id &&
+                it.reasoningText == "reasoning chunk" &&
+                it.reasoningDetailsJson.orEmpty().contains("sig-1")
         })
         assertTrue(seen[1].second.any {
             it.protocolRole == "tool" && it.toolCallId == call.id &&
@@ -251,7 +255,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
     }
 
     @Test
-    fun fourCallsExhaustBudgetThenRequestFinalAnswerWithoutTools() = runBlocking {
+    fun fourCallsExhaustBudgetThenRequestFinalAnswerWithToolChoiceNone() = runBlocking {
         var requests = 0
         var executed = 0
         var secondOptions: ChatOptions? = null
@@ -294,8 +298,41 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertEquals(2, requests)
         assertEquals(4, executed)
         assertEquals(4, result.toolCallsExecuted)
-        assertTrue(secondOptions?.toolDefinitions.isNullOrEmpty())
+        assertEquals(1, secondOptions?.toolDefinitions?.size)
+        assertEquals("none", secondOptions?.toolChoice)
         assertEquals("Final after four calls.", result.lastEvent?.accumulatedText)
+    }
+
+    @Test
+    fun incompleteOrRedactedReasoningBlocksToolExecution() = runBlocking {
+        var executed = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "openrouter", providerName = "OpenRouter",
+                        modelId = "free-tool-model", didFailOver = false,
+                        accumulatedText = "", isDone = true, toolCalls = listOf(call),
+                        reasoningDetailsJson = """[{"type":"reasoning.encrypted","data":"[REDACTED]","id":"r1"}]""",
+                        reasoningDetailsComplete = false
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeReadOnlyCall = { _, _ ->
+                executed += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
+            }
+        )
+
+        val result = coordinator.execute(
+            listOf(ChatMessage(text = "Research", fromUser = true)),
+            ordinaryRoutes, toolRoutes, toolOptions
+        )
+
+        assertEquals(0, executed)
+        assertTrue(result.stopReason.orEmpty().contains("reasoning details were incomplete"))
     }
 
     @Test
