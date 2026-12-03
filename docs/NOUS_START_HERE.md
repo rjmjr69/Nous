@@ -1,14 +1,14 @@
 # NOUS current project state — 2026-12-03
 
-**Latest verified APK:** NOUS 1.10.168 / Build214 (versionCode 214), GitHub Actions run #463 — 48 test suites, 194 tests, zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. This is a debug build; owner phone acceptance is still pending.
+**Latest verified APK:** NOUS 1.10.168 / Build214 (versionCode 214), GitHub Actions run #463 — 48 suites / 194 tests, zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Debug build; phone acceptance remains pending.
 
-**Active development:** Build215 / target NOUS 1.10.169 (versionCode 215), branch `feature/build215-tool-loop-coordinator`. Current CI run #526 is queued/running; do not call Build215 complete or install an APK until the run succeeds and the exact artifact is verified.
+**Build215 active:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#531](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is in progress. Earlier attempts exposed and corrected a generated-source Canvas helper reference; do not install failed-run artifacts. Scope includes the OpenRouter read-only tool-loop coordinator, exact tool allowlisting, owner/guest/session checks, reasoning transcript integrity, exact model pinning, bounded outputs, cancellation and WebView/backup hardening.
 
-Build215 adds the end-to-end OpenRouter read-only tool-loop coordinator, exact advertised-tool enforcement, untrusted-source labels, signed/encrypted reasoning transcript preservation, exact model pinning, safe final synthesis with retained tool schemas and `tool_choice=none`, aggregate output budget reservation, hardened Canvas/social WebViews, and corrected Android backup-rule lint errors. See [Build215 hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md).
+**Build216 active in parallel:** branch `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. [Run #535](https://github.com/rjmjr69/Nous/actions/runs/47086102573) is queued. It closes account-billing uncertainty under Free Only and pins DNS validation to the actual research-preview connection. See [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md).
 
-**Quality/security work:** CodeRabbit is connected and has completed a real review; its findings are being addressed in Build215. Android Lint baseline and triage are documented in [NOUS_ANDROID_LINT_TRIAGE.md](NOUS_ANDROID_LINT_TRIAGE.md). The build workflow now includes advisory CodeQL analysis of the extracted/patched Kotlin source, and weekly GitHub Actions dependency updates are enabled through Dependabot. See [Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md) and [Security Review Checklist](NOUS_SECURITY_REVIEW_CHECKLIST.md). Gradle dependency automation remains deferred until the project manifests are visible outside the source ZIP.
+**CodeRabbit review scope:** completed PR #5 review covered 11 changed workflow/patcher/documentation files, not the extracted Kotlin application source. PR #4's review attempt failed after that docs-only PR was closed. CodeRabbit's GitHub App permissions are not verified as read-only; do not enable Autofix or Contents write. Independent source review and CodeQL/Android Lint CI work continue. See [Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md).
 
-**Owner action:** none is required for the current CI work. Phone-side install/update, provider routing, tool safety and backup/restore acceptance will be requested only after a verified Build215 APK exists.
+**Owner action:** none is required for CI. The CodeRabbit permission screenshot is the only outstanding security-settings check; it does not block development. Phone-side install and acceptance will be requested only after a successful APK and artifact are independently verified.
 
 ---
 
