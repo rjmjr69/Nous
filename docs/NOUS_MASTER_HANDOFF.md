@@ -187,3 +187,11 @@ Install Build212 as an upgrade. Use a COPY of the existing encrypted System Back
 2. Implement Build213 owner-session ID binding and app-owned trusted read-only tool runtime; follow docs/NOUS_OPENROUTER_RUNTIME_WIRING_AUDIT.md.
 3. Implement the OpenRouter tool-call transcript loop only after the app-owned tool registry, owner session binding, guest gate and bounded result handling are tested.
 4. Continue durable Agent Job Center with WorkManager and bounded local state. Approval grants remain process-local and require fresh owner approval after restart.
+
+## Build213 active engineering handoff — 2026-12-03
+
+- Branch: feature/build213-trusted-tool-runtime; target NOUS 1.10.167 / versionCode 213.
+- Current CI run #455: https://github.com/rjmjr69/Nous/actions/runs/47012186423.
+- Adds random opaque owner-session IDs bound to the current authenticated session and cleared on lock; strict app-owned function-schema generation; runtime composition of registry, approval manager, plan validator and executor; two read-only tools (bounded public search and safe source preview).
+- The runtime is instantiated by MainActivity but is not yet connected to the OpenRouter chat tool-call loop. No model-requested tool is executed in chat yet.
+- Build214 is planned for the bounded transcript/tool-result loop, visible progress and cancellation. External writes remain disabled until exact-action owner approval UI is implemented.
