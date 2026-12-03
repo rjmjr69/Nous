@@ -55,3 +55,11 @@ This correction deliberately does not weaken encryption, export plaintext creden
 ## PIN auto-unlock retest — 2026-12-02
 
 The owner confirms the PIN behavior is acceptable: a legacy installation may require manual submission on the first successful unlock, after which subsequent correct PIN entries auto-unlock. This is accepted; no further PIN change is required. Do not probe partial PINs or weaken failed-attempt lockout.
+
+## Build211 CI verification — 2026-12-03
+
+Build211 CI run #448 passed for NOUS 1.10.165 / versionCode 211: 45 suites, 185 tests, zero failures/errors/skips. The debug APK is 45,979,722 bytes with SHA-256 `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5` (artifact 15673432828). This proves the patch compiles and automated tests pass; real-device credential restore remains unverified until the owner retests.
+
+## Build212 follow-up hardening — in progress
+
+Source review found linked-account credential writes still used asynchronous `apply()`, and restore only independently checked the provider API-key map. Build212 changes linked-account vault writes to synchronous commit plus decrypt/read-back comparison, and independently checks that restored linked-account IDs are present after the restore callback. It also adds Robolectric-backed encrypted backup round-trip tests using dummy credentials and a wrong-passphrase rejection test. No real credential values are included in tests, logs or diagnostics. CI run #449: https://github.com/rjmjr69/Nous/actions/runs/47010641726.
