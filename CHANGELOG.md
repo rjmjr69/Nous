@@ -40,3 +40,9 @@ Notable project changes are recorded here. Entries describe source changes known
   - Restored the `@Composable` annotation immediately before `NousApp()`.
   - Corrected the memory-store facts key reference from `KEY_FACTS_JSON` to the existing `KEY_FACTS` constant.
 - **Validation status:** archive integrity had been checked previously; a successful Gradle build and physical-device verification are not established by this changelog entry. Consult GitHub Actions for current results.
+
+### Build216 — verified CI build
+- Fail-closed Free Only account-billing classification; unknown account billing cannot route automatically.
+- DNS-pinned source-preview fetches with per-redirect validation and a shared 20-second request deadline.
+- CI run #569 passed 213 unit tests, CodeQL analysis and advisory Android Lint.
+- Debug APK SHA-256: `0db1f0ce82823ebf143327bde2065ab3efa1e8c4fbd1a2199ddc79ead5dd21df`.
