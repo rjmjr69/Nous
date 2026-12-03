@@ -206,3 +206,12 @@ Install Build212 as an upgrade. Use a COPY of the existing encrypted System Back
 ### Build214 design
 
 The bounded OpenRouter chat tool-call loop is specified in `docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md`. Key requirements: backward-compatible ChatMessage transcript roles; proper assistant tool_calls/tool result serialization; exact route supportsTools gating; max two rounds/four calls; strict JSON/size limits; owner-session and guest rechecks immediately before each execution; trusted registry/plan executor; independent provenance-aware result verification; cancellation and visible progress. If no eligible tool-capable model exists, ordinary provider routing must still work. No external writes.
+
+### Build213 final verified result — 2026-12-03
+
+- NOUS 1.10.167 / versionCode 213; CI run #457 SUCCESS: https://github.com/rjmjr69/Nous/actions/runs/47014268348.
+- Tested source SHA: `5817f74951f0dda903dd913857fe62989e09de6d`.
+- 47 suites / 190 tests; 0 failures/errors/skips.
+- APK artifact 15675078572; size 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`.
+- Verified APK download available as NOUS-Build213.apk in the current conversation.
+- Device acceptance remains pending for the Build212 backup restore and Build213 owner/guest read-only tool controls.
