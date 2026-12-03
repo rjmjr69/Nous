@@ -171,3 +171,7 @@ This is not yet the completed OpenRouter chat tool loop: MainActivity does not y
 ## Build214 design locked — bounded OpenRouter chat tool execution
 
 The detailed design is recorded in `docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md`. The implementation will complete the missing assistant tool-call/tool-result transcript protocol and connect only app-owned read-only handlers through the existing plan validator and executor. It will enforce owner-session/guest rechecks, capability metadata, 2 tool rounds / 4 calls per turn, output bounds, cancellation and visible progress. No external write tools or hosted OpenRouter tools are included. Build213 CI must pass before coding this stage.
+
+## 2026-12-03 — Build213 CI verified
+
+Build213 / NOUS 1.10.167 passed run #457 (47 suites / 190 tests, zero failures/errors/skips). APK SHA-256: `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`. The app-owned runtime and owner-session/guest gates are now CI-verified. Next is Build214: end-to-end OpenRouter transcript/tool-result loop with bounded read-only execution, as detailed in `docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md`.
