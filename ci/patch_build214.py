@@ -220,7 +220,8 @@ newblock='''                var lastAnsweredProviderId = selectedProvider
                 val ownerSessionAtRequest = if (activeOptions.toolDefinitions.isNotEmpty()) agentToolRuntime?.currentOwnerSessionId().orEmpty() else ""
                 while (true) {
                     var finalEvent: com.aetherai.app.data.StreamRouteEvent? = null
-                    val routesForRound = if (activeOptions.toolDefinitions.isNotEmpty()) executionRoutes else modeRoutes
+                    val hasToolTranscript = loopHistory.any { it.protocolRole.isNotBlank() }
+                    val routesForRound = if (activeOptions.toolDefinitions.isNotEmpty() || hasToolTranscript) toolCapableRoutes else modeRoutes
                     router.streamExecute(routesForRound, loopHistory, activeOptions).collect { event ->
                         lastAnsweredProviderId = event.providerId
                         if (!guestMode && event.isDone && event.providerId == "openrouter") {
