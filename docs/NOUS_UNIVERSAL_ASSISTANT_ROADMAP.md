@@ -167,3 +167,7 @@ After credential restore is confirmed on-device, return to the planned OpenRoute
 Build213 target NOUS 1.10.167 / code 213 adds opaque owner-session IDs, strict JSON schema generation from app-owned AgentToolSpec, and an app-owned NousAgentToolRuntime composition root. It registers only bounded read-only public search and safe source preview handlers, with guest-session and owner-session checks. CI run #455 is in progress.
 
 This is not yet the completed OpenRouter chat tool loop: MainActivity does not yet pass tool definitions or consume returned tool calls. Build214 is planned to add transcript roles, bounded execution rounds, structured tool results, progress/cancellation and provider metadata gating. Consequential writes remain unavailable until a separate exact-action approval UI exists.
+
+## Build214 design locked — bounded OpenRouter chat tool execution
+
+The detailed design is recorded in `docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md`. The implementation will complete the missing assistant tool-call/tool-result transcript protocol and connect only app-owned read-only handlers through the existing plan validator and executor. It will enforce owner-session/guest rechecks, capability metadata, 2 tool rounds / 4 calls per turn, output bounds, cancellation and visible progress. No external write tools or hosted OpenRouter tools are included. Build213 CI must pass before coding this stage.
