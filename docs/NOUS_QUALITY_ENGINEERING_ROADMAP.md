@@ -142,3 +142,10 @@ The current repository default branch is still a Build178 ZIP baseline. The acti
 - Keep the main destinations reachable from the chat surface through persistent bottom navigation; hide only when the keyboard is open, guest mode is active, or the owner explicitly selects chat-focus mode.
 - Add lifecycle regression tests and validate on a physical Android device, including fresh install, update, ordinary relaunch, manual restore and navigation from Chat.
 
+## Build221 — assistant availability and durable task resumption
+
+- Owner approved an always-available *experience*, not an unrestricted always-running process. Use event-driven Android APIs, WorkManager for deferrable durable work, and foreground execution only for specific owner-started tasks that truly require it.
+- Existing source already includes an opt-in WorkManager heartbeat (disabled by default, 15–720 minute interval), owner-session checks and approval-draft queueing. Build221 should improve transparency, task resumption and policy enforcement rather than duplicate this foundation.
+- Never keep the app alive by continuous polling, hidden services or unnecessary wake locks. Respect Doze, Battery Saver, background-start restrictions and foreground-service types.
+- Revalidate owner session, guest isolation, Free Only/provider billing, task expiry and fresh single-use approvals after every process restart. Persist task progress, not reusable approval grants.
+- See [Build221 Assistant Availability](NOUS_BUILD221_ASSISTANT_AVAILABILITY.md) for phased implementation and acceptance tests.

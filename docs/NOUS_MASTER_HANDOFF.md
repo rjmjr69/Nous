@@ -347,3 +347,10 @@ Do not expose API keys or other secrets in screenshots or messages. Keep the exi
 4. Add dependency inventory/SBOM and vulnerability scanning after manifests/lockfiles are discoverable to the CI tools.
 5. Continue the durable Agent Job Center design/implementation using existing WorkManager and the owner-approved execution model.
 6. Evaluate either SonarQube or Qodana first; do not install both or incur recurring costs without explicit owner approval.
+
+## Build221 — planned assistant availability foundation
+
+- The owner approved implementing a reliable, low-battery assistant availability experience.
+- Existing WorkManager heartbeat is opt-in and disabled by default; it supports 15–720 minute intervals, skips when the owner session is inactive, and queues approval drafts rather than executing external actions.
+- Build221 will focus on durable task resumption, status transparency, event-driven triggers, and narrowly scoped foreground execution only for genuinely long-running owner-started tasks. No permanent always-on foreground service or network polling.
+- See [Build221 Assistant Availability](NOUS_BUILD221_ASSISTANT_AVAILABILITY.md).
