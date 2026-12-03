@@ -105,6 +105,13 @@ class OpenRouterChatToolLoopCoordinator(
                     "The provider returned a malformed or over-limit tool call. The request was stopped safely."
                 )
             }
+            val advertisedToolNames = activeOptions.toolDefinitions.map { it.name }.toSet()
+            if (calls.any { it.name !in advertisedToolNames }) {
+                return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "The provider requested a tool that was not advertised for this request. The call was blocked."
+                )
+            }
             if (calls.map { it.id }.toSet().size != calls.size || calls.any { it.id in usedCallIds }) {
                 return OpenRouterToolLoopResult(
                     lastProviderId, lastEvent, rounds, callsExecuted,
