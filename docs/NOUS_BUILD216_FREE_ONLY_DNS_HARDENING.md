@@ -10,6 +10,12 @@ The completed CodeRabbit review of PR #5 was a changed-file review, not a whole-
 
 The independent source review therefore inspected the extracted Kotlin application and prioritized security-sensitive paths. It is a targeted first-pass audit, not a claim that every line has received manual review.
 
+## Live validation note — 2026-12-03
+
+- Build216's first workflow attempt (#532) applied the Kotlin changes but the second-pass validator found that the billing-classifier insertion was duplicated. The patcher now normalizes duplicates and is intended to be idempotent.
+- The corrected CI attempt is queued as [run #535](https://github.com/rjmjr69/Nous/actions/runs/47086102573). It must pass patch validation, Gradle compilation, all unit tests, CodeQL and advisory Android Lint before the build is considered verified.
+- Build214 remains the latest verified APK. No Build216 artifact from failed run #532 is eligible for installation.
+
 ## Build216 changes
 
 1. **Free Only fails closed for account-billed API providers.** A model name or static preset flag cannot prove the billing tier of the API account/key. Gemini, Mistral, Groq, Cerebras and Pollinations are classified UNKNOWN until account-level free-tier verification exists. UNKNOWN is not eligible in Free Only. OpenRouter remains eligible only when its live model catalog is fresh and explicitly reports zero pricing; local on-device models remain free. The secondary Gemini fallback must use the same classifier as the primary route.
