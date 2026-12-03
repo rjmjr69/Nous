@@ -307,6 +307,49 @@ if old_canvas in s:
 elif "CodeCanvasExporter.configurePreviewWebView(this)" not in s:
     raise SystemExit("Canvas WebView construction anchor is missing")
 
+canvas_test_text = canvas_test.read_text()
+if "canvasDocumentsBlockExternalResources" not in canvas_test_text:
+    canvas_test_text = canvas_test_text.replace(
+        '        val fullDoc = "<!DOCTYPE html><html><body>Ready</body></html>"\n        assertEquals(fullDoc, CodeCanvasExporter.wrapAsHtmlDocument("html", fullDoc))',
+        '''        val fullDoc = "<!DOCTYPE html><html><head></head><body>Ready</body></html>"
+        val protectedDoc = CodeCanvasExporter.wrapAsHtmlDocument("html", fullDoc)
+        assertTrue(protectedDoc.contains("Content-Security-Policy"))
+        assertTrue(protectedDoc.contains("connect-src 'none'"))
+        assertTrue(protectedDoc.contains("<body>Ready</body>"))'''
+    )
+    new_canvas_test = '''
+    @Test
+    fun canvasDocumentsBlockExternalResources() {
+        val html = CodeCanvasExporter.wrapAsHtmlDocument(
+            "javascript",
+            "console.log('offline preview')"
+        )
+        assertTrue(html.contains("script-src 'unsafe-inline'"))
+        assertTrue(html.contains("connect-src 'none'"))
+        assertTrue(html.contains("form-action 'none'"))
+    }
+
+'''
+    canvas_test_text = canvas_test_text.rsplit("\n}", 1)[0] + "\n" + new_canvas_test + "}\n"
+    canvas_test.write_text(canvas_test_text)
+
+social_test_text = social_test.read_text()
+if "socialBrowserNavigationRequiresHttpsAndKnownHosts" not in social_test_text:
+    new_social_test = '''
+    @Test
+    fun socialBrowserNavigationRequiresHttpsAndKnownHosts() {
+        assertTrue(SocialHubHelper.isAllowedBrowserNavigation("https://x.com/i/flow/login"))
+        assertTrue(SocialHubHelper.isAllowedBrowserNavigation("https://m.facebook.com/login/"))
+        assertTrue(SocialHubHelper.isAllowedBrowserNavigation("https://accounts.google.com/"))
+        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("http://x.com/"))
+        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("javascript:alert(1)"))
+        assertFalse(SocialHubHelper.isAllowedBrowserNavigation("https://evil.example/"))
+    }
+
+'''
+    social_test_text = social_test_text.rsplit("\n}", 1)[0] + "\n" + new_social_test + "}\n"
+    social_test.write_text(social_test_text)
+
 import_line = "import com.aetherai.app.data.OpenRouterChatToolLoopCoordinator"
 if import_line not in s:
     anchor = "import com.aetherai.app.data.OpenRouterToolTranscript"
