@@ -42,7 +42,7 @@ Every automated check and code review must evaluate these NOUS-specific rules:
 
 ### Layer 3 — GitHub CodeQL (advisory CI integration added)
 
-- The Build215/216 workflow initializes CodeQL for `java-kotlin` after the versioned ZIP has been extracted and all source patches have been applied; it analyzes the same Gradle-built source tree used for the APK. Build216 run #569 passed APK compilation and unit tests; the Kotlin/Android CodeQL analysis is now running.
+- The Build215/216 workflow initializes CodeQL for `java-kotlin` after the versioned ZIP has been extracted and all source patches have been applied; it analyzes the same Gradle-built source tree used for the APK. Build216 run #569 passed APK compilation, 213 unit tests, CodeQL and Android Lint; the code-scanning alert count was not exposed in the artifact, so this is not a zero-alert claim.
 - The first rollout is non-blocking while extractor compatibility and findings are verified. Do not treat a failed/unavailable CodeQL upload as a clean scan. The current build workflow remains push-only because it can access private development-signing secrets; a separate secretless PR-scanning workflow is a follow-up before making CodeQL a required PR gate.
 - Use manual build mode so CodeQL observes the actual Gradle compilation. The repository ZIP itself is not the scan target.
 - The latest published CodeQL support note found during rollout lists Kotlin 2.4.20 support; NOUS uses Compose plugin 2.4.21. Successful initialization is encouraging but does not prove the Kotlin extractor works; the first completed analysis must confirm compatibility before this becomes a required gate.
