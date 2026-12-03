@@ -72,6 +72,8 @@ for source, needle, label in checks:
 
 if 'ProviderRoute("gemini", "gemini-3.5-flash-lite", true, true)' in main_text:
     raise SystemExit("A hard-coded free Gemini fallback route remains.")
+if security_text.count('if (spec.id in setOf("gemini", "mistral", "groq", "cerebras", "pollinations"))') != 1:
+    raise SystemExit("Account-level UNKNOWN billing classification must appear exactly once.")
 if research_text.count("client.newBuilder()") < 1:
     raise SystemExit("Source preview must use a request-scoped pinned client.")
 
