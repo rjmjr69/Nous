@@ -30,6 +30,14 @@
 - The independent review is a targeted first-pass audit, not a line-by-line certification of every source file. Findings and authoritative references are documented in [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md).
 
 
+### Build217 — notification and owner-session privacy hardening; CI active
+- **Target:** NOUS 1.10.171 / versionCode 217.
+- **Branch:** `feature/build217-notification-owner-session-hardening`.
+- **Latest workflow:** [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) has started; source patch validation is pending.
+- **Scope:** bounded/expiring/one-shot notification reply handles; cleanup on notification removal/disconnect; exact owner-session binding at final PendingIntent send; 24-hour pending-approval expiry; scheduled heartbeat skips private owner data when locked or guest.
+- **Acceptance:** wait for patch validation, unit tests, CodeQL and Android Lint. No Build217 APK is verified yet.
+
+
 ---
 
 
