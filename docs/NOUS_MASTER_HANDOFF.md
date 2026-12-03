@@ -9,21 +9,29 @@
 - **Artifacts:** [Build214 debug APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [Build214 diagnostics and test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
 - **Device acceptance:** not yet confirmed for Build214. The verified artifact is debug-only.
 
-## Build215 — corrected CI retry in progress
+## Build215 — corrected CI retry queued
 
 - **Branch:** `feature/build215-tool-loop-coordinator`.
 - **Target:** NOUS 1.10.169 / versionCode 215.
-- **Latest run:** [Run #531](https://github.com/rjmjr69/Nous/actions/runs/47085197893) is running the corrected patch. Earlier run #528 failed Kotlin compilation because the existing Build214 Canvas helper call remained unqualified. The patcher now normalizes that pre-existing call to the fully qualified data-package name. Do not install an artifact from failed runs #527/#528.
-- **Scope:** end-to-end OpenRouter read-only tool loop; executable/advertised read-only handlers; owner/guest/session rechecks; untrusted-source labels; reasoning and encrypted reasoning-details round-trip; exact responding-model pinning; retained tool schemas with `tool_choice=none` for final synthesis; bounded tool-call and aggregate-output budgets; cancellation; WebView hardening; Android backup-rule cleanup.
-- **Build215 acceptance criteria:** see [Build215 tool-loop hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md).
+- **Latest run:** [Run #550](https://github.com/rjmjr69/Nous/actions/runs/47088848752) is queued. Run #531 exposed a second Canvas patch pass and Maven Central throttling; both passes now use the fully qualified helper and CI uses a public Google-hosted Maven Central mirror with Central fallback. Run #538 compiled the APK but unit tests exposed two generated test blocks outside their Kotlin classes. The patcher now inserts inside the class and the validator checks brace balance and rejects literal newline artifacts. Do not install failed-run artifacts.
+- **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
+- **Acceptance:** Build215 is not verified until the corrected APK and full unit suite pass.
 
 ## Build216 — Free Only and source-preview security hardening
 
 - **Branch:** `feature/build216-free-only-security-hardening`.
 - **Target:** NOUS 1.10.170 / versionCode 216.
-- **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; correction of a hard-coded Gemini fallback that bypassed Free Only classification; DNS-pinned source-preview connections, per-redirect revalidation and overall request timeout.
-- **Latest run:** [Run #546](https://github.com/rjmjr69/Nous/actions/runs/47087596390) has passed the Build214, Build215 and Build216 source validators and both patch idempotency checks. CodeQL initialization is underway; Gradle compilation, unit tests, full CodeQL analysis and advisory Android Lint are still pending. Do not install an artifact until the entire run succeeds. Earlier run #532 caught a billing-classifier idempotency defect; the patcher now deduplicates the inserted block. The new run must pass patch validation, compile, unit tests, CodeQL and advisory Android Lint before Build216 is considered complete.
-- **Important behavior:** until account-level free-tier verification is implemented, the above API providers are UNKNOWN and therefore blocked in Free Only. Local models and fresh zero-priced OpenRouter models remain eligible. This is intentionally fail-closed; it may skip Gemini even when the owner believes the account is free.
+- **Latest run:** [Run #552](https://github.com/rjmjr69/Nous/actions/runs/47088871218) has passed Build214/215/216 source validation and patch idempotency; CodeQL initialization succeeded and Gradle environment capture is in progress. Run #546 compiled the APK but its unit tests failed because of the Build215 test-insertion defect; the current patcher and structural validator fix that. Gradle compilation, all unit tests, full CodeQL analysis and Android Lint remain required.
+- **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; correction of a hard-coded Gemini fallback that bypassed Free Only; DNS-pinned source-preview connections, per-redirect revalidation and a shared 20-second HTTP deadline across redirect hops.
+- **Important behavior:** until account-level free-tier verification is implemented, those API providers are UNKNOWN and therefore blocked in Free Only. Local models and fresh zero-priced OpenRouter models remain eligible. This is intentionally fail-closed; it may skip Gemini even when the owner believes the account is free.
+
+## Build217 — notification and owner-session privacy hardening
+
+- **Branch:** `feature/build217-notification-owner-session-hardening`.
+- **Target:** NOUS 1.10.171 / versionCode 217.
+- **Latest run:** [Run #553](https://github.com/rjmjr69/Nous/actions/runs/47089145405) has started; Build215/216/217 source-patch validation is pending.
+- **Scope:** bounded, expiring, one-shot notification reply handles; cleanup on notification removal and listener disconnect; exact owner-session recheck immediately before PendingIntent send; 24-hour expiry for pending reply approvals; scheduled heartbeat skips before reading owner rules or notification previews when the owner session is locked or guest.
+- **Acceptance:** do not call Build217 complete until source patch validation, unit tests, CodeQL and advisory Android Lint pass.
 
 ## Independent quality and security controls
 
