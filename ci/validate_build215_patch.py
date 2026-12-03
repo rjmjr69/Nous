@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Validate Build215 coordinator wiring and prove its patcher is idempotent."""
+from __future__ import annotations
+
+import hashlib
+import subprocess
+import sys
+from pathlib import Path
+
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: validate_build215_patch.py <AetherAI project directory>")
+
+root = Path(sys.argv[1]).resolve()
+app = root / "app"
+main = app / "src/main/java/com/aetherai/app/MainActivity.kt"
+coordinator = app / "src/main/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinator.kt"
+test = app / "src/test/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinatorTest.kt"
+gradle = app / "build.gradle.kts"
+required = [main, coordinator, test, gradle]
+missing = [str(path) for path in required if not path.is_file()]
+if missing:
+    raise SystemExit("Build215 expected files are missing:\n" + "\n".join(missing))
+
+
+def snapshot() -> dict[str, str]:
+    paths = sorted((app / "src/main/java").rglob("*.kt"))
+    paths += sorted((app / "src/test/java").rglob("*.kt"))
+    paths.append(gradle)
+    return {
+        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in paths
+    }
+
+
+before = snapshot()
+patcher = Path(__file__).with_name("patch_build215.py")
+subprocess.run([sys.executable, str(patcher), str(root)], check=True)
+after = snapshot()
+if before != after:
+    changed = sorted(set(before) | set(after))
+    changed = [path for path in changed if before.get(path) != after.get(path)]
+    raise SystemExit("Build215 patcher is not idempotent: " + ", ".join(changed))
+
+main_text = main.read_text()
+coordinator_text = coordinator.read_text()
+test_text = test.read_text()
+gradle_text = gradle.read_text()
+
+checks = [
+    (main_text, "val loopResult = coordinator.execute(", "MainActivity coordinator wiring"),
+    (main_text, 'text = latestAccumulated.ifBlank { "Request cancelled." }', "explicit cancellation cleanup"),
+    (coordinator_text, "currentOwnerSessionId", "owner-session binding"),
+    (coordinator_text, "isGuestSession", "guest-session gate"),
+    (coordinator_text, "usedCallIds", "duplicate/reused call-ID protection"),
+    (coordinator_text, "MAX_TOTAL_RESULT_CHARS", "aggregate tool-output limit"),
+    (test_text, "fakeProviderToolCallExecutesTrustedHandlerAndReturnsToolTranscript", "fake-provider end-to-end test"),
+    (test_text, "duplicateToolCallIdsStopBeforeAnyHandlerRuns", "duplicate call-ID regression test"),
+    (test_text, "guestSessionBeginningAfterProviderResponseBlocksExecution", "guest-session regression test"),
+    (test_text, "fourCallsExhaustBudgetThenRequestFinalAnswerWithoutTools", "per-turn budget regression test"),
+    (gradle_text, 'versionName = "1.10.169"', "Build215 version name"),
+    (gradle_text, "versionCode = 215", "Build215 version code"),
+]
+for source, needle, label in checks:
+    if needle not in source:
+        raise SystemExit(f"Missing {label}: {needle}")
+
+if "val loopHistory = effectiveHistory.toMutableList()" in main_text:
+    raise SystemExit("The inline MainActivity tool loop was not replaced by the coordinator.")
+
+print("PASS: Build215 coordinator, owner/guest gates, cancellation and integration tests are present.")
+print("PASS: Build215 patcher is idempotent on the generated Kotlin source and version metadata.")
+print("PASS: generated project version is NOUS 1.10.169 / Build215.")
