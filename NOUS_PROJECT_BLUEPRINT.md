@@ -50,3 +50,10 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 - Build212 adds durable encrypted linked-account persistence/read-back and independent restore verification for both provider keys and linked accounts. Phone-side acceptance remains pending.
 - PIN legacy first-unlock behavior is accepted by the owner; do not spend additional work on it absent a regression.
 - Build213 is planned for owner-session binding and trusted read-only tool runtime foundations; see docs/NOUS_OPENROUTER_RUNTIME_WIRING_AUDIT.md. Consequential actions remain owner-approved, guest-isolated and paid-route restricted.
+
+## Active milestone — Build213 trusted tool runtime foundations
+
+- Branch feature/build213-trusted-tool-runtime; target NOUS 1.10.167 / code 213; CI run #455 in progress.
+- Adds owner-session UUID binding, strict app-owned tool JSON schemas, runtime composition and two fixed read-only tools (web search and safe source preview).
+- Does not yet execute model-returned tool calls from chat. Build214 is the bounded OpenRouter transcript/result loop milestone.
+- Latest verified APK remains Build212 / 1.10.166. Build212 device restore acceptance remains pending.
