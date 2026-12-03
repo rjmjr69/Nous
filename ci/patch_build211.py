@@ -130,25 +130,32 @@ class ProviderKeyRestoreVerificationTest {
 # Build number/version are advanced only once, after all source edits have been applied.
 gradle_file = root / "app/build.gradle.kts"
 lines = gradle_file.read_text().splitlines(keepends=True)
-import re
 code_index = next((i for i, line in enumerate(lines) if "versionCode" in line and "=" in line), None)
 name_index = next((i for i, line in enumerate(lines) if "versionName" in line and "=" in line), None)
 if code_index is None or name_index is None:
     raise SystemExit("Could not safely locate NOUS version declarations.")
-code_match = re.match(r"(\\s*versionCode\\s*=\\s*)(\\d+)", lines[code_index])
-name_match = re.match(r'(\\s*versionName\\s*=\\s*")([^"]+)(".*)', lines[name_index])
-if not code_match or not name_match:
-    raise SystemExit("NOUS version declarations have an unexpected format.")
-current = int(code_match.group(2))
+code_line = lines[code_index]
+code_left, code_right = code_line.split("=", 1)
+try:
+    current = int(code_right.strip())
+except ValueError:
+    raise SystemExit("NOUS versionCode is not an integer.")
 if current == 210:
-    lines[code_index] = code_match.group(1) + "211" + lines[code_index][code_match.end(2):]
-    parts = name_match.group(2).split(".")
+    newline = "\\n" if code_line.endswith("\\n") else ""
+    lines[code_index] = code_left.rstrip() + " = 211" + newline
+    name_line = lines[name_index]
+    first_quote = name_line.find('"')
+    second_quote = name_line.find('"', first_quote + 1)
+    if first_quote < 0 or second_quote < 0:
+        raise SystemExit("NOUS versionName is not a quoted string.")
+    old_version = name_line[first_quote + 1:second_quote]
+    parts = old_version.split(".")
     if len(parts) >= 3 and parts[-1].isdigit():
         parts[-1] = str(int(parts[-1]) + 1)
         updated_version = ".".join(parts)
     else:
-        updated_version = name_match.group(2) + ".1"
-    lines[name_index] = name_match.group(1) + updated_version + name_match.group(3) + lines[name_index][name_match.end():]
+        updated_version = old_version + ".1"
+    lines[name_index] = name_line[:first_quote + 1] + updated_version + name_line[second_quote:]
     gradle_file.write_text("".join(lines))
 elif current != 211:
     raise SystemExit(f"Unexpected NOUS versionCode {current}; expected 210 or 211.")
