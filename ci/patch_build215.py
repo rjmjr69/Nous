@@ -611,16 +611,18 @@ if old_json_chunk in s:
 elif "parseMessageReasoningDetails(message)" not in s:
     raise SystemExit("Non-streaming reasoning parse anchor is missing")
 
-s = s.replace(
-    "                val toolCallAccumulator = OpenRouterToolCalling.ToolCallDeltaAccumulator()",
-    "                val toolCallAccumulator = OpenRouterToolCalling.ToolCallDeltaAccumulator()\n                val reasoningTextAccumulator = StringBuilder()\n                val reasoningDetailsAccumulator = OpenRouterToolCalling.ReasoningDetailsDeltaAccumulator()",
-    1
-)
-s = s.replace(
-    "                    toolCallAccumulator.add(deltaObject.optJSONArray(\\"tool_calls\\"))",
-    "                    toolCallAccumulator.add(deltaObject.optJSONArray(\\"tool_calls\\"))\n                    if (id == \\"openrouter\\") {\n                        val reasoningDelta = deltaObject.optString(\\"reasoning\\", \\"\\")\n                        if (reasoningDelta.isNotEmpty()) reasoningTextAccumulator.append(reasoningDelta)\n                        reasoningDetailsAccumulator.add(deltaObject.optJSONArray(\\"reasoning_details\\"))\n                    }",
-    1
-)
+if "val reasoningTextAccumulator = StringBuilder()" not in s:
+    s = s.replace(
+        "                val toolCallAccumulator = OpenRouterToolCalling.ToolCallDeltaAccumulator()",
+        "                val toolCallAccumulator = OpenRouterToolCalling.ToolCallDeltaAccumulator()\n                val reasoningTextAccumulator = StringBuilder()\n                val reasoningDetailsAccumulator = OpenRouterToolCalling.ReasoningDetailsDeltaAccumulator()",
+        1
+    )
+if "reasoningDetailsAccumulator.add(deltaObject.optJSONArray" not in s:
+    s = s.replace(
+        "                    toolCallAccumulator.add(deltaObject.optJSONArray(\"tool_calls\"))",
+        "                    toolCallAccumulator.add(deltaObject.optJSONArray(\"tool_calls\"))\n                    if (id == \"openrouter\") {\n                        val reasoningDelta = deltaObject.optString(\"reasoning\", \"\")\n                        if (reasoningDelta.isNotEmpty()) reasoningTextAccumulator.append(reasoningDelta)\n                        reasoningDetailsAccumulator.add(deltaObject.optJSONArray(\"reasoning_details\"))\n                    }",
+        1
+    )
 old_stream_final = '''                val toolCalls = if (id == "openrouter") toolCallAccumulator.build() else emptyList()
                 if (accumulated.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
                 emit(ProviderStreamChunk(accumulated.toString(), metadata.takeIf { id == "openrouter" }, toolCalls))
@@ -639,16 +641,18 @@ if old_stream_final in s:
 elif "reasoningDetailsAccumulator.build()" not in s:
     raise SystemExit("Streaming reasoning finalization anchor is missing")
 
-s = s.replace(
-    "            var latestToolCalls = emptyList<ProviderToolCall>()",
-    "            var latestToolCalls = emptyList<ProviderToolCall>()\n            var latestReasoningText: String? = null\n            var latestReasoningDetailsJson: String? = null\n            var reasoningDetailsComplete = true",
-    1
-)
-s = s.replace(
-    "                    if (chunk.toolCalls.isNotEmpty()) latestToolCalls = chunk.toolCalls",
-    "                    if (chunk.toolCalls.isNotEmpty()) latestToolCalls = chunk.toolCalls\n                    if (chunk.reasoningText != null) latestReasoningText = chunk.reasoningText\n                    if (chunk.reasoningDetailsJson != null) latestReasoningDetailsJson = chunk.reasoningDetailsJson\n                    if (!chunk.reasoningDetailsComplete) reasoningDetailsComplete = false",
-    1
-)
+if "var latestReasoningText: String? = null" not in s:
+    s = s.replace(
+        "            var latestToolCalls = emptyList<ProviderToolCall>()",
+        "            var latestToolCalls = emptyList<ProviderToolCall>()\n            var latestReasoningText: String? = null\n            var latestReasoningDetailsJson: String? = null\n            var reasoningDetailsComplete = true",
+        1
+    )
+if "if (chunk.reasoningText != null)" not in s:
+    s = s.replace(
+        "                    if (chunk.toolCalls.isNotEmpty()) latestToolCalls = chunk.toolCalls",
+        "                    if (chunk.toolCalls.isNotEmpty()) latestToolCalls = chunk.toolCalls\n                    if (chunk.reasoningText != null) latestReasoningText = chunk.reasoningText\n                    if (chunk.reasoningDetailsJson != null) latestReasoningDetailsJson = chunk.reasoningDetailsJson\n                    if (!chunk.reasoningDetailsComplete) reasoningDetailsComplete = false",
+        1
+    )
 s = s.replace(
     "                            toolCalls = chunk.toolCalls\n",
     "                            toolCalls = chunk.toolCalls,\n                            reasoningText = latestReasoningText,\n                            reasoningDetailsJson = latestReasoningDetailsJson,\n                            reasoningDetailsComplete = reasoningDetailsComplete\n",
