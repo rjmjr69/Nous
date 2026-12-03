@@ -136,6 +136,8 @@ if "settings.javaScriptEnabled = true" in main_text:
     raise SystemExit("MainActivity must use the hardened WebView configuration helpers.")
 if "reasoningDetailsJson = event.reasoningDetailsJson" not in main_text:
     raise SystemExit("MainActivity must persist OpenRouter reasoning metadata in the transcript.")
+if compatible_provider_text.count('else if (!item.fromUser && id == "openrouter")') != 1:
+    raise SystemExit("OpenRouter assistant message serializer must be applied exactly once.")
 if 'activeOptions = activeOptions.copy(toolDefinitions = emptyList())' in coordinator_text:
     raise SystemExit("Budget exhaustion must retain tool schemas and use tool_choice=none.")
 
