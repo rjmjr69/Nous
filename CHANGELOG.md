@@ -46,3 +46,8 @@ Notable project changes are recorded here. Entries describe source changes known
 - DNS-pinned source-preview fetches with per-redirect validation and a shared 20-second request deadline.
 - CI run #569 passed 213 unit tests, CodeQL analysis and advisory Android Lint.
 - Debug APK SHA-256: `0db1f0ce82823ebf143327bde2065ab3efa1e8c4fbd1a2199ddc79ead5dd21df`.
+
+### Build217 — integrated validation in progress
+- Notification reply handles are bounded, expiring and one-shot; removal/disconnect cleanup is enforced.
+- Reply sends require a fresh exact owner-session check at the PendingIntent boundary; scheduled heartbeat skips private processing while locked/guest.
+- Integration branch `feature/build217-integrated-from-build216` is based on the latest Build216 IPv6 hardening. Run #579 passed all source validators; APK build and tests are running.

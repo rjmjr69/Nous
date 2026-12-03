@@ -2,9 +2,9 @@
 
 **Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
 
-**Build215:** active on `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#550](https://github.com/rjmjr69/Nous/actions/runs/47090790226) is queued. It extracts a testable OpenRouter read-only tool-loop coordinator, preserves signed/encrypted reasoning transcript data, pins tool transcripts to the exact model, keeps schemas for final synthesis while disabling further tool selection, and enforces bounded calls/results, cancellation, owner/guest/session checks and untrusted-source labeling.
+**Build215:** active on `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) completed successfully with 213 tests, CodeQL and advisory Android Lint. It extracts a testable OpenRouter read-only tool-loop coordinator, preserves signed/encrypted reasoning transcript data, pins tool transcripts to the exact model, keeps schemas for final synthesis while disabling further tool selection, and enforces bounded calls/results, cancellation, owner/guest/session checks and untrusted-source labeling.
 
-**Build216:** active in parallel on `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. CI run [#552](https://github.com/rjmjr69/Nous/actions/runs/47090811002) has passed all source-patch validators and is initializing CodeQL; Gradle compilation, tests and analysis remain ahead. It fails closed when API account billing status is unknown, fixes a secondary Gemini fallback that bypassed Free Only, and pins validated DNS addresses to source-preview connections with per-redirect revalidation.
+**Build216:** active in parallel on `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. Original CI run [#569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) passed 213 tests, CodeQL and advisory Android Lint. Follow-up [#578](https://github.com/rjmjr69/Nous/actions/runs/47175232737) adds explicit IPv6 special-purpose exclusions and literal-host pinning; source validation, APK compilation, unit tests and CodeQL passed, Android Lint and artifact upload remain. It fails closed when API account billing status is unknown, fixes a secondary Gemini fallback that bypassed Free Only, and pins validated DNS addresses to source-preview connections with per-redirect revalidation.
 
 **Universal-assistant engineering priorities:**
 - Complete safe model-to-app-owned read-only tool execution with exact tool allowlisting, owner/guest/session rechecks, bounded outputs, cancellation and visible progress.
@@ -15,7 +15,7 @@
 - Continue notification-handle cleanup, owner-session checks for background notification processing, encrypted owner memory/conversations, and Android SMS permission release review.
 - Build a layered quality system: source-aware CodeQL, Android Lint, unit tests, patch idempotency, dependency/SBOM checks and independent review.
 
-**Next planned milestone after Build216 — Build217 owner privacy and account-tier controls:**
+**Build217 integration:** branch `feature/build217-integrated-from-build216` is based on Build216's latest IPv6 security work. Run #579 passed all Build214–217 source validators; APK build and tests are running. The original Build217 branch remains preserved.
 - Add an owner-visible, per-provider billing verification flow bound to a hash of the exact API key, with an expiry/reverification requirement. Only an explicitly owner-verified free account may restore Gemini/Groq eligibility under Free Only; Mistral API and other non-zero-priced models remain blocked unless explicitly authorized as paid. Never infer free entitlement from a model name.
 - Bound notification reply handles, remove them when notifications disappear, expire stale handles, and recheck the active owner session immediately before sending.
 - Prevent heartbeat/background processing from consuming private notification previews while the owner session is locked unless the owner explicitly enables that behavior.
@@ -230,3 +230,5 @@ No paid service, new subscription, data upload, secret, paid API usage or reposi
 - Compare SonarQube and Qodana before selecting one optional analyzer. Snyk remains optional and only after free-tier/privacy review.
 
 The quality/security roadmap is linked at [NOUS_QUALITY_ENGINEERING_ROADMAP.md](NOUS_QUALITY_ENGINEERING_ROADMAP.md). No paid subscription, external data upload or paid API use is authorized by these plans.
+
+**IPv6 source-preview update:** Explicit regression tests reject IANA 2001:2::/48, 2001:20::/28 and 2620:4f:8000::/48, while confirming a public IPv6 literal is normalized and pinned. See [IANA IPv6 Special-Purpose Registry](https://www.iana.org/assignments/iana-ipv6-special-registry).

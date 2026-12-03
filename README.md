@@ -3,8 +3,8 @@
 ## Current development status — 2026-12-03
 
 - **Latest verified APK:** NOUS 1.10.168 / Build214, CI run #463; 48 suites / 194 tests, zero failures/errors/skips. Debug APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Phone acceptance remains pending.
-- **Build215:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Corrected CI run [#568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) completed successfully: source validation, APK compilation, unit tests, CodeQL and advisory Android Lint passed.
-- **Build216:** branch `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. CI run [#569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) completed successfully: source validation, APK compilation, 213 unit tests, CodeQL and advisory Android Lint passed. Debug APK 43.90 MiB; SHA-256 `0db1f0ce82823ebf143327bde2065ab3efa1e8c4fbd1a2199ddc79ead5dd21df`. It hardens Free Only account-billing classification and pins DNS-validated source previews to the actual connection.
+- **Build215:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Run #568 completed successfully: source validation, APK compilation, 213 unit tests, CodeQL and advisory Android Lint passed.
+- **Build216:** branch `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. Original run #569 passed 213 tests, CodeQL and Android Lint. Follow-up run #578 adds IANA IPv6 special-purpose rejection and IPv6 literal pinning; source validation, APK compilation, unit tests and CodeQL passed, Android Lint and artifact verification remain.
 - **CodeRabbit:** completed PR #5 review covered 11 changed workflow/patcher/docs files, not the extracted Kotlin source. PR #4's review attempt failed after the docs-only PR closed. GitHub App permissions are not confirmed read-only; no Autofix or Contents write is authorized.
 - The Android source is assembled from a versioned ZIP by the CI patch pipeline. Build-specific patch scripts and regression tests live under `ci/`.
 - Project continuity and decisions are indexed in [docs/NOUS_START_HERE.md](docs/NOUS_START_HERE.md), [Master Handoff](docs/NOUS_MASTER_HANDOFF.md), and [Build History](docs/NOUS_BUILD_HISTORY.md).
@@ -55,3 +55,5 @@ Build213 / NOUS 1.10.167 is under development on feature/build213-trusted-tool-r
 NOUS 1.10.167 / versionCode 213 passed [GitHub Actions run #457](https://github.com/rjmjr69/Nous/actions/runs/47014268348): 47 suites / 190 tests, zero failures/errors/skips. APK size 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact 15675078572.
 
 Build213 establishes owner-session-bound trusted runtime foundations and two read-only tools. The bounded end-to-end OpenRouter chat tool loop is planned for Build214; see [design](docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md).
+
+- **Build217 integration:** branch `feature/build217-integrated-from-build216` adds notification reply and heartbeat owner-session hardening on top of Build216. Run #579 passed all source-patch validators; APK build and tests are running.
