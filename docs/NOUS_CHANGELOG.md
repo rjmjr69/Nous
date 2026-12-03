@@ -1,3 +1,15 @@
+### 2026-12-03 — Build214 verified; Build215 security and tool-loop work in progress
+
+- Verified Build214 / NOUS 1.10.168 / versionCode 214 in GitHub Actions run #463: 48 suites, 194 tests, zero failures/errors/skips. Debug APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
+- Build215 targets NOUS 1.10.169 / versionCode 215 and is active on `feature/build215-tool-loop-coordinator`; run #526 was pending at the time of this entry.
+- Added the testable OpenRouter read-only tool-loop coordinator, strict per-request advertised-tool enforcement, untrusted external-source labeling, exact responding-model pinning, and preservation of reasoning/reasoning_details (including encrypted data and signatures) across tool continuations.
+- Tool-call budget exhaustion now retains function schemas and uses `tool_choice=none` for final synthesis. Aggregate output accounting reserves room for failure envelopes so the hard output limit cannot be exceeded by fallback messages.
+- Hardened the Canvas WebView as offline-only with restrictive CSP, network blocking, no file/content access or external navigation; restricted social login WebView to HTTPS allowlisted hosts, Safe Browsing and no third-party cookies or JavaScript bridge.
+- Removed redundant Android backup-rule exclusions for the Tink keyset while preserving the allowlist that keeps the keyset out of platform backups.
+- Added advisory CodeQL analysis of the extracted/patched Kotlin source, weekly Dependabot GitHub Actions updates, and an Android Lint triage record. Gradle dependency automation remains deferred until manifests are tracked outside the ZIP.
+- CodeRabbit's substantive Build214 review identified reasoning-transcript, final tool-schema, aggregate output-budget and documentation/encoding issues; the fixes are being carried into Build215.
+- **Status:** Build215 is not yet CI verified; no APK or test success is claimed until the current workflow completes.
+
 ### 2026-12-02 — Build210 phone retest and Build211 correction in progress
 
 - Owner confirmed Build210 upgrades successfully, but API keys still fail to import from System Backup The legacy PIN flow may require one manual first submission; subsequent correct entries auto-unlock, and the owner accepts this behavior.
