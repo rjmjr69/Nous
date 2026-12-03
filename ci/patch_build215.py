@@ -123,9 +123,11 @@ new_cancel = '''            } catch (_: CancellationException) {
                     )
                 }
 '''
-if old_cancel in s:
+if "text = latestAccumulated.ifBlank { \"Request cancelled.\" }" in s:
+    pass
+elif old_cancel in s:
     s = s.replace(old_cancel, new_cancel, 1)
-elif "text = latestAccumulated.ifBlank { \"Request cancelled.\" }" not in s:
+else:
     raise SystemExit("MainActivity cancellation cleanup anchor is missing")
 main.write_text(s)
 
