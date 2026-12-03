@@ -112,7 +112,10 @@ class OpenRouterChatToolLoopCoordinator(
                     "NOUS could not pin the exact OpenRouter model that issued the tool call. Execution was stopped."
                 )
             } else {
-                val pinned = pinnedToolRoute
+                val pinned = pinnedToolRoute ?: return OpenRouterToolLoopResult(
+                    lastProviderId, lastEvent, rounds, callsExecuted,
+                    "The exact tool transcript route was lost. Execution was stopped."
+                )
                 val actualModel = finalEvent.actualModelId.takeIf { it.isNotBlank() } ?: finalEvent.modelId
                 if (finalEvent.providerId != pinned.providerId || actualModel != pinned.model) {
                     return OpenRouterToolLoopResult(
