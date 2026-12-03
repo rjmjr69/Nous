@@ -42,9 +42,11 @@ addition = '''if (spec.id == "openrouter") return OpenRouterModelCatalog.tierFor
         if (spec.id in setOf("gemini", "mistral", "groq", "cerebras", "pollinations")) {
             return ModelBillingTier.UNKNOWN
         }'''
-if needle in security_text:
+if addition in security_text:
+    pass
+elif needle in security_text:
     security_text = security_text.replace(needle, addition, 1)
-elif addition not in security_text:
+else:
     raise SystemExit("Build216 could not find the provider billing classification anchor.")
 security.write_text(security_text, encoding="utf-8")
 
