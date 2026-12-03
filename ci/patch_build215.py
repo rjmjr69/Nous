@@ -200,7 +200,7 @@ $trimmed
 s = social.read_text()
 if "fun configureSecureSocialWebView" not in s:
     if "import android.annotation.SuppressLint" not in s:
-        s = s.replace("import android.content.Context", "import android.annotation.SuppressLint\\nimport android.content.Context", 1)
+        s = s.replace("import android.content.Context", "import android.annotation.SuppressLint\nimport android.content.Context", 1)
     webview_imports = [
         "import android.webkit.WebChromeClient",
         "import android.webkit.WebResourceRequest",
@@ -210,7 +210,7 @@ if "fun configureSecureSocialWebView" not in s:
     ]
     for declaration in webview_imports:
         if declaration not in s:
-            s = s.replace("import android.webkit.CookieManager", "import android.webkit.CookieManager\\n" + declaration, 1)
+            s = s.replace("import android.webkit.CookieManager", "import android.webkit.CookieManager\n" + declaration, 1)
     method = '''
     private val socialBrowserAllowedHosts = setOf(
         "x.com", "twitter.com", "reddit.com", "instagram.com", "facebook.com",
