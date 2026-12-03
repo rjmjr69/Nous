@@ -223,3 +223,39 @@ Branch: `feature/build214-openrouter-chat-tool-loop`. The patch now adds assista
 ### Build214 compile correction
 
 Build214 run #458 failed at Kotlin compile because the new transcript/runtime symbols were not imported in MainActivity and NousAgentToolRuntime. The missing imports are now included in the patcher. Additional queued corrections enforce a four-call parser cap, unique per-turn call IDs, aggregate result-output bounds and OpenRouter-only routing after a tool transcript has begun. Latest queued CI run #462: https://github.com/rjmjr69/Nous/actions/runs/47015760111. Build213 remains latest verified APK.
+
+
+## Current handoff — 2026-12-03 (Build214 CI verified)
+
+### Latest verified APK
+- **NOUS 1.10.168 / Build214 / versionCode 214**.
+- Branch: `feature/build214-openrouter-chat-tool-loop`.
+- Workflow [run #463](https://github.com/rjmjr69/Nous/actions/runs/47036046238) — SUCCESS.
+- Tests: 48 suites / 194 tests; zero failures, errors or skipped.
+- APK size: 45,996,106 bytes (43.87 MiB).
+- APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
+- APK artifact: `15685443730`; diagnostics `15685289122`; patched source `15686094455`.
+- APK signing certificate SHA-256: `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`, matching Build205–213.
+- Download: [NOUS Build214 APK](sandbox:/mnt/data/NOUS-v1.10.168-Build214-debug-APK.apk).
+
+### Build214 feature boundary
+The chat loop now connects OpenRouter client tool calls to NOUS's app-owned runtime. It is limited to two read-only research tools, bounded tool rounds/calls/output, owner-session/guest checks, capability metadata, progress/cancellation and structured transcript messages. It does not enable email, messaging, file writes, purchases, destructive actions or Android device control.
+
+### Required owner phone acceptance
+Install the Build214 debug APK as an upgrade and test:
+1. OpenRouter model with client tool support: ask a question requiring a public search, then inspect source-preview behavior.
+2. Confirm visible progress and actual provider/model attribution.
+3. Switch to guest mode and confirm tools are unavailable.
+4. Cancel a tool request and confirm it does not resume.
+5. Select a model without tool support and confirm normal chat still works.
+6. Confirm Free Only / paid-provider settings were not changed.
+
+Do not expose API keys or other secrets in screenshots or messages. Keep the existing backup intact.
+
+### Next engineering priorities — proceed while phone acceptance is pending
+1. Add a generated-source sanity check for patcher output and verify patch idempotency on clean source snapshots.
+2. Add Android Lint in advisory mode, capture the report, then triage existing warnings before making new high-confidence findings blocking.
+3. Prepare CodeQL for actual extracted Kotlin/Java source; do not claim ZIP metadata scanning is source analysis.
+4. Add dependency inventory/SBOM and vulnerability scanning after manifests/lockfiles are discoverable to the CI tools.
+5. Continue the durable Agent Job Center design/implementation using existing WorkManager and the owner-approved execution model.
+6. Evaluate either SonarQube or Qodana first; do not install both or incur recurring costs without explicit owner approval.
