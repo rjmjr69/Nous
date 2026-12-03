@@ -587,10 +587,11 @@ new_plain_assistant = '''                } else if (!item.fromUser && id == "ope
                     ))
                 } else messages.put(JSONObject().put("role", if (item.fromUser) "user" else "assistant").put("content", item.text))
 '''
-if old_plain_assistant in s:
-    s = s.replace(old_plain_assistant, new_plain_assistant, 1)
-elif "item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete }" not in s:
-    raise SystemExit("Plain assistant reasoning serialization anchor is missing")
+if 'else if (!item.fromUser && id == "openrouter") {' not in s:
+    if old_plain_assistant in s:
+        s = s.replace(old_plain_assistant, new_plain_assistant, 1)
+    else:
+        raise SystemExit("Plain assistant reasoning serialization anchor is missing")
 
 old_json_chunk = '''                    val toolCalls = if (id == "openrouter") OpenRouterToolCalling.parseMessageToolCalls(message) else emptyList()
                     if (full.isBlank() && toolCalls.isEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE, message="The provider returned an empty response.")
