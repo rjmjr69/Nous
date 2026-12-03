@@ -36,3 +36,7 @@ Build213 begins connecting the existing agent security foundation to a concrete 
 ## Next milestone
 
 Build214 should implement the bounded OpenRouter chat tool-call transcript loop: assistant tool_calls history, structured tool-result messages, per-round/call/result limits, cancellation, visible progress and strict routing to models advertising client tool support. It must invoke only the app-owned runtime and re-check owner-session and guest gates immediately before each execution. Consequential writes remain unavailable until an exact-action owner approval UI exists.
+
+## CI correction and retry — 2026-12-03
+
+Run #455 completed with a single test failure in AgentToolSchemaBuilderTest: the schema builder intentionally sorts required field names alphabetically, but the test asserted the original insertion order. The production schema output was deterministic; this was an incorrect test expectation. The assertion now expects `limit` then `query`. No Kotlin compilation error was reported, and the remaining tests in the diagnostic XML passed. Run #456 was cancelled by the branch's cancel-in-progress concurrency policy while a follow-up workflow edit was pushed. Run #457 is the active full validation attempt using source commit 5817f74951f0dda903dd913857fe62989e09de6d. Do not call Build213 verified until #457 completes successfully and the APK is checked.
