@@ -127,7 +127,7 @@ class NousAgentToolRuntime private constructor(
         fun create(context: Context, guestSessionManager: GuestSessionManager): NousAgentToolRuntime {
             val appContext = context.applicationContext
             val ownerSessionId = { OwnerAccessController.currentOwnerSessionId(appContext) }
-            val approvals = AgentApprovalGrantManager { candidate -> ownerSessionId() == candidate }
+            val approvals = AgentApprovalGrantManager(isOwnerSessionActive = { candidate -> ownerSessionId() == candidate })
             val registry = AgentToolRegistry(
                 guestSessionManager = guestSessionManager,
                 approvalGrantManager = approvals,
