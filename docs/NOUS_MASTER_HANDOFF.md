@@ -23,7 +23,7 @@
 - Android Lint's Build214 baseline reported 3 fatal backup-rule findings and 158 warnings. Build215 removes redundant Tink keyset exclusions without adding the keyset to backups, and hardens the JavaScript-enabled WebViews. See [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
 - The Build215 CI workflow now runs advisory CodeQL analysis against the extracted and patched Kotlin/Android source, not the ZIP file. The workflow remains push-only while it has access to private development-signing secrets; a separate secretless PR workflow is a follow-up.
 - Weekly Dependabot updates are enabled for GitHub Actions. Gradle dependency automation is deferred until Gradle manifests/lockfiles are visible as tracked files.
-- Full plan: [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md).
+- Full plan: [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md) · [Security Review Checklist](NOUS_SECURITY_REVIEW_CHECKLIST.md) · [PR template](../.github/pull_request_template.md).
 
 ## Owner assistance
 
