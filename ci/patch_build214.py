@@ -280,7 +280,7 @@ newblock='''                var lastAnsweredProviderId = selectedProvider
                         if (call.id.matches(Regex("[A-Za-z0-9_-]{1,128}")) &&
                             call.name.matches(Regex("[a-z][a-z0-9_.-]{1,63}")) && usedCallIds.add(call.id)) {
                             loopHistory.add(ChatMessage(
-                                text = """{"status":"UNAVAILABLE","message":"Per-turn tool-call limit reached."}""",
+                                text = "Tool-call limit reached.",
                                 fromUser = false, protocolRole = "tool", toolCallId = call.id, toolName = call.name
                             ))
                         }
@@ -306,7 +306,7 @@ class OpenRouterToolTranscriptTest {
         val args = JSONObject().put("query", "NOUS").toString()
         val call = ProviderToolCall("call_123", "nous.web_search", args)
         val assistant = OpenRouterToolTranscript.assistantToolCallMessage("Searching", listOf(call))
-        val result = OpenRouterToolTranscript.toolResultMessage("call_123", "nous.web_search", """ + '"' + """{"status":"SUCCEEDED"}""" + '"' + """)
+        val result = OpenRouterToolTranscript.toolResultMessage("call_123", "nous.web_search", "ok")
         assertEquals("assistant", assistant.getString("role"))
         assertEquals("call_123", assistant.getJSONArray("tool_calls").getJSONObject(0).getString("id"))
         assertEquals("tool", result.getString("role"))
