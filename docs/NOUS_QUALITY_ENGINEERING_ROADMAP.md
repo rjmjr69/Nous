@@ -42,11 +42,13 @@ Every automated check and code review must evaluate these NOUS-specific rules:
 
 ### Layer 3 — GitHub CodeQL (advisory CI integration added)
 
-- The Build215 workflow now initializes CodeQL for `java-kotlin` after the versioned ZIP has been extracted and all source patches have been applied; it analyzes the same Gradle-built source tree used for the APK.
+- The Build215/216 workflow initializes CodeQL for `java-kotlin` after the versioned ZIP has been extracted and all source patches have been applied; it analyzes the same Gradle-built source tree used for the APK. Build216 run #569 passed CodeQL initialization; the actual Kotlin/Android analysis is pending until Gradle compilation and unit tests finish.
 - The first rollout is non-blocking while extractor compatibility and findings are verified. Do not treat a failed/unavailable CodeQL upload as a clean scan. The current build workflow remains push-only because it can access private development-signing secrets; a separate secretless PR-scanning workflow is a follow-up before making CodeQL a required PR gate.
 - Use manual build mode so CodeQL observes the actual Gradle compilation. The repository ZIP itself is not the scan target.
-- The latest published CodeQL support note found during rollout lists Kotlin 2.4.20 support; the NOUS workflow's Compose plugin compatibility patch is 2.4.21, so the first run must confirm actual extractor compatibility before this becomes a required gate.
+- The latest published CodeQL support note found during rollout lists Kotlin 2.4.20 support; NOUS uses Compose plugin 2.4.21. Successful initialization is encouraging but does not prove the Kotlin extractor works; the first completed analysis must confirm compatibility before this becomes a required gate.
 - Review workflow permissions, avoid exposing secrets to untrusted pull-request code, and pin third-party actions to immutable SHAs where practical.
+
+**Current review coverage note — 2026-12-03:** CodeRabbit's PR #5 review covered only 11 changed workflow/patcher/docs files, not the Kotlin source embedded in the versioned ZIP. Independent review identified account-billing and DNS-rebinding risks; Build216 implements fail-closed Free Only classification and DNS pinning. Run #552 exposed five unit-test failures: three Build215 social/coordinator issues and two stale Gemini/Pollinations expectations. Those fixes are included in run #569. Do not claim a complete repository review until CodeQL, Android Lint, unit tests and targeted manual review are complete.
 
 ### Layer 4 — Dependency and supply-chain checks
 
