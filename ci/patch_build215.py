@@ -692,7 +692,10 @@ if "assistantToolCallMessagePreservesReasoningBlocks" not in s:
     }
 
 '''
-    s = s.rsplit("\\n}", 1)[0] + "\\n" + test + "}\\n"
+    class_end = s.rfind("\n}")
+    if class_end < 0:
+        raise SystemExit("Build215 could not find the enclosing test class terminator.")
+    s = s[:class_end] + "\n" + test + "\n" + s[class_end:]
     transcript_test.write_text(s, encoding="utf-8")
 
 s = calling_test.read_text(encoding="utf-8")
@@ -740,7 +743,10 @@ if "reasoningDetailsAccumulatorMergesFragmentsInOrder" not in s:
     }
 
 '''
-    s = s.rsplit("\\n}", 1)[0] + "\\n" + test + "}\\n"
+    class_end = s.rfind("\n}")
+    if class_end < 0:
+        raise SystemExit("Build215 could not find the enclosing test class terminator.")
+    s = s[:class_end] + "\n" + test + "\n" + s[class_end:]
     calling_test.write_text(s, encoding="utf-8")
 
 s = main.read_text(encoding="utf-8")
