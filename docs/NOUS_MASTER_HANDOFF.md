@@ -1,3 +1,36 @@
+# NOUS current engineering handoff — 2026-12-03
+
+## Verified baseline and active build
+
+- **Latest verified APK:** NOUS 1.10.168 / Build214, versionCode 214.
+- **Workflow:** [Build214 run #463](https://github.com/rjmjr69/Nous/actions/runs/47036046238) — success.
+- **Tests:** 48 suites / 194 tests; zero failures, errors or skips.
+- **APK:** 44 MB debug build; SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
+- **Artifacts:** [Build214 debug APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [Build214 diagnostics and test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
+- **Device acceptance:** not yet confirmed for Build214. The verified artifact is debug-only.
+
+## Build215 — active, not yet verified
+
+- **Branch:** `feature/build215-tool-loop-coordinator`.
+- **Target:** NOUS 1.10.169 / versionCode 215.
+- **Current workflow:** [Run #526](https://github.com/rjmjr69/Nous/actions/runs/47040278001) — pending at this handoff update. Do not install or describe Build215 as complete until its CI result and APK artifact are verified.
+- **Scope:** end-to-end OpenRouter read-only tool loop; only executable and advertised read-only handlers; owner/guest/session rechecks; untrusted retrieved-source labels; reasoning and encrypted reasoning-details round-trip; exact responding-model pinning; retained tool schemas with `tool_choice=none` for final synthesis; bounded tool-call and aggregate-output budgets; cancellation; WebView hardening; Android backup-rule cleanup.
+- **Build215 acceptance criteria:** see [Build215 tool-loop hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md).
+
+## Independent quality and security controls
+
+- CodeRabbit is connected and verified. The first substantive review identified reasoning-transcript loss, missing tool schemas after budget exhaustion, aggregate result-budget overflow and documentation-link/encoding issues. Fixes are being carried into Build215; do not merge the earlier review branch until the fixes are verified.
+- Android Lint's Build214 baseline reported 3 fatal backup-rule findings and 158 warnings. Build215 removes redundant Tink keyset exclusions without adding the keyset to backups, and hardens the JavaScript-enabled WebViews. See [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
+- The Build215 CI workflow now runs advisory CodeQL analysis against the extracted and patched Kotlin/Android source, not the ZIP file. The workflow remains push-only while it has access to private development-signing secrets; a separate secretless PR workflow is a follow-up.
+- Weekly Dependabot updates are enabled for GitHub Actions. Gradle dependency automation is deferred until Gradle manifests/lockfiles are visible as tracked files.
+- Full plan: [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md).
+
+## Owner assistance
+
+No owner action is currently required. Continue CI repair, independent review, documentation and roadmap implementation in parallel. Ask for phone-side installation or acceptance only when there is a successful Build215 run and a verified APK. Never ask the owner to expose API keys, signing secrets or private session tokens in chat.
+
+---
+
 ## Build210 device acceptance update — 2026-12-02
 
 Owner installed Build210 and confirmed the upgrade worked. Two failures remain: provider API keys did not import during System Backup restore, and the correct PIN still required a manual Unlock button press. These are confirmed device defects, despite Build210's passing CI tests.
