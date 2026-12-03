@@ -571,19 +571,19 @@ elif "OpenRouterToolCalling.addToolConfiguration(payload, options)" not in s:
 
 s = s.replace(
     "OpenRouterToolTranscript.assistantToolCallMessage(item.text, item.toolCalls)",
-    "OpenRouterToolTranscript.assistantToolCallMessage(item.text, item.toolCalls, item.reasoningText, item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete })",
+    "OpenRouterToolTranscript.assistantToolCallMessage(item.text, item.toolCalls, item.reasoningText?.takeIf { item.reasoningDetailsComplete }, item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete })",
     1
 )
 s = s.replace(
     'messages.put(JSONObject().put("role", "assistant").put("content", item.text))',
-    'messages.put(OpenRouterToolTranscript.assistantMessage(item.text, item.reasoningText, item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete }))',
+    'messages.put(OpenRouterToolTranscript.assistantMessage(item.text, item.reasoningText?.takeIf { item.reasoningDetailsComplete }, item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete }))',
     1
 )
 old_plain_assistant = '''                } else messages.put(JSONObject().put("role", if (item.fromUser) "user" else "assistant").put("content", item.text))
 '''
 new_plain_assistant = '''                } else if (!item.fromUser && id == "openrouter") {
                     messages.put(OpenRouterToolTranscript.assistantMessage(
-                        item.text, item.reasoningText, item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete }
+                        item.text, item.reasoningText?.takeIf { item.reasoningDetailsComplete }, item.reasoningDetailsJson?.takeIf { item.reasoningDetailsComplete }
                     ))
                 } else messages.put(JSONObject().put("role", if (item.fromUser) "user" else "assistant").put("content", item.text))
 '''
