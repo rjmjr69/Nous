@@ -407,7 +407,7 @@ jobs:
           Path("ci/patch_build210.py").write_bytes(gzip.decompress(base64.b64decode(src)))
           PY
           python3 -m py_compile ci/patch_build210.py
-          sed -n "130,200p" ci/patch_build210.py
+          sed -n "1,130p" ci/patch_build210.py
           python3 ci/patch_build210.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Apply Build210 owner PIN auto-unlock
