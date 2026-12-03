@@ -496,7 +496,7 @@ jobs:
           python3 -m py_compile ci/validate_build216_patch.py
           python3 ci/validate_build216_patch.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
-      # Build217 patcher is idempotent; validation checks notification cleanup and owner-session gates.
+      # Build217 validation now includes current Build215/216 patches, exact notification cleanup and owner-session gates.
       - name: Apply Build217 notification owner-session hardening
         shell: bash
         run: |
