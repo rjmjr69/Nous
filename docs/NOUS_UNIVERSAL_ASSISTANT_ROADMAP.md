@@ -15,6 +15,13 @@
 - Continue notification-handle cleanup, owner-session checks for background notification processing, encrypted owner memory/conversations, and Android SMS permission release review.
 - Build a layered quality system: source-aware CodeQL, Android Lint, unit tests, patch idempotency, dependency/SBOM checks and independent review.
 
+**Next planned milestone after Build216 — Build217 owner privacy and account-tier controls:**
+- Add an owner-visible, per-provider billing verification flow bound to a hash of the exact API key, with an expiry/reverification requirement. Only an explicitly owner-verified free account may restore Gemini/Groq eligibility under Free Only; Mistral API and other non-zero-priced models remain blocked unless explicitly authorized as paid. Never infer free entitlement from a model name.
+- Bound notification reply handles, remove them when notifications disappear, expire stale handles, and recheck the active owner session immediately before sending.
+- Prevent heartbeat/background processing from consuming private notification previews while the owner session is locked unless the owner explicitly enables that behavior.
+- Strictly reject malformed or over-limit OpenRouter tool-call batches rather than silently truncating/merging them.
+- Continue the owner-data boundary work: load memory/conversations only after authentication and encrypt owner data at rest with Android Keystore-backed authenticated encryption.
+
 **CodeRabbit review limitation:** completed PR #5 review selected 11 changed workflow/patcher/documentation files; it did not inspect the Kotlin source extracted from the ZIP. PR #4's full-review attempt failed after the docs-only PR closed. CodeRabbit's GitHub App permissions are not verified read-only; no Autofix or Contents write is authorized. Independent source review and CI scans continue.
 
 See [NOUS Quality Engineering & Security Roadmap](NOUS_QUALITY_ENGINEERING_ROADMAP.md), [Build215 hardening](NOUS_BUILD215_TOOL_LOOP_HARDENING.md), [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md) and [Android Lint triage](NOUS_ANDROID_LINT_TRIAGE.md).
