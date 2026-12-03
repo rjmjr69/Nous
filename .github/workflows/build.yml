@@ -396,6 +396,22 @@ jobs:
           for source, target in files:
               Path(target).parent.mkdir(parents=True, exist_ok=True)
               Path(target).write_bytes(gzip.decompress(base64.b64decode(Path(source).read_bytes())))
+          PY
+          python3 -m py_compile ci/patch_build209.py
+          python3 ci/patch_build209.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          python3 - "$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt" <<'PY'
+          import sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          s = p.read_text()
+          bad = '                routeExecutionTrace.add("${provider.displayName}:${route.model} — skipped: model/provider does not advertise client tool calling")\n'
+          if bad not in s:
+              raise SystemExit("Expected Build209 compile defect not found; refusing to alter source.")
+          s = s.replace(bad, '', 1)
+          p.write_text(s)
+          print("Removed stream-only routeExecutionTrace reference from non-streaming executor.")
+          PY
+
       - name: Apply Build210 backup restore reliability
         shell: bash
         run: |
@@ -415,22 +431,6 @@ jobs:
           set -euo pipefail
           python3 -m py_compile ci/patch_build210_pin_autounlock.py
           python3 ci/patch_build210_pin_autounlock.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-
-          PY
-          python3 -m py_compile ci/patch_build209.py
-          python3 ci/patch_build209.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-          python3 - "$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt" <<'PY'
-          import sys
-          from pathlib import Path
-          p = Path(sys.argv[1])
-          s = p.read_text()
-          bad = '                routeExecutionTrace.add("${provider.displayName}:${route.model} — skipped: model/provider does not advertise client tool calling")\n'
-          if bad not in s:
-              raise SystemExit("Expected Build209 compile defect not found; refusing to alter source.")
-          s = s.replace(bad, '', 1)
-          p.write_text(s)
-          print("Removed stream-only routeExecutionTrace reference from non-streaming executor.")
-          PY
 
       - name: Read verified NOUS app version
         id: app_version
