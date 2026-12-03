@@ -54,4 +54,4 @@ This correction deliberately does not weaken encryption, export plaintext creden
 
 ## PIN auto-unlock retest — 2026-12-02
 
-The owner also confirms that entering the correct PIN still requires pressing the Unlock button. Build210 only knows when to auto-submit if the digit-count metadata exists. For legacy PIN registrations, the first successful verification is the point at which the length is learned. Build211 changes that successful metadata write to a synchronous commit. It does not attempt partial PIN verification or bypass failed-attempt lockout. If the owner still needs the button after a successful unlock on Build211, treat that as a separate confirmed UI defect and inspect the Compose text-field event path.
+The owner confirms the PIN behavior is acceptable: a legacy installation may require manual submission on the first successful unlock, after which subsequent correct PIN entries auto-unlock. This is accepted; no further PIN change is required. Do not probe partial PINs or weaken failed-attempt lockout.
