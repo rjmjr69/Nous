@@ -37,3 +37,21 @@ The code has at least two separate failure surfaces: (a) a passphrase/authentica
 - Do not overwrite existing conversations silently. Duplicate handling must be explicit and predictable.
 - A successful decrypt is not the same as a successful restore; these are separate phases and separate statuses.
 - CI tests do not replace owner-side Android document-picker and real-device restore acceptance.
+
+
+## Confirmed Build210 phone retest — 2026-12-02
+
+The owner confirms the Build210 app upgrade works, but provider API keys still are not imported by backup restore. The symptom is now specifically credential restoration; do not treat a successful decrypt, conversation/settings import, or generic restore completion as proof that provider credentials were restored.
+
+Build211 correction:
+- Persist the encrypted provider-key blob with synchronous `commit()` rather than fire-and-forget `apply()`.
+- Immediately decrypt the persisted blob and compare every nonblank expected provider key against the saved values without logging or displaying key material.
+- After the restore callback completes, reload provider keys from the encrypted vault and independently verify the restored key set before the restore UI can report credential success.
+- If secure storage or read-back verification fails, surface a specific restore failure instead of silently continuing with a success count.
+- Add regression tests for exact key-map persistence comparison, missing keys, changed values and blank entries.
+
+This correction deliberately does not weaken encryption, export plaintext credentials, or overwrite unrelated provider keys. The restored credentials are merged with existing credentials; verification requires the restored nonblank entries to be present after reload.
+
+## PIN auto-unlock retest — 2026-12-02
+
+The owner also confirms that entering the correct PIN still requires pressing the Unlock button. Build210 only knows when to auto-submit if the digit-count metadata exists. For legacy PIN registrations, the first successful verification is the point at which the length is learned. Build211 changes that successful metadata write to a synchronous commit. It does not attempt partial PIN verification or bypass failed-attempt lockout. If the owner still needs the button after a successful unlock on Build211, treat that as a separate confirmed UI defect and inspect the Compose text-field event path.
