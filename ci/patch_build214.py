@@ -111,7 +111,7 @@ executor.write_text(s)
 
 s=runtime.read_text()
 if "import org.json.JSONObject" not in s:
- s=s.replace("import com.aetherai.app.data.WebSearchHelper", "import com.aetherai.app.data.WebSearchHelper\\nimport com.aetherai.app.data.ProviderToolCall\\nimport com.aetherai.app.data.OpenRouterToolCalling\\nimport com.aetherai.app.data.OpenRouterToolTranscript\\nimport org.json.JSONObject")
+ s=s.replace("import com.aetherai.app.data.WebSearchHelper", "import com.aetherai.app.data.WebSearchHelper\nimport com.aetherai.app.data.ProviderToolCall\nimport com.aetherai.app.data.OpenRouterToolCalling\nimport com.aetherai.app.data.OpenRouterToolTranscript\nimport org.json.JSONObject")
 if "suspend fun executeReadOnlyCall" not in s:
  insert='''
     /** Executes a single untrusted provider proposal through the app-owned plan validator/executor. */
@@ -176,7 +176,7 @@ runtime.write_text(s)
 # Pass runtime into NousApp.
 s=activity.read_text()
 if "import com.aetherai.app.data.OpenRouterToolTranscript" not in s:
- s=s.replace("import com.aetherai.app.data.ChatMessage", "import com.aetherai.app.data.ChatMessage\\nimport com.aetherai.app.data.OpenRouterToolTranscript")
+ s=s.replace("import com.aetherai.app.data.ChatMessage", "import com.aetherai.app.data.ChatMessage\nimport com.aetherai.app.data.OpenRouterToolTranscript")
 if "agentToolRuntime = nousAgentToolRuntime" not in s:
  s=s.replace('''                    guestSessionManager = guestSessionManager
                 )''','''                    guestSessionManager = guestSessionManager,
