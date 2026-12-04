@@ -40,6 +40,15 @@ class CapabilityGapAnalyzerTest {
     }
 
     @Test
+    fun unknownCostIsNotEligibleWithoutAuthorization() {
+        val unknown = CapabilityDescriptor("mail.unknown", "Unknown-cost mail", "Cost not verified",
+            setOf("email", "search"), CapabilityState.READY, cost = CapabilityCost.UNKNOWN)
+        val denied = analyzer.analyze(requirement, listOf(unknown))
+        assertEquals(CapabilityResolutionKind.NEEDS_OWNER_ACTION, denied.kind)
+        assertTrue(denied.explanation.contains("unknown cost"))
+    }
+
+    @Test
     fun blockedRouteIsNeverSelectedAsAlternative() {
         val result = analyzer.analyze(requirement, listOf(
             CapabilityDescriptor("mail.blocked", "Blocked mail", "Prohibited route", setOf("email", "search"),
