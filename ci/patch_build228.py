@@ -21,7 +21,7 @@ try:
     patch_bytes=gzip.decompress(compressed)
 except Exception as error:
     raise SystemExit(f"Build228 patch asset failed integrity validation: {error}") from error
-expected="7fa32fdb9696f86d7ef23c11824f0755119db7c4605c5a7fb469460e219937ab"
+expected="80f6b7dfdb4427e6cefbc82b65861fbceb1293c175270ee6bcc0d9545fa2acf8"
 actual=hashlib.sha256(patch_bytes).hexdigest()
 if actual!=expected:
     raise SystemExit(f"Build228 patch SHA-256 mismatch: {actual}")
