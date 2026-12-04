@@ -1,3 +1,22 @@
+
+## Post-CI restore transaction review — Build236 release gate
+
+A source-level review of the verified Build233 source archive found two follow-on integrity issues that are not covered by the current 289-test suite:
+
+1. ResearchWorkspaceStore.restoreFromBackup() writes the new encrypted snapshot through save(), then performs read-back verification. If the post-commit verification fails, it returns false but does not restore the previous encrypted/legacy preference values. Normal successful read-back is tested; failure-after-commit rollback is not.
+2. The MainActivity full-backup restore flow applies selected provider keys/settings/conversations before calling restoreWorkspaceData(), where a Research Workspace restore failure can throw. This can leave a partially applied multi-category restore even though the UI reports failure.
+
+These do not invalidate the CI pass, but they are release blockers for claiming an atomic restore. Build236 should:
+- preflight/decode/validate every selected category before mutating destination data;
+- stage workspace encryption and verify the candidate before committing;
+- snapshot prior encrypted/legacy values and restore them if post-commit verification fails;
+- stage selected preferences/credentials/conversations or report explicit per-category partial outcomes with safe rollback;
+- test a forced post-commit read-back failure and prove the old workspace remains intact;
+- test a multi-category restore where the workspace fails and ensure no earlier selected category is silently half-applied;
+- display the number of existing destination records and require the explicit replace confirmation already present in Build233.
+
+Keep Build233 as a verified CI artifact, but do not mark device/release acceptance complete until the Build236 transaction/recovery tests and real-device tests pass.
+
 ## Build233 run #747 — FULL CI PASSED
 
 - Android build and all unit tests passed: **56 suites / 289 tests, zero failures, zero errors**.
