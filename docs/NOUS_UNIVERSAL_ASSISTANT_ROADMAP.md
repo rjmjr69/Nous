@@ -318,3 +318,18 @@ Keep research-workspace encryption and capability-aware task intake as independe
 Build226 is active on feature/build226-openrouter-endpoint-routing, based on CI-verified Build225. The red test-first run #603 exposed the expected missing endpoint policy. The implementation now targets key-scoped /models/user metadata, per-model provider endpoint discovery, strict zero-price proof, separate tool-capable endpoint allowlists, router-level fail-closed behavior and request-level provider.only / allow_fallbacks=false / zero max_price enforcement. Paid authorization remains mandatory even when the Free Only preference is switched off. Full CI is pending; see NOUS_BUILD226_STATUS.md and NOUS_BUILD226_OPENROUTER_DESIGN.md.
 
 Keep Research Workspace encryption, capability-aware task intake, image-generation repair and Android-native integrations as independent workstreams.
+
+## 2026-12-03 — Research expansion and next engineering direction
+
+### Persistent research requirement
+All NOUS chats, branches, forks and handoffs must follow [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md). Do not stop at search snippets or institutionally prestigious sources. Read primary materials and relevant linked references as far as access permits; include peer-reviewed research, preprints, university labs, standards, source code/issues/PRs, vendor engineering notes and practitioner/community reports. Preserve obscure or minority findings as leads, seek reproduction and counterevidence, and classify evidence honestly. Research quality is not measured by source prestige or popularity alone.
+
+### Research-driven security roadmap
+The December 3 mobile-agent review is recorded in [NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md](NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md). It recommends a shared Action Provenance and Authorization Envelope across tools, workflows, add-ons and device-control paths. The envelope must bind immutable user intent, owner/guest principal, session, exact action/target/arguments, field-level provenance, destination, cost, expiry and one-shot approval. Every side effect must pass the host policy gate; approval is invalidated by any argument/recipient/destination change; background jobs cannot approve; completion must be verified from observed effects.
+
+Priority tests include cross-app exfiltration, malicious app permission requests, clipboard/share-channel leakage, cross-modal prompt injection, provenance carry-over between tasks, approval replay/argument substitution, stale UI targets, worker wake-up without owner presence, exported Android component abuse and result-verification failures. Preserve benign workflows: the source-provenance research also reports false positives and stale labels, so avoid blanket rules that block all external content.
+
+### Build status addendum
+- Build225 is the latest verified CI build: 1.10.179 / code 225, run #601, 268 tests passed, CodeQL and Android Lint completed; 159 advisory warnings remain. Phone acceptance pending.
+- Build226 is active: endpoint-level OpenRouter provider allowlists, zero max-price ceilings, fallback disabled and separate paid-API authorization. Its red-phase run #603 found the expected missing policy behavior; the full patch/validator are prepared. Await a new full CI run before calling it verified.
+- Continue Research Workspace encryption and capability-aware task-intake work on their own branches; do not serialize all feature development behind one hardening task.
