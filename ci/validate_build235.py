@@ -53,7 +53,7 @@ catalog_tests = required["catalog_tests"].read_text()
 for marker in ("catalogReflectsToolAvailabilityRiskCostAndPrerequisites",
                "planValidatorExplainsMissingConnectionThroughCapabilityResolver",
                "paidCapabilityIsNotReportedReadyWithoutExplicitAuthorization",
-               "handlerlessAvailableToolIsClassifiedAsNeedsImplementation"):
+               "handlerlessAvailableToolIsClassifiedAsNeedsImplementation", "unpricedToolDefaultsToUnknownAndRequiresOwnerAuthorization"):
     if marker not in catalog_tests:
         raise SystemExit(f"Missing registry integration test: {marker}")
 
