@@ -1,3 +1,10 @@
+## Build233 CI update — run #737
+- Build228 patch and validator passed. Build233 patcher failed before its validator because it looked for `SystemBackupCredentialRoundTripTest.kt` in `app/src/test/java/com/aetherai/app/agent/`; the actual test is in `app/src/test/java/com/aetherai/app/`.
+- Fixed the path in commit `9c4bb9f206ed1d1860803514e680900afe6df6d5`. Fresh CI pending.
+- Run #737 did not compile or run tests, CodeQL or Android Lint; no APK was produced. Its source archive is partial and must not be used.
+
+---
+
 ## Build233 continuation — Portable encrypted Research Workspace backup
 
 - Branch `feature/build233-portable-research-workspace-backup`, based on Build228, target 1.10.187 / code 233.
