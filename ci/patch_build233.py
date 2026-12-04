@@ -395,6 +395,13 @@ vault.write_text(vault_text)
 # Extend the existing test file using its in-file test cipher and SharedPreferences fake.
 store_tests = tests / "ResearchWorkspaceStoreTest.kt"
 test_text = store_tests.read_text()
+if "import org.junit.Assert.assertFalse" not in test_text:
+    test_text = test_text.replace(
+        "import org.junit.Assert.assertEquals",
+        "import org.junit.Assert.assertEquals\\nimport org.junit.Assert.assertFalse",
+        1
+    )
+
 test_marker = "\n}\n\nprivate class TestResearchWorkspaceCipher"
 new_tests = '''
     @Test fun portableBackupRestoresAndReencryptsWithDestinationCipher() {
@@ -434,7 +441,7 @@ new_tests = '''
     @Test fun restoreRequiresExplicitReplacementForExistingWorkspaceRecords() {
         val preferences = MemorySharedPreferences()
         val store = ResearchWorkspaceStore(preferences, TestResearchWorkspaceCipher())
-        assertTrue(store.save(sampleSnapshot("Existing project")))
+        assertTrue(store.save(ResearchWorkspaceSnapshot(projects = listOf(ResearchProject("p1", "Existing project", createdAtMillis = 1L)))))
         val portable = ResearchWorkspacePortableBackup.encode(
             ResearchWorkspaceSnapshot(projects = listOf(ResearchProject("p2", "Incoming project", createdAtMillis = 2L)))
         )
