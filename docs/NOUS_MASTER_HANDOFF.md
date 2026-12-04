@@ -485,3 +485,6 @@ For the complete branch inventory, verified builds, active CI run IDs, experimen
 
 ### Build235 latest update
 Use [run #711](https://github.com/rjmjr69/Nous/actions/runs/47273738716) as the authoritative CI attempt. It includes the final refinement that null estimated cost defaults to UNKNOWN, two built-in NOUS research tools explicitly declare FREE, and both analyzer and registry tests prove UNKNOWN cost requires explicit authorization. Patch/validator chain has passed; Android compile/unit tests/security scans are pending. Older run #686 predates this refinement.
+
+
+The Figma study now has five editable screens, including owner-controlled adaptive preferences with Suggest/Adaptive/Manual learning modes, reversible shortcut controls, curated palettes, NOUS indicator choices and pause/reset learning controls. Design-only.
