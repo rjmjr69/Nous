@@ -3,7 +3,7 @@
 **Build:** NOUS 1.10.181 / code 227  
 **Baseline:** Build225 / code 225  
 **Local result:** 31 targeted tests passed  
-**Full Gradle/Android CI:** Pending
+**Full Gradle/Android CI:** Passed — GitHub Actions run #613
 
 ## New envelope regression cases
 
@@ -36,6 +36,6 @@ The targeted local runner compiled the relevant Kotlin sources and invoked 31 te
 - Re-running patcher reported already applied.
 - Static Build227 validator passed.
 
-## Pending authoritative CI gates
+## Authoritative CI result
 
-Kotlin/Android compilation, complete unit test suite, APK creation and metadata, CodeQL, Android Lint, diagnostics archive, source archive and APK SHA-256.
+GitHub Actions run #613 passed the full Kotlin/Android compilation and `testDebugUnitTest` task, CodeQL, Android Lint, APK generation, diagnostics/source artifact upload and workflow summary. The diagnostics do not expose a numeric total for JUnit test cases, so no total is claimed here. APK size was 46,094,322 bytes and SHA-256 was `b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb`. Device testing and Dropbox archival remain pending.
