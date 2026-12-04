@@ -15,9 +15,9 @@
 ---
 
 ## Research tool balance snapshot — December 4
-- Firecrawl: 796/1,000 remaining; historical endpoint usage today is 250 scrape + 79 search credits; no per-job attribution. Four honest feedback submissions were attempted, but refunds were not individually confirmed. Avoid unnecessary Firecrawl scraping until the next period.
-- Scite: 143/250 used, 107 remaining, pay-as-you-go 0.
-- MagicPath: 31/50 used, 19 remaining.
+- Firecrawl: 783/1,000 remaining; historical endpoint usage today is 250 scrape + 79 search credits; no per-job attribution. Four honest feedback submissions were attempted, but refunds were not individually confirmed. Avoid unnecessary Firecrawl scraping until the next period.
+- Scite: 145/250 used, 105 remaining, pay-as-you-go 0.
+- MagicPath: 38/50 used, 12 remaining.
 
 ---
 
