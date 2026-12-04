@@ -167,6 +167,7 @@ for marker in ("RESTORE_JOURNAL_FILENAME", "RESTORE_JOURNAL_COMMIT_FILENAME",
         raise SystemExit(f"Missing durable restore-journal invariant: {marker}")
 for marker in ("startupRecoveryRollsBackInterruptedRestore",
                "committedRestoreJournalIsCleanedWithoutRollingBackSuccessfulData",
+               "committedRestoreKeepsCommitMarkerWhenJournalCleanupFails",
                "rollbackRestoresExactPreferencesAndRemovesOnlyNewConversations"):
     if marker not in rollback_test.read_text():
         raise SystemExit(f"Missing durable restore-journal regression: {marker}")
