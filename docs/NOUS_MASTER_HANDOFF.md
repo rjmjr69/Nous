@@ -1,11 +1,14 @@
 ## Build233 continuation — Portable encrypted Research Workspace backup
 
 - Branch `feature/build233-portable-research-workspace-backup`, based on Build228, target 1.10.187 / code 233.
-- Research/design docs: `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md`, `docs/NOUS_BUILD233_PORTABLE_BACKUP_RESEARCH.md`, `docs/NOUS_BUILD233_STATUS.md`, `BUILD233_CHANGELOG.md`, `BUILD233_TEST_REPORT.md`.
-- Confirmed existing Build212 portable backup uses PBKDF2-HMAC-SHA256, 16-byte salt, 65,536 iterations, 256-bit AES key, 12-byte GCM IV and AES-GCM. Build228's dedicated Research Workspace remains separately encrypted under device-bound Tink/Android Keystore key with purpose AAD `research_workspace_v2`.
-- Required integration: export valid workspace snapshot in memory into the existing passphrase-encrypted payload; authenticate/validate fully before restore; re-encrypt under the destination device's Keystore key; atomically commit and read back. Preserve v2 restore compatibility and add a versioned v3 envelope with authenticated metadata and bounded KDF parameters.
-- Never export Keystore/signing keys or restore source-device ciphertext directly. No plaintext temp files, logs or cloud transfer. Corrupt destination state must remain preserved.
-- Current Build233 branch is research/design only. Next step is inspect exact Build228 store API and existing restore transaction before writing production code.
+- `ci/patch_build233.py`, `ci/validate_build233.py` and regression tests are present. Generated Kotlin source is not yet CI-verified.
+- Portable `nous_research_workspace_portable_v1` snapshot is embedded inside existing encrypted `workspaceDataJson`; source-device ciphertext and Android Keystore keys are never exported.
+- New exports use System Backup v4: PBKDF2-HMAC-SHA256 bounded to 310,000–600,000 iterations, AES-256-GCM with header metadata bound as AAD, 20-character passphrase minimum. Legacy v2/v3 restore remains supported; existing v3 uses 310,000 iterations and 12-character minimum.
+- Restore has a separate Research Workspace checkbox. If the destination already contains records, a second explicit replacement checkbox is required. Corrupt/migration-failed destination data is preserved; successful import is re-encrypted under destination Keystore and read-back verified.
+- Legacy same-device workspace ciphertext is skipped when the owner deselects the workspace or a portable snapshot is present.
+- Regression tests cover schema/bounds, re-encryption, corrupt state, failed migration, encryption failure, explicit replacement, tampered v4 header, KDF bounds, 20-character passphrase and legacy compatibility.
+- Latest known run #718 was cancelled during rapid branch updates. No successful Build233 compile/tests/CodeQL/Lint/APK result is claimed. Fresh CI and real-device cross-device restore tests remain required.
+- Research balances: Firecrawl 796/1,000 remaining; 250 scrape + 79 search credits used today by endpoint, four feedback submissions attempted but refunds not individually confirmed. Scite 143/250 used (107 remaining); MagicPath 31/50 used (19 remaining).
 
 ---
 
