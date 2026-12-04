@@ -351,3 +351,10 @@ Security architecture references on the canonical main branch: docs/NOUS_ADDON_S
 ## December 4, 2026 — Deep mobile-agent research
 
 Added docs/NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md, based on full-text indexed passages from MATE, AgentCap, MiniScope and PACE plus related research leads. Priorities: common host authorization gateway, exact action-bound one-shot approvals, task-scoped minimum permissions, argument/data provenance, and device action envelopes with postcondition verification. All papers are identified as preprints where applicable; benchmark claims are recorded with assumptions and are not treated as deployment guarantees. Build228 APK/source/diagnostics archive is confirmed in Dropbox.
+
+
+## Authenticated backup envelope v4
+
+The Build233 implementation now also upgrades new system backups to `nous_system_backup_v4`. The existing v3 wrapper was inspected and found to use PBKDF2-HMAC-SHA256 (310,000 iterations) and AES-256-GCM without authenticating the wrapper header as AAD. Build233 v4 binds the format, schema, backup type, KDF name/iterations, cipher, purpose, salt and nonce as GCM associated data. New exports require a 20-character passphrase; v1/v2/v3 restore remains supported.
+
+The v4 test suite includes tampered-header rejection, KDF-bound checks, short-export-passphrase rejection and v2/v3 compatibility. See the design and research docs for NIST SP 800-132, NIST SP 800-38D and OWASP sources. CI is still running; no verification claim until all jobs pass.
