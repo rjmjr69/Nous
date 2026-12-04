@@ -1,3 +1,19 @@
+## Run #660 — FULL CI PASSED
+
+- Workflow run ID `47271208697` / run #660 completed successfully.
+- Build229 baseline and Build230 patcher/validator passed.
+- Android compilation and unit tests passed: **59 suites / 285 tests, zero failures, zero errors**.
+- CodeQL passed; Android Lint completed successfully.
+- Debug APK: **46,110,706 bytes**.
+- APK SHA-256: `b8bfccfd7cdce3b2cd4e8a9e0ab70fe0c62c262c80512d901432ef720fc8b2aa` (verified against extracted APK).
+- Dropbox artifacts verified:
+  - `/NOUS/Builds/APK/Build230-Permission-NOUS-1.10.184-run660.zip`
+  - `/NOUS/Builds/Source-Archives/Build230-Permission-source-run660.zip`
+  - `/NOUS/Builds/Diagnostics/Build230-Permission-diagnostics-run660.zip`
+- Debug build only; not release-signed or device-tested. Owner-facing grant storage/UI, Android runtime permission mapping and nested workflow/retry tests remain follow-on work.
+
+---
+
 
 
 ## Current development status — 2026-12-03
