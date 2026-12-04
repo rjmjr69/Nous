@@ -26,7 +26,18 @@
 
 ## CI status
 
-<badge>Pending</badge> Full GitHub Actions run has not yet been confirmed for this branch. Required gates: patch integrity, Build227 validator, Kotlin compilation, full unit tests, APK build, CodeQL, Android Lint and artifact metadata/hash verification.
+<badge color="success">CI verified</badge> GitHub Actions run #613 succeeded on source head `4df3e0f265b6e834e1d3d2be6eb00e1afd19aa6d`.
+
+- Build227 patch integrity and source validator passed.
+- Kotlin/Android compilation and the complete `testDebugUnitTest` task passed.
+- CodeQL completed successfully.
+- Android Lint completed successfully with advisory findings.
+- APK and diagnostics/source artifacts were generated and downloaded for inspection.
+- APK size: 46,094,322 bytes (43.96 MiB).
+- APK SHA-256: `b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb`.
+- Dropbox archival remains pending; the artifacts are available as current-conversation files.
+
+Device acceptance testing remains outstanding.
 
 ## Important limitations
 
