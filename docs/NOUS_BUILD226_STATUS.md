@@ -39,3 +39,13 @@
 - CodeQL and Android Lint complete.
 - APK versionCode/versionName and SHA-256 are verified.
 - Phone acceptance remains separate from CI.
+
+## Research and implementation addendum — 2026-12-03
+
+The persistent project-wide research rule is [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md). New chats must read it before research or implementation. Research findings that motivate future mobile-agent security work are in [NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md](NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md).
+
+Research found a gap beyond endpoint routing: mobile agents can be induced to transfer data across apps even while the OS sandbox works as designed. A future independent Build227 track should prototype a host-owned Action Provenance and Authorization Envelope, including exact-action approval binding, field-level data provenance, destination authorization, one-shot dispatch and post-action verification. This remains a proposed design, not part of Build226 runtime.
+
+Tool test note: Firecrawl paper/developer retrieval and Scite literature/citation calls worked. Firecrawl current balance was 1,026 credits vs 1,000 plan credits (billing period Dec 4, 2026–Jan 4, 2027 UTC). Context7 is listed as enabled/available but installed=false, and its tools are absent from this session; complete plugin installation and OAuth sign-in before treating it as usable.
+
+Build226 remains pending full CI after the implementation patch. Do not treat the run #603 intentional red phase or local patch validation as a successful APK build.
