@@ -1,3 +1,12 @@
+
+## Parallel branch CI snapshot — December 4
+- Build226 run #739: routing patch and validator passed; Android build/tests running.
+- Build233 run #740: Build228 + Build233 patchers/validators passed; Android build/tests running.
+- Build234 run #741: capability integration, UI patcher and validator passed; Android build/tests running.
+- None is yet a full CI pass or device-tested APK.
+
+---
+
 ## MagicPath concept-lab update — December 4
 
 The editable concept board now has four directions in `NOUS Adaptive Interface — Concept Lab`: (A) Quiet Core, (B) Context Appears, (C) Quiet Signal, and (D) Adaptive Presence States.
