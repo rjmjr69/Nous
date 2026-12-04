@@ -333,3 +333,7 @@ Every future chat must read the canonical project-wide research standard: https:
 ## Build229 design opened — December 4, 2026
 
 Branch feature/build229-intent-observation-boundary created from verified Build227. Target 1.10.183 / code 229. Design-only; no source changes or APK claimed. Focus: immutable host-owned task intent, untrusted observation provenance, exact action binding and production no-shell guard. Follow with Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/screen-perception tests, Build233 encrypted export/import and Build234 device-control boundary audit.
+
+
+## Build235 — Capability-Aware Task Planning
+Branch `feature/build235-capability-aware-task-intake`, target 1.10.189 / code235, based on verified Build229. [Run #672](https://github.com/rjmjr69/Nous/actions/runs/47272714550) is in progress. It integrates Build206 capability gap resolution with trusted task planning; host derives readiness and reports specific blockers. Paid-use remains default-deny. The separate Build234 Capability Explorer UI branch is complementary and must be integrated only after independent validation.
