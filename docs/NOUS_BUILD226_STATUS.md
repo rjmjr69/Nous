@@ -64,3 +64,7 @@ All research and implementation must follow [NOUS_RESEARCH_STANDARDS.md](NOUS_RE
 
 ## CI run #739 — in progress
 Source patching and static validation passed. Android compilation/unit tests are running. Run ID `47274907710`. Await final test, CodeQL, Lint and artifact results; no full pass claim yet.
+
+
+## Run #739 build milestone
+Android compilation and unit tests passed in run `47274907710`. CodeQL and Android Lint are still running; artifact metadata/upload and final workflow conclusion are pending. This is not yet a full CI pass.
