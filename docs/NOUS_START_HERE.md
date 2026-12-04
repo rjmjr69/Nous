@@ -111,3 +111,14 @@ Initial run #458 failed at compile due to missing imports in the new Build214 co
 - **Next engineering work continues in parallel:** establish Android Lint/patch validation gates, prepare source-aware CodeQL/dependency scanning, and proceed with the durable Agent Job Center design. No paid services are authorized by the roadmap.
 
 **Build217 integration:** `feature/build217-integrated-from-build216` is the current combined candidate. Run #579 passed Build214–217 patch validation, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact packaging. APK SHA-256 `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
+
+## Build228 active storage feature — December 4, 2026
+
+Build228 is active on feature/build228-encrypted-research-workspace, targeting NOUS 1.10.182 / code 228 from verified Build225. It encrypts Research Workspace records using the existing Android Keystore-backed Tink AEAD and migrates the previous plaintext snapshot atomically. Corrupt/blank ciphertext fails closed, migration failure retains legacy data, and UI save confirmation is conditional on encrypted commit success.
+
+- Status: docs/NOUS_BUILD228_STATUS.md
+- Design and recovery caveats: docs/NOUS_BUILD228_ENCRYPTED_RESEARCH_WORKSPACE_DESIGN.md
+- Changelog: BUILD228_CHANGELOG.md
+- Test report: BUILD228_TEST_REPORT.md
+
+Local patch SHA-256, zero-fuzz application, idempotency and static validator passed. Full Android CI is pending. Device-bound encryption is not portable; encrypted export/import must be added to the backup/restore workstream before release. Read docs/NOUS_RESEARCH_STANDARDS.md before every research or code task.
