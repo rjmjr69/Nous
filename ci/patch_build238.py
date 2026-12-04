@@ -126,14 +126,17 @@ engine_start = source.find("\nobject LocalEngineHolder {")
 if engine_start < 0:
     raise SystemExit("Build238 LocalEngineHolder extraction anchor missing.")
 source = source[:engine_start].rstrip() + "\n"
-interface_anchor = "/**\n * Runs quantized .litertlm models completely offline on-device via Google AI Edge LiteRT-LM,"
+interface_anchor = """/**
+ * Runs quantized .litertlm models completely offline on-device via Google AI Edge LiteRT-LM,
+ * trying the requested hardware accelerator (NPU -> GPU -> CPU) with automatic fallback.
+ */"""
 interface_code = '''interface LocalInferenceSession {
     val activeBackendLabel: String
     fun streamReply(promptText: String, systemPrompt: String): Flow<String>
 }
 
 /**
- * Runs quantized .litertlm models completely offline on-device when the full runtime flavor is installed.
+ * Provides the shared local-model interface; the selected flavor supplies the inference runtime.
  */
 '''
 if interface_anchor not in source:
