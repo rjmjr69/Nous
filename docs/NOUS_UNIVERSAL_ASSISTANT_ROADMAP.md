@@ -1,3 +1,13 @@
+## 2026-12-04 — Build234 owner-facing Capability Explorer
+
+Branch `feature/build234-capability-explorer` targets NOUS 1.10.188 / code 234 from Build229. It carries forward the integrated Build206 capability catalog and adds a read-only owner-only Explorer inside the existing Explore tab. The screen shows registered capability state, risk, cost and prerequisites; it does not install, enable, grant permissions, authorize paid services or execute tools. A research shortcut creates a reviewable chat draft only.
+
+Build234 CI run #670 / ID 47272576757 is in progress. Design and status: `docs/NOUS_BUILD234_CAPABILITY_EXPLORER_DESIGN.md`, `docs/NOUS_BUILD234_STATUS.md`.
+
+Next: complete CI, device-test owner/guest visibility and the draft flow, then continue Add-on Studio's separate proposal admission and isolated execution boundary.
+
+---
+
 ## 2026-12-03 — Build215/216 implementation and security expansion
 
 **Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
