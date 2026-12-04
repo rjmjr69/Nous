@@ -51,3 +51,11 @@ A source review caught that a null `estimatedCostMicros` must not be interpreted
 - `AgentTaskPlanValidator` evaluates capability readiness for every tool step, not only tools already marked unavailable. This closes the case where a handler exists but the tool has UNKNOWN or PAID cost.
 - The registry's `resolveToolCapability` calls the host-owned paid-use authorization callback with the actual owner-session ID, never with a model-selected tool name.
 - Regression tests prove an UNKNOWN-cost tool with a registered handler is still blocked without authorization, and a PAID capability becomes ready only when the host callback confirms the current owner session.
+
+
+## Final owner-session gating revision
+- `resolveToolCapability` now accepts the current host-owned owner-session ID and consults `isPaidUseAuthorized(ownerSessionId)`; it no longer passes the tool name to the authorization callback.
+- `AgentTaskPlanValidator` evaluates capability readiness for every planned tool step, not just handlerless/unavailable tools.
+- Runtime binds the validator to `NousAgentToolRuntime`'s owner-session provider. Models cannot supply the identity.
+- Tests cover unknown-cost denial despite a registered handler and explicit paid-use authorization by the host callback.
+- Latest authoritative run: [#724](https://github.com/rjmjr69/Nous/actions/runs/47274183717); pending at this update.
