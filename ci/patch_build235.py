@@ -135,20 +135,19 @@ registry.write_text(registry_text)
 
 plan_text = plan.read_text()
 if "ownerSessionIdProvider: () -> String" not in plan_text:
-    plan_text = plan_text.replace(
-        "private val maxSteps: Int = 12",
-        "private val maxSteps: Int = 12,\\n    private val ownerSessionIdProvider: () -> String = { \\\"\\\" }",
-        1
-    )
+    anchor = "private val maxSteps: Int = 12"
+    replacement = 'private val maxSteps: Int = 12,\n    private val ownerSessionIdProvider: () -> String = { "" }'
+    if anchor not in plan_text:
+        raise SystemExit("Could not locate Build229 plan validator constructor.")
+    plan_text = plan_text.replace(anchor, replacement, 1)
 old = '''                if (!registry.isExecutable(step.toolName)) errors += "Tool '${step.toolName}' is not currently available with a trusted handler."'''
-new = """                val resolution = registry.resolveToolCapability(spec, ownerSessionIdProvider())\n                if (resolution.kind != CapabilityResolutionKind.READY) {\n                    errors += \"Tool '${step.toolName}' is not ready (${resolution.kind.name.lowercase()}): ${resolution.explanation}\"\n                }"""
-new = """                if (!registry.isExecutable(step.toolName)) {
-                    val resolution = registry.resolveToolCapability(spec)
+new = """                val resolution = registry.resolveToolCapability(spec, ownerSessionIdProvider())
+                if (resolution.kind != CapabilityResolutionKind.READY) {
                     errors += "Tool '${step.toolName}' is not ready (${resolution.kind.name.lowercase()}): ${resolution.explanation}"
                 }"""
 if old in plan_text:
     plan_text = plan_text.replace(old, new, 1)
-elif "registry.resolveToolCapability(spec)" not in plan_text:
+elif "registry.resolveToolCapability(spec, ownerSessionIdProvider())" not in plan_text:
     raise SystemExit("Could not locate Build229 unavailable-tool validation statement.")
 plan.write_text(plan_text)
 
