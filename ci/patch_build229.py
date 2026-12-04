@@ -315,7 +315,7 @@ def replace_once(path: Path, old: str, new: str, label: str):
 
 # Require a host-created intent lock before any model-proposed read-only tool call is dispatched.
 source = executor.read_text()
-source = source.replace(") {\\n    init {", ") {\\n    private val observationLedger = AgentObservationLedger()\\n\\n    init {", 1)
+source = source.replace(") {\n    init {", ") {\n    private val observationLedger = AgentObservationLedger()\n\n    init {", 1)
 old_signature = """        approvalRequester: AgentApprovalRequester,
         resultVerifier: AgentToolResultVerifier,
         onEvent: suspend (AgentExecutionEvent) -> Unit = {}
@@ -388,7 +388,7 @@ if old_record not in source:
 source = source.replace(old_record, new_record, 1)
 source = source.replace(
     "            registry.clearTaskProvenance(plan.taskId)",
-    "            registry.clearTaskProvenance(plan.taskId)\\n            observationLedger.clear(plan.taskId)", 1
+    "            registry.clearTaskProvenance(plan.taskId)\n            observationLedger.clear(plan.taskId)", 1
 )
 executor.write_text(source)
 
