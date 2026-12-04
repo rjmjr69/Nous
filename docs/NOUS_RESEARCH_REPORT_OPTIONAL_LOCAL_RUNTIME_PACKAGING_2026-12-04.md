@@ -1,0 +1,78 @@
+# Research Report — Optional Local Inference Runtime Packaging
+
+**Date:** 2026-12-04  
+**Target:** NOUS Build238  
+**Research question:** Can NOUS retain its full offline model capability while offering a materially smaller APK for users who primarily use cloud providers?
+
+## Executive finding
+
+Yes, an additive two-flavor design is feasible in principle. Build237's APK is 46,127,090 bytes. The arm64 APK contains `liblitertlm_jni.so` at 22,692,856 bytes. The dependency is the LiteRT-LM Android runtime, version 0.19.1. The APK inspection found no local `.litertlm` or `.task` model weights bundled. This means the native runtime itself is a substantial fixed download cost before a user has selected or downloaded a local model.
+
+The safest packaging experiment is not to remove local inference from NOUS. It is to preserve the existing full APK and add a separate Lite APK. The full package retains its existing application ID and offline inference. The Lite package receives a `.lite` application ID suffix, excludes LiteRT-LM, and uses an explicit unavailable-runtime adapter. This avoids silently changing or overwriting an existing installation.
+
+## Direct source and artifact evidence
+
+| Evidence | Observation |
+|---|---|
+| Build237 version | 1.10.191 / 237 |
+| Build237 debug APK | 46,127,090 bytes |
+| APK SHA-256 | `184bd05d185cb1f039d0092ae3c323482c7c5be18359bedaad78a436b623ca56` |
+| Native library | `lib/arm64-v8a/liblitertlm_jni.so` |
+| Native library uncompressed size | 22,692,856 bytes |
+| Declared dependency | `com.google.ai.edge.litertlm:litertlm-android:0.19.1` |
+| Model weights | No `.litertlm` or `.task` model asset found in the APK |
+
+The 22.7 MB figure is the library's uncompressed size inside the APK, not a guaranteed 22.7 MB reduction in download size. The actual savings must be measured from the two built APKs. Build238 CI enforces a 15 MB minimum reduction and checks that the Lite APK contains no `liblitertlm_jni.so`.
+
+## Architecture options considered
+
+### 1. Keep one full APK
+
+Advantages: simplest installation, all features always available.  
+Disadvantages: every user downloads the local inference runtime, even if they never use local models.
+
+### 2. Remove LiteRT-LM entirely
+
+Rejected. It would remove offline local inference for everyone and conflict with NOUS's free/local-first direction.
+
+### 3. Separate Full and Lite flavors — selected for experiment
+
+- Full keeps the current package ID and all local inference behavior.
+- Lite uses a separate package ID suffix and omits the native inference runtime.
+- Common provider and model-management contracts remain in the main source set.
+- Flavor-specific `LocalEngineHolder` implementations isolate LiteRT-LM imports to the full flavor.
+- Lite returns a clear `MODEL_OR_SERVICE_UNAVAILABLE` failure when local inference is selected, allowing existing routing/fallback logic to behave normally. It must not silently select a paid route.
+
+This is additive and reversible. Build238 is an isolated branch; no mainline or existing release branch is changed.
+
+## Design safeguards
+
+1. **No compile-time leakage:** common sources and the Lite flavor must not import LiteRT-LM classes.
+2. **Dependency scoping:** LiteRT-LM belongs only to `fullImplementation`.
+3. **Explicit package identity:** Lite uses `com.aetherai.app.lite`; it cannot overwrite Full or share its private app data.
+4. **Fail-closed provider behavior:** Lite local inference is unavailable by design, not represented as a successful provider.
+5. **No paid fallback escalation:** inherited Build237 Free Only and explicit paid authorization remain unchanged.
+6. **Measured acceptance:** CI checks both APKs, absence of the native library in Lite, and at least 15 MB of savings.
+7. **Full regression:** Full must still compile, test, package and retain the original offline inference implementation.
+
+## Research and platform references
+
+- Android Gradle Plugin product flavors and build variants: https://developer.android.com/build/build-variants
+- Android application ID and package identity guidance: https://developer.android.com/build/configure-app-module
+- Google AI Edge LiteRT-LM Android documentation: https://ai.google.dev/edge/litert-lm
+- Android app-specific storage and backup boundaries: https://developer.android.com/training/data-storage/app-specific
+- Android Keystore guidance for app-owned secrets: https://developer.android.com/privacy-and-security/keystore
+
+The platform documentation supports flavor-specific dependencies and separate application identities. It does not guarantee that a particular app's source code can be split without refactoring; the flavor-specific engine boundary and dual-variant tests are therefore necessary evidence.
+
+## Limitations and risks
+
+- A Lite installation has a separate data directory. Provider credentials, conversations, workspace, and owner state are not shared with Full. Any migration between them would need a separately designed, explicit, authenticated export/import workflow.
+- Users who need offline inference must install Full and separately download a compatible model.
+- Lite may still expose local-model management UI. The runtime status and provider error must make the limitation obvious; device review will determine whether further UI gating is needed.
+- The debug APK's size is not the final release download size. Release shrinking, signing, and distribution splits can change the result.
+- A physical device test is required to confirm side-by-side installation, package identity, full offline inference, Lite provider fallback, and data separation.
+
+## Current implementation status
+
+Build238's source patcher and architecture validator passed in run #769. The Android Gradle configuration, both flavor builds/tests, native-library exclusion and measured APK-size gate were still pending at the time of this report. Do not treat the packaging change as complete until those gates pass.
