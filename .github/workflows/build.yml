@@ -736,6 +736,12 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
+      - name: Cache Robolectric android-all runtime artifacts
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-android-all-${{ runner.os }}-android15-instrumented-v1
+
       - name: Remove previously cached debug signing key
         env:
           GH_TOKEN: ${{ github.token }}
