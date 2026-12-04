@@ -1,0 +1,553 @@
+#!/usr/bin/env python3
+"""Apply Build233 portable encrypted Research Workspace backup support to verified Build228 source."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1]).resolve()
+gradle = root / "app/build.gradle.kts"
+vault = root / "app/src/main/java/com/aetherai/app/SecureKeyVault.kt"
+agent = root / "app/src/main/java/com/aetherai/app/agent"
+tests = root / "app/src/test/java/com/aetherai/app/agent"
+
+for path in (gradle, vault, agent / "ResearchWorkspace.kt"):
+    if not path.is_file():
+        raise SystemExit(f"Required Build228 source is missing: {path}")
+
+version = gradle.read_text()
+if "versionCode = 233" in version and 'versionName = "1.10.187"' in version:
+    if (agent / "ResearchWorkspacePortableBackup.kt").is_file():
+        print("Build233 portable workspace backup is already applied.")
+        raise SystemExit(0)
+if "versionCode = 228" not in version or 'versionName = "1.10.182"' not in version:
+    raise SystemExit("Expected verified Build228 source (1.10.182 / 228); refusing unknown baseline.")
+
+# A portable package is plaintext only in memory inside the already passphrase-encrypted
+# system-backup envelope. It contains research records, never provider credentials or keys.
+portable = r'''package com.aetherai.app.agent
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Versioned portable representation of the Research Workspace.
+ * The returned JSON is intended to exist only inside the outer passphrase-encrypted backup.
+ * It must never be written as a standalone plaintext file.
+ */
+object ResearchWorkspacePortableBackup {
+    const val FORMAT = "nous_research_workspace_portable_v1"
+    const val MAX_PLAINTEXT_BYTES = 1_500_000
+
+    fun encode(snapshot: ResearchWorkspaceSnapshot): String {
+        val safe = ResearchWorkspacePolicy.normalize(snapshot)
+        val root = JSONObject().apply {
+            put("format", FORMAT)
+            put("schemaVersion", 1)
+            put("exportedAt", System.currentTimeMillis())
+            put("snapshot", JSONObject().apply {
+                put("schemaVersion", 2)
+                put("projects", JSONArray().apply {
+                    safe.projects.forEach { p -> put(JSONObject()
+                        .put("id", p.id).put("title", p.title).put("description", p.description)
+                        .put("status", p.status.name).put("createdAt", p.createdAtMillis)
+                        .put("updatedAt", p.updatedAtMillis)) }
+                })
+                put("tasks", JSONArray().apply {
+                    safe.tasks.forEach { t -> put(JSONObject()
+                        .put("id", t.id).put("projectId", t.projectId).put("title", t.title)
+                        .put("objective", t.objective).put("criteria", JSONArray(t.acceptanceCriteria))
+                        .put("status", t.status.name).put("createdAt", t.createdAtMillis)
+                        .put("updatedAt", t.updatedAtMillis)) }
+                })
+                put("evidence", JSONArray().apply {
+                    safe.evidence.forEach { e -> put(JSONObject()
+                        .put("id", e.id).put("projectId", e.projectId).put("title", e.title)
+                        .put("url", e.url).put("kind", e.kind.name).put("notes", e.notes)
+                        .put("status", e.status.name).put("capturedAt", e.capturedAtMillis)
+                        .put("retrievedAt", e.retrievedAtMillis ?: JSONObject.NULL)
+                        .put("retrievedUrl", e.retrievedUrl).put("retrievedTitle", e.retrievedTitle)
+                        .put("retrievedExcerpt", e.retrievedExcerpt).put("contentSha256", e.contentSha256)
+                        .put("retrievalState", e.retrievalState.name)) }
+                })
+            })
+        }
+        val encoded = root.toString()
+        require(encoded.toByteArray(Charsets.UTF_8).size <= MAX_PLAINTEXT_BYTES) {
+            "Research workspace is too large for portable backup."
+        }
+        return encoded
+    }
+
+    fun decode(raw: String): ResearchWorkspaceSnapshot {
+        require(raw.isNotBlank()) { "Portable research workspace data is missing." }
+        require(raw.toByteArray(Charsets.UTF_8).size <= MAX_PLAINTEXT_BYTES) {
+            "Portable research workspace data exceeds the size limit."
+        }
+        val root = JSONObject(raw)
+        require(root.optString("format") == FORMAT && root.optInt("schemaVersion") == 1) {
+            "Unsupported portable research workspace format."
+        }
+        val data = root.optJSONObject("snapshot")
+            ?: throw IllegalArgumentException("Portable research workspace snapshot is missing.")
+        require(data.optInt("schemaVersion") == 2) { "Unsupported research workspace schema version." }
+
+        fun <T : Enum<T>> enumValue(type: Class<T>, rawValue: String, fallback: T): T =
+            runCatching { java.lang.Enum.valueOf(type, rawValue) }.getOrDefault(fallback)
+
+        val projectsJson = data.optJSONArray("projects") ?: JSONArray()
+        val tasksJson = data.optJSONArray("tasks") ?: JSONArray()
+        val evidenceJson = data.optJSONArray("evidence") ?: JSONArray()
+        require(projectsJson.length() <= ResearchWorkspacePolicy.MAX_PROJECTS &&
+            tasksJson.length() <= ResearchWorkspacePolicy.MAX_TASKS &&
+            evidenceJson.length() <= ResearchWorkspacePolicy.MAX_EVIDENCE) {
+            "Portable research workspace contains too many records."
+        }
+        val projects = (0 until projectsJson.length()).mapNotNull { i ->
+            val o = projectsJson.optJSONObject(i) ?: return@mapNotNull null
+            ResearchProject(
+                id = o.optString("id"), title = o.optString("title"),
+                description = o.optString("description"),
+                status = enumValue(ResearchProjectStatus::class.java, o.optString("status"), ResearchProjectStatus.ACTIVE),
+                createdAtMillis = o.optLong("createdAt"), updatedAtMillis = o.optLong("updatedAt")
+            )
+        }
+        val tasks = (0 until tasksJson.length()).mapNotNull { i ->
+            val o = tasksJson.optJSONObject(i) ?: return@mapNotNull null
+            val criteria = o.optJSONArray("criteria") ?: JSONArray()
+            require(criteria.length() <= 12) { "Portable research task has too many acceptance criteria." }
+            ResearchTask(
+                id = o.optString("id"), projectId = o.optString("projectId"), title = o.optString("title"),
+                objective = o.optString("objective"),
+                acceptanceCriteria = (0 until criteria.length()).map { n -> criteria.optString(n) },
+                status = enumValue(ResearchTaskStatus::class.java, o.optString("status"), ResearchTaskStatus.BACKLOG),
+                createdAtMillis = o.optLong("createdAt"), updatedAtMillis = o.optLong("updatedAt")
+            )
+        }
+        val evidence = (0 until evidenceJson.length()).mapNotNull { i ->
+            val o = evidenceJson.optJSONObject(i) ?: return@mapNotNull null
+            ResearchEvidence(
+                id = o.optString("id"), projectId = o.optString("projectId"), title = o.optString("title"),
+                url = o.optString("url"),
+                kind = enumValue(ResearchEvidenceKind::class.java, o.optString("kind"), ResearchEvidenceKind.OTHER),
+                notes = o.optString("notes"),
+                status = enumValue(ResearchEvidenceStatus::class.java, o.optString("status"), ResearchEvidenceStatus.UNREVIEWED),
+                capturedAtMillis = o.optLong("capturedAt"),
+                retrievedAtMillis = if (o.isNull("retrievedAt")) null else o.optLong("retrievedAt").takeIf { it > 0L },
+                retrievedUrl = o.optString("retrievedUrl"), retrievedTitle = o.optString("retrievedTitle"),
+                retrievedExcerpt = o.optString("retrievedExcerpt"), contentSha256 = o.optString("contentSha256"),
+                retrievalState = enumValue(ResearchRetrievalState::class.java, o.optString("retrievalState"), ResearchRetrievalState.NOT_FETCHED)
+            )
+        }
+        return ResearchWorkspacePolicy.normalize(ResearchWorkspaceSnapshot(projects, tasks, evidence, schemaVersion = 2))
+    }
+}
+'''
+(agent / "ResearchWorkspacePortableBackup.kt").parent.mkdir(parents=True, exist_ok=True)
+(agent / "ResearchWorkspacePortableBackup.kt").write_text(portable)
+
+test = r'''package com.aetherai.app.agent
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class ResearchWorkspacePortableBackupTest {
+    private fun sample() = ResearchWorkspaceSnapshot(
+        projects = listOf(ResearchProject("p1", "NOUS research", "Project notes", createdAtMillis = 10L)),
+        tasks = listOf(ResearchTask("t1", "p1", "Review sources", "Compare primary sources",
+            listOf("Read original paper"), ResearchTaskStatus.IN_PROGRESS, 11L)),
+        evidence = listOf(ResearchEvidence("e1", "p1", "Android docs",
+            "https://developer.android.com/develop/ui/compose/accessibility",
+            ResearchEvidenceKind.OFFICIAL_DOCUMENTATION, "Useful accessibility notes",
+            ResearchEvidenceStatus.REVIEWED, 12L))
+    )
+
+    @Test fun portablePackageRoundTripsAllWorkspaceRecordTypes() {
+        val decoded = ResearchWorkspacePortableBackup.decode(ResearchWorkspacePortableBackup.encode(sample()))
+        assertEquals(sample(), decoded)
+    }
+
+    @Test fun portablePackageRejectsUnknownFormatAndSchema() {
+        val wrongFormat = """{"format":"other","schemaVersion":1,"snapshot":{"schemaVersion":2}}"""
+        val wrongSchema = """{"format":"nous_research_workspace_portable_v1","schemaVersion":9,"snapshot":{"schemaVersion":2}}"""
+        assertThrows(IllegalArgumentException::class.java) { ResearchWorkspacePortableBackup.decode(wrongFormat) }
+        assertThrows(IllegalArgumentException::class.java) { ResearchWorkspacePortableBackup.decode(wrongSchema) }
+    }
+
+    @Test fun portablePackageRejectsOversizedAndMalformedInput() {
+        assertThrows(IllegalArgumentException::class.java) { ResearchWorkspacePortableBackup.decode("x".repeat(1_500_001)) }
+        assertThrows(Exception::class.java) { ResearchWorkspacePortableBackup.decode("{not-json") }
+    }
+
+    @Test fun decodeNormalizesOrphanedTasksAndInvalidEvidenceUrls() {
+        val source = sample()
+        val encoded = ResearchWorkspacePortableBackup.encode(source)
+        val root = org.json.JSONObject(encoded)
+        val snapshot = root.getJSONObject("snapshot")
+        snapshot.getJSONArray("tasks").put(org.json.JSONObject()
+            .put("id", "orphan").put("projectId", "missing").put("title", "Orphan"))
+        snapshot.getJSONArray("evidence").put(org.json.JSONObject()
+            .put("id", "bad-url").put("projectId", "p1").put("title", "Bad")
+            .put("url", "file:///private/key").put("capturedAt", 20L))
+        val decoded = ResearchWorkspacePortableBackup.decode(root.toString())
+        assertEquals(1, decoded.tasks.size)
+        assertEquals(1, decoded.evidence.size)
+    }
+}
+'''
+(tests / "ResearchWorkspacePortableBackupTest.kt").parent.mkdir(parents=True, exist_ok=True)
+(tests / "ResearchWorkspacePortableBackupTest.kt").write_text(test)
+
+source = vault.read_text()
+# Do not copy the device-bound ciphertext into a portable backup. Export a normalized
+# snapshot in memory; the caller wraps this JSON in the existing user-passphrase envelope.
+old_list = '''listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
+                "nous_assistant_persona", "nous_persistent_memory", "nous_research_workspace").forEach'''
+new_list = '''listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
+                "nous_assistant_persona", "nous_persistent_memory").forEach'''
+if old_list not in source:
+    raise SystemExit("Could not locate preference-file backup allowlist.")
+source = source.replace(old_list, new_list, 1)
+anchor = '''    }.toString()
+
+    fun restoreWorkspaceData('''
+insert = '''        put("portableResearchWorkspace",
+            com.aetherai.app.agent.ResearchWorkspacePortableBackup.encode(
+                com.aetherai.app.agent.ResearchWorkspaceStore.create(context).load()
+            ))
+    }.toString()
+
+    fun restoreWorkspaceData('''
+if anchor not in source:
+    raise SystemExit("Could not locate workspace serializer end anchor.")
+source = source.replace(anchor, insert, 1)
+
+# Preflight the portable payload before mutating restore targets.
+anchor = '''        val workspace = JSONObject(rawJson)
+        var rulesCount = 0'''
+insert = '''        val workspace = JSONObject(rawJson)
+        val portableResearchWorkspace = workspace.optString("portableResearchWorkspace")
+        val portableResearchSnapshot = if (portableResearchWorkspace.isNotBlank()) {
+            com.aetherai.app.agent.ResearchWorkspacePortableBackup.decode(portableResearchWorkspace)
+        } else null
+        var rulesCount = 0'''
+if anchor not in source:
+    raise SystemExit("Could not locate restore preflight anchor.")
+source = source.replace(anchor, insert, 1)
+
+# New portable backups restore into a fresh device-local Keystore encryption context.
+# Old backups without this field keep the legacy same-device ciphertext restore path.
+anchor = '''                if (!allowed) return@forEach
+                val values = prefFiles.optJSONObject(fileName) ?: return@forEach'''
+insert = '''                if (!allowed) return@forEach
+                if (fileName == "nous_research_workspace" && portableResearchSnapshot != null) return@forEach
+                val values = prefFiles.optJSONObject(fileName) ?: return@forEach'''
+if anchor not in source:
+    raise SystemExit("Could not locate preference-file restore guard.")
+source = source.replace(anchor, insert, 1)
+
+anchor = '''        if (restoreConnectorTokens) {
+            val connectorTokens = workspace.optJSONObject("connectorTokens")'''
+insert = '''        if (restoreAssistantData && portableResearchSnapshot != null) {
+            // ResearchWorkspaceStore.save encrypts with this installation's Keystore key and
+            // commits atomically; the source device's ciphertext is never imported.
+            com.aetherai.app.agent.ResearchWorkspaceStore.create(context).save(portableResearchSnapshot)
+        }
+        if (restoreConnectorTokens) {
+            val connectorTokens = workspace.optJSONObject("connectorTokens")'''
+if anchor not in source:
+    raise SystemExit("Could not locate connector restore anchor.")
+source = source.replace(anchor, insert, 1)
+
+# Keep backup metadata explicit without changing the outer v3 envelope parser.
+source = source.replace(
+    'listOf("provider_api_keys", "linked_account_tokens", "provider_and_routing_settings", "appearance_and_assistant_preferences", "conversation_history_and_saved_previews", "trigger_rules", "pending_trigger_actions", "custom_skills_and_connectors", "connector_credentials", "assistant_persona", "persistent_memory", "safety_configuration")',
+    'listOf("provider_api_keys", "linked_account_tokens", "provider_and_routing_settings", "appearance_and_assistant_preferences", "conversation_history_and_saved_previews", "trigger_rules", "pending_trigger_actions", "custom_skills_and_connectors", "connector_credentials", "assistant_persona", "persistent_memory", "safety_configuration", "research_workspace_portable")',
+    1
+)
+source = source.replace(
+    'Chat history includes retained text and saved previews; original full-resolution attachments are not retained by the current chat store.',
+    'Research Workspace records are serialized in memory and re-encrypted with the destination device Keystore key on restore. Chat history includes retained text and saved previews; original full-resolution attachments are not retained by the current chat store.',
+    1
+)
+vault.write_text(source)
+
+
+# Add fail-closed, read-back-verified store methods. Device-bound ciphertext is never exported.
+store_file = agent / "ResearchWorkspace.kt"
+store_text = store_file.read_text()
+if "fun exportForBackup()" not in store_text:
+    store_methods = '''
+    /**
+     * Portable JSON exists only in memory inside the outer passphrase-encrypted system backup.
+     * Refuse export if the local workspace is corrupt or migration/save state is unresolved.
+     */
+    @Synchronized
+    fun exportForBackup(): String {
+        val loaded = loadResult()
+        require(loaded.status !in setOf(
+            ResearchWorkspaceLoadStatus.CORRUPT_ENCRYPTED,
+            ResearchWorkspaceLoadStatus.CORRUPT_LEGACY,
+            ResearchWorkspaceLoadStatus.MIGRATION_FAILED,
+            ResearchWorkspaceLoadStatus.SAVE_FAILED
+        )) { "Research Workspace cannot be backed up because its local data is unreadable or migration failed." }
+        return ResearchWorkspacePortableBackup.encode(ResearchWorkspacePolicy.normalize(loaded.snapshot))
+    }
+
+    /** Restore portable JSON by encrypting it with this device's Keystore key and verifying read-back. */
+    @Synchronized
+    fun restoreFromBackup(rawJson: String): Boolean {
+        if (rawJson.isBlank() || rawJson.toByteArray(Charsets.UTF_8).size > ResearchWorkspacePortableBackup.MAX_PLAINTEXT_BYTES) return false
+        val existing = loadResult()
+        if (existing.status in setOf(
+            ResearchWorkspaceLoadStatus.CORRUPT_ENCRYPTED,
+            ResearchWorkspaceLoadStatus.CORRUPT_LEGACY,
+            ResearchWorkspaceLoadStatus.MIGRATION_FAILED,
+            ResearchWorkspaceLoadStatus.SAVE_FAILED
+        )) return false
+        val imported = runCatching { ResearchWorkspacePortableBackup.decode(rawJson) }.getOrNull() ?: return false
+        val normalized = ResearchWorkspacePolicy.normalize(imported)
+        val expected = ResearchWorkspacePortableBackup.encode(normalized)
+        if (!save(normalized)) return false
+        val verified = loadResult()
+        if (verified.status != ResearchWorkspaceLoadStatus.ENCRYPTED) return false
+        return ResearchWorkspacePortableBackup.encode(ResearchWorkspacePolicy.normalize(verified.snapshot)) == expected
+    }
+
+'''
+    anchor = "    @Synchronized\n    fun save(snapshot: ResearchWorkspaceSnapshot): Boolean {"
+    if anchor not in store_text:
+        raise SystemExit("Could not locate ResearchWorkspaceStore save method.")
+    store_text = store_text.replace(anchor, store_methods + anchor, 1)
+# A failed legacy migration must not be overwritten by an ordinary save.
+old_guard = "if (lastLoadStatus in setOf(ResearchWorkspaceLoadStatus.CORRUPT_ENCRYPTED, ResearchWorkspaceLoadStatus.CORRUPT_LEGACY)) {"
+new_guard = "if (lastLoadStatus in setOf(ResearchWorkspaceLoadStatus.CORRUPT_ENCRYPTED, ResearchWorkspaceLoadStatus.CORRUPT_LEGACY, ResearchWorkspaceLoadStatus.MIGRATION_FAILED)) {"
+if old_guard in store_text:
+    store_text = store_text.replace(old_guard, new_guard, 1)
+elif new_guard not in store_text:
+    raise SystemExit("Could not harden ResearchWorkspaceStore save guard after migration failure.")
+store_file.write_text(store_text)
+
+# Use the guarded export/restore methods in the outer encrypted backup envelope.
+vault_text = vault.read_text()
+old_export = '''put("portableResearchWorkspace",
+            com.aetherai.app.agent.ResearchWorkspacePortableBackup.encode(
+                com.aetherai.app.agent.ResearchWorkspaceStore.create(context).load()
+            ))'''
+new_export = '''put("portableResearchWorkspace",
+            com.aetherai.app.agent.ResearchWorkspaceStore.create(context).exportForBackup())'''
+if old_export in vault_text:
+    vault_text = vault_text.replace(old_export, new_export, 1)
+elif new_export not in vault_text:
+    raise SystemExit("Could not replace unguarded portable workspace export.")
+
+old_restore = '''        val portableResearchWorkspace = workspace.optString("portableResearchWorkspace")
+        val portableResearchSnapshot = if (portableResearchWorkspace.isNotBlank()) {
+            com.aetherai.app.agent.ResearchWorkspacePortableBackup.decode(portableResearchWorkspace)
+        } else null
+        var rulesCount = 0'''
+new_restore = '''        val portableResearchWorkspace = workspace.optString("portableResearchWorkspace")
+        val portableResearchWorkspacePresent = portableResearchWorkspace.isNotBlank()
+        // Restore first and fail before changing other backup categories if the workspace
+        // cannot be safely re-encrypted and verified on this device.
+        if (restoreAssistantData && portableResearchWorkspacePresent) {
+            check(com.aetherai.app.agent.ResearchWorkspaceStore.create(context).restoreFromBackup(portableResearchWorkspace)) {
+                "Research Workspace restore failed verification. Existing local workspace data was preserved."
+            }
+        }
+        var rulesCount = 0'''
+if old_restore in vault_text:
+    vault_text = vault_text.replace(old_restore, new_restore, 1)
+elif new_restore not in vault_text:
+    raise SystemExit("Could not locate portable workspace restore preflight block.")
+
+vault_text = vault_text.replace(
+    'if (fileName == "nous_research_workspace" && portableResearchSnapshot != null) return@forEach',
+    'if (fileName == "nous_research_workspace" && portableResearchWorkspacePresent) return@forEach',
+    1
+)
+late_restore = '''        if (restoreAssistantData && portableResearchSnapshot != null) {
+            // ResearchWorkspaceStore.save encrypts with this installation's Keystore key and
+            // commits atomically; the source device's ciphertext is never imported.
+            com.aetherai.app.agent.ResearchWorkspaceStore.create(context).save(portableResearchSnapshot)
+        }
+'''
+if late_restore in vault_text:
+    vault_text = vault_text.replace(late_restore, "", 1)
+elif "portableResearchSnapshot" in vault_text:
+    raise SystemExit("Unexpected unverified portable snapshot restore remains.")
+vault.write_text(vault_text)
+
+# Extend the existing test file using its in-file test cipher and SharedPreferences fake.
+store_tests = tests / "ResearchWorkspaceStoreTest.kt"
+test_text = store_tests.read_text()
+test_marker = "\n}\n\nprivate class TestResearchWorkspaceCipher"
+new_tests = '''
+    @Test fun portableBackupRestoresAndReencryptsWithDestinationCipher() {
+        val sourcePrefs = MemorySharedPreferences()
+        val source = ResearchWorkspaceStore(sourcePrefs, TestResearchWorkspaceCipher())
+        val snapshot = ResearchWorkspaceSnapshot(
+            projects = listOf(ResearchProject("p1", "Portable research", createdAtMillis = 1L)),
+            tasks = listOf(ResearchTask("t1", "p1", "Verify destination restore", createdAtMillis = 2L)),
+            evidence = listOf(ResearchEvidence("e1", "p1", "Android docs",
+                "https://developer.android.com/privacy-and-security/keystore", capturedAtMillis = 3L))
+        )
+        assertTrue(source.save(snapshot))
+        val portable = source.exportForBackup()
+        assertFalse(portable.contains("test.v1:"))
+        assertFalse(portable.contains("research_workspace_snapshot_encrypted_v2"))
+
+        val destinationPrefs = MemorySharedPreferences()
+        val destination = ResearchWorkspaceStore(
+            destinationPrefs,
+            TestResearchWorkspaceCipher(prefix = "destination.v1:")
+        )
+        assertTrue(destination.restoreFromBackup(portable))
+        assertTrue(destinationPrefs.getString("research_workspace_snapshot_encrypted_v2", null)!!.startsWith("destination.v1:"))
+        assertEquals(snapshot.projects, destination.load().projects)
+        assertEquals(snapshot.tasks, destination.load().tasks)
+        assertEquals(snapshot.evidence, destination.load().evidence)
+    }
+
+    @Test fun exportFailsClosedWhenLocalEncryptedWorkspaceIsUnreadable() {
+        val preferences = MemorySharedPreferences()
+        preferences.edit().putString("research_workspace_snapshot_encrypted_v2", "corrupt-ciphertext").commit()
+        val store = ResearchWorkspaceStore(preferences, TestResearchWorkspaceCipher())
+        assertTrue(runCatching { store.exportForBackup() }.isFailure)
+        assertEquals("corrupt-ciphertext", preferences.getString("research_workspace_snapshot_encrypted_v2", null))
+    }
+
+    @Test fun restoreDoesNotOverwriteCorruptDestinationWorkspace() {
+        val preferences = MemorySharedPreferences()
+        preferences.edit().putString("research_workspace_snapshot_encrypted_v2", "preserve-corrupt-ciphertext").commit()
+        val store = ResearchWorkspaceStore(preferences, TestResearchWorkspaceCipher())
+        val portable = ResearchWorkspacePortableBackup.encode(
+            ResearchWorkspaceSnapshot(projects = listOf(ResearchProject("p1", "Imported", createdAtMillis = 1L)))
+        )
+        assertFalse(store.restoreFromBackup(portable))
+        assertEquals("preserve-corrupt-ciphertext", preferences.getString("research_workspace_snapshot_encrypted_v2", null))
+    }
+
+    @Test fun migrationFailureBlocksExportRestoreAndSaveWithoutDeletingLegacyData() {
+        val preferences = MemorySharedPreferences()
+        val legacy = """{"projects":[],"tasks":[],"evidence":[]}"""
+        preferences.edit().putString("research_workspace_snapshot_v1", legacy).commit()
+        val store = ResearchWorkspaceStore(preferences, TestResearchWorkspaceCipher(failEncrypt = true))
+        assertEquals(ResearchWorkspaceLoadStatus.MIGRATION_FAILED, store.loadResult().status)
+        val portable = ResearchWorkspacePortableBackup.encode(ResearchWorkspaceSnapshot())
+        assertTrue(runCatching { store.exportForBackup() }.isFailure)
+        assertFalse(store.restoreFromBackup(portable))
+        assertFalse(store.save(ResearchWorkspaceSnapshot(projects = listOf(ResearchProject("p2", "Do not overwrite", createdAtMillis = 2L)))))
+        assertEquals(legacy, preferences.getString("research_workspace_snapshot_v1", null))
+        assertFalse(preferences.contains("research_workspace_snapshot_encrypted_v2"))
+    }
+
+    @Test fun restoreReturnsFailureWhenDestinationEncryptionFails() {
+        val source = ResearchWorkspaceStore(MemorySharedPreferences(), TestResearchWorkspaceCipher())
+        val portable = ResearchWorkspacePortableBackup.encode(
+            ResearchWorkspaceSnapshot(projects = listOf(ResearchProject("p1", "Imported", createdAtMillis = 1L)))
+        )
+        val destinationPrefs = MemorySharedPreferences()
+        val destination = ResearchWorkspaceStore(destinationPrefs, TestResearchWorkspaceCipher(failEncrypt = true))
+        assertFalse(destination.restoreFromBackup(portable))
+        assertFalse(destinationPrefs.contains("research_workspace_snapshot_encrypted_v2"))
+    }
+
+    @Test fun restoreRejectsMalformedAndOversizedPortableData() {
+        val store = ResearchWorkspaceStore(MemorySharedPreferences(), TestResearchWorkspaceCipher())
+        assertFalse(store.restoreFromBackup("{not-json"))
+        assertFalse(store.restoreFromBackup("x".repeat(ResearchWorkspacePortableBackup.MAX_PLAINTEXT_BYTES + 1)))
+    }
+'''
+if test_marker in test_text:
+    test_text = test_text.replace(test_marker, "\n" + new_tests + test_marker, 1)
+elif "portableBackupRestoresAndReencryptsWithDestinationCipher" not in test_text:
+    raise SystemExit("Could not locate ResearchWorkspaceStoreTest insertion point.")
+# Allow test cipher to model a different destination device key prefix.
+old_cipher = '''private class TestResearchWorkspaceCipher(private val failEncrypt: Boolean = false) : AgentTaskCheckpointCipher {
+    override fun encrypt(plaintext: String): String {
+        check(!failEncrypt) { "test encryption failure" }
+        return "test.v1:" + Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+    }
+    override fun decrypt(ciphertext: String): String {
+        require(ciphertext.startsWith("test.v1:"))
+        return String(Base64.getDecoder().decode(ciphertext.removePrefix("test.v1:")), Charsets.UTF_8)
+    }
+}'''
+new_cipher = '''private class TestResearchWorkspaceCipher(
+    private val failEncrypt: Boolean = false,
+    private val prefix: String = "test.v1:"
+) : AgentTaskCheckpointCipher {
+    override fun encrypt(plaintext: String): String {
+        check(!failEncrypt) { "test encryption failure" }
+        return prefix + Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+    }
+    override fun decrypt(ciphertext: String): String {
+        require(ciphertext.startsWith(prefix))
+        return String(Base64.getDecoder().decode(ciphertext.removePrefix(prefix)), Charsets.UTF_8)
+    }
+}'''
+if old_cipher in test_text:
+    test_text = test_text.replace(old_cipher, new_cipher, 1)
+elif 'private val prefix: String = "test.v1:"' not in test_text:
+    raise SystemExit("Could not add destination-key prefix to workspace test cipher.")
+store_tests.write_text(test_text)
+
+# Make the encrypted backup verification and restore UI account for Research Workspace records.
+activity_text = (main / "MainActivity.kt").read_text()
+old_verify = '''check(workspaceCheck.has("triggerRules") && workspaceCheck.has("pendingTriggerActions") &&
+                    workspaceCheck.has("preferenceFiles") && workspaceCheck.has("connectorTokens")) {
+                    "Backup verification failed: assistant workspace data is incomplete."
+                }'''
+new_verify = '''check(workspaceCheck.has("triggerRules") && workspaceCheck.has("pendingTriggerActions") &&
+                    workspaceCheck.has("preferenceFiles") && workspaceCheck.has("connectorTokens") &&
+                    workspaceCheck.has("portableResearchWorkspace")) {
+                    "Backup verification failed: assistant or Research Workspace data is incomplete."
+                }
+                val researchCheck = JSONObject(workspaceCheck.getString("portableResearchWorkspace"))
+                    .optJSONObject("snapshot")
+                check(researchCheck != null && researchCheck.has("projects") &&
+                    researchCheck.has("tasks") && researchCheck.has("evidence")) {
+                    "Backup verification failed: Research Workspace snapshot is incomplete."
+                }'''
+if old_verify in activity_text:
+    activity_text = activity_text.replace(old_verify, new_verify, 1)
+elif 'workspaceCheck.has("portableResearchWorkspace")' not in activity_text:
+    raise SystemExit("Could not update MainActivity backup verification for Research Workspace.")
+
+activity_text = activity_text.replace(
+    'Text("Assistant memory, persona, skills and safety settings", color = Muted, fontSize = 12.sp)',
+    'Text("Assistant memory, persona, skills, Research Workspace and safety settings", color = Muted, fontSize = 12.sp)',
+    1
+)
+old_count = '''                                    val connectorTokenCount = workspacePayload.optJSONObject("connectorTokens")?.length() ?: 0
+                                    val totalImported = (if (restoreCredentialsSelected) cleanRestoredKeys.size + restoredLinked.size + connectorTokenCount else 0) +
+                                        (if (restoreSettingsSelected) restored.settings.size else 0) + restoredChats + restoredRules + restoredPending + preferenceValueCount'''
+new_count = '''                                    val connectorTokenCount = workspacePayload.optJSONObject("connectorTokens")?.length() ?: 0
+                                    val researchWorkspaceCount = if (restoreAssistantDataSelected) {
+                                        workspacePayload.optString("portableResearchWorkspace").takeIf { it.isNotBlank() }?.let { raw ->
+                                            val snapshot = JSONObject(raw).optJSONObject("snapshot")
+                                            (snapshot?.optJSONArray("projects")?.length() ?: 0) +
+                                                (snapshot?.optJSONArray("tasks")?.length() ?: 0) +
+                                                (snapshot?.optJSONArray("evidence")?.length() ?: 0)
+                                        } ?: 0
+                                    } else 0
+                                    val totalImported = (if (restoreCredentialsSelected) cleanRestoredKeys.size + restoredLinked.size + connectorTokenCount else 0) +
+                                        (if (restoreSettingsSelected) restored.settings.size else 0) + restoredChats + restoredRules + restoredPending + preferenceValueCount + researchWorkspaceCount'''
+if old_count in activity_text:
+    activity_text = activity_text.replace(old_count, new_count, 1)
+elif "val researchWorkspaceCount = if (restoreAssistantDataSelected)" not in activity_text:
+    raise SystemExit("Could not add Research Workspace restore count to MainActivity.")
+
+old_message = 'workspace preference values: $preferenceValueCount.$chatDetail Excluded: $excluded.'
+new_message = 'workspace preference values: $preferenceValueCount; Research Workspace records: $researchWorkspaceCount.$chatDetail Excluded: $excluded.'
+if old_message in activity_text:
+    activity_text = activity_text.replace(old_message, new_message, 1)
+elif "Research Workspace records: $researchWorkspaceCount" not in activity_text:
+    raise SystemExit("Could not update MainActivity restore summary.")
+(main / "MainActivity.kt").write_text(activity_text)
+
+# Version bump only after all source transformations have succeeded.
+version_new = version.replace('versionCode = 228', 'versionCode = 233', 1).replace('versionName = "1.10.182"', 'versionName = "1.10.187"', 1)
+if version_new == version:
+    raise SystemExit("Could not update Build228 version to Build233.")
+gradle.write_text(version_new)
+print("Build233 portable workspace export/import source and regression tests applied.")
