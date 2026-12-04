@@ -138,3 +138,10 @@ Branch feature/build229-intent-observation-boundary, target 1.10.183 / code 229,
 ## Build229 trusted intent — December 4, 2026
 
 Build229 is in CI verification on feature/build229-intent-observation-boundary, targeting 1.10.183 / code 229 from verified Build227. It binds planner output to the original user-authored request, task ID and owner session; blocks goal drift before tools run; and records external observation lineage without retaining raw text or allowing model summaries to upgrade trust. Run #639 compile errors were repaired in patcher commit 4be88ec; run #653 is pending. Do not treat this build as verified until CI passes. Read docs/NOUS_RESEARCH_STANDARDS.md before research or implementation.
+
+
+## Current continuation — December 4, 2026
+
+Build229 (NOUS 1.10.183 / code 229) passed GitHub Actions run #653. APK SHA-256: `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`. It is CI-verified only; not device-tested, release-signed or released. Build226 OpenRouter endpoint routing is back in CI after fixing a missing import; run #656 is the current attempt. Continue multiple isolated workstreams: Build206 capability intake, Build226 OpenRouter endpoint routing, Build230 permission necessity, Build231 trajectory verification, Build233 encrypted research export/import. Read [Master Handoff](NOUS_MASTER_HANDOFF.md), [Universal Assistant Roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md) and [Research Standards](NOUS_RESEARCH_STANDARDS.md).
+
+Owner's adaptive minimalist GUI direction and the current non-production Figma concepts are documented in [Adaptive GUI research](NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md). No production GUI code has been changed for that exploration.
