@@ -75,3 +75,10 @@ Build213 establishes owner-session-bound trusted runtime foundations and two rea
 GitHub Actions run #623 (ID 47265440759) passed source validation, Kotlin/Android compilation, the complete unit-test task, CodeQL, Android Lint and APK generation. The APK is 46,077,938 bytes with SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. APK, diagnostics and patched source archives were uploaded and confirmed in Dropbox under /NOUS/Builds/{APK,Diagnostics,Source-Archives}/Build228-*-run623.zip. Physical-device migration/key-invalidation tests and portable encrypted export/import remain pending.
 
 New research report: [Secure Mobile Agents, Scoped Authority and Efficient Execution](docs/NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md). Mandatory persistent research protocol: [NOUS_RESEARCH_STANDARDS.md](docs/NOUS_RESEARCH_STANDARDS.md).
+
+## 2026-12-04 — Build230 and adaptive GUI design track
+- Build230 branch: `feature/build230-workspace-export-import`, based on verified Build228. Target NOUS 1.10.184 / code 230. First CI run #664 validates portable encrypted Research Workspace export/import.
+- Design: portable workspace data exists only in memory inside the existing passphrase-encrypted System Backup and is re-encrypted using the destination Android Keystore on restore. It never exports Keystore keys.
+- [Build230 design](docs/NOUS_BUILD230_PORTABLE_WORKSPACE_BACKUP_DESIGN.md) · [Build230 status](docs/NOUS_BUILD230_STATUS.md).
+- Adaptive minimalist GUI remains research/mockup-only: [research/spec](docs/NOUS_ADAPTIVE_INTERFACE_RESEARCH_2026-12-04.md) · [Figma concepts](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29). No production UI code has been committed.
+- Build229 trusted-intent work is a separate fork; Build230 does not claim to contain it. See Master Handoff and Roadmap for parallel branch status.
