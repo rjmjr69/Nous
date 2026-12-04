@@ -462,3 +462,31 @@ Security architecture references on the canonical main branch: docs/NOUS_ADDON_S
 Build228 run #623 artifacts have been uploaded and confirmed in Dropbox: APK /NOUS/Builds/APK/Build228-debug-APK-run623.zip; diagnostics /NOUS/Builds/Diagnostics/Build228-diagnostics-run623.zip; source /NOUS/Builds/Source-Archives/Build228-source-run623.zip. APK SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Device migration/key-invalidation and portable encrypted export/import remain pending.
 
 Additional deep research is documented in docs/NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md. It covers MATE, AgentCap, MiniScope and PACE, with caveats and implementation mapping. All chats and forks must follow docs/NOUS_RESEARCH_STANDARDS.md.
+
+
+## 2026-12-04 — Parallel handoff: Build228 baseline, Build230 portable workspace backup
+
+### Build230 — active
+- **Branch:** `feature/build230-workspace-export-import`, created from Build228 verified head `7aa942f1c13fe44a784040ab5fc41506b463d450`.
+- **Target:** NOUS 1.10.184 / versionCode 230.
+- **CI:** run #664 / ID 47271609688 was launched after workflow branch/step registration; inspect latest live status before claiming result.
+- **Design:** [Build230 Portable Encrypted Workspace Backup/Restore](NOUS_BUILD230_PORTABLE_WORKSPACE_BACKUP_DESIGN.md).
+- Portable Research Workspace JSON is held in memory within the existing user-passphrase-encrypted System Backup. New backups omit device-bound workspace ciphertext. Restore preflights schema/size and calls the Build228 secure store save path so the destination installation re-encrypts data with its own Keystore key.
+- Legacy backups without the portable field retain the prior restore path. No Keystore key material is exported.
+- Targeted codec tests cover record round-trip, unsupported schema, malformed/oversized input and normalization of orphaned records/invalid URLs.
+- Cross-device Android acceptance remains mandatory.
+
+### Branch integration warning
+Build228 encrypted workspace and Build229 trusted-intent are separate feature forks. Build230 continues from Build228, so it does **not** include Build229. Do not describe them as a combined APK. A later integration branch must merge/reapply both feature patches onto a common verified source baseline and rerun the complete suite.
+
+### Build226 OpenRouter routing
+Build226's latest follow-up commits address duplicate `allModels` overloads and add validator protection. Runs #662 and #663 were in progress/pending at the last inventory. Keep this branch isolated; do not modify it while another writer is working. Provider-level Free Only must fail closed on unknown endpoint pricing.
+
+### Build229 trusted intent
+Build229 run #653 succeeded on its own branch with APK SHA-256 `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`. It is separate from this Build230 baseline. Device acceptance remains pending.
+
+### Adaptive GUI
+Owner direction: sleek minimalist UI; contextual shortcuts appear naturally; reversible local habit learning; curated themes; small expressive NOUS operational-state marker. Research/mockups only. See [Adaptive Interface Research](NOUS_ADAPTIVE_INTERFACE_RESEARCH_2026-12-04.md) and [Figma concepts](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29). Adaptation changes presentation, never permissions. No passive mood/biometric inference by default.
+
+### Research and operating requirements
+Continue using Scite and Firecrawl for primary research, full-paper/page retrieval, contradictory evidence and source provenance. Follow `docs/NOUS_RESEARCH_STANDARDS.md`. Keep one active writer per branch, update handoff/roadmap/changelog/test report with every verified result, and never claim phone acceptance from CI.
