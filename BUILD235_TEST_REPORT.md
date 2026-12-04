@@ -1,3 +1,19 @@
+## Build235 run #753 — FULL CI PASSED
+
+- Build227 provenance, Build229 trusted-intent and Build235 capability-planning patchers/validators passed.
+- Android compilation and unit tests passed: **59 suites / 288 tests, zero failures, zero errors**.
+- CodeQL passed.
+- Android Lint passed (advisory findings remain subject to baseline review).
+- Debug APK: **46,110,706 bytes**.
+- APK SHA-256: `c70812953ebf26778f282f8f7a1c060279b49a796473cdac4bf02cc96c88de8b` (verified against extracted APK).
+- APK, patched source and diagnostics uploaded and verified in Dropbox:
+  - `/NOUS/Builds/APK/Build235-debug-APK-run753.zip`
+  - `/NOUS/Builds/Source/Build235-patched-source-run753.zip`
+  - `/NOUS/Builds/Diagnostics/Build235-diagnostics-run753.zip`
+- This is a CI-generated debug APK, not release-signed or device-tested.
+
+---
+
 # Build235 Test Report
 
 **Target:** NOUS 1.10.189 / versionCode 235  
