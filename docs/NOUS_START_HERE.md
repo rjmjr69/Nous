@@ -1,6 +1,6 @@
 ## Build234 — Capability Explorer
 
-Branch `feature/build234-capability-explorer` integrates the existing Build206 catalog into the Build229 trusted-intent source chain and adds a read-only owner-only Capability Explorer in Explore. It displays capability state, risk, cost and prerequisites; its research shortcut creates a chat draft only. It cannot install modules, grant permissions, activate paid services or execute tools. CI run #670 / 47272576757 is in progress; no pass or APK is claimed yet.
+Branch `feature/build234-capability-explorer` integrates the existing Build206 catalog into the Build229 trusted-intent source chain and adds a read-only owner-only Capability Explorer in Explore. It displays capability state, risk, cost and prerequisites; its research shortcut creates a chat draft only. It cannot install modules, grant permissions, activate paid services or execute tools. CI run #670 / 47272576757 failed at Build227 patch application due to Build206 integration being applied too early. The patch order is corrected; no successful retry or APK is claimed yet. UNKNOWN cost is fail-closed and paid/unknown capabilities require owner decision.
 
 See `docs/NOUS_BUILD234_CAPABILITY_EXPLORER_DESIGN.md` and `docs/NOUS_BUILD234_STATUS.md`.
 
