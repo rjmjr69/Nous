@@ -27,7 +27,7 @@ class QuotaAwareRouterOpenRouterPolicyTest {
             "openrouter", "nous/model", isFreeTier = false,
             openRouterAllowedProviders = listOf("verified-free")
         )
-        val eligible = router.filterEligibleRoutes(listOf(route), ChatOptions(freeOnlyMode = true))
+        val eligible = router.filterEligibleRoutes(listOf(route), ChatOptions(freeOnlyMode = true, openRouterByokDisabledConfirmed = true))
         assertEquals(listOf(route), eligible)
     }
 }
