@@ -428,4 +428,257 @@ if "restoreRollsBackPreviousWorkspaceWhenPostCommitReadBackFails" not in test_te
     test_text = test_text.replace(marker, "\n" + test_block + marker, 1)
 store_tests.write_text(test_text)
 
+
+# Capture and restore all app-owned restore categories if a later category fails.
+vault_text = vault_file.read_text()
+rollback_block = r'''
+    data class SystemRestoreRollbackSnapshot(
+        val preferenceFiles: Map<String, Map<String, Any?>>,
+        val conversationIds: Set<String>
+    )
+
+    private val RESTORE_ROLLBACK_PREFERENCE_FILES = listOf(
+        "aether_settings",
+        "nous_skill_packs_v1",
+        "nous_deep_control_guard_v1",
+        "nous_assistant_persona",
+        "nous_persistent_memory",
+        "nous_triggers_v1",
+        "nous_research_workspace"
+    )
+
+    fun captureSystemRestoreRollbackSnapshot(
+        context: Context,
+        store: ConversationStore
+    ): SystemRestoreRollbackSnapshot {
+        val snapshots = RESTORE_ROLLBACK_PREFERENCE_FILES.associateWith { fileName ->
+            context.getSharedPreferences(fileName, Context.MODE_PRIVATE).all.mapValues { (_, value) ->
+                if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
+            }
+        }
+        return SystemRestoreRollbackSnapshot(
+            preferenceFiles = snapshots,
+            conversationIds = store.list().map { it.id }.toSet()
+        )
+    }
+
+    fun rollbackSystemRestore(
+        context: Context,
+        store: ConversationStore,
+        snapshot: SystemRestoreRollbackSnapshot
+    ): List<String> {
+        val failures = mutableListOf<String>()
+        for ((fileName, values) in snapshot.preferenceFiles) {
+            runCatching {
+                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit().clear()
+                values.forEach { (key, value) ->
+                    when (value) {
+                        is String -> editor.putString(key, value)
+                        is Boolean -> editor.putBoolean(key, value)
+                        is Int -> editor.putInt(key, value)
+                        is Long -> editor.putLong(key, value)
+                        is Float -> editor.putFloat(key, value)
+                        is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                    }
+                }
+                check(editor.commit()) { "Could not restore preference file $fileName." }
+            }.onFailure { failures += fileName }
+        }
+        runCatching {
+            store.list().filterNot { it.id in snapshot.conversationIds }.forEach { store.delete(it.id) }
+        }.onFailure { failures += "conversation_history" }
+        return failures
+    }
+'''
+val markerVault = '    private const val PREF_VAULT_URI = "persistent_vault_backup_uri"'
+if 'data class SystemRestoreRollbackSnapshot(' not in vault_text:
+    if markerVault not in vault_text: raise SystemExit("SecureKeyVault rollback helper insertion point missing.")
+    vault_text = vault_text.replace(markerVault, rollback_block + "\n" + markerVault, 1)
+vault_file.write_text(vault_text)
+
+# Verify trigger and connector persistence instead of counting silent writes as success.
+vault_text = vault_file.read_text()
+vault_text = vault_text.replace(
+    '            com.aetherai.app.data.NousTriggerEngine.saveRules(context, rules)',
+    '            com.aetherai.app.data.NousTriggerEngine.saveRules(context, rules)\n            check(com.aetherai.app.data.NousTriggerEngine.loadRules(context) == rules) { "Restored trigger rules could not be verified." }',
+    1
+)
+vault_text = vault_text.replace(
+    '            com.aetherai.app.data.NousTriggerEngine.savePendingActions(context, pending)',
+    '            com.aetherai.app.data.NousTriggerEngine.savePendingActions(context, pending)\n            check(com.aetherai.app.data.NousTriggerEngine.loadPendingActions(context) == pending.takeLast(25)) { "Restored pending trigger actions could not be verified." }',
+    1
+)
+vault_text = vault_text.replace(
+    'if (token.isNotBlank()) com.aetherai.app.data.NousSkillPackEngine.saveConnectorToken(context, connectorId, token)',
+    'if (token.isNotBlank()) {\n                    com.aetherai.app.data.NousSkillPackEngine.saveConnectorToken(context, connectorId, token)\n                    check(com.aetherai.app.data.NousSkillPackEngine.loadConnectorToken(context, connectorId) == token) { "Connector credential $connectorId could not be verified after restore." }\n                }',
+    1
+)
+vault_file.write_text(vault_text)
+
+ui_snapshot = r'''package com.aetherai.app
+
+import com.aetherai.app.data.LinkedProviderAccount
+
+data class VaultRestoreUiSnapshot(
+    val providerKeys: Map<String, String>,
+    val linkedAccounts: Map<String, LinkedProviderAccount>,
+    val selectedProvider: String,
+    val providerModels: Map<String, String>,
+    val customEndpointUrl: String,
+    val upgradeServiceUrl: String,
+    val instructions: String,
+    val voiceStyle: String,
+    val attitudeStyle: String,
+    val personalityPreset: String,
+    val responseStyle: String,
+    val proactiveFollowUps: Boolean,
+    val allowAdultContent: Boolean,
+    val tipsEnabled: Boolean,
+    val webSearch: Boolean,
+    val freeOnlyMode: Boolean,
+    val automaticFallback: Boolean,
+    val allowPaidApi: Boolean,
+    val fallbackOrder: List<String>,
+    val themeMode: String,
+    val textScale: Float,
+    val accentColor: String
+)
+'''
+ui_snapshot_file = app / "VaultRestoreUiSnapshot.kt"
+if not ui_snapshot_file.exists():
+    ui_snapshot_file.write_text(ui_snapshot)
+
+rollback_test = r'''package com.aetherai.app
+
+import android.content.Context
+import com.aetherai.app.data.ChatMessage
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.junit.rules.TemporaryFolder
+
+@RunWith(RobolectricTestRunner::class)
+class SystemRestoreTransactionTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    @Test fun rollbackRestoresExactPreferencesAndRemovesOnlyNewConversations() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val marker = "build236_restore_rollback_test"
+        val setMarker = "build236_restore_rollback_test_set"
+        prefs.edit().remove(marker).remove(setMarker).commit()
+
+        val store = ConversationStore(tmp.root)
+        val existingId = store.newId()
+        store.save(existingId, listOf(ChatMessage(text = "Existing owner conversation", fromUser = true)))
+        val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+
+        prefs.edit().putString(marker, "mutated").putStringSet(setMarker, setOf("new")).commit()
+        val addedId = store.newId()
+        store.save(addedId, listOf(ChatMessage(text = "New imported conversation", fromUser = true)))
+
+        val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
+        assertTrue("Rollback failures: $failures", failures.isEmpty())
+        assertFalse(prefs.contains(marker))
+        assertFalse(prefs.contains(setMarker))
+        assertEquals(listOf(existingId), store.list().map { it.id })
+        assertEquals("Existing owner conversation", store.load(existingId).single().text)
+    }
+}
+'''
+rollback_test_file = root / "app/src/test/java/com/aetherai/app/SystemRestoreTransactionTest.kt"
+if not rollback_test_file.exists():
+    rollback_test_file.write_text(rollback_test)
+
+activity_text = activity_file.read_text()
+click_anchor = '''                            onClick = {
+                                runCatching {'''
+click_new = '''                            onClick = {
+                                val rollbackStorageSnapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+                                val rollbackUiSnapshot = VaultRestoreUiSnapshot(
+                                    providerKeys, linkedAccounts, selectedProvider, providerModels,
+                                    customEndpointUrl, upgradeServiceUrl, instructions, voiceStyle,
+                                    attitudeStyle, personalityPreset, responseStyle, proactiveFollowUps,
+                                    allowAdultContent, tipsEnabled, webSearch, freeOnlyMode,
+                                    automaticFallback, allowPaidApi, fallbackOrder, themeMode,
+                                    textScale, accentColor
+                                )
+                                var restoreMutationStarted = false
+                                runCatching {'''
+if click_anchor in activity_text:
+    activity_text = activity_text.replace(click_anchor, click_new, 1)
+elif 'val rollbackStorageSnapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)' not in activity_text:
+    raise SystemExit("MainActivity restore click rollback boundary anchor missing.")
+
+activity_text = activity_text.replace(
+    'val legacyChats = if (restoreConversationsSelected)',
+    'restoreMutationStarted = true\n                                        val legacyChats = if (restoreConversationsSelected)',
+    1
+)
+activity_text = activity_text.replace(
+    'val mergedKeys = providerKeys + cleanRestoredKeys\n                                    providerKeys = mergedKeys',
+    'val mergedKeys = providerKeys + cleanRestoredKeys\n                                    restoreMutationStarted = true\n                                    providerKeys = mergedKeys',
+    1
+)
+old_failure = '''                                }.onFailure {
+                                    vaultStatusMsg = it.message ?: "Failed to decrypt backup."
+                                }'''
+new_failure = '''                                }.onFailure { failure ->
+                                    if (restoreMutationStarted) {
+                                        val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
+                                        providerKeys = rollbackUiSnapshot.providerKeys
+                                        linkedAccounts = rollbackUiSnapshot.linkedAccounts
+                                        selectedProvider = rollbackUiSnapshot.selectedProvider
+                                        providerModels = rollbackUiSnapshot.providerModels
+                                        customEndpointUrl = rollbackUiSnapshot.customEndpointUrl
+                                        upgradeServiceUrl = rollbackUiSnapshot.upgradeServiceUrl
+                                        instructions = rollbackUiSnapshot.instructions
+                                        voiceStyle = rollbackUiSnapshot.voiceStyle
+                                        attitudeStyle = rollbackUiSnapshot.attitudeStyle
+                                        personalityPreset = rollbackUiSnapshot.personalityPreset
+                                        responseStyle = rollbackUiSnapshot.responseStyle
+                                        proactiveFollowUps = rollbackUiSnapshot.proactiveFollowUps
+                                        allowAdultContent = rollbackUiSnapshot.allowAdultContent
+                                        tipsEnabled = rollbackUiSnapshot.tipsEnabled
+                                        webSearch = rollbackUiSnapshot.webSearch
+                                        freeOnlyMode = rollbackUiSnapshot.freeOnlyMode
+                                        automaticFallback = rollbackUiSnapshot.automaticFallback
+                                        allowPaidApi = rollbackUiSnapshot.allowPaidApi
+                                        fallbackOrder = rollbackUiSnapshot.fallbackOrder
+                                        themeMode = rollbackUiSnapshot.themeMode
+                                        textScale = rollbackUiSnapshot.textScale
+                                        accentColor = rollbackUiSnapshot.accentColor
+                                        onAppearanceChanged(rollbackUiSnapshot.themeMode, rollbackUiSnapshot.textScale, rollbackUiSnapshot.accentColor)
+                                        chats = store.list()
+                                        vaultStatusMsg = if (rollbackFailures.isEmpty()) {
+                                            "Restore failed; all selected categories were rolled back to their previous state. " + (failure.message ?: "")
+                                        } else {
+                                            "Restore failed and rollback was incomplete for: \${rollbackFailures.joinToString(", ")}. Do not assume the previous state is fully restored. " + (failure.message ?: "")
+                                        }
+                                    } else {
+                                        vaultStatusMsg = failure.message ?: "Failed to decrypt backup."
+                                    }
+                                }'''
+if old_failure in activity_text:
+    activity_text = activity_text.replace(old_failure, new_failure, 1)
+elif 'all selected categories were rolled back' not in activity_text:
+    raise SystemExit("MainActivity restore failure handler anchor missing.")
+
+activity_text = activity_text.replace(
+    '                                    }.apply()\n                                    val chatReport = if (restoreConversationsSelected)',
+    '                                    }.commit().also { check(it) { "Restored settings could not be committed." } }\n                                    val chatReport = if (restoreConversationsSelected)',
+    1
+)
+activity_text = activity_text.replace(
+    'restoreAssistantDataSelected || restoreTriggersSelected))',
+    'restoreAssistantDataSelected || restoreTriggersSelected || restoreResearchWorkspaceSelected))',
+    1
+)
+activity_file.write_text(activity_text)
+
+print("Build236 multi-category restore rollback, state restoration and per-category persistence verification applied.")
+
 print("Build236 exact-scope capability gates and transactional workspace restore hardening applied.")
