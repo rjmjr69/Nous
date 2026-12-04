@@ -1,3 +1,5 @@
+[NOUS Build History and Parallel Branch Matrix](docs/NOUS_BUILD_HISTORY.md)
+
 
 ## Parallel branch inventory and supersession map — December 4, 2026
 
