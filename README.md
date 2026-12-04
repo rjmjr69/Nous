@@ -7,7 +7,7 @@ Branch: `feature/build233-portable-research-workspace-backup` (based on Build228
 - `BUILD233_CHANGELOG.md`
 - `BUILD233_TEST_REPORT.md`
 
-Goal: extend existing passphrase-encrypted System Backup to carry the Build228 Research Workspace snapshot, then re-encrypt it under the destination device's own Android Keystore key. This is research/design only so far; no production source or APK changes yet.
+Implementation: `ci/patch_build233.py` and `ci/validate_build233.py` now stage portable workspace packaging, destination-device re-encryption, authenticated System Backup v4, separate restore selection and explicit replacement consent. The workspace is embedded in the existing encrypted payload; no device-bound key or ciphertext is exported. The destination's own Keystore key encrypts the restored snapshot. Existing non-empty workspace is never overwritten without owner confirmation. CI run #718 was cancelled during rapid branch updates; no successful compile/test/APK is claimed yet.
 
 ---
 
