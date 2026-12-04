@@ -86,3 +86,13 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 - The quality/security program is a cross-cutting requirement: see [docs/NOUS_QUALITY_ENGINEERING_ROADMAP.md](docs/NOUS_QUALITY_ENGINEERING_ROADMAP.md). Paid services remain unauthorized; free/open-source tools are preferred.
 
 - **Build217 integration:** `feature/build217-integrated-from-build216` carries bounded notification reply handles, one-shot owner-approved sends and locked-heartbeat privacy on the Build216 security baseline. Run #579 passed all patch validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact upload. APK SHA-256 `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
+
+
+## Active milestone — Build222 production agent task recovery
+
+- Branch: `feature/build222-agent-task-runtime-recovery`; target version 1.10.176 / versionCode 222.
+- Build221 baseline: commit `9418c96b47b6481201f8c50a01579c3d4ac79135`; run #586 succeeded. Build221 is a debug APK, not release-signed.
+- Build221 source review found that the encrypted checkpoint recorder existed but was not passed into the production `NousAgentToolRuntime` executor.
+- Build222 wires the recorder, adds process-scoped recovery, an owner-only Tasks destination and note-only dismissal. Interrupted work is never auto-resumed; approvals and tool payloads are never restored.
+- Local Build222 source validator: 10/10 checks passed against the exact Build221 source archive. Kotlin compilation, unit-test execution, CI and device acceptance are pending until the Build222 workflow reports them.
+- Research basis: official Android Activity lifecycle and Keystore guidance, plus UC Davis provenance-based workflow recovery and OOPSLA LiveDroid research. See `docs/NOUS_BUILD222_STATUS.md`.

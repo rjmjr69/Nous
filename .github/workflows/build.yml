@@ -3,7 +3,7 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator, feature/build216-free-only-security-hardening, feature/build217-integrated-from-build216, feature/build218-strict-openrouter-tool-batches, feature/build219-combined-openrouter-notification-hardening, feature/build220-restore-navigation-ux, feature/build221-durable-task-checkpoints]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator, feature/build216-free-only-security-hardening, feature/build217-integrated-from-build216, feature/build218-strict-openrouter-tool-batches, feature/build219-combined-openrouter-notification-hardening, feature/build220-restore-navigation-ux, feature/build221-durable-task-checkpoints, feature/build222-agent-task-runtime-recovery]
     paths:
       - '**.zip'
       - 'ci/**'
@@ -575,6 +575,32 @@ jobs:
           PY
           python3 -m py_compile ci/validate_build221.py
           python3 ci/validate_build221.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build222 production task recovery and Tasks UI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          payload = Path("ci/patch_build222.py.gz.b64").read_bytes()
+          Path("ci/patch_build222.py").write_bytes(gzip.decompress(base64.b64decode(payload)))
+          PY
+          python3 -m py_compile ci/patch_build222.py
+          python3 ci/patch_build222.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Validate Build222 runtime recovery security and regression coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          payload = Path("ci/validate_build222.py.gz.b64").read_bytes()
+          Path("ci/validate_build222.py").write_bytes(gzip.decompress(base64.b64decode(payload)))
+          PY
+          python3 -m py_compile ci/validate_build222.py
+          python3 ci/validate_build222.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Initialize CodeQL for Kotlin and Android
         uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3

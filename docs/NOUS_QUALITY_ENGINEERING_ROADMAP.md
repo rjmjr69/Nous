@@ -168,3 +168,14 @@ The current repository default branch is still a Build178 ZIP baseline. The acti
 - Executor transition recording is optional and backwards-compatible at the constructor boundary.
 - Static validation and patch idempotency passed locally against the exact Build220 source archive. Gradle could not be run locally because Gradle distribution DNS resolution is unavailable; GitHub Actions verification is pending.
 - Remaining: CI compilation/tests, device Keystore test, review UI and WorkManager integration. No automatic resume or always-on foreground service is included.
+
+
+## Build222 — production checkpoint integration and owner review
+
+- Wire the existing encrypted checkpoint recorder into the production agent runtime; tests must exercise the real executor-to-recorder path.
+- Run process recovery once per app process, not once per Activity instance. Complete recovery before the first new task executes.
+- Gate recovery visibility and dismissal behind a live owner session; guest sessions receive no owner task data.
+- Show only interrupted goal, safe progress summary, and verified-step count. Dismissal removes the recovery note only.
+- Never persist or restore approval grants, owner-session identifiers, credentials, tool arguments or tool outputs. Never auto-resume/replay interrupted tasks.
+- Build222 CI must compile the Android app, execute unit tests, run CodeQL and Android Lint, and archive the source/APK/diagnostics. Physical-device acceptance of Keystore behavior and Activity/process recreation remains separate.
+- WorkManager scheduling, user-visible long-running work and device testing remain a later phase; no always-on service is introduced here.

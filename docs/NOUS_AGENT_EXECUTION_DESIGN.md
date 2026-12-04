@@ -1,6 +1,6 @@
 # NOUS Trusted Agent Execution Engine — Design Specification
 
-**Status:** Design prepared; implementation not yet complete.  
+**Status:** Design baseline; staged implementation is progressing through Build222 runtime wiring and recovery review UI.  
 **Prepared:** 2026-12-02 04:46 America/New_York (UTC-05:00).  
 **Prepared by:** ChatGPT AI project assistant.  
 **Owner direction:** NOUS should become a full personal assistant while remaining free-first, owner-controlled, lightweight and honest.
@@ -264,3 +264,25 @@ These subtasks return a structured outcome to the parent task:
 The parent task may resume only after the capability is available and trusted policy is re-evaluated. A generated module is never trusted merely because the model created it or its own tests pass. It must pass independent security/build checks and the relevant owner-approval/promotion gate.
 
 **No new authorization powers are granted by this extension.** The existing exact-action approval grants, owner-session validation, GuestSessionManager restrictions, Free Only enforcement and trusted dispatcher remain mandatory. Generated code cannot read production secrets, self-install, grant permissions, authorize paid usage or invoke external side effects outside the same trusted controls.
+
+
+## Build221–222 implementation alignment — 2026-12-03
+
+Build221 introduced the encrypted checkpoint schema and optional executor recorder. Source review found that the production composition root still constructed `AgentTaskExecutor` without the recorder. Build222 closes that integration gap.
+
+Build222 adds:
+- The production `NousAgentToolRuntime` constructs `AgentTaskCheckpointStore`, `AgentTaskCheckpointRecorder`, and injects the recorder into the actual executor.
+- A process-scoped recovery guard prevents Activity recreation from being treated as process death. Recovery runs before the first new production task in that process.
+- Recovery listing and dismissal require a live owner session and no guest session.
+- A Tasks bottom-navigation destination presents only interrupted task goal, bounded safe summary, and verified-step count.
+- Dismissal deletes the recovery note only. There is no resume/retry control, no automatic replay, and no restored approvals or tool payloads.
+
+Checkpoint contents remain limited to encrypted goal/status/timestamps/progress summary/verified step IDs. The existing purpose-specific SecureKeyVault/Tink AEAD path is reused; no new crypto dependency is introduced.
+
+Research basis:
+- Android Activity lifecycle guidance distinguishes configuration-driven Activity recreation from process death and recommends persistent local storage for meaningful state: https://developer.android.com/guide/components/activities/activity-lifecycle
+- Android Keystore documentation describes app-scoped key use and advises against performing cryptographic operations on the main thread: https://developer.android.com/privacy-and-security/keystore
+- UC Davis provenance-based workflow recovery research uses recorded execution provenance and checkpoints to reconstruct consistent workflow state after engine failure: https://www.cs.ucdavis.edu/~ludaesch/pubs/Improving-Fault-Tolerance-through-Provenance-SSDBM-2011.pdf
+- OOPSLA research on LiveDroid studies Android lifecycle volatility and state preservation across recreation: https://www.sigplan-www.sigplan.hosting.acm.org/OpenTOC/oopsla20.html
+
+WorkManager remains a later, separate phase for deferrable persistent work. Build222 does not add a permanent foreground service, hidden background execution, or automatic task resumption.

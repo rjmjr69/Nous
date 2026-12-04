@@ -56,3 +56,10 @@ Notable project changes are recorded here. Entries describe source changes known
 - Reject malformed or over-limit tool-call batches as a whole; no truncation, silent skipping, index clamping or partial execution.
 - Strict streaming/non-stream JSON object validation; coordinator independently validates arguments before any handler runs.
 - Run #581 passed Build214–218 source validation and idempotency. CodeQL initialization succeeded; APK build, tests, Android Lint and artifact upload remain pending.
+
+
+### Build222 — production agent task recovery (CI pending)
+- Connect the existing encrypted checkpoint recorder to the production task executor.
+- Add once-per-process interrupted-task recovery, owner/guest gating, Tasks bottom-navigation screen and recovery-note dismissal.
+- No automatic resume/retry, no replay, and no persistence/restoration of approvals, credentials, tool arguments or tool outputs.
+- Local source validator: 10/10 checks passed against the exact Build221 source archive. Android compilation, unit tests, CodeQL, Android Lint and device verification are pending CI.
