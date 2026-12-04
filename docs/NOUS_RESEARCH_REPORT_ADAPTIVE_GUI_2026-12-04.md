@@ -185,3 +185,84 @@ These are low-fidelity exploration artifacts. They are not validated layouts and
 - MagicPath: 16 of 50 weekly tool calls used; 34 remaining.
 
 Recheck balances before further intensive work.
+
+## 7. Additional research pass — December 4, 2026
+
+This pass deliberately used both Scite and Firecrawl. Full-text availability is distinguished from metadata/abstract-only retrieval; preprints are not presented as peer-reviewed results.
+
+### 7.1 User-led adaptation: combine conversational intent with direct control
+
+**Elahimanesh et al.** “Say It or Grab It? Conversational Control of UI Adaptations in Mixed Reality.” arXiv:2610.24640 (2026 preprint). https://arxiv.org/abs/2610.24640
+
+- Firecrawl retrieved multiple in-body sections, including related work, the direct-manipulation baseline, study, results and limitations.
+- Formative study N=19; within-subject study N=24. The prototype compared conversational adaptation, direct manipulation and a combined condition.
+- Participants frequently clarified requests, refined/replaced applied changes, repeated them or reverted them after seeing the outcome. The combined condition was preferred overall; direct manipulation supported precision while conversation offered reach and expressive breadth.
+- A 90-minute study cannot establish long-term habit formation. It was conducted in mixed reality, not Android chat.
+- **NOUS consequence:** add an owner-led adaptation loop: suggest → explain why → preview → owner accepts or edits → undo/revert. Keep direct pin/hide/reorder controls alongside natural-language requests such as “keep these shortcuts near the composer” or “make the interface quieter.” Do not equate more adaptation actions with success; they may represent correction effort.
+
+### 7.2 Personalized interfaces are a reliability problem for agents, not just a visual design problem
+
+**Park, Shim & Gong.** “Can Agents Work for Everyone? Cross-User Reliability for Mobile GUI Agents in Personalized User Interfaces.” arXiv:2610.07972 (2026 preprint). https://arxiv.org/abs/2610.07972
+
+- Firecrawl retrieved full-text passages covering experiment setup, quantitative results, failure analysis and limitations.
+- The PAIR benchmark evaluates six GUI agents across user-conditioned app states. Task/subgoal success dropped in personalized contexts; the paper reports an average 12.1 percentage-point subgoal-achievement gap, with personal targets particularly difficult. Failures often involved selecting a semantically similar but incorrect item, especially before the intended target was exposed.
+- RePAIR improves the tested agents' performance after cross-user-aware training, but the result is a benchmark/model training finding, not a guarantee for arbitrary apps.
+- **NOUS consequence:** a learned UI must not make controls unpredictable to NOUS's own automation. Keep stable semantic identifiers, explicit labels and accessibility semantics. Avoid moving targets during an active task. UI-agent tests must include user-specific shortcuts, reordered/hidden controls, decoy controls and target-not-yet-visible cases. A visual icon alone is never an action identifier.
+
+### 7.3 Interaction data can empower personalization decisions when made legible
+
+**Alves et al.** “Exploring the Role of Interaction Data to Empower End-User Decision-Making in UI Personalization.” CHI 2026. DOI: https://doi.org/10.1145/3772318.3791022
+
+- Scite confirmed bibliographic metadata and citation context but did not provide full-text excerpts in this session. Firecrawl search indexed the ACM paper description/abstract.
+- The study interviewed 12 participants using vignettes. Participants could identify useful personalization opportunities and preferred visual suggestions supported by interaction data, helping them reflect on the value and effort of a change.
+- **NOUS consequence:** make the reason for a suggestion inspectable (“you used Save source four times recently”), but expose only coarse in-app signals. Do not reveal raw conversation content in the suggestion rationale. The owner decides whether to accept.
+
+### 7.4 Explain the change at the right moment
+
+**EXAD: Framework for Designing Explanations in Adaptive User Interfaces.** IEEE ICHORA 2025. DOI: https://doi.org/10.1109/ICHORA65333.2025.11017085
+
+- Web search returned the conference abstract, not the full paper. It reports a mixed-methods study with 42 participants and compares explanation timing for content, layout and interaction adaptations.
+- The abstract reports proactive explanations as strongest for trust in layout adaptation, while progressive explanations balance transparency and efficiency.
+- **NOUS consequence:** explain layout/shortcut changes before applying them; keep routine low-risk suggestions compact and progressively reveal more detail on request. Do not interrupt the conversation for every ranking adjustment.
+
+### 7.5 Adaptation should be accessible and reversible
+
+**Kristić et al.** “Machine Learning for Adaptive Accessible User Interfaces: Overview and Applications.” Applied Sciences 15(23), 12538 (2025). DOI: https://doi.org/10.3390/app152312538
+
+- Web search returned the systematic review abstract: 57 studies (2018–2025), with 24 explicitly describing ML-based adaptive interfaces. The authors propose user-approved, time-delayed adaptations and identify gaps in accessibility and universal-design integration.
+- **NOUS consequence:** keep adaptation opt-in, allow delayed application, respect Android reduced-motion and font/contrast settings, and test TalkBack/semantics and touch-target behavior. Do not assume color or animation alone communicates state.
+
+### 7.6 Recent adaptive UI evaluations show benefits but not a universal best menu
+
+- **Gaspar et al.**, “Adaptive GUI Customizations to Enhance User Experience,” International Journal of Human–Computer Interaction (published online 18 Feb 2026), DOI https://doi.org/10.1080/10447318.2026.2623542. Web search abstract reports a literature review of 52 references and an experiment with 47 participants completing 25 tasks across five scenarios; customizations significantly improved effectiveness, efficiency and UX in that study. It is not proof that every adaptive change helps every user.
+- **“User experience with adaptive user interfaces: Comparing performance and preferences,”** Journal of Systems and Software 231 (Jan 2026), DOI https://doi.org/10.1016/j.jss.2025.112598. Web search abstract reports 40 participants and 20 adaptive menus, measuring both selection performance and EEG-derived UX indicators. The paper explicitly notes the lack of consensus on replacing static menus with adaptive ones.
+- **NOUS consequence:** evaluate both task completion and subjective preference. Do not optimize only click count, speed or engagement. Retain a stable default layout and a clear no-change action.
+
+### 7.7 Reuse existing Android primitives rather than porting a research stack
+
+Firecrawl developer search retrieved current Android Developers documentation and AOSP source references:
+
+- Jetpack Compose adaptive apps: https://developer.android.com/develop/ui/compose/build-adaptive-apps. Use window size classes and posture to adapt layouts; do not invent device-size breakpoints.
+- Compose Material3 Adaptive WindowAdaptiveInfo: https://developer.android.com/reference/kotlin/androidx/compose/material3/adaptive/WindowAdaptiveInfo. Existing AndroidX type exposes window size class and posture.
+- Compose AdaptStrategy.Reflow: https://developer.android.com/reference/kotlin/androidx/compose/material3/adaptive/layout/AdaptStrategy.Reflow. Existing pane adaptation behavior can reflow or hide panes when layout constraints change.
+- Android app shortcuts: https://developer.android.com/develop/ui/compose/system/shortcuts and best practices https://developer.android.com/develop/ui/compose/system/shortcuts/best-practices. Android recommends a small number of launcher shortcuts (typically four); usage reporting maintains history. Update an existing shortcut only when its meaning is retained; create a new shortcut when its meaning changes.
+- Aalto University’s CHI21 adaptive-menu repository: https://github.com/aalto-ui/chi21adaptive. Firecrawl read the README and policy-network docs; the repository is MIT-licensed, Python-based, depends on Ray/TensorFlow and has not been updated since 2021. It is useful for studying explicit no-change planning and adaptation costs, but is not a suitable Android runtime dependency. No code was copied.
+
+### 7.8 Revised NOUS design decisions
+
+1. Stable chat shell and composer; contextual actions occupy a reserved region and never displace the current target.
+2. Suggestions explain their trigger using bounded, local, coarse usage signals.
+3. Every suggestion supports accept, dismiss, snooze, pin, hide, “why this?” and undo/revert where applicable.
+4. Conversational customization and direct manipulation are complementary, not competing modes.
+5. Adaptations are proposed/previewed first; the owner chooses when to apply them. Core navigation and active-task targets do not silently move.
+6. Stable accessibility labels/semantic IDs are separate from visual icons and positions; this protects both TalkBack and future NOUS UI automation.
+7. Mood palettes are explicitly owner-selected or explicitly stated in conversation. No camera, microphone, biometric, cross-app, or inferred-emotion personalization.
+8. The NOUS presence mark communicates only host-observed application state; pulse means activity, not a medical heartbeat.
+9. Use AndroidX Compose adaptive APIs, Material semantics, dynamic color and existing shortcut APIs where suitable. Do not embed the Aalto Python/Ray/TensorFlow research stack.
+10. First implementation remains a design/mockup option. Production code, dependencies and runtime preference storage require a separate owner-approved implementation decision.
+
+## 8. MagicPath concept-lab expansion
+
+A fifth comparison frame was added: **Direction E — Owner-Led Adaptation**. It demonstrates the research-backed interaction loop with a reason for the suggestion, a pair of contextual actions, PIN/HIDE/NOT NOW/WHY controls, preview/apply and undo, plus a local-only/resettable preference statement. It is a wireframe study, not production UI.
+
+Concept board: https://www.magicpath.ai/files/479465882926596096
