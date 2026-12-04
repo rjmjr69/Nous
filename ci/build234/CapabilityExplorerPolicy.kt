@@ -20,7 +20,8 @@ object CapabilityExplorerPolicy {
             CapabilityState.TEMPORARILY_UNAVAILABLE,
             CapabilityState.ALTERNATIVE_AVAILABLE,
             CapabilityState.NEEDS_MODULE,
-            CapabilityState.NEEDS_IMPLEMENTATION
+            CapabilityState.NEEDS_IMPLEMENTATION,
+            CapabilityState.NEEDS_OWNER_DECISION
         )
 
     /** Produces a chat research request only; it cannot install, enable or execute anything. */
