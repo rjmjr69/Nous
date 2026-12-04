@@ -95,7 +95,7 @@ def decode_gzip_payload(data: bytes) -> tuple[bytes, bool]:
         actual_crc = zlib.crc32(payload) & 0xFFFFFFFF
         actual_size = len(payload) & 0xFFFFFFFF
         if actual_size != stored_size:
-            raise ValueError("Gzip uncompressed-size trailer mismatch.")
+            raise ValueError(f"Gzip member {member_count} ISIZE mismatch at trailer offset {trailer_start}: stored={stored_size}, decoded={actual_size}, unused={len(decoder.unused_data)} bytes.")
         all_crcs_valid = all_crcs_valid and (actual_crc == stored_crc)
 
         total_size += len(payload)
