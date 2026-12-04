@@ -1,3 +1,10 @@
+
+## Research-driven Build236 follow-on proposal — least-privilege capability routing
+
+Scite and Firecrawl full-text research added to the mobile-agent security report and Build235 design. Four 2026 preprints were reviewed: AuthBench (permission-boundary inference), ToolPrivBench (over-privileged tool selection, including escalation after transient failure), Elastic Least Privilege (short-lived scoped authority), and Context-to-Execution Integrity (field/effect/invocation binding).
+
+Build235 remains scoped to capability catalog integration, deterministic readiness/gap explanations and fail-closed PAID/UNKNOWN-cost handling. A follow-on Build236 should add explicit required-effect/authority-scope metadata and a two-stage resolver: first verify a candidate is sufficient for the task, then choose the narrowest sufficient route. Do not rank by READ_ONLY alone because that can select an incapable tool for a write task. Add regression tests for transient-failure escalation, equivalent free-vs-paid alternatives, read-vs-write sufficiency, exact-argument approval binding, retry/batch/delegation replay and short-lived grant expiry. This is a design proposal only; it is not part of the currently running Build235 source patch.
+
 ## 2026-12-03 — Build215/216 implementation and security expansion
 
 **Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
