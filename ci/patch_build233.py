@@ -650,7 +650,7 @@ crypto_helpers = '''
             SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
         } finally {
             spec.clearPassword()
-            passChars.fill('\\\\u0000')
+            passChars.fill('\\u0000')
         }
         return try {
             SecretKeySpec(keyBytes, "AES")
