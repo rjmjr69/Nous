@@ -333,3 +333,7 @@ Every future chat must read the canonical project-wide research standard: https:
 ## Build229 design opened — December 4, 2026
 
 Branch feature/build229-intent-observation-boundary created from verified Build227. Target 1.10.183 / code 229. Design-only; no source changes or APK claimed. Focus: immutable host-owned task intent, untrusted observation provenance, exact action binding and production no-shell guard. Follow with Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/screen-perception tests, Build233 encrypted export/import and Build234 device-control boundary audit.
+
+## Build229 — Trusted Intent and Observation Boundary (CI pending)
+
+Build229 adds host-owned binding between the original user request and model-proposed task execution, prevents goal drift before any tool executes, passes the user-authored turn through the OpenRouter tool loop and records metadata-only external observation lineage. Model-generated summaries cannot upgrade untrusted source trust. Run #639 compile issues were corrected; run #653 is pending. The feature is not yet verified and does not replace the broader permission broker or owner approval model. See docs/NOUS_BUILD229_STATUS.md and docs/NOUS_RESEARCH_STANDARDS.md.
