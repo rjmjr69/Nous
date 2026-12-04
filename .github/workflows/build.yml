@@ -1,3 +1,4 @@
+# Build237 BYOK confirmation expires after 15 minutes; this workflow validates the owner-attestation TTL.
 # Build235 capability-aware planning: UNKNOWN and PAID costs remain host-authorized only.
 name: NOUS Android CI
 # Build225 verification includes the non-evicting durable-job capacity policy
