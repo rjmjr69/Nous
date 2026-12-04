@@ -86,3 +86,12 @@ Official OpenRouter documentation confirms that provider ordering can try a user
 - Diagnostics artifact ID: 15844810405
 - APK SHA-256 verified from the downloaded APK itself: `379ebfcf0658c7d2b7a55b62b314859a4bb2efb3e6a4d8f7d78c34f4e6bdf4a8`.
 - The artifact digests above identify the uploaded ZIP containers, not the raw APK file.
+
+
+## Additional current research findings — December 4, 2026
+
+- Current OpenRouter BYOK docs confirm BYOK credentials can be attempted inside a provider slot even when provider ordering is specified. `provider.only` and `allow_fallbacks=false` do not disable BYOK for an allowed provider.
+- The stronger server-side control is restricting every BYOK credential with `allowed_api_key_hashes` so the NOUS inference-key hash is excluded. Read-back requires a Management API key; NOUS cannot verify all BYOK configuration using only the ordinary inference key. The local confirmation is an owner attestation, not remote proof, and can become stale after workspace changes.
+- Do not use `/api/v1/key` `is_free_tier` to infer Free-plan or BYOK status: official docs define it as whether the user has ever paid for credits. The endpoint exposes free-model daily `used`, `limit`, and `remaining`; the per-minute cap is not exposed. Free variants are documented at 20 RPM and 50 RPD below the credit threshold, rising to 1,000 RPD after the threshold; failed attempts count.
+- A new quota-aware work item is required: account-level daily quota tracking and conservative local RPM throttling. Account-level 429 must not be bypassed by rotating models or using paid fallback.
+- Official references: https://github.com/OpenRouterTeam/docs/blob/main/guides/overview/auth/byok.mdx ; https://openrouter.ai/docs/api/api-reference/limits ; https://openrouter.ai/pricing.
