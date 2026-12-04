@@ -169,3 +169,14 @@ The current development state is tracked in [NOUS_HANDOFF_2026-12-04_ACTIVE_PARA
 ## Build236 verification update — December 4, 2026
 
 Build236 run #804 passed full CI on implementation commit `d2c767325fe088899b16ff78930a4d83c5ef2a83`: 61 suites / 313 tests / zero failures, errors or skips; CodeQL passed; advisory lint completed; debug APK/source/diagnostics uploaded. See `docs/NOUS_BUILD236_STATUS.md` for exact artifact IDs and SHA-256. Device acceptance and release signing remain pending.
+
+
+## December 4, 2026 — current build status and new workstream
+
+- Build236 run #804: full CI passed, 61 suites / 313 tests, CodeQL passed, APK/source/diagnostics uploaded.
+- Build237 run #808: full CI passed, 64 suites / 306 tests, CodeQL and advisory lint passed. BYOK attestation now expires after 15 minutes; remote workspace BYOK configuration remains unobservable to an inference key.
+- Build238 run #806: both variants passed 64 suites / 305 tests each; CodeQL/lint passed; Lite measured 24,076,432 bytes smaller. APK upload glob and latest BYOK TTL inheritance are being revalidated in run #816.
+- Build239: new independent quota-intelligence workstream; account daily counter, persisted 20 RPM guard, HTTP/SSE account-vs-provider 429 classification, fail-closed stale quota. Run #814 is in progress.
+- GUI review is documentation-only: `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md`. MagicPath remains untouched.
+
+See `docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md` for exact branch heads, CI links and owner/device gates.

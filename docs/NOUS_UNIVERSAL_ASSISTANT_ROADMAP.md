@@ -397,3 +397,12 @@ These tracks are not yet merged. See the [active parallel workstreams handoff](N
 ## Build236 CI milestone — December 4, 2026
 
 Build236 run #804 passed full CI: 61 suites / 313 tests / zero failures/errors/skips, CodeQL passed and advisory lint completed. APK 46,143,474 bytes; SHA-256 `60e1b4dcfeba566a03ec8ca0cc045a25a5a38cb5ff073d646819f652d9738a37`. This is a debug artifact, not release-signed or device-tested. See Build236 status and research report for evidence and remaining physical acceptance.
+
+
+## December 4, 2026 — parallel workstreams expanded
+
+Build239 adds account-aware OpenRouter free quota and rate-limit handling as an independent branch after Build237. It reads the documented `free_model_daily_requests` counter, does not infer quota tier from `is_free_tier`, applies a persisted 20-RPM local guard, and stops OpenRouter model rotation after account-scoped 429/402/403 errors while preserving fallback to other eligible providers. It also parses mid-stream SSE errors. Build239 is not yet CI-verified; see `docs/NOUS_BUILD239_STATUS.md` and its research report.
+
+Build237 run #808 passed 64 suites / 306 tests with the 15-minute BYOK attestation expiry. Build238 run #806 passed both Full and Lite test suites (64 suites / 305 tests each) and measured a 24,076,432-byte Lite APK reduction; the corrected upload and current BYOK expiry port are under run #816.
+
+GUI design research remains separate. See `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md`; no production GUI code has changed.

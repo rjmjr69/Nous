@@ -53,3 +53,15 @@ The GUI mockup workstream remains separate and unchanged. Enforce one writer per
 ## Build236 latest verification — December 4, 2026
 
 `feature/build236-integrated-security-backup-capability` implementation head `d2c767325fe088899b16ff78930a4d83c5ef2a83` passed run #804: 61 suites / 313 tests / zero failures/errors/skips; CodeQL and advisory lint passed; APK/source/diagnostics uploaded. Debug only; physical acceptance pending. This is a CI milestone, not merge authorization.
+
+
+## December 4, 2026 — latest branch audit
+
+| Build | Branch | Latest code head | CI evidence | Current state |
+|---|---|---|---|---|
+| 236 | `feature/build236-integrated-security-backup-capability` | `d2c767325fe088899b16ff78930a4d83c5ef2a83` | #804 passed: 61 suites / 313 tests; CodeQL and advisory lint passed | CI-verified; physical restore/Keystore tests pending |
+| 237 | `feature/build237-openrouter-universal-provider` | `91f38bb9fdd36eb2cfbbb71324b0fa951b6c15f9` | #808 passed: 64 suites / 306 tests; CodeQL and advisory lint passed | BYOK attestation expires after 15 minutes; workspace state still requires owner restriction/attestation |
+| 238 | `feature/build238-optional-local-runtime` | `2b8045d534cdb2c80f0e6a8d4f3a1a3822e5ed18` | #806 passed: Full and Lite each 64 suites / 305 tests; Lite 24,076,432 bytes smaller. #816 revalidates latest BYOK and artifact upload fixes | New full CI in progress; APK artifact upload must be confirmed |
+| 239 | `feature/build239-openrouter-quota-intelligence` | `e92953b494ef8de95c9028eff7daffdab0cc2f09` | #814 in progress | New quota manager, 20 RPM guard, account-vs-provider 429 and SSE error handling |
+
+The GUI concept review is documentation-only. Preserve one writer per branch, do not merge, and do not overwrite any parallel branch.

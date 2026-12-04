@@ -121,3 +121,8 @@ NOUS is being advanced in parallel, isolated branches rather than serially block
 - Build238: optional local inference runtime packaging, preserving the Full app while offering a separate Lite APK.
 
 See [the active development handoff](docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md) for exact branches, CI status, research reports and owner/device gates. These branches are isolated and have not been merged into main.
+
+
+## Active parallel delivery — December 4, 2026
+
+The current work is tracked across isolated branches: Build236 security/backup recovery, Build237 OpenRouter endpoint routing and short-lived BYOK confirmation, Build238 Full/Lite runtime packaging, and Build239 OpenRouter free-quota intelligence. No branch is merged into `main`. See [the active parallel workstreams handoff](docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md), [the GUI concept review](docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md), and the per-build status/research reports.

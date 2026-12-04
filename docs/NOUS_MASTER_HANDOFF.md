@@ -539,3 +539,8 @@ Security architecture references on the canonical main branch: docs/NOUS_ADDON_S
 ## December 4, 2026 — active workstream handoff
 
 Use [NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md](NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md) as the current handoff for Build236, Build237 and Build238. It contains exact branch heads, CI evidence, research reports, owner/device acceptance gates and the no-merge/no-overwrite rules. Build236 implementation direction is owner-approved; merging any branch into main remains a separate decision.
+
+
+## December 4, 2026 — active parallel development
+
+Use `docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md` for the current Builds236–239 status, branch heads, CI evidence, research reports and owner/device gates. The GUI concept review is `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md`. No merges are authorized.

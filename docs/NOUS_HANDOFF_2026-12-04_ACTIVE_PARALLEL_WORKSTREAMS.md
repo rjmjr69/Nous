@@ -77,3 +77,18 @@ Follow `docs/NOUS_RESEARCH_STANDARDS.md`: primary university/lab and peer-review
 ## Build236 final CI update — December 4, 2026
 
 Run #804 (`47428809360`) completed successfully on implementation commit `d2c767325fe088899b16ff78930a4d83c5ef2a83`: 61 suites / 313 tests / zero failures, errors or skips; CodeQL passed; advisory Android Lint completed; APK, source and diagnostics artifacts were uploaded. APK size 46,143,474 bytes; SHA-256 `60e1b4dcfeba566a03ec8ca0cc045a25a5a38cb5ff073d646819f652d9738a37`. Debug only, not release-signed or device-tested. Four restore transaction tests passed, including the committed-marker retention regression. Physical restore, power/process interruption and Keystore invalidation remain owner-device gates.
+
+
+## Latest updates — December 4, 2026
+
+### Build237
+Run #808 passed full CI on implementation commit `91f38bb9fdd36eb2cfbbb71324b0fa951b6c15f9`: 64 suites / 306 tests, zero failures/errors/skips; CodeQL and advisory lint passed. The BYOK owner attestation is bound to the current API-key fingerprint and expires after 15 minutes. It remains an owner attestation, not remote proof of workspace BYOK state. Server-side `allowed_api_key_hashes` restrictions remain recommended.
+
+### Build238
+Run #806 passed Full and Lite variants, each with 64 suites / 305 tests, CodeQL and advisory lint. Full APK measured 46,127,466 bytes; Lite measured 22,051,034 bytes; savings 24,076,432 bytes. The run's APK upload path still used stale filenames, so no APK artifact was surfaced. Build238 now carries the current Build237 15-minute BYOK gate and has wildcard artifact upload correction under run #816.
+
+### Build239
+New independent branch `feature/build239-openrouter-quota-intelligence` is under run #814. It reads the documented OpenRouter daily free-model counter, binds the quota cache to the API-key fingerprint, persists a 20-RPM local guard, blocks stale/unknown quota, classifies platform vs upstream 429, stops OpenRouter model rotation on account-scoped 429/402/403, and parses mid-stream SSE errors. Do not call it verified until full CI and artifact checks pass.
+
+### GUI concept review
+`docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md` records a read-only review of the MagicPath prototype. The board remains untouched and no production GUI redesign is authorized. Key production gap: the prototype keeps “How can I help?” visible after the first message; NOUS must hide it once the conversation begins.
