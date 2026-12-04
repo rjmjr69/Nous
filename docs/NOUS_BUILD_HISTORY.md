@@ -250,3 +250,10 @@
 ### Safety boundary
 
 A checkpoint is a recovery note, not a permission token. Process death always invalidates live approval and requires owner review before any further action. External writes must be independently checked for idempotency before a user-approved retry.
+
+
+## Build235 — Capability-Aware Task Planning (in CI)
+- Target 1.10.189 / code235; branch `feature/build235-capability-aware-task-intake`.
+- Baseline Build229 verified source.
+- [Run #672](https://github.com/rjmjr69/Nous/actions/runs/47272714550) in progress at initial status.
+- Integrates Build206 capability resolver with Build229 trusted-intent task plan validation; paid use remains host-owned/default-deny.
