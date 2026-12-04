@@ -1,3 +1,15 @@
+## 2026-12-04 — Build233 portable encrypted Research Workspace backup
+
+Branch `feature/build233-portable-research-workspace-backup` is based on Build228 and targets 1.10.187 / versionCode 233. It addresses the documented Build228 recovery gap: the dedicated Research Workspace is encrypted with a device-bound Android Keystore key and is not yet included in portable System Backup.
+
+Research/design docs: `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md` and `docs/NOUS_BUILD233_PORTABLE_BACKUP_RESEARCH.md`. The design reuses Build212's existing passphrase-encrypted backup envelope, exports the valid workspace snapshot in memory, and re-encrypts it under the destination device's Keystore key after full authenticated validation. It preserves legacy v2 restore and proposes a versioned v3 envelope with AAD-bound metadata and bounded KDF parameters.
+
+Research: NIST SP 800-132 full text, SafetyPin full text, official Android Keystore/AOSP docs, Google Tink AndroidKeysetManager source, AndroidX DataStore Tink API and Firebase backup/keyset failure report. No new cryptographic library is proposed at this stage.
+
+Status: research/design only; no production code or APK. Next: inspect exact ResearchWorkspaceStore APIs and restore transaction, then implement snapshot export/import, tests and CI.
+
+---
+
 ## 2026-12-03 — Build215/216 implementation and security expansion
 
 **Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
