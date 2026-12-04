@@ -182,8 +182,8 @@ once(
 )
 
 gradle_text = gradle.read_text()
-gradle_text = re.sub(r'(versionCode\\s*=\\s*)229\\b', r'\\g<1>234', gradle_text, count=1)
-gradle_text = re.sub(r'(versionName\\s*=\\s*)"1\\.10\\.183"', r'\\g<1>"1.10.188"', gradle_text, count=1)
+gradle_text = gradle_text.replace("versionCode = 229", "versionCode = 234", 1)
+gradle_text = gradle_text.replace('versionName = "1.10.183"', 'versionName = "1.10.188"', 1)
 if 'versionCode = 234' not in gradle_text or 'versionName = "1.10.188"' not in gradle_text:
     raise SystemExit("Build234 version update failed; refusing to write partial MainActivity changes.")
 gradle.write_text(gradle_text)
