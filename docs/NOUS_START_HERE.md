@@ -1,4 +1,18 @@
-# NOUS current project state — 2026-12-03
+# NOUS current project state — 2026-12-04
+
+**Latest successful build candidate:** Build229, branch `feature/build229-intent-observation-boundary`, CI run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) — success. This is CI evidence, not owner phone acceptance or release signing.
+
+**Parallel work:** Build226 endpoint routing is rerunning as CI #656 after the compressed patch integrity fix; the integrity, patch-application and policy-validator steps now pass, with full Kotlin/test result pending. Build228 encrypted research workspace passed CI #623 and its three artifacts are verified in Dropbox. Build225 and Build224 have successful recorded runs #601 and #597 respectively.
+
+**GUI exploration:** Build230 design-only branch `feature/build230-adaptive-expressive-interface-design`; design document `docs/NOUS_ADAPTIVE_EXPRESSIVE_INTERFACE_DESIGN.md`; Figma concepts at [NOUS GUI Concept Studies](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production). This is not a production UI change. It explores a minimal chat-first surface, contextual action shelf, owner-controlled adaptive shortcuts, theme/palette adaptation and an optional system-state mark. No emotion inference and no authorization-by-shortcut.
+
+**Research workflow:** use Scite for literature discovery, full-text reading, citation/contradiction checks and source verification; use Firecrawl for targeted official documentation, papers and implementation-source retrieval. Record what was actually read, distinguish full text from abstract-only access, and report credit use honestly. Follow `docs/NOUS_RESEARCH_STANDARDS.md`.
+
+**Owner constraints:** preserve free-first routing, explicit approval for paid APIs, local-first privacy, no self-approval by add-ons, and branch isolation. No production GUI changes or merge are authorized by the design exploration.
+
+---
+
+
 
 **Latest verified APK:** NOUS 1.10.168 / Build214 (versionCode 214), GitHub Actions run #463 — 48 suites / 194 tests, zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Debug build; phone acceptance remains pending.
 
