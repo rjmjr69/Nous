@@ -38,3 +38,11 @@ Run #711 / ID 47273738716 includes the unknown-cost safety changes and added reg
 - `AgentTaskPlanValidator` evaluates capability readiness for every tool step, not only tools already marked unavailable. This closes the case where a handler exists but the tool has UNKNOWN or PAID cost.
 - The registry's `resolveToolCapability` calls the host-owned paid-use authorization callback with the actual owner-session ID, never with a model-selected tool name.
 - Regression tests prove an UNKNOWN-cost tool with a registered handler is still blocked without authorization, and a PAID capability becomes ready only when the host callback confirms the current owner session.
+
+
+## Final owner-session gating regression
+Added:
+- `planValidatorBlocksUnknownCostToolEvenWhenHandlerExists`
+- `planValidatorAllowsPaidCapabilityOnlyWithHostAuthorizedOwnerSession`
+
+The task-plan validator now evaluates the capability resolver for every step and uses only the runtime's host-owned owner-session provider. The model cannot provide a session identity or self-authorize. Latest run #724 includes these changes.
