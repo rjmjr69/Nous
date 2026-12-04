@@ -41,7 +41,7 @@ All three run #623 artifacts are archived and upload operations completed:
 Physical-device migration/key-invalidation tests remain pending.
 ## Important recovery caveat
 
-The encryption key is device-bound. Android Auto Backup is disabled in the existing manifest. The current Build228 feature does not yet provide portable encrypted export/import. The existing backup/restore workstream must be extended before users treat this workspace as their sole copy. Never silently erase unreadable ciphertext or overwrite it with an empty workspace.
+The encryption key is device-bound. Android Auto Backup is disabled in the existing manifest. The current Build228 feature does not yet provide portable encrypted export/import. The existing backup/restore workstream is being extended on `feature/build233-portable-research-workspace-backup` (Build233). Its research/design documents define the in-memory snapshot export and destination-device re-encryption flow. Until Build233 passes CI and real-device tests, users must not treat the Research Workspace as their sole copy. Never silently erase unreadable ciphertext or overwrite it with an empty workspace.
 
 ## Next
 
