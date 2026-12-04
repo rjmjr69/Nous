@@ -197,6 +197,20 @@ class ResearchWorkspacePortableBackupTest {
 (tests / "ResearchWorkspacePortableBackupTest.kt").write_text(test)
 
 source = vault.read_text()
+
+restore_signature_old = """        restoreAssistantData: Boolean = true,
+        restoreConnectorTokens: Boolean = true
+    ): Pair<Int, Int> {"""
+restore_signature_new = """        restoreAssistantData: Boolean = true,
+        restoreConnectorTokens: Boolean = true,
+        restoreResearchWorkspace: Boolean = true,
+        replaceExistingResearchWorkspace: Boolean = false
+    ): Pair<Int, Int> {"""
+if restore_signature_old in source:
+    source = source.replace(restore_signature_old, restore_signature_new, 1)
+elif restore_signature_new not in source:
+    raise SystemExit("Could not add independent Research Workspace restore parameters.")
+
 # Do not copy the device-bound ciphertext into a portable backup. Export a normalized
 # snapshot in memory; the caller wraps this JSON in the existing user-passphrase envelope.
 old_list = '''listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
@@ -350,8 +364,8 @@ new_restore = '''        val portableResearchWorkspace = workspace.optString("po
         val portableResearchWorkspacePresent = portableResearchWorkspace.isNotBlank()
         // Restore first and fail before changing other backup categories if the workspace
         // cannot be safely re-encrypted and verified on this device.
-        if (restoreAssistantData && portableResearchWorkspacePresent) {
-            check(com.aetherai.app.agent.ResearchWorkspaceStore.create(context).restoreFromBackup(portableResearchWorkspace)) {
+        if (restoreResearchWorkspace && portableResearchWorkspacePresent) {
+            check(com.aetherai.app.agent.ResearchWorkspaceStore.create(context).restoreFromBackup(portableResearchWorkspace, replaceExistingResearchWorkspace)) {
                 "Research Workspace restore failed verification. Existing local workspace data was preserved."
             }
         }
@@ -363,7 +377,7 @@ elif new_restore not in vault_text:
 
 vault_text = vault_text.replace(
     'if (fileName == "nous_research_workspace" && portableResearchSnapshot != null) return@forEach',
-    'if (fileName == "nous_research_workspace" && portableResearchWorkspacePresent) return@forEach',
+    'if (fileName == "nous_research_workspace" && (!restoreResearchWorkspace || portableResearchWorkspacePresent)) return@forEach',
     1
 )
 late_restore = '''        if (restoreAssistantData && portableResearchSnapshot != null) {
