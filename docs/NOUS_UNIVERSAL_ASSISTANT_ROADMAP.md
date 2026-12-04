@@ -334,3 +334,8 @@ The next security feature has its own branch, feature/build229-intent-observatio
 
 
 Security architecture references on the canonical main branch: docs/NOUS_ADDON_SECURITY_MODEL.md, docs/NOUS_AGENT_EXECUTION_DESIGN.md and docs/NOUS_SECURITY_REVIEW_CHECKLIST.md. These include the December 4 requirements for untrusted observations, immutable task intent, permission necessity, no model-facing shell and trajectory verification.
+
+
+## December 4, 2026 — Deep mobile-agent research
+
+Added docs/NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md, based on full-text indexed passages from MATE, AgentCap, MiniScope and PACE plus related research leads. Priorities: common host authorization gateway, exact action-bound one-shot approvals, task-scoped minimum permissions, argument/data provenance, and device action envelopes with postcondition verification. All papers are identified as preprints where applicable; benchmark claims are recorded with assumptions and are not treated as deployment guarantees. Build228 APK/source/diagnostics archive is confirmed in Dropbox.
