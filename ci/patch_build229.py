@@ -145,10 +145,11 @@ class AgentObservationLedger {
         ) return null
         val records = byTask[taskId].orEmpty()
         if (parentObservationIds.any { it !in records }) return null
-        val parentTrust = parentObservationIds.mapNotNull { records[it]?.trust }
-            .fold<AgentObservationTrust, AgentObservationTrust?>(null) { current, next ->
-                current?.let { lessTrusted(it, next) } ?: next
-            }
+        var parentTrust: AgentObservationTrust? = null
+        for (parentId in parentObservationIds) {
+            val parent = records[parentId]?.trust ?: return null
+            parentTrust = parentTrust?.let { lessTrusted(it, parent) } ?: parent
+        }
         val baseTrust = when (source) {
             AgentObservationSource.USER_REQUEST -> AgentObservationTrust.USER_AUTHORED
             AgentObservationSource.HOST_STATE -> AgentObservationTrust.HOST_VERIFIED
@@ -296,6 +297,8 @@ old_start = """        try {
             emit(AgentExecutionEventType.TASK_STARTED, message = "Task planning started.")"""
 new_start = """        try {
             if (trustedIntent != null && !trustedIntent.matches(plan.taskId, plan.goal, ownerSessionId)) {
+                state.transition(AgentTaskStatus.PLANNING, "Validating host-locked task intent.")
+                state.transition(AgentTaskStatus.VALIDATING, "Checking planner output against the original request.")
                 state.transition(AgentTaskStatus.BLOCKED, "Planner output did not match the host-locked user intent.")
                 emit(AgentExecutionEventType.TASK_BLOCKED, message = "Plan intent changed or owner session no longer matches; execution was blocked.")
                 return finish(AgentTaskStatus.BLOCKED, "Plan intent changed or owner session no longer matches.")
