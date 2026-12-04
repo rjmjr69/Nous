@@ -26,3 +26,11 @@ Pending. Verify unavailable tool, missing connection, blocked route and paid-pro
 - Robolectric documents `robolectric.dependency.repo.url` as the supported runtime artifact repository override: https://robolectric.org/configuring/
 - Build235 now switches the runtime artifact URL to the public Google Cloud Storage Maven Central mirror (not an officially supported Google product) and caches `~/.m2/repository/org/robolectric/android-all-instrumented` across CI runs. Source: https://storage-download.googleapis.com/maven-central/index.html
 - Corrected workflow run #686 / ID is pending; verify whether the mirror resolves the 429 before treating the mitigation as effective.
+
+
+## Run #686 progress
+- Build227 provenance patch/validator passed.
+- Build229 trusted-intent patch/validator passed.
+- Build235 capability patch/validator passed.
+- Robolectric android-all cache step completed successfully.
+- Android APK build and unit tests are now running; CodeQL/Lint/artifact results pending.
