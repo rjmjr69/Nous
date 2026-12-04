@@ -537,3 +537,19 @@ Scite literature discovery/citation context plus Firecrawl search and full-page 
 
 ### Next chat instructions
 Read research standards first; inventory live branches/runs; one writer per branch; continue Build226 and Build230 independently; keep capability intake moving; update README, Start Here, Master Handoff, roadmap, Build History, build status, changelog and test report. Do not merge or commit production GUI changes without review.
+
+
+## GUI mockup update — December 4, 2026
+
+The Figma concept study has been extended from three to five editable screens: Chat Home, Task Center, Research Workspace, Adaptive Chat with contextual shortcut emergence, and Presence & Appearance with owner-selected mood palettes and a truthful NOUS activity indicator. Screens 4 and 5 were visually checked and corrected. Research report: `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md`. Dedicated design-only branch: `feature/build230-adaptive-expressive-interface-design`. No production GUI code has been committed.
+
+## Multiple Build230 forks — coordination correction
+
+There are several independent forks using the Build230 label. They are not one combined release candidate:
+- `feature/build230-permission-necessity`: exact-scope capability enforcement (based on Build229).
+- `feature/build230-workspace-export-import`: portable encrypted Research Workspace backup/restore (based on Build228).
+- `feature/build230-adaptive-expressive-interface-design`: GUI design research and mockups only.
+- `feature/build230-encrypted-workspace-export-import`: earlier portability exploration branch.
+- `feature/build231-encrypted-workspace-backup-portability`: portability follow-up.
+
+Keep these branches isolated, reconcile their target version codes before integration, and never copy artifacts across branches without checking their source baseline.
