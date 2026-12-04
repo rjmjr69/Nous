@@ -30,3 +30,10 @@ No final CI result yet. Build234 is not device-tested or release-signed.
 - Corrected sequence: original Build206 staging remains before Build207; registry/catalog integration is now a separate patcher after Build229, followed by Build234 UI patching.
 - Security refinement: AgentToolSpec defaults to UNKNOWN; PAID/UNKNOWN map to NEEDS_OWNER_DECISION; existing public web research tools explicitly declare FREE_TIER_LIMITED. Test fixtures now declare cost when they rely on a known free-tier state.
 - No successful Build234 compile or APK is claimed. Await a new CI run.
+
+
+## CI run #738 — validator-only failure
+- Build206 integration and Build234 UI patchers completed successfully.
+- Validator looked for `unknownCostDefaultsToOwnerDecisionAndNeverReady` in the policy test file, while the regression test correctly lives in `CapabilityCatalogIntegrationTest.kt`.
+- Updated validator to inspect the catalog integration suite separately (commit `1ed15b760d61fb2e1a2f8c1fa37ca84a76a6556c`).
+- Compile, unit tests, CodeQL, Android Lint and APK steps were skipped. Fresh CI required.
