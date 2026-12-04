@@ -26,6 +26,8 @@ if 'implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")' in gr
 
 if "com.google.ai.edge.litertlm" in provider:
     raise SystemExit("Shared LocalDeviceProvider still has a compile-time LiteRT-LM dependency.")
+if "* trying the requested hardware accelerator" in provider:
+    raise SystemExit("Build238 LocalDeviceProvider comment extraction left an orphaned comment line.")
 for marker in ("interface LocalInferenceSession", "LocalEngineHolder.isAvailable",
                "List<LocalAcceleratorMode>", "session.streamReply(promptText, options.systemPrompt)"):
     if marker not in provider:
