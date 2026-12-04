@@ -1,3 +1,18 @@
+## Build226 run #739 — FULL CI PASSED
+
+- Android compilation and all unit tests passed.
+- CodeQL passed.
+- Android Lint completed successfully (findings are advisory pending baseline review).
+- Debug APK generated: 46,094,322 bytes.
+- APK SHA-256: `340e32129d9dbbd9fb6993e0f9eb3c59ef5a43e701fd6ad3f2e66fbebd707b78`.
+- Patched source archive, diagnostics and APK ZIP are archived in Dropbox and verified:
+  - `/NOUS/Builds/APK/Build226-debug-APK-run739.zip`
+  - `/NOUS/Builds/Source/Build226-patched-source-run739.zip`
+  - `/NOUS/Builds/Diagnostics/Build226-diagnostics-run739.zip`
+- This is a CI-generated debug APK, not a release-signed production APK and not yet device-tested.
+
+---
+
 # Build226 Test Report
 
 **Target:** NOUS 1.10.180 / code 226  
