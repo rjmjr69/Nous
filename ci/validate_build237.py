@@ -24,7 +24,7 @@ for label, path in paths.items():
         raise SystemExit(f"Missing Build226 {label}: {path}")
 
 policy = paths["policy"].read_text()
-for marker in ('fun isFreeOnlyEnforced(options: ChatOptions)', '"only", JSONArray(tags)', '"allow_fallbacks", false', '"max_price"', '"prompt", 0.0', '"completion", 0.0', '"request", 0.0', '"image", 0.0'):
+for marker in ('fun isFreeOnlyEnforced(options: ChatOptions)', '"order", JSONArray(tags)', '"allow_fallbacks", false', '"max_price"', '"prompt", 0.0', '"completion", 0.0', '"request", 0.0', '"image", 0.0'):
     if marker not in policy:
         raise SystemExit(f"Missing endpoint routing policy invariant: {marker}")
 
