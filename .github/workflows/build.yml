@@ -1,4 +1,5 @@
 name: NOUS Android CI
+# Build234 final CI after post-Build229 catalog integration and fail-closed cost classification.
 # Build234 adds the owner-only Capability Explorer after Build229 trusted-intent validation.
 # Build225 verification includes the non-evicting durable-job capacity policy
 # Parallel NOUS development tracks: Build205 App Lock reliability, Build206 capability catalog/gap analysis, Build207 Research Workspace and Build208 source intelligence, plus preserved provider, agent and integration foundations.
