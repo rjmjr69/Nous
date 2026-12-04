@@ -40,7 +40,6 @@ def runtime_edit(s):
         val removable = item.status in setOf(
             AgentTaskCheckpointStatus.COMPLETED, AgentTaskCheckpointStatus.PARTIALLY_COMPLETED,
             AgentTaskCheckpointStatus.FAILED, AgentTaskCheckpointStatus.CANCELLED,
-            AgentTaskCheckpointStatus.BLOCKED, AgentTaskCheckpointStatus.NEEDS_USER_INPUT,
             AgentTaskCheckpointStatus.INTERRUPTED_NEEDS_REVIEW
         )
         if (!removable) return false
@@ -91,8 +90,6 @@ def screen_edit(s):
                                     AgentTaskCheckpointStatus.PARTIALLY_COMPLETED,
                                     AgentTaskCheckpointStatus.FAILED,
                                     AgentTaskCheckpointStatus.CANCELLED,
-                                    AgentTaskCheckpointStatus.BLOCKED,
-                                    AgentTaskCheckpointStatus.NEEDS_USER_INPUT,
                                     AgentTaskCheckpointStatus.INTERRUPTED_NEEDS_REVIEW
                                 )
                             ) {
