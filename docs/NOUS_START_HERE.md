@@ -142,3 +142,6 @@ Build235 branch `feature/build235-capability-aware-task-intake`, target 1.10.189
 
 ## Full development handoff — December 4, 2026
 For the complete branch inventory, verified builds, active CI run IDs, experimental branch warnings, GUI design direction, research sources, Dropbox archive status and next-chat instructions, read [NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md](docs/NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md).
+
+
+The Figma study now has five editable screens, including owner-controlled adaptive preferences with Suggest/Adaptive/Manual learning modes, reversible shortcut controls, curated palettes, NOUS indicator choices and pause/reset learning controls. Design-only.
