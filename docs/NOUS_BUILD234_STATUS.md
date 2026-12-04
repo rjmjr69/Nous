@@ -23,3 +23,9 @@ Do not claim verified until run #668 completes. Required: patch validator, Kotli
 
 ## Physical acceptance
 Still required after CI: test task plans that reference unavailable tools, missing connections, blocked routes and paid providers; verify no tool runs and no paid call occurs without host authorization.
+
+
+## CI retry history
+- Run #668 failed before Kotlin compilation because `ci/patch_build234.py` contained a malformed Python triple-quoted source anchor. This was a patcher syntax error, not a Kotlin compile or product test failure.
+- Corrected in commit `ed0928c50379bf5189890e2e9ef7a9d5596d4b91`.
+- Run #669 / ID 47272528409 is the corrected retry. Inspect the live run before updating the status to verified.
