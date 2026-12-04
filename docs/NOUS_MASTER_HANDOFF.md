@@ -1,3 +1,18 @@
+## Build233 run #747 — FULL CI PASSED
+
+- Android build and all unit tests passed: **56 suites / 289 tests, zero failures, zero errors**.
+- CodeQL passed.
+- Android Lint completed successfully (findings remain advisory pending baseline review).
+- Debug APK: **46,094,322 bytes**.
+- APK SHA-256: `2d638efa58576176f035be97eb5dd9fd7c4a5ab173b5d36f43acf5dceccf84e9`.
+- APK, patched source and diagnostics uploaded and verified in Dropbox:
+  - `/NOUS/Builds/APK/Build233-debug-APK-run747.zip`
+  - `/NOUS/Builds/Source/Build233-patched-source-run747.zip`
+  - `/NOUS/Builds/Diagnostics/Build233-diagnostics-run747.zip`
+- This is a CI-generated debug APK, not release-signed or device-tested. Real-device export/import, wrong-passphrase, replacement-confirmation and Keystore invalidation tests remain outstanding.
+
+---
+
 ## Build233 CI update — run #737
 - Build228 patch and validator passed. Build233 patcher failed before its validator because it looked for `SystemBackupCredentialRoundTripTest.kt` in `app/src/test/java/com/aetherai/app/agent/`; the actual test is in `app/src/test/java/com/aetherai/app/`.
 - Fixed the path in commit `9c4bb9f206ed1d1860803514e680900afe6df6d5`. Fresh CI pending.
