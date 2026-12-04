@@ -54,7 +54,9 @@ See `docs/NOUS_RESEARCH_REPORT_BUILD236_LEAST_PRIVILEGE_AND_TRANSACTIONAL_RESTOR
 | #755 | Failed | Build236 backup-v4 patch used the wrong MainActivity parent path. Agent source directory was corrected. |
 | #757 | Failed | Copied Build233 patch tail still attempted a Build228→Build233 version bump. Build236 now retains 1.10.190 / 236. |
 | #766 | Failed | Python syntax typo in the Build236 security patcher (`val markerVault`). Corrected to Python assignment. |
-| #771 | Failed at unit-test compilation | Main app compiled; `ResearchWorkspaceStoreTest` lacked an `assertFalse` import. The test patcher now adds it; rerun triggered by workflow-file update. |
+| #771 | Failed at unit-test compilation | Main app compiled; `ResearchWorkspaceStoreTest` lacked an `assertFalse` import. The test patcher now adds it. |
+| #783 | Failed at Robolectric initialization | New restore test inherited targetSdk 37 while Robolectric supports through API 35 in this project. The test is now explicitly pinned to API 35 with `@Config(sdk = [35])`. |
+| #791 | In progress | Revalidates the missing import and Robolectric SDK pin; full build/test and security checks pending. |
 
 These failures were caught by CI before a build was accepted. They are not represented as passing tests.
 
