@@ -7,7 +7,7 @@ Branch: `feature/build233-portable-research-workspace-backup` (based on Build228
 - `BUILD233_CHANGELOG.md`
 - `BUILD233_TEST_REPORT.md`
 
-Implementation: `ci/patch_build233.py` and `ci/validate_build233.py` now stage portable workspace packaging, destination-device re-encryption, authenticated System Backup v4, separate restore selection and explicit replacement consent. The workspace is embedded in the existing encrypted payload; no device-bound key or ciphertext is exported. The destination's own Keystore key encrypts the restored snapshot. Existing non-empty workspace is never overwritten without owner confirmation. CI run #718 was cancelled during rapid branch updates; no successful compile/test/APK is claimed yet.
+Implementation: `ci/patch_build233.py` and `ci/validate_build233.py` now stage portable workspace packaging, destination-device re-encryption, authenticated System Backup v4, separate restore selection and explicit replacement consent. The workspace is embedded in the existing encrypted payload; no device-bound key or ciphertext is exported. The destination's own Keystore key encrypts the restored snapshot. Existing non-empty workspace is never overwritten without owner confirmation. Run #737 failed in the patcher because a System Backup test path pointed to the wrong package. Corrected in `9c4bb9f206ed1d1860803514e680900afe6df6d5`; fresh CI pending. No compile/test/APK is claimed yet.
 
 ---
 
