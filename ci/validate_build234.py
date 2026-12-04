@@ -9,9 +9,10 @@ main = root / "app/src/main/java/com/aetherai/app/MainActivity.kt"
 registry = root / "app/src/main/java/com/aetherai/app/agent/AgentToolRegistry.kt"
 policy = root / "app/src/main/java/com/aetherai/app/agent/CapabilityExplorerPolicy.kt"
 tests = root / "app/src/test/java/com/aetherai/app/agent/CapabilityExplorerPolicyTest.kt"
+catalog_tests = root / "app/src/test/java/com/aetherai/app/agent/CapabilityCatalogIntegrationTest.kt"
 gradle = root / "app/build.gradle.kts"
 
-for label, path in (("MainActivity", main), ("registry", registry), ("policy", policy), ("tests", tests), ("Gradle", gradle)):
+for label, path in (("MainActivity", main), ("registry", registry), ("policy", policy), ("tests", tests), ("catalog tests", catalog_tests), ("Gradle", gradle)):
     if not path.is_file():
         raise SystemExit(f"Missing Build234 {label}: {path}")
 
@@ -64,9 +65,12 @@ for marker in (
     "blockedAndNotFeasibleCapabilitiesCannotOfferResearchShortcut",
     "ownerDecisionCanResearchPricingAndFreeAlternativesWithoutAuthorization",
     "researchShortcutCreatesProposalPromptNotExecutionOrInstallation",
-    "unknownCostDefaultsToOwnerDecisionAndNeverReady",
 ):
     if marker not in test_text:
         raise SystemExit(f"Missing Build234 regression test: {marker}")
+
+catalog_test_text = catalog_tests.read_text()
+if "unknownCostDefaultsToOwnerDecisionAndNeverReady" not in catalog_test_text or "CapabilityState.NEEDS_OWNER_DECISION" not in catalog_test_text:
+    raise SystemExit("Missing unknown/paid-cost owner-decision regression test in the capability catalog integration suite.")
 
 print("Build234 owner-only Capability Explorer, research-only action boundary and tests validated.")
