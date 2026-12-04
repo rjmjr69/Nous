@@ -1,0 +1,28 @@
+# Build226 Test Report
+
+**Target:** NOUS 1.10.180 / code 226  
+**Baseline:** verified Build225 / code 225  
+**Current run:** #652 / 47269150400 — pending
+
+## Added tests
+
+1. Only complete zero-priced endpoint records are eligible.
+2. Positive, missing and malformed prices are rejected.
+3. Tool-capable endpoints are selected from the verified free subset.
+4. Stale endpoint metadata cannot authorize a route.
+5. Malformed provider tags are rejected.
+6. OpenRouter requests pin only verified providers and disable provider fallback.
+7. Tool-bearing requests require provider parameter support.
+8. Empty allowlists fail closed.
+9. Free Only and paid API authorization remain independent.
+10. Model-level FREE status cannot bypass missing endpoint verification.
+11. Authenticated model discovery uses the key-scoped endpoint.
+12. Public catalog discovery is used without a key.
+
+## Previous recovery diagnosis
+
+The original compressed patch had a valid raw DEFLATE termination but invalid trailer metadata and, more importantly, the recovered diff was syntactically malformed at line 521. It was rejected. No source from that diff was applied. The recovery helper was not relaxed.
+
+## Current verification gates
+
+The new direct patcher must pass Python syntax validation, source transformation, Build226 static validator, Kotlin/Android compilation, all unit tests, CodeQL, Android Lint, APK version/hash verification and artifact creation.
