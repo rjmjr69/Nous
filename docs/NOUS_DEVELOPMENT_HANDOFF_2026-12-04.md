@@ -157,3 +157,12 @@ Research references used in GUI spec:
 7. Consider a dedicated integration branch only after Build228/231 workspace, Build229 intent, Build230 permission necessity, Build234 Capability Explorer and Build235 capability-aware planning have individually verified. Reconcile source baselines and patch order explicitly.
 8. Physical Android acceptance remains outstanding for all debug APKs; do not claim released or device-tested.
 9. Keep all parallel work moving without one branch blocking another; only request owner input for a genuine product decision, device test, credential or explicit authorization.
+
+
+## Live status refresh — 2026-12-04 05:27 UTC
+
+- **Build226:** run #677 / ID 47272899688 reached Android Lint after compile/tests; it is still in progress. Previous test-fixture diagnosis remains applicable; inspect final JUnit and latest branch head.
+- **Build231 portability:** run #694 / ID 47273332062 is in progress through Android compile/unit tests after its earlier Robolectric 429 failures. Wait for test reports; do not edit this branch.
+- **Build235 capability-aware planning:** run #711 / ID 47273738716 is the authoritative run after the final unknown-cost refinement. Build221–229 patch/validator chain and Build235 patcher/validator passed; CI environment checks are running before Android compile/tests. Null estimated cost defaults to UNKNOWN, built-in NOUS public research tools explicitly declare FREE, and both analyzer and registry tests require explicit authorization for unknown cost. Older run #686 predates these changes.
+- **Firecrawl balance:** 793 remaining credits out of 1,000 plan credits at last check. Current period 2026-12-04 to 2027-01-04.
+- Figma file remains four-screen editable study; no production UI source changed.
