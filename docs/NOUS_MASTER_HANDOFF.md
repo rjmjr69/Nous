@@ -307,3 +307,13 @@ Do not repeatedly ask the owner to approve routine research or safe prototype st
 - **P4 — Build209+:** Exact-version owner approval, controlled activation and task continuation with independent verification.
 
 These build numbers are targets; update them if the reliability sequence requires another correction. Build204 remains the last CI-verified feature APK in the recorded history. Re-check live GitHub state before making any new completion claim.
+
+## Build206 verified continuation — December 4, 2026
+
+- Branch: feature/build206-capability-manager.
+- Version 1.10.160 / code 206.
+- CI run #643 / ID 47268823609 passed; 167 tests, zero failures/skips, CodeQL and Android Lint passed.
+- APK SHA-256: e8b9562f38d4cbe0efbcfc022f84af403686658e6f630bddcdaec08bbf30086c.
+- Artifacts archived and confirmed in Dropbox under /NOUS/Builds/{APK,Diagnostics,Source-Archives}.
+- Capability analyzer now integrates with AgentToolRegistry and AgentTaskPlanValidator. A user-facing Capability Explorer and runtime add-on admission flow remain future work.
+- Read docs/NOUS_RESEARCH_STANDARDS.md before any new work.
