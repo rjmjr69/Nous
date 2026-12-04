@@ -1,3 +1,11 @@
+## Build234 run #741 — in progress
+- Corrected validator passed after separating policy tests from catalog integration tests.
+- Build206 capability registry integration and Build234 UI patcher passed.
+- Android build/unit tests are running; run ID `47275160963`.
+- Await CodeQL, Android Lint and artifact verification; no full pass/APK claim yet.
+
+---
+
 ## Build234 CI update — run #738
 - Build206 registry integration and Build234 UI patchers succeeded.
 - Validator failed because it searched for the unknown-cost regression in `CapabilityExplorerPolicyTest.kt` rather than `CapabilityCatalogIntegrationTest.kt`.
