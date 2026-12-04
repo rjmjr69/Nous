@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Build227 patch SHA-256, zero-fuzz apply and idempotency are verified locally.
 """Apply Build227 action-provenance and exact-approval binding to Build225."""
 from pathlib import Path
 import base64
