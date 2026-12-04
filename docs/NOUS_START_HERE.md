@@ -136,3 +136,16 @@ Build228 is CI-verified in run #623 (ID 47265440759). APK SHA-256: d837f77e652f0
 Correction to the earlier handoff status: Build228 run #623 artifacts are now confirmed in Dropbox: APK /NOUS/Builds/APK/Build228-debug-APK-run623.zip, diagnostics /NOUS/Builds/Diagnostics/Build228-diagnostics-run623.zip, and source /NOUS/Builds/Source-Archives/Build228-source-run623.zip. APK SHA-256: d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Device migration/key-invalidation tests and portable encrypted export/import remain pending.
 
 New deep research report: docs/NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md. Keep docs/NOUS_RESEARCH_STANDARDS.md as the mandatory research instruction for every chat, branch and fork.
+
+
+## 2026-12-04 — Current parallel handoff
+
+**Build230 active:** `feature/build230-workspace-export-import`, NOUS 1.10.184 / code 230, based on CI-verified Build228. Initial CI run #664 is the first validation. Portable workspace backup is embedded inside the existing passphrase-encrypted System Backup and re-encrypted using the destination Keystore on restore. See [Build230 design](NOUS_BUILD230_PORTABLE_WORKSPACE_BACKUP_DESIGN.md) and [status](NOUS_BUILD230_STATUS.md).
+
+**Build228/229 are separate forks:** Build228 is the encrypted Research Workspace baseline; Build229 is trusted intent/provenance on a Build227 baseline. Build230 does not contain Build229. A later integration branch must reconcile them and rerun all checks.
+
+**Build226:** endpoint-aware OpenRouter Free Only remains in a separate branch; runs #662/#663 were last observed in progress/pending after duplicate overload correction.
+
+**Adaptive GUI:** design-only. Read [research and concept spec](NOUS_ADAPTIVE_INTERFACE_RESEARCH_2026-12-04.md) and inspect [Figma mockups](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29). Keep chat minimal and stable, contextual actions reversible, and NOUS's expressive marker tied to operational state—not assumed emotions. No passive biometric or mood sensing by default.
+
+Read `docs/NOUS_RESEARCH_STANDARDS.md` before every research/code task. Use Scite and Firecrawl extensively, inspect original papers and contradictory evidence, and keep one active writer per branch.
