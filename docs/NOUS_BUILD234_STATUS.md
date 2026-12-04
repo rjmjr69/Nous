@@ -32,3 +32,7 @@
 - Restored the original Build206 staging patcher to its original position; registry/catalog integration now runs after Build229, immediately before Build234 UI patching.
 - Cost metadata is fail-closed: AgentToolSpec defaults to UNKNOWN, paid/unknown capabilities are NEEDS_OWNER_DECISION, and the two existing public web research tools explicitly declare FREE_TIER_LIMITED.
 - Build234 remains unverified until a fresh CI run passes all validators, Android compile/tests, CodeQL, Android Lint and artifact checks.
+
+
+## Research tool balance snapshot — December 4
+Firecrawl 796/1,000 remaining; 250 scrape and 79 search credits used today by endpoint; individual job attribution unavailable. Scite 143/250 used (107 remaining; pay-as-you-go 0). MagicPath 31/50 used (19 remaining). Four Firecrawl feedback submissions were attempted; refunds were not individually confirmed. Use Firecrawl sparingly until the next billing period.
