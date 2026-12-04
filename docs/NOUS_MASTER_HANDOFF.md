@@ -445,3 +445,8 @@ This section supersedes earlier historical checkpoints above. Preserve the older
 ## Persistent research standard and December 4 findings
 
 Every future chat must read the canonical project-wide research standard: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md. New primary research on mobile agent permission over-granting, accessibility-layer injection, screen-perception attacks, ADB shell injection and trajectory verification is documented at https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md. The report includes source limitations and community/field evidence.
+
+
+## Build229 continuation
+
+Branch feature/build229-intent-observation-boundary was created from the CI-verified Build227 source. Target 1.10.183 / code 229. It is design-only; no runtime source changes or APK are claimed. First audit the actual Build227 source for task-intake/plan lifecycle, provenance ledger, action envelope and command/shell entry points. Then write failing tests before implementation. Scope: immutable host-owned task intent, untrusted observation provenance, exact action binding and production no-shell static guard. See docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md and BUILD229_TEST_PLAN.md. Read the canonical research standard and report on main before code work.
