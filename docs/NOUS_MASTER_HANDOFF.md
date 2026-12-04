@@ -477,3 +477,7 @@ Current balance checked: 796 credits remaining of 1,000 plan credits for the cur
 
 ### Build226 test-fixture diagnosis from run #666
 The two failing `RouterAndExportTest` cases both use an OpenRouter route without `openRouterAllowedProviders`. Build226's new `filterEligibleRoutes` correctly rejects OpenRouter in Free Only unless a verified endpoint allowlist is supplied. The tests therefore leave Gemini as the only eligible route; its intentional fake 429 is then thrown. The fixture should supply a synthetic verified allowlist (e.g. `openRouterAllowedProviders = listOf("verified-free")`) to test failover, while the separate `QuotaAwareRouterOpenRouterPolicyTest` continues proving an empty allowlist is rejected. This is a test fixture correction, not a reason to weaken endpoint-level Free Only enforcement. Verified against the run #666 patched source and JUnit XML.
+
+
+## Full development handoff — December 4, 2026
+For the complete branch inventory, verified builds, active CI run IDs, experimental branch warnings, GUI design direction, research sources, Dropbox archive status and next-chat instructions, read [NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md](docs/NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md).
