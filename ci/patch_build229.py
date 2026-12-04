@@ -273,6 +273,40 @@ intent_test_path.parent.mkdir(parents=True, exist_ok=True)
 intent_path.write_text(intent_source)
 intent_test_path.write_text(intent_test)
 
+executor_security_test = test / "agent/AgentTrustedIntentExecutorTest.kt"
+executor_security_test.write_text(r'''package com.aetherai.app.agent
+
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class AgentTrustedIntentExecutorTest {
+    @Test fun plannerGoalDriftIsBlockedBeforeAnyToolRuns() = runBlocking {
+        val approvals = AgentApprovalGrantManager { it == "owner" }
+        val registry = AgentToolRegistry(GuestSessionManager(), approvals) { it == "owner" }
+        var executions = 0
+        registry.register(
+            AgentToolSpec("local.read", "Read a local test item.", mapOf("id" to AgentArgumentType.STRING),
+                setOf("id"), availability = AgentToolAvailability.AVAILABLE),
+            AgentToolHandler {
+                executions += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "read")
+            }
+        )
+        val plan = AgentTaskPlan("task-locked", "Read a different item", listOf(
+            AgentTaskStep("read", "local.read", "Read item", mapOf("id" to "one"))
+        ))
+        val lock = AgentTrustedTaskIntent.create("task-locked", "Read the requested item", "owner")!!
+        val result = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+            plan, "owner", AgentApprovalRequester { null },
+            AgentToolResultVerifier { _, _ -> true }, trustedIntent = lock
+        )
+        assertEquals(AgentTaskStatus.BLOCKED, result.status)
+        assertEquals(0, executions)
+    }
+}
+''')
+
 def replace_once(path: Path, old: str, new: str, label: str):
     text = path.read_text()
     if old not in text:
@@ -281,6 +315,7 @@ def replace_once(path: Path, old: str, new: str, label: str):
 
 # Require a host-created intent lock before any model-proposed read-only tool call is dispatched.
 source = executor.read_text()
+source = source.replace(") {\\n    init {", ") {\\n    private val observationLedger = AgentObservationLedger()\\n\\n    init {", 1)
 old_signature = """        approvalRequester: AgentApprovalRequester,
         resultVerifier: AgentToolResultVerifier,
         onEvent: suspend (AgentExecutionEvent) -> Unit = {}
@@ -317,13 +352,44 @@ source = source.replace("checkpointRecorder?.record(plan.taskId, plan.goal, stat
 # The planner's plan goal must be the same request; create the lock before dispatch.
 old_orchestrator = """        val plan = planner.createPlan(goal, maxSteps)
         return executor.execute(plan, ownerSessionId, approvalRequester, resultVerifier, onEvent)"""
-new_orchestrator = """        val plan = planner.createPlan(goal, maxSteps)
-        val intentLock = AgentTrustedTaskIntent.create(plan.taskId, goal, ownerSessionId)
-            ?: return AgentTaskExecutionResult(plan.taskId, AgentTaskStatus.BLOCKED, emptyList(), emptyList(), "Could not bind the original user intent to this task.")
+new_orchestrator = """        val hostTaskId = java.util.UUID.randomUUID().toString()
+        val plan = planner.createPlan(goal, maxSteps).copy(taskId = hostTaskId, goal = goal)
+        val intentLock = AgentTrustedTaskIntent.create(hostTaskId, goal, ownerSessionId)
+            ?: return AgentTaskExecutionResult(hostTaskId, AgentTaskStatus.BLOCKED, emptyList(), emptyList(), "Could not bind the original user intent to this task.")
         return executor.execute(plan, ownerSessionId, approvalRequester, resultVerifier, trustedIntent = intentLock, onEvent = onEvent)"""
 if old_orchestrator not in source:
     raise SystemExit("Build229 could not locate AgentTaskOrchestrator planner dispatch.")
 source = source.replace(old_orchestrator, new_orchestrator, 1)
+old_record = "                registry.recordVerifiedOutputProvenance(plan.taskId, result.output, result.outputProvenance)"
+new_record = """                val observationProvenance = result.outputProvenance.mapNotNull { (field, descriptor) ->
+                    if (descriptor.origin != AgentDataOrigin.EXTERNAL_CONTENT) return@mapNotNull null
+                    val content = result.output[field] as? String ?: return@mapNotNull null
+                    val source = when (descriptor.sourceId) {
+                        "web-search", "source-preview" -> AgentObservationSource.WEB_CONTENT
+                        else -> AgentObservationSource.TOOL_OUTPUT
+                    }
+                    val observation = observationLedger.capture(
+                        taskId = plan.taskId,
+                        observationId = "${step.id}:${field.take(64)}",
+                        source = source,
+                        content = content,
+                        sourcePackage = descriptor.sourceId,
+                        surface = "tool:${step.toolName}",
+                        sensitivity = descriptor.sensitivity,
+                        capturedAtMillis = clock()
+                    ) ?: return@mapNotNull null
+                    field to observation.toProvenanceDescriptor()
+                }.toMap()
+                registry.recordVerifiedOutputProvenance(
+                    plan.taskId, result.output, result.outputProvenance + observationProvenance
+                )"""
+if old_record not in source:
+    raise SystemExit("Build229 could not locate verified-output provenance call.")
+source = source.replace(old_record, new_record, 1)
+source = source.replace(
+    "            registry.clearTaskProvenance(plan.taskId)",
+    "            registry.clearTaskProvenance(plan.taskId)\\n            observationLedger.clear(plan.taskId)", 1
+)
 executor.write_text(source)
 
 # Carry the original user-authored turn through the tool-loop callback.
