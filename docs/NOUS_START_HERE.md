@@ -1,3 +1,11 @@
+## Build234 — Capability Explorer
+
+Branch `feature/build234-capability-explorer` integrates the existing Build206 catalog into the Build229 trusted-intent source chain and adds a read-only owner-only Capability Explorer in Explore. It displays capability state, risk, cost and prerequisites; its research shortcut creates a chat draft only. It cannot install modules, grant permissions, activate paid services or execute tools. CI run #670 / 47272576757 is in progress; no pass or APK is claimed yet.
+
+See `docs/NOUS_BUILD234_CAPABILITY_EXPLORER_DESIGN.md` and `docs/NOUS_BUILD234_STATUS.md`.
+
+---
+
 # NOUS current project state — 2026-12-03
 
 **Latest verified APK:** NOUS 1.10.168 / Build214 (versionCode 214), GitHub Actions run #463 — 48 suites / 194 tests, zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Debug build; phone acceptance remains pending.
