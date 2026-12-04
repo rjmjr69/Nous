@@ -378,3 +378,15 @@ Build233 run #740 (`47275021254`) passed patcher and validator and is currently 
 - Corrected the patcher to add the `assertFalse` import and construct the existing snapshot inline. The validator now checks both and rejects the stale helper reference.
 - Fix commits: patcher `df01310da21e4361202fe0e3258e9bac09ede338` / newline correction `8e6ac03b3b10b8ccec2d9555e277e8b820f6e638`; validator `47c78da522ba11d81b9b35b4e326314d4ba36e05`.
 - Run #745 (`47276479032`) is pending against the fixes. Run #742 failed unit-test compilation; CodeQL/Lint were skipped. No full CI pass is claimed.
+
+
+## Run #745 diagnosis and correction — December 4
+
+The diagnostic ZIP and JUnit XML were inspected directly. The APK compiled, but two restore tests failed at the successful-restore assertions. Root cause: `ResearchWorkspacePortableBackup.encode()` embeds a fresh `exportedAt` timestamp on every serialization. `restoreFromBackup()` compared two independently encoded JSON envelopes byte-for-byte, so a correct restored workspace always appeared different. The same defect caused both the fresh-destination restore and explicit-replacement test to fail.
+
+Correction committed:
+- Patcher commit `5f60ae68378ce01d935f5b3813774e5ca054884a`: compare normalized `ResearchWorkspaceSnapshot` records after read-back, not timestamped transport JSON.
+- Validator commit `8de1ba5c13d40a0baf550bf7b5d3ee5dc6f4b9c6`: require normalized-record read-back verification.
+- This preserves the actual integrity check over projects/tasks/evidence while correctly ignoring the transport envelope's changing export timestamp.
+
+Run #745 remains failed (289 tests; 2 restore tests failed on retries). The new commits should trigger the next CI run. No passing Build233 APK is claimed until the new run completes.
