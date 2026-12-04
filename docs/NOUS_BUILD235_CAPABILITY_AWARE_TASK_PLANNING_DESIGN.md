@@ -32,3 +32,10 @@ CI must pass Build229 and Build235 patch validators, Kotlin/Android compile, ful
 
 ## Follow-on
 A reviewed integration branch should combine Build228/Build231 portable workspace, Build229 trusted intent, Build230 permission necessity, Build234 Capability Explorer and Build235 task planning. Parallel CI success is not integration evidence.
+
+
+## Additional cost-safety refinement
+- Unpriced `AgentToolSpec` instances now default to `CapabilityCost.UNKNOWN`, not FREE.
+- The two built-in NOUS-owned public research tools explicitly declare `CapabilityCost.FREE`.
+- Known-free test fixtures explicitly state FREE; a new regression proves an UNKNOWN-cost capability cannot be selected without explicit authorization.
+- This avoids treating an omitted cost field as proof that a route is free.
