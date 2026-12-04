@@ -39,3 +39,10 @@ Scite full text read for three open-access papers (2021 adaptive context ontolog
 - TalkBack, scalable content, contrast, reduced-motion and configuration continuity tests.
 - Measured improvement in task completion and perceived predictability against a static baseline.
 - Privacy, storage, energy and recovery review completed.
+
+
+## Research tool accounting — December 4 refresh
+- Firecrawl: 796/1,000 credits remaining. Historical endpoint split today: 250 scrape + 79 search credits used; no per-job attribution is available. Four honest feedback submissions were attempted, but individual refund events were not confirmed.
+- Scite: 143/250 used; 107 remaining; pay-as-you-go 0.
+- MagicPath: 31/50 used; 19 remaining.
+- Avoid further heavy Firecrawl scraping/research calls until the next billing period unless necessary. Prefer targeted Scite literature retrieval and official docs; verify balances before additional intensive work.
