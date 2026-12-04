@@ -62,3 +62,18 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] Build logs, test counts, APK artifact and SHA-256 are recorded.
 - [ ] Roadmap, changelog, build history and handoff documents are updated.
 - [ ] Phone-side acceptance items are identified separately from automated verification.
+
+
+## 8. Mobile-agent observation and command-boundary security
+- [ ] Original user task intent is captured in host-owned state before model planning and cannot be overwritten by model output or environmental content.
+- [ ] Accessibility nodes, screenshot/OCR, notifications, clipboard, web/app content and tool outputs are marked untrusted by default; provenance survives summarization and transformations.
+- [ ] Observation records include source app/package, surface, visibility, capture time, content hash and sensitivity where available.
+- [ ] Password/OTP fields and sensitive accessibility events are redacted before logging, persistence or cloud-provider submission.
+- [ ] Screenshot actions bind an immutable capture/hash and window/package identity; stale UI targets invalidate the pending action.
+- [ ] No model-facing arbitrary shell or command execution is registered in production.
+- [ ] Static scans and negative tests cover Runtime.exec, ProcessBuilder, adb shell and other interpreter sinks; any development-only exceptions are excluded from production builds.
+- [ ] ADB shell is not treated as safe merely because the host process uses an argument array.
+- [ ] Permission necessity is checked against the exact task, package, capability, data type and scope; the model cannot approve itself or grant permissions.
+- [ ] One-shot approvals bind task intent, action, target, arguments, recipient/destination, data provenance, cost and expiry.
+- [ ] Four-turn escalation, low-salience injection, hidden text, accessibility metadata, overlay spoofing, screenshot TOCTOU and cross-app data movement have negative regression tests.
+- [ ] Execution outcome distinguishes executed, partial, defended, stalled, run failed and unverified; success requires host-observed final-state evidence.

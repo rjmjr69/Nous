@@ -156,3 +156,16 @@ No user-facing AI-generated add-on marketplace or unrestricted workflow scriptin
 
 The security conclusion is that a capability is not a role label or a boolean in a manifest. It is a narrowly scoped, non-forgeable authority to invoke a specific host-controlled operation. It must be revocable and checked at the point of use.
 
+
+
+## December 4, 2026 — Device observation and command boundary
+
+Recent mobile-agent research (see docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md) shows that app-controlled UI content, accessibility nodes, OCR, notifications and tool outputs can act as indirect instructions. Add-ons must therefore treat all such observations as untrusted data, not authority. Any derived summary or plan inherits the source provenance; transformation cannot upgrade trust.
+
+The production extension contract must not expose arbitrary shell or command execution. Do not register adb shell, Runtime.exec, ProcessBuilder or a general command tool for model/add-on use. Prefer typed, narrowly scoped Android/host operations. A host argument array does not make adb shell safe when ADB forwards a command string to another shell parser. Development-only shell utilities must be excluded from production APK capability registration.
+
+Task intent must be host-owned and immutable for the duration of a task. Add-ons may propose steps but cannot replace the original goal, broaden destinations, request unrelated permissions or create owner approvals. A change in goal, target, data scope, recipient or permission requires owner clarification and a new exact-action authorization envelope.
+
+When screen or accessibility control is introduced, observations must include source package, surface kind, visibility, capture timestamp, content hash and sensitivity. Sensitive password/OTP fields and accessibility events must be redacted before persistence and cloud submission. Screenshot observations must be immutable and bound to window/package identity to prevent stale-target and time-of-check/time-of-use errors.
+
+Permission requests are a separate host-owned decision: evaluate necessity against the exact task and capability; do not grant broader access because it improves completion rate. Risk scores and model judges may recommend confirm/reflect/abort, but they cannot authorize.

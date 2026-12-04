@@ -291,3 +291,12 @@ WorkManager remains a later, separate phase for deferrable persistent work. Buil
 ### Build222 implementation refinement — Keystore work dispatch
 
 Checkpoint encryption/decryption and synchronous SharedPreferences commits are dispatched to `Dispatchers.IO` in the production execution path. Coroutine-based execution alone does not guarantee that synchronous cryptographic/storage calls leave the main thread. This follows Android's guidance to keep potentially slow Keystore-backed operations away from UI work and preserves responsiveness while checkpoints are recorded.
+
+
+## December 4, 2026 — Intent lock and untrusted observations
+
+The next agent-execution increment must capture the original user request in host-owned task state before model planning. The intent record is immutable across conversation turns, retries, WorkManager wakeups and nested jobs. Model-generated plans may refine steps but cannot silently change the goal, target app, data scope or destination. A scope change requires owner clarification and a new exact-action authorization envelope.
+
+All environmental observations are untrusted by default: accessibility text/metadata, screenshots and OCR, notifications, clipboard, web/app content, files and tool outputs. Provenance must be retained through summaries and transformations. Unknown sources remain untrusted. Sensitive password/OTP fields and credential-bearing accessibility events must not be logged or sent to cloud models.
+
+When UI automation is added, screenshot capture must be immutable and bound to a hash plus window/package identity; stale observations invalidate pending actions. Use typed Android APIs and narrow host operations. Arbitrary adb shell, Runtime.exec, ProcessBuilder and general command execution must not become model-facing production tools. See the December 4 research report and Build229 design branch for the detailed requirements and tests.
