@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate Build234 Capability Explorer and owner-only read-only boundary."""
+# Paid and unknown cost metadata must remain non-ready until an owner decision.
 from pathlib import Path
 import sys
 
