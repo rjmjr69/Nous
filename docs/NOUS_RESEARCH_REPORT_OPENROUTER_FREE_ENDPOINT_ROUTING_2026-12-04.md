@@ -122,3 +122,8 @@ Design consequences for NOUS:
 3. Prefer workspace BYOK restrictions that exclude the NOUS API-key hash from every BYOK credential. Because NOUS cannot verify all credentials with the inference key, retain a fail-closed owner gate and consider short-lived re-attestation.
 4. Add an account-level daily request budget using `free_model_daily_requests` when the key metadata endpoint is available; maintain a conservative local per-minute throttle because the API response does not expose the 20 RPM counter. A 429 at the account-level free-model cap must not cause model rotation to evade the cap or a paid fallback.
 5. Distinguish account-level free-model quota exhaustion from provider/model capacity errors; only the latter may try another endpoint that independently passed the zero-price policy.
+
+
+## CI verification update — December 4, 2026
+
+Run #800 passed on implementation commit `67152f8a223080da7f5f31559061988e9984f9d3`: 64 suites / 304 tests, zero failures/errors/skips; CodeQL passed; advisory lint completed. The BYOK confirmation tests passed, but the test only proves key-fingerprint binding and revocation. It does not prove workspace BYOK settings are remotely observed or that the confirmation expires. Therefore the research risk remains open despite green CI.
