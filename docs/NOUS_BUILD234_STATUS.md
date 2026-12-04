@@ -55,3 +55,7 @@ The corrected validator and patchers passed. Android compilation and unit tests 
 
 ## Run #741 quality gates
 Android compilation and unit tests passed. CodeQL and Android Lint are still pending; source archive packaging/upload is underway. Await final workflow conclusion and verify APK metadata before calling Build234 CI-complete.
+
+
+## Run #741 security milestone
+Android compilation/unit tests and CodeQL have passed. Android Lint and final artifact packaging/upload remain pending. Do not claim full CI until the workflow completes and APK metadata is verified.
