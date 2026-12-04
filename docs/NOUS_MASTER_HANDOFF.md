@@ -1,7 +1,7 @@
 # NOUS — Current Development Status
 **Updated:** December 4, 2026, 18:40 EST  
 **Active integration branch:** [Build241 — Secure OpenRouter Unified](https://github.com/rjmjr69/Nous/tree/feature/build241-secure-openrouter-unified)  
-**Current CI:** [Run #834](https://github.com/rjmjr69/Nous/actions/runs/47448827503) — in progress.
+**Current CI:** [Run #838](https://github.com/rjmjr69/Nous/actions/runs/47449222005) — pending; final validator corrections are included.
 
 ## Verified parallel build matrix
 
@@ -12,7 +12,7 @@
 | 238 | Optional local runtime; Full/Lite variants | #816 passed | 307 Full + 307 Lite | 46,127,466 B Full; 22,051,034 B Lite |
 | 239 | OpenRouter account quota intelligence | #827 passed | 316 / 66 suites | 46,143,474 B |
 | 240 | Attempted Build239-to-Build236 security port | #829–832 failed at integration gates | No APK/test acceptance | Superseded; not a candidate |
-| 241 | Build236 security/backup base + Build237/239 OpenRouter | #834 running | Pending | Pending |
+| 241 | Build236 security/backup base + Build237/239 OpenRouter | #838 pending | Pending | Pending |
 
 All listed successful test results have zero failures, errors and skips. Builds236–239 are debug builds; CI success does not establish physical-device acceptance or production signing.
 
