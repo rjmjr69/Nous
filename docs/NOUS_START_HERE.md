@@ -31,3 +31,9 @@ The engineering source of truth also includes the repository-root file NOUS_PROJ
 - [Performance and size strategy](NOUS_PERFORMANCE_AND_SIZE_STRATEGY.md) — Android prior art, compression, modular delivery and APK measurements.
 
 - [Trusted agent execution design](NOUS_AGENT_EXECUTION_DESIGN.md) — provider-neutral planning, typed tools, approval, recovery and verification.
+
+## Build206 capability catalog — December 4, 2026
+
+Build206 is CI-verified at 1.10.160 / versionCode 206 on feature/build206-capability-manager. Capability-gap analysis now reads the real trusted AgentToolRegistry, carries cost/connections/permissions and informs task-plan validation. Run #643 passed 167 tests, CodeQL and Android Lint. APK SHA-256: e8b9562f38d4cbe0efbcfc022f84af403686658e6f630bddcdaec08bbf30086c. Dropbox archive paths are in docs/NOUS_BUILD206_STATUS.md.
+
+Before any research or implementation, read docs/NOUS_RESEARCH_STANDARDS.md. The capability catalog is a host-owned diagnostic; it is not an owner approval system and does not yet include a user-facing Capability Explorer.
