@@ -120,3 +120,11 @@ These are separate tracks and must not delay Build224. Suggested sequence after 
 - Parallel capability track: wire `CapabilityGapAnalyzer` into task intake and route selection, retaining free-only/owner-approval constraints.
 - Parallel research track: encrypt research workspace data with safe migration and tests.
 
+### CIDR 2026 / MIT — workflow correctness beyond durability
+
+Stonebraker, Zhou, Kraft and Li, *Consistency and Correctness in Data-Oriented Workflow Systems* (CIDR '26), distinguishes durable progress from correct recovery. Its analysis notes that a timeout against an external service can leave the caller uncertain whether an operation happened; safe resubmission then depends on the service's idempotency support or a reliable query/reconciliation path. Irreversible steps require special placement and human intervention may be the only safe resolution. It also argues that user-intervention stalls should be separated from transactional workflow segments.
+
+NOUS consequence: WorkManager's durable scheduling must not be described as exactly-once tool execution. The Build224 worker is intentionally a wake-up/review mechanism, not an executor. Until NOUS has per-tool idempotency contracts and a trustworthy reconciliation API, restart behavior remains review-only. Foreground owner approvals are separate workflow boundaries; no approval is held across a wait or restart.
+
+Source: https://www.vldb.org/cidrdb/2026/consistency-and-correctness-in-data-oriented-workflow-systems.html (CIDR '26 proceedings; PDF: https://www.vldb.org/cidrdb/papers/2026/p9-stonebraker.pdf)
+
