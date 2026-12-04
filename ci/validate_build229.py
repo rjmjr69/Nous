@@ -84,11 +84,11 @@ if "versionCode = 229" not in version or 'versionName = "1.10.183"' not in versi
 
 # Production Kotlin must not expose general-purpose shell/process execution to agent-facing code.
 sinks = (
-    re.compile(r"\\bProcessBuilder\\s*\\("),
-    re.compile(r"Runtime\\s*\\.\\s*getRuntime\\s*\\(\\s*\\)\\s*\\.\\s*exec\\s*\\("),
-    re.compile(r"\\bRuntime\\s*\\.\\s*exec\\s*\\("),
-    re.compile(r"\\badb\\s+shell\\b", re.IGNORECASE),
-    re.compile(r"\\bsh\\s+-c\\b"),
+    re.compile(r"\bProcessBuilder\s*\("),
+    re.compile(r"Runtime\s*\.\s*getRuntime\s*\(\s*\)\s*\.\s*exec\s*\("),
+    re.compile(r"\bRuntime\s*\.\s*exec\s*\("),
+    re.compile(r"\badb\s+shell\b", re.IGNORECASE),
+    re.compile(r"\bsh\s+-c\b"),
 )
 violations = []
 for path in (main).rglob("*.kt"):
