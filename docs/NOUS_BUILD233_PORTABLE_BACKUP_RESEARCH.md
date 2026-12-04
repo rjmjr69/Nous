@@ -77,7 +77,7 @@ This issue documents a failure scenario in which Android Auto Backup can restore
 
 1. The existing portable envelope is standard PBKDF2-HMAC-SHA256 + AES-GCM; reuse it rather than creating a new encryption system.
 2. The existing minimum passphrase length of four characters is too weak for a new portable-backup format. New exports should require a high-entropy multi-word passphrase; legacy v2 backups must remain readable.
-3. The existing v2 format does not authenticate a structured header as GCM associated data. A v3 envelope should bind the format identifier, version, KDF parameters and purpose to the ciphertext using AAD.
+3. The existing v3 wrapper does not authenticate a structured header as GCM associated data. Build233 v4 binds the format identifier, version, KDF parameters and purpose to the ciphertext using AAD.
 4. Bound KDF iteration parameters before performing key derivation; otherwise a malicious backup can force excessive CPU use.
 5. Fully authenticate/decrypt and validate the whole backup before mutating local state.
 6. After restore, the destination workspace must be encrypted under a newly created or existing valid destination Keystore key. Never import the source device's local ciphertext as if it were portable.
