@@ -19,3 +19,19 @@ This is the canonical entry point for every NOUS development chat and branch.
 - One writer per branch. Do not overwrite parallel work. Reconcile and test before integration.
 - Never claim APK/build/test success without fresh evidence. CI verification and owner phone acceptance are separate gates.
 - NOUS is free-first/local-first. Paid API use requires explicit owner authorization. AI-generated add-ons are untrusted proposals and cannot grant themselves privileges or approve actions.
+
+
+## December 4, 2026 — Mobile-agent cross-app security research
+
+New primary-paper research report: [MobiBound and MobileProbe](docs/NOUS_RESEARCH_REPORT_MOBILE_AGENT_EXFILTRATION_AND_TRAJECTORY_TESTING_2026-12-04.md).
+
+Key consequences:
+- Read access is not disclosure permission. Sending data to a second app, recipient or service is a distinct action requiring destination-aware authorization.
+- Prompt-only constraints and task classifiers are not security boundaries. MobiBound measured residual cross-app exfiltration under every evaluated external defense.
+- Security testing must verify whether data reached a receiving app independently of task completion.
+- Environmental injection tests must be trajectory-aware: if a malicious surface was not encountered, classify the run as unexposed rather than resistant.
+- Extend Build227 with typed provenance references, transformation-aware lineage, host-owned approval UI, destination-aware disclosure gates and cross-app outcome-oracle tests.
+- Keep unknown provenance fail-closed for external destinations. Test clipboard, share sheets, URI grants, accessibility, notifications, OCR and semantic reconstruction as separate pathways.
+- Context7 is now part of the persistent research protocol for version-sensitive library/API work; WorkManager scheduling delays define earliest eligibility, not exact execution time.
+
+The report distinguishes arXiv evidence, Scite metadata-only coverage, secondary discovery results and NOUS-specific hypotheses. Do not claim complete defense until relevant adversarial tests pass.
