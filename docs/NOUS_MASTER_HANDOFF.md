@@ -1,3 +1,12 @@
+## Build233 implementation status — December 4
+- `feature/build233-portable-research-workspace-backup` has a staged patcher, validator and regression tests (not yet CI-verified).
+- Portable workspace snapshot is embedded in existing encrypted `workspaceDataJson`; source-device ciphertext and Keystore keys are excluded; destination re-encrypts with its own Keystore key.
+- New backup exports use authenticated v4, PBKDF2 310,000–600,000 bounded iterations, GCM AAD and a 20-character passphrase; legacy v2/v3 readers remain.
+- Restore has an independent Research Workspace checkbox and explicit replace consent for non-empty destination data.
+- Latest known run #718 cancelled; no successful CI/APK or device test yet.
+
+---
+
 ## Build233 recovery follow-on — December 4, 2026
 - Branch `feature/build233-portable-research-workspace-backup` is based on Build228 and targets 1.10.187 / code 233.
 - It addresses the known limitation that Build228's Research Workspace ciphertext is device-bound and not yet included in portable encrypted backup.
