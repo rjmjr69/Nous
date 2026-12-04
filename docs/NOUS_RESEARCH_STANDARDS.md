@@ -1,3 +1,25 @@
+## 12. Required use of Scite and Firecrawl for NOUS research
+
+When these connected research tools are available, use them regularly and materially—not as decorative citations.
+
+### Scite workflow
+- Discover relevant peer-reviewed literature, standards-linked research and preprints using targeted terms and DOI/title lookups.
+- Read actual full text in paginated sections when available. Check the returned `source`: `fulltext` means body text was read; `abstract` means full text was not served. Never claim to have read a full paper when only the abstract or excerpts were returned.
+- Use citation graphs to find foundational and follow-on work; inspect supporting and contrasting citation statements where claims matter.
+- Verify references and check editorial notices/retractions before relying on important papers.
+- Treat citation counts and classifier stances as discovery signals, not quality rankings or proof of consensus.
+- Keep preprints, conference papers, peer-reviewed journal papers and unpublished material distinctly labeled.
+
+### Firecrawl workflow
+- Retrieve original official documentation, repository pages, source files, research papers, standards and issue discussions. Prefer primary sources over summaries.
+- Use focused search requests, then scrape/open only the most relevant original pages. Inspect actual content and links; do not cite a search-result snippet as if it were a source reading.
+- Capture page title, canonical URL, date/version where available, source type and the specific sections that support the implementation decision.
+- Compare vendor guidance with independent research, source code, issue trackers and practitioner reports. Look for limitations, bugs and contrary evidence.
+- Provide honest feedback on genuinely useful or poor search results. Never fabricate a bad result, mark good sources as bad or repeatedly submit feedback for the same search to chase credits. Record real credit/refund results only when returned by the tool.
+
+### Research evidence log
+For each high-impact design or engineering decision, maintain a concise source table in the relevant report with title, author/organization, year/version, DOI or URL, access level (full text / abstract / snippet / page), evidence type, finding, limitation and design/code consequence. Preserve uncertainty and contrary findings. The Build230 adaptive GUI design report is an example: it records Scite full-text reads separately from Firecrawl retrievals of official Android/Material documentation.
+
 # NOUS Research and Evidence Standard
 
 **Status:** Persistent project-wide engineering requirement  
@@ -145,3 +167,16 @@ Initial applied finding (December 4, 2026): current AndroidX WorkManager documen
 ## December 4, 2026 — New research report
 
 Read and apply [NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md](NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md). It examines MATE, AgentCap, MiniScope and PACE from full-text indexed passages, records their limitations and translates them into NOUS build priorities. Related research leads include Conflux, ToolFence and system-level agent authorization. Do not present these arXiv preprints as peer-reviewed or treat benchmark figures as universal guarantees. Use the report to guide tests and architecture, not as a substitute for source inspection or device verification.
+
+## 13. Research credit integrity and cost accounting
+
+Firecrawl is a metered research service. Use it deliberately and account for it; do not optimize for refunds at the expense of source quality.
+
+- Search charges are based on result count (the currently documented schedule has been 2 credits per 10 results, rounded up); scraping and PDF parsing can incur additional charges. Recheck current plan documentation and live usage before large jobs.
+- An eligible first feedback submission for a search job may refund one credit. Feedback is idempotent per search ID and subject to a team/day cap (the currently observed default has been 100/day). Verify the current response and documentation; never assume a refund or a fixed cap.
+- Submit feedback only when the result quality can be honestly assessed. Mark useful results as useful; report a bad/partial result only when there is a real defect such as missing content, irrelevant source, broken page, stale data or poor extraction. Never fabricate poor results or submit repeat feedback to farm credits.
+- Record search ID, query, result rating, useful source positions, credits charged, refund returned and post-operation balance. If the tool does not return a refund, record zero.
+- Avoid scraping pages when search metadata or official documentation is sufficient. Download/read only the sources needed to answer the research question.
+- Track Scite usage separately; citation counts and citation stances are not evidence grades and should not be used as a substitute for reading the source.
+- Report balances as point-in-time snapshots, not guarantees. Never claim a credit was refunded until the tool response confirms it.
+
