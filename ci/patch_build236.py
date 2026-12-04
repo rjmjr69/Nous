@@ -223,7 +223,7 @@ crypto_helpers = '''
     private const val BACKUP_V4_CIPHER = "AES-256-GCM"
     private const val BACKUP_V4_PURPOSE = "nous-system-backup-v4"
     private const val BACKUP_V4_SCHEMA = 4
-    private const val BACKUP_V4_ITERATIONS = 310000
+    private const val BACKUP_V4_ITERATIONS = 600000
     private const val BACKUP_V4_MIN_ITERATIONS = 310000
     private const val BACKUP_V4_MAX_ITERATIONS = 600000
     private const val MAX_BACKUP_JSON_CHARS = 50_000_000
@@ -312,7 +312,7 @@ export_method = '''
                     "android_permission_grants_and_device_bound_keystore_keys",
                     "original_full_resolution_chat_attachments_not_retained_by_chat_history"
                 )))
-                put("notes", "NOUS system backup v4. PBKDF2-HMAC-SHA256 with bounded 310000 iterations and AES-256-GCM. Header metadata is authenticated as GCM associated data. Credentials are re-encrypted on restore. Research Workspace records are serialized in memory and re-encrypted with the destination device Keystore key on restore.")
+                put("notes", "NOUS system backup v4. PBKDF2-HMAC-SHA256 with 600000 iterations (imports accept 310000-600000) and AES-256-GCM. Header metadata is authenticated as GCM associated data. Credentials are re-encrypted on restore. Research Workspace records are serialized in memory and re-encrypted with the destination device Keystore key on restore.")
             })
             put("exportedAt", System.currentTimeMillis())
         }
@@ -481,7 +481,7 @@ if "v4RejectsTamperedAuthenticatedHeader" not in test_text:
         val wrapper = org.json.JSONObject(backup)
         assertEquals("nous_system_backup_v4", wrapper.getString("format"))
         assertEquals(4, wrapper.getInt("schemaVersion"))
-        assertEquals(310000, wrapper.getInt("kdfIterations"))
+        assertEquals(600000, wrapper.getInt("kdfIterations"))
         assertEquals("PBKDF2-HMAC-SHA256", wrapper.getString("kdf"))
         assertEquals("AES-256-GCM", wrapper.getString("cipher"))
         assertEquals(4, SecureKeyVault.importEncryptedVaultBackup(backup, passphrase).formatVersion)
@@ -573,9 +573,4 @@ if "v4RejectsTamperedAuthenticatedHeader" not in test_text:
     test_text = test_text[:last] + "\n" + new_test_block + test_text[last:]
 backup_tests.write_text(test_text)
 
-# Version bump only after all source transformations have succeeded.
-version_new = version.replace('versionCode = 228', 'versionCode = 233', 1).replace('versionName = "1.10.182"', 'versionName = "1.10.187"', 1)
-if version_new == version:
-    raise SystemExit("Could not update Build228 version to Build233.")
-gradle.write_text(version_new)
-print("Build233 portable workspace export/import source and regression tests applied.")
+# Build236 retains versionCode 236 / versionName 1.10.190 from the Build235 integration stage.
