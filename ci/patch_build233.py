@@ -903,11 +903,11 @@ if "v4RejectsTamperedAuthenticatedHeader" not in test_text:
     }
 
 '''
-    marker = "\\n}"
+    marker = "\n}"
     last = test_text.rfind(marker)
     if last < 0:
         raise SystemExit("Could not locate SystemBackupCredentialRoundTripTest class end.")
-    test_text = test_text[:last] + "\\n" + new_test_block + test_text[last:]
+    test_text = test_text[:last] + "\n" + new_test_block + test_text[last:]
 backup_tests.write_text(test_text)
 
 # Version bump only after all source transformations have succeeded.
