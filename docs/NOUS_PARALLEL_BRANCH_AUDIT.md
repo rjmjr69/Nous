@@ -18,7 +18,7 @@ This inventory is a coordination aid. It does not merge, close, rebase, delete o
 | Build212 credential restore round-trip | `73cb6cab373944a1125c8fe2dbac5f43edbca192` | Latest commit is documentation-only | Preserve; Build223 workflow replays its patch sequence. |
 | Build223 Agent Task Center | `3aacac03e1a8d9355533424e367bbaeb2f124818` (docs); tested source `b1618fd375d8eb8cff8b4805959ac00f2bab827a` | Run #594 succeeded; 258 tests passed | Verified source snapshot; later status-doc commit only; artifacts archived in Dropbox. |
 | Build224 durable jobs | `36c308b0a5976e7a3e95152e333c933c5582b759` (branch head at Build225 fork); tested source `9d8fa21882b1c108d31f38c358adc556c46a6c14` | Run #597 succeeded; 268 tests passed; CodeQL and Android Lint completed; APK SHA recorded in status doc | CI-verified source snapshot; phone acceptance pending. |
-| Build225 job-store integrity | `2af1f9f393d1d52be3c74f43257466f8c444c250` (tested source/workflow head) | Run #598 red test confirmed silent overflow eviction; run #601 APK/unit tests and CodeQL passed, Android Lint pending | Active follow-on branch; preserve Build224 baseline and keep commits separate. |
+| Build225 job-store integrity | `2af1f9f393d1d52be3c74f43257466f8c444c250` (tested source/workflow head) | Run #601 SUCCESS; 268 tests; CodeQL and Android Lint completed; APK SHA in status doc; artifacts archived in Dropbox | CI-verified source snapshot; phone acceptance pending. |
 | Quality engineering | `fceaaef2ebbb9b1cf78a1fcfb4388b14d015bfda` | Documentation-only update | Release-only provenance/SBOM research recorded; implementation waits for signed release candidate. |
 
 ## Open pull requests
