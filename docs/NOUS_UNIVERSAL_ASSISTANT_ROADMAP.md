@@ -1,3 +1,9 @@
+## Build234 CI update — run #738
+
+Capability catalog integration and UI patchers passed; the validator searched for the unknown-cost regression in the wrong test file. Fixed in `1ed15b760d61fb2e1a2f8c1fa37ca84a76a6556c`; fresh CI pending. No compile/test/APK pass yet.
+
+---
+
 ## Build234 CI correction — December 4
 
 Run #670 failed at Build227 patch application because Build206 registry integration was applied too early. The order is corrected: retain Build206 staging before Build207, then apply registry integration after Build229. UNKNOWN is now the default cost; PAID/UNKNOWN are owner-decision states. A fresh CI run is still pending. Build234 remains unverified.
