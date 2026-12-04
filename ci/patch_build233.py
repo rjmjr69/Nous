@@ -509,6 +509,52 @@ store_tests.write_text(test_text)
 
 # Make the encrypted backup verification and restore UI account for Research Workspace records.
 activity_text = (agent.parent / "MainActivity.kt").read_text()
+
+# Give the Research Workspace its own restore selection and explicit replacement consent.
+old_state = '    var restoreTriggersSelected by remember { mutableStateOf(true) }'
+new_state = old_state + '\\n    var restoreResearchWorkspaceSelected by remember { mutableStateOf(true) }\\n    var restoreResearchWorkspaceReplaceConfirmed by remember { mutableStateOf(false) }'
+if old_state in activity_text:
+    activity_text = activity_text.replace(old_state, new_state, 1)
+elif 'restoreResearchWorkspaceReplaceConfirmed by remember' not in activity_text:
+    raise SystemExit("Could not add Research Workspace restore state.")
+
+old_trigger_row = '''                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = restoreTriggersSelected, onCheckedChange = { restoreTriggersSelected = it })
+                            Text("Triggers and pending actions", color = Muted, fontSize = 12.sp)
+                        }'''
+new_trigger_row = old_trigger_row + '''
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = restoreResearchWorkspaceSelected, onCheckedChange = { restoreResearchWorkspaceSelected = it })
+                            Text("Research Workspace (projects, tasks and evidence)", color = Muted, fontSize = 12.sp)
+                        }
+                        if (restoreResearchWorkspaceSelected) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = restoreResearchWorkspaceReplaceConfirmed, onCheckedChange = { restoreResearchWorkspaceReplaceConfirmed = it })
+                                Text("Replace existing Research Workspace if it already contains records", color = Muted, fontSize = 11.sp)
+                            }
+                        }'''
+if old_trigger_row in activity_text:
+    activity_text = activity_text.replace(old_trigger_row, new_trigger_row, 1)
+elif 'Research Workspace (projects, tasks and evidence)' not in activity_text:
+    raise SystemExit("Could not add Research Workspace restore controls.")
+
+old_selection_check = 'if (!restoreCredentialsSelected && !restoreSettingsSelected && !restoreConversationsSelected && !restoreAssistantDataSelected && !restoreTriggersSelected)'
+new_selection_check = 'if (!restoreCredentialsSelected && !restoreSettingsSelected && !restoreConversationsSelected && !restoreAssistantDataSelected && !restoreTriggersSelected && !restoreResearchWorkspaceSelected)'
+if old_selection_check in activity_text:
+    activity_text = activity_text.replace(old_selection_check, new_selection_check, 1)
+
+old_restore_call = 'restoreConnectorTokens = restoreCredentialsSelected'
+new_restore_call = 'restoreConnectorTokens = restoreCredentialsSelected,\\n                                        restoreResearchWorkspace = restoreResearchWorkspaceSelected,\\n                                        replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed'
+if old_restore_call in activity_text:
+    activity_text = activity_text.replace(old_restore_call, new_restore_call, 1)
+elif 'replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed' not in activity_text:
+    raise SystemExit("Could not pass Research Workspace restore consent to SecureKeyVault.")
+
+activity_text = activity_text.replace(
+    'restoreTriggersSelected = true',
+    'restoreTriggersSelected = true\\n                                        restoreResearchWorkspaceSelected = true\\n                                        restoreResearchWorkspaceReplaceConfirmed = false'
+)
+
 old_verify = '''check(workspaceCheck.has("triggerRules") && workspaceCheck.has("pendingTriggerActions") &&
                     workspaceCheck.has("preferenceFiles") && workspaceCheck.has("connectorTokens")) {
                     "Backup verification failed: assistant workspace data is incomplete."
@@ -531,14 +577,14 @@ elif 'workspaceCheck.has("portableResearchWorkspace")' not in activity_text:
 
 activity_text = activity_text.replace(
     'Text("Assistant memory, persona, skills and safety settings", color = Muted, fontSize = 12.sp)',
-    'Text("Assistant memory, persona, skills, Research Workspace and safety settings", color = Muted, fontSize = 12.sp)',
+    'Text("Assistant memory, persona, skills and safety settings", color = Muted, fontSize = 12.sp)',
     1
 )
 old_count = '''                                    val connectorTokenCount = workspacePayload.optJSONObject("connectorTokens")?.length() ?: 0
                                     val totalImported = (if (restoreCredentialsSelected) cleanRestoredKeys.size + restoredLinked.size + connectorTokenCount else 0) +
                                         (if (restoreSettingsSelected) restored.settings.size else 0) + restoredChats + restoredRules + restoredPending + preferenceValueCount'''
 new_count = '''                                    val connectorTokenCount = workspacePayload.optJSONObject("connectorTokens")?.length() ?: 0
-                                    val researchWorkspaceCount = if (restoreAssistantDataSelected) {
+                                    val researchWorkspaceCount = if (restoreResearchWorkspaceSelected) {
                                         workspacePayload.optString("portableResearchWorkspace").takeIf { it.isNotBlank() }?.let { raw ->
                                             val snapshot = JSONObject(raw).optJSONObject("snapshot")
                                             (snapshot?.optJSONArray("projects")?.length() ?: 0) +
