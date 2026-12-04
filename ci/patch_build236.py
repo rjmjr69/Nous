@@ -20,7 +20,7 @@ version = gradle.read_text()
 # Robolectric fetches android-all-instrumented outside Gradle dependency resolution.
 # Maven Central returned repeated HTTP 429s in parallel CI jobs; use the public GCS mirror.
 repo_old = 'it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")'
-repo_new = 'it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")'
+repo_new = 'it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")'
 if repo_old in version:
     version = version.replace(repo_old, repo_new, 1)
     gradle.write_text(version)
