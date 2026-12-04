@@ -82,6 +82,7 @@ class OpenRouterFreeQuotaManagerTest {
     @Test fun accountCreditAndBudgetErrorsAreNeverTreatedAsModelOnly() {
         assertEquals("account", OpenRouterFreeQuotaManager.accountQuotaScope(402, null))
         assertEquals("account", OpenRouterFreeQuotaManager.accountQuotaScope(403, null))
+        assertEquals("account", OpenRouterFreeQuotaManager.accountQuotaScope(0, JSONObject("""{"error_type":"rate_limit_exceeded"}""")))
         assertEquals("model", OpenRouterFreeQuotaManager.accountQuotaScope(503, null))
     }
 }
