@@ -1,3 +1,7 @@
+## Build226 verification update — 2026-12-04
+
+Build226 / NOUS 1.10.180 / code 226 passed [CI run #677](https://github.com/rjmjr69/Nous/actions/runs/47272899688). The source validator, Kotlin/Android APK build, 281 unit tests (59 suites, 0 failures/errors/skips), CodeQL, Android Lint and artifact uploads passed. Debug APK: 46,094,322 bytes; SHA-256 `340e32129d9dbbd9fb6993e0f9eb3c59ef5a43e701fd6ad3f2e66fbebd707b78`. Dropbox archive paths are recorded in `docs/NOUS_BUILD226_STATUS.md`. Device acceptance remains pending.
+
 ## Build226 latest verification — December 4
 
 Run #666 compiles and packages the Android APK after duplicate catalog normalization, but two legacy router tests fail because their mock OpenRouter routes omit the explicit provider allowlist required by Free Only policy. Test fixtures and validator now include a `free-test` allowlist; production routing remains fail-closed. A fresh full CI run is not yet visible. Build226 is not verified.
