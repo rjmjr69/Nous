@@ -41,7 +41,8 @@ class CapabilityCatalogIntegrationTest {
                 mapOf("query" to AgentArgumentType.STRING), setOf("query"),
                 availability = AgentToolAvailability.NEEDS_CONNECTION,
                 capabilityTags = setOf("email", "search"),
-                requiredConnections = setOf("google")
+                requiredConnections = setOf("google"),
+                cost = CapabilityCost.FREE
             )
         )
         val plan = AgentTaskPlan("task-1", "Search email", listOf(
@@ -76,7 +77,8 @@ class CapabilityCatalogIntegrationTest {
                 "mail.stub", "Unimplemented mail search.",
                 mapOf("query" to AgentArgumentType.STRING), setOf("query"),
                 availability = AgentToolAvailability.AVAILABLE,
-                capabilityTags = setOf("email", "search")
+                capabilityTags = setOf("email", "search"),
+                cost = CapabilityCost.FREE
             )
         )
         val result = registry.resolveToolCapability(registry.find("mail.stub")!!)
