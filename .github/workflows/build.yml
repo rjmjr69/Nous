@@ -623,6 +623,20 @@ jobs:
           python3 -m py_compile ci/validate_build224.py
           python3 ci/validate_build224.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build225 non-evicting job-store capacity policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build225.py
+          python3 ci/patch_build225.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Validate Build225 job capacity preservation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/validate_build225.py
+          python3 ci/validate_build225.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Initialize CodeQL for Kotlin and Android
         uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
         continue-on-error: true
