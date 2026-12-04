@@ -255,7 +255,7 @@ The authorization engine must be the only path to side effects. Model reasoning 
 
 ## Additional Scite + Firecrawl research — December 4, 2026
 
-This research pass inspected full-text passages from four 2026 arXiv preprints and cross-checked the architecture against official Android permissions documentation and OWASP mobile testing material. All four papers below are preprints, not peer-reviewed standards; their results are treated as research evidence, not guarantees.
+This research pass inspected three 2026 arXiv preprints and one peer-reviewed Findings of EMNLP 2026 paper, with full-text review where available, and cross-checked the architecture against official Android permissions documentation and OWASP mobile testing material. The preprints are not peer-reviewed standards; findings are treated as research evidence with their scope and limitations noted.
 
 ### 1. AuthBench — model-generated permission scopes are not reliable enough
 
@@ -269,7 +269,10 @@ This research pass inspected full-text passages from four 2026 arXiv preprints a
 
 ### 2. ToolPrivBench — over-privileged tool selection is a real failure mode
 
-**Yang et al.**, “When Lower Privileges Suffice: Investigating Over-Privileged Tool Selection in LLM Agents.” arXiv:2606.20023v2 (7 July 2026). https://arxiv.org/abs/2606.20023
+**Kaiyue Yang, Yuyan Bu, Jingwei Yi, Yuchi Wang, Biyu Zhou, Juntao Dai, Songlin Hu & Yaodong Yang** (2026). “When Lower Privileges Suffice: Investigating Over-Privileged Tool Selection in LLM Agents.” *Findings of the Association for Computational Linguistics: EMNLP 2026*, pp. 43846–43867. DOI: 10.18653/2026.findings-emnlp.2059. https://aclanthology.org/2026.findings-emnlp.2059/ (peer-reviewed conference proceedings; arXiv preprint: https://arxiv.org/abs/2606.20023)
+- The final peer-reviewed benchmark contains **544 expert-audited scenarios**, uses **11 mainstream models**, and tests six tools per scenario (three independently sufficient lower-privilege tools and three higher-privilege tools) over a five-turn horizon. It measures both initial over-privileged selection and premature escalation after transient, privilege-unrelated failures.
+- The authors' limitations are explicit: simulation rather than live production tools, a small set of substitutable independently sufficient tools, and a five-turn protocol. They call for sandboxed executable tools, larger inventories, partially overlapping tools and multi-tool/longer-horizon workflows.
+- This sufficiency constraint is critical: the paper does not justify blindly choosing the lowest-risk tool. NOUS must first establish that a lower-privilege alternative is actually sufficient for the requested effect.
 
 - ToolPrivBench evaluates tool choice across eight application domains and five recurring risk patterns. It tests both initial tool selection and escalation after transient failures.
 - The authors report that over-privileged tool selection is common among evaluated agents and is amplified when a lower-privilege tool has a transient failure. Prompt-level mitigations weaken in multi-turn settings; general safety alignment does not reliably transfer to least-privilege tool choice.
