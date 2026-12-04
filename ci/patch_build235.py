@@ -45,11 +45,29 @@ for src, dst in targets:
         raise SystemExit(f"Refusing to overwrite different existing source: {dst}")
     dst.write_text(content)
 
+runtime = root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt"
+if not runtime.is_file():
+    raise SystemExit(f"Required Build235 runtime source is missing: {runtime}")
+runtime_text = runtime.read_text()
+for tag in (
+    'capabilityTags = setOf("web", "research", "read_only")',
+    'capabilityTags = setOf("web", "research", "source_preview", "read_only")'
+):
+    if tag in runtime_text and tag + ",\n                    cost = CapabilityCost.FREE" not in runtime_text:
+        runtime_text = runtime_text.replace(tag, tag + ",\n                    cost = CapabilityCost.FREE", 1)
+if runtime_text.count("cost = CapabilityCost.FREE") < 2:
+    raise SystemExit("Built-in NOUS research tools must be explicitly marked free.")
+runtime.write_text(runtime_text)
+
 registry_text = registry.read_text()
 old_spec = """    val estimatedCostMicros: Long? = null
 ) {"""
 new_spec = """    val estimatedCostMicros: Long? = null,
-    val cost: CapabilityCost = if ((estimatedCostMicros ?: 0L) > 0L) CapabilityCost.PAID else CapabilityCost.FREE,
+    val cost: CapabilityCost = when {
+        estimatedCostMicros == null -> CapabilityCost.UNKNOWN
+        estimatedCostMicros > 0L -> CapabilityCost.PAID
+        else -> CapabilityCost.FREE
+    },
     val requiredConnections: Set<String> = emptySet(),
     val requiredPermissions: Set<String> = emptySet()
 ) {"""
