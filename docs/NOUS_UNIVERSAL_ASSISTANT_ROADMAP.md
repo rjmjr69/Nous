@@ -1,4 +1,11 @@
 
+## Build234 verified milestone — December 4
+
+Build234 run #741 completed full CI successfully: capability integration, Build234 patcher/validator, Android build/unit tests, CodeQL and Android Lint passed. Debug APK size 46,127,090 bytes; SHA-256 `01c8aa0a6751769c71882e454f11cfdf55930f3bf3fc6dd5e18ab12dd08df367`. APK, patched source and diagnostics are archived in verified Dropbox paths under `/NOUS/Builds/`. Debug build only; not release-signed or device-tested.
+
+---
+
+
 ## Build226 verified milestone — December 4
 
 Build226 run #739 completed successfully: Android build/unit tests, CodeQL and Android Lint passed. Debug APK is 46,094,322 bytes, SHA-256 `340e32129d9dbbd9fb6993e0f9eb3c59ef5a43e701fd6ad3f2e66fbebd707b78`. APK, patched source and diagnostics are archived in verified Dropbox paths under `/NOUS/Builds/`. This is a debug build, not release-signed or device-tested.
