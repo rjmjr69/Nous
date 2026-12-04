@@ -1,4 +1,10 @@
 
+## Build234 run #741 — build milestone
+Android build and unit tests passed. CodeQL, Android Lint and artifact packaging/upload remain pending. No full CI pass yet.
+
+---
+
+
 ## Build234 run #741 build milestone
 Patchers, validator, Android compilation and unit tests passed. CodeQL, Android Lint and artifact checks remain pending; no full CI pass yet.
 
