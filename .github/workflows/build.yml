@@ -666,6 +666,13 @@ jobs:
           python3 -m py_compile ci/validate_build229.py
           python3 ci/validate_build229.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Integrate Build206 capability catalog after trusted-intent patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build234_capability_catalog.py
+          python3 ci/patch_build234_capability_catalog.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Apply Build234 owner-only Capability Explorer
         shell: bash
         run: |
