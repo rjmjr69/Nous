@@ -14,6 +14,8 @@ model_catalog = root / "app/src/main/java/com/aetherai/app/data/OpenRouterModelC
 provider = root / "app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt"
 activity = root / "app/src/main/java/com/aetherai/app/MainActivity.kt"
 
+# MainActivity lives in com.aetherai.app; explicitly import the new data-layer catalog.
+
 for path in (gradle, ai_types, model_catalog, provider, activity):
     if not path.is_file():
         raise SystemExit(f"Required Build225 source is missing: {path}")
@@ -154,6 +156,11 @@ provider.write_text(source)
 
 # Restore the endpoint cache and refresh a small bounded set before building candidate routes.
 source = activity.read_text()
+if "import com.aetherai.app.data.OpenRouterEndpointCatalog" not in source:
+    package_line = "package com.aetherai.app\\n"
+    if not source.startswith(package_line):
+        raise SystemExit("Unexpected MainActivity package header; refusing to insert imports blindly.")
+    source = source.replace(package_line, package_line + "\\nimport com.aetherai.app.data.OpenRouterEndpointCatalog\\n", 1)
 if "OpenRouterEndpointCatalog.restore(prefs)" not in source:
     source = source.replace(
         "OpenRouterModelCatalog.restore(prefs)",
