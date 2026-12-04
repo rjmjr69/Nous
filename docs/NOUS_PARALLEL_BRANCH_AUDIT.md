@@ -16,8 +16,8 @@ This inventory is a coordination aid. It does not merge, close, rebase, delete o
 | Build217 integrated hardening | `63e75f217b3a736468074f7c9fff3e33d32ea74c` | Run #582 succeeded | Contains later notification approval hardening; preserve as integration reference. |
 | Build210 backup/restore reliability | `8f28741b43092d06ec0a73a10cb7ec50fad84d49` | Latest commit is documentation-only | Preserve restore track; Build223 workflow replays its patch sequence. |
 | Build212 credential restore round-trip | `73cb6cab373944a1125c8fe2dbac5f43edbca192` | Latest commit is documentation-only | Preserve; Build223 workflow replays its patch sequence. |
-| Build223 Agent Task Center | `b1618fd375d8eb8cff8b4805959ac00f2bab827a` | Run #594 succeeded; 258 tests passed | Verified feature branch; artifacts archived in Dropbox. |
-| Build224 durable jobs | `ed2ebda2b53f5c64edc81866380a5686c57842e1` | Run #595 in progress; Build224 patch and validator steps passed | Active implementation track. |
+| Build223 Agent Task Center | `3aacac03e1a8d9355533424e367bbaeb2f124818` (docs); tested source `b1618fd375d8eb8cff8b4805959ac00f2bab827a` | Run #594 succeeded; 258 tests passed | Verified source snapshot; later status-doc commit only; artifacts archived in Dropbox. |
+| Build224 durable jobs | `84bc7047313f5be41877ab2d5cd80c7b77536717` (latest docs); tested source/workflow `ed2ebda2b53f5c64edc81866380a5686c57842e1` | Run #595 in progress; Build224 patch and validator steps passed | Active implementation track; post-run commits are documentation-only. |
 | Quality engineering | `fceaaef2ebbb9b1cf78a1fcfb4388b14d015bfda` | Documentation-only update | Release-only provenance/SBOM research recorded; implementation waits for signed release candidate. |
 
 ## Open pull requests
