@@ -140,3 +140,8 @@ When implementing or debugging a feature that depends on a library, framework, S
 7. Avoid generic queries when source inspection or a targeted test answers the question more directly; use Context7 for version-sensitive API correctness.
 
 Initial applied finding (December 4, 2026): current AndroidX WorkManager documentation states that initial delay and backoff establish earliest eligibility, not exact execution time; actual scheduling depends on constraints, Doze, system scheduling slots and power policy. NOUS durable jobs must therefore treat WorkManager as a wake-up/reconciliation mechanism, not a precise alarm or proof that a job ran. Kotlin coroutine documentation requires cancellation to propagate through structured concurrency; do not swallow CancellationException, and use finally for bounded cleanup.
+
+
+## December 4, 2026 — New research report
+
+Read and apply [NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md](NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md). It examines MATE, AgentCap, MiniScope and PACE from full-text indexed passages, records their limitations and translates them into NOUS build priorities. Related research leads include Conflux, ToolFence and system-level agent authorization. Do not present these arXiv preprints as peer-reviewed or treat benchmark figures as universal guarantees. Use the report to guide tests and architecture, not as a substitute for source inspection or device verification.
