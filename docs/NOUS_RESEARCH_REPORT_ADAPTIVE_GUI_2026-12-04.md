@@ -295,3 +295,7 @@ Official references:
 - Android app shortcut best practices: https://developer.android.com/develop/ui/compose/system/shortcuts/best-practices
 
 No dependency was added and no production Compose code was modified in this research pass.
+
+
+### Firecrawl feedback ledger — December 4
+A separate official AndroidX release-note search returned no web hits and consumed 0 credits. I submitted an honest BAD feedback record describing the missing official release-note/BOM results; the service confirmed 0 credits refunded for that search (no credit had been consumed). No results were fabricated or repeatedly down-rated. The current Firecrawl balance remains 777/1,000.
