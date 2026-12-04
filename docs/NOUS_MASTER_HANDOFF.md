@@ -1,3 +1,8 @@
+
+## Build235 verified milestone — December 4
+
+Build235 run #753 completed full CI: Build227 provenance, Build229 trusted-intent and Build235 capability-planning patchers/validators passed; Android build/unit tests passed (59 suites / 288 tests, zero failures/errors); CodeQL and Android Lint passed. Debug APK 46,110,706 bytes; SHA-256 c70812953ebf26778f282f8f7a1c060279b49a796473cdac4bf02cc96c88de8b. APK/source/diagnostics verified in Dropbox under /NOUS/Builds/. Debug only; not release-signed or device-tested. Legacy test fixtures now explicitly declare FREE; production missing-cost UNKNOWN default remains fail-closed.
+
 ## Build226 run #739 — FULL CI PASSED
 
 - Android compilation and all unit tests passed.
