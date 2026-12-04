@@ -56,3 +56,8 @@ Install both APKs side-by-side on an Android device. Confirm the full app still 
 4. Review the full and Lite provider-routing behavior.
 5. Archive exact APK/source/diagnostics and record hashes once artifacts exist.
 6. Do not merge until Build236/Build237/Build238 bases and patch order are compared and the owner approves the packaging choice.
+
+
+## Inherited OpenRouter BYOK safety release gate
+
+The latest OpenRouter research identifies a separate BYOK cost path: a configured upstream key may be tried before shared OpenRouter capacity for a provider in the ordered list, and private endpoints can remain eligible even with public fallbacks disabled. Build238 must inherit the Build237 owner-confirmation gate before it can claim strict Free Only behavior. The gate will be default-off, bound to the current OpenRouter API-key hash, invalidated when that key changes, and will exclude OpenRouter from Free Only routing until the owner confirms no BYOK key can apply to the NOUS key (or that BYOK is restricted to exclude it). This is separate from paid-use authorization.
