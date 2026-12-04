@@ -1,0 +1,187 @@
+# NOUS Adaptive Interface Research Report — December 4, 2026
+
+**Branch:** `feature/build230-adaptive-expressive-interface-design`  
+**Purpose:** Research before implementation; no production UI code is authorized by this report.  
+**Research standard:** `docs/NOUS_RESEARCH_STANDARDS.md`.
+
+## Executive finding
+
+The best starting point is not an AI-generated, continuously rearranging interface. It is a stable minimalist chat surface with a small, optional contextual action shelf, owner-steerable personalization and an optional NOUS state indicator. Existing HCI research shows that naive frequency-based adaptation can impose relearning costs and surprise. Recent generative-UI work suggests that preferences are individual and difficult to infer from generic design scores. Android already supplies the essential layout, semantics and dynamic-color primitives.
+
+The project should therefore reuse Android's existing UI system and begin with deterministic local ranking, explicit owner feedback and low-risk visual changes. Reinforcement learning, cloud personalization, sensor-driven emotion inference and arbitrary generated layouts are not justified for the first implementation.
+
+## 1. Questions investigated
+
+- How can NOUS surface useful shortcuts without cluttering the chat screen?
+- How can it learn owner preferences without making the interface unpredictable?
+- How should themes respond to intent or mood without surveillance?
+- Can NOUS have a recognizable expressive identity without implying it has human feelings?
+- Which Android primitives and open-source projects already solve parts of this problem?
+
+## 2. Primary HCI research
+
+### 2.1 Adaptive interface changes must account for relearning cost
+
+**Todi, Kashyap; Bailly, Gilles; Leiva, Luis A.; Oulasvirta, Antti.** “Adapting User Interfaces with Model-based Reinforcement Learning.” Proceedings of CHI 2021. DOI: https://doi.org/10.1145/3411764.3445497
+
+- Peer-reviewed CHI conference paper; research team includes Aalto University, Sorbonne Université/CNRS and University of Luxembourg.
+- Firecrawl read the full arXiv HTML text, including methods, evaluation and limitations. Scite's record returned the abstract only, not licensed full text.
+- The paper models sequences of interface adaptations and explicitly includes costs such as surprise and relearning. Its adaptive-menu study compares a model-based planning approach with static and frequency-based baselines.
+- In the qualitative results, participants described frequency-based reordering as confusing and harmful to remembering item locations; the planned adaptation condition better preserved useful grouping.
+- Limitations: the demonstrated task is adaptive menus, not a complete Android assistant; the approach depends on predictive interaction models and adds computational complexity. The paper itself notes that accurate models of short- and long-term effects are required.
+- **NOUS consequence:** do not reorder core navigation or controls simply because they are used frequently. Keep stable anchors; test optional suggestions in a reserved area. Do not start with reinforcement learning.
+
+### 2.2 An existing implementation is available—but it is a research prototype
+
+**Aalto University implementation:** https://github.com/aalto-ui/chi21adaptive
+
+The repository describes a Python adaptive-menu application from the CHI 2021 paper. It includes menu/user state, adaptation definitions, Monte Carlo Tree Search, user-oracle models and example histories; its stated dependencies include Ray and TensorFlow.
+
+- Reuse opportunity: study the adaptation sequence model and its explicit no-change action.
+- Non-reuse warning: it is not an Android/Compose component, and its Python/ML dependencies would be inappropriate to embed in a small Android app without a separate justification.
+- License and maintenance status must be checked directly before copying any code. The repository's presence is not itself permission to reuse it.
+- **NOUS consequence:** borrow the design principle and test cases first; implement a small deterministic Kotlin ranker locally rather than porting the research stack.
+
+### 2.3 Generated UI preference is personal and noisy
+
+**Peng, Yi-Hao; Bigham, Jeffrey P.; Wu, Jason.** “Efficient Personalization of Generative User Interfaces.” arXiv:2604.09876 (2026 preprint). https://arxiv.org/abs/2604.09876
+
+- Firecrawl read methods, results and limitations passages from the paper.
+- The study collected pairwise preferences from 20 designers over 600 pairs of mobile interfaces (12,000 labels). The paper reports average Cohen's kappa of 0.25 between participants, indicating substantial disagreement.
+- An online follow-up with 12 new users found preferences for interfaces personalized by the studied method over its baselines.
+- Limitations: small participant samples; the preference dataset centers on designers; eight onboarding comparisons were used in the study; real-world willingness to provide feedback and long-term behavior remain open. It is a preprint, not peer-reviewed evidence.
+- **NOUS consequence:** don't impose a generic "good UI" model on the owner. Ask simple pairwise questions occasionally (e.g. compact vs spacious, muted vs expressive) and treat choices as preferences with confidence, not universal truths.
+
+### 2.4 Transparency and control should be embedded but not overwhelming
+
+**“Rethinking User Empowerment in AI Recommender System: Innovating Transparent and Controllable Interfaces.”** arXiv:2509.11098 (preprint). https://arxiv.org/abs/2509.11098
+
+- Firecrawl read study, discussion and limitation passages.
+- The paper describes a 19-participant provotype study and discusses embedded controls, clear cause/effect feedback and progressive disclosure.
+- Participants valued being able to understand and influence personalization; the paper also reports tensions: more data disclosure can increase privacy concern, and too many controls can create cognitive overload.
+- The provotype was non-executable, so it did not establish long-term behavior or real-world performance.
+- **NOUS consequence:** suggestions should carry a small “Why this?” explanation and offer direct pin/hide/snooze controls. Keep advanced personalization settings behind progressive disclosure.
+
+### 2.5 User/device/environment context should be modeled deliberately
+
+**Iqbal et al.** “User Context Ontology for Adaptive Mobile-Phone Interfaces.” IEEE Access 9 (2021), 96751–96762. DOI: https://doi.org/10.1109/ACCESS.2021.3095300
+
+- Scite served full text; the first 8,000-character page was read.
+- The work models user, device, environment and activity concepts and their relationships for adaptive mobile interfaces.
+- Its broad context taxonomy is useful as a modeling reference, not a mandate to collect all context signals.
+- **NOUS consequence:** represent only the minimum context needed for a UI decision (e.g. current in-app task category, selected theme, device window size). Avoid background location, microphone, camera, contacts or biometric collection for UI personalization.
+
+### 2.6 Human-AI interaction guidance
+
+**Amershi et al.** “Guidelines for Human-AI Interaction.” CHI 2019. DOI: https://doi.org/10.1145/3290605.3300233
+
+- Scite metadata and citation record were retrieved; its full text was not served in this session.
+- Scite reported 1,695 citing publications in its record (68 supporting, 1 contrasting, 1,620 mentioning). These counts are discovery metadata, not a quality score or proof of consensus.
+- **NOUS consequence:** use this as a foundational reference for a future full-text review, not as a source for specific guideline quotations in this report.
+
+## 3. Emotion and expressive status
+
+A 2024 Sensors article, **“Facial Expression Recognition for Measuring Jurors’ Attention in Acoustic Jury Tests,”** DOI https://doi.org/10.3390/s24072298, surfaced relevant excerpts describing cultural and individual variability and the need for contextual interpretation. The retrieved excerpts are not a comprehensive validation of emotion recognition, and the paper's task is not a general-purpose personal assistant.
+
+For NOUS, owner mood must not be inferred from camera, microphone, facial expression, typing speed, location or biometrics. A mood/intent palette should be explicitly selected by the owner or explicitly stated in conversation, with a clear “don't adapt” option.
+
+The optional NOUS mark should express **known application state**, not pretend to possess emotions:
+- idle / ready
+- listening
+- thinking
+- tool running
+- waiting for owner approval
+- completed
+- error
+- uncertain / needs clarification
+
+A pulse may indicate active processing only. It must never resemble a medical heartbeat monitor or imply heart-rate measurement. Every visual state must also have a text/semantics label.
+
+## 4. Existing Android capabilities to reuse
+
+Official Android documentation retrieved through Firecrawl:
+
+- Compose adaptive layouts: https://developer.android.com/develop/ui/compose/layouts/adaptive
+- Window size classes: https://developer.android.com/develop/ui/compose/layouts/adaptive/window-size-classes
+- Compose semantics: https://developer.android.com/develop/ui/compose/accessibility/semantics
+- Material 3 and dynamic color: https://developer.android.com/develop/ui/compose/designsystems/material3
+
+Implementation implications:
+- Use app-window size classes, not device model assumptions; support compact, medium and expanded layouts.
+- Reuse Material 3 color roles and Android 12+ dynamic color where available, with stable fallback palettes.
+- Use Compose semantics for every icon-only shortcut and state indicator; preserve scalable text, contrast and assistive technology behavior.
+- Avoid a custom layout engine or color system unless a concrete gap is demonstrated.
+
+## 5. Recommended NOUS design and implementation model
+
+### Visual hierarchy
+1. Quiet chat canvas and readable response area.
+2. Stable composer and navigation anchors.
+3. Optional contextual shelf with at most two suggestions.
+4. Progressive disclosure for advanced tools and settings.
+5. Optional NOUS state mark, never required to understand the UI.
+
+### Local preference model
+Keep a small local record containing action identifier, coarse in-app context category, recency bucket, count, explicit pin/dismiss state and owner-selected presentation preferences. Do not store raw conversation text or unrelated app activity for this purpose. Retain only what is needed and make reset deterministic.
+
+### Suggestion policy
+- Rank from in-app history and explicit feedback only.
+- Require repeated evidence before suggesting a shortcut.
+- Do not automatically move core controls.
+- Never surface more than two suggestions at once.
+- Show “Why this?” and support pin, hide, snooze, undo, freeze and reset.
+- Keep suggestion display independent from the authorization path. Protected operations still require the host authorization reference monitor and exact owner approval.
+
+### Theme policy
+- Offer a few owner-selected palettes and intent modes (e.g. focus, calm, high-contrast).
+- Allow the owner to lock a theme.
+- Use dynamic color only as an optional starting point.
+- Do not automatically change colors during typing or an active task.
+- Check contrast and semantic color roles.
+
+### Expressive identity
+- Optional, user-configurable shape/icon system tied to explicit host states.
+- No claim that NOUS is happy, sad, worried or emotionally aware.
+- Owner can choose a playful style or disable expression entirely.
+- Text and accessibility semantics remain authoritative.
+
+## 6. Concept studies
+
+- Figma: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production
+- MagicPath private concept lab: https://www.magicpath.ai/files/479465882926596096
+
+Three MagicPath directions are currently represented:
+- Quiet Core
+- Context Appears
+- Quiet Signal
+
+These are low-fidelity exploration artifacts. They are not validated layouts and are not production implementation.
+
+## 7. Acceptance tests before production adoption
+
+- Layout anchors do not move while the owner is typing or a task is active.
+- Suggestions are optional, explainable, limited and reversible.
+- Pin/hide/snooze/freeze/reset behavior is deterministic.
+- No emotion inference or camera/microphone/biometric permission is introduced.
+- No new telemetry or cloud preference profile is introduced.
+- UI changes never authorize or execute protected operations.
+- TalkBack/Compose semantics, font scaling, contrast, touch target and reduced-motion behavior pass.
+- Dynamic color fallback and compact/expanded window layouts are tested.
+- Screenshot comparison and a short owner usability review show no regression in the stable chat experience.
+
+## 8. Evidence limitations and open research
+
+- CHI 2021 provides a strong HCI method but studies adaptive menus, not a universal assistant.
+- The 2026 GenUI and 2025 agency papers are preprints and have limited sample sizes.
+- The IEEE context ontology is a modeling contribution; it does not establish that NOUS should collect the modeled data.
+- The 2024 facial-expression excerpt is task-specific and cannot justify mood detection.
+- Scite citation counts and stance classifiers are navigation aids, not evidence grades.
+- Before production implementation, inspect the existing NOUS Compose source and dependencies, compare the Figma/MagicPath options, and run a small usability experiment.
+
+## 9. Research tool accounting (point-in-time)
+
+- Firecrawl: 1,023 credits remaining; two targeted searches were submitted with honest positive feedback, each refunded one credit; four total credits refunded by the team today, daily cap 100.
+- Scite: 115 of 250 plan calls used; 135 remaining; pay-as-you-go limit and usage both zero.
+- MagicPath: 16 of 50 weekly tool calls used; 34 remaining.
+
+Recheck balances before further intensive work.
