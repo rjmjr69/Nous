@@ -1,3 +1,46 @@
+# NOUS — Current Development Status
+**Updated:** December 4, 2026, 18:40 EST  
+**Active integration branch:** [Build241 — Secure OpenRouter Unified](https://github.com/rjmjr69/Nous/tree/feature/build241-secure-openrouter-unified)  
+**Current CI:** [Run #834](https://github.com/rjmjr69/Nous/actions/runs/47448827503) — in progress.
+
+## Verified parallel build matrix
+
+| Build | Focus | CI | Tests | APK evidence |
+|---:|---|---|---:|---|
+| 236 | Exact-scope permissions + authenticated backup v4 + transactional restore | #804 passed | 313 / 61 suites | 46,143,474 B |
+| 237 | OpenRouter universal endpoint routing + BYOK attestation | #808 passed | 306 / 64 suites | 46,127,090 B |
+| 238 | Optional local runtime; Full/Lite variants | #816 passed | 307 Full + 307 Lite | 46,127,466 B Full; 22,051,034 B Lite |
+| 239 | OpenRouter account quota intelligence | #827 passed | 316 / 66 suites | 46,143,474 B |
+| 240 | Attempted Build239-to-Build236 security port | #829–832 failed at integration gates | No APK/test acceptance | Superseded; not a candidate |
+| 241 | Build236 security/backup base + Build237/239 OpenRouter | #834 running | Pending | Pending |
+
+All listed successful test results have zero failures, errors and skips. Builds236–239 are debug builds; CI success does not establish physical-device acceptance or production signing.
+
+### Verified APK SHA-256
+
+- Build236: `60e1b4dcfeba566a03ec8ca0cc045a25a5a38cb5ff073d646819f652d9738a37`
+- Build237: `2690d4f5161db95695753cd0ac1d43bb35ae75a26bbe1c4d943207fd081dafad`
+- Build238 Full: `4edd9c49862b404709463cfd6b6b4a388b5f90708a519cbe4cdaa31ced7fc098`
+- Build238 Lite: `08c0dfa04afdc0f0fae795a3eb4c5ad591f77f7048ea687f4405bb373dcf0771`
+- Build239: `8d28a750d5bcfb60ae85e75ccfb29537884c669aec4adfd782915bfc8dc22950`
+
+### Parallel workstream boundaries
+
+- **Build236** remains the secure backup/restore and exact-scope permission foundation.
+- **Build237 + Build239** remain the verified OpenRouter routing and quota line.
+- **Build238** remains the separate Full/Lite packaging experiment; its Lite variant saves 24,076,432 bytes.
+- **Build241** combines the compatible foundations in a new branch. No existing product branch is overwritten or merged.
+- **Build240** is retained as an experiment only. Its Build239 base lacked Build231 encrypted ResearchWorkspace restore APIs, so Build236's transaction patch could not be applied safely.
+
+### Next actions
+
+1. Complete Build241 patch chain and inspect CI run #834.
+2. Fix only evidence-backed failures; rerun on the same isolated branch.
+3. Inspect test XML, APK metadata/hash, source ZIP and CodeQL/Lint outputs.
+4. Update README, roadmap, build history and handoff with the actual result.
+5. Keep device acceptance, release signing, and merge approval as separate owner gates.
+
+---
 # Current status — 2026-12-04
 
 ### Build229 — verified CI baseline
