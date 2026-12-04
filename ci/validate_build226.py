@@ -44,7 +44,7 @@ if "openRouterAllowedProviders: List<String> = emptyList()" not in types or "ope
     raise SystemExit("Route/options do not carry both endpoint allowlists.")
 
 activity = paths["activity"].read_text()
-for marker in ("OpenRouterEndpointCatalog.restore(prefs)", "OpenRouterEndpointCatalog.refresh(modelId, openRouterKey)", "openRouterAllowedProviders = if (primarySpec.id == \"openrouter\")"):
+for marker in ("import com.aetherai.app.data.OpenRouterEndpointCatalog", "OpenRouterEndpointCatalog.restore(prefs)", "OpenRouterEndpointCatalog.refresh(modelId, openRouterKey)", "openRouterAllowedProviders = if (primarySpec.id == \"openrouter\")"):
     if marker not in activity:
         raise SystemExit(f"Missing MainActivity integration: {marker}")
 
