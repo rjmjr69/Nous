@@ -77,3 +77,6 @@ The Build235 patcher now explicitly marks the fake tools in AgentTaskCheckpointS
 ## Run #753 — Android build and unit tests passed
 
 The corrected Build235 patcher now explicitly labels the legacy fake tools in four agent test classes as FREE, while leaving production UNKNOWN-cost defaults fail-closed. The validator also confirms every AgentToolSpec in those test fixtures has an explicit FREE declaration. The patcher, validator and Android build/unit-test task have all passed in run #753. CodeQL, Android Lint and final artifact uploads are still pending. Test-count details and APK metadata will be added from the diagnostics artifact when the workflow finishes.
+
+
+Run #753 milestone: Android compilation/unit tests and CodeQL have passed. Android Lint is currently running; APK metadata and final artifact uploads remain pending.
