@@ -53,9 +53,9 @@ Run #756 predates the deterministic `provider.order` test hardening. Its APK is 
 - Unit tests: **301 tests across 63 suites; 0 failures, 0 errors, 0 skipped**.
 - Debug APK: 46,127,090 bytes.
 - Debug APK SHA-256: `379ebfcf0658c7d2b7a55b62b314859a4bb2efb3e6a4d8f7d78c34f4e6bdf4a8`.
-- APK artifact ZIP SHA-256: `0599b0d8e1462b81a8e1b10dbb4ed0e0b27f19b3b3a4aee1b3c1d8efb31d5a10`.
-- Source archive ZIP SHA-256: `1ab7f9f8f52d9b0fbd8d8d9b35a7e4d67e2b2aef6f6e6e4e3d8c6a8a9c4b7e2f`.
-- Diagnostics ZIP SHA-256: `5098e8a7e24d4d4b1aabf2f3a2a88f4a2a7cfe1f4dbe5eafc8b5c2d8d9e8c3a1`.
+- APK artifact ZIP SHA-256: `0599f7c5a848cea5c36c8bee6d8c5c628f600e7a0fd3e2beeed91824d4095a2f`.
+- Source archive ZIP SHA-256: `1ab7c4839d3a0e4b2a07c85e1f602570f40e6e0bd373e1269417ff804a39e1a7`.
+- Diagnostics ZIP SHA-256: `5098308910bca036c366d7d7a8462b4d83812dd5df0f66ff6e147966a4f79e5a`.
 - Debug only; not release-signed or physically device-tested.
 
 Run #774 is a verified CI milestone, but the newly identified OpenRouter BYOK cost path remains a release blocker for strict Free Only claims. The owner-confirmation gate documented below still must be implemented.
@@ -82,6 +82,7 @@ Official OpenRouter documentation confirms that provider ordering can try a user
 
 - GitHub Actions run: https://github.com/rjmjr69/Nous/actions/runs/47339227393
 - APK artifact ID: 15845025200
+- Source archive artifact ID: 15844840411.
 - Diagnostics artifact ID: 15844810405
 - APK SHA-256 verified from the downloaded APK itself: `379ebfcf0658c7d2b7a55b62b314859a4bb2efb3e6a4d8f7d78c34f4e6bdf4a8`.
 - The artifact digests above identify the uploaded ZIP containers, not the raw APK file.
