@@ -1,4 +1,9 @@
 
+## December 4 research addendum
+
+New Scite/Firecrawl report: docs/NOUS_RESEARCH_REPORT_LEAST_PRIVILEGE_AGENT_AUTHORIZATION_2026-12-04.md. It covers AuthBench, ToolPrivBench, Elastic Least Privilege and Context-to-Execution Integrity. Main implementation consequence: model-selected tool/permission scopes are proposals only; the host must enforce sufficiency, exact scope, cost, provenance, invocation binding, expiry and revocation. A transient failure must never silently escalate to a broader or paid tool.
+
+
 ## Parallel development refresh — December 4, 2026
 
 - **Build233 portable Research Workspace v4:** full CI passed run #747; 56 suites / 289 tests, zero failures/errors; CodeQL and Android Lint passed. APK size 46,094,322 bytes; SHA-256 2d638efa58576176f035be97eb5dd9fd7c4a5ab173b5d36f43acf5dceccf84e9. APK/source/diagnostics verified in Dropbox under /NOUS/Builds/. Debug only; device acceptance pending.
