@@ -31,3 +31,10 @@ Added `unknownCostIsNotEligibleWithoutAuthorization`. Unknown cost must remain u
 
 ## Latest authoritative CI attempt — run #711
 Run #711 / ID 47273738716 includes the unknown-cost safety changes and added registry regression. Build221–229 patch/validator chain and Build235 patch/validator passed; Android compile/unit tests and security scans remain pending. Earlier run #686 predates the final cost-default changes and is not authoritative.
+
+
+## Owner-session authorization binding
+- Capability resolution now receives the current host-owned owner-session ID from `NousAgentToolRuntime`; the model cannot supply or override it.
+- `AgentTaskPlanValidator` evaluates capability readiness for every tool step, not only tools already marked unavailable. This closes the case where a handler exists but the tool has UNKNOWN or PAID cost.
+- The registry's `resolveToolCapability` calls the host-owned paid-use authorization callback with the actual owner-session ID, never with a model-selected tool name.
+- Regression tests prove an UNKNOWN-cost tool with a registered handler is still blocked without authorization, and a PAID capability becomes ready only when the host callback confirms the current owner session.
