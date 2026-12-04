@@ -127,7 +127,7 @@ for marker in ("restoreResearchWorkspaceSelected", "restoreResearchWorkspaceRepl
     if marker not in activity.read_text():
         raise SystemExit(f"Missing owner-visible workspace restore consent: {marker}")
 for marker in ('BACKUP_V4_FORMAT = "nous_system_backup_v4"', "backupV4AssociatedData",
-               "cipher.updateAAD(", "BACKUP_V4_MIN_ITERATIONS = 310000",
+               "cipher.updateAAD(", "BACKUP_V4_ITERATIONS = 600000", "BACKUP_V4_MIN_ITERATIONS = 310000",
                "BACKUP_V4_MAX_ITERATIONS = 600000", "require(cleanPass.length >= 20)"):
     if marker not in vault.read_text():
         raise SystemExit(f"Missing authenticated v4 envelope invariant: {marker}")
