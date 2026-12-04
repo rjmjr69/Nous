@@ -485,3 +485,32 @@ Branch feature/build229-intent-observation-boundary created from verified Build2
 ## Build229 — Trusted Intent and Observation Boundary (CI pending)
 
 Build229 adds host-owned binding between the original user request and model-proposed task execution, prevents goal drift before any tool executes, passes the user-authored turn through the OpenRouter tool loop and records metadata-only external observation lineage. Model-generated summaries cannot upgrade untrusted source trust. Run #639 compile issues were corrected; run #653 is pending. The feature is not yet verified and does not replace the broader permission broker or owner approval model. See docs/NOUS_BUILD229_STATUS.md and docs/NOUS_RESEARCH_STANDARDS.md.
+
+## 9. AndroidX API and dependency compatibility check — December 4
+
+Context7 retrieved current AndroidX Compose reference documentation; Firecrawl read the official Compose Material3 Adaptive release notes and BOM mapping.
+
+**Current app baseline:** the verified Build233 source uses Compose BOM 2024.12.01 and Material3. The app does not currently declare the separate Material3 Adaptive artifacts.
+
+**Current adaptive API facts:**
+- androidx.compose.material3.adaptive:adaptive 1.3.0 is stable (released August 12, 2026); the release page was updated October 7, 2026.
+- currentWindowAdaptiveInfoV2() is the current API and supports large/extra-large window classes by default. The old currentWindowAdaptiveInfo() is deprecated in 1.3.0.
+- ListDetailPaneScaffold, SupportingPaneScaffold and navigable variants provide ready-made multi-pane behavior and predictive-back integration.
+- Material3 Adaptive 1.3.0 is mapped to current Compose BOM 2026.11.01. The existing app BOM is 2024.12.01, so adding 1.3.0 is not a safe drop-in dependency. It would require a deliberate Compose/Material3 compatibility upgrade and regression test pass.
+- The adaptive APIs are valuable for future tablet/foldable layouts, but NOUS's immediate target is a phone-first, single-column chat shell. A multi-pane library would add unnecessary dependency and migration risk for the present mockup.
+
+**Implementation recommendation:**
+1. Keep the existing Material3 dependency set for the first phone-first GUI iteration; build the contextual action shelf and owner-controlled adaptation state using existing Compose primitives.
+2. Preserve a stable chat/composer region and stable semantics IDs; do not add a multi-pane dependency just to animate shortcuts.
+3. Before tablet/foldable support, upgrade Compose BOM and Material3 in a dedicated branch, add the stable Adaptive 1.3.x artifacts, then use currentWindowAdaptiveInfoV2 and pane scaffolds with full accessibility/navigation tests.
+4. Use Android launcher dynamic shortcuts only for a small number of stable, high-value owner actions (Android guidance typically recommends up to four). In-app contextual actions are a separate feature; do not flood the launcher with every adaptive suggestion.
+5. Do not update an existing launcher shortcut if its meaning changes. Use a new shortcut when the semantic action changes.
+
+Official references:
+- Compose Material3 Adaptive release notes: https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive
+- Compose BOM mapping: https://developer.android.com/develop/ui/compose/bom/bom-mapping
+- currentWindowAdaptiveInfoV2: https://developer.android.com/reference/kotlin/androidx/compose/material3/adaptive/currentWindowAdaptiveInfoV2.composable
+- SupportingPaneScaffold: https://developer.android.com/reference/kotlin/androidx/compose/material3/adaptive/layout/SupportingPaneScaffold.composable
+- Android app shortcut best practices: https://developer.android.com/develop/ui/compose/system/shortcuts/best-practices
+
+No dependency was added and no production Compose code was modified in this research pass.
