@@ -437,6 +437,11 @@ rollback_block = r'''
         val conversationIds: Set<String>
     )
 
+    private const val RESTORE_JOURNAL_FILENAME = "nous_restore_transaction_v1.enc"
+    private const val RESTORE_JOURNAL_COMMIT_FILENAME = "nous_restore_transaction_v1.committed"
+    private const val RESTORE_JOURNAL_PURPOSE = "system_restore_transaction_v1"
+    private const val MAX_RESTORE_JOURNAL_BYTES = 8 * 1024 * 1024
+
     private val RESTORE_ROLLBACK_PREFERENCE_FILES = listOf(
         "aether_settings",
         "nous_skill_packs_v1",
@@ -447,19 +452,156 @@ rollback_block = r'''
         "nous_research_workspace"
     )
 
+    private fun restoreJournalFile(context: Context) =
+        java.io.File(context.noBackupFilesDir, RESTORE_JOURNAL_FILENAME)
+
+    private fun restoreJournalCommitFile(context: Context) =
+        java.io.File(context.noBackupFilesDir, RESTORE_JOURNAL_COMMIT_FILENAME)
+
+    private fun encodeRestoreRollbackSnapshot(snapshot: SystemRestoreRollbackSnapshot): String {
+        val preferenceFiles = JSONObject()
+        snapshot.preferenceFiles.forEach { (fileName, values) ->
+            val fileObject = JSONObject()
+            values.forEach { (key, value) ->
+                val entry = JSONObject()
+                when (value) {
+                    is String -> { entry.put("type", "string"); entry.put("value", value) }
+                    is Boolean -> { entry.put("type", "boolean"); entry.put("value", value) }
+                    is Int -> { entry.put("type", "int"); entry.put("value", value) }
+                    is Long -> { entry.put("type", "long"); entry.put("value", value) }
+                    is Float -> { entry.put("type", "float"); entry.put("value", value.toDouble()) }
+                    is Set<*> -> {
+                        entry.put("type", "string_set")
+                        entry.put("value", JSONArray(value.filterIsInstance<String>()))
+                    }
+                    else -> throw IllegalArgumentException("Unsupported preference value in restore journal: $fileName/$key")
+                }
+                fileObject.put(key, entry)
+            }
+            preferenceFiles.put(fileName, fileObject)
+        }
+        return JSONObject()
+            .put("schemaVersion", 1)
+            .put("preferenceFiles", preferenceFiles)
+            .put("conversationIds", JSONArray(snapshot.conversationIds.toList()))
+            .toString()
+    }
+
+    private fun decodeRestoreRollbackSnapshot(raw: String): SystemRestoreRollbackSnapshot {
+        require(raw.toByteArray(Charsets.UTF_8).size <= MAX_RESTORE_JOURNAL_BYTES) {
+            "Restore journal exceeds the supported size."
+        }
+        val root = JSONObject(raw)
+        require(root.optInt("schemaVersion", -1) == 1) { "Unsupported restore journal version." }
+        val fileObject = root.optJSONObject("preferenceFiles")
+            ?: throw IllegalArgumentException("Restore journal is missing preference snapshots.")
+        val allowedFiles = RESTORE_ROLLBACK_PREFERENCE_FILES.toSet()
+        val preferenceFiles = linkedMapOf<String, Map<String, Any?>>()
+        val fileKeys = fileObject.keys()
+        while (fileKeys.hasNext()) {
+            val fileName = fileKeys.next()
+            require(fileName in allowedFiles) { "Restore journal contains an unexpected preference file." }
+            val valuesObject = fileObject.optJSONObject(fileName)
+                ?: throw IllegalArgumentException("Restore journal preference file is malformed.")
+            val values = linkedMapOf<String, Any?>()
+            val keys = valuesObject.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val entry = valuesObject.optJSONObject(key)
+                    ?: throw IllegalArgumentException("Restore journal preference entry is malformed.")
+                val value = when (entry.optString("type")) {
+                    "string" -> entry.getString("value")
+                    "boolean" -> entry.getBoolean("value")
+                    "int" -> entry.getInt("value")
+                    "long" -> entry.getLong("value")
+                    "float" -> entry.getDouble("value").toFloat()
+                    "string_set" -> {
+                        val array = entry.optJSONArray("value")
+                            ?: throw IllegalArgumentException("Restore journal string set is malformed.")
+                        (0 until array.length()).map { array.getString(it) }.toSet()
+                    }
+                    else -> throw IllegalArgumentException("Restore journal contains an unknown value type.")
+                }
+                values[key] = value
+            }
+            preferenceFiles[fileName] = values
+        }
+        val ids = root.optJSONArray("conversationIds")
+            ?: throw IllegalArgumentException("Restore journal is missing conversation identifiers.")
+        val conversationIds = (0 until ids.length()).map { ids.getString(it) }.toSet()
+        require(conversationIds.all { com.aetherai.app.data.NousSecurityHardening.isValidConversationId(it) }) {
+            "Restore journal contains an invalid conversation identifier."
+        }
+        return SystemRestoreRollbackSnapshot(preferenceFiles, conversationIds)
+    }
+
     fun captureSystemRestoreRollbackSnapshot(
         context: Context,
         store: ConversationStore
     ): SystemRestoreRollbackSnapshot {
+        val journal = restoreJournalFile(context)
+        val commitMarker = restoreJournalCommitFile(context)
+        check(!journal.exists() && !commitMarker.exists()) {
+            "An earlier restore transaction still needs recovery before another restore can start."
+        }
         val snapshots = RESTORE_ROLLBACK_PREFERENCE_FILES.associateWith { fileName ->
             context.getSharedPreferences(fileName, Context.MODE_PRIVATE).all.mapValues { (_, value) ->
                 if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
             }
         }
-        return SystemRestoreRollbackSnapshot(
+        val snapshot = SystemRestoreRollbackSnapshot(
             preferenceFiles = snapshots,
             conversationIds = store.list().map { it.id }.toSet()
         )
+        val encrypted = encryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encodeRestoreRollbackSnapshot(snapshot))
+        val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_FILENAME.tmp")
+        java.io.FileOutputStream(temporary).use { stream ->
+            stream.write(encrypted.toByteArray(Charsets.UTF_8))
+            stream.fd.sync()
+        }
+        check(temporary.renameTo(journal)) { "Could not atomically persist the secure restore journal." }
+        return snapshot
+    }
+
+    fun markSystemRestoreCommitted(context: Context): Boolean = runCatching {
+        check(restoreJournalFile(context).exists()) { "Restore journal is missing." }
+        val marker = restoreJournalCommitFile(context)
+        val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_COMMIT_FILENAME.tmp")
+        java.io.FileOutputStream(temporary).use { stream ->
+            stream.write("COMMITTED".toByteArray(Charsets.UTF_8))
+            stream.fd.sync()
+        }
+        check(temporary.renameTo(marker)) { "Could not atomically commit the restore journal." }
+        true
+    }.getOrDefault(false)
+
+    fun clearSystemRestoreRollbackSnapshot(context: Context): Boolean {
+        val journal = restoreJournalFile(context)
+        val marker = restoreJournalCommitFile(context)
+        val journalDeleted = !journal.exists() || journal.delete()
+        val markerDeleted = !marker.exists() || marker.delete()
+        return journalDeleted && markerDeleted
+    }
+
+    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
+        val journal = restoreJournalFile(context)
+        val marker = restoreJournalCommitFile(context)
+        if (marker.exists() && runCatching { marker.readText() == "COMMITTED" }.getOrDefault(false)) {
+            clearSystemRestoreRollbackSnapshot(context)
+            return null
+        }
+        if (!journal.exists()) return null
+        return runCatching {
+            require(journal.length() <= 16L * 1024L * 1024L) { "Restore journal file exceeds the supported size." }
+            val encrypted = journal.readText()
+            val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
+            val snapshot = decodeRestoreRollbackSnapshot(raw)
+            val failures = rollbackSystemRestore(context, store, snapshot)
+            if (failures.isEmpty()) "An interrupted system restore was safely rolled back to the previous data."
+            else "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
+        }.getOrElse {
+            "An interrupted system restore needs recovery, but the secure rollback journal could not be opened: " + (it.message ?: "secure storage unavailable") + "."
+        }
     }
 
     fun rollbackSystemRestore(
@@ -487,6 +629,9 @@ rollback_block = r'''
         runCatching {
             store.list().filterNot { it.id in snapshot.conversationIds }.forEach { store.delete(it.id) }
         }.onFailure { failures += "conversation_history" }
+        if (failures.isEmpty() && !clearSystemRestoreRollbackSnapshot(context)) {
+            failures += "restore_journal_cleanup"
+        }
         return failures
     }
 '''
