@@ -22,18 +22,12 @@ if catalog_test_target.exists() and catalog_test_target.read_text() != test_cont
 catalog_test_target.write_text(test_content)
 
 registry_text = registry_path.read_text()
-old_spec = """    val capabilityTags: Set<String> = emptySet(),
-    val targetArgument: String? = null,
-    val destinationArgument: String? = null,
-    val estimatedCostMicros: Long? = null
+old_spec = """    val estimatedCostMicros: Long? = null
 ) {"""
-new_spec = """    val capabilityTags: Set<String> = emptySet(),
+new_spec = """    val estimatedCostMicros: Long? = null,
     val cost: CapabilityCost = CapabilityCost.UNKNOWN,
     val requiredConnections: Set<String> = emptySet(),
-    val requiredPermissions: Set<String> = emptySet(),
-    val targetArgument: String? = null,
-    val destinationArgument: String? = null,
-    val estimatedCostMicros: Long? = null
+    val requiredPermissions: Set<String> = emptySet()
 ) {"""
 if old_spec in registry_text:
     registry_text = registry_text.replace(old_spec, new_spec, 1)
