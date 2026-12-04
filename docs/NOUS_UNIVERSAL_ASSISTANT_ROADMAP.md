@@ -241,3 +241,24 @@ The quality/security roadmap is linked at [NOUS_QUALITY_ENGINEERING_ROADMAP.md](
 Build223 (target NOUS 1.10.177 / versionCode 223) extends the encrypted checkpoint-based Tasks destination into an owner-only recent task history. It shows task status, progress summary, verified-step count and last-updated time. On entry, the existing process recovery guard converts stale active/approval-waiting records into interrupted review-only records before history is displayed. No task is replayed or resumed.
 
 History removal is restricted to terminal or interrupted records; active task states cannot be removed through this UI. Guest sessions remain excluded by the existing owner-task access check. The existing encrypted metadata schema and seven-day expiry remain unchanged. The Build223 CI run is the acceptance gate for compilation and regression tests; device acceptance for Keystore persistence and owner/guest isolation remains separate.
+
+## 2026-12-04 — Build223 verified; Build224 durable jobs started
+
+**Build223 / NOUS 1.10.177 / versionCode 223** passed GitHub Actions [run #594](https://github.com/rjmjr69/Nous/actions/runs/47247342032) on branch `feature/build223-agent-task-orchestration`, head `b1618fd375d8eb8cff8b4805959ac00f2bab827a`. The workflow's source validation, Build221–223 patch sequence, Kotlin compilation, unit tests, CodeQL step, advisory Android Lint and APK upload completed successfully. Diagnostics show **54 suites / 258 tests / 0 failures / 0 errors / 0 skipped**. APK SHA-256: `196e47a8fac2170529d7212222f2469ec528d516fc32d9ba7856df80cb5901a9`; size 46,061,554 bytes (43.93 MiB). This is a debug APK; phone acceptance is still pending.
+
+**Build223 artifact archival completed in Dropbox:**
+- `/NOUS/Builds/APK/Build223-debug-APK-run594.zip`
+- `/NOUS/Builds/Source-Archives/Build223-patched-source-run594.zip`
+- `/NOUS/Builds/Diagnostics/Build223-diagnostics-run594.zip`
+
+**Build224 — Durable Agent Job Foundation** started on a separate branch, `feature/build224-durable-agent-jobs`, based on the verified Build223 head. Design/research document: [NOUS_BUILD224_AGENT_JOB_DESIGN.md](NOUS_BUILD224_AGENT_JOB_DESIGN.md). It formalizes a bounded encrypted job store, lifecycle/event history, unique WorkManager scheduling, owner-session rechecks, restart review, and idempotency-aware retry. Existing WorkManager 2.12.0 and Tink 1.24.0 are to be reused; no new runtime dependency or paid service is planned.
+
+**Research informing Build224:**
+- UC Berkeley / USENIX OSDI 2023 ExoFlow separates execution from recovery and shows why exactly-once semantics require task semantics and careful treatment of external effects: https://www.usenix.org/system/files/osdi23-zhuang.pdf
+- NIST AI 600-1 (2024) grounds lifecycle governance, monitoring, transparency and human oversight: https://doi.org/10.6028/NIST.AI.600-1
+- NIST SP 1800-10 applies allowlisting, integrity checks, change control, authentication and authorization to manufacturing ICS: https://doi.org/10.6028/NIST.SP.1800-10
+- NIST human-in-the-loop smart-manufacturing architecture reinforces explicit collaboration between operators, software and cyber-physical systems: https://www.nist.gov/publications/conceptual-architecture-digital-twins-human-loop-based-smart-manufacturing
+- Android WorkManager supports unique persistent work, constraints and bounded exponential backoff; it is a scheduler, not an unlimited execution environment: https://developer.android.com/develop/background-work/background-tasks/persistent
+
+**Parallel development rule:** do not collapse all work into Build224. Keep and audit the capability manager, research workspace/source intelligence, OpenRouter tool protocol/runtime, backup/restore and quality-engineering branches independently. Prioritize feature delivery while security hardening continues as a separate workstream.
+
