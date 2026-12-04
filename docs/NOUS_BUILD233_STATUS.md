@@ -73,3 +73,7 @@ The corrected patcher and Build233 validator both passed. The workflow has advan
 - Corrected the patcher to add the `assertFalse` import and construct the existing snapshot inline. The validator now checks both and rejects the stale helper reference.
 - Fix commits: patcher `df01310da21e4361202fe0e3258e9bac09ede338` / newline correction `8e6ac03b3b10b8ccec2d9555e277e8b820f6e638`; validator `47c78da522ba11d81b9b35b4e326314d4ba36e05`.
 - Run #745 (`47276479032`) is pending against the fixes. Run #742 failed unit-test compilation; CodeQL/Lint were skipped. No full CI pass is claimed.
+
+
+## CI run #745 — patcher and validator passed
+The corrected Build233 patcher and validator have both passed. Run `47276479032` is advancing to the Android build/unit-test stage. No compile/test result yet.
