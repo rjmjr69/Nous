@@ -22,7 +22,7 @@ for path in (gradle, ai_types, model_catalog, provider, activity):
 
 version = gradle.read_text()
 if "versionCode = 237" in version and 'versionName = "1.10.191"' in version:
-    if (root / "app/src/main/java/com/aetherai/app/data/OpenRouterEndpointCatalog.kt").is_file():
+    if (root / "app/src/main/java/com/aetherai/app/data/OpenRouterEndpointCatalog.kt").is_file() and (root / "app/src/main/java/com/aetherai/app/data/OpenRouterByokConfirmation.kt").is_file() and "openRouterByokDisabledConfirmed" in ai_types.read_text():
         print("Build226 direct source patch is already applied.")
         raise SystemExit(0)
 if "versionCode = 235" not in version or 'versionName = "1.10.189"' not in version:
@@ -40,9 +40,11 @@ def copy_source(name: str, target: Path):
 
 copy_source("OpenRouterEndpointCatalog.kt", root / "app/src/main/java/com/aetherai/app/data/OpenRouterEndpointCatalog.kt")
 copy_source("OpenRouterProviderRoutingPolicy.kt", root / "app/src/main/java/com/aetherai/app/data/OpenRouterProviderRoutingPolicy.kt")
+copy_source("OpenRouterByokConfirmation.kt", root / "app/src/main/java/com/aetherai/app/data/OpenRouterByokConfirmation.kt")
 for name in (
     "OpenRouterEndpointCatalogTest.kt",
     "OpenRouterProviderRoutingPolicyTest.kt",
+    "OpenRouterByokConfirmationTest.kt",
     "QuotaAwareRouterOpenRouterPolicyTest.kt",
     "OpenRouterModelCatalogRoutingTest.kt",
 ):
@@ -56,7 +58,8 @@ old = """    val toolDefinitions: List<ProviderToolDefinition> = emptyList(),
 new = """    val toolDefinitions: List<ProviderToolDefinition> = emptyList(),
     val toolChoice: String? = null,
     val openRouterAllowedProviders: List<String> = emptyList(),
-    val openRouterToolProviders: List<String> = emptyList()
+    val openRouterToolProviders: List<String> = emptyList(),
+    val openRouterByokDisabledConfirmed: Boolean = false
 )"""
 if old in source:
     source = source.replace(old, new, 1)
@@ -149,6 +152,12 @@ old = """        if (id == "openrouter") {
 new = """        if (id == "openrouter") {
             OpenRouterToolCalling.addToolConfiguration(payload, options)
             if (OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options)) {
+                if (!options.openRouterByokDisabledConfirmed) {
+                    throw ProviderException(
+                        providerId = id, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                        message = "OpenRouter Free Only is blocked until you confirm no BYOK key can apply to this NOUS API key."
+                    )
+                }
                 val tags = if (options.toolDefinitions.isNotEmpty()) options.openRouterToolProviders else options.openRouterAllowedProviders
                 val providerConfig = OpenRouterProviderRoutingPolicy.buildProviderConfig(tags, requireParameters = options.toolDefinitions.isNotEmpty())
                     ?: throw ProviderException(
@@ -176,7 +185,8 @@ new = """    internal fun filterEligibleRoutes(routes: List<ProviderRoute>, opti
         val eligible = routes.filter { route ->
             if (route.providerId == "openrouter") {
                 if (OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options)) {
-                    route.openRouterAllowedProviders.isNotEmpty()
+                    val tags = if (options.toolDefinitions.isNotEmpty()) route.openRouterToolProviders else route.openRouterAllowedProviders
+                    OpenRouterProviderRoutingPolicy.isFreeOnlyRouteEligible(options, tags)
                 } else when (NousSecurityHardening.classifyModelBillingTier(route.providerId, route.model)) {
                     ModelBillingTier.FREE -> true
                     ModelBillingTier.PAID -> !OpenRouterBudgetPolicy.shouldBlockPaid(options.openRouterMonthSpendCredits, options.openRouterBudgetCredits, options.freeOnlyMode, options.allowPaidApi)
@@ -206,6 +216,12 @@ if "import com.aetherai.app.data.OpenRouterEndpointCatalog" not in source:
     if not source.startswith(package_line):
         raise SystemExit("Unexpected MainActivity package header; refusing to insert imports blindly.")
     source = source.replace(package_line, package_line + "\nimport com.aetherai.app.data.OpenRouterEndpointCatalog\n", 1)
+if "import com.aetherai.app.data.OpenRouterByokConfirmation" not in source:
+    source = source.replace(
+        "import com.aetherai.app.data.OpenRouterEndpointCatalog\\n",
+        "import com.aetherai.app.data.OpenRouterEndpointCatalog\\nimport com.aetherai.app.data.OpenRouterByokConfirmation\\n",
+        1
+    )
 if "OpenRouterEndpointCatalog.restore(prefs)" not in source:
     source = source.replace(
         "OpenRouterModelCatalog.restore(prefs)",
@@ -271,6 +287,52 @@ new_remaining = """add(ProviderRoute(
 if old_remaining not in source:
     raise SystemExit("Could not locate remaining-provider route builder.")
 source = source.replace(old_remaining, new_remaining, 1)
+options_anchor = """                    openRouterMonthSpendCredits = openRouterUsageLedger.monthToDateSpendCredits()
+                )"""
+options_replacement = """                    openRouterMonthSpendCredits = openRouterUsageLedger.monthToDateSpendCredits(),
+                    openRouterByokDisabledConfirmed = OpenRouterByokConfirmation.isConfirmed(prefs, providerKeys["openrouter"].orEmpty())
+                )"""
+if options_anchor not in source:
+    raise SystemExit("Could not locate MainActivity ChatOptions builder for BYOK confirmation.")
+source = source.replace(options_anchor, options_replacement, 1)
+
+ui_anchor = """            Text(catalog.size.toString() + " catalog entries · " + free + " verified free · " + paid + " paid. " + status,
+                color = if (OpenRouterModelCatalog.isFresh()) Muted else Color(0xFFFFC66D), fontSize = 11.sp, lineHeight = 15.sp)
+
+            val ledger ="""
+ui_replacement = """            Text(catalog.size.toString() + " catalog entries · " + free + " verified free · " + paid + " paid. " + status,
+                color = if (OpenRouterModelCatalog.isFresh()) Muted else Color(0xFFFFC66D), fontSize = 11.sp, lineHeight = 15.sp)
+
+            var byokConfirmed by remember(currentSpec.id, currentKey) {
+                mutableStateOf(OpenRouterByokConfirmation.isConfirmed(prefs, currentKey))
+            }
+            Row(
+                Modifier.fillMaxWidth().background(Color(0xFF17243A), RoundedCornerShape(10.dp)).padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Switch(
+                    checked = byokConfirmed,
+                    enabled = currentKey.isNotBlank(),
+                    onCheckedChange = { checked ->
+                        OpenRouterByokConfirmation.setConfirmed(prefs, currentKey, checked)
+                        byokConfirmed = OpenRouterByokConfirmation.isConfirmed(prefs, currentKey)
+                    }
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("BYOK safety confirmation", color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "I verified no BYOK key can apply to this NOUS API key, or that BYOK keys are restricted to exclude it. BYOK can bill an upstream provider separately. Free Only skips OpenRouter until this is confirmed. Clear this if BYOK settings change.",
+                        color = Muted, fontSize = 10.sp, lineHeight = 14.sp
+                    )
+                }
+            }
+
+            val ledger ="""
+if ui_anchor not in source:
+    raise SystemExit("Could not locate OpenRouter settings block for BYOK confirmation.")
+source = source.replace(ui_anchor, ui_replacement, 1)
+
 activity.write_text(source)
 
 version = gradle.read_text()
