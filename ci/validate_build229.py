@@ -97,6 +97,6 @@ for path in (main).rglob("*.kt"):
         if pattern.search(source):
             violations.append(f"{path.relative_to(root)}: {pattern.pattern}")
 if violations:
-    raise SystemExit("Production shell/process execution sink(s) found:\\n" + "\\n".join(violations))
+    raise SystemExit("Production shell/process execution sink(s) found:\n" + "\n".join(violations))
 
 print("Build229 trusted intent, observation lineage, runtime binding, regression tests, version and no-shell source audit validated.")
