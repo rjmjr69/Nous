@@ -94,8 +94,8 @@ registry_path.write_text(registry_text)
 runtime_text = runtime_path.read_text()
 known_free_tool = 'capabilityTags = setOf("web", "research", "read_only")'
 known_preview_tool = 'capabilityTags = setOf("web", "research", "source_preview", "read_only")'
-classified_free_tool = 'capabilityTags = setOf("web", "research", "read_only"),\\n                    cost = CapabilityCost.FREE_TIER_LIMITED,\\n                    requiredPermissions = setOf("android.permission.INTERNET")'
-classified_preview_tool = 'capabilityTags = setOf("web", "research", "source_preview", "read_only"),\\n                    cost = CapabilityCost.FREE_TIER_LIMITED,\\n                    requiredPermissions = setOf("android.permission.INTERNET")'
+classified_free_tool = 'capabilityTags = setOf("web", "research", "read_only"),\n                    cost = CapabilityCost.FREE_TIER_LIMITED,\n                    requiredPermissions = setOf("android.permission.INTERNET")'
+classified_preview_tool = 'capabilityTags = setOf("web", "research", "source_preview", "read_only"),\n                    cost = CapabilityCost.FREE_TIER_LIMITED,\n                    requiredPermissions = setOf("android.permission.INTERNET")'
 if known_free_tool in runtime_text:
     runtime_text = runtime_text.replace(known_free_tool, classified_free_tool, 1)
 elif classified_free_tool not in runtime_text:
