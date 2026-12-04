@@ -363,3 +363,10 @@ The v4 test suite includes tampered-header rejection, KDF-bound checks, short-ex
 
 
 Build233 run #740 (`47275021254`) passed patcher and validator and is currently in Android build/unit tests. Await full CI result; no APK or device-test claim yet.
+
+
+## CI run #740 — Kotlin compile failure and correction
+- Build228 and Build233 patchers/validators passed; Android compilation reached `SecureKeyVault.kt`.
+- Kotlin reported `Unsupported escape sequence` at the generated `passChars.fill('\\u0000')`: the patcher emitted two backslashes in the Kotlin char literal.
+- Corrected the Python patcher escape so generated Kotlin contains the single `\u0000` escape in commit `62f66d4582a4093768cd581ce9e67760562f013a`.
+- Run #742 (`47275754880`) is now running against the correction. Run #740 is failed; no APK/build verification is claimed.
