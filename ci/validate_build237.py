@@ -13,6 +13,8 @@ paths = {
     "types": root / "app/src/main/java/com/aetherai/app/data/AiProvider.kt",
     "activity": root / "app/src/main/java/com/aetherai/app/MainActivity.kt",
     "policy_tests": root / "app/src/test/java/com/aetherai/app/data/OpenRouterProviderRoutingPolicyTest.kt",
+    "byok": root / "app/src/main/java/com/aetherai/app/data/OpenRouterByokConfirmation.kt",
+    "byok_tests": root / "app/src/test/java/com/aetherai/app/data/OpenRouterByokConfirmationTest.kt",
     "endpoint_tests": root / "app/src/test/java/com/aetherai/app/data/OpenRouterEndpointCatalogTest.kt",
     "router_tests": root / "app/src/test/java/com/aetherai/app/data/QuotaAwareRouterOpenRouterPolicyTest.kt",
     "legacy_router_tests": root / "app/src/test/java/com/aetherai/app/RouterAndExportTest.kt",
@@ -24,7 +26,7 @@ for label, path in paths.items():
         raise SystemExit(f"Missing Build226 {label}: {path}")
 
 policy = paths["policy"].read_text()
-for marker in ('fun isFreeOnlyEnforced(options: ChatOptions)', '"order", JSONArray(tags)', '"allow_fallbacks", false', '"max_price"', '"prompt", 0.0', '"completion", 0.0', '"request", 0.0', '"image", 0.0'):
+for marker in ('fun isFreeOnlyEnforced(options: ChatOptions)', 'fun isFreeOnlyRouteEligible(options: ChatOptions, allowedProviders: List<String>)', '"order", JSONArray(tags)', '"allow_fallbacks", false', '"max_price"', '"prompt", 0.0', '"completion", 0.0', '"request", 0.0', '"image", 0.0'):
     if marker not in policy:
         raise SystemExit(f"Missing endpoint routing policy invariant: {marker}")
 
@@ -40,20 +42,26 @@ if len(re.findall(r"^\s*fun\s+allModels\s*\(", catalog, re.MULTILINE)) != 1:
     raise SystemExit("Expected exactly one allModels catalog method; duplicate overloads are forbidden.")
 
 provider = paths["provider"].read_text()
-for marker in ("OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options)", "route.openRouterAllowedProviders.isNotEmpty()", 'payload.put("provider", providerConfig)', "openRouterToolProviders = route.openRouterToolProviders"):
+for marker in ("OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options)", "OpenRouterProviderRoutingPolicy.isFreeOnlyRouteEligible(options, tags)", "if (!options.openRouterByokDisabledConfirmed)", 'payload.put("provider", providerConfig)', "openRouterToolProviders = route.openRouterToolProviders"):
     if marker not in provider:
         raise SystemExit(f"Missing request/router enforcement: {marker}")
 types = paths["types"].read_text()
-if "openRouterAllowedProviders: List<String> = emptyList()" not in types or "openRouterToolProviders: List<String> = emptyList()" not in types:
+if "openRouterAllowedProviders: List<String> = emptyList()" not in types or "openRouterToolProviders: List<String> = emptyList()" not in types or "openRouterByokDisabledConfirmed: Boolean = false" not in types:
     raise SystemExit("Route/options do not carry both endpoint allowlists.")
 
 activity = paths["activity"].read_text()
-for marker in ("import com.aetherai.app.data.OpenRouterEndpointCatalog", "OpenRouterEndpointCatalog.restore(prefs)", "OpenRouterEndpointCatalog.refresh(modelId, openRouterKey)", "openRouterAllowedProviders = if (primarySpec.id == \"openrouter\")"):
+for marker in ("import com.aetherai.app.data.OpenRouterEndpointCatalog", "import com.aetherai.app.data.OpenRouterByokConfirmation", "OpenRouterEndpointCatalog.restore(prefs)", "OpenRouterEndpointCatalog.refresh(modelId, openRouterKey)", "OpenRouterByokConfirmation.isConfirmed(prefs, currentKey)", "openRouterByokDisabledConfirmed = OpenRouterByokConfirmation.isConfirmed", "BYOK safety confirmation", "openRouterAllowedProviders = if (primarySpec.id == \"openrouter\")"):
     if marker not in activity:
         raise SystemExit(f"Missing MainActivity integration: {marker}")
 
+byok = paths["byok"].read_text()
+for marker in ("MessageDigest.getInstance(\"SHA-256\")", "fun isConfirmed(", "fun setConfirmed("):
+    if marker not in byok:
+        raise SystemExit(f"Missing BYOK key-bound confirmation behavior: {marker}")
+
 tests = {
-    "policy_tests": ("requestPinsOnlyVerifiedProvidersAndDisablesFallbacks", "paidAuthorizationAndFreeOnlyPreferenceRemainSeparate"),
+    "policy_tests": ("requestPinsOnlyVerifiedProvidersAndDisablesFallbacks", "paidAuthorizationAndFreeOnlyPreferenceRemainSeparate", "freeOnlyRouteRequiresOwnerConfirmedByokExclusion"),
+    "byok_tests": ("confirmationIsBoundToTheExactApiKey", "confirmationCanBeRevokedAndDoesNotStoreTheRawKey"),
     "endpoint_tests": ("onlyCompleteZeroPricedEndpointsAreEligible", "toolAllowlistIsStrictSubsetOfVerifiedFreeEndpoints", "staleEndpointMetadataCannotAuthorizeFreeRoute"),
     "router_tests": ("freeOnlyRejectsModelLevelFreeRouteWithoutVerifiedEndpointAllowlist", "paidAuthorizationOffStillRequiresEndpointAllowlistWhenFreeOnlySwitchIsOff"),
     "model_tests": ("authenticatedCatalogUsesKeyScopedUserEndpoint", "publicCatalogIsUsedWithoutAnApiKey"),
