@@ -1,3 +1,9 @@
+## Build233 portable recovery follow-on
+
+`feature/build233-portable-research-workspace-backup` now has a staged patcher/validator and tests for embedding the Research Workspace snapshot in encrypted System Backup, destination-device re-encryption and explicit replacement consent. New exports use authenticated v4; legacy v2/v3 import remains. CI run #718 was cancelled; no successful Build233 APK is claimed yet.
+
+---
+
 ## Recovery follow-on
 
 Build233 (`feature/build233-portable-research-workspace-backup`) is the dedicated follow-on for portable Research Workspace export/import. It reuses Build212's existing encrypted backup and will re-encrypt restored workspace data under the destination device's Keystore key. Design/research only at this checkpoint; no production code or APK yet.
