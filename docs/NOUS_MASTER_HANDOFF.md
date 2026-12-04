@@ -481,3 +481,7 @@ The two failing `RouterAndExportTest` cases both use an OpenRouter route without
 
 ## Full development handoff — December 4, 2026
 For the complete branch inventory, verified builds, active CI run IDs, experimental branch warnings, GUI design direction, research sources, Dropbox archive status and next-chat instructions, read [NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md](docs/NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md).
+
+
+### Build235 latest update
+Use [run #711](https://github.com/rjmjr69/Nous/actions/runs/47273738716) as the authoritative CI attempt. It includes the final refinement that null estimated cost defaults to UNKNOWN, two built-in NOUS research tools explicitly declare FREE, and both analyzer and registry tests prove UNKNOWN cost requires explicit authorization. Patch/validator chain has passed; Android compile/unit tests/security scans are pending. Older run #686 predates this refinement.
