@@ -3,7 +3,7 @@
 **Target:** NOUS 1.10.187 / versionCode 233  
 **Branch:** `feature/build233-portable-research-workspace-backup`  
 **Baseline:** Build228 / 1.10.182 / code 228  
-**Status:** Research-backed implementation design; source implementation not yet committed.
+**Status:** Build233 patcher, validator and regression tests are committed; generated Kotlin source is not yet CI-verified.
 
 ## 1. Objective
 
@@ -15,7 +15,7 @@ This is not a second backup system. Reuse the existing NOUS encrypted backup, it
 
 The Build228 branch contains the existing backup/restore pipeline and the Build228 encrypted workspace:
 - Build197/Build212 code adds `SecureKeyVault.exportEncryptedVaultBackup` and `importEncryptedVaultBackup`, credential round-trip tests, backup manifest and `workspaceDataJson` support.
-- Existing portable backup uses PBKDF2-HMAC-SHA256, 16-byte random salt, 65,536 iterations, a 256-bit AES key, a 12-byte random IV and AES-GCM with a 128-bit authentication tag.
+- Existing portable backup uses PBKDF2-HMAC-SHA256, 16-byte random salt, 310,000 iterations, a 256-bit AES key, a 12-byte random IV and AES-GCM with a 128-bit authentication tag. Existing v3 exports require a 12-character passphrase.
 - Build228's local Research Workspace uses the existing Android Keystore-backed Tink AEAD through `SecureKeyVault.encryptLocalData/decryptLocalData`, purpose AAD `research_workspace_v2`, an encrypted storage key and one-time migration from a plaintext legacy key.
 - Existing System Backup serializes several workspace/preferences domains, but Build228's separate encrypted Research Workspace snapshot is not yet part of portable export/import.
 
@@ -136,3 +136,14 @@ The current Build228/Build230 code was inspected directly before implementing th
 - OWASP Cryptographic Storage Cheat Sheet recommends authenticated encryption and careful key management: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
 
 The current 310,000-iteration cost is retained for compatibility and mobile performance; benchmark on real low-end Android hardware before increasing it. The 600,000 upper bound is a parser limit, not a claim that every device should use that work factor.
+
+
+## Implementation update — December 4
+
+The Build233 patcher now adds a portable Research Workspace package inside the existing encrypted `workspaceDataJson` envelope, exports only normalized data in memory, and re-encrypts the snapshot under the destination phone's Android Keystore key. It excludes source-device workspace ciphertext and never exports Keystore keys.
+
+The restore dialog now has an independent Research Workspace checkbox. If the destination already contains projects, tasks or evidence, the owner must separately check **Replace existing Research Workspace**. Without that confirmation, restore fails before other restore categories are changed. Corrupt or migration-failed destination data is preserved. The local encrypted commit is read back and verified.
+
+The same patcher upgrades new outer backup exports to `nous_system_backup_v4` with authenticated header metadata while preserving legacy v2/v3 readers. No new crypto library is introduced.
+
+**Verification:** CI run #718 was cancelled during rapid branch updates. No successful Build233 compile/test/CodeQL/Lint/APK result is claimed. Physical-device testing remains required.
