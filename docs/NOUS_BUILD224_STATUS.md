@@ -41,3 +41,8 @@ The job store is metadata, not an authorization store. A job record does not gra
 ## Research
 
 See [NOUS_BUILD224_AGENT_JOB_DESIGN.md](NOUS_BUILD224_AGENT_JOB_DESIGN.md) for the source review and research basis: UC Berkeley/USENIX ExoFlow (OSDI 2023), NIST AI RMF Generative AI Profile (AI 600-1), NIST manufacturing cybersecurity SP 1800-10, NIST human-in-the-loop smart-manufacturing research, and Android WorkManager guidance.
+
+### Live CI checkpoint — run #595
+
+The run is testing source/CI commit `ed2ebda2b53f5c64edc81866380a5686c57842e1`. The Build224 source-application step (#63) and Build224 validator step (#64) both completed successfully. CodeQL initialization also completed successfully. At the latest poll, the overall job was still in progress and the APK build/unit-test, CodeQL analysis and Android Lint steps had not yet completed. Documentation-only commits made after the run's head do not change the tested source snapshot.
+
