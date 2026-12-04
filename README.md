@@ -79,3 +79,10 @@ Every future chat must read the canonical project-wide research standard: https:
 New branch feature/build229-intent-observation-boundary is based on the verified Build227 source. It is design-only: no runtime source change or APK is claimed yet. The scope is a host-owned immutable task intent, untrusted observation provenance for app/UI content, exact action binding and a production no-shell guard. See docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md and BUILD229_TEST_PLAN.md.
 
 Mandatory research standard and December 4 report are canonical on main: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
+
+
+## 2026-12-04 — Build235 capability-aware task planning
+- Branch `feature/build235-capability-aware-task-intake`, target NOUS 1.10.189 / code235, based on verified Build229. [CI run #672](https://github.com/rjmjr69/Nous/actions/runs/47272714550) is in progress.
+- Integrates Build206 capability-gap resolution with Build229 trusted task planning. The host registry derives readiness from actual handler registration; the plan validator reports specific missing connection/permission/implementation, blocked route or paid-use explanation.
+- Paid-use resolution consults the host-owned callback and defaults to deny. No capability grant or module activation is added.
+- [Build235 design](docs/NOUS_BUILD235_CAPABILITY_AWARE_TASK_PLANNING_DESIGN.md) · [status](docs/NOUS_BUILD235_STATUS.md).
