@@ -1,3 +1,9 @@
+## Build234 CI correction — December 4
+
+Run #670 failed at Build227 patch application because Build206 registry integration was applied too early. The order is corrected: retain Build206 staging before Build207, then apply registry integration after Build229. UNKNOWN is now the default cost; PAID/UNKNOWN are owner-decision states. A fresh CI run is still pending. Build234 remains unverified.
+
+---
+
 ## 2026-12-04 — Build234 owner-facing Capability Explorer
 
 Branch `feature/build234-capability-explorer` targets NOUS 1.10.188 / code 234 from Build229. It carries forward the integrated Build206 capability catalog and adds a read-only owner-only Explorer inside the existing Explore tab. The screen shows registered capability state, risk, cost and prerequisites; it does not install, enable, grant permissions, authorize paid services or execute tools. A research shortcut creates a reviewable chat draft only.
