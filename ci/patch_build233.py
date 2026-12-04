@@ -543,7 +543,7 @@ if old_message in activity_text:
     activity_text = activity_text.replace(old_message, new_message, 1)
 elif "Research Workspace records: $researchWorkspaceCount" not in activity_text:
     raise SystemExit("Could not update MainActivity restore summary.")
-(main / "MainActivity.kt").write_text(activity_text)
+(agent.parent / "MainActivity.kt").write_text(activity_text)
 
 
 # Upgrade new exports to an authenticated v4 envelope while preserving v1/v2/v3 readers.
@@ -792,7 +792,7 @@ vault_text = vault_text[:export_start] + crypto_helpers + export_method + import
 vault.write_text(vault_text)
 
 # New exports require a strong multi-word passphrase; restore continues to accept legacy phrases.
-activity_text = (main / "MainActivity.kt").read_text()
+activity_text = (agent.parent / "MainActivity.kt").read_text()
 activity_text = activity_text.replace(
     'label = { Text("System Backup Passphrase (12+ characters)") }',
     'label = { Text("System Backup Passphrase (20+ characters for new backups)") }',
@@ -803,7 +803,7 @@ activity_text = activity_text.replace(
     'if (vaultPassphrase.trim().length < 20) {\\n                                    vaultStatusMsg = "Use a memorable backup passphrase of at least 20 characters for new backups."',
     1
 )
-(main / "MainActivity.kt").write_text(activity_text)
+(agent.parent / "MainActivity.kt").write_text(activity_text)
 
 # Add v4 authenticated-header and legacy compatibility tests.
 backup_tests = tests / "SystemBackupCredentialRoundTripTest.kt"
