@@ -18,6 +18,8 @@ for label, path in paths.items():
 version = paths["gradle"].read_text()
 if "versionCode = 231" not in version or 'versionName = "1.10.185"' not in version:
     raise SystemExit("Build231 version mismatch")
+if "https://maven-central.storage-download.googleapis.com/maven2/" not in version or "google-maven-central" not in version:
+    raise SystemExit("Robolectric test runtime must use the GCS Maven Central mirror to avoid Maven Central rate limits.")
 
 store = paths["store"].read_text()
 for marker in (
