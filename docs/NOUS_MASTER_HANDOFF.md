@@ -1,3 +1,14 @@
+## Build233 continuation — Portable encrypted Research Workspace backup
+
+- Branch `feature/build233-portable-research-workspace-backup`, based on Build228, target 1.10.187 / code 233.
+- Research/design docs: `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md`, `docs/NOUS_BUILD233_PORTABLE_BACKUP_RESEARCH.md`, `docs/NOUS_BUILD233_STATUS.md`, `BUILD233_CHANGELOG.md`, `BUILD233_TEST_REPORT.md`.
+- Confirmed existing Build212 portable backup uses PBKDF2-HMAC-SHA256, 16-byte salt, 65,536 iterations, 256-bit AES key, 12-byte GCM IV and AES-GCM. Build228's dedicated Research Workspace remains separately encrypted under device-bound Tink/Android Keystore key with purpose AAD `research_workspace_v2`.
+- Required integration: export valid workspace snapshot in memory into the existing passphrase-encrypted payload; authenticate/validate fully before restore; re-encrypt under the destination device's Keystore key; atomically commit and read back. Preserve v2 restore compatibility and add a versioned v3 envelope with authenticated metadata and bounded KDF parameters.
+- Never export Keystore/signing keys or restore source-device ciphertext directly. No plaintext temp files, logs or cloud transfer. Corrupt destination state must remain preserved.
+- Current Build233 branch is research/design only. Next step is inspect exact Build228 store API and existing restore transaction before writing production code.
+
+---
+
 # NOUS current engineering handoff — 2026-12-03
 
 ## Latest verified CI build — Build219
