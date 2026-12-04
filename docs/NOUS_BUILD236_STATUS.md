@@ -56,7 +56,7 @@ See `docs/NOUS_RESEARCH_REPORT_BUILD236_LEAST_PRIVILEGE_AND_TRANSACTIONAL_RESTOR
 | #766 | Failed | Python syntax typo in the Build236 security patcher (`val markerVault`). Corrected to Python assignment. |
 | #771 | Failed at unit-test compilation | Main app compiled; `ResearchWorkspaceStoreTest` lacked an `assertFalse` import. The test patcher now adds it. |
 | #783 | Failed at Robolectric initialization | New restore test inherited targetSdk 37 while Robolectric supports through API 35 in this project. The test is now explicitly pinned to API 35 with `@Config(sdk = [35])`. |
-| #791 | In progress | Revalidates the missing import and Robolectric SDK pin; full build/test and security checks pending. |
+| #791 | Build and unit tests passed; CodeQL running | The missing import and API 35 Robolectric pin are corrected. Android build and unit-test tasks passed; CodeQL, lint/artifact publication and final run conclusion are pending. |
 
 These failures were caught by CI before a build was accepted. They are not represented as passing tests.
 
