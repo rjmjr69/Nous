@@ -336,7 +336,7 @@ ui_replacement = """            Text(catalog.size.toString() + " catalog entries
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("BYOK safety confirmation", color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "I verified no BYOK key can apply to this NOUS API key, or that BYOK keys are restricted to exclude it. BYOK can bill an upstream provider separately. Free Only skips OpenRouter until this is confirmed. Clear this if BYOK settings change.",
+                        "I verified no BYOK key can apply to this NOUS API key, or that BYOK keys are restricted to exclude it. BYOK can bill an upstream provider separately. This is an owner attestation, not a remote check; it expires after 15 minutes. Re-confirm after any workspace BYOK change.",
                         color = Muted, fontSize = 10.sp, lineHeight = 14.sp
                     )
                 }
