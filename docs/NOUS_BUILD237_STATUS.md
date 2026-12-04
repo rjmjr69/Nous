@@ -75,7 +75,7 @@ Run #774 is a verified CI milestone, but the newly identified OpenRouter BYOK co
 
 Official OpenRouter documentation confirms that provider ordering can try a user's BYOK credential before shared OpenRouter capacity for that provider, and private endpoints may remain eligible even when public fallbacks are disabled. A BYOK call can bill the upstream provider account and may also incur OpenRouter's BYOK fee. Therefore the current ordered allowlist and zero-price request ceiling are not sufficient proof that a user's OpenRouter account has no BYOK cost path.
 
-**Do not release Build237 Free Only routing until the default-off owner confirmation gate is implemented and tested.** The confirmation must be bound to the current OpenRouter API-key hash, invalidated when that key changes, and clearly state that the owner has verified no BYOK key can apply to the NOUS key (or has restricted BYOK by API-key hash). If not confirmed, OpenRouter is excluded from Free Only routing. Explicit paid-use authorization remains separate.
+**Do not release Build237 Free Only routing until the default-off owner confirmation gate passes CI and device review.** The code patch now adds a confirmation bound to the current OpenRouter API-key SHA-256 fingerprint, invalidates it when that key changes, and displays an owner attestation that no BYOK key can apply to the NOUS key (or that BYOK is restricted by API-key hash). If not confirmed, OpenRouter is excluded from Free Only routing. Explicit paid-use authorization remains separate. The updated patcher, validator and regression tests are committed; a fresh full CI run is pending.
 
 
 ## Artifact provenance — run #774
