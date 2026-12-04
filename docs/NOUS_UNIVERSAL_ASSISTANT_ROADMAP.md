@@ -382,3 +382,13 @@ Every future chat must read the canonical project-wide research standard: https:
 
 Branch feature/build229-intent-observation-boundary created from verified Build227. Target 1.10.183 / code 229. Design-only; no source changes or APK claimed. Focus: immutable host-owned task intent, untrusted observation provenance, exact action binding and production no-shell guard. Follow with Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/screen-perception tests, Build233 encrypted export/import and Build234 device-control boundary audit.
 \n\n### Additional parallel branch inventory — 2026-12-04\n\n- Build230 workspace export/import run #664 passed independently; compare its implementation with Build231 before integration.\n- Build233 portable Research Workspace backup proposes a v4 authenticated backup envelope but run #712 failed during patch application; diagnose before reuse.\n- Build234 capability explorer and Build234/Build235 capability-aware task-intake branches are parallel lines with pending/failing CI; keep them isolated and verify their base commits.\n- Build231 adds a versioned `nous_research_workspace_portable_v1` envelope, explicit schema/record bounds and unknown-format rejection. Run #716 is in progress.\n
+
+## December 4, 2026 — parallel delivery tracks
+
+The roadmap is being advanced through independent, non-overwriting branches:
+
+1. **Build236 — security and restore integrity:** exact-scope host authorization, separate capability/action/paid approvals, authenticated backup v4 and encrypted startup-recoverable rollback journal.
+2. **Build237 — OpenRouter universal provider:** model and endpoint discovery, verified-zero pricing, deterministic provider ordering, no public fallback outside the free allowlist, and a default-off owner BYOK-exclusion confirmation before Free Only routing.
+3. **Build238 — lightweight packaging:** retain Full offline inference and add a separate Lite flavor that excludes the LiteRT-LM native runtime; validate real APK savings and side-by-side installation.
+
+These tracks are not yet merged. See the [active parallel workstreams handoff](NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md) and each build's status/research report for exact CI and release gates.
