@@ -41,3 +41,7 @@ No final CI result yet. Build234 is not device-tested or release-signed.
 
 ## CI run #741
 The corrected validator now passes; Build206 integration and Build234 patchers/validator succeeded. Android build/unit tests are running (run ID `47275160963`). Await full CI, CodeQL, Android Lint and artifacts; no pass/APK claim yet.
+
+
+## Run #741 build milestone
+Build206 integration, Build234 patcher/validator, Android compilation and unit tests passed. CodeQL, Android Lint and artifact checks are still pending. Not yet a full CI pass.
