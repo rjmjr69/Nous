@@ -250,3 +250,13 @@
 ### Safety boundary
 
 A checkpoint is a recovery note, not a permission token. Process death always invalidates live approval and requires owner review before any further action. External writes must be independently checked for idempotency before a user-approved retry.
+
+
+## Build230 — Portable Encrypted Research Workspace Backup/Restore (in CI)
+- Target NOUS 1.10.184 / versionCode 230.
+- Branch `feature/build230-workspace-export-import`, based on verified Build228.
+- Initial workflow run #664 / ID 47271609688; check live result before calling CI verified.
+- Adds bounded versioned portable workspace serialization within the existing passphrase-encrypted backup; destination restore re-encrypts using local Keystore.
+- No export of Android Keystore keys or provider credentials.
+- Cross-device physical acceptance pending.
+- Build230 does not include Build229 trusted-intent changes; they are separate forks pending integration.
