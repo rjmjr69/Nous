@@ -8,6 +8,7 @@ files = {
     "portable": root / "app/src/main/java/com/aetherai/app/agent/ResearchWorkspacePortableBackup.kt",
     "portable_tests": root / "app/src/test/java/com/aetherai/app/agent/ResearchWorkspacePortableBackupTest.kt",
     "store_tests": root / "app/src/test/java/com/aetherai/app/agent/ResearchWorkspaceStoreTest.kt",
+    "backup_tests": root / "app/src/test/java/com/aetherai/app/SystemBackupCredentialRoundTripTest.kt",
     "vault": root / "app/src/main/java/com/aetherai/app/SecureKeyVault.kt",
     "store": root / "app/src/main/java/com/aetherai/app/agent/ResearchWorkspace.kt",
     "gradle": root / "app/build.gradle.kts",
@@ -33,9 +34,10 @@ for marker in ("portablePackageRoundTripsAllWorkspaceRecordTypes",
         raise SystemExit(f"Missing Build233 regression test: {marker}")
 
 vault = files["vault"].read_text()
-for marker in ('"portableResearchWorkspace"', "ResearchWorkspacePortableBackup.encode",
-               "ResearchWorkspacePortableBackup.decode", "ResearchWorkspaceStore.create(context).save",
-               'fileName == "nous_research_workspace" && portableResearchSnapshot != null',
+for marker in ('"portableResearchWorkspace"',
+               "ResearchWorkspaceStore.create(context).exportForBackup()",
+               "ResearchWorkspaceStore.create(context).restoreFromBackup(portableResearchWorkspace)",
+               'fileName == "nous_research_workspace" && portableResearchWorkspacePresent',
                "research_workspace_portable"):
     if marker not in vault:
         raise SystemExit(f"Missing portable backup/restore integration: {marker}")
@@ -102,5 +104,33 @@ for marker in (
 ):
     if marker not in activity_text:
         raise SystemExit(f"Missing owner-visible Research Workspace backup behavior: {marker}")
+
+
+for marker in (
+    'BACKUP_V4_FORMAT = "nous_system_backup_v4"',
+    "BACKUP_V4_MIN_ITERATIONS = 310000",
+    "BACKUP_V4_MAX_ITERATIONS = 600000",
+    "backupV4AssociatedData",
+    "cipher.updateAAD(",
+    "MAX_BACKUP_JSON_CHARS",
+    "deriveBackupAesKey",
+    "require(cleanPass.length >= 20)",
+):
+    if marker not in vault:
+        raise SystemExit(f"Missing authenticated v4 backup envelope invariant: {marker}")
+if "backupV4AssociatedData(" not in vault or "schemaVersion" not in vault:
+    raise SystemExit("The v4 authenticated header must bind schema and KDF metadata.")
+
+backup_tests = files["backup_tests"].read_text()
+for marker in (
+    "newExportsUseV4AndAuthenticateHeaderMetadata",
+    "v4RejectsTamperedAuthenticatedHeader",
+    "v4RejectsKdfParametersOutsideBoundsBeforeDerivation",
+    "newExportsRequireTwentyCharacterPassphrase",
+    "legacyV2AndV3BackupsRemainReadable",
+    "createLegacyBackupFixture",
+):
+    if marker not in backup_tests:
+        raise SystemExit(f"Missing Build233 authenticated-envelope regression test: {marker}")
 
 print("Build233 portable workspace schema, bounds, tests, destination-key re-encryption and version validated.")
