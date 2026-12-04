@@ -594,9 +594,12 @@ rollback_block = r'''
     fun clearSystemRestoreRollbackSnapshot(context: Context): Boolean {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
+        // A valid commit marker must survive if the journal cannot be deleted.
+        // Otherwise a later launch could mistake a committed restore for an interrupted one.
         val journalDeleted = !journal.exists() || journal.delete()
+        if (!journalDeleted) return false
         val markerDeleted = !marker.exists() || marker.delete()
-        return journalDeleted && markerDeleted
+        return markerDeleted
     }
 
     fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
@@ -799,6 +802,27 @@ class SystemRestoreTransactionTest {
         assertTrue(SecureKeyVault.markSystemRestoreCommitted(context))
         assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
         assertEquals("restored", prefs.getString(marker, null))
+    }
+
+    @Test fun committedRestoreKeepsCommitMarkerWhenJournalCleanupFails() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val store = ConversationStore(tmp.newFolder("committed-cleanup-failure"))
+        SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+        assertTrue(SecureKeyVault.markSystemRestoreCommitted(context))
+        val journal = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.enc")
+        val marker = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed")
+        assertTrue(journal.delete())
+        assertTrue(journal.mkdir())
+        val blocker = java.io.File(journal, "blocker")
+        blocker.writeText("keep journal undeletable")
+        assertFalse(SecureKeyVault.clearSystemRestoreRollbackSnapshot(context))
+        assertTrue(marker.exists())
+        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+        assertTrue(marker.exists())
+        assertTrue(blocker.delete())
+        assertTrue(journal.delete())
+        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+        assertFalse(marker.exists())
     }
 }
 '''
