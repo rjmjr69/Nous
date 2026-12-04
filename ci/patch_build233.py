@@ -549,9 +549,10 @@ elif "Research Workspace records: $researchWorkspaceCount" not in activity_text:
 # Upgrade new exports to an authenticated v4 envelope while preserving v1/v2/v3 readers.
 vault_text = vault.read_text()
 export_start = vault_text.find("    fun exportEncryptedVaultBackup(")
-import_start = vault_text.find("    fun importEncryptedVaultBackup(", export_start)
-restored_start = vault_text.find("    data class RestoredVaultData(", import_start)
-if min(export_start, import_start, restored_start) < 0:
+data_class_start = vault_text.find("    data class RestoredVaultData(", export_start)
+import_start = vault_text.find("    fun importEncryptedVaultBackup(", data_class_start)
+import_end = vault_text.find("    private const val PREF_VAULT_URI", import_start)
+if min(export_start, data_class_start, import_start, import_end) < 0:
     raise SystemExit("Could not locate SecureKeyVault backup export/import methods.")
 
 crypto_helpers = '''
@@ -788,7 +789,8 @@ import_method = '''
     }
 
 '''
-vault_text = vault_text[:export_start] + crypto_helpers + export_method + import_method + vault_text[restored_start:]
+vault_text = (vault_text[:export_start] + crypto_helpers + export_method +
+              vault_text[data_class_start:import_start] + import_method + vault_text[import_end:])
 vault.write_text(vault_text)
 
 # New exports require a strong multi-word passphrase; restore continues to accept legacy phrases.
