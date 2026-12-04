@@ -1,3 +1,9 @@
+## Build233 CI update — run #737
+
+Build228 patch/validator passed; Build233 patcher failed because its test-file path pointed into the agent package rather than the app package. Corrected in `9c4bb9f206ed1d1860803514e680900afe6df6d5`; fresh CI pending. No Build233 compile, test, CodeQL, Lint or APK verification is claimed.
+
+---
+
 ## 2026-12-04 — Build233 portable encrypted Research Workspace backup
 
 Branch `feature/build233-portable-research-workspace-backup`, target 1.10.187 / code 233, based on Build228. The patcher/validator and tests are now staged. Portable workspace data is included inside the existing encrypted backup payload and re-encrypted with the destination device's Keystore key. New exports use authenticated System Backup v4 (GCM AAD, bounded PBKDF2 310,000–600,000, 20-character passphrase); legacy v2/v3 import remains.
