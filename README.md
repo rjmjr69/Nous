@@ -90,3 +90,10 @@ GitHub Actions run #623 (ID 47265440759) passed source validation, Kotlin/Androi
 New research report: [Secure Mobile Agents, Scoped Authority and Efficient Execution](docs/NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md). Mandatory persistent research protocol: [NOUS_RESEARCH_STANDARDS.md](docs/NOUS_RESEARCH_STANDARDS.md).
 
 **Current CI:** run #740 (`47275021254`) passed patcher and validator and is running Android build/unit tests. No full pass or APK claim yet.
+
+
+## CI run #740 — Kotlin compile failure and correction
+- Build228 and Build233 patchers/validators passed; Android compilation reached `SecureKeyVault.kt`.
+- Kotlin reported `Unsupported escape sequence` at the generated `passChars.fill('\\u0000')`: the patcher emitted two backslashes in the Kotlin char literal.
+- Corrected the Python patcher escape so generated Kotlin contains the single `\u0000` escape in commit `62f66d4582a4093768cd581ce9e67760562f013a`.
+- Run #742 (`47275754880`) is now running against the correction. Run #740 is failed; no APK/build verification is claimed.
