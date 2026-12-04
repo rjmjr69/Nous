@@ -345,3 +345,12 @@ Branch `feature/build235-capability-aware-task-intake`, target 1.10.189 / code23
 - Build226 compiled but its image-capable failover test failed twice in run #666; inspect the ProviderException and routing expectations before marking endpoint routing verified.
 - Build230 Permission Necessity passed run #660 with 285/285 tests.
 - Our experimental Build230 workspace-export branch passed run #664 but is superseded by Build231's stricter export-fails-closed, destination re-encryption verification and owner-visible restore design.
+
+
+## CI run #751 — latest Build235 attempt
+
+- Run ID 47296238514 / run #751 is active on the latest Build235 branch commit.
+- The workflow has entered the cumulative source patch sequence and is applying Build217 notification owner-session hardening. Build229 trusted-intent and Build235 capability-planning patchers/validators still need to complete in this run.
+- The previous run #750 was cancelled by the branch concurrency rule when the follow-up workflow-file commit arrived; it is not a product test failure.
+- The Build235 validator now explicitly checks that the registry blocks both PAID and UNKNOWN cost before a handler can run unless the host authorization check passes.
+- Build235 remains unverified until Android compilation, unit tests, CodeQL, Android Lint and artifact checks all pass.
