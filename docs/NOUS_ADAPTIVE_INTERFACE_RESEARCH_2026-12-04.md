@@ -243,3 +243,12 @@ These are future review questions, not blockers for current engineering:
 6. Android Developers, Accessibility in Jetpack Compose: https://developer.android.com/develop/ui/compose/accessibility
 
 **Research tooling used:** Scite literature discovery and citation-context metadata; Firecrawl search and full-page extraction; official Android documentation retrieval. Firecrawl search results were assessed for relevance and not rated negatively merely to seek credits.
+
+
+## Visual study extension — December 4, 2026
+
+The Figma study now includes a fourth editable screen: **Adaptive Chat / Contextual Interface**. It shows a minimalist chat shell with a small task-aware shortcut row (Search sources, Compare, Save note), a reason for why those actions appeared, an undoable theme suggestion, and a small NOUS operational status marker.
+
+A companion state strip illustrates Listening, Thinking, Needs clarification, Completed and Blocked. The glyphs are intentionally defined as operational states, not literal AI emotions or a diagnosis of the owner's mood. The screen keeps shortcuts inert until selected and includes an explanation and undo path for adaptations.
+
+The new screen was visually reviewed and its text wrapping corrected. The Figma file remains an editable concept study only; no Android production source or repository GUI implementation was changed.
