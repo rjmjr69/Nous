@@ -37,3 +37,5 @@ else:
     raise SystemExit("Expected Build224 or Build225 version; refusing unsafe version edit.")
 build.write_text(content)
 print("Build225 patch complete.")
+
+# Build225 source patch is deliberately idempotent and rejects unexpected baseline drift.
