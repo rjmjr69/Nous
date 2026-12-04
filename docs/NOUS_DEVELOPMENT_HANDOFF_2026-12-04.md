@@ -109,7 +109,7 @@ Owner's idea:
 - Keep safety, privacy, provider, cost and approval controls permanently discoverable.
 - Respect TalkBack, system text scaling, high contrast and reduced motion.
 
-Editable Figma file has four screens: Chat Home, Task Center, Research Workspace and Adaptive Chat with contextual shortcut reveal, reason for suggestions, undoable theme suggestion and operational-state strip:
+Editable Figma file has five screens: Chat Home, Task Center, Research Workspace and Adaptive Chat with contextual shortcut reveal, reason for suggestions, undoable theme suggestion and operational-state strip:
 https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29
 
 Research/design spec:
@@ -172,3 +172,6 @@ Research references used in GUI spec:
 The capability resolver now receives the current host-owned owner-session ID from `NousAgentToolRuntime`; it never receives a model-selected identity. The plan validator evaluates capability readiness for every tool step, including those with registered handlers, so an UNKNOWN/PAID cost cannot bypass resolution simply because a handler exists. The registry checks the owner-session ID with its host-owned `isPaidUseAuthorized` callback. Tests cover unknown-cost denial and explicitly host-authorized paid capability. Null estimated cost defaults UNKNOWN; built-in NOUS-owned public research tools explicitly declare FREE.
 
 Latest authoritative run: [#724](https://github.com/rjmjr69/Nous/actions/runs/47274183717) includes this refinement; it was pending at handoff refresh. Run #723 predates the final static validator update and should not be treated as authoritative.
+
+
+The fifth screen, Adaptive Preferences / Owner Control, adds Suggest/Adaptive/Manual modes, visible habit observations, Pin/Hide/Keep/Undo, curated Calm/Focus/Warm/Night palettes, selectable NOUS glyphs, and pause/reset controls for local learning. It remains design-only.
