@@ -46,6 +46,6 @@ Build236 is the verified branch that already contains Build231 encrypted Researc
 - All listed APKs are debug artifacts, not production-signed or device-accepted.
 
 
-## CI correction — run #834
+## CI correction — run #836
 
-Build236, Build237 and Build239 patchers/validators all completed successfully. The final Build241 integration validator then failed because the new OpenRouter Kotlin sources are in the `com.aetherai.app.data` package, while the validator initially looked under `agent`. The validator also checked the portable codec marker in the store file rather than its separate source file. Both checks are corrected against the actual patched source archive. No Android compilation or test result is claimed from run #834; run #835 is required.
+Build236, Build237 and Build239 patchers/validators all completed successfully. The final Build241 integration validator failed because the OpenRouter Kotlin sources are in the `com.aetherai.app.data` package and the validator initially used the wrong package path; it also expected a separate portable codec file that Build236 does not use. Both validator defects are corrected against the actual Build241 patched source archive. Run #838 is the latest queued attempt; no Android compilation or test result is yet claimed.
