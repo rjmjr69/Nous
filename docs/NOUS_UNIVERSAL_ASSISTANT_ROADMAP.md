@@ -364,3 +364,22 @@ Next design iteration: contextual shortcut reveal transition, NOUS state-glyph s
 ## Build229 verified — December 4, 2026
 
 Build229 / NOUS 1.10.183 passed GitHub Actions run #653: source validators, Kotlin/Android compile, unit-test task, CodeQL, Android Lint and artifact uploads. APK SHA-256 `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`; artifact `15810718164`. It is CI-verified, not device-tested or release-signed. Next engineering milestones remain parallel: Build226 OpenRouter endpoint routing, Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/UI observation tests, Build233 encrypted research workspace export/import, and Build206 capability intake integration. See the current [master handoff](NOUS_MASTER_HANDOFF.md).
+
+
+## 2026-12-04 — Parallel work and Adaptive Minimalist Interface
+
+**Build229 verified:** NOUS 1.10.183 / code 229, [run #653](https://github.com/rjmjr69/Nous/actions/runs/47269269886), tested source `4be88ec80b7252f6d22fdc74451a468852c90ae3`, APK 46,110,710 bytes, SHA-256 `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`. Artifacts: APK 15810718164, diagnostics 15810552033, source 15810437118. Phone acceptance pending.
+
+### Keep these workstreams independent
+- Build226 OpenRouter endpoint routing remains active; latest observed run #656 was in progress. Repair gzip asset integrity without weakening validation.
+- Build228 encrypted workspace passed CI; device-key-bound ciphertext needs portable encrypted export/import.
+- Build230 proposed: encrypted workspace export/import from verified Build229 source; owner-selected document picker, bounded authenticated package, schema/version validation, rollback-safe restore, negative tests.
+- Capability-aware task intake continues separately from OpenRouter.
+- Adaptive GUI stays design-only until owner review: [research/spec](NOUS_ADAPTIVE_INTERFACE_RESEARCH_2026-12-04.md), [Figma](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29).
+
+### Adaptive Minimalist Interface
+The owner wants context-aware shortcuts that appear naturally, reversible local habit learning, curated themes and an expressive NOUS indicator. Use host-authored tested layout variants and deterministic policy; model may recommend only valid option IDs. Start with Suggest mode, owner pin/hide/undo/reset, explanation of each change and at most 1–3 contextual actions. Preserve stable chat and safety/privacy/approval controls.
+
+The status marker should reflect NOUS operational state (idle/listening/thinking/working/waiting/uncertain/blocked/complete), not claim subjective feelings. Mood styling should use explicit owner choice first. No passive biometric/camera/microphone inference by default. Respect TalkBack, system text scaling, contrast and reduced motion.
+
+Research basis/limitations are in the GUI research memo: ACM IUI 2026 ReLay study (n=10), IEEE mobile context ontology, Sensors adaptive UI framework, MindMirror arXiv preprint, emotional-data privacy preprint and official Android Compose accessibility guidance. Small studies/preprints inform hypotheses, not universal guarantees.
