@@ -1,3 +1,17 @@
+# Current development status — 2026-12-04
+
+- **Latest CI-verified feature line:** Build229 / NOUS 1.10.183 / code 229, run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) passed source validation, Kotlin/Android build, unit tests, CodeQL, Android Lint and artifact uploads. Debug APK 46,110,710 bytes; device acceptance pending.
+- **Build226 OpenRouter endpoint routing:** new CI run #659 is active after correcting a duplicate `allModels` method insertion defect. Earlier gzip patch integrity failures are no longer the current blocker; final compile/test status pending.
+- **Build230 permission necessity:** run #660 is active after correcting a test-directory variable typo in the patcher. Final CI status pending.
+- **Build230 adaptive/expressive GUI:** design-only exploration; editable mockups and research, no production UI code changes. See [GUI concept file](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies) and `docs/NOUS_ADAPTIVE_EXPRESSIVE_INTERFACE_DESIGN.md`.
+- **Build231:** portable encrypted Research Workspace backup/restore, based on verified Build229 plus Build228 encryption; CI pending. See `docs/NOUS_BUILD231_STATUS.md`.
+- **Build228:** encrypted Research Workspace passed run #623, but was a separate branch and was not yet integrated into Build229. Build231 performs that integration and adds portable export/import.
+- **Build227:** action provenance/authorization envelope passed run #613. Build206 capability manager passed run #643. Feature branches remain separate until source integration is reviewed.
+- **Owner acceptance:** physical-device tests, real two-device workspace restore, and release signing remain pending. These are debug CI artifacts, not a released APK.
+
+Always read `docs/NOUS_RESEARCH_STANDARDS.md` before research. Current handoff: `docs/NOUS_MASTER_HANDOFF.md`; current start guide: `docs/NOUS_START_HERE.md`.
+
+
 
 
 ## Current development status — 2026-12-03
