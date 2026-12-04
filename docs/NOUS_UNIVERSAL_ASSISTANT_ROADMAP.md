@@ -1,4 +1,11 @@
 
+## Build234 verified milestone — December 4
+
+Build234 run #741 completed full CI successfully: capability integration, Build234 patcher/validator, Android build/unit tests, CodeQL and Android Lint passed. Debug APK size 46,127,090 bytes; SHA-256 `01c8aa0a6751769c71882e454f11cfdf55930f3bf3fc6dd5e18ab12dd08df367`. APK, patched source and diagnostics are archived in verified Dropbox paths under `/NOUS/Builds/`. Debug build only; not release-signed or device-tested.
+
+---
+
+
 ## Build234 capability explorer follow-on — December 4
 
 The Build234 branch now integrates the Build206 capability registry/catalog after Build229 trusted-intent patches. The corrected registry integration, owner-only Capability Explorer UI and validator passed in run #741; Android build/unit tests are running (`47275160963`). UNKNOWN/PAID cost classifications fail closed to owner decision; the two public web research tools are explicitly FREE_TIER_LIMITED. No full CI pass or APK is claimed yet.
