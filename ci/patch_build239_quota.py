@@ -60,7 +60,7 @@ activity.write_text(a)
 p = provider.read_text()
 request_anchor = '''        if (id == "openrouter") {
             OpenRouterToolCalling.addToolConfiguration(payload, options)'''
-if "OpenRouterFreeQuotaManager.acquire(model)" not in p:
+if "OpenRouterFreeQuotaManager.acquire(model, apiKey)" not in p:
     p = replace_once(p, request_anchor, '''        if (id == "openrouter") {
             if (OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options) && model.endsWith(":free", ignoreCase = true)) {
                 val quotaDecision = OpenRouterFreeQuotaManager.acquire(model)
