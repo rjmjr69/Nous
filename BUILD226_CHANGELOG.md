@@ -12,3 +12,9 @@
 - Added regression tests for endpoint pricing, stale data, tool capability, request config and authorization separation.
 
 **Verification:** Run #652 is pending. Do not treat this changelog as evidence of a passed build until CI completes.
+
+## December 4 CI repair update
+- Run #656 isolated duplicate identical `allModels()` declarations in generated `OpenRouterModelCatalog.kt` after patch integrity and policy validation passed.
+- Added safe normalization: remove only identical duplicate declarations; fail closed if declarations differ; preserve normal newline separators.
+- Run #661 exposed an over-escaped regex in the first normalizer attempt. Replaced it with literal prefix matching in commit `413867d9ed618d290f8d7df2ad3e5ae8cc7f483e`.
+- Run #666 is pending. No APK or full CI success is claimed.
