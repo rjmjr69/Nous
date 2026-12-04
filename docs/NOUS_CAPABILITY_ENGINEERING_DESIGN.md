@@ -1,3 +1,13 @@
+## Current implementation status — December 4, 2026
+
+Build206's deterministic capability gap analyzer has been integrated with the actual app-owned AgentToolRegistry on the dedicated `feature/build206-capability-manager` branch and is CI-verified (run #643). The later Build229 branch carried the analyzer source but did not carry the registry catalog integration. Build234 explicitly brings forward the integrated Build206 patcher and its catalog integration tests into the Build229 trusted-intent source chain.
+
+Build234 adds an owner-only, read-only Capability Explorer inside the existing Explore tab. It reports registered capabilities, state, risk, cost and prerequisites. The research shortcut creates a chat draft only; it cannot install, activate, grant permissions, authorize paid use or execute tools. See `docs/NOUS_BUILD234_CAPABILITY_EXPLORER_DESIGN.md`.
+
+CI run #670 / ID 47272576757 is in progress. Do not claim the integrated Build234 source or APK is verified until all CI gates pass. Add-on Studio proposal admission, isolated testing and host-controlled install remain future work.
+
+---
+
 
 
 ## Build207 implementation record — 2026-12-02
