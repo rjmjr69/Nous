@@ -16,7 +16,7 @@ Do not export Android Keystore material or attempt to copy device-bound cipherte
 The baseline source archive and patch scripts were inspected. Existing `SecureKeyVault.exportEncryptedVaultBackup` and `importEncryptedVaultBackup` use:
 - PBKDF2-HMAC-SHA256;
 - 16-byte random salt;
-- 65,536 iterations;
+- 310,000 iterations;
 - 256-bit derived AES key;
 - 12-byte random GCM IV;
 - AES-GCM with a 128-bit tag.
@@ -134,3 +134,16 @@ The current Build228/Build230 code was inspected directly before implementing th
 - OWASP Cryptographic Storage Cheat Sheet recommends authenticated encryption and careful key management: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
 
 The current 310,000-iteration cost is retained for compatibility and mobile performance; benchmark on real low-end Android hardware before increasing it. The 600,000 upper bound is a parser limit, not a claim that every device should use that work factor.
+
+
+## Implementation update — December 4
+
+Inspection of the actual Build228 patched source archive corrected the baseline parameters: existing System Backup v3 uses PBKDF2-HMAC-SHA256 with 310,000 iterations, AES-256-GCM, 16-byte salt and 12-byte nonce; the existing v3 UI minimum is 12 characters. Build233 upgrades new exports to v4, binds header metadata as GCM AAD, bounds iterations to 310,000–600,000 and requires a 20-character passphrase. Legacy v2/v3 import remains available.
+
+The implementation is now present in `ci/patch_build233.py` and `ci/validate_build233.py`. It exports the Research Workspace in memory inside the existing encrypted payload, excludes device-bound ciphertext, re-encrypts under the destination Keystore key, and requires explicit replacement confirmation when the destination already has records. The restore dialog has a separate workspace selection. No new encryption library is introduced.
+
+## Research tool accounting — December 4 refresh
+- Firecrawl: 796/1,000 credits remaining. Historical endpoint usage today: 250 scrape + 79 search credits; individual job attribution is unavailable. Four honest feedback submissions were attempted; individual refund events were not confirmed.
+- Scite: 143/250 used; 107 remaining; pay-as-you-go 0.
+- MagicPath: 31/50 used; 19 remaining.
+- Avoid unnecessary Firecrawl scraping until the next billing period; verify balances before further intensive research.
