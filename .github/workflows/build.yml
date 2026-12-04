@@ -1,4 +1,5 @@
 name: NOUS Android CI
+# Build226 full verification after endpoint-routing implementation and research-standard synchronization
 # Build226 implementation checkpoint: endpoint-level Free Only and paid-API authorization
 # Build226 test-first checkpoint: endpoint-level Free Only routing policy
 # Build225 verification includes the non-evicting durable-job capacity policy
