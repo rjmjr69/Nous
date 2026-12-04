@@ -86,7 +86,7 @@ source = source.replace(
     1
 )
 source = source.replace(".url(CATALOG_URL)", ".url(catalogUrlFor(apiKey))", 1)
-if "fun allModels()" not in source:
+if "fun allModels(" not in source:
     source = source.replace(
         " fun verifiedFreeModels(now:Long=System.currentTimeMillis())=if(isFresh(now))models.values.filter{it.tier==ModelBillingTier.FREE}.sortedBy{it.id}else emptyList()",
         " fun allModels(now:Long=System.currentTimeMillis())=if(isFresh(now))models.values.sortedBy{it.id}else emptyList()\n fun verifiedFreeModels(now:Long=System.currentTimeMillis())=if(isFresh(now))models.values.filter{it.tier==ModelBillingTier.FREE}.sortedBy{it.id}else emptyList()",
