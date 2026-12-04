@@ -1,3 +1,21 @@
+# NOUS current project state — 2026-12-04 (refreshed)
+
+**Latest CI-verified feature:** Build229 / NOUS 1.10.183, run #653 passed. This is CI evidence, not owner phone acceptance or release signing.
+
+**Build226:** run #656 passed compressed patch integrity, patch application and endpoint policy validation, then failed Kotlin compilation due duplicate identical `allModels()` declarations in generated `OpenRouterModelCatalog.kt`. The patch pipeline now normalizes identical duplicates; Build226 run #661 is in progress. No verified Build226 APK yet.
+
+**Build228:** CI run #623 passed; APK, diagnostics and source archive are verified in Dropbox. Device migration/Keystore tests and portable encrypted workspace export/import remain open.
+
+**Build230 GUI exploration:** design-only branch `feature/build230-adaptive-expressive-interface-design`. Figma: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production. MagicPath concept lab: https://www.magicpath.ai/files/479465882926596096. Current directions: Quiet Core, Context Appears and Quiet Signal. No production UI code or APK changes.
+
+**Research:** see `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md` and `docs/NOUS_RESEARCH_STANDARDS.md`. Scite and Firecrawl are actively used; the report records full-text versus abstract-only access, preprint limitations, official Android references and point-in-time credit use.
+
+**Parallel work remains mandatory:** continue capability manager, research/source intelligence, OpenRouter tool calling/routing, backup/restore, trusted runtime, durable jobs, free-only controls, provenance, encrypted workspace and GUI design on independent branches. One branch's blocker must not stop the others. Keep all documentation and handoffs synchronized.
+
+**Owner constraints:** free-first, local-first, explicit paid-use approval, no add-on self-approval, no sensor-based mood inference, and no authorization-by-shortcut. Build230 remains mockup/research-only pending owner review.
+
+---
+
 # NOUS current project state — 2026-12-04
 
 **Latest successful build candidate:** Build229, branch `feature/build229-intent-observation-boundary`, CI run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) — success. This is CI evidence, not owner phone acceptance or release signing.
