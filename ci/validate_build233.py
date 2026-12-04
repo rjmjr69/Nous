@@ -7,6 +7,7 @@ root = Path(sys.argv[1]).resolve()
 files = {
     "portable": root / "app/src/main/java/com/aetherai/app/agent/ResearchWorkspacePortableBackup.kt",
     "portable_tests": root / "app/src/test/java/com/aetherai/app/agent/ResearchWorkspacePortableBackupTest.kt",
+    "store_tests": root / "app/src/test/java/com/aetherai/app/agent/ResearchWorkspaceStoreTest.kt",
     "vault": root / "app/src/main/java/com/aetherai/app/SecureKeyVault.kt",
     "store": root / "app/src/main/java/com/aetherai/app/agent/ResearchWorkspace.kt",
     "gradle": root / "app/build.gradle.kts",
@@ -77,7 +78,7 @@ for marker in (
 if "ResearchWorkspacePortableBackup.encode(\n                com.aetherai.app.agent.ResearchWorkspaceStore.create(context).load()" in vault:
     raise SystemExit("Backup export must not silently serialize an empty snapshot from unreadable local storage.")
 
-store_tests = files["portable_tests"].read_text()
+store_tests = files["store_tests"].read_text()
 for marker in (
     "portableBackupRestoresAndReencryptsWithDestinationCipher",
     "exportFailsClosedWhenLocalEncryptedWorkspaceIsUnreadable",
