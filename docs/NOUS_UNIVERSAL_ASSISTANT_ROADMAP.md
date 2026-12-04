@@ -1,3 +1,20 @@
+## Build234 run #741 — FULL CI PASSED
+
+- Build206 capability integration patcher passed.
+- Build234 Capability Explorer patcher and validator passed.
+- Android compilation and all unit tests passed.
+- CodeQL passed.
+- Android Lint completed successfully (advisory findings remain subject to baseline review).
+- Debug APK generated: 46,127,090 bytes.
+- APK SHA-256: `01c8aa0a6751769c71882e454f11cfdf55930f3bf3fc6dd5e18ab12dd08df367`.
+- APK, patched source and diagnostics are uploaded to Dropbox and verified:
+  - `/NOUS/Builds/APK/Build234-debug-APK-run741.zip`
+  - `/NOUS/Builds/Source/Build234-patched-source-run741.zip`
+  - `/NOUS/Builds/Diagnostics/Build234-diagnostics-run741.zip`
+- This is a CI-generated debug APK, not release-signed and not yet device-tested.
+
+---
+
 
 ## Build234 run #741
 
