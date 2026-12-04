@@ -100,7 +100,7 @@ if "fun capabilityCatalog():" not in registry_text:
 registry.write_text(registry_text)
 
 plan_text = plan.read_text()
-old = """                if (!registry.isExecutable(step.toolName)) errors += "Tool '${step.toolName}' is not currently available with a trusted handler." """
+old = """                if (!registry.isExecutable(step.toolName)) errors += "Tool '${step.toolName}' is not currently available with a trusted handler.""""
 new = """                if (!registry.isExecutable(step.toolName)) {
                     val resolution = registry.resolveToolCapability(spec)
                     errors += "Tool '${step.toolName}' is not ready (${resolution.kind.name.lowercase()}): ${resolution.explanation}"
