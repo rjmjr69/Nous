@@ -158,3 +158,15 @@ for marker in ("NousTriggerEngine.loadRules(context)", "NousTriggerEngine.loadPe
                "NousSkillPackEngine.loadConnectorToken(context, connectorId)"):
     if marker not in vault.read_text():
         raise SystemExit(f"Missing post-restore verification: {marker}")
+
+for marker in ("RESTORE_JOURNAL_FILENAME", "RESTORE_JOURNAL_COMMIT_FILENAME",
+               "RESTORE_JOURNAL_PURPOSE", "fun markSystemRestoreCommitted(",
+               "fun recoverPendingSystemRestore(", "stream.fd.sync()",
+               "system_restore_transaction_v1"):
+    if marker not in vault.read_text():
+        raise SystemExit(f"Missing durable restore-journal invariant: {marker}")
+for marker in ("startupRecoveryRollsBackInterruptedRestore",
+               "committedRestoreJournalIsCleanedWithoutRollingBackSuccessfulData",
+               "rollbackRestoresExactPreferencesAndRemovesOnlyNewConversations"):
+    if marker not in rollback_test.read_text():
+        raise SystemExit(f"Missing durable restore-journal regression: {marker}")
