@@ -46,8 +46,9 @@ for marker in ("val isAvailable: Boolean = false", "NOUS Lite", "full NOUS APK")
 if "com.google.ai.edge.litertlm" in lite_text:
     raise SystemExit("Lite flavor must not reference LiteRT-LM classes.")
 
-for marker in ("localRuntimeAvailabilityMatchesBuildFlavor", "BuildConfig.FLAVOR == \"full\"",
-               "LocalEngineHolder.isAvailable", "listOf(LocalAcceleratorMode.NPU"):
+for marker in ("localRuntimeAvailabilityMatchesFlavorImplementation",
+               "LocalEngineHolder.isAvailable", "LocalDeviceProvider().isAvailable",
+               "listOf(LocalAcceleratorMode.NPU"):
     if marker not in test:
         raise SystemExit(f"Missing Build238 shared regression: {marker}")
 if 'android:label="@string/app_name"' not in manifest:
