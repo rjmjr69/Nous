@@ -39,3 +39,10 @@ A reviewed integration branch should combine Build228/Build231 portable workspac
 - The two built-in NOUS-owned public research tools explicitly declare `CapabilityCost.FREE`.
 - Known-free test fixtures explicitly state FREE; a new regression proves an UNKNOWN-cost capability cannot be selected without explicit authorization.
 - This avoids treating an omitted cost field as proof that a route is free.
+
+
+## Owner-session authorization binding
+- Capability resolution now receives the current host-owned owner-session ID from `NousAgentToolRuntime`; the model cannot supply or override it.
+- `AgentTaskPlanValidator` evaluates capability readiness for every tool step, not only tools already marked unavailable. This closes the case where a handler exists but the tool has UNKNOWN or PAID cost.
+- The registry's `resolveToolCapability` calls the host-owned paid-use authorization callback with the actual owner-session ID, never with a model-selected tool name.
+- Regression tests prove an UNKNOWN-cost tool with a registered handler is still blocked without authorization, and a PAID capability becomes ready only when the host callback confirms the current owner session.
