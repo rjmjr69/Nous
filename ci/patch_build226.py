@@ -105,12 +105,12 @@ if len(all_models_lines) > 1:
     kept = False
     normalized = []
     for line in source.splitlines():
-        if re.match(r"^\s*fun allModels\(", line):
+        if line.lstrip().startswith("fun allModels("):
             if kept:
                 continue
             kept = True
         normalized.append(line)
-    source = "\\n".join(normalized) + "\\n"
+    source = "\n".join(normalized) + "\n"
 if source.count("fun allModels(") != 1:
     raise SystemExit("Expected exactly one allModels declaration after normalization.")
 if "fun catalogUrlFor(apiKey:String)" not in source:
