@@ -6,7 +6,7 @@ Build234 brings the integrated Build206 capability catalog into the Build229 tru
 
 Design: `docs/NOUS_BUILD234_CAPABILITY_EXPLORER_DESIGN.md` · Status: `docs/NOUS_BUILD234_STATUS.md` · Test report: `BUILD234_TEST_REPORT.md`.
 
-CI run #670 / 47272576757 is in progress at last check. No Build234 APK or full CI pass is claimed yet.
+CI run #670 / 47272576757 failed at Build227 patch application because Build206 registry integration was applied too early. The patch order is corrected; no successful retry or Build234 APK is claimed yet. UNKNOWN cost is fail-closed and paid/unknown capabilities require owner decision.
 
 ---
 
