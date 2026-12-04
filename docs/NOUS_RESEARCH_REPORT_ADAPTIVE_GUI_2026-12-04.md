@@ -156,9 +156,21 @@ Suggested sequence:
 
 Editable concept file: [NOUS GUI Concept Studies — Non-Production](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production).
 
-The current file contains three editable mobile frames:
+The current file initially contained three editable mobile frames:
 - Chat Home (empty state)
 - Task Center
 - Research Workspace
 
 These are early concept screens, not a final design system. Next iteration should add an adaptive shortcut “appears when useful” transition, a NOUS activity/status glyph study, and a mood/theme control panel. No production app code was changed by creating these frames.
+
+
+## Design artifact extension — December 4, 2026
+
+The editable Figma file now contains five screens, not three:
+1. Chat Home (empty state)
+2. Task Center
+3. Research Workspace
+4. Adaptive Chat — contextual shortcuts emerge in a reserved area, with reason, dismiss and pin controls
+5. Presence & Appearance — owner-selected Calm/Focused/Warm presentation, a NOUS activity-state indicator and explicit privacy language
+
+The two new screens were visually inspected and corrected for text wrapping and shortcut sizing. The presence pulse is explicitly labeled as NOUS activity, not the owner's heartbeat. Mood palettes are owner-selected, not inferred. This remains a design-only study; no production GUI code was committed. The dedicated design branch is `feature/build230-adaptive-expressive-interface-design`.
