@@ -464,3 +464,49 @@ Security architecture references on the canonical main branch: docs/NOUS_ADDON_S
 - Run #639 failed compile due missing observation ledger property and escaped newline. Patcher corrected at 4be88ec80b7252f6d22fdc74451a468852c90ae3. Run #653 pending.
 - No CI/device verification claim until all gates pass.
 - Mandatory research protocol: docs/NOUS_RESEARCH_STANDARDS.md.
+
+
+## Current continuation handoff — December 4, 2026 (supersedes earlier pending notes)
+
+### Verified status at handoff
+- **Build229** — NOUS 1.10.183 / versionCode 229; branch `feature/build229-intent-observation-boundary`; GitHub Actions run **#653 / 47269269886** passed the source validators, Kotlin/Android build, unit-test task, CodeQL, Android Lint and artifact uploads. APK SHA-256: `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`; APK is approximately 44 MiB. Artifact IDs: APK `15810718164`, diagnostics `15810552033`, Build229 source `15810437118`, source archive `15810351404`. Not device-tested, release-signed or released.
+- **Build206** — capability manager branch `feature/build206-capability-manager`; run #643 / 47268823609 passed compile and unit-test task. Capability-gap analyzer exists; task-intake and route-resolution integration remains a priority.
+- **Build227** — action provenance branch; run #613 / 47264298421 passed CI. APK SHA-256 `b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb`. Device acceptance pending.
+- **Build228** — encrypted research workspace; run #623 / 47265440759 passed CI. Dropbox archive was separately verified for APK, diagnostics and source archive. Device migration/recovery tests and portable encrypted export/import remain.
+- **Build226** — OpenRouter endpoint-aware Free Only routing; branch `feature/build226-openrouter-endpoint-routing`. The gzip recovery test and direct patch apply now pass. Run #652 exposed a Kotlin unresolved import for `OpenRouterEndpointCatalog`; patcher and validator now explicitly insert/check the import. **Run #656 / 47270541970 is in progress** against patcher commit `d404541f62b6078ccc0cc9568d69f36cec573707`. Do not report success until all gates pass.
+
+### Build229 feature boundary
+Build229 binds planner execution to the original user-authored request, host task ID and owner session; blocks goal drift before tool execution; carries the latest user-authored turn through the OpenRouter tool loop; records metadata-only observation lineage; defaults external observations to untrusted; and prevents model summaries from upgrading trust. It is not a complete permission broker, Add-on Studio sandbox or device acceptance result.
+
+### Parallel engineering priorities
+1. **Build226:** monitor run #656. If compile passes, review unit tests, CodeQL, lint, version/hash and artifacts. If it fails, inspect the first Kotlin error and repair only this branch.
+2. **Build230:** permission-necessity enforcement and capability provenance. All permission grants must be justified by the exact action; read access cannot imply upload/share/write.
+3. **Build231:** action trajectory and outcome verification; no task can be marked complete from a model assertion alone.
+4. **Build232:** multi-turn task drift, UI observation, prompt injection and screen-perception regressions.
+5. **Build233:** portable encrypted export/import for Build228 research workspace, including wrong passphrase, corruption, key loss, interrupted export and restore tests.
+6. **Build206 follow-up:** wire the existing capability gap analyzer into task intake, provider/tool routing and capability acquisition proposals without granting privileges.
+7. **OpenRouter:** preserve model catalog, endpoint catalog, exact model/provider diagnostics, zero-priced endpoint verification, disabled provider fallback, usage ledger and explicit paid-use authorization.
+8. **Device acceptance:** run on physical Android only after APK identity/hash and test report are checked. Do not equate CI with phone testing.
+
+### GUI direction — design-only, not production implementation
+Owner wants a sleek minimalist interface with contextual controls/shortcuts that appear when useful, and owner-controlled adaptation of layout, theme and accent. NOUS may use an activity/status glyph to show actual system state (working, considering, waiting, needs clarification, completed, paused, error). An optional smile/frown skin must not imply that NOUS has feelings or has inferred the owner's mood. Heartbeat-like animation may represent NOUS activity; actual biometric data requires separate explicit opt-in and must never be an authorization signal.
+
+Editable mockup file: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production
+Current board: https://www.tldraw.com/f/iuJ0h96lWgEJYv-dF1_t3
+Research report: `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md`
+Current Figma screens: Chat Home, Task Center and Research Workspace. The next concept iteration should show contextual shortcut reveal, the NOUS state glyph, owner mood/theme controls, and undo/reset. No production GUI code has been committed for this idea. Keep GUI exploration independent from OpenRouter/security code and do not let it block the active builds.
+
+### Research tools used in this session
+Firecrawl: two focused adaptive-interface searches (4 credits total). Scite: mobile adaptive UI, user control/personalization, and affective computing/emotion-detection searches. Results and limitations are documented in the adaptive GUI research report. Search metadata/abstract excerpts are not treated as full-paper review. Continue reading primary papers, official Android Compose/accessibility docs, upstream source and community failure reports under `docs/NOUS_RESEARCH_STANDARDS.md`.
+
+### Owner constraints and safety
+- Free-first, local-first, low storage/network/battery/API cost.
+- No automatic paid provider use; explicit owner approval required.
+- Add-ons and AI-generated workflows cannot self-approve, mint owner credentials, access secrets or widen capabilities.
+- Keep branches isolated; do not merge or overwrite other work without review.
+- User works primarily from Android phone; avoid workflows that require a desktop unless necessary.
+- No device test or release signing has been completed for Build229.
+- Firecrawl trial reminder remains scheduled; verify it has not been duplicated and remind the owner before the cancellation deadline. The reminder does not cancel the subscription.
+
+### Immediate continuation
+Continue active work, not just planning. First check Build226 run #656, then continue Build230 permission necessity and Build233 encrypted workspace export/import as independent branches. Update each branch's status, changelog, test report, README/Start Here, master handoff and roadmap when material state changes. Preserve the research standard in all handoffs.
