@@ -134,3 +134,7 @@ Every future chat must read the canonical project-wide research standard: https:
 ## Build229 active design
 
 Branch feature/build229-intent-observation-boundary, target 1.10.183 / code 229, based on verified Build227. Design-only at this stage; no runtime code or APK is claimed. Read docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md, docs/NOUS_BUILD229_STATUS.md and BUILD229_TEST_PLAN.md. The canonical research standard and December 4 report are on main and linked from the design document.
+
+## Build229 trusted intent — December 4, 2026
+
+Build229 is in CI verification on feature/build229-intent-observation-boundary, targeting 1.10.183 / code 229 from verified Build227. It binds planner output to the original user-authored request, task ID and owner session; blocks goal drift before tools run; and records external observation lineage without retaining raw text or allowing model summaries to upgrade trust. Run #639 compile errors were repaired in patcher commit 4be88ec; run #653 is pending. Do not treat this build as verified until CI passes. Read docs/NOUS_RESEARCH_STANDARDS.md before research or implementation.
