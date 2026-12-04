@@ -1,3 +1,9 @@
+## Build233 — Portable Research Workspace recovery
+
+Branch `feature/build233-portable-research-workspace-backup` extends Build228 and Build212. It will add the separately encrypted Research Workspace snapshot to the existing passphrase-encrypted backup and re-encrypt it under the destination device's Keystore key. Research/design only; no code or APK yet. See `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md` on that branch.
+
+---
+
 ## 2026-12-03 — Build215/216 implementation and security expansion
 
 **Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
