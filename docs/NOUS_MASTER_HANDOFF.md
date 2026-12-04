@@ -1,3 +1,10 @@
+
+## Build226 run #739 milestone
+
+Android compilation and unit tests passed. CodeQL, Android Lint and final artifact checks remain pending. The Free Only provider allowlist requirement remains intact; this is not yet a full CI pass.
+
+---
+
 ## Build226 run #739 — in progress
 - Compressed patch integrity checks passed.
 - OpenRouter endpoint routing patch and Free Only validator passed.
