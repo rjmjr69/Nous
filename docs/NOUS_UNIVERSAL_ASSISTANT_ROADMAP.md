@@ -339,3 +339,23 @@ Security architecture references on the canonical main branch: docs/NOUS_ADDON_S
 ## December 4, 2026 — Deep mobile-agent research
 
 Added docs/NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md, based on full-text indexed passages from MATE, AgentCap, MiniScope and PACE plus related research leads. Priorities: common host authorization gateway, exact action-bound one-shot approvals, task-scoped minimum permissions, argument/data provenance, and device action envelopes with postcondition verification. All papers are identified as preprints where applicable; benchmark claims are recorded with assumptions and are not treated as deployment guarantees. Build228 APK/source/diagnostics archive is confirmed in Dropbox.
+
+
+## 2026-12-04 — Parallel feature delivery and adaptive interface
+
+### Build230: portable encrypted Research Workspace backup
+Branch `feature/build230-workspace-export-import`, target 1.10.184 / code 230, based on verified Build228. Run #664 is the first CI validation attempt. The design places a bounded workspace snapshot in memory inside the existing passphrase-encrypted System Backup; new backups exclude source-device Keystore ciphertext, and restore re-encrypts the snapshot with the destination device's Keystore key. See [Build230 design](NOUS_BUILD230_PORTABLE_WORKSPACE_BACKUP_DESIGN.md) and [status](NOUS_BUILD230_STATUS.md). Cross-device phone acceptance remains required.
+
+### Parallel branch ownership
+- Build226 endpoint-aware OpenRouter Free Only enforcement remains separate; latest retry runs #662/#663 were in progress/pending at the last inventory.
+- Build227 action provenance passed CI on its own branch.
+- Build228 encrypted Research Workspace passed CI and is the Build230 baseline.
+- Build229 trusted intent passed CI on its separate Build227-based fork; it is not included in Build230.
+- Build206 capability-aware task intake remains an independent follow-on.
+- Adaptive GUI remains research/mockup-only pending owner review.
+
+### Adaptive Minimalist Interface (AMI)
+See [NOUS Adaptive Interface Research](NOUS_ADAPTIVE_INTERFACE_RESEARCH_2026-12-04.md) and [Figma concept study](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29). The owner wants contextual shortcuts, reversible habit learning, curated themes and an expressive NOUS operational-state marker. Keep the chat shell stable; start with Suggest mode and 1–3 contextual actions; owner pin/hide/undo/reset; explain why changes appear. Model may select only host-authored tested UI variants. Mood styling starts with explicit owner choice; no passive camera/microphone/heart-rate inference by default. Presentation adaptation never grants execution authority.
+
+### Integration rule
+Do not assume Build228 and Build229 are combined. A dedicated integration branch must reconcile both onto a common verified source, resolve patch order, preserve migration behavior and rerun compile/tests/security checks before any combined APK is claimed.
