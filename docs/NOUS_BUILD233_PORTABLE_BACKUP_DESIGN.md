@@ -21,7 +21,7 @@ The Build228 branch contains the existing backup/restore pipeline and the Build2
 
 Do not export the Android Keystore key, Tink keyset master key, Android app-signing key or any other device-bound/production key. The existing source-device ciphertext cannot be decrypted on a new device.
 
-## 3. Proposed backup flow
+## 3. Backup flow
 
 1. Owner explicitly starts System Backup and enters the owner-selected backup passphrase.
 2. The app loads the Research Workspace through its existing store. It must receive a valid, fully decrypted in-memory snapshot; corrupt/blank/oversized/unreadable local state blocks export and is never replaced with an empty snapshot.
@@ -33,7 +33,7 @@ Do not export the Android Keystore key, Tink keyset master key, Android app-sign
 
 No plaintext workspace snapshot may be written to a temporary file, Downloads folder, log, diagnostic artifact or cloud destination.
 
-## 4. Proposed restore flow
+## 4. Restore flow
 
 1. Read a bounded encrypted backup file and validate its outer structure before deriving any key.
 2. Support the existing Build212/Build228 backup format for backward compatibility.
@@ -47,22 +47,15 @@ No plaintext workspace snapshot may be written to a temporary file, Downloads fo
 
 The destination device receives new device-bound ciphertext. The portable passphrase is never stored in preferences or logs.
 
-## 5. Backup format evolution
+## 5. Backup format evolution — implemented v4
 
-Keep the current reader for existing `nous_system_backup_v2` backups. Add a versioned v3 envelope rather than silently changing the interpretation of old files.
+Existing System Backup v3 uses PBKDF2-HMAC-SHA256 with 310,000 iterations, a random 16-byte salt, AES-256-GCM and a random 12-byte nonce. Its header is not authenticated as GCM associated data. Existing v3 export UI requires a 12-character passphrase.
 
-Recommended v3 fields:
-- product and format identifier;
-- schema/format version;
-- KDF identifier and parameters (PBKDF2-HMAC-SHA256 initially, unless vetted dependency research justifies Argon2id);
-- random 128-bit salt;
-- random 96-bit AES-GCM nonce;
-- ciphertext and authentication tag;
-- authenticated metadata binding the format, version, KDF parameters and purpose as AES-GCM associated data.
+Build233 upgrades new exports to `nous_system_backup_v4` rather than changing legacy interpretation. It binds the format, schema, backup type, KDF name and iteration count, cipher, purpose, salt and nonce as AES-GCM associated data. New exports use 310,000 PBKDF2 iterations, bounded by the reader to 310,000–600,000, and require a 20-character passphrase. The v1/v2/v3 readers remain available for legacy restore.
 
-The KDF parameters must be stored in the file so restore remains interoperable across device performance differences. Validate KDF parameters against strict minimum and maximum bounds before performing expensive work to prevent malicious backup files from causing unbounded CPU use. Benchmark a target-device KDF time before choosing the v3 iteration count. Do not hard-code a modern iteration count without measurement.
+V4 metadata is parsed and bounded before expensive derivation. Tampered authenticated header fields must fail GCM authentication. The passphrase is never stored in preferences or logs; PBEKeySpec password material and derived key byte arrays are cleared after use.
 
-The existing 65,536 PBKDF2 iteration count is above NIST SP 800-132's 2010 minimum recommendation (1,000), but NIST says to select the largest count that remains acceptable for the target environment. It should be benchmarked rather than treated as an enduring security target. Require a strong owner passphrase for new v3 exports (recommend a memorable multi-word phrase, at least 20 characters); preserve legacy v2 passphrase compatibility for restore only. Do not add a password-reset backdoor.
+No new cryptographic library is added. PBKDF2-HMAC-SHA256 and AES-256-GCM are reused; Android Keystore/Tink continues to protect local Research Workspace data. The portable envelope is a separate passphrase-protected transport layer, not a replacement for local device-bound encryption.
 
 ## 6. Security and data-integrity rules
 
@@ -147,3 +140,8 @@ The restore dialog now has an independent Research Workspace checkbox. If the de
 The same patcher upgrades new outer backup exports to `nous_system_backup_v4` with authenticated header metadata while preserving legacy v2/v3 readers. No new crypto library is introduced.
 
 **Verification:** CI run #718 was cancelled during rapid branch updates. No successful Build233 compile/test/CodeQL/Lint/APK result is claimed. Physical-device testing remains required.
+
+
+## Restore selection and replacement safety
+
+The restore dialog exposes Research Workspace as its own category, separate from assistant persona, memory, skills and safety preferences. If the destination already contains any project, task or evidence records, a second explicit owner checkbox is required to replace it. With no confirmation, restore returns before changing other restore categories. Corrupt, migration-failed or unreadable local workspace data is preserved. The destination store re-encrypts the imported snapshot under its own Keystore key and verifies the encrypted read-back.
