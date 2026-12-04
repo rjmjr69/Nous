@@ -37,3 +37,7 @@ No final CI result yet. Build234 is not device-tested or release-signed.
 - Validator looked for `unknownCostDefaultsToOwnerDecisionAndNeverReady` in the policy test file, while the regression test correctly lives in `CapabilityCatalogIntegrationTest.kt`.
 - Updated validator to inspect the catalog integration suite separately (commit `1ed15b760d61fb2e1a2f8c1fa37ca84a76a6556c`).
 - Compile, unit tests, CodeQL, Android Lint and APK steps were skipped. Fresh CI required.
+
+
+## CI run #741
+The corrected validator now passes; Build206 integration and Build234 patchers/validator succeeded. Android build/unit tests are running (run ID `47275160963`). Await full CI, CodeQL, Android Lint and artifacts; no pass/APK claim yet.
