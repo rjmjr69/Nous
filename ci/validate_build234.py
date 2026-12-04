@@ -19,10 +19,15 @@ if "versionCode = 234" not in version or 'versionName = "1.10.188"' not in versi
     raise SystemExit("Build234 version mismatch.")
 
 registry_text = registry.read_text()
-for marker in ("fun capabilityCatalog(): List<CapabilityDescriptor>", "fun resolveCapability(", "fun resolveToolCapability("):
+for marker in ("fun capabilityCatalog(): List<CapabilityDescriptor>", "fun resolveCapability(", "fun resolveToolCapability(", "val cost: CapabilityCost = CapabilityCost.UNKNOWN"):
     if marker not in registry_text:
         raise SystemExit(f"Missing Build206 capability integration: {marker}")
 
+runtime = (root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt").read_text()
+if runtime.count("cost = CapabilityCost.FREE_TIER_LIMITED") < 2:
+    raise SystemExit("Public web research tools must declare their known free-tier-limited cost explicitly.")
+if "spec.cost == CapabilityCost.PAID || spec.cost == CapabilityCost.UNKNOWN -> CapabilityState.NEEDS_OWNER_DECISION" not in registry_text:
+    raise SystemExit("Paid/unknown-cost tools must never be presented as ready.")
 source = main.read_text()
 for marker in (
     "var showCapabilityExplorer by remember",
