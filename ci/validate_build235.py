@@ -60,6 +60,8 @@ if "trustedIntentMatchesOriginalAndRejectsGoalDrift" not in intent_tests:
     raise SystemExit("Build229 intent regression tests were not preserved.")
 
 version = required["gradle"].read_text()
+if 'robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2' not in version:
+    raise SystemExit("Robolectric CI runtime repository mirror is not configured.")
 if "versionCode = 235" not in version or 'versionName = "1.10.189"' not in version:
     raise SystemExit("Build235 version mismatch.")
 print("Build235 capability catalog, resolver, task-plan integration and Build229 trusted-intent continuity validated.")
