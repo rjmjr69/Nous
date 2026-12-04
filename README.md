@@ -86,3 +86,7 @@ Mandatory research standard and December 4 report are canonical on main: https:/
 - Integrates Build206 capability-gap resolution with Build229 trusted task planning. The host registry derives readiness from actual handler registration; the plan validator reports specific missing connection/permission/implementation, blocked route or paid-use explanation.
 - Paid-use resolution consults the host-owned callback and defaults to deny. No capability grant or module activation is added.
 - [Build235 design](docs/NOUS_BUILD235_CAPABILITY_AWARE_TASK_PLANNING_DESIGN.md) · [status](docs/NOUS_BUILD235_STATUS.md).
+
+
+## Full development handoff — December 4, 2026
+For the complete branch inventory, verified builds, active CI run IDs, experimental branch warnings, GUI design direction, research sources, Dropbox archive status and next-chat instructions, read [NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md](docs/NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md).
