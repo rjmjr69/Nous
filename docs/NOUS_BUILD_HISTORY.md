@@ -1,3 +1,34 @@
+# Current status — 2026-12-04
+
+### Build229 — verified CI baseline
+- NOUS 1.10.183 / versionCode 229.
+- Branch: `feature/build229-intent-observation-boundary`.
+- CI run #653 passed source validation, Kotlin/Android build, unit tests, CodeQL, Android Lint and artifact uploads.
+- Debug APK: 46,110,710 bytes; artifact 15810718164. Device acceptance pending.
+
+### Build226 — OpenRouter endpoint routing
+- Branch: `feature/build226-openrouter-endpoint-routing`.
+- Run #656 failed Kotlin compilation due duplicate `OpenRouterModelCatalog.allModels` overloads caused by a patcher insertion guard.
+- Patcher now checks for any `fun allModels(` signature; validator asserts exactly one method.
+- Run #659 is current; CI outcome pending.
+
+### Build230 — least-privilege capability necessity
+- Branch: `feature/build230-permission-necessity`.
+- Run #657 failed before compile due a patcher test-root variable typo.
+- Patcher was corrected; run #660 is current; CI outcome pending.
+
+### Build230 — adaptive expressive GUI (design only)
+- Branch: `feature/build230-adaptive-expressive-interface-design`.
+- Editable mockups and design/research only; no production app source changes.
+- Figma: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies
+
+### Build231 — portable encrypted Research Workspace backup
+- Branch: `feature/build231-encrypted-workspace-backup-portability`.
+- Target NOUS 1.10.185 / code 231.
+- Integrates Build228 encryption into Build229 source and adds portable snapshot export/import inside the passphrase-encrypted backup.
+- Local patch SHA-256: `9383005477e3fd668b667e0cbadc419b8410e468bb4e3e03819207000c9167c5`.
+- Zero-fuzz patch, static validator and idempotency pass; GitHub CI pending.
+
 # Current status — 2026-12-03
 
 ### Build214 — verified CI/APK baseline
