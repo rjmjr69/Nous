@@ -68,3 +68,7 @@ Source patching and static validation passed. Android compilation/unit tests are
 
 ## Run #739 build milestone
 Android compilation and unit tests passed in run `47274907710`. CodeQL and Android Lint are still running; artifact metadata/upload and final workflow conclusion are pending. This is not yet a full CI pass.
+
+
+## Run #739 security milestone
+Android compilation/unit tests passed and CodeQL analysis completed successfully. Android Lint and final APK/source artifact checks remain pending; workflow has not completed.
