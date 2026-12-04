@@ -5,7 +5,7 @@
 **Base:** `feature/build237-openrouter-universal-provider`  
 **Target:** versionName `1.10.192`, versionCode `238`  
 **Current branch head:** `6c33fa67019a944b9fd3fcc7fa59192c085af664`  
-**CI:** run #769 (`47338802568`) failed at Gradle configuration because the Kotlin DSL did not expose a dynamic `fullImplementation` accessor. The patcher now uses `add("fullImplementation", ...)`; run #781 (`47340056552`) is validating the correction. The Build237 routing asset was also hardened to send a deterministic `provider.order` list alongside `provider.only`, zero price limits and disabled public fallbacks; Build238 inherits this updated asset.
+**CI:** run #769 (`47338802568`) failed at Gradle configuration because the Kotlin DSL did not expose a dynamic `fullImplementation` accessor. The patcher now uses `add("fullImplementation", ...)`. Run #781 (`47340056552`) passed that stage but failed Kotlin compilation because the shared provider's original multi-line comment was only partially replaced, leaving an orphaned comment line. The patcher now replaces the complete comment block and the validator rejects that regression. Run #793 (`47341321881`) is validating the correction. The Build237 routing asset was also hardened to send a deterministic `provider.order` list alongside `provider.only`, zero price limits and disabled public fallbacks; Build238 inherits this updated asset.
 
 ## Why this branch exists
 
