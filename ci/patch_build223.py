@@ -86,8 +86,19 @@ def screen_edit(s):
                             Text(task.progressSummary.ifBlank { "No progress summary was recorded." }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("${task.completedStepIds.size} verified step(s) recorded", style = MaterialTheme.typography.labelMedium)
                             Text("Updated ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(task.updatedAtMillis))}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                OutlinedButton(onClick = { onDismiss(task.taskId) }) { Text("Remove from history") }
+                            if (task.status in setOf(
+                                    AgentTaskCheckpointStatus.COMPLETED,
+                                    AgentTaskCheckpointStatus.PARTIALLY_COMPLETED,
+                                    AgentTaskCheckpointStatus.FAILED,
+                                    AgentTaskCheckpointStatus.CANCELLED,
+                                    AgentTaskCheckpointStatus.BLOCKED,
+                                    AgentTaskCheckpointStatus.NEEDS_USER_INPUT,
+                                    AgentTaskCheckpointStatus.INTERRUPTED_NEEDS_REVIEW
+                                )
+                            ) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                    OutlinedButton(onClick = { onDismiss(task.taskId) }) { Text("Remove from history") }
+                                }
                             }
 '''
     if old not in s: raise SystemExit("Tasks card anchor changed; refusing patch")
