@@ -137,3 +137,24 @@ for marker in ("newExportsUseV4AndAuthenticateHeaderMetadata", "v4RejectsTampere
     if marker not in backup_tests.read_text():
         raise SystemExit(f"Missing Build236 authenticated backup regression: {marker}")
 print("Build236 exact-scope owner authorization, rollback, explicit replacement and authenticated v4 envelope validated.")
+
+rollback_test = root / "app/src/test/java/com/aetherai/app/SystemRestoreTransactionTest.kt"
+for label, path in (("rollback test", rollback_test),):
+    if not path.is_file():
+        raise SystemExit(f"Missing Build236 {label}: {path}")
+for marker in ("data class SystemRestoreRollbackSnapshot", "captureSystemRestoreRollbackSnapshot(",
+               "rollbackSystemRestore(", "nous_research_workspace", "nous_triggers_v1"):
+    if marker not in vault.read_text():
+        raise SystemExit(f"Missing multi-category rollback invariant: {marker}")
+for marker in ("rollbackStorageSnapshot", "restoreMutationStarted", "all selected categories were rolled back",
+               "rollbackUiSnapshot", "rollbackSystemRestore(context, store, rollbackStorageSnapshot)"):
+    if marker not in activity.read_text():
+        raise SystemExit(f"Missing restore transaction integration: {marker}")
+for marker in ("rollbackRestoresExactPreferencesAndRemovesOnlyNewConversations",
+               "rollbackSystemRestore(context, store, snapshot)"):
+    if marker not in rollback_test.read_text():
+        raise SystemExit(f"Missing restore rollback regression: {marker}")
+for marker in ("NousTriggerEngine.loadRules(context)", "NousTriggerEngine.loadPendingActions(context)",
+               "NousSkillPackEngine.loadConnectorToken(context, connectorId)"):
+    if marker not in vault.read_text():
+        raise SystemExit(f"Missing post-restore verification: {marker}")
