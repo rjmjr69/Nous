@@ -346,34 +346,19 @@ lite_strings = app / "src/lite/res/values/strings.xml"
 lite_strings.parent.mkdir(parents=True, exist_ok=True)
 lite_strings.write_text('''<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">NOUS Lite</string>\n</resources>\n''')
 
-# Variant-specific tests prove the runtime is present only in the full flavor.
-full_test_dir = app / "src/fullTest/java/com/aetherai/app/data"
-lite_test_dir = app / "src/liteTest/java/com/aetherai/app/data"
-full_test_dir.mkdir(parents=True, exist_ok=True)
-lite_test_dir.mkdir(parents=True, exist_ok=True)
-(full_test_dir / "LocalEngineFlavorTest.kt").write_text(r'''package com.aetherai.app.data
-
-import org.junit.Assert.assertTrue
-import org.junit.Test
-
-class LocalEngineFlavorTest {
-    @Test fun fullFlavorIncludesOfflineInferenceRuntime() {
-        assertTrue(LocalEngineHolder.isAvailable)
-    }
-}
-''')
-(lite_test_dir / "LocalEngineFlavorTest.kt").write_text(r'''package com.aetherai.app.data
-
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
-
-class LocalEngineFlavorTest {
-    @Test fun liteFlavorExcludesOfflineInferenceRuntime() {
-        assertFalse(LocalEngineHolder.isAvailable)
-        assertTrue(LocalEngineHolder.currentStatusLabel().contains("NOUS Lite"))
-    }
-}
-''')
+# One shared test runs in both variants and verifies their runtime contract.
+test_source = test.read_text()
+if "localRuntimeAvailabilityMatchesBuildFlavor" not in test_source:
+    test_source = test_source.replace(
+        'import com.aetherai.app.data.LocalDeviceProvider\\n',
+        'import com.aetherai.app.BuildConfig\\nimport com.aetherai.app.data.LocalDeviceProvider\\nimport com.aetherai.app.data.LocalEngineHolder\\n',
+        1
+    )
+    test_source = test_source.replace(
+        '    @Test\\n    fun formatsMultiTurnPromptCleanlyForLocalEngine() {',
+        '    @Test\\n    fun localRuntimeAvailabilityMatchesBuildFlavor() {\\n        val expected = BuildConfig.FLAVOR == "full"\\n        assertEquals(expected, LocalEngineHolder.isAvailable)\\n        if (!expected) assertTrue(LocalEngineHolder.currentStatusLabel().contains("NOUS Lite"))\\n    }\\n\\n    @Test\\n    fun formatsMultiTurnPromptCleanlyForLocalEngine() {',
+        1
+    )
+    test.write_text(test_source)
 
 print("Build238 full/lite flavors and optional LiteRT-LM runtime separation applied.")
