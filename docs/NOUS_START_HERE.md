@@ -145,3 +145,22 @@ Build229 is in CI verification on feature/build229-intent-observation-boundary, 
 Build229 (NOUS 1.10.183 / code 229) passed GitHub Actions run #653. APK SHA-256: `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`. It is CI-verified only; not device-tested, release-signed or released. Build226 OpenRouter endpoint routing is back in CI after fixing a missing import; run #656 is the current attempt. Continue multiple isolated workstreams: Build206 capability intake, Build226 OpenRouter endpoint routing, Build230 permission necessity, Build231 trajectory verification, Build233 encrypted research export/import. Read [Master Handoff](NOUS_MASTER_HANDOFF.md), [Universal Assistant Roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md) and [Research Standards](NOUS_RESEARCH_STANDARDS.md).
 
 Owner's adaptive minimalist GUI direction and the current non-production Figma concepts are documented in [Adaptive GUI research](NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md). No production GUI code has been changed for that exploration.
+
+
+## Current handoff — 2026-12-04
+
+**Latest CI-verified build:** NOUS 1.10.183 / Build229 / code 229. [Run #653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) succeeded. APK SHA-256 `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`; size 46,110,710 bytes. Artifacts: APK 15810718164; diagnostics 15810552033; source 15810437118. Debug APK; phone acceptance pending.
+
+Build229 binds tool execution to original user intent, blocks goal drift before tools run and preserves untrusted observation lineage. It is not a universal permission broker.
+
+### Parallel priorities
+- Build226 endpoint routing: separate branch; run #656 was last observed in progress. Fix patch gzip integrity; do not weaken CRC/size/SHA/zero-fuzz checks.
+- Build228 encrypted workspace: CI passed; portable export/import remains necessary due to device-bound Keystore key.
+- Build227 provenance: CI passed run #613; device acceptance pending.
+- Build230: create separate branch from verified Build229 for encrypted workspace export/import and recovery tests.
+- Capability-aware task intake continues independently.
+- GUI remains concept-only: [research memo](NOUS_ADAPTIVE_INTERFACE_RESEARCH_2026-12-04.md), [Figma mockups](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29).
+
+Owner GUI direction: sleek minimalist, contextual shortcuts, reversible habit learning, owner-selected themes and NOUS operational-state glyph. Presentation adaptation never grants permission. No passive affect/biometric sensing by default. Preserve accessibility and stable chat.
+
+Read `docs/NOUS_RESEARCH_STANDARDS.md` before any research or code. Use Scite and Firecrawl frequently; inspect primary papers, source code, contradictory evidence and limitations.
