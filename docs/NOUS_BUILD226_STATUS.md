@@ -10,8 +10,8 @@ The original compressed patch asset was malformed: the recovered unified diff fa
 
 A new direct source patcher, `ci/patch_build226.py`, reconstructs Build226 from the verified Build225 source archive. It creates the endpoint catalog and routing policy, modifies provider request construction and route eligibility, attaches verified provider allowlists to each route, refreshes endpoint metadata, and installs focused regression tests.
 
-**Latest verification run:** #666, ID 47271689778.  
-**Status:** Pending at last check; not yet verified.  
+**Latest completed verification run:** #666, ID 47271689778.  
+**Status:** Android compilation passed; two legacy router fallback unit tests failed because their OpenRouter fixtures lacked the explicit free-provider allowlist now required by Free Only routing. APK artifact was produced, but full CI failed.  
 [Open Build226 CI](https://github.com/rjmjr69/Nous/actions/runs/47271689778)
 
 ## Failure diagnosis and repair history
@@ -52,3 +52,11 @@ Run #652 must pass patch application, Build226 validator, Kotlin/Android compila
 ## Research protocol
 
 All research and implementation must follow [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md). The protocol requires primary API documentation, original source code, peer-reviewed and preprint research, contradictory evidence, reproducible checks and explicit confidence labels. Do not rely on model-level pricing as proof of endpoint pricing.
+
+
+## Router test fixture correction
+
+- Run #666 confirms the duplicate `allModels()` normalization worked: the Android app compiled and APK packaging completed.
+- Two legacy tests failed in `RouterAndExportTest.kt` because they constructed OpenRouter routes with only `isFreeTier = true`. Build226 intentionally requires a verified `openRouterAllowedProviders` allowlist; a model `:free` label alone is not sufficient evidence for Free Only routing.
+- The patcher now adds an explicit `free-test` allowlist to the two fake-provider fixtures, and the validator requires both fixtures to retain it. This changes test setup only; it does not weaken production routing policy.
+- A fresh CI run for this correction has not yet been observed. Build226 is still not full-CI verified.
