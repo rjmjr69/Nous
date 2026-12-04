@@ -406,3 +406,10 @@ Build239 adds account-aware OpenRouter free quota and rate-limit handling as an 
 Build237 run #808 passed 64 suites / 306 tests with the 15-minute BYOK attestation expiry. Build238 run #806 passed both Full and Lite test suites (64 suites / 305 tests each) and measured a 24,076,432-byte Lite APK reduction; the corrected upload and current BYOK expiry port are under run #816.
 
 GUI design research remains separate. See `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md`; no production GUI code has changed.
+
+
+## Build238 verification milestone — December 4, 2026
+
+Build238 run #816 passed full CI after inheriting Build237's 15-minute BYOK gate and correcting artifact publication. Full and Lite each passed 64 suites / 307 tests; CodeQL and advisory lint passed. Lite saves 24,076,432 bytes (52.2%) and excludes the 22,692,856-byte LiteRT-LM JNI library. APK hashes and artifact IDs are recorded in `docs/NOUS_BUILD238_OPTIONAL_LOCAL_RUNTIME_STATUS.md`. Device acceptance remains pending.
+
+Build239 is a separate quota-intelligence branch; run #827 is validating its account-level daily quota, persisted RPM guard, API-key-bound cache and account-scoped failover.

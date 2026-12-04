@@ -126,3 +126,8 @@ See [the active development handoff](docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLE
 ## Active parallel delivery — December 4, 2026
 
 The current work is tracked across isolated branches: Build236 security/backup recovery, Build237 OpenRouter endpoint routing and short-lived BYOK confirmation, Build238 Full/Lite runtime packaging, and Build239 OpenRouter free-quota intelligence. No branch is merged into `main`. See [the active parallel workstreams handoff](docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md), [the GUI concept review](docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md), and the per-build status/research reports.
+
+
+### Build238 packaging milestone and Build239 quota work
+
+Build238 run #816 passed both Full and Lite variants (64 suites / 307 tests each), CodeQL and advisory lint; the Lite APK is 52.2% smaller and excludes the LiteRT-LM JNI library. Both APKs are published. Build239 adds OpenRouter account quota tracking and account-vs-provider rate-limit handling; run #827 is in progress. See the current branch audit and handoff for evidence. No merges are authorized.

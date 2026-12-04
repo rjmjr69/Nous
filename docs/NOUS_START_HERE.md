@@ -180,3 +180,8 @@ Build236 run #804 passed full CI on implementation commit `d2c767325fe088899b16f
 - GUI review is documentation-only: `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md`. MagicPath remains untouched.
 
 See `docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md` for exact branch heads, CI links and owner/device gates.
+
+
+## Latest CI update — December 4, 2026
+
+Build238 run #816 passed: Full and Lite each 64 suites / 307 tests, CodeQL and advisory lint passed, and both APK artifacts were published. Lite is 24,076,432 bytes smaller (52.2%) and excludes `liblitertlm_jni.so`. Build239's latest run #827 has passed patcher/validator steps and is in Android build/test. See per-build status reports and the active handoff for artifact IDs and hashes.

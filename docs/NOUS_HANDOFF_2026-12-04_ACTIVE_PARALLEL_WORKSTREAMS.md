@@ -92,3 +92,12 @@ New independent branch `feature/build239-openrouter-quota-intelligence` is under
 
 ### GUI concept review
 `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md` records a read-only review of the MagicPath prototype. The board remains untouched and no production GUI redesign is authorized. Key production gap: the prototype keeps “How can I help?” visible after the first message; NOUS must hide it once the conversation begins.
+
+
+## Build238 run #816 — final verification
+
+Run #816 (`47432246321`) passed full CI on `2457b87035ddaf6332f182e1df2cf7931c5db033`: Full and Lite each passed 64 suites / 307 tests; CodeQL and advisory lint passed; both APKs, source and diagnostics were uploaded. Full APK 46,127,466 bytes, SHA-256 `4edd9c49862b404709463cfd6b6b4a388b5f90708a519cbe4cdaa31ced7fc098`. Lite APK 22,051,034 bytes, SHA-256 `08c0dfa04afdc0f0fae795a3eb4c5ad591f77f7048ea687f4405bb373dcf0771`. Lite saves 24,076,432 bytes (52.2%) and excludes `liblitertlm_jni.so` (22,692,856 bytes), retaining only the small AndroidX graphics native library. Artifact IDs: APKs `15895765539`, source `15894600334`, diagnostics `15895480080`. Debug only, not release-signed or device-tested.
+
+## Build239 current run
+
+Run #827 (`47433272119`) is validating implementation head `0250bab139e0b6dc651090bb9a140fb38fd93709`. Build239 patcher and validator have passed; Gradle setup is underway. It adds a key-bound daily quota cache, persisted 20-RPM guard, account/provider 429 distinction, SSE error parsing, and regression tests that verify account-level errors skip other OpenRouter models while provider-level errors can use another endpoint. Do not call it verified until the full run and artifacts pass.

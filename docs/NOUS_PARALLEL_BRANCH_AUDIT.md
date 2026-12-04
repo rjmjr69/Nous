@@ -65,3 +65,15 @@ The GUI mockup workstream remains separate and unchanged. Enforce one writer per
 | 239 | `feature/build239-openrouter-quota-intelligence` | `e92953b494ef8de95c9028eff7daffdab0cc2f09` | #814 in progress | New quota manager, 20 RPM guard, account-vs-provider 429 and SSE error handling |
 
 The GUI concept review is documentation-only. Preserve one writer per branch, do not merge, and do not overwrite any parallel branch.
+
+
+## December 4, 2026 — Build238 passed; Build239 in progress
+
+| Build | Branch | Latest implementation | CI | State |
+|---|---|---|---|---|
+| 236 | `feature/build236-integrated-security-backup-capability` | `d2c767325fe088899b16ff78930a4d83c5ef2a83` | #804 passed: 61 suites / 313 tests; CodeQL and advisory lint passed | Physical restore/Keystore acceptance pending |
+| 237 | `feature/build237-openrouter-universal-provider` | `91f38bb9fdd36eb2cfbbb71324b0fa951b6c15f9` | #808 passed: 64 suites / 306 tests; CodeQL and advisory lint passed | BYOK owner attestation expires in 15 minutes; workspace state remains owner-verified |
+| 238 | `feature/build238-optional-local-runtime` | `2457b87035ddaf6332f182e1df2cf7931c5db033` | #816 passed: Full/Lite 64 suites / 307 tests each; CodeQL/lint passed; APKs uploaded | Device acceptance pending |
+| 239 | `feature/build239-openrouter-quota-intelligence` | `0250bab139e0b6dc651090bb9a140fb38fd93709` | #827 in progress; patcher/validator passed | Android build/test pending |
+
+No branches are merged. GUI remains documentation-only; see `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md`.
