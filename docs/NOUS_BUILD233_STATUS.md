@@ -54,3 +54,7 @@ The v4 test suite includes tampered-header rejection, KDF-bound checks, short-ex
 
 ## Research tool balance snapshot — December 4
 Firecrawl 796/1,000 remaining (250 scrape + 79 search credits used today by endpoint; per-job attribution unavailable; four feedback submissions attempted, refunds not individually confirmed). Scite 143/250 used (107 remaining; pay-as-you-go 0). MagicPath 31/50 used (19 remaining).
+
+
+## CI run #740 — in progress
+The corrected patcher and Build233 validator both passed. The workflow has advanced through Gradle setup and is now running Android build/unit tests. Run ID `47275021254`. No final compile/test/CodeQL/Lint/APK result yet.
