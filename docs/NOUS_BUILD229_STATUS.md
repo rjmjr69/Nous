@@ -1,33 +1,44 @@
-# Build229 Status — Trusted Intent Lock and Observation Trust Boundary
+# Build229 — Trusted Intent and Observation Boundary
 
 **Target:** NOUS 1.10.183 / versionCode 229  
 **Branch:** feature/build229-intent-observation-boundary  
-**Baseline:** Build227 / NOUS 1.10.181 / code 227, full CI verified  
-**Current state:** Design-only branch created. No runtime source changes, test results or APK are claimed.
+**Baseline:** verified Build227, 1.10.181 / code 227  
+**CI run:** #653 / ID 47269269886 — pending
 
-## Scope
+## Implemented in the source patch
 
-- Host-owned immutable task intent.
-- Typed provenance for untrusted app/UI/environment observations.
-- Provenance propagation through summaries and plans.
-- Exact task/target/argument/destination binding in action authorization.
-- Source audit and static guard against arbitrary production shell execution.
-- Negative tests for multi-turn task drift, hidden content, accessibility injection, stale screenshots and approval replay.
+- Host-created AgentTrustedTaskIntent binds a task to the original user-authored request, host task ID and owner-session ID using SHA-256 digests.
+- Planner-selected task IDs are replaced with host-generated UUIDs in AgentTaskOrchestrator.
+- A planner goal that differs from the original request is blocked before any tool executes.
+- OpenRouter chat tool-loop extracts the latest user-authored turn and passes it to the trusted runtime; when no bounded user intent is available, tools are not offered.
+- NousAgentToolRuntime requires the original user intent and passes a host-created lock into AgentTaskExecutor.
+- AgentObservationLedger stores metadata, hashes and parent lineage only; raw observed content is not retained.
+- Accessibility, web, notification, clipboard, file and other external observation sources default to untrusted; model summaries cannot upgrade parent trust.
+- Verified external tool outputs are converted to observation metadata before they enter the existing data-provenance ledger.
+- Production Kotlin source is checked for general-purpose shell/process execution sinks.
 
-## Research basis
+## Regression tests staged
 
-Read the canonical project research standard and the December 4 mobile-agent security report before implementation. The new research covers permission over-granting, environmental injection, hybrid trajectory verification, risk-controlled interventions, multi-turn persuasion, accessibility-layer injection, screen-perception attacks and a published external ADB shell-injection advisory.
+- Intent matches after whitespace/case normalization.
+- Task ID and owner session are bound.
+- Goal drift is rejected.
+- Planner drift is blocked before a tool handler runs.
+- Accessibility and web observations default to untrusted.
+- Model summaries cannot upgrade untrusted parent content.
+- Unknown provenance remains unknown through summaries.
+- Missing parents and duplicate observation IDs are rejected.
+- Existing coordinator tests verify original user intent is passed through the tool-loop callback.
 
-## Current limitations
+## CI history
 
-- The source archive must be inspected before selecting exact integration points.
-- No claim is made that NOUS currently contains or is vulnerable to the external ADB shell issue.
-- No AccessibilityService, ADB shell or permission-grant capability is added in this design-only step.
-- Full test-first implementation, CI and physical-device acceptance remain future gates.
+- Run #639 failed at Kotlin compilation because the observation ledger property had not been inserted and the cleanup line contained a literal escaped newline.
+- Corrected in patcher commit `4be88ec80b7252f6d22fdc74451a468852c90ae3`.
+- Run #653 is the current verification attempt. Do not call Build229 verified until Kotlin compilation, all unit tests, CodeQL, Android Lint, APK version/hash and artifact uploads all pass.
 
-## Next
+## Important boundaries
 
-1. Audit Build227 source for task-intake/plan lifecycle, provenance ledger, action envelope and all command/shell entry points.
-2. Write failing tests for immutable intent and untrusted observations.
-3. Implement the smallest host-owned integration that passes those tests.
-4. Run full Android CI, CodeQL and Android Lint.
+This is not a universal permission broker. It binds model-proposed task execution to the user request and records observation lineage, but external action approvals, app-to-app access and Add-on Studio admission still require their own host-enforced checks. Physical Android device acceptance remains outstanding.
+
+## Research
+
+All work follows [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md). The branch includes [Agent Security and Device Trust research](NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md).
