@@ -38,3 +38,9 @@ Pending. Verify unavailable tool, missing connection, blocked route and paid-pro
 
 ## Cost classification hardening
 A source review caught that a null `estimatedCostMicros` must not be interpreted as FREE. Build235 now defaults unpriced capabilities to UNKNOWN, explicitly marks the two app-owned public research tools FREE, and adds an UNKNOWN-cost denial test. This preserves the analyzer's rule that unknown-cost capabilities require explicit owner authorization.
+
+
+## Latest authoritative CI attempt — run #711
+- [Run #711](https://github.com/rjmjr69/Nous/actions/runs/47273738716) / ID 47273738716 includes the unknown-cost default, explicit FREE built-ins and new unpriced-tool registry regression.
+- Build221–229 patch/validator chain passed; Build235 patcher and validator passed.
+- Run is currently in progress through CI environment checks before Android compile/unit tests. Do not use older run #686 as authoritative because it predates the cost-safety refinement.
