@@ -54,3 +54,9 @@ All three uploads completed and were confirmed by Dropbox.
 ## Research standard
 
 All chats and branches must follow [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md). This branch also carries the [Agent Security and Device Trust research report](NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md).
+
+## Follow-on integration — December 4, 2026
+
+Build234 (`feature/build234-capability-explorer`) carries this integrated Build206 catalog patcher and `CapabilityCatalogIntegrationTest.kt` into the Build229 trusted-intent source chain. It adds a read-only owner-only Capability Explorer inside Explore, with a research-only chat draft for selected gap states. CI run #670 / ID 47272576757 is in progress; no Build234 pass is claimed yet.
+
+Remaining: Add-on Studio proposal admission and isolated execution; runtime negative tests for model attempts to alter capability state or bypass owner approval; physical-device acceptance.
