@@ -164,4 +164,40 @@ updated = version.replace("versionCode = 229", "versionCode = 235", 1).replace('
 if updated == version:
     raise SystemExit("Build235 version bump failed.")
 gradle.write_text(updated)
+
+# Existing executor/registry tests predate the fail-closed cost field. Explicitly label
+# their fake test handlers FREE; never weaken the production default (UNKNOWN).
+test_free_rules = {
+    "AgentTaskCheckpointStoreTest.kt": [
+        ("availability = AgentToolAvailability.AVAILABLE)", "availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE)")
+    ],
+    "AgentTaskExecutorTest.kt": [
+        ("availability = AgentToolAvailability.AVAILABLE)", "availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE)"),
+        ('destinationArgument = "to")', 'destinationArgument = "to", cost = CapabilityCost.FREE)')
+    ],
+    "AgentTaskPlanValidatorTest.kt": [
+        ("availability = availability)", "availability = availability, cost = CapabilityCost.FREE)")
+    ],
+    "AgentToolRegistryTest.kt": [
+        ('destinationArgument = "to"\n            )', 'destinationArgument = "to", cost = CapabilityCost.FREE\n            )'),
+        ('destinationArgument = "recipient")', 'destinationArgument = "recipient", cost = CapabilityCost.FREE)'),
+        ('destinationArgument = "calendarId")', 'destinationArgument = "calendarId", cost = CapabilityCost.FREE)'),
+        ("availability = AgentToolAvailability.AVAILABLE)", "availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE)"),
+        ("availability = AgentToolAvailability.NEEDS_CONNECTION)", "availability = AgentToolAvailability.NEEDS_CONNECTION, cost = CapabilityCost.FREE)")
+    ]
+}
+for filename, replacements in test_free_rules.items():
+    test_path = root / "app/src/test/java/com/aetherai/app/agent" / filename
+    if not test_path.is_file():
+        raise SystemExit(f"Required Build235 regression test is missing: {test_path}")
+    test_text = test_path.read_text()
+    for old, new in replacements:
+        if old in test_text:
+            test_text = test_text.replace(old, new)
+    test_path.write_text(test_text)
+    calls = test_text.count("AgentToolSpec(")
+    explicit_free = test_text.count("cost = CapabilityCost.FREE")
+    if calls != explicit_free:
+        raise SystemExit(f"{filename}: all {calls} fake tool specs must explicitly declare FREE; found {explicit_free}.")
+
 print("Build235 capability catalog integrated into Build229 trusted-intent baseline.")
