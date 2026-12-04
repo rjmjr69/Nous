@@ -54,3 +54,7 @@ Kotlin/Android compilation and unit tests passed. CodeQL and Android Lint remain
 
 ## Run #739 security milestone
 Android build/unit tests passed; CodeQL completed successfully. Android Lint and artifact verification remain pending. Not yet a full CI pass.
+
+
+## Run #739 quality gates
+Build/unit tests, CodeQL and Android Lint passed. Patched source and diagnostics artifacts uploaded; debug APK upload/final status remain pending. Full CI is not yet complete.
