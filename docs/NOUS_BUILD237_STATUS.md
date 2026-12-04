@@ -95,3 +95,16 @@ Official OpenRouter documentation confirms that provider ordering can try a user
 - Do not use `/api/v1/key` `is_free_tier` to infer Free-plan or BYOK status: official docs define it as whether the user has ever paid for credits. The endpoint exposes free-model daily `used`, `limit`, and `remaining`; the per-minute cap is not exposed. Free variants are documented at 20 RPM and 50 RPD below the credit threshold, rising to 1,000 RPD after the threshold; failed attempts count.
 - A new quota-aware work item is required: account-level daily quota tracking and conservative local RPM throttling. Account-level 429 must not be bypassed by rotating models or using paid fallback.
 - Official references: https://github.com/OpenRouterTeam/docs/blob/main/guides/overview/auth/byok.mdx ; https://openrouter.ai/docs/api/api-reference/limits ; https://openrouter.ai/pricing.
+
+
+## Run #800 — full CI passed, BYOK gate code included
+
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47428557597
+- Tested implementation commit: `67152f8a223080da7f5f31559061988e9984f9d3`.
+- Android build and unit tests passed: **64 suites / 304 tests / zero failures / zero errors / zero skipped**.
+- CodeQL passed; advisory Android Lint completed.
+- Debug APK: **46,127,090 bytes**; SHA-256 `07f49afdeaf70e3c7ce3128d5c1755fc7d52c06faf8fa2149fac3e6f7e5c9246`.
+- Artifact IDs: APK `15893441807`; patched source `15893426852`; diagnostics/test reports `15893536709`.
+- Debug only; not release-signed or physically device-tested.
+
+**Important remaining security limitation:** the BYOK confirmation is bound to the NOUS API-key fingerprint, but it does not expire and cannot remotely inspect the OpenRouter workspace's current BYOK configuration. It is an owner attestation, not proof. The current official BYOK docs show `allowed_api_key_hashes` can exclude the NOUS key server-side. Keep strict Free Only release gated until the confirmation staleness problem is addressed and the owner has restricted all BYOK credentials appropriately.
