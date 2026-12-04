@@ -492,7 +492,7 @@ elif 'private val prefix: String = "test.v1:"' not in test_text:
 store_tests.write_text(test_text)
 
 # Make the encrypted backup verification and restore UI account for Research Workspace records.
-activity_text = (main / "MainActivity.kt").read_text()
+activity_text = (agent.parent / "MainActivity.kt").read_text()
 old_verify = '''check(workspaceCheck.has("triggerRules") && workspaceCheck.has("pendingTriggerActions") &&
                     workspaceCheck.has("preferenceFiles") && workspaceCheck.has("connectorTokens")) {
                     "Backup verification failed: assistant workspace data is incomplete."
