@@ -1,3 +1,52 @@
+# NOUS engineering handoff update — 2026-12-04
+
+## Latest verified feature build
+
+- **Build229:** NOUS 1.10.183 / versionCode 229.
+- Branch: `feature/build229-intent-observation-boundary`.
+- Commit: `4be88ec80b7252f6d22fdc74451a468852c90ae3`.
+- CI: [run #653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) — SUCCESS.
+- Source validator, Kotlin/Android build, unit tests, CodeQL, advisory Android Lint and artifact uploads passed.
+- Debug APK: 46,110,710 bytes; artifact [15810718164](https://github.com/rjmjr69/Nous/actions/runs/47269269886/artifacts/15810718164). Device acceptance pending.
+
+## Parallel active branches
+
+| Workstream | Branch | Current state |
+|---|---|---|
+| OpenRouter endpoint routing | `feature/build226-openrouter-endpoint-routing` | Run #659 active after duplicate `allModels` patcher fix; compile/test pending |
+| Permission necessity / least privilege | `feature/build230-permission-necessity` | Run #660 active after patcher test-root typo fix |
+| Adaptive expressive GUI | `feature/build230-adaptive-expressive-interface-design` | Design-only research and mockups; no production code changes |
+| Portable encrypted Research Workspace backup | `feature/build231-encrypted-workspace-backup-portability` | Patch and static validator pass locally; CI pending |
+| Capability manager | `feature/build206-capability-manager` | Run #643 passed; further safe task-intake integration remains |
+| Action provenance | `feature/build227-action-provenance-envelope` | Run #613 passed |
+| Encrypted Research Workspace | `feature/build228-encrypted-research-workspace` | Run #623 passed on separate branch; integrated into Build231 source |
+
+## Build231 details
+
+Build231 is based on the verified Build229 patched source and selectively integrates Build228's encrypted Research Workspace. It adds a portable JSON snapshot inside the existing passphrase-encrypted System Backup, excludes device-bound workspace ciphertext and Keystore keys, and re-encrypts/read-back-verifies the snapshot using the destination device's Keystore. It rejects corrupt/migration-failed local data and malformed/oversized snapshots; it preserves corrupt destination ciphertext. Legacy backups remain importable, but older backups without a Research Workspace snapshot cannot restore that workspace.
+
+Patch SHA-256: `9383005477e3fd668b667e0cbadc419b8410e468bb4e3e03819207000c9167c5`. Local Base64/gzip integrity, SHA-256, zero-fuzz patch application, static validator and idempotency passed. Full Gradle/JUnit CI is pending; local Gradle bootstrap was unavailable because services.gradle.org DNS resolution failed.
+
+## GUI direction and artifact
+
+Owner direction: sleek/minimalist interface, contextual shortcuts that appear as useful, layout/theme/color adaptation based on stable owner habits and current intent, optional expressive NOUS glyph and subtle activity pulse. Figma concepts: [NOUS GUI Concept Studies](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies). Three editable screens (Chat, Task Center, Research) and light/dark tokens. This is a design artifact only; no production GUI code changes.
+
+Adaptive behavior must be transparent, reversible and owner-controlled. No emotion/health inference from camera, microphone, biometrics or message sentiment. Pulse represents app activity, not a physiological heartbeat. A suggested shortcut never grants permission or approval.
+
+## Research plugin use
+
+Scite was used for literature discovery and full-text reading around mobile/adaptive interfaces and GUI agents; Firecrawl was used for targeted research discovery and extraction of official Android accessibility and layout/navigation guidance. Treat metadata/abstracts as discovery only; document full-text access, methods, limits and contradictory evidence. Keep using these tools for primary papers, standards, platform docs, source code and practitioner reports—not merely general website summaries.
+
+## Next actions
+
+1. Verify Build226 run #659 and repair any actual Kotlin/test failure without weakening endpoint-price, SHA, CRC or zero-fuzz controls.
+2. Verify Build230 run #660 and expand negative tests for missing capability grants, broad scopes, nested workflows and guest/owner separation.
+3. Verify Build231 CI; archive APK, diagnostics and source artifacts in Dropbox after success.
+4. Continue encrypted workspace real-device/two-device round-trip acceptance.
+5. Keep GUI design-only until owner selects a direction; research accessibility, mode errors, discoverability, adaptive layout stability and privacy.
+6. Integrate feature branches only after reviewing base commits, source diffs, overlapping files and security invariants.
+
+
 # NOUS current engineering handoff — 2026-12-03
 
 ## Latest verified CI build — Build219
