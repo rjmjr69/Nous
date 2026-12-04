@@ -20,3 +20,10 @@
 
 ## Verification
 Build234 CI run #670 is in progress. No APK or full CI success is claimed yet.
+
+
+## December 4 follow-up
+- Restored Build206 staging patcher to its original position so Build227 zero-fuzz patch application remains stable.
+- Moved registry/catalog integration to a separate Build234 patcher after Build229.
+- Default capability cost is UNKNOWN; PAID/UNKNOWN states require owner decision; public web research tools explicitly declare FREE_TIER_LIMITED.
+- Run #670 failed at Build227 patch application; corrected retry not yet verified.
