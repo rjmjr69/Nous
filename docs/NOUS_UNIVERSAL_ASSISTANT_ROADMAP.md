@@ -311,3 +311,15 @@ The separate research-workspace encryption and capability-aware task-intake work
 **Build226:** begin from the verified Build225 line. Scope: OpenRouter endpoint-aware model catalog, key-specific `/models/user` discovery, per-model endpoint pricing/capability metadata, strict provider-level Free Only allowlists, zero price ceilings and no paid fallback. Unknown or incomplete endpoint pricing must be ineligible. Preserve existing tool-loop coordination, usage ledger and actual-provider/model diagnostics.
 
 Keep research-workspace encryption and capability-aware task intake as independent workstreams; do not serialize all feature development behind the OpenRouter work.
+
+## Build227 — Action Provenance and Authorization Envelope
+
+**Status:** Implemented in source patch; local targeted regression tests pass; full CI pending.
+
+The first runtime slice of the research-driven Action Provenance and Authorization Envelope is on feature/build227-action-provenance-envelope. It binds each consequential tool action to the original task intent, exact normalized arguments, target, destination, data provenance, estimated cost and paid-use authorization. Verified tool outputs are tagged by host handlers and recorded in an in-memory task-scoped ledger; unverified results are not recorded, and the ledger is cleared in finally.
+
+The approval grant remains owner-session-bound, short-lived and single-use. The action binding changes if intent, target, destination, arguments, provenance or cost changes. External writes, destructive actions and financial actions require owner approval; financial actions fail closed without paid-use authorization. Consequential tool specifications must declare the target and external destination.
+
+31 targeted local tests passed; the patch was SHA-256 pinned, zero-fuzz applied, checked for idempotency and passed a static validator. Full Android CI is still pending. The current runtime has no new external-write integration or approval screen; provenance covers selected tool outputs, not every Android data surface. See docs/NOUS_BUILD227_ACTION_PROVENANCE_DESIGN.md for limits and next steps.
+
+Every branch and chat must follow docs/NOUS_RESEARCH_STANDARDS.md; preserve relevant individual/community findings and actively seek contradictory evidence.
