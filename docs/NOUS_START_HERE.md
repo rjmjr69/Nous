@@ -1,8 +1,8 @@
 ## Build233 — Portable encrypted Research Workspace backup
 
-Branch `feature/build233-portable-research-workspace-backup` extends the Build228 encrypted workspace and Build212 portable backup work. Design/research only at this checkpoint. It must carry the workspace snapshot inside the owner-passphrase-encrypted backup, then encrypt it with the destination device's Keystore key. Do not export device-bound keys or copy local ciphertext between devices.
+Branch `feature/build233-portable-research-workspace-backup` has a staged patcher, validator and tests. It embeds a normalized portable Research Workspace snapshot in the existing encrypted backup and re-encrypts it under the destination device's Keystore key. New exports use authenticated System Backup v4; legacy v2/v3 import remains.
 
-See `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md` and `docs/NOUS_BUILD233_PORTABLE_BACKUP_RESEARCH.md`. Next step is inspect the exact Build228 store APIs and restore transaction before implementing.
+Restore has a separate workspace checkbox and requires explicit replacement confirmation when destination records already exist. Corrupt local state is preserved. Latest known run #718 was cancelled; no successful CI or APK is claimed yet. See `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md` and `docs/NOUS_BUILD233_STATUS.md`.
 
 ---
 
