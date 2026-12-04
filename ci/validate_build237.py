@@ -55,13 +55,13 @@ for marker in ("import com.aetherai.app.data.OpenRouterEndpointCatalog", "import
         raise SystemExit(f"Missing MainActivity integration: {marker}")
 
 byok = paths["byok"].read_text()
-for marker in ("MessageDigest.getInstance(\"SHA-256\")", "fun isConfirmed(", "fun setConfirmed("):
+for marker in ("MessageDigest.getInstance(\"SHA-256\")", "fun isConfirmed(", "fun setConfirmed(", "PREF_CONFIRMED_AT", "MAX_AGE_MILLIS = 15L * 60L * 1000L", "age < 0L", "age > MAX_AGE_MILLIS"):
     if marker not in byok:
         raise SystemExit(f"Missing BYOK key-bound confirmation behavior: {marker}")
 
 tests = {
     "policy_tests": ("requestPinsOnlyVerifiedProvidersAndDisablesFallbacks", "paidAuthorizationAndFreeOnlyPreferenceRemainSeparate", "freeOnlyRouteRequiresOwnerConfirmedByokExclusion"),
-    "byok_tests": ("confirmationIsBoundToTheExactApiKey", "confirmationCanBeRevokedAndDoesNotStoreTheRawKey"),
+    "byok_tests": ("confirmationIsBoundToTheExactApiKey", "expiredConfirmationIsRejectedAndCleared", "clockRollbackInvalidatesConfirmation", "confirmationCanBeRevokedAndDoesNotStoreTheRawKey"),
     "endpoint_tests": ("onlyCompleteZeroPricedEndpointsAreEligible", "toolAllowlistIsStrictSubsetOfVerifiedFreeEndpoints", "staleEndpointMetadataCannotAuthorizeFreeRoute"),
     "router_tests": ("freeOnlyRejectsModelLevelFreeRouteWithoutVerifiedEndpointAllowlist", "paidAuthorizationOffStillRequiresEndpointAllowlistWhenFreeOnlySwitchIsOff"),
     "model_tests": ("authenticatedCatalogUsesKeyScopedUserEndpoint", "publicCatalogIsUsedWithoutAnApiKey"),

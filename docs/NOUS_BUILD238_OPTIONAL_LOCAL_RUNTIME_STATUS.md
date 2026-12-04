@@ -70,3 +70,17 @@ The latest OpenRouter research identifies a separate BYOK cost path: a configure
 - **Important inheritance correction:** the prior Build238 branch carried an older Build237 patcher/validator and did not include the current BYOK confirmation assets and updated tests. The current Build237 patcher, validator and all eight source/test assets are now ported onto this branch before the Full/Lite split. Build238 must not be treated as Free Only safe until the inherited BYOK gate passes its own full CI.
 - Latest integration commit: `50f1300cac88a1470612295e56f0c74b399d2264`. Full CI after this commit is pending; do not infer success from run #802, which predates the inheritance correction.
 - Physical installation, offline Full inference, Lite cloud-only behavior, and independent app-data acceptance remain untested.
+
+
+## Run #806 — Full/Lite compile, tests and packaging measurements
+
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47430331959
+- Tested commit: `1ed93cf6af4f3859995d051274bdd227fc6576af` (before the latest Build237 15-minute BYOK expiry port).
+- Full variant: **64 suites / 305 tests**, zero failures/errors/skips.
+- Lite variant: **64 suites / 305 tests**, zero failures/errors/skips.
+- CodeQL passed; advisory Android Lint completed; both APKs built and metadata reports generated.
+- Full APK: 46,127,466 bytes; SHA-256 `7f78e1e477e4d179c5f9159d1a76d7d1e456762a8da3640670cc71d81f057596`.
+- Lite APK: 22,051,034 bytes; SHA-256 `7f618aaf68bfb6d1e12affb252e9edf2cdd2b05aa30a41ceefff3dc4a726d904`.
+- Lite saves **24,076,432 bytes** (about 22.96 MiB) and its APK size report lists only the small AndroidX graphics native library; the 21.64 MiB LiteRT-LM JNI library is absent.
+- **Artifact publication defect:** the workflow's metadata step found the actual AGP output names (`NOUS-v1.10.192-full-debug.apk` and `NOUS-v1.10.192-lite-debug.apk`), but the upload step still expected `app-full-debug.apk` / `app-lite-debug.apk`, so no APK artifact was created. The upload globs are now corrected and `if-no-files-found` is set to error.
+- Current Build237 patcher, validator and all eight source/test assets have been refreshed to include the 15-minute BYOK confirmation expiry. A new full CI run is required; run #806 does not verify that later port.

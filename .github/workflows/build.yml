@@ -1,3 +1,4 @@
+# Build238 inherits Build237's 15-minute BYOK confirmation expiry and publishes both flavor APKs by wildcard.
 # Build238 now applies the current Build237 BYOK safeguards and discovers APK output paths by flavor.
 # Build238 now applies the current Build237 BYOK owner gate before flavor separation.
 # Build235 capability-aware planning: UNKNOWN and PAID costs remain host-authorized only.
@@ -1100,9 +1101,9 @@ jobs:
         with:
           name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-full-and-lite-debug-APKs-run-${{ github.run_number }}
           path: |
-            source/AetherAI/app/build/outputs/apk/full/debug/app-full-debug.apk
-            source/AetherAI/app/build/outputs/apk/lite/debug/app-lite-debug.apk
-          if-no-files-found: warn
+            source/AetherAI/app/build/outputs/apk/full/debug/*.apk
+            source/AetherAI/app/build/outputs/apk/lite/debug/*.apk
+          if-no-files-found: error
           retention-days: ${{ steps.artifact_retention.outputs.days }}
 
       - name: Write GitHub Actions summary
