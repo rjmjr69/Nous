@@ -125,3 +125,18 @@ For each research topic, add a dated report containing:
 | Follow-up | Experiments, source links and owner-only decisions |
 
 **This standard is intentionally broad.** Relevance and evidence determine final prioritization; source prestige or popularity alone must never end the investigation.
+
+
+## 10. Current API and library documentation (Context7)
+
+When implementing or debugging a feature that depends on a library, framework, SDK or platform API, use Context7 if available:
+
+1. Resolve the exact library/package name to a Context7 library ID before querying documentation, unless the user supplied a valid ID.
+2. Prefer the official/high-reputation library result and match the version actually used by the project. If the installed project version differs from the latest documentation, query the installed version where available.
+3. Query one concrete concept at a time: API signatures, lifecycle guarantees, cancellation, retry semantics, security properties, migration notes or test APIs.
+4. Compare the documentation against the repository's dependency declarations and actual call sites. Do not copy a current example into an older dependency version without checking compatibility.
+5. Treat Context7 as a documentation retrieval aid, not as proof that the implementation is correct. Verify critical behavior against upstream source, release notes, issue trackers and tests.
+6. Record Context7 source links, library ID/version and the behavior relied upon in the relevant research report or build notes.
+7. Avoid generic queries when source inspection or a targeted test answers the question more directly; use Context7 for version-sensitive API correctness.
+
+Initial applied finding (December 4, 2026): current AndroidX WorkManager documentation states that initial delay and backoff establish earliest eligibility, not exact execution time; actual scheduling depends on constraints, Doze, system scheduling slots and power policy. NOUS durable jobs must therefore treat WorkManager as a wake-up/reconciliation mechanism, not a precise alarm or proof that a job ran. Kotlin coroutine documentation requires cancellation to propagate through structured concurrency; do not swallow CancellationException, and use finally for bounded cleanup.

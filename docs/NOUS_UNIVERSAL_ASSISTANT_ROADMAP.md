@@ -333,3 +333,8 @@ Priority tests include cross-app exfiltration, malicious app permission requests
 - Build225 is the latest verified CI build: 1.10.179 / code 225, run #601, 268 tests passed, CodeQL and Android Lint completed; 159 advisory warnings remain. Phone acceptance pending.
 - Build226 is active: endpoint-level OpenRouter provider allowlists, zero max-price ceilings, fallback disabled and separate paid-API authorization. Its red-phase run #603 found the expected missing policy behavior; the full patch/validator are prepared. Await a new full CI run before calling it verified.
 - Continue Research Workspace encryption and capability-aware task-intake work on their own branches; do not serialize all feature development behind one hardening task.
+
+
+## December 4 research and build update
+
+Build227 (1.10.181) and Build228 (1.10.182) passed full CI. Build226 remains blocked by malformed gzip trailer metadata; regenerate its patch from a clean baseline and retain strict integrity checks. New research in the canonical December 4 report prioritizes Build229 immutable task intent and untrusted observation provenance, Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/screen-perception tests, Build233 portable encrypted workspace export/import and Build234 production no-shell guards. Canonical standard and report: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.

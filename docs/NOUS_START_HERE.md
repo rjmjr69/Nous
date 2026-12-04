@@ -123,3 +123,10 @@ Initial run #458 failed at compile due to missing imports in the new Build214 co
 **New research report:** [Mobile-agent security, provenance and verified execution](NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md). Next independent security track proposed: Action Provenance and Authorization Envelope, with exact-action approval binding and cross-app data-flow checks. This is design/research, not runtime implementation yet.
 
 Context7 currently reports not installed in the active plugin registry; Firecrawl, Scite and Superpowers are available. See the master handoff for tool-state details and branch reconciliation rules.
+
+
+## December 4 continuation
+
+Read the current canonical research standard and new mobile-agent security report on main before each new chat: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
+
+Build226 remains blocked by run #628's gzip ISIZE mismatch; no patch was applied and no APK was produced. Regenerate the patch; never bypass integrity checks. Build227 and Build228 passed full CI (runs #613 and #623 respectively) but remain untested on physical hardware. Next independent feature: Build229 immutable task intent and untrusted observation provenance, based on verified Build227.

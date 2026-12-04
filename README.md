@@ -69,3 +69,12 @@ Build213 establishes owner-session-bound trusted runtime foundations and two rea
 - Context7 is currently not installed in the active plugin registry; its OAuth connection still needs to be completed. Firecrawl, Scite and Superpowers are available.
 
 See [Start Here](docs/NOUS_START_HERE.md) and [Master Handoff](docs/NOUS_MASTER_HANDOFF.md) for the current branch map and continuation instructions.
+
+
+## December 4, 2026 build and research update
+
+Build226 is still blocked: run #628 rejected a gzip patch whose decoded size and stored ISIZE trailer disagree. The patch was not applied; no APK is verified. Do not weaken integrity checks. Regenerate the patch from a clean source baseline.
+
+Build227 / 1.10.181 passed full CI (run #613), APK SHA-256 b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb. Build228 / 1.10.182 passed full CI (run #623), APK SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Both await physical-device acceptance and Dropbox archival.
+
+Persistent research standard: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md. December 4 research report: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.

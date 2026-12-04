@@ -450,3 +450,13 @@ This section supersedes earlier historical checkpoints above. Preserve the older
 - Context7 registry currently reports installed=false; no Context7 tool surface is available in this session. Setup requires plugin installation plus OAuth sign-in. Firecrawl and Scite calls are working; check Firecrawl credits before intensive use.
 
 Canonical research standard: [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md). Research report: [Mobile-agent security report](NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md).
+
+
+## December 4 handoff update
+
+- Build226 run #628 failed before source patch application because the gzip ISIZE trailer did not match the 37,624-byte decoded DEFLATE payload (stored value 1,715,844,983). Recovery correctly fails closed. No Build226 APK is verified. Regenerate the patch from clean Build225 source; do not bypass gzip integrity.
+- Build227 run #613 passed full CI; APK SHA-256 b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb.
+- Build228 run #623 passed full CI; APK SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b.
+- Both newer APKs still require physical-device acceptance and Dropbox archival.
+- Context7 is installed and user-enabled, but its documentation actions are not exposed to this chat session. Firecrawl and Scite are working; current Firecrawl balance is 1,027 credits vs 1,000 plan credits. The Firecrawl cancellation reminder is scheduled for December 9 at 9:00 a.m. Eastern.
+- Read the canonical research standard and December 4 report on main before further work. Build229 should add immutable host-owned intent and untrusted observation provenance.
