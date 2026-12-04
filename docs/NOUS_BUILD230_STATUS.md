@@ -41,3 +41,22 @@
 2. Add the owner-facing grant store/UI only in a separate, reviewed follow-up.
 3. Add negative tests for nested workflows, worker retries, guest mode, stale grants, session changes, and attempted permission widening.
 4. Integrate exact capability requirements into task intake and Build206's capability-gap analyzer after a reviewed merge plan.
+
+
+## Final CI verification — December 4, 2026
+
+<badge>CI PASSED</badge> GitHub Actions run [#660](https://github.com/rjmjr69/Nous/actions/runs/47271208697) completed successfully. The workflow applied the Build230 capability patch, passed the static validator, compiled the Android APK, passed the complete unit-test task, passed CodeQL and completed Android Lint. All four artifacts uploaded successfully.
+
+- Target: NOUS 1.10.184 / versionCode 230
+- APK SHA-256: `b8bfccfd7cdce3b2cd4e8a9e0ab70fe0c62c262c80512d901432ef720fc8b2aa`
+- APK size: 44 MiB (44,? bytes; diagnostics report exact file size)
+- Unit tests: 285 passed; 0 failures; 0 errors; 0 skipped
+- APK artifact: `15811593645`
+- Diagnostics artifact: `15811900160`
+- Patched source artifact: `15811930100`
+- Base source archive artifact: `15810124182`
+- Dropbox APK: `/NOUS/Builds/APK/Build230-Permission-NOUS-1.10.184-run660.zip`
+- Dropbox source: `/NOUS/Builds/Source-Archives/Build230-Permission-source-run660.zip`
+- Dropbox diagnostics: `/NOUS/Builds/Diagnostics/Build230-Permission-diagnostics-run660.zip`
+
+Android Lint completed with advisory findings under the configured baseline. Build230 is **CI-verified only**: no physical-device acceptance, release signing or release publication has occurred. This supersedes the earlier run-in-progress status above.
