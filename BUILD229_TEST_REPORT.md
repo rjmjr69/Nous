@@ -27,3 +27,17 @@ The patcher was corrected in commit `4be88ec80b7252f6d22fdc74451a468852c90ae3`. 
 ## Pending gates
 
 Kotlin compilation, complete unit suite, CodeQL, Android Lint, APK version/hash, source archive, diagnostics archive and artifact verification. Device acceptance remains separate.
+
+
+## Final CI result — December 4, 2026
+
+**Run #653 / 47269269886: SUCCESS.** The generated source validation and patch checks passed; Kotlin/Android compilation and the full `testDebugUnitTest` task passed; CodeQL completed successfully; Android Lint completed (findings remain advisory under the configured baseline); APK, source archive and diagnostics artifacts uploaded.
+
+- APK artifact: `15810718164`
+- Diagnostics artifact: `15810552033`
+- Build229 source artifact: `15810437118`
+- Source archive: `15810351404`
+- APK SHA-256: `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`
+- APK size: approximately 44 MiB
+
+This confirms CI only. Physical-device acceptance, restore/recovery tests on a real device, release signing and release publication remain outstanding. This section supersedes the earlier pending-gates wording above.
