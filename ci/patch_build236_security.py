@@ -188,7 +188,7 @@ execution_guard = '''        val capabilityEvaluation = AgentCapabilityPolicy.ev
         if (capabilityEvaluation.decision == AgentCapabilityDecision.NEEDS_OWNER_PERMISSION) {
             return AgentToolResult(
                 AgentToolResultStatus.UNAVAILABLE,
-                "Owner permission required: \${capabilityEvaluation.missingScopes.joinToString(", ")}."
+                "Owner permission required: ${capabilityEvaluation.missingScopes.joinToString(", ")}."
             )
         }
 '''
