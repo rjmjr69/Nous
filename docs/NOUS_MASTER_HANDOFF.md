@@ -1,3 +1,15 @@
+## MagicPath concept-lab update — December 4
+
+The editable concept board now has four directions in `NOUS Adaptive Interface — Concept Lab`: (A) Quiet Core, (B) Context Appears, (C) Quiet Signal, and (D) Adaptive Presence States.
+
+Direction D explores a small presence mark with honest states: ready, listening/thinking/researching, needs clarification, and completed. The pulse is a visual progress/state cue, not a literal health heartbeat. Color and icon shape describe NOUS's actual system state; they must not pretend to know the owner's emotions.
+
+Adaptation principles shown in the mockup: learn layout/shortcuts/theme from repeated use and explicit owner feedback; explain why a control appeared; let the owner pin, hide or reset it; never diagnose feelings from text/behavior; never hide safety controls; suggestions stay optional; protected actions never gain authorization automatically.
+
+Mockup only — no production GUI code has been changed by the MagicPath work. Open the concept board: https://www.magicpath.ai/files/479465882926596096
+
+---
+
 ## Build233 portable workspace recovery — implementation update
 
 Build233 branch `feature/build233-portable-research-workspace-backup` now has a staged patcher, validator and tests. It embeds a normalized Research Workspace snapshot inside the existing encrypted System Backup, excludes device-bound ciphertext/Keystore keys, re-encrypts under the destination device's Keystore key and verifies read-back. New exports use authenticated System Backup v4 (GCM AAD, bounded PBKDF2 310,000–600,000, 20-character passphrase); legacy v2/v3 imports remain.
