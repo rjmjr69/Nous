@@ -204,3 +204,52 @@ A Scite claim check surfaced both supporting and contrasting statements around a
 Scite verified all six cited research DOIs above: 6 verified, 0 unverified, 0 with editorial notices and 0 flagged as predatory in this verification response. Scite's citation/claim classifier is still a discovery aid and does not replace reading the original methods or limitations.
 
 At the time of this research session, Scite usage reported 97/250 calls used and 153 remaining, with reset at 2026-12-11 UTC; Firecrawl reported 1,025 credits remaining against 1,000 plan credits (25 additional/granted credits). These are point-in-time readings, not guaranteed future balances.
+
+
+## 12. Research addendum and concept lab — December 4, 2026
+
+### New private visual exploration
+A separate MagicPath project was created for non-production wireframes: [NOUS Adaptive Interface — Concept Lab](https://www.magicpath.ai/files/479465882926596096). It contains three first-pass directions:
+- **Quiet Core:** minimal chat-first canvas with a persistent, calm composer.
+- **Context Appears:** one or two optional, context-relevant action suggestions with a visible explanation affordance.
+- **Quiet Signal:** an optional NOUS mark for explicit application states (working, waiting, ready), with text labels and a disable option.
+
+The existing Figma study remains separate: [NOUS GUI Concept Studies](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production). Neither project is production source or an APK. No production Compose/Kotlin, manifest, navigation, theme or dependency change is included in this branch.
+
+### Research-backed design conclusions
+1. **Do not reorder familiar controls just because they are frequently used.** Todi et al. (CHI 2021) model adaptation sequences and include relearning/surprise costs. Their results show why naive frequency-only menu reordering can make recall harder. NOUS should begin with a stable layout and a small contextual shelf, not continuous menu rearrangement.
+2. **Ask for preference with low-friction comparisons.** The 2026 arXiv preprint *Efficient Personalization of Generative User Interfaces* reports 20 designers comparing 600 pairs of generated mobile screens; agreement was low (average Cohen's kappa 0.25), and an online follow-up involved 12 new users. This is a preprint with small samples, not a production validation. It supports asking the owner to choose between concrete alternatives rather than assuming a universal aesthetic rubric.
+3. **Make personalization steerable and observable.** The 2025 arXiv preprint *Rethinking User Empowerment in AI Recommender System* describes a 19-participant provotype study. Its findings support embedded controls and visible cause/effect, while also warning that excessive controls and data disclosure can create cognitive overload and privacy concerns. The provotype was non-executable; reported perceptions are not long-term product outcomes.
+4. **Use context sparingly and explicitly.** Iqbal et al. (IEEE Access 2021) model user, device, environment and activity context. NOUS should use only context that materially improves a current UI decision, prefer app-local signals and owner choices, and avoid collecting every possible sensor/context field.
+5. **Use Android's existing adaptive and accessibility primitives.** Official Compose guidance already provides window-size classes, adaptive navigation/panes, semantics and Material 3 dynamic color. Reuse these rather than inventing a layout engine or color system.
+6. **Do not infer emotion from face, voice or biometrics.** A 2024 Sensors paper excerpt discusses cultural and individual variability and the importance of context in facial-expression interpretation. The NOUS mood palette should be owner-selected; an optional face/shape mark should communicate explicit NOUS runtime state, not claim to detect the owner's mood or represent an actual emotional state.
+
+### Recommended implementation sequence after owner review
+- Stage 0: keep this branch documentation/mockup-only.
+- Stage 1: implement a stable, non-adaptive chat baseline using the current app components; establish screenshot and accessibility baselines.
+- Stage 2: add a local, deterministic suggestion ranker using only in-app action use, recency, explicit pin/dismiss and coarse task category. Do not upload interaction history.
+- Stage 3: show at most two suggestions in a reserved shelf; never move the composer, active message, navigation anchors or current target. Explain each suggestion and provide pin, hide, snooze, undo and freeze/reset controls.
+- Stage 4: add owner-selected palettes and optional intent modes. Apply Material 3 semantic color roles, contrast validation and Android dynamic-color fallback; never auto-switch during active typing or an in-flight task.
+- Stage 5: add an optional NOUS state mark driven only by explicit host states (idle/listening/thinking/tool-running/waiting-for-owner/completed/error/uncertain). Pair every state with text/semantics. Respect reduced-motion settings and provide a disable switch.
+- Stage 6: run usability comparisons with the owner and a small opt-in cohort before considering broader adaptive learning.
+
+### Open questions and acceptance gates
+- Does the owner prefer shortcuts as small icon chips above the composer, an edge/side shelf, or contextual inline cards?
+- Which navigation anchors must remain fixed at all times?
+- Should owner mood/intent be selected manually, inferred only from explicit natural-language statements, or omitted entirely?
+- Acceptance requires: stable layout under uncertainty; no movement during an active task; explainable suggestions; deterministic reset; no camera/microphone/biometric permission; no analytics upload; accessibility semantics; contrast checks; and proof that suggestion visibility never grants action authorization.
+
+### Source and evidence ledger
+- Todi, Bailly, Leiva & Oulasvirta, “Adapting User Interfaces with Model-based Reinforcement Learning,” CHI 2021, DOI: https://doi.org/10.1145/3411764.3445497. Firecrawl read the full arXiv HTML text; Scite returned metadata/abstract only for this DOI.
+- Aalto implementation: https://github.com/aalto-ui/chi21adaptive. Python research code for adaptive menus using MCTS, user models, Ray and TensorFlow. Reference implementation only; not a drop-in Android dependency. Review its license and current maintenance before any reuse.
+- Peng, Bigham & Wu, “Efficient Personalization of Generative User Interfaces,” arXiv:2604.09876 (2026 preprint): https://arxiv.org/abs/2604.09876. Firecrawl read methods/results/limitations passages.
+- “Rethinking User Empowerment in AI Recommender System: Innovating Transparent and Controllable Interfaces,” arXiv:2509.11098 (preprint): https://arxiv.org/abs/2509.11098. Firecrawl read study and discussion/limitations passages.
+- Iqbal et al., “User Context Ontology for Adaptive Mobile-Phone Interfaces,” IEEE Access 9 (2021), DOI: https://doi.org/10.1109/ACCESS.2021.3095300. Scite served full text; read first 8,000-character page.
+- Amershi et al., “Guidelines for Human-AI Interaction,” CHI 2019, DOI: https://doi.org/10.1145/3290605.3300233. Scite metadata/citation record only; full text not served.
+- Generosi et al., “Facial Expression Recognition for Measuring Jurors’ Attention in Acoustic Jury Tests,” Sensors 24(7), 2298 (2024), DOI: https://doi.org/10.3390/s24072298. Scite surfaced relevant full-text excerpts; this is not a general-purpose emotion-recognition validation study.
+- Android Compose adaptive layouts: https://developer.android.com/develop/ui/compose/layouts/adaptive
+- Android Compose window size classes: https://developer.android.com/develop/ui/compose/layouts/adaptive/window-size-classes
+- Compose semantics: https://developer.android.com/develop/ui/compose/accessibility/semantics
+- Material 3 Compose color and dynamic color: https://developer.android.com/develop/ui/compose/designsystems/material3
+
+Research tool accounting at this checkpoint: Firecrawl 1,023 credits remaining after two targeted searches and two honest feedback submissions (two credits refunded; four credits refunded by the team today; daily cap reported as 100). Scite plan usage: 115/250 used, 135 remaining, zero pay-as-you-go usage reported. MagicPath: 16/50 calls used, 34 remaining at the last quota check. These are point-in-time readings and should be rechecked before further intensive research.
