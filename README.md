@@ -59,3 +59,13 @@ Build213 establishes owner-session-bound trusted runtime foundations and two rea
 - **Build217 integration:** branch `feature/build217-integrated-from-build216` adds notification reply and heartbeat owner-session hardening on top of Build216. Run #579 completed successfully: all source validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact uploads passed. Debug APK SHA-256 `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
 
 - **Build218 active:** `feature/build218-strict-openrouter-tool-batches`, target 1.10.172 / versionCode 218. Run #581 passed all source validators and patch idempotency; CodeQL initialization succeeded, APK compilation and tests remain pending.
+
+## Current project status — 2026-12-03 addendum
+
+- **Latest verified:** Build225 / NOUS 1.10.179 / code 225; run #601, 268 tests passed, CodeQL and Android Lint completed (159 advisory warnings). Phone acceptance remains pending. See [Build225 status](docs/NOUS_BUILD225_STATUS.md).
+- **Active:** Build226 endpoint-aware OpenRouter routing, branch `feature/build226-openrouter-endpoint-routing`, target 1.10.180 / code 226. Implementation patch and validator prepared; full CI verification pending. See [Build226 status](docs/NOUS_BUILD226_STATUS.md).
+- **Mandatory research standard for every chat/branch/fork:** [docs/NOUS_RESEARCH_STANDARDS.md](docs/NOUS_RESEARCH_STANDARDS.md). New research findings: [mobile-agent security report](docs/NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md).
+- Research policy: investigate standards, official docs, peer-reviewed papers, preprints, university/lab work, original source code, issues/PRs, vendor/industry engineering and practitioner/community reports; follow links, read full text where available, preserve minority leads, seek counterevidence and distinguish evidence from inference. Do not treat search snippets or abstracts as full-paper reading.
+- Context7 is currently not installed in the active plugin registry; its OAuth connection still needs to be completed. Firecrawl, Scite and Superpowers are available.
+
+See [Start Here](docs/NOUS_START_HERE.md) and [Master Handoff](docs/NOUS_MASTER_HANDOFF.md) for the current branch map and continuation instructions.
