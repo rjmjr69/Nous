@@ -131,6 +131,15 @@ if "fun capabilityCatalog():" not in registry_text:
     if anchor not in registry_text:
         raise SystemExit("Could not locate AgentToolRegistry capability insertion point.")
     registry_text = registry_text.replace(anchor, catalog_methods + anchor, 1)
+execution_guard = """        if (spec.cost in setOf(CapabilityCost.PAID, CapabilityCost.UNKNOWN) && !isPaidUseAuthorized(ownerSessionId)) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Paid or unpriced tool use requires explicit owner authorization.")
+        }
+"""
+if "spec.cost in setOf(CapabilityCost.PAID, CapabilityCost.UNKNOWN)" not in registry_text:
+    execution_anchor = "        val errors = validateArguments(spec, arguments)"
+    if execution_anchor not in registry_text:
+        raise SystemExit("Could not locate AgentToolRegistry execution authorization point.")
+    registry_text = registry_text.replace(execution_anchor, execution_guard + execution_anchor, 1)
 registry.write_text(registry_text)
 
 plan_text = plan.read_text()
