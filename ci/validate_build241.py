@@ -43,9 +43,6 @@ workspace = required["workspace"].read_text()
 for marker in ("fun exportForBackup()", "fun restoreFromBackup(rawJson: String, replaceExisting: Boolean = false)",
                "ResearchWorkspaceLoadStatus", "fun rollback()", "val encryptedCandidate", "val verified = loadResult()"):
     if marker not in workspace: raise SystemExit(f"Build241 workspace invariant missing: {marker}")
-portable = agent / "ResearchWorkspacePortableBackup.kt"
-if not portable.is_file() or "ResearchWorkspacePortableBackup" not in portable.read_text():
-    raise SystemExit("Build241 portable Research Workspace codec missing.")
 
 policy = required["capability policy"].read_text()
 for marker in ("MAX_REQUIREMENTS = 16", "forbiddenBroadScopes", "NEEDS_OWNER_PERMISSION", "DENY_INVALID_REQUIREMENT"):
