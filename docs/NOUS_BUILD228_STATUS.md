@@ -49,3 +49,8 @@ The encryption key is device-bound. Android Auto Backup is disabled in the exist
 2. Integrate encrypted workspace export/import into the backup/restore branch.
 3. Perform a real Build207/208 plaintext migration test on Android hardware.
 4. Add Keystore key-invalidation and process-restart instrumentation tests.
+
+
+## Portable recovery follow-on — December 4, 2026
+
+The missing portable export/import for the dedicated Research Workspace is being addressed on `feature/build233-portable-research-workspace-backup`, based on this Build228 source line. The design reuses Build212's existing passphrase-encrypted backup, includes the workspace snapshot in memory, and re-encrypts it under the destination device's own Android Keystore key. Until Build233 passes full CI and real-device testing, the workspace must not be treated as the sole copy.
