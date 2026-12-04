@@ -138,3 +138,7 @@ Branch feature/build229-intent-observation-boundary, target 1.10.183 / code 229,
 
 ## Current task-planning track — Build235
 Build235 branch `feature/build235-capability-aware-task-intake`, target 1.10.189 / code235. [Run #672](https://github.com/rjmjr69/Nous/actions/runs/47272714550) in progress. Integrates Build206 capability resolution with Build229 trusted task planning; paid use remains host-authorized/default-deny. See Build235 design/status docs. The Build234 Capability Explorer is a separate UI branch; don't collide version codes or merge without review.
+
+
+## Full development handoff — December 4, 2026
+For the complete branch inventory, verified builds, active CI run IDs, experimental branch warnings, GUI design direction, research sources, Dropbox archive status and next-chat instructions, read [NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md](docs/NOUS_DEVELOPMENT_HANDOFF_2026-12-04.md).
