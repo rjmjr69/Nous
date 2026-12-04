@@ -113,3 +113,19 @@ Prefer GitHub-native and open-source tooling. No paid plan, external subscriptio
 ## Current repository constraint
 
 The current repository default branch is still a Build178 ZIP baseline. The active Build214 development branch contains the more recent CI patch sequence and project documentation, but Android source is still extracted from an archive and modified by ordered Python patch scripts in CI. Quality tools must target the actual post-patch source tree. Repository structure and branch state must be rechecked before each implementation step.
+
+## 2026-12-04 — Release-only artifact provenance research completed
+
+Research and design are recorded in [NOUS_RELEASE_ARTIFACT_PROVENANCE_DESIGN.md](NOUS_RELEASE_ARTIFACT_PROVENANCE_DESIGN.md).
+
+Primary-source findings:
+- GitHub artifact attestations bind a binary digest to repository, workflow, commit and event provenance using Sigstore.
+- Public repositories use the Sigstore public-good instance and immutable transparency log.
+- GitHub documents standalone attestations as SLSA v1.0 Build Level 2, not Level 3.
+- GitHub explicitly advises against attesting frequent automated test builds; NOUS should attest release candidates intended for distribution, then verify them before archiving.
+- `actions/attest` v4.2.2 was checked against the upstream GitHub API. The v4 ref resolves to commit `1e69f48acb82d1966a394da916b4c1698aa569d6`; use a full immutable SHA pin after rechecking upstream at implementation time.
+- OIDC, attestation-write and artifact-metadata-write permissions belong only in a dedicated post-build job. The Android compile/test job must not receive them.
+- Generate an SPDX or CycloneDX SBOM from the actual Gradle dependency graph, not by guessing from APK contents.
+
+**Implementation intentionally deferred:** current Build223/224 artifacts are debug/test builds. Do not add attestations to every CI run. Implement the narrow release-only job after release signing is configured and a release candidate exists. No paid service or signing secret is required for the research/design phase.
+
