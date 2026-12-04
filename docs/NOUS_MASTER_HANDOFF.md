@@ -455,3 +455,10 @@ The next security feature has its own branch, feature/build229-intent-observatio
 
 
 Security architecture references on the canonical main branch: docs/NOUS_ADDON_SECURITY_MODEL.md, docs/NOUS_AGENT_EXECUTION_DESIGN.md and docs/NOUS_SECURITY_REVIEW_CHECKLIST.md. These include the December 4 requirements for untrusted observations, immutable task intent, permission necessity, no model-facing shell and trajectory verification.
+
+
+## Build228 archive confirmation and research continuation — December 4, 2026
+
+Build228 run #623 artifacts have been uploaded and confirmed in Dropbox: APK /NOUS/Builds/APK/Build228-debug-APK-run623.zip; diagnostics /NOUS/Builds/Diagnostics/Build228-diagnostics-run623.zip; source /NOUS/Builds/Source-Archives/Build228-source-run623.zip. APK SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Device migration/key-invalidation and portable encrypted export/import remain pending.
+
+Additional deep research is documented in docs/NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md. It covers MATE, AgentCap, MiniScope and PACE, with caveats and implementation mapping. All chats and forks must follow docs/NOUS_RESEARCH_STANDARDS.md.
