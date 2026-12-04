@@ -5,7 +5,7 @@
 ## Active parallel workstreams
 
 - **Build226 — OpenRouter endpoint routing:** branch `feature/build226-openrouter-endpoint-routing`, run #677 active after fixing duplicate catalog insertion and endpoint-tagged test fixtures. Verify compile, tests and actual endpoint allowlist behavior before calling it complete.
-- **Build230 — least-privilege capability necessity:** branch `feature/build230-permission-necessity`, run #660 active after correcting the test output directory variable.
+- **Build230 — least-privilege capability necessity:** branch `feature/build230-permission-necessity`, run #660 passed CI; physical-device acceptance remains pending.
 - **Build230 GUI design:** branch `feature/build230-adaptive-expressive-interface-design`, design-only. Figma mockups: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies. Research and design rules: `docs/NOUS_GUI_ADAPTIVE_EXPERIENCE_CONCEPT.md` and `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md`. No production UI changes.
 - **Build231 — portable encrypted Research Workspace backup:** branch `feature/build231-encrypted-workspace-backup-portability`, CI pending. Integrates Build228 encryption into the Build229 line and re-encrypts the workspace with the destination device's Keystore key during restore.
 - **Build206 capability manager:** run #643 passed; capability gap analysis still needs safe task-intake integration.
