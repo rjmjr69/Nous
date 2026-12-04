@@ -16,7 +16,7 @@ for path in (gradle, provider, test, manifest, strings):
         raise SystemExit(f"Build238 required source missing: {path}")
 
 version = gradle.read_text()
-if "versionCode = 238" in version and "productFlavors" in version and "fullImplementation(" in version:
+if "versionCode = 238" in version and "productFlavors" in version and 'add("fullImplementation"' in version:
     print("Build238 optional local runtime flavors are already applied.")
     raise SystemExit(0)
 if "versionCode = 237" not in version or 'versionName = "1.10.191"' not in version:
@@ -43,7 +43,7 @@ if anchor not in version:
 version = version.replace(anchor, flavors + anchor, 1)
 version = version.replace(
     'implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")',
-    'fullImplementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")',
+    'add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.19.1")',
     1
 )
 if 'fullImplementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")' not in version:
