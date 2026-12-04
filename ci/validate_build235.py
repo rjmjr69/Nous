@@ -45,7 +45,7 @@ if "registry.resolveToolCapability(spec)" not in plan or "resolution.explanation
 
 cap_tests = required["capability_tests"].read_text()
 for marker in ("paidCapabilityIsExcludedUnlessExplicitlyAuthorized", "blockedRouteIsNeverSelectedAsAlternative",
-               "missingConnectionIsNotMisclassifiedAsMissingImplementation"):
+               "missingConnectionIsNotMisclassifiedAsMissingImplementation", "unknownCostIsNotEligibleWithoutAuthorization"):
     if marker not in cap_tests:
         raise SystemExit(f"Missing capability-gap regression: {marker}")
 
