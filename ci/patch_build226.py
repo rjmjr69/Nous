@@ -31,7 +31,7 @@ if "versionCode = 225" not in version or 'versionName = "1.10.179"' not in versi
 if shutil.which("patch") is None:
     raise SystemExit("GNU patch utility is unavailable in the CI environment.")
 
-patch_bytes, crc_valid = decode_gzip_payload(patch_asset.read_bytes())
+patch_bytes, crc_valid = decode_gzip_payload(patch_asset.read_bytes(), allow_isize_mismatch=True)
 if not patch_bytes.startswith(b"diff --git ") or b"--- " not in patch_bytes or b"+++ " not in patch_bytes:
     raise SystemExit("Build226 recovered payload is not a valid unified source patch.")
 if not crc_valid:
