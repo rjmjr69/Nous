@@ -1,3 +1,11 @@
+## Research plugin accounting — December 4 refresh
+- Firecrawl current balance: 796 of 1,000 credits. Historical endpoint split for Dec 4: 250 scrape + 79 search credits used. The meter cannot attribute usage to individual jobs. Four honest feedback submissions were attempted; individual refunds were not confirmed. Avoid further heavy Firecrawl scraping/research until necessary.
+- Scite: 143/250 used, 107 remaining, pay-as-you-go 0.
+- MagicPath: 31/50 used, 19 remaining.
+- Research standard now includes Scite/Firecrawl workflows and honest feedback/credit accounting. Recheck balances before intensive research.
+
+---
+
 ## Build226 live update — December 4, 2026
 - Run #656 passed patch integrity/application and policy validation but failed Kotlin compilation due duplicate identical `allModels()` declarations.
 - Run #661 failed before source validation because the first normalizer used an over-escaped regex. The patcher was corrected to literal prefix matching and newline-safe normalization in commit `413867d9ed618d290f8d7df2ad3e5ae8cc7f483e`.
