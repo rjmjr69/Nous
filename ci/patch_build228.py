@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Build228 patch is SHA-256 pinned and applied with zero fuzz; validator enforces fail-closed migration.
 """Apply encrypted Research Workspace migration to the verified Build225 source."""
 from pathlib import Path
 import base64, gzip, hashlib, shutil, subprocess, sys, tempfile
