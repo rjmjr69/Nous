@@ -54,7 +54,7 @@ def _header_end(data: bytes, start: int) -> int:
     return offset
 
 
-def decode_gzip_payload(data: bytes) -> tuple[bytes, bool]:
+def decode_gzip_payload(data: bytes, *, allow_isize_mismatch: bool = False) -> tuple[bytes, bool]:
     if len(data) < 18 or data[:3] != _GZIP_MAGIC:
         raise ValueError("Invalid or truncated gzip header.")
 
