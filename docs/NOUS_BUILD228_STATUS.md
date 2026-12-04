@@ -54,3 +54,7 @@ The encryption key is device-bound. Android Auto Backup is disabled in the exist
 ## Portable recovery follow-on — December 4, 2026
 
 The missing portable export/import for the dedicated Research Workspace is being addressed on `feature/build233-portable-research-workspace-backup`, based on this Build228 source line. The design reuses Build212's existing passphrase-encrypted backup, includes the workspace snapshot in memory, and re-encrypts it under the destination device's own Android Keystore key. Until Build233 passes full CI and real-device testing, the workspace must not be treated as the sole copy.
+
+
+## Build233 implementation follow-on — December 4
+The follow-on branch `feature/build233-portable-research-workspace-backup` now contains a staged patcher/validator and regression tests for portable Research Workspace backup. It embeds the normalized snapshot in the existing encrypted backup payload, re-encrypts under the destination device's Keystore key, and adds a separate restore checkbox plus explicit replacement confirmation. New exports use authenticated System Backup v4; legacy v2/v3 import remains. Latest known CI run #718 was cancelled during rapid updates; no successful Build233 CI or APK is claimed yet.
