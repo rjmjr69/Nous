@@ -1,3 +1,28 @@
+## 2026-12-04 — Build229 intent boundary, Build226 routing repair and Build230 adaptive GUI exploration
+
+### Build229 — trusted intent and observation boundary (CI passed)
+Branch `feature/build229-intent-observation-boundary`; workflow [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) passed. Host-created task identity and an intent lock preserve the original user goal across planning and execution; task drift is rejected before tool invocation. Tool observations retain metadata/provenance and hashes rather than treating raw environmental text as trusted instructions. This is a CI-verified feature branch, not a device-accepted release.
+
+### Build226 — OpenRouter endpoint routing (repair validated; full CI pending)
+Branch `feature/build226-openrouter-endpoint-routing`; run #656 is active. The latest patch integrity check now validates the compressed asset and patch application; endpoint policy validator passes. Await Kotlin compilation, unit tests, CodeQL and artifacts. Do not describe the endpoint feature as complete until the run passes.
+
+### Build230 — adaptive, expressive GUI design exploration (no production UI code)
+Branch `feature/build230-adaptive-expressive-interface-design` contains `docs/NOUS_ADAPTIVE_EXPRESSIVE_INTERFACE_DESIGN.md` and the Figma [NOUS GUI Concept Studies](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production). This is a mockup/research track, not a production implementation or APK build. Design target: sleek, minimal, chat-first; contextual shortcuts appear only when relevant; owner-controlled learning, pin/hide/reset/freeze; themes and color palettes remain accessible and owner-controlled; optional NOUS mark communicates explicit app states rather than simulated feelings; activity pulse must not be mistaken for a biometric heartbeat. Never infer mood from camera, microphone, biometrics or unrelated behavior. Shortcut discovery never authorizes protected actions.
+
+### Research findings translated into design requirements
+
+- IEEE Access 2021, **User Context Ontology for Adaptive Mobile-Phone Interfaces**, DOI `10.1109/ACCESS.2021.3095300`: full text read through Scite. Model user/device/environment/activity context explicitly; do not collect every possible signal or infer sensitive states.
+- MTI 2024, **Mobile User Interface Adaptation Based on Usability Reward Model and Multi-Agent Reinforcement Learning**, DOI `10.3390/mti8040026`: full text read through Scite. The paper discusses adapting layout, position, size, color and behavior, while explicitly identifying mismatch, disruption, opacity, lack of explanation and confidentiality risks. NOUS should start with deterministic local ranking and owner feedback—not reinforcement learning.
+- 2018 HCI framework, **Human-Computer Interaction to Human-Computer-Context Interaction**, DOI `10.1007/978-3-319-91797-9_20`: full text read through Scite. Evaluate in realistic contexts; click speed alone is not a complete user-experience measure.
+- Official Android Compose adaptive layouts, Compose accessibility and Material 3 color system pages were read with Firecrawl. Preserve configuration continuity; use window-size-aware layouts, semantics, scalable content and semantic contrast-safe color roles.
+- Research limits: some surfaced items are preprints, some papers use task-specific/simulated environments, and Scite citation counts are not quality scores. Follow the research standard and verify counterevidence.
+
+### Parallel roadmap remains active
+
+Do not let the GUI exploration or Build226 repair stall other branches. Continue backup/restore with encrypted workspace export/import; capability-aware task intake; research/source intelligence; OpenRouter tool calling and routing; trusted tool execution; durable agent jobs; provenance; free-only and owner-session controls. Keep each branch isolated and update its own status/changelog/test report plus this roadmap and master handoff. No merge without source-level compatibility and integration CI.
+
+---
+
 ## 2026-12-03 — Build215/216 implementation and security expansion
 
 **Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
