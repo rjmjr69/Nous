@@ -925,7 +925,7 @@ jobs:
           name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-source-run-${{ github.run_number }}
           path: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}.zip
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: ${{ (steps.app_version.outputs.version_code % 50 == 1) && 90 || 30 }}
 
       - name: Upload diagnostics and test reports
         if: always()
@@ -939,7 +939,7 @@ jobs:
             source/AetherAI/app/build/reports/lint-results*.xml
             source/AetherAI/app/build/test-results/
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: ${{ (steps.app_version.outputs.version_code % 50 == 1) && 90 || 30 }}
 
       - name: Upload debug APK
         if: always()
@@ -948,7 +948,7 @@ jobs:
           name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: ${{ (steps.app_version.outputs.version_code % 50 == 1) && 90 || 30 }}
 
       - name: Write GitHub Actions summary
         if: always()

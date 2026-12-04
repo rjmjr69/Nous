@@ -101,3 +101,11 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 ### Build222 refinement — threading and recovery correctness
 - Recovery and checkpoint writes are explicitly dispatched to `Dispatchers.IO`; the synchronous Android Keystore/Tink and SharedPreferences work must not block Compose's UI thread.
 - UC Berkeley's USENIX OSDI 2023 ExoFlow research reinforces that replaying tasks with external effects requires explicit application semantics. Build222 therefore provides review-only recovery, not automatic replay.
+
+
+## Build archive policy
+- Dropbox `/NOUS` is the compact durable archive; GitHub remains authoritative for source and CI provenance.
+- Archive every 50-versionCode milestone from 201, retain the latest 10 milestone sets and preserve every x01 milestone permanently.
+- Keep selected known-good/security/major-feature builds as fallback exceptions.
+- Store APK, matching canonical source, compact checksums/build metadata and essential diagnostics only; exclude caches, duplicate archives and secrets.
+- See `docs/NOUS_BUILD_ARCHIVE_RETENTION.md`.

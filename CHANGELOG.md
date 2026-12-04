@@ -68,3 +68,11 @@ Notable project changes are recorded here. Entries describe source changes known
 ### Build222 refinement — Keystore threading
 - Move recovery and production executor checkpoint persistence to `Dispatchers.IO` so synchronous Keystore-backed cryptography and preference commits do not block the UI thread.
 - Add a static validation check for the IO dispatch boundary. CI must re-run before the Build222 APK is considered final.
+
+
+### Build222 — CI verified
+- Commit `f0ea15a2d9c5cfc7daeac4eaf6cd87cd7f10bec2`; run #588 passed APK build, unit tests, CodeQL and Android Lint.
+- Source validator passed 11/11 checks, including IO dispatcher boundary.
+- Debug APK SHA-256: `c25f20775707365c35c0b7b5710df923374caec93672d54742277e442f7b464e`; size 46,061,554 bytes (43.93 MiB).
+- Physical-device lifecycle/Keystore acceptance remains outstanding; APK is not release-signed.
+- Added legacy-build retention policy: 50-versionCode milestones, rolling 10 milestone sets, permanent x01 anchors and useful-build fallback exceptions.

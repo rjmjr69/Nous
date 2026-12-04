@@ -184,3 +184,13 @@ The current repository default branch is still a Build178 ZIP baseline. The acti
 ### Build222 implementation refinement — storage thread policy
 - Run checkpoint recovery, encryption/decryption and synchronous persistence off the main thread using `Dispatchers.IO`.
 - Static validation now asserts that both process recovery and executor/checkpoint recording are dispatched to IO.
+
+
+## Build archive retention and legacy recovery
+- Archive every 50-versionCode milestone starting at 201.
+- Keep the latest 10 milestone sets and permanently preserve every x01 anchor (201, 301, 401, 501, ...).
+- Preserve selected useful stable/security/major-feature builds as additional fallback exceptions.
+- Archive only APK, canonical matching source, compact build metadata/checksums and essential diagnostics; exclude caches, duplicates and secrets.
+- GitHub artifacts: 30-day ordinary staging; 90-day staging for milestone builds. Dropbox is the durable archive.
+- Before rotation, inventory exact paths/hashes and never delete x01 anchors or designated useful fallbacks.
+- Full policy: `docs/NOUS_BUILD_ARCHIVE_RETENTION.md`.
