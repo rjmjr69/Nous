@@ -32,3 +32,7 @@ Cross-device export on device A and restore on device B with a different Keystor
 
 ## Boundaries
 Build230 continues from Build228 and does not include Build229's trusted-intent changes. Those branches remain independent pending reviewed integration.
+
+
+## Supersession note — 2026-12-04
+This experimental branch duplicates the active Build231 encrypted workspace portability work on `feature/build231-encrypted-workspace-backup-portability` and the deeper Build233 research track. Do not merge this branch or treat its Build230 version code as authoritative. The Build231 implementation has stronger fail-closed export checks, destination-key verification and owner-visible restore reporting. This branch is retained only as an isolated experiment; its CI run #664 may finish, but any artifact is not the preferred integration candidate.
