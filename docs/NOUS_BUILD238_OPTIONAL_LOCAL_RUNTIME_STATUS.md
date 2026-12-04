@@ -5,7 +5,7 @@
 **Base:** `feature/build237-openrouter-universal-provider`  
 **Target:** versionName `1.10.192`, versionCode `238`  
 **Current branch head:** `6c33fa67019a944b9fd3fcc7fa59192c085af664`  
-**CI:** run #769 (`47338802568`) in progress at the time of this report. Build237 and Build238 patchers and validators passed; Gradle configuration/build/tests remain pending.
+**CI:** run #769 (`47338802568`) in progress at the time of this report. Build237 and Build238 patchers and validators passed; Gradle configuration/build/tests remain pending. The Build237 routing asset was also hardened to send a deterministic `provider.order` list alongside `provider.only`, zero price limits and disabled public fallbacks; Build238 inherits this updated asset.
 
 ## Why this branch exists
 
