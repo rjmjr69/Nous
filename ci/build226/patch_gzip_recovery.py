@@ -55,8 +55,12 @@ def decode_gzip_payload(data: bytes) -> tuple[bytes, bool]:
         payload = decoder.decompress(deflate) + decoder.flush()
     except zlib.error as error:
         raise ValueError(f"Invalid gzip DEFLATE stream: {error}") from error
-    if not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
-        raise ValueError("Gzip DEFLATE stream is incomplete or has trailing data.")
+    if not decoder.eof:
+        raise ValueError("Gzip DEFLATE stream is incomplete (end-of-stream marker missing).")
+    if decoder.unconsumed_tail:
+        raise ValueError(f"Gzip DEFLATE stream has {len(decoder.unconsumed_tail)} unconsumed bytes.")
+    if decoder.unused_data and any(byte != 0 for byte in decoder.unused_data):
+        raise ValueError(f"Gzip DEFLATE stream has {len(decoder.unused_data)} non-padding trailing bytes.")
 
     stored_crc, stored_size = struct.unpack("<II", data[-8:])
     actual_crc = zlib.crc32(payload) & 0xFFFFFFFF
