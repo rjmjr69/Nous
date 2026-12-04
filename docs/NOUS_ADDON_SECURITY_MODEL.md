@@ -146,3 +146,13 @@ No user-facing AI-generated add-on marketplace or unrestricted workflow scriptin
 - guest isolation and revocation are tested;
 - abuse-case tests above pass;
 - security review confirms there is no alternate dispatch path.
+
+## University and foundational security research added to the review
+
+- Miller, Yee and Shapiro, Johns Hopkins University / UC Berkeley, *Capability Myths Demolished* (Systems Research Laboratory Technical Report SRL-2003-02). The paper compares access-control lists, capability-as-key models and object-capability systems. Its relevance is not merely that capabilities are useful: it explains why narrowly held object references and least-privilege delegation reduce ambient authority and confused-deputy risks. For NOUS, do not hand an add-on a global service object or generic privileged API; give it only a constrained object/interface for the one operation it is allowed to perform. https://srl.cs.jhu.edu/pubs/SRL2003-02.pdf
+- Fred B. Schneider, Cornell University, *Reference Monitors* (Chapter 11, 2023). The chapter restates the three critical properties: complete mediation, tamperproofness and sufficient simplicity for assurance. For NOUS, every dispatch route—including workers, retries, add-ons, nested workflows and UI entry points—must pass through the same authorization boundary, and extension code must not be able to mutate its state. https://www.cs.cornell.edu/info/people/fbs/publications/chptr.enfMech.refMonitor.pdf
+- NIST's official glossary defines a reference monitor around complete mediation, tamperproofness and verifiability. NIST SP 800-53 AC-5 and AC-6 provide the corresponding separation-of-duties and least-privilege controls. https://csrc.nist.gov/glossary/term/reference_monitor and https://doi.org/10.6028/NIST.SP.800-53r5
+- Google Research's Zanzibar paper (USENIX ATC 2019) demonstrates the value of a centralized, consistent authorization decision service. NOUS is far smaller, but the architectural lesson applies: authorization semantics should be consistent and centrally enforced, not reimplemented independently in every add-on. https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/
+
+The security conclusion is that a capability is not a role label or a boolean in a manifest. It is a narrowly scoped, non-forgeable authority to invoke a specific host-controlled operation. It must be revocable and checked at the point of use.
+
