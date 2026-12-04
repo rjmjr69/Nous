@@ -111,3 +111,16 @@ Initial run #458 failed at compile due to missing imports in the new Build214 co
 - **Next engineering work continues in parallel:** establish Android Lint/patch validation gates, prepare source-aware CodeQL/dependency scanning, and proceed with the durable Agent Job Center design. No paid services are authorized by the roadmap.
 
 **Build217 integration:** `feature/build217-integrated-from-build216` is the current combined candidate. Run #579 passed Build214–217 patch validation, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact packaging. APK SHA-256 `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
+
+## Build227 active security feature — December 4, 2026
+
+Build227 is active on feature/build227-action-provenance-envelope, targeting NOUS 1.10.181 / code 227 from the verified Build225 baseline. It implements the first runtime Action Provenance and Authorization Envelope, including exact intent/target/destination/provenance/cost binding, verified-output provenance tracking and task-scoped cleanup.
+
+- Status: docs/NOUS_BUILD227_STATUS.md
+- Design: docs/NOUS_BUILD227_ACTION_PROVENANCE_DESIGN.md
+- Changelog: BUILD227_CHANGELOG.md
+- Targeted test report: BUILD227_TEST_REPORT.md
+
+31 targeted local regression tests passed and the source patch passed SHA-256, zero-fuzz application, idempotency and static validation. Full GitHub Actions compile/test/CodeQL/Lint/APK verification is still pending. Do not call Build227 verified until all gates pass.
+
+Read docs/NOUS_RESEARCH_STANDARDS.md before every research or code task. The canonical copy is also on main so new chats and other branches can retrieve it.
