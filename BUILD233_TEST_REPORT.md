@@ -1,6 +1,6 @@
 # Build233 Test / Research Report
 
-**Status:** Design/research-only; no production source change or APK build yet.
+**Status:** Build233 patcher/validator/tests staged in branch; generated app source not yet CI-verified; no verified APK.
 
 ## Research and inspection
 - Read Build228 encrypted workspace design and status.
@@ -28,3 +28,18 @@ Inspect exact Build228 workspace-store APIs and current backup restore transacti
 The Build233 implementation now also upgrades new system backups to `nous_system_backup_v4`. The existing v3 wrapper was inspected and found to use PBKDF2-HMAC-SHA256 (310,000 iterations) and AES-256-GCM without authenticating the wrapper header as AAD. Build233 v4 binds the format, schema, backup type, KDF name/iterations, cipher, purpose, salt and nonce as GCM associated data. New exports require a 20-character passphrase; v1/v2/v3 restore remains supported.
 
 The v4 test suite includes tampered-header rejection, KDF-bound checks, short-export-passphrase rejection and v2/v3 compatibility. See the design and research docs for NIST SP 800-132, NIST SP 800-38D and OWASP sources. CI is still running; no verification claim until all jobs pass.
+
+
+## Implemented regression coverage (pending CI execution)
+- Portable package round-trips projects, tasks and evidence; rejects unknown format/schema and oversized/malformed data; normalizes orphaned tasks and invalid evidence URLs.
+- Destination re-encryption uses a distinct test cipher; corrupt or migration-failed destination data is preserved.
+- Existing workspace records require explicit replacement confirmation; default restore does not overwrite.
+- Destination encryption failure, malformed/oversized package and failed migration are covered.
+- System Backup v4 tests authenticate header metadata with GCM AAD, reject tampering and out-of-range KDF values, require a 20-character passphrase for new exports and retain legacy v2/v3 restore compatibility.
+- MainActivity includes separate Research Workspace restore selection and explicit replacement checkbox.
+
+## CI state
+Latest known run #718 was cancelled during rapid branch updates. No successful compile, unit-test, CodeQL, Android Lint or APK result is claimed. A fresh CI run is required before device testing.
+
+## Corrected existing backup parameters
+The inspected Build228 source uses PBKDF2-HMAC-SHA256 with 310,000 iterations and AES-256-GCM for v3 (not 65,536 iterations). Existing v3 passphrase minimum is 12 characters; new v4 exports require 20.
