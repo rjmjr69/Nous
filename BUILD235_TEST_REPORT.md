@@ -60,3 +60,15 @@ The task-plan validator now evaluates the capability resolver for every step and
 ## Run #751 — source validation complete; Android build running
 
 The cumulative Build227 provenance patcher/validator, Build229 trusted-intent patcher/validator and Build235 capability-aware planning patcher/validator have all passed. Java/Gradle setup, dependency/runtime resolution and Kotlin compatibility repair also passed. Android compilation and unit tests are currently running. CodeQL and Android Lint remain pending. No Build235 full CI pass or APK verification yet.
+
+
+## Run #751 failure diagnosis and run #753 correction
+
+Run #751 compiled the APK but failed 14 of 288 unit tests. Inspection of the JUnit XML and generated Kotlin source identified the common cause: legacy test-only AgentToolSpec fixtures omitted the new cost field. Build235 correctly defaults an unpriced tool to UNKNOWN and blocks it before handler execution; the fixtures were therefore rejected. This was not a trusted-intent regression and the production default must not be weakened.
+
+The Build235 patcher now explicitly marks the fake tools in AgentTaskCheckpointStoreTest, AgentTaskExecutorTest, AgentTaskPlanValidatorTest and AgentToolRegistryTest as CapabilityCost.FREE. The validator checks every AgentToolSpec in those fixtures has an explicit FREE declaration. The separate capability integration tests still exercise UNKNOWN/PAID default-deny behavior.
+
+- Patcher fix: 709cb0afc0557963faaafe9463a7f4773bd5185e
+- Validator fix: c13fa599a8fd2fb1053b14999cf3beb2d25ed77e
+- Run #752 was cancelled by concurrency when the validator commit arrived.
+- Run #753 (47297757047) is the active verification run. Android compilation/unit tests, CodeQL, Lint and artifact checks are pending.
