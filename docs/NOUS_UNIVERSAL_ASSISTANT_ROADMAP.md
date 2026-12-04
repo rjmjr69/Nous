@@ -297,8 +297,17 @@ Build224 run #597 succeeded: 268 tests passed, CodeQL and Android Lint completed
 
 **Build224:** CI run #597 is verified (268 tests, zero failures/errors/skips; CodeQL and Android Lint completed). The tested source head is `9d8fa21882b1c108d31f38c358adc556c46a6c14`; the exact APK hash and artifact links are in [NOUS_BUILD224_STATUS.md](NOUS_BUILD224_STATUS.md). Device acceptance remains a separate gate.
 
-**Build225:** active on `feature/build225-agent-job-store-integrity`, target 1.10.179 / versionCode 225. The test-first run #598 exposed silent eviction of an existing queued job when the 20-job store reached capacity. The fix rejects overflow without mutating existing records; Build225 patcher and validator passed, and run #601 has passed APK compilation/unit tests (268 tests) and CodeQL. Android Lint is the remaining CI gate at this checkpoint. See [NOUS_BUILD225_STATUS.md](NOUS_BUILD225_STATUS.md).
+**Build225:** active on `feature/build225-agent-job-store-integrity`, target 1.10.179 / versionCode 225. The test-first run #598 exposed silent eviction of an existing queued job when the 20-job store reached capacity. The fix rejects overflow without mutating existing records; Build225 run #601 is fully CI-verified: 268 tests passed, CodeQL and Android Lint completed (159 advisory warnings), and the 1.10.179 / versionCode 225 debug APK was archived to Dropbox. Its SHA-256 and artifact provenance are recorded in [NOUS_BUILD225_STATUS.md](NOUS_BUILD225_STATUS.md). Phone acceptance remains pending.
 
 **Research-driven next build — Build226 OpenRouter endpoint-aware routing:** the existing model catalog, tool-call parser/coordinator, usage ledger and actual-provider diagnostics are already present. The gap is that Free Only currently classifies model-level pricing while the request sends no provider-level allowlist or price ceiling. Build226 should inspect per-model endpoint records, use the authenticated /models/user catalog when a key exists, admit only verified zero-priced endpoint tags under Free Only, set provider.max_price to zero, disable provider fallbacks and fail closed when endpoint pricing is unknown. The full research is in [NOUS_AGENT_RESEARCH_FINDINGS_DEC2026.md](NOUS_AGENT_RESEARCH_FINDINGS_DEC2026.md).
 
 The separate research-workspace encryption and capability-aware task-intake workstreams remain on their existing branches. Do not let the OpenRouter or security track block their independent progress.
+
+
+## 2026-12-04 — Build225 verified; Build226 starts OpenRouter endpoint enforcement
+
+**Build225:** [Run #601](https://github.com/rjmjr69/Nous/actions/runs/47258026844) completed successfully. NOUS 1.10.179 / versionCode 225; 268 tests passed with zero failures/errors/skips; CodeQL and Android Lint completed. APK SHA-256: `07057e2fc198cc874404ca07919d8b133bdc8177207ae785aaa35d5426df64e3`. APK, patched source and diagnostics are archived in Dropbox under the Build225 run601 paths documented in [NOUS_BUILD225_STATUS.md](NOUS_BUILD225_STATUS.md). Device acceptance remains pending.
+
+**Build226:** begin from the verified Build225 line. Scope: OpenRouter endpoint-aware model catalog, key-specific `/models/user` discovery, per-model endpoint pricing/capability metadata, strict provider-level Free Only allowlists, zero price ceilings and no paid fallback. Unknown or incomplete endpoint pricing must be ineligible. Preserve existing tool-loop coordination, usage ledger and actual-provider/model diagnostics.
+
+Keep research-workspace encryption and capability-aware task intake as independent workstreams; do not serialize all feature development behind the OpenRouter work.
