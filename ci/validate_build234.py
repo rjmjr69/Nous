@@ -24,6 +24,9 @@ for marker in ("fun capabilityCatalog(): List<CapabilityDescriptor>", "fun resol
     if marker not in registry_text:
         raise SystemExit(f"Missing Build206 capability integration: {marker}")
 
+if registry_text.index("val estimatedCostMicros: Long? = null") > registry_text.index("val cost: CapabilityCost = CapabilityCost.UNKNOWN"):
+    raise SystemExit("Capability metadata must be appended to AgentToolSpec to preserve positional constructor compatibility.")
+
 runtime = (root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt").read_text()
 if runtime.count("cost = CapabilityCost.FREE_TIER_LIMITED") < 2:
     raise SystemExit("Public web research tools must declare their known free-tier-limited cost explicitly.")
