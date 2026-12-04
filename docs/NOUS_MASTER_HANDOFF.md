@@ -1,3 +1,11 @@
+## Build233 recovery follow-on — December 4, 2026
+- Branch `feature/build233-portable-research-workspace-backup` is based on Build228 and targets 1.10.187 / code 233.
+- It addresses the known limitation that Build228's Research Workspace ciphertext is device-bound and not yet included in portable encrypted backup.
+- Reuses Build212 passphrase-encrypted backup and Build228 workspace cipher; exports plaintext only in memory and re-encrypts on destination device using its own Keystore key.
+- Research/design documents are on the Build233 branch. No production code or APK is implemented yet. Device tests remain a release gate.
+
+---
+
 # NOUS current engineering handoff — 2026-12-03
 
 ## Latest verified CI build — Build219
