@@ -109,9 +109,9 @@ Inspect the exact Build228 store API and backup restore transaction, then implem
 
 
 ## Research tool accounting — December 4 refresh
-- Firecrawl: 796/1,000 credits remaining. Historical endpoint split today: 250 scrape + 79 search credits used; per-job attribution is unavailable. Four honest feedback submissions were attempted, but individual refund events were not confirmed. Avoid additional heavy Firecrawl scraping until necessary.
-- Scite: 143/250 used; 107 remaining; pay-as-you-go 0.
-- MagicPath: 31/50 used; 19 remaining.
+- Firecrawl: 783/1,000 credits remaining. Historical endpoint split today: 250 scrape + 79 search credits used; per-job attribution is unavailable. Four honest feedback submissions were attempted, but individual refund events were not confirmed. Avoid additional heavy Firecrawl scraping until necessary.
+- Scite: 145/250 used; 105 remaining; pay-as-you-go 0.
+- MagicPath: 38/50 used; 12 remaining.
 
 
 ## December 4 implementation correction — authenticated v4 envelope
@@ -143,7 +143,7 @@ Inspection of the actual Build228 patched source archive corrected the baseline 
 The implementation is now present in `ci/patch_build233.py` and `ci/validate_build233.py`. It exports the Research Workspace in memory inside the existing encrypted payload, excludes device-bound ciphertext, re-encrypts under the destination Keystore key, and requires explicit replacement confirmation when the destination already has records. The restore dialog has a separate workspace selection. No new encryption library is introduced.
 
 ## Research tool accounting — December 4 refresh
-- Firecrawl: 796/1,000 credits remaining. Historical endpoint usage today: 250 scrape + 79 search credits; individual job attribution is unavailable. Four honest feedback submissions were attempted; individual refund events were not confirmed.
-- Scite: 143/250 used; 107 remaining; pay-as-you-go 0.
-- MagicPath: 31/50 used; 19 remaining.
+- Firecrawl: 783/1,000 credits remaining. Historical endpoint usage today: 250 scrape + 79 search credits; individual job attribution is unavailable. Four honest feedback submissions were attempted; individual refund events were not confirmed.
+- Scite: 145/250 used; 105 remaining; pay-as-you-go 0.
+- MagicPath: 38/50 used; 12 remaining.
 - Avoid unnecessary Firecrawl scraping until the next billing period; verify balances before further intensive research.
