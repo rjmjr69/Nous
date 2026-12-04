@@ -61,3 +61,12 @@ Install both APKs side-by-side on an Android device. Confirm the full app still 
 ## Inherited OpenRouter BYOK safety release gate
 
 The latest OpenRouter research identifies a separate BYOK cost path: a configured upstream key may be tried before shared OpenRouter capacity for a provider in the ordered list, and private endpoints can remain eligible even with public fallbacks disabled. Build238 must inherit the Build237 owner-confirmation gate before it can claim strict Free Only behavior. The gate will be default-off, bound to the current OpenRouter API-key hash, invalidated when that key changes, and will exclude OpenRouter from Free Only routing until the owner confirms no BYOK key can apply to the NOUS key (or that BYOK is restricted to exclude it). This is separate from paid-use authorization.
+
+
+## Latest handoff review — December 4, 2026
+
+- Run #802 (`47428572251`) successfully compiled both Full and Lite variants, completed both flavor unit-test tasks, CodeQL, and advisory Android Lint. The final artifact-metadata step failed because the workflow hard-coded APK filenames that did not match the actual AGP output filenames. This is a CI packaging-path defect, not evidence that the APKs failed to build.
+- The workflow now discovers exactly one APK under each Full and Lite debug output directory, records hashes and sizes, and then checks Lite native-library exclusion and the 15 MB savings gate.
+- **Important inheritance correction:** the prior Build238 branch carried an older Build237 patcher/validator and did not include the current BYOK confirmation assets and updated tests. The current Build237 patcher, validator and all eight source/test assets are now ported onto this branch before the Full/Lite split. Build238 must not be treated as Free Only safe until the inherited BYOK gate passes its own full CI.
+- Latest integration commit: `50f1300cac88a1470612295e56f0c74b399d2264`. Full CI after this commit is pending; do not infer success from run #802, which predates the inheritance correction.
+- Physical installation, offline Full inference, Lite cloud-only behavior, and independent app-data acceptance remain untested.
