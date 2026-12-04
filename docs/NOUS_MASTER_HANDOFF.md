@@ -16,7 +16,7 @@
 | OpenRouter endpoint routing | `feature/build226-openrouter-endpoint-routing` | Run #677 active after duplicate method and endpoint-tagged test fixture fixes; compile/test pending |
 | Permission necessity / least privilege | `feature/build230-permission-necessity` | Run #660 passed CI; device acceptance pending |
 | Adaptive expressive GUI | `feature/build230-adaptive-expressive-interface-design` | Design-only research and mockups; no production code changes |
-| Portable encrypted Research Workspace backup | `feature/build231-encrypted-workspace-backup-portability` | Patch and static validator pass locally; CI pending |
+| Portable encrypted Research Workspace backup | `feature/build231-encrypted-workspace-backup-portability` | Run #667 hit Robolectric/Maven Central HTTP 429; run #694 active with test-only GCS mirror |
 | Capability manager | `feature/build206-capability-manager` | Run #643 passed; further safe task-intake integration remains |
 | Action provenance | `feature/build227-action-provenance-envelope` | Run #613 passed |
 | Encrypted Research Workspace | `feature/build228-encrypted-research-workspace` | Run #623 passed on separate branch; integrated into Build231 source |
