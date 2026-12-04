@@ -26,7 +26,7 @@ encrypted_branch=store[store.index("val encrypted = preferences.getString(KEY_EN
 if "CORRUPT_ENCRYPTED" not in encrypted_branch or "return result" not in encrypted_branch:
  raise SystemExit("Encrypted-store failure path does not fail closed.")
 screen=files["screen"].read_text()
-if "encrypted with this device's Android Keystore key" not in screen or "CORRUPT_ENCRYPTED" not in screen:
+if "encrypted with this device's Android Keystore key" not in screen or "CORRUPT_ENCRYPTED" not in screen or "could not be saved encrypted" not in screen:
  raise SystemExit("Research Workspace UI does not explain encryption or storage failure.")
 vault=files["vault"].read_text()
 if 'purpose == "research_workspace_v2"' not in vault:
@@ -37,7 +37,7 @@ if "ResearchWorkspaceStore.create(context)" not in activity:
 tests=files["tests"].read_text()
 for marker in ("readsBuild207EvidenceRecordsWithoutRetrievalMetadata",
                "corruptedEncryptedDataDoesNotFallBackToLegacyPlaintext",
-               "failedMigrationRetainsLegacyDataAndReportsFailure","blankEncryptedRecordDoesNotFallBackToLegacyPlaintext",
+               "failedMigrationRetainsLegacyDataAndReportsFailure","blankEncryptedRecordDoesNotFallBackToLegacyPlaintext","blankEncryptedRecordDoesNotFallBackToLegacyPlaintext",
                "saveDoesNotOverwriteAnUnreadableEncryptedWorkspace",
                "savesOnlyEncryptedWorkspaceAndReloadsAcrossInstances"):
  if marker not in tests: raise SystemExit(f"Missing Build228 migration/security test: {marker}")
