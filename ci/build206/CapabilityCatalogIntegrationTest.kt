@@ -87,6 +87,49 @@ class CapabilityCatalogIntegrationTest {
         assertTrue(result.explanation.contains("unknown cost"))
     }
 
+    @Test fun planValidatorBlocksUnknownCostToolEvenWhenHandlerExists() {
+        val registry = registry()
+        registry.register(
+            AgentToolSpec(
+                "mail.unpriced", "Mail route with no verified price.",
+                mapOf("query" to AgentArgumentType.STRING), setOf("query"),
+                availability = AgentToolAvailability.AVAILABLE,
+                capabilityTags = setOf("email", "search")
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+        )
+        val plan = AgentTaskPlan("task-unknown", "Search email", listOf(
+            AgentTaskStep("step-unknown", "mail.unpriced", "Search inbox", mapOf("query" to "invoice"))
+        ))
+        val result = AgentTaskPlanValidator(registry).validate(plan)
+        assertFalse(result.valid)
+        assertTrue(result.errors.any { it.contains("unknown cost") })
+    }
+
+    @Test fun planValidatorAllowsPaidCapabilityOnlyWithHostAuthorizedOwnerSession() {
+        val registry = AgentToolRegistry(
+            guestSessionManager = GuestSessionManager(),
+            approvalGrantManager = AgentApprovalGrantManager({ it == "owner" }),
+            isPaidUseAuthorized = { it == "owner" },
+            isOwnerSessionActive = { it == "owner" }
+        )
+        registry.register(
+            AgentToolSpec(
+                "mail.paid", "Paid mail search.",
+                mapOf("query" to AgentArgumentType.STRING), setOf("query"),
+                availability = AgentToolAvailability.AVAILABLE,
+                capabilityTags = setOf("email", "search"),
+                cost = CapabilityCost.PAID
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+        )
+        val plan = AgentTaskPlan("task-paid", "Search email", listOf(
+            AgentTaskStep("step-paid", "mail.paid", "Search inbox", mapOf("query" to "invoice"))
+        ))
+        val result = AgentTaskPlanValidator(registry, ownerSessionIdProvider = { "owner" }).validate(plan)
+        assertTrue(result.valid)
+    }
+
     @Test fun handlerlessAvailableToolIsClassifiedAsNeedsImplementation() {
         val registry = registry()
         registry.register(
