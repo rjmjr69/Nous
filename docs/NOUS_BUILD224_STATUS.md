@@ -27,7 +27,7 @@ The job store is metadata, not an authorization store. A job record does not gra
 - Second patch application: idempotent; no source overwritten.
 - GitHub Actions run #595 / ID `47251795402`: **FAILED** at `:app:compileDebugKotlin`. The exact error was an internal timestamp property mismatch: `AgentJobRecord.updatedAt` was referenced as `updated` in the store's sort, transition, recovery and JSON paths. No APK was produced.
 - Run #596 / ID `47254618418`: cancelled by the next branch update before the full build could be verified.
-- Corrected source and validator were committed. Run #597 / ID `47254632197`, tested source head `9d8fa21882b1c108d31f38c358adc556c46a6c14`, is the current retry. At the last poll it was still in progress at Gradle setup; no compile/test result is yet available.
+- Corrected source and validator were committed. Run #597 / ID `47254632197`, tested source head `9d8fa21882b1c108d31f38c358adc556c46a6c14`, is the current retry. It has passed the Build224 source validator, environment capture and compatibility preparation steps and is currently running `Build APK and run unit tests`. No compile/test result is yet available.
 - The current feature branch has additional documentation-only commits after the tested source head: `20e9fcd134ad92dda146e886403ced800306de2` (handoff charter) and `b64c9f7b066fad129b4189f463ea4ef20793320a` (add-on security model). These do not change the tested Kotlin source.
 - Kotlin compilation, unit tests, CodeQL, Android Lint and APK artifact remain unverified until run #597 or a later run completes successfully.
 
