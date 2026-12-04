@@ -68,3 +68,8 @@ A source review caught that a null `estimatedCostMicros` must not be interpreted
 - The previous run #750 was cancelled by the branch concurrency rule when the follow-up workflow-file commit arrived; it is not a product test failure.
 - The Build235 validator now explicitly checks that the registry blocks both PAID and UNKNOWN cost before a handler can run unless the host authorization check passes.
 - Build235 remains unverified until Android compilation, unit tests, CodeQL, Android Lint and artifact checks all pass.
+
+
+## Run #751 — source validation complete; Android build running
+
+The cumulative Build227 provenance patcher/validator, Build229 trusted-intent patcher/validator and Build235 capability-aware planning patcher/validator have all passed. Java/Gradle setup, dependency/runtime resolution and Kotlin compatibility repair also passed. Android compilation and unit tests are currently running. CodeQL and Android Lint remain pending. No Build235 full CI pass or APK verification yet.
