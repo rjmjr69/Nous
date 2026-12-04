@@ -402,8 +402,8 @@ store_tests = tests / "ResearchWorkspaceStoreTest.kt"
 test_text = store_tests.read_text()
 if "import org.junit.Assert.assertFalse" not in test_text:
     test_text = test_text.replace(
-        "import org.junit.Assert.assertEquals\\n",
-        "import org.junit.Assert.assertEquals\\nimport org.junit.Assert.assertFalse\\n",
+        "import org.junit.Assert.assertEquals\n",
+        "import org.junit.Assert.assertEquals\nimport org.junit.Assert.assertFalse\n",
         1
     )
 if "restoreRollsBackPreviousWorkspaceWhenPostCommitReadBackFails" not in test_text:
