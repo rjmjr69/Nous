@@ -1,3 +1,7 @@
+## Build226 verification update — 2026-12-04
+
+Build226 / NOUS 1.10.180 / code 226 passed [CI run #677](https://github.com/rjmjr69/Nous/actions/runs/47272899688). The source validator, Kotlin/Android APK build, 281 unit tests (59 suites, 0 failures/errors/skips), CodeQL, Android Lint and artifact uploads passed. Debug APK: 46,094,322 bytes; SHA-256 `340e32129d9dbbd9fb6993e0f9eb3c59ef5a43e701fd6ad3f2e66fbebd707b78`. Dropbox archive paths are recorded in `docs/NOUS_BUILD226_STATUS.md`. Device acceptance remains pending.
+
 ## Build226 latest CI update — December 4
 - Run #666 (`47271689778`) compiled the Android app and packaged an APK after duplicate `allModels()` normalization, but two legacy router fallback unit tests failed.
 - Root cause: test fixtures set `isFreeTier=true` without `openRouterAllowedProviders`; Build226 intentionally excludes OpenRouter routes in Free Only mode unless a verified provider allowlist exists. A model suffix alone is not sufficient proof.
