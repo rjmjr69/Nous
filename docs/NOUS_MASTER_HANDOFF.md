@@ -1,4 +1,9 @@
 
+## Build236 integration plan prepared — awaiting owner direction
+
+A detailed no-code proposal is saved at docs/superpowers/plans/2026-12-04-build236-integrated-security-backup-capability.md. It recommends a new isolated branch based on Build231, then porting Build233 authenticated backup v4 and transactional restore hardening, Build235 capability planning, and Build230 exact-scope owner grants. It preserves existing branches and keeps capability grants, exact-action approvals and paid-use authorization separate. No Build236 branch or source code has been created.
+
+
 ## Parallel branch inventory and supersession map — December 4, 2026
 
 ### Verified independent candidates
