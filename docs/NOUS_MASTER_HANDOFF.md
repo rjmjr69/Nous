@@ -429,3 +429,14 @@ This section supersedes earlier historical checkpoints above. Preserve the older
 - Never claim a build, merge, Dropbox upload or device acceptance unless independently confirmed.
 - Workers may wake and update job state; they do not approve actions or act as owner.
 - Paid provider usage requires explicit owner authorization. Free Only must be enforced at provider-endpoint level, not only by model labels.
+
+## Build228 continuation — December 4, 2026
+
+- New independent branch: feature/build228-encrypted-research-workspace, based on verified Build225.
+- Target: NOUS 1.10.182 / versionCode 228.
+- Feature: device-bound encrypted Research Workspace, atomic legacy migration, fail-closed corruption handling, protected saves and owner-visible storage status.
+- Patch SHA-256: 7c4b2456b8572815b0c9e432700461350095fb44b0f4e24cbf3136081786bf27. Zero-fuzz apply, idempotency and static validator passed locally.
+- Full Android CI has not yet been confirmed; Build228 is not CI-verified or phone-tested.
+- Recovery caveat: the Android Keystore key is device-bound; Android Auto Backup is disabled. Portable encrypted export/import must be added to backup/restore before release. Do not silently overwrite unreadable ciphertext.
+- Next: pass full CI, archive artifacts, then integrate encrypted export/import and perform real-device migration/key-invalidation tests.
+- Mandatory persistent research protocol: docs/NOUS_RESEARCH_STANDARDS.md. Related report: docs/NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md.
