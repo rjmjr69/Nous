@@ -42,3 +42,10 @@ This is not a universal permission broker. It binds model-proposed task executio
 ## Research
 
 All work follows [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md). The branch includes [Agent Security and Device Trust research](NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md).
+
+
+## CI verification update — December 4, 2026
+
+**Verified:** GitHub Actions run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) completed successfully. Source validators, Kotlin/Android compilation, the unit-test task, CodeQL, Android Lint and artifact uploads passed. Debug APK SHA-256: `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`; approximately 44 MiB. Artifact IDs: APK `15810718164`, diagnostics `15810552033`, Build229 source `15810437118`, source archive `15810351404`.
+
+Build229 is CI-verified, not device-tested, release-signed or released. This supersedes the earlier pending status above. Continue with Build230 permission necessity and Build231 action trajectory verification. The GUI design exploration is documented separately in [Adaptive GUI research](NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md) and remains non-production.
