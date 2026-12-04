@@ -1,3 +1,10 @@
+
+## Build234 run #741
+
+The corrected validator, capability registry integration and UI patcher passed. Android build/unit tests are running (`47275160963`); full CI and artifacts pending.
+
+---
+
 ## Build234 CI update — run #738
 
 Capability catalog integration and UI patchers passed; the validator searched for the unknown-cost regression in the wrong test file. Fixed in `1ed15b760d61fb2e1a2f8c1fa37ca84a76a6556c`; fresh CI pending. No compile/test/APK pass yet.
