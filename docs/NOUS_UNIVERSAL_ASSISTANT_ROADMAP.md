@@ -282,3 +282,12 @@ Build224 is not a replacement for the other tracks. Continue separate status and
 Keep security hardening separate from feature delivery. Preserve all existing branches; do not force-push or merge unreviewed work.
 
 The current branch and open-PR inventory is maintained in [NOUS_PARALLEL_BRANCH_AUDIT.md](NOUS_PARALLEL_BRANCH_AUDIT.md). Historical CI success is not a merge approval; all feature branches and open PRs are preserved pending explicit reconciliation.
+
+## Universal Assistant direction and add-on security handoff
+
+The product charter is now recorded in [NOUS_DEVELOPMENT_HANDOFF.md](NOUS_DEVELOPMENT_HANDOFF.md): **think big in a small package**. NOUS should grow into a modular universal personal assistant that can research, reason, plan, create safe add-ons/workflows, orchestrate tasks and use local/device/service capabilities—while remaining free-first, local-first, efficient and owner-controlled.
+
+A critical security concern is now documented in [NOUS_ADDON_SECURITY_MODEL.md](NOUS_ADDON_SECURITY_MODEL.md): an AI must never be able to create an extension that acts as owner, approves its own work or changes host authorization policy. The host must be the non-bypassable reference monitor. Add-ons are untrusted, least-privilege proposals; approval comes only from a trusted owner-controlled UI and is exact-action, short-lived and single-use. The model includes explicit abuse-case tests.
+
+Build224 run #595 failed at Kotlin compilation due `updated` versus `updatedAt` field naming. The field references were corrected and run #597 is the current retry; it must pass before Build224 is verified.
+
