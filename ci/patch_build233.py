@@ -661,7 +661,11 @@ export_method = '''
             BACKUP_V4_FORMAT, BACKUP_V4_SCHEMA, BACKUP_V4_TYPE, BACKUP_V4_KDF,
             BACKUP_V4_ITERATIONS, BACKUP_V4_CIPHER, BACKUP_V4_PURPOSE, saltB64, ivB64
         ))
-        val cipherText = cipher.doFinal(payloadObj.toString().toByteArray(Charsets.UTF_8))
+        val payloadBytes = payloadObj.toString().toByteArray(Charsets.UTF_8)
+        require(payloadBytes.size <= MAX_BACKUP_CIPHER_B64_CHARS * 3 / 4) {
+            "Backup contents exceed the supported size limit."
+        }
+        val cipherText = cipher.doFinal(payloadBytes)
         val cipherB64 = java.util.Base64.getEncoder().encodeToString(cipherText)
         val wrapper = JSONObject().apply {
             put("format", BACKUP_V4_FORMAT)
@@ -756,6 +760,11 @@ import_method = '''
         }
 
         val payload = JSONObject(String(plainBytes, Charsets.UTF_8))
+        if (isV4) {
+            require(payload.optJSONObject("backupManifest")?.optInt("formatVersion", -1) == BACKUP_V4_SCHEMA) {
+                "Backup manifest version does not match the authenticated envelope."
+            }
+        }
         val keysObj = payload.optJSONObject("keys") ?: JSONObject()
         val restoredKeys = buildMap {
             keysObj.keys().forEach { k ->
@@ -877,7 +886,7 @@ if "v4RejectsTamperedAuthenticatedHeader" not in test_text:
             javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
         } finally {
             spec.clearPassword()
-            chars.fill('\\\\u0000')
+            chars.fill('\\u0000')
         }
         val key = javax.crypto.spec.SecretKeySpec(bytes, "AES")
         bytes.fill(0)
