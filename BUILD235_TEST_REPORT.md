@@ -23,3 +23,7 @@ The Build231 run #667 compiled but 13/290 tests failed because Robolectric's `Ma
 
 ## Run #686 progress
 Build227 and Build229 validators passed; Build235 patcher and validator passed; Robolectric runtime cache step completed. Android compile/unit tests are running; no final result claimed yet.
+
+
+## Cost classification regression
+Added `unknownCostIsNotEligibleWithoutAuthorization`. Unknown cost must remain unavailable until explicit owner authorization; missing estimated cost is not proof of a free route. Built-in NOUS-owned research tools explicitly declare FREE.
