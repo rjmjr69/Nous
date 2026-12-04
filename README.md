@@ -1,3 +1,9 @@
+## Follow-on Build234 — Capability Explorer
+
+The integrated Build206 catalog is being carried into `feature/build234-capability-explorer` alongside Build229's trusted intent boundary. Build234 adds an owner-only read-only Explorer inside the existing Explore tab; it cannot install modules, grant permissions, activate paid services or execute tools. CI run #670 / 47272576757 is in progress. See `docs/NOUS_BUILD234_CAPABILITY_EXPLORER_DESIGN.md` on that branch.
+
+---
+
 # NOUS
 
 **A native Android AI assistant built with Kotlin and Jetpack Compose.**
