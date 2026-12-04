@@ -48,4 +48,11 @@
 - GitHub artifact expiry: 2027-01-03 UTC.
 
 ## Dropbox
-Archive root: `/NOUS`. Existing destinations: `/NOUS/Builds/APK`, `/NOUS/Builds/Source-Archives`, `/NOUS/Builds/Diagnostics`, `/NOUS/Documentation/Build-History`, `/NOUS/Documentation/Handoffs`, `/NOUS/Research`. No build files have been uploaded yet; exact file/path/content confirmation is required before upload.
+Archive root: `/NOUS`. Existing destinations: `/NOUS/Builds/APK`, `/NOUS/Builds/Source-Archives`, `/NOUS/Builds/Diagnostics`, `/NOUS/Documentation/Build-History`, `/NOUS/Documentation/Handoffs`, `/NOUS/Research`. Build files remain pending transfer; the current Dropbox folders were checked and are empty.
+
+## Retention workflow follow-up — 2026-12-03
+- Commit `868c2b12154b4cc0d9af84e7cfa602a2c916818a` documented the archive policy but its CI run #589 failed before jobs started.
+- Root cause: GitHub Actions expression syntax does not support the modulo operator used in the initial `retention-days` expression.
+- Corrected in commit `e5c7d0b7e14356392e907a0131770d7a916238bd`: a Bash step validates the numeric versionCode, calculates `versionCode % 50`, and emits a 90-day retention output for x01 milestones or 30 days otherwise.
+- The corrected commit is the current branch head. No workflow run has yet been observed for it, so the fix is code-reviewed but not CI-verified. The workflow already supports `workflow_dispatch`; owner-triggered run may be needed if connector-authored pushes do not start Actions.
+- This workflow-only correction does not change the Build222 APK source or its successful run #588 evidence.
