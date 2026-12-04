@@ -44,3 +44,10 @@ A source review caught that a null `estimatedCostMicros` must not be interpreted
 - [Run #711](https://github.com/rjmjr69/Nous/actions/runs/47273738716) / ID 47273738716 includes the unknown-cost default, explicit FREE built-ins and new unpriced-tool registry regression.
 - Build221–229 patch/validator chain passed; Build235 patcher and validator passed.
 - Run is currently in progress through CI environment checks before Android compile/unit tests. Do not use older run #686 as authoritative because it predates the cost-safety refinement.
+
+
+## Owner-session authorization binding
+- Capability resolution now receives the current host-owned owner-session ID from `NousAgentToolRuntime`; the model cannot supply or override it.
+- `AgentTaskPlanValidator` evaluates capability readiness for every tool step, not only tools already marked unavailable. This closes the case where a handler exists but the tool has UNKNOWN or PAID cost.
+- The registry's `resolveToolCapability` calls the host-owned paid-use authorization callback with the actual owner-session ID, never with a model-selected tool name.
+- Regression tests prove an UNKNOWN-cost tool with a registered handler is still blocked without authorization, and a PAID capability becomes ready only when the host callback confirms the current owner session.
