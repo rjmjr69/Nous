@@ -9,10 +9,10 @@ activity = (root / "app/src/main/java/com/aetherai/app/MainActivity.kt").read_te
 tests = (root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaManagerTest.kt").read_text()
 if "versionCode = 239" not in gradle or 'versionName = "1.10.193"' not in gradle:
     raise SystemExit("Build239 version identity missing.")
-for marker in ("free_model_daily_requests", "MAX_REQUESTS_PER_MINUTE = 20", "MAX_AGE_MILLIS", "PREF_KEY_FINGERPRINT", "keyFingerprint != requestedFingerprint", "accountQuotaScope", "recordPlatformRateLimit", "utcDay"):
+for marker in ("free_model_daily_requests", "MAX_REQUESTS_PER_MINUTE = 20", "MAX_AGE_MILLIS", "PREF_KEY_FINGERPRINT", "keyFingerprint != requestedFingerprint", "keyFingerprint != requestedFingerprint", "accountQuotaScope", "recordPlatformRateLimit", "utcDay"):
     if marker not in manager: raise SystemExit(f"Missing quota manager safeguard: {marker}")
 if "is_free_tier" in manager: raise SystemExit("Do not infer quota tier from is_free_tier.")
-for marker in ("OpenRouterFreeQuotaManager.acquire(model)", 'ex.quotaScope == "account"', "openRouterQuotaScope(response.code, body)", 'val streamError = obj.optJSONObject("error")'):
+for marker in ("OpenRouterFreeQuotaManager.acquire(model, apiKey)", 'ex.quotaScope == "account"', "openRouterQuotaScope(response.code, body)", 'val streamError = obj.optJSONObject("error")'):
     if marker not in provider: raise SystemExit(f"Missing provider enforcement: {marker}")
 for marker in ("OpenRouterFreeQuotaManager.restore(prefs)", "OpenRouterFreeQuotaManager.refreshIfStale(openRouterKey)", "Free-model daily quota:"):
     if marker not in activity: raise SystemExit(f"Missing owner-visible quota status: {marker}")
