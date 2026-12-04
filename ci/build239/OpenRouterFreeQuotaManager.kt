@@ -232,7 +232,8 @@ object OpenRouterFreeQuotaManager {
 
     fun accountQuotaScope(httpCode: Int, metadata: JSONObject?): String {
         if (httpCode == 402 || httpCode == 403) return "account"
-        if (httpCode == 429) {
+        val isRateLimit = httpCode == 429 || metadata?.optString("error_type") == "rate_limit_exceeded"
+        if (isRateLimit) {
             val providerCode = metadata?.opt("provider_code")
             return if (providerCode == null || providerCode == JSONObject.NULL) "account" else "model"
         }
