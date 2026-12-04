@@ -142,6 +142,20 @@ for old_route, new_route in route_fixtures:
         router_test_source = router_test_source.replace(old_route, new_route, 1)
     elif new_route not in router_test_source:
         raise SystemExit("Could not safely update OpenRouter test fixture with a verified endpoint allowlist.")
+for old_options, new_options in (
+    (
+        'options = ChatOptions(freeOnlyMode = true, automaticFallback = true, allowPaidApi = false)\n        ).toList()',
+        'options = ChatOptions(freeOnlyMode = true, automaticFallback = true, allowPaidApi = false, openRouterByokDisabledConfirmed = true)\n        ).toList()'
+    ),
+    (
+        'options = ChatOptions(freeOnlyMode = true, automaticFallback = true)\n        )\n        assertEquals("Vision reply from OpenRouter", res.text)',
+        'options = ChatOptions(freeOnlyMode = true, automaticFallback = true, openRouterByokDisabledConfirmed = true)\n        )\n        assertEquals("Vision reply from OpenRouter", res.text)'
+    ),
+):
+    if old_options in router_test_source:
+        router_test_source = router_test_source.replace(old_options, new_options, 1)
+    elif new_options not in router_test_source:
+        raise SystemExit("OpenRouter fallback regression fixture must model explicit owner BYOK confirmation.")
 router_tests.write_text(router_test_source)
 
 # Enforce provider-level endpoint pinning in both request construction and router selection.
