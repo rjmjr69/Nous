@@ -140,3 +140,7 @@ When implementing or debugging a feature that depends on a library, framework, S
 7. Avoid generic queries when source inspection or a targeted test answers the question more directly; use Context7 for version-sensitive API correctness.
 
 Initial applied finding (December 4, 2026): current AndroidX WorkManager documentation states that initial delay and backoff establish earliest eligibility, not exact execution time; actual scheduling depends on constraints, Doze, system scheduling slots and power policy. NOUS durable jobs must therefore treat WorkManager as a wake-up/reconciliation mechanism, not a precise alarm or proof that a job ran. Kotlin coroutine documentation requires cancellation to propagate through structured concurrency; do not swallow CancellationException, and use finally for bounded cleanup.
+
+
+### Firecrawl feedback ledger — December 4
+A separate official AndroidX release-note search returned no web hits and consumed 0 credits. I submitted an honest BAD feedback record describing the missing official release-note/BOM results; the service confirmed 0 credits refunded for that search (no credit had been consumed). No results were fabricated or repeatedly down-rated. The current Firecrawl balance remains 777/1,000.
