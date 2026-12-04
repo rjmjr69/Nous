@@ -36,3 +36,10 @@
 
 ## Research tool balance snapshot — December 4
 Firecrawl 796/1,000 remaining; 250 scrape and 79 search credits used today by endpoint; individual job attribution unavailable. Scite 143/250 used (107 remaining; pay-as-you-go 0). MagicPath 31/50 used (19 remaining). Four Firecrawl feedback submissions were attempted; refunds were not individually confirmed. Use Firecrawl sparingly until the next billing period.
+
+
+## CI run #738 — validator failure
+- Build206 capability integration and Build234 UI patchers both completed successfully.
+- Build234 validator failed because the new `unknownCostDefaultsToOwnerDecisionAndNeverReady` test is in `CapabilityCatalogIntegrationTest.kt`, but the validator incorrectly searched only `CapabilityExplorerPolicyTest.kt`.
+- Corrected validator to inspect the catalog integration suite separately in commit `1ed15b760d61fb2e1a2f8c1fa37ca84a76a6556c`. Fresh CI pending.
+- Android compile/tests, CodeQL, Lint and APK steps were skipped. No Build234 verification is claimed.
