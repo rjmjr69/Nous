@@ -8,9 +8,10 @@ source_dir = Path(__file__).resolve().parent / "build206"
 catalog_test_source = source_dir / "CapabilityCatalogIntegrationTest.kt"
 catalog_test_target = root / "app/src/test/java/com/aetherai/app/agent/CapabilityCatalogIntegrationTest.kt"
 registry_path = root / "app/src/main/java/com/aetherai/app/agent/AgentToolRegistry.kt"
+runtime_path = root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt"
 plan_path = root / "app/src/main/java/com/aetherai/app/agent/AgentTaskPlan.kt"
 
-for path in (catalog_test_source, registry_path, plan_path):
+for path in (catalog_test_source, registry_path, plan_path, runtime_path):
     if not path.is_file():
         raise SystemExit(f"Required capability integration input is missing: {path}")
 
@@ -24,7 +25,7 @@ registry_text = registry_path.read_text()
 old_spec = """    val capabilityTags: Set<String> = emptySet()
 ) {"""
 new_spec = """    val capabilityTags: Set<String> = emptySet(),
-    val cost: CapabilityCost = CapabilityCost.FREE,
+    val cost: CapabilityCost = CapabilityCost.UNKNOWN,
     val requiredConnections: Set<String> = emptySet(),
     val requiredPermissions: Set<String> = emptySet()
 ) {"""
@@ -37,6 +38,7 @@ catalog_methods = """    @Synchronized
     fun capabilityCatalog(): List<CapabilityDescriptor> = registrations.values.map { registration ->
         val spec = registration.spec
         val state = when {
+            spec.cost == CapabilityCost.PAID || spec.cost == CapabilityCost.UNKNOWN -> CapabilityState.NEEDS_OWNER_DECISION
             spec.availability == AgentToolAvailability.AVAILABLE && registration.handler != null -> CapabilityState.READY
             spec.availability == AgentToolAvailability.AVAILABLE -> CapabilityState.NEEDS_IMPLEMENTATION
             spec.availability == AgentToolAvailability.NEEDS_CONNECTION -> CapabilityState.NEEDS_CONNECTION
@@ -82,6 +84,15 @@ if "fun capabilityCatalog():" not in registry_text:
         raise SystemExit("Could not safely locate AgentToolRegistry capability catalog insertion point.")
     registry_text = registry_text.replace(insertion, catalog_methods + insertion, 1)
 registry_path.write_text(registry_text)
+
+runtime_text = runtime_path.read_text()
+known_free_tool = 'capabilityTags = setOf("web", "research", "read_only")'
+known_free_tool_classified = 'capabilityTags = setOf("web", "research", "read_only"),\n                    cost = CapabilityCost.FREE_TIER_LIMITED,\n                    requiredPermissions = setOf("android.permission.INTERNET")'
+if runtime_text.count(known_free_tool) == 2:
+    runtime_text = runtime_text.replace(known_free_tool, known_free_tool_classified)
+elif runtime_text.count(known_free_tool_classified) != 2:
+    raise SystemExit("Expected exactly two public web tools to classify as free-tier-limited.")
+runtime_path.write_text(runtime_text)
 
 plan_text = plan_path.read_text()
 old_unavailable = """                if (!registry.isExecutable(step.toolName)) errors += "Tool '${step.toolName}' is not currently available with a trusted handler." """
