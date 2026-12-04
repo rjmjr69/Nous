@@ -1,3 +1,9 @@
+## Build226 latest verification — December 4
+
+Run #666 compiles and packages the Android APK after duplicate catalog normalization, but two legacy router tests fail because their mock OpenRouter routes omit the explicit provider allowlist required by Free Only policy. Test fixtures and validator now include a `free-test` allowlist; production routing remains fail-closed. A fresh full CI run is not yet visible. Build226 is not verified.
+
+---
+
 ## 2026-12-03 — Build215/216 implementation and security expansion
 
 **Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
