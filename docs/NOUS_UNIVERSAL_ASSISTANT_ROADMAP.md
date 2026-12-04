@@ -1,3 +1,10 @@
+
+## Build234 capability explorer follow-on — December 4
+
+The Build234 branch now integrates the Build206 capability registry/catalog after Build229 trusted-intent patches. The corrected registry integration, owner-only Capability Explorer UI and validator passed in run #741; Android build/unit tests are running (`47275160963`). UNKNOWN/PAID cost classifications fail closed to owner decision; the two public web research tools are explicitly FREE_TIER_LIMITED. No full CI pass or APK is claimed yet.
+
+---
+
 ## December 4, 2026 — Capability Explorer follow-on
 
 Build206's integrated capability catalog is being carried into Build234 (`feature/build234-capability-explorer`) with Build229 trusted intent. The Explorer is owner-only, read-only and nested in Explore; it displays registered capability state/risk/cost/prerequisites and creates a research draft only. It does not install modules, grant permissions, enable paid use or execute tools. CI #670 is pending. Next: device test, then separately build Add-on Studio's proposal admission, isolated testing and owner-controlled install boundary.
