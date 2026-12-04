@@ -108,3 +108,16 @@ Official OpenRouter documentation confirms that provider ordering can try a user
 - Debug only; not release-signed or physically device-tested.
 
 **Important remaining security limitation:** the BYOK confirmation is bound to the NOUS API-key fingerprint, but it does not expire and cannot remotely inspect the OpenRouter workspace's current BYOK configuration. It is an owner attestation, not proof. The current official BYOK docs show `allowed_api_key_hashes` can exclude the NOUS key server-side. Keep strict Free Only release gated until the confirmation staleness problem is addressed and the owner has restricted all BYOK credentials appropriately.
+
+
+## Run #808 — 15-minute BYOK attestation expiry verified
+
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47430732402
+- Tested implementation commit: `91f38bb9fdd36eb2cfbbb71324b0fa951b6c15f9`.
+- Full Android build and unit tests passed: **64 suites / 306 tests / zero failures / zero errors / zero skipped**.
+- CodeQL passed; advisory Android Lint completed; debug APK/source/diagnostics uploaded.
+- APK: 46,127,090 bytes; SHA-256 `2690d4f5161db95695753cd0ac1d43bb35ae75a26bbe1c4d943207fd081dafad`.
+- Artifacts: APK `15892328971`; source `15892519058`; diagnostics `15893388590`.
+- New tests verify the 15-minute confirmation expiry, clock rollback invalidation, exact API-key fingerprint binding and revocation.
+
+The remaining limitation is unchanged: the local confirmation is an owner attestation and cannot remotely inspect every workspace BYOK credential. Server-side `allowed_api_key_hashes` restrictions remain the recommended control; a future Management API integration would require a separate privileged credential and is not included.
