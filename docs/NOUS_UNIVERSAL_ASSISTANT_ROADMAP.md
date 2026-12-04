@@ -383,3 +383,12 @@ The owner wants context-aware shortcuts that appear naturally, reversible local 
 The status marker should reflect NOUS operational state (idle/listening/thinking/working/waiting/uncertain/blocked/complete), not claim subjective feelings. Mood styling should use explicit owner choice first. No passive biometric/camera/microphone inference by default. Respect TalkBack, system text scaling, contrast and reduced motion.
 
 Research basis/limitations are in the GUI research memo: ACM IUI 2026 ReLay study (n=10), IEEE mobile context ontology, Sensors adaptive UI framework, MindMirror arXiv preprint, emotional-data privacy preprint and official Android Compose accessibility guidance. Small studies/preprints inform hypotheses, not universal guarantees.
+
+
+## Current GUI design study — December 4, 2026
+
+The Figma study now has five editable screens, including Adaptive Chat contextual shortcuts and Presence & Appearance owner theme controls. The presence pulse represents NOUS activity, not heart rate; mood is owner-selected, not inferred. See the adaptive GUI research report and the dedicated design-only branch `feature/build230-adaptive-expressive-interface-design`. No production UI code has been committed.
+
+## Parallel fork map
+
+Build230 work is intentionally split into separate branches: permission necessity (based on Build229), encrypted workspace export/import (based on Build228), and adaptive expressive interface design (design-only). These are not interchangeable APKs and must not be merged without version/baseline reconciliation. The separate Build231 workspace portability follow-up remains in the branch inventory. See Master Handoff for exact branch names and run statuses.
