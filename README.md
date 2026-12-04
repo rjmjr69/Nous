@@ -118,3 +118,7 @@ The Android source currently lives inside the versioned ZIP rather than as a dir
 ---
 
 **NOUS — Making AI Easy.**
+
+## Build206 — Capability Catalog Integration
+
+Build206 1.10.160 / code 206 is CI-verified on feature/build206-capability-manager. The trusted AgentToolRegistry now produces a capability catalog, and AgentTaskPlanValidator uses the capability resolver to report missing connections, permissions, implementation and owner authorization. CI run #643 passed 167 tests with zero failures/skips, CodeQL and Android Lint. APK SHA-256: `e8b9562f38d4cbe0efbcfc022f84af403686658e6f630bddcdaec08bbf30086c`. Artifacts are archived in Dropbox. See [Build206 status](docs/NOUS_BUILD206_STATUS.md), [changelog](BUILD206_CHANGELOG.md), [test report](BUILD206_TEST_REPORT.md) and [persistent research standard](docs/NOUS_RESEARCH_STANDARDS.md).
