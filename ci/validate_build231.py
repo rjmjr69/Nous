@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Validate Build231 capability catalog, resolver, task-plan diagnostics and Build229 intent continuity."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1]).resolve()
+main = root / "app/src/main/java/com/aetherai/app/agent"
+tests = root / "app/src/test/java/com/aetherai/app/agent"
+required = {
+    "capability": main / "CapabilityManager.kt",
+    "registry": main / "AgentToolRegistry.kt",
+    "plan": main / "AgentTaskPlan.kt",
+    "intent": main / "AgentTrustedIntent.kt",
+    "intent_tests": tests / "AgentTrustedIntentTest.kt",
+    "capability_tests": tests / "CapabilityGapAnalyzerTest.kt",
+    "catalog_tests": tests / "CapabilityCatalogIntegrationTest.kt",
+    "gradle": root / "app/build.gradle.kts",
+}
+for label, path in required.items():
+    if not path.is_file():
+        raise SystemExit(f"Missing Build231 {label}: {path}")
+
+cap = required["capability"].read_text()
+for marker in ("class CapabilityGapAnalyzer", "enum class CapabilityState",
+               "enum class CapabilityCost", "enum class CapabilityResolutionKind",
+               "paidUseAuthorized: Boolean = false", "BLOCKED_BY_POLICY_OR_LAW"):
+    if marker not in cap:
+        raise SystemExit(f"Missing capability safety invariant: {marker}")
+
+registry = required["registry"].read_text()
+for marker in ("fun capabilityCatalog():", "fun resolveCapability(", "fun resolveToolCapability(",
+               "requiredConnections", "requiredPermissions", "CapabilityState.NEEDS_IMPLEMENTATION",
+               "CapabilityState.BLOCKED_BY_POLICY_OR_LAW"):
+    if marker not in registry:
+        raise SystemExit(f"Missing registry capability integration: {marker}")
+
+plan = required["plan"].read_text()
+if "registry.resolveToolCapability(spec)" not in plan or "resolution.explanation" not in plan:
+    raise SystemExit("Task-plan validator does not surface the deterministic capability gap.")
+
+cap_tests = required["capability_tests"].read_text()
+for marker in ("paidCapabilityIsNotReadyWithoutAuthorization", "blockedCapabilityIsNeverSelected",
+               "missingCapabilityProducesImplementationGap"):
+    if marker not in cap_tests:
+        raise SystemExit(f"Missing capability-gap regression: {marker}")
+
+catalog_tests = required["catalog_tests"].read_text()
+for marker in ("catalogReflectsToolAvailabilityRiskCostAndPrerequisites",
+               "planValidatorExplainsMissingConnectionThroughCapabilityResolver",
+               "paidCapabilityIsNotReportedReadyWithoutExplicitAuthorization",
+               "handlerlessAvailableToolIsClassifiedAsNeedsImplementation"):
+    if marker not in catalog_tests:
+        raise SystemExit(f"Missing registry integration test: {marker}")
+
+intent = required["intent"].read_text()
+if "class AgentTrustedTaskIntent" not in intent:
+    raise SystemExit("Build229 trusted-intent protection was not preserved.")
+intent_tests = required["intent_tests"].read_text()
+if "trustedIntentMatchesOriginalAndRejectsGoalDrift" not in intent_tests:
+    raise SystemExit("Build229 intent regression tests were not preserved.")
+
+version = required["gradle"].read_text()
+if "versionCode = 231" not in version or 'versionName = "1.10.185"' not in version:
+    raise SystemExit("Build231 version mismatch.")
+print("Build231 capability catalog, resolver, task-plan integration and Build229 trusted-intent continuity validated.")
