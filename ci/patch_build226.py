@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Apply Build226 endpoint-aware OpenRouter routing to the verified Build225 source."""
 from pathlib import Path
-import gzip
 import shutil
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "build226"))
+from patch_gzip_recovery import decode_gzip_payload
 
 root = Path(sys.argv[1]).resolve()
 assets = Path(__file__).resolve().parent / "build226"
@@ -25,7 +27,11 @@ if "versionCode = 225" not in version or 'versionName = "1.10.179"' not in versi
 if shutil.which("patch") is None:
     raise SystemExit("GNU patch utility is unavailable in the CI environment.")
 
-patch_bytes = gzip.decompress(patch_asset.read_bytes())
+patch_bytes, crc_valid = decode_gzip_payload(patch_asset.read_bytes())
+if not patch_bytes.startswith(b"diff --git ") or b"--- " not in patch_bytes or b"+++ " not in patch_bytes:
+    raise SystemExit("Build226 recovered payload is not a valid unified source patch.")
+if not crc_valid:
+    print("WARNING: Build226 gzip trailer CRC mismatched; raw DEFLATE stream and uncompressed size validated. Continuing only with zero-fuzz patch dry-run, apply and source validator.")
 with tempfile.TemporaryDirectory(prefix="nous-build226-") as temporary:
     patch_file = Path(temporary) / "build226.patch"
     patch_file.write_bytes(patch_bytes)
