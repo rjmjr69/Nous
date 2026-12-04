@@ -40,8 +40,13 @@ for marker in ("fun capabilityCatalog():", "fun resolveCapability(", "fun resolv
         raise SystemExit(f"Missing registry capability integration: {marker}")
 
 plan = required["plan"].read_text()
-if "registry.resolveToolCapability(spec)" not in plan or "resolution.explanation" not in plan:
-    raise SystemExit("Task-plan validator does not surface the deterministic capability gap.")
+if "registry.resolveToolCapability(spec, ownerSessionIdProvider())" not in plan or "resolution.explanation" not in plan:
+    raise SystemExit("Task-plan validator does not surface the deterministic capability gap with owner-session context.")
+if "ownerSessionIdProvider: () -> String" not in plan:
+    raise SystemExit("Task-plan validator does not receive the current owner session.")
+runtime = (root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt").read_text()
+if "ownerSessionIdProvider = ownerSessionId" not in runtime:
+    raise SystemExit("Runtime does not bind capability validation to the host owner-session provider.")
 
 cap_tests = required["capability_tests"].read_text()
 for marker in ("paidCapabilityIsExcludedUnlessExplicitlyAuthorized", "blockedRouteIsNeverSelectedAsAlternative",
@@ -53,7 +58,9 @@ catalog_tests = required["catalog_tests"].read_text()
 for marker in ("catalogReflectsToolAvailabilityRiskCostAndPrerequisites",
                "planValidatorExplainsMissingConnectionThroughCapabilityResolver",
                "paidCapabilityIsNotReportedReadyWithoutExplicitAuthorization",
-               "handlerlessAvailableToolIsClassifiedAsNeedsImplementation", "unpricedToolDefaultsToUnknownAndRequiresOwnerAuthorization"):
+               "handlerlessAvailableToolIsClassifiedAsNeedsImplementation", "unpricedToolDefaultsToUnknownAndRequiresOwnerAuthorization",
+               "planValidatorBlocksUnknownCostToolEvenWhenHandlerExists",
+               "planValidatorAllowsPaidCapabilityOnlyWithHostAuthorizedOwnerSession"):
     if marker not in catalog_tests:
         raise SystemExit(f"Missing registry integration test: {marker}")
 
