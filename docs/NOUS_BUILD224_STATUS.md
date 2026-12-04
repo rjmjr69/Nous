@@ -25,8 +25,11 @@ The job store is metadata, not an authorization store. A job record does not gra
 - Patch applied to a fresh Build223 source tree: passed.
 - Validator checks: passed locally.
 - Second patch application: idempotent; no source overwritten.
-- GitHub Actions run #595 / ID `47251795402`: in progress at this handoff snapshot.
-- Kotlin compilation, unit tests, CodeQL, Android Lint and APK artifact remain unverified until run #595 completes.
+- GitHub Actions run #595 / ID `47251795402`: **FAILED** at `:app:compileDebugKotlin`. The exact error was an internal timestamp property mismatch: `AgentJobRecord.updatedAt` was referenced as `updated` in the store's sort, transition, recovery and JSON paths. No APK was produced.
+- Run #596 / ID `47254618418`: cancelled by the next branch update before the full build could be verified.
+- Corrected source and validator were committed. Run #597 / ID `47254632197`, tested source head `9d8fa21882b1c108d31f38c358adc556c46a6c14`, is the current retry. At the last poll it was still in progress at Gradle setup; no compile/test result is yet available.
+- The current feature branch has additional documentation-only commits after the tested source head: `20e9fcd134ad92dda146e886403ced800306de2` (handoff charter) and `b64c9f7b066fad129b4189f463ea4ef20793320a` (add-on security model). These do not change the tested Kotlin source.
+- Kotlin compilation, unit tests, CodeQL, Android Lint and APK artifact remain unverified until run #597 or a later run completes successfully.
 
 ## Next steps
 
@@ -46,3 +49,8 @@ See [NOUS_BUILD224_AGENT_JOB_DESIGN.md](NOUS_BUILD224_AGENT_JOB_DESIGN.md) for t
 
 The run is testing source/CI commit `ed2ebda2b53f5c64edc81866380a5686c57842e1`. The Build224 source-application step (#63) and Build224 validator step (#64) both completed successfully. CodeQL initialization also completed successfully. At the latest poll, the overall job was still in progress and the APK build/unit-test, CodeQL analysis and Android Lint steps had not yet completed. Documentation-only commits made after the run's head do not change the tested source snapshot.
 
+
+
+## Add-on security gate
+
+The new [NOUS_ADDON_SECURITY_MODEL.md](NOUS_ADDON_SECURITY_MODEL.md) and [NOUS_DEVELOPMENT_HANDOFF.md](NOUS_DEVELOPMENT_HANDOFF.md) are now part of this branch. They make the host-owned authorization boundary a release requirement: AI-generated add-ons and jobs are untrusted proposals, cannot represent the owner, cannot mint approvals, and cannot change host policy. See the model's malicious self-approval, nested delegation, approval replay and prompt-injection test cases.
