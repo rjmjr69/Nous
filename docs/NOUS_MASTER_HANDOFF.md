@@ -462,3 +462,14 @@ Security architecture references on the canonical main branch: docs/NOUS_ADDON_S
 - Build206 deterministic capability model is being integrated into Build229 trusted task planning. The registry derives capability state from actual availability/handler registration; unavailable plans get specific gap explanations. Paid-use callback is host-owned/default-deny.
 - Design/status: [Build235 design](NOUS_BUILD235_CAPABILITY_AWARE_TASK_PLANNING_DESIGN.md), [status](NOUS_BUILD235_STATUS.md).
 - Separate Build234 Capability Explorer branch is owned by another workstream; Build235 is the task-planning logic. Keep the unique version codes and do not merge until both pass.
+
+
+### Live CI findings — 2026-12-04, 05:21 UTC
+- Build235 run #686 / ID 47273096163 is in progress; Build235 patch and static validator had passed in earlier attempt #672 before CI cache/mirror mitigation was added.
+- Build231 workspace portability run #667 compiled the APK but the test suite failed 13/290 tests because Robolectric's `MavenArtifactFetcher` received HTTP 429 downloading `android-all-instrumented` from Maven Central. This is an external dependency-fetch failure, not evidence that the portable-workspace tests failed. The other branch owner should retry after mirror/cache mitigation.
+- Build226 run #666 compiled but 2/281 tests failed: `RouterAndExportTest.failsOverImagePromptsToVisionCapableOpenAiCompatibleProvider` (reported as two failures across retry attempts). This is a real test failure requiring that branch's owner to inspect the provider exception and fix the test/route behavior before verification.
+- Build230 Permission Necessity run #660 remains a successful CI result: 285 tests passed, zero failures/errors/skips.
+- Build230 experimental workspace-export branch run #664 passed CI, but that branch is explicitly superseded by the more complete Build231 portability implementation and is not an integration candidate.
+
+### Firecrawl research usage
+Current balance checked: 796 credits remaining of 1,000 plan credits for the current period (Dec 4, 2026–Jan 4, 2027). Historical daily endpoint totals show 250 scrape credits and 79 search credits used so far today. One real partial search-quality feedback was submitted because official Android Keystore documentation was missing from the results. The aggregate usage endpoint cannot attribute a specific refund to that feedback, so no individual refund claim is made.
