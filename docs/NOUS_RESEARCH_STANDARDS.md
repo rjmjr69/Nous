@@ -1,3 +1,27 @@
+
+
+## 12. Required use of Scite and Firecrawl for NOUS research
+
+When these connected research tools are available, use them regularly and materially—not as decorative citations.
+
+### Scite workflow
+- Discover relevant peer-reviewed literature, standards-linked research and preprints using targeted terms and DOI/title lookups.
+- Read actual full text in paginated sections when available. Check the returned `source`: `fulltext` means body text was read; `abstract` means full text was not served. Never claim to have read a full paper when only the abstract or excerpts were returned.
+- Use citation graphs to find foundational and follow-on work; inspect supporting and contrasting citation statements where claims matter.
+- Verify references and check editorial notices/retractions before relying on important papers.
+- Treat citation counts and classifier stances as discovery signals, not quality rankings or proof of consensus.
+- Keep preprints, conference papers, peer-reviewed journal papers and unpublished material distinctly labeled.
+
+### Firecrawl workflow
+- Retrieve original official documentation, repository pages, source files, research papers, standards and issue discussions. Prefer primary sources over summaries.
+- Use focused search requests, then scrape/open only the most relevant original pages. Inspect actual content and links; do not cite a search-result snippet as if it were a source reading.
+- Capture page title, canonical URL, date/version where available, source type and the specific sections that support the implementation decision.
+- Compare vendor guidance with independent research, source code, issue trackers and practitioner reports. Look for limitations, bugs and contrary evidence.
+- Provide honest feedback on genuinely useful or poor search results. Never fabricate a bad result, mark good sources as bad or repeatedly submit feedback for the same search to chase credits. Record real credit/refund results only when returned by the tool.
+
+### Research evidence log
+For each high-impact design or engineering decision, maintain a concise source table in the relevant report with title, author/organization, year/version, DOI or URL, access level (full text / abstract / snippet / page), evidence type, finding, limitation and design/code consequence. Preserve uncertainty and contrary findings. The Build230 adaptive GUI design report is an example: it records Scite full-text reads separately from Firecrawl retrievals of official Android/Material documentation.
+
 # NOUS Research and Evidence Standard
 
 **Status:** Persistent project-wide engineering requirement  
