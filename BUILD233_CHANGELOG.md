@@ -22,3 +22,7 @@ The v4 test suite includes tampered-header rejection, KDF-bound checks, short-ex
 - Legacy workspace ciphertext is skipped when the owner deselects Research Workspace or when a portable snapshot is present.
 - Validator now checks the selection, replace-consent parameters and regression test.
 - CI run #718 was cancelled during rapid branch updates; fresh full CI verification remains pending.
+
+
+## CI run #740
+The test-path correction succeeded: Build228 and Build233 patchers/validators passed. Android build/unit tests are running; full CI result pending.
