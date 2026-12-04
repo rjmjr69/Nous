@@ -14,3 +14,12 @@
 - Added negative tests for intent drift, owner/session binding and observation trust.
 
 **CI:** Run #653 pending; previous #639 compile failure was corrected in the patcher. Not yet verified.
+
+
+## Verification update — December 4, 2026
+
+- GitHub Actions run #653 passed all source validation, Kotlin/Android build, unit-test, CodeQL and Android Lint gates; APK, source and diagnostics artifacts uploaded.
+- APK SHA-256: `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171` (approximately 44 MiB).
+- Not device-tested, release-signed or released.
+- Next: Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/UI-observation adversarial tests.
+- Adaptive GUI research and mockups are design-only; see `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md`.
