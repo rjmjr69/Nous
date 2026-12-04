@@ -106,3 +106,9 @@ This issue documents a failure scenario in which Android Auto Backup can restore
 ## 6. Next verification work
 
 Inspect the exact Build228 store API and backup restore transaction, then implement the new field and destination-device re-encryption. Add cross-install tests, corruption/oversize/KDF-bound tests, partial-failure tests and read-back verification. Full CI and real-device testing are mandatory before release.
+
+
+## Research tool accounting — December 4 refresh
+- Firecrawl: 796/1,000 credits remaining. Historical endpoint split today: 250 scrape + 79 search credits used; per-job attribution is unavailable. Four honest feedback submissions were attempted, but individual refund events were not confirmed. Avoid additional heavy Firecrawl scraping until necessary.
+- Scite: 143/250 used; 107 remaining; pay-as-you-go 0.
+- MagicPath: 31/50 used; 19 remaining.
