@@ -331,3 +331,6 @@ Build228 is CI-verified (run #623). APK SHA-256 d837f77e652f09815be980cbe911d790
 ## Build229 continuation branch
 
 The next security feature has its own branch, feature/build229-intent-observation-boundary, based on the CI-verified Build227 source. Target NOUS 1.10.183 / code 229. Design-only at this stage; no runtime source changes or APK are claimed. Scope: host-owned immutable task intent, provenance for untrusted UI/app observations, exact action binding and a production no-shell guard. See that branch's design and test plan.
+
+
+Security architecture references on the canonical main branch: docs/NOUS_ADDON_SECURITY_MODEL.md, docs/NOUS_AGENT_EXECUTION_DESIGN.md and docs/NOUS_SECURITY_REVIEW_CHECKLIST.md. These include the December 4 requirements for untrusted observations, immutable task intent, permission necessity, no model-facing shell and trajectory verification.
