@@ -30,7 +30,7 @@ See `docs/NOUS_BUILD233_PORTABLE_BACKUP_RESEARCH.md` and `docs/NOUS_BUILD233_POR
 - Regression tests for portable schema, cross-device re-encryption, corruption, replacement consent, KDF bounds, tampered headers and legacy compatibility.
 
 ## Verification / next
-- Latest known run #718 was cancelled during rapid branch updates; no successful Build233 CI run is currently confirmed.
+- Latest run #737 / ID 47274848859 failed in the Build233 patcher before validation: it looked for `SystemBackupCredentialRoundTripTest.kt` under the agent test package, while the file is in the app package. Corrected the patcher path in commit `9c4bb9f206ed1d1860803514e680900afe6df6d5`; fresh CI is pending. No compile/test/CodeQL/Lint/APK verification is claimed.
 - Trigger a fresh CI run and resolve any patcher, compile, unit-test, CodeQL or Android Lint failures.
 - Then perform real-device export/import between two devices, including existing-workspace replacement, corrupt destination, interrupted commit and legacy v2/v3 restore.
 - No APK is verified or release-signed yet.d, wrong-passphrase, atomicity and read-back tests.
