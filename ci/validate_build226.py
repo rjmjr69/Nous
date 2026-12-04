@@ -11,10 +11,10 @@ paths = {
     "provider": root / "app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt",
     "types": root / "app/src/main/java/com/aetherai/app/data/AiProvider.kt",
     "activity": root / "app/src/main/java/com/aetherai/app/MainActivity.kt",
-    "policy_tests": root / "app/src/test/java/com/aetherai/app/OpenRouterProviderRoutingPolicyTest.kt",
-    "endpoint_tests": root / "app/src/test/java/com/aetherai/app/OpenRouterEndpointCatalogTest.kt",
+    "policy_tests": root / "app/src/test/java/com/aetherai/app/data/OpenRouterProviderRoutingPolicyTest.kt",
+    "endpoint_tests": root / "app/src/test/java/com/aetherai/app/data/OpenRouterEndpointCatalogTest.kt",
     "router_tests": root / "app/src/test/java/com/aetherai/app/data/QuotaAwareRouterOpenRouterPolicyTest.kt",
-    "model_tests": root / "app/src/test/java/com/aetherai/app/OpenRouterModelCatalogTest.kt",
+    "model_tests": root / "app/src/test/java/com/aetherai/app/data/OpenRouterModelCatalogRoutingTest.kt",
     "gradle": root / "app/build.gradle.kts",
 }
 for label, path in paths.items():
@@ -22,26 +22,21 @@ for label, path in paths.items():
         raise SystemExit(f"Missing Build226 {label}: {path}")
 
 policy = paths["policy"].read_text()
-for marker in ('setOf("prompt", "completion", "request", "image")', '"allow_fallbacks", false',
-               '"require_parameters", requireParameters', '"max_price"', '"prompt", 0.0',
-               '"completion", 0.0', '"request", 0.0', '"image", 0.0'):
+for marker in ('fun isFreeOnlyEnforced(options: ChatOptions)', '"only", JSONArray(tags)', '"allow_fallbacks", false', '"max_price"', '"prompt", 0.0', '"completion", 0.0', '"request", 0.0', '"image", 0.0'):
     if marker not in policy:
-        raise SystemExit(f"Missing Free Only invariant: {marker}")
-if "): List<String> = emptyList()" in policy or "fun freeOnlyProviderConfig(allowedTags: List<String>): JSONObject? = null" in policy:
-    raise SystemExit("Build226 policy stub remains.")
+        raise SystemExit(f"Missing endpoint routing policy invariant: {marker}")
 
 endpoints = paths["endpoints"].read_text()
-for marker in ("/endpoints", "provider_name", "supported_parameters", "MAX_AGE_MILLIS", "freeProviderTagsFor"):
+for marker in ("BASE_URL", "MAX_AGE_MILLIS", "fun parse(", "fun freeProviderTagsFor", "fun isVerifiedFree", "supported_parameters"):
     if marker not in endpoints:
         raise SystemExit(f"Missing endpoint catalog feature: {marker}")
 catalog = paths["catalog"].read_text()
-for marker in ("/api/v1/models/user", "output_modalities=all", "context_length", "supported_parameters"):
+for marker in ("USER_CATALOG_URL", "output_modalities=all", "fun catalogUrlFor", "fun allModels"):
     if marker not in catalog:
-        raise SystemExit(f"Missing key-scoped model catalog metadata: {marker}")
+        raise SystemExit(f"Missing authenticated model catalog behavior: {marker}")
 
 provider = paths["provider"].read_text()
-for marker in ("options.freeOnlyMode || !options.allowPaidApi", "route.openRouterAllowedProviders.isNotEmpty()",
-               "route.openRouterToolProviders", 'payload.put("provider", providerConfig)', "Paid fallback remains blocked"):
+for marker in ("OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options)", "route.openRouterAllowedProviders.isNotEmpty()", 'payload.put("provider", providerConfig)', "openRouterToolProviders = route.openRouterToolProviders"):
     if marker not in provider:
         raise SystemExit(f"Missing request/router enforcement: {marker}")
 types = paths["types"].read_text()
@@ -49,17 +44,15 @@ if "openRouterAllowedProviders: List<String> = emptyList()" not in types or "ope
     raise SystemExit("Route/options do not carry both endpoint allowlists.")
 
 activity = paths["activity"].read_text()
-for marker in ("OpenRouterEndpointCatalog.restore(prefs)", "OpenRouterEndpointCatalog.refresh(modelId, openRouterKey)",
-               "verified free endpoints", "enforceOpenRouterFreeOnly = freeOnlyMode || guestMode || !allowPaidApi"):
+for marker in ("OpenRouterEndpointCatalog.restore(prefs)", "OpenRouterEndpointCatalog.refresh(modelId, openRouterKey)", "openRouterAllowedProviders = if (primarySpec.id == \"openrouter\")"):
     if marker not in activity:
         raise SystemExit(f"Missing MainActivity integration: {marker}")
 
 tests = {
-    "policy_tests": ("onlyCompleteZeroPricedEndpointsAreEligible", "nonToolRequestsDoNotRequireParameterConstraint"),
-    "endpoint_tests": ("onlyFreshEndpointMetadataCanAuthorizeFreeProviderTags",),
-    "router_tests": ("freeOnlyRejectsModelLevelFreeRouteWithoutVerifiedEndpointAllowlist",
-                     "paidToggleOffStillRequiresVerifiedEndpointAllowlistWhenFreeOnlySwitchIsOff"),
-    "model_tests": ("authenticatedCatalogUsesKeyScopedUserEndpoint",),
+    "policy_tests": ("requestPinsOnlyVerifiedProvidersAndDisablesFallbacks", "paidAuthorizationAndFreeOnlyPreferenceRemainSeparate"),
+    "endpoint_tests": ("onlyCompleteZeroPricedEndpointsAreEligible", "toolAllowlistIsStrictSubsetOfVerifiedFreeEndpoints", "staleEndpointMetadataCannotAuthorizeFreeRoute"),
+    "router_tests": ("freeOnlyRejectsModelLevelFreeRouteWithoutVerifiedEndpointAllowlist", "paidAuthorizationOffStillRequiresEndpointAllowlistWhenFreeOnlySwitchIsOff"),
+    "model_tests": ("authenticatedCatalogUsesKeyScopedUserEndpoint", "publicCatalogIsUsedWithoutAnApiKey"),
 }
 for label, markers in tests.items():
     content = paths[label].read_text()
