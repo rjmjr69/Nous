@@ -31,6 +31,8 @@ runtime = (root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime
 registry = required["registry"].read_text()
 if "estimatedCostMicros == null -> CapabilityCost.UNKNOWN" not in (root / "app/src/main/java/com/aetherai/app/agent/AgentToolRegistry.kt").read_text():
     raise SystemExit("Unpriced capabilities must default to UNKNOWN, never FREE.")
+if "spec.cost in setOf(CapabilityCost.PAID, CapabilityCost.UNKNOWN)" not in registry:
+    raise SystemExit("Registry execution must block PAID and UNKNOWN tools before handler invocation unless host authorization is valid.")
 if runtime.count("cost = CapabilityCost.FREE") < 2:
     raise SystemExit("Both built-in NOUS research tools must explicitly declare FREE cost.")
 for marker in ("fun capabilityCatalog():", "fun resolveCapability(", "fun resolveToolCapability(",
