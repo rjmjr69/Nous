@@ -90,3 +90,38 @@ Build229 (1.10.183 / code 229) adds a host-created task-intent lock tied to the 
 Build229 (NOUS 1.10.183 / code 229) passed full GitHub Actions verification in run #653, including source validators, Kotlin/Android compilation, unit tests, CodeQL, Android Lint and artifact upload. APK SHA-256: `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`. CI verification is not physical-device acceptance or a release. Build226 endpoint-aware OpenRouter routing is being repaired and rerun on its own branch; run #656 is in progress.
 
 The owner has requested a sleek minimalist adaptive GUI. The current Figma concept study is [here](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production), with research in [docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md](docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md). This is a design-only exploration; no production GUI implementation is included.
+
+
+## GUI exploration extension — December 4, 2026
+
+The shared Figma study now contains five editable screens: Chat Home, Task Center, Research Workspace, Adaptive Chat with contextual shortcut emergence, and Presence & Appearance with owner-selected Calm/Focused/Warm themes and a NOUS activity-state indicator. The two new frames were screenshot-checked after correcting text wrapping, shortcut chip sizing and status pill sizing.
+
+Research and design-only: [Figma concept file](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production); [adaptive GUI research report](docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md). Existing dedicated GUI branch: `feature/build230-adaptive-expressive-interface-design`. No production GUI code was committed for this exploration.
+
+
+## Parallel branch coordination — December 4, 2026
+
+This project now has several intentionally isolated forks. **Do not assume Build230 means one combined release candidate.** Different Build230 branches target the same version number but start from different baselines and contain different features; they must remain separate until a deliberate integration plan assigns unique version codes and rebases them.
+
+| Branch | Purpose | Current evidence |
+|---|---|---|
+| `feature/build226-openrouter-endpoint-routing` | OpenRouter endpoint-aware routing | Run #665 queued after repairing duplicate catalog declaration guard; earlier #661 failed at a malformed regex guard. |
+| `feature/build228-encrypted-research-workspace` | Device-bound encrypted research workspace | Run #623 passed CI. |
+| `feature/build229-intent-observation-boundary` | Trusted user intent and observation provenance | Run #653 passed CI; APK SHA-256 recorded in Build229 report. |
+| `feature/build230-permission-necessity` | Exact-scope capability requirements | Run #660 patch, APK compile and unit-test tasks passed at last check; remaining CI gates pending. |
+| `feature/build230-workspace-export-import` | Portable encrypted workspace backup/restore | Existing separate branch, run #664 in progress. It is based on Build228, not Build229. |
+| `feature/build230-adaptive-expressive-interface-design` | Adaptive GUI design research only | Existing design-only branch; no APK build intended. |
+| `feature/build231-encrypted-workspace-backup-portability` | Follow-on workspace portability exploration | Existing branch; inspect before adding work. |
+| `feature/build206-capability-manager` | Capability catalog and gap analysis | Run #643 passed CI; task-intake/route integration still needed. |
+
+The Build230 permission branch created here must not be confused with the independent Build230 portable-workspace branch or Build230 adaptive GUI branch. Do not copy one branch's APK, source patch or docs into another without checking baseline compatibility.
+
+### GUI study extension
+The editable Figma file now has five screens: Chat Home, Task Center, Research Workspace, Adaptive Chat with contextual shortcut emergence, and Presence & Appearance with owner-selected themes and truthful NOUS activity state. The last two screens were visually checked after correcting clipping and shortcut sizing. The UI study remains design-only. See the Figma link and research report in the roadmap.
+
+### Owner expectations
+- Continue more than one existing feature branch at a time.
+- Keep branches isolated and avoid two writers on the same branch.
+- Update each branch's changelog, test report, status, README/Start Here, master handoff and roadmap after meaningful changes.
+- Use Firecrawl and Scite routinely for deep research, but distinguish search metadata/abstract excerpts from full-paper review.
+- Do not stop after writing plans: implement, run validators, launch CI, inspect failure logs and fix defects.
