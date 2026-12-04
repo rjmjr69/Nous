@@ -29,6 +29,7 @@ def copy(name, target):
 
 copy("OpenRouterFreeQuotaManager.kt", manager_target)
 copy("OpenRouterFreeQuotaManagerTest.kt", root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaManagerTest.kt")
+copy("OpenRouterAccountQuotaFallbackTest.kt", root / "app/src/test/java/com/aetherai/app/data/OpenRouterAccountQuotaFallbackTest.kt")
 
 a = activity.read_text()
 def replace_once(source, old, new, label):

@@ -7,6 +7,7 @@ manager = (root / "app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaMa
 provider = (root / "app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt").read_text()
 activity = (root / "app/src/main/java/com/aetherai/app/MainActivity.kt").read_text()
 tests = (root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaManagerTest.kt").read_text()
+router_tests = (root / "app/src/test/java/com/aetherai/app/data/OpenRouterAccountQuotaFallbackTest.kt").read_text()
 if "versionCode = 239" not in gradle or 'versionName = "1.10.193"' not in gradle:
     raise SystemExit("Build239 version identity missing.")
 for marker in ("free_model_daily_requests", "MAX_REQUESTS_PER_MINUTE = 20", "MAX_AGE_MILLIS", "PREF_KEY_FINGERPRINT", "keyFingerprint != requestedFingerprint", "accountQuotaScope", "recordPlatformRateLimit", "utcDay"):
@@ -18,4 +19,6 @@ for marker in ("OpenRouterFreeQuotaManager.restore(prefs)", "OpenRouterFreeQuota
     if marker not in activity: raise SystemExit(f"Missing owner-visible quota status: {marker}")
 for marker in ("parsesDocumentedDailyQuotaWithoutInferringFromIsFreeTier", "malformedOrMissingQuotaFailsClosed", "dailyExhaustionBlocksEveryFreeVariant", "staleQuotaSnapshotFailsClosed", "freeModelRequestsShareOnePersistedTwentyPerMinuteWindowAcrossModels", "platform429IsAccountScopedAndBlocksAllOpenRouterFreeModelsUntilReset", "differentApiKeyInvalidatesCachedQuotaBeforeRequest", "accountCreditAndBudgetErrorsAreNeverTreatedAsModelOnly"):
     if marker not in tests: raise SystemExit(f"Missing quota regression: {marker}")
+for marker in ("accountScoped429SkipsAllRemainingOpenRouterModelsAndUsesOtherEligibleProvider", "providerScoped429CanTryAnotherOpenRouterEndpoint"):
+    if marker not in router_tests: raise SystemExit(f"Missing Build239 router fallback regression: {marker}")
 print("Build239 quota, RPM, API-key cache binding, SSE/HTTP account-429 and fallback validation passed.")
