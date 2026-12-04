@@ -281,3 +281,4 @@ Build224 is not a replacement for the other tracks. Continue separate status and
 
 Keep security hardening separate from feature delivery. Preserve all existing branches; do not force-push or merge unreviewed work.
 
+The current branch and open-PR inventory is maintained in [NOUS_PARALLEL_BRANCH_AUDIT.md](NOUS_PARALLEL_BRANCH_AUDIT.md). Historical CI success is not a merge approval; all feature branches and open PRs are preserved pending explicit reconciliation.
