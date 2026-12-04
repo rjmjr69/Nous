@@ -1,3 +1,47 @@
+# NOUS — Current development handoff (December 4, 2026)
+
+## Active branch matrix
+
+| Branch | Scope | Latest verified state |
+|---|---|---|
+| `feature/build226-openrouter-endpoint-routing` | OpenRouter endpoint routing / Free Only allowlist | **Full CI passed** run #739. Debug APK + source + diagnostics archived in Dropbox. Not device-tested. |
+| `feature/build228-encrypted-research-workspace` | Keystore-encrypted Research Workspace | **Full CI passed** run #623. Device migration/invalidation tests remain release gates. |
+| `feature/build230-adaptive-expressive-interface-design` | Adaptive minimalist GUI research and mockups | Design/mockup only; no production GUI code committed. MagicPath concept board has four directions. |
+| `feature/build233-portable-research-workspace-backup` | Portable workspace backup/restore + authenticated System Backup v4 | Patcher/validator pass on run #745; Android build/unit tests pending. Earlier run #742 failed test compilation; fixes committed. No verified APK yet. |
+| `feature/build234-capability-explorer` | Owner-only Capability Explorer and capability catalog integration | **Full CI passed** run #741. Debug APK + source + diagnostics archived in Dropbox. Not device-tested. |
+
+Build227 action provenance also has a recorded full CI pass. Build206 capability foundations are integrated into Build234 after Build229 trusted-intent patches. Do not assume any of these branches are merged together.
+
+## Verified Dropbox artifacts
+- Build226 APK: `/NOUS/Builds/APK/Build226-debug-APK-run739.zip`; SHA-256 `340e32129d9dbbd9fb6993e0f9eb3c59ef5a43e701fd6ad3f2e66fbebd707b78` (46,094,322 bytes).
+- Build226 source: `/NOUS/Builds/Source/Build226-patched-source-run739.zip`.
+- Build226 diagnostics: `/NOUS/Builds/Diagnostics/Build226-diagnostics-run739.zip`.
+- Build234 APK: `/NOUS/Builds/APK/Build234-debug-APK-run741.zip`; SHA-256 `01c8aa0a6751769c71882e454f11cfdf55930f3bf3fc6dd5e18ab12dd08df367` (46,127,090 bytes).
+- Build234 source: `/NOUS/Builds/Source/Build234-patched-source-run741.zip`.
+- Build234 diagnostics: `/NOUS/Builds/Diagnostics/Build234-diagnostics-run741.zip`.
+- Both APKs are CI-generated debug builds, not release-signed and not device-tested.
+
+## Build233 immediate next step
+Run #745 (`47276479032`) passed Build228 and Build233 patchers/validators and is pending at Android build/unit tests. If it passes, verify CodeQL/Lint and APK metadata, then archive APK/source/diagnostics to Dropbox. After CI, the owner must perform real-device export/import and replacement-confirmation testing; do not claim device verification from CI.
+
+## GUI direction and MagicPath
+MagicPath concept board: https://www.magicpath.ai/files/479465882926596096. Four directions: Quiet Core, Context Appears, Quiet Signal, Adaptive Presence States. Expressive icon/color indicates NOUS's actual system state, not inferred feelings. Adaptive shortcuts remain optional, explainable, pinnable/hideable/resettable; protected actions never gain authorization automatically. No app GUI code has been changed by this mockup work.
+
+## Research standards and tools
+All active branches now include `docs/NOUS_RESEARCH_STANDARDS.md` sections requiring Scite/Firecrawl use, primary-source and academic research, provenance/cross-checking, honest search feedback and credit accounting. Current balances: Firecrawl 783/1,000; Scite 145/250 (105 remaining, trialing; resets Dec 11); MagicPath 38/50 (12 remaining; weekly reset Dec 11). Firecrawl historical endpoint usage today: 250 scrape + 79 search credits; four feedback submissions attempted, individual refunds not confirmed. Avoid unnecessary scraping and MagicPath calls.
+
+Firecrawl cancellation reminder is active for December 7 at approximately 11:10 p.m. Eastern; verify the actual trial billing deadline in the account.
+
+## Working rules
+- Keep one writer per branch; never merge or overwrite other feature branches without review.
+- Continue parallel work across independent branches; do not let one failing build block all others.
+- No paid API use automatically; owner approval required.
+- Never let AI-generated add-ons self-approve or gain owner credentials.
+- Distinguish patcher/validator pass, Android build/tests, CodeQL, Lint, artifact generation, device test and release signing.
+- Update status, README, changelog, test report, roadmap and master handoff as each branch changes.
+
+---
+
 # NOUS current project state — 2026-12-04 (refreshed)
 
 **Latest CI-verified feature:** Build229 / NOUS 1.10.183, run #653 passed. This is CI evidence, not owner phone acceptance or release signing.
