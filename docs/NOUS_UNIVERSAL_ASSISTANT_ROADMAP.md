@@ -370,3 +370,11 @@ Build233 run #740 (`47275021254`) passed patcher and validator and is currently 
 - Kotlin reported `Unsupported escape sequence` at the generated `passChars.fill('\\u0000')`: the patcher emitted two backslashes in the Kotlin char literal.
 - Corrected the Python patcher escape so generated Kotlin contains the single `\u0000` escape in commit `62f66d4582a4093768cd581ce9e67760562f013a`.
 - Run #742 (`47275754880`) is now running against the correction. Run #740 is failed; no APK/build verification is claimed.
+
+
+## CI run #742 — unit-test source failure and correction
+- Kotlin production APK compilation succeeded; the unit-test Kotlin compilation failed in `ResearchWorkspaceStoreTest.kt`.
+- Two patcher defects: the inserted tests used `assertFalse` without importing it, and the new replacement test referenced a nonexistent `sampleSnapshot()` helper.
+- Corrected the patcher to add the `assertFalse` import and construct the existing snapshot inline. The validator now checks both and rejects the stale helper reference.
+- Fix commits: patcher `df01310da21e4361202fe0e3258e9bac09ede338` / newline correction `8e6ac03b3b10b8ccec2d9555e277e8b820f6e638`; validator `47c78da522ba11d81b9b35b4e326314d4ba36e05`.
+- Run #745 (`47276479032`) is pending against the fixes. Run #742 failed unit-test compilation; CodeQL/Lint were skipped. No full CI pass is claimed.
