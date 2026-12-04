@@ -656,7 +656,7 @@ new_failure = '''                                }.onFailure { failure ->
                                         vaultStatusMsg = if (rollbackFailures.isEmpty()) {
                                             "Restore failed; all selected categories were rolled back to their previous state. " + (failure.message ?: "")
                                         } else {
-                                            "Restore failed and rollback was incomplete for: \${rollbackFailures.joinToString(", ")}. Do not assume the previous state is fully restored. " + (failure.message ?: "")
+                                            "Restore failed and rollback was incomplete for: " + rollbackFailures.joinToString(", ") + ". Do not assume the previous state is fully restored. " + (failure.message ?: "")
                                         }
                                     } else {
                                         vaultStatusMsg = failure.message ?: "Failed to decrypt backup."
