@@ -134,3 +134,20 @@ Every future chat must read the canonical project-wide research standard: https:
 ## Build229 active design
 
 Branch feature/build229-intent-observation-boundary, target 1.10.183 / code 229, based on verified Build227. Design-only at this stage; no runtime code or APK is claimed. Read docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md, docs/NOUS_BUILD229_STATUS.md and BUILD229_TEST_PLAN.md. The canonical research standard and December 4 report are on main and linked from the design document.
+
+
+## Current parallel handoff — 2026-12-04
+
+**Build234 active in this chat:** `feature/build234-capability-aware-task-intake`, NOUS 1.10.188 / code234, based on verified Build229. Run #668 is queued. Integrates Build206 capability-gap resolution into Build229 trusted task planning; paid use remains default-deny. See [Build234 design](NOUS_BUILD234_CAPABILITY_AWARE_TASK_PLANNING_DESIGN.md) and [status](NOUS_BUILD234_STATUS.md).
+
+**Avoid branch conflicts:**
+- Build230 Permission Necessity passed run #660 (285 tests, zero failures).
+- Build230 Adaptive/Expressive Interface Design is a separate research/design branch.
+- Build231 Encrypted Workspace Backup Portability is actively running in another branch (run #667); do not duplicate it.
+- Build233 Portable Research Workspace Backup contains detailed research and design; read it before backup changes.
+- Build226 OpenRouter routing remains separately active; latest run #666 pending.
+- Experimental Build230 workspace-export branch from this chat duplicates Build231 and is not an integration candidate.
+
+**GUI concepts:** [Figma](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29), four editable screens. Research/mockups only; no production UI code changed. Read the Build230 adaptive interface research branch before implementation.
+
+Read `docs/NOUS_RESEARCH_STANDARDS.md` before research or code. Continue using Scite and Firecrawl heavily; inspect original sources, contradictory evidence and limitations.
