@@ -104,7 +104,7 @@ object OpenRouterFreeQuotaManager {
         }
         val requestedFingerprint = fingerprint(apiKey)
         synchronized(lock) {
-            if (keyFingerprint.isNotBlank() && keyFingerprint != requestedFingerprint) {
+            if (keyFingerprint != requestedFingerprint) {
                 snapshot = null
                 recentAttempts = emptyList()
                 blockedUntilMillis = 0L
