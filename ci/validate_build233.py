@@ -99,6 +99,8 @@ if not activity.is_file():
 activity_text = activity.read_text()
 for marker in (
     'workspaceCheck.has("portableResearchWorkspace")',
+    "restoreResearchWorkspaceSelected by remember",
+    "restoreResearchWorkspaceReplaceConfirmed by remember",
     "Research Workspace (projects, tasks and evidence)",
     "Replace existing Research Workspace if it already contains records",
     "restoreResearchWorkspace = restoreResearchWorkspaceSelected",
