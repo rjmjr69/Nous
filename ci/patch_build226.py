@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Build226 patch integrity recovery is guarded by zero-fuzz apply and feature validation.
 """Apply Build226 endpoint-aware OpenRouter routing to the verified Build225 source."""
 from pathlib import Path
 import shutil
