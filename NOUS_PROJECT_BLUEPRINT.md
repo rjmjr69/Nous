@@ -109,3 +109,13 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 - Keep selected known-good/security/major-feature builds as fallback exceptions.
 - Store APK, matching canonical source, compact checksums/build metadata and essential diagnostics only; exclude caches, duplicate archives and secrets.
 - See `docs/NOUS_BUILD_ARCHIVE_RETENTION.md`.
+
+
+## 2026-12-04 — Build223 Agent Task Center implementation
+
+- Active feature branch: `feature/build223-agent-task-orchestration`; target NOUS 1.10.177 / Build223 / versionCode 223.
+- Build223 expands the existing owner-only Tasks destination into recent task history with status, progress summary, verified-step count and updated timestamp.
+- Loading history first invokes the process-scoped recovery guard. Stale active and approval-waiting tasks become `INTERRUPTED_NEEDS_REVIEW`; no task is automatically resumed and no approval is restored.
+- History removal accepts only terminal or interrupted records. Active records are not removable through the Tasks UI.
+- Existing encrypted checkpoint storage, seven-day TTL, bounded record count and guest-session isolation are retained. No new dependencies or persisted approval material are introduced.
+- CI workflow now applies the Build223 patch on the feature branch. Run #592 was triggered by workflow wiring; final compilation/test results must be recorded from that run before calling Build223 verified.
