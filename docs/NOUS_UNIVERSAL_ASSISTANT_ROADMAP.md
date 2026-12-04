@@ -285,9 +285,20 @@ The current branch and open-PR inventory is maintained in [NOUS_PARALLEL_BRANCH_
 
 ## Universal Assistant direction and add-on security handoff
 
-The product charter is now recorded in [NOUS_DEVELOPMENT_HANDOFF.md](NOUS_DEVELOPMENT_HANDOFF.md): **think big in a small package**. NOUS should grow into a modular universal personal assistant that can research, reason, plan, create safe add-ons/workflows, orchestrate tasks and use local/device/service capabilities—while remaining free-first, local-first, efficient and owner-controlled.
+The product charter is now recorded in [NOUS_MASTER_HANDOFF.md](NOUS_DEVELOPMENT_HANDOFF.md): **think big in a small package**. NOUS should grow into a modular universal personal assistant that can research, reason, plan, create safe add-ons/workflows, orchestrate tasks and use local/device/service capabilities—while remaining free-first, local-first, efficient and owner-controlled.
 
 A critical security concern is now documented in [NOUS_ADDON_SECURITY_MODEL.md](NOUS_ADDON_SECURITY_MODEL.md): an AI must never be able to create an extension that acts as owner, approves its own work or changes host authorization policy. The host must be the non-bypassable reference monitor. Add-ons are untrusted, least-privilege proposals; approval comes only from a trusted owner-controlled UI and is exact-action, short-lived and single-use. The model includes explicit abuse-case tests.
 
-Build224 run #595 failed at Kotlin compilation due `updated` versus `updatedAt` field naming. The field references were corrected and run #597 is the current retry; it must pass before Build224 is verified.
+Build224 run #597 succeeded: 268 tests passed, CodeQL and Android Lint completed, and the 1.10.178 / versionCode 224 debug APK was produced. Its SHA-256 and artifact references are recorded in `NOUS_BUILD224_STATUS.md`. Phone acceptance remains pending.
 
+
+
+## 2026-12-04 — Build224 verified, Build225 reliability fix, OpenRouter endpoint routing next
+
+**Build224:** CI run #597 is verified (268 tests, zero failures/errors/skips; CodeQL and Android Lint completed). The tested source head is `9d8fa21882b1c108d31f38c358adc556c46a6c14`; the exact APK hash and artifact links are in [NOUS_BUILD224_STATUS.md](NOUS_BUILD224_STATUS.md). Device acceptance remains a separate gate.
+
+**Build225:** active on `feature/build225-agent-job-store-integrity`, target 1.10.179 / versionCode 225. The test-first run #598 exposed silent eviction of an existing queued job when the 20-job store reached capacity. The fix rejects overflow without mutating existing records; Build225 patcher and validator passed, and run #601 has passed APK compilation/unit tests (268 tests) and CodeQL. Android Lint is the remaining CI gate at this checkpoint. See [NOUS_BUILD225_STATUS.md](NOUS_BUILD225_STATUS.md).
+
+**Research-driven next build — Build226 OpenRouter endpoint-aware routing:** the existing model catalog, tool-call parser/coordinator, usage ledger and actual-provider diagnostics are already present. The gap is that Free Only currently classifies model-level pricing while the request sends no provider-level allowlist or price ceiling. Build226 should inspect per-model endpoint records, use the authenticated /models/user catalog when a key exists, admit only verified zero-priced endpoint tags under Free Only, set provider.max_price to zero, disable provider fallbacks and fail closed when endpoint pricing is unknown. The full research is in [NOUS_AGENT_RESEARCH_FINDINGS_DEC2026.md](NOUS_AGENT_RESEARCH_FINDINGS_DEC2026.md).
+
+The separate research-workspace encryption and capability-aware task-intake workstreams remain on their existing branches. Do not let the OpenRouter or security track block their independent progress.
