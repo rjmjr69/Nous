@@ -1,3 +1,4 @@
+# Build238 now applies the current Build237 BYOK safeguards and discovers APK output paths by flavor.
 # Build238 now applies the current Build237 BYOK owner gate before flavor separation.
 # Build235 capability-aware planning: UNKNOWN and PAID costs remain host-authorized only.
 name: NOUS Android CI
