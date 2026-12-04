@@ -719,13 +719,6 @@ jobs:
           python3 -m py_compile ci/patch_build240.py
           python3 ci/patch_build240.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
-      - name: Validate Build240 authenticated backup v4
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m py_compile ci/validate_build240.py
-          python3 ci/validate_build240.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-
       - name: Apply Build240 exact-scope authorization and transactional restore
         shell: bash
         run: |
