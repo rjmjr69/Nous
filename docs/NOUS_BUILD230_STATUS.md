@@ -1,3 +1,8 @@
+
+## Cross-branch integration note — December 4
+
+Build235 now has a separate CI-verified capability catalog and cost-aware task planner. It does not yet implement Build230's exact-scope AgentCapabilityRequirement/grant callback. The two controls are complementary: Build230 exact-scope grants are not action approvals and do not authorize paid use. Proposed Build236 may port this branch's exact-scope requirement model into the Build235 capability planner and the Build231/Build233 backup/security baseline. This branch remains unchanged and isolated pending a reviewed integration plan.
+
 ## Run #660 — FULL CI PASSED
 
 - Workflow run ID `47271208697` / run #660 completed successfully.
