@@ -49,11 +49,14 @@ class AgentJobStoreTest {
         assertTrue(store().list().isEmpty())
     }
 
-    @Test fun onlyNewestTwentyJobsAreRetained() {
+    @Test fun capacityLimitRejectsOverflowWithoutEvictingExistingJobs() {
         val ids = mutableListOf<String>()
-        repeat(21) { now += 1_000; ids += store().enqueue("Job $it").jobId }
+        repeat(20) { now += 1_000; ids += store().enqueue("Job $it").jobId }
+        val before = store().list().map { it.jobId }.toSet()
+        assertThrows(IllegalStateException::class.java) { store().enqueue("Overflow") }
         assertEquals(20, store().list().size)
-        assertNull(store().get(ids.first()))
+        assertEquals(before, store().list().map { it.jobId }.toSet())
+        assertTrue(ids.all { store().get(it) != null })
     }
 
     @Test fun eventHistoryIsBounded() {
