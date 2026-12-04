@@ -17,6 +17,15 @@ for path in (main_source, test_source, catalog_test_source, gradle, registry, pl
         raise SystemExit(f"Required Build235 source is missing: {path}")
 
 version = gradle.read_text()
+# Robolectric fetches android-all-instrumented outside Gradle dependency resolution.
+# Maven Central returned repeated HTTP 429s in parallel CI jobs; use the public GCS mirror.
+repo_old = 'it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")'
+repo_new = 'it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")'
+if repo_old in version:
+    version = version.replace(repo_old, repo_new, 1)
+    gradle.write_text(version)
+elif repo_new not in version:
+    raise SystemExit("Unexpected Robolectric runtime repository configuration; refusing to guess.")
 if "versionCode = 235" in version and 'versionName = "1.10.189"' in version:
     if "fun capabilityCatalog():" in registry.read_text():
         print("Build235 capability-aware task planning is already applied.")
