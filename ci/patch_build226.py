@@ -117,6 +117,30 @@ if "fun catalogUrlFor(apiKey:String)" not in source:
     raise SystemExit("Build226 could not add the authenticated model-catalog URL.")
 model_catalog.write_text(source)
 
+# Build226's Free Only policy requires a verified provider endpoint allowlist.
+# Older generic router tests must supply a fixture allowlist rather than assuming
+# a model-level :free suffix is sufficient evidence.
+router_tests = root / "app/src/test/java/com/aetherai/app/RouterAndExportTest.kt"
+if not router_tests.is_file():
+    raise SystemExit("Required router regression tests are missing.")
+router_test_source = router_tests.read_text()
+route_fixtures = (
+    (
+        'ProviderRoute("openrouter", "openrouter/free", isFreeTier = true)',
+        'ProviderRoute("openrouter", "openrouter/free", isFreeTier = true, openRouterAllowedProviders = listOf("free-test"))'
+    ),
+    (
+        'ProviderRoute("openrouter", "nvidia/nemotron-3.5-super-vl:free", isFreeTier = true)',
+        'ProviderRoute("openrouter", "nvidia/nemotron-3.5-super-vl:free", isFreeTier = true, openRouterAllowedProviders = listOf("free-test"))'
+    ),
+)
+for old_route, new_route in route_fixtures:
+    if old_route in router_test_source:
+        router_test_source = router_test_source.replace(old_route, new_route, 1)
+    elif new_route not in router_test_source:
+        raise SystemExit("Could not safely update OpenRouter test fixture with a verified endpoint allowlist.")
+router_tests.write_text(router_test_source)
+
 # Enforce provider-level endpoint pinning in both request construction and router selection.
 source = provider.read_text()
 old = """        if (id == "openrouter") {
