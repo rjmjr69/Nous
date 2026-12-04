@@ -218,8 +218,8 @@ if "import com.aetherai.app.data.OpenRouterEndpointCatalog" not in source:
     source = source.replace(package_line, package_line + "\nimport com.aetherai.app.data.OpenRouterEndpointCatalog\n", 1)
 if "import com.aetherai.app.data.OpenRouterByokConfirmation" not in source:
     source = source.replace(
-        "import com.aetherai.app.data.OpenRouterEndpointCatalog\\n",
-        "import com.aetherai.app.data.OpenRouterEndpointCatalog\\nimport com.aetherai.app.data.OpenRouterByokConfirmation\\n",
+        "import com.aetherai.app.data.OpenRouterEndpointCatalog\n",
+        "import com.aetherai.app.data.OpenRouterEndpointCatalog\nimport com.aetherai.app.data.OpenRouterByokConfirmation\n",
         1
     )
 if "OpenRouterEndpointCatalog.restore(prefs)" not in source:
