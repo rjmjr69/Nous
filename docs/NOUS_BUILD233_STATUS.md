@@ -58,3 +58,10 @@ Firecrawl 783/1,000 remaining (250 scrape + 79 search credits used today by endp
 
 ## CI run #740 — in progress
 The corrected patcher and Build233 validator both passed. The workflow has advanced through Gradle setup and is now running Android build/unit tests. Run ID `47275021254`. No final compile/test/CodeQL/Lint/APK result yet.
+
+
+## CI run #740 — Kotlin compile failure and correction
+- Build228 and Build233 patchers/validators passed; Android compilation reached `SecureKeyVault.kt`.
+- Kotlin reported `Unsupported escape sequence` at the generated `passChars.fill('\\u0000')`: the patcher emitted two backslashes in the Kotlin char literal.
+- Corrected the Python patcher escape so generated Kotlin contains the single `\u0000` escape in commit `62f66d4582a4093768cd581ce9e67760562f013a`.
+- Run #742 (`47275754880`) is now running against the correction. Run #740 is failed; no APK/build verification is claimed.
