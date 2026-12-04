@@ -13,7 +13,7 @@ for path in (store, test, gradle):
 source, tests, version = store.read_text(), test.read_text(), gradle.read_text()
 for marker in (
     "class AgentJobStore", "SecureAgentJobCipher", "MAX_JOBS = 20", "MAX_EVENTS = 30",
-    "recoverAfterProcessDeath", "AgentJobWakeWorker", "enqueueUniqueWork",
+    "recoverAfterProcessDeath", "updatedAt", "AgentJobWakeWorker", "enqueueUniqueWork",
     "ExistingWorkPolicy.KEEP", "OwnerAccessController.isOwnerSessionActive",
     "Result.retry()", "agent_jobs_v1", "NEEDS_REVIEW"
 ):
