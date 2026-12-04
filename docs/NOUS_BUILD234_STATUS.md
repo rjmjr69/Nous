@@ -51,3 +51,7 @@ The validator correction is committed. New run ID `47275160963` is underway; it 
 
 ## Run #741 build milestone
 The corrected validator and patchers passed. Android compilation and unit tests have now passed; CodeQL and Android Lint remain in progress, as do artifact checks. No full CI conclusion yet.
+
+
+## Run #741 quality gates
+Android compilation and unit tests passed. CodeQL and Android Lint are still pending; source archive packaging/upload is underway. Await final workflow conclusion and verify APK metadata before calling Build234 CI-complete.
