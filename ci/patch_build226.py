@@ -157,10 +157,10 @@ provider.write_text(source)
 # Restore the endpoint cache and refresh a small bounded set before building candidate routes.
 source = activity.read_text()
 if "import com.aetherai.app.data.OpenRouterEndpointCatalog" not in source:
-    package_line = "package com.aetherai.app\\n"
+    package_line = "package com.aetherai.app\n"
     if not source.startswith(package_line):
         raise SystemExit("Unexpected MainActivity package header; refusing to insert imports blindly.")
-    source = source.replace(package_line, package_line + "\\nimport com.aetherai.app.data.OpenRouterEndpointCatalog\\n", 1)
+    source = source.replace(package_line, package_line + "\nimport com.aetherai.app.data.OpenRouterEndpointCatalog\n", 1)
 if "OpenRouterEndpointCatalog.restore(prefs)" not in source:
     source = source.replace(
         "OpenRouterModelCatalog.restore(prefs)",
