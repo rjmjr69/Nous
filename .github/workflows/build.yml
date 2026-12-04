@@ -1,3 +1,4 @@
+# Build238 now applies the current Build237 BYOK owner gate before flavor separation.
 # Build235 capability-aware planning: UNKNOWN and PAID costs remain host-authorized only.
 name: NOUS Android CI
 # Build225 verification includes the non-evicting durable-job capacity policy
@@ -1019,23 +1020,26 @@ jobs:
         if: success()
         shell: bash
         run: |
-          full_apk="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk/full/debug/app-full-debug.apk"
-          lite_apk="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk/lite/debug/app-lite-debug.apk"
+          apk_root="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk"
+          mapfile -t full_apks < <(find "$apk_root" -type f -path '*/full/debug/*.apk' -print | sort)
+          mapfile -t lite_apks < <(find "$apk_root" -type f -path '*/lite/debug/*.apk' -print | sort)
+          if [[ "${#full_apks[@]}" -ne 1 || "${#lite_apks[@]}" -ne 1 ]]; then
+            echo "Expected exactly one Full and one Lite debug APK; found Full=${#full_apks[@]} Lite=${#lite_apks[@]}" | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            find "$apk_root" -type f -name '*.apk' -print | sort | tee -a "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            exit 1
+          fi
+          full_apk="${full_apks[0]}"
+          lite_apk="${lite_apks[0]}"
           : > "$DIAGNOSTICS_DIR/apk-metadata.txt"
           for apk in "$full_apk" "$lite_apk"; do
-            if [[ -f "$apk" ]]; then
-              {
-                echo "APK: $apk"
-                sha256sum "$apk"
-                ls -lh "$apk"
-              } | tee -a "$DIAGNOSTICS_DIR/apk-metadata.txt"
-              name=$(basename "$apk" .apk)
-              python3 "$GITHUB_WORKSPACE/ci/apk_size_report.py" "$apk" "$DIAGNOSTICS_DIR/$name-size-report.md"
-              cat "$DIAGNOSTICS_DIR/$name-size-report.md" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "Missing expected flavor APK: $apk" | tee -a "$DIAGNOSTICS_DIR/apk-metadata.txt"
-              exit 1
-            fi
+            {
+              echo "APK: $apk"
+              sha256sum "$apk"
+              ls -lh "$apk"
+            } | tee -a "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            name=$(basename "$apk" .apk)
+            python3 "$GITHUB_WORKSPACE/ci/apk_size_report.py" "$apk" "$DIAGNOSTICS_DIR/$name-size-report.md"
+            cat "$DIAGNOSTICS_DIR/$name-size-report.md" >> "$GITHUB_STEP_SUMMARY"
           done
           full_size=$(stat -c%s "$full_apk")
           lite_size=$(stat -c%s "$lite_apk")

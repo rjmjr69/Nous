@@ -8,6 +8,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OpenRouterProviderRoutingPolicyTest {
+    @Test fun freeOnlyRouteRequiresOwnerConfirmedByokExclusion() {
+        val options = ChatOptions(freeOnlyMode = true, allowPaidApi = false)
+        assertFalse(OpenRouterProviderRoutingPolicy.isFreeOnlyRouteEligible(options, listOf("free-a")))
+        assertTrue(OpenRouterProviderRoutingPolicy.isFreeOnlyRouteEligible(
+            options.copy(openRouterByokDisabledConfirmed = true), listOf("free-a")
+        ))
+        assertFalse(OpenRouterProviderRoutingPolicy.isFreeOnlyRouteEligible(
+            options.copy(openRouterByokDisabledConfirmed = true), emptyList()
+        ))
+    }
+
     @Test fun requestPinsOnlyVerifiedProvidersAndDisablesFallbacks() {
         val config = OpenRouterProviderRoutingPolicy.buildProviderConfig(listOf("free-a", "free-b"), requireParameters = false)!!
         assertEquals(2, config.getJSONArray("order").length())
