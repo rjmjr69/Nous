@@ -42,7 +42,7 @@ Never export Android Keystore or signing keys. Never store/log passphrases. Neve
 
 
 ## Research tool balance snapshot — December 4
-Firecrawl 796/1,000 remaining; 250 scrape and 79 search credits used today by endpoint; individual job attribution unavailable. Scite 143/250 used (107 remaining; pay-as-you-go 0). MagicPath 31/50 used (19 remaining). Four Firecrawl feedback submissions were attempted; refunds were not individually confirmed. Use Firecrawl sparingly until the next billing period.
+Firecrawl 783/1,000 remaining; 250 scrape and 79 search credits used today by endpoint; individual job attribution unavailable. Scite 145/250 used (105 remaining; pay-as-you-go 0). MagicPath 38/50 used (12 remaining). Four Firecrawl feedback submissions were attempted; refunds were not individually confirmed. Use Firecrawl sparingly until the next billing period.
 
 
 ## Authenticated backup envelope v4
@@ -53,7 +53,7 @@ The v4 test suite includes tampered-header rejection, KDF-bound checks, short-ex
 
 
 ## Research tool balance snapshot — December 4
-Firecrawl 796/1,000 remaining (250 scrape + 79 search credits used today by endpoint; per-job attribution unavailable; four feedback submissions attempted, refunds not individually confirmed). Scite 143/250 used (107 remaining; pay-as-you-go 0). MagicPath 31/50 used (19 remaining).
+Firecrawl 783/1,000 remaining (250 scrape + 79 search credits used today by endpoint; per-job attribution unavailable; four feedback submissions attempted, refunds not individually confirmed). Scite 145/250 used (105 remaining; pay-as-you-go 0). MagicPath 38/50 used (12 remaining).
 
 
 ## CI run #740 — in progress
