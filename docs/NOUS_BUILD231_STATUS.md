@@ -22,3 +22,4 @@
 - Base64/gzip integrity, zero-fuzz patch dry-run/application, static validator and idempotency passed locally.
 - Full Kotlin/JUnit CI is pending. Local Gradle bootstrap was unavailable because services.gradle.org DNS resolution failed.
 - Device tests remain pending.
+\n\n## CI iteration update — 2026-12-04\n\nRun #667 failed its unit-test task because 13 Robolectric tests could not download the runtime Android SDK artifact from Maven Central (HTTP 429 in Robolectric `MavenArtifactFetcher`). This was an external artifact-fetch failure, not a Build231 test assertion result. A test-only override now uses the GCS Maven Central mirror via Robolectric's documented `robolectric.dependency.repo.url` and `repo.id` properties. Run #694 is current and pending.\n
