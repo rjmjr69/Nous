@@ -43,3 +43,6 @@ Full CI verification is separate from physical-device acceptance. Dropbox archiv
 - No arbitrary model-facing shell or command execution in production.
 - Side effects pass through host authorization; verify the actual outcome before claiming success.
 - Keep the research standard and both research reports linked in every new chat handoff.
+
+
+Security architecture references: [Add-on Security Model](docs/NOUS_ADDON_SECURITY_MODEL.md), [Agent Execution Design](docs/NOUS_AGENT_EXECUTION_DESIGN.md), and [Security Review Checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md). These now include the December 4 mobile-agent observation, permission and no-shell requirements.
