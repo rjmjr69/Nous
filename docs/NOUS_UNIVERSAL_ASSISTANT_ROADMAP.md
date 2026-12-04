@@ -1,3 +1,9 @@
+## Build233 follow-on — implementation staged
+
+Build233 now has patcher/validator/tests for portable Research Workspace backup, authenticated System Backup v4, destination-key re-encryption and explicit replacement confirmation. Run #718 cancelled during rapid updates; fresh CI and real-device testing remain pending.
+
+---
+
 ## Build233 — Portable Research Workspace recovery
 
 Branch `feature/build233-portable-research-workspace-backup` extends Build228 and Build212. It will add the separately encrypted Research Workspace snapshot to the existing passphrase-encrypted backup and re-encrypt it under the destination device's Keystore key. Research/design only; no code or APK yet. See `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md` on that branch.
