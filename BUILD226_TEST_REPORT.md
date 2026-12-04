@@ -2,7 +2,7 @@
 
 **Target:** NOUS 1.10.180 / code 226  
 **Baseline:** verified Build225 / code 225  
-**Current run:** #652 / 47269150400 — pending
+**Current run:** #666 / 47271689778 — pending
 
 ## Added tests
 
@@ -26,3 +26,10 @@ The original compressed patch had a valid raw DEFLATE termination but invalid tr
 ## Current verification gates
 
 The new direct patcher must pass Python syntax validation, source transformation, Build226 static validator, Kotlin/Android compilation, all unit tests, CodeQL, Android Lint, APK version/hash verification and artifact creation.
+
+## December 4 CI corrections
+
+- Run #656: gzip integrity, patch application and policy validator passed; Kotlin compilation failed due two identical generated `OpenRouterModelCatalog.kt` `allModels()` declarations, with cascading MainActivity type errors.
+- Run #661: failed before source validation because the attempted duplicate-declaration normalizer used an over-escaped regex literal. This was a patcher defect, not an Android compiler issue.
+- Corrected in commit `413867d9ed618d290f8d7df2ad3e5ae8cc7f483e`: literal prefix matching and newline-safe normalization. Run #666 is pending.
+- No Build226 APK is currently verified. Do not treat diagnostics/source archives from failed attempts as a successful build.
