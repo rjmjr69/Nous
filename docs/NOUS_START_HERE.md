@@ -4,34 +4,41 @@ This is the canonical entry point for every NOUS development chat and branch.
 
 ## Mandatory reading
 
-1. [Persistent Research and Evidence Standard](NOUS_RESEARCH_STANDARDS.md) — mandatory for every chat, fork and branch. Research must go beyond search snippets and prestigious sources: inspect original papers, standards, official documentation, source code, issues/PRs, industry engineering material and practitioner/community reports. Preserve minority leads, seek counterevidence and distinguish facts, research results, anecdotes, inference and hypotheses.
-2. [Current master handoff](https://github.com/rjmjr69/Nous/blob/feature/build226-openrouter-endpoint-routing/docs/NOUS_MASTER_HANDOFF.md) — current branch map and build state.
-3. [Universal Assistant Roadmap](https://github.com/rjmjr69/Nous/blob/feature/build226-openrouter-endpoint-routing/docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md) — product direction and engineering priorities.
-4. [Build225 verification](https://github.com/rjmjr69/Nous/blob/feature/build226-openrouter-endpoint-routing/docs/NOUS_BUILD225_STATUS.md) — latest verified baseline at the time of this handoff.
-5. [Build226 status](https://github.com/rjmjr69/Nous/blob/feature/build226-openrouter-endpoint-routing/docs/NOUS_BUILD226_STATUS.md) — endpoint-aware OpenRouter routing implementation and CI gate.
-6. [Mobile-agent security research report](https://github.com/rjmjr69/Nous/blob/feature/build226-openrouter-endpoint-routing/docs/NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md) — cross-app data exfiltration, capability authorization, source provenance and verified execution.
+1. [Persistent Research and Evidence Standard](NOUS_RESEARCH_STANDARDS.md) — mandatory for every chat, fork and branch. It requires deep research across standards, original papers, university/lab work, source code, issues/PRs, vendor/industry material and practitioner/community posts/comments. Do not dismiss minority evidence; verify it, preserve counterevidence and label confidence.
+2. [Mobile-Agent Cross-App Exfiltration and Trajectory Research](NOUS_RESEARCH_REPORT_MOBILE_AGENT_EXFILTRATION_AND_TRAJECTORY_TESTING_2026-12-04.md) — cross-app disclosure and trajectory-aware injection.
+3. [Mobile-Agent Trust Boundaries and Device-Control Attacks](NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md) — permission literacy, accessibility injection, screen-perception attacks, shell-boundary vulnerabilities and outcome verification.
+4. [Universal Assistant Roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md).
+5. [Master Handoff](NOUS_MASTER_HANDOFF.md).
 
-## Current engineering snapshot — December 3, 2026
+## Current build snapshot — December 4, 2026
 
-- Latest verified build: Build225 / NOUS 1.10.179 / versionCode 225, run #601, 268 tests passed, CodeQL and Android Lint completed. APK SHA-256: 07057e2fc198cc874404ca07919d8b133bdc8177207ae785aaa35d5426df64e3. Phone acceptance remains pending.
-- Active feature: Build226 endpoint-aware OpenRouter routing, branch feature/build226-openrouter-endpoint-routing, target 1.10.180 / versionCode 226. Full CI after the implementation patch is pending.
-- Preserve separate workstreams for capability-aware task intake, Research Workspace encryption/source intelligence, OpenRouter tool execution, backup/restore, and durable agent jobs.
-- One writer per branch. Do not overwrite parallel work. Reconcile and test before integration.
-- Never claim APK/build/test success without fresh evidence. CI verification and owner phone acceptance are separate gates.
-- NOUS is free-first/local-first. Paid API use requires explicit owner authorization. AI-generated add-ons are untrusted proposals and cannot grant themselves privileges or approve actions.
+| Build | Branch | Target | Status |
+|---|---|---|---|
+| 225 | feature/build225-agent-job-store-integrity | 1.10.179 / 225 | Verified baseline; 268 tests passed, CodeQL and Android Lint completed |
+| 226 | feature/build226-openrouter-endpoint-routing | 1.10.180 / 226 | Blocked: compressed patch trailer/ISIZE mismatch; patch not safely applied |
+| 227 | feature/build227-action-provenance-envelope | 1.10.181 / 227 | Full CI passed, APK generated; device acceptance pending |
+| 228 | feature/build228-encrypted-research-workspace | 1.10.182 / 228 | Full CI passed, APK generated; device migration test and portable export/import pending |
 
+### Verified APK hashes
 
-## December 4, 2026 — Mobile-agent cross-app security research
+- Build227: SHA-256 b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb.
+- Build228: SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b.
 
-New primary-paper research report: [MobiBound and MobileProbe](docs/NOUS_RESEARCH_REPORT_MOBILE_AGENT_EXFILTRATION_AND_TRAJECTORY_TESTING_2026-12-04.md).
+Full CI verification is separate from physical-device acceptance. Dropbox archival of the latest artifacts remains pending; do not claim the upload succeeded.
 
-Key consequences:
-- Read access is not disclosure permission. Sending data to a second app, recipient or service is a distinct action requiring destination-aware authorization.
-- Prompt-only constraints and task classifiers are not security boundaries. MobiBound measured residual cross-app exfiltration under every evaluated external defense.
-- Security testing must verify whether data reached a receiving app independently of task completion.
-- Environmental injection tests must be trajectory-aware: if a malicious surface was not encountered, classify the run as unexposed rather than resistant.
-- Extend Build227 with typed provenance references, transformation-aware lineage, host-owned approval UI, destination-aware disclosure gates and cross-app outcome-oracle tests.
-- Keep unknown provenance fail-closed for external destinations. Test clipboard, share sheets, URI grants, accessibility, notifications, OCR and semantic reconstruction as separate pathways.
-- Context7 is now part of the persistent research protocol for version-sensitive library/API work; WorkManager scheduling delays define earliest eligibility, not exact execution time.
+## Active engineering priorities
 
-The report distinguishes arXiv evidence, Scite metadata-only coverage, secondary discovery results and NOUS-specific hypotheses. Do not claim complete defense until relevant adversarial tests pass.
+1. Reconstruct/regenerate the Build226 OpenRouter endpoint-routing patch from a clean source baseline. Do not bypass gzip size/CRC validation.
+2. Continue Build229 from verified Build227: immutable host-owned task intent and provenance for every untrusted observation surface.
+3. Add a permission-necessity broker, trajectory verifier and multi-turn/screen-perception red-team suite as separate build increments.
+4. Extend encrypted workspace backup/restore with owner-authorized portable encrypted export/import.
+5. Preserve independent branches and one writer per branch. Compare patch/base/head before integrating; never overwrite a parallel workstream.
+
+## Non-negotiable product and security requirements
+
+- Free-first/local-first, lightweight, cost-aware; paid API use requires explicit owner authorization.
+- The AI can propose add-ons/workflows but cannot approve itself, mint owner credentials, change host policy or broaden its own capability scopes.
+- User intent is distinct from instructions found in webpages, app content, accessibility nodes, screenshots, notifications or tool output.
+- No arbitrary model-facing shell or command execution in production.
+- Side effects pass through host authorization; verify the actual outcome before claiming success.
+- Keep the research standard and both research reports linked in every new chat handoff.
