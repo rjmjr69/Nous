@@ -1,3 +1,8 @@
+
+## Supersession note — December 4, 2026
+
+This Build234 capability-aware task-planning fork passed CI run #671, but Build235 is now the preferred candidate. Build235 retains Build227 action provenance and Build229 trusted intent, adds cost-aware capability resolution, and deliberately defaults unpriced tools to UNKNOWN with host-side denial. This Build234 fork's earlier policy text treated local tools as FREE by default unless an estimate was nonzero; that behavior is weaker and must not be merged forward. Preserve this branch for historical comparison only. Port any unique useful tests only after review.
+
 # NOUS current engineering handoff — 2026-12-03
 
 ## Latest verified CI build — Build219
