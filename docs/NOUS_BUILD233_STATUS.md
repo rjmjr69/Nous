@@ -12,10 +12,10 @@ Build233 patcher, validator and regression tests are committed. The patch pipeli
 - Build212 portable backup: PBKDF2-HMAC-SHA256, 16-byte salt, 310,000 iterations, 256-bit AES key, 12-byte IV, AES-GCM; existing v3 exports require 12-character passphrases.
 - Build197/Build212 backup manifest, credential and linked-account round-trip checks.
 - Build228 device-bound encrypted Research Workspace using existing Tink/Android Keystore AEAD and `research_workspace_v2` purpose AAD.
-- The dedicated Build228 workspace snapshot is not yet proven to be included in portable backup.
+- Build233's patcher now embeds the dedicated Build228 workspace snapshot in the encrypted portable backup payload and restores it under the destination device's own Keystore key.
 
-## Required feature
-Export the valid workspace snapshot in memory into the existing passphrase-encrypted portable payload; on restore, validate fully, then encrypt it with the destination device's Keystore key and verify the encrypted commit. Preserve v2 reader compatibility; new exports use authenticated v4 with header metadata bound as GCM AAD, bounded 310,000–600,000 KDF iterations and a 20-character passphrase; legacy v2/v3 import remains supported.
+## Implemented integration
+Build233 implements in-memory portable snapshot export, destination-device re-encryption and read-back verification. New exports use authenticated v4 with header metadata bound as GCM AAD, bounded 310,000–600,000 PBKDF2 iterations and a 20-character passphrase. Legacy v2/v3 import remains supported. Restore includes a separate Research Workspace checkbox and explicit replacement consent for non-empty destination workspaces.
 
 ## Research
 See `docs/NOUS_BUILD233_PORTABLE_BACKUP_RESEARCH.md` and `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md`. Scite full text read for NIST SP 800-132 and SafetyPin; Firecrawl inspected official Android Keystore, Tink, AndroidX DataStore Tink and Android backup references.
@@ -49,7 +49,7 @@ Firecrawl 796/1,000 remaining; 250 scrape and 79 search credits used today by en
 
 The Build233 implementation now also upgrades new system backups to `nous_system_backup_v4`. The existing v3 wrapper was inspected and found to use PBKDF2-HMAC-SHA256 (310,000 iterations) and AES-256-GCM without authenticating the wrapper header as AAD. Build233 v4 binds the format, schema, backup type, KDF name/iterations, cipher, purpose, salt and nonce as GCM associated data. New exports require a 20-character passphrase; v1/v2/v3 restore remains supported.
 
-The v4 test suite includes tampered-header rejection, KDF-bound checks, short-export-passphrase rejection and v2/v3 compatibility. See the design and research docs for NIST SP 800-132, NIST SP 800-38D and OWASP sources. CI is still running; no verification claim until all jobs pass.
+The v4 test suite includes tampered-header rejection, KDF-bound checks, short-export-passphrase rejection and v2/v3 compatibility. See the design and research docs for NIST SP 800-132, NIST SP 800-38D and OWASP sources. CI run #718 was cancelled during rapid branch updates; a fresh run is pending. No verification claim until all jobs pass.
 
 
 ## Research tool balance snapshot — December 4
