@@ -29,7 +29,7 @@ Patch SHA-256: `9383005477e3fd668b667e0cbadc419b8410e468bb4e3e03819207000c9167c5
 
 ## GUI direction and artifact
 
-Owner direction: sleek/minimalist interface, contextual shortcuts that appear as useful, layout/theme/color adaptation based on stable owner habits and current intent, optional expressive NOUS glyph and subtle activity pulse. Figma concepts: [NOUS GUI Concept Studies](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies). Three editable screens (Chat, Task Center, Research) and light/dark tokens. This is a design artifact only; no production GUI code changes.
+Owner direction: sleek/minimalist interface, contextual shortcuts that appear as useful, layout/theme/color adaptation based on stable owner habits and current intent, optional expressive NOUS glyph and subtle activity pulse. Figma concepts: [NOUS GUI Concept Studies](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies). Three editable screens (Chat, Task Center, Research) and light/dark tokens. See `docs/NOUS_GUI_ADAPTIVE_EXPERIENCE_CONCEPT.md` and `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md` for the full design brief and source-grounded research. This is a design artifact only; no production GUI code changes.
 
 Adaptive behavior must be transparent, reversible and owner-controlled. No emotion/health inference from camera, microphone, biometrics or message sentiment. Pulse represents app activity, not a physiological heartbeat. A suggested shortcut never grants permission or approval.
 
