@@ -174,3 +174,78 @@ The editable Figma file now contains five screens, not three:
 5. Presence & Appearance — owner-selected Calm/Focused/Warm presentation, a NOUS activity-state indicator and explicit privacy language
 
 The two new screens were visually inspected and corrected for text wrapping and shortcut sizing. The presence pulse is explicitly labeled as NOUS activity, not the owner's heartbeat. Mood palettes are owner-selected, not inferred. This remains a design-only study; no production GUI code was committed. The dedicated design branch is `feature/build230-adaptive-expressive-interface-design`.
+
+
+## 9. Full-text review and claim checks — December 4, 2026
+
+This section upgrades the earlier discovery-only review with actual indexed full-text reading via Scite. Full-text access was available for the IEEE Access 2021 context-ontology paper, the 2020 Easy Reading adaptive-UI chapter and the 2025 emotion-recognition ethics review. The 2015 SetFusion paper was publisher-restricted in Scite; only its abstract was served and it is explicitly not treated as a full-text review.
+
+### 9.1 Iqbal et al. (2021) — User Context Ontology for Adaptive Mobile-Phone Interfaces
+
+DOI: [10.1109/ACCESS.2021.3095300](https://doi.org/10.1109/ACCESS.2021.3095300). Scite returned full text (31,810 characters indexed). The paper develops a user-context ontology for mobile interfaces using OWL. It models user context, device parameters, environment (including location/time) and activity, with semantic relationships and constraints. It describes the use of context elements to map interface behavior to a context model and positions the work within user-centered design.
+
+**What this supports:** A future NOUS preference/adaptation engine should use an explicit, structured context model rather than ad-hoc sentiment triggers. A useful minimum schema is current task, recent explicit actions, device/configuration, owner preferences and approved context.
+
+**What it does not establish:** It is an ontology/modeling contribution, not evidence that autonomous layout changes improve usability or that location, biometrics or emotion inference should be collected. Its literature review includes prior adaptive menu work with mixed task selection results; the paper does not establish that more adaptation is always better.
+
+### 9.2 Heumader et al. (2020) — Adaptive User Interfaces for People with Cognitive Disabilities within the Easy Reading Framework
+
+DOI: [10.1007/978-3-030-58805-2_7](https://doi.org/10.1007/978-3-030-58805-2_7). Scite returned full text (14,535 characters indexed).
+
+The paper distinguishes:
+- **Adaptable/manual:** the person makes the changes.
+- **Adaptable with system support:** the person chooses while the system assists.
+- **Adaptive with user control/approval:** the system proposes/initiates a change under user supervision.
+- **Fully adaptive:** the system decides and applies changes based on a preference model.
+
+It explicitly warns that fully dynamic interfaces can create inconsistency and unpredictability, and that even seemingly helpful changes (such as increasing font size) can create secondary layout/scrolling and cognitive-load effects. It also notes that interface consistency is particularly important for people with cognitive disabilities. Its Easy Reading case study uses a profile and tracking/usage statistics; it describes optional eye-tracking and smartwatch heart-rate/HRV signals for focus/stress estimation.
+
+**NOUS implication:** The best initial point on this spectrum is *adaptive with owner approval*, not fully adaptive. Offer context-aware changes and let the owner accept/pin/undo them. Keep the baseline layout stable and test any adaptation against a static baseline. The fact that the research system uses eye/heart signals is a description of that system, not a recommendation that NOUS should copy it. NOUS should not introduce such sensing without a separate explicit opt-in and a clear benefit.
+
+### 9.3 Barker et al. (2025) — Ethical Considerations in Emotion Recognition Research
+
+DOI: [10.3390/psycholint7020043](https://doi.org/10.3390/psycholint7020043). Scite returned full text. This is a conceptual/review treatment, not an empirical validation of an emotion detector. It discusses facial, voice and physiological signal inputs, and highlights consent, privacy, algorithmic/cultural bias, surveillance, emotional manipulation and the psychological effects of continuous monitoring.
+
+**NOUS implication:** Do not silently infer mood. An owner-selected theme or explicit “calm/focused/warm” setting is much safer and more reliable than a model guessing the owner's emotional state. Any future biometric feature must be independently enabled, locally scoped where possible, visibly labeled and easy to disable.
+
+### 9.4 Parra et al. (2015) — User-controllable personalization: A case study with SetFusion
+
+DOI: [10.1016/j.ijhcs.2015.01.007](https://doi.org/10.1016/j.ijhcs.2015.01.007). Scite could provide only the abstract due to publisher licensing; full text was not available. The abstract describes a user study with 40 participants examining control over combining recommendation algorithms, including inspecting and filtering recommendations. This is useful support for investigating user control, but the full methods and results were not inspected. It is therefore a lead, not a basis for a strong causal claim.
+
+### 9.5 Scite claim-check and reference verification
+
+A focused Scite claim-check was run against the four papers above for:
+- Whether adaptive interfaces can create inconsistency/unpredictability.
+- Whether owner-controlled or owner-approved adaptation is preferable to fully automatic adaptation.
+- Whether emotion recognition from facial, voice or physiological signals raises privacy, consent, bias and autonomy risks.
+
+The tool found relevant source statements for each claim, but this is a lexical evidence check, not a formal meta-analysis or proof of causal effect. No retraction/editorial notice was returned for these four records. A separate verification pass checked six references: all six were matched to records; no editorial notices or predatory-journal flags were returned, and one reference had a potentially contrasting citing statement that should be read before using it for stronger claims.
+
+### 9.6 Official Android design constraints
+
+Firecrawl retrieved the current Android Developers accessibility and layout/navigation guidance; official web search independently confirmed the accessibility requirements:
+- Body text should not be smaller than 12sp; use scalable pixels so owners can enlarge text.
+- Normal text contrast should be at least 4.5:1; non-text elements/surfaces should maintain at least 3:1 where applicable.
+- Interactive touch targets should be at least 48dp by 48dp.
+- Compose semantics and TalkBack descriptions are required for meaningful controls/icons; decorative visuals should not be announced.
+- Gestures must not be the only way to complete a task; provide accessible actions and stable navigation.
+- Android recommends familiar navigation pairings; the navigation bar supports three to five peer-level destinations.
+
+Official references:
+- [Android Developers — Accessibility](https://developer.android.com/design/ui/mobile/guides/foundations/accessibility)
+- [Android Developers — Make apps more accessible](https://developer.android.com/guide/topics/ui/accessibility/apps)
+- [Android Developers — Layouts and navigation patterns](https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns)
+
+These are now explicit acceptance requirements for any later production GUI implementation, not just visual suggestions.
+
+## 10. Updated recommendation
+
+Build the adaptive experience in stages:
+1. Static minimalist base, stable navigation, accessibility and explicit theme controls.
+2. Local bounded action-use counters and owner-pinned shortcuts.
+3. Contextual shortcut suggestions with a visible “why this appeared” explanation.
+4. Owner approval before any suggestion becomes a persistent layout change.
+5. Optional adaptive theme suggestions, always overridable.
+6. Only after measured user testing, consider automatic adaptation for low-impact cosmetic details. Never adapt permissions, security, approval flow or protected actions.
+
+Success criteria must include task completion time/error rate, shortcut discovery, dismissal/undo frequency, perceived predictability, accessibility results and resource cost. If automatic adaptation harms predictability or creates repeated undo, fall back to owner-approved suggestions.
