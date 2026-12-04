@@ -294,7 +294,7 @@ if "fun exportForBackup()" not in store_text:
 
     /** Restore portable JSON by encrypting it with this device's Keystore key and verifying read-back. */
     @Synchronized
-    fun restoreFromBackup(rawJson: String): Boolean {
+    fun restoreFromBackup(rawJson: String, replaceExisting: Boolean = false): Boolean {
         if (rawJson.isBlank() || rawJson.toByteArray(Charsets.UTF_8).size > ResearchWorkspacePortableBackup.MAX_PLAINTEXT_BYTES) return false
         val existing = loadResult()
         if (existing.status in setOf(
@@ -303,6 +303,8 @@ if "fun exportForBackup()" not in store_text:
             ResearchWorkspaceLoadStatus.MIGRATION_FAILED,
             ResearchWorkspaceLoadStatus.SAVE_FAILED
         )) return false
+        val hasExistingRecords = existing.snapshot.projects.isNotEmpty() || existing.snapshot.tasks.isNotEmpty() || existing.snapshot.evidence.isNotEmpty()
+        if (hasExistingRecords && !replaceExisting) return false
         val imported = runCatching { ResearchWorkspacePortableBackup.decode(rawJson) }.getOrNull() ?: return false
         val normalized = ResearchWorkspacePolicy.normalize(imported)
         val expected = ResearchWorkspacePortableBackup.encode(normalized)
