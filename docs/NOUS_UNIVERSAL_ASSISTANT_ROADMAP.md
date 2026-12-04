@@ -1,3 +1,10 @@
+
+## Build226 run #739
+
+The compressed patch integrity check, OpenRouter endpoint routing patch and Free Only validator passed. Android build/unit tests are running (`47274907710`); full CI and artifacts pending.
+
+---
+
 ## Build226 verification update — 2026-12-04
 
 Build226 / NOUS 1.10.180 / code 226 passed [CI run #677](https://github.com/rjmjr69/Nous/actions/runs/47272899688). The source validator, Kotlin/Android APK build, 281 unit tests (59 suites, 0 failures/errors/skips), CodeQL, Android Lint and artifact uploads passed. Debug APK: 46,094,322 bytes; SHA-256 `340e32129d9dbbd9fb6993e0f9eb3c59ef5a43e701fd6ad3f2e66fbebd707b78`. Dropbox archive paths are recorded in `docs/NOUS_BUILD226_STATUS.md`. Device acceptance remains pending.
