@@ -131,7 +131,7 @@ class AgentCapabilityPolicyTest {
     }
 }
 '''
-(test / "agent/AgentCapabilityPolicyTest.kt").write_text(test_source)
+(tests / "agent/AgentCapabilityPolicyTest.kt").write_text(test_source)
 
 s = registry.read_text()
 old = '    val capabilityTags: Set<String> = emptySet(),\n    val targetArgument: String? = null,'
