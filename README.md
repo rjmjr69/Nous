@@ -83,3 +83,10 @@ Mandatory research standard and December 4 report are canonical on main: https:/
 ## Build229 — Trusted Intent and Observation Boundary
 
 Build229 (1.10.183 / code 229) adds a host-created task-intent lock tied to the original user request, task ID and owner session; it blocks planner goal drift before tool execution and adds metadata-only observation lineage that cannot be upgraded by model summaries. The OpenRouter tool loop now forwards the latest user-authored turn into the trusted runtime. CI run #653 is pending after correcting the compile issues from run #639. This build is not yet CI-verified or device-tested. See [Build229 status](docs/NOUS_BUILD229_STATUS.md), [changelog](BUILD229_CHANGELOG.md), [test report](BUILD229_TEST_REPORT.md) and [research standard](docs/NOUS_RESEARCH_STANDARDS.md).
+
+
+## Current development update — December 4, 2026
+
+Build229 (NOUS 1.10.183 / code 229) passed full GitHub Actions verification in run #653, including source validators, Kotlin/Android compilation, unit tests, CodeQL, Android Lint and artifact upload. APK SHA-256: `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`. CI verification is not physical-device acceptance or a release. Build226 endpoint-aware OpenRouter routing is being repaired and rerun on its own branch; run #656 is in progress.
+
+The owner has requested a sleek minimalist adaptive GUI. The current Figma concept study is [here](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production), with research in [docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md](docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md). This is a design-only exploration; no production GUI implementation is included.
