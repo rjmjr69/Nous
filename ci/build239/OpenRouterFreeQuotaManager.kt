@@ -162,15 +162,32 @@ object OpenRouterFreeQuotaManager {
         synchronized(lock) {
             preferences = prefs
             snapshot = value
+            keyFingerprint = fingerprint("test-key")
             persistLocked()
         }
     }
 
-    fun acquire(modelId: String, nowMillis: Long = System.currentTimeMillis()): OpenRouterQuotaAcquireDecision {
+    fun acquire(
+        modelId: String,
+        apiKey: String,
+        nowMillis: Long = System.currentTimeMillis()
+    ): OpenRouterQuotaAcquireDecision {
         if (!modelId.trim().lowercase(Locale.ROOT).endsWith(":free")) {
             return OpenRouterQuotaAcquireDecision(true)
         }
+        if (apiKey.isBlank()) {
+            return OpenRouterQuotaAcquireDecision(false, "OpenRouter API key is unavailable; free-model quota cannot be verified.")
+        }
         synchronized(lock) {
+            val requestedFingerprint = fingerprint(apiKey)
+            if (keyFingerprint != requestedFingerprint) {
+                snapshot = null
+                recentAttempts = emptyList()
+                blockedUntilMillis = 0L
+                keyFingerprint = requestedFingerprint
+                persistLocked()
+                return OpenRouterQuotaAcquireDecision(false, "OpenRouter API key changed; refresh quota status before using free models.")
+            }
             val current = snapshot
                 ?: return OpenRouterQuotaAcquireDecision(false, "OpenRouter free-model quota status is unknown; the request was blocked.")
             if (!isFresh(nowMillis)) {
