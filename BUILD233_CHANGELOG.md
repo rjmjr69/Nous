@@ -13,3 +13,12 @@
 The Build233 implementation now also upgrades new system backups to `nous_system_backup_v4`. The existing v3 wrapper was inspected and found to use PBKDF2-HMAC-SHA256 (310,000 iterations) and AES-256-GCM without authenticating the wrapper header as AAD. Build233 v4 binds the format, schema, backup type, KDF name/iterations, cipher, purpose, salt and nonce as GCM associated data. New exports require a 20-character passphrase; v1/v2/v3 restore remains supported.
 
 The v4 test suite includes tampered-header rejection, KDF-bound checks, short-export-passphrase rejection and v2/v3 compatibility. See the design and research docs for NIST SP 800-132, NIST SP 800-38D and OWASP sources. CI is still running; no verification claim until all jobs pass.
+
+
+## Portable restore safety refinement — December 4
+- Added a separate Research Workspace restore checkbox, independent of assistant memory/persona settings.
+- Added explicit replacement consent: a non-empty destination workspace is never overwritten by default.
+- `restoreFromBackup` now fails closed on corrupt/migration-failed local state and verifies destination-key encrypted commit.
+- Legacy workspace ciphertext is skipped when the owner deselects Research Workspace or when a portable snapshot is present.
+- Validator now checks the selection, replace-consent parameters and regression test.
+- CI run #718 was cancelled during rapid branch updates; fresh full CI verification remains pending.
