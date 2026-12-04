@@ -81,6 +81,8 @@ if "ResearchWorkspacePortableBackup.encode(\n                com.aetherai.app.ag
     raise SystemExit("Backup export must not silently serialize an empty snapshot from unreadable local storage.")
 
 store_tests = files["store_tests"].read_text()
+if "import org.junit.Assert.assertFalse" not in store_tests or "sampleSnapshot(" in store_tests:
+    raise SystemExit("Build233 ResearchWorkspaceStoreTest import or replacement fixture is invalid.")
 for marker in (
     "portableBackupRestoresAndReencryptsWithDestinationCipher",
     "exportFailsClosedWhenLocalEncryptedWorkspaceIsUnreadable",
