@@ -1,3 +1,8 @@
+
+## Backup branch divergence — integration warning
+
+Build233 passes full CI but is based on Build228, not Build231/Build229. It adds the v4 authenticated backup envelope and safer portable workspace codec, but its source archive lacks Build229's AgentTrustedIntent and AgentActionAuthorizationEnvelope additions present in Build231. Do not merge Build233 wholesale over Build231 or Build235. A future Build236 integration should port the v4 backup changes onto the Build235/Build229 line and verify the action-provenance and trusted-intent regression suite.
+
 ## Build233 run #747 — FULL CI PASSED
 
 - Android build and all unit tests passed: **56 suites / 289 tests, zero failures, zero errors**.
