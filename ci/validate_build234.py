@@ -58,6 +58,7 @@ for marker in (
     "guestAndLockedSessionsNeverReceiveCapabilityInventory",
     "ownerCatalogIsStableAndReadyCapabilitiesAppearFirst",
     "blockedAndNotFeasibleCapabilitiesCannotOfferResearchShortcut",
+    "ownerDecisionCanResearchPricingAndFreeAlternativesWithoutAuthorization",
     "researchShortcutCreatesProposalPromptNotExecutionOrInstallation",
 ):
     if marker not in test_text:
