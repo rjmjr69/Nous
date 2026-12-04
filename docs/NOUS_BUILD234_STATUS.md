@@ -3,7 +3,7 @@
 **Target:** NOUS 1.10.188 / versionCode 234  
 **Branch:** `feature/build234-capability-explorer`  
 **Baseline:** Build229 / 1.10.183 / code 229  
-**CI:** run #670 / ID 47272576757 — in progress at last check.
+**CI:** run #670 / ID 47272576757 — failed at the Build227 patch step. A corrected retry has not yet been observed.
 
 ## Implemented in source patch
 - Brought the integrated Build206 catalog patcher and catalog integration test into this branch.
@@ -24,3 +24,11 @@
 - Review the screen on device for legibility and minimalism.
 - Extend Add-on Studio proposal admission and isolated test workflow separately; it is not implemented here.
 - Add runtime negative tests for model attempts to change capability state or bypass approval as part of the later Add-on Studio/security integration.
+
+
+## CI diagnosis and correction
+
+- Run #670 failed because the integrated Build206 AgentToolRegistry patcher was applied before Build227, changing the expected patch context.
+- Restored the original Build206 staging patcher to its original position; registry/catalog integration now runs after Build229, immediately before Build234 UI patching.
+- Cost metadata is fail-closed: AgentToolSpec defaults to UNKNOWN, paid/unknown capabilities are NEEDS_OWNER_DECISION, and the two existing public web research tools explicitly declare FREE_TIER_LIMITED.
+- Build234 remains unverified until a fresh CI run passes all validators, Android compile/tests, CodeQL, Android Lint and artifact checks.
