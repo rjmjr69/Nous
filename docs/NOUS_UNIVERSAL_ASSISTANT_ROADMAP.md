@@ -262,3 +262,22 @@ History removal is restricted to terminal or interrupted records; active task st
 
 **Parallel development rule:** do not collapse all work into Build224. Keep and audit the capability manager, research workspace/source intelligence, OpenRouter tool protocol/runtime, backup/restore and quality-engineering branches independently. Prioritize feature delivery while security hardening continues as a separate workstream.
 
+## 2026-12-04 — Build224 durable Agent Job Foundation implementation underway
+
+Branch `feature/build224-durable-agent-jobs`, target NOUS 1.10.178 / versionCode 224, is based on verified Build223 head `b1618fd375d8eb8cff8b4805959ac00f2bab827a`. The design and research record is in [NOUS_BUILD224_AGENT_JOB_DESIGN.md](NOUS_BUILD224_AGENT_JOB_DESIGN.md); implementation status is in [NOUS_BUILD224_STATUS.md](NOUS_BUILD224_STATUS.md).
+
+The initial source patch adds an encrypted Tink/Android Keystore job metadata store with a separate AEAD purpose, bounded job/event retention, explicit lifecycle transitions, bounded attempts, terminal-only deletion and restart-to-review recovery. It adds a unique WorkManager wake-up worker using `ExistingWorkPolicy.KEEP`; the worker only marks a job ready for foreground owner review or waiting for an owner session. It never executes a model plan. The existing WorkManager 2.12.0 and Tink 1.24.0 dependencies are reused.
+
+The patcher, validator and CI workflow integration are committed. GitHub Actions [run #595](https://github.com/rjmjr69/Nous/actions/runs/47251795402) is the first Build224 compile/test gate and was in progress at the time of this update. Do not claim Build224 verified until the run completes and APK/test evidence is inspected.
+
+### Parallel branch review directive
+
+Build224 is not a replacement for the other tracks. Continue separate status and merge-readiness checks for:
+- `feature/build206-capability-manager` — capability discovery and gap analysis.
+- `feature/build207-research-workspace` and `feature/build208-research-source-intelligence` — saved research, provenance and source retrieval.
+- `feature/build209-openrouter-tool-calling`, `feature/build214-openrouter-chat-tool-loop`, and later tool-loop hardening branches — provider protocol and safe tool execution.
+- `feature/build210-backup-restore-reliability` through `feature/build212-credential-restore-roundtrip` — restore reliability.
+- `feature/quality-engineering-roadmap` — independent review, supply-chain and CI improvements.
+
+Keep security hardening separate from feature delivery. Preserve all existing branches; do not force-push or merge unreviewed work.
+
