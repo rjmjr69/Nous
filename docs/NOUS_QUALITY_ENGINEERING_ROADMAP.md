@@ -66,6 +66,29 @@ Evaluate **SonarQube/SonarCloud** and **JetBrains Qodana** against the same repr
 
 Evaluate **Snyk** only if its free allowance and data-sharing terms are acceptable. Do not upload private user data, production credentials, signing keys or proprietary artifacts. It is optional and must not block progress if account setup, billing or permissions require owner action.
 
+## Artifact provenance and dependency integrity — research update, 2026-12-03
+
+The next supply-chain improvement should bind the APK digest to the exact source commit and GitHub Actions workflow using GitHub artifact attestations, then verify the attestation before long-term archival or release. GitHub documents attestations as signed provenance claims containing repository, workflow, commit and triggering-event context; SBOMs can be associated with the attestation when a trustworthy dependency inventory is available.
+
+Research findings:
+- GitHub's current `actions/attest` replaces the older `actions/attest-build-provenance` and `actions/attest-sbom` wrappers. It uses short-lived Sigstore certificates and requires narrowly scoped `id-token: write`, `attestations: write`, and `artifact-metadata: write` permissions for the attestation job.
+- The repository is public, so the documented public-repository availability path applies; verify actual repository plan/feature availability in CI rather than assuming success.
+- Do not grant these permissions to every job. Prefer a separate post-build attestation job with only the required permissions, downloading the exact APK artifact from the same run.
+- Pin the attestation action to a verified full commit SHA (or a verified immutable release reference) after checking the upstream release and its transitive workflow dependencies. Mutable tags alone are not sufficient supply-chain protection.
+- A checksum proves byte identity but not builder identity. Attestation adds provenance; verification must still compare the expected subject digest and repository/workflow identity before archival.
+- Gradle dependency verification and dependency locking solve different problems: verification checks downloaded artifact checksums/signatures; lockfiles stabilize resolved versions. Bootstrapping verification metadata trusts the dependencies currently resolved, so generated entries must be reviewed against independent official sources before enforcement.
+- Do not add a CycloneDX/SBOM plugin blindly. First retrieve the exact Build222 source archive, inspect Gradle manifests and dependency resolution, then select a generator that works with the actual Gradle/AGP versions without introducing unnecessary runtime dependencies. A build-time plugin is preferable to an app runtime dependency only after compatibility and supply-chain review.
+
+Sources:
+- GitHub artifact attestations: https://docs.github.com/en/actions/concepts/security/artifact-attestations
+- GitHub attest action: https://github.com/actions/attest
+- GitHub secure use of Actions: https://docs.github.com/en/actions/reference/security/secure-use
+- OWASP DevSecOps repository hardening: https://owasp.github.io/DevSecOpsGuideline/
+- Gradle dependency verification: https://docs.gradle.org/current/userguide/dependency_verification.html
+- Gradle dependency locking: https://docs.gradle.org/current/userguide/dependency_locking.html
+
+Status: research/design only. No attestation permissions, third-party actions, SBOM tooling or new dependencies have been added yet. This work should be implemented as a least-privilege CI-only milestone after the corrected retention workflow passes and the Build222 artifact transfer is complete.
+
 ## Repository enforcement added
 
 - `.github/pull_request_template.md` requires a security/owner-control checklist, verification results and documentation status for each pull request.
