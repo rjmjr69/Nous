@@ -1,3 +1,9 @@
+## Capability catalog follow-on — Build234
+
+Build206's integrated AgentToolRegistry catalog and task-plan resolver are the source of truth for capability state. Build234 branch `feature/build234-capability-explorer` carries the integrated patcher and catalog integration tests into the Build229 trusted-intent chain, then adds a read-only owner-facing Explorer. CI run #670 / 47272576757 is in progress; no success claim yet. Add-on Studio install/admission and runtime security negative tests remain open.
+
+---
+
 # NOUS — Master Project Handoff
 **Last verified update:** 2026-12-02  
 **Repository:** https://github.com/rjmjr69/Nous  
