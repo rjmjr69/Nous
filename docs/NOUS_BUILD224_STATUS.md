@@ -21,7 +21,7 @@ The job store is metadata, not an authorization store. A job record does not gra
 
 ## Verification
 
-<badge>CI verified</badge> GitHub Actions [run #597](https://github.com/rjmjr69/Nous/actions/runs/47254632197) succeeded for tested source head `9d8fa21882b1c108d31f38c358adc556c46a6c14`.
+**CI verified.** GitHub Actions [run #597](https://github.com/rjmjr69/Nous/actions/runs/47254632197) succeeded for tested source head `9d8fa21882b1c108d31f38c358adc556c46a6c14`.
 
 - **Build:** NOUS 1.10.178 / versionCode 224; debug APK produced.
 - **Tests:** 268 passed, 0 failures, 0 errors, 0 skipped.
