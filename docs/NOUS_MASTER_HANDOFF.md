@@ -1,3 +1,13 @@
+
+## Backup branch divergence — important integration note
+
+Build231 and Build233 are NOT successive builds on the same baseline:
+- Build231 (1.10.185 / code 231) includes Build229 trusted-intent/action-provenance work and a portable Research Workspace export inside System Backup v3 (310,000 PBKDF2-HMAC-SHA256 + AES-256-GCM).
+- Build233 (1.10.187 / code 233) is based on Build228 and adds the stronger System Backup v4 envelope (authenticated header metadata via GCM AAD, explicit schema/type/KDF/cipher/purpose checks, 20-character new-passphrase minimum, bounded KDF range), extracted portable workspace codec and explicit replacement/migration-failure safeguards. It does NOT include Build229's AgentTrustedIntent / action-provenance files.
+- Build235 independently carries Build227 provenance + Build229 trusted intent + capability-aware planning, but not Build233's portable-backup v4 implementation.
+
+Do not call Build233 a superset of Build231 or merge either branch directly. Proposed integration Build236 should start from the Build235/Build229 line and port only the reviewed Build233 v4 backup/portable workspace changes, reconciling SecureKeyVault.kt and ResearchWorkspace.kt explicitly. Preserve Build229's intent/provenance behavior. Then run all backup migration, restore, wrong-passphrase, AAD-tampering, replacement, corrupt-destination and security regression tests. This is the next integration target, not yet implemented.
+
 ## Build231 run #716 — FULL CI PASSED
 
 - Workflow run: `47273831950` / run #716.
