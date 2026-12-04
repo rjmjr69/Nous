@@ -59,3 +59,12 @@ A source review caught that a null `estimatedCostMicros` must not be interpreted
 - Runtime binds the validator to `NousAgentToolRuntime`'s owner-session provider. Models cannot supply the identity.
 - Tests cover unknown-cost denial despite a registered handler and explicit paid-use authorization by the host callback.
 - Latest authoritative run: [#724](https://github.com/rjmjr69/Nous/actions/runs/47274183717); pending at this update.
+
+
+## CI run #751 — latest Build235 attempt
+
+- Run ID 47296238514 / run #751 is active on the latest Build235 branch commit.
+- The workflow has entered the cumulative source patch sequence and is applying Build217 notification owner-session hardening. Build229 trusted-intent and Build235 capability-planning patchers/validators still need to complete in this run.
+- The previous run #750 was cancelled by the branch concurrency rule when the follow-up workflow-file commit arrived; it is not a product test failure.
+- The Build235 validator now explicitly checks that the registry blocks both PAID and UNKNOWN cost before a handler can run unless the host authorization check passes.
+- Build235 remains unverified until Android compilation, unit tests, CodeQL, Android Lint and artifact checks all pass.
