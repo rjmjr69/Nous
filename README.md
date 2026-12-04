@@ -59,3 +59,12 @@ Build213 establishes owner-session-bound trusted runtime foundations and two rea
 - **Build217 integration:** branch `feature/build217-integrated-from-build216` adds notification reply and heartbeat owner-session hardening on top of Build216. Run #579 completed successfully: all source validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact uploads passed. Debug APK SHA-256 `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
 
 - **Build218 active:** `feature/build218-strict-openrouter-tool-batches`, target 1.10.172 / versionCode 218. Run #581 passed all source validators and patch idempotency; CodeQL initialization succeeded, APK compilation and tests remain pending.
+
+## Build228 — Encrypted Research Workspace
+
+- Target NOUS 1.10.182 / versionCode 228 on feature/build228-encrypted-research-workspace.
+- Adds device-bound Android Keystore-backed encryption for Research Workspace records and atomic migration from the old plaintext key.
+- Corrupt/blank encrypted records fail closed; migration failures preserve legacy data; UI does not claim saves that failed.
+- Patch SHA-256, zero-fuzz application, idempotency and static validator passed locally. Full Android CI remains pending.
+- See [Build228 status](docs/NOUS_BUILD228_STATUS.md), [design](docs/NOUS_BUILD228_ENCRYPTED_RESEARCH_WORKSPACE_DESIGN.md), [changelog](BUILD228_CHANGELOG.md) and [test report](BUILD228_TEST_REPORT.md).
+- Persistent research protocol: [NOUS_RESEARCH_STANDARDS.md](docs/NOUS_RESEARCH_STANDARDS.md).
