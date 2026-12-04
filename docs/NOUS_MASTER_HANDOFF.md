@@ -15,7 +15,7 @@
 - Legacy same-device workspace ciphertext is skipped when the owner deselects the workspace or a portable snapshot is present.
 - Regression tests cover schema/bounds, re-encryption, corrupt state, failed migration, encryption failure, explicit replacement, tampered v4 header, KDF bounds, 20-character passphrase and legacy compatibility.
 - Latest known run #718 was cancelled during rapid branch updates. No successful Build233 compile/tests/CodeQL/Lint/APK result is claimed. Fresh CI and real-device cross-device restore tests remain required.
-- Research balances: Firecrawl 796/1,000 remaining; 250 scrape + 79 search credits used today by endpoint, four feedback submissions attempted but refunds not individually confirmed. Scite 143/250 used (107 remaining); MagicPath 31/50 used (19 remaining).
+- Research balances: Firecrawl 783/1,000 remaining; 250 scrape + 79 search credits used today by endpoint, four feedback submissions attempted but refunds not individually confirmed. Scite 145/250 used (105 remaining); MagicPath 38/50 used (12 remaining).
 
 ---
 
