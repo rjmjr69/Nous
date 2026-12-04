@@ -47,3 +47,7 @@ Firecrawl 783/1,000 remaining; 250 scrape and 79 search credits used today by en
 
 ## CI run #741 — in progress
 The validator correction is committed. New run ID `47275160963` is underway; it has not yet reached the final validation/build steps. Run #738 remains a validator-only failure, not a Kotlin compile failure. Await run #741 results.
+
+
+## Run #741 build milestone
+The corrected validator and patchers passed. Android compilation and unit tests have now passed; CodeQL and Android Lint remain in progress, as do artifact checks. No full CI conclusion yet.
