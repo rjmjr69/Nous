@@ -59,3 +59,11 @@ Build213 establishes owner-session-bound trusted runtime foundations and two rea
 - **Build217 integration:** branch `feature/build217-integrated-from-build216` adds notification reply and heartbeat owner-session hardening on top of Build216. Run #579 completed successfully: all source validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact uploads passed. Debug APK SHA-256 `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
 
 - **Build218 active:** `feature/build218-strict-openrouter-tool-batches`, target 1.10.172 / versionCode 218. Run #581 passed all source validators and patch idempotency; CodeQL initialization succeeded, APK compilation and tests remain pending.
+
+## Build227 — Action Provenance and Authorization Envelope
+
+- Target NOUS 1.10.181 / versionCode 227 on branch feature/build227-action-provenance-envelope.
+- Adds task-scoped provenance, host-generated action envelopes and exact approval binding.
+- 31 targeted local regression tests and zero-fuzz patch validation passed; full Android CI remains pending.
+- See [Build227 status](docs/NOUS_BUILD227_STATUS.md), [design](docs/NOUS_BUILD227_ACTION_PROVENANCE_DESIGN.md), [changelog](BUILD227_CHANGELOG.md) and [test report](BUILD227_TEST_REPORT.md).
+- All future development chats must follow [NOUS_RESEARCH_STANDARDS.md](docs/NOUS_RESEARCH_STANDARDS.md).
