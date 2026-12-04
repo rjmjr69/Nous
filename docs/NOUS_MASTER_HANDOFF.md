@@ -1,3 +1,11 @@
+## Build226 latest CI update — December 4
+- Run #666 (`47271689778`) compiled the Android app and packaged an APK after duplicate `allModels()` normalization, but two legacy router fallback unit tests failed.
+- Root cause: test fixtures set `isFreeTier=true` without `openRouterAllowedProviders`; Build226 intentionally excludes OpenRouter routes in Free Only mode unless a verified provider allowlist exists. A model suffix alone is not sufficient proof.
+- Updated the two fake-provider fixtures and validator to include `openRouterAllowedProviders = listOf("free-test")`. Production Free Only policy is unchanged.
+- No full CI pass yet; the latest fixture correction has not produced a visible new run. Do not call Build226 verified.
+
+---
+
 ## Build226 continuation update — December 4, 2026
 
 - Run #656 (`47270541970`) passed gzip integrity, source patch application and endpoint policy validation, then failed Kotlin compilation because generated `OpenRouterModelCatalog.kt` contained duplicate identical `allModels()` declarations. MainActivity generic inference and catalog-size errors were cascading.
