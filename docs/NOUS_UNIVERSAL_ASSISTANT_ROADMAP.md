@@ -333,3 +333,21 @@ Every future chat must read the canonical project-wide research standard: https:
 ## Build229 design opened — December 4, 2026
 
 Branch feature/build229-intent-observation-boundary created from verified Build227. Target 1.10.183 / code 229. Design-only; no source changes or APK claimed. Focus: immutable host-owned task intent, untrusted observation provenance, exact action binding and production no-shell guard. Follow with Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/screen-perception tests, Build233 encrypted export/import and Build234 device-control boundary audit.
+
+
+## 2026-12-04 — Capability-aware planning and parallel branches
+
+### Build234 — capability-aware task planning
+Branch `feature/build234-capability-aware-task-intake`, target 1.10.188 / code234, based on CI-verified Build229. Run #668 is queued. Integrates Build206 capability catalog and gap resolver into Build229's trusted task planning. Tool availability and handler registration are host-derived; plans receive specific explanations for missing connections, permissions, implementation, blocked routes or paid-use requirements. Paid use remains default-deny. See Build234 design/status docs.
+
+### Other active parallel tracks
+- Build226 OpenRouter endpoint routing: latest run #666 pending; preserve branch isolation.
+- Build230 Permission Necessity: run #660 passed, 285 tests, zero failures/errors/skips.
+- Build230 Adaptive/Expressive Interface Design: research and design branch; coordinate with Figma concept study.
+- Build231 Encrypted Workspace Backup Portability: run #667 in progress; authoritative active implementation.
+- Build233 Portable Research Workspace Backup: research/design track; read before any additional backup implementation.
+- Build234 Capability-Aware Task Planning: active in this chat.
+- Build228 encrypted workspace and Build229 trusted intent remain separate source histories until a reviewed integration build.
+
+### Adaptive minimalist GUI
+The owner's direction is a sleek, minimalist chat shell with contextual shortcuts that appear naturally, reversible local habit learning, curated themes and a small NOUS operational-state glyph. Our Figma study has four editable screens and is review-only. The existing Build230 adaptive UI branch has its own deeper research. Combine evidence and mockups before production UI work; do not commit GUI source without owner review. Presentation adaptation never grants execution authority. No passive mood/biometric inference by default.
