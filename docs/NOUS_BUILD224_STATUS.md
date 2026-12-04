@@ -21,36 +21,28 @@ The job store is metadata, not an authorization store. A job record does not gra
 
 ## Verification
 
-- Patcher/validator Python syntax checks: passed locally.
-- Patch applied to a fresh Build223 source tree: passed.
-- Validator checks: passed locally.
-- Second patch application: idempotent; no source overwritten.
-- GitHub Actions run #595 / ID `47251795402`: **FAILED** at `:app:compileDebugKotlin`. The exact error was an internal timestamp property mismatch: `AgentJobRecord.updatedAt` was referenced as `updated` in the store's sort, transition, recovery and JSON paths. No APK was produced.
-- Run #596 / ID `47254618418`: cancelled by the next branch update before the full build could be verified.
-- Corrected source and validator were committed. Run #597 / ID `47254632197`, tested source head `9d8fa21882b1c108d31f38c358adc556c46a6c14`, is the current retry. It has passed the Build224 source validator, environment capture and compatibility preparation steps and is currently running `Build APK and run unit tests`. No compile/test result is yet available.
-- The current feature branch has additional documentation-only commits after the tested source head: `20e9fcd134ad92dda146e886403ced800306de2` (handoff charter) and `b64c9f7b066fad129b4189f463ea4ef20793320a` (add-on security model). These do not change the tested Kotlin source.
-- Kotlin compilation, unit tests, CodeQL, Android Lint and APK artifact remain unverified until run #597 or a later run completes successfully.
+<badge>CI verified</badge> GitHub Actions [run #597](https://github.com/rjmjr69/Nous/actions/runs/47254632197) succeeded for tested source head `9d8fa21882b1c108d31f38c358adc556c46a6c14`.
+
+- **Build:** NOUS 1.10.178 / versionCode 224; debug APK produced.
+- **Tests:** 268 passed, 0 failures, 0 errors, 0 skipped.
+- **Security/quality:** CodeQL completed successfully; Android Lint completed with 159 advisory warnings. Workflow success does not imply zero CodeQL alerts.
+- **APK:** 46,077,938 bytes (43.94 MiB); SHA-256 `1cba18e941e986e4d6d91b7fd5b1cb79008b62d43ab33459660817120dcd1d0b`.
+- **Artifacts:** APK artifact [15803234150](https://github.com/rjmjr69/Nous/actions/runs/47254632197/artifacts/15803234150) · diagnostics [15803373953](https://github.com/rjmjr69/Nous/actions/runs/47254632197/artifacts/15803373953) · patched source [15802064304](https://github.com/rjmjr69/Nous/actions/runs/47254632197/artifacts/15802064304).
+- **Phone acceptance:** pending. The APK is a CI debug build; signer continuity and install/upgrade behavior must be checked on device. Do not uninstall the existing app if Android reports a signature conflict.
+- The later documentation-only commits do not change the tested Build224 source snapshot.
 
 ## Next steps
 
-1. Inspect run #595 job steps and diagnostics; fix any compile/test/validation failures.
-2. Verify Build224 APK version, SHA-256, signer continuity and test totals.
-3. Archive APK, patched source and diagnostics to Dropbox.
-4. Integrate job history into the Tasks center with explicit owner controls.
-5. Implement bounded foreground continuation and only then evaluate opt-in background slices for app-owned idempotent read-only tools.
-6. Audit capability-manager, research workspace/source-intelligence, OpenRouter, backup/restore and quality-engineering branches independently. Do not merge or overwrite them as part of Build224.
-7. Keep physical-device acceptance separate from CI.
+1. Complete owner-controlled phone acceptance for Build224.
+2. Integrate durable job history into the Tasks Center with visible states, capacity handling and fresh foreground owner review.
+3. Keep WorkManager as a durable wake-up mechanism only; no worker may approve or execute model-generated consequential actions.
+4. Continue independent capability-manager, research-workspace, OpenRouter and backup/restore workstreams. Preserve branch history and do not merge without reconciliation.
+5. Maintain separate CI verification and phone acceptance records.
 
 ## Research
 
-See [NOUS_BUILD224_AGENT_JOB_DESIGN.md](NOUS_BUILD224_AGENT_JOB_DESIGN.md) for the source review and research basis: UC Berkeley/USENIX ExoFlow (OSDI 2023), NIST AI RMF Generative AI Profile (AI 600-1), NIST manufacturing cybersecurity SP 1800-10, NIST human-in-the-loop smart-manufacturing research, and Android WorkManager guidance.
-
-### Live CI checkpoint — run #595
-
-The run is testing source/CI commit `ed2ebda2b53f5c64edc81866380a5686c57842e1`. The Build224 source-application step (#63) and Build224 validator step (#64) both completed successfully. CodeQL initialization also completed successfully. At the latest poll, the overall job was still in progress and the APK build/unit-test, CodeQL analysis and Android Lint steps had not yet completed. Documentation-only commits made after the run's head do not change the tested source snapshot.
-
-
+See [NOUS_BUILD224_AGENT_JOB_DESIGN.md](NOUS_BUILD224_AGENT_JOB_DESIGN.md) for the original job foundation. The broader December research is recorded in [NOUS_AGENT_RESEARCH_FINDINGS_DEC2026.md](NOUS_AGENT_RESEARCH_FINDINGS_DEC2026.md).
 
 ## Add-on security gate
 
-The new [NOUS_ADDON_SECURITY_MODEL.md](NOUS_ADDON_SECURITY_MODEL.md) and [NOUS_DEVELOPMENT_HANDOFF.md](NOUS_DEVELOPMENT_HANDOFF.md) are now part of this branch. They make the host-owned authorization boundary a release requirement: AI-generated add-ons and jobs are untrusted proposals, cannot represent the owner, cannot mint approvals, and cannot change host policy. See the model's malicious self-approval, nested delegation, approval replay and prompt-injection test cases.
+The [NOUS_ADDON_SECURITY_MODEL.md](NOUS_ADDON_SECURITY_MODEL.md) and [NOUS_MASTER_HANDOFF.md](NOUS_MASTER_HANDOFF.md) define the host-owned authorization boundary as a release requirement: AI-generated add-ons and jobs are untrusted proposals, cannot represent the owner, cannot mint approvals, and cannot change host policy. The malicious self-approval, nested delegation, approval replay and prompt-injection abuse cases must become runtime tests before privileged add-ons ship.
