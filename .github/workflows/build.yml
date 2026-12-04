@@ -629,6 +629,23 @@ jobs:
           print("Verified NOUS version " + name[0] + " / build " + code[0])
           PY
 
+      - name: Calculate artifact retention period
+        id: artifact_retention
+        shell: bash
+        env:
+          VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "Invalid versionCode for artifact retention."; exit 1; }
+          version_code=$((10#$VERSION_CODE))
+          if (( version_code % 50 == 1 )); then
+            retention_days=90
+          else
+            retention_days=30
+          fi
+          echo "days=$retention_days" >> "$GITHUB_OUTPUT"
+          echo "Build $version_code artifact retention: $retention_days days"
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -925,7 +942,7 @@ jobs:
           name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-source-run-${{ github.run_number }}
           path: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}.zip
           if-no-files-found: warn
-          retention-days: ${{ (steps.app_version.outputs.version_code % 50 == 1) && 90 || 30 }}
+          retention-days: ${{ steps.artifact_retention.outputs.days }}
 
       - name: Upload diagnostics and test reports
         if: always()
@@ -939,7 +956,7 @@ jobs:
             source/AetherAI/app/build/reports/lint-results*.xml
             source/AetherAI/app/build/test-results/
           if-no-files-found: warn
-          retention-days: ${{ (steps.app_version.outputs.version_code % 50 == 1) && 90 || 30 }}
+          retention-days: ${{ steps.artifact_retention.outputs.days }}
 
       - name: Upload debug APK
         if: always()
@@ -948,7 +965,7 @@ jobs:
           name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-debug-APK-run-${{ github.run_number }}
           path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
-          retention-days: ${{ (steps.app_version.outputs.version_code % 50 == 1) && 90 || 30 }}
+          retention-days: ${{ steps.artifact_retention.outputs.days }}
 
       - name: Write GitHub Actions summary
         if: always()
