@@ -27,3 +27,7 @@ Build227 and Build229 validators passed; Build235 patcher and validator passed; 
 
 ## Cost classification regression
 Added `unknownCostIsNotEligibleWithoutAuthorization`. Unknown cost must remain unavailable until explicit owner authorization; missing estimated cost is not proof of a free route. Built-in NOUS-owned research tools explicitly declare FREE.
+
+
+## Latest authoritative CI attempt — run #711
+Run #711 / ID 47273738716 includes the unknown-cost safety changes and added registry regression. Build221–229 patch/validator chain and Build235 patch/validator passed; Android compile/unit tests and security scans remain pending. Earlier run #686 predates the final cost-default changes and is not authoritative.
