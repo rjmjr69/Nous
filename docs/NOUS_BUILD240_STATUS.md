@@ -26,3 +26,8 @@ Build239 is the verified base: OpenRouter first-class endpoint routing, 15-minut
 - Device restore/rollback and provider acceptance: not performed.
 
 Do not call Build240 complete until full CI and artifact inspection pass. Do not merge any branch based on version number alone.
+
+
+## CI correction — run #830
+
+Run #830 reached the Build240 backup-v4 patcher successfully after the preflight MainActivity path was corrected. The next step failed because the full Build240 validator was placed before the exact-scope and transactional-restore patcher, so its expected security files were not yet present. This was a workflow ordering defect, not a Kotlin compile/test failure. The workflow now runs the combined validator after both Build240 patchers. No APK or test result is claimed from run #830. A fresh CI run is required.
