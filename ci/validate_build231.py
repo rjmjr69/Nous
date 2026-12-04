@@ -39,8 +39,8 @@ if "registry.resolveToolCapability(spec)" not in plan or "resolution.explanation
     raise SystemExit("Task-plan validator does not surface the deterministic capability gap.")
 
 cap_tests = required["capability_tests"].read_text()
-for marker in ("paidCapabilityIsNotReadyWithoutAuthorization", "blockedCapabilityIsNeverSelected",
-               "missingCapabilityProducesImplementationGap"):
+for marker in ("paidCapabilityIsExcludedUnlessExplicitlyAuthorized", "blockedRouteIsNeverSelectedAsAlternative",
+               "missingConnectionIsNotMisclassifiedAsMissingImplementation"):
     if marker not in cap_tests:
         raise SystemExit(f"Missing capability-gap regression: {marker}")
 
