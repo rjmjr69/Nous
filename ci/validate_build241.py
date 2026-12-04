@@ -14,15 +14,15 @@ required = {
     "workspace": agent / "ResearchWorkspace.kt",
     "capability policy": agent / "AgentCapabilityPolicy.kt",
     "tool registry": agent / "AgentToolRegistry.kt",
-    "endpoint catalog": agent / "OpenRouterEndpointCatalog.kt",
-    "routing policy": agent / "OpenRouterProviderRoutingPolicy.kt",
-    "quota manager": agent / "OpenRouterFreeQuotaManager.kt",
+    "endpoint catalog": app / "data/OpenRouterEndpointCatalog.kt",
+    "routing policy": app / "data/OpenRouterProviderRoutingPolicy.kt",
+    "quota manager": app / "data/OpenRouterFreeQuotaManager.kt",
     "backup tests": tests / "SystemBackupCredentialRoundTripTest.kt",
     "restore tests": tests / "SystemRestoreTransactionTest.kt",
     "workspace tests": tests / "agent/ResearchWorkspaceStoreTest.kt",
     "capability tests": tests / "agent/AgentCapabilityPolicyTest.kt",
-    "endpoint tests": tests / "OpenRouterEndpointCatalogTest.kt",
-    "quota tests": tests / "OpenRouterFreeQuotaManagerTest.kt",
+    "endpoint tests": tests / "data/OpenRouterEndpointCatalogTest.kt",
+    "quota tests": tests / "data/OpenRouterFreeQuotaManagerTest.kt",
 }
 for label, path in required.items():
     if not path.is_file():
@@ -41,8 +41,11 @@ for marker in ('BACKUP_V4_FORMAT = "nous_system_backup_v4"', "backupV4Associated
 
 workspace = required["workspace"].read_text()
 for marker in ("fun exportForBackup()", "fun restoreFromBackup(rawJson: String, replaceExisting: Boolean = false)",
-               "ResearchWorkspacePortableBackup", "ResearchWorkspaceLoadStatus"):
+               "ResearchWorkspaceLoadStatus", "fun rollback()", "val encryptedCandidate", "val verified = loadResult()"):
     if marker not in workspace: raise SystemExit(f"Build241 workspace invariant missing: {marker}")
+portable = agent / "ResearchWorkspacePortableBackup.kt"
+if not portable.is_file() or "ResearchWorkspacePortableBackup" not in portable.read_text():
+    raise SystemExit("Build241 portable Research Workspace codec missing.")
 
 policy = required["capability policy"].read_text()
 for marker in ("MAX_REQUIREMENTS = 16", "forbiddenBroadScopes", "NEEDS_OWNER_PERMISSION", "DENY_INVALID_REQUIREMENT"):
@@ -57,11 +60,11 @@ endpoint = required["endpoint catalog"].read_text()
 routing = required["routing policy"].read_text()
 for marker in ("OPENROUTER", "endpoint", "free"):
     if marker.lower() not in endpoint.lower(): raise SystemExit(f"Build241 endpoint catalog missing: {marker}")
-for marker in ("BYOK", "free", "allowlist", "owner"):
+for marker in ("BYOK", "isFreeOnlyEnforced", "isFreeOnlyRouteEligible", "paid"):
     if marker.lower() not in routing.lower(): raise SystemExit(f"Build241 routing policy missing: {marker}")
 
 quota = required["quota manager"].read_text()
-for marker in ("MAX_REQUESTS_PER_MINUTE = 20", "apiKeyFingerprint", "dailyQuotaExhausted"):
+for marker in ("MAX_REQUESTS_PER_MINUTE = 20", "PREF_KEY_FINGERPRINT", "accountQuotaScope"):
     if marker not in quota: raise SystemExit(f"Build241 quota invariant missing: {marker}")
 
 for label, path, markers in [
@@ -69,8 +72,8 @@ for label, path, markers in [
     ("restore tests", required["restore tests"], ("startupRecoveryRollsBackInterruptedRestore", "committedRestoreJournalIsCleanedWithoutRollingBackSuccessfulData")),
     ("workspace tests", required["workspace tests"], ("restoreRollsBackPreviousWorkspaceWhenPostCommitReadBackFails",)),
     ("capability tests", required["capability tests"], ("wildcardAndBroadScopesFailClosed", "missingScopeRequiresOwnerPermission")),
-    ("endpoint tests", required["endpoint tests"], ("freeOnly", "paid", "endpoint")),
-    ("quota tests", required["quota tests"], ("accountLevel", "dailyQuota", "rpm")),
+    ("endpoint tests", required["endpoint tests"], ("onlyCompleteZeroPricedEndpointsAreEligible", "toolAllowlistIsStrictSubsetOfVerifiedFreeEndpoints", "staleEndpointMetadataCannotAuthorizeFreeRoute", "malformedProviderTagsAreRejected")),
+    ("quota tests", required["quota tests"], ("dailyExhaustionBlocksEveryFreeVariant", "freeModelRequestsShareOnePersistedTwentyPerMinuteWindowAcrossModels", "platform429IsAccountScopedAndBlocksAllOpenRouterFreeModelsUntilReset", "differentApiKeyInvalidatesCachedQuotaBeforeRequest")),
 ]:
     content = path.read_text()
     for marker in markers:
