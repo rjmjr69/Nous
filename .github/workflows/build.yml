@@ -1,4 +1,5 @@
 name: NOUS Android CI
+# Build226 regression rerun: legacy OpenRouter fallback fixtures now declare verified free-provider allowlists.
 # Build226 test-first patch-gzip integrity regression checkpoint
 # Build226 implementation checkpoint: endpoint-level Free Only and paid-API authorization
 # Build226 test-first checkpoint: endpoint-level Free Only routing policy
