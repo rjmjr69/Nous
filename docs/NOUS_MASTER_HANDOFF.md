@@ -1,3 +1,11 @@
+## Build234 CI update — run #738
+- Build206 registry integration and Build234 UI patchers succeeded.
+- Validator failed because it searched for the unknown-cost regression in `CapabilityExplorerPolicyTest.kt` rather than `CapabilityCatalogIntegrationTest.kt`.
+- Corrected validator to read the catalog integration suite separately in commit `1ed15b760d61fb2e1a2f8c1fa37ca84a76a6556c`. Fresh CI pending.
+- No compile/tests/CodeQL/Lint/APK result from run #738.
+
+---
+
 ## Research tool balance snapshot — December 4
 - Firecrawl: 796/1,000 remaining; historical endpoint usage today is 250 scrape + 79 search credits; no per-job attribution. Four honest feedback submissions were attempted, but refunds were not individually confirmed. Avoid unnecessary Firecrawl scraping until the next period.
 - Scite: 143/250 used, 107 remaining, pay-as-you-go 0.
