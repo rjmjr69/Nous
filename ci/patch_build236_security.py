@@ -386,6 +386,16 @@ activity_text = activity_text.replace(
     'restoreTriggersSelected = true\n                                        restoreResearchWorkspaceSelected = true\n                                        restoreResearchWorkspaceReplaceConfirmed = false\n',
     1
 )
+activity_text = activity_text.replace(
+    'if (restoredChats > 0) chats = store.list()\n                                    vaultPendingRestoreJson = null',
+    'if (restoredChats > 0) chats = store.list()\n                                    check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }\n                                    SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)\n                                    vaultPendingRestoreJson = null',
+    1
+)
+activity_text = activity_text.replace(
+    'chats = store.list()\n                                        vaultPendingRestoreJson = null',
+    'chats = store.list()\n                                        check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Legacy restore could not be marked committed." }\n                                        SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)\n                                        vaultPendingRestoreJson = null',
+    1
+)
 activity_file.write_text(activity_text)
 
 store_tests = tests / "ResearchWorkspaceStoreTest.kt"
@@ -641,6 +651,20 @@ if 'data class SystemRestoreRollbackSnapshot(' not in vault_text:
     vault_text = vault_text.replace(markerVault, rollback_block + "\n" + markerVault, 1)
 vault_file.write_text(vault_text)
 
+# Keep the encrypted rollback journal bounded but large enough for all selected categories.
+vault_text = vault_file.read_text()
+vault_text = vault_text.replace(
+    'val maxBytes = if (purpose == "research_workspace_v2") 1_500_000 else 128 * 1024',
+    'val maxBytes = when (purpose) { "research_workspace_v2" -> 1_500_000; "system_restore_transaction_v1" -> 8 * 1024 * 1024; else -> 128 * 1024 }'
+)
+vault_text = vault_text.replace(
+    'val maxCiphertextChars = if (purpose == "research_workspace_v2") 2_500_000 else 200_000',
+    'val maxCiphertextChars = when (purpose) { "research_workspace_v2" -> 2_500_000; "system_restore_transaction_v1" -> 16 * 1024 * 1024; else -> 200_000 }'
+)
+if 'system_restore_transaction_v1" -> 8 * 1024 * 1024' not in vault_text or 'system_restore_transaction_v1" -> 16 * 1024 * 1024' not in vault_text:
+    raise SystemExit("SecureKeyVault encrypted journal size bounds did not apply.")
+vault_file.write_text(vault_text)
+
 # Verify trigger and connector persistence instead of counting silent writes as success.
 vault_text = vault_file.read_text()
 vault_text = vault_text.replace(
@@ -739,10 +763,20 @@ if not rollback_test_file.exists():
     rollback_test_file.write_text(rollback_test)
 
 activity_text = activity_file.read_text()
+activity_text = activity_text.replace(
+    '        val store = ConversationStore(filesDir) { ownerDataGate.canAccessOwnerData() }',
+    '        val store = ConversationStore(filesDir) { ownerDataGate.canAccessOwnerData() }\n        runCatching { SecureKeyVault.recoverPendingSystemRestore(this, store) }.getOrNull()?.let { notice ->\n            android.widget.Toast.makeText(this, notice, android.widget.Toast.LENGTH_LONG).show()\n        }',
+    1
+)
 click_anchor = '''                            onClick = {
                                 runCatching {'''
 click_new = '''                            onClick = {
-                                val rollbackStorageSnapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+                                val rollbackStorageSnapshot = runCatching {
+                                    SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+                                }.getOrElse {
+                                    vaultStatusMsg = "Restore was not started because a secure rollback journal could not be prepared: " + (it.message ?: "secure storage unavailable")
+                                    return@Button
+                                }
                                 val rollbackUiSnapshot = VaultRestoreUiSnapshot(
                                     providerKeys, linkedAccounts, selectedProvider, providerModels,
                                     customEndpointUrl, upgradeServiceUrl, instructions, voiceStyle,
@@ -804,6 +838,7 @@ new_failure = '''                                }.onFailure { failure ->
                                             "Restore failed and rollback was incomplete for: " + rollbackFailures.joinToString(", ") + ". Do not assume the previous state is fully restored. " + (failure.message ?: "")
                                         }
                                     } else {
+                                        SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                         vaultStatusMsg = failure.message ?: "Failed to decrypt backup."
                                     }
                                 }'''
