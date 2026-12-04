@@ -79,3 +79,7 @@ Every future chat must read the canonical project-wide research standard: https:
 New branch feature/build229-intent-observation-boundary is based on the verified Build227 source. It is design-only: no runtime source change or APK is claimed yet. The scope is a host-owned immutable task intent, untrusted observation provenance for app/UI content, exact action binding and a production no-shell guard. See docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md and BUILD229_TEST_PLAN.md.
 
 Mandatory research standard and December 4 report are canonical on main: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
+
+
+## Branch supersession notice
+This branch was an early capability-aware task planning experiment and was not added to the CI branch list. Its Build231 version code conflicts with the independent Build231 workspace-portability work. Use `feature/build234-capability-aware-task-intake` instead; it has the same intended capability integration with a unique version code and active CI.
