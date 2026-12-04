@@ -34,3 +34,7 @@ Pending. Verify unavailable tool, missing connection, blocked route and paid-pro
 - Build235 capability patch/validator passed.
 - Robolectric android-all cache step completed successfully.
 - Android APK build and unit tests are now running; CodeQL/Lint/artifact results pending.
+
+
+## Cost classification hardening
+A source review caught that a null `estimatedCostMicros` must not be interpreted as FREE. Build235 now defaults unpriced capabilities to UNKNOWN, explicitly marks the two app-owned public research tools FREE, and adds an UNKNOWN-cost denial test. This preserves the analyzer's rule that unknown-cost capabilities require explicit owner authorization.
