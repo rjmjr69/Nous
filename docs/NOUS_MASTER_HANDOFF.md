@@ -1,3 +1,10 @@
+## Research tool balance snapshot — December 4
+- Firecrawl: 796/1,000 remaining; historical endpoint usage today is 250 scrape + 79 search credits; no per-job attribution. Four honest feedback submissions were attempted, but refunds were not individually confirmed. Avoid unnecessary Firecrawl scraping until the next period.
+- Scite: 143/250 used, 107 remaining, pay-as-you-go 0.
+- MagicPath: 31/50 used, 19 remaining.
+
+---
+
 ## Build234 CI correction — December 4
 - Run #670 failed at Build227 patch application because the integrated Build206 registry/catalog patch was applied too early and changed the exact AgentToolRegistry patch context.
 - Restored original Build206 staging patcher order; moved catalog integration to a separate Build234 patcher after Build229.
