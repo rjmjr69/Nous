@@ -15,6 +15,7 @@ paths = {
     "policy_tests": root / "app/src/test/java/com/aetherai/app/data/OpenRouterProviderRoutingPolicyTest.kt",
     "endpoint_tests": root / "app/src/test/java/com/aetherai/app/data/OpenRouterEndpointCatalogTest.kt",
     "router_tests": root / "app/src/test/java/com/aetherai/app/data/QuotaAwareRouterOpenRouterPolicyTest.kt",
+    "legacy_router_tests": root / "app/src/test/java/com/aetherai/app/RouterAndExportTest.kt",
     "model_tests": root / "app/src/test/java/com/aetherai/app/data/OpenRouterModelCatalogRoutingTest.kt",
     "gradle": root / "app/build.gradle.kts",
 }
@@ -62,6 +63,10 @@ for label, markers in tests.items():
     for marker in markers:
         if marker not in content:
             raise SystemExit(f"Missing Build226 regression test: {marker}")
+
+legacy_tests = paths["legacy_router_tests"].read_text()
+if legacy_tests.count('openRouterAllowedProviders = listOf("free-test")') < 2:
+    raise SystemExit("Legacy OpenRouter fallback fixtures must provide verified endpoint allowlists.")
 
 version = paths["gradle"].read_text()
 if "versionCode = 226" not in version or 'versionName = "1.10.180"' not in version:
