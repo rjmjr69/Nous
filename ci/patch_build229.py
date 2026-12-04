@@ -282,7 +282,7 @@ import org.junit.Test
 
 class AgentTrustedIntentExecutorTest {
     @Test fun plannerGoalDriftIsBlockedBeforeAnyToolRuns() = runBlocking {
-        val approvals = AgentApprovalGrantManager { it == "owner" }
+        val approvals = AgentApprovalGrantManager({ it == "owner" })
         val registry = AgentToolRegistry(GuestSessionManager(), approvals) { it == "owner" }
         var executions = 0
         registry.register(
@@ -353,7 +353,7 @@ source = source.replace("checkpointRecorder?.record(plan.taskId, plan.goal, stat
 old_orchestrator = """        val plan = planner.createPlan(goal, maxSteps)
         return executor.execute(plan, ownerSessionId, approvalRequester, resultVerifier, onEvent)"""
 new_orchestrator = """        val hostTaskId = java.util.UUID.randomUUID().toString()
-        val plan = planner.createPlan(goal, maxSteps).copy(taskId = hostTaskId, goal = goal)
+        val plan = planner.createPlan(goal, maxSteps).copy(taskId = hostTaskId)
         val intentLock = AgentTrustedTaskIntent.create(hostTaskId, goal, ownerSessionId)
             ?: return AgentTaskExecutionResult(hostTaskId, AgentTaskStatus.BLOCKED, emptyList(), emptyList(), "Could not bind the original user intent to this task.")
         return executor.execute(plan, ownerSessionId, approvalRequester, resultVerifier, trustedIntent = intentLock, onEvent = onEvent)"""
