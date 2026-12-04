@@ -1,0 +1,189 @@
+# NOUS Adaptive & Expressive Interface — Design Research and Build Plan
+
+**Date:** 2026-12-04  
+**Status:** Exploration / architecture proposal only. No production Kotlin, Compose, manifest, dependency, theme, navigation or runtime changes are authorized by this document.  
+**Branch:** `feature/build230-adaptive-expressive-interface-design`  
+**Visual study:** [NOUS GUI Concept Studies (Figma)](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production)  
+**Baseline:** Build229 passed CI on `feature/build229-intent-observation-boundary`; Build226 endpoint routing is separately being re-run after patch integrity repair.
+
+## 1. Product intent
+
+NOUS should feel sleek, calm, minimal and unusually responsive to its owner. The interface should not require the owner to navigate a large fixed collection of menus. Instead, useful actions, shortcuts, status indicators and presentation choices can gently emerge when relevant, as the system learns stable habits and understands the current task.
+
+The design goal is not a dashboard crowded with AI widgets. It is a quiet, adaptive assistant surface whose complexity appears only when useful.
+
+The owner's concept includes:
+- Controls and shortcuts that seem to appear naturally when they become useful.
+- A layout that can evolve around recurring habits and preferred actions.
+- Themes and accent colors that can respond to an owner's explicit mood choice, task context or chosen environment.
+- A subtle NOUS identity indicator: shape, icon, animation or expression that can communicate a system state or conversational tone.
+- Optional heartbeat-like activity feedback, provided it is clearly understood as an activity/availability visualization and never presented as a real biometric or emotional measurement.
+- A minimal chat-first experience that remains familiar and usable when adaptation is disabled.
+
+## 2. Proposed design principles
+
+1. **Minimal by default, capable on demand.** Keep the chat surface visually quiet. Surface one or two relevant actions rather than a permanent grid of controls.
+2. **Predictable, not magical in a confusing way.** New controls may fade or slide into a reserved region, but should not move the user's current target, cover text, or appear without a short label/first-use explanation.
+3. **Owner-owned adaptation.** The owner can pin, hide, reorder, reset, freeze, or disable any learned shortcut or layout change.
+4. **Learn preferences, not secrets.** Learn from local interaction signals such as repeated use, explicit pinning, dismissal, task context and preferred theme. Do not infer sensitive traits, monitor unrelated app activity, or use camera/microphone/biometrics to guess mood.
+5. **Suggestions are not permissions.** A shortcut may appear based on habit. Its appearance never authorizes sending, sharing, purchasing, changing security settings, accessing private data or invoking a protected capability.
+6. **No silent destructive adaptation.** Preserve familiar navigation anchors and provide a clear undo/reset route. Avoid rearranging controls during an active task.
+7. **Accessible before expressive.** Motion, color, shape and emoji are supplementary signals. Status and actions must remain understandable via text, semantics, contrast and assistive technology.
+8. **Low-resource and offline-first.** Prefer deterministic local ranking and small preference records over a continuously running model, cloud profile or high-frequency inference.
+9. **Privacy by design.** Adaptation profile remains local and owner-controlled by default. No analytics upload or remote training without separate explicit consent.
+10. **No emotional deception.** NOUS may use a playful icon as a conversational metaphor (e.g. a smile for a positive/affirming interaction) but must not claim to feel happiness, sadness, worry or heartbeat. Prefer explicit interaction tone and task state over guessed owner emotion.
+
+## 3. Adaptive surface model
+
+### Layer A — Stable foundation
+- Familiar ChatGPT-like conversation as the primary surface.
+- Composer and essential navigation remain in consistent locations.
+- Existing owner requirements remain: empty-state greeting only before the first message; response-window pinch zoom only; readable persistent tips; diagnostics available without clutter.
+- The chat surface remains usable with adaptation turned off.
+
+### Layer B — Contextual action shelf
+A reserved, non-disruptive region near the composer or below the current response can display a small number of contextual actions. Examples:
+- After a research question: Sources, Compare papers, Save to workspace.
+- During a vehicle troubleshooting discussion: Identify engine, Check firing order, Save repair notes.
+- During a project task: View progress, Copy diagnostics, Open task center.
+- After a repeated action: offer a pin-able shortcut.
+
+Actions are ranked from a transparent local signal model. First-use items are labeled. Repeated use may promote an item; dismissals reduce its rank. The owner can always pin or remove it.
+
+### Layer C — Adaptive presentation
+- Theme selection: owner-selected static theme first; optional Android dynamic color; optional user-approved mood palette.
+- Context palettes: restrained, semantic, and contrast-safe. Never use red/green alone to indicate status.
+- Layout density: compact / comfortable, owner-controlled.
+- Icon/shape vocabulary: a restrained NOUS mark can change expression to indicate system states such as idle, listening, working, waiting for approval, completed or paused. It must not imply an internal subjective feeling.
+- Motion: subtle opacity/position transition, respect system reduced-motion preferences, no continuous pulsing except a user-enabled activity indicator.
+- "Heartbeat" concept: if used, call it an activity pulse or presence indicator. It represents an explicit app state (e.g. background task active), not heart rate, biological vitality, or emotional state.
+
+### Layer D — Task and research surfaces
+- Task Center makes running, paused, blocked, approval-required, completed and failed jobs legible.
+- Approval UI shows the exact operation, destination, arguments/data summary, cost and expiry. Review and reject remain separate explicit actions.
+- Research surface distinguishes peer-reviewed papers, preprints, official documentation, source code, practitioner reports, conflicting evidence and unverified leads.
+- Provenance and evidence confidence remain inspectable.
+
+## 4. Owner preference model (proposal)
+
+Use a small, versioned local model. Potential fields:
+- `pinnedActions`: explicitly pinned capability/action identifiers.
+- `hiddenActions`: owner-dismissed identifiers.
+- `actionUseCounts`: bounded counts with decay/recency rather than indefinite raw event history.
+- `lastUsedAt`: coarse local timestamp for ranking.
+- `preferredDensity`: compact or comfortable.
+- `themeMode`: system, light, dark, owner palette.
+- `accentPaletteId`: only owner-selected or approved palette IDs.
+- `adaptiveActionsEnabled`, `adaptiveLayoutEnabled`, `expressiveMarkEnabled`.
+- `reducedMotion` and accessibility overrides.
+- `profileVersion` and migration marker.
+
+Do not store raw conversation text, inferred emotional states, location trails, microphone/camera data, biometrics or broad cross-app behavior in this profile. Do not upload it by default. Reuse existing encrypted owner-data storage only after its backup/export/recovery story is validated. Build228's current device-bound encryption has a known portable-recovery limitation; the profile must not become an unrecoverable single copy.
+
+## 5. Deterministic adaptation before machine learning
+
+Initial implementation should not require an LLM or reinforcement learning. Use a transparent, deterministic ranking model:
+- Explicit pin: strongest owner preference.
+- Repeated successful use: gradually raises relevance.
+- Recent task-context match: raises relevance only for the active context.
+- Explicit hide/dismiss: suppresses the item until the owner restores it.
+- Staleness/low use: gradual decay.
+- Never infer that an action is authorized because it is frequently used.
+- Do not change the position of controls while the owner is interacting with them.
+- Offer a preview/undo for layout changes and a global "Freeze layout" control.
+
+Only consider on-device learning after measurable benefit is demonstrated and owner controls, privacy, energy, memory and rollback are validated.
+
+## 6. Expression and mood model
+
+Treat the NOUS expression as a brand/interaction signal, not an emotion detector.
+
+Allowed state signals:
+- Idle / ready.
+- Listening (microphone visibly active).
+- Working (task actually running).
+- Waiting for owner approval.
+- Paused / blocked.
+- Completed.
+- Error / needs attention.
+
+Optional conversational tone:
+- Positive/affirming interaction can use a subtle smile-like mark.
+- Ambiguous or unresolved question can use a neutral/thoughtful mark.
+- Error or blocked task uses a clear status symbol, not a sad face that implies NOUS is emotionally hurt.
+- Owner may select a visual mood/theme manually. Do not infer owner mood from face, voice, typing patterns or other sensitive signals.
+- A "happy" expression must not imply the system has feelings or that the owner should care for its emotional state.
+
+## 7. Research findings and limits
+
+### Primary and official sources read
+
+**User Context Ontology for Adaptive Mobile-Phone Interfaces** (IEEE Access, 2021), DOI: [10.1109/ACCESS.2021.3095300](https://doi.org/10.1109/ACCESS.2021.3095300). Scite full text was read in multiple sections. It models user, device, environment, location/time and activity context, and argues for extensible context structures and mappings to adaptive UI behavior. Useful for separating context categories and avoiding ad-hoc preference fields. Limitation: ontology design is not proof that automatic adaptation improves real-world usability; the paper's model must not justify invasive sensing.
+
+**Mobile User Interface Adaptation Based on Usability Reward Model and Multi-Agent Reinforcement Learning** (Multimodal Technologies and Interaction, 2024), DOI: [10.3390/mti8040026](https://doi.org/10.3390/mti8040026). Scite full text was read across multiple sections. It discusses interface adaptation by layout, element position, size, color and behavior, and identifies failure risks including mismatch, disruption, lack of prediction/explanation/engagement and confidentiality. It proposes task/usability reward components and evaluation metrics. Use as a research lead, not an implementation mandate: NOUS should not begin with RL or autonomous layout mutation. The paper's benchmark/task environment and reward model need independent scrutiny before drawing production conclusions.
+
+**Human-Computer Interaction to Human-Computer-Context Interaction: Towards a Conceptual Framework for Conducting User Studies for Shifting Interfaces** (2018), DOI: [10.1007/978-3-319-91797-9_20](https://doi.org/10.1007/978-3-319-91797-9_20). Scite full text was read. It argues that context and latent interactions matter to user experience, and that laboratory efficiency alone may not predict field satisfaction. Implication: evaluate NOUS adaptation in realistic daily tasks, not only screenshot aesthetics or click counts.
+
+**Official Android adaptive UI guidance:** [Build adaptive apps](https://developer.android.com/develop/ui/compose/layouts/adaptive/get-started-with-adaptive-apps). Firecrawl retrieved the official page. It covers window size classes, content panes, Material 3 Adaptive, configuration continuity and input beyond touch. Relevant even for a phone-first design: preserve continuity as screen size, fold state, keyboard, orientation and input modality change.
+
+**Official Jetpack Compose accessibility guidance:** [Accessibility in Compose](https://developer.android.com/develop/ui/compose/accessibility). Firecrawl retrieved the official page. It emphasizes semantics, traversal order, scalable content and inspection/debugging. Dynamic controls must have meaningful semantics and predictable traversal.
+
+**Material 3 color system:** [Material color system](https://m3.material.io/styles/color/system). Firecrawl retrieved the official guidance. It uses color roles, paired contrast relationships, light/dark schemes and dynamic color. NOUS should use semantic roles and verify contrast rather than simply changing arbitrary colors.
+
+### Research cautions
+
+- Scite search found both peer-reviewed and preprint work. A 2026 Research Square preprint on multimodal mobile UI personalization is not peer reviewed; treat it as a lead only.
+- A 2026 paper on dynamic anthropomorphism/empathy was surfaced, but a full-text review and independent validation are not yet complete. Do not treat its abstract as established evidence.
+- Some studies in the literature use small samples, simulated interfaces or task-specific reward models. Their results may not generalize to a personal assistant used across varied real-world contexts.
+- Scite citation counts and Smart Citation classifications are discovery aids, not quality scores or proof of consensus.
+
+## 8. Evaluation plan before production rollout
+
+Build a user-controlled experiment and measure:
+- Task completion time and success/error rate.
+- Number of taps/steps to common actions.
+- Shortcut discovery and first-use comprehension.
+- Undo, hide, pin and freeze frequency.
+- Mis-taps after layout changes.
+- User-reported predictability, comfort and perceived control.
+- Battery/CPU/memory impact.
+- Accessibility audit: TalkBack traversal, font scaling, contrast, touch target size, reduced motion, landscape/foldable/keyboard.
+- Whether users can explain why a shortcut appeared and how to remove it.
+
+Compare static baseline against adaptive actions. Require a meaningful improvement without reduced predictability or accessibility before enabling adaptation by default.
+
+## 9. Security and trust boundaries
+
+- Adaptation can rearrange presentation, not expand capability permissions.
+- Model-generated recommendations are untrusted proposals.
+- The app host owns the preference store and adaptation policy.
+- An add-on cannot pin itself, alter ranking weights, hide permission prompts or make its own action appear owner-approved.
+- A protected action still goes through the host reference monitor and exact-operation approval flow.
+- Background task state is not owner approval.
+- User data is not sent to Firecrawl, Scite, Figma, analytics or other external systems as part of adaptation without separate consent.
+
+## 10. Proposed staged work
+
+**Stage 0 — visual review (current):** Figma mockups only. No production app changes. Confirm the overall visual direction and the distinction between system-state expression and false emotional claims.
+
+**Stage 1 — stable design system:** define spacing, type, semantic color roles, surfaces, icons, motion and accessibility tokens; preserve the current chat structure.
+
+**Stage 2 — contextual action shelf:** add a bounded, deterministic, owner-controlled action suggestion region. No automatic navigation or side effects.
+
+**Stage 3 — preference learning:** local, versioned, encrypted preferences, with pin/hide/reset/freeze and explicit explanations.
+
+**Stage 4 — expressive NOUS mark:** optional system-state visual with text labels and accessibility semantics. No emotion inference.
+
+**Stage 5 — adaptive layouts:** only after usability testing; preserve stable anchors and undo.
+
+**Stage 6 — optional advanced personalization:** only if local-first, measurable and owner-controlled. Any machine learning must be separately evaluated for energy, privacy, drift and safety.
+
+## 11. Open questions for future owner review
+
+- Should the NOUS mark be a minimal geometric symbol, a small face-like icon, or a shape that can subtly morph between states?
+- Should the contextual action shelf live above the composer, below the latest answer, or appear in both locations depending on context?
+- Should color adaptation be automatic only within a small owner-approved palette, or should all color changes be manual?
+- Should the activity pulse be visible only while a task is actually running, or also when NOUS is listening/processing?
+- How much layout change is comfortable: shortcuts only, sections reorderable, or full adaptive layouts?
+
+These are review questions, not blockers for unrelated engineering work.
