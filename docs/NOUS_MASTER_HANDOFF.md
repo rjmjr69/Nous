@@ -1,4 +1,11 @@
 
+## Build233 run #745 — latest progress
+
+The corrected portable workspace patcher and validator passed. Android build/unit tests are now the remaining CI gate for run `47276479032`. Earlier run #742 failed only unit-test compilation due missing `assertFalse` import/nonexistent fixture helper; both are corrected.
+
+---
+
+
 ## Build233 latest CI update — run #742
 
 Production APK compilation succeeded, but unit-test compilation failed because the inserted `ResearchWorkspaceStoreTest` tests lacked an `assertFalse` import and referenced a nonexistent `sampleSnapshot()` helper. The patcher and validator now correct both. Run #745 (`47276479032`) is pending. No Build233 full CI pass or verified APK yet.
