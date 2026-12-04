@@ -1,0 +1,28 @@
+package com.aetherai.app.data
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Request-level OpenRouter endpoint restriction generated only from the host-owned endpoint catalog. */
+object OpenRouterProviderRoutingPolicy {
+    fun isFreeOnlyEnforced(options: ChatOptions): Boolean =
+        options.freeOnlyMode || !options.allowPaidApi
+
+    fun buildProviderConfig(allowedTags: List<String>, requireParameters: Boolean): JSONObject? {
+        val tags = allowedTags.map { it.trim().lowercase() }
+            .filter { it.matches(Regex("[a-z0-9_-]{1,64}")) }
+            .distinct()
+            .take(64)
+        if (tags.isEmpty()) return null
+        val config = JSONObject()
+            .put("only", JSONArray(tags))
+            .put("allow_fallbacks", false)
+            .put("max_price", JSONObject()
+                .put("prompt", 0.0)
+                .put("completion", 0.0)
+                .put("request", 0.0)
+                .put("image", 0.0))
+        if (requireParameters) config.put("require_parameters", true)
+        return config
+    }
+}
