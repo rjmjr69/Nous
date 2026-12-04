@@ -1,0 +1,34 @@
+# Build231 Changelog — Portable Encrypted Research Workspace Backup
+
+**Version:** 1.10.185 / versionCode 231  
+**Branch:** `feature/build231-encrypted-workspace-backup-portability`  
+**Baseline:** verified Build229 source (includes Build227 provenance and Build229 trusted intent boundary)  
+**Status:** Source patch and static validator pass locally; GitHub CI pending.
+
+## Changes
+
+- Integrates Build228 Android Keystore-encrypted Research Workspace storage into the Build229 source line.
+- Adds an explicit portable JSON snapshot export from the Research Workspace store. This JSON is included only inside the existing passphrase-encrypted System Backup payload (PBKDF2-HMAC-SHA256, AES-256-GCM).
+- Does not export or copy the device-bound Android Keystore ciphertext or key.
+- Excludes the `nous_research_workspace` SharedPreferences file from generic preference serialization.
+- On restore, decrypts the portable snapshot from the outer backup and encrypts it with the destination device's Keystore key.
+- Verifies the encrypted destination write by loading it back and comparing normalized records.
+- Fails closed on corrupt local data, failed legacy migration, malformed/incomplete snapshot, unsupported schema, oversized payload or record-count overflow.
+- Preserves corrupt destination ciphertext and legacy data rather than silently replacing it.
+- Legacy backups without a Research Workspace snapshot remain readable; the Research Workspace is simply not restored from those older backups.
+- The restore category label now makes clear that Research Workspace is part of Assistant data, and the result summary includes its project/task/evidence record count.
+
+## Patch integrity
+
+- Patch SHA-256: `9383005477e3fd668b667e0cbadc419b8410e468bb4e3e03819207000c9167c5`
+- Base64/gzip decode, SHA-256 pin, zero-fuzz dry-run, zero-fuzz application and idempotency passed locally.
+- Static Build231 validator passed locally.
+- Local Gradle execution could not start because the environment could not resolve `services.gradle.org`; Kotlin/JUnit verification is delegated to GitHub CI and is not claimed yet.
+
+## Remaining acceptance
+
+- Verify CI Kotlin compilation, full unit tests, CodeQL, Android Lint and artifact uploads.
+- Perform a real two-device backup/restore round trip.
+- Verify destination Keystore encryption after restore and process restart.
+- Test wrong passphrase, corrupted outer backup, corrupted destination workspace, and restore of legacy backups without the new field.
+- Confirm the owner-visible restore report count on a physical Android device.
