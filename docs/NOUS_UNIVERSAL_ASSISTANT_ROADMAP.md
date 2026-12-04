@@ -1,4 +1,11 @@
 
+## Build226 verified milestone — December 4
+
+Build226 run #739 completed successfully: Android build/unit tests, CodeQL and Android Lint passed. Debug APK is 46,094,322 bytes, SHA-256 `340e32129d9dbbd9fb6993e0f9eb3c59ef5a43e701fd6ad3f2e66fbebd707b78`. APK, patched source and diagnostics are archived in verified Dropbox paths under `/NOUS/Builds/`. This is a debug build, not release-signed or device-tested.
+
+---
+
+
 ## Build233 CI correction — December 4
 
 Run #740 reached Kotlin compilation but failed on an unsupported escaped null character in generated `SecureKeyVault.kt`. The patcher now emits the correct Kotlin `\u0000` character literal (commit `62f66d4582a4093768cd581ce9e67760562f013a`). Run #742 (`47275754880`) is testing the fix; no Build233 APK/full CI pass yet.
