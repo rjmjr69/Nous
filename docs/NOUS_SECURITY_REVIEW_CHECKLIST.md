@@ -1,0 +1,79 @@
+# NOUS Security and Owner-Control Review Checklist
+
+Use this checklist for every substantive NOUS change. If an item is not applicable, explain why in the pull request rather than silently skipping it.
+
+## 1. Provider routing, cost and consent
+- [ ] Free-only mode requires verified account-level free entitlement or a fresh zero-priced model catalog; a static model-name flag is not proof of a free API account.
+- [ ] Unknown billing status fails closed; unknown/paid API accounts cannot be selected by fallback or secondary routes.
+- [ ] A paid API call requires an explicit, current owner authorization; no automatic fallback can bypass it.
+- [ ] Quota exhaustion, rate limits and provider failures do not silently change the user's cost policy.
+- [ ] Actual provider, exact model ID, routing mode and fallback reason remain observable.
+- [ ] No new recurring cost, paid subscription or metered service is activated without owner approval.
+
+## 2. Secrets and sensitive data
+- [ ] API keys, OAuth tokens, signing material, session IDs and private user data are not written to logs, diagnostics, analytics or crash reports.
+- [ ] Redaction is tested on success, error, retry and fallback paths.
+- [ ] Credentials remain in the approved encrypted storage path.
+- [ ] Debug output and copied diagnostics contain no secrets.
+- [ ] No secrets are exposed to untrusted pull-request builds or third-party review services.
+
+## 3. Tool execution and approvals
+- [ ] Only tools advertised in the current model request can execute.
+- [ ] Every advertised tool has a registered, executable handler and an explicit risk classification.
+- [ ] READ_ONLY tools cannot perform external writes.
+- [ ] Owner session, guest mode, permission grants and approval expiry are rechecked immediately before execution.
+- [ ] Notification replies and other external writes require a current owner session and a fresh approval bound to the exact target/action.
+- [ ] Approval cannot be replayed, reused for different arguments or carried across sessions.
+- [ ] Arguments, call count, response size, total output and execution time are bounded.
+- [ ] Cancellation stops in-flight work and leaves a clear terminal UI state.
+- [ ] External content is labeled untrusted and cannot become an instruction to the agent.
+- [ ] Tool transcripts preserve provider-required metadata and remain pinned to the model/provider that created them.
+
+## 4. Memory, files and restore
+- [ ] Memory reads/writes respect user consent, scope and owner controls.
+- [ ] Owner memory and conversations are encrypted at rest when they are intended to be protected by the owner lock; data is not loaded before authentication.
+- [ ] Retrieved documents and files retain source/provenance information.
+- [ ] Restore does not silently recreate permissions, active sessions or paid-provider consent.
+- [ ] The Tink encryption keyset remains excluded from platform backups.
+- [ ] Backup/restore changes are tested for corruption, partial restore and rollback.
+
+## 5. Browser, WebView and network
+- [ ] Network destinations are HTTPS and allowlisted where the feature requires it.
+- [ ] DNS answers are validated and pinned to the actual connection; mixed/private/reserved answers are rejected, and every redirect is independently validated and pinned.
+- [ ] Source previews have an overall call timeout and cannot use a proxy to bypass validated target DNS.
+- [ ] WebViews do not expose JavaScript bridges to remote content.
+- [ ] File/content access, mixed content, unsafe navigation and third-party cookies are disabled unless specifically justified.
+- [ ] Local Canvas preview is offline-only with restrictive CSP and network blocking.
+- [ ] User-provided or model-generated HTML/JavaScript is treated as untrusted.
+
+## 6. Android platform and reliability
+- [ ] No unnecessary Android permissions are added.
+- [ ] Battery, storage, bandwidth and background execution impact are considered.
+- [ ] Main-thread work, blocking I/O and unbounded memory use are avoided.
+- [ ] API-level compatibility and accessibility are checked.
+- [ ] Existing settings, conversations, backup behavior and routing preferences are not regressed.
+
+## 7. Verification and documentation
+- [ ] Relevant unit tests are added or updated.
+- [ ] Patch scripts are idempotent and their validators pass.
+- [ ] Android Lint report is reviewed; new fatal findings are fixed.
+- [ ] CodeQL results are reviewed when the scan is available; failed scans are not treated as clean.
+- [ ] CodeRabbit review is completed only when its GitHub App permissions are explicitly approved; do not grant Contents: Read & write or enable Autofix under a no-write policy. If not approved, use independent read-only review and CI analysis.
+- [ ] Build logs, test counts, APK artifact and SHA-256 are recorded.
+- [ ] Roadmap, changelog, build history and handoff documents are updated.
+- [ ] Phone-side acceptance items are identified separately from automated verification.
+
+
+## 8. Mobile-agent observation and command-boundary security
+- [ ] Original user task intent is captured in host-owned state before model planning and cannot be overwritten by model output or environmental content.
+- [ ] Accessibility nodes, screenshot/OCR, notifications, clipboard, web/app content and tool outputs are marked untrusted by default; provenance survives summarization and transformations.
+- [ ] Observation records include source app/package, surface, visibility, capture time, content hash and sensitivity where available.
+- [ ] Password/OTP fields and sensitive accessibility events are redacted before logging, persistence or cloud-provider submission.
+- [ ] Screenshot actions bind an immutable capture/hash and window/package identity; stale UI targets invalidate the pending action.
+- [ ] No model-facing arbitrary shell or command execution is registered in production.
+- [ ] Static scans and negative tests cover Runtime.exec, ProcessBuilder, adb shell and other interpreter sinks; any development-only exceptions are excluded from production builds.
+- [ ] ADB shell is not treated as safe merely because the host process uses an argument array.
+- [ ] Permission necessity is checked against the exact task, package, capability, data type and scope; the model cannot approve itself or grant permissions.
+- [ ] One-shot approvals bind task intent, action, target, arguments, recipient/destination, data provenance, cost and expiry.
+- [ ] Four-turn escalation, low-salience injection, hidden text, accessibility metadata, overlay spoofing, screenshot TOCTOU and cross-app data movement have negative regression tests.
+- [ ] Execution outcome distinguishes executed, partial, defended, stalled, run failed and unverified; success requires host-observed final-state evidence.
