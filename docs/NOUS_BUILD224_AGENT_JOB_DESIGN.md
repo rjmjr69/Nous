@@ -108,3 +108,15 @@ Source: Critical Manufacturing, *Welcome to the Thinking Factory: How AI is Givi
 
 This is vendor-authored material and is used as an implementation perspective, not as a substitute for NIST guidance or peer-reviewed systems research.
 
+## Cross-module source audit: additional parallel work
+
+A source-level audit of the Build223 extracted Kotlin project found two important integration gaps:
+
+1. `CapabilityGapAnalyzer` and its capability descriptor/proposal models currently exist as a standalone capability layer. A repository-wide reference search found no production call site invoking the analyzer. The next capability-manager branch should wire the resolver into task intake so NOUS can distinguish ready local/free options, connection/permission needs, paid routes requiring explicit authorization, and genuinely missing capabilities before planning.
+2. `ResearchWorkspaceStore` currently persists its JSON snapshot directly to SharedPreferences. That snapshot includes project/task/evidence notes and bounded source excerpts. It is separate from the encrypted task checkpoint store. A dedicated research-workspace security branch should evaluate purpose-separated AEAD encryption and a recoverable one-time migration from the existing plaintext preference key. Do not overwrite or delete the old value until encrypted write/read-back verification succeeds.
+
+These are separate tracks and must not delay Build224. Suggested sequence after Build224 passes CI:
+- Build225: surface durable jobs in the Tasks center and connect foreground owner continuation.
+- Parallel capability track: wire `CapabilityGapAnalyzer` into task intake and route selection, retaining free-only/owner-approval constraints.
+- Parallel research track: encrypt research workspace data with safe migration and tests.
+
