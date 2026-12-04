@@ -379,3 +379,53 @@ Do not expose API keys or other secrets in screenshots or messages. Keep the exi
 - Patch and static/idempotency validator are integrated into CI; build/test/CodeQL/Lint/APK results are pending.
 - Local patch application and validator passed twice against the exact Build220 source archive. Local Gradle execution could not run because this environment cannot resolve `services.gradle.org`; GitHub Actions is the authoritative build/test check.
 - Phone acceptance and WorkManager/UI integration remain later steps. Do not call Build221 installable until its artifact is independently inspected.
+
+
+# Authoritative development handoff — 2026-12-04
+
+This section supersedes earlier historical checkpoints above. Preserve the older sections as build history; use this section for the current working state.
+
+## Latest verified build — Build224
+
+- **Version:** NOUS 1.10.178 / versionCode 224.
+- **Branch:** `feature/build224-durable-agent-jobs`; tested source head `9d8fa21882b1c108d31f38c358adc556c46a6c14`.
+- **Workflow:** [Run #597](https://github.com/rjmjr69/Nous/actions/runs/47254632197) — SUCCESS.
+- **Tests:** 268 passed, zero failures, zero errors, zero skipped.
+- **Checks:** CodeQL and Android Lint completed; Lint reported 159 advisory warnings. Workflow success is not proof of zero CodeQL alerts.
+- **APK:** 46,077,938 bytes (43.94 MiB); SHA-256 `1cba18e941e986e4d6d91b7fd5b1cb79008b62d43ab33459660817120dcd1d0b`.
+- **Artifacts:** APK [15803234150](https://github.com/rjmjr69/Nous/actions/runs/47254632197/artifacts/15803234150) · diagnostics [15803373953](https://github.com/rjmjr69/Nous/actions/runs/47254632197/artifacts/15803373953) · patched source [15802064304](https://github.com/rjmjr69/Nous/actions/runs/47254632197/artifacts/15802064304).
+- **Phone acceptance:** still pending. This is a debug APK. Do not uninstall an existing install if Android reports a signature conflict.
+
+## Active follow-on — Build225 job-store integrity
+
+- **Branch:** `feature/build225-agent-job-store-integrity`.
+- **Target:** NOUS 1.10.179 / versionCode 225.
+- **Defect:** Build224's bounded store silently retained only the newest 20 jobs, which could discard a still-queued or active job.
+- **Test-first evidence:** run #598 ([workflow](https://github.com/rjmjr69/Nous/actions/runs/47257129697)) failed exactly the new regression test: 268 tests completed, one failure, `capacityLimitRejectsOverflowWithoutEvictingExistingJobs`. This confirmed the bug.
+- **Correction:** Build225 now rejects overflow before writing, preserves all existing records and retains explicit terminal-job deletion. The Build225 patcher and validator passed; the Build224 test asset was restored and the changed test is kept under `ci/build225`.
+- **Current CI:** [Run #601](https://github.com/rjmjr69/Nous/actions/runs/47258026844). APK build/unit tests passed (268 tests); CodeQL passed; Android Lint was the remaining gate at the last checkpoint. Do not mark Build225 verified until the whole run and artifacts are checked.
+- Runs #599 and #600 were cancelled by subsequent commits; they are not failed builds.
+
+## Research and next engineering priority — Build226
+
+- Full research memo: [NOUS_AGENT_RESEARCH_FINDINGS_DEC2026.md](NOUS_AGENT_RESEARCH_FINDINGS_DEC2026.md).
+- Key security direction: authorization is derived only from owner intent; app content and tool output remain untrusted; read access is not disclosure permission; host-observed effects determine completion; generated add-ons use the same host admission boundary as downloaded add-ons.
+- **OpenRouter is the next major feature track.** Build224 already contains a model catalog, usage ledger, tool-call parser/coordinator and actual-provider/model diagnostics. The remaining gap is endpoint-level routing: current Free Only classifies model-level prices and does not send provider-level allowlists or price ceilings. Build226 should use authenticated `/models/user` when available, inspect per-model endpoints, allow only verified zero-priced endpoint tags, send `provider.only`, `allow_fallbacks: false`, `require_parameters: true` and zero `max_price` ceilings in Free Only, and fail closed when pricing is unknown.
+- Preserve the separate Build206 capability manager, Build207/208 research workspace/source intelligence, Build209/214/215 OpenRouter protocol/tool-loop, Build210/212 backup/restore, and Build216/217 security-hardening branches. Do not merge or overwrite without branch reconciliation.
+- After Build225 verification, create Build226 from the verified Build225 line. Research Workspace encryption migration and capability-aware task-intake integration remain independent follow-on tracks.
+
+## Research-tool status and reminder
+
+- Firecrawl and Scite are available and have been exercised on primary documentation and research papers. Current Firecrawl balance: 1,026 credits against a 1,000-credit plan allocation.
+- Scite reports 238 of 250 trial uses remaining, pay-as-you-go disabled and estimated cost $0; its trial status resets 11 December 2026.
+- Superpowers development skills are available and test-first/verification practices are being applied.
+- Context7 still reports as not installed in the current connected-tool registry, despite the installation attempt; do not claim it was tested. Firecrawl developer documentation search is being used for current API references.
+- Firecrawl cancellation reminder is scheduled for **9 December 2026, 9:00 a.m. Eastern**, ahead of the seven-day deadline.
+
+## Operating requirements
+
+- One active writer per branch. Parallel work uses separate branches.
+- Keep source commits and documentation-only commits clearly distinguished; a CI result proves only the exact source head tested.
+- Never claim a build, merge, Dropbox upload or device acceptance unless independently confirmed.
+- Workers may wake and update job state; they do not approve actions or act as owner.
+- Paid provider usage requires explicit owner authorization. Free Only must be enforced at provider-endpoint level, not only by model labels.
