@@ -439,3 +439,14 @@ This section supersedes earlier historical checkpoints above. Preserve the older
 - Next CI run must confirm full Android compilation, all regression tests, CodeQL, Android Lint and APK artifacts before Build226 can be called verified.
 - Security invariant: OpenRouter endpoints are restricted whenever Free Only is on OR paid API authorization is off. Paid endpoint use requires the owner to explicitly authorize paid APIs and switch Free Only off.
 - See NOUS_BUILD226_OPENROUTER_DESIGN.md and NOUS_BUILD226_STATUS.md for the complete design and acceptance gates.
+
+## Current handoff addendum — December 3, 2026
+
+- Latest verified build line: Build225 / NOUS 1.10.179 / versionCode 225; GitHub Actions run #601 passed 268 tests, CodeQL and Android Lint (159 advisory warnings). APK SHA-256: `07057e2fc198cc874404ca07919d8b133bdc8177207ae785aaa35d5426df64e3`. Dropbox archives are recorded in `docs/NOUS_BUILD225_STATUS.md`. Phone acceptance is still pending.
+- Build226 is active on `feature/build226-openrouter-endpoint-routing`, target NOUS 1.10.180 / versionCode 226. Its test-first red run #603 exposed three expected policy-stub failures; the complete endpoint-aware patcher and validator have since been prepared and locally checked. Full Android CI after the implementation patch is still required.
+- Read `docs/NOUS_RESEARCH_STANDARDS.md` before research or engineering in every new chat. It requires multi-layer source coverage, original-source reading, active counterevidence search, community/individual leads, explicit evidence classification and honest full-text/access limits.
+- Current research report: `docs/NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md`. Its central next security proposal is a host-owned Action Provenance and Authorization Envelope; it is not yet implemented.
+- Preserve parallel branches: Build206 capability manager, Build207/208 research workspace/source intelligence, Build209/214/215 OpenRouter tool loop, Build210/212 backup/restore, Build216/217 security, Build223/224 durable jobs, Build225 integrity, Build226 endpoint routing. One writer per branch; reconcile before integration.
+- Context7 registry currently reports installed=false; no Context7 tool surface is available in this session. Setup requires plugin installation plus OAuth sign-in. Firecrawl and Scite calls are working; check Firecrawl credits before intensive use.
+
+Canonical research standard: [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md). Research report: [Mobile-agent security report](NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md).
