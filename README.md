@@ -1,6 +1,14 @@
 
 
-## Current development status — 2026-12-03
+## Current development status — 2026-12-04
+
+- **Build229:** branch `feature/build229-intent-observation-boundary`; CI run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) passed. Intent-lock and observation-provenance work passed source validation, Kotlin/Android build, tests, CodeQL and artifact upload. Device acceptance remains pending.
+- **Build226:** branch `feature/build226-openrouter-endpoint-routing`; CI run #656 is in progress. The previously failing compressed-patch integrity stage now passes CRC/size integrity handling and applies/validates the routing patch. Full build/test result is still pending.
+- **Build230 design exploration:** branch `feature/build230-adaptive-expressive-interface-design` contains design/research documentation only; no production Kotlin/Compose changes. Figma mockups: [NOUS GUI Concept Studies](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production).
+- **Build228:** CI run #623 passed; APK, diagnostics and source archive are verified in Dropbox. Device migration/Keystore tests and portable encrypted workspace recovery remain outstanding.
+- **Parallel branches remain independent:** Builds206–229 are preserved; do not merge or overwrite branches without validation. Continue capability manager, research/source intelligence, OpenRouter tool execution, backup/restore, trusted runtime, durable jobs, endpoint routing, provenance and encrypted workspace work in parallel.
+- **Research standard:** every branch and handoff must follow [NOUS Research and Evidence Standard](docs/NOUS_RESEARCH_STANDARDS.md). Scite and Firecrawl are now part of the active research workflow, alongside primary Android documentation, academic papers, source code and practitioner evidence.
+
 
 - **Latest verified APK:** NOUS 1.10.168 / Build214, CI run #463; 48 suites / 194 tests, zero failures/errors/skips. Debug APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Phone acceptance remains pending.
 - **Build215:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Run #568 completed successfully: source validation, APK compilation, 213 unit tests, CodeQL and advisory Android Lint passed.
