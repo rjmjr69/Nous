@@ -1,3 +1,10 @@
+
+## Build234 capability explorer follow-on — December 4
+
+The Build234 branch now integrates the Build206 capability registry/catalog after Build229 trusted-intent patches. The corrected registry integration, owner-only Capability Explorer UI and validator passed in run #741; Android build/unit tests are running (`47275160963`). UNKNOWN/PAID cost classifications fail closed to owner decision; the two public web research tools are explicitly FREE_TIER_LIMITED. No full CI pass or APK is claimed yet.
+
+---
+
 ## Capability catalog follow-on — Build234
 
 Build206's integrated AgentToolRegistry catalog and task-plan resolver are the source of truth for capability state. Build234 branch `feature/build234-capability-explorer` carries the integrated patcher and catalog integration tests into the Build229 trusted-intent chain, then adds a read-only owner-facing Explorer. CI run #670 / 47272576757 is in progress; no success claim yet. Add-on Studio install/admission and runtime security negative tests remain open.
