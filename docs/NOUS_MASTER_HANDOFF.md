@@ -14,7 +14,7 @@
 | Workstream | Branch | Current state |
 |---|---|---|
 | OpenRouter endpoint routing | `feature/build226-openrouter-endpoint-routing` | Run #677 active after duplicate method and endpoint-tagged test fixture fixes; compile/test pending |
-| Permission necessity / least privilege | `feature/build230-permission-necessity` | Run #660 active after patcher test-root typo fix |
+| Permission necessity / least privilege | `feature/build230-permission-necessity` | Run #660 passed CI; device acceptance pending |
 | Adaptive expressive GUI | `feature/build230-adaptive-expressive-interface-design` | Design-only research and mockups; no production code changes |
 | Portable encrypted Research Workspace backup | `feature/build231-encrypted-workspace-backup-portability` | Patch and static validator pass locally; CI pending |
 | Capability manager | `feature/build206-capability-manager` | Run #643 passed; further safe task-intake integration remains |
