@@ -27,7 +27,12 @@ for marker in ("class CapabilityGapAnalyzer", "enum class CapabilityState",
     if marker not in cap:
         raise SystemExit(f"Missing capability safety invariant: {marker}")
 
+runtime = (root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime.kt").read_text()
 registry = required["registry"].read_text()
+if "estimatedCostMicros == null -> CapabilityCost.UNKNOWN" not in (root / "app/src/main/java/com/aetherai/app/agent/AgentToolRegistry.kt").read_text():
+    raise SystemExit("Unpriced capabilities must default to UNKNOWN, never FREE.")
+if runtime.count("cost = CapabilityCost.FREE") < 2:
+    raise SystemExit("Both built-in NOUS research tools must explicitly declare FREE cost.")
 for marker in ("fun capabilityCatalog():", "fun resolveCapability(", "fun resolveToolCapability(",
                "requiredConnections", "requiredPermissions", "CapabilityState.NEEDS_IMPLEMENTATION",
                "CapabilityState.BLOCKED_BY_POLICY_OR_LAW"):
