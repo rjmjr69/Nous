@@ -24,21 +24,24 @@ No worker execution authority, owner approval or tool execution behavior is adde
 - **Patch commit:** `4334ad6b2c9683db11a10370e9bffd8bae81ce0b`.
 - Build225 patcher and validator both passed in the current CI run.
 
-## Current CI checkpoint
+## Verification — CI verified
 
-- **Run #601 / ID:** [47258026844](https://github.com/rjmjr69/Nous/actions/runs/47258026844).
-- Build225 patcher: passed.
-- Build225 validator: passed.
-- APK compilation and unit tests: passed; 268 tests completed with zero failures.
-- CodeQL: passed.
-- Android Lint: in progress at the last update.
-- APK, patched-source archive, diagnostics, SHA-256 and final warning totals are not yet recorded here. This build is not marked verified until the complete workflow and artifacts are inspected.
+- **Workflow:** [Run #601](https://github.com/rjmjr69/Nous/actions/runs/47258026844) — SUCCESS.
+- **Tested source/workflow head:** `2af1f9f393d1d52be3c74f43257466f8c444c250`.
+- **Build:** NOUS 1.10.179 / versionCode 225; debug APK built.
+- **Tests:** 268 passed, 0 failures, 0 errors, 0 skipped.
+- **CodeQL:** completed successfully. Do not infer zero alerts solely from workflow success.
+- **Android Lint:** completed successfully with 159 advisory warnings.
+- **APK:** 46,077,938 bytes (43.94 MiB); SHA-256 `07057e2fc198cc874404ca07919d8b133bdc8177207ae785aaa35d5426df64e3`.
+- **GitHub artifacts:** APK [15804793788](https://github.com/rjmjr69/Nous/actions/runs/47258026844/artifacts/15804793788) · diagnostics [15804898877](https://github.com/rjmjr69/Nous/actions/runs/47258026844/artifacts/15804898877) · patched source [15805734519](https://github.com/rjmjr69/Nous/actions/runs/47258026844/artifacts/15805734519).
+- **Dropbox archive:** `/NOUS/Builds/APK/Build225-debug-APK-run601.zip`; `/NOUS/Builds/Source-Archives/Build225-patched-source-run601.zip`; `/NOUS/Builds/Diagnostics/Build225-diagnostics-run601.zip`. All three uploads completed.
+- **Phone acceptance:** pending. This is a CI debug APK. Verify install/upgrade behavior on the Android device; if Android reports a signature conflict, do not uninstall the existing app.
+
+The test-first red run #598 is preserved as regression evidence. Runs #599 and #600 were cancelled by later commits and are not failed builds.
 
 ## Next steps
 
-1. Verify the final run conclusion and Android Lint result.
-2. Inspect the APK versionCode/versionName, size, SHA-256 and artifact provenance.
-3. Record all 268 test results and quality-gate outcomes.
-4. Archive artifacts only through a confirmed transfer path; keep CI debug signing separate from release signing.
-5. Keep physical-device acceptance separate from CI.
-6. Build226 is planned for endpoint-aware OpenRouter routing and strict provider-level Free Only enforcement, based on the research memo.
+1. Complete owner-controlled phone acceptance for Build225.
+2. Start Build226 from this verified line: endpoint-aware OpenRouter catalog and strict provider-level Free Only enforcement.
+3. Preserve Research Workspace encryption and capability-aware task-intake work as separate tracks.
+4. Keep WorkManager as a wake-up mechanism only; no worker can approve or execute consequential model-generated actions.
