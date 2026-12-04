@@ -96,3 +96,5 @@ Persistent research standard: https://github.com/rjmjr69/Nous/blob/main/docs/NOU
 ## Build229 continuation branch
 
 The next security feature now has its own branch, feature/build229-intent-observation-boundary, based on the CI-verified Build227 source. Target NOUS 1.10.183 / code 229. It is design-only at this stage; no runtime source changes or APK are claimed. Scope: host-owned immutable task intent, provenance for untrusted UI/app observations, exact action binding and a production no-shell guard. Design and test plan are in that branch.
+
+Current run #739 (`47274907710`): patch integrity, routing patch and validator passed; Android build/unit tests are running. Full CI/APK not yet verified.
