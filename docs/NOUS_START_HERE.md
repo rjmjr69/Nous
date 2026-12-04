@@ -164,3 +164,10 @@ Build229 binds tool execution to original user intent, blocks goal drift before 
 Owner GUI direction: sleek minimalist, contextual shortcuts, reversible habit learning, owner-selected themes and NOUS operational-state glyph. Presentation adaptation never grants permission. No passive affect/biometric sensing by default. Preserve accessibility and stable chat.
 
 Read `docs/NOUS_RESEARCH_STANDARDS.md` before any research or code. Use Scite and Firecrawl frequently; inspect primary papers, source code, contradictory evidence and limitations.
+
+
+## Adaptive GUI concept update
+
+The editable Figma study now contains five screens: Chat Home, Task Center, Research Workspace, Adaptive Chat with contextual shortcut emergence, and Presence & Appearance with owner-selected themes and NOUS activity-state indicator. Research report: [Adaptive GUI research](docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md). Design-only branch: `feature/build230-adaptive-expressive-interface-design`; no production GUI code is included.
+
+Several isolated Build230 branches exist for different baselines and purposes (permission necessity, encrypted workspace portability and GUI design). They are separate forks, not one release candidate. See [Master Handoff](docs/NOUS_MASTER_HANDOFF.md) before working across them.
