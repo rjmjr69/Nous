@@ -10,9 +10,16 @@ The original compressed patch asset was malformed: the recovered unified diff fa
 
 A new direct source patcher, `ci/patch_build226.py`, reconstructs Build226 from the verified Build225 source archive. It creates the endpoint catalog and routing policy, modifies provider request construction and route eligibility, attaches verified provider allowlists to each route, refreshes endpoint metadata, and installs focused regression tests.
 
-**Latest verification run:** #652, ID 47269150400.  
-**Status:** Running; not yet verified.  
-[Open Build226 CI](https://github.com/rjmjr69/Nous/actions/runs/47269150400)
+**Latest verification run:** #666, ID 47271689778.  
+**Status:** Pending at last check; not yet verified.  
+[Open Build226 CI](https://github.com/rjmjr69/Nous/actions/runs/47271689778)
+
+## Failure diagnosis and repair history
+
+- Run #656 (`47270541970`) passed compressed patch integrity, direct source application and endpoint policy validation, then failed Kotlin compilation. The generated `OpenRouterModelCatalog.kt` had two identical `allModels()` declarations. The downstream `MainActivity.kt` generic inference and `catalog.size` diagnostics cascaded from that overload ambiguity.
+- Run #661 (`47271296316`) failed in the new patcher normalization step because its regular-expression literal was over-escaped and invalid. No Kotlin compilation was reached.
+- Corrected the normalizer to use literal `line.lstrip().startswith("fun allModels(")` matching and actual newline joins. Current patcher commit: `413867d9ed618d290f8d7df2ad3e5ae8cc7f483e`.
+- Run #666 is the first full CI attempt against that correction. Keep gzip CRC/ISIZE verification and zero-fuzz patch application unchanged.
 
 ## Implementation now staged
 
