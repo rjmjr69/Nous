@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# CI trigger registration is active; this integration remains isolated on Build241.
 """Stamp Build241 after Build236 security/backup and Build237/239 OpenRouter integrations."""
 from pathlib import Path
 import sys
