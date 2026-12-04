@@ -19,3 +19,7 @@ Pending. Debug APK only if generated; no release signing or release publication.
 
 ## CI network issue and mitigation
 The Build231 run #667 compiled but 13/290 tests failed because Robolectric's `MavenArtifactFetcher` received HTTP 429 from Maven Central while downloading `android-all-instrumented-15-robolectric-12650502-i7.jar`. This is an external test-runtime artifact retrieval failure. The Build235 patch now points Robolectric's supported `robolectric.dependency.repo.url` setting to the public Google Cloud Storage Maven Central mirror and caches the downloaded artifact directory. The mirror is not an officially supported Google product. See https://robolectric.org/configuring/ and https://storage-download.googleapis.com/maven-central/index.html. Run #686 will validate the mitigation.
+ 
+
+## Run #686 progress
+Build227 and Build229 validators passed; Build235 patcher and validator passed; Robolectric runtime cache step completed. Android compile/unit tests are running; no final result claimed yet.
