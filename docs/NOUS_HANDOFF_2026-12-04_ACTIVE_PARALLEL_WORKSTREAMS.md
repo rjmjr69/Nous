@@ -101,3 +101,8 @@ Run #816 (`47432246321`) passed full CI on `2457b87035ddaf6332f182e1df2cf7931c5d
 ## Build239 current run
 
 Run #827 (`47433272119`) is validating implementation head `0250bab139e0b6dc651090bb9a140fb38fd93709`. Build239 patcher and validator have passed; Gradle setup is underway. It adds a key-bound daily quota cache, persisted 20-RPM guard, account/provider 429 distinction, SSE error parsing, and regression tests that verify account-level errors skip other OpenRouter models while provider-level errors can use another endpoint. Do not call it verified until the full run and artifacts pass.
+
+
+## Owner-device acceptance preparation
+
+The phone-only test sequence is documented in `docs/NOUS_PHONE_ACCEPTANCE_CHECKLIST_2026-12-04.md`. It covers installing Lite first, Full signature/update safety, side-by-side data isolation, Full offline inference, backup/restore safety, OpenRouter BYOK verification and Build239 quota behavior. No physical-device acceptance has been claimed.
