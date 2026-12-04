@@ -72,3 +72,7 @@ Android compilation and unit tests passed in run `47274907710`. CodeQL and Andro
 
 ## Run #739 security milestone
 Android compilation/unit tests passed and CodeQL analysis completed successfully. Android Lint and final APK/source artifact checks remain pending; workflow has not completed.
+
+
+## Run #739 quality gates
+Android compilation/unit tests, CodeQL and Android Lint have all passed. Patched source and diagnostics artifacts uploaded successfully; debug APK upload and final workflow conclusion are pending. Do not claim complete CI until run closes and APK artifact is verified.
