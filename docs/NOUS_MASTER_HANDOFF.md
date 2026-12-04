@@ -29,8 +29,8 @@ Restore has a separate Research Workspace checkbox and explicit replacement conf
 
 ## Research plugin accounting — December 4 refresh
 - Firecrawl current balance: 796 of 1,000 credits. Historical endpoint split for Dec 4: 250 scrape + 79 search credits used. The meter cannot attribute usage to individual jobs. Four honest feedback submissions were attempted; individual refunds were not confirmed. Avoid further heavy Firecrawl scraping/research until necessary.
-- Scite: 143/250 used, 107 remaining, pay-as-you-go 0.
-- MagicPath: 31/50 used, 19 remaining.
+- Scite: 145/250 used, 105 remaining, pay-as-you-go 0.
+- MagicPath: 38/50 used, 12 remaining.
 - Research standard now includes Scite/Firecrawl workflows and honest feedback/credit accounting. Recheck balances before intensive research.
 
 ---
