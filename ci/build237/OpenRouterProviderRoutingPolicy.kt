@@ -8,6 +8,11 @@ object OpenRouterProviderRoutingPolicy {
     fun isFreeOnlyEnforced(options: ChatOptions): Boolean =
         options.freeOnlyMode || !options.allowPaidApi
 
+    fun isFreeOnlyRouteEligible(options: ChatOptions, allowedProviders: List<String>): Boolean =
+        isFreeOnlyEnforced(options) &&
+            options.openRouterByokDisabledConfirmed &&
+            allowedProviders.isNotEmpty()
+
     fun buildProviderConfig(allowedTags: List<String>, requireParameters: Boolean): JSONObject? {
         val tags = allowedTags.map { it.trim().lowercase() }
             .filter { it.matches(Regex("[a-z0-9_-]{1,64}")) }
