@@ -1,3 +1,4 @@
+# Build239 quota gate: unknown/stale free-model quota and account-level 429s stop all OpenRouter model rotation.
 # Build237 BYOK confirmation expires after 15 minutes; this workflow validates the owner-attestation TTL.
 # Build235 capability-aware planning: UNKNOWN and PAID costs remain host-authorized only.
 name: NOUS Android CI
