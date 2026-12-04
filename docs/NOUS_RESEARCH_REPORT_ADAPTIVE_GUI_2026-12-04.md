@@ -249,3 +249,42 @@ Build the adaptive experience in stages:
 6. Only after measured user testing, consider automatic adaptation for low-impact cosmetic details. Never adapt permissions, security, approval flow or protected actions.
 
 Success criteria must include task completion time/error rate, shortcut discovery, dismissal/undo frequency, perceived predictability, accessibility results and resource cost. If automatic adaptation harms predictability or creates repeated undo, fall back to owner-approved suggestions.
+
+
+## 11. Newer adaptive-UI literature and Android adaptive layout research
+
+### 11.1 Additional Scite full-text and abstract leads
+
+- **Machine Learning for Adaptive Accessible User Interfaces: Overview and Applications** (2025), DOI [10.3390/app152312538](https://doi.org/10.3390/app152312538). Scite returned full text (54,295 characters indexed). The paper is a broad overview focused on accessible interfaces and people with disabilities. It surveys intelligent/adaptive UI concepts and potential ML applications. It is useful as a map of techniques and accessibility contexts, but the paper's scope includes educational/serious-game and emerging display technologies; do not treat every example as appropriate for a personal assistant or as proof of user benefit.
+- **An initial user model design for adaptive interface development in learning management system based on cognitive load** (2024), DOI [10.1007/s10111-024-00772-8](https://doi.org/10.1007/s10111-024-00772-8). Scite served only the abstract, not full text. It reports interviews with four cognitive-domain experts and a proposed user model involving working-memory capacity, task performance, learning behavior, laboratory physiological measures and self-report. This is an early model proposal, not a validated production-ready inference model. It reinforces that cognitive-load sensing requires research and user validation.
+- **Putting a Human Face on the Algorithm: Co-Designing Recommender Personae to Democratize News Recommender Systems** (2022), DOI [10.1080/21670811.2022.2097101](https://doi.org/10.1080/21670811.2022.2097101). Scite returned full text. The paper describes a two-phase qualitative co-design study with 27 Belgian and Dutch news readers, exploring user-selected recommender personae to improve transparency and agency. It is a useful analogy for giving NOUS owner-selectable interaction styles or modes, but it concerns news recommendation and does not validate emotional state inference.
+- **The effects of controllability and explainability in a social recommender system** (2020), DOI [10.1007/s11257-020-09281-5](https://doi.org/10.1007/s11257-020-09281-5). Scite could not provide readable full text or an abstract in this pass. It remains a retrieval lead only; do not use it as evidence until the paper is obtained.
+
+### 11.2 Citation graph screening
+
+Scite citation graph was run in the forward direction from four seed papers with 50 edges requested. It returned 50 edges and was **truncated**. Coverage was 35 direct citing edges for the SetFusion paper, 15 for the Easy Reading chapter, and zero for the IEEE Access context ontology and emotion-recognition ethics paper. The two zero-coverage seeds are explicitly low-coverage: their graph is incomplete and cannot support conclusions about influence or consensus.
+
+The graph surfaced these newer follow-up leads:
+- **Toward Adaptive User Interface Design Strategies for Older Adults: A Thematic Analysis** (2026), DOI [10.1109/ACCESS.2026.3675691](https://doi.org/10.1109/ACCESS.2026.3675691).
+- **Exploring UX Frustration Recognition Using Stress Recognition Models and Lightweight Biosignal Features** (2026), DOI [10.1007/978-3-032-27235-5_20](https://doi.org/10.1007/978-3-032-27235-5_20).
+- **Method for context-aware adaptation of a visual user interface based on estimating the distance to the user** (2026), DOI [10.30837/2522-9818.2026.2.005](https://doi.org/10.30837/2522-9818.2026.2.005).
+- **Intervention Design at the Intersection of Accessibility and Digital Wellbeing** (2026), DOI [10.1145/3748522.3779978](https://doi.org/10.1145/3748522.3779978).
+- **Machine Learning for Adaptive Accessible User Interfaces: Overview and Applications** (2025), DOI [10.3390/app152312538](https://doi.org/10.3390/app152312538).
+
+These are candidates for further reading, not validated recommendations. The citation graph is not complete enough to claim field consensus, and a citation edge labelled “mentioning” is not support for a claim. The next research pass should read the 2026 accessibility/digital-wellbeing and older-adult studies, check their methods, and compare their findings against the adaptive-UI and privacy literature.
+
+### 11.3 Android adaptive layouts: new production constraint
+
+Firecrawl search and independent official Android documentation lookup found that current Android adaptive design is based on the **app window size**, not merely the physical device model. Android recommends window size classes (compact, medium, expanded), Compose Material 3 Adaptive APIs, responsive layout changes, and support for multi-window, foldables, landscape and external input.
+
+Key official guidance:
+- [Adaptive do's and don'ts](https://developer.android.com/develop/adaptive-apps/guides/adaptive-dos-and-donts): use current window size classes; avoid locked orientation/aspect ratio; use Compose Material 3 Adaptive components such as `NavigationSuiteScaffold`, `ListDetailPaneScaffold` and `SupportingPaneScaffold`; do not stretch controls across wide windows.
+- [Get started with adaptive apps](https://developer.android.com/develop/adaptive-apps/guides/get-started-with-adaptive-apps): compact/medium windows usually use one pane; expanded windows can show multiple related panes; `NavigationSuiteScaffold` can switch bottom navigation to a navigation rail.
+- [Adapt layouts](https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout): use reflow, reveal and presentation changes; don't lock to portrait-only.
+- [Support different display sizes](https://developer.android.com/develop/adaptive-apps/guides/support-different-display-sizes): preserve continuity through window-size and posture changes.
+
+**NOUS implementation implication:** the adaptive experience must have two independent adaptation layers:
+1. *Device/window adaptation* (system-driven, deterministic, accessible): reflow and pane/navigation changes based on window size classes.
+2. *Owner habit adaptation* (personalization-driven, local and reversible): contextual shortcuts, optional ordering, density and owner-selected theme.
+
+Do not conflate them. Device/window adaptation should follow platform APIs; owner habit adaptation must be explainable and under owner control. Neither layer may change permissions or security decisions. The Figma study is currently phone-first; a medium/expanded tablet concept should be added before production implementation.
