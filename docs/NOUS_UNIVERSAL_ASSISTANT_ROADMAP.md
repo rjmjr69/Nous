@@ -1,3 +1,20 @@
+## Build231 run #716 — FULL CI PASSED
+
+- Workflow run: `47273831950` / run #716.
+- Build229 trusted-intent baseline, Build228 encryption and Build231 portability patchers/validators passed.
+- Android APK compilation and all unit tests passed: **58 suites / 290 tests, zero failures and zero errors**.
+- CodeQL passed.
+- Android Lint completed successfully.
+- Debug APK: **46,110,706 bytes**.
+- APK SHA-256: `8f08d99e90ffb3d1a66038b47e07031ca323412f4077a9305d0c6a4ec8e2879f`.
+- APK, patched source and diagnostics are uploaded and verified in Dropbox:
+  - `/NOUS/Builds/APK/Build231-debug-APK-run716.zip`
+  - `/NOUS/Builds/Source/Build231-patched-source-run716.zip`
+  - `/NOUS/Builds/Diagnostics/Build231-diagnostics-run716.zip`
+- Debug build only; not release-signed or device-tested. Real two-device restore and Keystore invalidation tests remain required.
+
+---
+
 ## 2026-12-04 — Parallel development update: endpoint routing, least privilege, GUI, backup portability
 
 **Verified Build229:** NOUS 1.10.183 / code 229 passed run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886): source validation, Kotlin/Android build, unit tests, CodeQL, Android Lint and artifact uploads. Physical-device acceptance remains pending.
