@@ -1,3 +1,16 @@
+## Build233 — Portable Encrypted Research Workspace Backup
+
+Branch: `feature/build233-portable-research-workspace-backup` (based on Build228). Research/design documents:
+- `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md`
+- `docs/NOUS_BUILD233_PORTABLE_BACKUP_RESEARCH.md`
+- `docs/NOUS_BUILD233_STATUS.md`
+- `BUILD233_CHANGELOG.md`
+- `BUILD233_TEST_REPORT.md`
+
+Goal: extend existing passphrase-encrypted System Backup to carry the Build228 Research Workspace snapshot, then re-encrypt it under the destination device's own Android Keystore key. This is research/design only so far; no production source or APK changes yet.
+
+---
+
 
 
 ## Current development status — 2026-12-03
