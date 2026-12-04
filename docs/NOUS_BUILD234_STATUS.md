@@ -43,3 +43,7 @@ Firecrawl 796/1,000 remaining; 250 scrape and 79 search credits used today by en
 - Build234 validator failed because the new `unknownCostDefaultsToOwnerDecisionAndNeverReady` test is in `CapabilityCatalogIntegrationTest.kt`, but the validator incorrectly searched only `CapabilityExplorerPolicyTest.kt`.
 - Corrected validator to inspect the catalog integration suite separately in commit `1ed15b760d61fb2e1a2f8c1fa37ca84a76a6556c`. Fresh CI pending.
 - Android compile/tests, CodeQL, Lint and APK steps were skipped. No Build234 verification is claimed.
+
+
+## CI run #741 — in progress
+The validator correction is committed. New run ID `47275160963` is underway; it has not yet reached the final validation/build steps. Run #738 remains a validator-only failure, not a Kotlin compile failure. Await run #741 results.
