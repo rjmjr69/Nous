@@ -4,8 +4,8 @@
 **Branch:** `feature/build236-integrated-security-backup-capability`  
 **Base:** `feature/build231-portable-backup` (verified Build231 baseline)  
 **Target:** versionName `1.10.190`, versionCode `236`  
-**Current branch head:** `5b7eb0994ad842d3d19991a1ca6151e9d88d3444`  
-**Current CI:** run #771 (`47338911762`) in progress. Do not call Build236 complete until the full run concludes.
+**Implementation head tested by run #804:** `d2c767325fe088899b16ff78930a4d83c5ef2a83`  
+**Latest CI:** run #804 (`47428809360`) completed successfully on implementation head `d2c767325fe088899b16ff78930a4d83c5ef2a83`.
 
 ## Scope
 
@@ -56,7 +56,8 @@ See `docs/NOUS_RESEARCH_REPORT_BUILD236_LEAST_PRIVILEGE_AND_TRANSACTIONAL_RESTOR
 | #766 | Failed | Python syntax typo in the Build236 security patcher (`val markerVault`). Corrected to Python assignment. |
 | #771 | Failed at unit-test compilation | Main app compiled; `ResearchWorkspaceStoreTest` lacked an `assertFalse` import. The test patcher now adds it. |
 | #783 | Failed at Robolectric initialization | New restore test inherited targetSdk 37 while Robolectric supports through API 35 in this project. The test is now explicitly pinned to API 35 with `@Config(sdk = [35])`. |
-| #791 | Build and unit tests passed; CodeQL running | The missing import and API 35 Robolectric pin are corrected. Android build and unit-test tasks passed; CodeQL, lint/artifact publication and final run conclusion are pending. |
+| #791 | Passed | 61 suites / 312 tests; later cleanup changes were not yet included. |
+| #804 | **FULL CI PASSED** | 61 suites / **313 tests**, zero failures/errors/skips; CodeQL passed; advisory Android Lint completed; APK, patched source and diagnostics artifacts uploaded. APK 46,143,474 bytes; SHA-256 `60e1b4dcfeba566a03ec8ca0cc045a25a5a38cb5ff073d646819f652d9738a37`. Debug build only; not release-signed or device-tested. |
 
 These failures were caught by CI before a build was accepted. They are not represented as passing tests.
 
@@ -77,3 +78,14 @@ These failures were caught by CI before a build was accepted. They are not repre
 3. Verify the durable journal size limits and all preference-file names against the built source.
 4. Update the master handoff and roadmap only after the final CI state is known.
 5. Keep Build236 isolated until branch-base and patch-order review is complete.
+
+
+## Run #804 artifact provenance
+
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47428809360
+- APK artifact ID: `15891998180` (ZIP artifact; raw APK SHA-256 above)
+- Patched source artifact ID: `15891587450`
+- Diagnostics/test-report artifact ID: `15891577559`
+- Test reports: 61 suites / 313 tests / 0 failures / 0 errors / 0 skipped.
+- The restore transaction suite contains four passing tests, including committed journal cleanup failure, successful committed restore cleanup, interrupted-restore recovery and exact preference/conversation rollback.
+- APK size: 46,143,474 bytes (44.01 MiB); `liblitertlm_jni.so` remains 22,692,856 bytes, supporting the Build238 packaging experiment.

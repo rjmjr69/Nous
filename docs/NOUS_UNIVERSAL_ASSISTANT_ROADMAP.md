@@ -392,3 +392,8 @@ The roadmap is being advanced through independent, non-overwriting branches:
 3. **Build238 — lightweight packaging:** retain Full offline inference and add a separate Lite flavor that excludes the LiteRT-LM native runtime; validate real APK savings and side-by-side installation.
 
 These tracks are not yet merged. See the [active parallel workstreams handoff](NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md) and each build's status/research report for exact CI and release gates.
+
+
+## Build236 CI milestone — December 4, 2026
+
+Build236 run #804 passed full CI: 61 suites / 313 tests / zero failures/errors/skips, CodeQL passed and advisory lint completed. APK 46,143,474 bytes; SHA-256 `60e1b4dcfeba566a03ec8ca0cc045a25a5a38cb5ff073d646819f652d9738a37`. This is a debug artifact, not release-signed or device-tested. See Build236 status and research report for evidence and remaining physical acceptance.

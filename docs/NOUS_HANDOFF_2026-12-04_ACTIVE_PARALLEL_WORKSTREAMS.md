@@ -72,3 +72,8 @@ Follow `docs/NOUS_RESEARCH_STANDARDS.md`: primary university/lab and peer-review
 - Verify actual outcomes before claiming completion.
 - Keep each branch isolated, maintain exact commit/CI/artifact provenance, and never claim tests or device checks that did not run.
 - Keep NOUS lightweight, free-first, modular and owner-controlled.
+
+
+## Build236 final CI update — December 4, 2026
+
+Run #804 (`47428809360`) completed successfully on implementation commit `d2c767325fe088899b16ff78930a4d83c5ef2a83`: 61 suites / 313 tests / zero failures, errors or skips; CodeQL passed; advisory Android Lint completed; APK, source and diagnostics artifacts were uploaded. APK size 46,143,474 bytes; SHA-256 `60e1b4dcfeba566a03ec8ca0cc045a25a5a38cb5ff073d646819f652d9738a37`. Debug only, not release-signed or device-tested. Four restore transaction tests passed, including the committed-marker retention regression. Physical restore, power/process interruption and Keystore invalidation remain owner-device gates.

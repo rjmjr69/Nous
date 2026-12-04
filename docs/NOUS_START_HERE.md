@@ -164,3 +164,8 @@ Branch feature/build229-intent-observation-boundary, target 1.10.183 / code 229,
 ## December 4, 2026 — active parallel workstreams
 
 The current development state is tracked in [NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md](NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md). It records the Build236/237/238 branch heads, CI runs, research reports, remaining gates and strict branch-isolation rules. Read the linked research reports before changing architecture. No feature branch is approved for merge merely because CI passes.
+
+
+## Build236 verification update — December 4, 2026
+
+Build236 run #804 passed full CI on implementation commit `d2c767325fe088899b16ff78930a4d83c5ef2a83`: 61 suites / 313 tests / zero failures, errors or skips; CodeQL passed; advisory lint completed; debug APK/source/diagnostics uploaded. See `docs/NOUS_BUILD236_STATUS.md` for exact artifact IDs and SHA-256. Device acceptance and release signing remain pending.

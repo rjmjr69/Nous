@@ -48,3 +48,8 @@ This inventory is a coordination aid. It does not merge, close, rebase, delete o
 | `feature/build238-optional-local-runtime` | Build237 | Full/Lite flavor split and LiteRT-LM dependency isolation | Run #793 in progress; #781 exposed a source comment extraction issue, now corrected | Isolated; not merged |
 
 The GUI mockup workstream remains separate and unchanged. Enforce one writer per branch, compare exact base/head SHAs, replay patch order on a fresh verified source archive, and never merge based on CI alone.
+
+
+## Build236 latest verification — December 4, 2026
+
+`feature/build236-integrated-security-backup-capability` implementation head `d2c767325fe088899b16ff78930a4d83c5ef2a83` passed run #804: 61 suites / 313 tests / zero failures/errors/skips; CodeQL and advisory lint passed; APK/source/diagnostics uploaded. Debug only; physical acceptance pending. This is a CI milestone, not merge authorization.

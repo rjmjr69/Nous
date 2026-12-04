@@ -131,3 +131,15 @@ Preferences DataStore's `updateData` operation provides transactional read-modif
 - Android Keystore: https://developer.android.com/privacy-and-security/keystore
 - SharedPreferences.Editor: https://developer.android.com/reference/android/content/SharedPreferences.Editor
 - AndroidX DataStore: https://developer.android.com/topic/libraries/architecture/datastore
+
+
+## Android persistence API cross-check — December 4, 2026
+
+AndroidX `AtomicFile` documents a write-to-new-file then sync-and-rename protocol, and explicitly warns that it provides no file-locking semantics; callers must serialize access. Jetpack DataStore documents ACID guarantees and atomic read-modify-write transactions for a single data store. This supports the current use of an app-level serialized restore transaction for cross-category data, but does not prove that several SharedPreferences files plus conversation storage form one native transaction. The encrypted rollback journal and commit marker are therefore still needed unless the app migrates all affected state into a transaction-capable single store.
+
+Review references:
+- AndroidX AtomicFile API: https://developer.android.com/reference/androidx/core/util/AtomicFile — write new, sync and commit; no locking semantics.
+- AndroidX DataStore guide: https://developer.android.com/topic/libraries/architecture/datastore — serialized, transactional updates; not a drop-in cross-store transaction.
+- SharedPreferences.Editor.commit(): https://developer.android.com/reference/android/content/SharedPreferences.Editor — atomic modification for one preferences object and synchronous durability result; it does not create a transaction across separate preference files.
+
+Run #804 validated the Build236 journal cleanup regression under Robolectric: 61 suites / 313 tests passed. The new test forces journal deletion failure by replacing the journal file with a non-empty directory, then verifies the commit marker survives and startup recovery does not roll back committed data. This is useful fault injection, but it is not a substitute for process-kill/power-loss testing on a physical device. Remaining review: inspect parent-directory durability after rename, verify every preference file touched by restore is included in the rollback snapshot, and test Keystore invalidation plus interrupted restore on the target device.
