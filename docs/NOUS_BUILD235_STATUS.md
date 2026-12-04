@@ -3,7 +3,7 @@
 **Target:** NOUS 1.10.189 / versionCode 235  
 **Branch:** `feature/build235-capability-aware-task-intake`  
 **Baseline:** Build229 tested source commit `4be88ec80b7252f6d22fdc74451a468852c90ae3`  
-**Workflow:** [Run #672](https://github.com/rjmjr69/Nous/actions/runs/47272600000) — queued at initial handoff; verify exact live ID.
+**Workflow:** [Run #672](https://github.com/rjmjr69/Nous/actions/runs/47272714550) — queued at initial handoff; verify exact live ID.
 
 ## Implementation staged
 - Integrates Build206 capability model and registry/task-plan resolver into Build229 trusted-intent source.
