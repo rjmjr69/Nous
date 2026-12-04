@@ -205,7 +205,7 @@ print("Build235 capability catalog integrated into Build229 trusted-intent basel
 
 # Build236 authenticated backup v4 envelope ported from verified Build233.
 vault = root / "app/src/main/java/com/aetherai/app/SecureKeyVault.kt"
-agent = root / "app/src/main/java/com/aetherai/app"
+agent = root / "app/src/main/java/com/aetherai/app/agent"
 tests = root / "app/src/test/java/com/aetherai/app/agent"
 # Upgrade new exports to an authenticated v4 envelope while preserving v1/v2/v3 readers.
 vault_text = vault.read_text()
