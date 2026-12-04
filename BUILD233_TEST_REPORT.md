@@ -51,3 +51,7 @@ The inspected Build228 source uses PBKDF2-HMAC-SHA256 with 310,000 iterations an
 - Corrected `backup_tests` path in commit `9c4bb9f206ed1d1860803514e680900afe6df6d5`.
 - Validation, CodeQL, Android build/tests and Lint were skipped. The uploaded source archive is partial and is not a verified build artifact. No APK was produced.
 - Fresh CI run pending.
+
+
+## CI run #740 — current progress
+Build228 patch/validator passed; Build233 patcher and Build233 validator also passed after correcting the test-file path. Gradle setup completed and Android build/unit tests are running. Run ID `47275021254`. Await final results; no pass/APK claim yet.
