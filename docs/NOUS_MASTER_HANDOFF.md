@@ -1,3 +1,12 @@
+## Build226 continuation update — December 4, 2026
+
+- Run #656 (`47270541970`) passed gzip integrity, source patch application and endpoint policy validation, then failed Kotlin compilation because generated `OpenRouterModelCatalog.kt` contained duplicate identical `allModels()` declarations. MainActivity generic inference and catalog-size errors were cascading.
+- Run #661 (`47271296316`) failed before Kotlin compilation because the first normalization patch used an over-escaped regular expression. This was our patcher defect.
+- Corrected in `413867d9ed618d290f8d7df2ad3e5ae8cc7f483e`: literal prefix matching, remove only identical duplicate declarations, fail closed on different overloads, and preserve actual newline separators.
+- Latest CI run #666 (`47271689778`) is pending. Do not claim Build226 verified or APK-ready until all source validators, Android compile/tests, CodeQL, Android Lint and artifact checks pass.
+- Gzip CRC/ISIZE integrity checks and zero-fuzz patch application remain strict.
+
+---
 # NOUS current engineering handoff — 2026-12-03
 
 ## Latest verified CI build — Build219
