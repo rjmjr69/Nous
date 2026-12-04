@@ -64,6 +64,6 @@ Build213 establishes owner-session-bound trusted runtime foundations and two rea
 
 - Target NOUS 1.10.181 / versionCode 227 on branch feature/build227-action-provenance-envelope.
 - Adds task-scoped provenance, host-generated action envelopes and exact approval binding.
-- 31 targeted local regression tests and zero-fuzz patch validation passed; full Android CI remains pending.
+- 31 targeted local regression tests passed; full Android CI run #613 passed compilation, unit tests, CodeQL, Android Lint and APK generation. Device acceptance and Dropbox archival remain pending. APK SHA-256: `b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb`.
 - See [Build227 status](docs/NOUS_BUILD227_STATUS.md), [design](docs/NOUS_BUILD227_ACTION_PROVENANCE_DESIGN.md), [changelog](BUILD227_CHANGELOG.md) and [test report](BUILD227_TEST_REPORT.md).
 - All future development chats must follow [NOUS_RESEARCH_STANDARDS.md](docs/NOUS_RESEARCH_STANDARDS.md).
