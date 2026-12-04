@@ -5,7 +5,7 @@
 
 Base: Build236 / 1.10.190 / versionCode 236. Target: Build241 / 1.10.195 / versionCode 241.
 
-Current CI run: https://github.com/rjmjr69/Nous/actions/runs/47448827503 (run #834).
+Current CI run: https://github.com/rjmjr69/Nous/actions/runs/47449222005 (run #838, pending).
 
 ## Why Build241 is the correct integration line
 Build236 already contains encrypted Research Workspace persistence, portable workspace backup, authenticated backup v4, exact-scope capability grants, and durable multi-category restore. Build237 and Build239 add OpenRouter endpoint routing and account-quota intelligence.
@@ -52,3 +52,7 @@ Inspect run #834. If it fails, read the exact failing step/log, correct only the
 - Physical Android device installation/restore/provider acceptance.
 - Any secret/API-key setup or release signing material.
 - Irreversible decisions or approvals not already granted.
+
+
+## Latest CI correction
+Run #836 passed all Build236, Build237 and Build239 patchers/validators, then the final Build241 validator failed on an over-specific expectation for a separate ResearchWorkspacePortableBackup.kt file. Build236 stores portable export/restore APIs in ResearchWorkspace.kt; the separate file is not part of this implementation. The validator now checks the actual store APIs. Run #838 is the latest queued attempt. No Build241 Android test/APK pass is claimed yet.
