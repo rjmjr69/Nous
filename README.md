@@ -2,7 +2,7 @@
 
 - **Latest CI-verified feature line:** Build229 / NOUS 1.10.183 / code 229, run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) passed source validation, Kotlin/Android build, unit tests, CodeQL, Android Lint and artifact uploads. Debug APK 46,110,710 bytes; device acceptance pending.
 - **Build226 OpenRouter endpoint routing:** current run #677 is active after correcting duplicate `allModels` insertion and adding explicit free-endpoint allowlists to test fixtures. Earlier gzip integrity and fixture failures are not yet fully cleared; final compile/test status pending.
-- **Build230 permission necessity:** run #660 is active after correcting a test-directory variable typo in the patcher. Final CI status pending.
+- **Build230 permission necessity:** run #660 passed CI after correcting a test-directory variable typo. Runtime/device acceptance remains separate.
 - **Build230 adaptive/expressive GUI:** design-only exploration; editable mockups and research, no production UI code changes. See [GUI concept file](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies), `docs/NOUS_GUI_ADAPTIVE_EXPERIENCE_CONCEPT.md` and `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md`.
 - **Build231:** portable encrypted Research Workspace backup/restore, based on verified Build229 plus Build228 encryption; CI pending. See `docs/NOUS_BUILD231_STATUS.md`.
 - **Build228:** encrypted Research Workspace passed run #623, but was a separate branch and was not yet integrated into Build229. Build231 performs that integration and adds portable export/import.
