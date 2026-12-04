@@ -61,6 +61,7 @@ for marker in (
     "blockedAndNotFeasibleCapabilitiesCannotOfferResearchShortcut",
     "ownerDecisionCanResearchPricingAndFreeAlternativesWithoutAuthorization",
     "researchShortcutCreatesProposalPromptNotExecutionOrInstallation",
+    "unknownCostDefaultsToOwnerDecisionAndNeverReady",
 ):
     if marker not in test_text:
         raise SystemExit(f"Missing Build234 regression test: {marker}")
