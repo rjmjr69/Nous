@@ -79,3 +79,11 @@ Every future chat must read the canonical project-wide research standard: https:
 New branch feature/build229-intent-observation-boundary is based on the verified Build227 source. It is design-only: no runtime source change or APK is claimed yet. The scope is a host-owned immutable task intent, untrusted observation provenance for app/UI content, exact action binding and a production no-shell guard. See docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md and BUILD229_TEST_PLAN.md.
 
 Mandatory research standard and December 4 report are canonical on main: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
+
+
+## 2026-12-04 — Build234 capability-aware task planning
+- New branch `feature/build234-capability-aware-task-intake`, target NOUS 1.10.188 / code 234, based on CI-verified Build229. Initial workflow run #668 is queued.
+- Integrates Build206 capability gap resolution into Build229's trusted task planning. The host registry derives actual capability state from registered specs and handlers; task validation reports missing connection, permission, implementation, blocked route or paid-use requirement.
+- Paid use remains default-deny through the host authorization callback. This build adds no grants, permissions or module installation.
+- [Build234 design](docs/NOUS_BUILD234_CAPABILITY_AWARE_TASK_PLANNING_DESIGN.md) · [status](docs/NOUS_BUILD234_STATUS.md).
+- Parallel tracks: Build230 permission necessity passed CI; Build231 portable workspace backup is active elsewhere; Build233 contains deeper backup research; adaptive expressive UI is a separate design branch and Figma concept study.
