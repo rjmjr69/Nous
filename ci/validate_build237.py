@@ -75,6 +75,11 @@ for label, markers in tests.items():
 legacy_tests = paths["legacy_router_tests"].read_text()
 if legacy_tests.count('openRouterAllowedProviders = listOf("free-test")') < 2:
     raise SystemExit("Legacy OpenRouter fallback fixtures must provide verified endpoint allowlists.")
+if legacy_tests.count("openRouterByokDisabledConfirmed = true") < 2:
+    raise SystemExit("OpenRouter fallback tests must model the explicit owner BYOK confirmation gate.")
+byok_test_source = paths["byok_tests"].read_text()
+if "@Config(sdk = [35])" not in byok_test_source:
+    raise SystemExit("Robolectric BYOK tests must target the highest supported SDK in this project (API 35).")
 
 version = paths["gradle"].read_text()
 if "versionCode = 237" not in version or 'versionName = "1.10.191"' not in version:
