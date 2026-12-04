@@ -70,6 +70,23 @@ class CapabilityCatalogIntegrationTest {
         assertTrue(result.explanation.contains("explicit owner authorization"))
     }
 
+    @Test fun unpricedToolDefaultsToUnknownAndRequiresOwnerAuthorization() {
+        val registry = registry()
+        registry.register(
+            AgentToolSpec(
+                "mail.unpriced", "Mail route with no verified price.",
+                mapOf("query" to AgentArgumentType.STRING), setOf("query"),
+                availability = AgentToolAvailability.AVAILABLE,
+                capabilityTags = setOf("email", "search")
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+        )
+        assertEquals(CapabilityCost.UNKNOWN, registry.find("mail.unpriced")!!.cost)
+        val result = registry.resolveToolCapability(registry.find("mail.unpriced")!!)
+        assertEquals(CapabilityResolutionKind.NEEDS_OWNER_ACTION, result.kind)
+        assertTrue(result.explanation.contains("unknown cost"))
+    }
+
     @Test fun handlerlessAvailableToolIsClassifiedAsNeedsImplementation() {
         val registry = registry()
         registry.register(
