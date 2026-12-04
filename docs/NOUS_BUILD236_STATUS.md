@@ -54,7 +54,7 @@ See `docs/NOUS_RESEARCH_REPORT_BUILD236_LEAST_PRIVILEGE_AND_TRANSACTIONAL_RESTOR
 | #755 | Failed | Build236 backup-v4 patch used the wrong MainActivity parent path. Agent source directory was corrected. |
 | #757 | Failed | Copied Build233 patch tail still attempted a Build228→Build233 version bump. Build236 now retains 1.10.190 / 236. |
 | #766 | Failed | Python syntax typo in the Build236 security patcher (`val markerVault`). Corrected to Python assignment. |
-| #771 | In progress | Current run includes the durable encrypted journal, startup recovery, transaction tests and validator. |
+| #771 | Failed at unit-test compilation | Main app compiled; `ResearchWorkspaceStoreTest` lacked an `assertFalse` import. The test patcher now adds it; rerun triggered by workflow-file update. |
 
 These failures were caught by CI before a build was accepted. They are not represented as passing tests.
 
