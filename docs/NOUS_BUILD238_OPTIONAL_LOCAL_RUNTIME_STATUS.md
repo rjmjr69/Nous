@@ -84,3 +84,18 @@ The latest OpenRouter research identifies a separate BYOK cost path: a configure
 - Lite saves **24,076,432 bytes** (about 22.96 MiB) and its APK size report lists only the small AndroidX graphics native library; the 21.64 MiB LiteRT-LM JNI library is absent.
 - **Artifact publication defect:** the workflow's metadata step found the actual AGP output names (`NOUS-v1.10.192-full-debug.apk` and `NOUS-v1.10.192-lite-debug.apk`), but the upload step still expected `app-full-debug.apk` / `app-lite-debug.apk`, so no APK artifact was created. The upload globs are now corrected and `if-no-files-found` is set to error.
 - Current Build237 patcher, validator and all eight source/test assets have been refreshed to include the 15-minute BYOK confirmation expiry. A new full CI run is required; run #806 does not verify that later port.
+
+
+## Run #816 — full CI passed with current Build237 BYOK expiry and APK publication
+
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47432246321
+- Tested branch head: `2457b87035ddaf6332f182e1df2cf7931c5db033`.
+- Full and Lite each passed **64 suites / 307 tests / zero failures / zero errors / zero skipped**.
+- CodeQL passed; advisory Android Lint completed; APK metadata, source archive, diagnostics and both flavor APKs were uploaded.
+- Full APK: **46,127,466 bytes**; SHA-256 `4edd9c49862b404709463cfd6b6b4a388b5f90708a519cbe4cdaa31ced7fc098`.
+- Lite APK: **22,051,034 bytes**; SHA-256 `08c0dfa04afdc0f0fae795a3eb4c5ad591f77f7048ea687f4405bb373dcf0771`.
+- Lite saves **24,076,432 bytes (52.2%)** versus Full.
+- APK inspection confirms Full contains `lib/arm64-v8a/liblitertlm_jni.so` (22,692,856 bytes); Lite excludes it and contains only `libandroidx.graphics.path.so` (10,096 bytes).
+- Artifact IDs: Full/Lite APK ZIP `15895765539`; source `15894600334`; diagnostics/test reports `15895480080`.
+- The latest Build237 15-minute BYOK confirmation and tests are inherited by Build238 and passed in both variants.
+- Debug APKs only; not release-signed or physically device-tested. Side-by-side installation, offline Full inference and Lite cloud routing remain owner-device gates.

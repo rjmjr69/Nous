@@ -95,3 +95,16 @@ The current OpenRouter BYOK documentation explains that prioritized BYOK credent
 ## Full/Lite artifact measurement — run #806
 
 Run #806 built both flavors and passed 64 suites / 305 tests in each flavor, with CodeQL and advisory lint completed. The Full debug APK measured 46,127,466 bytes; Lite measured 22,051,034 bytes, a 24,076,432-byte reduction. The Lite size report's native-library section contains only `libandroidx.graphics.path.so` (~0.01 MiB), while the Full APK includes `liblitertlm_jni.so` (~21.64 MiB). This strongly confirms the runtime exclusion at the APK level. The artifact-upload glob was still using stale filenames and produced no APK artifact; this was corrected to flavor-directory wildcards and is a CI release gate for the next run. Physical side-by-side installation, offline Full inference and Lite cloud routing remain untested.
+
+
+## Final Build238 verification — run #816
+
+Run #816 passed full CI after refreshing the Build237 BYOK patcher and fixing APK publication. Both variants passed 64 suites / 307 tests, with zero failures, errors or skipped tests; CodeQL passed and advisory Android Lint completed. Both debug APKs were successfully published.
+
+Direct APK inspection:
+- Full: 46,127,466 bytes; SHA-256 `4edd9c49862b404709463cfd6b6b4a388b5f90708a519cbe4cdaa31ced7fc098`.
+- Lite: 22,051,034 bytes; SHA-256 `08c0dfa04afdc0f0fae795a3eb4c5ad591f77f7048ea687f4405bb373dcf0771`.
+- Reduction: 24,076,432 bytes, approximately 52.2%.
+- `liblitertlm_jni.so` (22,692,856 bytes) is present in Full and absent from Lite. Lite retains only `libandroidx.graphics.path.so` (10,096 bytes).
+
+This confirms the native runtime is excluded from the Lite APK at the package level. It does not establish runtime behavior on a physical device: Full offline inference, Lite's clear local-runtime-unavailable state, cloud routing, side-by-side install, separate data directories and independent uninstall remain to be tested on the target Android phone.
