@@ -115,3 +115,24 @@ The existing 65,536 PBKDF2 iteration count is above NIST SP 800-132's 2010 minim
 8. Add real-device tests for export on one install and restore on a clean install/device, including Keystore invalidation and failed-restore preservation.
 
 **No release or merge is authorized by this design.**
+
+## December 4 implementation correction — authenticated v4 envelope
+
+The current Build228/Build230 code was inspected directly before implementing this branch. Its existing backup wrapper is **v3**, using PBKDF2-HMAC-SHA256 at 310,000 iterations and AES-256-GCM, but it does **not** pass wrapper metadata to GCM as associated authenticated data. Therefore Build233 introduces **v4**, rather than incorrectly describing the current v3 wrapper as already having authenticated metadata.
+
+### New v4 envelope
+- Format: `nous_system_backup_v4`; schemaVersion 4; backupType `FULL_SYSTEM_BACKUP`.
+- KDF: PBKDF2-HMAC-SHA256, 310,000 iterations for new exports; accepted v4 import range 310,000–600,000.
+- Cipher: AES-256-GCM, 128-bit authentication tag, 16-byte random salt and 12-byte random nonce.
+- GCM AAD canonically binds product, format, schema version, backup type, KDF name, iteration count, cipher, purpose, salt and nonce. Header alteration therefore causes authentication failure.
+- New exports require a passphrase of at least 20 characters. Legacy v1/v2/v3 imports remain supported and retain their old non-AAD decryption path.
+- Input and encrypted payload sizes are bounded. KDF values are validated before expensive derivation.
+- PBEKeySpec and temporary password character arrays are cleared after key derivation.
+- The portable Research Workspace snapshot remains inside the outer encrypted backup. It is never written as a separate plaintext file.
+
+### Standards review
+- NIST SP 800-132 specifies password-based key derivation techniques for protecting stored data and data-protection keys: https://doi.org/10.6028/NIST.SP.800-132
+- NIST SP 800-38D defines GCM as authenticated encryption with associated data: https://doi.org/10.6028/NIST.SP.800-38D
+- OWASP Cryptographic Storage Cheat Sheet recommends authenticated encryption and careful key management: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
+
+The current 310,000-iteration cost is retained for compatibility and mobile performance; benchmark on real low-end Android hardware before increasing it. The 600,000 upper bound is a parser limit, not a claim that every device should use that work factor.
