@@ -1,3 +1,10 @@
+## Build226 live update — December 4, 2026
+- Run #656 passed patch integrity/application and policy validation but failed Kotlin compilation due duplicate identical `allModels()` declarations.
+- Run #661 failed before source validation because the first normalizer used an over-escaped regex. The patcher was corrected to literal prefix matching and newline-safe normalization in commit `413867d9ed618d290f8d7df2ad3e5ae8cc7f483e`.
+- Run #666 (`47271689778`) is now pending. No Build226 APK is verified. Keep all integrity and Free Only policy gates strict.
+
+---
+
 ## Continuation update — December 4, 2026 (latest verified checkpoint)
 
 ### Build status corrections
