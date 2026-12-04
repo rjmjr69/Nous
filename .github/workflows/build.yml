@@ -2,9 +2,11 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main, feature/build227-action-provenance-envelope, feature/build228-encrypted-research-workspace, feature/build229-intent-observation-boundary]
+    branches: [main, feature/build226-openrouter-endpoint-routing, feature/build227-action-provenance-envelope, feature/build228-encrypted-research-workspace, feature/build229-intent-observation-boundary, feature/build230-adaptive-expressive-interface-design, feature/build233-portable-research-workspace-backup, feature/build234-capability-explorer]
     paths:
       - '**.zip'
+      - 'ci/**'
+      - 'scripts/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
     inputs:
