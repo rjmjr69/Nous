@@ -96,3 +96,8 @@ Build207 is CI-verified but not device-verified. The owner must confirm Research
 - Build222 wires the recorder, adds process-scoped recovery, an owner-only Tasks destination and note-only dismissal. Interrupted work is never auto-resumed; approvals and tool payloads are never restored.
 - Local Build222 source validator: 10/10 checks passed against the exact Build221 source archive. Kotlin compilation, unit-test execution, CI and device acceptance are pending until the Build222 workflow reports them.
 - Research basis: official Android Activity lifecycle and Keystore guidance, plus UC Davis provenance-based workflow recovery and OOPSLA LiveDroid research. See `docs/NOUS_BUILD222_STATUS.md`.
+
+
+### Build222 refinement — threading and recovery correctness
+- Recovery and checkpoint writes are explicitly dispatched to `Dispatchers.IO`; the synchronous Android Keystore/Tink and SharedPreferences work must not block Compose's UI thread.
+- UC Berkeley's USENIX OSDI 2023 ExoFlow research reinforces that replaying tasks with external effects requires explicit application semantics. Build222 therefore provides review-only recovery, not automatic replay.

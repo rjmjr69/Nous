@@ -29,11 +29,18 @@ Build221 added the encrypted checkpoint store and an optional recorder parameter
 
 ## Research basis
 
+- UC Berkeley OSDI 2023 ExoFlow research distinguishes execution from recovery and shows why tasks with externally visible side effects cannot safely be replayed without application-specific semantics: [USENIX paper](https://stephanie-wang.github.io/pdfs/osdi23-exoflow.pdf).
+- Tink AEAD documentation explains authenticated associated data and its purpose-binding role: [Tink encryption guidance](https://developers.google.com/tink/encrypt-data).
+
 - Android Activity lifecycle: configuration changes and process death are distinct lifecycle events; durable state belongs in persistent local storage, not oversized instance-state bundles. [Android Developers](https://developer.android.com/guide/components/activities/activity-lifecycle)
 - Android Keystore: app-scoped key material and crypto operations; keep cryptographic work off the UI thread. [Android Developers](https://developer.android.com/privacy-and-security/keystore)
 - Köhler et al., University of California, Davis, *Improving Workflow Fault Tolerance through Provenance-Based Recovery*, SSDBM 2011. The work uses execution provenance and checkpoints to reconstruct consistent state after workflow-engine failure. [Paper](https://www.cs.ucdavis.edu/~ludaesch/pubs/Improving-Fault-Tolerance-through-Provenance-SSDBM-2011.pdf)
 - Farooq et al., OOPSLA 2020, *LiveDroid: Identifying and Preserving Mobile App State in Volatile Runtime Environments*. [Proceedings program](https://www.sigplan-www.sigplan.hosting.acm.org/OpenTOC/oopsla20.html)
 - WorkManager is retained as the future mechanism for eligible persistent, deferrable work; it is not used to keep NOUS permanently resident. [Android Developers](https://developer.android.com/develop/background-work/background-tasks/persistent)
+
+## Threading refinement
+
+Recovery and executor/checkpoint persistence are dispatched through `Dispatchers.IO`; synchronous Keystore-backed crypto and preference commits must not run on the UI thread. The Build222 validator checks this requirement.
 
 ## Local validation
 

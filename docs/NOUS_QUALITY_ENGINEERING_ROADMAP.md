@@ -179,3 +179,8 @@ The current repository default branch is still a Build178 ZIP baseline. The acti
 - Never persist or restore approval grants, owner-session identifiers, credentials, tool arguments or tool outputs. Never auto-resume/replay interrupted tasks.
 - Build222 CI must compile the Android app, execute unit tests, run CodeQL and Android Lint, and archive the source/APK/diagnostics. Physical-device acceptance of Keystore behavior and Activity/process recreation remains separate.
 - WorkManager scheduling, user-visible long-running work and device testing remain a later phase; no always-on service is introduced here.
+
+
+### Build222 implementation refinement — storage thread policy
+- Run checkpoint recovery, encryption/decryption and synchronous persistence off the main thread using `Dispatchers.IO`.
+- Static validation now asserts that both process recovery and executor/checkpoint recording are dispatched to IO.

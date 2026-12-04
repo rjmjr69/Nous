@@ -286,3 +286,8 @@ Research basis:
 - OOPSLA research on LiveDroid studies Android lifecycle volatility and state preservation across recreation: https://www.sigplan-www.sigplan.hosting.acm.org/OpenTOC/oopsla20.html
 
 WorkManager remains a later, separate phase for deferrable persistent work. Build222 does not add a permanent foreground service, hidden background execution, or automatic task resumption.
+
+
+### Build222 implementation refinement — Keystore work dispatch
+
+Checkpoint encryption/decryption and synchronous SharedPreferences commits are dispatched to `Dispatchers.IO` in the production execution path. Coroutine-based execution alone does not guarantee that synchronous cryptographic/storage calls leave the main thread. This follows Android's guidance to keep potentially slow Keystore-backed operations away from UI work and preserves responsiveness while checkpoints are recorded.

@@ -63,3 +63,8 @@ Notable project changes are recorded here. Entries describe source changes known
 - Add once-per-process interrupted-task recovery, owner/guest gating, Tasks bottom-navigation screen and recovery-note dismissal.
 - No automatic resume/retry, no replay, and no persistence/restoration of approvals, credentials, tool arguments or tool outputs.
 - Local source validator: 10/10 checks passed against the exact Build221 source archive. Android compilation, unit tests, CodeQL, Android Lint and device verification are pending CI.
+
+
+### Build222 refinement — Keystore threading
+- Move recovery and production executor checkpoint persistence to `Dispatchers.IO` so synchronous Keystore-backed cryptography and preference commits do not block the UI thread.
+- Add a static validation check for the IO dispatch boundary. CI must re-run before the Build222 APK is considered final.
