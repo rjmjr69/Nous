@@ -609,3 +609,7 @@ There are several independent forks using the Build230 label. They are not one c
 - `feature/build231-encrypted-workspace-backup-portability`: portability follow-up.
 
 Keep these branches isolated, reconcile their target version codes before integration, and never copy artifacts across branches without checking their source baseline.
+
+
+## Run #741 security milestone
+Android compilation/unit tests and CodeQL have passed. Android Lint and final artifact packaging/upload remain pending. Do not claim full CI until the workflow completes and APK metadata is verified.
