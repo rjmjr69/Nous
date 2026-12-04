@@ -81,3 +81,12 @@ Build238's source patcher and architecture validator passed in run #769. The And
 ## Inherited OpenRouter BYOK safety release gate
 
 The latest OpenRouter research identifies a separate BYOK cost path: a configured upstream key may be tried before shared OpenRouter capacity for a provider in the ordered list, and private endpoints can remain eligible even with public fallbacks disabled. Build238 must inherit the Build237 owner-confirmation gate before it can claim strict Free Only behavior. The gate will be default-off, bound to the current OpenRouter API-key hash, invalidated when that key changes, and will exclude OpenRouter from Free Only routing until the owner confirms no BYOK key can apply to the NOUS key (or that BYOK is restricted to exclude it). This is separate from paid-use authorization.
+
+
+## Additional security inheritance review — December 4, 2026
+
+A branch comparison found that Build238 had diverged from the current Build237 branch and its CI workflow was running an older Build237 patcher/validator. As a result, Build238 did not inherit the later OpenRouter BYOK owner-confirmation gate or its associated tests, despite the status note claiming inheritance. This was a branch-integration defect, not a failure of the Full/Lite runtime split itself.
+
+The current Build237 patcher, validator and all eight Build237 BYOK/endpoint source and regression-test assets have now been copied onto Build238. The workflow applies and validates these safeguards before applying the local-runtime flavor split. A fresh full CI run is required to verify the combined source output.
+
+The current OpenRouter BYOK documentation explains that prioritized BYOK credentials are tried within a provider slot before shared OpenRouter capacity; `provider.order`, `provider.only` and `allow_fallbacks=false` do not disable BYOK use for a selected provider. OpenRouter's Management API supports `allowed_api_key_hashes`, allowing each BYOK credential to be restricted to particular OpenRouter API-key hashes. This is the stronger workspace-side control; the NOUS app's local attestation cannot independently inspect workspace BYOK settings. See the official BYOK documentation and the research report for the exact implications.
