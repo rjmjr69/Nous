@@ -62,6 +62,23 @@ The pricing object includes prompt, completion, request, image and other modalit
 - Keeps paid-use authorization separate from provider configuration and Free Only selection.
 - Rejects UNKNOWN and PAID endpoints under Free Only policy.
 
+## Newly identified BYOK cost boundary — release blocker
+
+**OpenRouter, “BYOK — Bring Your Own Keys to OpenRouter.”**  
+https://openrouter.ai/docs/guides/overview/auth/byok
+
+The current official BYOK guide clarifies that:
+- A BYOK key is an upstream provider credential and can incur charges on the user's provider account; OpenRouter also describes a 5% BYOK fee against the equivalent OpenRouter price.
+- When `provider.order` names a provider for which the account has a BYOK key, OpenRouter tries that BYOK endpoint before OpenRouter shared capacity for that provider.
+- With fallbacks disabled and a non-empty `order`, OpenRouter still keeps private endpoints eligible; only other public providers are excluded.
+- BYOK keys can be filtered by OpenRouter API-key hash through the BYOK management API, but that management API is a separate privileged interface.
+
+**Security consequence:** `provider.order`, `provider.only`, `allow_fallbacks=false` and zero `max_price` are not, by themselves, sufficient proof that no BYOK credential will be used. NOUS cannot assume an ordinary inference API key can inspect the account's BYOK configuration.
+
+**Required Build237 follow-up:** add an owner-controlled, default-off confirmation bound to the current OpenRouter API key hash. Under Free Only, OpenRouter is not an eligible route until the owner confirms that no BYOK keys can apply to that key (or that BYOK keys are restricted to exclude it). Changing the OpenRouter API key invalidates the confirmation. The UI must explain that adding/changing BYOK settings later requires clearing and re-confirming. Paid-use authorization remains a separate control. If the confirmation is absent, NOUS must skip OpenRouter under Free Only and use another verified free provider or fail closed.
+
+This confirmation is an owner attestation, not machine verification. A stronger future integration could use the OpenRouter BYOK management API with a separately protected management credential, but NOUS must not request or store such a credential merely to enable ordinary inference.
+
 ## Important routing nuance
 
 Setting `allow_fallbacks=false` without a provider order would be too restrictive for the desired free failover behavior. The combined configuration is intentional:
