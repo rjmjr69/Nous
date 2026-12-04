@@ -637,7 +637,9 @@ rollback_block = r'''
             }.onFailure { failures += fileName }
         }
         runCatching {
-            store.list().filterNot { it.id in snapshot.conversationIds }.forEach { store.delete(it.id) }
+            val addedIds = store.list().map { it.id }.filterNot { it in snapshot.conversationIds }.toSet()
+            addedIds.forEach { store.delete(it) }
+            check(store.list().none { it.id in addedIds }) { "New conversations could not be removed during restore rollback." }
         }.onFailure { failures += "conversation_history" }
         if (failures.isEmpty() && !clearSystemRestoreRollbackSnapshot(context)) {
             failures += "restore_journal_cleanup"
@@ -721,6 +723,7 @@ rollback_test = r'''package com.aetherai.app
 
 import android.content.Context
 import com.aetherai.app.data.ChatMessage
+import org.junit.After
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -733,28 +736,61 @@ import org.junit.rules.TemporaryFolder
 class SystemRestoreTransactionTest {
     @get:Rule val tmp = TemporaryFolder()
 
+    @After fun cleanup() {
+        SecureKeyVault.clearSystemRestoreRollbackSnapshot(RuntimeEnvironment.getApplication())
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        prefs.edit().remove("build236_restore_rollback_test")
+            .remove("build236_restore_rollback_test_set")
+            .remove("build236_restore_crash_test")
+            .remove("build236_restore_commit_test").commit()
+    }
+
     @Test fun rollbackRestoresExactPreferencesAndRemovesOnlyNewConversations() {
         val context = RuntimeEnvironment.getApplication() as Context
         val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
         val marker = "build236_restore_rollback_test"
         val setMarker = "build236_restore_rollback_test_set"
         prefs.edit().remove(marker).remove(setMarker).commit()
-
         val store = ConversationStore(tmp.root)
         val existingId = store.newId()
         store.save(existingId, listOf(ChatMessage(text = "Existing owner conversation", fromUser = true)))
         val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
-
         prefs.edit().putString(marker, "mutated").putStringSet(setMarker, setOf("new")).commit()
         val addedId = store.newId()
         store.save(addedId, listOf(ChatMessage(text = "New imported conversation", fromUser = true)))
-
         val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
         assertTrue("Rollback failures: $failures", failures.isEmpty())
         assertFalse(prefs.contains(marker))
         assertFalse(prefs.contains(setMarker))
         assertEquals(listOf(existingId), store.list().map { it.id })
         assertEquals("Existing owner conversation", store.load(existingId).single().text)
+    }
+
+    @Test fun startupRecoveryRollsBackInterruptedRestore() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val marker = "build236_restore_crash_test"
+        prefs.edit().remove(marker).commit()
+        val store = ConversationStore(tmp.newFolder("crash-recovery"))
+        SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+        prefs.edit().putString(marker, "partially-restored").commit()
+        val notice = SecureKeyVault.recoverPendingSystemRestore(context, store)
+        assertTrue(notice?.contains("safely rolled back") == true)
+        assertFalse(prefs.contains(marker))
+        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+    }
+
+    @Test fun committedRestoreJournalIsCleanedWithoutRollingBackSuccessfulData() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val marker = "build236_restore_commit_test"
+        prefs.edit().remove(marker).commit()
+        val store = ConversationStore(tmp.newFolder("committed-recovery"))
+        SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+        prefs.edit().putString(marker, "restored").commit()
+        assertTrue(SecureKeyVault.markSystemRestoreCommitted(context))
+        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+        assertEquals("restored", prefs.getString(marker, null))
     }
 }
 '''
