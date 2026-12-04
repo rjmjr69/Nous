@@ -97,3 +97,14 @@ Sources:
 ## Parallel branches retained
 
 Build224 does not replace or merge the existing capability-manager, research-workspace/source-intelligence, OpenRouter protocol/tool-loop, backup/restore, or quality-engineering branches. Those remain separate tracks and should be audited for independent progress and merge readiness.
+
+### Manufacturing industry white paper — Critical Manufacturing (2025)
+
+The vendor white paper *Welcome to the Thinking Factory: How AI is Giving MES a Brain* is useful as an industry-practice perspective, but it is not independent academic evidence. It argues that agent workflows need a shared semantic data model and structured operational context; it also identifies policy enforcement, human-in-the-loop review and decision trails as core safety mechanisms. Its discussion of the gap between a model suggesting an action and an operational system safely executing it reinforces NOUS's separation between model proposals, app-owned validation, owner authorization and verified outcomes.
+
+NOUS consequence: the durable job record should preserve the progression from goal to planned action, owner decision, execution and verified outcome without treating model-generated reasoning as an authoritative audit record. We should keep factual source references and app-generated execution events separate from any model explanation.
+
+Source: Critical Manufacturing, *Welcome to the Thinking Factory: How AI is Giving MES a Brain* (2025), especially pp. 7, 10–12 and 17: https://www.criticalmanufacturing.com/wp-content/uploads/2025/07/Welcome-to-The-Thinking-Factory.pdf
+
+This is vendor-authored material and is used as an implementation perspective, not as a substitute for NIST guidance or peer-reviewed systems research.
+
