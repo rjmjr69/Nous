@@ -1,4 +1,9 @@
 
+## December 4 research addendum
+
+New Scite/Firecrawl report: docs/NOUS_RESEARCH_REPORT_LEAST_PRIVILEGE_AGENT_AUTHORIZATION_2026-12-04.md. It covers AuthBench, ToolPrivBench, Elastic Least Privilege and Context-to-Execution Integrity. Main implementation consequence: model-selected tool/permission scopes are proposals only; the host must enforce sufficiency, exact scope, cost, provenance, invocation binding, expiry and revocation. A transient failure must never silently escalate to a broader or paid tool.
+
+
 ## Post-CI restore transaction review — Build236 release gate
 
 A source-level review of the verified Build233 source archive found two follow-on integrity issues that are not covered by the current 289-test suite:
