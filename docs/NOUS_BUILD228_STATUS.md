@@ -29,8 +29,16 @@
 
 ## CI status
 
-<badge>CI verified</badge> GitHub Actions run #623 (ID 47265440759) passed patch integrity, Build228 validator, Kotlin/Android compilation, the complete unit-test task, APK generation, CodeQL and Android Lint. APK size: 46,077,938 bytes. APK SHA-256: d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Physical-device migration/key-invalidation tests and Dropbox archival remain pending.
+<badge color="success">CI verified</badge> GitHub Actions run #623 (ID 47265440759) passed Build228 source validation, Kotlin/Android compilation, the complete unit-test task, APK generation, CodeQL, Android Lint and artifact upload. APK size: 46,077,938 bytes. APK SHA-256: d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b.
 
+## Dropbox archive
+
+All three run #623 artifacts are archived and upload operations completed:
+- APK: /NOUS/Builds/APK/Build228-debug-APK-run623.zip (33,492,203 bytes)
+- Diagnostics: /NOUS/Builds/Diagnostics/Build228-diagnostics-run623.zip (302,204 bytes)
+- Patched source: /NOUS/Builds/Source-Archives/Build228-source-run623.zip (1,716,521 bytes)
+
+Physical-device migration/key-invalidation tests remain pending.
 ## Important recovery caveat
 
 The encryption key is device-bound. Android Auto Backup is disabled in the existing manifest. The current Build228 feature does not yet provide portable encrypted export/import. The existing backup/restore workstream must be extended before users treat this workspace as their sole copy. Never silently erase unreadable ciphertext or overwrite it with an empty workspace.
