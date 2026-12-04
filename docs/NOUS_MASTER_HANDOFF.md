@@ -1,4 +1,10 @@
 
+## Build226 run #739 — quality gates
+Android build/unit tests, CodeQL and Android Lint passed. Patched source and diagnostics artifacts uploaded. Debug APK upload/final workflow status are pending; verify artifact before claiming full CI.
+
+---
+
+
 ## Build226 run #739 security milestone
 Android build/unit tests and CodeQL passed. Android Lint and artifact checks remain pending; no full CI pass yet.
 
