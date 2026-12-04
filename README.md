@@ -1,3 +1,12 @@
+## Build226 current verification — December 4, 2026
+
+- Run #656 passed compressed patch integrity, source application and endpoint policy validation but failed Kotlin compilation because generated `OpenRouterModelCatalog.kt` contained duplicate `allModels()` declarations.
+- Run #661 failed in the first normalization attempt due an over-escaped regex in the patcher. This was corrected in commit `413867d9ed618d290f8d7df2ad3e5ae8cc7f483e`.
+- Run #666 (https://github.com/rjmjr69/Nous/actions/runs/47271689778) is pending. No Build226 APK is verified yet.
+- Preserve gzip integrity checks, zero-fuzz patch application and Free Only endpoint policy.
+
+---
+
 
 
 ## Current development status — 2026-12-03
