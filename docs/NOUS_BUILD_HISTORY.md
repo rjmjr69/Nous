@@ -250,3 +250,19 @@
 ### Safety boundary
 
 A checkpoint is a recovery note, not a permission token. Process death always invalidates live approval and requires owner review before any further action. External writes must be independently checked for idempotency before a user-approved retry.
+
+
+## Build234 — Capability-Aware Task Planning (in CI)
+- Target 1.10.188 / versionCode 234; branch `feature/build234-capability-aware-task-intake`.
+- Baseline verified Build229 commit `4be88ec80b7252f6d22fdc74451a468852c90ae3`.
+- Initial workflow run #668 queued: https://github.com/rjmjr69/Nous/actions/runs/47272388008
+- Integrates Build206 capability catalog/gap analyzer with Build229 trusted intent; host registry derives actual capability state and task validation reports precise gap explanations.
+- Paid-use callback remains host-owned/default-deny. No capability grant or module install is created.
+- Device acceptance pending.
+
+## Parallel builds discovered — December 4, 2026
+- Build230 Permission Necessity: run #660 passed, 285 tests, zero failures/errors/skips.
+- Build230 Adaptive/Expressive Interface Design: separate research/design branch.
+- Build231 Encrypted Workspace Backup Portability: run #667 active; authoritative portability implementation.
+- Build233 Portable Research Workspace Backup: research/design track.
+- Build226 endpoint routing: follow-up CI runs pending.
