@@ -13,7 +13,7 @@ tests = (root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaMana
 
 if "versionCode = 239" not in gradle or 'versionName = "1.10.193"' not in gradle:
     raise SystemExit("Build239 version identity was not applied.")
-for marker in ("free_model_daily_requests", "MAX_REQUESTS_PER_MINUTE = 20", "MAX_AGE_MILLIS", "PREF_KEY_FINGERPRINT", "accountQuotaScope", "recordPlatformRateLimit", "utcDay"):
+for marker in ("free_model_daily_requests", "MAX_REQUESTS_PER_MINUTE = 20", "MAX_AGE_MILLIS", "PREF_KEY_FINGERPRINT", "keyFingerprint != requestedFingerprint", "accountQuotaScope", "recordPlatformRateLimit", "utcDay"):
     if marker not in manager:
         raise SystemExit(f"Missing Build239 quota manager safeguard: {marker}")
 if "is_free_tier" in manager:
