@@ -22,3 +22,15 @@ Key consequences:
 - Context7 is now part of the persistent research protocol for version-sensitive library/API work; WorkManager scheduling delays define earliest eligibility, not exact execution time.
 
 The report distinguishes arXiv evidence, Scite metadata-only coverage, secondary discovery results and NOUS-specific hypotheses. Do not claim complete defense until relevant adversarial tests pass.
+
+
+## December 4, 2026 — New device-agent security findings
+
+A second research report covers permission over-granting, Android accessibility-layer prompt injection, invisible screen content, screenshot races, authenticated ADB shell injection and trajectory-aware safety evaluation: [Mobile Agent Trust Boundaries and Device-Control Attacks](docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md).
+
+Current build state:
+- Build227 / 1.10.181: full CI passed; APK SHA-256 b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb.
+- Build228 / 1.10.182: full CI passed; APK SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b.
+- Build226 / 1.10.180: OpenRouter endpoint-routing branch remains blocked by a malformed compressed patch trailer; no APK produced by the current run.
+
+Build229 is planned from the verified Build227 baseline: host-owned task-intent lock and untrusted-observation provenance. See Start Here for branch links and the persistent research standard.
