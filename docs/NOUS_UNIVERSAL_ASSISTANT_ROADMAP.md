@@ -1,4 +1,11 @@
 
+## Build233 latest CI update — run #742
+
+Production APK compilation succeeded, but unit-test compilation failed because the inserted `ResearchWorkspaceStoreTest` tests lacked an `assertFalse` import and referenced a nonexistent `sampleSnapshot()` helper. The patcher and validator now correct both. Run #745 (`47276479032`) is pending. No Build233 full CI pass or verified APK yet.
+
+---
+
+
 ## Build234 verified milestone — December 4
 
 Build234 run #741 completed full CI successfully: capability integration, Build234 patcher/validator, Android build/unit tests, CodeQL and Android Lint passed. Debug APK size 46,127,090 bytes; SHA-256 `01c8aa0a6751769c71882e454f11cfdf55930f3bf3fc6dd5e18ab12dd08df367`. APK, patched source and diagnostics are archived in verified Dropbox paths under `/NOUS/Builds/`. Debug build only; not release-signed or device-tested.
