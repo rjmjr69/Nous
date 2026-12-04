@@ -57,6 +57,13 @@ for tag in (
         runtime_text = runtime_text.replace(tag, tag + ",\n                    cost = CapabilityCost.FREE", 1)
 if runtime_text.count("cost = CapabilityCost.FREE") < 2:
     raise SystemExit("Built-in NOUS research tools must be explicitly marked free.")
+runtime_text = runtime_text.replace(
+    "val validator = AgentTaskPlanValidator(registry)",
+    "val validator = AgentTaskPlanValidator(registry, ownerSessionIdProvider = ownerSessionId)",
+    1
+)
+if "ownerSessionIdProvider = ownerSessionId" not in runtime_text:
+    raise SystemExit("Could not bind Build235 plan validation to the current owner session.")
 runtime.write_text(runtime_text)
 
 registry_text = registry.read_text()
@@ -110,12 +117,12 @@ catalog_methods = """    @Synchronized
     fun resolveCapability(requirement: CapabilityRequirement): CapabilityResolution =
         CapabilityGapAnalyzer().analyze(requirement, capabilityCatalog())
 
-    fun resolveToolCapability(spec: AgentToolSpec): CapabilityResolution =
+    fun resolveToolCapability(spec: AgentToolSpec, ownerSessionId: String? = null): CapabilityResolution =
         resolveCapability(CapabilityRequirement(
             id = "tool.${spec.name}",
             goal = spec.description,
             tags = spec.capabilityTags.ifEmpty { setOf("tool") },
-            paidUseAuthorized = isPaidUseAuthorized(spec.name)
+            paidUseAuthorized = ownerSessionId?.takeIf { it.isNotBlank() }?.let(isPaidUseAuthorized) ?: false
         ))
 
 """
@@ -127,7 +134,14 @@ if "fun capabilityCatalog():" not in registry_text:
 registry.write_text(registry_text)
 
 plan_text = plan.read_text()
+if "ownerSessionIdProvider: () -> String" not in plan_text:
+    plan_text = plan_text.replace(
+        "private val maxSteps: Int = 12",
+        "private val maxSteps: Int = 12,\\n    private val ownerSessionIdProvider: () -> String = { \\\"\\\" }",
+        1
+    )
 old = '''                if (!registry.isExecutable(step.toolName)) errors += "Tool '${step.toolName}' is not currently available with a trusted handler."'''
+new = """                val resolution = registry.resolveToolCapability(spec, ownerSessionIdProvider())\n                if (resolution.kind != CapabilityResolutionKind.READY) {\n                    errors += \"Tool '${step.toolName}' is not ready (${resolution.kind.name.lowercase()}): ${resolution.explanation}\"\n                }"""
 new = """                if (!registry.isExecutable(step.toolName)) {
                     val resolution = registry.resolveToolCapability(spec)
                     errors += "Tool '${step.toolName}' is not ready (${resolution.kind.name.lowercase()}): ${resolution.explanation}"
