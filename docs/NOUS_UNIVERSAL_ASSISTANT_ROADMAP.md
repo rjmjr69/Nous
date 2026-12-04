@@ -1,3 +1,9 @@
+## Build233 portable recovery — implementation staged
+
+Build233 now contains a patcher/validator and regression tests for portable Research Workspace backup, authenticated System Backup v4, destination-key re-encryption and explicit replacement consent. Run #718 cancelled during rapid branch updates; fresh CI and device acceptance remain pending.
+
+---
+
 ## 2026-12-04 — Build229 intent boundary, Build226 routing repair and Build230 adaptive GUI exploration
 
 ### Build229 — trusted intent and observation boundary (CI passed)
