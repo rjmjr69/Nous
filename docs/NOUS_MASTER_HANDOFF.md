@@ -429,3 +429,14 @@ This section supersedes earlier historical checkpoints above. Preserve the older
 - Never claim a build, merge, Dropbox upload or device acceptance unless independently confirmed.
 - Workers may wake and update job state; they do not approve actions or act as owner.
 - Paid provider usage requires explicit owner authorization. Free Only must be enforced at provider-endpoint level, not only by model labels.
+
+## Build227 continuation — December 4, 2026
+
+- New independent branch: feature/build227-action-provenance-envelope, based on verified Build225 rather than unfinished Build226.
+- Target: NOUS 1.10.181 / versionCode 227.
+- Feature: host-generated Action Provenance and Authorization Envelope, verified-output provenance ledger, exact approval binding, owner/guest/paid-use policy checks and task-finally cleanup.
+- 31 targeted local regression tests passed; patch SHA-256 is 788847483acd4bf8c81890976a02ba4db867c6b8710c75f9033f523a7edaff3d; zero-fuzz apply, idempotency and static validator passed.
+- Full Android CI has not yet been confirmed. Build227 is not yet CI-verified or phone-tested.
+- Known limitations: no new external-write handler or approval screen; provenance covers selected verified tool outputs only; exact-value matching does not detect every paraphrase; this is not an OS-enforced executable add-on sandbox.
+- Required next: trigger/inspect full CI, fix compile/test issues, archive APK/source/diagnostics to Dropbox, then build a host-owned approval review UI and broaden provenance coverage.
+- Mandatory persistent research protocol: docs/NOUS_RESEARCH_STANDARDS.md. Research report: docs/NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md.
