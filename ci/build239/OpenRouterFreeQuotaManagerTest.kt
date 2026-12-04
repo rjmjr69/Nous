@@ -36,16 +36,16 @@ class OpenRouterFreeQuotaManagerTest {
 
     @Test fun dailyExhaustionBlocksEveryFreeVariant() {
         OpenRouterFreeQuotaManager.storeSnapshotForTest(prefs, OpenRouterFreeQuotaSnapshot(50, 50, 0, 1_000L, "1970-01-01"))
-        val decision = OpenRouterFreeQuotaManager.acquire("nous/model:free", 1_001L)
+        val decision = OpenRouterFreeQuotaManager.acquire("nous/model:free", "test-key", 1_001L)
         assertFalse(decision.allowed)
         assertTrue(decision.reason.contains("daily request allowance"))
-        assertTrue(OpenRouterFreeQuotaManager.acquire("nous/model:paid", 1_001L).allowed)
+        assertTrue(OpenRouterFreeQuotaManager.acquire("nous/model:paid", "test-key", 1_001L).allowed)
     }
 
     @Test fun staleQuotaSnapshotFailsClosed() {
         OpenRouterFreeQuotaManager.storeSnapshotForTest(prefs, OpenRouterFreeQuotaSnapshot(1, 50, 49, 1_000L, "1970-01-01"))
         val decision = OpenRouterFreeQuotaManager.acquire(
-            "nous/model:free", 1_000L + OpenRouterFreeQuotaManager.MAX_AGE_MILLIS + 1L
+            "nous/model:free", "test-key", 1_000L + OpenRouterFreeQuotaManager.MAX_AGE_MILLIS + 1L
         )
         assertFalse(decision.allowed)
         assertTrue(decision.reason.contains("stale"))
@@ -54,9 +54,9 @@ class OpenRouterFreeQuotaManagerTest {
     @Test fun freeModelRequestsShareOnePersistedTwentyPerMinuteWindowAcrossModels() {
         OpenRouterFreeQuotaManager.storeSnapshotForTest(prefs, OpenRouterFreeQuotaSnapshot(0, 50, 50, 1_000L, "1970-01-01"))
         repeat(20) { index ->
-            assertTrue(OpenRouterFreeQuotaManager.acquire("nous/model-${index}:free", 1_001L + index).allowed)
+            assertTrue(OpenRouterFreeQuotaManager.acquire("nous/model-${index}:free", "test-key", 1_001L + index).allowed)
         }
-        val blocked = OpenRouterFreeQuotaManager.acquire("other/model:free", 1_030L)
+        val blocked = OpenRouterFreeQuotaManager.acquire("other/model:free", "test-key", 1_030L)
         assertFalse(blocked.allowed)
         assertTrue(blocked.reason.contains("20-per-minute"))
     }
@@ -66,9 +66,17 @@ class OpenRouterFreeQuotaManagerTest {
         assertEquals("model", OpenRouterFreeQuotaManager.accountQuotaScope(429, JSONObject("""{"provider_code":429}""")))
         OpenRouterFreeQuotaManager.storeSnapshotForTest(prefs, OpenRouterFreeQuotaSnapshot(1, 50, 49, 1_000L, "1970-01-01"))
         OpenRouterFreeQuotaManager.recordPlatformRateLimit(90_000L, 2_000L)
-        val blocked = OpenRouterFreeQuotaManager.acquire("nous/other:free", 3_000L)
+        val blocked = OpenRouterFreeQuotaManager.acquire("nous/other:free", "test-key", 3_000L)
         assertFalse(blocked.allowed)
         assertTrue(blocked.reason.contains("account rate limit"))
+    }
+
+    @Test fun differentApiKeyInvalidatesCachedQuotaBeforeRequest() {
+        OpenRouterFreeQuotaManager.storeSnapshotForTest(prefs, OpenRouterFreeQuotaSnapshot(1, 50, 49, 1_000L, "1970-01-01"))
+        val decision = OpenRouterFreeQuotaManager.acquire("nous/model:free", "different-key", 1_001L)
+        assertFalse(decision.allowed)
+        assertTrue(decision.reason.contains("API key changed"))
+        assertNull(OpenRouterFreeQuotaManager.currentSnapshot())
     }
 
     @Test fun accountCreditAndBudgetErrorsAreNeverTreatedAsModelOnly() {
