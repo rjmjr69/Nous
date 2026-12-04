@@ -1,4 +1,14 @@
 
+## Parallel CI update — December 4
+
+- **Build231 portable workspace backup:** full CI passed in run #716 (58 suites / 290 tests, zero failures/errors; CodeQL and Android Lint passed). Debug APK 46,110,706 bytes, SHA-256 8f08d99e90ffb3d1a66038b47e07031ca323412f4077a9305d0c6a4ec8e2879f. APK/source/diagnostics archived in verified Dropbox paths under /NOUS/Builds/. Device tests remain pending.
+- **Build233 portable workspace backup follow-on:** run #747 has passed patchers, validator, Android compilation and unit tests; CodeQL is running and Android Lint/artifact verification remain pending. The timestamped-envelope comparison defect from run #745 was fixed by comparing normalized snapshot records.
+- **Build235 capability-aware task planning:** latest run #751 is active after enabling Build235/Build231 branch CI triggers on main. It is progressing through the cumulative patch chain. No Build235 pass is claimed.
+- **Build226 OpenRouter routing:** full CI passed run #739; debug artifacts verified in Dropbox.
+- **Build234 Capability Explorer:** full CI passed run #741; debug artifacts verified in Dropbox.
+- Debug builds are not release-signed or device-tested. Do not merge branches solely because their CI passes.
+
+
 ## Build234 verified milestone — December 4
 
 Build234 run #741 completed full CI successfully: capability integration, Build234 patcher/validator, Android build/unit tests, CodeQL and Android Lint passed. Debug APK size 46,127,090 bytes; SHA-256 `01c8aa0a6751769c71882e454f11cfdf55930f3bf3fc6dd5e18ab12dd08df367`. APK, patched source and diagnostics are archived in verified Dropbox paths under `/NOUS/Builds/`. Debug build only; not release-signed or device-tested.
