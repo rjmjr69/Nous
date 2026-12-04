@@ -76,3 +76,8 @@ The platform documentation supports flavor-specific dependencies and separate ap
 ## Current implementation status
 
 Build238's source patcher and architecture validator passed in run #769. The Android Gradle configuration, both flavor builds/tests, native-library exclusion and measured APK-size gate were still pending at the time of this report. Do not treat the packaging change as complete until those gates pass.
+
+
+## Inherited OpenRouter BYOK safety release gate
+
+The latest OpenRouter research identifies a separate BYOK cost path: a configured upstream key may be tried before shared OpenRouter capacity for a provider in the ordered list, and private endpoints can remain eligible even with public fallbacks disabled. Build238 must inherit the Build237 owner-confirmation gate before it can claim strict Free Only behavior. The gate will be default-off, bound to the current OpenRouter API-key hash, invalidated when that key changes, and will exclude OpenRouter from Free Only routing until the owner confirms no BYOK key can apply to the NOUS key (or that BYOK is restricted to exclude it). This is separate from paid-use authorization.
