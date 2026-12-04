@@ -159,3 +159,8 @@ Every future chat must read the canonical project-wide research standard: https:
 ## Build229 active design
 
 Branch feature/build229-intent-observation-boundary, target 1.10.183 / code 229, based on verified Build227. Design-only at this stage; no runtime code or APK is claimed. Read docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md, docs/NOUS_BUILD229_STATUS.md and BUILD229_TEST_PLAN.md. The canonical research standard and December 4 report are on main and linked from the design document.
+
+
+## December 4, 2026 — active parallel workstreams
+
+The current development state is tracked in [NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md](NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md). It records the Build236/237/238 branch heads, CI runs, research reports, remaining gates and strict branch-isolation rules. Read the linked research reports before changing architecture. No feature branch is approved for merge merely because CI passes.
