@@ -1,3 +1,9 @@
+## December 4, 2026 — Capability Explorer follow-on
+
+Build206's integrated capability catalog is being carried into Build234 (`feature/build234-capability-explorer`) with Build229 trusted intent. The Explorer is owner-only, read-only and nested in Explore; it displays registered capability state/risk/cost/prerequisites and creates a research draft only. It does not install modules, grant permissions, enable paid use or execute tools. CI #670 is pending. Next: device test, then separately build Add-on Studio's proposal admission, isolated testing and owner-controlled install boundary.
+
+---
+
 # NOUS Universal Assistant — Vision and Master Capability Roadmap
 
 **Project:** NOUS Android  
