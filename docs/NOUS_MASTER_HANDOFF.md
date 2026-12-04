@@ -403,7 +403,7 @@ This section supersedes earlier historical checkpoints above. Preserve the older
 - **Defect:** Build224's bounded store silently retained only the newest 20 jobs, which could discard a still-queued or active job.
 - **Test-first evidence:** run #598 ([workflow](https://github.com/rjmjr69/Nous/actions/runs/47257129697)) failed exactly the new regression test: 268 tests completed, one failure, `capacityLimitRejectsOverflowWithoutEvictingExistingJobs`. This confirmed the bug.
 - **Correction:** Build225 now rejects overflow before writing, preserves all existing records and retains explicit terminal-job deletion. The Build225 patcher and validator passed; the Build224 test asset was restored and the changed test is kept under `ci/build225`.
-- **Current CI:** [Run #601](https://github.com/rjmjr69/Nous/actions/runs/47258026844). APK build/unit tests passed (268 tests); CodeQL passed; Android Lint was the remaining gate at the last checkpoint. Do not mark Build225 verified until the whole run and artifacts are checked.
+- **Current CI:** [Run #601](https://github.com/rjmjr69/Nous/actions/runs/47258026844) — SUCCESS. 268 tests passed; CodeQL and Android Lint completed (159 advisory warnings). APK SHA-256: `07057e2fc198cc874404ca07919d8b133bdc8177207ae785aaa35d5426df64e3`. APK, patched source and diagnostics uploads completed to the three Build225 paths in Dropbox. See [NOUS_BUILD225_STATUS.md](NOUS_BUILD225_STATUS.md) for exact artifact IDs, paths and verification.
 - Runs #599 and #600 were cancelled by subsequent commits; they are not failed builds.
 
 ## Research and next engineering priority — Build226
@@ -412,7 +412,7 @@ This section supersedes earlier historical checkpoints above. Preserve the older
 - Key security direction: authorization is derived only from owner intent; app content and tool output remain untrusted; read access is not disclosure permission; host-observed effects determine completion; generated add-ons use the same host admission boundary as downloaded add-ons.
 - **OpenRouter is the next major feature track.** Build224 already contains a model catalog, usage ledger, tool-call parser/coordinator and actual-provider/model diagnostics. The remaining gap is endpoint-level routing: current Free Only classifies model-level prices and does not send provider-level allowlists or price ceilings. Build226 should use authenticated `/models/user` when available, inspect per-model endpoints, allow only verified zero-priced endpoint tags, send `provider.only`, `allow_fallbacks: false`, `require_parameters: true` and zero `max_price` ceilings in Free Only, and fail closed when pricing is unknown.
 - Preserve the separate Build206 capability manager, Build207/208 research workspace/source intelligence, Build209/214/215 OpenRouter protocol/tool-loop, Build210/212 backup/restore, and Build216/217 security-hardening branches. Do not merge or overwrite without branch reconciliation.
-- After Build225 verification, create Build226 from the verified Build225 line. Research Workspace encryption migration and capability-aware task-intake integration remain independent follow-on tracks.
+- Build225 is now CI-verified; create Build226 from the verified Build225 line. Research Workspace encryption migration and capability-aware task-intake integration remain independent follow-on tracks.
 
 ## Research-tool status and reminder
 
