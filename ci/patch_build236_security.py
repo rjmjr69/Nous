@@ -647,7 +647,7 @@ rollback_block = r'''
         return failures
     }
 '''
-val markerVault = '    private const val PREF_VAULT_URI = "persistent_vault_backup_uri"'
+markerVault = '    private const val PREF_VAULT_URI = "persistent_vault_backup_uri"'
 if 'data class SystemRestoreRollbackSnapshot(' not in vault_text:
     if markerVault not in vault_text: raise SystemExit("SecureKeyVault rollback helper insertion point missing.")
     vault_text = vault_text.replace(markerVault, rollback_block + "\n" + markerVault, 1)
