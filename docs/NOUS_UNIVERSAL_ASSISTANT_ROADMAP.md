@@ -326,3 +326,8 @@ All branches and chats must follow docs/NOUS_RESEARCH_STANDARDS.md and seek cont
 ## December 4 research-driven priority update
 
 Build228 is CI-verified (run #623). APK SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Next priorities from new mobile-agent security research: Build229 immutable host-owned task intent and untrusted observation provenance; Build230 permission necessity broker; Build231 trajectory verifier/outcome taxonomy; Build232 multi-turn/screen-perception red-team suite; Build233 portable encrypted workspace export/import; Build234 production no-shell policy guard. See the canonical report and standard on main.
+
+
+## Build229 continuation branch
+
+The next security feature has its own branch, feature/build229-intent-observation-boundary, based on the CI-verified Build227 source. Target NOUS 1.10.183 / code 229. Design-only at this stage; no runtime source changes or APK are claimed. Scope: host-owned immutable task intent, provenance for untrusted UI/app observations, exact action binding and a production no-shell guard. See that branch's design and test plan.
