@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# CI trigger registration confirmed on main; Build240 patch remains isolated from prior builds.
 """Build240: port authenticated portable backup v4 onto the verified Build239 OpenRouter/quota baseline."""
 from pathlib import Path
 import sys
