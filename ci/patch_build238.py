@@ -350,13 +350,13 @@ lite_strings.write_text('''<?xml version="1.0" encoding="utf-8"?>\n<resources>\n
 test_source = test.read_text()
 if "localRuntimeAvailabilityMatchesBuildFlavor" not in test_source:
     test_source = test_source.replace(
-        'import com.aetherai.app.data.LocalDeviceProvider\\n',
-        'import com.aetherai.app.BuildConfig\\nimport com.aetherai.app.data.LocalDeviceProvider\\nimport com.aetherai.app.data.LocalEngineHolder\\n',
+        'import com.aetherai.app.data.LocalDeviceProvider\n',
+        'import com.aetherai.app.BuildConfig\nimport com.aetherai.app.data.LocalDeviceProvider\nimport com.aetherai.app.data.LocalEngineHolder\n',
         1
     )
     test_source = test_source.replace(
-        '    @Test\\n    fun formatsMultiTurnPromptCleanlyForLocalEngine() {',
-        '    @Test\\n    fun localRuntimeAvailabilityMatchesBuildFlavor() {\\n        val expected = BuildConfig.FLAVOR == "full"\\n        assertEquals(expected, LocalEngineHolder.isAvailable)\\n        if (!expected) assertTrue(LocalEngineHolder.currentStatusLabel().contains("NOUS Lite"))\\n    }\\n\\n    @Test\\n    fun formatsMultiTurnPromptCleanlyForLocalEngine() {',
+        '    @Test\n    fun formatsMultiTurnPromptCleanlyForLocalEngine() {',
+        '    @Test\n    fun localRuntimeAvailabilityMatchesBuildFlavor() {\n        val expected = BuildConfig.FLAVOR == "full"\n        assertEquals(expected, LocalEngineHolder.isAvailable)\n        if (!expected) assertTrue(LocalEngineHolder.currentStatusLabel().contains("NOUS Lite"))\n    }\n\n    @Test\n    fun formatsMultiTurnPromptCleanlyForLocalEngine() {',
         1
     )
     test.write_text(test_source)
