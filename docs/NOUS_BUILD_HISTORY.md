@@ -250,3 +250,17 @@
 ### Safety boundary
 
 A checkpoint is a recovery note, not a permission token. Process death always invalidates live approval and requires owner review before any further action. External writes must be independently checked for idempotency before a user-approved retry.
+
+
+## Build229 — Trusted Intent and Observation Boundary (CI/APK verified)
+- Version 1.10.183 / versionCode 229; branch `feature/build229-intent-observation-boundary`.
+- Tested source `4be88ec80b7252f6d22fdc74451a468852c90ae3`.
+- [Run #653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) — SUCCESS.
+- APK 46,110,710 bytes; SHA-256 `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`.
+- Artifacts: APK 15810718164; diagnostics/JUnit 15810552033; patched source 15810437118; source archive 15810351404.
+- Compile, unit-test task, CodeQL, Android Lint and artifact uploads passed. Test count not yet independently extracted from JUnit XML.
+- Phone acceptance pending; debug build only.
+- Host-bound original intent, goal-drift prevention, metadata-only observation lineage, untrusted source propagation and static no-shell/process guard.
+
+## Adaptive minimalist GUI research — 2026-12-04
+Design-only; no production UI code changed. See `docs/NOUS_ADAPTIVE_INTERFACE_RESEARCH_2026-12-04.md` and Figma link in that document. Research translates into contextual shortcuts, reversible habit adaptation, curated themes, accessible icon changes and operational-state indicator. No passive mood/biometric inference by default.
