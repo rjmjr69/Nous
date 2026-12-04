@@ -15,3 +15,9 @@ Run #668 is queued at initial report. Compile, full test results, CodeQL, Androi
 
 ## Device acceptance
 Pending. Debug APK only if generated; no release signing or publication.
+
+
+## First CI attempt and correction
+- Run #668 failed in the Build234 patcher before source transformation because a Python triple-quoted string was malformed.
+- Corrected in `ed0928c50379bf5189890e2e9ef7a9d5596d4b91`.
+- Corrected retry: run #669 / ID 47272528409. Compile/test/security results are pending.
