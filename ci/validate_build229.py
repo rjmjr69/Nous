@@ -14,6 +14,7 @@ required = {
     "coordinator": main / "data/OpenRouterChatToolLoopCoordinator.kt",
     "activity": main / "MainActivity.kt",
     "tests": tests / "agent/AgentTrustedIntentTest.kt",
+    "executor_tests": tests / "agent/AgentTrustedIntentExecutorTest.kt",
     "coordinator_tests": tests / "data/OpenRouterChatToolLoopCoordinatorTest.kt",
     "gradle": root / "app/build.gradle.kts",
 }
@@ -42,6 +43,8 @@ for marker in (
     "trustedIntent: AgentTrustedTaskIntent? = null",
     "trustedIntent.matches(plan.taskId, plan.goal, ownerSessionId)",
     "trustedIntent?.originalIntent ?: plan.goal",
+    "observationLedger.capture",
+    "observationLedger.clear",
 ):
     if marker not in executor:
         raise SystemExit(f"Missing executor intent binding: {marker}")
@@ -77,6 +80,10 @@ for marker in (
 ):
     if marker not in test_content:
         raise SystemExit(f"Missing Build229 regression test: {marker}")
+
+executor_test_content = required["executor_tests"].read_text()
+if "plannerGoalDriftIsBlockedBeforeAnyToolRuns" not in executor_test_content:
+    raise SystemExit("Missing Build229 no-side-effect intent-drift regression test.")
 
 version = required["gradle"].read_text()
 if "versionCode = 229" not in version or 'versionName = "1.10.183"' not in version:
