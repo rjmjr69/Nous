@@ -337,3 +337,30 @@ Branch feature/build229-intent-observation-boundary created from verified Build2
 ## Build229 — Trusted Intent and Observation Boundary (CI pending)
 
 Build229 adds host-owned binding between the original user request and model-proposed task execution, prevents goal drift before any tool executes, passes the user-authored turn through the OpenRouter tool loop and records metadata-only external observation lineage. Model-generated summaries cannot upgrade untrusted source trust. Run #639 compile issues were corrected; run #653 is pending. The feature is not yet verified and does not replace the broader permission broker or owner approval model. See docs/NOUS_BUILD229_STATUS.md and docs/NOUS_RESEARCH_STANDARDS.md.
+
+
+## Adaptive minimalist GUI — research and design exploration (December 4, 2026)
+
+**Status:** Design-only exploration; no production app implementation or source-code commit authorized.
+
+Owner direction: a sleek, minimal assistant surface where useful controls and shortcuts can appear contextually, and where layout, shortcut availability and theme can adapt to learned interaction habits and current intent. The adaptation should feel fluid but remain predictable, reversible and owner-controlled.
+
+Design principles:
+- Stable calm baseline; progressive reveal of contextual actions rather than permanent toolbars.
+- Learn only from scoped, explainable interaction patterns; offer “pin this shortcut?” before durable adaptation.
+- Local-first preference storage; owner can inspect, dismiss, pin, undo, reset or disable adaptation.
+- Never silently remove core controls or reorder controls during an active task/approval.
+- Themes and accents are owner-selectable; task context may suggest an accent but cannot silently override accessibility contrast.
+- A NOUS glyph may represent verified runtime state (idle, working, considering, needs clarification, waiting for owner, complete, paused, error). It must not imply sentience or emotion.
+- A smile/frown can be an optional visual personality skin, not an assertion that NOUS has read the owner's mood.
+- A pulse/heartbeat animation can represent NOUS activity. Actual heart-rate sensing requires separate opt-in and must never be used for authorization or emotional diagnosis.
+- Preserve TalkBack, dynamic text, reduced motion, accessible contrast, stable navigation and clear undo.
+
+Research report: [Adaptive GUI research](docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md). Editable Figma concepts: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production. Existing tldraw board: https://www.tldraw.com/f/iuJ0h96lWgEJYv-dF1_t3.
+
+Next design iteration: contextual shortcut reveal transition, NOUS state-glyph studies, quiet/focus mode, owner theme and adaptation controls, and visible undo/reset. Implementation should be a separate reversible slice after review, not coupled to the OpenRouter or security branches.
+
+
+## Build229 verified — December 4, 2026
+
+Build229 / NOUS 1.10.183 passed GitHub Actions run #653: source validators, Kotlin/Android compile, unit-test task, CodeQL, Android Lint and artifact uploads. APK SHA-256 `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`; artifact `15810718164`. It is CI-verified, not device-tested or release-signed. Next engineering milestones remain parallel: Build226 OpenRouter endpoint routing, Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/UI observation tests, Build233 encrypted research workspace export/import, and Build206 capability intake integration. See the current [master handoff](NOUS_MASTER_HANDOFF.md).
