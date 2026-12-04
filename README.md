@@ -1,3 +1,14 @@
+## Latest development checkpoint — December 4, 2026
+
+- **Build229:** CI run #653 passed full validation, Android compilation/tests, CodeQL, Android Lint and artifact uploads. Device acceptance pending.
+- **Build226:** run #656 passed patch integrity/application and policy validation but failed Kotlin compilation due duplicate `allModels()` declarations. Patch normalization fix committed `06a01623686d5faf4fd761b366ae51443bf6f1d2`; run #661 is in progress.
+- **Build228:** run #623 passed; APK, diagnostics and source archive verified in Dropbox. Device migration and portable encrypted recovery remain pending.
+- **Build230 GUI concept lab:** [MagicPath](https://www.magicpath.ai/files/479465882926596096) and [Figma concept studies](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production). Research and mockups only; no production UI source changes.
+- **Adaptive GUI research:** `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md`. Design choices prioritize a stable minimalist chat surface, no more than two optional contextual shortcuts, owner-controlled learning and explicit app-state indicators rather than emotion inference.
+- **Parallel development:** preserve all feature branches and advance GUI, core assistant, routing, research, backup/restore, security and quality work independently. Follow `docs/NOUS_RESEARCH_STANDARDS.md`.
+
+---
+
 
 
 ## Current development status — 2026-12-04
