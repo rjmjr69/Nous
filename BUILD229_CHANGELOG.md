@@ -23,3 +23,7 @@
 - Not device-tested, release-signed or released.
 - Next: Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/UI-observation adversarial tests.
 - Adaptive GUI research and mockups are design-only; see `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md`.
+
+
+## CI verification — run #653
+NOUS 1.10.183 / versionCode 229 passed the full GitHub Actions workflow on source commit `4be88ec80b7252f6d22fdc74451a468852c90ae3`. The APK build, unit-test task, CodeQL analysis, Android Lint and artifact uploads succeeded. APK size 46,110,710 bytes; SHA-256 `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`. APK artifact 15810718164; diagnostics/JUnit 15810552033; patched source 15810437118. Device acceptance remains pending.
