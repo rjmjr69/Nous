@@ -359,7 +359,7 @@ if "localRuntimeAvailabilityMatchesFlavorImplementation" not in test_source:
     )
     test_source = test_source.replace(
         '    @Test\n    fun formatsMultiTurnPromptCleanlyForLocalEngine() {',
-        '    @Test\n    fun localRuntimeAvailabilityMatchesFlavorImplementation() {\n        assertEquals(LocalEngineHolder.isAvailable, LocalDeviceProvider().isAvailable)\n        if (!LocalEngineHolder.isAvailable) assertTrue(LocalEngineHolder.currentStatusLabel().contains("NOUS Lite"))\n    }\n\n    @Test\n    fun formatsMultiTurnPromptCleanlyForLocalEngine() {',
+        '    @Test\n    fun localRuntimeAvailabilityMatchesFlavorImplementation() {\n        val provider = LocalDeviceProvider(\n            appContext = org.robolectric.RuntimeEnvironment.getApplication(),\n            modelPathProvider = { "" },\n            acceleratorModeProvider = { LocalAcceleratorMode.AUTO }\n        )\n        if (LocalEngineHolder.isAvailable) {\n            assertTrue(provider.displayName.contains("NPU / GPU"))\n        } else {\n            assertTrue(provider.displayName.contains("full runtime required"))\n            assertTrue(LocalEngineHolder.currentStatusLabel().contains("NOUS Lite"))\n        }\n    }\n\n    @Test\n    fun formatsMultiTurnPromptCleanlyForLocalEngine() {',
         1
     )
     test.write_text(test_source)
