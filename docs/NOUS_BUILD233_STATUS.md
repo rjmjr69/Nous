@@ -98,3 +98,8 @@ Run #745 remains failed (289 tests; 2 restore tests failed on retries). The new 
 - The fix compares normalized ResearchWorkspaceSnapshot records after read-back, preserving the projects/tasks/evidence integrity check while excluding transport timestamps.
 - Run #747 (47295491725) has passed all Build220–228 patchers, Build233 patcher/validator, CodeQL initialization, Java/Gradle setup and source capture. Android build/unit tests are currently running.
 - No Build233 full CI pass or verified APK yet. Await unit tests, CodeQL, Android Lint and artifact verification.
+
+
+## Run #747 — Android build and unit tests passed
+
+The corrected portable-workspace restore implementation now passes Android compilation and the full unit-test task. The workflow has advanced to CodeQL; Android Lint and final APK/source/diagnostics artifact verification are still pending. This is not yet a full CI pass.
