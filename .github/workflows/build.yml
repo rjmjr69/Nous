@@ -641,6 +641,12 @@ jobs:
           python3 -m py_compile ci/validate_build225.py
           python3 ci/validate_build225.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Test Build226 compressed patch integrity handling
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ci/build226/test_patch_gzip_recovery.py
+
       - name: Apply Build226 OpenRouter endpoint routing policy
         shell: bash
         run: |
