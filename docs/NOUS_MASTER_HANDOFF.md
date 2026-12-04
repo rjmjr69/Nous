@@ -1,3 +1,9 @@
+
+## Build234 run #741 build milestone
+Patchers, validator, Android compilation and unit tests passed. CodeQL, Android Lint and artifact checks remain pending; no full CI pass yet.
+
+---
+
 ## Build234 run #741 — in progress
 - Corrected validator passed after separating policy tests from catalog integration tests.
 - Build206 capability registry integration and Build234 UI patcher passed.
