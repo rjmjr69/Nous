@@ -64,7 +64,7 @@ request_anchor = '''        if (id == "openrouter") {
 if "OpenRouterFreeQuotaManager.acquire(model, apiKey)" not in p:
     p = replace_once(p, request_anchor, '''        if (id == "openrouter") {
             if (OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options) && model.endsWith(":free", ignoreCase = true)) {
-                val quotaDecision = OpenRouterFreeQuotaManager.acquire(model)
+                val quotaDecision = OpenRouterFreeQuotaManager.acquire(model, apiKey)
                 if (!quotaDecision.allowed) {
                     throw ProviderException(
                         providerId = id, model = model,
