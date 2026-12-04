@@ -116,7 +116,7 @@ sse_new = '''                    val obj = parsedObject
                     if (id == "openrouter") {
                         val streamError = obj.optJSONObject("error")
                         if (streamError != null) {
-                            val errorCode = streamError.optInt("code", 0)
+                            val errorCode = streamError.opt("code")?.toString()?.toIntOrNull() ?: 0
                             val errorMessage = streamError.optString("message", "OpenRouter streamed an error.")
                             val quotaScope = OpenRouterFreeQuotaManager.accountQuotaScope(errorCode, streamError.optJSONObject("metadata"))
                             if (quotaScope == "account" && errorCode == 429) recordOpenRouterPlatformLimit(response)
