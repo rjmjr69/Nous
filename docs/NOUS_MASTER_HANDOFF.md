@@ -453,3 +453,30 @@ Branch feature/build229-intent-observation-boundary was created from the CI-veri
 
 
 Security architecture references on the canonical main branch: docs/NOUS_ADDON_SECURITY_MODEL.md, docs/NOUS_AGENT_EXECUTION_DESIGN.md and docs/NOUS_SECURITY_REVIEW_CHECKLIST.md. These include the December 4 requirements for untrusted observations, immutable task intent, permission necessity, no model-facing shell and trajectory verification.
+
+
+## 2026-12-04 — Build234 capability-aware planning and active parallel tracks
+
+### Build234 — active work in this chat
+- Branch `feature/build234-capability-aware-task-intake`; target NOUS 1.10.188 / code 234; baseline tested Build229 commit `4be88ec80b7252f6d22fdc74451a468852c90ae3`.
+- Workflow [run #668](https://github.com/rjmjr69/Nous/actions/runs/47272388008) was queued at initial handoff.
+- Integrates Build206's deterministic capability catalog/resolver with Build229's trusted-intent baseline. Registry derives state from host availability and actual handler registration; task-plan validation returns precise gap explanations.
+- Paid-use classification consults the existing host-owned authorization callback; default remains deny. Capability tags are not permissions. No grant, module activation or production UI is added.
+- Design/status: [Build234 design](NOUS_BUILD234_CAPABILITY_AWARE_TASK_PLANNING_DESIGN.md), [status](NOUS_BUILD234_STATUS.md).
+
+### Newly discovered active branches — avoid competing changes
+- **Build230 Permission Necessity:** branch `feature/build230-permission-necessity`, [run #660](https://github.com/rjmjr69/Nous/actions/runs/47271208697) passed CI. Target 1.10.184 / code 230; 285 tests passed, zero failures/errors/skips. It adds exact-scope capability requirements and host-side default-deny gating; this is separate from capability description and task-plan gap resolution.
+- **Build230 Adaptive/Expressive Interface Design:** branch `feature/build230-adaptive-expressive-interface-design`. Research/design only. Its research report and our editable Figma study complement one another; no production UI commit was made by this chat.
+- **Build231 Encrypted Workspace Backup Portability:** branch `feature/build231-encrypted-workspace-backup-portability`, [run #667](https://github.com/rjmjr69/Nous/actions/runs/47272220280) was in progress at inventory. This is the authoritative active portable-workspace implementation; do not duplicate or overwrite it.
+- **Build233 Portable Research Workspace Backup:** branch `feature/build233-portable-research-workspace-backup`, research/design track with detailed analysis of PBKDF2/AES-GCM, AAD and restore validation.
+- Our experimental branch `feature/build230-workspace-export-import` duplicated the Build231 portability work and should not be integrated. Run #664 was already running; treat any resulting APK as an isolated experiment, not the authoritative Build230/231 line.
+- Our abandoned `feature/build231-capability-aware-task-intake` was never added to CI and should not be used; Build234 supersedes it to avoid a version-code collision.
+
+### Build226 OpenRouter endpoint routing
+Separate active branch. Latest run #666 was pending while #662 was still in progress at last inventory. Do not modify it while another writer is active. The duplicate `allModels` overload has been addressed by follow-up commits; wait for the latest full CI result.
+
+### Adaptive GUI concepts
+The Figma study has four editable screens: calm Chat Home, Task Center, Research Workspace, and Adaptive Chat with contextual shortcuts, reversible theme suggestions and NOUS operational-state glyphs. [Figma file](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29). The expressive state strip shows Listening, Thinking, Needs clarification, Completed and Blocked. These are operational states, not literal emotions. The concepts remain review-only; no Android UI source changed.
+
+### Research plugin activity
+Scite and Firecrawl were used for adaptive-interface HCI, affective-data privacy, Android Keystore architecture, AOSP source, OWASP MASTG secure key import and current Android accessibility. One genuinely partial Firecrawl search was rated partial; it returned a 1-credit refund (5 refunded today, team cap 100). Feedback was based on real missing official documentation, not manufactured poor results.
