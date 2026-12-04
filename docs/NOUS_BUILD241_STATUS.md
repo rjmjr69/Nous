@@ -44,3 +44,8 @@ Build236 is the verified branch that already contains Build231 encrypted Researc
 - Build238 run #816: Full 307/307 and Lite 307/307 tests; Lite APK saves 24,076,432 bytes.
 - Build239 run #827: 66 suites / 316 tests, zero failures/errors.
 - All listed APKs are debug artifacts, not production-signed or device-accepted.
+
+
+## CI correction — run #834
+
+Build236, Build237 and Build239 patchers/validators all completed successfully. The final Build241 integration validator then failed because the new OpenRouter Kotlin sources are in the `com.aetherai.app.data` package, while the validator initially looked under `agent`. The validator also checked the portable codec marker in the store file rather than its separate source file. Both checks are corrected against the actual patched source archive. No Android compilation or test result is claimed from run #834; run #835 is required.
