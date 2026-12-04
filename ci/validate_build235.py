@@ -33,6 +33,13 @@ if "estimatedCostMicros == null -> CapabilityCost.UNKNOWN" not in (root / "app/s
     raise SystemExit("Unpriced capabilities must default to UNKNOWN, never FREE.")
 if "spec.cost in setOf(CapabilityCost.PAID, CapabilityCost.UNKNOWN)" not in registry:
     raise SystemExit("Registry execution must block PAID and UNKNOWN tools before handler invocation unless host authorization is valid.")
+
+for filename in ("AgentTaskCheckpointStoreTest.kt", "AgentTaskExecutorTest.kt",
+                 "AgentTaskPlanValidatorTest.kt", "AgentToolRegistryTest.kt"):
+    test_text = (tests / filename).read_text()
+    if test_text.count("AgentToolSpec(") != test_text.count("cost = CapabilityCost.FREE"):
+        raise SystemExit(f"{filename}: fake test tools must explicitly declare FREE; production UNKNOWN default must remain fail-closed.")
+
 if runtime.count("cost = CapabilityCost.FREE") < 2:
     raise SystemExit("Both built-in NOUS research tools must explicitly declare FREE cost.")
 for marker in ("fun capabilityCatalog():", "fun resolveCapability(", "fun resolveToolCapability(",
