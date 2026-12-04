@@ -29,4 +29,4 @@
 
 ## Verification state
 
-31 targeted local regression tests passed; source patch and static validator passed locally. Full Android CI and APK verification remain pending.
+31 targeted local regression tests passed. GitHub Actions run #613 passed the full Android compile/unit-test task, CodeQL, Android Lint and APK generation. APK SHA-256: `b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb`. Physical-device acceptance and Dropbox archival remain pending.
