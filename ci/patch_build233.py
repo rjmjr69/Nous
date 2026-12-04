@@ -883,7 +883,7 @@ activity_text = activity_text.replace(
 (agent.parent / "MainActivity.kt").write_text(activity_text)
 
 # Add v4 authenticated-header and legacy compatibility tests.
-backup_tests = tests / "SystemBackupCredentialRoundTripTest.kt"
+backup_tests = root / "app/src/test/java/com/aetherai/app/SystemBackupCredentialRoundTripTest.kt"
 test_text = backup_tests.read_text()
 if "v4RejectsTamperedAuthenticatedHeader" not in test_text:
     new_test_block = '''
