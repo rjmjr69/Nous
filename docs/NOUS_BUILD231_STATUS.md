@@ -1,0 +1,24 @@
+# Build231 Status — Portable Encrypted Research Workspace Backup
+
+**Version:** 1.10.185 / versionCode 231  
+**Branch:** feature/build231-encrypted-workspace-backup-portability  
+**Baseline:** Build229 verified source; Build228 encryption is applied as part of this build.  
+**Status:** Static patch/validator pass; CI pending.
+
+## Implemented
+
+- Portable workspace JSON is exported from the encrypted Research Workspace store.
+- The portable snapshot is nested inside the existing passphrase-protected System Backup envelope.
+- Device-bound ciphertext and Keystore keys are never exported.
+- The raw SharedPreferences file containing the encrypted workspace snapshot is excluded from generic backup preferences.
+- Restore ignores that device-specific preference file in older backups and imports only the explicit portable snapshot.
+- Destination store re-encrypts the snapshot using its own Keystore key and verifies read-back.
+- Corrupt local/destination data and failed migration block backup/restore rather than overwriting recoverable content.
+- Legacy backups without the portable snapshot remain compatible.
+
+## Verification
+
+- Patch SHA-256: 9383005477e3fd668b667e0cbadc419b8410e468bb4e3e03819207000c9167c5.
+- Base64/gzip integrity, zero-fuzz patch dry-run/application, static validator and idempotency passed locally.
+- Full Kotlin/JUnit CI is pending. Local Gradle bootstrap was unavailable because services.gradle.org DNS resolution failed.
+- Device tests remain pending.
