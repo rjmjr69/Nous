@@ -311,3 +311,13 @@ The separate research-workspace encryption and capability-aware task-intake work
 **Build226:** begin from the verified Build225 line. Scope: OpenRouter endpoint-aware model catalog, key-specific `/models/user` discovery, per-model endpoint pricing/capability metadata, strict provider-level Free Only allowlists, zero price ceilings and no paid fallback. Unknown or incomplete endpoint pricing must be ineligible. Preserve existing tool-loop coordination, usage ledger and actual-provider/model diagnostics.
 
 Keep research-workspace encryption and capability-aware task intake as independent workstreams; do not serialize all feature development behind the OpenRouter work.
+
+## Build228 — Encrypted Research Workspace
+
+**Status:** Implemented in source patch; static validator passes; full CI pending.
+
+Build228 encrypts Research Workspace data at rest using the existing Android Keystore-backed Tink AEAD. It introduces a purpose-specific encrypted key and migrates Build207/208 plaintext JSON by encrypting the normalized snapshot before committing ciphertext and removing the old key. Corrupt, blank, oversized or undecryptable encrypted records fail closed and do not fall back to stale plaintext. Failed saves preserve the previous data and the UI reports failure instead of claiming success.
+
+Local patch integrity, SHA-256 pinning, zero-fuzz apply, idempotency and static validation passed. Full Android CI is pending. The encryption key is device-bound; Android Auto Backup is disabled, so encrypted portable export/import must be integrated into the existing backup/restore workstream before release. See docs/NOUS_BUILD228_ENCRYPTED_RESEARCH_WORKSPACE_DESIGN.md.
+
+All branches and chats must follow docs/NOUS_RESEARCH_STANDARDS.md and seek contradictory evidence, primary papers, code, standards and community field reports.
