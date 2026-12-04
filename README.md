@@ -1,3 +1,5 @@
+[NOUS Build History and Parallel Branch Matrix](docs/NOUS_BUILD_HISTORY.md)
+
 
 ## December 4 — GUI research expansion and fifth concept
 
