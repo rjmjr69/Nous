@@ -398,7 +398,7 @@ test_text = store_tests.read_text()
 if "import org.junit.Assert.assertFalse" not in test_text:
     test_text = test_text.replace(
         "import org.junit.Assert.assertEquals",
-        "import org.junit.Assert.assertEquals\\nimport org.junit.Assert.assertFalse",
+        "import org.junit.Assert.assertEquals\nimport org.junit.Assert.assertFalse",
         1
     )
 
