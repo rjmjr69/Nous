@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Behavioral tests for safe recovery of a gzip trailer CRC mismatch."""
+"""Behavioral tests for safe RFC 1952 gzip member and trailer recovery."""
 import gzip
 import io
 import struct
@@ -14,8 +14,7 @@ from patch_gzip_recovery import decode_gzip_payload
 class PatchGzipRecoveryTest(unittest.TestCase):
     def test_valid_gzip_returns_payload_and_valid_crc(self):
         payload = b"diff --git a/file b/file\n+expected patch\n"
-        encoded = gzip.compress(payload, mtime=0)
-        decoded, crc_valid = decode_gzip_payload(encoded)
+        decoded, crc_valid = decode_gzip_payload(gzip.compress(payload, mtime=0))
         self.assertEqual(payload, decoded)
         self.assertTrue(crc_valid)
 
@@ -35,6 +34,28 @@ class PatchGzipRecoveryTest(unittest.TestCase):
         decoded, crc_valid = decode_gzip_payload(buffer.getvalue())
         self.assertEqual(payload, decoded)
         self.assertTrue(crc_valid)
+
+    def test_concatenated_gzip_members_are_decoded_in_order(self):
+        first = b"diff --git a/one b/one\n"
+        second = b"diff --git a/two b/two\n"
+        decoded, crc_valid = decode_gzip_payload(
+            gzip.compress(first, mtime=0) + gzip.compress(second, mtime=0)
+        )
+        self.assertEqual(first + second, decoded)
+        self.assertTrue(crc_valid)
+
+    def test_crc_mismatch_in_later_member_is_reported_without_losing_payload(self):
+        first = b"diff --git a/one b/one\n"
+        second = b"diff --git a/two b/two\n"
+        damaged = bytearray(gzip.compress(second, mtime=0))
+        damaged[-8] ^= 0x01
+        decoded, crc_valid = decode_gzip_payload(gzip.compress(first, mtime=0) + bytes(damaged))
+        self.assertEqual(first + second, decoded)
+        self.assertFalse(crc_valid)
+
+    def test_non_gzip_trailing_bytes_are_rejected(self):
+        with self.assertRaises(ValueError):
+            decode_gzip_payload(gzip.compress(b"patch", mtime=0) + b"not-a-member")
 
     def test_truncated_deflate_stream_is_rejected(self):
         encoded = gzip.compress(b"valid patch", mtime=0)
