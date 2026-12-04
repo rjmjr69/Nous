@@ -1,4 +1,11 @@
 
+## Build233 CI correction — December 4
+
+Run #740 reached Kotlin compilation but failed on an unsupported escaped null character in generated `SecureKeyVault.kt`. The patcher now emits the correct Kotlin `\u0000` character literal (commit `62f66d4582a4093768cd581ce9e67760562f013a`). Run #742 (`47275754880`) is testing the fix; no Build233 APK/full CI pass yet.
+
+---
+
+
 ## Parallel branch CI snapshot — December 4
 - Build226 run #739: routing patch and validator passed; Android build/tests running.
 - Build233 run #740: Build228 + Build233 patchers/validators passed; Android build/tests running.
