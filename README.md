@@ -97,3 +97,24 @@ The owner has requested a sleek minimalist adaptive GUI. The current Figma conce
 - Adaptive minimalist GUI research and editable concepts: [research/design](docs/NOUS_ADAPTIVE_INTERFACE_RESEARCH_2026-12-04.md) · [Figma](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29). Design-only; no production UI code changed.
 - Build226 OpenRouter endpoint routing and encrypted workspace export/import continue as separate workstreams. See Start Here, Master Handoff and Roadmap.
 undefined
+
+## Interactive MagicPath prototype — December 4, 2026
+
+An interactive, non-production prototype was built in the existing MagicPath project **NOUS Adaptive Interface — Concept Lab**:
+- Project: https://www.magicpath.ai/files/479465882926596096
+- Preview: https://designs.magicpath.ai/v1/keen-house-4786
+- Component ID: `479468880574693376`
+- Revision ID: `479468880574693377`
+- Build status: completed successfully.
+
+Prototype interactions:
+- Owner-selectable Calm, Focused and Warm visual palettes.
+- Toggle for local habit-based shortcut suggestions.
+- Contextual shortcut card with “why this appeared”, Pin and Dismiss.
+- NOUS state indicator with Ready, Working, Needs clarity, Waiting for you and Complete states.
+- Subtle pulse only when NOUS is in Working state.
+- Composer demonstration, reset control and responsive side control panel.
+- Explicit privacy copy: no sensors, no account data, no inferred owner mood; the pulse represents NOUS activity, not heart rate.
+- Protected permissions and action approvals are not changed by layout suggestions.
+
+The component is an interactive web design prototype only. It is not Android app source, is not connected to NOUS runtime data and does not change the APK. Keep it as a visual option for owner review. MagicPath's weekly tool-call quota is limited, so reserve further calls for useful revisions and build verification.
