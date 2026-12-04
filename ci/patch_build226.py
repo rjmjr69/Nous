@@ -92,8 +92,29 @@ if "fun allModels(" not in source:
         " fun allModels(now:Long=System.currentTimeMillis())=if(isFresh(now))models.values.sortedBy{it.id}else emptyList()\n fun verifiedFreeModels(now:Long=System.currentTimeMillis())=if(isFresh(now))models.values.filter{it.tier==ModelBillingTier.FREE}.sortedBy{it.id}else emptyList()",
         1
     )
-if "fun catalogUrlFor(apiKey:String)" not in source or "fun allModels(" not in source:
-    raise SystemExit("Build226 could not add the authenticated model-catalog URL and fresh model listing.")
+# Some Build225 source snapshots already contain allModels(); the earlier
+# insertion logic could leave an identical second declaration after a retry.
+# Remove only byte-identical duplicate declarations; fail closed on distinct overloads.
+all_models_lines = [
+    line for line in source.splitlines()
+    if re.match(r"^\\s*fun allModels\\(", line)
+]
+if len(all_models_lines) > 1:
+    if len(set(line.strip() for line in all_models_lines)) != 1:
+        raise SystemExit("Conflicting allModels declarations found; refusing automatic source rewrite.")
+    kept = False
+    normalized = []
+    for line in source.splitlines():
+        if re.match(r"^\\s*fun allModels\\(", line):
+            if kept:
+                continue
+            kept = True
+        normalized.append(line)
+    source = "\\n".join(normalized) + "\\n"
+if source.count("fun allModels(") != 1:
+    raise SystemExit("Expected exactly one allModels declaration after normalization.")
+if "fun catalogUrlFor(apiKey:String)" not in source:
+    raise SystemExit("Build226 could not add the authenticated model-catalog URL.")
 model_catalog.write_text(source)
 
 # Enforce provider-level endpoint pinning in both request construction and router selection.
