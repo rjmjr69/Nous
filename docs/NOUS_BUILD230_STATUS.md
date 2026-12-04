@@ -36,3 +36,10 @@ Build230 continues from Build228 and does not include Build229's trusted-intent 
 
 ## Supersession note — 2026-12-04
 This experimental branch duplicates the active Build231 encrypted workspace portability work on `feature/build231-encrypted-workspace-backup-portability` and the deeper Build233 research track. Do not merge this branch or treat its Build230 version code as authoritative. The Build231 implementation has stronger fail-closed export checks, destination-key verification and owner-visible restore reporting. This branch is retained only as an isolated experiment; its CI run #664 may finish, but any artifact is not the preferred integration candidate.
+
+
+## Experimental CI result
+- Workflow run #664 / ID 47271609688 completed successfully, including compile, unit tests, CodeQL, Android Lint and artifact upload.
+- This confirms the experimental codec and initial restore integration compile and pass its branch test suite.
+- It does not make this branch authoritative: Build231's separate portability implementation has stronger fail-closed export status checks, destination-key verification and restore reporting. Do not merge this branch or replace Build231 with it.
+- Cross-device device acceptance was not performed.
