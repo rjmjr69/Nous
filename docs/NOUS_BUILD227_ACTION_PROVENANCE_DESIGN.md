@@ -3,7 +3,7 @@
 **Target:** NOUS 1.10.181 / versionCode 227  
 **Baseline:** verified Build225, NOUS 1.10.179 / versionCode 225  
 **Branch:** feature/build227-action-provenance-envelope  
-**Status:** Implemented in source patch; targeted local regression tests pass; full Android CI pending.
+**Status:** Implemented and CI-verified in GitHub Actions run #613; 31 targeted local regression tests pass; physical-device acceptance pending.
 
 ## Problem
 
