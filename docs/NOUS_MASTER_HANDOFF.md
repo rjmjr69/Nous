@@ -69,3 +69,8 @@ State: full CI passed. Adds device-bound Android Keystore-backed encryption and 
 ## Build and release honesty
 
 Distinguish designed, implemented, local-test-passed, CI-verified, APK-generated, phone-tested and released. Never invent test totals, build success, artifact transfer, merge or device acceptance. One writer per branch. Preserve branch history and do not overwrite concurrent work.
+
+
+## Build229 branch opened — December 4, 2026
+
+Branch feature/build229-intent-observation-boundary is now open from the verified Build227 baseline, target NOUS 1.10.183 / code 229. It is design-only; no runtime source changes or APK are claimed. Read docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md and BUILD229_TEST_PLAN.md in that branch. Before coding, audit the actual Build227 source and write failing tests. The goal is a host-owned immutable task intent, untrusted observation provenance and production no-shell guard.

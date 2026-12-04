@@ -34,3 +34,6 @@ Current build state:
 - Build226 / 1.10.180: OpenRouter endpoint-routing branch remains blocked by a malformed compressed patch trailer; no APK produced by the current run.
 
 Build229 is planned from the verified Build227 baseline: host-owned task-intent lock and untrusted-observation provenance. See Start Here for branch links and the persistent research standard.
+
+
+Build229 design branch is now open: https://github.com/rjmjr69/Nous/tree/feature/build229-intent-observation-boundary. It is based on verified Build227 and is currently design-only; no runtime source changes or APK are claimed. The focus is immutable host-owned task intent, untrusted observation provenance and a production no-shell guard.

@@ -18,6 +18,7 @@ This is the canonical entry point for every NOUS development chat and branch.
 | 226 | feature/build226-openrouter-endpoint-routing | 1.10.180 / 226 | Blocked: compressed patch trailer/ISIZE mismatch; patch not safely applied |
 | 227 | feature/build227-action-provenance-envelope | 1.10.181 / 227 | Full CI passed, APK generated; device acceptance pending |
 | 228 | feature/build228-encrypted-research-workspace | 1.10.182 / 228 | Full CI passed, APK generated; device migration test and portable export/import pending |
+| 229 | feature/build229-intent-observation-boundary | 1.10.183 / 229 | Design-only branch opened from verified Build227; source implementation pending |
 
 ### Verified APK hashes
 
@@ -29,7 +30,7 @@ Full CI verification is separate from physical-device acceptance. Dropbox archiv
 ## Active engineering priorities
 
 1. Reconstruct/regenerate the Build226 OpenRouter endpoint-routing patch from a clean source baseline. Do not bypass gzip size/CRC validation.
-2. Continue Build229 from verified Build227: immutable host-owned task intent and provenance for every untrusted observation surface.
+2. Implement Build229 from verified Build227: immutable host-owned task intent and provenance for every untrusted observation surface. Design branch: https://github.com/rjmjr69/Nous/tree/feature/build229-intent-observation-boundary.
 3. Add a permission-necessity broker, trajectory verifier and multi-turn/screen-perception red-team suite as separate build increments.
 4. Extend encrypted workspace backup/restore with owner-authorized portable encrypted export/import.
 5. Preserve independent branches and one writer per branch. Compare patch/base/head before integrating; never overwrite a parallel workstream.

@@ -131,3 +131,8 @@ Current research reports:
 6. Source and diagnostics archives stored with provenance.
 7. Physical-device acceptance for permissions, lifecycle, encryption migration, background jobs and actual UI behavior.
 8. Release signing only after owner-approved key custody and protected CI secrets.
+
+
+## Build229 opened
+
+Branch feature/build229-intent-observation-boundary is now created from the verified Build227 baseline, target 1.10.183 / code 229. This is a design-only step; no runtime source changes or APK are claimed. The design and test plan are in that branch. Next: audit actual Build227 source, write failing tests, implement the intent lock and observation provenance boundary, then run full CI.
