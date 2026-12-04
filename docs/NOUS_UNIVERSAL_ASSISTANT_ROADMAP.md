@@ -337,3 +337,11 @@ Branch feature/build229-intent-observation-boundary created from verified Build2
 
 ## Build235 — Capability-Aware Task Planning
 Branch `feature/build235-capability-aware-task-intake`, target 1.10.189 / code235, based on verified Build229. [Run #672](https://github.com/rjmjr69/Nous/actions/runs/47272714550) is in progress. It integrates Build206 capability gap resolution with trusted task planning; host derives readiness and reports specific blockers. Paid-use remains default-deny. The separate Build234 Capability Explorer UI branch is complementary and must be integrated only after independent validation.
+
+
+## Current CI quality observations — 2026-12-04
+- Build235 run #686 includes Robolectric mirror and artifact-cache mitigation; wait for full test/CodeQL/Lint completion.
+- Build231 portability compiled but 13/290 tests failed from Maven Central HTTP 429 in Robolectric's external android-all-instrumented download; do not treat as product regressions until retry against a reliable repository/cache.
+- Build226 compiled but its image-capable failover test failed twice in run #666; inspect the ProviderException and routing expectations before marking endpoint routing verified.
+- Build230 Permission Necessity passed run #660 with 285/285 tests.
+- Our experimental Build230 workspace-export branch passed run #664 but is superseded by Build231's stricter export-fails-closed, destination re-encryption verification and owner-visible restore design.
