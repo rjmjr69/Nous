@@ -68,6 +68,25 @@ class PatchGzipRecoveryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             decode_gzip_payload(bytes(encoded))
 
+
+    def test_wrong_uncompressed_size_recovers_only_when_explicitly_enabled_and_crc_is_valid(self):
+        payload = b"diff --git a/file b/file\\n+verified patch\\n"
+        encoded = bytearray(gzip.compress(payload, mtime=0))
+        encoded[-4:] = struct.pack("<I", 999)
+        with self.assertRaises(ValueError):
+            decode_gzip_payload(bytes(encoded))
+        decoded, crc_valid = decode_gzip_payload(bytes(encoded), allow_isize_mismatch=True)
+        self.assertEqual(payload, decoded)
+        self.assertTrue(crc_valid)
+
+    def test_wrong_uncompressed_size_with_bad_crc_is_never_recovered(self):
+        payload = b"diff --git a/file b/file\\n+untrusted patch\\n"
+        encoded = bytearray(gzip.compress(payload, mtime=0))
+        encoded[-8] ^= 0x01
+        encoded[-4:] = struct.pack("<I", 999)
+        with self.assertRaises(ValueError):
+            decode_gzip_payload(bytes(encoded), allow_isize_mismatch=True)
+
     def test_non_gzip_input_is_rejected(self):
         with self.assertRaises(ValueError):
             decode_gzip_payload(b"not a gzip stream")
