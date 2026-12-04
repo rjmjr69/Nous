@@ -321,11 +321,13 @@ if "fun exportForBackup()" not in store_text:
         if (hasExistingRecords && !replaceExisting) return false
         val imported = runCatching { ResearchWorkspacePortableBackup.decode(rawJson) }.getOrNull() ?: return false
         val normalized = ResearchWorkspacePolicy.normalize(imported)
-        val expected = ResearchWorkspacePortableBackup.encode(normalized)
         if (!save(normalized)) return false
         val verified = loadResult()
         if (verified.status != ResearchWorkspaceLoadStatus.ENCRYPTED) return false
-        return ResearchWorkspacePortableBackup.encode(ResearchWorkspacePolicy.normalize(verified.snapshot)) == expected
+        // The portable encoder includes a fresh exportedAt timestamp on every call.
+        // Comparing serialized JSON therefore makes a successful restore look like failure.
+        // Compare the normalized record snapshot, not the time-varying transport envelope.
+        return ResearchWorkspacePolicy.normalize(verified.snapshot) == normalized
     }
 
 '''
