@@ -1,3 +1,5 @@
+[NOUS Build History and Parallel Branch Matrix](docs/NOUS_BUILD_HISTORY.md)
+
 ## Build235 run #753 — FULL CI PASSED
 
 - Build227 provenance, Build229 trusted-intent and Build235 capability-planning patchers/validators passed.
