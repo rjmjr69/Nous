@@ -24,6 +24,6 @@
 - Reapplying patch reported already applied.
 - Static validator passed.
 
-## Pending authoritative gates
+## Authoritative CI result
 
-Kotlin/Android compilation, complete unit suite, APK build, CodeQL, Android Lint, diagnostics archive, source archive and APK SHA-256. Real-device migration and Android Keystore invalidation testing remain required before release.
+GitHub Actions run #623 (ID 47265440759) passed Kotlin/Android compilation, the complete unit-test task, APK generation, CodeQL, Android Lint and artifact upload. The workflow diagnostics do not expose a numeric total for JUnit cases, so no total is claimed here. APK size: 46,077,938 bytes; SHA-256: d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Real-device migration, Keystore key-invalidation testing and Dropbox archival remain pending.

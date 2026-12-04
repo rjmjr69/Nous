@@ -3,7 +3,7 @@
 **Target:** NOUS 1.10.182 / versionCode 228  
 **Baseline:** verified Build225, NOUS 1.10.179 / versionCode 225  
 **Branch:** feature/build228-encrypted-research-workspace  
-**Status:** Source patch and static validator pass locally; full Android CI pending.
+**Status:** Source patch and static validator passed locally; full Android CI passed in run #623 (ID 47265440759).
 
 ## Problem
 
@@ -42,7 +42,8 @@ The workspace reports encrypted, migrated, migration-failed, save-failed and cor
 - Patched files matched the local working tree; patcher idempotency passed.
 - Static Build228 validator passed.
 - Regression tests added for legacy migration, corrupt encrypted data, blank encrypted data, failed migration retention, save protection and encrypted persistence.
-- Full Gradle/JUnit build, APK, CodeQL and Android Lint are pending GitHub Actions.
+- GitHub Actions run #623 passed Kotlin/Android compilation, the complete unit-test task, APK generation, CodeQL and Android Lint.
+- APK size: 46,077,938 bytes; SHA-256: d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b.
 
 ## Data recovery and backup limitations
 

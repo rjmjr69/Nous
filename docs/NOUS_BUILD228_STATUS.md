@@ -29,7 +29,7 @@
 
 ## CI status
 
-Pending full GitHub Actions verification: patch integrity, validator, Kotlin/Android compilation, complete unit tests, APK creation, CodeQL, Android Lint and artifact hash verification. Do not call Build228 verified until all gates pass.
+<badge>CI verified</badge> GitHub Actions run #623 (ID 47265440759) passed patch integrity, Build228 validator, Kotlin/Android compilation, the complete unit-test task, APK generation, CodeQL and Android Lint. APK size: 46,077,938 bytes. APK SHA-256: d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Physical-device migration/key-invalidation tests and Dropbox archival remain pending.
 
 ## Important recovery caveat
 
