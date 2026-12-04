@@ -1,3 +1,18 @@
+## Build226 run #739 — FULL CI PASSED
+
+- Android compilation and all unit tests passed.
+- CodeQL passed.
+- Android Lint completed successfully (findings are advisory pending baseline review).
+- Debug APK generated: 46,094,322 bytes.
+- APK SHA-256: `340e32129d9dbbd9fb6993e0f9eb3c59ef5a43e701fd6ad3f2e66fbebd707b78`.
+- Patched source archive, diagnostics and APK ZIP are archived in Dropbox and verified:
+  - `/NOUS/Builds/APK/Build226-debug-APK-run739.zip`
+  - `/NOUS/Builds/Source/Build226-patched-source-run739.zip`
+  - `/NOUS/Builds/Diagnostics/Build226-diagnostics-run739.zip`
+- This is a CI-generated debug APK, not a release-signed production APK and not yet device-tested.
+
+---
+
 ## Build226 verification update — 2026-12-04
 
 Build226 / NOUS 1.10.180 / code 226 passed [CI run #677](https://github.com/rjmjr69/Nous/actions/runs/47272899688). The source validator, Kotlin/Android APK build, 281 unit tests (59 suites, 0 failures/errors/skips), CodeQL, Android Lint and artifact uploads passed. Debug APK: 46,094,322 bytes; SHA-256 `340e32129d9dbbd9fb6993e0f9eb3c59ef5a43e701fd6ad3f2e66fbebd707b78`. Dropbox archive paths are recorded in `docs/NOUS_BUILD226_STATUS.md`. Device acceptance remains pending.
