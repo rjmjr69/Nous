@@ -42,6 +42,7 @@ object OpenRouterFreeQuotaManager {
     const val PREF_SNAPSHOT = "openrouter_free_quota_snapshot_v1"
     const val PREF_ATTEMPTS = "openrouter_free_quota_attempts_v1"
     const val PREF_BLOCKED_UNTIL = "openrouter_free_quota_blocked_until_v1"
+    const val PREF_KEY_FINGERPRINT = "openrouter_free_quota_key_sha256_v1"
 
     private val lock = Any()
     private val client = OkHttpClient.Builder()
@@ -56,6 +57,7 @@ object OpenRouterFreeQuotaManager {
     @Volatile private var snapshot: OpenRouterFreeQuotaSnapshot? = null
     private var recentAttempts: List<Long> = emptyList()
     private var blockedUntilMillis: Long = 0L
+    private var keyFingerprint: String = ""
 
     fun restore(prefs: SharedPreferences) {
         synchronized(lock) {
@@ -78,6 +80,7 @@ object OpenRouterFreeQuotaManager {
                     .mapNotNull { index -> array.optLong(index).takeIf { it > 0L } }
             }.getOrDefault(emptyList())
             blockedUntilMillis = prefs.getLong(PREF_BLOCKED_UNTIL, 0L)
+            keyFingerprint = prefs.getString(PREF_KEY_FINGERPRINT, "").orEmpty()
         }
     }
 
@@ -96,8 +99,18 @@ object OpenRouterFreeQuotaManager {
         nowMillis: Long = System.currentTimeMillis()
     ): OpenRouterFreeQuotaSnapshot? = withContext(Dispatchers.IO) {
         if (apiKey.isBlank()) {
-            clearQuotaSnapshot()
+            clearAll()
             return@withContext null
+        }
+        val requestedFingerprint = fingerprint(apiKey)
+        synchronized(lock) {
+            if (keyFingerprint.isNotBlank() && keyFingerprint != requestedFingerprint) {
+                snapshot = null
+                recentAttempts = emptyList()
+                blockedUntilMillis = 0L
+            }
+            keyFingerprint = requestedFingerprint
+            persistLocked()
         }
         if (isFresh(nowMillis)) return@withContext snapshot
         val request = Request.Builder()
@@ -216,13 +229,26 @@ object OpenRouterFreeQuotaManager {
         }
     }
 
+    private fun clearAll() {
+        synchronized(lock) {
+            snapshot = null
+            recentAttempts = emptyList()
+            blockedUntilMillis = 0L
+            keyFingerprint = ""
+            preferences?.edit()?.remove(PREF_SNAPSHOT)?.remove(PREF_ATTEMPTS)
+                ?.remove(PREF_BLOCKED_UNTIL)?.remove(PREF_KEY_FINGERPRINT)?.commit()
+        }
+    }
+
     fun clearForTest(prefs: SharedPreferences) {
         synchronized(lock) {
             preferences = prefs
             snapshot = null
             recentAttempts = emptyList()
             blockedUntilMillis = 0L
-            prefs.edit().remove(PREF_SNAPSHOT).remove(PREF_ATTEMPTS).remove(PREF_BLOCKED_UNTIL).commit()
+            keyFingerprint = ""
+            prefs.edit().remove(PREF_SNAPSHOT).remove(PREF_ATTEMPTS).remove(PREF_BLOCKED_UNTIL)
+                .remove(PREF_KEY_FINGERPRINT).commit()
         }
     }
 
@@ -240,8 +266,15 @@ object OpenRouterFreeQuotaManager {
             .toString())
         editor.putString(PREF_ATTEMPTS, JSONArray(recentAttempts).toString())
         editor.putLong(PREF_BLOCKED_UNTIL, blockedUntilMillis)
+        if (keyFingerprint.isNotBlank()) editor.putString(PREF_KEY_FINGERPRINT, keyFingerprint)
+        else editor.remove(PREF_KEY_FINGERPRINT)
         editor.commit()
     }
+
+    private fun fingerprint(apiKey: String): String =
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(apiKey.trim().toByteArray(Charsets.UTF_8))
+            .joinToString("") { byte -> "%02x".format(Locale.ROOT, byte.toInt() and 0xff) }
 
     private fun utcDay(nowMillis: Long): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
