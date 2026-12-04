@@ -1,3 +1,10 @@
+
+## Build233 current CI
+
+Build233 run #740 (`47275021254`) passed both Build228 and Build233 patchers/validators and is running Android build/unit tests. Full CI and real-device restore remain pending.
+
+---
+
 ## Build233 implementation status — December 4
 - `feature/build233-portable-research-workspace-backup` has a staged patcher, validator and regression tests (not yet CI-verified).
 - Portable workspace snapshot is embedded in existing encrypted `workspaceDataJson`; source-device ciphertext and Keystore keys are excluded; destination re-encrypts with its own Keystore key.
