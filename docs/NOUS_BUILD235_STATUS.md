@@ -18,3 +18,11 @@ Initial CI run #672 is queued. Run #668/#669 on the earlier Build234 experiment 
 
 ## Device acceptance
 Pending. Verify unavailable tool, missing connection, blocked route and paid-provider cases; confirm no handler runs and no paid call occurs without host authorization.
+
+
+## CI dependency reliability hardening
+- Build231 portability run #667 compiled the APK, but its 290-test suite reported 13 failures caused by Robolectric's external `android-all-instrumented` download receiving HTTP 429 from `repo.maven.apache.org`. The failure stack traces point to `MavenArtifactFetcher`, not Build231 workspace logic.
+- Build226 run #666 also compiled but had 2 failing image-provider routing tests; this is a separate branch issue.
+- Robolectric documents `robolectric.dependency.repo.url` as the supported runtime artifact repository override: https://robolectric.org/configuring/
+- Build235 now switches the runtime artifact URL to the public Google Cloud Storage Maven Central mirror (not an officially supported Google product) and caches `~/.m2/repository/org/robolectric/android-all-instrumented` across CI runs. Source: https://storage-download.googleapis.com/maven-central/index.html
+- Corrected workflow run #686 / ID is pending; verify whether the mirror resolves the 429 before treating the mitigation as effective.
