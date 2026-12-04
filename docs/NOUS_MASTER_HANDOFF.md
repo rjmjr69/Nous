@@ -1,3 +1,16 @@
+## Build234 continuation — Capability Explorer
+
+- Branch `feature/build234-capability-explorer`, target 1.10.188 / code 234, based on CI-verified Build229.
+- Integrated Build206 capability catalog patcher and catalog integration tests are carried forward; this corrects the older Build229 source chain that had the analyzer but not the registry catalog integration.
+- New read-only owner-only Capability Explorer is placed inside existing Explore screen to avoid another bottom-navigation item.
+- Displays registered capability state, risk, cost, required connections and permissions. Guest/locked sessions receive no inventory.
+- Research shortcut only creates a chat draft for NEEDS_MODULE, NEEDS_IMPLEMENTATION, ALTERNATIVE_AVAILABLE and TEMPORARILY_UNAVAILABLE states. It explicitly forbids installation, activation, permission grants, paid calls and execution. Owner must review/send the draft.
+- No add-on install/update or permission UI. Add-on Studio admission and isolated execution remain separate work.
+- Files: `docs/NOUS_BUILD234_CAPABILITY_EXPLORER_DESIGN.md`, `docs/NOUS_BUILD234_STATUS.md`, `BUILD234_CHANGELOG.md`, `BUILD234_TEST_REPORT.md`.
+- CI run #670 / ID 47272576757 is in progress. No compile/test/CodeQL/Lint/APK pass is claimed until completion.
+
+---
+
 # NOUS current engineering handoff — 2026-12-03
 
 ## Latest verified CI build — Build219
