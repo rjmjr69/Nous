@@ -431,6 +431,19 @@ new_tests = '''
         assertEquals("corrupt-ciphertext", preferences.getString("research_workspace_snapshot_encrypted_v2", null))
     }
 
+    @Test fun restoreRequiresExplicitReplacementForExistingWorkspaceRecords() {
+        val preferences = MemorySharedPreferences()
+        val store = ResearchWorkspaceStore(preferences, TestResearchWorkspaceCipher())
+        assertTrue(store.save(sampleSnapshot("Existing project")))
+        val portable = ResearchWorkspacePortableBackup.encode(
+            ResearchWorkspaceSnapshot(projects = listOf(ResearchProject("p2", "Incoming project", createdAtMillis = 2L)))
+        )
+        assertFalse(store.restoreFromBackup(portable))
+        assertEquals("Existing project", store.load().projects.single().title)
+        assertTrue(store.restoreFromBackup(portable, replaceExisting = true))
+        assertEquals("Incoming project", store.load().projects.single().title)
+    }
+
     @Test fun restoreDoesNotOverwriteCorruptDestinationWorkspace() {
         val preferences = MemorySharedPreferences()
         preferences.edit().putString("research_workspace_snapshot_encrypted_v2", "preserve-corrupt-ciphertext").commit()
