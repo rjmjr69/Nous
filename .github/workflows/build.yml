@@ -1,4 +1,5 @@
 name: NOUS Android CI
+# Build225 verification includes the non-evicting durable-job capacity policy
 # Parallel NOUS development tracks: Build205 App Lock reliability, Build206 capability catalog/gap analysis, Build207 Research Workspace and Build208 source intelligence, plus preserved provider, agent and integration foundations.
 
 on:
