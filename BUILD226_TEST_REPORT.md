@@ -46,3 +46,7 @@ The new direct patcher must pass Python syntax validation, source transformation
 
 ## CI run #739
 The corrected patcher and validator passed. Android build/unit tests are running (run ID `47274907710`). Await CodeQL, Android Lint and artifact results; no full pass claim yet.
+
+
+## Run #739 — Android build and tests passed
+Kotlin/Android compilation and unit tests passed. CodeQL and Android Lint remain pending, as do final APK/source artifact verification and workflow completion. No full CI pass is claimed yet.
