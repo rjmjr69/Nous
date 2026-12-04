@@ -1,4 +1,55 @@
-# NOUS current engineering handoff — 2026-12-03
+# NOUS current engineering handoff — 2026-12-04
+
+## Active handoff summary — keep parallel work moving
+
+### Verified and in-flight builds
+
+- **Build229 — PASS:** branch `feature/build229-intent-observation-boundary`; commit built `4be88ec80b7252f6d22fdc74451a468852c90ae3`; workflow [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886). The single Android CI job completed successfully, including source archive, diagnostics and debug APK uploads, CodeQL post-analysis. Build229's trusted task-intent lock, host-generated task identity and untrusted observation/provenance boundaries are CI-verified. Physical-device acceptance is not established.
+- **Build226 — IN PROGRESS:** branch `feature/build226-openrouter-endpoint-routing`; latest run #656, ID `47270541970`. Previous patch-recovery attempts failed on gzip trailer/CRC validation. The latest attempt now passes the compressed-patch integrity test, applies the OpenRouter endpoint routing patch and passes its policy validator. Kotlin/Gradle tests and artifact steps have not yet completed; wait for the terminal workflow result.
+- **Build228 — PASS:** branch `feature/build228-encrypted-research-workspace`; run #623. Encrypted workspace implementation passed CI. APK artifact `15809560479`, diagnostics `15809505749`, source `15809360137`; all three ZIP archives have been verified in Dropbox at `/NOUS/Builds/` (APK under APK, other two under Diagnostics and Source). Device migration, process-restart, Keystore invalidation and portable encrypted export/import tests remain outstanding.
+- **Build225 — PASS:** branch `feature/build225-agent-job-store-integrity`; run #601.
+- **Build224 — PASS:** branch `feature/build224-durable-agent-jobs`; run #597.
+- **Build227 — PASS:** branch `feature/build227-action-provenance-envelope`; run #613.
+
+### New GUI exploration — Build230 (documentation/mockups only)
+
+- Branch: `feature/build230-adaptive-expressive-interface-design`, based on successful Build229 line.
+- Design document: `docs/NOUS_ADAPTIVE_EXPRESSIVE_INTERFACE_DESIGN.md`.
+- Figma: [NOUS GUI Concept Studies](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production).
+- Scope: sleek minimalist chat-first interface; contextual actions that surface when useful; local owner-controlled shortcut learning; owner-selected and optional context palettes; optional NOUS system-state mark/activity pulse; task and research surfaces; accessibility, privacy and permission boundaries.
+- **No production Kotlin/Compose/theme/navigation changes were made.** The branch is a design/research proposal and must remain separate until owner review.
+- Design rule: shortcuts can be suggested from habits; they do not grant authorization. Avoid emotion inference from face, voice, typing or biometric signals. The mark should express explicit system states, not claim that NOUS has feelings. An activity pulse must never be mistaken for a heart-rate monitor.
+
+### Research work performed with the new plugins
+
+- **Scite:** literature searches on adaptive mobile interfaces, user-context modeling, usability reward models, anthropomorphism, affective interfaces and trust. Full text was read in multiple sections for the IEEE Access 2021 paper `10.1109/ACCESS.2021.3095300`, the 2024 MTI paper `10.3390/mti8040026`, and the 2018 HCI context framework `10.1007/978-3-319-91797-9_20`. Scite citation counts/classifications are discovery aids, not proof of evidence quality. A surfaced 2026 Research Square item is a preprint and must not be treated as peer-reviewed.
+- **Firecrawl:** official Android Compose adaptive layout, Compose accessibility and Material 3 color system pages were retrieved. Implementation implications: use window size classes/content panes and preserve continuity; give dynamic controls meaningful semantics and scalable content; use semantic color roles and contrast-safe palettes.
+- Continue using Scite to read full papers, inspect citation stances and verify references; use Firecrawl to inspect original docs, repositories, papers and implementation sources. Record credits and feedback honestly. Do not invent bad search results to obtain credits.
+
+### Existing parallel branches — preserve, do not collapse
+
+Build206 capability manager; Build207 research workspace; Build208 source intelligence; Builds209/214/215 OpenRouter tool calling/coordinator; Builds210/212 backup/restore; Build211 PIN/restore; Build213 trusted runtime; Builds216/217 free-only and owner-session hardening; Build218 strict tool batches; Build219 combined notification hardening; Build220 restore/navigation UX; Build221 durable checkpoints; Build222 runtime recovery; Build223 orchestration; Build224 durable jobs; Build225 store integrity; Build226 endpoint routing; Build227 action provenance; Build228 encrypted research workspace; Build229 intent/observation boundary; Build230 adaptive GUI design exploration.
+
+The branches are independent workstreams, not one integrated release. Recheck each head and latest CI before using it. Avoid a branch-wide merge simply because two builds passed; integration requires explicit dependency mapping, patch/source comparison and regression CI.
+
+### Next autonomous actions
+
+1. Wait for Build226 run #656; if it fails after the patch-integrity stage, diagnose the first actual Kotlin/test/CodeQL failure rather than revisiting the now-passing gzip stage.
+2. Continue backup/restore reliability: implement encrypted research workspace export/import using an owner-controlled recovery design; keep device-bound Keystore data from becoming the only copy. Build228 must not be considered recovery-complete without this.
+3. Advance Build206 capability manager into task-intake/route-resolution proposals, while ensuring it cannot execute or authorize by itself.
+4. Continue Build207/208 research/source intelligence and connect it to the encrypted workspace with source provenance and untrusted-content handling.
+5. Continue OpenRouter tool loop/coordinator and endpoint routing with exact model ID, supportsTools metadata, free-only eligibility and route diagnostics; paid routes remain explicitly blocked absent owner approval.
+6. Continue trusted tool runtime and agent job execution with a single host reference monitor; workers wake/checkpoint only and cannot approve.
+7. Keep Build230 GUI exploration documentation/mockups only until owner chooses a direction. If approved later, create a separately scoped implementation build and preserve the stable chat fallback.
+8. Update README, Start Here, master handoff, roadmap, per-build status, changelog and test report on the relevant branch as each feature advances. Follow `docs/NOUS_RESEARCH_STANDARDS.md` in every handoff.
+
+### Owner action / blocker
+
+No owner action is needed for the current CI runs. Owner phone acceptance remains required for device-bound encryption migration, backup restore and the eventual APK upgrade. Do not ask the owner to expose keys or signing secrets. The active Firecrawl cancellation reminder is scheduled for Dec 7 (Eastern); it is a reminder only, not a cancellation.
+
+---
+
+
 
 ## Latest verified CI build — Build219
 
