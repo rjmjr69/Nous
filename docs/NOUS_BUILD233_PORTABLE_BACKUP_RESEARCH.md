@@ -53,7 +53,7 @@ The source includes an important recovery rule: if a Keystore master key already
 
 Scite returned full text, which was read in two 8,000-character pages. It specifies PBKDFs for deriving data-protection keys from passwords/passphrases, requires a random salt of at least 128 bits, and recommends selecting the iteration count as large as possible while remaining acceptable for users. It recommends a minimum of 1,000 iterations in the 2010 publication. It defines a passphrase as typically more than 20 characters.
 
-The existing 16-byte salt meets the 128-bit requirement. Existing 65,536 iterations exceed the 2010 minimum but should not be assumed optimal indefinitely; benchmark on target Android hardware. Store KDF parameters in the backup so the format is portable and deterministic. Do not change legacy v2 derivation parameters for existing files.
+The existing 16-byte salt meets the 128-bit requirement. Inspection of the actual Build228 patched source confirms v3 uses 310,000 PBKDF2-HMAC-SHA256 iterations and AES-256-GCM. Build233 v4 keeps 310,000 for new exports, bounds accepted metadata to 310,000–600,000, authenticates header metadata as GCM AAD and requires a 20-character passphrase. Existing v2/v3 derivation remains unchanged for legacy files.
 
 NIST announced in 2023 that SP 800-132 would be revised: https://www.nist.gov/news-events/news/2023/05/nist-revise-sp-800-132-recommendation-password-based-key-derivation-part-1. The search did not surface a final revision; continue to check for current drafts before production.
 
@@ -88,8 +88,8 @@ This issue documents a failure scenario in which Android Auto Backup can restore
 
 - Add a dedicated `researchWorkspaceSnapshot` payload field; do not assume it is already inside `workspaceDataJson`.
 - Expose a safe in-memory export/import method on the Build228 ResearchWorkspaceStore.
-- Add a versioned v3 backup envelope while preserving the v2 reader.
-- Benchmark PBKDF2-HMAC-SHA256 on the actual device and store the iteration count in the file.
+- Upgrade new exports to authenticated System Backup v4 while preserving legacy v2/v3 readers.
+- Store the KDF identifier and iteration count in the authenticated v4 header and reject out-of-range values before derivation.
 - Keep local workspace AEAD purpose AAD `research_workspace_v2`.
 - Restore into a staged snapshot, validate schema/size, then atomically encrypt/commit and read back.
 - Add a preview/selection UI; never silently overwrite an existing workspace.
