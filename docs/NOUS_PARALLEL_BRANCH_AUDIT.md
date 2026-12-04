@@ -37,3 +37,14 @@ This inventory is a coordination aid. It does not merge, close, rebase, delete o
 6. Do not close PRs or delete branches without owner approval.
 7. Treat documentation-only commits after a tested source head as distinct from the code snapshot that produced an APK.
 8. Build226 is planned as a separate OpenRouter endpoint-aware routing branch after Build225 passes all CI gates.
+
+
+## December 4, 2026 — active branch audit update
+
+| Branch | Base | Scope | Current evidence | Merge state |
+|---|---|---|---|---|
+| `feature/build236-integrated-security-backup-capability` | Build231 | Integrated security, capability planning and transactional restore | Run #791 in progress; #783 exposed a Robolectric targetSdk mismatch, now pinned to API 35 | Isolated; not merged |
+| `feature/build237-openrouter-universal-provider` | Build235 | OpenRouter model/endpoint catalog, free-only provider ordering and BYOK owner confirmation | Run #774 passed 301 tests / 63 suites before BYOK gate; updated gate still requires CI verification | Isolated; not merged |
+| `feature/build238-optional-local-runtime` | Build237 | Full/Lite flavor split and LiteRT-LM dependency isolation | Run #793 in progress; #781 exposed a source comment extraction issue, now corrected | Isolated; not merged |
+
+The GUI mockup workstream remains separate and unchanged. Enforce one writer per branch, compare exact base/head SHAs, replay patch order on a fresh verified source archive, and never merge based on CI alone.
