@@ -74,3 +74,6 @@ Distinguish designed, implemented, local-test-passed, CI-verified, APK-generated
 ## Build229 branch opened — December 4, 2026
 
 Branch feature/build229-intent-observation-boundary is now open from the verified Build227 baseline, target NOUS 1.10.183 / code 229. It is design-only; no runtime source changes or APK are claimed. Read docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md and BUILD229_TEST_PLAN.md in that branch. Before coding, audit the actual Build227 source and write failing tests. The goal is a host-owned immutable task intent, untrusted observation provenance and production no-shell guard.
+
+
+Security architecture references on the canonical main branch: docs/NOUS_ADDON_SECURITY_MODEL.md, docs/NOUS_AGENT_EXECUTION_DESIGN.md and docs/NOUS_SECURITY_REVIEW_CHECKLIST.md. These include the December 4 requirements for untrusted observations, immutable task intent, permission necessity, no model-facing shell and trajectory verification.
