@@ -680,6 +680,13 @@ jobs:
           python3 -m py_compile ci/patch_build231_robolectric_mirror.py
           python3 ci/patch_build231_robolectric_mirror.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Add versioned portable workspace backup envelope
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build231_portable_format.py
+          python3 ci/patch_build231_portable_format.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Validate Build231 portable workspace backup and restore
         shell: bash
         run: |
