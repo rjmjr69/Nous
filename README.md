@@ -117,3 +117,12 @@ Correction committed:
 - This preserves the actual integrity check over projects/tasks/evidence while correctly ignoring the transport envelope's changing export timestamp.
 
 Run #745 remains failed (289 tests; 2 restore tests failed on retries). The new commits should trigger the next CI run. No passing Build233 APK is claimed until the new run completes.
+
+
+## CI run #747 — corrected restore verification under test
+
+- Patcher and validator passed after correcting a deterministic read-back bug.
+- The cause in run #745 was confirmed from JUnit XML: portable JSON embeds a new exportedAt timestamp, so comparing two serialized envelopes made a valid restored snapshot fail equality.
+- The fix compares normalized ResearchWorkspaceSnapshot records after read-back, preserving the projects/tasks/evidence integrity check while excluding transport timestamps.
+- Run #747 (47295491725) has passed all Build220–228 patchers, Build233 patcher/validator, CodeQL initialization, Java/Gradle setup and source capture. Android build/unit tests are currently running.
+- No Build233 full CI pass or verified APK yet. Await unit tests, CodeQL, Android Lint and artifact verification.
