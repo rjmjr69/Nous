@@ -512,7 +512,7 @@ activity_text = (agent.parent / "MainActivity.kt").read_text()
 
 # Give the Research Workspace its own restore selection and explicit replacement consent.
 old_state = '    var restoreTriggersSelected by remember { mutableStateOf(true) }'
-new_state = old_state + '\\n    var restoreResearchWorkspaceSelected by remember { mutableStateOf(true) }\\n    var restoreResearchWorkspaceReplaceConfirmed by remember { mutableStateOf(false) }'
+new_state = old_state + '\n    var restoreResearchWorkspaceSelected by remember { mutableStateOf(true) }\n    var restoreResearchWorkspaceReplaceConfirmed by remember { mutableStateOf(false) }'
 if old_state in activity_text:
     activity_text = activity_text.replace(old_state, new_state, 1)
 elif 'restoreResearchWorkspaceReplaceConfirmed by remember' not in activity_text:
@@ -544,7 +544,7 @@ if old_selection_check in activity_text:
     activity_text = activity_text.replace(old_selection_check, new_selection_check, 1)
 
 old_restore_call = 'restoreConnectorTokens = restoreCredentialsSelected'
-new_restore_call = 'restoreConnectorTokens = restoreCredentialsSelected,\\n                                        restoreResearchWorkspace = restoreResearchWorkspaceSelected,\\n                                        replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed'
+new_restore_call = 'restoreConnectorTokens = restoreCredentialsSelected,\n                                        restoreResearchWorkspace = restoreResearchWorkspaceSelected,\n                                        replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed'
 if old_restore_call in activity_text:
     activity_text = activity_text.replace(old_restore_call, new_restore_call, 1)
 elif 'replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed' not in activity_text:
@@ -552,7 +552,7 @@ elif 'replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirme
 
 activity_text = activity_text.replace(
     'restoreTriggersSelected = true',
-    'restoreTriggersSelected = true\\n                                        restoreResearchWorkspaceSelected = true\\n                                        restoreResearchWorkspaceReplaceConfirmed = false'
+    'restoreTriggersSelected = true\n                                        restoreResearchWorkspaceSelected = true\n                                        restoreResearchWorkspaceReplaceConfirmed = false'
 )
 
 old_verify = '''check(workspaceCheck.has("triggerRules") && workspaceCheck.has("pendingTriggerActions") &&
