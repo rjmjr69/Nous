@@ -68,7 +68,7 @@ class AgentJobStore(
             summary = "Queued; execution requires a fresh owner-session check.")
             .event(null, AgentJobStatus.QUEUED, now, "Created by owner request.")
         val retained = read().filter { it.expiresAt > now }
-        check(write((retained + job).sortedByDescending { it.updated }.take(MAX_JOBS)))
+        check(write((retained + job).sortedByDescending { it.updatedAt }.take(MAX_JOBS)))
         return job
     }
 
@@ -79,8 +79,8 @@ class AgentJobStore(
         if (next !in transitions[old.status].orEmpty()) return false
         val attempts = old.attempts + if (next == AgentJobStatus.RUNNING) 1 else 0
         if (attempts > 20) return false
-        val now = clock().coerceAtLeast(old.updated)
-        val changed = old.copy(status = next, updated = now, attempts = attempts, summary = summary)
+        val now = clock().coerceAtLeast(old.updatedAt)
+        val changed = old.copy(status = next, updatedAt = now, attempts = attempts, summary = summary)
             .event(old.status, next, now, summary)
         return write(items.map { if (it.jobId == id) changed else it })
     }
@@ -91,8 +91,8 @@ class AgentJobStore(
         val items = read().filter { it.expiresAt > now }
         val recovered = items.map { job ->
             if (job.status == AgentJobStatus.RUNNING || job.status == AgentJobStatus.READY_FOR_OWNER) {
-                val at = now.coerceAtLeast(job.updated)
-                job.copy(status = AgentJobStatus.NEEDS_REVIEW, updated = at,
+                val at = now.coerceAtLeast(job.updatedAt)
+                job.copy(status = AgentJobStatus.NEEDS_REVIEW, updatedAt = at,
                     summary = "Interrupted by restart. Review and create a fresh plan before continuing.")
                     .event(job.status, AgentJobStatus.NEEDS_REVIEW, at, "No replay occurred; owner review required.")
             } else job
@@ -102,7 +102,7 @@ class AgentJobStore(
     }
 
     @Synchronized fun get(id: String) = read().firstOrNull { it.jobId == id && it.expiresAt > clock() }
-    @Synchronized fun list() = read().filter { it.expiresAt > clock() }.sortedByDescending { it.updated }
+    @Synchronized fun list() = read().filter { it.expiresAt > clock() }.sortedByDescending { it.updatedAt }
     @Synchronized fun clearExpired() = write(read().filter { it.expiresAt > clock() })
 
     @Synchronized fun deleteTerminal(id: String): Boolean {
@@ -117,8 +117,8 @@ class AgentJobStore(
 
     private fun validate(j: AgentJobRecord) {
         require(j.jobId.isNotBlank() && j.jobId.length <= 128 && j.goal.isNotBlank() && j.goal.length <= MAX_GOAL)
-        require(j.summary.length <= MAX_SUMMARY && j.createdAt > 0 && j.updated >= j.createdAt)
-        require(j.expiresAt > j.updated && j.expiresAt - j.createdAt <= TTL && j.attempts in 0..20 && j.events.size <= MAX_EVENTS)
+        require(j.summary.length <= MAX_SUMMARY && j.createdAt > 0 && j.updatedAt >= j.createdAt)
+        require(j.expiresAt > j.updatedAt && j.expiresAt - j.createdAt <= TTL && j.attempts in 0..20 && j.events.size <= MAX_EVENTS)
         require(j.events.all { it.id.isNotBlank() && it.id.length <= 128 && it.summary.length <= MAX_SUMMARY })
     }
 
@@ -135,7 +135,7 @@ class AgentJobStore(
             val e = o.optJSONArray("events") ?: JSONArray()
             AgentJobRecord(
                 o.getString("jobId"), o.getString("goal"), AgentJobStatus.valueOf(o.getString("status")),
-                o.getLong("createdAt"), o.getLong("updated"), o.getLong("expiresAt"),
+                o.getLong("createdAt"), o.getLong("updatedAt"), o.getLong("expiresAt"),
                 o.optInt("attempts", 0), o.optString("summary", "").take(MAX_SUMMARY),
                 (0 until minOf(e.length(), MAX_EVENTS)).map { n ->
                     val v = e.getJSONObject(n)
@@ -151,7 +151,7 @@ class AgentJobStore(
         items.forEach(::validate)
         val json = JSONArray().apply { items.forEach { j -> put(JSONObject().apply {
             put("jobId", j.jobId); put("goal", j.goal); put("status", j.status.name)
-            put("createdAt", j.createdAt); put("updated", j.updated); put("expiresAt", j.expiresAt)
+            put("createdAt", j.createdAt); put("updatedAt", j.updatedAt); put("expiresAt", j.expiresAt)
             put("attempts", j.attempts); put("summary", j.summary)
             put("events", JSONArray().apply { j.events.takeLast(MAX_EVENTS).forEach { e -> put(JSONObject().apply {
                 put("id", e.id); put("from", e.from?.name ?: ""); put("to", e.to.name); put("at", e.at); put("summary", e.summary)
