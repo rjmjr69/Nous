@@ -88,3 +88,5 @@ Build213 establishes owner-session-bound trusted runtime foundations and two rea
 GitHub Actions run #623 (ID 47265440759) passed source validation, Kotlin/Android compilation, the complete unit-test task, CodeQL, Android Lint and APK generation. The APK is 46,077,938 bytes with SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. APK, diagnostics and patched source archives were uploaded and confirmed in Dropbox under /NOUS/Builds/{APK,Diagnostics,Source-Archives}/Build228-*-run623.zip. Physical-device migration/key-invalidation tests and portable encrypted export/import remain pending.
 
 New research report: [Secure Mobile Agents, Scoped Authority and Efficient Execution](docs/NOUS_RESEARCH_REPORT_AGENT_EXECUTION_AND_MOBILE_PERMISSIONS_2026-12-04.md). Mandatory persistent research protocol: [NOUS_RESEARCH_STANDARDS.md](docs/NOUS_RESEARCH_STANDARDS.md).
+
+**Current CI:** run #740 (`47275021254`) passed patcher and validator and is running Android build/unit tests. No full pass or APK claim yet.
