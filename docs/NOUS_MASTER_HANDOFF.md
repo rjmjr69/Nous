@@ -510,3 +510,30 @@ Firecrawl: two focused adaptive-interface searches (4 credits total). Scite: mob
 
 ### Immediate continuation
 Continue active work, not just planning. First check Build226 run #656, then continue Build230 permission necessity and Build233 encrypted workspace export/import as independent branches. Update each branch's status, changelog, test report, README/Start Here, master handoff and roadmap when material state changes. Preserve the research standard in all handoffs.
+
+
+## Authoritative handoff update — 2026-12-04
+
+### Latest verified — Build229
+- NOUS 1.10.183 / code 229; branch `feature/build229-intent-observation-boundary`; tested source commit `4be88ec80b7252f6d22fdc74451a468852c90ae3`.
+- [Run #653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) SUCCESS. APK 46,110,710 bytes; SHA-256 `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`.
+- Artifacts: APK 15810718164; diagnostics/JUnit 15810552033; patched source 15810437118; source archive 15810351404.
+- Compile, unit-test task, CodeQL, Android Lint and uploads passed. Do not invent a test count until JUnit XML is extracted. Debug APK; physical device acceptance pending.
+- Scope: host-bound original user intent, host-generated task ID, goal-drift prevention before tools run, metadata-only observation lineage, untrusted-source propagation and static no-shell/process guard. Not a universal permission broker.
+
+### Parallel work — do not serialize
+1. **Build226 OpenRouter endpoint routing:** `feature/build226-openrouter-endpoint-routing`; last observed run #656 / ID 47270541970 was in progress. Repair compressed patch integrity while preserving CRC, size, SHA-256 and zero-fuzz checks. Enforce provider endpoint Free Only policy; unknown pricing fails closed.
+2. **Build228 encrypted Research Workspace:** run #623 passed. Device migration/restart/Keystore tests pending. Workspace encryption is device-key-bound; portable encrypted export/import remains a recovery gap.
+3. **Build227 Action Provenance:** run #613 passed full CI; device acceptance pending.
+4. **Build230 proposed — encrypted workspace export/import:** create a separate branch from verified Build229 source. Add bounded encrypted export/import, authenticated metadata, schema/version checks, owner-selected document picker, rollback-safe restore and round-trip/negative tests. Never export Keystore private key material.
+5. **Capability-aware task intake:** continue Build206 capability catalog integration separately from OpenRouter.
+6. **Adaptive GUI:** research/mockups only. See [design specification](NOUS_ADAPTIVE_INTERFACE_RESEARCH_2026-12-04.md) and [Figma concepts](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-%E2%80%94-GUI-Concept-Studies-%28Non-Production%29).
+
+### Owner's GUI direction
+Sleek minimalist interface; context-relevant shortcuts appear naturally; reversible local habit learning; curated themes; a small NOUS operational-state indicator. The indicator may signal listening/thinking/working/uncertain/blocked/complete, but must not claim literal AI emotions. Mood-responsive styling is owner-controlled; no passive camera/microphone/heart-rate sensing by default. Adaptation changes presentation, never permissions. Preserve a stable ChatGPT-like shell and permanently discoverable safety/settings controls.
+
+### Research tools used
+Scite literature discovery/citation context plus Firecrawl search and full-page extraction were used for adaptive UI, affective computing, ACM IUI 2026 ReLay, MindMirror arXiv, emotional-data privacy and Android Compose accessibility. Limitations and source classes are documented in the GUI research memo. Continue using research plugins heavily on consequential questions, inspect original papers/code and contradictory evidence, and follow `docs/NOUS_RESEARCH_STANDARDS.md`.
+
+### Next chat instructions
+Read research standards first; inventory live branches/runs; one writer per branch; continue Build226 and Build230 independently; keep capability intake moving; update README, Start Here, Master Handoff, roadmap, Build History, build status, changelog and test report. Do not merge or commit production GUI changes without review.
