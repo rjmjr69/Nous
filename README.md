@@ -79,3 +79,7 @@ Every future chat must read the canonical project-wide research standard: https:
 New branch feature/build229-intent-observation-boundary is based on the verified Build227 source. It is design-only: no runtime source change or APK is claimed yet. The scope is a host-owned immutable task intent, untrusted observation provenance for app/UI content, exact action binding and a production no-shell guard. See docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md and BUILD229_TEST_PLAN.md.
 
 Mandatory research standard and December 4 report are canonical on main: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
+
+## Build229 — Trusted Intent and Observation Boundary
+
+Build229 (1.10.183 / code 229) adds a host-created task-intent lock tied to the original user request, task ID and owner session; it blocks planner goal drift before tool execution and adds metadata-only observation lineage that cannot be upgraded by model summaries. The OpenRouter tool loop now forwards the latest user-authored turn into the trusted runtime. CI run #653 is pending after correcting the compile issues from run #639. This build is not yet CI-verified or device-tested. See [Build229 status](docs/NOUS_BUILD229_STATUS.md), [changelog](BUILD229_CHANGELOG.md), [test report](BUILD229_TEST_REPORT.md) and [research standard](docs/NOUS_RESEARCH_STANDARDS.md).
