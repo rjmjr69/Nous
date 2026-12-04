@@ -9,7 +9,7 @@ gradle = root / "app/build.gradle.kts"
 vault = root / "app/src/main/java/com/aetherai/app/SecureKeyVault.kt"
 agent = root / "app/src/main/java/com/aetherai/app/agent"
 tests = root / "app/src/test/java/com/aetherai/app/agent"
-for path in (gradle, vault, agent / "MainActivity.kt",
+for path in (gradle, vault, agent.parent / "MainActivity.kt",
              root / "app/src/test/java/com/aetherai/app/SystemBackupCredentialRoundTripTest.kt"):
     if not path.is_file():
         raise SystemExit(f"Required Build240 source is missing: {path}")
