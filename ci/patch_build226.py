@@ -97,7 +97,7 @@ if "fun allModels(" not in source:
 # Remove only byte-identical duplicate declarations; fail closed on distinct overloads.
 all_models_lines = [
     line for line in source.splitlines()
-    if re.match(r"^\s*fun allModels\(", line)
+    if line.lstrip().startswith("fun allModels(")
 ]
 if len(all_models_lines) > 1:
     if len(set(line.strip() for line in all_models_lines)) != 1:
