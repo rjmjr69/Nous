@@ -338,3 +338,8 @@ Priority tests include cross-app exfiltration, malicious app permission requests
 ## December 4 research and build update
 
 Build227 (1.10.181) and Build228 (1.10.182) passed full CI. Build226 remains blocked by malformed gzip trailer metadata; regenerate its patch from a clean baseline and retain strict integrity checks. New research in the canonical December 4 report prioritizes Build229 immutable task intent and untrusted observation provenance, Build230 permission necessity, Build231 trajectory verification, Build232 multi-turn/screen-perception tests, Build233 portable encrypted workspace export/import and Build234 production no-shell guards. Canonical standard and report: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
+
+
+## Build229 continuation branch
+
+The next security feature now has its own branch, feature/build229-intent-observation-boundary, based on the CI-verified Build227 source. Target NOUS 1.10.183 / code 229. It is design-only at this stage; no runtime source changes or APK are claimed. Scope: host-owned immutable task intent, provenance for untrusted UI/app observations, exact action binding and a production no-shell guard. Design and test plan are in that branch.

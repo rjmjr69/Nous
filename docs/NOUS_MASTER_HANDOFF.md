@@ -460,3 +460,8 @@ Canonical research standard: [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARD
 - Both newer APKs still require physical-device acceptance and Dropbox archival.
 - Context7 is installed and user-enabled, but its documentation actions are not exposed to this chat session. Firecrawl and Scite are working; current Firecrawl balance is 1,027 credits vs 1,000 plan credits. The Firecrawl cancellation reminder is scheduled for December 9 at 9:00 a.m. Eastern.
 - Read the canonical research standard and December 4 report on main before further work. Build229 should add immutable host-owned intent and untrusted observation provenance.
+
+
+## Build229 continuation branch
+
+The next security feature now has its own branch, feature/build229-intent-observation-boundary, based on the CI-verified Build227 source. Target NOUS 1.10.183 / code 229. It is design-only at this stage; no runtime source changes or APK are claimed. Scope: host-owned immutable task intent, provenance for untrusted UI/app observations, exact action binding and a production no-shell guard. Design and test plan are in that branch.

@@ -78,3 +78,8 @@ Build226 is still blocked: run #628 rejected a gzip patch whose decoded size and
 Build227 / 1.10.181 passed full CI (run #613), APK SHA-256 b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb. Build228 / 1.10.182 passed full CI (run #623), APK SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Both await physical-device acceptance and Dropbox archival.
 
 Persistent research standard: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md. December 4 research report: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
+
+
+## Build229 continuation branch
+
+The next security feature now has its own branch, feature/build229-intent-observation-boundary, based on the CI-verified Build227 source. Target NOUS 1.10.183 / code 229. It is design-only at this stage; no runtime source changes or APK are claimed. Scope: host-owned immutable task intent, provenance for untrusted UI/app observations, exact action binding and a production no-shell guard. Design and test plan are in that branch.

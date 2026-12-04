@@ -130,3 +130,8 @@ Context7 currently reports not installed in the active plugin registry; Firecraw
 Read the current canonical research standard and new mobile-agent security report on main before each new chat: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
 
 Build226 remains blocked by run #628's gzip ISIZE mismatch; no patch was applied and no APK was produced. Regenerate the patch; never bypass integrity checks. Build227 and Build228 passed full CI (runs #613 and #623 respectively) but remain untested on physical hardware. Next independent feature: Build229 immutable task intent and untrusted observation provenance, based on verified Build227.
+
+
+## Build229 continuation branch
+
+The next security feature now has its own branch, feature/build229-intent-observation-boundary, based on the CI-verified Build227 source. Target NOUS 1.10.183 / code 229. It is design-only at this stage; no runtime source changes or APK are claimed. Scope: host-owned immutable task intent, provenance for untrusted UI/app observations, exact action binding and a production no-shell guard. Design and test plan are in that branch.
