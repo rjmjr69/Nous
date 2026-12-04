@@ -36,8 +36,8 @@ for marker in ("portablePackageRoundTripsAllWorkspaceRecordTypes",
 vault = files["vault"].read_text()
 for marker in ('"portableResearchWorkspace"',
                "ResearchWorkspaceStore.create(context).exportForBackup()",
-               "ResearchWorkspaceStore.create(context).restoreFromBackup(portableResearchWorkspace)",
-               'fileName == "nous_research_workspace" && portableResearchWorkspacePresent',
+               "ResearchWorkspaceStore.create(context).restoreFromBackup(portableResearchWorkspace, replaceExistingResearchWorkspace)",
+               'fileName == "nous_research_workspace" && (!restoreResearchWorkspace || portableResearchWorkspacePresent)',
                "research_workspace_portable"):
     if marker not in vault:
         raise SystemExit(f"Missing portable backup/restore integration: {marker}")
@@ -56,7 +56,7 @@ if "versionCode = 233" not in version or 'versionName = "1.10.187"' not in versi
 store = files["store"].read_text()
 for marker in (
     "fun exportForBackup()",
-    "fun restoreFromBackup(rawJson: String): Boolean",
+    "fun restoreFromBackup(rawJson: String, replaceExisting: Boolean = false): Boolean",
     "ResearchWorkspaceLoadStatus.MIGRATION_FAILED",
     "ResearchWorkspaceLoadStatus.CORRUPT_ENCRYPTED",
     "val verified = loadResult()",
@@ -70,10 +70,10 @@ if "ResearchWorkspaceLoadStatus.MIGRATION_FAILED)) {" not in store:
 vault = files["vault"].read_text()
 for marker in (
     'ResearchWorkspaceStore.create(context).exportForBackup()',
-    'ResearchWorkspaceStore.create(context).restoreFromBackup(portableResearchWorkspace)',
+    'ResearchWorkspaceStore.create(context).restoreFromBackup(portableResearchWorkspace, replaceExistingResearchWorkspace)',
     'portableResearchWorkspacePresent',
     "Research Workspace restore failed verification",
-    'fileName == "nous_research_workspace" && portableResearchWorkspacePresent',
+    'fileName == "nous_research_workspace" && (!restoreResearchWorkspace || portableResearchWorkspacePresent)',
 ):
     if marker not in vault:
         raise SystemExit(f"Missing guarded portable backup/restore integration: {marker}")
@@ -85,6 +85,7 @@ for marker in (
     "portableBackupRestoresAndReencryptsWithDestinationCipher",
     "exportFailsClosedWhenLocalEncryptedWorkspaceIsUnreadable",
     "restoreDoesNotOverwriteCorruptDestinationWorkspace",
+    "restoreRequiresExplicitReplacementForExistingWorkspaceRecords",
     "migrationFailureBlocksExportRestoreAndSaveWithoutDeletingLegacyData",
     "restoreReturnsFailureWhenDestinationEncryptionFails",
     "restoreRejectsMalformedAndOversizedPortableData",
@@ -98,8 +99,11 @@ if not activity.is_file():
 activity_text = activity.read_text()
 for marker in (
     'workspaceCheck.has("portableResearchWorkspace")',
-    "Research Workspace and safety settings",
-    "val researchWorkspaceCount = if (restoreAssistantDataSelected)",
+    "Research Workspace (projects, tasks and evidence)",
+    "Replace existing Research Workspace if it already contains records",
+    "restoreResearchWorkspace = restoreResearchWorkspaceSelected",
+    "replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed",
+    "val researchWorkspaceCount = if (restoreResearchWorkspaceSelected)",
     "Research Workspace records: $researchWorkspaceCount",
 ):
     if marker not in activity_text:
