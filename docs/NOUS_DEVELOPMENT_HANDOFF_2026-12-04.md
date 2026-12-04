@@ -166,3 +166,9 @@ Research references used in GUI spec:
 - **Build235 capability-aware planning:** run #711 / ID 47273738716 is the authoritative run after the final unknown-cost refinement. Build221–229 patch/validator chain and Build235 patcher/validator passed; CI environment checks are running before Android compile/tests. Null estimated cost defaults to UNKNOWN, built-in NOUS public research tools explicitly declare FREE, and both analyzer and registry tests require explicit authorization for unknown cost. Older run #686 predates these changes.
 - **Firecrawl balance:** 793 remaining credits out of 1,000 plan credits at last check. Current period 2026-12-04 to 2027-01-04.
 - Figma file remains four-screen editable study; no production UI source changed.
+
+
+## Build235 final authorization refinement
+The capability resolver now receives the current host-owned owner-session ID from `NousAgentToolRuntime`; it never receives a model-selected identity. The plan validator evaluates capability readiness for every tool step, including those with registered handlers, so an UNKNOWN/PAID cost cannot bypass resolution simply because a handler exists. The registry checks the owner-session ID with its host-owned `isPaidUseAuthorized` callback. Tests cover unknown-cost denial and explicitly host-authorized paid capability. Null estimated cost defaults UNKNOWN; built-in NOUS-owned public research tools explicitly declare FREE.
+
+Latest authoritative run: [#724](https://github.com/rjmjr69/Nous/actions/runs/47274183717) includes this refinement; it was pending at handoff refresh. Run #723 predates the final static validator update and should not be treated as authoritative.
