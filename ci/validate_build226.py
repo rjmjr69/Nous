@@ -2,6 +2,7 @@
 """Validate Build226's endpoint-aware OpenRouter Free Only boundary."""
 from pathlib import Path
 import sys
+import re
 
 root = Path(sys.argv[1]).resolve()
 paths = {
@@ -34,7 +35,7 @@ catalog = paths["catalog"].read_text()
 for marker in ("USER_CATALOG_URL", "output_modalities=all", "fun catalogUrlFor", "fun allModels"):
     if marker not in catalog:
         raise SystemExit(f"Missing authenticated model catalog behavior: {marker}")
-if catalog.count("fun allModels(") != 1:
+if len(re.findall(r"^\s*fun\s+allModels\s*\(", catalog, re.MULTILINE)) != 1:
     raise SystemExit("Expected exactly one allModels catalog method; duplicate overloads are forbidden.")
 
 provider = paths["provider"].read_text()
