@@ -187,3 +187,20 @@ Compare static baseline against adaptive actions. Require a meaningful improveme
 - How much layout change is comfortable: shortcuts only, sections reorderable, or full adaptive layouts?
 
 These are review questions, not blockers for unrelated engineering work.
+
+
+### Additional evidence on expression, anthropomorphism and owner control
+
+**How anthropomorphism affects trust in intelligent personal assistants** (2021), DOI [10.1108/IMDS-12-2020-0761](https://doi.org/10.1108/imds-12-2020-0761). Scite could provide only the abstract because of publisher access restrictions. The reported structural-equation study used 263 consumers and found that anthropomorphism did not directly induce trust; social and task attraction mediated the relationship. Do not claim a cute face directly makes NOUS more trustworthy.
+
+**When Digital Human Avatars Emote, Users Pull Back** (2025), DOI [10.1002/MAR.70088](https://doi.org/10.1002/mar.70088). Abstract-only access. The abstract reports three experiments in health and tourism contexts and says emotional expressiveness reduced app-use intention through reduced trust for some participants. It concerns digital human avatars, not small status icons, so it is a caution rather than a direct prediction for NOUS.
+
+**How Perceptions of Trust and Intrusiveness Affect the Adoption of Voice Activated Personal Assistants** (2022), DOI [10.1109/ACCESS.2022.3224236](https://doi.org/10.1109/access.2022.3224236). Scite full text was retrieved. It discusses user reluctance, interaction repair burden, black-box failures, privacy/security concerns and trust. This supports making NOUS status and failures legible, minimizing intrusive sensing and explaining what it is doing.
+
+A Scite claim check surfaced both supporting and contrasting statements around anthropomorphism and trust. The evidence does not support a simple rule that more human-like expression produces more trust. Accordingly, Build230 favors a small expressive brand mark with explicit state labels over an animated face that pretends to have feelings.
+
+### Reference verification and tool usage
+
+Scite verified all six cited research DOIs above: 6 verified, 0 unverified, 0 with editorial notices and 0 flagged as predatory in this verification response. Scite's citation/claim classifier is still a discovery aid and does not replace reading the original methods or limitations.
+
+At the time of this research session, Scite usage reported 97/250 calls used and 153 remaining, with reset at 2026-12-11 UTC; Firecrawl reported 1,025 credits remaining against 1,000 plan credits (25 additional/granted credits). These are point-in-time readings, not guaranteed future balances.
