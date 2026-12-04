@@ -1,4 +1,9 @@
 
+## Integration architecture note — Build231 / Build233 / Build235
+
+Build231 is Build229 + portable workspace v3; Build233 is Build228 + portable workspace v4; Build235 is Build227/229 + capability-aware planning. Their source trees differ. The next integration target is Build236: retain Build235's trusted-intent/provenance/capability planning and port Build233's authenticated v4 backup and portable codec without replacing newer security code. This must be an explicit three-way integration with tests, not a branch merge by version number.
+
+
 ## Parallel development refresh — December 4, 2026
 
 - **Build233 portable Research Workspace v4:** full CI passed run #747; 56 suites / 289 tests, zero failures/errors; CodeQL and Android Lint passed. APK size 46,094,322 bytes; SHA-256 2d638efa58576176f035be97eb5dd9fd7c4a5ab173b5d36f43acf5dceccf84e9. APK/source/diagnostics verified in Dropbox under /NOUS/Builds/. Debug only; device acceptance pending.
