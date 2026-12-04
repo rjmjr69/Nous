@@ -429,3 +429,13 @@ This section supersedes earlier historical checkpoints above. Preserve the older
 - Never claim a build, merge, Dropbox upload or device acceptance unless independently confirmed.
 - Workers may wake and update job state; they do not approve actions or act as owner.
 - Paid provider usage requires explicit owner authorization. Free Only must be enforced at provider-endpoint level, not only by model labels.
+
+
+## Build226 current checkpoint — OpenRouter endpoint-aware routing
+
+- Active branch: feature/build226-openrouter-endpoint-routing, target NOUS 1.10.180 / versionCode 226.
+- Test-first run #603 (ID 47259705408) is the expected red phase: the policy scaffold compiled, 272 tests ran and three policy tests failed against the intentionally incomplete stub.
+- The full endpoint-aware source patch is now prepared from the verified Build225 source. It has been dry-run and applied cleanly against a fresh Build225 archive with zero patch fuzz; patcher idempotency, static validator and isolated Kotlin policy checks passed locally.
+- Next CI run must confirm full Android compilation, all regression tests, CodeQL, Android Lint and APK artifacts before Build226 can be called verified.
+- Security invariant: OpenRouter endpoints are restricted whenever Free Only is on OR paid API authorization is off. Paid endpoint use requires the owner to explicitly authorize paid APIs and switch Free Only off.
+- See NOUS_BUILD226_OPENROUTER_DESIGN.md and NOUS_BUILD226_STATUS.md for the complete design and acceptance gates.

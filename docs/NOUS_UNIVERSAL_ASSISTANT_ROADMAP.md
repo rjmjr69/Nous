@@ -311,3 +311,10 @@ The separate research-workspace encryption and capability-aware task-intake work
 **Build226:** begin from the verified Build225 line. Scope: OpenRouter endpoint-aware model catalog, key-specific `/models/user` discovery, per-model endpoint pricing/capability metadata, strict provider-level Free Only allowlists, zero price ceilings and no paid fallback. Unknown or incomplete endpoint pricing must be ineligible. Preserve existing tool-loop coordination, usage ledger and actual-provider/model diagnostics.
 
 Keep research-workspace encryption and capability-aware task intake as independent workstreams; do not serialize all feature development behind the OpenRouter work.
+
+
+## 2026-12-04 — Build226 endpoint-aware OpenRouter routing active
+
+Build226 is active on feature/build226-openrouter-endpoint-routing, based on CI-verified Build225. The red test-first run #603 exposed the expected missing endpoint policy. The implementation now targets key-scoped /models/user metadata, per-model provider endpoint discovery, strict zero-price proof, separate tool-capable endpoint allowlists, router-level fail-closed behavior and request-level provider.only / allow_fallbacks=false / zero max_price enforcement. Paid authorization remains mandatory even when the Free Only preference is switched off. Full CI is pending; see NOUS_BUILD226_STATUS.md and NOUS_BUILD226_OPENROUTER_DESIGN.md.
+
+Keep Research Workspace encryption, capability-aware task intake, image-generation repair and Android-native integrations as independent workstreams.

@@ -19,7 +19,7 @@ This inventory is a coordination aid. It does not merge, close, rebase, delete o
 | Build223 Agent Task Center | `3aacac03e1a8d9355533424e367bbaeb2f124818` (docs); tested source `b1618fd375d8eb8cff8b4805959ac00f2bab827a` | Run #594 succeeded; 258 tests passed | Verified source snapshot; later status-doc commit only; artifacts archived in Dropbox. |
 | Build224 durable jobs | `36c308b0a5976e7a3e95152e333c933c5582b759` (branch head at Build225 fork); tested source `9d8fa21882b1c108d31f38c358adc556c46a6c14` | Run #597 succeeded; 268 tests passed; CodeQL and Android Lint completed; APK SHA recorded in status doc | CI-verified source snapshot; phone acceptance pending. |
 | Build225 job-store integrity | `2af1f9f393d1d52be3c74f43257466f8c444c250` (tested source/workflow head) | Run #601 SUCCESS; 268 tests; CodeQL and Android Lint completed; APK SHA in status doc; artifacts archived in Dropbox | CI-verified source snapshot; phone acceptance pending. |
-| Quality engineering | `fceaaef2ebbb9b1cf78a1fcfb4388b14d015bfda` | Documentation-only update | Release-only provenance/SBOM research recorded; implementation waits for signed release candidate. |
+| Build226 OpenRouter endpoint routing | df1f675a2e7f03a528512f0b39e1c0ba6aee28ea (test-first checkpoint) | Run #603 expected red phase: 272 tests, 3 policy-stub failures; full implementation patch prepared and locally validated, next CI pending | Active separate branch; do not merge before green CI and endpoint-level Free Only verification. |\n| Quality engineering | `fceaaef2ebbb9b1cf78a1fcfb4388b14d015bfda` | Documentation-only update | Release-only provenance/SBOM research recorded; implementation waits for signed release candidate. |
 
 ## Open pull requests
 
@@ -37,3 +37,6 @@ This inventory is a coordination aid. It does not merge, close, rebase, delete o
 6. Do not close PRs or delete branches without owner approval.
 7. Treat documentation-only commits after a tested source head as distinct from the code snapshot that produced an APK.
 8. Build226 is planned as a separate OpenRouter endpoint-aware routing branch after Build225 passes all CI gates.
+
+
+- Build226 is a separate feature branch. Its test-first red run is preserved as evidence; the next CI run must prove the endpoint-level paid-authorization invariant before any merge.
