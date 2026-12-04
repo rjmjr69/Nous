@@ -1,3 +1,11 @@
+## Build233 — Portable encrypted Research Workspace backup
+
+Branch `feature/build233-portable-research-workspace-backup` extends the Build228 encrypted workspace and Build212 portable backup work. Design/research only at this checkpoint. It must carry the workspace snapshot inside the owner-passphrase-encrypted backup, then encrypt it with the destination device's Keystore key. Do not export device-bound keys or copy local ciphertext between devices.
+
+See `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md` and `docs/NOUS_BUILD233_PORTABLE_BACKUP_RESEARCH.md`. Next step is inspect the exact Build228 store APIs and restore transaction before implementing.
+
+---
+
 # NOUS current project state — 2026-12-03
 
 **Latest verified APK:** NOUS 1.10.168 / Build214 (versionCode 214), GitHub Actions run #463 — 48 suites / 194 tests, zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Debug build; phone acceptance remains pending.
