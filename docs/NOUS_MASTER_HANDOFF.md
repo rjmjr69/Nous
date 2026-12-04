@@ -440,3 +440,10 @@ This section supersedes earlier historical checkpoints above. Preserve the older
 - Recovery caveat: the Android Keystore key is device-bound; Android Auto Backup is disabled. Portable encrypted export/import must be added to backup/restore before release. Do not silently overwrite unreadable ciphertext.
 - Next: pass full CI, archive artifacts, then integrate encrypted export/import and perform real-device migration/key-invalidation tests.
 - Mandatory persistent research protocol: docs/NOUS_RESEARCH_STANDARDS.md. Related report: docs/NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md.
+
+
+## December 4 CI and research update
+
+Build228 passed full GitHub Actions run #623 (ID 47265440759): compilation, complete unit-test task, CodeQL, Android Lint and APK generation. APK SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b; size 46,077,938 bytes. Device migration/key-invalidation tests and portable encrypted export/import remain outstanding. Dropbox archival remains pending.
+
+All future chats must load the canonical research standard and new device-agent report from main: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.

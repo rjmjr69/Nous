@@ -29,4 +29,4 @@
 
 ## Verification
 
-Patch SHA-256, zero-fuzz application, idempotency and static validator passed locally. Full Android CI and APK verification are pending.
+Patch SHA-256, zero-fuzz application, idempotency and static validator passed locally. Full Android CI passed in run #623 (ID 47265440759). APK SHA-256: d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b; size 46,077,938 bytes.

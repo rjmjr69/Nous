@@ -68,3 +68,10 @@ Build213 establishes owner-session-bound trusted runtime foundations and two rea
 - Patch SHA-256, zero-fuzz application, idempotency and static validator passed locally. Full Android CI remains pending.
 - See [Build228 status](docs/NOUS_BUILD228_STATUS.md), [design](docs/NOUS_BUILD228_ENCRYPTED_RESEARCH_WORKSPACE_DESIGN.md), [changelog](BUILD228_CHANGELOG.md) and [test report](BUILD228_TEST_REPORT.md).
 - Persistent research protocol: [NOUS_RESEARCH_STANDARDS.md](docs/NOUS_RESEARCH_STANDARDS.md).
+
+
+## Build228 CI verification update — December 4, 2026
+
+GitHub Actions run #623 (ID 47265440759) passed Kotlin/Android compilation, the complete unit-test task, CodeQL, Android Lint and APK generation. The APK is 46,077,938 bytes with SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Physical-device migration/key-invalidation testing and portable encrypted export/import remain pending. Dropbox archival remains pending.
+
+Canonical research instructions and new findings: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.

@@ -3,7 +3,7 @@
 **Build:** NOUS 1.10.182 / code 228  
 **Baseline:** Build225 / code 225  
 **Local result:** source patch integrity and static validation passed  
-**Full Gradle/JUnit and Android CI:** Pending
+**Full Gradle/JUnit and Android CI:** Passed — GitHub Actions run #623
 
 ## Added/updated regression cases
 

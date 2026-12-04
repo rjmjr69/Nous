@@ -321,3 +321,8 @@ Build228 encrypts Research Workspace data at rest using the existing Android Key
 Local patch integrity, SHA-256 pinning, zero-fuzz apply, idempotency and static validation passed. Full Android CI is pending. The encryption key is device-bound; Android Auto Backup is disabled, so encrypted portable export/import must be integrated into the existing backup/restore workstream before release. See docs/NOUS_BUILD228_ENCRYPTED_RESEARCH_WORKSPACE_DESIGN.md.
 
 All branches and chats must follow docs/NOUS_RESEARCH_STANDARDS.md and seek contradictory evidence, primary papers, code, standards and community field reports.
+
+
+## December 4 research-driven priority update
+
+Build228 is CI-verified (run #623). APK SHA-256 d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Next priorities from new mobile-agent security research: Build229 immutable host-owned task intent and untrusted observation provenance; Build230 permission necessity broker; Build231 trajectory verifier/outcome taxonomy; Build232 multi-turn/screen-perception red-team suite; Build233 portable encrypted workspace export/import; Build234 production no-shell policy guard. See the canonical report and standard on main.

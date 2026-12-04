@@ -122,3 +122,10 @@ Build228 is active on feature/build228-encrypted-research-workspace, targeting N
 - Test report: BUILD228_TEST_REPORT.md
 
 Local patch SHA-256, zero-fuzz application, idempotency and static validator passed. Full Android CI is pending. Device-bound encryption is not portable; encrypted export/import must be added to the backup/restore workstream before release. Read docs/NOUS_RESEARCH_STANDARDS.md before every research or code task.
+
+
+## Research standard and current verification
+
+Read the canonical project-wide research standard and December 4 device-agent security report on main before every new chat: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
+
+Build228 is CI-verified in run #623 (ID 47265440759). APK SHA-256: d837f77e652f09815be980cbe911d790346e0f0545531dfed69b7752b751933b. Physical-device migration and portable export/import remain pending; Dropbox archival remains pending.
