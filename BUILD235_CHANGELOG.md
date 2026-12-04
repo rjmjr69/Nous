@@ -8,3 +8,9 @@
 - Paid-use resolution consults the host-owned authorization callback; default deny.
 - Preserves Build229 trusted intent and observation provenance.
 - No production Capability Explorer UI, permission grant or module activation.
+
+
+## Additional security refinement
+- Unpriced capabilities now default to UNKNOWN rather than FREE.
+- Built-in NOUS-owned research tools declare FREE explicitly.
+- Added a regression proving UNKNOWN-cost capability requires explicit owner authorization.
