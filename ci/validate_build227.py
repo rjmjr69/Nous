@@ -59,11 +59,11 @@ tests = {
                        "unknownProvenanceToExternalDestinationIsApprovalGated",
                        "paidFinancialActionFailsClosedWithoutExplicitAuthorization",
                        "provenanceIsRecordedOnlyForVerifiedTaskOutputsAndClearedAtTaskEnd"),
-    "manager_tests": ("grantExpiresAndCannotBeReplayed", "grantIsBoundToExactTaskStepToolAndArguments",
+    "manager_tests": ("grantExpiresAndCannotBeReplayed", "grantIsBoundToOwnerSessionAndExactRiskAndTool",
                       "cannotIssueForReadOnlyOrInactiveOwner"),
     "registry_tests": ("consequentialActionRequiresExactSingleUseOwnerGrant",
                        "changedArgumentsOrTaskCannotReuseGrant", "ownerSessionMustRemainActiveAtDispatch"),
-    "executor_tests": ("approvalIsBoundToTaskStepAndArguments", "deniedApprovalBlocksBeforeExternalHandler"),
+    "executor_tests": ("exactApprovalGrantIsRequestedAndConsumedForExternalAction", "deniedApprovalBlocksBeforeExternalHandler"),
 }
 for label, markers in tests.items():
     content = paths[label].read_text()
