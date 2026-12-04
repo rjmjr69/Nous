@@ -473,3 +473,7 @@ Security architecture references on the canonical main branch: docs/NOUS_ADDON_S
 
 ### Firecrawl research usage
 Current balance checked: 796 credits remaining of 1,000 plan credits for the current period (Dec 4, 2026–Jan 4, 2027). Historical daily endpoint totals show 250 scrape credits and 79 search credits used so far today. One real partial search-quality feedback was submitted because official Android Keystore documentation was missing from the results. The aggregate usage endpoint cannot attribute a specific refund to that feedback, so no individual refund claim is made.
+
+
+### Build226 test-fixture diagnosis from run #666
+The two failing `RouterAndExportTest` cases both use an OpenRouter route without `openRouterAllowedProviders`. Build226's new `filterEligibleRoutes` correctly rejects OpenRouter in Free Only unless a verified endpoint allowlist is supplied. The tests therefore leave Gemini as the only eligible route; its intentional fake 429 is then thrown. The fixture should supply a synthetic verified allowlist (e.g. `openRouterAllowedProviders = listOf("verified-free")`) to test failover, while the separate `QuotaAwareRouterOpenRouterPolicyTest` continues proving an empty allowlist is rejected. This is a test fixture correction, not a reason to weaken endpoint-level Free Only enforcement. Verified against the run #666 patched source and JUnit XML.
