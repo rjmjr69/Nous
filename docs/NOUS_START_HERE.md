@@ -171,3 +171,25 @@ Read `docs/NOUS_RESEARCH_STANDARDS.md` before any research or code. Use Scite an
 The editable Figma study now contains five screens: Chat Home, Task Center, Research Workspace, Adaptive Chat with contextual shortcut emergence, and Presence & Appearance with owner-selected themes and NOUS activity-state indicator. Research report: [Adaptive GUI research](docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md). Design-only branch: `feature/build230-adaptive-expressive-interface-design`; no production GUI code is included.
 
 Several isolated Build230 branches exist for different baselines and purposes (permission necessity, encrypted workspace portability and GUI design). They are separate forks, not one release candidate. See [Master Handoff](docs/NOUS_MASTER_HANDOFF.md) before working across them.
+
+
+## Interactive MagicPath prototype — December 4, 2026
+
+An interactive, non-production prototype was built in the existing MagicPath project **NOUS Adaptive Interface — Concept Lab**:
+- Project: https://www.magicpath.ai/files/479465882926596096
+- Preview: https://designs.magicpath.ai/v1/keen-house-4786
+- Component ID: `479468880574693376`
+- Revision ID: `479468880574693377`
+- Build status: completed successfully.
+
+Prototype interactions:
+- Owner-selectable Calm, Focused and Warm visual palettes.
+- Toggle for local habit-based shortcut suggestions.
+- Contextual shortcut card with “why this appeared”, Pin and Dismiss.
+- NOUS state indicator with Ready, Working, Needs clarity, Waiting for you and Complete states.
+- Subtle pulse only when NOUS is in Working state.
+- Composer demonstration, reset control and responsive side control panel.
+- Explicit privacy copy: no sensors, no account data, no inferred owner mood; the pulse represents NOUS activity, not heart rate.
+- Protected permissions and action approvals are not changed by layout suggestions.
+
+The component is an interactive web design prototype only. It is not Android app source, is not connected to NOUS runtime data and does not change the APK. Keep it as a visual option for owner review. MagicPath's weekly tool-call quota is limited, so reserve further calls for useful revisions and build verification.
