@@ -453,3 +453,14 @@ Branch feature/build229-intent-observation-boundary was created from the CI-veri
 
 
 Security architecture references on the canonical main branch: docs/NOUS_ADDON_SECURITY_MODEL.md, docs/NOUS_AGENT_EXECUTION_DESIGN.md and docs/NOUS_SECURITY_REVIEW_CHECKLIST.md. These include the December 4 requirements for untrusted observations, immutable task intent, permission necessity, no model-facing shell and trajectory verification.
+
+## Build229 trusted intent continuation — December 4, 2026
+
+- Branch: feature/build229-intent-observation-boundary.
+- Target: NOUS 1.10.183 / versionCode 229; baseline verified Build227.
+- Host-created intent lock binds original user request, host task ID and owner session. Goal drift is blocked before tool execution.
+- Latest user turn is carried through the OpenRouter chat tool loop into the trusted runtime.
+- Observation ledger stores source metadata, hashes and parent lineage only; external sources default to untrusted; model summaries cannot upgrade trust.
+- Run #639 failed compile due missing observation ledger property and escaped newline. Patcher corrected at 4be88ec80b7252f6d22fdc74451a468852c90ae3. Run #653 pending.
+- No CI/device verification claim until all gates pass.
+- Mandatory research protocol: docs/NOUS_RESEARCH_STANDARDS.md.
