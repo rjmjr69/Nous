@@ -453,3 +453,12 @@ Branch feature/build229-intent-observation-boundary was created from the CI-veri
 
 
 Security architecture references on the canonical main branch: docs/NOUS_ADDON_SECURITY_MODEL.md, docs/NOUS_AGENT_EXECUTION_DESIGN.md and docs/NOUS_SECURITY_REVIEW_CHECKLIST.md. These include the December 4 requirements for untrusted observations, immutable task intent, permission necessity, no model-facing shell and trajectory verification.
+
+
+## 2026-12-04 — Build235 active capability-aware task planning
+
+- Branch `feature/build235-capability-aware-task-intake`; target NOUS 1.10.189 / code235; baseline verified Build229 commit `4be88ec80b7252f6d22fdc74451a468852c90ae3`.
+- [Run #672](https://github.com/rjmjr69/Nous/actions/runs/47272714550) was in progress at the last check.
+- Build206 deterministic capability model is being integrated into Build229 trusted task planning. The registry derives capability state from actual availability/handler registration; unavailable plans get specific gap explanations. Paid-use callback is host-owned/default-deny.
+- Design/status: [Build235 design](NOUS_BUILD235_CAPABILITY_AWARE_TASK_PLANNING_DESIGN.md), [status](NOUS_BUILD235_STATUS.md).
+- Separate Build234 Capability Explorer branch is owned by another workstream; Build235 is the task-planning logic. Keep the unique version codes and do not merge until both pass.
