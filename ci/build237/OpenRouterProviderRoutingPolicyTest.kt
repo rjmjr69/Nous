@@ -10,6 +10,9 @@ import org.junit.Test
 class OpenRouterProviderRoutingPolicyTest {
     @Test fun requestPinsOnlyVerifiedProvidersAndDisablesFallbacks() {
         val config = OpenRouterProviderRoutingPolicy.buildProviderConfig(listOf("free-a", "free-b"), requireParameters = false)!!
+        assertEquals(2, config.getJSONArray("order").length())
+        assertEquals("free-a", config.getJSONArray("order").getString(0))
+        assertEquals("free-b", config.getJSONArray("order").getString(1))
         assertEquals(2, config.getJSONArray("only").length())
         assertFalse(config.getBoolean("allow_fallbacks"))
         assertEquals(0.0, config.getJSONObject("max_price").getDouble("prompt"), 0.0)
