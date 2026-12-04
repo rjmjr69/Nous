@@ -50,3 +50,7 @@ The corrected patcher and validator passed. Android build/unit tests are running
 
 ## Run #739 — Android build and tests passed
 Kotlin/Android compilation and unit tests passed. CodeQL and Android Lint remain pending, as do final APK/source artifact verification and workflow completion. No full CI pass is claimed yet.
+
+
+## Run #739 security milestone
+Android build/unit tests passed; CodeQL completed successfully. Android Lint and artifact verification remain pending. Not yet a full CI pass.
