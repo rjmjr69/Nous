@@ -18,7 +18,7 @@ if "versionCode = 238" not in gradle or 'versionName = "1.10.192"' not in gradle
     raise SystemExit("Build238 version mismatch.")
 for marker in ('flavorDimensions += "localRuntime"', 'create("full")', 'create("lite")',
                'applicationIdSuffix = ".lite"', 'versionNameSuffix = "-lite"',
-               'fullImplementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")'):
+               'add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.19.1")'):
     if marker not in gradle:
         raise SystemExit(f"Missing Build238 Gradle flavor invariant: {marker}")
 if 'implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")' in gradle:
