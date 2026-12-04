@@ -46,7 +46,7 @@ version = version.replace(
     'add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.19.1")',
     1
 )
-if 'fullImplementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")' not in version:
+if 'add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.19.1")' not in version:
     raise SystemExit("Build238 could not scope LiteRT-LM to the full flavor.")
 gradle.write_text(version)
 
