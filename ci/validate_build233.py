@@ -60,6 +60,7 @@ for marker in (
     "ResearchWorkspaceLoadStatus.MIGRATION_FAILED",
     "ResearchWorkspaceLoadStatus.CORRUPT_ENCRYPTED",
     "val verified = loadResult()",
+    "ResearchWorkspacePolicy.normalize(verified.snapshot) == normalized",
     "ResearchWorkspacePortableBackup.encode",
 ):
     if marker not in store:
