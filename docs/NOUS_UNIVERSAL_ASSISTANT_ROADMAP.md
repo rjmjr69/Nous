@@ -1,12 +1,8 @@
 ## 2026-12-04 — Build233 portable encrypted Research Workspace backup
 
-Branch `feature/build233-portable-research-workspace-backup` is based on Build228 and targets 1.10.187 / versionCode 233. It addresses the documented Build228 recovery gap: the dedicated Research Workspace is encrypted with a device-bound Android Keystore key and is not yet included in portable System Backup.
+Branch `feature/build233-portable-research-workspace-backup`, target 1.10.187 / code 233, based on Build228. The patcher/validator and tests are now staged. Portable workspace data is included inside the existing encrypted backup payload and re-encrypted with the destination device's Keystore key. New exports use authenticated System Backup v4 (GCM AAD, bounded PBKDF2 310,000–600,000, 20-character passphrase); legacy v2/v3 import remains.
 
-Research/design docs: `docs/NOUS_BUILD233_PORTABLE_BACKUP_DESIGN.md` and `docs/NOUS_BUILD233_PORTABLE_BACKUP_RESEARCH.md`. The design reuses Build212's existing passphrase-encrypted backup envelope, exports the valid workspace snapshot in memory, and re-encrypts it under the destination device's Keystore key after full authenticated validation. It preserves legacy v2 restore and proposes a versioned v3 envelope with AAD-bound metadata and bounded KDF parameters.
-
-Research: NIST SP 800-132 full text, SafetyPin full text, official Android Keystore/AOSP docs, Google Tink AndroidKeysetManager source, AndroidX DataStore Tink API and Firebase backup/keyset failure report. No new cryptographic library is proposed at this stage.
-
-Status: research/design only; no production code or APK. Next: inspect exact ResearchWorkspaceStore APIs and restore transaction, then implement snapshot export/import, tests and CI.
+Restore has a separate Research Workspace checkbox and explicit replacement confirmation for non-empty destinations. Corrupt local workspace state is preserved. CI run #718 was cancelled during rapid branch updates; no successful CI or APK is claimed. Next: fresh CI, then real-device cross-device and replacement tests.
 
 ---
 
