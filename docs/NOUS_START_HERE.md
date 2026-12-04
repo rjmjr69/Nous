@@ -1,3 +1,28 @@
+# NOUS current project state — 2026-12-04
+
+**Latest CI-verified feature build:** Build229 / NOUS 1.10.183 / versionCode 229, run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) passed source validation, Kotlin/Android build, unit tests, CodeQL, Android Lint and artifact uploads. APK is a debug build (46,110,710 bytes); device acceptance pending.
+
+## Active parallel workstreams
+
+- **Build226 — OpenRouter endpoint routing:** branch `feature/build226-openrouter-endpoint-routing`, run #659 active after patcher fix to avoid duplicate `allModels` overloads. Verify compile, tests and actual endpoint allowlist behavior before calling it complete.
+- **Build230 — least-privilege capability necessity:** branch `feature/build230-permission-necessity`, run #660 active after correcting the test output directory variable.
+- **Build230 GUI design:** branch `feature/build230-adaptive-expressive-interface-design`, design-only. Figma mockups: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies. No production UI changes.
+- **Build231 — portable encrypted Research Workspace backup:** branch `feature/build231-encrypted-workspace-backup-portability`, CI pending. Integrates Build228 encryption into the Build229 line and re-encrypts the workspace with the destination device's Keystore key during restore.
+- **Build206 capability manager:** run #643 passed; capability gap analysis still needs safe task-intake integration.
+- **Build227 provenance:** run #613 passed.
+- **Build228 encrypted workspace:** run #623 passed on its own branch; portable export/import and physical-device Keystore tests were outstanding and are addressed by Build231 source work.
+
+## Owner priorities / invariants
+
+- Free-first and local-first; paid API use requires explicit owner authorization.
+- Adaptive shortcuts and layout may learn stable habits but never create action permission or owner approval.
+- AI add-ons cannot approve themselves, access owner credentials or modify the host authorization reference monitor.
+- Keep Android app lightweight. Preserve familiar ChatGPT-like chat, response-only pinch zoom, disappearing empty-state greeting and readable persistent tips.
+- No mood inference from face, voice, biometrics or message sentiment. Expressive icon/pulse states are optional metaphors for NOUS app activity, not human feelings or a physiological heartbeat.
+
+Read `docs/NOUS_RESEARCH_STANDARDS.md` before research and `docs/NOUS_MASTER_HANDOFF.md` before making changes. Never assume parallel feature branches are integrated.
+
+
 # NOUS current project state — 2026-12-03
 
 **Latest verified APK:** NOUS 1.10.168 / Build214 (versionCode 214), GitHub Actions run #463 — 48 suites / 194 tests, zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Debug build; phone acceptance remains pending.
