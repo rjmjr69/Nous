@@ -1,3 +1,38 @@
+## Continuation update — December 4, 2026 (latest verified checkpoint)
+
+### Build status corrections
+- **Build229 — CI PASS:** run #653 (`47269269886`), commit `4be88ec80b7252f6d22fdc74451a468852c90ae3`. Task-intent lock, host-generated task identity and untrusted observation provenance passed source validation, Kotlin/Android compilation, unit tests, CodeQL, Android Lint and artifact upload. Device acceptance remains pending.
+- **Build226 — repair stage passes, Kotlin compile failed:** run #656 (`47270541970`) passed gzip integrity, patch application and endpoint policy validation. Android compile failed because generated `OpenRouterModelCatalog.kt` contained two identical `allModels()` declarations; downstream MainActivity errors were consequences of overload ambiguity. Patch-pipeline duplicate normalization committed as `06a01623686d5faf4fd761b366ae51443bf6f1d2`; run #661 (`47271296316`) is now in progress. Do not call Build226 verified until full CI passes.
+- **Build228 — CI PASS and Dropbox archived:** run #623; APK artifact 15809560479, diagnostics 15809505749, source archive 15809360137. All three ZIP archives were verified in Dropbox under `/NOUS/Builds/`. Physical-device migration, process-restart and Keystore invalidation tests plus portable encrypted workspace export/import remain open.
+- **Build227 — CI PASS:** run #613; device acceptance remains pending.
+
+### Build230 — GUI research and concept work
+- Branch: `feature/build230-adaptive-expressive-interface-design`; documentation and mockups only, no production Kotlin/Compose or APK.
+- Design: `docs/NOUS_ADAPTIVE_EXPRESSIVE_INTERFACE_DESIGN.md`.
+- Research report: `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md`.
+- Status/changelog/review: `docs/NOUS_BUILD230_STATUS.md`, `BUILD230_CHANGELOG.md`, `BUILD230_TEST_REPORT.md`.
+- Existing Figma study: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies-Non-Production.
+- New private MagicPath concept lab: https://www.magicpath.ai/files/479465882926596096. Three first-pass directions: Quiet Core, Context Appears and Quiet Signal.
+- Existing Figma study and new MagicPath board are separate artifacts; no production UI change is committed.
+
+### Research plugin usage and evidence
+- Scite was used for literature discovery, full-text reading where licensed, citation metadata and source/limitation checks. Current point-in-time plan reading: 115/250 used, 135 remaining, pay-as-you-go 0.
+- Firecrawl was used for targeted paper, source-code and official Android documentation searches. Two search jobs received honest positive quality feedback; each refunded one usage credit. Current point-in-time balance: 1,023 credits; team refund counter 4 today; daily cap 100.
+- MagicPath concept lab quota at last check: 16/50 calls used, 34 remaining.
+- Balances are snapshots; recheck before intensive work. Do not mark irrelevant results bad to obtain credits. Research details and evidence limits are in the Build230 report.
+
+### Design decisions supported by research
+- Preserve stable navigation and composer anchors; naive frequency-based menu rearrangement can create surprise and relearning costs (Todi et al., CHI 2021, DOI 10.1145/3411764.3445497).
+- Prefer a local deterministic suggestion ranker and occasional explicit owner preference comparisons over early reinforcement learning or a cloud profile.
+- Show at most two contextual suggestions with “Why this?”, pin/hide/snooze/undo/freeze/reset controls.
+- Use Android Compose adaptive layout, window size classes, semantics and Material 3 dynamic color instead of recreating platform primitives.
+- No mood inference from camera, microphone, typing, location or biometrics. Owner-selected mood/intent palette only. A NOUS mark may express explicit runtime states (thinking, working, waiting, ready, error, uncertain); never imply that NOUS has human feelings or measure a heartbeat.
+- A shortcut appearing never grants authorization; protected actions still require the host authorization reference monitor and exact owner approval.
+
+### Parallel engineering rule
+Keep all existing workstreams moving independently: capability manager; research/source intelligence; OpenRouter protocol, tool loop, routing and diagnostics; backup/restore; trusted runtime; durable jobs; free-only and owner-session controls; action provenance; encrypted research workspace; GUI exploration. Do not merge or overwrite branches without source/base comparison and integration CI. Update each affected branch's status, changelog, test report, README, Start Here, roadmap and master handoff. Read `docs/NOUS_RESEARCH_STANDARDS.md` before new research or code changes.
+
+---
 # NOUS current engineering handoff — 2026-12-04
 
 ## Active handoff summary — keep parallel work moving
