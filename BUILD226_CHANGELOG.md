@@ -18,3 +18,10 @@
 - Added safe normalization: remove only identical duplicate declarations; fail closed if declarations differ; preserve normal newline separators.
 - Run #661 exposed an over-escaped regex in the first normalizer attempt. Replaced it with literal prefix matching in commit `413867d9ed618d290f8d7df2ad3e5ae8cc7f483e`.
 - Run #666 is pending. No APK or full CI success is claimed.
+
+
+## December 4 follow-up
+- Run #666 confirms Kotlin compilation and APK packaging now pass after duplicate `allModels()` normalization.
+- Two fallback tests failed because their fake OpenRouter routes lacked the provider allowlist required by Free Only policy.
+- Updated test fixtures and validator to provide an explicit free-provider allowlist; production routing remains fail-closed.
+- Await a fresh full CI run.
