@@ -37,3 +37,6 @@ Build229 is planned from the verified Build227 baseline: host-owned task-intent 
 
 
 Build229 design branch is now open: https://github.com/rjmjr69/Nous/tree/feature/build229-intent-observation-boundary. It is based on verified Build227 and is currently design-only; no runtime source changes or APK are claimed. The focus is immutable host-owned task intent, untrusted observation provenance and a production no-shell guard.
+
+
+Security architecture references: [Add-on Security Model](docs/NOUS_ADDON_SECURITY_MODEL.md), [Agent Execution Design](docs/NOUS_AGENT_EXECUTION_DESIGN.md), and [Security Review Checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md). These now include the December 4 mobile-agent observation, permission and no-shell requirements.
