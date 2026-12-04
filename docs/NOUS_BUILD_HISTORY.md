@@ -1,252 +1,76 @@
-# Current status — 2026-12-03
+# NOUS Build History and Parallel Branch Matrix
 
-### Build214 — verified CI/APK baseline
-- **Version:** NOUS 1.10.168 / versionCode 214.
-- **Branch:** `feature/build214-openrouter-chat-tool-loop`; built commit `34b4a467557d01cfbbf7899687f0d537fc0ab2a6`.
-- **Workflow:** [Run #463](https://github.com/rjmjr69/Nous/actions/runs/47036046238) — SUCCESS.
-- **Tests:** 48 suites / 194 tests; 0 failures, 0 errors, 0 skipped.
-- **APK:** 44 MB debug APK; SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
-- **Artifacts:** [APK](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685443730) · [diagnostics/test reports](https://github.com/rjmjr69/Nous/actions/runs/47036046238/artifacts/15685289122).
-- **Acceptance:** CI verified; owner phone install and functional acceptance pending.
+**Last verified:** December 4, 2026  
+**Repository:** https://github.com/rjmjr69/Nous
 
-### Build215 — verified tool-loop coordinator
-- **Target:** NOUS 1.10.169 / versionCode 215.
-- **Branch:** `feature/build215-tool-loop-coordinator`.
-- **Latest workflow:** [Run #568](https://github.com/rjmjr69/Nous/actions/runs/47090790226) completed successfully: APK compilation, 213 unit tests, CodeQL, advisory Android Lint and artifact uploads passed. Debug APK SHA-256 `ac4db328ca821328aac6f0b59acfb758d8d0c36e9884beef9543c430991dcd19`.
-- **Scope:** OpenRouter read-only tool-loop coordinator; executable/advertised tool allowlist; owner/guest/session rechecks; untrusted source-content labeling; reasoning and encrypted reasoning-details preservation; exact model pinning; retained tool definitions with `tool_choice=none` for final synthesis; bounded aggregate result payloads; cancellation; Canvas/social WebView hardening; Android backup-rule cleanup.
-- **Acceptance:** do not install failed-run artifacts or call Build215 complete until a successful CI run and exact APK artifact are verified.
+This file records CI evidence and branch isolation. A green CI run means the source patch, Android build/tests, CodeQL, Lint and artifacts passed as stated; it does not prove real-device behavior, release signing or branch integration.
 
-### Build216 — Free Only and IPv6/DNS hardening
-- **Target:** NOUS 1.10.170 / versionCode 216.
-- **Branch:** `feature/build216-free-only-security-hardening`.
-- **Latest workflow:** [Run #569](https://github.com/rjmjr69/Nous/actions/runs/47090811002) completed successfully: source validation, APK compilation, all 213 unit tests, CodeQL and advisory Android Lint passed. Debug APK 46,028,786 bytes (43.90 MiB); SHA-256 `0db1f0ce82823ebf143327bde2065ab3efa1e8c4fbd1a2199ddc79ead5dd21df`. Run #535 had two compile defects (the older Canvas patcher and OkHttp Dns SAM assumption); both are corrected in the current branch.
-- **Scope:** fail-closed account-billing classification for Gemini, Mistral, Groq, Cerebras and Pollinations; secondary Gemini fallback no longer bypasses Free Only; research-preview DNS answers are pinned to the actual connection and each redirect is revalidated.
-- **Behavioral note:** those API providers remain UNKNOWN and are blocked by Free Only until account-level free-tier verification exists. Local models and fresh zero-priced OpenRouter models remain eligible.
-- **Acceptance:** Run #578 is verified by source archive inspection, 216 passing tests, CodeQL, Android Lint, uploaded artifacts and SHA-256 verification. Device acceptance remains separate.
+## Recent authoritative candidates
 
-### Review coverage and permissions
-- CodeRabbit's completed PR #5 review covered 11 changed workflow, patcher and documentation files—not the Kotlin application source extracted from the ZIP. PR #4's full-review attempt failed after the documentation-only PR was closed.
-- CodeRabbit's GitHub App permissions have not been verified as read-only. Do not enable Autofix or grant Contents: Read & write; pause further CodeRabbit reviews until the owner confirms the permission screen. Independent source review and CI scans continue.
-- The independent review is a targeted first-pass audit, not a line-by-line certification of every source file. Findings and authoritative references are documented in [Build216 security hardening](NOUS_BUILD216_FREE_ONLY_DNS_HARDENING.md).
+| Build | Branch | CI run | Result | Scope / note |
+|---|---|---:|---|---|
+| 226 | feature/build226-openrouter-endpoint-routing | #739 | Full CI pass | OpenRouter endpoint routing; Dropbox APK/source/diagnostics verified |
+| 227 | feature/build227-action-provenance-envelope | #613 | Full CI pass | Action provenance envelope |
+| 228 | feature/build228-encrypted-research-workspace | #623 | Full CI pass | Keystore-encrypted Research Workspace; device migration/Keystore invalidation pending |
+| 230 | feature/build230-permission-necessity | #660 | Full CI pass | Exact-scope capability requirements, host grant callback default-deny; no grant UI/durable grant manager yet |
+| 231 | feature/build231-encrypted-workspace-backup-portability | #716 | Full CI pass | Build229 + Build228 baseline, portable workspace v3; 58 suites / 290 tests |
+| 233 | feature/build233-portable-research-workspace-backup | #747 | Full CI pass | Build228 baseline, authenticated System Backup v4 and portable workspace codec; 56 suites / 289 tests |
+| 234 | feature/build234-capability-explorer | #741 | Full CI pass | Build206 catalog integration and owner-only Capability Explorer UI |
+| 235 | feature/build235-capability-aware-task-intake | #753 | Full CI pass | Build227 provenance + Build229 trusted intent + capability planning; 59 suites / 288 tests |
 
+## Earlier verified core branches
 
----
+| Build | Branch | Latest verified CI | Result |
+|---|---|---:|---|
+| 209 | feature/build209-openrouter-tool-calling | #429 | Success |
+| 210 | feature/build210-backup-restore-reliability | #442 | Success; owner phone test found credential restore defect |
+| 211 | feature/build211-restore-keys-pin-autounlock | #448 | Success; owner phone acceptance remains partial |
+| 212 | feature/build212-credential-restore-roundtrip | #451 | Success; phone restore acceptance pending |
+| 213 | feature/build213-trusted-tool-runtime | #457 | Success |
+| 214 | feature/build214-openrouter-chat-tool-loop | #467 | Success |
+| 215 | feature/build215-tool-loop-coordinator | #568 | Success |
+| 216 | feature/build216-free-only-security-hardening | #578 | Success |
+| 217 | feature/build217-notification-owner-session-hardening | #575 | Success; original fork |
+| 217 integrated | feature/build217-integrated-from-build216 | #579 | Success; retains Build216 IPv6/Free Only hardening |
+| 218 | feature/build218-strict-openrouter-tool-batches | #581 | Success |
+| 219 | feature/build219-combined-openrouter-notification-hardening | #584 | Success |
+| 220 | feature/build220-restore-navigation-ux | #585 | Success |
+| 221 | feature/build221-durable-task-checkpoints | #586 | Success |
+| 222 | feature/build222-agent-task-runtime-recovery | #591 | Success |
+| 223 | feature/build223-agent-task-orchestration | #594 | Success |
+| 224 | feature/build224-durable-agent-jobs | #597 | Success |
+| 225 | feature/build225-agent-job-store-integrity | #601 | Success |
 
+## Retained parallel experiments / supersession
 
+- Build230 workspace export/import (run #664) passed CI, but the codec is superseded by Build231/Build233. Retain for history; do not merge.
+- Build234 capability-aware task intake (run #671) passed CI, but Build235 is the newer candidate: it includes provenance/intent and defaults unpriced tools to UNKNOWN. Do not merge both.
+- Build231 capability-aware task intake has no recorded CI run; superseded by Build234/Build235.
+- Build230 encrypted workspace export/import has no recorded CI run or verified artifact; experimental only.
+- Build230 adaptive expressive GUI is a design/mockup branch, not production code.
+- feature/quality-engineering-roadmap has no recorded CI run; documentation track.
+- feature/guest-agent-foundation run #422 passed; historical foundation, later task-runtime work supersedes parts of it.
 
-## 2026-12-02 — Live verification and Build207 research workspace implementation
+## Artifact archive
 
-### Build205 — verified CI/APK result
-- **Version:** NOUS 1.10.159 / versionCode 205.
-- **Branch:** `feature/guest-agent-foundation`; commit built: `3dd77f74dd4a9c61a2d18eb1ff7dc8feab1c348c`.
-- **Workflow:** [Run #422](https://github.com/rjmjr69/Nous/actions/runs/46962357840) — SUCCESS.
-- **Tests:** 38 suites; 158 tests; 0 failures; 0 errors; 0 skipped.
-- **APK:** 45,881,418 bytes (43.76 MiB); SHA-256 `8bc54cfd94a964d7f9d530dbb3db7c2aa0568dc2cc6b585b88ad79f8e95b5ac9`.
-- **Artifacts:** debug APK ID `15648887369`; patched source ID `15649811417`; diagnostics ID `15648557719`.
-- **Signing:** APK v2 certificate fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`.
-- **Scope:** optional screen-lock-only App Lock and keyguard-gated screen-off behavior. The CI patch includes App Lock preference and regression tests.
-- **Remaining acceptance:** phone-side restore through Android's document picker, phone lock/unlock with the setting enabled/disabled, app switching and guest expiry.
+All paths below were verified in Dropbox. These are ZIPs of CI artifacts; each contains a debug APK, source archive or diagnostics as named.
 
-### Build206 — verified CI/APK result
-- **Version:** NOUS 1.10.160 / versionCode 206.
-- **Branch:** `feature/build206-capability-manager`; commit built: `6c5e91e13c1b8842f2fd10eac66eda17296368bb`.
-- **Workflow:** [Run #423](https://github.com/rjmjr69/Nous/actions/runs/46962457381) — SUCCESS.
-- **Tests:** 39 suites; 163 tests; 0 failures; 0 errors; 0 skipped.
-- **APK:** 45,897,802 bytes (43.77 MiB); SHA-256 `57ec8499253a7f0237f490cef7d8c9057477e78bf47d5619687fdf6d1a81bee5`.
-- **Artifacts:** debug APK ID `15647994438`; patched source ID `15649499035`; diagnostics ID `15650310165`.
-- **Signing:** APK v2 certificate fingerprint `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33`, identical to Build205. This confirms development-signature continuity between those two APKs.
-- **Scope limitation:** CapabilityManager is a typed catalog, deterministic gap analyzer and proposal model. It does not install modules, grant permissions, or execute arbitrary tools.
-- **Remaining acceptance:** owner/device review of the new capability model and the Build205 App Lock behavior.
+- Build226: /NOUS/Builds/APK/Build226-debug-APK-run739.zip; /NOUS/Builds/Source/Build226-patched-source-run739.zip; /NOUS/Builds/Diagnostics/Build226-diagnostics-run739.zip
+- Build230 permission: /NOUS/Builds/APK/Build230-Permission-NOUS-1.10.184-run660.zip; /NOUS/Builds/Source-Archives/Build230-Permission-source-run660.zip; /NOUS/Builds/Diagnostics/Build230-Permission-diagnostics-run660.zip
+- Build231: /NOUS/Builds/APK/Build231-debug-APK-run716.zip; /NOUS/Builds/Source/Build231-patched-source-run716.zip; /NOUS/Builds/Diagnostics/Build231-diagnostics-run716.zip
+- Build233: /NOUS/Builds/APK/Build233-debug-APK-run747.zip; /NOUS/Builds/Source/Build233-patched-source-run747.zip; /NOUS/Builds/Diagnostics/Build233-diagnostics-run747.zip
+- Build234: /NOUS/Builds/APK/Build234-debug-APK-run741.zip; /NOUS/Builds/Source/Build234-patched-source-run741.zip; /NOUS/Builds/Diagnostics/Build234-diagnostics-run741.zip
+- Build235: /NOUS/Builds/APK/Build235-debug-APK-run753.zip; /NOUS/Builds/Source/Build235-patched-source-run753.zip; /NOUS/Builds/Diagnostics/Build235-diagnostics-run753.zip
 
-### Build207 — Research & Engineering Workspace (implementation in progress)
-- **Branch:** `feature/build207-research-workspace`, created from the verified Build206 branch; Build205 and Build206 branches remain unchanged.
-- **Target:** NOUS 1.10.161 / versionCode 207.
-- Adds an owner-facing Research tab, bounded project/task/source-evidence records, explicit evidence review states, and a prompt handoff into chat.
-- Persists project data locally in app-private SharedPreferences and adds that preference file to the existing encrypted System Backup/restore allowlist.
-- The workspace warns users not to store passwords, API keys or private tokens; local workspace preferences are not encrypted by this feature.
-- The workspace records evidence but does not claim to fetch, validate or independently verify source URLs. It does not execute generated code or activate add-ons.
-- Existing `LocalCodeSandbox` was inspected: it supports constrained math, JSON formatting, hashing/encoding and statistics—not arbitrary Kotlin/Python execution. Existing task execution and capability registry remain separate and are not represented as an autonomous research runner.
-- Patch script was locally syntax-checked and applied twice to a clean Build206 source snapshot; the second application made no duplicate UI, backup or version edits. This is patcher verification only; Gradle compilation, tests and APK production remain pending CI.
+## Important integration boundaries
 
+Build231 and Build233 are not successive builds on the same baseline:
+- Build231 includes Build229 trusted-intent/action-provenance work and portable workspace v3.
+- Build233 is based on Build228 and adds the authenticated v4 backup envelope and portable workspace codec, but lacks Build229's trusted-intent additions.
+- Build235 includes Build227/Build229 plus capability planning, but not Build233's v4 backup or Build230's exact-scope capability grant callback.
 
-### Build207 first CI attempt — run #424 (diagnosis and correction)
-- **Run:** [#424](https://github.com/rjmjr69/Nous/actions/runs/46983276163), commit `a1037b4990cc4b843bcf0a9a16042625ad3916ef`.
-- **Compilation:** `assembleDebug` succeeded for NOUS 1.10.161 / versionCode 207.
-- **APK produced:** 45,946,954 bytes (43.82 MiB); SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`; artifact ID `15660003698`.
-- **Signing:** APK v2 SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`; SHA-256 `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`, matching Build205/206 development signing.
-- **Tests:** 170 completed; 169 passed; 1 failed; 0 errors; 0 skipped. The six ResearchWorkspacePolicy tests passed. ResearchWorkspaceStoreTest failed at Robolectric test-class initialization, before its three test methods ran.
-- **Exact cause:** Robolectric 4.14.1 supports through API 35, while the app manifest targetSdkVersion is 37: `Package targetSdkVersion=37 > maxSdkVersion=35`. This is a test-runner compatibility problem, not an Android compilation failure or a failing store assertion.
-- **Correction:** remove Robolectric from this test and provide a small in-memory implementation of the SharedPreferences interface. This tests the JSON persistence contract without lowering the app target SDK, upgrading a test dependency, or introducing new dependencies.
-- **Artifacts:** diagnostics ID `15658629370`; patched source ID `15659783714`; APK ID `15660003698`.
-- **Status:** Build207 is not complete. APK exists, but the CI test gate failed. Corrected tests are committed separately and must pass in the next run before the APK is offered for phone installation.
+Proposed Build236 integration (not started): retain Build231's Build228/Build229 security baseline, port Build233's v4 backup with transactional rollback fixes, add Build235 capability planning and Build230 exact-scope grants. Keep capability grant, exact action approval and paid-use authorization as separate host-enforced checks. This requires an isolated branch and owner-approved integration direction; do not merge existing forks.
 
+## Release and device acceptance
 
-### Build207 — CI, test suite and debug APK verified (run #425)
-- **Version:** NOUS 1.10.161 / versionCode 207.
-- **Branch:** feature/build207-research-workspace.
-- **Commit built:** `1debccbbfe3fe7a0f177e87ce5b2b2f09efe59e9`.
-- **Workflow:** [Run #425](https://github.com/rjmjr69/Nous/actions/runs/46984617793) — SUCCESS.
-- **Build:** Android `assembleDebug` succeeded; unit-test task succeeded.
-- **Tests:** 41 suites; 172 tests; 0 failures; 0 errors; 0 skipped.
-- **APK:** 45,946,954 bytes (43.82 MiB); SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`.
-- **Artifacts:** debug APK ID `15661314113`; patched source ID `15661915608`; diagnostics ID `15662190447`; original source archive ID `15659814056`.
-- **Signing:** APK v2 SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`; SHA-256 `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`. Both match Build205 and Build206, so the development signing identity is continuous.
-- **Size comparison:** Build206 was 45,897,802 bytes; Build207 is +49,152 bytes (+48 KiB), with no new runtime dependency.
-- **Correction history:** Run #424 had a test-only Robolectric initialization mismatch (API 35 maximum vs targetSdk 37). Run #425 replaced that test runner dependency with an in-memory SharedPreferences fake and passed all 172 tests. The app target SDK was not downgraded.
-- **Remaining acceptance:** owner phone install and functional checks for Research navigation, create/save/reopen, source links, chat handoff, guest isolation and encrypted backup/restore. CI success is not phone testing.
-
-
-## 2026-12-02 — Build208 Research Source Intelligence (implementation staged; CI pending)
-
-- **Branch:** `feature/build208-research-source-intelligence`; parent: Build207 docs commit `698f305bcd7e2430eec8a7fc1ee23bec83c70f95`.
-- **Target:** NOUS 1.10.162 / versionCode 208.
-- **Implementation:** owner-triggered Fetch preview on saved Research evidence; reuse `WebSearchHelper.htmlToReadableText`; capture requested URL, final redirected URL, retrieval timestamp, bounded 1,800-character excerpt, excerpt SHA-256 and retrieval state.
-- **Network controls:** no automatic/background retrieval; 8-second connect and 12-second read timeouts; at most four redirects; every redirect target is revalidated; block local/private/link-local/loopback/shared-address destinations, credentials and nonstandard ports; accept text-like content only; cap response at 1 MiB.
-- **Evidence semantics:** retrieval is not fact verification. The source remains UNREVIEWED until the owner reviews it. Failed retrieval never upgrades evidence status.
-- **Compatibility:** schema version 2 reads Build207 schema-version-1 records with NOT_FETCHED defaults; encrypted backup continues using the existing preference allowlist.
-- **Tests added:** private/local fetch-target checks, Build207-to-Build208 persistence migration, and retrieval metadata round-trip coverage.
-- **Local validation:** patcher Python syntax and two-pass idempotency passed on a clean Build207 source archive. Local Gradle could not download its distribution because `services.gradle.org` DNS/network was unavailable. No Android compile/test/APK claim is made before GitHub Actions.
-- **Status:** source and CI pipeline staged; CI verification pending. No new runtime dependency was added.
-
-
-## Build208 — CI, tests and debug APK independently verified (run #426)
-
-- **Version:** NOUS 1.10.162 / versionCode 208.
-- **Branch/source commit:** `feature/build208-research-source-intelligence`; source commit `d9130fc1489a1326aaa7ac3b0740b4507ac442f3`.
-- **Workflow:** [Run #426](https://github.com/rjmjr69/Nous/actions/runs/46991301735) — SUCCESS.
-- **Build/test:** Gradle `assembleDebug` and `testDebugUnitTest` succeeded. JUnit XML independently totals 42 suites / 175 tests, 0 failures, 0 errors, 0 skipped.
-- **APK:** 45,963,338 bytes (43.83 MiB); SHA-256 `f4af3226a9bfbcd3c70f8704be45e0c4949e461cb52850142215aa1879409801`.
-- **Size:** Build207 was 45,946,954 bytes; Build208 is +16,384 bytes (+16 KiB). No new runtime dependency.
-- **Artifacts:** APK ID `15665181032`; patched source ID `15664607925`; diagnostics/test reports ID `15664573010`; original source archive ID `15663219106`.
-- **Signing:** APK v2 certificate SHA-1 `CF:28:33:3A:F4:82:90:8E:51:61:C6:B9:3B:19:D9:A9:07:9B:2B:C8`; SHA-256 `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`. Both match the Build205/206/207 development signing identity.
-- **Device acceptance:** still pending. CI does not prove the Fetch preview UI/network flow on a physical phone. This is a debug APK, not release-signed.
-
-## Build211 — backup provider-key restore verification (CI verified)
-
-- **Version:** NOUS 1.10.165 / versionCode 211.
-- **Branch/source:** `feature/build211-restore-keys-pin-autounlock`; source commit `254a570513198fe4f398044ac8b4e42185fd9b93`.
-- **Workflow:** [Run #448](https://github.com/rjmjr69/Nous/actions/runs/47008308834) — SUCCESS.
-- **Tests:** 45 suites / 185 tests; zero failures, errors or skips.
-- **APK:** 45,979,722 bytes (43.85 MiB); SHA-256 `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`.
-- **Artifacts:** APK `15673432828`; diagnostics `15673432818`; patched source `15673574147`.
-- **Scope:** encrypted provider-key persistence now commits synchronously and verifies decrypted read-back; restore checks the nonblank restored key map before credential success is reported.
-- **Acceptance:** owner phone restore test pending. CI does not prove Android Keystore and document-picker behavior on device.
-
-## Build212 — encrypted credential round-trip and linked-account durability (CI in progress)
-
-- **Branch:** `feature/build212-credential-restore-roundtrip`; target NOUS 1.10.166 / versionCode 212.
-- **Workflow:** [Run #451](https://github.com/rjmjr69/Nous/actions/runs/47011134722).
-- **Scope:** synchronous encrypted linked-account persistence/read-back; independent linked-account verification after restore; Robolectric-backed encrypted backup credential round-trip and wrong-passphrase tests using synthetic credentials only.
-- **Status:** workflow has applied the Build212 patch and is running Gradle build/unit tests. No Build212 APK is claimed until run #449 completes successfully and its artifact is verified.
-
-## Build212 — encrypted credential restore hardening (CI verified)
-
-- **Version:** NOUS 1.10.166 / versionCode 212.
-- **Branch/source:** feature/build212-credential-restore-roundtrip; source commit `f7e70a8c39cd46c6929164e07ac4d55bac945cb1`.
-- **Workflow:** [Run #451](https://github.com/rjmjr69/Nous/actions/runs/47011134722) — SUCCESS.
-- **Tests:** 46 suites / 187 tests; 0 failures, 0 errors, 0 skipped. Both SystemBackupCredentialRoundTripTest cases passed.
-- **APK:** 45,979,722 bytes (43.85 MiB); SHA-256 `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`.
-- **Artifacts:** debug APK `15674259019`; diagnostics/test reports `15674986310`; patched source `15674139199`; original source archive `15675775412`.
-- **Scope:** provider API-key persistence/read-back from Build211; linked-account encrypted persistence changed to synchronous commit and decrypt/read-back; restore verifies both API-key map and linked-account IDs; encrypted backup round-trip and wrong-passphrase tests use synthetic test credentials. Backup format and PBKDF2/AES-GCM parameters are unchanged.
-- **Test harness correction:** use java.util.Base64 in backup export/import for standard unwrapped Base64, allowing crypto round-trip tests to run on the JVM without Robolectric's API 35 ceiling. NOUS target SDK remains unchanged.
-- **Owner acceptance:** phone-side restore of a copied backup containing real configured keys/accounts is still pending. This build is a debug APK, not a release-signed APK.
-
-## Build213 — owner-bound trusted tool runtime foundations (verified)
-
-- Version: NOUS 1.10.167 / versionCode 213.
-- Source branch: feature/build213-trusted-tool-runtime; tested SHA `5817f74951f0dda903dd913857fe62989e09de6d`.
-- Workflow: run #457 SUCCESS — https://github.com/rjmjr69/Nous/actions/runs/47014268348.
-- Tests: 47 suites / 190 tests; 0 failures, 0 errors, 0 skipped.
-- APK: 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact 15675078572.
-- Diagnostics artifact 15674618839; source archive artifact 15674264394.
-- Device acceptance remains pending.
- 
-
-## Build214 — bounded OpenRouter chat tool loop (CI verified; phone acceptance pending)
-
-- **Version:** NOUS 1.10.168 / versionCode 214.
-- **Branch:** `feature/build214-openrouter-chat-tool-loop`.
-- **Source commit:** `34b4a467557d01cfbbf7899687f0d537fc0ab2a6`.
-- **Workflow:** [Run #463](https://github.com/rjmjr69/Nous/actions/runs/47036046238) — SUCCESS.
-- **Build/test:** Gradle `assembleDebug` and `testDebugUnitTest` succeeded.
-- **Tests:** 48 suites / 194 tests; 0 failures, 0 errors, 0 skipped. JUnit XML was independently aggregated from the diagnostics artifact.
-- **APK:** 45,996,106 bytes (43.87 MiB); SHA-256 `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`.
-- **Artifacts:** debug APK `15685443730`; patched source `15686094455`; diagnostics/test reports `15685289122`.
-- **Signing:** extracted APK v2 signer certificate and independently computed SHA-256 `2583B6C750F65D4FF7EEDEA07C0393CDB7864EBF17623C26DDE8424E9C113A33` and SHA-1 `CF28333AF482908E5161C6B93B19D9A9079B2BC8`; both match Build205–213 development signing.
-- **Fix:** Build214 run #462 exposed literal escaped newline sequences in the patcher's generated Kotlin import blocks. The patch script was corrected to emit real line breaks; run #463 then passed.
-- **Scope:** assistant tool-call and tool-result transcript support; bounded two-round/four-call OpenRouter loop; exact route capability gating; app-owned read-only handlers; owner-session and guest checks; output bounds; visible progress; cancellation handling and provider metadata.
-- **Limitations:** only two read-only web research tools are available. No email/SMS, file writes, purchases, destructive operations or device-control tools are enabled. CI does not replace physical-device acceptance.
-- **Owner acceptance:** install on the Android phone and test a tool-capable OpenRouter model's read-only search/source-preview flow, visible activity, guest isolation, cancellation and ordinary chat fallback. This is a debug APK, not a production release.
-
-### Build217 — verified integrated build
-- Original Build217 branch preserved; its run #575 passed 220 tests but used the older Build216 patcher.
-- Integration branch: `feature/build217-integrated-from-build216`.
-- Run #579 passed Build214/215/216/217 source validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact uploads.
-
-### Build218 — strict OpenRouter tool-batch handling
-- Branch: feature/build218-strict-openrouter-tool-batches; target NOUS 1.10.172 / versionCode 218.
-- Strict non-stream and streaming parsing rejects malformed or over-limit batches without partial execution; coordinator revalidates JSON-object arguments.
-- Run #581 passed Build214–218 source validation and patch idempotency. CodeQL initialization is running; compile, tests and APK verification remain pending.
-
-
-## Build219 — combined strict OpenRouter and notification expiry hardening (CI verified)
-
-- Version: NOUS 1.10.173 / versionCode 219.
-- Branch: `feature/build219-combined-openrouter-notification-hardening`; commit `6ef49505059be0f8c4c23467e53a4df6ce726d2f`.
-- Workflow: [run #584](https://github.com/rjmjr69/Nous/actions/runs/47211205534) — SUCCESS.
-- Tests: 52 suites / 239 tests; 0 failures, 0 errors, 0 skipped.
-- APK: 46,028,786 bytes; SHA-256 `119175a9b81432912eebfcfad0da69e1c3fe9db7aa018ae70fa065856f01c1a1`; debug-signed.
-- Strict OpenRouter tool-call batch parsing rejects malformed, duplicate, over-limit, non-contiguous and invalid JSON-object argument batches before any handler executes.
-- Notification reply handles and pending approvals expire after 15 minutes; clock rollback fails closed, including at the reply-handle registry.
-- Device acceptance remains pending.
-
-## Build220 — restore prompt lifecycle and main navigation UX (in progress)
-
-- Branch: `feature/build220-restore-navigation-ux`.
-- Target: NOUS 1.10.174 / versionCode 220.
-- Restore dialog is version-gated when a locked backup is discovered: first launch after install/update may prompt once; subsequent launches on the same version do not. Manual Restore from Settings remains available.
-- Main bottom navigation is visible on Chat by default; it hides only while the keyboard is open, in guest mode, or when the owner explicitly enables chat-focus mode.
-- Automated policy tests cover first install, update, same-version suppression, next update and no-backup behavior. CI/build and phone acceptance are pending.
-
-
-
-## Build220 — restore prompt lifecycle and main navigation (CI/APK verified)
-
-- **Version:** NOUS 1.10.174 / versionCode 220.
-- **Branch/source commit:** `feature/build220-restore-navigation-ux`; workflow source SHA `3bacf2545cab317879c300915e0ff6bd6c9fc5c2`.
-- **Workflow:** [Run #585](https://github.com/rjmjr69/Nous/actions/runs/47213132649) — SUCCESS.
-- **Tests:** 52 suites / 245 tests; 0 failures, 0 errors, 0 skipped (JUnit HTML report independently inspected).
-- **Checks:** source validators, APK compilation, CodeQL analysis, Android Lint and all artifact uploads succeeded.
-- **Android Lint:** 157 advisory warnings; 0 fatal findings. Largest categories: UseKtx 105, IconLauncherShape 10, HardcodedText 8, GradleDependency 7.
-- **APK:** 46,028,786 bytes (43.90 MiB), debug APK; SHA-256 `09dd06148013ef94e69e86d9274366766ab8bad3757a2e8becacb90f24193cff`.
-- **Artifacts:** APK [15777946993](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15777946993); diagnostics/JUnit/Lint [15778896665](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15778896665); source [15779071591](https://github.com/rjmjr69/Nous/actions/runs/47213132649/artifacts/15779071591).
-- **Scope:** restore prompt version gating, owner-invoked manual restore retained, Chat bottom navigation visible by default outside keyboard/guest/explicit focus mode.
-- **Acceptance:** CI artifact independently inspected; physical phone testing still required for fresh install, update, repeated relaunch, manual restore and navigation. Debug APK; do not uninstall existing NOUS if Android reports a signature conflict.
-
-
-
-## Build221 implementation status — 2026-12-03
-
-**Branch:** `feature/build221-durable-task-checkpoints`  
-**Target:** NOUS 1.10.175 / versionCode 221.  
-**Status:** first implementation stage prepared; GitHub CI compilation and Android unit-test verification pending.
-
-### Implemented in source patch
-
-- Reuses the existing Tink AES-256-GCM / Android Keystore keyset via purpose-separated local-data encryption APIs in `SecureKeyVault`.
-- Adds `AgentTaskCheckpointStore` with encrypted SharedPreferences persistence, a maximum of 20 tasks, a seven-day retention ceiling, a 128 KiB plaintext cap, bounded goal/summary/step metadata, expiry cleanup and deletion.
-- Integrates optional `AgentTaskCheckpointRecorder` into `AgentTaskExecutor`; each state transition records the goal, status and IDs of verified steps only.
-- On process-death recovery, all nonterminal states including approval-waiting work become `INTERRUPTED_NEEDS_REVIEW`. No task is automatically resumed.
-- The checkpoint schema deliberately omits approval grants, owner-session identifiers, credentials, raw tool arguments and tool outputs.
-- Adds deterministic tests for encrypted-at-rest representation (using a fake test cipher), restart review, approval invalidation, completed-task retention, expiry, input bounds and the 20-task cap.
-
-### Verification still required
-
-- GitHub Actions compilation, complete unit-test run, CodeQL, Android Lint, APK metadata and artifact upload.
-- Device-level verification that Android Keystore/Tink encrypt/decrypt works across process death and app restart.
-- Later phases must wire task-list/review UI and WorkManager scheduling; this patch does not yet create background scheduling or automatic resume.
-- No foreground service or permanent process is introduced.
-
-### Safety boundary
-
-A checkpoint is a recovery note, not a permission token. Process death always invalidates live approval and requires owner review before any further action. External writes must be independently checked for idempotency before a user-approved retry.
+All APKs listed here are CI-generated debug APKs. None is release-signed. Device testing remains outstanding for cross-device Research Workspace export/import, wrong-passphrase/corrupt backup rejection, replacement confirmation, Keystore invalidation, credential restore, task recovery and GUI behavior. Do not call a debug artifact released.
