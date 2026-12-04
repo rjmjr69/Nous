@@ -43,3 +43,11 @@ Latest known run #718 was cancelled during rapid branch updates. No successful c
 
 ## Corrected existing backup parameters
 The inspected Build228 source uses PBKDF2-HMAC-SHA256 with 310,000 iterations and AES-256-GCM for v3 (not 65,536 iterations). Existing v3 passphrase minimum is 12 characters; new v4 exports require 20.
+
+
+## Run #737 — patcher stopped before validation
+- Build228 patch and validator passed.
+- Build233 patcher applied its earlier source edits, then failed at line 887 with `FileNotFoundError`: it looked for `SystemBackupCredentialRoundTripTest.kt` inside the `agent` test package. The actual file is `app/src/test/java/com/aetherai/app/SystemBackupCredentialRoundTripTest.kt`.
+- Corrected `backup_tests` path in commit `9c4bb9f206ed1d1860803514e680900afe6df6d5`.
+- Validation, CodeQL, Android build/tests and Lint were skipped. The uploaded source archive is partial and is not a verified build artifact. No APK was produced.
+- Fresh CI run pending.
