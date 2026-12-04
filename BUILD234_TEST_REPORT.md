@@ -49,3 +49,7 @@ Build206 integration, Build234 patcher/validator, Android compilation and unit t
 
 ## Run #741 quality gates
 Android compilation/unit tests passed. CodeQL, Android Lint and artifact uploads remain pending. No full CI pass yet.
+
+
+## Run #741 security milestone
+Android compilation/unit tests and CodeQL have passed. Android Lint and final artifact packaging/upload remain pending. Do not claim full CI until the workflow completes and APK metadata is verified.
