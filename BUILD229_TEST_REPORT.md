@@ -41,3 +41,12 @@ Kotlin compilation, complete unit suite, CodeQL, Android Lint, APK version/hash,
 - APK size: approximately 44 MiB
 
 This confirms CI only. Physical-device acceptance, restore/recovery tests on a real device, release signing and release publication remain outstanding. This section supersedes the earlier pending-gates wording above.
+ 
+
+## Final CI verification — run #653
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47269269886 — SUCCESS.
+- Source commit: `4be88ec80b7252f6d22fdc74451a468852c90ae3`.
+- Build and unit-test task succeeded; CodeQL and Android Lint completed; artifact uploads succeeded.
+- APK: 46,110,710 bytes; SHA-256 `867b1cc1b077b4e32902371411d8db8d75e2e1303871a3142d79a8ba53792171`.
+- Artifacts: APK 15810718164; diagnostics/JUnit 15810552033; patched source 15810437118.
+- Exact test count is intentionally not stated until extracted from JUnit XML. Physical-device acceptance remains pending.
