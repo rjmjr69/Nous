@@ -1,3 +1,11 @@
+## Build234 CI correction — December 4
+- Run #670 failed at Build227 patch application because the integrated Build206 registry/catalog patch was applied too early and changed the exact AgentToolRegistry patch context.
+- Restored original Build206 staging patcher order; moved catalog integration to a separate Build234 patcher after Build229.
+- Cost classification now fails closed: UNKNOWN is the AgentToolSpec default, PAID/UNKNOWN map to NEEDS_OWNER_DECISION, and existing public web research tools explicitly declare FREE_TIER_LIMITED.
+- Build234 retry is not yet verified; await a new CI run before claiming source/compile/test success.
+
+---
+
 ## Build234 continuation — Capability Explorer
 
 - Branch `feature/build234-capability-explorer`, target 1.10.188 / code 234, based on CI-verified Build229.
