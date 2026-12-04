@@ -60,3 +60,10 @@ Adds explicit `provider.order` construction and tests while retaining `only`, ze
 - Confirm provider outage fails or tries only another verified free endpoint in the configured order.
 - Verify actual provider and model IDs in the NOUS diagnostics UI.
 - Physical-device test and user acceptance remain pending.
+
+
+## Newly identified Free Only release gate — BYOK
+
+Official OpenRouter documentation confirms that provider ordering can try a user's BYOK credential before shared OpenRouter capacity for that provider, and private endpoints may remain eligible even when public fallbacks are disabled. A BYOK call can bill the upstream provider account and may also incur OpenRouter's BYOK fee. Therefore the current ordered allowlist and zero-price request ceiling are not sufficient proof that a user's OpenRouter account has no BYOK cost path.
+
+**Do not release Build237 Free Only routing until the default-off owner confirmation gate is implemented and tested.** The confirmation must be bound to the current OpenRouter API-key hash, invalidated when that key changes, and clearly state that the owner has verified no BYOK key can apply to the NOUS key (or has restricted BYOK by API-key hash). If not confirmed, OpenRouter is excluded from Free Only routing. Explicit paid-use authorization remains separate.
