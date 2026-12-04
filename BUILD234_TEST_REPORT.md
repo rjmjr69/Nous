@@ -45,3 +45,7 @@ The corrected validator now passes; Build206 integration and Build234 patchers/v
 
 ## Run #741 build milestone
 Build206 integration, Build234 patcher/validator, Android compilation and unit tests passed. CodeQL, Android Lint and artifact checks are still pending. Not yet a full CI pass.
+
+
+## Run #741 quality gates
+Android compilation/unit tests passed. CodeQL, Android Lint and artifact uploads remain pending. No full CI pass yet.
