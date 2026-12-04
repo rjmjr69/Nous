@@ -309,3 +309,7 @@ NOUS should not repeatedly ask permission for routine, reversible research and i
 ### Roadmap sequencing correction
 
 Older roadmap text that still labels Capability Manager as Build205 or Build204 as the next execution milestone is historical. The authoritative current sequence is Build204 verified; Build205 app-lock reliability correction pending CI/device acceptance; Build206 capability catalog/gap detection; then the engineering and promotion milestones above.
+
+## Build206 — Capability Catalog Integration (CI verified)
+
+Build206 now connects the capability-gap analyzer to the actual trusted tool registry and task-plan validator. Registered tool capabilities expose state, risk, cost, required connections and permissions. Missing handlers are not misreported as ready, and paid capabilities without owner authorization resolve to NEEDS_OWNER_ACTION. CI run #643 passed 167 tests, CodeQL and Android Lint. The next step is a user-facing Capability Explorer and Add-on Studio proposal pipeline; this build does not itself authorize tools or install add-ons. See docs/NOUS_BUILD206_STATUS.md and docs/NOUS_RESEARCH_STANDARDS.md.
