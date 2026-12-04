@@ -44,6 +44,16 @@ class CapabilityExplorerPolicyTest {
     }
 
     @Test
+    fun ownerDecisionCanResearchPricingAndFreeAlternativesWithoutAuthorization() {
+        val prompt = CapabilityExplorerPolicy.researchPrompt(
+            descriptor("unknown.cost", CapabilityState.NEEDS_OWNER_DECISION, CapabilityCost.UNKNOWN)
+        )
+        assertTrue(prompt.contains("Do not install"))
+        assertTrue(prompt.contains("paid services"))
+        assertTrue(prompt.contains("reviewable proposal"))
+    }
+
+    @Test
     fun researchShortcutCreatesProposalPromptNotExecutionOrInstallation() {
         val prompt = CapabilityExplorerPolicy.researchPrompt(
             descriptor("missing.tool", CapabilityState.NEEDS_IMPLEMENTATION, CapabilityCost.UNKNOWN)
