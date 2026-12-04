@@ -1,3 +1,11 @@
+## Build233 portable workspace recovery — implementation update
+
+Build233 branch `feature/build233-portable-research-workspace-backup` now has a staged patcher, validator and tests. It embeds a normalized Research Workspace snapshot inside the existing encrypted System Backup, excludes device-bound ciphertext/Keystore keys, re-encrypts under the destination device's Keystore key and verifies read-back. New exports use authenticated System Backup v4 (GCM AAD, bounded PBKDF2 310,000–600,000, 20-character passphrase); legacy v2/v3 imports remain.
+
+Restore has a separate Research Workspace checkbox and explicit replacement confirmation for non-empty destination data. Run #718 was cancelled during rapid branch updates; no successful CI or APK is claimed. See Build233 branch docs for current status.
+
+---
+
 ## Research plugin accounting — December 4 refresh
 - Firecrawl current balance: 796 of 1,000 credits. Historical endpoint split for Dec 4: 250 scrape + 79 search credits used. The meter cannot attribute usage to individual jobs. Four honest feedback submissions were attempted; individual refunds were not confirmed. Avoid further heavy Firecrawl scraping/research until necessary.
 - Scite: 143/250 used, 107 remaining, pay-as-you-go 0.
