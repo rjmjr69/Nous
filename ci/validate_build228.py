@@ -37,7 +37,7 @@ if "ResearchWorkspaceStore.create(context)" not in activity:
 tests=files["tests"].read_text()
 for marker in ("readsBuild207EvidenceRecordsWithoutRetrievalMetadata",
                "corruptedEncryptedDataDoesNotFallBackToLegacyPlaintext",
-               "failedMigrationRetainsLegacyDataAndReportsFailure","blankEncryptedRecordDoesNotFallBackToLegacyPlaintext","blankEncryptedRecordDoesNotFallBackToLegacyPlaintext",
+               "failedMigrationRetainsLegacyDataAndReportsFailure","blankEncryptedRecordDoesNotFallBackToLegacyPlaintext",
                "saveDoesNotOverwriteAnUnreadableEncryptedWorkspace",
                "savesOnlyEncryptedWorkspaceAndReloadsAcrossInstances"):
  if marker not in tests: raise SystemExit(f"Missing Build228 migration/security test: {marker}")
