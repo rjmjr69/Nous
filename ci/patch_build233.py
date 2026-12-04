@@ -551,8 +551,8 @@ if old_trigger_row in activity_text:
 elif 'Research Workspace (projects, tasks and evidence)' not in activity_text:
     raise SystemExit("Could not add Research Workspace restore controls.")
 
-old_selection_check = 'if (!restoreCredentialsSelected && !restoreSettingsSelected && !restoreConversationsSelected && !restoreAssistantDataSelected && !restoreTriggersSelected)'
-new_selection_check = 'if (!restoreCredentialsSelected && !restoreSettingsSelected && !restoreConversationsSelected && !restoreAssistantDataSelected && !restoreTriggersSelected && !restoreResearchWorkspaceSelected)'
+old_selection_check = 'if (!(restoreCredentialsSelected || restoreSettingsSelected || restoreConversationsSelected || restoreAssistantDataSelected || restoreTriggersSelected))'
+new_selection_check = 'if (!(restoreCredentialsSelected || restoreSettingsSelected || restoreConversationsSelected || restoreAssistantDataSelected || restoreTriggersSelected || restoreResearchWorkspaceSelected))'
 if old_selection_check in activity_text:
     activity_text = activity_text.replace(old_selection_check, new_selection_check, 1)
 
