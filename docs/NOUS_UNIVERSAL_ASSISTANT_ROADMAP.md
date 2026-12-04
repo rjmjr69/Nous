@@ -1,3 +1,19 @@
+## 2026-12-04 — Parallel development update: endpoint routing, least privilege, GUI, backup portability
+
+**Verified Build229:** NOUS 1.10.183 / code 229 passed run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886): source validation, Kotlin/Android build, unit tests, CodeQL, Android Lint and artifact uploads. Physical-device acceptance remains pending.
+
+**Build226 OpenRouter endpoint routing:** run #656 exposed a duplicate `allModels` overload introduced by a patcher guard that checked only `fun allModels()` instead of any `fun allModels(` signature. The patcher was corrected and the validator now rejects duplicate methods. Run #659 is the current CI attempt; final result pending. Preserve verified endpoint-price allowlists and strict Free Only/paid-authorization separation.
+
+**Build230 least-privilege capability necessity:** run #657 exposed a patcher variable typo (`test` vs declared `tests`) before source compilation. The patcher was corrected; run #660 is active. Continue with exact named scopes, owner-facing rationales, no wildcard/broad scopes, and fail-closed missing grants.
+
+**Build231 portable encrypted Research Workspace backup:** branch `feature/build231-encrypted-workspace-backup-portability`, based on verified Build229 with Build228 encrypted workspace integration. Adds portable workspace JSON inside the passphrase-encrypted backup, excludes device-bound ciphertext/Keystore keys, re-encrypts on destination device and verifies read-back. Local patch/validator/idempotency pass; CI pending. Device/two-phone acceptance remains required.
+
+**Adaptive GUI:** design-only branch `feature/build230-adaptive-expressive-interface-design` plus editable [Figma mockups](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies). Direction is minimalist, contextual, habit-aware and expressive but reversible. UI adaptation must not affect tool permissions, owner approval or security controls. Pulse indicates app activity, not a real heartbeat; mood themes only through explicit owner preference, never inferred health/emotion signals.
+
+**Capability manager:** Build206 run #643 passed. Continue moving capability-gap analysis into safe task-intake suggestions, while keeping authorization host-owned. Build227 provenance run #613 and Build228 encryption run #623 passed on independent branches. Integration remains a separate review task.
+
+**Next priorities:** verify Build226, Build230 and Build231 CI; archive successful artifacts; continue backup restore and Keystore device tests; research adaptive interface counter-evidence/usability; expand add-on negative tests; compare and integrate branches only after compatibility review.
+
 ## 2026-12-03 — Build215/216 implementation and security expansion
 
 **Verified baseline:** Build214 / NOUS 1.10.168 / versionCode 214 passed run #463 with 48 suites / 194 tests and zero failures/errors/skips. APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Owner phone acceptance remains pending.
