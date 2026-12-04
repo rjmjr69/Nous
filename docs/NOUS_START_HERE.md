@@ -111,3 +111,15 @@ Initial run #458 failed at compile due to missing imports in the new Build214 co
 - **Next engineering work continues in parallel:** establish Android Lint/patch validation gates, prepare source-aware CodeQL/dependency scanning, and proceed with the durable Agent Job Center design. No paid services are authorized by the roadmap.
 
 **Build217 integration:** `feature/build217-integrated-from-build216` is the current combined candidate. Run #579 passed Build214–217 patch validation, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact packaging. APK SHA-256 `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
+
+## Persistent research and current build handoff — 2026-12-03
+
+**Read first in every new NOUS development chat:** [NOUS Research and Evidence Standard](NOUS_RESEARCH_STANDARDS.md). This is a project-wide rule for all branches/forks and handoffs: search standards, official docs, peer-reviewed papers, preprints, university/lab work, original source code, issues/PRs, vendor engineering papers and practitioner/community posts; follow relevant links; read full text and surrounding discussions when available; preserve minority leads; actively seek counterevidence; and distinguish facts, research results, anecdotes, inference and hypotheses. Never imply an abstract/snippet is a full-paper review.
+
+**Latest verified build:** Build225 / NOUS 1.10.179 / code 225, run #601, 268 tests passed, CodeQL and Android Lint completed (159 advisory warnings). APK SHA-256 `07057e2fc198cc874404ca07919d8b133bdc8177207ae785aaa35d5426df64e3`. Phone acceptance pending.
+
+**Active:** Build226 endpoint-aware OpenRouter routing on `feature/build226-openrouter-endpoint-routing`, target 1.10.180 / code 226. Run #603 is the intentional red phase (3 policy-stub tests failed); implementation patch and validator are now prepared. Full CI compile/test/security/lint/APK verification is pending.
+
+**New research report:** [Mobile-agent security, provenance and verified execution](NOUS_RESEARCH_REPORT_MOBILE_AGENT_SECURITY_2026-12-03.md). Next independent security track proposed: Action Provenance and Authorization Envelope, with exact-action approval binding and cross-app data-flow checks. This is design/research, not runtime implementation yet.
+
+Context7 currently reports not installed in the active plugin registry; Firecrawl, Scite and Superpowers are available. See the master handoff for tool-state details and branch reconciliation rules.
