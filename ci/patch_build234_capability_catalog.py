@@ -22,12 +22,18 @@ if catalog_test_target.exists() and catalog_test_target.read_text() != test_cont
 catalog_test_target.write_text(test_content)
 
 registry_text = registry_path.read_text()
-old_spec = """    val capabilityTags: Set<String> = emptySet()
+old_spec = """    val capabilityTags: Set<String> = emptySet(),
+    val targetArgument: String? = null,
+    val destinationArgument: String? = null,
+    val estimatedCostMicros: Long? = null
 ) {"""
 new_spec = """    val capabilityTags: Set<String> = emptySet(),
     val cost: CapabilityCost = CapabilityCost.UNKNOWN,
     val requiredConnections: Set<String> = emptySet(),
-    val requiredPermissions: Set<String> = emptySet()
+    val requiredPermissions: Set<String> = emptySet(),
+    val targetArgument: String? = null,
+    val destinationArgument: String? = null,
+    val estimatedCostMicros: Long? = null
 ) {"""
 if old_spec in registry_text:
     registry_text = registry_text.replace(old_spec, new_spec, 1)
@@ -87,11 +93,19 @@ registry_path.write_text(registry_text)
 
 runtime_text = runtime_path.read_text()
 known_free_tool = 'capabilityTags = setOf("web", "research", "read_only")'
-known_free_tool_classified = 'capabilityTags = setOf("web", "research", "read_only"),\n                    cost = CapabilityCost.FREE_TIER_LIMITED,\n                    requiredPermissions = setOf("android.permission.INTERNET")'
-if runtime_text.count(known_free_tool) == 2:
-    runtime_text = runtime_text.replace(known_free_tool, known_free_tool_classified)
-elif runtime_text.count(known_free_tool_classified) != 2:
-    raise SystemExit("Expected exactly two public web tools to classify as free-tier-limited.")
+known_preview_tool = 'capabilityTags = setOf("web", "research", "source_preview", "read_only")'
+classified_free_tool = 'capabilityTags = setOf("web", "research", "read_only"),\\n                    cost = CapabilityCost.FREE_TIER_LIMITED,\\n                    requiredPermissions = setOf("android.permission.INTERNET")'
+classified_preview_tool = 'capabilityTags = setOf("web", "research", "source_preview", "read_only"),\\n                    cost = CapabilityCost.FREE_TIER_LIMITED,\\n                    requiredPermissions = setOf("android.permission.INTERNET")'
+if known_free_tool in runtime_text:
+    runtime_text = runtime_text.replace(known_free_tool, classified_free_tool, 1)
+elif classified_free_tool not in runtime_text:
+    raise SystemExit("Could not classify the public web search tool's cost.")
+if known_preview_tool in runtime_text:
+    runtime_text = runtime_text.replace(known_preview_tool, classified_preview_tool, 1)
+elif classified_preview_tool not in runtime_text:
+    raise SystemExit("Could not classify the public source-preview tool's cost.")
+if runtime_text.count("cost = CapabilityCost.FREE_TIER_LIMITED") < 2:
+    raise SystemExit("Both public research tools must be explicitly free-tier-limited.")
 runtime_path.write_text(runtime_text)
 
 plan_text = plan_path.read_text()
