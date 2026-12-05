@@ -75,7 +75,7 @@ This is a substantial existing behavior/workflow layer above the official MCP se
 - State/resume and save-version guidance.
 - MCP tool reference and API gotchas.
 
-The kit's core MCP tools are high_level_overview, penpot_api_info, execute_code and export_shape; local mode adds import_image. The exact live remote tool list must still be discovered at connection time. The kit explicitly says to call high_level_overview first, then read-only discovery; it requires API signature verification before using uncertain members.
+The kit's core tools are high_level_overview, penpot_api_info, execute_code and export_shape; remote mode limits export_shape, local mode adds import_image, and submit_feedback appears only when the server has its backend URI configured. The exact live remote tool list must still be discovered at connection time. The kit's remote setup notes may still show the legacy MCP-key URL and tab-open assumptions; use the current Penpot Help Center for authentication/session behavior and reuse the kit's design workflows/policies, not its stale connection steps. The kit explicitly says to call high_level_overview first, then read-only discovery; it requires API signature verification before using uncertain members.
 
 License: CC BY 4.0. Any copied/adapted content must include attribution, link to the license, and mark changes. The initial integration should reference the kit and adapt selected workflows rather than copy the entire repository into NOUS. Its current installer assumes Node.js 22 and an MCP-capable desktop coding client; it is not a ready-made Android client.
 
