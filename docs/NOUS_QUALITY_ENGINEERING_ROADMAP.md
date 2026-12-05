@@ -210,3 +210,22 @@ The Build259 diagnostics artifact from run #920 was downloaded and inspected ind
 - Lint warnings remain advisory; no warning suppression or blanket baseline acceptance is implied. Review warning categories and prioritize correctness/security-relevant items rather than mechanically fixing all style/performance notices.
 - Diagnostics artifact: `NOUS-v1.10.213-Build259-source-run-920` and `nous-diagnostics-run-920`, available until 2027-01-04.
 
+
+
+## Build262 final CI evidence — workflow #945 passed
+
+- Full and Lite: 426 tests each; 0 failures, 0 errors, 0 skipped.
+- CodeQL completed successfully; no SARIF artifact was present in the diagnostics bundle, so do not infer zero findings.
+- Android Lint: 186 warnings, 0 errors. Nine new findings are in `PenpotOAuthEncryptedStore` (three `ApplySharedPref`, six `UseKtx`). They are caused by intentional synchronous `commit()` calls used to guarantee pending-state consumption and verify encrypted writes before browser/token progression. Keep the synchronous behavior; consider a narrow documented Lint suppression rather than changing to asynchronous `apply()`.
+- Full APK: 48,823,465 bytes; SHA-256 `bcfd4da9ea3ede2df025206fc5fb81981073c44d9790673c1a258ceeab6d1cba`.
+- Lite APK: 26,025,963 bytes; SHA-256 `806d76709a9ab2183cd0da2017602faea19fcaa1dc1303366461f155b0791607`.
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47539529477.
+
+## Build263 current quality gate
+
+- Workflow #950 passed Build263 patcher and validator; Gradle build and tests are running.
+- The first run #949 stopped at the validator because it checked a Path object rather than the file text. This was a validator defect, not an application compile/test failure; corrected validator passed in #950.
+- The new registry uses actual Penpot-generated 10-character lowercase Base32 IDs and models nullable file metadata plus `none/loading/ready` workspace states.
+- The fixed metadata probe uses an explicit owner-pasted session ID; the app never sends a routed no-ID call, never auto-selects a sole tab, and never exposes raw `execute_code` to the model.
+- Build263 also closes the generic GET/token path for the official Penpot host and loads the bearer token only from the purpose-bound OAuth vault.
+- Device gate remains: owner-authorized Custom Tabs consent, callback, encrypted token read-back, paste/verify/select a live tab, and prove guest/locked mode cannot view or manage Penpot account/session state.
