@@ -597,3 +597,8 @@ GUI design specification: `docs/NOUS_GUI_DESIGN_SYSTEM_DRAFT.md` captures the ow
 ## GUI tooling / ChatGPT app ecosystem update — December 5, 2026
 
 See `docs/NOUS_CHATGPT_GUI_APP_DISCOVERY_2026-12-05.md` for the latest directory check. MagicPath, Figma and tldraw are already connected. Product Design and Canva were surfaced for owner connection; they are not connected yet. Penpot is a standalone open-source tool, not a ChatGPT app in this directory check. Jetpack Compose is the native Android UI toolkit, not an addon. The GUI remains mockup-only; no production GUI code is authorized.
+
+
+## Parallel provider reliability track — Build245 (December 5, 2026)
+
+Build245 extends Build244's account/upstream rate-limit classification with robust reset timing. It parses OpenRouter's documented millisecond `X-RateLimit-Reset`, then falls back to `Retry-After` delay seconds or HTTP-date. Invalid/past values are ignored. Full CI/APK acceptance is pending; see `docs/NOUS_RESEARCH_REPORT_BUILD245_RESET_HEADERS_2026-12-05.md`. No paid fallback is added.
