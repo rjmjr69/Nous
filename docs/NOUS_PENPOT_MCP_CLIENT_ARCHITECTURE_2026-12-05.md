@@ -55,3 +55,12 @@ Do not hand-roll a second full MCP protocol stack. Monitor the official Kotlin S
 - `docs/NOUS_RESEARCH_REPORT_BUILD255_ENCRYPTED_OWNER_MEMORY_CONVERSATIONS_2026-12-05.md`
 - [Official Kotlin MCP SDK 0.16.0](https://github.com/modelcontextprotocol/kotlin-sdk/tree/0.16.0)
 - [Penpot MCP server implementation](https://github.com/penpot/penpot/tree/develop/mcp)
+
+## December 5, 2026 — Verified Build259 and Build260 design correction
+
+- Build257 generic MCP SDK client, Build258 OAuth discovery/PKCE primitives and Build259 OAuth challenge/issuer/registration policy are now present in the verified Build259 CI sequence. Run #920 passed.
+- Build260 adds a bounded in-memory Penpot session registry with explicit owner selection and reconnect/auth-required states. Run #921 has passed the Build260 patcher and source validator; Android build/test/security/artifact gates remain in progress at the time of this update.
+- Penpot's current tool reference documents that `execute_code` is the only core tool for deep design-structure reads and all canvas mutations. It accepts a `sessionId` argument. This is not the MCP transport's `Mcp-Session-Id` header. A strict raw-code block remains mandatory, but future read access requires an app-authored typed adapter that emits only fixed, reviewed JavaScript templates with validated JSON arguments and an explicit owner-selected Penpot session.
+- The existing Build257 client currently performs overview/discovery only; typed argument mappings for `penpot_api_info`/ `export_shape` and deep page/component/token reads are not yet implemented. Do not claim otherwise.
+- See `docs/NOUS_PENPOT_SAFE_READ_ONLY_EXECUTION_DESIGN_2026-12-05.md` and `docs/NOUS_BUILD260_PENPOT_SESSION_REGISTRY_2026-12-05.md`.
+
