@@ -299,7 +299,7 @@ p.write_text(s)
 for name in ["backup_rules.xml", "data_extraction_rules.xml"]:
     p = app / "src/main/res/xml" / name
     s = p.read_text()
-    s = s.replace('    <include domain="file" path="conversations" />\n', "")
+    s = re.sub(r'(?m)^\s*<include domain="file" path="conversations" />\s*\n', "", s)
     p.write_text(s)
 
 # Fail backup/restore closed when existing encrypted chat data cannot be read.
