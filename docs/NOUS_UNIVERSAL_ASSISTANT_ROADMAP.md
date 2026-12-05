@@ -1,10 +1,10 @@
 ## Build267 — Penpot bridge install readiness (active parallel branch)
 
 - Branch `feature/build267-penpot-install-readiness`, target 1.10.221 / code 267.
-- Owner-triggered check of the public GitHub Pages manifest and plugin/icon assets.
+- Owner-triggered check of the immutable raw GitHub manifest and plugin/icon assets, including CORS.
 - Exact host, workspace scope, manifest identity/version, exact read-only permissions, relative asset paths, redirect guard, 64 KiB cap and 8-second timeouts.
 - No bearer token, OAuth credential, MCP call or design access. No automatic plugin installation or session selection.
-- Gives an actionable NOT_PUBLISHED message when Pages is not enabled.
+- Gives distinct NOT_PUBLISHED and CORS_BLOCKED outcomes; no Pages setup or PAT is required.
 - Build267 patcher and custom validator passed in workflow #1003; Gradle setup is complete and APK/tests are running. Live Penpot acceptance remains owner-gated.
 - Report: `docs/NOUS_BUILD267_PENPOT_INSTALL_READINESS_2026-12-05.md`.
 
@@ -17,7 +17,7 @@
 - Surface safe, actionable recovery messages at the actual MCP handshake/session-probe failure points; withhold raw exception text.
 - Mark only the affected selected session as reconnect/auth-required/degraded; preserve unrelated session selection.
 - Keep OAuth, MCP transport, plugin-tab readiness and owner-selected tab as distinct states. No auto-selection, fallback to another tab, raw model `execute_code`, or write permission.
-- Parallel branch `feature/penpot-readonly-plugin` remains isolated; its CI-built plugin requests only read permissions. GitHub Pages enablement and live Penpot acceptance remain owner gates.
+- Parallel branch `feature/penpot-readonly-plugin` remains isolated; its CI-built plugin requests only read permissions. Live Penpot acceptance remains owner-gated, but hosting does not require GitHub Pages.
 - Next: Build268 bounded connection-stage telemetry and independent agent/task reliability work. Continue other roadmap work independently of live Penpot access.
 - Research: `docs/NOUS_BUILD266_PENPOT_CONNECTION_HEALTH_2026-12-05.md`.
 
