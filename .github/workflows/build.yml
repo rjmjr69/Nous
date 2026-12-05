@@ -1,5 +1,6 @@
 # Build242 carries the verified Build241 security/OpenRouter stack into Full and Lite runtime packages.
 name: NOUS Android CI
+# Build259: bounded MCP OAuth challenge parsing and issuer-bound registration policy
 # Build225 verification includes the non-evicting durable-job capacity policy
 # Build236 follow-up: crash-recovery tests include exact workspace rollback and preference restore checks.
 # Parallel NOUS development tracks: Build205 App Lock reliability, Build206 capability catalog/gap analysis, Build207 Research Workspace and Build208 source intelligence, plus preserved provider, agent and integration foundations.
