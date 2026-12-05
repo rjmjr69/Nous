@@ -20,6 +20,7 @@ checks = {
     "tests cover duplicate and unknown fields": "rejectsDuplicateIdsAndUnknownFields" in tests,
     "tests cover depth and breadth": "rejectsExcessiveDepthAndBreadth" in tests,
     "tests cover bad numbers and oversized payload": "rejectsInvalidLayoutNumbersAndOversizedResponses" in tests,
+    "tests cover exact count and truncation state": "rejectsInconsistentNodeCountAndMissingTruncationFlag" in tests,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
