@@ -132,3 +132,16 @@ Design/test plan: `docs/NOUS_BUILD269_PENPOT_HIERARCHY_INSPECTION_DESIGN_2026-12
 ## Build268 latest observed CI state
 
 Workflow #1017 / run ID `47578701382` was still in progress at the last check. Build268 patcher and validator, CodeQL initialization, Java/Gradle setup and compatibility preparation had passed. The Full/Lite APK build and unit tests were running; CodeQL analysis, lint and artifact uploads had not yet completed. Source archive artifact `15956719349` was uploaded, but no APK or completed Build268 test result is claimed. See https://github.com/rjmjr69/Nous/actions/runs/47578701382.
+
+
+## Build269 implementation foundation — December 5, 2026
+
+Branch `feature/build269-penpot-hierarchy-inspection` now contains:
+- `PenpotHierarchyTreePolicy.kt`: strict bounded hierarchy parser (48 KiB, 60 nodes, depth 4, duplicate-ID and unknown-field rejection, bounded layout metadata).
+- `PenpotHierarchyTreePolicyTest.kt`: JVM tests for nested structures, duplicate IDs, unknown fields, depth/breadth limits, malformed layout numbers and oversized payloads.
+- Independent Build269 patcher and static validator under `ci/`.
+- GitHub Actions branch trigger and sequential patcher/validator steps after Build268.
+
+**Important:** This is parser foundation only. The fixed JavaScript tree producer, new operation enum, typed MCP dispatch, slash command and built-in connector are not yet integrated. Build269 CI has not yet been run/verified. Handoff: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`.
+
+Build268 workflow #1017 latest observed state: Android compilation/unit tests completed; CodeQL had progressed; Android Lint was running; APK metadata and artifact uploads were still pending. Recheck the workflow for final conclusion before claiming Build268 completion.
