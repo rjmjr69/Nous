@@ -195,3 +195,17 @@ Keep this export unchanged as the baseline. When a compatible Penpot MCP client 
 - **Verified fact:** the uploaded Penpot archive contains one empty Page 1 and one empty Board frame measuring 19 × 448 pixels.
 - **Inference:** a Penpot export/import bridge is the most practical no-install path for this mobile ChatGPT conversation.
 - **Unknown:** whether the owner's Penpot account already has an existing design file or MCP-enabled workspace.
+
+
+## Build257 update — 2026-12-05
+
+The source-level follow-through found that NOUS already contains a generic MCP connector in `NousSkillPackEngine.kt`. The correct next step is to upgrade that connector with the official Kotlin MCP SDK, not to maintain a separate Penpot-specific transport.
+
+- Build256 is now treated as a compatibility experiment only. Its dedicated `PenpotMcpClient` is not the intended permanent architecture.
+- Build257 adds the official Kotlin SDK Streamable HTTP client to the existing connector and reuses the existing encrypted connector-token store.
+- Context7 receives a host-authored resolve-library → query-docs read-only workflow.
+- Penpot receives an overview-first read-only profile. The raw `execute_code` tool is never exposed, and all MCP writes remain disabled until exact schema arguments can be bound to owner approval.
+- The SDK 0.16.0 client supports protocol versions through 2025-11-25. Penpot's current server has a legacy compatibility path, but the exact hosted endpoint still needs live verification.
+- OAuth discovery, PKCE callback and token lifecycle are deferred to a later build; no token should be pasted into chat.
+- See `docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md`.
+
