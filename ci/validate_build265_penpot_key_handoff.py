@@ -24,7 +24,7 @@ checks = {
     "copy action uses short-lived clipboard helper": "PenpotMcpClipboard.copy(context, token)" in main,
     "clipboard clears on owner lock": "PenpotMcpClipboard.clearIfOwned(context)" in main,
     "manifest URL copy action exists": "Copy read-only plugin install URL" in main,
-    "official global plugin warning is visible": "official integrated Penpot MCP plugin" in main and "global project/team management and delete permissions" in main,
+    "official global plugin warning is visible": "official integrated MCP plugin" in main and "global project/team management and delete permissions" in main,
     "help text directs user to standalone plugin": "NOUS Penpot Read-Only Bridge" in main,
     "clipboard marked sensitive on Android 13+": "ClipDescription.EXTRA_IS_SENSITIVE" in helper and "VERSION_CODES.TIRAMISU" in helper,
     "clipboard clear timeout is bounded": "CLEAR_AFTER_MILLIS = 60_000L" in helper,
