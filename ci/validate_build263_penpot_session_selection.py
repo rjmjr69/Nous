@@ -51,6 +51,12 @@ checks = {
     "Penpot token load occurs after owner gate": engine_text.find("ownerDataGate?.canAccessOwnerData() == true") < engine_text.find("PenpotOAuthEncryptedStore(context)"),
     "selected-session MCP call receives owner gate": "ownerDataGate = ownerDataGate" in engine_text,
     "guest and locked gate regression tests included": "guestModeDeniesPenpotEvenWhenOwnerWasPreviouslyUnlocked" in owner_gate_test.read_text(),
+    "session registry cleared when owner access closes": "PenpotSessionRegistry.clear()" in a,
+    "local session UI state cleared on owner lock": "penpotSessions = emptyList()" in a and "selectedPenpotSessionId = null" in a,
+    "owner rechecked before secure token read": "Unlock NOUS owner mode before reading the saved Penpot token." in a,
+    "owner rechecked before session registration": "Owner access closed before the Penpot tab could be added." in a,
+    "owner rechecked before fixed execute_code probe": "Owner access closed before Penpot session verification completed." in client,
+    "owner rechecked before routed design tool": "Owner access closed before the Penpot operation could start." in client,
     "no session persistence": "PenpotSessionRegistry.snapshot()" in a and "SharedPreferences" not in registry,
 }
 failed = [name for name, ok in checks.items() if not ok]
