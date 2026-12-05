@@ -1,3 +1,9 @@
+# December 4, 2026 — Build254 CI/security workstream
+
+**Build254 is not an Android APK build and does not increment versionCode.** It adds an isolated OpenSSF Scorecard workflow on feature/build254-openssf-scorecard, with its research report. The workflow runs only on default-branch push, weekly schedule and branch-protection changes. It has not produced a score; owner-approved integration and a successful default-branch run are required. No production merge has occurred.
+
+---
+
 # Current Development Status — December 5, 2026
 
 **Repository:** https://github.com/rjmjr69/Nous  
