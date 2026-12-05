@@ -41,22 +41,21 @@ class McpOAuthCoordinatorPrimitivesTest {
     }
 
     @Test fun prefersIssuerBoundRegistrationThenCimdThenLegacyDcr() {
-        val choose = McpOAuthCoordinatorPrimitives.chooseRegistrationMethod
         assertEquals(
             McpOAuthCoordinatorPrimitives.RegistrationMethod.PRE_REGISTERED,
-            choose(true, true, "https://auth.example/register")
+            McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(true, true, "https://auth.example/register")
         )
         assertEquals(
             McpOAuthCoordinatorPrimitives.RegistrationMethod.CLIENT_ID_METADATA_DOCUMENT,
-            choose(false, true, "https://auth.example/register")
+            McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(false, true, "https://auth.example/register")
         )
         assertEquals(
             McpOAuthCoordinatorPrimitives.RegistrationMethod.DYNAMIC_REGISTRATION,
-            choose(false, false, "https://auth.example/register")
+            McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(false, false, "https://auth.example/register")
         )
         assertEquals(
             McpOAuthCoordinatorPrimitives.RegistrationMethod.USER_ACTION_REQUIRED,
-            choose(false, false, "http://auth.example/register")
+            McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(false, false, "http://auth.example/register")
         )
     }
 
