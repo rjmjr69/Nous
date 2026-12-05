@@ -54,16 +54,22 @@ if new_filter not in manifest_text:
         raise SystemExit("Build262 could not find existing OpenRouter callback filter.")
     manifest.write_text(manifest_text.replace(old_filter, new_filter, 1))
 
-old_detection = 'intent.data?.takeIf { it.scheme == "aetherai" && it.host == "oauth" }?.let { uri ->'
-new_detection = """intent.data?.takeIf {
+old_new_intent = 'intent.data?.takeIf { it.scheme == "aetherai" && it.host == "oauth" }?.let { uri ->'
+new_new_intent = """intent.data?.takeIf {
+            (it.scheme == "aetherai" && it.host == "oauth" && it.path == "/callback") ||
+                (it.scheme == "com.aetherai.app" && it.host == "oauth" && it.path == "/callback")
+        }?.let { uri ->"""
+old_create_intent = 'intent?.data?.takeIf { it.scheme == "aetherai" && it.host == "oauth" }?.let { uri ->'
+new_create_intent = """intent?.data?.takeIf {
             (it.scheme == "aetherai" && it.host == "oauth" && it.path == "/callback") ||
                 (it.scheme == "com.aetherai.app" && it.host == "oauth" && it.path == "/callback")
         }?.let { uri ->"""
 activity_text = activity.read_text()
-if activity_text.count(old_detection) == 2:
-    activity_text = activity_text.replace(old_detection, new_detection)
-elif activity_text.count(new_detection) != 2:
-    raise SystemExit("Build262 expected exactly two callback capture sites.")
+if activity_text.count(old_new_intent) == 1 and activity_text.count(old_create_intent) == 1:
+    activity_text = activity_text.replace(old_new_intent, new_new_intent, 1)
+    activity_text = activity_text.replace(old_create_intent, new_create_intent, 1)
+elif activity_text.count(new_new_intent) != 1 or activity_text.count(new_create_intent) != 1:
+    raise SystemExit("Build262 expected one onCreate and one onNewIntent callback capture site.")
 
 start = activity_text.find("    LaunchedEffect(oauthCallbackUri) {")
 end = activity_text.find("    val cameraPrefs", start)
