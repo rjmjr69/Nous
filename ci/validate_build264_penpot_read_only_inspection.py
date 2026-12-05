@@ -28,7 +28,7 @@ checks = {
         "FILE_OVERVIEW_SCRIPT", "LAYER_INVENTORY_SCRIPT", "TOKEN_INVENTORY_SCRIPT", "LIBRARY_INVENTORY_SCRIPT"
     )),
     "raw code not accepted as an operation": 'scriptFor("execute_code")' in tests and "assertNull" in tests,
-    "flat bounded layer inventory": "page.findShapes()" in policy and "MAX_SHAPES = 200" in policy,
+    "flat bounded layer inventory": "page.findShapes()" in policy and "MAX_SHAPES = 50" in policy,
     "root shape excluded": "s.id !== rootId" in policy,
     "no text content exported": "textContent" not in policy and "shape.text" not in policy,
     "applied token names bounded": "Object.keys(sourceTokens).slice(0, 32)" in policy,
@@ -36,7 +36,7 @@ checks = {
     "library output excludes image and gradient payloads": "c.gradient" not in policy and "c.image" not in policy,
     "response capped at 64 KiB": "MAX_RESPONSE_CHARS = 64 * 1024" in policy,
     "page/token/library limits present": all(x in policy for x in (
-        "MAX_PAGES = 100", "MAX_TOKENS = 500", "MAX_LIBRARY_ITEMS = 200", "MAX_LIBRARIES = 8"
+        "MAX_PAGES = 100", "MAX_TOKENS = 50", "MAX_LIBRARY_ITEMS = 50", "MAX_LIBRARIES = 8"
     )),
     "operation result type validated": 'result.optString("kind") == operation.resultKind' in policy,
     "numeric geometry validated finite": "isFinite()" in policy and 'requireFiniteNumber(shape, "x")' in policy,
