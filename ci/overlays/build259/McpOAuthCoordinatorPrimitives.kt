@@ -16,10 +16,6 @@ object McpOAuthCoordinatorPrimitives {
 
     enum class RegistrationMethod { PRE_REGISTERED, CLIENT_ID_METADATA_DOCUMENT, DYNAMIC_REGISTRATION, USER_ACTION_REQUIRED }
 
-    /**
-     * Parses bounded WWW-Authenticate values without splitting commas inside quoted strings.
-     * Unknown schemes are ignored. Ambiguous/duplicate Bearer parameters are rejected.
-     */
     fun parseBearerChallenges(headers: List<String>): List<BearerChallenge> {
         require(headers.size <= 8) { "Too many WWW-Authenticate header values." }
         val output = mutableListOf<BearerChallenge>()
@@ -37,7 +33,6 @@ object McpOAuthCoordinatorPrimitives {
                     index = skipChallenge(header, index)
                     continue
                 }
-
                 val params = linkedMapOf<String, String>()
                 var malformed = false
                 while (index < header.length) {
@@ -47,10 +42,7 @@ object McpOAuthCoordinatorPrimitives {
                     if (keyStart == index) break
                     val key = header.substring(keyStart, index).lowercase()
                     while (index < header.length && header[index].isWhitespace()) index++
-                    if (index >= header.length || header[index] != '=') {
-                        // A new auth scheme begins here (for example ", Basic realm=...").
-                        break
-                    }
+                    if (index >= header.length || header[index] != '=') break
                     index++
                     while (index < header.length && header[index].isWhitespace()) index++
                     val value = if (index < header.length && header[index] == '"') {
@@ -86,9 +78,7 @@ object McpOAuthCoordinatorPrimitives {
                         val isAnotherParameter = nextStart < nextEnd && index < header.length && header[index] == '='
                         index = if (isAnotherParameter) nextStart else lookahead
                         if (!isAnotherParameter) break
-                    } else {
-                        break
-                    }
+                    } else break
                 }
                 if (!malformed) {
                     val resource = params["resource_metadata"]
@@ -115,17 +105,20 @@ object McpOAuthCoordinatorPrimitives {
     }
 
     /**
-     * RFC 2026-07-28 registration preference:
-     * existing issuer-bound registration, then CIMD, then legacy DCR, otherwise owner setup.
+     * Current MCP spec (2026-07-28) prefers pre-registration then CIMD.
+     * DCR is deprecated; it is available only when a caller explicitly enables
+     * legacy compatibility for a server that cannot use CIMD.
      */
     fun chooseRegistrationMethod(
         hasIssuerBoundPreRegistration: Boolean,
         cimdSupported: Boolean,
-        registrationEndpoint: String?
+        registrationEndpoint: String?,
+        allowLegacyDynamicRegistration: Boolean = false
     ): RegistrationMethod {
         if (hasIssuerBoundPreRegistration) return RegistrationMethod.PRE_REGISTERED
         if (cimdSupported) return RegistrationMethod.CLIENT_ID_METADATA_DOCUMENT
-        if (!registrationEndpoint.isNullOrBlank() && isSafeMetadataUrl(registrationEndpoint)) {
+        if (allowLegacyDynamicRegistration &&
+            !registrationEndpoint.isNullOrBlank() && isSafeMetadataUrl(registrationEndpoint)) {
             return RegistrationMethod.DYNAMIC_REGISTRATION
         }
         return RegistrationMethod.USER_ACTION_REQUIRED
