@@ -164,6 +164,26 @@ def main():
             )
             handler.write_text(handler_text)
 
+        # The upstream Node VM tests do not expose browser Web Crypto by default.
+        # Inject a deterministic allowed digest into the test VM; production still uses Web Crypto.
+        handler_test = plugin / "src" / "ExecuteCodeTaskHandler.test.ts"
+        replace_once(
+            handler_test,
+            """    const context: Record<string, unknown> = {
+        console,
+        exports: taskExports,""",
+            """    const context: Record<string, unknown> = {
+        console,
+        TextEncoder,
+        crypto: { subtle: { digest: async () => Uint8Array.from([
+            0xd2, 0xe1, 0x57, 0x65, 0xde, 0xb3, 0x4b, 0xc6,
+            0x8a, 0xf3, 0x36, 0x0e, 0x1f, 0x1c, 0xd0, 0x07,
+            0x96, 0x1c, 0x1a, 0x4c, 0x15, 0x98, 0x7a, 0x7d,
+            0x99, 0xf7, 0x2f, 0x75, 0x3c, 0x6c, 0xb6, 0xcd
+        ]) } },
+        exports: taskExports,"""
+        )
+
         # Point the standalone plugin at Penpot SaaS' hosted MCP WebSocket endpoint.
         vite = plugin / "vite.config.ts"
         vite.write_text(vite.read_text().replace(
