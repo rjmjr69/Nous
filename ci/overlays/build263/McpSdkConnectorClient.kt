@@ -1,5 +1,6 @@
 package com.aetherai.app.data
 
+import com.aetherai.app.OwnerDataAccessGate
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
@@ -74,7 +75,8 @@ class McpSdkConnectorClient {
         connectorId: String,
         toolName: String,
         queryText: String,
-        selectedSessionId: String? = null
+        selectedSessionId: String? = null,
+        ownerDataGate: OwnerDataAccessGate? = null
     ): String {
         require(McpSdkConnectorPolicy.isSecureEndpoint(endpointUrl)) {
             "MCP endpoints must use HTTPS and must not put credentials in the URL. Store credentials in the encrypted token field."
@@ -160,10 +162,14 @@ class McpSdkConnectorClient {
      * This is the sole internal use of execute_code; model-authored code remains blocked.
      */
     internal suspend fun verifyPenpotSession(
+        ownerDataGate: OwnerDataAccessGate,
         bearerToken: String,
         sessionId: String,
         endpointUrl: String = McpSdkConnectorPolicy.PENPOT_ENDPOINT
     ): PenpotWorkspaceMetadata {
+        require(ownerDataGate.canAccessOwnerData()) {
+            "Unlock NOUS owner mode before verifying Penpot tabs."
+        }
         require(McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)) {
             "Penpot session verification is pinned to the official HTTPS MCP endpoint."
         }
