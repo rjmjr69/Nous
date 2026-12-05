@@ -1,3 +1,13 @@
+## December 5, 2026 — Build265 verified; Build266 connection health underway
+
+- **Build265 CI success:** workflow #989 completed successfully on `feature/build265-penpot-key-handoff`, commit `f1cd5f537a8f8579c701598f3e2bc07ef2709dbf`. Version 1.10.219 / versionCode 265. The Gradle Full/Lite APK build and unit-test step, CodeQL, Android Lint and artifact uploads all completed successfully. Full/Lite debug APK bundle, source archive and diagnostics artifacts were uploaded. Artifacts expire 2027-01-04. Workflow: https://github.com/rjmjr69/Nous/actions/runs/47545974702.
+- Build265 provides owner-confirmed copy of the encrypted Penpot key to the standalone bridge, with sensitive clipboard metadata on Android 13+, exact-key conditional timeout clearing, owner-lock cleanup and a copy-manifest URL. It does not establish a live Penpot connection.
+- **Build266 started:** branch `feature/build266-penpot-connection-health`, target 1.10.220 / versionCode 266. Adds a local Penpot failure classifier, safe recovery messages and affected-session invalidation. It wraps the initial Penpot overview and fixed session metadata probe. It preserves coroutine cancellation and never emits raw exception text.
+- Penpot issue #13458 shows that OAuth/transport can succeed while no plugin tab is ready. Possible causes include stale plugin/server versions, missing editor API, origin rejection, initialization timeout, connection replacement and a possible old token issuer mismatch. The issue does not confirm one definitive production cause.
+- Build266 CI status must be checked before claiming compilation, tests or APKs.
+
+---
+
 ## December 5, 2026 — Build259 parser correction and CI rerun
 
 - Build259's first two CI attempts (#913 and #914) stopped at the source validator due to a Python quoting/syntax defect in the validator itself; they did not reach Kotlin compilation. The validator was repaired and its quote-detection expression now matches the actual Kotlin source syntax.
