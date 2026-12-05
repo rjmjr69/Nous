@@ -178,15 +178,12 @@ activity_text = activity_text.replace(
     1
 )
 activity_text = activity_text.replace(
-    """LaunchedEffect(ownerDataGate.canAccessOwnerData()) {
-        if (!ownerDataGate.canAccessOwnerData()) oauthStatusBanner = null
-    }""",
-    """LaunchedEffect(ownerDataGate.canAccessOwnerData()) {
-        if (!ownerDataGate.canAccessOwnerData()) {
-            oauthStatusBanner = null
-            PenpotSessionRegistry.clear()
-        }
-    }""",
+    "    val cameraPrefs",
+    """    LaunchedEffect(ownerDataGate.canAccessOwnerData()) {
+        if (!ownerDataGate.canAccessOwnerData()) PenpotSessionRegistry.clear()
+    }
+
+    val cameraPrefs""",
     1
 )
 
