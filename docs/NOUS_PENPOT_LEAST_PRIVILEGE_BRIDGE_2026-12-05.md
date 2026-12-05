@@ -83,3 +83,17 @@ Do not ask the owner to authorize the official integrated global plugin by defau
 
 **Not yet verified:** Penpot Plugin Manager installation from the static URL, actual WSS connection with an owner-issued MCP key, the plugin API permission boundary on a real file, and NOUS's first live read. The next step requires the owner to open a Penpot file, install the plugin by manifest URL, and enter the MCP key into the plugin UI. Do not use the official integrated global plugin for this test.
 
+
+## Corrected workspace scope and static hosting status — December 5, 2026
+
+- Official Penpot plugin documentation confirms the non-global scope is `workspace` (not `file`). The generated manifest now uses `"scope": "workspace"`.
+- The only granted permissions remain `user:read`, `content:read`, and `library:read`.
+- Workflow #14 passed: https://github.com/rjmjr69/Nous/actions/runs/47545827651
+- 65 upstream tests, TypeScript/Vite build, and full bundle validator passed.
+- Corrected bundle committed at `d9a4a14240d04978999e14e9dc76f4ead6410f46`.
+- GitHub Pages deployment was skipped because the repository Pages site is not enabled yet. The build remains successful; no third-party CDN will be used for the token-bearing plugin UI.
+- After the owner sets **Repository Settings → Pages → Build and deployment → Source: GitHub Actions**, the next plugin build will publish `https://rjmjr69.github.io/Nous/manifest.json`.
+- The Android app's Build265 key-handoff screen must use this first-party Pages URL; do not use the older raw-GitHub or jsDelivr URLs for live token entry.
+
+**Next owner action:** enable GitHub Pages using the setting above. Then the workflow can deploy and we can verify manifest, HTML, JS, CORS, and asset URLs before asking for a live Penpot key/tab test.
+
