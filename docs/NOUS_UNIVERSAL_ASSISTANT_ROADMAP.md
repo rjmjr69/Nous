@@ -1,3 +1,15 @@
+## Build267 — Penpot bridge install readiness (active parallel branch)
+
+- Branch `feature/build267-penpot-install-readiness`, target 1.10.221 / code 267.
+- Owner-triggered check of the public GitHub Pages manifest and plugin/icon assets.
+- Exact host, workspace scope, manifest identity/version, exact read-only permissions, relative asset paths, redirect guard, 64 KiB cap and 8-second timeouts.
+- No bearer token, OAuth credential, MCP call or design access. No automatic plugin installation or session selection.
+- Gives an actionable NOT_PUBLISHED message when Pages is not enabled.
+- CI pending; live Penpot acceptance remains owner-gated.
+- Report: `docs/NOUS_BUILD267_PENPOT_INSTALL_READINESS_2026-12-05.md`.
+
+---
+
 ## Build266 — Penpot connection health (active)
 
 - Target 1.10.220 / versionCode 266 on isolated branch `feature/build266-penpot-connection-health`.
