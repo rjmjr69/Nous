@@ -505,3 +505,6 @@ Build266 workflow #1002 has passed its patchers/validators and Full/Lite APK bui
 
 
 **Penpot owner acceptance after Build267:** open a design file → Plugin Manager → Load from URL → paste the manifest URL copied from NOUS. Confirm the permission prompt contains only workspace-scoped `user:read`, `content:read`, and `library:read`. Install/open the bridge, enter the MCP key only in its password field, click Connect, copy the session ID, and verify/select that exact session in NOUS. Keep the Penpot tab and plugin open. If the permission prompt shows any write/global/manage permission, cancel and report it.
+
+
+**Latest Penpot status report:** `docs/NOUS_PENPOT_STATUS_REPORT_2026-12-05.md`.
