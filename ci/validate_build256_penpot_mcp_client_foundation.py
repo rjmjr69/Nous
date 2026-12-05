@@ -17,7 +17,6 @@ if 'versionCode = 256' not in gradle or 'versionName = "1.10.210"' not in gradle
 for dep in (
     'io.modelcontextprotocol:kotlin-sdk-client:0.16.0',
     'io.ktor:ktor-client-okhttp:3.5.2',
-    'io.ktor:ktor-client-sse:3.5.2',
 ):
     if dep not in gradle:
         raise SystemExit("Build256 required dependency missing: " + dep)
