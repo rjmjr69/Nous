@@ -145,3 +145,10 @@ Branch `feature/build269-penpot-hierarchy-inspection` now contains:
 **Important:** This is parser foundation only. The fixed JavaScript tree producer, new operation enum, typed MCP dispatch, slash command and built-in connector are not yet integrated. Build269 CI has not yet been run/verified. Handoff: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`.
 
 Build268 workflow #1017 latest observed state: Android compilation/unit tests completed; CodeQL had progressed; Android Lint was running; APK metadata and artifact uploads were still pending. Recheck the workflow for final conclusion before claiming Build268 completion.
+
+
+## Build268 CI final result
+
+Build268 workflow #1017 / run ID `47578701382` completed successfully. Full/Lite Android build and unit tests, CodeQL, Android Lint, metadata and artifacts all completed. Artifacts: Full/Lite debug APK bundle `15957513986`; diagnostics `15957409261`; source `15956849988`; source archive `15956719349`. Expiration: January 4, 2027. These are debug builds, not production-signed release APKs.
+
+Build269 parser foundation CI is running/pending on its latest commit; see `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md` for exact branch head and run.
