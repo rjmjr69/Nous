@@ -1,31 +1,35 @@
-# ChatGPT GUI App Discovery — December 5, 2026
+# NOUS ChatGPT GUI App Discovery — verified free-use notes
 
-This is a ChatGPT app/plugin directory check for the NOUS GUI mockup workflow. It does not change the Android application.
+**Checked:** 2026-12-05
 
-## Already connected / available in this ChatGPT workspace
-- **MagicPath** — interactive app UI and prototype exploration; installed.
-- **Figma** — editable design files and handoff; installed.
-- **tldraw** — canvas, diagrams and wireframes; installed.
+## Connected ChatGPT design apps
+- MagicPath — already connected in this workspace; interactive app/UI prototype creation.
+- Figma — already connected; editable design files and component handoff.
+- tldraw — already connected; diagrams, wireframes and concept boards.
 
-These are ChatGPT-connected apps, not GitHub repositories. Existing connections can be used directly in this workspace.
+## Apps surfaced in the ChatGPT directory
+- Product Design — available for connection; useful for reviewing product directions, user flows, URL prototypes and interactive screenshot prototypes. The directory result does not publish a clear free allowance; treat pricing/usage as unverified until the app's connection screen/vendor terms are reviewed.
+- Canva — available for connection and supports Canva Free accounts. The connector itself is available to Free accounts, but design generation consumes Canva AI allowance; some actions require paid tiers. Do not assume unlimited free generations.
 
-## Newly surfaced app options
-- **Product Design** — available for connection; supports reviewing product directions, user flows, URL-based prototypes and making static screenshots interactive. The directory entry does not state a zero-cost guarantee, so confirm any vendor usage limits before relying on it.
-- **Canva** — available for connection; useful for presentation boards, static visual variants and design feedback. Canva Free accounts are supported according to current directory research, but some AI generation/edit actions may consume Canva AI credits and some features require paid tiers.
+These suggestions are not account connections. The owner must tap the surfaced Connect/Continue action and authorize each service. No account was connected by this workflow.
 
-The app suggestions were surfaced in ChatGPT. They are **not connected yet**. The user must select Connect/Continue in the app UI and authorize the account. No account credentials were requested or changed.
+## External alternatives, not ChatGPT apps in this directory search
+- Penpot — open-source standalone design tool; its site offers free signup and self-host installation. It can create responsive UI, wireframes and interactive prototypes. It is not a ChatGPT app/plugin surfaced in the current directory search, so there is nothing to install into ChatGPT. Use its website or self-host separately.
+- Jetpack Compose — Google's native Android UI toolkit, not an addon or plugin. It is the implementation layer in the Android project; adaptive layouts can respond to foldables, tablets, split-screen and window resizing.
+- Replit, Lovable, Floot — builder apps appeared in search, but are not the first choice for NOUS's native Android production source. A separate web prototype is possible, but free usage, export, and ownership limits must be checked.
 
-## Candidates not listed as ChatGPT apps in this directory search
-- **Penpot** — open-source, standalone design/prototyping platform. It is not a ChatGPT app/plugin result in this search. Use its web app or self-host it separately; GitHub is its source-code hosting location, not an installable ChatGPT plugin.
-- **Jetpack Compose** — Android UI toolkit/library, not a ChatGPT plugin or GitHub addon. It belongs in the NOUS Android Gradle dependency/source workflow.
-- **Replit / Lovable / Floot** — app builders found in directory search, but not preferred for native NOUS GUI implementation. They can generate separate web prototypes; free allowances and export/ownership limits need checking. Avoid moving the production Android source into a third-party builder.
+## Recommended toolchain
+1. MagicPath + Product Design for concept and interaction exploration.
+2. Figma + tldraw for editable screens, flows, and design documentation.
+3. Canva only for optional static presentation boards; preserve free AI allowance by avoiding unnecessary generations.
+4. Penpot as a no-cost/open-source standalone fallback if a hosted prototype tool becomes restrictive.
+5. Jetpack Compose for eventual native implementation after owner approval.
 
-## Recommended division of work
-1. MagicPath / Product Design: compare concepts and interactions.
-2. Figma / tldraw: preserve editable screen designs and flow maps.
-3. Canva: optional static presentation boards and visual comparison.
-4. Jetpack Compose: eventual native implementation after explicit owner approval.
-5. Penpot: open-source independent fallback if MagicPath or another hosted tool limits the work.
+## Hard boundary
+All GUI work remains mockup-only. Do not alter production Android screens, theme resources, or navigation until the owner explicitly approves implementation. Build243's adaptive preference and activity contract is groundwork, not permission to ship a redesign.
 
-## Production boundary
-The NOUS GUI remains mockup-only. Do not commit generated UI code, theme changes or screen redesigns into the Android app without the owner's explicit approval. Design documentation and separate mockup artifacts are allowed.
+## Official references
+- Canva Help: ChatGPT connector supports Canva Free; generation uses Canva AI allowance and some features require paid plans: https://www.canva.com/help/connect-chatgpt-to-canva/
+- Canva Help: AI allowance is shared with AI-assisted design generation in ChatGPT: https://www.canva.com/help/ai-access/
+- Penpot: open-source design platform, free signup and self-host install: https://penpot.app/
+- Android Developers: Jetpack Compose is the native Android UI toolkit; adaptive guidance covers changing window sizes and layouts: https://developer.android.com/develop/ui/compose/build-adaptive-apps
