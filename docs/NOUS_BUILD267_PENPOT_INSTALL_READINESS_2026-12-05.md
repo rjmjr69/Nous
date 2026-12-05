@@ -37,7 +37,7 @@ The checker accepts no model-provided URL, does not load credentials, never call
 
 ## CI
 
-Build267's first run #1003 passed compilation/tests but was superseded by stricter raw-host/CORS validation. Corrected workflow #1012 passed patcher/validator and Full/Lite APK compilation/unit tests. CodeQL is running; Android Lint and artifact upload are pending.
+Build267's first run #1003 passed compilation/tests but was superseded by stricter raw-host/CORS validation. Corrected workflow #1012 passed patcher/validator, Full/Lite APK compilation/unit tests and CodeQL. Android Lint is running; artifact upload is pending.
 
 ## Next
 
