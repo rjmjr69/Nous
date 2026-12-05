@@ -1,3 +1,15 @@
+## December 5, 2026 — Build255 encrypted owner-data handoff
+
+- **Branch:** feature/build255-encrypted-owner-memory-conversations (based on Build254 security branch, retaining Build253 source chain).
+- **Target:** 1.10.209 / versionCode 255. This is an Android build, unlike Build254's CI-only Scorecard workstream.
+- **Scope:** encrypted persistent memory and conversation history using existing SecureKeyVault/Android Keystore/Tink AEAD; purpose-specific associated data; verified legacy migration; fail-closed corruption preservation; owner/guest-gated data hydration; passphrase-encrypted portable backup; device-bound conversation ciphertext excluded from Android Auto Backup.
+- **CI:** patcher and validator passed in current run #873; Gradle tests, CodeQL, lint and APK build remain pending. Do not call it a successful build until the workflow completes.
+- **Important follow-up:** audit startup provider-key/linked-account hydration, which still decrypts credential data before owner unlock. Also account for the legacy chat_history key until first owner unlock and migration. Build255 does not claim all owner data is withheld from process memory before authentication.
+- **Report:** docs/NOUS_RESEARCH_REPORT_BUILD255_ENCRYPTED_OWNER_MEMORY_CONVERSATIONS_2026-12-05.md.
+- **Penpot:** update existing docs/NOUS_PENPOT_HOSTED_MCP_CONNECTION_RUNBOOK_2026-12-05.md; use hosted remote MCP with a compatible client, not the archived plugin repository. ChatGPT mobile has no Penpot connector registered.
+
+---
+
 ## December 4, 2026 — Build254 security/CI handoff
 
 ### New independent workstream
