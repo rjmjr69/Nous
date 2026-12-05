@@ -7,7 +7,7 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator, feature/build216-free-only-security-hardening, feature/build217-integrated-from-build216, feature/build218-strict-openrouter-tool-batches, feature/build219-combined-openrouter-notification-hardening, feature/build220-restore-navigation-ux, feature/build221-durable-task-checkpoints, feature/build222-agent-task-runtime-recovery, feature/build223-agent-task-orchestration, feature/build224-durable-agent-jobs, feature/build225-agent-job-store-integrity, feature/build227-action-provenance-envelope, feature/build229-intent-observation-boundary, feature/build231-encrypted-workspace-backup-portability, feature/build236-integrated-security-backup-capability, feature/build241-secure-openrouter-unified, feature/build242-secure-full-lite-local-runtime, feature/build243-agent-activity-state-contract, feature/build244-openrouter-limit-source-intelligence, feature/build245-openrouter-reset-header-resilience, feature/build250-provider-response-health-telemetry, feature/build251-provider-diagnostic-secret-redaction, feature/build252-openrouter-error-body-parser, feature/build253-agent-job-store-corruption-guard, feature/build255-encrypted-owner-memory-conversations, feature/build257-generic-mcp-sdk-client, feature/build258-mcp-oauth-security-foundation, feature/build259-mcp-oauth-coordinator-foundation, feature/build260-penpot-session-registry, feature/build261-mcp-oauth-metadata-discovery, feature/build262-penpot-oauth-pkce-vault, feature/build263-penpot-session-selection, feature/build264-penpot-readonly-inspection, feature/build265-penpot-key-handoff, feature/build266-penpot-connection-health, feature/build267-penpot-install-readiness, feature/build268-penpot-readonly-inspection, feature/build269-penpot-hierarchy-inspection]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator, feature/build216-free-only-security-hardening, feature/build217-integrated-from-build216, feature/build218-strict-openrouter-tool-batches, feature/build219-combined-openrouter-notification-hardening, feature/build220-restore-navigation-ux, feature/build221-durable-task-checkpoints, feature/build222-agent-task-runtime-recovery, feature/build223-agent-task-orchestration, feature/build224-durable-agent-jobs, feature/build225-agent-job-store-integrity, feature/build227-action-provenance-envelope, feature/build229-intent-observation-boundary, feature/build231-encrypted-workspace-backup-portability, feature/build236-integrated-security-backup-capability, feature/build241-secure-openrouter-unified, feature/build242-secure-full-lite-local-runtime, feature/build243-agent-activity-state-contract, feature/build244-openrouter-limit-source-intelligence, feature/build245-openrouter-reset-header-resilience, feature/build250-provider-response-health-telemetry, feature/build251-provider-diagnostic-secret-redaction, feature/build252-openrouter-error-body-parser, feature/build253-agent-job-store-corruption-guard, feature/build255-encrypted-owner-memory-conversations, feature/build257-generic-mcp-sdk-client, feature/build258-mcp-oauth-security-foundation, feature/build259-mcp-oauth-coordinator-foundation, feature/build260-penpot-session-registry, feature/build261-mcp-oauth-metadata-discovery, feature/build262-penpot-oauth-pkce-vault, feature/build263-penpot-session-selection, feature/build264-penpot-readonly-inspection, feature/build265-penpot-key-handoff, feature/build266-penpot-connection-health, feature/build267-penpot-install-readiness, feature/build268-penpot-readonly-inspection, feature/build269-penpot-hierarchy-inspection, feature/dropbox-build-archive]
     paths:
       - '**.zip'
       - 'ci/**'
@@ -1462,6 +1462,60 @@ jobs:
             source/AetherAI/app/build/outputs/apk/lite/debug/*.apk
           if-no-files-found: error
           retention-days: ${{ steps.artifact_retention.outputs.days }}
+
+      - name: Archive successful build to Dropbox
+        id: dropbox_archive
+        if: success() && steps.build.outputs.exit_code == '0'
+        continue-on-error: true
+        env:
+          DROPBOX_ACCESS_TOKEN: ${{ secrets.DROPBOX_ACCESS_TOKEN }}
+          APP_VERSION_NAME: ${{ steps.app_version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${DROPBOX_ACCESS_TOKEN:-}" ]]; then
+            echo "::warning::Dropbox archive skipped: GitHub Actions secret DROPBOX_ACCESS_TOKEN is not configured."
+            echo "status=not_configured" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          apk_root="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk"
+          run_label="run-$GITHUB_RUN_NUMBER"
+          apk_bundle="NOUS-v${APP_VERSION_NAME}-Build${APP_VERSION_CODE}-Full-Lite-debug-${run_label}.zip"
+          source_archive="NOUS-v${APP_VERSION_NAME}-Build${APP_VERSION_CODE}.zip"
+          diagnostics_archive="NOUS-v${APP_VERSION_NAME}-Build${APP_VERSION_CODE}-diagnostics-${run_label}.zip"
+
+          zip -q "$apk_bundle" "$apk_root/full/debug/"*.apk "$apk_root/lite/debug/"*.apk
+          zip -qr "$diagnostics_archive" diagnostics \
+            source/AetherAI/app/build/reports/tests \
+            source/AetherAI/app/build/reports/lint-results*.html \
+            source/AetherAI/app/build/reports/lint-results*.xml \
+            source/AetherAI/app/build/test-results 2>/dev/null || true
+
+          upload_dropbox() {
+            local local_file="$1"
+            local remote_path="$2"
+            local api_arg
+            api_arg="$(python3 -c 'import json,sys; print(json.dumps({"path":sys.argv[1],"mode":"add","autorename":True,"mute":True,"strict_conflict":False}))' "$remote_path")"
+            local response
+            response="$(curl --fail-with-body --silent --show-error \
+              -X POST https://content.dropboxapi.com/2/files/upload \
+              -H "Authorization: Bearer $DROPBOX_ACCESS_TOKEN" \
+              -H "Dropbox-API-Arg: $api_arg" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary @"$local_file")"
+            python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print("Dropbox saved:",d.get("path_display",d.get("name","unknown")),"bytes:",d.get("size","unknown"))' <<< "$response"
+          }
+
+          upload_dropbox "$apk_bundle" "/NOUS/Builds/APK/$apk_bundle"
+          upload_dropbox "$source_archive" "/NOUS/Builds/Source-Archives/$source_archive"
+          if [[ -s "$diagnostics_archive" ]]; then
+            upload_dropbox "$diagnostics_archive" "/NOUS/Builds/Diagnostics/$diagnostics_archive"
+          else
+            echo "::warning::No diagnostics archive was produced; APK and source uploads remain valid."
+          fi
+          echo "status=uploaded" >> "$GITHUB_OUTPUT"
 
       - name: Write GitHub Actions summary
         if: always()
