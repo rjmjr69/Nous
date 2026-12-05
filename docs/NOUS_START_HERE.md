@@ -1,3 +1,19 @@
+## December 5, 2026 — parallel build update
+
+**Verified baseline:** Build245 / NOUS 1.10.199 / versionCode 245; run #853 passed Full/Lite APK assembly and tests.
+
+### Active branches
+- **Build249 — incomplete tool-loop stream safety:** `feature/build249-tool-loop-incomplete-stream-guard`, target 1.10.203 / code 249, run #857. Adds regression coverage that a nonterminal tool-call stream ending without a final event cannot execute the call. Not yet verified.
+- **Build248 — account-scoped OpenRouter router guard:** `feature/build248-openrouter-account-quota-router-guard`, target 1.10.202 / code 248, run #856. Corrects a production non-streaming provider-rejection gap and Free Only test fixtures. Not yet verified.
+- **Build247:** run #855 failed two routing tests; details and root cause are documented on the Build248 branch.
+
+No branch merge or production GUI implementation is authorized. Free Only, exact owner authorization, tool provenance, cancellation propagation and honest completion reporting remain mandatory.
+
+Research report: [Build249 incomplete tool-stream safety](NOUS_RESEARCH_REPORT_BUILD249_INCOMPLETE_TOOL_STREAM_2026-12-05.md).  
+Research standard: [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md).
+
+---
+
 # NOUS current project state — 2026-12-04
 
 **Latest CI-verified feature build:** Build229 / NOUS 1.10.183 / versionCode 229, run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) passed source validation, Kotlin/Android build, unit tests, CodeQL, Android Lint and artifact uploads. APK is a debug build (46,110,710 bytes); device acceptance pending.
