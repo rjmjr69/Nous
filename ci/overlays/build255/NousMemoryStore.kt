@@ -165,6 +165,15 @@ object NousMemoryStore {
     fun exportFactsJson(context: Context, cipher: NousMemoryCipher = SecureNousMemoryCipher(context)) =
         serializeFactsJson(loadFacts(context, cipher))
 
+    /** Replace local facts from plaintext that was already inside the outer passphrase-encrypted backup. */
+    fun restoreFactsJson(context: Context, rawJson: String, cipher: NousMemoryCipher = SecureNousMemoryCipher(context)): List<MemoryFact> {
+        val restored = parseStrict(rawJson)
+        saveFacts(context, restored, cipher)
+        val verified = loadFacts(context, cipher)
+        check(verified == restored) { "Restored persistent memory failed local Keystore read-back verification." }
+        return verified
+    }
+
     fun importFactsJson(context: Context, rawJson: String, cipher: NousMemoryCipher = SecureNousMemoryCipher(context)): List<MemoryFact> {
         val imported = parseStrict(rawJson)
         val current = loadFacts(context, cipher).toMutableList()
