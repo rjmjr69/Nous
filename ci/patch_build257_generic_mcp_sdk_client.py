@@ -33,7 +33,7 @@ for dep in deps:
         g = g.replace(anchor, anchor + "\n    " + dep, 1)
 
 source = repo / "ci/overlays/build257/McpSdkConnectorClient.kt"
-test = repo / "overlays/build257/McpSdkConnectorClientPolicyTest.kt"
+test = repo / "ci/overlays/build257/McpSdkConnectorClientPolicyTest.kt"
 if not source.is_file() or not test.is_file():
     raise SystemExit("Build257 reviewed overlay source/test missing.")
 shutil.copyfile(source, main / "McpSdkConnectorClient.kt")
