@@ -355,8 +355,8 @@ p.write_text(s)
 # Remove stale conversation folder includes from Android Auto Backup; keep only explicit passphrase export.
 p = app / "build.gradle.kts"
 s = p.read_text()
-s = re.sub(r'(?m)^(\\s*versionCode\\s*=\\s*)\\d+\\s*$', r'\\g<1>255', s)
-s = re.sub(r'(?m)^(\\s*versionName\\s*=\\s*)"[^\"]+"\\s*$', r'\\g<1>"1.10.209"', s)
+s = s.replace("versionCode = 253", "versionCode = 255")
+s = s.replace('versionName = "1.10.207"', 'versionName = "1.10.209"')
 if "versionCode = 255" not in s or 'versionName = "1.10.209"' not in s:
     raise SystemExit("Build255 version stamp failed.")
 p.write_text(s)
