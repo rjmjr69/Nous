@@ -186,11 +186,13 @@ for item in imports:
 ui_marker = '                    Text("1. Workflow & Skill Packs ('
 if ui_marker not in activity_text:
     raise SystemExit("Build262 could not find Skill Pack dialog insertion point.")
-ui = """                    oauthStatusBanner?.let { status ->
-                        Text(status, color = Cyan, fontSize = 11.sp)
-                    }
-                    val penpotStore = remember { PenpotOAuthEncryptedStore(context) }
+ui = """                    val penpotStore = remember { PenpotOAuthEncryptedStore(context) }
                     val canAccessPenpot = ownerDataGate.canAccessOwnerData()
+                    if (canAccessPenpot) {
+                        oauthStatusBanner?.let { status ->
+                            Text(status, color = Cyan, fontSize = 11.sp)
+                        }
+                    }
                     Text(
                         if (!canAccessPenpot) "Unlock owner mode to manage Penpot authorization."
                         else if (penpotStore.hasStoredToken()) "Penpot account authorization: saved securely"
