@@ -1,3 +1,23 @@
+## Build264 verified — December 5, 2026
+
+<badge>Build264 CI success</badge> [Workflow #985](https://github.com/rjmjr69/Nous/actions/runs/47543479196) completed successfully on `feature/build264-penpot-readonly-inspection`.
+
+- Version: **1.10.218**, versionCode **264**.
+- Unit tests: **444 Full + 444 Lite**, zero failures, zero errors, zero skipped.
+- CodeQL analysis: completed successfully. This is not a claim of zero alerts; review code-scanning findings separately.
+- Android Lint: completed successfully; findings remain advisory pending baseline review.
+- Full debug APK: **48,856,233 bytes**; SHA-256 `27dffc26bb91c0d1400beb6a951bcef46e2e74ea2408f5c149ce79d2f6eb4787`.
+- Lite debug APK: **26,042,351 bytes**; SHA-256 `bc95e2d61574f0d418f4e8b6e5bc7b423bb01dbecd7b1ae63ec6b5c180062f0f`.
+- Lite is **22,813,882 bytes smaller** than Full.
+- Build263 and Build264 Full/Lite APKs have the same verified development signing certificate SHA-256: `2583b6c750f65d4ff7eedea07c0393cdb7864ebf17623c26dde8424e9c113a33`. Signature continuity is verified for debug updates; these are not release-signed.
+- Artifacts: source `15943096699`, diagnostics `15942916903`, APK bundle `15942857079`. GitHub Actions artifacts expire **January 4, 2027**.
+
+**Build264 feature set:** fixed typed Penpot file/page, layer, token and library reads; bounded 64 KiB parsing; explicit owner-selected session; owner-lock and selection rechecks; no raw model-authored `execute_code`; four slash commands (`/penpot-overview`, `/penpot-layers`, `/penpot-tokens`, `/penpot-library`); built-in pinned read-only connectors.
+
+**Still not device-accepted:** no live Penpot tab or phone test has been performed. The official integrated Penpot plugin has broad write/global permissions; the separate least-privilege standalone plugin branch is still being built and tested. Do not authorize the official global plugin as read-only.
+
+---
+
 ## Build264 CI progress — December 5, 2026
 
 - Current Android workflow #985: https://github.com/rjmjr69/Nous/actions/runs/47543479196
