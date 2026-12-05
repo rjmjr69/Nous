@@ -1,3 +1,16 @@
+## December 5, 2026 — Build260 verified; Build261 metadata discovery underway
+
+- **Build260 CI #921 passed:** [workflow #921](https://github.com/rjmjr69/Nous/actions/runs/47531700731), commit `91e4b217e2a2c1dc198bba7239a82ae2ccb2ad6d`. The complete job passed patching, validators, Full/Lite APK assembly, unit tests, CodeQL, Android Lint and artifact uploads.
+- **Tests:** 402 Full Debug tests and 402 Lite Debug tests passed, with 0 failures, 0 errors and 0 skipped in each variant. The new Penpot session registry contributed 9 passing tests.
+- **Lint:** 176 advisory warnings, 0 errors; no findings were attributed to the new Penpot session-registry files.
+- **APK:** Full 48,790,653 bytes, SHA-256 `68c65456a780ff33511f9ac976472e028ef45897369f394a288fbf3fd376cfb8`; Lite 25,993,135 bytes, SHA-256 `daca3e5bc9ee4470f91a468751abedd9297fd0c12d1ca21575a5db761a3001bd`. These are debug APKs, not release-signed builds.
+- **Artifacts:** source `15938002454`, diagnostics `15937763119`, Full/Lite APKs `15937099639`; expire January 4, 2027.
+- **Build261 isolated branch:** `feature/build261-mcp-oauth-metadata-discovery`; target 1.10.215 / versionCode 261. Adds bounded, unauthenticated OAuth metadata fetch, exact resource/issuer binding, same-origin redirect limits, PKCE S256/public-client capability checks and CIMD-first registration policy. Legacy DCR now requires explicit opt-in.
+- **Important limit:** live Penpot SaaS metadata has not yet been captured and verified. Build261 CI and real-server compatibility still need verification. No browser authorization, token exchange, credential persistence, live Penpot session or design operations are included yet.
+- Details: `docs/NOUS_BUILD261_MCP_OAUTH_METADATA_DISCOVERY_2026-12-05.md`.
+
+---
+
 ## December 5, 2026 — Build260 Penpot session inventory and explicit owner selection
 
 - **Build259 verified:** workflow #920 succeeded on commit `8cb7c369ace7c483db74c3daba8ebc6ae9c4ef3c`. Android build/unit tests, CodeQL, Android Lint, Full/Lite debug APK packaging and source/diagnostics uploads completed. This is CI evidence, not live Penpot OAuth or device acceptance.
@@ -5,7 +18,7 @@
 - Added bounded in-memory Penpot session inventory, explicit owner selection, distinct degraded/reconnect/auth-required states, bounded display labels and non-evicting capacity. Added JVM regression tests, patcher, validator and Android CI steps.
 - **Important safety choice:** although Penpot may auto-select a sole connected session, NOUS requires explicit owner selection even for one session. OAuth approval, MCP initialize and tools/list are not treated as proof that a design file is connected. No session is selected automatically, and stale sessions never trigger cross-session retry.
 - No live network discovery, OAuth token exchange, credential persistence, GUI, design write, or Penpot tool execution is part of Build260. Session registry remains in-memory and stores no raw server errors or credentials.
-- **Current status:** implementation and CI wiring committed; Build260 workflow result pending. Do not offer an APK until CI passes. Phone-side and real Penpot session acceptance remain separate.
+- **Current status:** Build260 CI #921 passed; debug APKs and diagnostics are available as workflow artifacts. Phone-side and live Penpot session acceptance remain separate.
 - Official source: https://help.penpot.app/mcp/ (session IDs are tab-specific; multiple tabs connect independently; reload/unload can invalidate a session; owner connects a file via MCP → Connect).
 
 ---
