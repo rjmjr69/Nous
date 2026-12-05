@@ -56,3 +56,8 @@ On a phone, open the repository in a browser, use the browser menu's **Desktop s
 ### Why the workflow cannot self-enable Pages safely
 
 The official `actions/configure-pages@v5` action has an `enablement: true` option, but its own action metadata says this requires a token other than `GITHUB_TOKEN`: a PAT with `repo`/Pages write access or a GitHub App with `administration:write` and `pages:write`. The workflow's existing `pages: write` and `id-token: write` permissions are sufficient for deployment after Pages exists, but they do not grant permission to create the Pages site itself. We will not ask the owner to create or store a broad PAT just to toggle this one repository setting. Use the one-time Settings → Pages UI instead.
+
+
+## Upstream compatibility check — December 5, 2026
+
+The standalone bridge is pinned to Penpot commit `c69e584129e46293f79561cc5190d004e8cfdd36`. GitHub confirms this was also the `develop` branch HEAD on December 5, 2026 at 15:38 UTC, so the local bridge source is not stale relative to Penpot's current development branch. Its plugin package declares `@penpot/plugin-types` 1.7.0. This does **not** prove the hosted `design.penpot.app` deployment is running that same commit; frontend/backend deployment skew remains possible. Penpot issue #13458 was closed on December 3, but its reported symptoms and discussion did not identify one definitive production root cause. This further supports the decision to expose build identity and actual handshake/close diagnostics instead of repeatedly rotating keys.
