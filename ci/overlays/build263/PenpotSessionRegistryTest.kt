@@ -108,7 +108,7 @@ class PenpotSessionRegistryTest {
         PenpotSessionRegistry.observeConnectedSession(id, "Design tab", 100L)
         assertTrue(PenpotSessionRegistry.selectSession(id))
         assertTrue(PenpotSessionRegistry.markRequestFailed(id, PenpotSessionRegistry.FailureKind.TAB_SUSPENDED))
-        assertEquals(PenpotSessionRegistry.Selection.OwnerSelectionRequired(0), PenpotSessionRegistry.selection())
+        assertEquals(PenpotSessionRegistry.Selection.NoReadySessions(1), PenpotSessionRegistry.selection())
     }
 
     @Test fun disconnectClearsSelectedSession() {
