@@ -12,7 +12,7 @@
 - Build265 provides owner-confirmed copy of the encrypted Penpot key to the standalone bridge, with sensitive clipboard metadata on Android 13+, exact-key conditional timeout clearing, owner-lock cleanup and a copy-manifest URL. It does not establish a live Penpot connection.
 - **Build266 started:** branch `feature/build266-penpot-connection-health`, target 1.10.220 / versionCode 266. Adds a local Penpot failure classifier, safe recovery messages and affected-session invalidation. It wraps the initial Penpot overview and fixed session metadata probe. It preserves coroutine cancellation and never emits raw exception text.
 - Penpot issue #13458 shows that OAuth/transport can succeed while no plugin tab is ready. Possible causes include stale plugin/server versions, missing editor API, origin rejection, initialization timeout, connection replacement and a possible old token issuer mismatch. The issue does not confirm one definitive production cause.
-- Build266 CI status must be checked before claiming compilation, tests or APKs.
+- Build266 workflow #1002 passed patchers/validators, Full/Lite compilation/unit tests and CodeQL; Android Lint and artifact upload remain pending.
 
 ---
 
