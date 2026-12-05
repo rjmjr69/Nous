@@ -235,6 +235,7 @@ def main():
         if output.exists():
             shutil.rmtree(output)
         shutil.copytree(built, output)
+        (output / ".nojekyll").write_text("")
 
     print("Standalone Penpot read-only plugin built at", output)
 
