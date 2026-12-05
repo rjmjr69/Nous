@@ -68,3 +68,8 @@ The Penpot AI Kit's current tool reference confirms that `execute_code` is the o
 Architecture decision: `docs/NOUS_PENPOT_SAFE_READ_ONLY_EXECUTION_DESIGN_2026-12-05.md`.
 
 Primary source: https://github.com/penpot/penpot-ai-kit/blob/main/shared/penpot-mcp-tool-reference.md
+
+## Existing Android OAuth/vault reuse audit
+
+The successful Build259 source artifact was inspected to avoid duplicating existing code. The app already has Custom Tabs, an `aetherai://oauth/callback` deep-link intent filter, PKCE helpers and purpose-bound Tink/Android Keystore storage. The existing OAuth callback path is OpenRouter-specific and has a permissive blank-state behavior, so it must not be reused as a generic Penpot callback without a strict issuer-aware dispatcher. See `docs/NOUS_BUILD261_EXISTING_OAUTH_VAULT_REUSE_AUDIT_2026-12-05.md`.
+
