@@ -1,0 +1,192 @@
+package com.aetherai.app.data
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.URI
+import java.net.URL
+import java.nio.charset.StandardCharsets
+
+/** Owner-invoked public manifest check; it never uses OAuth credentials or a Penpot MCP key. */
+object PenpotBridgeManifestChecker {
+    const val MANIFEST_URL = "https://rjmjr69.github.io/Nous/manifest.json"
+    const val MAX_MANIFEST_BYTES = 64 * 1024
+    const val CONNECT_TIMEOUT_MILLIS = 8_000
+    const val READ_TIMEOUT_MILLIS = 8_000
+
+    private const val EXPECTED_NAME = "NOUS Penpot Read-Only Bridge"
+    private const val EXPECTED_SCOPE = "workspace"
+    private const val EXPECTED_VERSION = 2
+    private val expectedPermissions = setOf("user:read", "content:read", "library:read")
+
+    enum class State { AVAILABLE, NOT_PUBLISHED, ASSET_MISSING, INVALID_MANIFEST, NETWORK_ERROR }
+
+    data class CheckResult(val state: State, val message: String)
+
+    data class ManifestInfo(
+        val name: String,
+        val codeAsset: String,
+        val iconAsset: String,
+        val permissions: Set<String>
+    )
+
+    fun isAllowedManifestUrl(candidate: String): Boolean = try {
+        val uri = URI(candidate)
+        uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host.equals("rjmjr69.github.io", ignoreCase = true) &&
+            uri.port == -1 && uri.rawUserInfo == null &&
+            uri.rawQuery == null && uri.rawFragment == null &&
+            uri.path == "/Nous/manifest.json"
+    } catch (_: Exception) { false }
+
+    fun isAllowedAssetUrl(candidate: String): Boolean = try {
+        val uri = URI(candidate)
+        uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host.equals("rjmjr69.github.io", ignoreCase = true) &&
+            uri.port == -1 && uri.rawUserInfo == null &&
+            uri.rawQuery == null && uri.rawFragment == null &&
+            uri.path in setOf("/Nous/plugin.js", "/Nous/icon.svg")
+    } catch (_: Exception) { false }
+
+    fun parseManifest(body: String): ManifestInfo {
+        require(body.toByteArray(StandardCharsets.UTF_8).size in 1..MAX_MANIFEST_BYTES) {
+            "Penpot bridge manifest is empty or exceeds the size limit."
+        }
+        val json = JSONObject(body)
+        require(json.optString("name") == EXPECTED_NAME) {
+            "The published manifest is not the NOUS Read-Only Bridge."
+        }
+        require(json.optString("scope") == EXPECTED_SCOPE) {
+            "The published bridge manifest does not use workspace scope."
+        }
+        require(json.optInt("version", -1) == EXPECTED_VERSION) {
+            "The published bridge manifest version is not supported."
+        }
+        val code = json.optString("code")
+        val icon = json.optString("icon")
+        require(code == "plugin.js" && icon == "icon.svg") {
+            "The published bridge manifest contains an unapproved asset path."
+        }
+        val permissionsJson: JSONArray = json.optJSONArray("permissions")
+            ?: throw IllegalArgumentException("The bridge manifest permission list is missing.")
+        val permissions = (0 until permissionsJson.length()).map { permissionsJson.getString(it) }
+        require(permissions.size == permissions.toSet().size && permissions.toSet() == expectedPermissions) {
+            "The published bridge does not have the exact NOUS read-only permission set."
+        }
+        return ManifestInfo(EXPECTED_NAME, code, icon, permissions.toSet())
+    }
+
+    fun resolveAssetUrl(manifestUrl: String, assetName: String): String {
+        require(isAllowedManifestUrl(manifestUrl)) { "Manifest URL is not on the pinned GitHub Pages host." }
+        require(assetName == "plugin.js" || assetName == "icon.svg") {
+            "Bridge asset path is not approved."
+        }
+        val resolved = URI(manifestUrl).resolve(assetName).toString()
+        require(isAllowedAssetUrl(resolved)) { "Resolved bridge asset URL is not approved." }
+        return resolved
+    }
+
+    suspend fun check(): CheckResult = withContext(Dispatchers.IO) {
+        try {
+            val manifestResponse = request(MANIFEST_URL, "GET", MAX_MANIFEST_BYTES)
+            if (manifestResponse.status == HttpURLConnection.HTTP_NOT_FOUND ||
+                manifestResponse.status == HttpURLConnection.HTTP_FORBIDDEN
+            ) {
+                return@withContext CheckResult(
+                    State.NOT_PUBLISHED,
+                    "The NOUS bridge manifest is not published yet (HTTP " + manifestResponse.status +
+                        "). Enable GitHub Pages for the NOUS repository using Settings → Pages → Source: GitHub Actions, then run the bridge workflow again."
+                )
+            }
+            if (manifestResponse.status != HttpURLConnection.HTTP_OK) {
+                return@withContext CheckResult(
+                    State.NETWORK_ERROR,
+                    "GitHub Pages returned HTTP " + manifestResponse.status +
+                        ". The bridge install status could not be verified."
+                )
+            }
+            if (!isAllowedManifestUrl(manifestResponse.finalUrl.toString())) {
+                return@withContext CheckResult(
+                    State.INVALID_MANIFEST,
+                    "The bridge manifest redirected outside the pinned NOUS GitHub Pages URL. No Penpot connection was attempted."
+                )
+            }
+
+            val manifest = try {
+                parseManifest(manifestResponse.body.orEmpty())
+            } catch (_: Exception) {
+                return@withContext CheckResult(
+                    State.INVALID_MANIFEST,
+                    "The published manifest is missing required NOUS identity, workspace scope, exact read-only permissions, or approved asset paths."
+                )
+            }
+
+            val codeUrl = resolveAssetUrl(MANIFEST_URL, manifest.codeAsset)
+            val iconUrl = resolveAssetUrl(MANIFEST_URL, manifest.iconAsset)
+            val codeResponse = request(codeUrl, "HEAD", 0)
+            val iconResponse = request(iconUrl, "HEAD", 0)
+            if (codeResponse.status != HttpURLConnection.HTTP_OK ||
+                iconResponse.status != HttpURLConnection.HTTP_OK ||
+                !isAllowedAssetUrl(codeResponse.finalUrl.toString()) ||
+                !isAllowedAssetUrl(iconResponse.finalUrl.toString())
+            ) {
+                return@withContext CheckResult(
+                    State.ASSET_MISSING,
+                    "The read-only manifest is published, but its plugin.js or icon.svg asset is missing or redirected. Re-run the Penpot bridge publishing workflow."
+                )
+            }
+
+            CheckResult(
+                State.AVAILABLE,
+                "The NOUS bridge manifest and both static assets are published, and the manifest has the exact read-only permission set. This verifies installation availability only; it does not connect a Penpot tab or read design data."
+            )
+        } catch (_: Exception) {
+            CheckResult(
+                State.NETWORK_ERROR,
+                "Could not reach the public NOUS bridge manifest. Check the network connection and try again. No Penpot key or OAuth credential was used."
+            )
+        }
+    }
+
+    private data class HttpResponse(val status: Int, val finalUrl: URI, val body: String?)
+
+    private fun request(url: String, method: String, maxBodyBytes: Int): HttpResponse {
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = method
+            connectTimeout = CONNECT_TIMEOUT_MILLIS
+            readTimeout = READ_TIMEOUT_MILLIS
+            instanceFollowRedirects = true
+            setRequestProperty("Accept", "application/json, */*")
+            setRequestProperty("Cache-Control", "no-cache")
+        }
+        try {
+            val status = connection.responseCode
+            val finalUrl = URI(connection.url.toString())
+            val body = if (method == "GET" && status == HttpURLConnection.HTTP_OK) {
+                val length = connection.contentLengthLong
+                require(length < 0 || length <= maxBodyBytes) {
+                    "Penpot bridge manifest exceeds the size limit."
+                }
+                val output = ByteArrayOutputStream()
+                connection.inputStream.use { input ->
+                    val buffer = ByteArray(4096)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        require(output.size() + count <= maxBodyBytes) {
+                            "Penpot bridge manifest exceeds the size limit."
+                        }
+                        output.write(buffer, 0, count)
+                    }
+                }
+                String(output.toByteArray(), StandardCharsets.UTF_8)
+            } else null
+            return HttpResponse(status, finalUrl, body)
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
