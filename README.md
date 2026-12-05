@@ -1,3 +1,10 @@
+## December 4, 2026 — Build254 security workstream
+
+- **Build254 — OpenSSF Scorecard supply-chain baseline:** branch feature/build254-openssf-scorecard. Adds a least-privilege, public-repository Scorecard workflow and a research report. This is CI/security infrastructure only; no Android version bump, runtime dependency, paid service or app GUI change. It will produce a genuine default-branch score only after owner-approved merge and a completed run. See [Build254 research report](docs/NOUS_RESEARCH_REPORT_BUILD254_OPENSSF_SCORECARD_2026-12-04.md).
+- Penpot research now favors Penpot's hosted OAuth MCP over the archived standalone MCP repository. The current ChatGPT mobile session still cannot register arbitrary MCP servers; use the exported native .penpot file bridge until a compatible client is available.
+
+---
+
 ## December 5, 2026 — Build253 and parallel reliability work
 
 ### Verified builds
