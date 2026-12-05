@@ -52,7 +52,7 @@ checks = {
     "selected-session MCP call receives owner gate": "ownerDataGate = ownerDataGate" in engine_text,
     "guest and locked gate regression tests included": "guestModeDeniesPenpotEvenWhenOwnerWasPreviouslyUnlocked" in owner_gate_test.read_text(),
     "session registry cleared when owner access closes": "PenpotSessionRegistry.clear()" in a,
-    "global owner-lock effect clears Penpot sessions": "LaunchedEffect(ownerDataGate.canAccessOwnerData())" in a and "if (!ownerDataGate.canAccessOwnerData()) {" in a and "PenpotSessionRegistry.clear()" in a,
+    "global owner-lock effect clears Penpot sessions": "LaunchedEffect(ownerDataGate.canAccessOwnerData())" in a and "if (!ownerDataGate.canAccessOwnerData()) PenpotSessionRegistry.clear()" in a,
     "local session UI state cleared on owner lock": "penpotSessions = emptyList()" in a and "selectedPenpotSessionId = null" in a,
     "owner rechecked before secure token read": "Unlock NOUS owner mode before reading the saved Penpot token." in a,
     "owner rechecked before session registration": "Owner access closed before the Penpot tab could be added." in a,
