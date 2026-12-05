@@ -35,7 +35,8 @@ checks = {
     "token catalog uses documented local and connected libraries": "penpot.library.local" in policy and "penpot.library.connected" in policy,
     "library output excludes image and gradient payloads": "c.gradient" not in policy and "c.image" not in policy,
     "response capped at 64 KiB": "MAX_RESPONSE_CHARS = 64 * 1024" in policy,
-    "token truncation flag uses same cap": "tokens.length >= 30" in policy,\n    "theme list bounded per library": ".slice(0, 4).map(t => ({" in policy,\n    "page/token/library limits present": all(x in policy for x in (
+    "token truncation flag uses same cap": "tokens.length >= 30" in policy,
+    "theme list bounded per library": ".slice(0, 4).map(t => ({" in policy,\n    "page/token/library limits present": all(x in policy for x in (
         "MAX_PAGES = 100", "MAX_SHAPES = 40", "MAX_TOKENS = 30", "MAX_LIBRARY_ITEMS = 25", "MAX_LIBRARIES = 8"
     )),
     "operation result type validated": 'result.optString("kind") == operation.resultKind' in policy,
