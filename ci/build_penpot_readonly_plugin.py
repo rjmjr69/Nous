@@ -207,6 +207,11 @@ def main():
             )
         if "context.crypto =" not in handler_test.read_text():
             raise SystemExit("Failed to install deterministic crypto in plugin test VM.")
+        replace_once(
+            handler_test,
+            '    const penpot: Record<string, unknown> = {\n        flags: {',
+            '    const penpot: Record<string, unknown> = {\n        currentFile: { id: "file-1", name: "Test file" },\n        flags: {'
+        )
 
         # Point the standalone plugin at Penpot SaaS' hosted MCP WebSocket endpoint.
         vite = plugin / "vite.config.ts"
