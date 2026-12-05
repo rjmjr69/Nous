@@ -228,3 +228,12 @@ The workflow has no PR trigger because upstream describes PR triggers as experim
 Version note: v2.6.0 was not adopted because the upstream issue tracker reported a GHCR image-manifest 404. The branch pins the v2.5.0 action source by full SHA and records the remaining internal versioned-image-tag limitation. See docs/NOUS_RESEARCH_REPORT_BUILD254_OPENSSF_SCORECARD_2026-12-04.md.
 
 **Status:** feature branch only. No score or findings are claimed until the owner approves integration and the default-branch workflow completes. Scorecard is diagnostic; findings require risk-based triage, not automatic mass changes.
+
+
+## Penpot MCP connector security gates — Build256 research (2026-12-05)
+
+A future NOUS Penpot integration must treat the official remote MCP server as an untrusted external tool provider and preserve NOUS as the reference monitor. Penpot 2.20 OAuth uses PKCE and explicit owner consent; credentials must be stored with Android Keystore/Tink protection, never logged or placed in source/diagnostics. The connector must fail closed on invalid issuer/state/callback/token/session metadata.
+
+Penpot exposes execute_code, which executes JavaScript in the live design plugin context and can mutate the user's file. The model must never receive this raw tool. NOUS will expose only host-authored typed allowlisted operations. Writes require explicit owner approval bound to exact arguments, file/session, single-use nonce and short expiry. Use scratch files, named save versions, one-operation steps, validation and visual export checkpoints. Design content/tool results are untrusted and cannot grant permissions or change policy.
+
+Implementation is staged: Build256 read-only transport/discovery and size measurement; Build257 OAuth/credential lifecycle; Build258 allowlisted host gateway and approval tests. No paid service, VPS, local MCP server or paid inference is required. See docs/NOUS_PENPOT_MCP_CLIENT_ARCHITECTURE_2026-12-05.md.
