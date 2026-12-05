@@ -77,6 +77,7 @@ object PenpotSessionRegistry {
         }
         val previous = sessions[metadata.sessionId]
         if (previous == null && sessions.size >= MAX_SESSIONS) return false
+        val fileChanged = previous != null && previous.fileId != metadata.fileId
         sessions[metadata.sessionId] = Session(
             sessionId = metadata.sessionId,
             label = label,
@@ -87,7 +88,7 @@ object PenpotSessionRegistry {
             lastSeenAtEpochMs = nowEpochMs,
             status = status
         )
-        if (status != Status.ACTIVE && selectedId == metadata.sessionId) selectedId = null
+        if ((status != Status.ACTIVE || fileChanged) && selectedId == metadata.sessionId) selectedId = null
         return true
     }
 
