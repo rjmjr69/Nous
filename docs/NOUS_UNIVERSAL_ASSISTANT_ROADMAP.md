@@ -1,3 +1,15 @@
+## December 5, 2026 — Generic MCP connector upgrade
+
+- Build257 upgrades the existing `NousSkillPackEngine` connector using the official Kotlin MCP SDK. Do not duplicate the transport with a Penpot-only client.
+- Stage 1: Context7 read-only resolve/query workflow and Penpot overview-first discovery. Unknown MCP servers remain discovery-only.
+- Stage 2: OAuth resource metadata and authorization-server discovery, PKCE callback validation and encrypted token lifecycle, reusing existing `ProviderAccountLinker` patterns.
+- Stage 3: Penpot tab/session discovery and explicit owner selection; no silent selection across multiple files.
+- Stage 4: host-authored, reversible design operations with typed schemas and exact owner approval. Raw `execute_code` stays blocked.
+- Protocol caveat: Kotlin SDK 0.16.0 supports through 2025-11-25; current MCP 2026-07-28 support is not yet provided by that client release. Use Penpot's legacy compatibility path only after live verification.
+- Research/implementation detail: `docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md`.
+
+---
+
 ## December 5, 2026 — Owner privacy and toolchain update
 
 - **Build255:** separate Android security workstream for persistent-memory and conversation encryption, verified migration, owner/guest access gating, corruption preservation and passphrase-protected portable backup. Await CI and device acceptance.
