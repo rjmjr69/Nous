@@ -24,7 +24,7 @@ This route does **not** make Penpot tools appear inside this ChatGPT Free/mobile
 - Hosted MCP endpoint: https://design.penpot.app/mcp/stream
 - Penpot 2.20 release notes (December 3, 2026): https://penpot.app/release-notes/2-20-harder-better-faster-stronger
 
-Penpot 2.20 release notes state that AI agents can work across multiple files and the dashboard, and MCP clients can connect with OAuth. This supersedes older 2.19 guidance that required one connected tab to remain open for the whole session.
+Penpot 2.20 release notes and the current Help Center state that AI agents can work across multiple files and the dashboard, and MCP clients can connect with OAuth. The session model is still tab/plugin-backed: connect from the dashboard header or a file toolbar; each connected tab has its own session. A tab can remain connected while navigating between dashboard and files, but browser suspension/unloading can stale or drop that session. The client must surface session selection and reconnect guidance; do not claim that the browser can always be closed.
 
 ### Repository correction
 
