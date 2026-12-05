@@ -1,7 +1,14 @@
+## December 5, 2026 — verified builds and Build256 status
+
+- **Build251:** NOUS 1.10.205 / code 251, run #863 passed; Full/Lite debug APK artifacts uploaded.
+- **Build252:** NOUS 1.10.206 / code 252, run #864 passed; Full/Lite debug APK artifacts uploaded.
+- **Build253:** NOUS 1.10.207 / code 253, run #865 passed; Full/Lite debug APK artifacts uploaded.
+- **Build256:** target NOUS 1.10.210 / code 256 on feature/build256-penpot-mcp-client-foundation. Read-only Penpot MCP client source patch, validator and workflow steps are staged. No CI run found yet; manual workflow dispatch is required. OAuth and writes are not implemented.
+
 ## December 5, 2026 — Penpot MCP integration research (Build256)
 
 - **Penpot 2.20.0 is released** (Dec 3) with OAuth MCP sign-in, dashboard and multi-file workflows. NOUS can become a Penpot MCP client using the official Kotlin SDK; no local Penpot server or Node installation is needed.
-- **Build256 research branch:** feature/build256-penpot-mcp-client-foundation. Documents the NOUS client architecture and updates the hosted MCP runbook. No Android runtime code or GUI has changed yet.
+- **Build256 research branch:** feature/build256-penpot-mcp-client-foundation. Adds a read-only Android MCP client source patch, validator and architecture/runbook documentation. No production GUI or main-branch code has changed; CI is pending manual dispatch.
 - Existing work reused: Penpot AI Kit (CC BY 4.0, attribution required), official Kotlin MCP SDK 0.16.0, and NOUS's existing OAuth PKCE/Custom Tabs/OkHttp foundations. Do not rebuild the Penpot server or duplicate these components.
 - OpenAI custom MCP is not available in this ChatGPT Free/mobile workflow under current Help Center rules. The practical long-term route is NOUS as the MCP client; native .penpot export/import remains the bridge for this ChatGPT conversation.
 - **Security:** never expose raw Penpot execute_code to the model; use host-authored typed tools, owner approval, encrypted credentials, read-only-first and bounded reversible changes.
