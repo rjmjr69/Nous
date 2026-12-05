@@ -20,10 +20,10 @@ if "versionCode = 242" in version and "productFlavors" in version and 'add("full
     print("Build242 optional local runtime flavors are already applied.")
     raise SystemExit(0)
 if "versionCode = 241" not in version or 'versionName = "1.10.195"' not in version:
-    raise SystemExit("Build242 requires verified Build241 source (1.10.191 / 237).")
+    raise SystemExit("Build242 requires verified Build241 source (1.10.195 / 237).")
 
-version = version.replace("versionCode = 237", "versionCode = 238", 1)
-version = version.replace('versionName = "1.10.191"', 'versionName = "1.10.196"', 1)
+version = version.replace("versionCode = 241", "versionCode = 242", 1)
+version = version.replace('versionName = "1.10.195"', 'versionName = "1.10.196"', 1)
 flavors = '''
     flavorDimensions += "localRuntime"
     productFlavors {
