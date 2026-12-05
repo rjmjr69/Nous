@@ -25,7 +25,7 @@ Research source: `docs/NOUS_PENPOT_SESSION_DISCOVERY_RESEARCH_2026-12-05.md` on 
 - Adds an internal `McpSdkConnectorClient.verifyPenpotSession` operation. It authenticates using the Build262 encrypted token and sends a fixed app-authored read-only metadata probe with the exact owner-pasted `sessionId`.
 - The probe reads workspace metadata only; it does not inspect page/shape contents or mutate the design. The model cannot supply or alter its JavaScript.
 - Requires a separate owner tap to select the verified tab, even when only one is available.
-- Dashboard sessions (`none`) and loading sessions remain visible but cannot be selected for design reads.
+- Dashboard sessions (`none`) and loading sessions remain visible but cannot be selected for design reads. If a verified tab changes from one `fileId` to another, NOUS clears the previous selection and requires the owner to select again.
 - Routes the hosted Penpot connector through the encrypted OAuth token, never the generic connector credential store or generic GET path. The same `OwnerDataAccessGate` is checked in the UI, session-verification method, MCP query client and skill-pack execution path; guest/locked mode cannot reach the token or session. When owner access closes, the in-memory session registry and local UI list are cleared. The coroutine rechecks owner access before token read and before registering verified metadata; the MCP client rechecks immediately before the fixed probe and routed tool call.
 - Passes the owner-selected session ID into the MCP client. `export_shape` is gated on the selected ID. Typed shape arguments remain disabled until Build264.
 - Leaves `execute_code` blocked from model-generated calls. Only the fixed internal metadata probe can use it.
