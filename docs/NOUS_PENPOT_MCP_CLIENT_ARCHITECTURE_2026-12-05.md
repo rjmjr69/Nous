@@ -123,19 +123,19 @@ Already present:
 - Existing LLM tool-call protocol groundwork from the Build209+ chain.
 - Existing owner/guest access controls and encrypted storage components for some NOUS data classes.
 
-Not found in the inspected Build253 source:
-- An MCP client SDK or MCP transport.
-- MCP initialize, tools/list or tools/call lifecycle.
-- Penpot OAuth discovery/DCR client.
-- Penpot MCP tool adapters.
+Correction from the Build255/Build256 source-artifact audit:
+- The earlier Build253 audit missed the generic connector already present in `NousSkillPackEngine.kt`.
+- That connector already has HTTPS endpoint configuration, encrypted bearer-token storage, basic JSON-RPC `tools/list`, a hand-built `tools/call` path and an owner approval queue.
+- It is not a complete MCP client: it lacks the SDK-managed initialize/Streamable HTTP lifecycle and its generic write arguments are not schema-bound to the approval preview.
+- Build257 therefore upgrades the existing connector with the official Kotlin MCP SDK. Do not maintain the Build256 Penpot-only adapter as a second permanent transport.
 
-Conclusion: do not duplicate OAuth PKCE primitives or existing LLM tool-call routing. Add a dedicated MCP client adapter that bridges Penpot tools into the existing NOUS tool runtime.
+Conclusion: the original recommendation to make NOUS an MCP client remains correct, but the implementation target is the existing generic connector, not a new Penpot-only client.
 
 ## 4. Recommended NOUS architecture
 
 ### Data flow
 
-Penpot hosted MCP → NOUS PenpotMcpClient → NOUS capability/approval gate → existing NOUS model tool-call protocol → model response.
+Penpot hosted MCP → existing NousSkillPackEngine upgraded by McpSdkConnectorClient → NOUS host policy/approval gate → existing model tool-call protocol → model response.
 
 The MCP client handles transport and protocol. The NOUS host remains the policy enforcement point. Penpot tools and returned design content are untrusted external input.
 
