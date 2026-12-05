@@ -3,7 +3,7 @@
   "code": "plugin.js",
   "icon": "icon.svg",
   "version": 2,
-  "scope": "file",
+  "scope": "workspace",
   "description": "Read-only Penpot bridge for NOUS. Uses a user-supplied MCP key held in memory only.",
   "permissions": [
     "user:read",
