@@ -84,14 +84,16 @@ class ProviderDiagnosticRedactorTest {
 }
 ''')
 s = provider.read_text()
-old = r'''                val detail=(ex.message.orEmpty()+if(ex.diagnosticDetails.isNotBlank())" | \${ex.diagnosticDetails}" else "")
+old = r'''                val detail=(ex.message.orEmpty()+if(ex.diagnosticDetails.isNotBlank())" | ''' + chr(36) + r'''{ex.diagnosticDetails}" else "")
                     .replace('\n',' ').replace('\r',' ').take(420)'''
 new = r'''                val detail = ProviderDiagnosticRedactor.sanitize(
-                    ex.message.orEmpty() + if (ex.diagnosticDetails.isNotBlank()) " | \${ex.diagnosticDetails}" else "",
+                    ex.message.orEmpty() + if (ex.diagnosticDetails.isNotBlank()) " | " + ex.diagnosticDetails else "",
                     maxChars = 420
                 )'''
-if old in s: s = s.replace(old, new, 1)
-elif new not in s: raise SystemExit("Build251 could not find exact Build187 diagnostic assembly.")
+if old in s:
+    s = s.replace(old, new, 1)
+elif new not in s:
+    raise SystemExit("Build251 could not find exact Build187 diagnostic assembly.")
 provider.write_text(s)
 g = g.replace("versionCode = 250", "versionCode = 251", 1)
 g = g.replace('versionName = "1.10.204"', 'versionName = "1.10.205"', 1)
