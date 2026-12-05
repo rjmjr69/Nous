@@ -116,3 +116,19 @@ Never paste the MCP key into ChatGPT, GitHub issues, screenshots or diagnostic t
 - No branch merged into `main`.
 - No release keystore, signing secrets or production signing configuration changed.
 - No live Penpot tab connection, permission prompt, session verification or on-device Build266/267 acceptance has been claimed yet.
+
+
+## Workstream E — Build269 bounded hierarchical inspection design
+
+**Branch:** `feature/build269-penpot-hierarchy-inspection`  
+**Base source:** Build268 commit `3672db157ffb6bc72be6c9a809e3397e53de708d`  
+**Target:** 1.10.223 / versionCode 269  
+**Status:** Branch and research/design documentation created; implementation and CI not yet claimed.
+
+Build269 will add a new typed operation for a bounded hierarchy of the active page while preserving the existing flat layer inventory. Primary-source review found that Penpot's `shapeStructure(shape, maxDepth)` helper limits depth but maps all children at each included level; depth alone is not a node or payload limit. The design therefore requires a global node budget, app-authored traversal, metadata allowlists, exact parser schema and independent serialized-byte cap. No page switching, text/image content extraction, raw `execute_code`, or canvas mutation is permitted.
+
+Design/test plan: `docs/NOUS_BUILD269_PENPOT_HIERARCHY_INSPECTION_DESIGN_2026-12-05.md`.
+
+## Build268 latest observed CI state
+
+Workflow #1017 / run ID `47578701382` was still in progress at the last check. Build268 patcher and validator, CodeQL initialization, Java/Gradle setup and compatibility preparation had passed. The Full/Lite APK build and unit tests were running; CodeQL analysis, lint and artifact uploads had not yet completed. Source archive artifact `15956719349` was uploaded, but no APK or completed Build268 test result is claimed. See https://github.com/rjmjr69/Nous/actions/runs/47578701382.
