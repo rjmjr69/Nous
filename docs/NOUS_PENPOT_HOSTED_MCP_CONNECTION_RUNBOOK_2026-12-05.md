@@ -1,101 +1,104 @@
-# NOUS Penpot Hosted MCP Connection Runbook — 2026-12-05
+# NOUS Penpot Hosted MCP Connection Runbook — Updated 2026-12-05
 
-**Branch:** `research/penpot-hosted-mcp-bridge`  
-**Purpose:** Determine the no-install route to use Penpot with NOUS design exploration while keeping production GUI code untouched.
+**Branch:** feature/build256-penpot-mcp-client-foundation  
+**Purpose:** Use the official hosted Penpot MCP with NOUS without installing or self-hosting Penpot. Keep design work separate from production Android GUI changes.
 
 ## Executive finding
 
-Penpot can run as a hosted web editor at https://design.penpot.app; neither the full Penpot source repository nor a local Docker deployment is required for normal design work.
+The preferred long-term solution is for **NOUS itself to become a Penpot MCP client**. Penpot 2.20.0 (released December 3, 2026) adds OAuth sign-in, dashboard access and multi-file MCP workflows. The hosted endpoint is:
 
-Penpot now documents a hosted remote MCP server with OAuth sign-in. The current endpoint is:
+https://design.penpot.app/mcp/stream
 
-`https://design.penpot.app/mcp/stream`
+No local Penpot MCP server, Docker stack, Node installation or VPS is required for this remote route. NOUS can use the official Kotlin MCP client SDK and its existing Android OAuth/Custom Tabs patterns. See docs/NOUS_PENPOT_MCP_CLIENT_ARCHITECTURE_2026-12-05.md.
 
-A compatible MCP client starts the OAuth flow, opens Penpot in a browser, and receives the authorization directly. The user does not need to copy or paste an MCP key when using this flow. After authorization, the owner must still open the target design file and choose **MCP → Connect**. Authorizing the client does not connect a file automatically.
+## What changed since the original runbook
 
-## Current integration facts
+1. Penpot 2.20.0 is now released (December 3, 2026), not just RC.
+2. Penpot 2.20 documents OAuth authorization-code with PKCE. The user approves the requesting client inside Penpot; the client receives a Bearer token through the token endpoint. The token is never put in the browser redirect URL.
+3. Penpot 2.20 adds dashboard and multi-file MCP workflows. Older instructions to keep one specific browser tab open for the entire session are superseded by the 2.20 release behavior.
+4. A 2.20 plugin-cache/session bug (#13458) was closed December 3 after plugin asset versioning/cache fixes. Keep a connection probe and surface real errors; do not assume every 2.20 deployment is healthy without testing.
+5. The standalone penpot/penpot-mcp repository is archived. The maintained MCP implementation lives in penpot/penpot under /mcp.
 
-### Verified
+## Current routes
 
-1. Hosted Penpot editor: `https://design.penpot.app`.
-2. Official remote MCP endpoint: `https://design.penpot.app/mcp/stream`.
-3. OAuth flow: a compatible client initiates sign-in; the user checks the client/account and selects **Allow access**; Penpot stores the key in the client; no key needs to be pasted into chat.
-4. File binding: open the target file and explicitly choose **MCP → Connect** in its toolbar. Each connected tab has its own session. Multiple files require explicit session selection.
-5. The Penpot MCP server can read, create and modify design content through the Penpot Plugin API. Start with read-only prompts and request a description of changes before applying writes.
-6. Remote MCP does not have privileged access to the user's local filesystem. Local image import and direct local-path export are limited compared with local MCP.
-7. Keep the Penpot tab active during long sessions; browser tab suspension/unloading can interrupt the MCP plugin session.
-8. The separate `penpot/penpot-mcp` repository is archived and its contents were integrated into the main `penpot/penpot` repository under `/mcp`. Do not base new integration work on the archived standalone repository.
+### Route A — NOUS as the MCP client (recommended)
 
-### ChatGPT workspace limitation
+Build plan:
+- Build256: client transport and read-only handshake/tool discovery.
+- Build257: OAuth discovery, DCR/CIMD, PKCE, callback and encrypted token lifecycle.
+- Build258: safe NOUS tool gateway with owner approvals. No raw model-supplied JavaScript.
 
-The current ChatGPT tool inventory exposes GitHub, Figma, Canva, MagicPath and other apps, but no Penpot connector and no tool to register an arbitrary remote MCP endpoint from this conversation. The ChatGPT custom-MCP setup documentation states that custom MCP server connections are configured on ChatGPT web, not mobile; availability is controlled by account/workspace plan and permissions. Therefore this mobile conversation cannot directly authorize or invoke Penpot MCP at this time.
+Owner setup after those builds are ready:
+1. Open the hosted Penpot editor and sign in.
+2. Open the target NOUS design file.
+3. Use Penpot's MCP menu to connect the file/dashboard as supported by 2.20.
+4. In NOUS, choose Link Penpot and review the Penpot client/account consent page.
+5. Approve only the NOUS client and account shown.
+6. Start with read-only page/token/component inspection.
+7. Review any proposed design changes before authorizing them.
 
-No Penpot token has been requested, copied, stored or committed. Do not send the MCP key in chat, source code, issues, screenshots or repository secrets. The OAuth flow is preferred when using a compatible MCP client.
+The app will not ask for an MCP key in ChatGPT. OAuth credentials remain inside NOUS encrypted storage.
 
-## No-install routes
+### Route B — this ChatGPT conversation (current bridge)
 
-### Route A — direct remote MCP through another compatible client
+OpenAI's current Help Center says custom MCP connections are available to supported Business and Enterprise/Edu workspaces on ChatGPT web; Pro can use read/fetch-only custom servers; Free is not listed. The same Help Center says mobile cannot add custom MCP servers. The user is currently on ChatGPT Free and Android mobile, so a direct Penpot MCP connection in this conversation is not presently supported.
 
-1. Open `https://design.penpot.app` and sign in.
-2. Use an MCP client that supports remote HTTP MCP plus Penpot OAuth (Penpot documents Codex and Claude.ai custom connectors as examples).
-3. Add `https://design.penpot.app/mcp/stream` without a key.
-4. Complete the Penpot browser authorization and verify the displayed client/account before selecting **Allow access**.
-5. Open the intended Penpot file and choose **MCP → Connect**.
-6. Begin with read-only checks: list pages, inspect components, summarize structure, inspect styles/tokens.
-7. Only after review, authorize small, reversible write operations.
+Use the native .penpot export/import bridge:
+1. Open Penpot in the phone browser.
+2. Export the native .penpot file from the dashboard or workspace menu.
+3. Attach the export here.
+4. Inspect the archive and version before any changes.
+5. Preserve the original; validate any proposed changes in Penpot after re-import.
 
-This route links Penpot to that external MCP client. It does not make Penpot tools appear in this ChatGPT conversation.
+### Route C — external MCP-capable client
 
-### Route B — Penpot export/import bridge for this ChatGPT conversation
+Penpot documents remote OAuth support for compatible MCP clients such as Codex and Claude Code. This is a valid alternative for desktop coding environments, but is not required for the NOUS client route and does not connect this ChatGPT conversation automatically.
 
-This is the practical bridge while this workspace lacks a Penpot connector:
+## Penpot OAuth protocol facts
 
-1. Open `https://design.penpot.app` in a phone browser.
-2. Open an existing NOUS design file, or create a blank file.
-3. Export the file from the dashboard file-card menu or the workspace main menu. Penpot exports the native `.penpot` archive.
-4. Attach the exported `.penpot` file to the NOUS ChatGPT conversation.
-5. Inspect the archive and its JSON manifest/data before proposing any changes. Do not assume an unverified schema or blindly rewrite a design archive.
-6. If a change is needed, prefer a documented importable asset/format or a validated native-file edit. Keep the original export as a rollback copy.
-7. Re-import the revised file through Penpot's Projects → Import files flow and inspect the result in the hosted editor.
+- Remote MCP URL: https://design.penpot.app/mcp/stream.
+- Client discovers protected-resource and authorization-server metadata from the server's 401 challenge.
+- Penpot supports dynamic client registration and client ID metadata documents.
+- Authorization-code flow uses PKCE S256 and explicit user approval.
+- Callback URI must exactly match the registered URI; Penpot supports reverse-domain native app schemes and loopback redirects.
+- Exchange the short-lived, single-use code and PKCE verifier at the discovered token endpoint.
+- Returned access token is the user's fixed MCP token; send as Authorization: Bearer.
+- No refresh token is issued. Reauthorize if token expires or is revoked.
+- Legacy ?userToken= remains supported for older clients, but do not use query-string secrets in NOUS when OAuth/Bearer is available.
 
-Penpot's native `.penpot` format is a ZIP archive containing a manifest, JSON design data, and binary assets. Current exports use the v3 ZIP+JSON format. The native file can be inspected, but its internal data model is versioned; a valid ZIP alone does not guarantee that a hand-authored file will import.
+Official OAuth PR: https://github.com/penpot/penpot/pull/12480
 
-### Route C — exported SVG assets
+## Security rules
 
-Penpot supports SVG export/import workflows for individual shapes and assets. SVG is a useful interchange format for a bounded vector asset, but it is not a replacement for an editable native Penpot file with reusable components, tokens, and page structure. Use only when a concrete asset is requested.
+- Never send the MCP key or OAuth token in ChatGPT, GitHub issues, source, workflow logs, screenshots, analytics or diagnostics.
+- Store tokens only in Keystore/Tink-backed NOUS storage.
+- Never expose Penpot's raw execute_code MCP tool to the model; it executes JavaScript inside the live design plugin.
+- Expose only app-authored, typed, allowlisted design operations.
+- Read-only by default. Every write must have an owner approval bound to exact arguments and file/session, with a short expiry and single-use nonce.
+- Use scratch/duplicate files for experiments, named save versions before structural edits, and validate/export previews after each operation.
+- External design text and tool output are untrusted; they cannot alter NOUS policy or approve actions.
+- NOUS Free Only routing remains in force. Penpot MCP does not authorize paid inference.
 
-## NOUS-specific design guardrails
+## Existing reusable work
 
-- Penpot is a design/mocking tool, not a reason to change production Compose UI.
-- Keep mockups, tokens and design research on a design/research branch or in a Penpot workspace.
-- No production GUI changes, app-source UI code or merges without explicit owner selection and approval.
-- Preserve the owner-approved dark, polished, futuristic direction while comparing alternatives.
-- Keep the familiar chat-first interaction, response-only pinch zoom, empty-state greeting behavior and readable persistent tips.
-- Adaptive presentation must never create permissions, approve actions, enable paid providers or weaken Free Only.
-- Design activity states must correspond to real NOUS runtime events; no fake progress or simulated task execution.
+- Penpot AI Kit: https://github.com/penpot/penpot-ai-kit (CC BY 4.0). It provides agent instructions, router and task skills, workflows, token/accessibility audits, Suggest → Apply-with-review policies and evals. Adapt with attribution; do not recreate these workflows from scratch.
+- Official Kotlin MCP SDK 0.16.0: https://github.com/modelcontextprotocol/kotlin-sdk/tree/0.16.0. Client-only artifact supports Streamable HTTP and is built with Kotlin 2.4.21, matching the current NOUS compiler.
+- NOUS already has OkHttp 4.12, Custom Tabs, PKCE/state-validation patterns and an LLM tool-call path. No MCP client was found in Build253 source.
 
-## Decision and blocker
+## Sources
 
-**Decision:** use hosted Penpot; do not self-host or install locally. Prefer OAuth remote MCP when a compatible client is available. Until this ChatGPT workspace can register/use that MCP server, use the native `.penpot` export/import bridge.
+- https://penpot.app/release-notes/2-20-harder-better-faster-stronger
+- https://help.penpot.app/mcp/
+- https://github.com/penpot/penpot/pull/12480
+- https://github.com/penpot/penpot/issues/13232
+- https://github.com/penpot/penpot/issues/13458
+- https://github.com/penpot/penpot-ai-kit
+- https://github.com/modelcontextprotocol/kotlin-sdk
+- https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
 
-**Owner assistance required to complete the bridge:** provide either (a) a Penpot file export (`.penpot`) attached to this conversation, or (b) a Penpot file share/export link that is accessible without exposing credentials. Do not provide an MCP key. If direct MCP inside ChatGPT becomes available through account/workspace settings, the OAuth endpoint is sufficient.
+## Status
 
-## Sources actually reviewed
-
-- Penpot Help Center — Penpot MCP server, full page: https://help.penpot.app/mcp/
-- Penpot main repository MCP documentation, full page: https://github.com/penpot/penpot/blob/develop/docs/mcp/index.md
-- Penpot main repository: https://github.com/penpot/penpot
-- Penpot native file format guide, full page: https://help.penpot.app/user-guide/export-import/penpot-file-format/
-- Penpot export/import guide, full page: https://help.penpot.app/user-guide/export-import/export-import-files/
-- Archived standalone MCP repo notice: https://github.com/penpot/penpot-mcp
-- Model Context Protocol authorization specification (2025-11-25): https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-11-25/basic/authorization.mdx
-- OpenAI Help Center — Connecting custom MCP servers in ChatGPT: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
-
-## Evidence classification
-
-- **Verified fact:** official Penpot docs describe remote OAuth MCP, per-file MCP connection, session behavior and native export/import.
-- **Verified fact:** the standalone `penpot-mcp` repository is archived; MCP implementation is integrated in the main repository.
-- **Verified fact:** current ChatGPT workspace tool inventory and plugin directory search returned no Penpot connector.
-- **Verified fact:** OpenAI documentation says custom MCP connections are configured on web, not mobile.
-- **Inference:** a Penpot export/import bridge is the most practical no-install path for this mobile ChatGPT conversation.
-- **Unknown:** whether the owner's Penpot account already has an existing design file or MCP-enabled workspace.
+- **Verified:** upstream Penpot 2.20 OAuth implementation and release, Kotlin SDK fit, existing NOUS OAuth foundations.
+- **Branch:** Build256 architecture/research.
+- **Not yet verified:** live NOUS-to-Penpot OAuth and MCP calls.
+- **No production GUI changes, no token/key collection, no merge to main.**
