@@ -1,3 +1,12 @@
+## December 5, 2026 — Owner privacy and toolchain update
+
+- **Build255:** separate Android security workstream for persistent-memory and conversation encryption, verified migration, owner/guest access gating, corruption preservation and passphrase-protected portable backup. Await CI and device acceptance.
+- **Residual privacy work:** credential/provider account hydration still needs review before owner unlock; legacy chat_history is migrated on first unlock. Do not claim full pre-auth data isolation yet.
+- **Penpot:** use the hosted MCP/official plugin API and existing NOUS tldraw/MagicPath design work. The archived plugin repo is integrated into the main Penpot project; no parallel plugin runtime should be created.
+- **Free-first:** reuse Android Keystore/Tink, open-source Penpot and existing design integrations. No paid provider, subscription or billable inference is approved.
+
+---
+
 ## December 4, 2026 — Security and toolchain update
 
 - **Build254:** isolated OpenSSF Scorecard CI workstream on feature/build254-openssf-scorecard. It adds supply-chain posture measurement, not runtime app features. Await owner-approved default-branch integration before interpreting a score.
