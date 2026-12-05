@@ -12,7 +12,7 @@
 | Agent-job corruption guard | Build253 | Run #865 passed | Preserve |
 | Supply-chain posture | Build254 | OpenSSF Scorecard CI-only proposal; no default-branch score | Keep isolated pending owner-approved integration |
 | Owner memory/conversations | Build255 | Run #878 is the pending verification gate in the current handoff | Do not claim APK success yet |
-| Penpot-specific MCP spike | Build256 | Run #882 failed on extra Ktor SSE artifact; corrected #884 passed build/tests and CodeQL, lint/final steps pending | Compatibility experiment only |
+| Penpot-specific MCP spike | Build256 | Run #882 failed on extra Ktor SSE artifact; corrected #884 passed build/tests and CodeQL, lint and artifact uploads passed; Full 46.50 MiB and Lite 24.74 MiB debug APKs | Compatibility experiment only |
 | Generic MCP client | Build257 | Branch and patcher/validator staged; CI not dispatched | Preferred integration architecture |
 
 ## Parallel workstream grouping
