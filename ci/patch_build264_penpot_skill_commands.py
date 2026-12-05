@@ -52,10 +52,10 @@ if "builtin_penpot_overview" not in s:
 
 t = test.read_text()
 if "import com.aetherai.app.data.McpSdkConnectorPolicy" not in t:
-    import_anchor = "import com.aetherai.app.data.NousUiPlaybook\\n"
+    import_anchor = "import com.aetherai.app.data.NousUiPlaybook\n"
     if import_anchor not in t:
         raise SystemExit("Missing Penpot policy test import anchor.")
-    t = t.replace(import_anchor, import_anchor + "import com.aetherai.app.data.McpSdkConnectorPolicy\\n", 1)
+    t = t.replace(import_anchor, import_anchor + "import com.aetherai.app.data.McpSdkConnectorPolicy\n", 1)
 if "penpotReadCommandsResolveToPinnedReadOnlyConnectors" not in t:
     anchor = '    @Test\n    fun enabledPackAppliesAutomatically() {'
     block = '''    @Test
