@@ -12,7 +12,8 @@ import java.nio.charset.StandardCharsets
 
 /** Owner-invoked public manifest check; it never uses OAuth credentials or a Penpot MCP key. */
 object PenpotBridgeManifestChecker {
-    const val MANIFEST_URL = "https://rjmjr69.github.io/Nous/manifest.json"
+    const val PINNED_PLUGIN_COMMIT = "b743058ca4bb4d470ac3265687bac614a3337c37"
+    const val MANIFEST_URL = "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json"
     const val MAX_MANIFEST_BYTES = 64 * 1024
     const val CONNECT_TIMEOUT_MILLIS = 8_000
     const val READ_TIMEOUT_MILLIS = 8_000
@@ -37,10 +38,10 @@ object PenpotBridgeManifestChecker {
     fun isAllowedManifestUrl(candidate: String): Boolean = try {
         val uri = URI(candidate)
         uri.scheme.equals("https", ignoreCase = true) &&
-            uri.host.equals("rjmjr69.github.io", ignoreCase = true) &&
+            uri.host.equals("raw.githubusercontent.com", ignoreCase = true) &&
             uri.port == -1 && uri.rawUserInfo == null &&
             uri.rawQuery == null && uri.rawFragment == null &&
-            uri.path == "/Nous/manifest.json"
+            uri.path == "/rjmjr69/Nous/" + PINNED_PLUGIN_COMMIT + "/penpot-readonly-plugin/dist/manifest.json"
     } catch (_: Exception) { false }
 
     fun isAllowedAssetUrl(candidate: String): Boolean = try {
@@ -49,7 +50,10 @@ object PenpotBridgeManifestChecker {
             uri.host.equals("rjmjr69.github.io", ignoreCase = true) &&
             uri.port == -1 && uri.rawUserInfo == null &&
             uri.rawQuery == null && uri.rawFragment == null &&
-            uri.path in setOf("/Nous/plugin.js", "/Nous/icon.svg")
+            uri.path in setOf(
+                "/rjmjr69/Nous/" + PINNED_PLUGIN_COMMIT + "/penpot-readonly-plugin/dist/plugin.js",
+                "/rjmjr69/Nous/" + PINNED_PLUGIN_COMMIT + "/penpot-readonly-plugin/dist/icon.svg"
+            )
     } catch (_: Exception) { false }
 
     fun hasAllowedCorsHeader(value: String?): Boolean =
@@ -84,7 +88,7 @@ object PenpotBridgeManifestChecker {
     }
 
     fun resolveAssetUrl(manifestUrl: String, assetName: String): String {
-        require(isAllowedManifestUrl(manifestUrl)) { "Manifest URL is not on the pinned GitHub Pages host." }
+        require(isAllowedManifestUrl(manifestUrl)) { "Manifest URL is not on the pinned raw GitHub commit." }
         require(assetName == "plugin.js" || assetName == "icon.svg") {
             "Bridge asset path is not approved."
         }
@@ -101,21 +105,21 @@ object PenpotBridgeManifestChecker {
             ) {
                 return@withContext CheckResult(
                     State.NOT_PUBLISHED,
-                    "The NOUS bridge manifest is not published yet (HTTP " + manifestResponse.status +
-                        "). Enable GitHub Pages for the NOUS repository using Settings → Pages → Source: GitHub Actions, then run the bridge workflow again."
+                    "The pinned NOUS bridge manifest was not found on raw.githubusercontent.com (HTTP " + manifestResponse.status +
+                        "). Verify the pinned commit and dist/manifest.json file in the public repository."
                 )
             }
             if (manifestResponse.status != HttpURLConnection.HTTP_OK) {
                 return@withContext CheckResult(
                     State.NETWORK_ERROR,
-                    "GitHub Pages returned HTTP " + manifestResponse.status +
+                    "The pinned raw GitHub host returned HTTP " + manifestResponse.status +
                         ". The bridge install status could not be verified."
                 )
             }
             if (!isAllowedManifestUrl(manifestResponse.finalUrl.toString())) {
                 return@withContext CheckResult(
                     State.INVALID_MANIFEST,
-                    "The bridge manifest redirected outside the pinned NOUS GitHub Pages URL. No Penpot connection was attempted."
+                    "The bridge manifest redirected outside the pinned raw GitHub commit URL. No Penpot connection was attempted."
                 )
             }
             if (!hasAllowedCorsHeader(manifestResponse.accessControlAllowOrigin)) {
@@ -160,12 +164,12 @@ object PenpotBridgeManifestChecker {
 
             CheckResult(
                 State.AVAILABLE,
-                "The NOUS bridge manifest and both static assets are published, and the manifest has the exact read-only permission set. This verifies installation availability only; it does not connect a Penpot tab or read design data."
+                "The pinned raw GitHub manifest and both static assets are reachable with browser CORS access, and the manifest has the exact read-only permission set. This verifies installation availability only; it does not connect a Penpot tab or read design data."
             )
         } catch (_: Exception) {
             CheckResult(
                 State.NETWORK_ERROR,
-                "Could not reach the public NOUS bridge manifest. Check the network connection and try again. No Penpot key or OAuth credential was used."
+                "Could not reach the pinned public raw GitHub bridge manifest. Check the network connection and try again. No Penpot key or OAuth credential was used."
             )
         }
     }
