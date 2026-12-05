@@ -32,6 +32,8 @@ Adds a pure local `PenpotConnectionHealthPolicy` with bounded error-chain inspec
 - `AUTHENTICATION`
 - `UNKNOWN`
 
+A second critical implementation detail came from the official Kotlin MCP SDK contract: tool-execution failures are normally returned as `CallToolResult(isError = true)`, not thrown as protocol exceptions. A transport-only try/catch would miss the exact Penpot "No Penpot sessions are connected" response and could instead pass the error string into a JSON parser. Build266 checks `isError` before parsing and routes the returned text through the safe classifier. Source: https://kotlin.sdk.modelcontextprotocol.io/kotlin-sdk-core/io.modelcontextprotocol.kotlin.sdk.types/-call-tool-result/index.html.
+
 The policy:
 - Performs no network calls.
 - Never returns raw server messages, headers, bearer tokens, or arbitrary exception text.
