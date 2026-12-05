@@ -991,6 +991,13 @@ jobs:
           python3 -m py_compile ci/patch_build264_penpot_read_only_inspection.py
           python3 ci/patch_build264_penpot_read_only_inspection.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Register Build264 Penpot inspection slash commands
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build264_penpot_skill_commands.py
+          python3 ci/patch_build264_penpot_skill_commands.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Validate Build264 typed Penpot inspection and owner-session boundaries
         shell: bash
         run: |
