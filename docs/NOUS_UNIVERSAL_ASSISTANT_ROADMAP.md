@@ -459,3 +459,8 @@ GUI design research remains separate. See `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-
 Build238 run #816 passed full CI after inheriting Build237's 15-minute BYOK gate and correcting artifact publication. Full and Lite each passed 64 suites / 307 tests; CodeQL and advisory lint passed. Lite saves 24,076,432 bytes (52.2%) and excludes the 22,692,856-byte LiteRT-LM JNI library. APK hashes and artifact IDs are recorded in `docs/NOUS_BUILD238_OPTIONAL_LOCAL_RUNTIME_STATUS.md`. Device acceptance remains pending.
 
 Build239 is a separate quota-intelligence branch; run #827 is validating its account-level daily quota, persisted RPM guard, API-key-bound cache and account-scoped failover.
+
+
+## Build242 verification milestone — December 4, 2026
+
+Build242 (`1.10.196` / 242) carries Build241's security/OpenRouter stack into separate Full/Lite packages. CI run #842 passed 68 suites / 342 tests in both variants with no failures/errors/skips; CodeQL passed and advisory lint completed. Lite excludes `liblitertlm_jni.so` and saves 24,076,432 bytes (52.1%) versus Full. Device installation, local inference and app-data isolation are still required before release. Research and artifact hashes are recorded in `docs/NOUS_BUILD242_STATUS.md` and `docs/NOUS_RESEARCH_REPORT_BUILD242_OPTIONAL_LOCAL_RUNTIME_2026-12-04.md`.
