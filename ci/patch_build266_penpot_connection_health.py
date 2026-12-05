@@ -86,5 +86,26 @@ if old in s:
 elif s.count("PenpotConnectionHealthPolicy.asSafeException(error, sessionId)") < 2:
     raise SystemExit("Build266 could not find session metadata probe call.")
 
+# The design-tab read is where the server reports "No Penpot sessions are connected".
+# Wrap this exact host-authored execute_code request as well as the overview/session probe.
+old = '''        val response = client.callTool(
+            "execute_code",
+            mapOf("code" to script, "sessionId" to selectedSessionId)
+        )'''
+new = '''        val response = try {
+            client.callTool(
+                "execute_code",
+                mapOf("code" to script, "sessionId" to selectedSessionId)
+            )
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            throw PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)
+        }'''
+if old in s:
+    s = s.replace(old, new, 1)
+elif "PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)" not in s:
+    raise SystemExit("Build266 could not find typed Penpot design-read call.")
+
 client.write_text(s)
 print("Build266 Penpot connection health patch applied.")
