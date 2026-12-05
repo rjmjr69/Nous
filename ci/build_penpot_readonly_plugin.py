@@ -55,7 +55,7 @@ def main():
         replace_once(
             plugin_ts,
             "const isIntegratedRemoteMcp = !!mcp;",
-            "const mcpIntegration = typeof mcp === \\"undefined\\" ? undefined : mcp;\\nconst isIntegratedRemoteMcp = !!mcpIntegration;"
+            "const mcpIntegration = typeof mcp === \"undefined\" ? undefined : mcp;\nconst isIntegratedRemoteMcp = !!mcpIntegration;"
         )
         text = plugin_ts.read_text().replace("mcp?.", "mcpIntegration?.").replace("if (mcp) {", "if (mcpIntegration) {")
         plugin_ts.write_text(text)
@@ -70,7 +70,7 @@ def main():
         end = text.find("\n}\n", start)
         if start < 0 or end < 0:
             raise SystemExit("Could not locate rollback store factory.")
-        text = text[:start] + "function createRollbackStore(): undefined {\\n    return undefined;\\n}" + text[end + 2:]
+        text = text[:start] + "function createRollbackStore(): undefined {\n    return undefined;\n}" + text[end + 2:]
         plugin_ts.write_text(text)
 
         # Add a password field; the key is never persisted by the plugin.
@@ -90,12 +90,12 @@ def main():
         replace_once(
             main_ts,
             'const connectBtn = document.getElementById("connect-btn") as HTMLButtonElement;',
-            'const connectBtn = document.getElementById("connect-btn") as HTMLButtonElement;\\nconst mcpTokenInput = document.getElementById("mcp-token") as HTMLInputElement;'
+            'const connectBtn = document.getElementById("connect-btn") as HTMLButtonElement;\nconst mcpTokenInput = document.getElementById("mcp-token") as HTMLInputElement;'
         )
         replace_once(
             main_ts,
-            'function disconnectFromMcpServer(): void {\\n    shouldReconnect = false;',
-            'function disconnectFromMcpServer(): void {\\n    shouldReconnect = false;\\n    lastConnectionToken = undefined;\\n    if (mcpTokenInput) mcpTokenInput.value = "";'
+            'function disconnectFromMcpServer(): void {\n    shouldReconnect = false;',
+            'function disconnectFromMcpServer(): void {\n    shouldReconnect = false;\n    lastConnectionToken = undefined;\n    if (mcpTokenInput) mcpTokenInput.value = "";'
         )
         replace_once(
             main_ts,
@@ -158,8 +158,8 @@ def main():
                 1
             )
             handler_text = handler_text.replace(
-                "const workspaceReady = () => !management || management.workspace.status === \\"ready\\";",
-                "const workspaceReady = () => !!penpot.currentFile && (!management || management.workspace.status === \\"ready\\");",
+                "const workspaceReady = () => !management || management.workspace.status === \"ready\";",
+                "const workspaceReady = () => !!penpot.currentFile && (!management || management.workspace.status === \"ready\");",
                 1
             )
             handler.write_text(handler_text)
