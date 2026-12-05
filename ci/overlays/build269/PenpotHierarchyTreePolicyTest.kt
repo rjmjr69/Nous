@@ -27,6 +27,13 @@ class PenpotHierarchyTreePolicyTest {
         assertTrue(runCatching { PenpotHierarchyTreePolicy.parseResponse(wide) }.isFailure)
     }
 
+    @Test fun rejectsMalformedChildAndMetadataShapes() {
+        val badChildren = """{"result":{"kind":"hierarchy_inventory","page":{"id":"p","name":"P"},"nodeCount":1,"roots":[{"id":"x","type":"board","children":"not-an-array"}]}}"""
+        val badComponent = """{"result":{"kind":"hierarchy_inventory","page":{"id":"p","name":"P"},"nodeCount":1,"roots":[{"id":"x","type":"board","component":"not-an-object"}]}}"""
+        assertTrue(runCatching { PenpotHierarchyTreePolicy.parseResponse(badChildren) }.isFailure)
+        assertTrue(runCatching { PenpotHierarchyTreePolicy.parseResponse(badComponent) }.isFailure)
+    }
+
     @Test fun rejectsInvalidLayoutNumbersAndOversizedResponses() {
         val badLayout = """{"result":{"kind":"hierarchy_inventory","page":{"id":"p","name":"P"},"nodeCount":1,"roots":[{"id":"x","type":"board","layout":{"gap":"NaN"}}]}}"""
         assertTrue(runCatching { PenpotHierarchyTreePolicy.parseResponse(badLayout) }.isFailure)
