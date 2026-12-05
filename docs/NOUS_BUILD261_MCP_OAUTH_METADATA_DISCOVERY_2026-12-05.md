@@ -53,6 +53,26 @@ The issuer-specific Authorization Server Metadata URL returned JSON confirming:
 
 This resolves the earlier uncertainty: hosted Penpot exposes a non-well-known protected-resource metadata URL through its live `WWW-Authenticate` challenge, while its authorization-server metadata is available at the issuer-specific RFC 8414 path. The Build261 API accepts that challenged metadata URL and enforces same-origin binding.
 
+
+## CIMD hosting and native callback research
+
+Penpot's source implementation adds two requirements that materially affect Build262:
+- Native-app custom schemes must be reverse-domain (the scheme must contain a dot and the URI must be hierarchical). Existing `aetherai://oauth/callback` is therefore not accepted by Penpot.
+- Penpot fetches CIMD documents from the exact HTTPS `client_id` URL, requires an `application/json` response, does not follow redirects for that fetch, caps the body at 65,536 bytes, and verifies that the document's `client_id` exactly matches the requested URL.
+
+A free hosting experiment found:
+- `raw.githubusercontent.com` returns `text/plain`, so it does not satisfy Penpot's MIME check.
+- GitHub Pages is not currently published for this repository (404).
+- jsDelivr serves the document as `application/json; charset=utf-8` with HTTP 200.
+
+A dedicated public metadata branch, `penpot-cimd-hosting`, now serves this verified document URL:
+`https://cdn.jsdelivr.net/gh/rjmjr69/Nous@penpot-cimd-hosting/oauth/penpot-client-metadata.json`
+
+The document contains only public client metadata, no secrets or user tokens. It identifies NOUS, advertises the authorization-code grant and public-client method `none`, and registers the proposed reverse-domain callback `com.aetherai.app://oauth/callback`. Keep this branch/path stable; changing the URL changes the OAuth client identifier.
+
+Build262 should add the reverse-domain Penpot callback as a separate Android intent filter and dispatcher route while preserving the existing OpenRouter `aetherai://oauth/callback` flow. The dispatcher must validate one-use state and the issuer parameter before token exchange. Full details and source evidence: `docs/NOUS_PENPOT_CIMD_HOSTING_RESEARCH_2026-12-05.md` on branch `penpot-cimd-hosting`.
+
+
 ## Important limits
 
 - Live Penpot OAuth metadata discovery is now independently verified, but the Build261 Android implementation still needs a successful CI run and a real owner-authorized browser/token exchange test.
