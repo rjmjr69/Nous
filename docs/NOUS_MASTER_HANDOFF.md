@@ -1,3 +1,15 @@
+## December 5, 2026 — Penpot hosted connection research
+
+Penpot is available as a hosted editor at https://design.penpot.app; no local install or self-hosting is required. Its current remote MCP flow uses OAuth at `https://design.penpot.app/mcp/stream`, then requires the target file to be connected explicitly with **MCP → Connect**. The standalone `penpot/penpot-mcp` repository is archived; current implementation/docs are in the main Penpot repository under `/mcp`.
+
+**ChatGPT limitation:** this mobile workspace currently has no Penpot connector or remote-MCP registration control. OpenAI's current documentation says custom MCP server connections are configured on web, not mobile. No key/token was requested or stored.
+
+**Practical route for this conversation:** use hosted Penpot, export the existing/blank design as a native `.penpot` file from the dashboard file-card menu or workspace main menu, then attach that export here. The file is a ZIP archive with a manifest, versioned JSON design data and binary assets; inspect before editing and preserve the original for rollback. Full runbook: [NOUS Penpot Hosted MCP Connection Runbook](NOUS_PENPOT_HOSTED_MCP_CONNECTION_RUNBOOK_2026-12-05.md).
+
+This is design/research only. No production GUI source changes or merges are authorized. Continue using the existing Figma/MagicPath/tldraw paths for editable mockups only when requested; do not generate additional GUI images unless asked.
+
+---
+
 # NOUS — Current Development Status
 **Updated:** December 4, 2026, 18:40 EST  
 **Active integration branch:** [Build241 — Secure OpenRouter Unified](https://github.com/rjmjr69/Nous/tree/feature/build241-secure-openrouter-unified)  
