@@ -40,9 +40,9 @@ object PenpotWorkspaceMetadataParser {
     private fun optionalString(json: JSONObject, key: String, maxLength: Int): String? {
         if (!json.has(key) || json.isNull(key)) return null
         val value = json.opt(key)
-        require(value is String && value.length in 1..maxLength) {
+        require(value is String && value.length <= maxLength) {
             "Penpot returned invalid $key metadata."
         }
-        return value
+        return value.takeIf { it.isNotBlank() }
     }
 }
