@@ -589,3 +589,6 @@ Build242 (`1.10.196` / 242) carries Build241's security/OpenRouter stack into se
 ## Parallel provider reliability track — Build244 (December 5, 2026)
 
 Build244 is a separate branch based on Build243 and adds explicit OpenRouter `metadata.limit_source` classification to the existing quota manager. The vendor's current documentation distinguishes account-wide free-tier throttling from upstream provider shared-pool capacity; NOUS must honor that distinction while preserving Free Only and never substituting paid models automatically. See `docs/NOUS_RESEARCH_REPORT_BUILD244_OPENROUTER_LIMIT_SOURCE_2026-12-05.md`. Build244 is not verified until its complete CI/test/APK pipeline passes.
+
+
+GUI design specification: `docs/NOUS_GUI_DESIGN_SYSTEM_DRAFT.md` captures the owner-approved dark visual direction, compact/medium/expanded layout behavior, activity states, explicit presentation modes, accessibility requirements and mockup-only exit criteria. It is a design document only; no production GUI code has been committed.
