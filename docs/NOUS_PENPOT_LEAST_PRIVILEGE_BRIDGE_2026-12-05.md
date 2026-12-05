@@ -71,7 +71,7 @@ Do not ask the owner to authorize the official integrated global plugin by defau
 - Workflow #9 passed: https://github.com/rjmjr69/Nous/actions/runs/47544812730
 - 65 upstream plugin tests passed.
 - TypeScript compilation and Vite production build passed.
-- Bundle validator passed: file scope, exact read-only permission set, four fixed code hashes, token password field, memory-only token handling and fixed WebSocket target.
+- Bundle validator passed: workspace scope, exact read-only permission set, four fixed code hashes, token password field, memory-only token handling and fixed WebSocket target.
 - The generated bundle was committed at `cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad`.
 - Static manifest URL (pinned to that commit):
   `https://raw.githubusercontent.com/rjmjr69/Nous/cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad/penpot-readonly-plugin/dist/manifest.json`
