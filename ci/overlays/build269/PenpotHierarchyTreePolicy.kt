@@ -46,10 +46,16 @@ object PenpotHierarchyTreePolicy {
             validateNode(roots.getJSONObject(i), 1, ids).also { visited += it }
         }
         require(visited <= MAX_NODES) { "Penpot hierarchy exceeds its node budget." }
-        require(result.optInt("nodeCount", -1) >= visited) {
-            "Penpot hierarchy node count is invalid."
+        val reportedNodeCount = result.opt("nodeCount")
+        require(reportedNodeCount is Number &&
+            reportedNodeCount.toDouble().isFinite() &&
+            reportedNodeCount.toDouble() == visited.toDouble()) {
+            "Penpot hierarchy node count does not match the returned tree."
         }
-        return Result(pageId, pageName, visited, result.optBoolean("truncated"), result.toString())
+        require(result.opt("truncated") is Boolean) {
+            "Penpot hierarchy truncation state is missing or invalid."
+        }
+        return Result(pageId, pageName, visited, result.getBoolean("truncated"), result.toString())
     }
 
     private fun validateNode(node: JSONObject, depth: Int, ids: MutableSet<String>): Int {
