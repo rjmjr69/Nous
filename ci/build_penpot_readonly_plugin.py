@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Build the standalone, least-privilege Penpot MCP plugin from a pinned upstream source."""
+from pathlib import Path
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+
+UPSTREAM = "https://github.com/penpot/penpot.git"
+UPSTREAM_COMMIT = "c69e584129e46293f79561cc5190d004e8cfdd36"
+WS_URI = "wss://design.penpot.app/mcp/ws"
+
+READ_ONLY_HASHES = {
+    "d2e15765deb34bc68af3360e1f1cd007961c1a4c15987a7d99f72f753c6cb6cd",
+    "7e0375134613608697b01329da4a240fc197b7c3dc27125ee797183ac9b71fa8",
+    "197a6a6c604f2831599c5dd05bf8e12f0a65c6525946bd156ef7777c48d1ce35",
+    "80d50228343f796631a23791582eb7586f1b67e828bd438359f0f2c02429cb8d3c",
+}
+
+def run(args, cwd=None, env=None):
+    print("+", " ".join(map(str, args)))
+    subprocess.run(args, cwd=cwd, env=env, check=True)
+
+def replace_once(path: Path, old: str, new: str):
+    text = path.read_text()
+    if new in text:
+        return
+    if old not in text:
+        raise SystemExit(f"Missing patch anchor in {path}: {old[:100]!r}")
+    path.write_text(text.replace(old, new, 1))
+
+def main():
+    repo = Path.cwd()
+    output = repo / "penpot-readonly-plugin" / "dist"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="nous-penpot-") as temp:
+        checkout = Path(temp) / "penpot"
+        run(["git", "clone", "--filter=blob:none", "--no-checkout", UPSTREAM, str(checkout)])
+        run(["git", "fetch", "--depth", "1", "origin", UPSTREAM_COMMIT], cwd=checkout)
+        run(["git", "checkout", "--detach", UPSTREAM_COMMIT], cwd=checkout)
+
+        mcp_root = checkout / "mcp"
+        plugin = mcp_root / "packages" / "plugin"
+        manifest_path = plugin / "public" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest["name"] = "NOUS Penpot Read-Only Bridge"
+        manifest["description"] = "Read-only Penpot bridge for NOUS. Uses a user-supplied MCP key held in memory only."
+        manifest["scope"] = "file"
+        manifest["permissions"] = ["user:read", "content:read", "library:read"]
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+
+        # Make the Penpot-injected integration object optional for a normal file-scoped plugin.
+        plugin_ts = plugin / "src" / "plugin.ts"
+        replace_once(
+            plugin_ts,
+            "const isIntegratedRemoteMcp = !!mcp;",
+            "const mcpIntegration = typeof mcp === \\"undefined\\" ? undefined : mcp;\\nconst isIntegratedRemoteMcp = !!mcpIntegration;"
+        )
+        text = plugin_ts.read_text().replace("mcp?.", "mcpIntegration?.").replace("if (mcp) {", "if (mcpIntegration) {")
+        plugin_ts.write_text(text)
+
+        # A standalone read-only plugin does not persist rollback state.
+        text = plugin_ts.read_text()
+        text = text.replace(
+            'import { LocalStorageRollbackStore, RollbackLog, type RollbackStore } from "./RollbackLog";',
+            'import { RollbackLog } from "./RollbackLog";'
+        )
+        start = text.find("function createRollbackStore(): RollbackStore | undefined {")
+        end = text.find("\n}\n", start)
+        if start < 0 or end < 0:
+            raise SystemExit("Could not locate rollback store factory.")
+        text = text[:start] + "function createRollbackStore(): undefined {\\n    return undefined;\\n}" + text[end + 2:]
+        plugin_ts.write_text(text)
+
+        # Add a password field; the key is never persisted by the plugin.
+        index_html = plugin / "index.html"
+        replace_once(
+            index_html,
+            '            <button type="button" id="connect-btn"',
+            '''            <label class="token-label" for="mcp-token">Penpot MCP key</label>
+            <input id="mcp-token" type="password" autocomplete="off" spellcheck="false"
+                placeholder="Paste your Penpot MCP key" aria-label="Penpot MCP key" />
+            <p class="token-help">Sent over WSS and kept in memory only. Disconnect clears it.</p>
+
+            <button type="button" id="connect-btn"'''
+        )
+
+        main_ts = plugin / "src" / "main.ts"
+        replace_once(
+            main_ts,
+            'const connectBtn = document.getElementById("connect-btn") as HTMLButtonElement;',
+            'const connectBtn = document.getElementById("connect-btn") as HTMLButtonElement;\\nconst mcpTokenInput = document.getElementById("mcp-token") as HTMLInputElement;'
+        )
+        replace_once(
+            main_ts,
+            'function disconnectFromMcpServer(): void {\\n    shouldReconnect = false;',
+            'function disconnectFromMcpServer(): void {\\n    shouldReconnect = false;\\n    lastConnectionToken = undefined;\\n    if (mcpTokenInput) mcpTokenInput.value = "";'
+        )
+        replace_once(
+            main_ts,
+            '''connectBtn?.addEventListener("click", () => {
+    connectToMcpServer();
+});''',
+            '''connectBtn?.addEventListener("click", () => {
+    const token = mcpTokenInput?.value.trim();
+    if (!token) {
+        updateConnectionStatus("error", "Enter your Penpot MCP key.");
+        return;
+    }
+    connectToMcpServer(PENPOT_MCP_WEBSOCKET_URL, token);
+    if (mcpTokenInput) mcpTokenInput.value = "";
+});'''
+        )
+        replace_once(
+            main_ts,
+            '''                shouldReconnect = false;
+                cancelReconnect();
+                return;''',
+            '''                shouldReconnect = false;
+                cancelReconnect();
+                lastConnectionToken = undefined;
+                if (mcpTokenInput) mcpTokenInput.value = "";
+                return;'''
+        )
+
+        # Cap the plugin response before it reaches the hosted server.
+        main_ts.write_text(main_ts.read_text().replace(
+            "const MAX_TASK_RESPONSE_SIZE_REMOTE_MCP = 15_000_000;",
+            "const MAX_TASK_RESPONSE_SIZE_REMOTE_MCP = 64 * 1024;"
+        ))
+
+        # Fixed-template hash allowlist: the hosted server may only execute the four NOUS reads.
+        handler = plugin / "src" / "task-handlers" / "ExecuteCodeTaskHandler.ts"
+        handler_text = handler.read_text()
+        if "ALLOWED_NOUS_READ_ONLY_CODE_HASHES" not in handler_text:
+            import_anchor = 'import { ExecuteCodeTaskConsole } from "../ExecuteCodeTaskConsole";'
+            hash_lines = ",\n    ".join(json.dumps(value) for value in sorted(READ_ONLY_HASHES))
+            allowlist = (
+                import_anchor
+                + "\n\nconst ALLOWED_NOUS_READ_ONLY_CODE_HASHES = new Set<string>([\n    "
+                + hash_lines
+                + "\n]);"
+            )
+            if import_anchor not in handler_text:
+                raise SystemExit("Missing ExecuteCodeTaskHandler import anchor.")
+            handler_text = handler_text.replace(import_anchor, allowlist, 1)
+            handler_text = handler_text.replace(
+                "        this.context.console.resetLog();",
+                '''        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(task.params.code));
+        const codeHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+        if (!ALLOWED_NOUS_READ_ONLY_CODE_HASHES.has(codeHash)) {
+            task.sendError("Read-only bridge rejected an unrecognized code template.");
+            return;
+        }
+
+        this.context.console.resetLog();''',
+                1
+            )
+            handler_text = handler_text.replace(
+                "const workspaceReady = () => !management || management.workspace.status === \\"ready\\";",
+                "const workspaceReady = () => !!penpot.currentFile && (!management || management.workspace.status === \\"ready\\");",
+                1
+            )
+            handler.write_text(handler_text)
+
+        # Point the standalone plugin at Penpot SaaS' hosted MCP WebSocket endpoint.
+        vite = plugin / "vite.config.ts"
+        vite.write_text(vite.read_text().replace(
+            'process.env.WS_URI || "http://localhost:4402"',
+            f'process.env.WS_URI || "{WS_URI}"'
+        ))
+
+        # Build with the upstream pinned workspace and lockfile.
+        run(["corepack", "enable"])
+        run(["corepack", "prepare", "pnpm@12.23.0", "--activate"])
+        env = os.environ.copy()
+        env["WS_URI"] = WS_URI
+        run(["pnpm", "install", "--filter", "mcp-plugin...", "--frozen-lockfile"], cwd=mcp_root, env=env)
+        run(["pnpm", "--filter", "mcp-plugin", "test"], cwd=mcp_root, env=env)
+        run(["pnpm", "--filter", "mcp-plugin", "build"], cwd=mcp_root, env=env)
+
+        built = plugin / "dist"
+        if not (built / "manifest.json").is_file() or not (built / "plugin.js").is_file():
+            raise SystemExit("Penpot read-only plugin build did not produce manifest.json and plugin.js.")
+        if output.exists():
+            shutil.rmtree(output)
+        shutil.copytree(built, output)
+
+    print("Standalone Penpot read-only plugin built at", output)
+
+if __name__ == "__main__":
+    main()
