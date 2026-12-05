@@ -37,7 +37,7 @@ The checker accepts no model-provided URL, does not load credentials, never call
 
 ## CI
 
-Build267's patcher/validator and Full/Lite APK compilation/unit tests passed in workflow #1003; CodeQL is running and Lint/artifact upload remain pending. Do not claim final APK availability until the workflow completes.
+Build267's first CORS-less run #1003 passed compilation/tests but was superseded by a stricter raw-host/CORS validation. Corrected workflow #1012 has passed its Build267 patcher/validator and CodeQL initialization; Gradle setup/build is underway.
 
 ## Next
 
