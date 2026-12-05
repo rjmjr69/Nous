@@ -36,7 +36,7 @@ The checker accepts no model-provided URL, does not load credentials, never call
 
 ## CI
 
-Build267 CI is pending. Do not claim compilation, tests, APKs, lint or CodeQL until the workflow succeeds and artifacts are inspected.
+Build267's patcher and custom validator passed in workflow #1003; CodeQL initialization and Gradle setup succeeded, and the Android APK/test phase is in progress. Do not claim final build/test/APK success until the workflow completes.
 
 ## Next
 
