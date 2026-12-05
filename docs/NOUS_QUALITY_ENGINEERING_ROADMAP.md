@@ -1,3 +1,23 @@
+## December 5, 2026 — Build260 verified; Build261 security acceptance pending
+
+### Build260 verified artifact evidence
+- Commit: `91e4b217e2a2c1dc198bba7239a82ae2ccb2ad6d`; NOUS 1.10.214 / versionCode 260.
+- Full and Lite: 402 tests each, 0 failures, 0 errors, 0 skipped.
+- Full APK 48,790,653 bytes; SHA-256 `68c65456a780ff33511f9ac976472e028ef45897369f394a288fbf3fd376cfb8`.
+- Lite APK 25,993,135 bytes; SHA-256 `daca3e5bc9ee4470f91a468751abedd9297fd0c12d1ca21575a5db761a3001bd`.
+- Lint 176 advisory warnings / 0 errors. No findings in new Penpot session-registry code.
+- CI remains distinct from device acceptance and live Penpot integration.
+
+### Build261 acceptance scope
+- Adds bounded unauthenticated metadata retrieval, exact resource/issuer binding, same-origin-only redirect handling, 64 KiB response cap, JSON MIME validation, PKCE S256 and public-client capability checks.
+- Updates registration policy: pre-registration, then CIMD; deprecated DCR requires explicit compatibility opt-in.
+- Live Penpot SaaS metadata was verified via an unauthenticated MCP initialize challenge. It advertises PKCE S256, `none` public-client auth, CIMD and RFC9207 `iss`.
+- Build261 workflow #922 exposed a stale Build259 validator test-name expectation; the validator was corrected. Workflow #927 passed Build259/260/261 patchers and validators but was superseded before Gradle. Latest workflow #928 is running the Gradle build/tests; do not count it as accepted until all stages complete.
+- Penpot's source requires a reverse-domain native redirect scheme. Existing `aetherai://oauth/callback` is incompatible; Build262 must add a separate `com.aetherai.app://oauth/callback` flow without breaking OpenRouter.
+- CIMD hosting research found raw GitHub `text/plain` and unavailable GitHub Pages unsuitable; jsDelivr returns `application/json` for the static public NOUS client document. Details in `docs/NOUS_PENPOT_CIMD_HOSTING_RESEARCH_2026-12-05.md` on branch `penpot-cimd-hosting`.
+
+---
+
 ## December 5, 2026 — Quality gate status against Build259 / Build260
 
 The quality roadmap's original assumption that CodeQL was still blocked on ZIP-only source visibility is now superseded by the active CI workflow: CI extracts the source ZIP, applies the ordered patch stack, and analyzes the resulting Kotlin/Android source tree.
@@ -12,7 +32,7 @@ The quality roadmap's original assumption that CodeQL was still blocked on ZIP-o
 ### Revised status
 - CodeQL is now integrated and executing against the extracted, patched Kotlin/Android source. The remaining task is to inspect SARIF findings and tune/enforce only reviewed high-confidence findings; successful analysis does not mean zero findings.
 - Android Lint is integrated in advisory mode. Capture a reviewed baseline and decide which new high-confidence findings should block CI.
-- Build260 adds a new Penpot session registry, tests, patcher and validator. Its CI run is in progress; do not treat it as accepted until all gates finish.
+- Build260 workflow #921 completed successfully: 402 Full Debug and 402 Lite Debug tests passed (0 failures/errors/skips); CodeQL completed; Full/Lite debug APKs packaged; Android Lint reported 176 advisory warnings and 0 errors. New Penpot session-registry files had no Lint findings. [Workflow #921](https://github.com/rjmjr69/Nous/actions/runs/47531700731).
 - Keep the source archive hash, source commit, patch sequence, APK hashes, test counts, signing certificate, CodeQL result and Lint report linked per build.
 - The release-only attestation design remains deferred until a signed release candidate exists. Do not attest routine debug builds.
 
