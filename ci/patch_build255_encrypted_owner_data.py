@@ -101,7 +101,6 @@ new = '''        if (restoreAssistantData && workspace.has("persistentMemoryJson
         if (restoreConnectorTokens) {
             val connectorTokens = workspace.optJSONObject("connectorTokens")'''
 replace_once(p, old, new, "portable persistent memory backup restore")
-p.write_text(s)
 
 # Enable the owner-data gate before any conversation read and use the Keystore-backed cipher.
 p = main / "MainActivity.kt"
