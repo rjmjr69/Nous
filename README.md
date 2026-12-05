@@ -1,6 +1,6 @@
 ## December 5, 2026 — Build255 encrypted owner-data security workstream
 
-- **Branch:** feature/build255-encrypted-owner-memory-conversations. Source patch and validator have passed in CI; Gradle/unit tests, CodeQL, lint and APK build are still pending. Target: NOUS 1.10.209 / versionCode 255.
+- **Branch:** feature/build255-encrypted-owner-memory-conversations. Build255 patch application passed, but run #873 exposed a validator failure caused by a stale-write ordering bug in the portable-memory backup patch. The patcher was corrected; run #878 is pending for a clean rerun. Gradle/unit tests, CodeQL, lint and APK build remain pending. Target: NOUS 1.10.209 / versionCode 255.
 - Build255 closes source-confirmed plaintext persistence in persistent memory and conversation history, gates memory/conversation hydration behind owner unlock, adds validated migration and fail-closed corruption handling, and keeps portable backup encrypted under the user's passphrase.
 - The existing Penpot runbook now records hosted MCP, archived plugin repo consolidation, sample plugin reuse and the actual empty starter export. No production GUI changes.
 - See docs/NOUS_RESEARCH_REPORT_BUILD255_ENCRYPTED_OWNER_MEMORY_CONVERSATIONS_2026-12-05.md and docs/NOUS_PENPOT_HOSTED_MCP_CONNECTION_RUNBOOK_2026-12-05.md.
