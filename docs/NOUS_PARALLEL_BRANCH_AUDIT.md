@@ -122,3 +122,19 @@ The GUI concept review is documentation-only. Preserve one writer per branch, do
 | 239 | `feature/build239-openrouter-quota-intelligence` | `0250bab139e0b6dc651090bb9a140fb38fd93709` | #827 in progress; patcher/validator passed | Android build/test pending |
 
 No branches are merged. GUI remains documentation-only; see `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md`.
+
+
+## December 5, 2026 — Build248–255 branch matrix
+
+| Workstream | Branch | CI evidence | Current state |
+|---|---|---|---|
+| Build248 | `feature/build248-openrouter-account-quota-router-guard` | Run #859 passed | Debug APKs uploaded; device acceptance pending |
+| Build249 | `feature/build249-tool-loop-incomplete-stream-guard` | Run #857 passed | Debug APKs uploaded; device acceptance pending |
+| Build250 | `feature/build250-provider-response-health-telemetry` | Run #862 passed | Full CI passed; debug APKs uploaded; device acceptance pending |
+| Build251 | `feature/build251-provider-diagnostic-secret-redaction` | Run #863 passed | Full/Lite debug APKs uploaded; device acceptance pending |
+| Build252 | `feature/build252-openrouter-error-body-parser` | Run #864 passed | Full/Lite debug APKs uploaded; device acceptance pending |
+| Build253 | `feature/build253-agent-job-store-corruption-guard` | Run #865 passed | Full/Lite debug APKs uploaded; device acceptance pending |
+| Build254 security | `feature/build254-openssf-scorecard` | No default-branch run by design | CI-only Scorecard workflow; requires owner-approved merge to produce a score |
+| Build255 | `feature/build255-encrypted-owner-memory-conversations` | Run #873 in progress; patcher/validator previously passed on run #869, then superseded | Gradle/tests, CodeQL, lint and APK artifact pending |
+
+Branches remain independent. No merge to main, production GUI changes or release signing performed.
