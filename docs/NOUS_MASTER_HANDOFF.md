@@ -7,7 +7,7 @@
 - Connector output is explicitly marked untrusted before model injection. Credentials use the existing encrypted token store and Bearer header; no token is accepted in URL/query or chat.
 - **Protocol limitation:** Kotlin SDK 0.16.0 supports through MCP 2025-11-25, not 2026-07-28. Penpot's current server includes a legacy compatibility path, but live endpoint testing is still required.
 - **CI:** Build257 patcher/validator are staged; no CI run is yet verified. Main's branch filter does not include Build257, so manually dispatch `.github/workflows/build.yml` with branch `feature/build257-generic-mcp-sdk-client`.
-- **Build256:** corrected run #884 passed Android build/unit tests and CodeQL; lint/final artifact steps still pending. It remains a compatibility experiment and should not be merged as a duplicate client.
+- **Build256:** corrected run #884 passed Android build/unit tests and CodeQL; lint and final artifact uploads also passed. Full debug APK: 46.50 MiB; Lite debug APK: 24.74 MiB. Debug artifacts only; no production signing or device acceptance. It remains a compatibility experiment and should not be merged as a duplicate client.
 - **Build255:** run #878 remains the memory-encryption verification gate; do not claim its APK is verified until the workflow result is checked.
 - **Research:** `docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md`.
 
