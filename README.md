@@ -273,3 +273,12 @@ Build238 run #816 passed both Full and Lite variants (64 suites / 307 tests each
 ## Build242 Full/Lite verification — December 4, 2026
 
 Build242 (`1.10.196`, code 242) carries the verified Build241 security/OpenRouter stack into separate Full and Lite Android packages. CI run #842 passed 68 suites / 342 tests in each flavor, CodeQL and advisory lint. Full is 46,176,618 bytes; Lite is 22,100,186 bytes and excludes `liblitertlm_jni.so`, saving 24,076,432 bytes (52.1%). Device acceptance remains pending; these are debug APKs, not release-signed. See [Build242 status](docs/NOUS_BUILD242_STATUS.md), [research report](docs/NOUS_RESEARCH_REPORT_BUILD242_OPTIONAL_LOCAL_RUNTIME_2026-12-04.md), and [Build242/GUI handoff](docs/NOUS_HANDOFF_BUILD242_GUI_2026-12-04.md). No merges are authorized.
+
+## Build256 — Penpot MCP client foundation (2026-12-05)
+
+- Branch: feature/build256-penpot-mcp-client-foundation.
+- Adds an isolated read-only MCP client foundation using the official Kotlin SDK 0.16.0 and Ktor 3.5.2 transport.
+- Uses the official Penpot SaaS endpoint and Bearer header. Calls high_level_overview first, then tools/list; only the read-only allowlist is model-visible. Raw execute_code is not exposed.
+- Target version: NOUS 1.10.210 / versionCode 256. OAuth/PKCE, encrypted token storage, UI, model dispatch and writes are deferred to separate builds.
+- CI is pending manual workflow dispatch; no APK success or size claim yet.
+
