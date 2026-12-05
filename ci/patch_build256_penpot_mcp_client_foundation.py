@@ -21,7 +21,6 @@ if 'versionCode = 253' not in g or 'versionName = "1.10.207"' not in g:
 deps = [
     'implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")',
     'implementation("io.ktor:ktor-client-okhttp:3.5.2")',
-    'implementation("io.ktor:ktor-client-sse:3.5.2")',
 ]
 for dep in deps:
     if dep not in g:
