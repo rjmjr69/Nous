@@ -27,6 +27,53 @@ object McpOAuthSecurity {
 
     data class AuthorizationCode(val code: String, val state: String)
 
+    data class ValidatedAuthorization(
+        val code: String,
+        val codeVerifier: String,
+        val redirectUri: String,
+        val resource: String,
+        val issuer: String
+    )
+
+    sealed class PendingFlowResult {
+        data class Accepted(val authorization: ValidatedAuthorization) : PendingFlowResult()
+        data class Rejected(val reason: String) : PendingFlowResult()
+    }
+
+    /** One in-memory authorization; every callback attempt consumes it, even on failure. */
+    class PendingAuthorizationStore {
+        private val pending = java.util.concurrent.atomic.AtomicReference<PkceRequest?>(null)
+
+        fun begin(request: PkceRequest) {
+            pending.set(request)
+        }
+
+        fun cancel() {
+            pending.getAndSet(null)
+        }
+
+        fun consume(callbackUrl: String): PendingFlowResult {
+            val request = pending.getAndSet(null)
+                ?: return PendingFlowResult.Rejected("No pending OAuth authorization exists.")
+            return when (val callback = validateCallback(
+                callbackUrl = callbackUrl,
+                expectedRedirectUri = request.redirectUri,
+                expectedState = request.state
+            )) {
+                is CallbackResult.Success -> PendingFlowResult.Accepted(
+                    ValidatedAuthorization(
+                        code = callback.code,
+                        codeVerifier = request.codeVerifier,
+                        redirectUri = request.redirectUri,
+                        resource = request.resource,
+                        issuer = request.issuer
+                    )
+                )
+                is CallbackResult.Failure -> PendingFlowResult.Rejected(callback.error)
+            }
+        }
+    }
+
     sealed class CallbackResult {
         data class Success(val code: String) : CallbackResult()
         data class Failure(val error: String) : CallbackResult()
