@@ -29,6 +29,13 @@ if "versionCode = 266" not in g:
     gradle.write_text(g)
 
 s = client.read_text()
+old_client_version = 'Implementation(name = "NOUS", version = "1.10.218")'
+new_client_version = 'Implementation(name = "NOUS", version = "1.10.220")'
+if old_client_version in s:
+    s = s.replace(old_client_version, new_client_version, 1)
+elif new_client_version not in s:
+    raise SystemExit("Build266 could not find the expected Build265 MCP client version.")
+
 old = '''            val penpotOverview = if (isPenpot) {
                 extractText(client.callTool("high_level_overview", emptyMap()))
             } else ""'''
