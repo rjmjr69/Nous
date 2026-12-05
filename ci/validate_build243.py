@@ -22,6 +22,7 @@ for marker in ("enum class OwnerPresentationMode","BALANCED, CALM, FOCUSED, ENER
 if "has moved it higher" in a or "has prioritized" in a:
     raise SystemExit("Build243 must not claim a layout change without applying it.")
 t=adaptive_test.read_text()
+if "@Config(sdk = [35])" not in t: raise SystemExit("Build243 Robolectric SDK must be pinned to supported API 35.")
 for marker in ("presentationModeDefaultsToNeutralAndChangesOnlyAfterOwnerSelection",
                "disablingLearningStopsRecordingAndSuggestions","recommendationNeverClaimsLayoutWasAlreadyChanged"):
     if marker not in t: raise SystemExit(f"Build243 adaptive regression test missing: {marker}")
@@ -33,5 +34,5 @@ at=activity_test.read_text()
 for marker in ("runningStateUsesRecordedDetailAndDoesNotInventProgress","waitingAndReviewStatesClearlyRequireOwner",
                "missingSummaryDoesNotInventAnAction","summaryIsBounded"):
     if marker not in at: raise SystemExit(f"Build243 activity test missing: {marker}")
-print("Build243 owner-controlled adaptive preferences and truthful activity presentation validated.")if "@Config(sdk = [35])" not in t: raise SystemExit("Build243 Robolectric SDK must be pinned to supported API 35.")
+print("Build243 owner-controlled adaptive preferences and truthful activity presentation validated.")
 
