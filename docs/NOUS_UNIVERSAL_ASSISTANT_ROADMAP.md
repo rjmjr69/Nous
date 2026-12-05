@@ -1,3 +1,15 @@
+## December 6, 2026 — latest verified status (Build269)
+
+- Build269 branch `feature/build269-penpot-hierarchy-inspection`, commit `f97312349e4ef051413aad9ba58fb35f35994be7`, target 1.10.223 / versionCode 269.
+- Workflow #1034 / run ID `47581642743` completed successfully: bounded Penpot hierarchy parser and typed integration validators passed; Full/Lite APK build, unit tests, CodeQL, Lint advisory step, and artifact packaging completed.
+- GitHub artifacts: APK bundle `15958329722`, source `15959141011`, diagnostics `15959610010`; expire January 4, 2027. Debug builds only.
+- Dropbox archive is **not verified and did not upload**. The workflow's continue-on-error setting masked an HTTP 400 failure. The failure appears to occur during OAuth token refresh, but the exact Dropbox error code is not yet captured. Do not mark Dropbox current. Repair workflow diagnostics, then validate any required owner reauthorization only after the safe OAuth error is known. See `docs/NOUS_DROPBOX_BUILD_ARCHIVE_STATUS_2026-12-06.md`.
+- GUI work is pre-design only. Three original directions are being compared: Signal Loom (recommended exploration), Field Station, and Constellation. No production UI code is authorized until owner review. See `docs/NOUS_GUI_CONCEPT_STUDIO_2026-12-06.md`.
+- Penpot hierarchy inspection is implemented as a bounded read-only operation with owner-gated use. Live Penpot tab acceptance and on-device install remain owner-gated.
+- Immediate priorities: Dropbox OAuth diagnostics/repair; finish and share GUI concept board; update master handoff and feature docs; continue independent workstreams without merging or changing `main`.
+
+---
+
 ## Build268 — Penpot eead-only API compatibility haedening (active)
 
 - Branch: `feature/build268-penpot-readonly-inspection`, based on Build267. Target 1.10.222 / versionCode 268.
