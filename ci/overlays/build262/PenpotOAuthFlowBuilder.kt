@@ -18,7 +18,7 @@ object PenpotOAuthFlowBuilder {
         require(resource.resource == PenpotOAuthClientMetadata.RESOURCE) {
             "Discovered Penpot resource does not match the configured MCP endpoint."
         }
-        require(server.issuer == "https://design.penpot.app/api/mcp/oauth") {
+        require(server.issuer == PenpotOAuthClientMetadata.ISSUER) {
             "Discovered Penpot issuer does not match the configured hosted service."
         }
         require(server.clientIdMetadataDocumentSupported) {
