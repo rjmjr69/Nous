@@ -1,4 +1,6 @@
-## Build266 — 1.10.220 (versionCode 266) — in progress
+## Build266 — 1.10.220 (versionCode 266) — verified
+
+- CI #1002: 455 Full + 455 Lite tests, 0 failures/skips; CodeQL success; Lint 186 warnings/0 errors. Full/Lite debug APKs uploaded. Signing certificate matches Build265.
 
 - Added Penpot connection health classification for plugin/server protocol skew, editor API skew, unready design tabs, browser suspension, origin rejection, initialization timeout, replaced sessions and authentication failures.
 - Added secret-safe, actionable error guidance and affected-session state invalidation.
