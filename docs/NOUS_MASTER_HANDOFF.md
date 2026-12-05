@@ -1,10 +1,10 @@
 ## Build267 parallel feature — Penpot install readiness
 
 - New isolated branch: `feature/build267-penpot-install-readiness`, based on the Build266 health workstream. Target 1.10.221 / versionCode 267.
-- Adds an owner-invoked, public-only GitHub Pages manifest checker in Penpot settings. It validates the pinned HTTPS host/path, exact bridge identity, workspace scope, manifest version, exact read-only permission set, safe relative plugin.js/icon.svg paths, and both asset HEAD responses.
+- Adds an owner-invoked, public-only raw GitHub manifest checker in Penpot settings. It validates the immutable commit-pinned HTTPS host/path, exact bridge identity, workspace scope, manifest version, exact read-only permission set, safe relative plugin.js/icon.svg paths, and CORS headers on the manifest and both assets.
 - Bounded to a 64 KiB manifest and 8-second connect/read timeouts. It does not use OAuth credentials or the MCP key and does not connect to Penpot or read design data.
-- Results distinguish AVAILABLE, NOT_PUBLISHED, ASSET_MISSING, INVALID_MANIFEST and NETWORK_ERROR. The NOT_PUBLISHED state gives the exact GitHub Pages setup action.
-- CI verification pending. Research report: `docs/NOUS_BUILD267_PENPOT_INSTALL_READINESS_2026-12-05.md`.
+- Results distinguish AVAILABLE, NOT_PUBLISHED, ASSET_MISSING, CORS_BLOCKED, INVALID_MANIFEST and NETWORK_ERROR. No Pages setup or personal access token is required.
+- The earlier #1003 build passed source validation and unit tests, but a follow-up hardening change now checks raw-host CORS and exact asset host. The corrected workflow is pending. Research report: `docs/NOUS_BUILD267_PENPOT_INSTALL_READINESS_2026-12-05.md`.
 
 ---
 
@@ -16,7 +16,7 @@
 - Research update: Penpot issue #13458 describes a misleading connected indicator while the backend has no ready plugin tab. Root causes include cached plugin/server version skew, WebSocket origin rejection, initialization timeout, replaced connections and a possible old token issuer mismatch (not confirmed). Do not assume OAuth success means a design tab is ready.
 - Separate branch `feature/penpot-readonly-plugin` has a successful pinned-upstream plugin build/test workflow; manifest is workspace-scoped and requests only `user:read`, `content:read`, and `library:read`. Live WSS, Penpot permission enforcement and read acceptance remain untested.
 - No Pages setup is required for the current path: Build267 pins the standalone bridge manifest and assets directly to the public raw GitHub commit, then checks CORS. Do not send MCP keys in chat.
-- Build266 CI is not yet verified. Do not claim APK or test success until workflow completion and artifact inspection.
+- Build266 workflow #1002 passed patchers/validators, Full/Lite compilation/unit tests and CodeQL; Android Lint and artifact upload remain pending.
 - Full research/recovery matrix: `docs/NOUS_BUILD266_PENPOT_CONNECTION_HEALTH_2026-12-05.md`.
 
 ---
@@ -28,7 +28,7 @@
 - Clipboard item is labeled, marked sensitive on Android 13+, and best-effort cleared after 60 seconds only if the same key is still present. Owner lock/guest mode clears the labeled item immediately.
 - Adds a copy-manifest-URL action and explains the standalone plugin flow. The UI explicitly warns against Penpot's official integrated global plugin because its permission set includes write and project/team management/delete access.
 - Token is never displayed, logged, or persisted by the clipboard helper. The helper reuses the existing encrypted token store.
-- Target version 1.10.219 / versionCode 265. Current CI: [workflow #987](https://github.com/rjmjr69/Nous/actions/runs/47545361770), queued. No Build265 APK is claimed yet.
+- Verified version 1.10.219 / versionCode 265. [Workflow #989](https://github.com/rjmjr69/Nous/actions/runs/47545974702) succeeded and uploaded Full/Lite APK, source and diagnostics artifacts.
 - Live Penpot install, WSS, session selection, read-only permission and lock/clipboard acceptance remain owner-assisted gates.
 
 ---
