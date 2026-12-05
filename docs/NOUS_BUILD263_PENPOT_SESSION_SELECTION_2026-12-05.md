@@ -26,7 +26,7 @@ Research source: `docs/NOUS_PENPOT_SESSION_DISCOVERY_RESEARCH_2026-12-05.md` on 
 - The probe reads workspace metadata only; it does not inspect page/shape contents or mutate the design. The model cannot supply or alter its JavaScript.
 - Requires a separate owner tap to select the verified tab, even when only one is available.
 - Dashboard sessions (`none`) and loading sessions remain visible but cannot be selected for design reads.
-- Routes the hosted Penpot connector through the encrypted OAuth token, never the generic connector credential store or generic GET path. The same `OwnerDataAccessGate` is checked in the UI, session-verification method, MCP query client and skill-pack execution path; guest/locked mode cannot reach the token or session.
+- Routes the hosted Penpot connector through the encrypted OAuth token, never the generic connector credential store or generic GET path. The same `OwnerDataAccessGate` is checked in the UI, session-verification method, MCP query client and skill-pack execution path; guest/locked mode cannot reach the token or session. When owner access closes, the in-memory session registry and local UI list are cleared. The coroutine rechecks owner access before token read and before registering verified metadata; the MCP client rechecks immediately before the fixed probe and routed tool call.
 - Passes the owner-selected session ID into the MCP client. `export_shape` is gated on the selected ID. Typed shape arguments remain disabled until Build264.
 - Leaves `execute_code` blocked from model-generated calls. Only the fixed internal metadata probe can use it.
 - Session IDs and selections remain in memory only; app restart requires re-verification and owner selection.
