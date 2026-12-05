@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Build256 read-only Penpot MCP client foundation."""
+"""Validate Build256 read-only Penpot MCP client foundation and security boundary."""
 from pathlib import Path
 import sys
 
