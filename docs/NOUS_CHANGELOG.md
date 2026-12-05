@@ -1,7 +1,7 @@
 # December 5, 2026 — Build255 (in progress; not a release)
 
 - Added source patch for encrypted persistent memory and conversation storage using existing Keystore/Tink; purpose-bound AEAD, verified legacy migration, corruption-preserving fail-closed behavior, owner/guest gating and portable passphrase backup re-encryption.
-- CI patch and source validator passed on run #873; Gradle/tests, CodeQL, lint and APK build pending. No production release or device acceptance.
+- CI patch application passed on run #873; the source validator failed due to a patcher stale-write bug affecting portable-memory backup. The patcher was corrected and run #878 is pending. Gradle/tests, CodeQL, lint and APK build are not yet verified. No production release or device acceptance.
 
 ---
 
