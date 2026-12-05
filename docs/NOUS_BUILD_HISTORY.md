@@ -324,3 +324,15 @@ All listed successful test results have zero failures, errors and skips. Builds2
 ### Safety boundary
 
 A checkpoint is a recovery note, not a permission token. Process death always invalidates live approval and requires owner review before any further action. External writes must be independently checked for idempotency before a user-approved retry.
+
+
+## Build242 — Secure Full/Lite Optional Local Runtime (1.10.196 / 242)
+
+- Branch: `feature/build242-secure-full-lite-local-runtime`
+- Base: verified Build241.
+- CI run #842 passed: Full 68 suites / 342 tests; Lite 68 suites / 342 tests; zero failures/errors/skips.
+- CodeQL passed; advisory lint completed.
+- Full debug APK: 46,176,618 bytes; SHA-256 `66d65f1b880e4c274647f7dec733b8767f111d7c4a0067425c6fe9f42ad86831`.
+- Lite debug APK: 22,100,186 bytes; SHA-256 `f8c68062e3f798a64f9045afdbc443c20b93f6df4c8e21cd291d0f9332e04687`.
+- Lite saves 24,076,432 bytes (52.1%) and excludes `liblitertlm_jni.so`; Full retains local runtime.
+- Owner-phone install, offline inference, data-isolation and long-run thermal/memory checks remain outstanding. See `docs/NOUS_BUILD242_STATUS.md`.
