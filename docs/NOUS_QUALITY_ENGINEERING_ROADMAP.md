@@ -1,3 +1,31 @@
+## December 5, 2026 — Quality gate status against Build259 / Build260
+
+The quality roadmap's original assumption that CodeQL was still blocked on ZIP-only source visibility is now superseded by the active CI workflow: CI extracts the source ZIP, applies the ordered patch stack, and analyzes the resulting Kotlin/Android source tree.
+
+### Verified evidence
+- Build259 workflow #920 completed successfully on `feature/build259-mcp-oauth-coordinator-foundation`.
+- Kotlin/Android CodeQL analysis completed in that run.
+- Android Lint completed for both Full and Lite variants; findings remain advisory pending baseline review.
+- Android build/unit tests and Full/Lite debug APK packaging completed.
+- Workflow evidence: https://github.com/rjmjr69/Nous/actions/runs/47499247401
+
+### Revised status
+- CodeQL is now integrated and executing against the extracted, patched Kotlin/Android source. The remaining task is to inspect SARIF findings and tune/enforce only reviewed high-confidence findings; successful analysis does not mean zero findings.
+- Android Lint is integrated in advisory mode. Capture a reviewed baseline and decide which new high-confidence findings should block CI.
+- Build260 adds a new Penpot session registry, tests, patcher and validator. Its CI run is in progress; do not treat it as accepted until all gates finish.
+- Keep the source archive hash, source commit, patch sequence, APK hashes, test counts, signing certificate, CodeQL result and Lint report linked per build.
+- The release-only attestation design remains deferred until a signed release candidate exists. Do not attest routine debug builds.
+
+### Remaining quality work
+1. Inspect CodeQL SARIF for Build259 and triage any findings; record the result without assuming a clean scan.
+2. Extract Android Lint counts and establish the first reviewed baseline for Full/Lite.
+3. Add deterministic patcher second-pass idempotency checks for Build257–Build260 and fail on ambiguous anchors.
+4. Add secret scanning for the extracted source and packaged diagnostics, ensuring it cannot print secret values.
+5. Add dependency inventory/SBOM from Gradle's resolved dependency graph when practical; do not infer dependencies from ZIP names.
+6. Keep device acceptance distinct from CI: install/update signature continuity, owner/guest isolation, encrypted restore, OAuth browser callback and real Penpot session behavior require physical-device checks.
+
+---
+
 # NOUS Quality Engineering & Security Roadmap
 
 Date: 2026-12-03
