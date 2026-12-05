@@ -36,8 +36,8 @@ checks = {
     "explicit sessionId sent to routed tool": '"sessionId" to sessionId' in client,
     "raw execute_code remains blocked from model": 'isAlwaysBlockedTool(name: String): Boolean = name.equals("execute_code"' in client,
     "export_shape requires explicit selected session": "requiresExplicitSessionSelection(toolName)" in client and "selectedSessionId == selected" in client,
-    "owner-pasted session ID UI": "Copy the session ID" in a and "Penpot MCP session ID" in a,
-    "owner must tap Select": "NOUS has not selected it automatically" in a and 'Text("Select"' in a,
+    "owner-pasted session ID UI": "copy the session ID" in a and "Penpot MCP session ID" in a,
+    "owner must tap Select": "NOUS has not selected it automatically" in a and 'else "Select"' in a,
     "session controls owner-gated": "enabled = canAccessPenpot" in a and "Unlock owner mode to view or manage verified Penpot tabs." in a,
     "no session persistence": "PenpotSessionRegistry.snapshot()" in a and "SharedPreferences" not in registry,
 }
