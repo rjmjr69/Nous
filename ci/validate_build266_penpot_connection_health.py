@@ -26,8 +26,9 @@ checks = {
     "maps failures into the existing session registry": "PenpotSessionRegistry.markRequestFailed" in policy,
     "sanitizes raw server errors": "raw server error was withheld" in policy and "unknownErrorsNeverLeakRawServerText" in tests,
     "wraps the overview handshake in safe diagnosis": "PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)" in client,
+    "wraps the actual design-tab read in safe diagnosis": client.count("PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)") >= 2,
     "wraps explicit session verification in safe diagnosis": client.count("PenpotConnectionHealthPolicy.asSafeException(error, sessionId)") >= 2,
-    "preserves coroutine cancellation": client.count("kotlinx.coroutines.CancellationException") >= 3,
+    "preserves coroutine cancellation": client.count("kotlinx.coroutines.CancellationException") >= 4,
     "regression tests cover session isolation": "leavesOtherSessionsAndTheirSelectionUntouched" in tests,
 }
 failed = [name for name, ok in checks.items() if not ok]
