@@ -1,3 +1,12 @@
+## Penpot authorization warning — December 5, 2026
+
+- **Security finding:** the official Penpot MCP plugin manifest requests `content:write`, `library:write`, and `comment:write` in addition to read permissions, plus global scope. Source: https://github.com/penpot/penpot/blob/develop/mcp/packages/plugin/public/manifest.json
+- NOUS's four typed operations remain read-only and raw `execute_code` remains blocked as a model tool, but this is an app-level control—not a least-privilege restriction on the official Penpot grant.
+- Do not describe the official OAuth authorization as read-only or least-privilege. Before owner approval/device testing, show a clear permission warning and investigate whether the official integrated MCP handshake can run with a custom read-only plugin manifest. This has not been proven; official plugin code relies on Penpot's injected `mcp` object.
+- If a custom read-only manifest is not feasible, require informed owner approval for the broader grant. Do not enable design-write operations in NOUS.
+
+---
+
 ## Build264 latest update — December 5, 2026
 
 - Added four explicit owner-invoked commands: `/penpot-overview`, `/penpot-layers`, `/penpot-tokens`, and `/penpot-library`. Each maps to a pinned official Penpot MCP endpoint and a fixed typed read operation; no custom connector setup is needed.
