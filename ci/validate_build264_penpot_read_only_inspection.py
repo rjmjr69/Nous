@@ -8,12 +8,14 @@ gradle = root / "app/build.gradle.kts"
 client_path = root / "app/src/main/java/com/aetherai/app/data/McpSdkConnectorClient.kt"
 policy_path = root / "app/src/main/java/com/aetherai/app/data/PenpotReadOnlyInspectionPolicy.kt"
 test_path = root / "app/src/test/java/com/aetherai/app/data/PenpotReadOnlyInspectionPolicyTest.kt"
-for path in (gradle, client_path, policy_path, test_path):
+engine_path = root / "app/src/main/java/com/aetherai/app/data/NousSkillPackEngine.kt"
+engine_test_path = root / "app/src/test/java/com/aetherai/app/NousSkillPackEngineTest.kt"
+for path in (gradle, client_path, policy_path, test_path, engine_path, engine_test_path):
     if not path.is_file():
         raise SystemExit("Build264 required file missing: " + str(path))
 
 g, client, policy, tests = (
-    gradle.read_text(), client_path.read_text(), policy_path.read_text(), test_path.read_text()
+    gradle.read_text(), client_path.read_text(), policy_path.read_text(), test_path.read_text(), engine_path.read_text(), engine_test_path.read_text()
 )
 checks = {
     "versionCode 264": "versionCode = 264" in g,
@@ -51,7 +53,15 @@ checks = {
     "execute_code still always blocked as direct model tool": 'name.equals("execute_code", ignoreCase = true)' in client,
     "typed operations require explicit selection": "PenpotReadOnlyInspectionPolicy.Operation.fromToolName(name) != null" in client,
     "parser regression tests included": "parsesBoundedFileOverview" in tests and "parsesLayerInventoryWithoutTextContent" in tests,
-    "malformed and oversized payload tests included": "rejectsWrongKindMissingFieldsAndOversizedPayloads" in tests and "rejectsInvalidLayerNumbersAndOversizedTokenValues" in tests,
+    "malformed and oversized payload tests included": "rejectsWrongKindMissingFieldsAndOversizedTokenValues" in tests and "rejectsInvalidLayerNumbersAndOversizedTokenValues" in tests,
+    "four owner-invoked Penpot slash commands": all(x in engine for x in ("/penpot-overview", "/penpot-layers", "/penpot-tokens", "/penpot-library")),
+    "four built-in Penpot connectors pinned read-only": all(x in engine for x in (
+        "builtin_penpot_file_overview", "builtin_penpot_layer_inventory",
+        "builtin_penpot_token_inventory", "builtin_penpot_library_inventory",
+        "McpSdkConnectorPolicy.PENPOT_ENDPOINT", "readOnly = true"
+    )),
+    "built-in Penpot endpoint cannot be overridden": 'def.id.startsWith("builtin_penpot_")' in engine,
+    "slash command routing regression tests included": "penpotReadCommandsResolveToPinnedReadOnlyConnectors" in engine_tests,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
