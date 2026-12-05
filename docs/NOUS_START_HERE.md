@@ -1,3 +1,12 @@
+## Penpot least-privilege research update — December 5, 2026
+
+- Penpot source confirms the integrated MCP plugin's permission set is hard-coded in the frontend. Besides read permissions, it includes `content:write`, `library:write`, `comment:write`, `allow:global`, `manage:projects`, `manage:teams`, and `manage:delete`. Sources: https://github.com/penpot/penpot/blob/develop/frontend/src/app/main/data/workspace/mcp.cljs and https://github.com/penpot/penpot/blob/develop/frontend/src/app/plugins/register.cljs
+- **Do not authorize the official integrated plugin as least-privilege.** NOUS's internal read-only policy does not remove the hosted plugin's broad grants.
+- A safer alternative is being researched on a separate workstream: fork/build the official MCP plugin as a standalone plugin with only `user:read`, `content:read`, and `library:read`, no global scope, no write/manage permissions. The Penpot frontend config and MCP bridge source indicate the hosted WebSocket path is public URI + `mcp/ws`, and the multi-user bridge accepts the user's MCP key as `userToken`. A custom plugin could collect the key in memory and connect to that endpoint. This remains unproven until browser-origin and live tab tests.
+- No owner OAuth approval/device test until the least-privilege option is tested or the owner knowingly accepts the broader official grant.
+
+---
+
 ## Penpot authorization warning — December 5, 2026
 
 - **Security finding:** the official Penpot MCP plugin manifest requests `content:write`, `library:write`, and `comment:write` in addition to read permissions, plus global scope. Source: https://github.com/penpot/penpot/blob/develop/mcp/packages/plugin/public/manifest.json
