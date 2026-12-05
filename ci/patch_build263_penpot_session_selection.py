@@ -30,6 +30,7 @@ for name, target in [
     ("PenpotSessionRegistryTest.kt", tests / "PenpotSessionRegistryTest.kt"),
     ("PenpotWorkspaceMetadataParserTest.kt", tests / "PenpotWorkspaceMetadataParserTest.kt"),
     ("McpSdkConnectorPolicySessionTest.kt", tests / "McpSdkConnectorPolicySessionTest.kt"),
+    ("OwnerDataAccessGatePenpotTest.kt", root / "app/src/test/java/com/aetherai/app/OwnerDataAccessGatePenpotTest.kt"),
 ]:
     source = repo / "ci/overlays/build263" / name
     if not source.is_file():
