@@ -65,7 +65,7 @@ def main():
             "const isIntegratedRemoteMcp = !!mcp;",
             "const mcpIntegration = typeof mcp === \"undefined\" ? undefined : mcp;\nconst isIntegratedRemoteMcp = !!mcpIntegration;"
         )
-        text = plugin_ts.read_text().replace("mcp?.", "mcpIntegration?.").replace("if (mcp) {", "if (mcpIntegration) {")
+        text = plugin_ts.read_text().replace("mcp?.", "mcpIntegration?.").replace("if (mcp) {", "if (mcpIntegration) {").replace("mcp.", "mcpIntegration.")
         plugin_ts.write_text(text)
 
         # A standalone read-only plugin does not persist rollback state.
