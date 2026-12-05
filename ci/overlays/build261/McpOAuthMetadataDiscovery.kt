@@ -33,7 +33,9 @@ class McpOAuthMetadataDiscovery(
         val tokenEndpoint: String,
         val registrationEndpoint: String?,
         val clientIdMetadataDocumentSupported: Boolean,
-        val codeChallengeMethodsSupported: List<String>
+        val codeChallengeMethodsSupported: List<String>,
+        val scopesSupported: List<String>,
+        val authorizationResponseIssuerParameterSupported: Boolean
     )
 
     data class Discovery(
@@ -135,6 +137,10 @@ class McpOAuthMetadataDiscovery(
         require("code" in responseTypes) {
             "Authorization server does not advertise the authorization-code response type."
         }
+        val grantTypes = readStringArray(root, "grant_types_supported", 32)
+        require(grantTypes.isEmpty() || "authorization_code" in grantTypes) {
+            "Authorization server does not advertise the authorization-code grant."
+        }
         val tokenAuthMethods = readStringArray(root, "token_endpoint_auth_methods_supported", 32)
         require("none" in tokenAuthMethods) {
             "Authorization server does not advertise public-client token authentication."
@@ -149,7 +155,10 @@ class McpOAuthMetadataDiscovery(
             registrationEndpoint = registration,
             clientIdMetadataDocumentSupported =
                 root.optBoolean("client_id_metadata_document_supported", false),
-            codeChallengeMethodsSupported = challengeMethods
+            codeChallengeMethodsSupported = challengeMethods,
+            scopesSupported = readStringArray(root, "scopes_supported", MAX_SCOPES),
+            authorizationResponseIssuerParameterSupported =
+                root.optBoolean("authorization_response_iss_parameter_supported", false)
         )
     }
 
