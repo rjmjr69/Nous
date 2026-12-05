@@ -1,4 +1,4 @@
-- `feature/build267-penpot-install-readiness`: new parallel Android branch based on Build266; checks immutable raw GitHub manifest/assets, exact read-only policy and CORS. No key or design access. CORS hardening is being revalidated in the next workflow.
+- `feature/build267-penpot-install-readiness`: new parallel Android branch based on Build266; checks immutable raw GitHub manifest/assets, exact read-only policy and CORS. No key or design access. CORS hardening is being revalidated in workflow #1012; patcher/validator and CodeQL initialization passed, Android build/tests are underway.
 ## December 5, 2026 — parallel workstream restart
 
 - `feature/build266-penpot-connection-health`: active Android branch based on Build265. Build266 local failure classification and actionable recovery messages. No merge to main.
