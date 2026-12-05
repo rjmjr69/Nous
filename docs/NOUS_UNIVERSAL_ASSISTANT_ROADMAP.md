@@ -1,3 +1,16 @@
+## Build266 — Penpot connection health (active)
+
+- Target 1.10.220 / versionCode 266 on isolated branch `feature/build266-penpot-connection-health`.
+- Add a local, no-network failure classifier for Penpot plugin/server version mismatch, editor API mismatch, no ready tab, browser suspension, WebSocket origin rejection, initialization timeout, replaced session and authentication rejection.
+- Surface safe, actionable recovery messages at the actual MCP handshake/session-probe failure points; withhold raw exception text.
+- Mark only the affected selected session as reconnect/auth-required/degraded; preserve unrelated session selection.
+- Keep OAuth, MCP transport, plugin-tab readiness and owner-selected tab as distinct states. No auto-selection, fallback to another tab, raw model `execute_code`, or write permission.
+- Parallel branch `feature/penpot-readonly-plugin` remains isolated; its CI-built plugin requests only read permissions. GitHub Pages enablement and live Penpot acceptance remain owner gates.
+- Next: Build267 bridge deployment/build identity verification; Build268 bounded connection-stage telemetry. Continue other roadmap work independently of live Penpot access.
+- Research: `docs/NOUS_BUILD266_PENPOT_CONNECTION_HEALTH_2026-12-05.md`.
+
+---
+
 ## Build265 Penpot key handoff — December 5, 2026
 
 - New isolated branch: `feature/build265-penpot-key-handoff`, based on verified Build264.
