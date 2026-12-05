@@ -1,3 +1,112 @@
+# NOUS Universal Assistant Roadmap — Current Owner Direction
+
+**Updated:** December 4, 2026  
+**Current verified integration candidate:** Build242 — `feature/build242-secure-full-lite-local-runtime`  
+**Build:** NOUS 1.10.196 / versionCode 242  
+**CI:** run #842 passed Full and Lite validation, build and tests; device acceptance remains pending.  
+**Research standard:** `docs/NOUS_RESEARCH_STANDARDS.md` is mandatory for every development and research workstream.  
+**Branch policy:** preserve independent feature branches; no merge to `main`, release signing, production publishing or production GUI changes without explicit owner approval.
+
+This current section supersedes older historical status lines below when they conflict. Older entries are retained as the development record, not current status.
+
+## Current verified build matrix
+
+| Build | Focus | Status |
+|---:|---|---|
+| 236 | Exact-scope permissions and authenticated backup/restore | CI passed |
+| 237 | OpenRouter universal endpoint routing and BYOK gate | CI passed |
+| 238 | Optional Full/Lite local runtime packaging | CI passed |
+| 239 | OpenRouter account quota intelligence | CI passed |
+| 240 | Incompatible integration experiment | Superseded; do not use as base |
+| 241 | Security/backup + OpenRouter integration | CI passed |
+| 242 | Build241 plus separate Full/Lite runtime packaging | CI passed; device acceptance pending |
+
+Build242 Full: 46,176,618 bytes. Build242 Lite: 22,100,186 bytes. Lite excludes `liblitertlm_jni.so`, saving 24,076,432 bytes (52.1%). Both variants passed 68 suites / 342 tests, zero failures/errors/skips. CodeQL passed; advisory Android Lint completed. See `docs/NOUS_BUILD242_STATUS.md` and `docs/NOUS_RESEARCH_REPORT_BUILD242_OPTIONAL_LOCAL_RUNTIME_2026-12-04.md`.
+
+## Owner-approved GUI direction — fluid, adaptive, expressive NOUS
+
+**Design status:** concept exploration and mockups only. Not approved for production implementation. Do not commit GUI implementation code or alter production screens until the owner chooses a direction.
+
+The owner selected a dark visual direction as the preferred foundation: polished charcoal/near-black surfaces, restrained luminous accents, a distinctive NOUS identity, modern typography, generous spacing, and a premium futuristic feel without clutter. The reference concept's large central visual, simple greeting, capability tiles and clear primary chat action are inspiration; do not copy another product's branding or assets.
+
+### Core design principles
+
+1. **Fluid, context-aware layout.** The interface should reflow naturally as the active task changes. Keep chat as the anchor; bring forward only the tools, controls and status relevant to the current activity. On an empty chat, show a considered welcome/home surface. Once conversation begins, remove the welcome treatment and prioritize the conversation.
+2. **Owner-led adaptation.** NOUS should learn stable owner preferences over time: frequently used capabilities, preferred layout density, pinned actions, preferred visual themes, accessibility choices and preferred ways of receiving progress updates. Use transparent, locally stored preference signals and owner corrections. Explain why a suggestion is shown.
+3. **Mood-aware presentation, not emotional surveillance.** Let the owner explicitly share a current mood or choose a presentation mode (for example calm, focused, energetic, creative or quiet). NOUS may learn which presentation choices the owner accepts or changes. It must not diagnose or silently infer mental/physical health or emotional state from voice, face, typing cadence, message sentiment or biometrics. Mood selections affect presentation and interaction tone only; never tool permissions, Free Only, security policy or approval requirements.
+4. **Express real activity.** NOUS should visibly communicate what it is actually doing: listening, understanding the request, planning, searching, reading sources, comparing, drafting, calling a permitted tool, waiting for owner approval, paused, retrying, completed or failed. Each state must be driven by actual runtime/task events, not animation alone. Show the current step, why it is needed, source/tool where appropriate, elapsed time when useful, and what is waiting on the owner.
+5. **Expressive but truthful identity.** A subtle NOUS glyph/visual state may convey attentive, working, waiting, uncertain, completed or needs-attention states. Motion is an affordance, not a fake heartbeat or proof of progress. Respect reduced-motion settings. Never imply sentience, feelings or a physiological signal.
+6. **Capability discovery without clutter.** Use contextual cards/shortcuts for image generation, voice, documents, multilingual support, research, tasks and other available capabilities. Surface only relevant items, while keeping a persistent, discoverable route to the full capability catalog.
+7. **Conversation remains excellent.** Maintain readable ChatGPT-style message layout, a stable composer, attachment access, response-only pinch zoom, and an empty-state greeting that disappears after the first message. Long tips remain until dismissed or acted upon.
+8. **Owner control is always visible and reversible.** The owner can accept, preview, edit, defer, pin, hide, freeze adaptation, undo and restore defaults. Keep settings, diagnostics, provider/cost disclosures, failures and approval requests discoverable. Never adapt away essential navigation or controls.
+9. **Accessibility is a first-class constraint.** Preserve scalable text, minimum 48dp targets, contrast, TalkBack semantics, system font scaling and reduced-motion preferences. No gesture-only operation.
+
+### Adaptive behavior model
+
+- **Signals:** explicit owner choices and corrections first; stable local interaction patterns only as weak suggestions. Do not upload behavioral telemetry for personalization.
+- **Learning:** update a transparent local preference profile with bounded counters/recency. Separate durable preferences from one-time mood/session choices. Do not infer sensitive attributes.
+- **Presentation:** choose among owner-approved themes, densities, shortcut arrangements and progress verbosity. Never silently change the owner's selected accessibility settings.
+- **Preview:** when a change is material, show a preview and rationale before applying it.
+- **Feedback:** accept simple “more like this”, “less like this”, “not now” and reset controls; avoid repetitive prompts.
+- **Security separation:** the adaptive layer is presentation-only. It cannot grant capabilities, broaden permissions, approve actions, select paid providers, bypass Free Only or suppress warnings.
+
+### Activity communication contract
+
+Every visible activity indicator must correspond to an actual task/runtime state. Distinguish:
+- **Working:** a specific operation is currently executing.
+- **Searching/reading:** sources are being retrieved or inspected; show source provenance when available.
+- **Planning:** NOUS is preparing a proposed sequence, not yet executing it.
+- **Approval required:** execution is paused pending an exact owner decision; show target, action, data/destination and cost where relevant.
+- **Waiting/paused:** state what is awaited and whether the owner can intervene.
+- **Completed:** report only verified outcomes and show what was actually completed.
+- **Failed/uncertain:** say what failed, what is known, what remains undone and safe recovery options.
+
+A pulse or animation may accompany an active operation, but may never be the only activity explanation. No fabricated progress percentages or simulated background work.
+
+### Mockup work queue (no production GUI commits)
+
+Create and compare editable mockup candidates, separate from app source:
+- **A — Quiet Core:** dark premium chat home, large but restrained NOUS identity visual, uncluttered greeting, composer and capability tiles.
+- **B — Context Appears:** Quiet Core plus task-sensitive shortcuts, expandable capability drawer and adaptive tool surfaces.
+- **C — Quiet Signal:** Quiet Core plus truthful activity/progress states, owner-approval panel, paused/retry/completed/error states.
+- **D — Adaptive Presence:** fluid layout states for empty chat, active conversation, research, creation, voice, task execution and waiting for approval.
+- **E — Owner-Led Mood & Preference:** explicit mood/presentation selector, transparent “why this layout” explanation, preview/undo/freeze/reset controls.
+
+The recommended exploration is a combined direction: **Quiet Core foundation + Context Appears capability discovery + Quiet Signal activity communication + Adaptive Presence layout behavior + Owner-Led Mood & Preference controls.** Keep candidates as mockups until owner review. No app-source commits, no production branch UI changes, and no permanent selection implied by generating a concept.
+
+### GUI acceptance criteria before production implementation
+
+- A new user can start a chat without understanding a dashboard.
+- The welcome treatment disappears after conversation starts.
+- All core capabilities remain discoverable even when contextual shortcuts adapt.
+- The layout reflows across phone and larger windows without losing navigation.
+- A visible activity state always maps to a real task event/state.
+- Owner can inspect, change, freeze, undo and reset personalization.
+- Explicit mood/presentation choices never change security or authorization.
+- Accessibility settings remain respected and cannot be silently overridden.
+- No telemetry or mood inference is sent to external services for personalization.
+- UI changes do not obscure errors, source provenance, paid-use prompts or owner approval.
+
+## Parallel engineering priorities
+
+1. **Build243 — provider and tool execution reliability:** audit the latest OpenRouter endpoint/quota/tool-call line against Build242; preserve exact provider/model diagnostics, free-only gates, bounded tool loops, provenance and owner authorization. Create a new isolated branch from the verified Build242 baseline only after compatibility review.
+2. **Agent task execution:** durable jobs, checkpoint recovery, explicit task state and owner review after restart. WorkManager is a wake-up/reconciliation mechanism, not proof of exact execution or permission to resume.
+3. **Research workspace/source intelligence:** preserve source provenance, evidence states, encrypted portable backup and safe source inspection. Retrieved text remains untrusted.
+4. **Security and authorization:** maintain host-controlled reference monitor, exact action/target/arguments/destination/cost binding, least privilege, short-lived owner approvals and adversarial regression tests.
+5. **Full/Lite runtime:** physical install, offline model smoke test, app-data isolation and long-session resource measurements. Test LiteRT-LM upgrades on a separate experiment branch.
+6. **GUI mockups:** explore A–E above in editable design tools only; do not modify production app GUI.
+7. **Quality and supply chain:** source-aware CodeQL, Android Lint triage, dependency/SBOM checks, patch idempotency, test evidence and artifact hash inspection.
+
+## Physical-device acceptance remains an owner gate
+
+CI success is not device acceptance. Before any release decision, test Full/Lite side-by-side installation, Full offline inference, Lite fail-closed behavior, credential/data isolation, uninstall independence, model load/TTFT/decode throughput, peak PSS, thermal/battery behavior and crash/recovery. Release signing and publishing require separate explicit owner approval.
+
+## Research discipline
+
+Every consequential decision must follow `docs/NOUS_RESEARCH_STANDARDS.md`: standards, official docs, peer-reviewed research, preprints clearly labeled, source/issues/PRs/tests, industry evidence, community/practitioner reports and operational evidence. Seek contradictory evidence. Distinguish verified fact, research result, corroborated observation, anecdotal lead, inference, hypothesis and unknown. Record what was actually read and its limitations. Do not introduce paid services/dependencies without demonstrated need and owner authorization.
+
+---
+
 # NOUS — Current Development Status
 **Updated:** December 4, 2026, 18:40 EST  
 **Active integration branch:** [Build241 — Secure OpenRouter Unified](https://github.com/rjmjr69/Nous/tree/feature/build241-secure-openrouter-unified)  
