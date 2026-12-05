@@ -1,3 +1,15 @@
+## December 5, 2026 — Build260 Penpot session inventory and explicit owner selection
+
+- **Build259 verified:** workflow #920 succeeded on commit `8cb7c369ace7c483db74c3daba8ebc6ae9c4ef3c`. Android build/unit tests, CodeQL, Android Lint, Full/Lite debug APK packaging and source/diagnostics uploads completed. This is CI evidence, not live Penpot OAuth or device acceptance.
+- **Build260 started on an isolated branch:** `feature/build260-penpot-session-registry`, based on the exact Build259 verified CI head. Target NOUS 1.10.214 / versionCode 260.
+- Added bounded in-memory Penpot session inventory, explicit owner selection, distinct degraded/reconnect/auth-required states, bounded display labels and non-evicting capacity. Added JVM regression tests, patcher, validator and Android CI steps.
+- **Important safety choice:** although Penpot may auto-select a sole connected session, NOUS requires explicit owner selection even for one session. OAuth approval, MCP initialize and tools/list are not treated as proof that a design file is connected. No session is selected automatically, and stale sessions never trigger cross-session retry.
+- No live network discovery, OAuth token exchange, credential persistence, GUI, design write, or Penpot tool execution is part of Build260. Session registry remains in-memory and stores no raw server errors or credentials.
+- **Current status:** implementation and CI wiring committed; Build260 workflow result pending. Do not offer an APK until CI passes. Phone-side and real Penpot session acceptance remain separate.
+- Official source: https://help.penpot.app/mcp/ (session IDs are tab-specific; multiple tabs connect independently; reload/unload can invalidate a session; owner connects a file via MCP → Connect).
+
+---
+
 ## December 5, 2026 — Build259 parser correction and CI rerun
 
 - Build259's first two CI attempts (#913 and #914) stopped at the source validator due to a Python quoting/syntax defect in the validator itself; they did not reach Kotlin compilation. The validator was repaired and its quote-detection expression now matches the actual Kotlin source syntax.
