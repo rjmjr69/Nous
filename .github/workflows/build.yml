@@ -1491,18 +1491,42 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "${DROPBOX_APP_KEY:-}" || -z "${DROPBOX_APP_SECRET:-}" || -z "${DROPBOX_REFRESH_TOKEN:-}" ]]; then
-            echo "::warning::Dropbox archive skipped: configure DROPBOX_APP_KEY, DROPBOX_APP_SECRET and DROPBOX_REFRESH_TOKEN GitHub Actions secrets."
+            echo "::warning::Dropbox archive skipped: required GitHub Actions secrets are not configured."
             echo "status=not_configured" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          token_response="$(curl --fail-with-body --silent --show-error \
+          # Never print OAuth response bodies: a successful token response contains an access token.
+          tmp_dir="$(mktemp -d)"
+          chmod 700 "$tmp_dir"
+          trap 'rm -rf "$tmp_dir"; unset DROPBOX_ACCESS_TOKEN 2>/dev/null || true' EXIT
+          token_body="$tmp_dir/token.json"
+          token_http="$(curl --silent --show-error -o "$token_body" -w '%{http_code}' \
             -u "$DROPBOX_APP_KEY:$DROPBOX_APP_SECRET" \
             -d grant_type=refresh_token \
             --data-urlencode "refresh_token=$DROPBOX_REFRESH_TOKEN" \
-            https://api.dropbox.com/oauth2/token)"
-          export DROPBOX_ACCESS_TOKEN="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])' <<< "$token_response")"
-          unset token_response
+            https://api.dropbox.com/oauth2/token || true)"
+
+          if [[ "$token_http" != "200" ]]; then
+            safe_error="$(python3 - "$token_body" <<'PY'
+          import json,sys
+          try:
+              d=json.load(open(sys.argv[1], encoding="utf-8"))
+              code=str(d.get("error","unknown"))[:80]
+              desc=" ".join(str(d.get("error_description","")).split())[:180]
+              print(code + (": " + desc if desc else ""))
+          except Exception:
+              print("unparseable OAuth error response")
+          PY
+          )"
+            echo "::error::Dropbox OAuth token refresh failed (HTTP $token_http): $safe_error"
+            echo "status=auth_failed" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+          export DROPBOX_ACCESS_TOKEN="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["access_token"])' "$token_body")"
+          rm -f "$token_body"
+          unset DROPBOX_REFRESH_TOKEN DROPBOX_APP_SECRET DROPBOX_APP_KEY
 
           apk_root="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk"
           run_label="run-$GITHUB_RUN_NUMBER"
@@ -1520,22 +1544,49 @@ jobs:
           upload_dropbox() {
             local local_file="$1"
             local remote_path="$2"
-            local api_arg
-            api_arg="$(python3 -c 'import json,sys; print(json.dumps({"path":sys.argv[1],"mode":"add","autorename":True,"mute":True,"strict_conflict":False}))' "$remote_path")"
-            local response
-            response="$(curl --fail-with-body --silent --show-error \
+            local api_arg response_file http safe_error
+            api_arg="$(python3 -c 'import json,sys; print(json.dumps({"path":sys.argv[1],"mode":"add","autorename":True,"mute":True,"strict_conflict":False},separators=(",",":")))' "$remote_path")"
+            response_file="$tmp_dir/upload-response.json"
+            http="$(curl --silent --show-error -o "$response_file" -w '%{http_code}' \
               -X POST https://content.dropboxapi.com/2/files/upload \
               -H "Authorization: Bearer $DROPBOX_ACCESS_TOKEN" \
               -H "Dropbox-API-Arg: $api_arg" \
               -H "Content-Type: application/octet-stream" \
-              --data-binary @"$local_file")"
-            python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print("Dropbox saved:",d.get("path_display",d.get("name","unknown")),"bytes:",d.get("size","unknown"))' <<< "$response"
+              --data-binary @"$local_file" || true)"
+            if [[ "$http" != "200" ]]; then
+              safe_error="$(python3 - "$response_file" <<'PY'
+          import json,sys
+          try:
+              d=json.load(open(sys.argv[1], encoding="utf-8"))
+              e=d.get("error_summary") or d.get("error") or "unknown Dropbox API error"
+              print(" ".join(str(e).split())[:180])
+          except Exception:
+              print("unparseable Dropbox API error response")
+          PY
+          )"
+              echo "::error::Dropbox upload failed (HTTP $http) for $(basename "$local_file"): $safe_error"
+              return 1
+            fi
+            python3 - "$response_file" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1], encoding="utf-8"))
+          print("Dropbox saved:", d.get("path_display", d.get("name","unknown")), "bytes:", d.get("size","unknown"))
+          PY
           }
 
-          upload_dropbox "$apk_bundle" "/NOUS/Builds/APK/$apk_bundle"
-          upload_dropbox "$source_archive" "/NOUS/Builds/Source-Archives/$source_archive"
+          if ! upload_dropbox "$apk_bundle" "/NOUS/Builds/APK/$apk_bundle"; then
+            echo "status=upload_failed" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          if ! upload_dropbox "$source_archive" "/NOUS/Builds/Source-Archives/$source_archive"; then
+            echo "status=upload_failed" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
           if [[ -s "$diagnostics_archive" ]]; then
-            upload_dropbox "$diagnostics_archive" "/NOUS/Builds/Diagnostics/$diagnostics_archive"
+            if ! upload_dropbox "$diagnostics_archive" "/NOUS/Builds/Diagnostics/$diagnostics_archive"; then
+              echo "status=upload_failed" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
           else
             echo "::warning::No diagnostics archive was produced; APK and source uploads remain valid."
           fi
@@ -1555,6 +1606,13 @@ jobs:
             if [[ "${{ steps.build.outputs.exit_code }}" == "0" ]]; then
               echo "## Result: SUCCESS"
               echo "Both Full and Lite debug APKs, source archive and diagnostics are available under Artifacts."
+              case "${{ steps.dropbox_archive.outputs.status }}" in
+                uploaded) echo "Dropbox archive: verified upload requests completed; confirm paths in Dropbox before declaring backup current." ;;
+                auth_failed) echo "Dropbox archive: OAuth refresh failed. See safe error code in the Dropbox step; owner reauthorization may be required." ;;
+                upload_failed) echo "Dropbox archive: file upload failed. See safe Dropbox API error in the Dropbox step." ;;
+                not_configured) echo "Dropbox archive: skipped because required secrets are not configured." ;;
+                *) echo "Dropbox archive: no confirmed status; inspect the Dropbox step." ;;
+              esac
             else
               echo "## Result: FAILED"
               echo "Download the diagnostics artifact. It includes complete Kotlin source files, plugin environment, dependency details, and build logs when generated."
