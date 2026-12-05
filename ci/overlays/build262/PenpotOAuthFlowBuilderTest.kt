@@ -9,15 +9,17 @@ class PenpotOAuthFlowBuilderTest {
         issuer: String = "https://design.penpot.app/api/mcp/oauth",
         resourceScopes: List<String> = listOf("mcp"),
         serverScopes: List<String> = listOf("mcp"),
-        issSupported: Boolean = true
+        issSupported: Boolean = true,
+        authorizationEndpoint: String = "https://design.penpot.app/api/mcp/oauth/authorize",
+        tokenEndpoint: String = "https://design.penpot.app/api/mcp/oauth/token"
     ) = McpOAuthMetadataDiscovery.Discovery(
         protectedResource = McpOAuthMetadataDiscovery.ProtectedResourceMetadata(
             resource, listOf(issuer), resourceScopes
         ),
         authorizationServer = McpOAuthMetadataDiscovery.AuthorizationServerMetadata(
             issuer = issuer,
-            authorizationEndpoint = "https://design.penpot.app/api/mcp/oauth/authorize",
-            tokenEndpoint = "https://design.penpot.app/api/mcp/oauth/token",
+            authorizationEndpoint = authorizationEndpoint,
+            tokenEndpoint = tokenEndpoint,
             registrationEndpoint = "https://design.penpot.app/api/mcp/oauth/register",
             clientIdMetadataDocumentSupported = true,
             codeChallengeMethodsSupported = listOf("S256"),
@@ -52,6 +54,11 @@ class PenpotOAuthFlowBuilderTest {
         }.isFailure)
         assertTrue(runCatching {
             PenpotOAuthFlowBuilder.prepare(discovery(issSupported = false))
+        }.isFailure)
+        assertTrue(runCatching {
+            PenpotOAuthFlowBuilder.prepare(
+                discovery(tokenEndpoint = "https://evil.example/oauth/token")
+            )
         }.isFailure)
     }
 }
