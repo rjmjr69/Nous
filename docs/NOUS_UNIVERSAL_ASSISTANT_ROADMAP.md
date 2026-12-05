@@ -1,3 +1,13 @@
+## December 6, 2026 — Dropbox repair continuation
+
+- Isolated repair branch: `fix/dropbox-oauth-diagnostics`.
+- Workflow diagnostics correction commit: `71248bd87bd4f315cfa0ed31ffd809142a835927`; branch trigger allowlist commit: `793840009e9e3432d5c653e790e305814f328911`.
+- Workflow #1035 / run ID `47584118758` is in progress. Parser and typed integration validators passed; Android build steps were underway at the last check.
+- The Dropbox step now captures HTTP status and parses only safe OAuth error/error_description or Dropbox API error_summary fields. It does not log token bodies or secret values, and the Actions summary will expose archive state.
+- Next: inspect run #1035; if OAuth returns invalid_grant or invalid_client, request owner reauthorization only then. Verify Dropbox files by fresh folder listings before marking backups current.
+
+---
+
 ## December 6, 2026 — latest verified status (Build269)
 
 - Build269 branch `feature/build269-penpot-hierarchy-inspection`, commit `f97312349e4ef051413aad9ba58fb35f35994be7`, target 1.10.223 / versionCode 269.
