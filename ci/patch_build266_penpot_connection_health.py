@@ -97,6 +97,17 @@ if old in s:
 elif s.count("PenpotConnectionHealthPolicy.asSafeException(error, sessionId)") < 2:
     raise SystemExit("Build266 could not find session metadata probe call.")
 
+old = '''            val text = runCatching { extractText(result) }.getOrElse {
+                throw IllegalStateException(
+                    "NOUS could not verify that Penpot session. Confirm the tab is connected and the copied ID is current."
+                )
+            }'''
+new = '''            val text = extractPenpotToolText(result, sessionId)'''
+if old in s:
+    s = s.replace(old, new, 1)
+elif "extractPenpotToolText(result, sessionId)" not in s:
+    raise SystemExit("Build266 could not find session verification result extraction.")
+
 # The design-tab read is where the server reports "No Penpot sessions are connected".
 # Wrap this exact host-authored execute_code request as well as the overview/session probe.
 old = '''        val response = client.callTool(
