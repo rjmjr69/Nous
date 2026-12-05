@@ -1,3 +1,18 @@
+## December 5, 2026 — Build257 generic MCP client upgrade (in progress)
+
+- **Branch:** `feature/build257-generic-mcp-sdk-client`; target NOUS 1.10.211 / versionCode 257; based on Build255.
+- **Architecture correction:** the source audit found NOUS already has a generic MCP connector in `NousSkillPackEngine.kt`. Build257 upgrades that connector with the official Kotlin MCP SDK rather than retaining a separate Penpot-only transport.
+- The staged implementation uses official Streamable HTTP transport, repairs the built-in Context7 resolve-library → query-docs workflow, adds Penpot overview-first read-only discovery, pins official endpoints, marks remote output as untrusted and blocks MCP writes until exact schema arguments can be bound to owner approval.
+- Raw Penpot `execute_code` remains blocked. No production GUI changes, OAuth token collection, paid inference or release signing.
+- Kotlin SDK 0.16.0 supports protocol versions through 2025-11-25, not the newer 2026-07-28 revision. Penpot's current server has a legacy compatibility path, but live SaaS compatibility still requires testing.
+- Build257 CI is not yet verified. Manually dispatch the workflow on this branch when ready. See [Build257 MCP research report](docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md).
+
+### Build256 compatibility experiment
+- Corrected run #884 has passed APK build/unit tests and CodeQL; Android Lint and final artifact steps are still pending. The first run #882 failed because of a nonexistent Ktor SSE artifact declaration; the extra dependency was removed. Build256 remains a compatibility experiment, not the permanent architecture.
+- [Run #884](https://github.com/rjmjr69/Nous/actions/runs/47483597943)
+
+---
+
 ## December 5, 2026 — Build255 encrypted owner-data security workstream
 
 - **Branch:** feature/build255-encrypted-owner-memory-conversations. Build255 patch application passed, but run #873 exposed a validator failure caused by a stale-write ordering bug in the portable-memory backup patch. The patcher was corrected; run #878 is pending for a clean rerun. Gradle/unit tests, CodeQL, lint and APK build remain pending. Target: NOUS 1.10.209 / versionCode 255.
