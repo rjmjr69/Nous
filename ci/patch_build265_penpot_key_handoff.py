@@ -30,7 +30,7 @@ gradle.write_text(g)
 s = store.read_text()
 if "PLUGIN_MANIFEST_URL" not in s:
     anchor = '    const val RESOURCE_METADATA_URL = "https://design.penpot.app/api/mcp/oauth/resource"'
-    addition = anchor + '\n    const val PLUGIN_MANIFEST_URL = "https://raw.githubusercontent.com/rjmjr69/Nous/cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad/penpot-readonly-plugin/dist/manifest.json"'
+    addition = anchor + '\n    const val PLUGIN_MANIFEST_URL = "https://rjmjr69.github.io/Nous/manifest.json"'
     if anchor not in s:
         raise SystemExit("Build265 could not find Penpot metadata URL anchor.")
     s = s.replace(anchor, addition, 1)
@@ -99,7 +99,7 @@ if "Copy read-only plugin install URL" not in s:
                         }
                     }
                     Text(
-                        "Install the NOUS Penpot Read-Only Bridge from the copied manifest URL. Paste the copied MCP key into its password field, connect, and keep the plugin UI and Penpot tab open.",'''
+                        "Install the NOUS Penpot Read-Only Bridge from the copied manifest URL. First-time setup requires GitHub Pages enabled for the NOUS repository (Settings → Pages → Source: GitHub Actions). Paste the copied MCP key into its password field, connect, and keep the plugin UI and Penpot tab open.",'''
     if anchor not in s:
         raise SystemExit("Build265 could not find Penpot connection instructions anchor.")
     s = s.replace(anchor, addition, 1)
