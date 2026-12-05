@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Build248: enforce provider-level rejection in non-streaming quota fallback."""
+"""Build248: make Free Only quota-router regression fixtures match production eligibility policy."""
 from pathlib import Path
 import sys
 
 root = Path(sys.argv[1]).resolve()
 gradle = root / "app/build.gradle.kts"
-router = root / "app/src/main/java/com/aetherai/app/data/OpenAiCompatibleProvider.kt"
 test = root / "app/src/test/java/com/aetherai/app/data/OpenRouterAccountQuotaFallbackTest.kt"
-for path in (gradle, router, test):
+for path in (gradle, test):
     if not path.is_file():
         raise SystemExit(f"Build248 required source missing: {path}")
 
@@ -17,20 +16,6 @@ if 'versionCode = 248' in g and 'versionName = "1.10.202"' in g:
     raise SystemExit(0)
 if 'versionCode = 247' not in g or 'versionName = "1.10.201"' not in g:
     raise SystemExit("Build248 requires the Build247 source baseline.")
-
-s = router.read_text()
-anchor = """for ((index, route) in eligibleRoutes.withIndex()) {
-            val provider = providers[route.providerId] ?: continue"""
-replacement = """for ((index, route) in eligibleRoutes.withIndex()) {
-            // Account-scoped credential/quota failures invalidate every endpoint for this provider.
-            // Keep this guard in the non-streaming path as well as streamExecute.
-            if (route.providerId in providersWithRejectedCredentials) continue
-            val provider = providers[route.providerId] ?: continue"""
-if anchor in s:
-    s = s.replace(anchor, replacement, 1)
-elif replacement not in s:
-    raise SystemExit("Build248 could not find the exact non-streaming route loop; refusing to guess.")
-router.write_text(s)
 
 t = test.read_text()
 old_routes = '''    private fun routes() = listOf(
@@ -70,4 +55,4 @@ test.write_text(t)
 g = g.replace("versionCode = 247", "versionCode = 248", 1)
 g = g.replace('versionName = "1.10.201"', 'versionName = "1.10.202"', 1)
 gradle.write_text(g)
-print("Build248 account-scoped provider rejection guard and realistic Free Only fixtures applied.")
+print("Build248 Free Only test fixtures now include verified endpoint tags and BYOK-disabled confirmation.")
