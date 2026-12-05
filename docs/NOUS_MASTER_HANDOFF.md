@@ -595,3 +595,8 @@ Use [NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md](NOUS_HANDOFF_2026-1
 ## December 4, 2026 — active parallel development
 
 Use `docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md` for the current Builds236–239 status, branch heads, CI evidence, research reports and owner/device gates. The GUI concept review is `docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md`. No merges are authorized.
+
+
+## December 4, 2026 — Build242 verified Full/Lite branch
+
+Use `docs/NOUS_HANDOFF_BUILD242_GUI_2026-12-04.md` for the latest Build242 status, artifact IDs, research and GUI direction. Build242 run #842 passed 68 suites / 342 tests in each variant, CodeQL and advisory lint. Lite excludes LiteRT-LM native runtime and is 24,076,432 bytes smaller; Full preserves offline inference. Physical device acceptance remains outstanding. Do not merge without owner approval.
