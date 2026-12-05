@@ -61,3 +61,18 @@ A green CI run does not prove a real owner-authorized Penpot browser flow; that 
 ## Next milestone
 
 **Build263:** use the encrypted Penpot token to authenticate the MCP Streamable HTTP connection and implement explicit session selection. Penpot has no public `list_sessions` MCP tool; the owner copies the session ID from the Penpot MCP menu, pastes it into NOUS, and the app verifies it with a fixed host-authored read-only workspace-metadata probe using that exact ID. The owner must then explicitly select the verified tab—even if it is the only one. No no-ID routed calls, silent single-session selection, or cross-session fallback. Typed read-only design operations remain a later milestone. Research: `docs/NOUS_PENPOT_SESSION_DISCOVERY_RESEARCH_2026-12-05.md` on branch `penpot-cimd-v3`.
+
+
+## Build262 CI acceptance — completed
+
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47539529477
+- Commit: `1f2bf4b42a808898a10d094964acfac14ffdd66c`
+- Full Debug: 426 tests, 0 failures, 0 errors, 0 skipped.
+- Lite Debug: 426 tests, 0 failures, 0 errors, 0 skipped.
+- CodeQL completed successfully. No SARIF artifact was included in the diagnostics bundle, so this is not a claim of zero CodeQL findings.
+- Android Lint: 186 advisory warnings, 0 errors. Nine new warnings are confined to `PenpotOAuthEncryptedStore` and concern synchronous SharedPreferences commits / KTX suggestions. The synchronous commits are intentional: pending authorization is consumed before callback validation, and encrypted writes are read back before proceeding. No new Lint findings were recorded in the callback validator, flow builder or token client.
+- Full Debug APK: 48,823,465 bytes; SHA-256 `bcfd4da9ea3ede2df025206fc5fb81981073c44d9790673c1a258ceeab6d1cba`.
+- Lite Debug APK: 26,025,963 bytes; SHA-256 `806d76709a9ab2183cd0da2017602faea19fcaa1dc1303366461f155b0791607`.
+- Artifacts: patched source `15941585197`, diagnostics `15941008118`, Full/Lite APKs `15940619414`; expiry January 4, 2027.
+
+These are debug builds, not release-signed packages. No real Penpot owner consent or physical-device callback/token exchange has been performed by CI.
