@@ -30,7 +30,7 @@
 
 ## CI
 
-Current run: [Build265 workflow #987](https://github.com/rjmjr69/Nous/actions/runs/47545361770), commit `1f2bd0ee2f920ade489835153ca808bcfa1d5ce0`. It is queued. Build265 source validation, Android compilation/tests, Lint, CodeQL, and APK packaging remain pending.
+**Verified success:** [Build265 workflow #989](https://github.com/rjmjr69/Nous/actions/runs/47545974702), commit `f1cd5f537a8f8579c701598f3e2bc07ef2709dbf`. Android Full/Lite APK assembly and unit tests, CodeQL, Android Lint and artifact uploads completed successfully. Full/Lite debug APK bundle artifact `15944180536`, source archive `15943642900`, diagnostics `15943618022`. Artifacts expire January 4, 2027. This verifies CI, not live Penpot connection or device acceptance.
 
 ## Owner-assisted acceptance still required
 
@@ -44,7 +44,7 @@ Do not use the official integrated global MCP plugin for this test. No live Penp
 
 ## First-party plugin hosting prerequisite
 
-The manifest URL copied by Build265 is now `https://rjmjr69.github.io/Nous/manifest.json`. The standalone plugin bundle is workspace-scoped and committed on `feature/penpot-readonly-plugin`. GitHub Pages is not yet enabled for the repository, so this URL will not be live until the owner opens **Repository Settings → Pages → Build and deployment → Source: GitHub Actions** and saves. The plugin build workflow will then publish the bundle on its next run.
+The manifest URL copied by Build265 is `https://rjmjr69.github.io/Nous/manifest.json`. The standalone plugin bundle is workspace-scoped and committed on `feature/penpot-readonly-plugin`. GitHub Pages enablement is not confirmed. The owner must open **Repository Settings → Pages → Build and deployment → Source: GitHub Actions** and save before the workflow can publish the bundle.
 
 The app's key-copy action is ready, but do not attempt live plugin installation until the Pages deployment is successful and the manifest/asset URLs are verified.
 
