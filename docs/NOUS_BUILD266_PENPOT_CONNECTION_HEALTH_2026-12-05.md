@@ -98,3 +98,8 @@ Build266 Android CI is triggered by the new branch and its new patcher/validator
 - Build266 workflow #1001 reached the new patcher and failed only the custom validator because explicit session verification still lacked the result-boundary check. That gap is fixed; #1002 is the rerun. No Build266 compile/test/APK claim yet.
 - Standalone bridge diagnostics branch `feature/penpot-bridge-diagnostics` has completed CI plugin workflow #19 successfully. Artifact `15955430541` (22,291 bytes). It displays the pinned build identity and safe socket/initialize/session-presence/close-code/version-warning state. No key, session ID value, raw close reason or design content is included.
 - GitHub Pages deployment is still not enabled. Workflow #1004 built and validated the bundle but skipped Pages upload/deploy after GitHub returned 404 for the repository Pages site. Owner action remains Settings → Pages → Build and deployment → Source: GitHub Actions.
+
+
+## Upstream compatibility check — December 5, 2026
+
+The standalone bridge is pinned to Penpot commit `c69e584129e46293f79561cc5190d004e8cfdd36`. GitHub confirms this was also the `develop` branch HEAD on December 5, 2026 at 15:38 UTC, so the local bridge source is not stale relative to Penpot's current development branch. Its plugin package declares `@penpot/plugin-types` 1.7.0. This does **not** prove the hosted `design.penpot.app` deployment is running that same commit; frontend/backend deployment skew remains possible. Penpot issue #13458 was closed on December 3, but its reported symptoms and discussion did not identify one definitive production root cause. This further supports the decision to expose build identity and actual handshake/close diagnostics instead of repeatedly rotating keys.
