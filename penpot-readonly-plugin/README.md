@@ -22,13 +22,13 @@ The `Penpot Read-Only Bridge` GitHub Actions workflow:
 2. Applies the read-only manifest, in-memory key entry, response cap, and code hash allowlist.
 3. Runs the upstream plugin tests and TypeScript/Vite build.
 4. Validates the output bundle.
-5. Commits `dist/` to this branch so it can be served as static assets.
+5. Commits `dist/` to this branch and attempts a first-party GitHub Pages deployment. If Pages is not enabled yet, the build still succeeds and deployment is skipped; enable Pages in repository settings and trigger another build.
 
 ## Install after CI succeeds
 
-Use the exact commit SHA created by the generated-bundle commit. The manifest URL format is:
+After the repository owner enables GitHub Pages with **Settings → Pages → Build and deployment → Source: GitHub Actions**, the plugin workflow publishes the bundle at:
 
-`https://raw.githubusercontent.com/rjmjr69/Nous/cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad/penpot-readonly-plugin/dist/manifest.json`
+`https://rjmjr69.github.io/Nous/manifest.json`
 
 In Penpot, open a design file, open the Plugins panel/Plugin Manager, choose the option to add a plugin by URL, and paste the manifest URL above. Penpot's official plugin guide describes this manifest-URL installation flow: https://help.penpot.app/plugins/getting-started/. Then launch the installed NOUS bridge, paste your own Penpot MCP key into its password field, and connect. Do not paste the key into ChatGPT or a public issue.
 
