@@ -2,7 +2,7 @@
 
 ## Executive status
 
-The Penpot integration is no longer blocked on GitHub Pages. The standalone bridge can be installed from a commit-pinned public raw-GitHub manifest. Build266 is fully CI-verified and its Full/Lite debug APKs are available. Build267 adds an in-app install-readiness check and is through compilation, unit tests and CodeQL; Android Lint and artifact uploads are the remaining CI steps.
+The Penpot integration is no longer blocked on GitHub Pages. The standalone bridge can be installed from a commit-pinned public raw-GitHub manifest. Build266 is fully CI-verified and its Full/Lite debug APKs are available. Build267 adds an in-app install-readiness check and completed Full/Lite compilation, unit tests, CodeQL, Android Lint and artifact uploads in workflow #1012. Artifacts are available through January 4, 2027.
 
 No branches have been merged into `main`. The workstreams remain isolated.
 
@@ -73,7 +73,26 @@ The checker verifies:
 
 It distinguishes `AVAILABLE`, `NOT_PUBLISHED`, `ASSET_MISSING`, `CORS_BLOCKED`, `INVALID_MANIFEST`, and `NETWORK_ERROR`.
 
-**Latest CI:** Build267 patcher/validator, Full/Lite compilation/unit tests and CodeQL passed in workflow #1012. Android Lint is running; APK/source/diagnostic artifact uploads are pending. Do not treat Build267 as downloadable until the workflow completes.
+**Latest CI:** Build267 workflow #1012 completed successfully, including patcher/validator, Full/Lite compilation and unit tests, CodeQL, Android Lint and artifact uploads. APK bundle artifact `15956246487`; source `15956246477`; diagnostics `15956196787`; source archive `15955951536`. All expire January 4, 2027. These are debug artifacts, not a signed production release.
+
+## Workstream D — Build268 read-only API compatibility hardening
+
+**Branch:** `feature/build268-penpot-readonly-inspection`  
+**Target:** 1.10.222 / versionCode 268  
+**Status:** Source patch, tests, validator and CI wiring committed; CI result pending.
+
+Build268 corrects the existing typed inspection path against current official Penpot MCP documentation:
+- Uses `penpotUtils.findShapes(predicate, root)` rather than undocumented `page.findShapes()`.
+- Aligns the layer result producer with the parser's 40-shape cap (previously the producer emitted up to 50).
+- Uses documented `penpotUtils.tokenOverview()` instead of assuming `library.tokens`; token results contain names/types/sets only, not fabricated IDs or unverified resolved values.
+- Adds regression coverage for helper selection, shape limits, token parsing and the absence of page switching.
+- Preserves owner gate, explicit selected tab, fixed app-authored code templates, late-result discard and model-level block on raw `execute_code`.
+
+Penpot issue #10198 documents that non-active page shape trees can appear empty. Build268 intentionally avoids changing the active page as a side effect; layer inspection is current-page only.
+
+Research report: `docs/NOUS_BUILD268_PENPOT_READONLY_API_HARDENING_2026-12-05.md`.
+
+**CI is pending.** No Build268 APK or test result is claimed until the workflow completes.
 
 ## Why raw GitHub works as the primary hosting route
 
