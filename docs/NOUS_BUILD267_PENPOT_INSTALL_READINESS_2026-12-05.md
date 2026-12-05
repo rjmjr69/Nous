@@ -51,3 +51,8 @@ Build267's patcher and custom validator passed in workflow #1003; CodeQL initial
 GitHub's official instructions require a repository admin/maintainer to open **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**, and save. GitHub does not automatically enable Pages merely because a workflow uses the Pages actions. See https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site.
 
 On a phone, open the repository in a browser, use the browser menu's **Desktop site** option if the Settings/Pages controls are hidden, then select **GitHub Actions** as the source. The bridge site is public; the published bundle contains only the static plugin, manifest and icon. Never put a Penpot key, OAuth token, design file, or private project data in the Pages bundle.
+
+
+### Why the workflow cannot self-enable Pages safely
+
+The official `actions/configure-pages@v5` action has an `enablement: true` option, but its own action metadata says this requires a token other than `GITHUB_TOKEN`: a PAT with `repo`/Pages write access or a GitHub App with `administration:write` and `pages:write`. The workflow's existing `pages: write` and `id-token: write` permissions are sufficient for deployment after Pages exists, but they do not grant permission to create the Pages site itself. We will not ask the owner to create or store a broad PAT just to toggle this one repository setting. Use the one-time Settings → Pages UI instead.
