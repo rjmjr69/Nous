@@ -108,6 +108,11 @@ class McpSdkConnectorClient {
 
             val tools = client.listTools().tools
             val availableNames = tools.map { it.name }.toSet()
+            if (isPenpot && toolName.isNotBlank()) {
+                require(ownerDataGate?.canAccessOwnerData() == true) {
+                    "Owner access closed before the Penpot operation could start."
+                }
+            }
 
             if (connectorId == "builtin_context7_mcp") {
                 require("resolve-library-id" in availableNames && "query-docs" in availableNames) {
@@ -196,6 +201,9 @@ class McpSdkConnectorClient {
             val tools = client.listTools().tools
             require(tools.any { it.name == "execute_code" }) {
                 "Penpot did not advertise the required metadata-probe tool."
+            }
+            require(ownerDataGate.canAccessOwnerData()) {
+                "Owner access closed before Penpot session verification completed."
             }
             val result = client.callTool(
                 "execute_code",
