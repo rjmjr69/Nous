@@ -60,3 +60,11 @@ Sources:
 ## CI acceptance
 
 Build260 must pass patcher idempotency, source validator, Gradle compile, all JVM tests, CodeQL and Full/Lite APK packaging. Physical-device acceptance and a live Penpot session test remain separate owner-side gates.
+
+## Additional Penpot tool-surface finding
+
+The Penpot AI Kit's current tool reference confirms that `execute_code` is the only documented mechanism for deep design-structure reads as well as canvas mutations. It accepts an optional `sessionId` argument. Therefore, blocking direct model-provided `execute_code` is necessary but does not complete read-only design access. NOUS must later implement a host-authored typed adapter that selects fixed read-only JavaScript templates, serializes validated arguments as data, passes the exact owner-selected Penpot session ID, and bounds structured results. The model must never author executable JavaScript. The current Build257 client does not yet implement deep design reads or typed mappings for API info/export; do not claim it does.
+
+Architecture decision: `docs/NOUS_PENPOT_SAFE_READ_ONLY_EXECUTION_DESIGN_2026-12-05.md`.
+
+Primary source: https://github.com/penpot/penpot-ai-kit/blob/main/shared/penpot-mcp-tool-reference.md
