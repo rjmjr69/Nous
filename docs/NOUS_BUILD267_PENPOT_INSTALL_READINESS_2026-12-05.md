@@ -37,7 +37,7 @@ The checker accepts no model-provided URL, does not load credentials, never call
 
 ## CI
 
-Build267's first CORS-less run #1003 passed compilation/tests but was superseded by a stricter raw-host/CORS validation. Corrected workflow #1012 has passed its Build267 patcher/validator and CodeQL initialization; Gradle setup/build is underway.
+Build267's first run #1003 passed compilation/tests but was superseded by stricter raw-host/CORS validation. Corrected workflow #1012 passed patcher/validator and CodeQL initialization; Gradle setup completed and Android build/tests are underway.
 
 ## Next
 
