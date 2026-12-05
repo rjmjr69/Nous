@@ -1,3 +1,14 @@
+## December 5, 2026 — Build263 verification checkpoint; Build264 started
+
+- **Build263 workflow #970:** [run #970](https://github.com/rjmjr69/Nous/actions/runs/47541547618), commit `7a0a25baecf048c9c4ffcaa9e3686c438b13098a`. Source overlays and validators through Build263 passed; Full/Lite APK assembly and unit-test step passed; CodeQL completed. Android Lint was still running at the last check, with APK metadata and artifact uploads pending. Do not call the workflow complete until final status and artifacts are verified.
+- **Build264 isolated branch created:** `feature/build264-penpot-readonly-inspection`, based exactly on the Build263 CI head commit above. Target 1.10.218 / versionCode 264, subject to confirmation against the completed Build263 source artifact.
+- **Build264 research plan committed:** `docs/NOUS_BUILD264_PENPOT_READ_ONLY_INSPECTION_2026-12-05.md`. Proposed typed operations: file/page overview, bounded flat layer inventory, design-token inventory, library colors/typography/components, and explicitly scoped shape export.
+- **Security contract:** only the owner-selected verified session; fixed app-authored read templates; raw `execute_code` stays blocked from the model; no writes; bounded field allowlists and response sizes; fail closed on stale session, missing scope, lock/guest mode or malformed output. Owner lock must cancel pending work where possible and discard late results.
+- **Next implementation gate:** inspect the completed Build263 source archive and exact SDK/Kotlin APIs before coding. Add idempotent Build264 patcher/validator and CI steps, then run Full/Lite tests, CodeQL, Lint and APK packaging. Live Penpot connection and phone acceptance remain owner-assisted and separate.
+- **Important:** no Build264 Kotlin implementation or APK is claimed yet. Build263 workflow #970 is not yet fully complete at this checkpoint.
+
+---
+
 ## December 5, 2026 — Build261 verified; Build262 OAuth and Build263 session selection in progress
 
 - **Build261 CI #928 passed:** [workflow #928](https://github.com/rjmjr69/Nous/actions/runs/47537928310), commit `d297474b6891bcba36f1e965dcf4644f91bcb3f4`. Full and Lite each passed 414 tests with 0 failures, 0 errors and 0 skipped. CodeQL and Android Lint completed; Lint reported 176 advisory warnings / 0 errors and no findings in the new metadata-discovery code.
