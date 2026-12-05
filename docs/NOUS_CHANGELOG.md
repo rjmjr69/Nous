@@ -1,3 +1,10 @@
+# December 5, 2026 — Build255 (in progress; not a release)
+
+- Added source patch for encrypted persistent memory and conversation storage using existing Keystore/Tink; purpose-bound AEAD, verified legacy migration, corruption-preserving fail-closed behavior, owner/guest gating and portable passphrase backup re-encryption.
+- CI patch and source validator passed on run #873; Gradle/tests, CodeQL, lint and APK build pending. No production release or device acceptance.
+
+---
+
 # December 4, 2026 — CI/security infrastructure (not an app release)
 
 - Added an isolated OpenSSF Scorecard workflow proposal on feature/build254-openssf-scorecard with SHA-pinned actions and job-scoped permissions. No Android runtime code, dependency, GUI, APK version or paid service changed. A Scorecard result is pending default-branch integration and execution.
