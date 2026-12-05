@@ -1,3 +1,13 @@
+# December 5, 2026 — Build257 generic MCP connector (staged; CI pending)
+
+**Target:** NOUS 1.10.211 / versionCode 257. Branch `feature/build257-generic-mcp-sdk-client`, based on Build255. This upgrades the existing generic connector with official Kotlin MCP SDK 0.16.0 and Ktor Streamable HTTP. It adds a host-authored Context7 resolve/query profile and Penpot overview-first read-only discovery. Generic MCP writes are blocked until exact schema arguments can be bound to owner approval; raw Penpot `execute_code` is blocked. No UI or OAuth work is included. CI must be manually dispatched on this branch; no Build257 APK is verified.
+
+## December 5, 2026 — Build256 compatibility experiment
+
+Build256 target 1.10.210 / code 256 on `feature/build256-penpot-mcp-client-foundation`. Run #882 failed at Gradle dependency resolution because of a nonexistent separate Ktor SSE artifact. The dependency was removed from the patcher/validator. Corrected run #884 passed Android build/unit tests and CodeQL; Android Lint and final artifact steps are still pending. Treat Build256 as a compatibility experiment, not the permanent connector architecture.
+
+---
+
 # December 5, 2026 — Build255 encrypted owner-data workstream
 
 **Target:** NOUS 1.10.209 / versionCode 255. Branch feature/build255-encrypted-owner-memory-conversations. Patch application passed on run #873, but the source validator failed on portable-memory backup patch persistence. The stale write was corrected; run #878 is pending. Gradle tests, CodeQL, lint and APK artifact stages have not yet been verified. No APK success is claimed yet. Build255 is separate from Build254 Scorecard CI-only work and adds no GUI redesign or paid runtime dependency.
