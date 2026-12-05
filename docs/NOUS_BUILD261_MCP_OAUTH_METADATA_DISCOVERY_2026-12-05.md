@@ -1,0 +1,58 @@
+# NOUS Build261 — Bounded MCP OAuth metadata discovery
+
+**Date:** December 5, 2026  
+**Branch:** `feature/build261-mcp-oauth-metadata-discovery`  
+**Base:** Build260 branch after the Build260 session-registry implementation and documentation  
+**Target:** NOUS 1.10.215 / versionCode 261
+
+## Objective
+
+Build261 advances Penpot connectivity from static OAuth primitives to bounded metadata discovery. It does not start browser authorization, exchange tokens, persist credentials, connect a Penpot design tab, invoke tools, or write to a design.
+
+## Research findings
+
+1. Penpot's hosted remote MCP endpoint is `https://design.penpot.app/mcp/stream`. Its official help center documents OAuth sign-in as a supported hosted flow, but approval is separate from opening a file and choosing MCP → Connect.
+2. Penpot self-hosted OAuth is deployment-dependent. The administrator must configure `PENPOT_MCP_AUTH_URI`; when unset, the documented path is an MCP key supplied as `userToken`. NOUS must inspect the actual metadata and never infer OAuth availability from a Penpot URL.
+3. MCP authorization requires protected-resource metadata and authorization-server metadata discovery, exact resource/issuer binding, and PKCE S256. Native Android clients are public clients; authorization-server metadata must advertise the `none` token endpoint authentication method before NOUS attempts this flow.
+4. The current 2026-07-28 MCP specification prefers issuer-bound pre-registration, then Client ID Metadata Documents (CIMD). Dynamic Client Registration is deprecated for new implementations. NOUS now defaults to owner setup when CIMD and pre-registration are unavailable; legacy DCR requires an explicit compatibility flag.
+5. Metadata fetches are unauthenticated. The transport API has no credential/header argument, follows no automatic redirects, permits at most one same-origin HTTPS redirect, and caps JSON documents at 64 KiB.
+
+## Build261 implementation
+
+- Adds `McpOAuthMetadataDiscovery` with injectable HTTP transport for deterministic JVM tests.
+- Derives protected-resource and authorization-server metadata candidates from the resource/issuer identifiers using the existing OAuth security helpers.
+- Binds protected-resource metadata `resource` exactly to the configured MCP resource.
+- Binds authorization-server metadata `issuer` exactly to the issuer advertised by the protected-resource metadata.
+- Validates HTTPS endpoints, response types, PKCE S256 and public-client `none` token authentication.
+- Reads CIMD support only from the authorization-server metadata field `client_id_metadata_document_supported`.
+- Refuses cross-origin redirects, oversized bodies, non-JSON responses, unsafe endpoint URLs and mismatched issuer/resource values.
+- Changes DCR selection to explicit opt-in; no DCR request is implemented or sent by this build.
+- Adds regression coverage for valid discovery, issuer/resource mismatch, missing PKCE, missing public-client support, redirects, size limits and the credential-free transport contract.
+
+## Important limits
+
+- Build261 does not prove that Penpot SaaS currently exposes the expected live metadata documents. The documentation-backed endpoint candidates are implemented, but a live Penpot metadata response has not yet been captured and verified.
+- No OAuth callback, browser launch, code exchange, token storage, MCP connection, session inventory request or design inspection is included.
+- The metadata discovery call is synchronous and must be invoked from an IO dispatcher.
+- No raw server body or credential is written to diagnostics.
+- DCR is not automatically attempted, even when a registration endpoint is advertised.
+
+## CI acceptance
+
+The Build261 branch adds the patcher and validator to the Android workflow. Acceptance requires the validator, Full/Lite compilation and unit tests, CodeQL, Lint and APK packaging to finish. Physical-device and live Penpot acceptance remain separate gates.
+
+## Next stages
+
+- **Build262:** issuer-bound OAuth callback, PKCE exchange and purpose-bound encrypted token lifecycle, reusing the existing Custom Tabs and Android Keystore/Tink infrastructure without reusing OpenRouter's permissive callback validation.
+- **Build263:** connect live Penpot session inventory, require explicit owner selection, and pass the exact selected session ID through SDK request options.
+- **Build264:** host-authored typed read-only Penpot operations. Raw model-authored `execute_code` remains blocked.
+- **Later:** design-system extraction and controlled design operations only after preview, exact-scope approval, reversible writes and post-write verification.
+
+## Sources
+
+- Penpot MCP help center: https://help.penpot.app/mcp/
+- Penpot MCP configuration / `PENPOT_MCP_AUTH_URI`: https://github.com/penpot/penpot/blob/develop/docs/technical-guide/configuration.md
+- MCP authorization specification (2026-07-28): https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/authorization/index.mdx
+- MCP client registration specification: https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/authorization/client-registration.mdx
+- OAuth Protected Resource Metadata, RFC 9728: https://www.rfc-editor.org/rfc/rfc9728
+- OAuth Authorization Server Metadata, RFC 8414: https://www.rfc-editor.org/rfc/rfc8414
