@@ -27,8 +27,10 @@ checks = {
     "sanitizes raw server errors": "raw server error was withheld" in policy and "unknownErrorsNeverLeakRawServerText" in tests,
     "wraps the overview handshake in safe diagnosis": "PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)" in client,
     "wraps the actual design-tab read in safe diagnosis": client.count("PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)") >= 2,
-    "wraps explicit session verification in safe diagnosis": client.count("PenpotConnectionHealthPolicy.asSafeException(error, sessionId)") >= 2,
+    "checks MCP isError tool results before parsing": "result.isError == true" in client and "extractPenpotToolText(response, selectedSessionId)" in client,
+    "wraps explicit session verification in safe diagnosis": client.count("PenpotConnectionHealthPolicy.asSafeException(error, sessionId)") >= 1 and "extractPenpotToolText(result, sessionId)" in client,
     "preserves coroutine cancellation": client.count("kotlinx.coroutines.CancellationException") >= 4,
+    "preserves already diagnosed errors without degrading them to unknown": "catch (diagnosed: PenpotConnectionHealthPolicy.DiagnosedFailure)" in client,
     "regression tests cover session isolation": "leavesOtherSessionsAndTheirSelectionUntouched" in tests,
 }
 failed = [name for name, ok in checks.items() if not ok]
