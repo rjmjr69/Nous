@@ -940,3 +940,6 @@ Use `docs/NOUS_HANDOFF_BUILD242_GUI_2026-12-04.md` for the latest Build242 statu
 ## Upstream compatibility check — December 5, 2026
 
 The standalone bridge is pinned to Penpot commit `c69e584129e46293f79561cc5190d004e8cfdd36`. GitHub confirms this was also the `develop` branch HEAD on December 5, 2026 at 15:38 UTC, so the local bridge source is not stale relative to Penpot's current development branch. Its plugin package declares `@penpot/plugin-types` 1.7.0. This does **not** prove the hosted `design.penpot.app` deployment is running that same commit; frontend/backend deployment skew remains possible. Penpot issue #13458 was closed on December 3, but its reported symptoms and discussion did not identify one definitive production root cause. This further supports the decision to expose build identity and actual handshake/close diagnostics instead of repeatedly rotating keys.
+
+
+**Consolidated current report:** `docs/NOUS_PENPOT_STATUS_REPORT_2026-12-05.md` — Build266 verified APKs, standalone bridge workflow #19, Build267 direct raw-GitHub/CORS solution, current CI status, and owner acceptance steps.
