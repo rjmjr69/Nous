@@ -1,3 +1,20 @@
+## December 5, 2026 — corrected Build248 status
+
+**Verified baseline:** Build245 / NOUS 1.10.199 / versionCode 245; run #853 passed.
+**Build246:** run #854 failed test compilation because tests were placed outside their fixture class.
+**Build247:** run #855 compiled and assembled the APK, but two Full unit tests failed because the new Free Only fixtures omitted the verified endpoint allowlist and BYOK-disabled confirmation. Test XML was inspected.
+**Build248 initial attempt:** run #856 stopped at the patch step because an overly strict source anchor did not match. No Gradle build was attempted. The patcher now targets only the test fixtures; the validator confirms the existing streaming and non-streaming provider-rejection guards. A fresh workflow run has been triggered.
+
+### Active parallel branches
+- **Build248 — Free Only quota fixture correction:** `feature/build248-openrouter-account-quota-router-guard`, target 1.10.202 / code 248. No production router logic change is intended.
+- **Build249 — incomplete tool-loop stream safety:** `feature/build249-tool-loop-incomplete-stream-guard`, target 1.10.203 / code 249, run #857. Adds regression coverage that partial tool-call events without a terminal completion event cannot execute tools. CI patch/validator passed; Android build/tests still require final verification.
+- **Penpot research:** `research/penpot-hosted-mcp-bridge`. Hosted OAuth MCP is documented; current ChatGPT mobile workspace has no Penpot connector or remote-MCP registration control. No token requested or stored. See Penpot runbook on its branch.
+
+Free Only, explicit paid-use authorization, owner-session checks, cancellation propagation and truthful task completion remain hard boundaries. No branch is merged into main; production GUI remains untouched.
+Research standard: [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md).
+
+---
+
 ## December 5, 2026 — active parallel work update
 
 **Verified baseline:** Build245 / NOUS 1.10.199 / versionCode 245; run #853 passed.  
