@@ -28,7 +28,7 @@ A compatible MCP client starts the OAuth flow, opens Penpot in a browser, and re
 
 ### ChatGPT workspace limitation
 
-The current ChatGPT tool inventory exposes GitHub, Figma, Canva, MagicPath and other apps, but no Penpot connector and no tool to register an arbitrary remote MCP endpoint from this conversation. The ChatGPT custom-MCP setup documentation states that custom MCP server connections are configured on ChatGPT web, not mobile; availability is controlled by account/workspace plan and permissions. Therefore this mobile conversation cannot directly authorize or invoke Penpot MCP at this time.
+The current ChatGPT tool inventory exposes GitHub, Figma, Canva, MagicPath, tldraw and Product Design, but no Penpot connector and no Penpot MCP session registered in this conversation. OpenAI's custom-MCP setup is configured through ChatGPT web, not the mobile app; availability depends on account/workspace plan and permissions. This Android mobile session therefore cannot directly invoke Penpot MCP. A compatible external client can use the documented OAuth endpoint, but that does not connect it to this chat.
 
 No Penpot token has been requested, copied, stored or committed. Do not send the MCP key in chat, source code, issues, screenshots or repository secrets. The OAuth flow is preferred when using a compatible MCP client.
 
@@ -64,6 +64,48 @@ Penpot's native `.penpot` format is a ZIP archive containing a manifest, JSON de
 
 Penpot supports SVG export/import workflows for individual shapes and assets. SVG is a useful interchange format for a bounded vector asset, but it is not a replacement for an editable native Penpot file with reusable components, tokens, and page structure. Use only when a concrete asset is requested.
 
+## Existing Penpot plugins and assets — reuse before building
+
+The old `penpot/penpot-plugins` repository is archived (January 7, 2026); Penpot states its plugin runtime, libraries and examples were integrated into the main `penpot/penpot` repository. Do not create a parallel plugin runtime or depend on the archived repository.
+
+The current main-repository plugin examples include:
+- Contrast checker.
+- Feather icon insertion.
+- Lorem Ipsum text generator.
+- Color palette creator.
+- Table creation/import.
+- Bulk layer renaming.
+- Colors-to-design-tokens JSON export.
+- A token API proof-of-concept.
+
+These are documented source examples, not proof that every sample is currently one-click published in Penpot Hub. Penpot Hub is the supported discovery/install path. The official plugin guide warns that plugins may be third-party and can request access to design files; review the publisher and permissions before installation.
+
+**Reuse decision:** first use Penpot's built-in design tokens, components and libraries, then evaluate the official plugin examples/Hub plugins. Do not write a NOUS-specific token exporter, contrast checker, icon importer or layer-renaming plugin unless a concrete gap remains after testing existing capabilities.
+
+Penpot's token API already models colors, dimensions, spacing, typography, shadows and other token types. The official MCP can create tokens, variants, organize components, audit style consistency, extract layout metadata and export design assets. This removes several reasons to build custom GUI tooling.
+
+## Existing NOUS design work — do not duplicate
+
+The project already has GUI exploration material in:
+- tldraw board: https://www.tldraw.com/f/iuJ0h96lWgEJYv-dF1_t3 — “NOUS GUI Exploration — Concept Mockups (No Code Changes)”.
+- tldraw board: https://www.tldraw.com/f/3h8AfQxBj6ObXgt_H0FIl — “NOUS — GUI Design & UX Workspace”.
+- MagicPath concepts: Quiet Core, Context Appears, Quiet Signal, Adaptive Presence States and Owner-Led Adaptation.
+
+These are research/design assets, not production Compose code. Reuse and reconcile them before inventing new concepts. No production GUI edits are authorized by this runbook.
+
+## Free-use assessment
+
+- Penpot is open source; Penpot describes its MCP server as free and open with no MCP paywall. Hosted remote MCP avoids a local server and local installation.
+- A compatible external AI client/model may still impose its own subscription, usage or API costs. NOUS Free Only must remain in force; do not authorize paid inference merely to operate Penpot.
+- Figma, MagicPath, tldraw, Product Design and Canva are already available in the current ChatGPT tool inventory. Their presence does not prove unlimited free use. Canva explicitly uses AI credits for design/image generation and requires an eligible Enterprise plan for Bulk Create; it should not be the default free-first workflow.
+- No new ChatGPT plugin installation is needed for the existing design-tool set. Penpot is the only missing direct connector in this session.
+
+## Uploaded Penpot starter file — inspected
+
+The owner supplied `New File 1.penpot.zip`. The archive is a valid Penpot native ZIP export with a manifest, one page named `Page 1`, and one empty frame named `Board` measuring 19 × 448 pixels. It contains no NOUS screens, reusable components or token library. It is a starter file, not an existing design to overwrite.
+
+Keep this export unchanged as the baseline. When a compatible Penpot MCP client is available, open this file, connect its session, inspect the page/components/tokens read-only, then propose a layout before making any writes.
+
 ## NOUS-specific design guardrails
 
 - Penpot is a design/mocking tool, not a reason to change production Compose UI.
@@ -78,7 +120,7 @@ Penpot supports SVG export/import workflows for individual shapes and assets. SV
 
 **Decision:** use hosted Penpot; do not self-host or install locally. Prefer OAuth remote MCP when a compatible client is available. Until this ChatGPT workspace can register/use that MCP server, use the native `.penpot` export/import bridge.
 
-**Owner assistance required to complete the bridge:** provide either (a) a Penpot file export (`.penpot`) attached to this conversation, or (b) a Penpot file share/export link that is accessible without exposing credentials. Do not provide an MCP key. If direct MCP inside ChatGPT becomes available through account/workspace settings, the OAuth endpoint is sufficient.
+**Owner action received:** the Penpot export has been attached and inspected. No further file upload is required for the initial workspace review. If the owner later chooses a compatible external MCP client, authorize it through Penpot's OAuth browser flow and explicitly connect the file; do not provide an MCP key in chat.
 
 ## Sources actually reviewed
 
@@ -95,7 +137,9 @@ Penpot supports SVG export/import workflows for individual shapes and assets. SV
 
 - **Verified fact:** official Penpot docs describe remote OAuth MCP, per-file MCP connection, session behavior and native export/import.
 - **Verified fact:** the standalone `penpot-mcp` repository is archived; MCP implementation is integrated in the main repository.
-- **Verified fact:** current ChatGPT workspace tool inventory and plugin directory search returned no Penpot connector.
-- **Verified fact:** OpenAI documentation says custom MCP connections are configured on web, not mobile.
+- **Verified fact:** current ChatGPT tool inventory and plugin-directory search returned no Penpot connector; custom MCP setup is configured on ChatGPT web, not mobile.
+- **Verified fact:** the archived penpot/penpot-plugins repository says its runtime, libraries and examples were integrated into the main Penpot repository.
+- **Verified fact:** Penpot's current plugin documentation describes Penpot Hub installation and warns that third-party plugins may access design files.
+- **Verified fact:** the uploaded Penpot archive contains one empty Page 1 and one empty Board frame measuring 19 × 448 pixels.
 - **Inference:** a Penpot export/import bridge is the most practical no-install path for this mobile ChatGPT conversation.
 - **Unknown:** whether the owner's Penpot account already has an existing design file or MCP-enabled workspace.
