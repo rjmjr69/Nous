@@ -1,3 +1,22 @@
+## December 5, 2026 — active parallel work update
+
+**Verified baseline:** Build245 / NOUS 1.10.199 / versionCode 245; run #853 passed.  
+**Build246:** run #854 failed Kotlin test compilation because its added tests were outside the fixture class.  
+**Build247:** run #855 compiled and assembled APK, but 2 of 357 Full unit tests failed because the Free Only fixtures did not satisfy the verified endpoint allowlist/BYOK confirmation gate. The detailed test reports were inspected.
+
+### Active branches
+- **Build248 — account-scoped OpenRouter router guard:** `feature/build248-openrouter-account-quota-router-guard`, target 1.10.202 / code 248, run #856. Adds the missing non-streaming provider rejection guard and corrects Free Only test fixtures. Not yet verified.
+- **Build249 — incomplete tool-loop stream safety:** `feature/build249-tool-loop-incomplete-stream-guard`, target 1.10.203 / code 249, run #857. Adds regression coverage ensuring a partial tool-call event without a terminal completion event never executes a tool. Not yet verified.
+- **Penpot:** hosted remote MCP supports OAuth without sharing a key, but this ChatGPT tool session still exposes no Penpot connector or remote-MCP registration control. No production GUI changes are authorized.
+
+Free Only and owner-paid-use authorization remain hard boundaries. CI debug APK success is not physical-device acceptance, production signing or release approval. No feature branch is automatically merged into main.
+
+Research report: [Build248 account router guard](NOUS_RESEARCH_REPORT_BUILD248_OPENROUTER_ACCOUNT_ROUTER_GUARD_2026-12-05.md).  
+Research standard: [NOUS_RESEARCH_STANDARDS.md](NOUS_RESEARCH_STANDARDS.md).  
+Continue reading the current branch's roadmap and master handoff before any further integration.
+
+---
+
 # NOUS current project state — 2026-12-04
 
 **Latest CI-verified feature build:** Build229 / NOUS 1.10.183 / versionCode 229, run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) passed source validation, Kotlin/Android build, unit tests, CodeQL, Android Lint and artifact uploads. APK is a debug build (46,110,710 bytes); device acceptance pending.
