@@ -1,3 +1,18 @@
+## December 5, 2026 — Build257 generic MCP client handoff
+
+- **Branch:** `feature/build257-generic-mcp-sdk-client`, based on Build255; target 1.10.211 / code 257.
+- **Source audit correction:** NOUS already contains a generic MCP connector in `NousSkillPackEngine.kt`, encrypted bearer-token storage (Tink/Android Keystore), a read-only discovery path and owner-approval plumbing. The current transport is incomplete and manually builds JSON-RPC. Do not create a second Penpot-only connector.
+- Build257 upgrades the existing connector using official `kotlin-sdk-client:0.16.0` and Ktor Streamable HTTP. It implements the Context7 resolve-library → query-docs flow and Penpot overview-first read-only discovery. Unknown MCP servers are discovery-only.
+- MCP writes are fail-closed until the exact schema-validated arguments can be bound to the owner's approval preview. Penpot `execute_code` remains blocked; remote tool annotations are not trusted as authorization.
+- Connector output is explicitly marked untrusted before model injection. Credentials use the existing encrypted token store and Bearer header; no token is accepted in URL/query or chat.
+- **Protocol limitation:** Kotlin SDK 0.16.0 supports through MCP 2025-11-25, not 2026-07-28. Penpot's current server includes a legacy compatibility path, but live endpoint testing is still required.
+- **CI:** Build257 patcher/validator are staged; no CI run is yet verified. Main's branch filter does not include Build257, so manually dispatch `.github/workflows/build.yml` with branch `feature/build257-generic-mcp-sdk-client`.
+- **Build256:** corrected run #884 passed Android build/unit tests and CodeQL; lint/final artifact steps still pending. It remains a compatibility experiment and should not be merged as a duplicate client.
+- **Build255:** run #878 remains the memory-encryption verification gate; do not claim its APK is verified until the workflow result is checked.
+- **Research:** `docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md`.
+
+---
+
 ## December 5, 2026 — Build255 encrypted owner-data handoff
 
 - **Branch:** feature/build255-encrypted-owner-memory-conversations (based on Build254 security branch, retaining Build253 source chain).
