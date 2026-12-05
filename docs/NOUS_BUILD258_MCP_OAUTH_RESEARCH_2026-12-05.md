@@ -1,3 +1,12 @@
+## December 5, 2026 — Build257 validator correction and Build258 rerun
+
+- Run #907 on the standalone Build257 branch reached Build257 validation, then failed because the validator searched for a single-line `callTool(\"resolve-library-id\"` pattern while the actual Kotlin source uses a multiline call. The source does contain the sequential `resolve-library-id` then `query-docs` workflow.
+- Corrected the validator to check for both tool identifiers and their order. The same validator correction is committed on the Build258 branch and standalone Build257 branch.
+- Build258 run #908 applied Build257 and reached the corrected validator, then failed at that false-negative check. Run #909 was created after the validator correction and is pending; check its result before claiming any further stage passed.
+- Build257 standalone branch's patcher root correction is committed, but no fresh run is confirmed because the branch's workflow trigger does not currently produce a run for that commit. Its code remains unverified.
+
+---
+
 ## December 5, 2026 — Build258 CI diagnosis and corrected branch status
 
 - **Latest Build258 CI:** run #904 failed at the Build257 patch-application step, before Build257 validation, Build258 application, Gradle, tests, CodeQL or lint. It did not produce an APK.
