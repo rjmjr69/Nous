@@ -1,3 +1,12 @@
+# December 5, 2026 — Build256 Penpot MCP client foundation (CI pending)
+
+- Added a read-only Penpot MCP client foundation on feature/build256-penpot-mcp-client-foundation using the official Kotlin SDK 0.16.0 and Ktor 3.5.2.
+- Pins the official Penpot SaaS endpoint, uses Bearer authorization headers, performs high_level_overview before tools/list, and filters model-visible capabilities to a small read-only allowlist. Raw execute_code is not called or exposed.
+- Target NOUS 1.10.210 / versionCode 256. OAuth, encrypted token storage, settings UI and write operations remain deferred.
+- CI is not yet verified; no APK success or size delta is claimed.
+
+---
+
 # December 4, 2026 — CI/security infrastructure (not an app release)
 
 - Added an isolated OpenSSF Scorecard workflow proposal on feature/build254-openssf-scorecard with SHA-pinned actions and job-scoped permissions. No Android runtime code, dependency, GUI, APK version or paid service changed. A Scorecard result is pending default-branch integration and execution.
