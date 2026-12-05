@@ -1,3 +1,13 @@
+## December 5, 2026 — parallel workstream restart
+
+- `feature/build266-penpot-connection-health`: active Android branch based on Build265. Build266 local failure classification and actionable recovery messages. No merge to main.
+- `feature/penpot-readonly-plugin`: separate plugin branch; its latest recorded Penpot Read-Only Bridge workflow passed the pinned upstream tests, TypeScript/Vite build and bundle validation. Live WSS and permission acceptance remain unverified. Do not overwrite this branch from Android work.
+- `feature/quality-engineering-roadmap`, `penpot-cimd-v3`, `research/penpot-hosted-mcp-bridge`, and `research/penpot-cimd-hosting` remain independent research/quality branches.
+- Build265 Android CI workflow #989 is verified successful. Build266 Android CI is pending.
+- Owner action: enable GitHub Pages for the NOUS repo to publish the standalone bridge; do not request the user's MCP key in chat.
+
+---
+
 ## December 5, 2026 — Build259 parser correction and CI rerun
 
 - Build259's first two CI attempts (#913 and #914) stopped at the source validator due to a Python quoting/syntax defect in the validator itself; they did not reach Kotlin compilation. The validator was repaired and its quote-detection expression now matches the actual Kotlin source syntax.
