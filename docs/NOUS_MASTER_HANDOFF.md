@@ -1,3 +1,14 @@
+# CURRENT VERIFIED UPDATE — December 6, 2026
+
+- Build269 branch `feature/build269-penpot-hierarchy-inspection`, commit `f97312349e4ef051413aad9ba58fb35f35994be7`, version 1.10.223 / code269. Workflow #1034 / run ID `47581642743` completed successfully. Full/Lite build and unit tests, CodeQL, Lint advisory step, and artifact packaging completed.
+- Artifacts through January 4, 2027: APK bundle `15958329722`, source `15959141011`, diagnostics `15959610010`.
+- Dropbox is **not current**: run #1034 Dropbox step encountered HTTP 400, masked by `continue-on-error`; fresh listings showed no Build269 files in APK, Source-Archives or Diagnostics. Safe diagnostic repair is on `fix/dropbox-oauth-diagnostics`, latest workflow-fix commit `793840009e9e3432d5c653e790e305814f328911`, workflow #1035 / run ID `47584118758` is in progress. Inspect its exact OAuth error before asking owner to reauthorize.
+- GUI work is pre-design only: Signal Loom, Field Station and Constellation directions are documented in `docs/NOUS_GUI_CONCEPT_STUDIO_2026-12-06.md`; editable concept presentation generation was started through Canva. Do not modify production UI until owner approves.
+- New current handoff: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-06.md`.
+- New Dropbox status report: `docs/NOUS_DROPBOX_BUILD_ARCHIVE_STATUS_2026-12-06.md`.
+
+---
+
 ## Build268 active — Penpot eead-only API compatibility haedening
 
 - Branch: `feature/build268-penpot-readonly-inspection`, based on Build267. Target 1.10.222 / versionCode 268.
