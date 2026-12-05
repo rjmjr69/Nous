@@ -110,3 +110,16 @@ Verified references:
 - https://github.com/penpot/penpot-ai-kit/blob/main/shared/penpot-mcp-tool-reference.md
 - https://kotlin.sdk.modelcontextprotocol.io/kotlin-sdk-client/index.html
 
+
+### Owner-invoked commands
+
+Build264 also registers four built-in skill-pack commands and pinned read-only connectors:
+- `/penpot-overview`
+- `/penpot-layers`
+- `/penpot-tokens`
+- `/penpot-library`
+
+The built-in connectors use the fixed official Penpot MCP endpoint. Their endpoint cannot be changed by persisted connector overrides; the owner may enable/disable them. Slash-command invocation is explicit, and actual access still requires owner mode, stored OAuth authorization, a verified Penpot tab and explicit tab selection. This avoids requiring the owner to manually create four custom connectors.
+
+**Latest CI:** workflow #985, commit `2db32f990b08234184fad5345279139440fe1ec0`, is the current end-to-end verification run: https://github.com/rjmjr69/Nous/actions/runs/47543479196 . The new slash-command patcher, source tests and validator are included. Compilation, unit tests, CodeQL, Lint and APK packaging are not yet confirmed.
+
