@@ -244,11 +244,11 @@ ui = """                    val penpotStore = remember { PenpotOAuthEncryptedSto
                         OutlinedButton(
                             onClick = {
                                 penpotStore.clearToken()
-                                packStatusMsg = "Penpot authorization token removed from NOUS secure storage."
+                                packStatusMsg = "Local Penpot token removed from NOUS secure storage. Revoke the authorization separately in Penpot if needed."
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Disconnect Penpot account", color = Color(0xFFFF8A80), fontSize = 11.sp)
+                            Text("Remove local Penpot token", color = Color(0xFFFF8A80), fontSize = 11.sp)
                         }
                     }
                     Text(
