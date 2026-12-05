@@ -5,7 +5,7 @@
 - Exact host, workspace scope, manifest identity/version, exact read-only permissions, relative asset paths, redirect guard, 64 KiB cap and 8-second timeouts.
 - No bearer token, OAuth credential, MCP call or design access. No automatic plugin installation or session selection.
 - Gives an actionable NOT_PUBLISHED message when Pages is not enabled.
-- CI pending; live Penpot acceptance remains owner-gated.
+- Build267 patcher and custom validator passed in workflow #1003; Gradle setup is complete and APK/tests are running. Live Penpot acceptance remains owner-gated.
 - Report: `docs/NOUS_BUILD267_PENPOT_INSTALL_READINESS_2026-12-05.md`.
 
 ---
