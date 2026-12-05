@@ -592,3 +592,8 @@ Build244 is a separate branch based on Build243 and adds explicit OpenRouter `me
 
 
 GUI design specification: `docs/NOUS_GUI_DESIGN_SYSTEM_DRAFT.md` captures the owner-approved dark visual direction, compact/medium/expanded layout behavior, activity states, explicit presentation modes, accessibility requirements and mockup-only exit criteria. It is a design document only; no production GUI code has been committed.
+
+
+## GUI tooling / ChatGPT app ecosystem update — December 5, 2026
+
+See `docs/NOUS_CHATGPT_GUI_APP_DISCOVERY_2026-12-05.md` for the latest directory check. MagicPath, Figma and tldraw are already connected. Product Design and Canva were surfaced for owner connection; they are not connected yet. Penpot is a standalone open-source tool, not a ChatGPT app in this directory check. Jetpack Compose is the native Android UI toolkit, not an addon. The GUI remains mockup-only; no production GUI code is authorized.
