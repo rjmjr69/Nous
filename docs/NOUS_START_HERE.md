@@ -1,3 +1,11 @@
+## Build264 latest update — December 5, 2026
+
+- Added four explicit owner-invoked commands: `/penpot-overview`, `/penpot-layers`, `/penpot-tokens`, and `/penpot-library`. Each maps to a pinned official Penpot MCP endpoint and a fixed typed read operation; no custom connector setup is needed.
+- Built-in Penpot connector endpoints are not overridden by persisted custom settings. The commands remain read-only and still require owner mode, Penpot OAuth, a verified tab, and explicit session selection.
+- The command-registration patcher and routing tests are now part of the CI pipeline. Current run: [Build264 workflow #985](https://github.com/rjmjr69/Nous/actions/runs/47543479196), commit `2db32f990b08234184fad5345279139440fe1ec0`. It is in progress; do not claim compilation, tests, or APK completion until verified.
+
+---
+
 ## December 5, 2026 — Build264 implementation and verification underway
 
 - Build263 workflow #970 passed end-to-end: Full/Lite APK assembly and unit tests, CodeQL, Android Lint, APK metadata checks and artifact uploads. [Run #970](https://github.com/rjmjr69/Nous/actions/runs/47541547618). Full debug APK SHA-256: `5be29d188021e9360941f145eaa7fa56d005e345a65fb00951edfb28e1bc175c`; Lite debug APK SHA-256: `40c7019d5f30b145baf255cd22a274be2b4a200f2281cb0e3565b8c06e3bad06`. Lite saves 22,813,886 bytes. These are debug APKs, not release-signed.
