@@ -73,6 +73,11 @@ class McpSdkConnectorClient {
             "MCP endpoints must use HTTPS and must not put credentials in the URL. Store credentials in the encrypted token field."
         }
         require(bearerToken.length <= 4096) { "Connector credential exceeds the supported size." }
+        if (connectorId == "builtin_context7_mcp") {
+            require(McpSdkConnectorPolicy.isContext7Endpoint(endpointUrl)) {
+                "The built-in Context7 profile is pinned to its official HTTPS endpoint."
+            }
+        }
 
         return withClient(endpointUrl, bearerToken) { client ->
             val isPenpot = McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)
@@ -86,9 +91,6 @@ class McpSdkConnectorClient {
             val availableNames = tools.map { it.name }.toSet()
 
             if (connectorId == "builtin_context7_mcp") {
-                require(McpSdkConnectorPolicy.isContext7Endpoint(endpointUrl)) {
-                    "The built-in Context7 profile is pinned to its official HTTPS endpoint."
-                }
                 require("resolve-library-id" in availableNames && "query-docs" in availableNames) {
                     "Context7 did not expose the expected read-only documentation tools."
                 }
@@ -172,7 +174,7 @@ class McpSdkConnectorClient {
     }
 
     private fun extractText(result: io.modelcontextprotocol.kotlin.sdk.types.CallToolResult): String {
-        if (result.isError) {
+        if (result.isError == true) {
             val detail = result.content.filterIsInstance<TextContent>().joinToString("\n") { it.text }
             throw IllegalStateException(detail.ifBlank { "MCP tool returned an error." }.take(500))
         }
