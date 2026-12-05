@@ -16,7 +16,7 @@ checks = {
     "versionName 1.10.213": 'versionName = "1.10.213"' in g,
     "bounded WWW-Authenticate count": "headers.size <= 8" in s,
     "bounded WWW-Authenticate bytes": "header.length <= 8192" in s,
-    "quoted challenge parsing": "valueBuilder" in s and "ch == '\\"' in s,
+    "quoted challenge parsing": "valueBuilder" in s and ("ch == " + chr(34)) in s,
     "duplicate challenge parameter rejection": "params.put(key, value) != null" in s,
     "safe HTTPS metadata URL": "uri.scheme.equals(\"https\"" in s and "uri.rawUserInfo == null" in s,
     "RFC9207 issuer validation": "validateAuthorizationResponseIssuer" in s and "expectedIssuer == returnedIssuer" in s,
