@@ -1468,17 +1468,27 @@ jobs:
         if: success() && steps.build.outputs.exit_code == '0'
         continue-on-error: true
         env:
-          DROPBOX_ACCESS_TOKEN: ${{ secrets.DROPBOX_ACCESS_TOKEN }}
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
           APP_VERSION_NAME: ${{ steps.app_version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "${DROPBOX_ACCESS_TOKEN:-}" ]]; then
-            echo "::warning::Dropbox archive skipped: GitHub Actions secret DROPBOX_ACCESS_TOKEN is not configured."
+          if [[ -z "${DROPBOX_APP_KEY:-}" || -z "${DROPBOX_APP_SECRET:-}" || -z "${DROPBOX_REFRESH_TOKEN:-}" ]]; then
+            echo "::warning::Dropbox archive skipped: configure DROPBOX_APP_KEY, DROPBOX_APP_SECRET and DROPBOX_REFRESH_TOKEN GitHub Actions secrets."
             echo "status=not_configured" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+
+          token_response="$(curl --fail-with-body --silent --show-error \
+            -u "$DROPBOX_APP_KEY:$DROPBOX_APP_SECRET" \
+            -d grant_type=refresh_token \
+            --data-urlencode "refresh_token=$DROPBOX_REFRESH_TOKEN" \
+            https://api.dropbox.com/oauth2/token)"
+          export DROPBOX_ACCESS_TOKEN="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])' <<< "$token_response")"
+          unset token_response
 
           apk_root="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk"
           run_label="run-$GITHUB_RUN_NUMBER"
