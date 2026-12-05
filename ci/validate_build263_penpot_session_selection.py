@@ -33,6 +33,7 @@ checks = {
     "workspace states none/loading/ready": '"none" -> WorkspaceState.NONE' in registry and '"loading" -> WorkspaceState.LOADING' in registry and '"ready" -> WorkspaceState.READY' in registry,
     "no automatic selection for a single session": "Never silently chooses a tab" in registry and "OwnerSelectionRequired(readyCount)" in registry,
     "dashboard/loading sessions cannot be selected": "session.workspaceState == WorkspaceState.READY" in registry,
+    "file changes invalidate previous owner selection": "val fileChanged = previous != null && previous.fileId != metadata.fileId" in registry and "status != Status.ACTIVE || fileChanged" in registry,
     "bounded fixed-probe parser": "MAX_RESULT_CHARS" in parser and "workspaceState" in parser,
     "fixed host-authored probe only": "PENPOT_WORKSPACE_METADATA_PROBE" in client and "penpotMgmt.workspace" in client,
     "explicit sessionId sent to routed tool": '"sessionId" to sessionId' in client,
