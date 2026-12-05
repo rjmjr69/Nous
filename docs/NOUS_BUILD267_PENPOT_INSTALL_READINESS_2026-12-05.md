@@ -1,0 +1,46 @@
+# NOUS Build267 — Penpot bridge install readiness
+
+**Date:** December 5, 2026  
+**Branch:** `feature/build267-penpot-install-readiness`  
+**Base:** Build266 connection-health workstream  
+**Target:** 1.10.221 / versionCode 267
+
+## Purpose
+
+Build267 removes guesswork about whether the standalone Penpot Read-Only Bridge is actually published. The user can explicitly tap **Check plugin install readiness** in the Penpot settings area. NOUS checks the public GitHub Pages manifest and its two static assets before the user attempts installation.
+
+## What is checked
+
+- Fixed HTTPS URL: `https://rjmjr69.github.io/Nous/manifest.json`.
+- Final manifest URL must remain on `rjmjr69.github.io` and the exact `/Nous/manifest.json` path.
+- Response body capped at 64 KiB; connection and read timeouts are 8 seconds.
+- Manifest identity must be exactly `NOUS Penpot Read-Only Bridge`.
+- Workspace scope and manifest version 2 required.
+- Permission set must exactly equal `user:read`, `content:read`, and `library:read`; extra write/global/manage permissions are rejected.
+- Asset paths must be the two approved relative names `plugin.js` and `icon.svg`.
+- Both assets are checked with HTTP HEAD and must resolve on the same pinned GitHub Pages host.
+- Redirects to any other host are rejected.
+- The check is owner-invoked, runs on Dispatchers.IO, and uses no Penpot OAuth token, MCP key, or authorization header.
+
+## User-facing outcomes
+
+- `AVAILABLE`: manifest and both assets are published and the permission set is exact. This does not connect a Penpot tab.
+- `NOT_PUBLISHED`: Pages returns 404/403; enable repository Pages with Settings → Pages → Source: GitHub Actions and rerun the bridge workflow.
+- `ASSET_MISSING`: manifest exists but plugin.js or icon.svg is missing/redirected; rerun the bridge publishing workflow.
+- `INVALID_MANIFEST`: identity, scope, permissions or asset paths do not match the pinned read-only policy.
+- `NETWORK_ERROR`: public endpoint could not be reached or returned an unexpected status.
+
+## Security and privacy
+
+The checker accepts no model-provided URL, does not load credentials, never calls Penpot's MCP endpoint, does not select a session, and does not read design data. It validates only a fixed public static site. The user must separately install the plugin, paste their own key into the plugin's password field, connect the intended Penpot tab, and explicitly verify/select that session.
+
+## CI
+
+Build267 CI is pending. Do not claim compilation, tests, APKs, lint or CodeQL until the workflow succeeds and artifacts are inspected.
+
+## Next
+
+1. Complete Build266 Android build/test verification.
+2. Complete Build267 Android build/test verification.
+3. Owner enables GitHub Pages; rerun plugin workflow and use the app's readiness check.
+4. Perform live Penpot acceptance: plugin initialization, session verification, overview/layers/tokens/library reads, owner lock cleanup.
