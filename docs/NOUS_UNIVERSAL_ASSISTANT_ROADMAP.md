@@ -1,3 +1,13 @@
+## December 5, 2026 — Penpot MCP client direction
+
+- Add Penpot as an optional remote MCP integration in NOUS using the official Kotlin MCP SDK client 0.16.0 and Penpot 2.20 OAuth. Do not clone/build another Penpot server.
+- Reuse Penpot AI Kit workflows selectively with CC BY 4.0 attribution. Prefer its existing router, token governance, accessibility audits, save-version and Suggest → Apply-with-review methods over inventing duplicate skills.
+- Sequence: Build256 read-only MCP transport/discovery; Build257 OAuth PKCE + encrypted token lifecycle; Build258 host-owned allowlisted tool gateway and explicit approvals. No raw execute_code exposed to models.
+- Keep Penpot connector optional, free-first and isolated from paid-provider authorization. NOUS's existing Free Only router controls inference independently of MCP connectivity.
+- ChatGPT Free/mobile custom MCP is not currently available under OpenAI's documented connection requirements; NOUS itself can be the MCP client. Continue native .penpot export/import for this ChatGPT conversation.
+
+---
+
 ## December 4, 2026 — Security and toolchain update
 
 - **Build254:** isolated OpenSSF Scorecard CI workstream on feature/build254-openssf-scorecard. It adds supply-chain posture measurement, not runtime app features. Await owner-approved default-branch integration before interpreting a score.
