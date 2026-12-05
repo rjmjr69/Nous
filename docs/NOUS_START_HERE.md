@@ -1,3 +1,14 @@
+## Penpot least-privilege bridge progress — December 5, 2026
+
+A separate branch, `feature/penpot-readonly-plugin`, has produced a standalone Penpot MCP plugin built from pinned upstream Penpot source. Workflow #9 passed: 65 upstream tests, TypeScript/Vite production build, and bundle validation. The manifest is file-scoped and grants only `user:read`, `content:read`, and `library:read`; no write, global, project/team management, comment or local-storage permissions.
+
+Pinned manifest URL:
+`https://raw.githubusercontent.com/rjmjr69/Nous/cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad/penpot-readonly-plugin/dist/manifest.json`
+
+The bridge requires a user-supplied MCP key in a password field, holds it in memory only, and enforces SHA-256 hashes for the four fixed Build264 read templates. It uses the hosted Penpot WebSocket path. **Live Penpot installation, WebSocket connection, permission enforcement, and NOUS read acceptance are still untested** and require owner action. Keep this branch isolated; do not merge or authorize the official integrated global plugin by default.
+
+---
+
 ## Build264 verified — December 5, 2026
 
 **Build264 CI success** [Workflow #985](https://github.com/rjmjr69/Nous/actions/runs/47543479196) completed successfully on `feature/build264-penpot-readonly-inspection`.
