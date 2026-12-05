@@ -29,7 +29,7 @@ A compatible MCP client starts the OAuth flow, opens Penpot in a browser, and re
 
 ### ChatGPT workspace limitation
 
-The current ChatGPT tool inventory exposes GitHub, Figma, Canva, MagicPath, tldraw and Product Design, but no Penpot connector and no Penpot MCP session registered in this conversation. OpenAI's custom-MCP setup is configured through ChatGPT web, not the mobile app; availability depends on account/workspace plan and permissions. This Android mobile session therefore cannot directly invoke Penpot MCP. A compatible external client can use the documented OAuth endpoint, but that does not connect it to this chat.
+The current ChatGPT tool inventory exposes GitHub, Figma, Canva, MagicPath, tldraw and Product Design, but no Penpot connector and no Penpot MCP session registered in this conversation. OpenAI's current Help Center says custom MCP connections are web-only; full MCP (including write actions) is available to Business and Enterprise/Edu, while Pro is limited to read/fetch. Free is not listed as eligible. Therefore this Free-plan Android session cannot connect Penpot MCP directly. Do not recommend a paid ChatGPT upgrade for this project; keep using Penpot's hosted editor plus native export/import and the already available design tools.
 
 No Penpot token has been requested, copied, stored or committed. Do not send the MCP key in chat, source code, issues, screenshots or repository secrets. The OAuth flow is preferred when using a compatible MCP client.
 
@@ -93,6 +93,16 @@ The project already has GUI exploration material in:
 - MagicPath concepts: Quiet Core, Context Appears, Quiet Signal, Adaptive Presence States and Owner-Led Adaptation.
 
 These are research/design assets, not production Compose code. Reuse and reconcile them before inventing new concepts. No production GUI edits are authorized by this runbook.
+
+## ChatGPT plan compatibility — verified against current OpenAI Help Center
+
+- Custom MCP connections are **web-only**; ChatGPT mobile cannot create them.
+- Full MCP support, including write/modify tools, is documented for Business and Enterprise/Edu workspaces.
+- Pro users can connect custom MCP servers with read/fetch permissions only; that is not enough for Penpot design edits.
+- Free is not listed as eligible for custom MCP connections.
+- This project should not require a paid ChatGPT plan. Keep Penpot editing in the hosted Penpot web app and use native .penpot export/import as the no-cost bridge. Continue using the already-installed ChatGPT design integrations for research and concept work.
+
+OpenAI source: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
 
 ## Free-use assessment
 
