@@ -34,7 +34,7 @@ if "/penpot-hierarchy" not in s:
     pack = '        NousSkillPack(id = "builtin_penpot_hierarchy", name = "Penpot Hierarchy Inspector", slashCommand = "/penpot-hierarchy", description = "Reads a bounded hierarchy of the active Penpot page.", systemInstruction = "Analyze only the supplied bounded read-only hierarchy. Never infer hidden text or modify the design.", connectorId = "builtin_penpot_hierarchy_tree", isBuiltIn = true),'
     s = s[:line_end + 1] + pack + "\n" + s[line_end + 1:]
 
-if "builtin_penpot_hierarchy_tree" not in s:
+if 'NousRemoteConnector("builtin_penpot_hierarchy_tree"' not in s:
     anchor = '        NousRemoteConnector("builtin_penpot_layer_inventory", "Penpot Layer Inventory", McpSdkConnectorPolicy.PENPOT_ENDPOINT, "MCP_JSONRPC", "nous_penpot_layer_inventory", readOnly = true, enabled = true),'
     connector = anchor + '\n        NousRemoteConnector("builtin_penpot_hierarchy_tree", "Penpot Hierarchy Tree", McpSdkConnectorPolicy.PENPOT_ENDPOINT, "MCP_JSONRPC", "nous_penpot_hierarchy_tree", readOnly = true, enabled = true),'
     if anchor not in s:
