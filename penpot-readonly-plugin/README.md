@@ -41,3 +41,12 @@ Copy the session ID shown by the plugin and select that exact session in NOUS. T
 ## Important
 
 The custom bridge build has passed its pinned-upstream plugin tests, TypeScript/Vite build and bundle validator; the generated static bundle is committed at the SHA above. It is not considered operational until its manifest URL loads in Penpot, the WebSocket connection is accepted, the read-only permission boundary is verified, and NOUS completes a real read against the owner-selected tab. The official integrated global plugin remains a separate, broader-permission option and is not the default.
+
+
+## Connection diagnostics
+
+The diagnostics panel exposes the standalone bridge build ID, pinned upstream commit, WebSocket endpoint (without the key query parameter), UI connection state, WebSocket ready state, whether the plugin initialization handshake completed, whether a design session ID is present, last close code/category, version-mismatch warning state, reconnect attempts, and tab visibility.
+
+The owner can copy this summary manually. It deliberately excludes the MCP key, raw close reason, session ID value, file identity, and design contents. The panel helps distinguish a socket that opened from a plugin session that actually completed the `initialized` handshake. It does not prove that the Penpot server has registered the session as ready; NOUS still verifies the owner-pasted session with a fixed read-only metadata probe.
+
+The build workflow is on the isolated branch `feature/penpot-bridge-diagnostics`. Live Penpot WebSocket, permission and phone acceptance remain unverified until the owner enables GitHub Pages and performs the setup.
