@@ -28,9 +28,9 @@ The `Penpot Read-Only Bridge` GitHub Actions workflow:
 
 Use the exact commit SHA created by the generated-bundle commit. The manifest URL format is:
 
-`https://cdn.jsdelivr.net/gh/rjmjr69/Nous@COMMIT_SHA/penpot-readonly-plugin/dist/manifest.json`
+`https://raw.githubusercontent.com/rjmjr69/Nous/cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad/penpot-readonly-plugin/dist/manifest.json`
 
-In Penpot, open a design file, open the Plugin Manager, and install from that manifest URL. Then paste your own Penpot MCP key into the plugin's password field and connect. Do not paste the key into ChatGPT or a public issue.
+In Penpot, open a design file, open the Plugins panel/Plugin Manager, choose the option to add a plugin by URL, and paste the manifest URL above. Penpot's official plugin guide describes this manifest-URL installation flow: https://help.penpot.app/plugins/getting-started/. Then launch the installed NOUS bridge, paste your own Penpot MCP key into its password field, and connect. Do not paste the key into ChatGPT or a public issue.
 
 Copy the session ID shown by the plugin and select that exact session in NOUS. The four NOUS commands are:
 - `/penpot-overview`
@@ -40,4 +40,4 @@ Copy the session ID shown by the plugin and select that exact session in NOUS. T
 
 ## Important
 
-The custom bridge is not considered operational until the standalone plugin builds, its static manifest URL loads in Penpot, the WebSocket connection is accepted, the read-only permission boundary is verified, and NOUS can complete a real read against the owner-selected tab. The official integrated global plugin remains a separate, broader-permission option and is not the default.
+The custom bridge build has passed its pinned-upstream plugin tests, TypeScript/Vite build and bundle validator; the generated static bundle is committed at the SHA above. It is not considered operational until its manifest URL loads in Penpot, the WebSocket connection is accepted, the read-only permission boundary is verified, and NOUS completes a real read against the owner-selected tab. The official integrated global plugin remains a separate, broader-permission option and is not the default.
