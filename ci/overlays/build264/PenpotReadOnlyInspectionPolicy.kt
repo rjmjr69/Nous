@@ -216,7 +216,7 @@ const sources = libraries.map(lib => {
         resolvedValue: token.resolvedValueString == null ? null : String(token.resolvedValueString).slice(0, 128),
         libraryId: String(lib.id || "").slice(0, 128),
         libraryName: String(lib.name || "").slice(0, 128),
-        setName: String(set.name || "").slice(0, 256),
+        setName: String(set.name || "").slice(0, 128),
         setActive: !!set.active
       });
     });
