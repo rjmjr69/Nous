@@ -21,7 +21,7 @@ Complete the native OAuth authorization-code exchange for the verified Penpot ho
 - Scope: `mcp`
 - PKCE: `S256`; RFC 9207 `iss` parameter required.
 
-The public CIMD file contains only application metadata. It contains no secret or user credential. The URL is immutable at the repository branch/path level; do not move or rename that file without treating it as a new client identifier.
+The public CIMD file contains only application metadata. It contains no secret or user credential. Penpot resolves the CIMD document again during token exchange, so the URL and document must remain stable across the whole authorization. Do not move, rename or edit the serving branch/path without treating it as a new client identifier and purging/revalidating the CDN cache.
 
 ## Build262 implementation
 
@@ -30,7 +30,7 @@ The public CIMD file contains only application metadata. It contains no secret o
 - Adds a strict callback validator that checks exact Android-matchable reverse-domain redirect URI, one-use state, exact issuer, code and pending-flow lifetime; duplicate query parameters are rejected. Authorization and token endpoints are constrained to the verified issuer origin.
 - Persists pending PKCE data in an Android Keystore/Tink encrypted envelope using purpose `mcp_oauth_pending_v1`. The ciphertext is consumed before callback validation to prevent replay.
 - Exchanges authorization codes as a public client: grant type, code, redirect URI, CIMD client ID, verifier and resource. No client secret or bearer Authorization header is sent.
-- Bounds the token response, requires Bearer token type and `mcp` scope, and validates optional token lifetime.
+- Bounds the token response, requires Bearer token type and `mcp` scope, and validates optional token lifetime. Penpot's current response omits `expires_in` and refresh tokens; NOUS therefore treats token validity as server-managed and requires a new owner authorization if the server later rejects it.
 - Stores the resulting Penpot access token in a separate purpose-bound encrypted envelope `mcp_oauth_tokens_v1`, with read-back verification. SharedPreferences contains ciphertext only.
 - Adds an explicit owner-mode “Connect Penpot (OAuth)” action and “Disconnect Penpot account” control. Guest/locked mode cannot start or complete the flow.
 - Clearly tells the owner that OAuth approval does not connect a design file; the owner must open a Penpot file and choose MCP → Connect.
@@ -39,7 +39,7 @@ The public CIMD file contains only application metadata. It contains no secret o
 
 - Never reuse OpenRouter's permissive blank-state validation for Penpot.
 - No token is written to provider-key maps, plain SharedPreferences, URLs, logs, diagnostics, model context or the CIMD document.
-- A pending authorization expires after ten minutes and can be consumed once.
+- A pending authorization expires after ten minutes and can be consumed once. Penpot's issued authorization code has a separate two-minute lifetime, so the app exchanges it immediately after the validated callback.
 - The Penpot callback requires the `iss` value because live server metadata advertises `authorization_response_iss_parameter_supported=true`.
 - The user must review and approve the browser consent page. No background account authorization.
 - Disconnect removes the stored token; it does not revoke a Penpot account token on the server.
