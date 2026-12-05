@@ -1,3 +1,20 @@
+## December 4, 2026 — Build254 security/CI handoff
+
+### New independent workstream
+- **Branch:** feature/build254-openssf-scorecard, based on Build253.
+- **Scope:** OpenSSF Scorecard public-repository supply-chain analysis in .github/workflows/scorecard.yml plus docs/NOUS_RESEARCH_REPORT_BUILD254_OPENSSF_SCORECARD_2026-12-04.md.
+- **Security posture:** no app runtime code, no paid API, no PAT or repository secret; workflow-level permissions are empty and the job receives only contents read, code-scanning write and OIDC token write.
+- **Action pin:** OSSF Scorecard v2.5.0 at full SHA fa7117db83c52d787ae5a89f350999701505d78e. v2.6.0 was not selected because upstream reported a GHCR manifest 404. The v2.5.0 action still references a versioned GHCR image tag internally; this residual is documented.
+- **Status:** feature branch only. Scorecard is designed for default-branch events; do not claim a score or findings until owner-approved merge and a successful run. No merge performed.
+
+### Penpot research correction
+The standalone penpot/penpot-mcp repository is archived. Current Penpot documentation supports hosted remote OAuth MCP at https://design.penpot.app/mcp/stream, but this ChatGPT mobile tool session cannot register an arbitrary remote MCP server. The uploaded .penpot archive was a valid empty starter workspace; preserve it and do not invent a design. See the Penpot hosted MCP runbook.
+
+### Security research direction
+OWASP 2026 Excessive Agency guidance reinforces NOUS's existing host-owned reference-monitor architecture. Continue source-level verification of memory/conversation encryption and notification/data access boundaries; do not duplicate workspace/checkpoint encryption already implemented.
+
+---
+
 ## December 5, 2026 — Build253 and parallel reliability work
 
 ### Verified builds
