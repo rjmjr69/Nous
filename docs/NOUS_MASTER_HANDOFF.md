@@ -4,7 +4,7 @@
 - Adds an owner-invoked, public-only raw GitHub manifest checker in Penpot settings. It validates the immutable commit-pinned HTTPS host/path, exact bridge identity, workspace scope, manifest version, exact read-only permission set, safe relative plugin.js/icon.svg paths, and CORS headers on the manifest and both assets.
 - Bounded to a 64 KiB manifest and 8-second connect/read timeouts. It does not use OAuth credentials or the MCP key and does not connect to Penpot or read design data.
 - Results distinguish AVAILABLE, NOT_PUBLISHED, ASSET_MISSING, CORS_BLOCKED, INVALID_MANIFEST and NETWORK_ERROR. No Pages setup or personal access token is required.
-- The earlier #1003 build passed source validation and unit tests, but a follow-up hardening change now checks raw-host CORS and exact asset host. The corrected workflow is pending. Research report: `docs/NOUS_BUILD267_PENPOT_INSTALL_READINESS_2026-12-05.md`.
+- The earlier #1003 build passed source validation and unit tests, but the follow-up hardening now checks raw-host CORS and exact asset host. Corrected workflow #1012 passed the Build267 patcher/validator and CodeQL initialization; Gradle setup completed and Android build/tests are underway. Research report: `docs/NOUS_BUILD267_PENPOT_INSTALL_READINESS_2026-12-05.md`.
 
 ---
 
