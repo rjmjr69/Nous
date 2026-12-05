@@ -1,11 +1,11 @@
-- `feature/build267-penpot-install-readiness`: new parallel Android branch based on Build266; checks public manifest/asset availability and exact read-only policy. No key or design access. CI pending.
+- `feature/build267-penpot-install-readiness`: new parallel Android branch based on Build266; checks immutable raw GitHub manifest/assets, exact read-only policy and CORS. No key or design access. CORS hardening is being revalidated in the next workflow.
 ## December 5, 2026 — parallel workstream restart
 
 - `feature/build266-penpot-connection-health`: active Android branch based on Build265. Build266 local failure classification and actionable recovery messages. No merge to main.
 - `feature/penpot-readonly-plugin`: separate plugin branch; its latest recorded Penpot Read-Only Bridge workflow passed the pinned upstream tests, TypeScript/Vite build and bundle validation. Live WSS and permission acceptance remain unverified. Do not overwrite this branch from Android work.
 - `feature/quality-engineering-roadmap`, `penpot-cimd-v3`, `research/penpot-hosted-mcp-bridge`, and `research/penpot-cimd-hosting` remain independent research/quality branches.
 - Build265 Android CI workflow #989 is verified successful. Build266 Android CI is pending.
-- Owner action: enable GitHub Pages for the NOUS repo to publish the standalone bridge; do not request the user's MCP key in chat.
+- No Pages action is required for the raw GitHub install path; do not request the user's MCP key in chat.
 
 ---
 
@@ -246,4 +246,4 @@ No branches are merged. GUI remains documentation-only; see `docs/NOUS_GUI_CONCE
 
 Branches remain independent. No merge to main, production GUI changes or release signing performed.
 - `feature/build266-penpot-connection-health`: active Android branch based on Build265. Workflow #1001 validator caught missing `isError` handling in explicit session verification; fix committed as `24d4f01a10896cc5d268f6edfa080d6d5f2b7f75`; workflow #1002 rerun pending.
-- `feature/penpot-bridge-diagnostics`: independent standalone plugin diagnostics branch. Workflow #1004 success; artifact 15955430541. GitHub Pages deploy skipped because the repository Pages site is not enabled/configured. Do not overwrite or merge into other workstreams.
+- `feature/penpot-bridge-diagnostics`: independent standalone plugin diagnostics branch. Plugin workflow #19 success; artifact 15955430541. Optional GitHub Pages deploy was skipped because the site is not enabled; Build267 now uses the commit-pinned raw GitHub URL. Do not overwrite or merge into other workstreams.
