@@ -1,3 +1,11 @@
+## December 5, 2026 — Build267 parallel implementation
+
+- Branch `feature/build267-penpot-install-readiness`, target 1.10.221 / versionCode 267.
+- Adds explicit app-side check of the public NOUS Penpot bridge manifest and plugin.js/icon.svg assets, validates exact workspace/read-only permissions and pinned HTTPS host, with bounded response size/timeouts and no credentials.
+- Build267 CI pending; no APK or test success claimed.
+
+---
+
 ## December 5, 2026 — Build265 verified; Build266 connection health underway
 
 - **Build265 CI success:** workflow #989 completed successfully on `feature/build265-penpot-key-handoff`, commit `f1cd5f537a8f8579c701598f3e2bc07ef2709dbf`. Version 1.10.219 / versionCode 265. The Gradle Full/Lite APK build and unit-test step, CodeQL, Android Lint and artifact uploads all completed successfully. Full/Lite debug APK bundle, source archive and diagnostics artifacts were uploaded. Artifacts expire 2027-01-04. Workflow: https://github.com/rjmjr69/Nous/actions/runs/47545974702.
