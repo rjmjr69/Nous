@@ -1477,6 +1477,70 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ steps.artifact_retention.outputs.days }}
 
+      - name: Archive successful build to Dropbox
+        id: dropbox_archive
+        if: success() && steps.build.outputs.exit_code == '0'
+        continue-on-error: true
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+          APP_VERSION_NAME: ${{ steps.app_version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${DROPBOX_APP_KEY:-}" || -z "${DROPBOX_APP_SECRET:-}" || -z "${DROPBOX_REFRESH_TOKEN:-}" ]]; then
+            echo "::warning::Dropbox archive skipped: configure DROPBOX_APP_KEY, DROPBOX_APP_SECRET and DROPBOX_REFRESH_TOKEN GitHub Actions secrets."
+            echo "status=not_configured" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          token_response="$(curl --fail-with-body --silent --show-error \
+            -u "$DROPBOX_APP_KEY:$DROPBOX_APP_SECRET" \
+            -d grant_type=refresh_token \
+            --data-urlencode "refresh_token=$DROPBOX_REFRESH_TOKEN" \
+            https://api.dropbox.com/oauth2/token)"
+          export DROPBOX_ACCESS_TOKEN="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])' <<< "$token_response")"
+          unset token_response
+
+          apk_root="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk"
+          run_label="run-$GITHUB_RUN_NUMBER"
+          apk_bundle="NOUS-v${APP_VERSION_NAME}-Build${APP_VERSION_CODE}-Full-Lite-debug-${run_label}.zip"
+          source_archive="NOUS-v${APP_VERSION_NAME}-Build${APP_VERSION_CODE}.zip"
+          diagnostics_archive="NOUS-v${APP_VERSION_NAME}-Build${APP_VERSION_CODE}-diagnostics-${run_label}.zip"
+
+          zip -q "$apk_bundle" "$apk_root/full/debug/"*.apk "$apk_root/lite/debug/"*.apk
+          zip -qr "$diagnostics_archive" diagnostics \
+            source/AetherAI/app/build/reports/tests \
+            source/AetherAI/app/build/reports/lint-results*.html \
+            source/AetherAI/app/build/reports/lint-results*.xml \
+            source/AetherAI/app/build/test-results 2>/dev/null || true
+
+          upload_dropbox() {
+            local local_file="$1"
+            local remote_path="$2"
+            local api_arg
+            api_arg="$(python3 -c 'import json,sys; print(json.dumps({"path":sys.argv[1],"mode":"add","autorename":True,"mute":True,"strict_conflict":False}))' "$remote_path")"
+            local response
+            response="$(curl --fail-with-body --silent --show-error \
+              -X POST https://content.dropboxapi.com/2/files/upload \
+              -H "Authorization: Bearer $DROPBOX_ACCESS_TOKEN" \
+              -H "Dropbox-API-Arg: $api_arg" \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary @"$local_file")"
+            python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print("Dropbox saved:",d.get("path_display",d.get("name","unknown")),"bytes:",d.get("size","unknown"))' <<< "$response"
+          }
+
+          upload_dropbox "$apk_bundle" "/NOUS/Builds/APK/$apk_bundle"
+          upload_dropbox "$source_archive" "/NOUS/Builds/Source-Archives/$source_archive"
+          if [[ -s "$diagnostics_archive" ]]; then
+            upload_dropbox "$diagnostics_archive" "/NOUS/Builds/Diagnostics/$diagnostics_archive"
+          else
+            echo "::warning::No diagnostics archive was produced; APK and source uploads remain valid."
+          fi
+          echo "status=uploaded" >> "$GITHUB_OUTPUT"
+
       - name: Write GitHub Actions summary
         if: always()
         shell: bash
