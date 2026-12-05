@@ -65,3 +65,21 @@ The plugin UI would collect the user's MCP key in a password field, connect over
 ## Safety gate
 
 Do not ask the owner to authorize the official integrated global plugin by default. First build and test the standalone read-only plugin. If it cannot connect, report the exact technical limitation and present the official broad permission set for informed owner approval. No design writes are in scope.
+
+## Standalone plugin CI result — December 5, 2026
+
+- Workflow #9 passed: https://github.com/rjmjr69/Nous/actions/runs/47544812730
+- 65 upstream plugin tests passed.
+- TypeScript compilation and Vite production build passed.
+- Bundle validator passed: file scope, exact read-only permission set, four fixed code hashes, token password field, memory-only token handling and fixed WebSocket target.
+- The generated bundle was committed at `cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad`.
+- Static manifest URL (pinned to that commit):
+  `https://raw.githubusercontent.com/rjmjr69/Nous/cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad/penpot-readonly-plugin/dist/manifest.json`
+- Manifest verified from the exact commit:
+  - scope: `file`
+  - permissions: `user:read`, `content:read`, `library:read`
+  - no write permissions, global scope, project/team management, comments, or local storage
+- Workflow artifact: `15942328951`, 21,479 bytes, expires January 4, 2027.
+
+**Not yet verified:** Penpot Plugin Manager installation from the static URL, actual WSS connection with an owner-issued MCP key, the plugin API permission boundary on a real file, and NOUS's first live read. The next step requires the owner to open a Penpot file, install the plugin by manifest URL, and enter the MCP key into the plugin UI. Do not use the official integrated global plugin for this test.
+
