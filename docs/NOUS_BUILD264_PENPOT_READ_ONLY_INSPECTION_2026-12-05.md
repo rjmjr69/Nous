@@ -69,3 +69,33 @@ E. Keep live Penpot OAuth/tab connection and physical-device acceptance as a sep
 - Unit tests cover all operation types and failure boundaries.
 - Full and Lite builds/tests pass; CodeQL and Lint results are recorded separately.
 - No claim of live Penpot connectivity until the owner completes browser consent, tab connection and device test.
+
+## API verification update — December 5, 2026
+
+The live official documentation was checked again before implementation:
+- `File.pages`, `File.id/name/revn`, `Page.id/name/root/findShapes`, and `ShapeBase` fields are documented. ShapeBase explicitly documents `visible`, `opacity`, `rotation`, `parent`, `parentIndex`, and a read-only `tokens` name map. The first layer inventory can therefore stay flat and avoid recursive traversal.
+- The current documented library shape is `penpot.library.local` plus `penpot.library.connected`; each Library exposes `colors`, `typographies`, `components`, and `tokens`. Do not assume an undocumented `tokensSource` property.
+- Token catalogs expose `themes` and `sets`; sets expose `tokens` and `active`; themes expose `activeSets`; token base exposes `id`, `name`, `description`, and `resolvedValueString`. Use these documented read-only fields only.
+- Library colors may include gradients and image data; Build264 must explicitly omit those properties and serialize only solid color/opacity/name/path.
+- Library typography includes font family, size, weight, style, line height, letter spacing and text transform. Library components expose identity/name/path; do not call `instance()`, `mainInstance()`, or any mutation methods.
+- MCP Kotlin SDK 0.16.0 documents Streamable HTTP and typed `callTool`; its `close()` tears down transport and cancels in-flight requests. Build264 will use the existing client lifecycle and no new transport dependency.
+- The MCP tool reference says `execute_code` is the only way to read deep design structure and accepts optional `sessionId`; `high_level_overview` must be called first. Keep execute_code internal, fixed-template only, and model-inaccessible.
+
+Important permission boundary: OAuth currently requests the Penpot MCP `mcp` scope. Plugin API documentation separately describes `content:read` and `library:read` permissions. Do not assume that the OAuth scope guarantees every library/content read; server errors or permission failures must be surfaced as bounded fail-closed results. The live owner-authorized tab test remains required.
+
+Verified references:
+- https://doc.plugins.penpot.app/interfaces/File
+- https://doc.plugins.penpot.app/interfaces/Page
+- https://doc.plugins.penpot.app/interfaces/ShapeBase
+- https://doc.plugins.penpot.app/interfaces/Library
+- https://doc.plugins.penpot.app/types/LibraryContext
+- https://doc.plugins.penpot.app/interfaces/TokenCatalog
+- https://doc.plugins.penpot.app/interfaces/TokenSet
+- https://doc.plugins.penpot.app/interfaces/TokenTheme
+- https://doc.plugins.penpot.app/interfaces/TokenBase
+- https://doc.plugins.penpot.app/interfaces/LibraryColor
+- https://doc.plugins.penpot.app/interfaces/LibraryTypography
+- https://doc.plugins.penpot.app/interfaces/LibraryComponent
+- https://github.com/penpot/penpot-ai-kit/blob/main/shared/penpot-mcp-tool-reference.md
+- https://kotlin.sdk.modelcontextprotocol.io/kotlin-sdk-client/index.html
+
