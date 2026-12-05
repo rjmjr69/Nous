@@ -1,3 +1,15 @@
+## December 5, 2026 — Build256 CI result and architecture disposition
+
+- **Build256:** NOUS 1.10.210 / versionCode 256. Corrected GitHub Actions run #884 **passed all workflow steps**, including APK build, unit tests, CodeQL, Android Lint and artifact upload.
+- Artifacts: Full debug APK 46.50 MiB; Lite debug APK 24.74 MiB. These are debug artifacts, not production-signed releases or physical-device acceptance.
+- Original run #882 failed at Gradle dependency resolution because the patcher declared a nonexistent separate `ktor-client-sse:3.5.2` artifact. The dependency was removed; the SSE plugin is supplied through Ktor client core. Run #884 passed.
+- **Architecture disposition:** Build256 proved the official Kotlin MCP SDK/Ktor client dependencies compile in the NOUS Android project. Its Penpot-specific `PenpotMcpClient` is now a compatibility experiment, not the permanent architecture.
+- A subsequent source audit found NOUS already has a generic MCP connector in `NousSkillPackEngine.kt`. Build257 upgrades that existing connector and is the preferred integration branch. Do not merge Build256 as a second permanent MCP transport.
+- Build256 does not prove live Penpot OAuth, file-session connectivity, or write execution. No token was used, no production GUI changed, and no release signing/device acceptance occurred.
+- See the Build257 generic MCP research and architecture documents on `feature/build257-generic-mcp-sdk-client`.
+
+---
+
 # NOUS Penpot Hosted MCP Connection Runbook — Updated 2026-12-05
 
 **Branch:** feature/build256-penpot-mcp-client-foundation  
