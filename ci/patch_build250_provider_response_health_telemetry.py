@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build250: count provider health only when a terminal response event was received."""
+"""Build250: count provider health only for a provider that emitted a terminal/incomplete event."""
 from pathlib import Path
 import sys
 
@@ -22,12 +22,22 @@ if 'versionCode = 245' not in g or 'versionName = "1.10.199"' not in g:
 policy.parent.mkdir(parents=True, exist_ok=True)
 policy.write_text("""package com.aetherai.app.data
 
-/** Classifies whether the provider delivered a terminal response event for this attempt. */
+/** Provider-health outcome for an observed provider stream. */
 enum class ProviderExecutionOutcome { COMPLETED, INCOMPLETE }
 
+data class ProviderExecutionHealthEvent(
+    val providerId: String,
+    val outcome: ProviderExecutionOutcome
+)
+
 object ProviderExecutionOutcomePolicy {
-    fun classify(lastEventIsDone: Boolean): ProviderExecutionOutcome =
-        if (lastEventIsDone) ProviderExecutionOutcome.COMPLETED else ProviderExecutionOutcome.INCOMPLETE
+    /** Unknown provider attribution must not be charged to the user-selected/default provider. */
+    fun classify(providerId: String, lastEventIsDone: Boolean): ProviderExecutionHealthEvent? {
+        val observedProvider = providerId.trim()
+        if (observedProvider.isBlank()) return null
+        val outcome = if (lastEventIsDone) ProviderExecutionOutcome.COMPLETED else ProviderExecutionOutcome.INCOMPLETE
+        return ProviderExecutionHealthEvent(observedProvider, outcome)
+    }
 }
 """)
 
@@ -35,15 +45,27 @@ test.parent.mkdir(parents=True, exist_ok=True)
 test.write_text("""package com.aetherai.app.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ProviderExecutionOutcomePolicyTest {
     @Test fun terminalProviderEventCountsAsCompleted() {
-        assertEquals(ProviderExecutionOutcome.COMPLETED, ProviderExecutionOutcomePolicy.classify(true))
+        assertEquals(
+            ProviderExecutionHealthEvent("openrouter", ProviderExecutionOutcome.COMPLETED),
+            ProviderExecutionOutcomePolicy.classify("openrouter", true)
+        )
     }
 
-    @Test fun partialStreamWithoutTerminalEventCountsAsIncomplete() {
-        assertEquals(ProviderExecutionOutcome.INCOMPLETE, ProviderExecutionOutcomePolicy.classify(false))
+    @Test fun partialStreamWithKnownProviderCountsAsIncomplete() {
+        assertEquals(
+            ProviderExecutionHealthEvent("openrouter", ProviderExecutionOutcome.INCOMPLETE),
+            ProviderExecutionOutcomePolicy.classify("openrouter", false)
+        )
+    }
+
+    @Test fun unknownProviderAttributionDoesNotChangeHealthCounters() {
+        assertNull(ProviderExecutionOutcomePolicy.classify("", false))
+        assertNull(ProviderExecutionOutcomePolicy.classify("   ", true))
     }
 }
 """)
@@ -52,14 +74,17 @@ s = main.read_text()
 old = """                providerLiveLatencyMs[lastAnsweredProviderId] = elapsedMs
                 providerLiveSuccesses[lastAnsweredProviderId] = (providerLiveSuccesses[lastAnsweredProviderId] ?: 0) + 1
                 pausedThoughtDraft = null"""
-new = """                providerLiveLatencyMs[lastAnsweredProviderId] = elapsedMs
-                when (com.aetherai.app.data.ProviderExecutionOutcomePolicy.classify(loopResult.lastEvent?.isDone == true)) {
-                    com.aetherai.app.data.ProviderExecutionOutcome.COMPLETED ->
-                        providerLiveSuccesses[lastAnsweredProviderId] = (providerLiveSuccesses[lastAnsweredProviderId] ?: 0) + 1
-                    com.aetherai.app.data.ProviderExecutionOutcome.INCOMPLETE ->
-                        if (lastAnsweredProviderId.isNotBlank()) {
-                            providerLiveErrors[lastAnsweredProviderId] = (providerLiveErrors[lastAnsweredProviderId] ?: 0) + 1
-                        }
+new = """                com.aetherai.app.data.ProviderExecutionOutcomePolicy.classify(
+                    loopResult.lastProviderId,
+                    loopResult.lastEvent?.isDone == true
+                )?.let { outcome ->
+                    providerLiveLatencyMs[outcome.providerId] = elapsedMs
+                    when (outcome.outcome) {
+                        com.aetherai.app.data.ProviderExecutionOutcome.COMPLETED ->
+                            providerLiveSuccesses[outcome.providerId] = (providerLiveSuccesses[outcome.providerId] ?: 0) + 1
+                        com.aetherai.app.data.ProviderExecutionOutcome.INCOMPLETE ->
+                            providerLiveErrors[outcome.providerId] = (providerLiveErrors[outcome.providerId] ?: 0) + 1
+                    }
                 }
                 pausedThoughtDraft = null"""
 if old in s:
@@ -71,4 +96,4 @@ main.write_text(s)
 g = g.replace("versionCode = 245", "versionCode = 250", 1)
 g = g.replace('versionName = "1.10.199"', 'versionName = "1.10.204"', 1)
 gradle.write_text(g)
-print("Build250 provider health telemetry now requires a terminal response event; version 1.10.204 / 250.")
+print("Build250 provider health counters now require observed provider attribution and a terminal event; version 1.10.204 / 250.")
