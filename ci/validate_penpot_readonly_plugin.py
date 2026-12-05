@@ -21,7 +21,7 @@ build_script = (root / "ci" / "build_penpot_readonly_plugin.py").read_text()
 permissions = set(manifest.get("permissions", []))
 allowed = {"user:read", "content:read", "library:read"}
 checks = {
-    "manifest declares file scope": manifest.get("scope") == "file",
+    "manifest declares workspace scope": manifest.get("scope") == "workspace",
     "manifest grants only read permissions": permissions == allowed,
     "manifest has no global or management permissions": not any(
         value in permissions for value in (
