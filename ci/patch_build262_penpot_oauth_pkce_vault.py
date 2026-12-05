@@ -190,9 +190,12 @@ ui = """                    oauthStatusBanner?.let { status ->
                         Text(status, color = Cyan, fontSize = 11.sp)
                     }
                     val penpotStore = remember { PenpotOAuthEncryptedStore(context) }
+                    val canAccessPenpot = ownerDataGate.canAccessOwnerData()
                     Text(
-                        if (penpotStore.hasStoredToken()) "Penpot account authorization: saved securely" else "Penpot account authorization: not connected",
-                        color = if (penpotStore.hasStoredToken()) Cyan else Muted,
+                        if (!canAccessPenpot) "Unlock owner mode to manage Penpot authorization."
+                        else if (penpotStore.hasStoredToken()) "Penpot account authorization: saved securely"
+                        else "Penpot account authorization: not connected",
+                        color = if (canAccessPenpot && penpotStore.hasStoredToken()) Cyan else Muted,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -221,12 +224,12 @@ ui = """                    oauthStatusBanner?.let { status ->
                                 }
                             }
                         },
-                        enabled = ownerDataGate.canAccessOwnerData(),
+                        enabled = canAccessPenpot,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (penpotStore.hasStoredToken()) "Reconnect Penpot" else "Connect Penpot (OAuth)", color = Cyan, fontSize = 11.sp)
+                        Text(if (canAccessPenpot && penpotStore.hasStoredToken()) "Reconnect Penpot" else "Connect Penpot (OAuth)", color = Cyan, fontSize = 11.sp)
                     }
-                    if (penpotStore.hasStoredToken()) {
+                    if (canAccessPenpot && penpotStore.hasStoredToken()) {
                         OutlinedButton(
                             onClick = {
                                 penpotStore.clearToken()
