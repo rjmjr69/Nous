@@ -21,7 +21,7 @@ if 'versionCode = 257' not in g or 'versionName = "1.10.211"' not in g:
     raise SystemExit("Build258 requires Build257 baseline (1.10.211 / 257).")
 
 source = repo / "ci/overlays/build258/McpOAuthSecurity.kt"
-test = repo / "overlays/build258/McpOAuthSecurityTest.kt"
+test = repo / "ci/overlays/build258/McpOAuthSecurityTest.kt"
 if not source.is_file() or not test.is_file():
     raise SystemExit("Build258 reviewed overlay files missing.")
 shutil.copyfile(source, main / "McpOAuthSecurity.kt")
