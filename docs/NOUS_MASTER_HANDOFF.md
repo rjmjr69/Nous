@@ -15,7 +15,7 @@
 - Build266 target: 1.10.220 / versionCode 266. Adds secret-safe Penpot failure classification for plugin/server protocol mismatch, editor/plugin API mismatch, no ready tab, browser suspension, origin rejection, handshake timeout, session replacement and authentication failure. Known failed sessions are marked non-active; unrelated sessions remain selected. Coroutine cancellation is preserved.
 - Research update: Penpot issue #13458 describes a misleading connected indicator while the backend has no ready plugin tab. Root causes include cached plugin/server version skew, WebSocket origin rejection, initialization timeout, replaced connections and a possible old token issuer mismatch (not confirmed). Do not assume OAuth success means a design tab is ready.
 - Separate branch `feature/penpot-readonly-plugin` has a successful pinned-upstream plugin build/test workflow; manifest is workspace-scoped and requests only `user:read`, `content:read`, and `library:read`. Live WSS, Penpot permission enforcement and read acceptance remain untested.
-- Owner action still required: enable GitHub Pages for the repository with Settings → Pages → Build and deployment → Source: GitHub Actions. Do not send MCP keys in chat.
+- No Pages setup is required for the current path: Build267 pins the standalone bridge manifest and assets directly to the public raw GitHub commit, then checks CORS. Do not send MCP keys in chat.
 - Build266 CI is not yet verified. Do not claim APK or test success until workflow completion and artifact inspection.
 - Full research/recovery matrix: `docs/NOUS_BUILD266_PENPOT_CONNECTION_HEALTH_2026-12-05.md`.
 
