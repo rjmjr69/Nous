@@ -217,3 +217,14 @@ The current repository default branch is still a Build178 ZIP baseline. The acti
 - GitHub artifacts: 30-day ordinary staging; 90-day staging for milestone builds. Dropbox is the durable archive.
 - Before rotation, inventory exact paths/hashes and never delete x01 anchors or designated useful fallbacks.
 - Full policy: `docs/NOUS_BUILD_ARCHIVE_RETENTION.md`.
+
+
+## OpenSSF Scorecard — Build254 CI-only workstream (2026-12-04)
+
+A new isolated branch, feature/build254-openssf-scorecard, adds .github/workflows/scorecard.yml using the official OSSF Scorecard GitHub Action. The action is free for public repositories. It measures repository/supply-chain controls that complement CodeQL and Android Lint: pinned dependencies, dangerous workflows, token permissions, dependency-update automation, branch protection, security policy and other Scorecard checks.
+
+The workflow has no PR trigger because upstream describes PR triggers as experimental and several checks are default-branch-only. It runs on default-branch pushes, weekly schedule and branch-protection changes. Workflow-level permissions are empty; only the single job receives contents: read, security-events: write and id-token: write. No PAT, app secret, paid API or runtime dependency is introduced.
+
+Version note: v2.6.0 was not adopted because the upstream issue tracker reported a GHCR image-manifest 404. The branch pins the v2.5.0 action source by full SHA and records the remaining internal versioned-image-tag limitation. See docs/NOUS_RESEARCH_REPORT_BUILD254_OPENSSF_SCORECARD_2026-12-04.md.
+
+**Status:** feature branch only. No score or findings are claimed until the owner approves integration and the default-branch workflow completes. Scorecard is diagnostic; findings require risk-based triage, not automatic mass changes.
