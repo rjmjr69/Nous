@@ -121,8 +121,8 @@ elif "PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)" no
     raise SystemExit("Build266 could not find typed Penpot design-read call.")
 
 # Interpret MCP CallToolResult.isError before trying to parse the returned text as JSON.
-old = '            val text = PenpotReadOnlyInspectionPolicy.parseResponse(extractText(response), operation)'
-new = '            val text = PenpotReadOnlyInspectionPolicy.parseResponse(extractPenpotToolText(response, selectedSessionId), operation)'
+old = '        return PenpotReadOnlyInspectionPolicy.parseResponse(extractText(response), operation)'
+new = '        return PenpotReadOnlyInspectionPolicy.parseResponse(extractPenpotToolText(response, selectedSessionId), operation)'
 if old in s:
     s = s.replace(old, new, 1)
 elif "parseResponse(extractPenpotToolText(response, selectedSessionId), operation)" not in s:
