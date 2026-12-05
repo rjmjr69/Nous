@@ -2,7 +2,7 @@
 
 - **Build255:** separate Android security workstream for persistent-memory and conversation encryption, verified migration, owner/guest access gating, corruption preservation and passphrase-protected portable backup. Await CI and device acceptance.
 - **Residual privacy work:** credential/provider account hydration still needs review before owner unlock; legacy chat_history is migrated on first unlock. Do not claim full pre-auth data isolation yet.
-- **Penpot:** NOUS already has a limited generic MCP connector and approval queue; do not create a second connector or Penpot-only transport. Upgrade the existing client for Streamable HTTP, initialization/session handling, schema-driven tool arguments and OAuth/PKCE, then add Penpot as a connector profile/skill pack. Keep `execute_code` high-risk and owner-approved. Reuse Penpot native tokens/components and existing tldraw/MagicPath concepts.
+- **Penpot:** NOUS already has a limited generic MCP connector and approval queue; do not create a second connector or Penpot-only transport. Upgrade the existing client by evaluating the official Kotlin MCP SDK 0.16.0 (supports 2026-07-28 stateless discovery plus legacy handshake and Streamable HTTP); do not hand-roll transport. First prove Ktor/Android compatibility, then add OAuth/PKCE and a Penpot connector profile/skill pack. Keep `execute_code` high-risk and owner-approved. Reuse Penpot native tokens/components and existing tldraw/MagicPath concepts.
 - **Free-first:** reuse Android Keystore/Tink, open-source Penpot and existing design integrations. No paid provider, subscription or billable inference is approved.
 
 ---
