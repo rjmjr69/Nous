@@ -17,11 +17,11 @@ object PenpotMcpClipboard {
     const val CLIP_LABEL = "Penpot MCP key"
     const val CLEAR_AFTER_MILLIS = 60_000L
 
-    fun copy(context: Context, token: String): Boolean {
-        if (token.isBlank() || token.length > 4096) return false
+    fun copy(context: Context, token: String): Boolean = runCatching {
+        if (token.isBlank() || token.length > 4096) return@runCatching false
         val appContext = context.applicationContext
         val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            ?: return false
+            ?: return@runCatching false
         val clip = ClipData.newPlainText(CLIP_LABEL, token)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             clip.description.extras = PersistableBundle().apply {
@@ -33,8 +33,8 @@ object PenpotMcpClipboard {
             { clearIfOwned(appContext, token) },
             CLEAR_AFTER_MILLIS
         )
-        return true
-    }
+        true
+    }.getOrDefault(false)
 
     /** Clear only our labeled key clip, and when supplied, only if the exact key still matches. */
     fun clearIfOwned(context: Context, expectedToken: String? = null) {
