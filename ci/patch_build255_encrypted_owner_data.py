@@ -101,6 +101,7 @@ s = p.read_text()
 s = s.replace("        ownerDataGate.enforcementEnabled = true\n        setContent {", "        setContent {", 1)
 s = s.replace("initialMessages = store.load(startId),", "initialMessages = if (ownerDataGate.canAccessOwnerData()) store.load(startId) else emptyList(),", 1)
 p.write_text(s)
+replace_once(p, '        if (savedKeys.isEmpty() || isFreshInstall) {', '        if (ownerDataGate.canAccessOwnerData() && (savedKeys.isEmpty() || isFreshInstall)) {', "defer auto-restore until owner unlock")
 
 # Memory state is not read until the owner is unlocked; guest/locked states clear the in-memory copy.
 replace_once(p,
