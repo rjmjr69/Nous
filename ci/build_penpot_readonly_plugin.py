@@ -46,7 +46,7 @@ def main():
         manifest = json.loads(manifest_path.read_text())
         manifest["name"] = "NOUS Penpot Read-Only Bridge"
         manifest["description"] = "Read-only Penpot bridge for NOUS. Uses a user-supplied MCP key held in memory only."
-        manifest["scope"] = "file"
+        manifest["scope"] = "workspace"
         manifest["permissions"] = ["user:read", "content:read", "library:read"]
         manifest["icon"] = "icon.svg"
         icon_path = plugin / "public" / "icon.svg"
