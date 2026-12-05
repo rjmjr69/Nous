@@ -153,8 +153,10 @@ class PenpotOAuthEncryptedStore(
         }
         val readBack = preferences.getString(PENDING_KEY, null)
             ?: error("Encrypted Penpot authorization state was not persisted.")
-        val verified = SecureKeyVault.decryptLocalData(appContext, PENDING_PURPOSE, readBack)
-        check(verified == pendingToJson(pending).toString()) {
+        val verified = pendingFromJson(
+            JSONObject(SecureKeyVault.decryptLocalData(appContext, PENDING_PURPOSE, readBack))
+        )
+        check(verified == pending) {
             "Encrypted Penpot authorization state failed read-back verification."
         }
     }
@@ -207,6 +209,8 @@ class PenpotOAuthEncryptedStore(
             SecureKeyVault.decryptLocalData(appContext, TOKEN_PURPOSE, readBack)
         )
         check(verified.optString("accessToken") == token.accessToken &&
+            verified.optString("tokenType") == "Bearer" &&
+            verified.optString("scope") == token.scope &&
             verified.optString("issuer") == issuer &&
             verified.optString("resource") == resource) {
             "Encrypted Penpot token failed read-back verification."
@@ -229,6 +233,7 @@ class PenpotOAuthEncryptedStore(
                 expiresAtMillis = if (json.isNull("expiresAtMillis")) null else json.optLong("expiresAtMillis")
             )
             require(token.tokenType.equals("Bearer", true))
+            require(token.savedAtMillis > 0)
             require(token.issuer == expectedIssuer && token.resource == expectedResource)
             require(token.scope.split(Regex("\\s+")).contains("mcp"))
             require(isValidAccessToken(token.accessToken))
@@ -257,6 +262,7 @@ class PenpotOAuthEncryptedStore(
         require(value.codeVerifier.matches(Regex("[A-Za-z0-9_-]{43,128}")))
         require(value.state.matches(Regex("[A-Za-z0-9_-]{32,128}")))
         require(value.createdAtMillis > 0 && value.expiresAtMillis > value.createdAtMillis)
+        require(clock() >= value.createdAtMillis && clock() < value.expiresAtMillis)
         require(value.expiresAtMillis - value.createdAtMillis <= MAX_PENDING_AGE_MILLIS)
         require(value.requireIssuerParameter)
     }
