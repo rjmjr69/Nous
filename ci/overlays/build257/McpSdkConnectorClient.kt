@@ -113,11 +113,14 @@ class McpSdkConnectorClient {
                     buildString {
                         appendLine(penpotOverview)
                         appendLine()
-                        appendLine("NOUS read-only Penpot tools:")
+                        appendLine("Candidate read-only Penpot tools (typed arguments still required for API info/export):")
                         safeTools.forEach { appendLine("- ${it.name}: ${it.description.orEmpty().take(300)}") }
                         appendLine("Penpot write execution is not enabled. Raw execute_code is blocked.")
                     }.trim()
                 } else {
+                    require(!McpSdkConnectorPolicy.isAlwaysBlockedTool(toolName)) {
+                        "Raw Penpot code execution is permanently blocked by NOUS."
+                    }
                     require(McpSdkConnectorPolicy.isPenpotReadOnlyTool(toolName)) {
                         "Penpot tool '$toolName' is not on the NOUS read-only allowlist."
                     }
