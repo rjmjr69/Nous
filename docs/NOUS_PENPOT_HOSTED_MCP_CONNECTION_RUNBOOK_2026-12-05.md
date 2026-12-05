@@ -226,3 +226,8 @@ Do not repeatedly regenerate the key or reload the editor as a generic fix. NOUS
 
 Build265 Android CI is verified: workflow #989, https://github.com/rjmjr69/Nous/actions/runs/47545974702. Build266 health diagnostics are under development on `feature/build266-penpot-connection-health`.
 
+
+
+## December 5, 2026 — direct raw GitHub hosting
+
+The standalone bridge no longer depends on GitHub Pages. Penpot's current plugin runtime fetches the manifest and code through browser `fetch()`, parses the manifest as JSON and loads the plugin code as text; relative `plugin.js` and `icon.svg` paths resolve from the manifest base. The pinned raw GitHub URL is `https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json`. Build267 updates the app's copied URL to this immutable commit and checks that manifest and both assets return `Access-Control-Allow-Origin: *` or the exact Penpot origin. If that check fails, the supported fallback is a static host with explicit CORS headers (Cloudflare Pages or Netlify), not another OAuth key rotation.
