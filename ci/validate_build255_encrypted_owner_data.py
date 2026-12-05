@@ -32,6 +32,8 @@ require("lastReadError" in conv and "ConversationStoreReadException" in conv, "c
 require("facts_encrypted_v1" in mem and "SecureKeyVault.encryptLocalData" in mem, "persistent memory is encrypted with existing Keystore/Tink")
 require("KEY_LEGACY" in mem and "remove(KEY_LEGACY)" in mem, "legacy memory is removed only after verified encrypted migration")
 require("NousMemoryStoreReadException" in mem and "read(context, cipher)" in mem, "corrupt encrypted memory cannot be silently overwritten")
+require("persistentMemoryJson" in vault and "NousMemoryStore.exportFactsJson(context)" in vault, "portable backup exports decrypted memory only inside the outer passphrase envelope")
+require("NousMemoryStore.restoreFactsJson(context, memoryJson)" in vault and "legacyFacts" in vault, "portable and legacy backup memory restores re-encrypt on the destination device")
 require("localDataPlaintextLimit" in vault and "conversation_file_" in vault, "AEAD bounds are expanded only for conversation purposes")
 require("ownerLockEnabledAtStartup" in activity and "enforcementEnabled = true" in activity, "owner-data gate is active before startup conversation reads")
 require("SecureConversationCipher(this)" in activity, "production ConversationStore uses the secure cipher")
