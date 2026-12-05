@@ -1,3 +1,42 @@
+# December 5, 2026 — Current parallel branch audit correction
+
+**Repository:** `rjmjr69/Nous`  
+**Branch count:** approximately 60 named branches returned by the current GitHub inventory; many are historical or experimental branches, not active release candidates.
+
+## Current verified matrix
+
+| Workstream | Branch/build | Current evidence | Disposition |
+|---|---|---|---|
+| Provider diagnostics | Build251 | Run #863 passed | Preserve |
+| OpenRouter error-body parsing | Build252 | Run #864 passed | Preserve |
+| Agent-job corruption guard | Build253 | Run #865 passed | Preserve |
+| Supply-chain posture | Build254 | OpenSSF Scorecard CI-only proposal; no default-branch score | Keep isolated pending owner-approved integration |
+| Owner memory/conversations | Build255 | Run #878 is the pending verification gate in the current handoff | Do not claim APK success yet |
+| Penpot-specific MCP spike | Build256 | Run #882 failed on extra Ktor SSE artifact; corrected #884 passed build/tests and CodeQL, lint/final steps pending | Compatibility experiment only |
+| Generic MCP client | Build257 | Branch and patcher/validator staged; CI not dispatched | Preferred integration architecture |
+
+## Parallel workstream grouping
+
+- **Provider/Free Only reliability:** Builds209, 214–219, 237, 239, 244–245 and Builds251–253. Reuse the existing router, quota classification, diagnostics and error-redaction work; do not create another routing stack.
+- **Backup, restore and privacy:** Builds210–212, 228, 230–233, 236 and Build255. Reuse existing encrypted workspace/backup/key primitives; Build255's persistent memory/conversation work remains separately gated.
+- **Agent runtime and task recovery:** Builds213, 221–227, 231, 234–235. Reuse the durable job store, checkpoints, provenance and bounded tool runtime.
+- **Packaging:** Build238 Full/Lite. Keep packaging separate from feature work.
+- **Quality/security:** Build254 and `feature/quality-engineering-roadmap`. Scorecard is not an app feature and has no verified score until default-branch execution.
+- **GUI/design research:** Build230 adaptive GUI and Penpot/AI Kit research. No production GUI changes were made by Builds256/257.
+
+## Branch safety
+
+- Build256 compares as heavily diverged from `main` (996 commits ahead / 76 behind at the last comparison). Do not merge or rebase it automatically.
+- Build257 is based on Build255, not Build256, to avoid carrying a duplicate Penpot-specific client.
+- Build257's branch workflow has a branch filter entry, but the default branch's workflow filter does not yet include Build257. Manual workflow dispatch is required.
+- Preserve each branch's history. Do not force-push, merge to `main`, release-sign or claim device acceptance without the relevant approval/evidence.
+
+## Detailed MCP research
+
+See `NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md`. It records the existing connector audit, official SDK protocol-version limitation, Penpot legacy compatibility path, read-only policy and Build257 test gates.
+
+---
+
 # Current Development Status — December 5, 2026
 
 **Repository:** https://github.com/rjmjr69/Nous  
