@@ -53,6 +53,17 @@ C. Add tests for each schema, cap, malformed response, missing permission/sessio
 D. Add CI patch/validator steps after Build263; run Full/Lite assembly and unit tests, CodeQL, Android Lint, APK metadata and artifact uploads.  
 E. Keep live Penpot OAuth/tab connection and physical-device acceptance as a separate owner-assisted gate.
 
+## Implementation committed — December 5, 2026
+
+- Added `PenpotReadOnlyInspectionPolicy` as a closed enum of four NOUS operations: file overview, layer inventory, token inventory and library inventory. The model cannot pass arbitrary code or raw Penpot arguments.
+- Added fixed JavaScript templates using documented `penpot.currentFile`, `penpot.currentPage.findShapes()`, `penpot.library.local/connected`, token catalog `sets/themes`, and library colors/typographies/components.
+- Added a strict response parser for the MCP `result` envelope, operation kind, string lengths, finite geometry, array sizes and response size.
+- Added owner-gate and selected-session checks before and after `execute_code`; if access closes or the selection changes while the call runs, the result is discarded.
+- Added five JVM tests covering fixed-operation allowlisting, file/page parsing, layer parsing, malformed/oversized output, invalid geometry and oversized token values.
+- Added idempotent patcher and source validator, plus Build264 steps in Android CI. The workflow also includes the new isolated branch in its push trigger.
+- **Mobile-oriented caps:** 64 KiB response; 100 pages; 50 shapes; 50 tokens; 50 colors, 50 typography entries and 50 components across up to 8 libraries; 8 applied-token names per shape. Long names, descriptions and values are truncated in the fixed templates and validated again on-device.
+- **Latest CI:** workflow #974, commit `50295618cb82cc02d31af43261e1e1903acd2199`, is in progress. Build264 patcher/validator passed in the initial run #971 before later payload-cap refinements; #971 was superseded/cancelled before Gradle build. Wait for #974 to verify the final source. No Build264 APK is claimed yet.
+
 ## Explicitly deferred
 
 - Any Penpot design write or batch mutation.
