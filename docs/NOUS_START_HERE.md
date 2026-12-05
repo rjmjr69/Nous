@@ -10,7 +10,7 @@ Development has restarted on the isolated branch `feature/build266-penpot-connec
 
 Penpot connection failures now have a documented recovery matrix. OAuth success and a successful MCP transport do not prove that the browser plugin tab is ready. Build266 adds safe diagnoses for known version mismatch, tab readiness, browser suspension, origin, timeout, session replacement and authentication failures.
 
-**Owner setup still needed before live plugin testing:** enable repository GitHub Pages using Settings → Pages → Build and deployment → Source: GitHub Actions. Do not paste the Penpot MCP key into ChatGPT, issues or screenshots.
+**No GitHub Pages setup is needed.** Build267 copies a manifest URL pinned to an immutable raw GitHub commit and checks CORS for the manifest and both assets. Do not paste the Penpot MCP key into ChatGPT, issues or screenshots.
 
 Start with `docs/NOUS_MASTER_HANDOFF.md`, then the Build266 research report.
 
@@ -23,7 +23,7 @@ Start with `docs/NOUS_MASTER_HANDOFF.md`, then the Build266 research report.
 - Clipboard item is labeled, marked sensitive on Android 13+, and best-effort cleared after 60 seconds only if the same key is still present. Owner lock/guest mode clears the labeled item immediately.
 - Adds a copy-manifest-URL action and explains the standalone plugin flow. The UI explicitly warns against Penpot's official integrated global plugin because its permission set includes write and project/team management/delete access.
 - Token is never displayed, logged, or persisted by the clipboard helper. The helper reuses the existing encrypted token store.
-- Target version 1.10.219 / versionCode 265. Current CI: [workflow #987](https://github.com/rjmjr69/Nous/actions/runs/47545361770), queued. No Build265 APK is claimed yet.
+- Verified version 1.10.219 / versionCode 265. [Workflow #989](https://github.com/rjmjr69/Nous/actions/runs/47545974702) succeeded and uploaded Full/Lite APK, source and diagnostics artifacts.
 - Live Penpot install, WSS, session selection, read-only permission and lock/clipboard acceptance remain owner-assisted gates.
 
 ---
@@ -496,7 +496,7 @@ See `docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md` for exact bran
 ## Latest CI update — December 4, 2026
 
 Build238 run #816 passed: Full and Lite each 64 suites / 307 tests, CodeQL and advisory lint passed, and both APK artifacts were published. Lite is 24,076,432 bytes smaller (52.2%) and excludes `liblitertlm_jni.so`. Build239's latest run #827 has passed patcher/validator steps and is in Android build/test. See per-build status reports and the active handoff for artifact IDs and hashes.
-The standalone bridge now has its own versioned safe-diagnostics build on `feature/penpot-bridge-diagnostics`. CI plugin workflow #19 passed and uploaded artifact 15955430541. GitHub Pages is not enabled yet, so this is not a live install URL.
+The standalone bridge now has its own versioned safe-diagnostics build on `feature/penpot-bridge-diagnostics`. CI plugin workflow #19 passed and uploaded artifact 15955430541. GitHub Pages deployment was skipped, but Build267 now uses a pinned raw GitHub URL; Pages is optional.
 
 Build266 workflow #1002 has passed its patchers/validators and Full/Lite APK build/unit-test step. CodeQL is running; Lint and APK uploads are still pending.
 
