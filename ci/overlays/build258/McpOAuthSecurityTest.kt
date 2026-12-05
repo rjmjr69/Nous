@@ -89,6 +89,27 @@ class McpOAuthSecurityTest {
         ) is McpOAuthSecurity.CallbackResult.Failure)
     }
 
+    @Test fun pkceRejectsUnsafeRedirectAndAuthorizationEndpointQuery() {
+        assertTrue(runCatching {
+            McpOAuthSecurity.createPkceRequest(
+                "https://auth.example/authorize?redirect=https://attacker.example",
+                "nous-client",
+                "http://attacker.example/callback",
+                "https://design.penpot.app/mcp/stream",
+                "https://auth.example"
+            )
+        }.isFailure)
+        assertTrue(runCatching {
+            McpOAuthSecurity.createPkceRequest(
+                "https://auth.example/authorize",
+                "nous-client",
+                "javascript:alert(1)",
+                "https://design.penpot.app/mcp/stream",
+                "https://auth.example"
+            )
+        }.isFailure)
+    }
+
     @Test fun callbackReportsAuthorizationDenialWithoutTreatingItAsSuccess() {
         assertEquals(
             McpOAuthSecurity.CallbackResult.Failure("access_denied"),
