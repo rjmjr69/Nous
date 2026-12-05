@@ -4,7 +4,7 @@
 
 ## December 5, 2026 — Build256 compatibility experiment
 
-Build256 target 1.10.210 / code 256 on `feature/build256-penpot-mcp-client-foundation`. Run #882 failed at Gradle dependency resolution because of a nonexistent separate Ktor SSE artifact. The dependency was removed from the patcher/validator. Corrected run #884 passed Android build/unit tests and CodeQL; Android Lint and final artifact steps are still pending. Treat Build256 as a compatibility experiment, not the permanent connector architecture.
+Build256 target 1.10.210 / code 256 on `feature/build256-penpot-mcp-client-foundation`. Run #882 failed at Gradle dependency resolution because of a nonexistent separate Ktor SSE artifact. The dependency was removed from the patcher/validator. Corrected run #884 passed Android build/unit tests and CodeQL; Android Lint and artifact uploads passed; Full debug APK 46.50 MiB and Lite debug APK 24.74 MiB. Debug artifacts only. Treat Build256 as a compatibility experiment, not the permanent connector architecture.
 
 ---
 
