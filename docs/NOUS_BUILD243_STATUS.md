@@ -33,3 +33,11 @@
 - Build243 patch idempotency and new unit tests must pass before CI acceptance.
 - CI success is not physical-device acceptance.
 - No merge, release signing, publishing or GUI source changes are authorized.
+
+
+## Verification update — December 5, 2026
+
+- Run #843: Build243 patch and validator passed; APK assembly completed, but the test suite failed during Robolectric SDK initialization (345 tests completed, one test-class initialization failure). No APKs were published.
+- Run #845: validator assertion placement caused a Python syntax error; corrected in the current branch.
+- Run #846: verifies the corrected validator and API-35 Robolectric pin. Pending at time of this status update.
+- Do not treat Build243 as a successful build until all tests pass and both APK artifacts are available. Device acceptance remains pending.
