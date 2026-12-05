@@ -9,6 +9,7 @@ main = root / "app/src/main/java/com/aetherai/app"
 data = main / "data"
 tests = root / "app/src/test/java/com/aetherai/app/data"
 activity = main / "MainActivity.kt"
+engine = data / "NousSkillPackEngine.kt"
 files = [
     data / "PenpotSessionRegistry.kt",
     data / "PenpotWorkspaceMetadataParser.kt",
@@ -17,11 +18,11 @@ files = [
     tests / "PenpotWorkspaceMetadataParserTest.kt",
     tests / "McpSdkConnectorPolicySessionTest.kt",
 ]
-for path in [gradle, activity, *files]:
+for path in [gradle, activity, engine, *files]:
     if not path.is_file():
         raise SystemExit("Build263 required file missing: " + str(path))
 
-g, a = gradle.read_text(), activity.read_text()
+g, a, engine_text = gradle.read_text(), activity.read_text(), engine.read_text()
 registry, parser, client = files[0].read_text(), files[1].read_text(), files[2].read_text()
 checks = {
     "versionCode 263": "versionCode = 263" in g,
@@ -36,6 +37,9 @@ checks = {
     "explicit sessionId sent to routed tool": '"sessionId" to sessionId' in client,
     "raw execute_code remains blocked from model": 'isAlwaysBlockedTool(name: String): Boolean = name.equals("execute_code"' in client,
     "export_shape requires explicit selected session": "requiresExplicitSessionSelection(toolName)" in client and "selectedSessionId == selected" in client,
+    "Penpot always uses encrypted OAuth token": "McpSdkConnectorPolicy.isPenpotHost(connector.endpointUrl)" in engine and "PenpotOAuthEncryptedStore(context)" in engine,
+    "Penpot generic GET path is bypassed": "The hosted Penpot connector is pinned to its official MCP endpoint." in engine,
+    "owner-selected session ID passed to MCP client": "selectedSessionId = selectedSessionId" in engine,
     "owner-pasted session ID UI": "copy the session ID" in a and "Penpot MCP session ID" in a,
     "owner must tap Select": "NOUS has not selected it automatically" in a and 'else "Select"' in a,
     "session controls owner-gated": "enabled = canAccessPenpot" in a and "Unlock owner mode to view or manage verified Penpot tabs." in a,
