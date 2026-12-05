@@ -1,6 +1,6 @@
 # December 5, 2026 — Build255 encrypted owner-data workstream
 
-**Target:** NOUS 1.10.209 / versionCode 255. Branch feature/build255-encrypted-owner-memory-conversations. Patch and validator passed on CI run #873; Gradle tests, CodeQL, lint and APK artifact stages are pending. No APK success is claimed yet. Build255 is separate from Build254 Scorecard CI-only work and adds no GUI redesign or paid runtime dependency.
+**Target:** NOUS 1.10.209 / versionCode 255. Branch feature/build255-encrypted-owner-memory-conversations. Patch application passed on run #873, but the source validator failed on portable-memory backup patch persistence. The stale write was corrected; run #878 is pending. Gradle tests, CodeQL, lint and APK artifact stages have not yet been verified. No APK success is claimed yet. Build255 is separate from Build254 Scorecard CI-only work and adds no GUI redesign or paid runtime dependency.
 
 ---
 
