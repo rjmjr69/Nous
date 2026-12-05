@@ -37,6 +37,8 @@ checks = {
     "owner gate protects Penpot callback": "isPenpotCallback && !ownerDataGate.canAccessOwnerData()" in a,
     "owner-triggered Penpot authorization UI": "Connect Penpot (OAuth)" in a,
     "CIMD and PKCE builder": "clientIdMetadataDocumentSupported" in builder and "createPkceRequest" in builder,
+    "authorization and token endpoints issuer-bound": "isSameOrigin(server.authorizationEndpoint, server.issuer)" in builder,
+    "fixed Penpot issuer bound": "PenpotOAuthClientMetadata.ISSUER" in vault,
     "pending state encrypted with distinct purpose": '"mcp_oauth_pending_v1"' in vault,
     "token encrypted with separate purpose": '"mcp_oauth_tokens_v1"' in vault,
     "pending callback consumed before validation": "remove(PENDING_KEY).commit()" in vault,
