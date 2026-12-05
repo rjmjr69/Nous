@@ -157,3 +157,14 @@ Primary-source findings:
 
 **Implementation intentionally deferred:** current Build223/224 artifacts are debug/test builds. Do not add attestations to every CI run. Implement the narrow release-only job after release signing is configured and a release candidate exists. No paid service or signing secret is required for the research/design phase.
 
+### Build259 detailed diagnostics (artifact inspection)
+
+The Build259 diagnostics artifact from run #920 was downloaded and inspected independently:
+- Full-variant Gradle test report: **393 tests, 0 failures, 0 skipped**.
+- Android Lint XML: **176 warnings, 0 errors** for Full Debug. The same report was emitted for Lite Debug. The most frequent warning source is existing `MainActivity.kt` (53 findings); the new Build259 MCP OAuth coordinator files produced no Lint findings in the inspected report.
+- Full APK SHA-256: `906cfb6a9c3bc273a1a4635205ea3bbd38c78aa1ae8eecdcb22405bcdf8fafe5`; size 48,790,653 bytes (46.53 MiB).
+- Lite APK SHA-256: `5411bc8acb90ccad70186f6f2730a218f892db1758eea79a6822e3198738e054`; size 25,976,755 bytes (24.77 MiB).
+- Lite is 22,813,898 bytes smaller than Full (native LiteRT library is omitted/reduced in Lite).
+- Lint warnings remain advisory; no warning suppression or blanket baseline acceptance is implied. Review warning categories and prioritize correctness/security-relevant items rather than mechanically fixing all style/performance notices.
+- Diagnostics artifact: `NOUS-v1.10.213-Build259-source-run-920` and `nous-diagnostics-run-920`, available until 2027-01-04.
+
