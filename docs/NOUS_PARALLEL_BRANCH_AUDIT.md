@@ -244,3 +244,5 @@ No branches are merged. GUI remains documentation-only; see `docs/NOUS_GUI_CONCE
 | Build255 | `feature/build255-encrypted-owner-memory-conversations` | Run #873 validator failed due patcher stale-write bug; corrected patcher pending run #878 | Gradle/tests, CodeQL, lint and APK artifact pending |
 
 Branches remain independent. No merge to main, production GUI changes or release signing performed.
+- `feature/build266-penpot-connection-health`: active Android branch based on Build265. Workflow #1001 validator caught missing `isError` handling in explicit session verification; fix committed as `24d4f01a10896cc5d268f6edfa080d6d5f2b7f75`; workflow #1002 rerun pending.
+- `feature/penpot-bridge-diagnostics`: independent standalone plugin diagnostics branch. Workflow #1004 success; artifact 15955430541. GitHub Pages deploy skipped because the repository Pages site is not enabled/configured. Do not overwrite or merge into other workstreams.
