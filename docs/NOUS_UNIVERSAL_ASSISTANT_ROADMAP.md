@@ -1,3 +1,12 @@
+## December 4, 2026 — Security and toolchain update
+
+- **Build254:** isolated OpenSSF Scorecard CI workstream on feature/build254-openssf-scorecard. It adds supply-chain posture measurement, not runtime app features. Await owner-approved default-branch integration before interpreting a score.
+- **AI-control priority:** continue enforcing the existing add-on security model, host reference monitor, exact single-use owner approvals, guest isolation, bounded tool execution, provenance and Free Only routing. OWASP 2026 Excessive Agency is a supporting research source, not a reason to add a third-party agent framework.
+- **Privacy priority:** inspect actual integrated memory/conversation persistence and owner-lock lifecycle before implementing encryption. Existing Research Workspace and task checkpoint encryption must not be duplicated.
+- **Penpot:** hosted OAuth MCP is the preferred route with a compatible client; retain export/import in ChatGPT mobile until a direct connector is available.
+
+---
+
 ## December 5, 2026 — Build253 and parallel reliability work
 
 ### Verified builds
