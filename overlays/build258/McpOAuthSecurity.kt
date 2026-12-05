@@ -178,8 +178,13 @@ object McpOAuthSecurity {
     }
 
     private fun sameRedirect(actual: URI, expected: URI): Boolean {
+        val hostsMatch = if (actual.host == null || expected.host == null) {
+            actual.host == null && expected.host == null
+        } else {
+            actual.host.equals(expected.host, ignoreCase = true)
+        }
         return actual.scheme.equals(expected.scheme, ignoreCase = true) &&
-            actual.host.equals(expected.host, ignoreCase = true) &&
+            hostsMatch &&
             effectivePort(actual) == effectivePort(expected) &&
             actual.rawPath.orEmpty() == expected.rawPath.orEmpty()
     }
