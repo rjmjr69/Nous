@@ -33,6 +33,21 @@ class PenpotSessionRegistryTest {
         assertEquals(PenpotSessionRegistry.Selection.Selected(sid(1)), PenpotSessionRegistry.selection())
     }
 
+
+    @Test fun fileChangeInvalidatesPreviouslySelectedTab() {
+        PenpotSessionRegistry.clear()
+        val id = sid(4)
+        assertTrue(PenpotSessionRegistry.observeVerifiedSession(
+            PenpotWorkspaceMetadata(id, "file-old", "Old file", "ready"), 100L
+        ))
+        assertTrue(PenpotSessionRegistry.selectSession(id))
+        assertTrue(PenpotSessionRegistry.observeVerifiedSession(
+            PenpotWorkspaceMetadata(id, "file-new", "New file", "ready"), 200L
+        ))
+        assertNull(PenpotSessionRegistry.selectedSessionId())
+        assertEquals(PenpotSessionRegistry.Selection.OwnerSelectionRequired(1), PenpotSessionRegistry.selection())
+    }
+
     @Test fun noWorkspaceAndLoadingSessionsCannotBeSelected() {
         PenpotSessionRegistry.clear()
         assertTrue(PenpotSessionRegistry.observeVerifiedSession(
