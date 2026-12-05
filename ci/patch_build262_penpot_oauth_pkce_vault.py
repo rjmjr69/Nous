@@ -167,6 +167,15 @@ new_effect = """    LaunchedEffect(oauthCallbackUri, ownerDataGate.canAccessOwne
     }
 """
 activity_text = activity_text[:start] + new_effect + activity_text[end:]
+activity_text = activity_text.replace(
+    "    val cameraPrefs",
+    """    LaunchedEffect(ownerDataGate.canAccessOwnerData()) {
+        if (!ownerDataGate.canAccessOwnerData()) oauthStatusBanner = null
+    }
+
+    val cameraPrefs""",
+    1
+)
 
 imports = [
     "import com.aetherai.app.data.PenpotOAuthEncryptedStore",
