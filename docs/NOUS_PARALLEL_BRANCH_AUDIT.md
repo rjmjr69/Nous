@@ -1,7 +1,17 @@
+## December 5, 2026 — Penpot MCP client branch
+
+| Branch | Base | Scope | Current evidence | Merge state |
+|---|---|---|---|---|
+| `feature/build256-penpot-mcp-client-foundation` | Build254 Scorecard | Build256 read-only Penpot MCP client foundation; official Kotlin SDK 0.16.0, Ktor 3.5.2, Bearer transport, high_level_overview and tools/list preflight; no raw execute_code | Patch/validator and workflow steps committed; no Actions run associated with latest commit; manual workflow dispatch required | Isolated; no merge |
+
+Build251 (#863), Build252 (#864) and Build253 (#865) are now verified CI passes with Full/Lite debug APK artifacts. Build256 has no CI result yet. Keep all workstreams isolated and do not merge to main.
+
+---
+
 # Current Development Status — December 5, 2026
 
 **Repository:** https://github.com/rjmjr69/Nous  
-**Current active reliability branches:** Build251, Build252 and Build253.  
+**Current active branches:** Build254 Scorecard, Build255 owner-memory encryption research, and Build256 Penpot MCP client foundation; Builds251–253 CI passed.  
 **Verified recent baseline:** Build250 / NOUS 1.10.204 / versionCode 250; Actions run #862 passed all workflow steps and uploaded Full/Lite debug APKs.
 
 ## Verified recent build matrix
@@ -13,7 +23,7 @@
 | 250 | Provider response health requires observed provider + terminal event | #862 | Passed all CI steps; Full/Lite debug APK artifact |
 | 251 | Redact credential-shaped provider error details before route trace persistence | #863 | In progress; patch and validator passed, Gradle running |
 | 252 | Extract OpenRouter limit_source from raw HTTP error body through shared classifier | #864 | In progress; Build251/252 patch and validators passed, Gradle running |
-| 253 | Fail closed on unreadable encrypted agent-job state without overwriting ciphertext | #865 | In progress; Build251/252/253 patch and validators passed, build environment setup running |
+| 253 | Fail closed on unreadable encrypted agent-job state without overwriting ciphertext | #865 | Passed; Full/Lite debug APK artifact |
 
 Successful workflow links:
 - [Build248 run #859](https://github.com/rjmjr69/Nous/actions/runs/47469571088)
