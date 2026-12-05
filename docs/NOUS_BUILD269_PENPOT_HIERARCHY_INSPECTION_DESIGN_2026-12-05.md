@@ -4,7 +4,7 @@
 **Branch:** `feature/build269-penpot-hierarchy-inspection`  
 **Base:** Build268 source head `3672db157ffb6bc72be6c9a809e3397e53de708d`  
 **Target:** 1.10.223 / versionCode 269  
-**Status:** Research/design and branch established; implementation and CI not yet claimed.
+**Status:** Implemented on this isolated branch; workflow #1034 completed successfully (Build269 Full/Lite build, unit tests, CodeQL and artifact packaging passed). Live Penpot acceptance remains owner-gated.
 
 ## Objective
 
@@ -58,3 +58,14 @@ The operation should return the active page identity, a bounded root/tree, visit
 ## Current dependency
 
 Build268 workflow #1017 (commit `3672db157ffb6bc72be6c9a809e3397e53de708d`) is still running at the time this design was recorded. Build269 is on a separate branch and does not modify Build268. Do not treat Build268 as verified until its full CI and artifacts complete.
+
+
+## Verified Build269 implementation and CI result (December 6, 2026)
+
+- Branch head: `f97312349e4ef051413aad9ba58fb35f35994be7`.
+- Workflow #1034 / run ID `47581642743`: completed successfully.
+- Bounded hierarchy parser validation and typed integration/owner-gate validation passed.
+- Full/Lite Android build and unit tests passed; CodeQL analysis completed; Android Lint advisory step completed.
+- Artifacts: APK bundle `15958329722`, source `15959141011`, diagnostics `15959610010`; all expire January 4, 2027.
+- The Dropbox archive step did not upload files. Its `continue-on-error` setting masked an HTTP 400 failure. See `docs/NOUS_DROPBOX_BUILD_ARCHIVE_STATUS_2026-12-06.md`.
+- Live Penpot tab acceptance and device installation remain outstanding and require owner participation.
