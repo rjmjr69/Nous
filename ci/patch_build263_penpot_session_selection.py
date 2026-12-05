@@ -60,6 +60,14 @@ ui = """                    Text("Penpot design tabs", color = Cyan, fontSize = 
                     var penpotSessionIdInput by remember { mutableStateOf("") }
                     var penpotSessions by remember { mutableStateOf(PenpotSessionRegistry.snapshot()) }
                     var selectedPenpotSessionId by remember { mutableStateOf(PenpotSessionRegistry.selectedSessionId()) }
+                    LaunchedEffect(canAccessPenpot) {
+                        if (!canAccessPenpot) {
+                            PenpotSessionRegistry.clear()
+                            penpotSessions = emptyList()
+                            selectedPenpotSessionId = null
+                            penpotSessionIdInput = ""
+                        }
+                    }
                     OutlinedTextField(
                         value = penpotSessionIdInput,
                         onValueChange = { penpotSessionIdInput = it.trim().take(PenpotSessionRegistry.MAX_SESSION_ID_LENGTH) },
@@ -77,6 +85,9 @@ ui = """                    Text("Penpot design tabs", color = Cyan, fontSize = 
                                 packStatusMsg = "Verifying the exact Penpot tab with a read-only metadata probe…"
                                 scope.launch {
                                     runCatching {
+                                        check(ownerDataGate.canAccessOwnerData()) {
+                                            "Unlock NOUS owner mode before reading the saved Penpot token."
+                                        }
                                         val token = penpotStore.loadToken(
                                             PenpotOAuthClientMetadata.ISSUER,
                                             PenpotOAuthClientMetadata.RESOURCE
@@ -86,6 +97,9 @@ ui = """                    Text("Penpot design tabs", color = Cyan, fontSize = 
                                             token.accessToken,
                                             penpotSessionIdInput.trim()
                                         )
+                                        check(ownerDataGate.canAccessOwnerData()) {
+                                            "Owner access closed before the Penpot tab could be added."
+                                        }
                                         check(PenpotSessionRegistry.observeVerifiedSession(verified, System.currentTimeMillis())) {
                                             "NOUS already holds the maximum number of verified Penpot tabs. Remove one before adding another."
                                         }
@@ -161,6 +175,18 @@ if "Verify & add Penpot tab" not in activity_text:
 activity_text = activity_text.replace(
     "NousSkillPackEngine.resolveForPrompt(context, latestUserQuery)",
     "NousSkillPackEngine.resolveForPrompt(context, latestUserQuery, ownerDataGate)",
+    1
+)
+activity_text = activity_text.replace(
+    """LaunchedEffect(ownerDataGate.canAccessOwnerData()) {
+        if (!ownerDataGate.canAccessOwnerData()) oauthStatusBanner = null
+    }""",
+    """LaunchedEffect(ownerDataGate.canAccessOwnerData()) {
+        if (!ownerDataGate.canAccessOwnerData()) {
+            oauthStatusBanner = null
+            PenpotSessionRegistry.clear()
+        }
+    }""",
     1
 )
 
