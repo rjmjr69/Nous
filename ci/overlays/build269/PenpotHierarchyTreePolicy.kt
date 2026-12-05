@@ -63,6 +63,9 @@ object PenpotHierarchyTreePolicy {
         require(ids.add(id)) { "Penpot hierarchy contains duplicate shape IDs." }
         boundedString(node, "name", MAX_NAME_CHARS, required = false)
         boundedString(node, "type", 64)
+        if (node.has("layout") && !node.isNull("layout")) {
+            require(node.optJSONObject("layout") != null) { "Penpot hierarchy layout must be an object." }
+        }
         node.optJSONObject("layout")?.let { layout ->
             val layoutKeys = layout.keys()
             val allowedLayout = setOf("kind", "direction", "gap", "rowGap", "columnGap")
@@ -82,6 +85,9 @@ object PenpotHierarchyTreePolicy {
                 }
             }
         }
+        if (node.has("component") && !node.isNull("component")) {
+            require(node.optJSONObject("component") != null) { "Penpot hierarchy component must be an object." }
+        }
         node.optJSONObject("component")?.let { component ->
             val componentKeys = component.keys()
             while (componentKeys.hasNext()) {
@@ -91,6 +97,9 @@ object PenpotHierarchyTreePolicy {
             }
             boundedString(component, "id", MAX_ID_CHARS, required = false)
             boundedString(component, "name", MAX_NAME_CHARS, required = false)
+        }
+        if (node.has("children") && !node.isNull("children")) {
+            require(node.optJSONArray("children") != null) { "Penpot hierarchy children must be an array." }
         }
         val children = node.optJSONArray("children") ?: JSONArray()
         var count = 1
