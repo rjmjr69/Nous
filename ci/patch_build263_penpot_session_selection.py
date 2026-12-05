@@ -169,7 +169,7 @@ engine_text = engine.read_text()
 if "import com.aetherai.app.OwnerDataAccessGate" not in engine_text:
     engine_text = engine_text.replace(
         "package com.aetherai.app.data",
-        "package com.aetherai.app.data\\n\\nimport com.aetherai.app.OwnerDataAccessGate",
+        "package com.aetherai.app.data\n\nimport com.aetherai.app.OwnerDataAccessGate",
         1
     )
 engine_start = engine_text.find("    suspend fun queryConnectorReadOnly(")
