@@ -955,3 +955,11 @@ The standalone bridge is pinned to Penpot commit `c69e584129e46293f79561cc5190d0
 
 
 **Consolidated current report:** `docs/NOUS_PENPOT_STATUS_REPORT_2026-12-05.md` — Build266 verified APKs, standalone bridge workflow #19, Build267 direct raw-GitHub/CORS solution, current CI status, and owner acceptance steps.
+
+
+## December 5, 2026 — Build268 / Build269 Penpot continuation handoff
+
+- Build268 branch: `feature/build268-penpot-readonly-inspection`, source commit `3672db157ffb6bc72be6c9a809e3397e53de708d`, workflow #1017 / run ID `47578701382`. Penpot patcher, validator, CodeQL initialization and environment setup passed. At last check, **Build APK and run unit tests** was still in progress; CodeQL analysis, Android Lint, metadata and artifact uploads were pending. A source archive artifact exists (`15956719349`, expires January 4, 2027); no Build268 APK is claimed yet.
+- Build269 branch: `feature/build269-penpot-hierarchy-inspection`, created independently from Build268 source commit. Design document: `docs/NOUS_BUILD269_PENPOT_HIERARCHY_INSPECTION_DESIGN_2026-12-05.md`. Roadmap updated. The feature is a new typed read-only hierarchy operation, retaining flat layer inventory compatibility.
+- Key research correction: Penpot's documented `shapeStructure(shape, maxDepth)` bounds depth only; the helper recursively maps all children at included levels. A separate global node budget and byte cap are mandatory. Proposed design uses bounded app-authored traversal and `shapeStructure(shape, 0)` only for per-node allowlisted metadata.
+- Keep Build268 and Build269 isolated. No merges, main-branch edits, release signing changes or device acceptance are authorized/claimed. Complete and verify Build268 before treating it as a usable base for Build269 implementation. Physical owner assistance will be needed only for live Penpot tab authorization and device acceptance.
