@@ -17,6 +17,11 @@ overlay = repo / "ci/overlays/build264/PenpotReadOnlyInspectionPolicy.kt"
 if not overlay.is_file():
     raise SystemExit("Build264 inspection policy overlay missing.")
 shutil.copyfile(overlay, target)
+test_overlay = repo / "ci/overlays/build264/PenpotReadOnlyInspectionPolicyTest.kt"
+if not test_overlay.is_file():
+    raise SystemExit("Build264 inspection test overlay missing.")
+test.parent.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(test_overlay, test)
 
 g = gradle.read_text()
 if 'versionCode = 264' in g and 'versionName = "1.10.218"' in g:
@@ -71,7 +76,9 @@ else:
         selectedSessionId: String,
         ownerDataGate: OwnerDataAccessGate?
     ): String {
-        require(ownerDataGate?.canAccessOwnerData() == true) {
+        val gate = ownerDataGate
+            ?: throw IllegalStateException("Owner access gate is unavailable.")
+        require(gate.canAccessOwnerData()) {
             "Owner access closed before the Penpot inspection could start."
         }
         val currentSelection =
@@ -88,7 +95,7 @@ else:
             "execute_code",
             mapOf("code" to script, "sessionId" to selectedSessionId)
         )
-        require(ownerDataGate.canAccessOwnerData()) {
+        require(gate.canAccessOwnerData()) {
             "Owner access closed while Penpot inspection was running; the result was discarded."
         }
         val afterSelection =
