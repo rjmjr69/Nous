@@ -30,7 +30,7 @@ checks = {
     "connector output marked untrusted": "UNTRUSTED EXTERNAL CONNECTOR DATA" in e,
     "SDK Streamable HTTP transport": "StreamableHttpClientTransport" in c,
     "Penpot overview preflight": 'callTool("high_level_overview"' in c,
-    "Context7 resolve then docs": 'callTool("resolve-library-id"' in c and 'callTool("query-docs"' in c,
+    "Context7 resolve then docs": '"resolve-library-id"' in c and '"query-docs"' in c and c.index('"resolve-library-id"') < c.index('"query-docs"'),
     "Penpot raw code execution blocked": 'isAlwaysBlockedTool' in c and '"execute_code"' in c and "Raw Penpot code execution is permanently blocked" in c,
     "Context7 endpoint pinned before connect": 'if (connectorId == "builtin_context7_mcp")' in c and "isContext7Endpoint(endpointUrl)" in c,
     "nullable MCP error flag handled": "result.isError == true" in c,
