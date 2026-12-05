@@ -1,3 +1,15 @@
+## Build268 active — Penpot read-only API compatibility hardening
+
+- Branch: `feature/build268-penpot-readonly-inspection`, based on Build267. Target 1.10.222 / versionCode 268.
+- Research-backed fixes: replace undocumented `page.findShapes()` with official `penpotUtils.findShapes(predicate, root)`; align producer/parser layer limit at 40; replace undocumented `library.tokens` assumptions with documented `penpotUtils.tokenOverview()`.
+- Token output is intentionally limited to token name, type and set name. No invented token IDs or unverified resolved values.
+- Added Build268 patcher, validator, JVM regression tests, workflow steps and branch trigger. Updated Build264 validator to accept the corrected token helper while preserving legacy validation for the earlier sequential stage.
+- Penpot issue #10198 documents empty shape trees for non-active pages; Build268 does not switch pages and only inspects the active page.
+- CI pending. Do not claim APK/test success until the run is complete. Live Penpot and device acceptance remain owner-assisted.
+- Research: `docs/NOUS_BUILD268_PENPOT_READONLY_API_HARDENING_2026-12-05.md`.
+
+---
+
 ## Build267 parallel feature — Penpot install readiness
 
 - New isolated branch: `feature/build267-penpot-install-readiness`, based on the Build266 health workstream. Target 1.10.221 / versionCode 267.
