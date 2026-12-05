@@ -42,7 +42,7 @@ Research source: `docs/NOUS_PENPOT_SESSION_DISCOVERY_RESEARCH_2026-12-05.md` on 
 
 ## CI and acceptance
 
-Build263 adds patcher/validator steps after Build262. Workflow #949 is in progress. No Build263 compilation, unit-test, CodeQL, Lint or APK acceptance is claimed until that workflow completes.
+Build263 adds patcher/validator steps after Build262. Workflow #950 has passed the Build263 patcher and validator; the Full/Lite Gradle build and unit tests are running. CodeQL, Lint and APK packaging remain pending. Workflow #949 failed only because the validator inspected a Path object instead of its contents; that validator bug was corrected and #950 passed.
 
 Physical-device acceptance still requires the owner to authorize Penpot in Custom Tabs, copy the tab's session ID from the MCP menu, paste it into NOUS, verify the read-only metadata, and explicitly select the tab. That test must confirm the owner/guest gate and OpenRouter flow remain intact.
 
