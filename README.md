@@ -174,3 +174,8 @@ The current work is tracked across isolated branches: Build236 security/backup r
 ### Build238 packaging milestone and Build239 quota work
 
 Build238 run #816 passed both Full and Lite variants (64 suites / 307 tests each), CodeQL and advisory lint; the Lite APK is 52.2% smaller and excludes the LiteRT-LM JNI library. Both APKs are published. Build239 adds OpenRouter account quota tracking and account-vs-provider rate-limit handling; run #827 is in progress. See the current branch audit and handoff for evidence. No merges are authorized.
+
+
+## Build242 Full/Lite verification — December 4, 2026
+
+Build242 (`1.10.196`, code 242) carries the verified Build241 security/OpenRouter stack into separate Full and Lite Android packages. CI run #842 passed 68 suites / 342 tests in each flavor, CodeQL and advisory lint. Full is 46,176,618 bytes; Lite is 22,100,186 bytes and excludes `liblitertlm_jni.so`, saving 24,076,432 bytes (52.1%). Device acceptance remains pending; these are debug APKs, not release-signed. See [Build242 status](docs/NOUS_BUILD242_STATUS.md), [research report](docs/NOUS_RESEARCH_REPORT_BUILD242_OPTIONAL_LOCAL_RUNTIME_2026-12-04.md), and [Build242/GUI handoff](docs/NOUS_HANDOFF_BUILD242_GUI_2026-12-04.md). No merges are authorized.
