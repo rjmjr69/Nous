@@ -15,27 +15,28 @@ The official project offers:
 - Open API with access tokens
 - Webhooks
 - Plugin system
-- MCP server for AI-assisted design/code workflows
+- An official hosted or self-hosted MCP server for AI-assisted design/code workflows; Penpot describes the server as open/free with no Penpot AI credits for MCP calls
 - Standard export formats including .penpot and ZIP with SVG/JSON content
 
 Official sources:
 - Penpot repository: https://github.com/penpot/penpot
 - Penpot docs repository: https://github.com/penpot/penpot-docs
 - Integration API: https://penpot.app/integrations-api
+- Official MCP server: https://penpot.app/ai/mcp-server
 - Self-hosting guide: https://github.com/penpot/penpot-docs/blob/main/technical-guide/getting-started.md
 - Plugin creation guide: https://github.com/penpot/penpot-docs/blob/main/plugins/create-a-plugin.md
 - Import/export guide: https://github.com/penpot/penpot-docs/blob/main/user-guide/import-export/index.njk
 - Token export tool: https://github.com/penpot/penpot-export
 
 ## Workspace capability check
-The current ChatGPT connected-tool catalog has GitHub, Figma, Canva, MagicPath and tldraw integrations but no Penpot-specific connector/MCP tool. The current NOUS GitHub repository tree also contains no Penpot design archive or Penpot file. Therefore this agent can inspect Penpot source/docs and can prepare compatible SVG/JSON/design-token assets, but cannot directly open or edit a hosted Penpot canvas without a reachable Penpot instance and an authorized integration route.
+The current ChatGPT connected-tool catalog has GitHub, Figma, Canva, MagicPath and tldraw integrations but no Penpot-specific connector/MCP tool. Penpot's own hosted MCP service is real and supports compatible MCP clients, but this ChatGPT session does not expose a generic remote-MCP connection control or a Penpot MCP tool. The current NOUS GitHub repository tree also contains no Penpot design archive or Penpot file. Therefore this agent can inspect Penpot source/docs and prepare compatible SVG/JSON/design-token assets, but cannot directly open or edit a hosted Penpot canvas from this session yet.
 
 No Penpot service was installed, deployed, or started. No owner token was requested or stored.
 
 ## Best no-local-install route
 1. Use the hosted Penpot editor in a browser if the owner has an account/workspace.
 2. If an existing NOUS Penpot file exists, provide its share URL or file export (.penpot or standard ZIP). The design file can then be inspected and used as a source.
-3. For direct automated editing, connect Penpot's official MCP server or API to a supported ChatGPT/Work integration. This requires an authorized instance URL and owner-controlled access token; never place the token in GitHub, a chat message or source code.
+3. For direct automated editing, use Penpot's official hosted MCP endpoint with a compatible MCP client, or deploy its server in a controlled environment. Penpot says its MCP server is open/free and MCP calls do not consume Penpot AI credits. The current ChatGPT session lacks a Penpot MCP connector, so this requires a supported external MCP client/bridge or a future connector enablement. API access requires an owner-controlled token; never place the token in GitHub, a chat message or source code.
 4. If direct connector setup is not available, export/import SVG and design tokens between Penpot and the existing Figma/tldraw workflows. Penpot's standard ZIP export contains SVG and JSON and is more interoperable than the binary .penpot package.
 
 ## Recommended design-system handoff
