@@ -62,3 +62,8 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] Build logs, test counts, APK artifact and SHA-256 are recorded.
 - [ ] Roadmap, changelog, build history and handoff documents are updated.
 - [ ] Phone-side acceptance items are identified separately from automated verification.
+
+
+### Build255 evidence note — 2026-12-05
+
+Build255 is implementing the owner-memory/conversation-at-rest checklist item using the existing SecureKeyVault/Android Keystore/Tink primitive. Source patch and validator passed in the current CI attempt; Android tests and CodeQL are pending, so the checklist item above remains unchecked until all automated checks and physical device upgrade/restore acceptance are complete. Build255 gates memory/conversation reads behind owner unlock and clears memory in guest/locked states. Residual follow-up: provider-key and linked-account hydration still needs a separate pre-authentication audit; legacy chat_history is migrated on first successful owner unlock.
