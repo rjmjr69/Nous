@@ -97,3 +97,8 @@ Do not ask the owner to authorize the official integrated global plugin by defau
 
 **Next owner action:** enable GitHub Pages using the setting above. Then the workflow can deploy and we can verify manifest, HTML, JS, CORS, and asset URLs before asking for a live Penpot key/tab test.
 
+
+### Token transport note
+
+The standalone plugin uses Penpot's upstream WebSocket protocol, which passes the MCP key as the `userToken` query parameter over `wss://design.penpot.app/mcp/ws`. TLS protects it in transit, but the query may be visible in browser developer/network diagnostics. Do not share browser network logs or screenshots containing request URLs. The plugin does not write the token to local storage or console logs and clears its in-memory token on disconnect/policy rejection.
+
