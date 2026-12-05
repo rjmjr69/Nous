@@ -16,6 +16,7 @@ tests = test_path.read_text()
 checks = {
     "versionName 1.10.220": 'versionName = "1.10.220"' in gradle,
     "versionCode 266": "versionCode = 266" in gradle,
+    "MCP client identifies itself as Build266": 'Implementation(name = "NOUS", version = "1.10.220")' in client,
     "classifies old plugin/new server handshake mismatch": "Expected connection metadata" in tests and "PLUGIN_PROTOCOL_MISMATCH" in policy,
     "classifies new plugin/old editor API mismatch": "waitForSave" in tests and "EDITOR_API_MISMATCH" in policy,
     "distinguishes no ready design-tab session": "No Penpot sessions are connected" in tests and "TAB_NOT_READY" in policy,
