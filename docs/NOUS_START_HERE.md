@@ -499,3 +499,6 @@ Build238 run #816 passed: Full and Lite each 64 suites / 307 tests, CodeQL and a
 The standalone bridge now has its own versioned safe-diagnostics build on `feature/penpot-bridge-diagnostics`. CI plugin workflow #19 passed and uploaded artifact 15955430541. GitHub Pages is not enabled yet, so this is not a live install URL.
 
 Build266 is still being validated on its own branch. Workflow #1001 found an explicit session-probe error-result gap; that has been fixed and workflow #1002 is the current rerun.
+
+
+**One owner action remains for live installation:** in the GitHub repository on a phone browser, open the repository menu → **Settings** → **Pages** → **Build and deployment** → set **Source** to **GitHub Actions** → **Save**. If the mobile page hides Settings, use the browser's **Desktop site** option. This requires repository admin/maintainer access. Do not create a personal access token for this; the workflow cannot safely self-enable Pages with the default GitHub token.
