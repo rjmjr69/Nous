@@ -10,9 +10,9 @@ import org.json.JSONObject
 object PenpotReadOnlyInspectionPolicy {
     const val MAX_RESPONSE_CHARS = 64 * 1024
     const val MAX_PAGES = 100
-    const val MAX_SHAPES = 200
-    const val MAX_TOKENS = 500
-    const val MAX_LIBRARY_ITEMS = 200
+    const val MAX_SHAPES = 50
+    const val MAX_TOKENS = 50
+    const val MAX_LIBRARY_ITEMS = 50
     const val MAX_LIBRARIES = 8
 
     enum class Operation(val toolName: String, val resultKind: String) {
@@ -60,7 +60,7 @@ object PenpotReadOnlyInspectionPolicy {
                 for (index in 0 until shapes.length()) {
                     val shape = shapes.getJSONObject(index)
                     requireBoundedString(shape, "id", 128, required = true)
-                    requireBoundedString(shape, "name", 256)
+                    requireBoundedString(shape, "name", 128)
                     requireBoundedString(shape, "type", 64, required = true)
                     requireFiniteNumber(shape, "x")
                     requireFiniteNumber(shape, "y")
@@ -71,7 +71,7 @@ object PenpotReadOnlyInspectionPolicy {
                     requireBoundedString(shape, "parentId", 128)
                     require(shape.optInt("parentIndex", -1) >= -1) { "Penpot parent index is invalid." }
                     val tokens = shape.optJSONObject("tokens")
-                    require(tokens == null || tokens.length() <= 32) { "Penpot applied-token map exceeds its limit." }
+                    require(tokens == null || tokens.length() <= 8) { "Penpot applied-token map exceeds its limit." }
                 }
             }
             Operation.TOKEN_INVENTORY -> {
@@ -81,13 +81,13 @@ object PenpotReadOnlyInspectionPolicy {
                 for (index in 0 until tokens.length()) {
                     val token = tokens.getJSONObject(index)
                     requireBoundedString(token, "id", 128, required = true)
-                    requireBoundedString(token, "name", 256, required = true)
+                    requireBoundedString(token, "name", 128, required = true)
                     requireBoundedString(token, "type", 64, required = true)
-                    requireBoundedString(token, "description", 256)
-                    requireBoundedString(token, "resolvedValue", 512)
+                    requireBoundedString(token, "description", 128)
+                    requireBoundedString(token, "resolvedValue", 128)
                     requireBoundedString(token, "libraryId", 128)
-                    requireBoundedString(token, "libraryName", 256)
-                    requireBoundedString(token, "setName", 256)
+                    requireBoundedString(token, "libraryName", 128)
+                    requireBoundedString(token, "setName", 128)
                 }
             }
             Operation.LIBRARY_INVENTORY -> {
@@ -172,17 +172,17 @@ const page = penpot.currentPage;
 if (!page) return { kind: "layer_inventory", page: null, totalShapes: 0, shapes: [], truncated: false };
 const rootId = page.root ? page.root.id : null;
 const allShapes = page.findShapes().filter(s => s.id !== rootId);
-const shapes = allShapes.slice(0, 200).map(s => {
+const shapes = allShapes.slice(0, 50).map(s => {
   const tokenMap = {};
   const sourceTokens = s.tokens || {};
-  Object.keys(sourceTokens).slice(0, 32).forEach(k => {
-    tokenMap[String(k).slice(0, 64)] = String(sourceTokens[k] || "").slice(0, 128);
+  Object.keys(sourceTokens).slice(0, 8).forEach(k => {
+    tokenMap[String(k).slice(0, 48)] = String(sourceTokens[k] || "").slice(0, 64);
   });
   return {
     id: String(s.id || "").slice(0, 128),
     parentId: s.parent && s.parent.id ? String(s.parent.id).slice(0, 128) : null,
     parentIndex: Number.isFinite(s.parentIndex) ? s.parentIndex : -1,
-    name: String(s.name || "").slice(0, 256),
+    name: String(s.name || "").slice(0, 128),
     type: String(s.type || "unknown").slice(0, 64),
     x: Number(s.x) || 0, y: Number(s.y) || 0,
     width: Number(s.width) || 0, height: Number(s.height) || 0,
@@ -208,14 +208,14 @@ const sources = libraries.map(lib => {
   const sets = catalog && catalog.sets ? catalog.sets : [];
   sets.slice(0, 100).forEach(set => {
     (set.tokens || []).forEach(token => {
-      if (tokens.length < 500) tokens.push({
+      if (tokens.length < 50) tokens.push({
         id: String(token.id || "").slice(0, 128),
-        name: String(token.name || "").slice(0, 256),
+        name: String(token.name || "").slice(0, 128),
         type: String(token.type || "unknown").slice(0, 64),
-        description: String(token.description || "").slice(0, 256),
-        resolvedValue: token.resolvedValueString == null ? null : String(token.resolvedValueString).slice(0, 512),
+        description: String(token.description || "").slice(0, 128),
+        resolvedValue: token.resolvedValueString == null ? null : String(token.resolvedValueString).slice(0, 128),
         libraryId: String(lib.id || "").slice(0, 128),
-        libraryName: String(lib.name || "").slice(0, 256),
+        libraryName: String(lib.name || "").slice(0, 128),
         setName: String(set.name || "").slice(0, 256),
         setActive: !!set.active
       });
@@ -227,7 +227,7 @@ const sources = libraries.map(lib => {
     themes: (catalog && catalog.themes ? catalog.themes : []).slice(0, 100).map(t => ({
       id: String(t.id || "").slice(0, 128),
       group: String(t.group || "").slice(0, 128),
-      name: String(t.name || "").slice(0, 256),
+      name: String(t.name || "").slice(0, 128),
       active: !!t.active
     })),
     setCount: sets.length
@@ -244,18 +244,18 @@ return {
 
     private const val LIBRARY_INVENTORY_SCRIPT = """
 const libraries = [penpot.library.local, ...(penpot.library.connected || [])].filter(Boolean).slice(0, 8);
-let remainingColors = 200, remainingTypographies = 200, remainingComponents = 200;
+let remainingColors = 50, remainingTypographies = 50, remainingComponents = 50;
 const output = libraries.map(lib => {
   const colors = (lib.colors || []).slice(0, remainingColors).map(c => ({
-    id: String(c.id || "").slice(0, 128), name: String(c.name || "").slice(0, 256),
-    path: String(c.path || "").slice(0, 256),
+    id: String(c.id || "").slice(0, 128), name: String(c.name || "").slice(0, 128),
+    path: String(c.path || "").slice(0, 128),
     color: typeof c.color === "string" ? c.color.slice(0, 32) : null,
     opacity: Number.isFinite(c.opacity) ? c.opacity : 1
   }));
   remainingColors -= colors.length;
   const typographies = (lib.typographies || []).slice(0, remainingTypographies).map(t => ({
     id: String(t.id || "").slice(0, 128), name: String(t.name || "").slice(0, 256),
-    path: String(t.path || "").slice(0, 256), fontFamily: String(t.fontFamily || "").slice(0, 256),
+    path: String(t.path || "").slice(0, 128), fontFamily: String(t.fontFamily || "").slice(0, 128),
     fontSize: String(t.fontSize || "").slice(0, 64), fontWeight: String(t.fontWeight || "").slice(0, 64),
     fontStyle: t.fontStyle == null ? null : String(t.fontStyle).slice(0, 32),
     lineHeight: String(t.lineHeight || "").slice(0, 64), letterSpacing: String(t.letterSpacing || "").slice(0, 64),
@@ -265,7 +265,7 @@ const output = libraries.map(lib => {
   const components = (lib.components || []).slice(0, remainingComponents).map(c => ({
     id: String(c.id || "").slice(0, 128), name: String(c.name || "").slice(0, 256),
     path: String(c.path || "").slice(0, 256),
-    annotation: c.annotation == null ? null : String(c.annotation).slice(0, 256)
+    annotation: c.annotation == null ? null : String(c.annotation).slice(0, 128)
   }));
   remainingComponents -= components.length;
   return {
