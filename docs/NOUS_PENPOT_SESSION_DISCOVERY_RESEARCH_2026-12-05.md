@@ -74,3 +74,30 @@ The Build260 registry currently stores a bounded session ID and label, but Build
 - The app never reads the raw `penpot.currentUser.sessionId`; the user copies the already-derived short MCP session ID.
 - The app-authored probe uses the explicit session ID and returns only file metadata; no arbitrary JavaScript from the model is accepted.
 
+
+
+## Fixed probe runtime confirmation
+
+Penpot's plugin `ExecuteCodeTaskHandler` confirms that the app-authored probe can use the injected `penpot` and `penpotMgmt` context. The plugin's `currentWorkspace()` helper returns exactly:
+- `status` (`none`, `loading`, `ready`)
+- `fileId` (nullable)
+- `fileName` (nullable)
+
+The fixed probe can therefore be limited to:
+```javascript
+const workspace = penpotMgmt ? penpotMgmt.workspace : {
+  status: penpot.currentFile ? "ready" : "none",
+  fileId: penpot.currentFile?.id ?? null,
+  fileName: penpot.currentFile?.name ?? null
+};
+return {
+  fileId: workspace.fileId,
+  fileName: workspace.fileName,
+  workspaceState: workspace.status
+};
+```
+
+The request supplies the owner-pasted `sessionId` as a normal `execute_code` argument. The server routes to that exact session; the app does not need to derive or expose the raw `penpot.currentUser.sessionId`. The response is wrapped as `{ result, log }`; parse only the three expected fields and reject unexpected types/oversized output.
+
+The handler also temporarily enables Penpot's natural-child-ordering and validation flags, waits for layout updates when available, executes the code in an async function, restores the flags, and waits for pending saves before returning. The fixed probe performs no writes and reads no page/shape data, but the server may wait for pending workspace saves. This is a metadata verification call, not a general code-execution capability.
+
