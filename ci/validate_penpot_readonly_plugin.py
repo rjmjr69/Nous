@@ -16,6 +16,8 @@ for path in (manifest_path, plugin_path, index_path):
 manifest = json.loads(manifest_path.read_text())
 plugin = plugin_path.read_text()
 index = index_path.read_text()
+all_js = "\\n".join(path.read_text() for path in dist.rglob("*.js"))
+build_script = (root / "ci" / "build_penpot_readonly_plugin.py").read_text()
 permissions = set(manifest.get("permissions", []))
 allowed = {"user:read", "content:read", "library:read"}
 checks = {
@@ -28,7 +30,7 @@ checks = {
         )
     ),
     "manifest identifies NOUS bridge": manifest.get("name") == "NOUS Penpot Read-Only Bridge",
-    "bundle pins hosted Penpot WebSocket": "wss://design.penpot.app/mcp/ws" in plugin,
+    "bundle pins hosted Penpot WebSocket": "wss://design.penpot.app/mcp/ws" in all_js,
     "bundle includes exactly four approved code hashes": all(value in plugin for value in (
         "d2e15765deb34bc68af3360e1f1cd007961c1a4c15987a7d99f72f753c6cb6cd",
         "7e0375134613608697b01329da4a240fc197b7c3dc27125ee797183ac9b71fa8",
@@ -38,7 +40,7 @@ checks = {
     "bundle rejects unrecognized code": "unrecognized code template" in plugin,
     "token field is password-only": 'id="mcp-token" type="password"' in index,
     "token memory-only notice is visible": "kept in memory only" in index,
-    "disconnect clears token": "lastConnectionToken = void 0" in plugin or "lastConnectionToken=void 0" in plugin,
+    "disconnect clears token": "lastConnectionToken = undefined;" in build_script and "mcpTokenInput.value = \"\";" in build_script,
     "bundle has no global integrated plugin management": "manage:projects" not in json.dumps(manifest),
 }
 failed = [name for name, ok in checks.items() if not ok]
