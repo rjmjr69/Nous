@@ -46,6 +46,7 @@ checks = {
     "session controls owner-gated": "enabled = canAccessPenpot" in a and "Unlock owner mode to view or manage verified Penpot tabs." in a,
     "session verification requires shared owner gate": "verifyPenpotSession(\\n                                            ownerDataGate," in a and "ownerDataGate.canAccessOwnerData()" in client,
     "Penpot MCP query requires owner gate": "ownerDataGate?.canAccessOwnerData() == true" in client,
+    "owner gate runs before MCP transport": client.find("if (McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl))") < client.find("return withClient(endpointUrl, bearerToken)"),
     "skill-pack resolution receives shared owner gate": "resolveForPrompt(context, latestUserQuery, ownerDataGate)" in a and "ownerDataGate: OwnerDataAccessGate? = null" in engine_text,
     "Penpot token load occurs after owner gate": engine_text.find("ownerDataGate?.canAccessOwnerData() == true") < engine_text.find("PenpotOAuthEncryptedStore(context)"),
     "selected-session MCP call receives owner gate": "ownerDataGate = ownerDataGate" in engine_text,
