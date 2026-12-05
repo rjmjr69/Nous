@@ -155,7 +155,7 @@ class McpSdkConnectorClient {
      * Verifies one owner-pasted session ID with a fixed host-authored metadata-only probe.
      * This is the sole internal use of execute_code; model-authored code remains blocked.
      */
-    suspend fun verifyPenpotSession(
+    internal suspend fun verifyPenpotSession(
         bearerToken: String,
         sessionId: String,
         endpointUrl: String = McpSdkConnectorPolicy.PENPOT_ENDPOINT
@@ -163,7 +163,8 @@ class McpSdkConnectorClient {
         require(McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)) {
             "Penpot session verification is pinned to the official HTTPS MCP endpoint."
         }
-        require(bearerToken.isNotBlank() && bearerToken.length <= 4096) {
+        require(bearerToken.isNotBlank() && bearerToken.length <= 4096 &&
+            bearerToken.matches(Regex("[A-Za-z0-9._~+/-]+=*"))) {
             "Penpot authorization token is missing or invalid."
         }
         require(PenpotSessionRegistry.isValidSessionId(sessionId)) {
