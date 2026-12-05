@@ -94,5 +94,5 @@ Persistent memory is now exported as plaintext only inside the outer passphrase-
 
 - **Source-confirmed before change:** plaintext memory and conversation persistence; startup memory hydration before owner unlock; owner gate permissive until later startup.
 - **Implemented on feature branch:** purpose-separated AEAD storage, validated legacy migration, fail-closed corruption behavior, owner-gated hydration, portable passphrase backup conversion.
-- **CI evidence so far:** Build255 patch and source validator passed on the current run; Gradle tests, CodeQL, lint and APK artifacts have not yet completed.
+- **CI evidence so far:** Build255 patch application passed; the validator exposed a patcher stale-write bug in run #873. The patcher was corrected and run #878 is pending; Gradle tests, CodeQL, lint and APK artifacts have not yet completed.
 - **Not yet verified:** physical-device Keystore tests, actual user-data upgrade migration, real backup restore on a second device, and production acceptance.
