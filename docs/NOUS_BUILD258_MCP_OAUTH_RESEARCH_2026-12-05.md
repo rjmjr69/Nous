@@ -28,6 +28,12 @@ Penpot's current official instructions specify the hosted URL without a key: `ht
 
 Penpot documents a legacy MCP-key route that embeds the key as `userToken` in a URL. NOUS will not use that query-token method; it is a fallback for clients that cannot perform OAuth and would leak credentials into URL/logging surfaces.
 
+## CI verification status
+
+- Build257 run #892 failed in the patch application step before Gradle because the test overlay path still pointed to the old directory. Both Build257 source and test overlay paths are now corrected to `ci/overlays/build257/`.
+- Build258 workflow run #904 was created from the updated Build258 branch and is pending in GitHub Actions. It includes the corrected Build257 patcher plus the Build258 source/test overlays and validators.
+- No Kotlin compilation, unit-test, CodeQL, lint or APK result is claimed until run #904 completes.
+
 ## Build258 implementation
 
 - Adds `McpOAuthSecurity` as a pure, reusable security-policy utility.
