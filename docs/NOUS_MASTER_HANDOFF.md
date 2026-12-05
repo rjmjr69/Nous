@@ -1,6 +1,6 @@
 ## Build264 verified — December 5, 2026
 
-<badge>Build264 CI success</badge> [Workflow #985](https://github.com/rjmjr69/Nous/actions/runs/47543479196) completed successfully on `feature/build264-penpot-readonly-inspection`.
+**Build264 CI success** [Workflow #985](https://github.com/rjmjr69/Nous/actions/runs/47543479196) completed successfully on `feature/build264-penpot-readonly-inspection`.
 
 - Version: **1.10.218**, versionCode **264**.
 - Unit tests: **444 Full + 444 Lite**, zero failures, zero errors, zero skipped.
