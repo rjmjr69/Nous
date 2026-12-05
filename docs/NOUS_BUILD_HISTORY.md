@@ -1,3 +1,14 @@
+# December 5, 2026 — Build256 Penpot MCP client foundation
+
+- **Target:** NOUS 1.10.210 / versionCode 256.
+- **Branch:** feature/build256-penpot-mcp-client-foundation.
+- **Scope:** official Kotlin MCP SDK client 0.16.0 and Ktor 3.5.2 OkHttp/SSE transport; fixed official Penpot SaaS endpoint; Bearer header; high_level_overview preflight followed by tools/list; read-only tool allowlist excludes execute_code and unknown tools.
+- **Patch/validator:** ci/patch_build256_penpot_mcp_client_foundation.py and ci/validate_build256_penpot_mcp_client_foundation.py.
+- **CI status:** workflow steps are wired on the feature branch, but no Actions run is associated with the latest commit. Manual workflow_dispatch required. No APK, test or size result claimed.
+- **Deferred:** OAuth discovery/DCR/PKCE, encrypted token persistence, settings UI, model dispatch and all writes.
+
+---
+
 # December 4, 2026 — Build254 CI/security workstream
 
 **Build254 is not an Android APK build and does not increment versionCode.** It adds an isolated OpenSSF Scorecard workflow on feature/build254-openssf-scorecard, with its research report. The workflow runs only on default-branch push, weekly schedule and branch-protection changes. It has not produced a score; owner-approved integration and a successful default-branch run are required. No production merge has occurred.
