@@ -871,7 +871,7 @@ jobs:
           python3 -m py_compile ci/validate_build253_agent_job_store_corruption_guard.py
           python3 ci/validate_build253_agent_job_store_corruption_guard.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
-      - name: Apply Build255 encrypted owner memory and conversations
+      - name: Apply Build255 encrypted owner memory, conversations and portable backup
         shell: bash
         run: |
           set -euo pipefail
