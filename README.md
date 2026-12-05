@@ -1,11 +1,24 @@
+## December 5, 2026 — Build260 verified; Build261 metadata discovery underway
+
+- **Build260 CI #921 passed:** [workflow #921](https://github.com/rjmjr69/Nous/actions/runs/47531700731), commit `91e4b217e2a2c1dc198bba7239a82ae2ccb2ad6d`. The complete job passed patching, validators, Full/Lite APK assembly, unit tests, CodeQL, Android Lint and artifact uploads.
+- **Tests:** 402 Full Debug tests and 402 Lite Debug tests passed, with 0 failures, 0 errors and 0 skipped in each variant. The new Penpot session registry contributed 9 passing tests.
+- **Lint:** 176 advisory warnings, 0 errors; no findings were attributed to the new Penpot session-registry files.
+- **APK:** Full 48,790,653 bytes, SHA-256 `68c65456a780ff33511f9ac976472e028ef45897369f394a288fbf3fd376cfb8`; Lite 25,993,135 bytes, SHA-256 `daca3e5bc9ee4470f91a468751abedd9297fd0c12d1ca21575a5db761a3001bd`. These are debug APKs, not release-signed builds.
+- **Artifacts:** source `15938002454`, diagnostics `15937763119`, Full/Lite APKs `15937099639`; expire January 4, 2027.
+- **Build261 isolated branch:** `feature/build261-mcp-oauth-metadata-discovery`; target 1.10.215 / versionCode 261. Adds bounded, unauthenticated OAuth metadata fetch, exact resource/issuer binding, same-origin redirect limits, PKCE S256/public-client capability checks and CIMD-first registration policy. Legacy DCR now requires explicit opt-in.
+- **Important limit:** live Penpot SaaS metadata has not yet been captured and verified. Build261 CI and real-server compatibility still need verification. No browser authorization, token exchange, credential persistence, live Penpot session or design operations are included yet.
+- Details: `docs/NOUS_BUILD261_MCP_OAUTH_METADATA_DISCOVERY_2026-12-05.md`.
+
+---
+
 ## December 5, 2026 — Build260 Penpot session lifecycle foundation
 
 - **Branch:** `feature/build260-penpot-session-registry`; base is the exact successful Build259 CI head `8cb7c369ace7c483db74c3daba8ebc6ae9c4ef3c`; target NOUS 1.10.214 / versionCode 260.
 - Adds an in-memory, bounded Penpot session registry, explicit owner selection, per-tab session state and reconnect/authentication distinctions. No implicit target selection or cross-session fallback.
-- Patcher and source validator passed in workflow #921. Full Android Gradle/test, CodeQL, Lint and Full/Lite artifact stages are still in progress; do not treat Build260 as complete until run #921 finishes.
+- Patcher, validator, Full/Lite build and tests, CodeQL, Lint and artifact packaging all completed successfully in workflow #921. See the verified Build260 report above.
 - Build259 is verified: workflow #920 passed Android build/unit tests, CodeQL, Android Lint and Full/Lite debug APK packaging. [Run #920](https://github.com/rjmjr69/Nous/actions/runs/47499247401).
 - New research correction: Penpot's tool reference says deep design reads and mutations both use `execute_code`; it accepts a Penpot `sessionId` argument. NOUS will never expose raw model-authored JavaScript. A future typed host-owned read adapter must construct fixed reviewed templates and serialize validated arguments. See `docs/NOUS_PENPOT_SAFE_READ_ONLY_EXECUTION_DESIGN_2026-12-05.md`.
-- No live Penpot session discovery, OAuth exchange, token persistence, design read/write, or device acceptance is included yet.
+- No live Penpot session discovery, OAuth exchange, token persistence, design read/write, or device acceptance is included in Build260. Build261 now implements metadata discovery but has not yet completed CI or live-server verification.
 
 ---
 
