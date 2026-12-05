@@ -1,3 +1,9 @@
+# December 4, 2026 — CI/security infrastructure (not an app release)
+
+- Added an isolated OpenSSF Scorecard workflow proposal on feature/build254-openssf-scorecard with SHA-pinned actions and job-scoped permissions. No Android runtime code, dependency, GUI, APK version or paid service changed. A Scorecard result is pending default-branch integration and execution.
+
+---
+
 # Current Development Status — December 5, 2026
 
 **Repository:** https://github.com/rjmjr69/Nous  
