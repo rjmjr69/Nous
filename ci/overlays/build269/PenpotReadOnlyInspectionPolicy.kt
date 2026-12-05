@@ -264,7 +264,8 @@ let visited = 0;
 let truncated = false;
 const bounded = (value, limit, fallback) => {
   const text = value == null ? fallback : String(value);
-  return text.slice(0, limit);
+  const boundedText = text.slice(0, limit);
+  return boundedText.trim().length ? boundedText : fallback;
 };
 const finite = value => Number.isFinite(value) && value >= -10000 && value <= 10000 ? value : undefined;
 function visit(shape, depth) {
