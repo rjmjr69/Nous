@@ -607,3 +607,8 @@ Build245 extends Build244's account/upstream rate-limit classification with robu
 ## Parallel provider reliability track — Build246 (December 5, 2026)
 
 Build246 adds router-boundary integration regression tests that feed Build244's explicit OpenRouter `limit_source` classifications into actual fallback routing under Free Only. It verifies account-wide free-tier throttling skips all remaining OpenRouter free endpoints, while upstream shared-pool capacity may try another verified-free endpoint. No paid route is enabled. See `docs/NOUS_RESEARCH_REPORT_BUILD246_QUOTA_ROUTING_2026-12-05.md`.
+
+
+## Penpot design workflow — December 5, 2026
+
+Owner authorizes Penpot as an optional mockup tool without local installation. Penpot's GitHub repository is source/documentation, not a running editor. Current ChatGPT tool catalog has no Penpot-specific connector and the NOUS repository contains no Penpot file. Preferred route: hosted Penpot workspace plus an approved MCP/API bridge; fallback is import/export of SVG and JSON design assets. See `docs/NOUS_PENPOT_INTEGRATION_RESEARCH_2026-12-05.md`. GUI remains mockup-only; no production GUI changes are authorized.
