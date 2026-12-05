@@ -12,10 +12,13 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment: github-pages
     timeout-minutes: 25
     steps:
       - name: Checkout NOUS branch
@@ -51,6 +54,23 @@ jobs:
           path: penpot-readonly-plugin/dist/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Configure GitHub Pages when owner enables it
+        id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+
+      - name: Upload Pages site
+        if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: penpot-readonly-plugin/dist/
+
+      - name: Deploy read-only bridge to GitHub Pages
+        if: steps.pages.outcome == 'success'
+        id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
 
       - name: Commit generated static bundle for jsDelivr hosting
         shell: bash
