@@ -18,7 +18,7 @@ checks = {
     "versionName 1.10.221": 'versionName = "1.10.221"' in gradle,
     "versionCode 267": "versionCode = 267" in gradle,
     "manifest URL matches pinned OAuth metadata URL": 'MANIFEST_URL = "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json"' in checker and 'PLUGIN_MANIFEST_URL = "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json"' in store,
-    "fixed HTTPS raw GitHub host and pinned commit path": "raw.githubusercontent.com" in checker and "b743058ca4bb4d470ac3265687bac614a3337c37" in checker and "penpot-readonly-plugin/dist/manifest.json" in checker,
+    "fixed HTTPS raw GitHub host and pinned commit path": checker.count('uri.host.equals("raw.githubusercontent.com", ignoreCase = true)') >= 2 and "b743058ca4bb4d470ac3265687bac614a3337c37" in checker and "penpot-readonly-plugin/dist/manifest.json" in checker,
     "exact read-only permission set enforced": 'setOf("user:read", "content:read", "library:read")' in checker and "permissions.toSet() == expectedPermissions" in checker,
     "workspace scope enforced": 'EXPECTED_SCOPE = "workspace"' in checker,
     "only expected relative assets allowed": 'code == "plugin.js" && icon == "icon.svg"' in checker,
