@@ -1,3 +1,18 @@
+## December 5, 2026 — active parallel work update
+
+**Verified baseline:** Build245 / NOUS 1.10.199 / code 245, run #853 passed.
+- **Build248:** run #859; source patch and validator passed; Gradle Full/Lite build and tests running. Target 1.10.202 / code 248.
+- **Build249:** independent branch `feature/build249-tool-loop-incomplete-stream-guard`, run #857; source patch and validator passed; Gradle build/tests running. Target 1.10.203 / code 249.
+- **Build250:** independent branch `feature/build250-provider-response-health-telemetry`, run #861 queued after a refinement to avoid assigning health errors when provider attribution is unknown. Target 1.10.204 / code 250.
+
+Build248 corrects only Free Only test fixtures: verified endpoint allowlist tags plus BYOK-disabled confirmation. No production router change is intended. Build247's failed tests were filtered out by the real Free Only policy; source already contains provider-rejection guards in both streaming and non-streaming loops.
+
+Penpot's no-install hosted MCP route and ChatGPT limitation are documented in [Penpot Hosted MCP Connection Runbook](NOUS_PENPOT_HOSTED_MCP_CONNECTION_RUNBOOK_2026-12-05.md). No token has been requested or stored. This ChatGPT mobile workspace has no Penpot connector; the export/import bridge is the practical route.
+
+No production GUI changes or merges are authorized. Free Only, paid-use consent, owner-session checks and truthful completion remain hard boundaries.
+
+---
+
 ## December 5, 2026 — corrected Build248 status
 
 **Verified baseline:** Build245 / NOUS 1.10.199 / versionCode 245; run #853 passed.
