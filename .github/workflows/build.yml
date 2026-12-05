@@ -984,6 +984,20 @@ jobs:
           python3 -m py_compile ci/validate_build263_penpot_session_selection.py
           python3 ci/validate_build263_penpot_session_selection.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build264 typed read-only Penpot inspection
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build264_penpot_read_only_inspection.py
+          python3 ci/patch_build264_penpot_read_only_inspection.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Validate Build264 typed Penpot inspection and owner-session boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/validate_build264_penpot_read_only_inspection.py
+          python3 ci/validate_build264_penpot_read_only_inspection.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Initialize CodeQL for Kotlin and Android
         uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
         continue-on-error: true
