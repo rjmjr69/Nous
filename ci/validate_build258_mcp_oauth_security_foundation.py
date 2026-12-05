@@ -20,6 +20,7 @@ checks = {
     "PKCE S256": '"code_challenge_method" to "S256"' in s,
     "resource indicator": '"resource" to resourceUri.toASCIIString()' in s,
     "callback state validation": "constantTimeEquals(state, expectedState)" in s,
+    "single-use pending authorization": "pending.getAndSet(null)" in s and "class PendingAuthorizationStore" in s,
     "duplicate callback parameter rejection": "Duplicate OAuth callback parameter." in s,
     "HTTPS endpoint policy": "Only absolute HTTPS URLs" in s,
     "discovery tests": "authorizationMetadataSupportsPathIssuerOrdering" in t,
