@@ -48,6 +48,14 @@ def main():
         manifest["description"] = "Read-only Penpot bridge for NOUS. Uses a user-supplied MCP key held in memory only."
         manifest["scope"] = "file"
         manifest["permissions"] = ["user:read", "content:read", "library:read"]
+        manifest["icon"] = "icon.svg"
+        icon_path = plugin / "public" / "icon.svg"
+        icon_path.write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'
+            '<rect x="4" y="4" width="120" height="120" rx="24" fill="#172033"/>'
+            '<path d="M34 96V32h13l34 42V32h13v64H81L47 54v42z" fill="#f4f7fb"/>'
+            '</svg>'
+        )
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
         # Make the Penpot-injected integration object optional for a normal file-scoped plugin.
