@@ -14,7 +14,7 @@ for path in (gradle, client_path, policy_path, test_path, engine_path, engine_te
     if not path.is_file():
         raise SystemExit("Build264 required file missing: " + str(path))
 
-g, client, policy, tests = (
+g, client, policy, tests, engine, engine_tests = (
     gradle.read_text(), client_path.read_text(), policy_path.read_text(), test_path.read_text(), engine_path.read_text(), engine_test_path.read_text()
 )
 checks = {
@@ -53,7 +53,7 @@ checks = {
     "execute_code still always blocked as direct model tool": 'name.equals("execute_code", ignoreCase = true)' in client,
     "typed operations require explicit selection": "PenpotReadOnlyInspectionPolicy.Operation.fromToolName(name) != null" in client,
     "parser regression tests included": "parsesBoundedFileOverview" in tests and "parsesLayerInventoryWithoutTextContent" in tests,
-    "malformed and oversized payload tests included": "rejectsWrongKindMissingFieldsAndOversizedTokenValues" in tests and "rejectsInvalidLayerNumbersAndOversizedTokenValues" in tests,
+    "malformed and oversized payload tests included": "rejectsWrongKindMissingFieldsAndOversizedPayloads" in tests and "rejectsInvalidLayerNumbersAndOversizedTokenValues" in tests,
     "four owner-invoked Penpot slash commands": all(x in engine for x in ("/penpot-overview", "/penpot-layers", "/penpot-tokens", "/penpot-library")),
     "four built-in Penpot connectors pinned read-only": all(x in engine for x in (
         "builtin_penpot_file_overview", "builtin_penpot_layer_inventory",
