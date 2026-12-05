@@ -470,3 +470,5 @@ A checkpoint is a recovery note, not a permission token. Process death always in
 - Lite debug APK: 22,100,186 bytes; SHA-256 `f8c68062e3f798a64f9045afdbc443c20b93f6df4c8e21cd291d0f9332e04687`.
 - Lite saves 24,076,432 bytes (52.1%) and excludes `liblitertlm_jni.so`; Full retains local runtime.
 - Owner-phone install, offline inference, data-isolation and long-run thermal/memory checks remain outstanding. See `docs/NOUS_BUILD242_STATUS.md`.
+- **Standalone bridge diagnostics workstream:** branch `feature/penpot-bridge-diagnostics`; workflow #1004 succeeded. Built and validated the new safe diagnostics panel, artifact `15955430541` (22,291 bytes). Pages deploy was skipped because the repository Pages site is not enabled/configured. No live Penpot connection acceptance yet.
+- **Build266 first validation:** workflow #1001 failed the custom validator (not compilation): explicit owner-pasted session verification was not yet checking MCP `CallToolResult.isError`. Corrected the patcher; workflow #1002 reruns the full validation and Android build. No Build266 APK success is claimed.
