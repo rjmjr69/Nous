@@ -1,3 +1,15 @@
+## December 5, 2026 — Build264 implementation and verification underway
+
+- Build263 workflow #970 passed end-to-end: Full/Lite APK assembly and unit tests, CodeQL, Android Lint, APK metadata checks and artifact uploads. [Run #970](https://github.com/rjmjr69/Nous/actions/runs/47541547618). Full debug APK SHA-256: `5be29d188021e9360941f145eaa7fa56d005e345a65fb00951edfb28e1bc175c`; Lite debug APK SHA-256: `40c7019d5f30b145baf255cd22a274be2b4a200f2281cb0e3565b8c06e3bad06`. Lite saves 22,813,886 bytes. These are debug APKs, not release-signed.
+- Build264 is isolated on `feature/build264-penpot-readonly-inspection`, based on the exact verified Build263 head. Target 1.10.218 / versionCode 264.
+- Implemented four fixed typed Penpot reads (file/page overview, layer inventory, token inventory, library inventory), strict bounded result parsing, owner-gate and selected-session rechecks before/after each operation, and JVM regression tests. Raw `execute_code` remains model-blocked; only internal fixed templates call it.
+- Added Build264 patcher, validator, CI workflow steps and branch push trigger. Updated research, roadmap, master handoff and start-here documentation.
+- Payload limits are mobile-oriented: 64 KiB total; 100 pages; 50 shapes; 50 tokens; 50 each of colors/typography/components across up to 8 libraries; 8 applied-token names per shape.
+- Latest code CI is workflow #974 on commit `50295618cb82cc02d31af43261e1e1903acd2199`: https://github.com/rjmjr69/Nous/actions/runs/47542987865 . It is in progress. The earlier #971 patcher and validator passed but that run was superseded before build. Do not claim Build264 compilation/tests/APKs until #974 finishes.
+- Live Penpot tab connection and physical-device acceptance remain separate owner-assisted gates.
+
+---
+
 ## December 5, 2026 — Build263 verification checkpoint; Build264 started
 
 - **Build263 workflow #970:** [run #970](https://github.com/rjmjr69/Nous/actions/runs/47541547618), commit `7a0a25baecf048c9c4ffcaa9e3686c438b13098a`. Source overlays and validators through Build263 passed; Full/Lite APK assembly and unit-test step passed; CodeQL completed. Android Lint was still running at the last check, with APK metadata and artifact uploads pending. Do not call the workflow complete until final status and artifacts are verified.
