@@ -228,3 +228,12 @@ The workflow has no PR trigger because upstream describes PR triggers as experim
 Version note: v2.6.0 was not adopted because the upstream issue tracker reported a GHCR image-manifest 404. The branch pins the v2.5.0 action source by full SHA and records the remaining internal versioned-image-tag limitation. See docs/NOUS_RESEARCH_REPORT_BUILD254_OPENSSF_SCORECARD_2026-12-04.md.
 
 **Status:** feature branch only. No score or findings are claimed until the owner approves integration and the default-branch workflow completes. Scorecard is diagnostic; findings require risk-based triage, not automatic mass changes.
+
+
+## Build255 — encrypted owner memory and conversation stores (2026-12-05)
+
+The Build253 source archive was inspected directly. The persistent-memory facts and conversation index/message files were separate plaintext stores, despite the encrypted Research Workspace and durable agent-job foundations. Build255 reuses the existing SecureKeyVault/Tink AEAD rather than introducing another crypto implementation. It adds distinct purposes for memory, conversation index and each UUID-bound conversation file; bounded payloads; verified legacy migration; corruption-preserving fail-closed reads; owner/guest-gated hydration; and explicit passphrase-encrypted portable backup. Device-bound chat ciphertext is excluded from Android Auto Backup.
+
+The patch and validator passed in CI run #873 at the time this note was written. Gradle/unit tests, CodeQL, lint and APK build remain pending. Physical device acceptance is mandatory for Keystore upgrade migration and backup/restore. A follow-up must audit provider-key/linked-account decryption before owner unlock; Build255 does not claim complete pre-auth data isolation.
+
+Research: docs/NOUS_RESEARCH_REPORT_BUILD255_ENCRYPTED_OWNER_MEMORY_CONVERSATIONS_2026-12-05.md.
