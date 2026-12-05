@@ -1,3 +1,14 @@
+## Latest integration work — Build257 generic MCP client
+
+- Branch: `feature/build257-generic-mcp-sdk-client`; target 1.10.211 / code 257; based on Build255.
+- Upgrade NOUS's existing generic MCP connector with the official Kotlin SDK. Do not add a separate Penpot-only MCP transport.
+- Context7 read-only docs flow is resolve-library → query-docs. Penpot profile is overview-first and read-only; raw `execute_code` and all generic MCP writes remain blocked until typed, exact-argument approvals are implemented.
+- SDK 0.16.0 supports MCP through 2025-11-25 only; Penpot's legacy compatibility path needs live validation. OAuth and GUI are not in Build257.
+- Build257 CI is pending manual dispatch on this branch. Read `docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md`.
+- Build256 corrected run #884 passed Android build/unit tests and CodeQL; lint/final artifacts are pending. Build255 run #878 still needs verification.
+
+---
+
 ## Latest security build — Build255 (December 5, 2026)
 
 - Branch feature/build255-encrypted-owner-memory-conversations; target 1.10.209 / versionCode 255.
