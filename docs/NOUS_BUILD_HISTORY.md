@@ -1,3 +1,9 @@
+# December 5, 2026 — Build255 encrypted owner-data workstream
+
+**Target:** NOUS 1.10.209 / versionCode 255. Branch feature/build255-encrypted-owner-memory-conversations. Patch and validator passed on CI run #873; Gradle tests, CodeQL, lint and APK artifact stages are pending. No APK success is claimed yet. Build255 is separate from Build254 Scorecard CI-only work and adds no GUI redesign or paid runtime dependency.
+
+---
+
 # December 4, 2026 — Build254 CI/security workstream
 
 **Build254 is not an Android APK build and does not increment versionCode.** It adds an isolated OpenSSF Scorecard workflow on feature/build254-openssf-scorecard, with its research report. The workflow runs only on default-branch push, weekly schedule and branch-protection changes. It has not produced a score; owner-approved integration and a successful default-branch run are required. No production merge has occurred.
