@@ -44,6 +44,7 @@ require("path=\"conversations\"" not in backup and "path=\"conversations\"" not 
 require("versionCode = 255" in gradle and 'versionName = "1.10.209"' in gradle, "Build255 version is stamped")
 require("corruptCiphertextIsPreservedAndBackupFailsClosed" in conv_test, "conversation corruption and backup-failure regression test exists")
 require("corruptedCiphertextIsPreservedAndCannotBeOverwritten" in mem_test, "memory corruption-preservation regression test exists")
+require("portableBackupRestoreReplacesFactsAndReencryptsLocally" in mem_test, "portable backup memory restore has regression coverage")
 require("startupDeniesOwnerDataUntilOwnerUnlocks" in gate_test, "startup owner gate defaults to deny")
 require("TestConversationCipher()" in restore_test and "ConversationStore(tmp.root)" not in restore_test, "restore transaction tests use the injected test cipher")
 print("Build255 encrypted owner-data validation passed.")
