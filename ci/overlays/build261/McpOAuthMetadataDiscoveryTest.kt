@@ -90,7 +90,10 @@ class McpOAuthMetadataDiscoveryTest {
 
     @Test fun rejectsAuthorizationServerWithoutAuthorizationCodeGrant() {
         val discovery = McpOAuthMetadataDiscovery(FakeTransport(mutableMapOf()))
-        val invalid = asMetadata().replace("\\"response_types_supported\\":[\\"code\\"],", "\\"response_types_supported\\":[\\"code\\"],\\"grant_types_supported\\":[\\"client_credentials\\"],")
+        val invalid = asMetadata().replace(
+            "\"response_types_supported\":[\"code\"],",
+            "\"response_types_supported\":[\"code\"],\"grant_types_supported\":[\"client_credentials\"],"
+        )
         try {
             discovery.parseAuthorizationServerMetadata(invalid, issuer)
             fail("Expected authorization-code grant rejection.")
