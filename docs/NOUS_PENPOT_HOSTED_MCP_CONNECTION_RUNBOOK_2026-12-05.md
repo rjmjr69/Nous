@@ -1,6 +1,7 @@
 # NOUS Penpot Hosted MCP Connection Runbook — 2026-12-05
 
-**Branch:** `research/penpot-hosted-mcp-bridge`  
+**Original research branch:** `research/penpot-hosted-mcp-bridge`  
+**Current follow-through:** `feature/build255-encrypted-owner-memory-conversations`  
 **Purpose:** Determine the no-install route to use Penpot with NOUS design exploration while keeping production GUI code untouched.
 
 ## Executive finding
@@ -126,6 +127,8 @@ Keep this export unchanged as the baseline. When a compatible Penpot MCP client 
 
 - Penpot Help Center — Penpot MCP server, full page: https://help.penpot.app/mcp/
 - Penpot main repository MCP documentation, full page: https://github.com/penpot/penpot/blob/develop/docs/mcp/index.md
+- Penpot main repository plugin examples and integration note: https://github.com/penpot/penpot/blob/develop/plugins/README.md
+- Penpot Plugins & Integrations guide: https://help.penpot.app/user-guide/plugins-integrations/
 - Penpot main repository: https://github.com/penpot/penpot
 - Penpot native file format guide, full page: https://help.penpot.app/user-guide/export-import/penpot-file-format/
 - Penpot export/import guide, full page: https://help.penpot.app/user-guide/export-import/export-import-files/
