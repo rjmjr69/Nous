@@ -102,3 +102,17 @@ The community `ar27111994/penpot-mcp` repository is an MIT-licensed agent skill,
 - **Implemented on feature branch:** purpose-separated AEAD storage, validated legacy migration, fail-closed corruption behavior, owner-gated hydration, portable passphrase backup conversion.
 - **CI evidence so far:** Build255 patch application passed; the validator exposed a patcher stale-write bug in run #873. The patcher was corrected and run #878 is pending; Gradle tests, CodeQL, lint and APK artifacts have not yet completed.
 - **Not yet verified:** physical-device Keystore tests, actual user-data upgrade migration, real backup restore on a second device, and production acceptance.
+
+
+## Build257 update — 2026-12-05
+
+The source-level follow-through found that NOUS already contains a generic MCP connector in `NousSkillPackEngine.kt`. The correct next step is to upgrade that connector with the official Kotlin MCP SDK, not to maintain a separate Penpot-specific transport.
+
+- Build256 is now treated as a compatibility experiment only. Its dedicated `PenpotMcpClient` is not the intended permanent architecture.
+- Build257 adds the official Kotlin SDK Streamable HTTP client to the existing connector and reuses the existing encrypted connector-token store.
+- Context7 receives a host-authored resolve-library → query-docs read-only workflow.
+- Penpot receives an overview-first read-only profile. The raw `execute_code` tool is never exposed, and all MCP writes remain disabled until exact schema arguments can be bound to owner approval.
+- The SDK 0.16.0 client supports protocol versions through 2025-11-25. Penpot's current server has a legacy compatibility path, but the exact hosted endpoint still needs live verification.
+- OAuth discovery, PKCE callback and token lifecycle are deferred to a later build; no token should be pasted into chat.
+- See `docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md`.
+
