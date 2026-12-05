@@ -123,3 +123,22 @@ The built-in connectors use the fixed official Penpot MCP endpoint. Their endpoi
 
 **Latest CI:** workflow #985, commit `2db32f990b08234184fad5345279139440fe1ec0`, is the current end-to-end verification run: https://github.com/rjmjr69/Nous/actions/runs/47543479196 . The new slash-command patcher, source tests and validator are included. Compilation, unit tests, CodeQL, Lint and APK packaging are not yet confirmed.
 
+
+## Additional security finding — official Penpot plugin permissions
+
+**Do not describe the hosted Penpot MCP authorization as least-privilege/read-only.** The official Penpot MCP plugin manifest currently declares global scope and requests:
+- `content:read` and `content:write`
+- `library:read` and `library:write`
+- `comment:read` and `comment:write`
+- `user:read` and `allow:localstorage`
+
+Source: https://github.com/penpot/penpot/blob/develop/mcp/packages/plugin/public/manifest.json
+
+NOUS restricts its own model-facing connector surface to four fixed read templates, blocks direct `execute_code`, and never exposes write tools. That is an application-level boundary, not a restriction on the Penpot grant itself or on what the hosted plugin could do if compromised or accessed outside NOUS.
+
+Before owner OAuth approval/device acceptance:
+1. Keep the permission warning visible in the app and explain the write permissions plainly.
+2. Investigate whether a custom-hosted version of the official plugin can retain the integrated remote MCP handshake while declaring only `content:read` and `library:read`. This is not yet proven; the official plugin relies on Penpot's injected `mcp` object for hosted integration.
+3. If custom read-only hosting cannot be proven, require informed owner approval for the broader official Penpot permission grant and continue to enforce NOUS's internal write-deny policy.
+4. Do not enable write operations in NOUS, regardless of the broader external grant.
+
