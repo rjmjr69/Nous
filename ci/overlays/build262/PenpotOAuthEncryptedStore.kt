@@ -13,6 +13,7 @@ object PenpotOAuthClientMetadata {
         "https://cdn.jsdelivr.net/gh/rjmjr69/Nous@penpot-cimd-v3/oauth/penpot-client-metadata.json"
     const val REDIRECT_URI = "com.aetherai.app://oauth/callback"
     const val RESOURCE = "https://design.penpot.app/mcp/stream"
+    const val ISSUER = "https://design.penpot.app/api/mcp/oauth"
     const val RESOURCE_METADATA_URL = "https://design.penpot.app/api/mcp/oauth/resource"
 }
 
@@ -53,6 +54,9 @@ object PenpotOAuthCallbackValidator {
             }
             require(pending.clientId == PenpotOAuthClientMetadata.CLIENT_ID) {
                 "Unexpected Penpot OAuth client identifier."
+            }
+            require(pending.issuer == PenpotOAuthClientMetadata.ISSUER) {
+                "Unexpected Penpot OAuth issuer."
             }
             require(pending.redirectUri == PenpotOAuthClientMetadata.REDIRECT_URI) {
                 "Unexpected Penpot OAuth redirect URI."
@@ -178,7 +182,8 @@ class PenpotOAuthEncryptedStore(
 
     fun saveToken(token: PenpotMcpToken, issuer: String, resource: String) {
         validateToken(token)
-        require(isHttpsEndpoint(issuer) && resource == PenpotOAuthClientMetadata.RESOURCE)
+        require(issuer == PenpotOAuthClientMetadata.ISSUER &&
+            resource == PenpotOAuthClientMetadata.RESOURCE)
         val payload = JSONObject().apply {
             put("accessToken", token.accessToken)
             put("tokenType", "Bearer")
@@ -246,8 +251,9 @@ class PenpotOAuthEncryptedStore(
         require(value.clientId == PenpotOAuthClientMetadata.CLIENT_ID)
         require(value.redirectUri == PenpotOAuthClientMetadata.REDIRECT_URI)
         require(value.resource == PenpotOAuthClientMetadata.RESOURCE)
-        require(isHttpsEndpoint(value.issuer) && isHttpsEndpoint(value.authorizationEndpoint) &&
-            isHttpsEndpoint(value.tokenEndpoint))
+        require(value.issuer == PenpotOAuthClientMetadata.ISSUER)
+        require(isSameOriginHttps(value.authorizationEndpoint, value.issuer) &&
+            isSameOriginHttps(value.tokenEndpoint, value.issuer))
         require(value.codeVerifier.matches(Regex("[A-Za-z0-9_-]{43,128}")))
         require(value.state.matches(Regex("[A-Za-z0-9_-]{32,128}")))
         require(value.createdAtMillis > 0 && value.expiresAtMillis > value.createdAtMillis)
@@ -289,11 +295,13 @@ class PenpotOAuthEncryptedStore(
         require(token.expiresAtMillis == null || token.expiresAtMillis > clock())
     }
 
-    private fun isHttpsEndpoint(value: String): Boolean = runCatching {
+    private fun isSameOriginHttps(value: String, issuer: String): Boolean = runCatching {
         val uri = URI(value)
+        val issuerUri = URI(issuer)
         uri.isAbsolute && uri.scheme.equals("https", true) &&
-            !uri.host.isNullOrBlank() && uri.rawUserInfo == null &&
-            uri.rawFragment == null && (uri.port == -1 || uri.port == 443)
+            uri.host.equals(issuerUri.host, true) && uri.rawUserInfo == null &&
+            uri.rawFragment == null && uri.rawQuery == null &&
+            (uri.port == -1 || uri.port == 443)
     }.getOrDefault(false)
 
     private fun isValidAccessToken(value: String): Boolean =
