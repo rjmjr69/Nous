@@ -28,15 +28,15 @@ checks = {
         "FILE_OVERVIEW_SCRIPT", "LAYER_INVENTORY_SCRIPT", "TOKEN_INVENTORY_SCRIPT", "LIBRARY_INVENTORY_SCRIPT"
     )),
     "raw code not accepted as an operation": 'scriptFor("execute_code")' in tests and "assertNull" in tests,
-    "flat bounded layer inventory": "page.findShapes()" in policy and "MAX_SHAPES = 50" in policy,
+    "flat bounded layer inventory": "page.findShapes()" in policy and "MAX_SHAPES = 40" in policy,
     "root shape excluded": "s.id !== rootId" in policy,
     "no text content exported": "textContent" not in policy and "shape.text" not in policy,
-    "applied token names bounded": "Object.keys(sourceTokens).slice(0, 8)" in policy,
+    "applied token names bounded": "Object.keys(sourceTokens).slice(0, 4)" in policy and "tokens.length() <= 4" in policy,
     "token catalog uses documented local and connected libraries": "penpot.library.local" in policy and "penpot.library.connected" in policy,
     "library output excludes image and gradient payloads": "c.gradient" not in policy and "c.image" not in policy,
     "response capped at 64 KiB": "MAX_RESPONSE_CHARS = 64 * 1024" in policy,
-    "page/token/library limits present": all(x in policy for x in (
-        "MAX_PAGES = 100", "MAX_TOKENS = 50", "MAX_LIBRARY_ITEMS = 50", "MAX_LIBRARIES = 8"
+    "token truncation flag uses same cap": "tokens.length >= 30" in policy,\n    "theme list bounded per library": ".slice(0, 4).map(t => ({" in policy,\n    "page/token/library limits present": all(x in policy for x in (
+        "MAX_PAGES = 100", "MAX_SHAPES = 40", "MAX_TOKENS = 30", "MAX_LIBRARY_ITEMS = 25", "MAX_LIBRARIES = 8"
     )),
     "operation result type validated": 'result.optString("kind") == operation.resultKind' in policy,
     "numeric geometry validated finite": "isFinite()" in policy and 'requireFiniteNumber(shape, "x")' in policy,
