@@ -67,3 +67,15 @@ The standalone bridge is pinned to Penpot commit `c69e584129e46293f79561cc5190d0
 Penpot's plugin runtime source uses browser `fetch()` for both `manifest.json` and `plugin.js`; the code response is consumed with `response.text()`, so raw GitHub's text/plain MIME for source files is not a blocker. Penpot's deployment guide warns that cross-origin hosting must provide CORS headers. The Build267 checker tests the exact `design.penpot.app` origin against the manifest and asset responses before returning AVAILABLE.
 
 Sources: https://github.com/penpot/penpot/blob/c69e584129e46293f79561cc5190d004e8cfdd36/plugins/libs/plugins-runtime/src/lib/parse-manifest.ts ; https://github.com/penpot/penpot/blob/c69e584129e46293f79561cc5190d004e8cfdd36/frontend/src/app/main/data/plugins.cljs ; https://help.penpot.app/plugins/deployment/ ; https://cors.dev/guides/github-pages-cors
+
+
+## Owner acceptance steps after Build267 is installed
+
+1. Open a Penpot design file at `https://design.penpot.app`.
+2. Open the Plugin Manager from the workspace toolbar/menu and choose **Load from URL** (Penpot's official guide also describes installing by pasting the author's `.json` manifest URL into the Plugin Manager).
+3. In NOUS, copy the manifest URL from the Penpot settings screen and paste it into Penpot's Plugin Manager.
+4. Review Penpot's permission prompt. It must be workspace-scoped and request only `user:read`, `content:read`, and `library:read`. If any write, global, project/team management, comment, or local-storage permission appears, cancel installation and report the mismatch.
+5. Install and open **NOUS Penpot Read-Only Bridge**. Enter the MCP key only in the plugin's password field, click Connect, and keep the plugin window and Penpot tab open.
+6. Copy the displayed Penpot tab session ID and paste it into NOUS's owner-only verification flow. NOUS must explicitly verify and select that session; it must not auto-select another tab.
+
+Do not send the MCP key in ChatGPT, GitHub issues, screenshots or diagnostic text. On a phone, use the browser's **Desktop site** option if Penpot hides the Plugin Manager controls.
