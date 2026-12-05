@@ -8,7 +8,7 @@
 - Build257 CI is not yet verified. Manually dispatch the workflow on this branch when ready. See [Build257 MCP research report](docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md).
 
 ### Build256 compatibility experiment
-- Corrected run #884 has passed APK build/unit tests and CodeQL; Android Lint and final artifact steps are still pending. The first run #882 failed because of a nonexistent Ktor SSE artifact declaration; the extra dependency was removed. Build256 remains a compatibility experiment, not the permanent architecture.
+- Corrected run #884 has passed APK build/unit tests and CodeQL; Android Lint and final artifact uploads also passed. Full debug APK: 46.50 MiB; Lite debug APK: 24.74 MiB. Debug artifacts only; no production signing or device acceptance. The first run #882 failed because of a nonexistent Ktor SSE artifact declaration; the extra dependency was removed. Build256 remains a compatibility experiment, not the permanent architecture.
 - [Run #884](https://github.com/rjmjr69/Nous/actions/runs/47483597943)
 
 ---
