@@ -1,8 +1,19 @@
+## December 5, 2026 — Build260 Penpot session lifecycle foundation
+
+- **Branch:** `feature/build260-penpot-session-registry`; base is the exact successful Build259 CI head `8cb7c369ace7c483db74c3daba8ebc6ae9c4ef3c`; target NOUS 1.10.214 / versionCode 260.
+- Adds an in-memory, bounded Penpot session registry, explicit owner selection, per-tab session state and reconnect/authentication distinctions. No implicit target selection or cross-session fallback.
+- Patcher and source validator passed in workflow #921. Full Android Gradle/test, CodeQL, Lint and Full/Lite artifact stages are still in progress; do not treat Build260 as complete until run #921 finishes.
+- Build259 is verified: workflow #920 passed Android build/unit tests, CodeQL, Android Lint and Full/Lite debug APK packaging. [Run #920](https://github.com/rjmjr69/Nous/actions/runs/47499247401).
+- New research correction: Penpot's tool reference says deep design reads and mutations both use `execute_code`; it accepts a Penpot `sessionId` argument. NOUS will never expose raw model-authored JavaScript. A future typed host-owned read adapter must construct fixed reviewed templates and serialize validated arguments. See `docs/NOUS_PENPOT_SAFE_READ_ONLY_EXECUTION_DESIGN_2026-12-05.md`.
+- No live Penpot session discovery, OAuth exchange, token persistence, design read/write, or device acceptance is included yet.
+
+---
+
 ## December 5, 2026 — Build259 parser correction and CI rerun
 
 - Build259's first two CI attempts (#913 and #914) stopped at the source validator due to a Python quoting/syntax defect in the validator itself; they did not reach Kotlin compilation. The validator was repaired and its quote-detection expression now matches the actual Kotlin source syntax.
 - During manual source review, found and corrected a separate parser cursor defect: after recognizing a comma-separated Bearer parameter, the parser advanced beyond the next parameter name. It now resumes at the parameter name so `resource_metadata` and `scope` are parsed rather than silently skipped. Existing tests cover quoted commas, multiple parameters, mixed Basic/Bearer challenges and unsafe metadata rejection.
-- Runs #915–#918 were cancelled as newer commits superseded earlier attempts. **Run #919** is the current CI attempt, triggered from the corrected parser source. Its final result must be checked before claiming Build259 validation, compilation or APK success.
+- Runs #915–#919 were superseded or cancelled during validator/parser correction. **Run #920 succeeded** on commit `8cb7c369ace7c483db74c3daba8ebc6ae9c4ef3c`; Android build/unit tests passed, CodeQL and Android Lint completed, and Full/Lite debug APK plus source/diagnostic artifacts were uploaded. Live Penpot OAuth and physical-device acceptance remain outstanding.
 - No live metadata fetch, OAuth browser, token exchange, vault write, Penpot file operation or model tool dispatch is part of Build259. This build remains a tested-policy-primitives stage only.
 
 ---
