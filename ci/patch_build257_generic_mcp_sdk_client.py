@@ -32,7 +32,7 @@ for dep in deps:
             raise SystemExit("Build257 dependency insertion anchor missing.")
         g = g.replace(anchor, anchor + "\n    " + dep, 1)
 
-source = repo / "overlays/build257/McpSdkConnectorClient.kt"
+source = repo / "ci/overlays/build257/McpSdkConnectorClient.kt"
 test = repo / "overlays/build257/McpSdkConnectorClientPolicyTest.kt"
 if not source.is_file() or not test.is_file():
     raise SystemExit("Build257 reviewed overlay source/test missing.")
