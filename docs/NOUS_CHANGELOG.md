@@ -10,7 +10,7 @@
 
 # December 5, 2026 — Build256 compatibility experiment (not a release)
 
-- Corrected run #884 passed Android APK build/unit tests and CodeQL after removal of an unnecessary Ktor SSE artifact dependency. Android Lint and final artifact steps remain pending.
+- Corrected run #884 passed Android APK build/unit tests and CodeQL after removal of an unnecessary Ktor SSE artifact dependency. Android Lint and artifact uploads passed. Full debug APK 46.50 MiB; Lite debug APK 24.74 MiB. Debug artifacts only.
 - Build256 remains an isolated compatibility experiment; Build257 is the generic-client architecture.
 
 ---
