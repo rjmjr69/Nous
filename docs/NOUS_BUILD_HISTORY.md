@@ -2,7 +2,7 @@
 
 - Branch `feature/build267-penpot-install-readiness`, target 1.10.221 / versionCode 267.
 - Adds explicit app-side check of the public NOUS Penpot bridge manifest and plugin.js/icon.svg assets, validates exact workspace/read-only permissions and pinned HTTPS host, with bounded response size/timeouts and no credentials.
-- Build267 patcher and custom validator passed in workflow #1003. Gradle setup succeeded and APK/tests are in progress; no final APK success claimed.
+- Build267 patcher/validator and Full/Lite APK compilation/unit tests passed in workflow #1003. CodeQL is running; Lint/artifact upload pending; no downloadable APK claimed yet.
 
 ---
 
