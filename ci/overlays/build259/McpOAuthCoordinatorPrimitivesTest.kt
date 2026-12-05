@@ -29,7 +29,7 @@ class McpOAuthCoordinatorPrimitivesTest {
         val unsafe = McpOAuthCoordinatorPrimitives.parseBearerChallenges(
             listOf("Bearer resource_metadata=\"http://evil.example/metadata\"")
         )
-        assertNull(unsafe.single().resourceMetadata)
+        assertTrue(unsafe.isEmpty())
     }
 
     @Test fun enforcesRfc9207IssuerRules() {
