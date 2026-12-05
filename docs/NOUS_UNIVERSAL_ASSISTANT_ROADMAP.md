@@ -573,3 +573,14 @@ Build239 is a separate quota-intelligence branch; run #827 is validating its acc
 ## Build242 verification milestone — December 4, 2026
 
 Build242 (`1.10.196` / 242) carries Build241's security/OpenRouter stack into separate Full/Lite packages. CI run #842 passed 68 suites / 342 tests in both variants with no failures/errors/skips; CodeQL passed and advisory lint completed. Lite excludes `liblitertlm_jni.so` and saves 24,076,432 bytes (52.1%) versus Full. Device installation, local inference and app-data isolation are still required before release. Research and artifact hashes are recorded in `docs/NOUS_BUILD242_STATUS.md` and `docs/NOUS_RESEARCH_REPORT_BUILD242_OPTIONAL_LOCAL_RUNTIME_2026-12-04.md`.
+
+
+## GUI tooling resilience and native adaptive implementation research (December 5, 2026)
+
+- MagicPath is optional; a rate limit must never block Android engineering or concept exploration.
+- Use existing tldraw boards for low-fidelity screens, interaction flows and design-state maps. Its SDK supports self-contained SVG and raster export; verify hosted-board access before promising an export.
+- Evaluate Penpot as the open-source prototype fallback. It supports interactive flows, overlays/transitions, SVG/CSS/HTML inspection, cloud use and self-hosting. Self-hosting requires Linux/Docker and is not required for initial evaluation.
+- Native Android implementation should use Compose adaptive patterns only after checking exact dependency compatibility. Android documents dynamic window size classes: compact/medium/expanded widths and layout changes as windows resize or enter split-screen. Keep phone chat single-pane; reveal supporting panes only when useful on larger windows.
+- Add compact/medium/expanded screenshot and accessibility tests before any production GUI integration.
+- Research details and sources: `docs/NOUS_RESEARCH_REPORT_BUILD243_GUI_TOOLING_ADAPTIVE_LAYOUT_2026-12-05.md`.
+- No production GUI code or visual assets are added by this research item. Owner approval remains mandatory before implementation.
