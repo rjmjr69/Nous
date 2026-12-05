@@ -1,6 +1,6 @@
 ## Build267 — install readiness check
 
-A second Android feature branch, `feature/build267-penpot-install-readiness`, adds an owner-invoked check that verifies the public read-only bridge manifest and both static assets, including exact permissions and pinned host. It uses no Penpot key and does not connect to a design file. The Build267 patcher and custom validator passed in workflow #1003; the Android APK/test phase is underway.
+A second Android feature branch, `feature/build267-penpot-install-readiness`, adds an owner-invoked check that verifies the public read-only bridge manifest and both static assets, including exact permissions and pinned host. It uses no Penpot key and does not connect to a design file. The Build267 patcher/validator and Full/Lite APK compilation/unit tests passed in workflow #1003. CodeQL is running; Lint/artifact upload pending.
 
 ---
 
