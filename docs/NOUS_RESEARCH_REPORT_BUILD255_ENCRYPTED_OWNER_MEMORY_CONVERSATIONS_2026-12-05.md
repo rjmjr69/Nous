@@ -90,7 +90,13 @@ Persistent memory is now exported as plaintext only inside the outer passphrase-
 - Owner authorization remains app-owned; the model only proposes content/actions.
 - Free Only and paid-provider consent behavior are unchanged.
 
-## 7. Evidence classification
+## 7. Existing MCP integration and Penpot reuse findings
+
+The Build253 source audit found that NOUS already has a generic MCP connector in `NousSkillPackEngine.kt`: Context7 is built in; custom HTTPS MCP/GET/POST connectors exist; connector bearer tokens use Android Keystore/Tink AEAD; read-only mode is restricted to `tools/list`; and mutating calls require an owner-approved pending action with a preview and audit record. The current implementation is a limited one-shot JSON-RPC client, not a complete Streamable HTTP MCP client. It lacks the observed MCP initialize/initialized handshake, protocol-version/session headers, event-stream response handling, schema-driven tool arguments and browser OAuth/PKCE. Do not build a Penpot-specific MCP client. The follow-up is to upgrade the existing generic connector once, then configure Penpot as a connector profile and reusable Skill Pack.
+
+The community `ar27111994/penpot-mcp` repository is an MIT-licensed agent skill, not a transport/server. It is a candidate reference for READ → PLAN → WRITE → VERIFY, small write batches and structural verification; preserve its license if content is reused. Penpot's hosted remote MCP has four tools; local-only `import_image` is not available remotely. ChatGPT Free does not support custom MCP connections, so this is not a direct in-chat Penpot bridge today.
+
+## 8. Evidence classification
 
 - **Source-confirmed before change:** plaintext memory and conversation persistence; startup memory hydration before owner unlock; owner gate permissive until later startup.
 - **Implemented on feature branch:** purpose-separated AEAD storage, validated legacy migration, fail-closed corruption behavior, owner-gated hydration, portable passphrase backup conversion.
