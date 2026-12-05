@@ -1,3 +1,12 @@
+## December 5, 2026 — Build255 encrypted owner-data security workstream
+
+- **Branch:** feature/build255-encrypted-owner-memory-conversations. Source patch and validator have passed in CI; Gradle/unit tests, CodeQL, lint and APK build are still pending. Target: NOUS 1.10.209 / versionCode 255.
+- Build255 closes source-confirmed plaintext persistence in persistent memory and conversation history, gates memory/conversation hydration behind owner unlock, adds validated migration and fail-closed corruption handling, and keeps portable backup encrypted under the user's passphrase.
+- The existing Penpot runbook now records hosted MCP, archived plugin repo consolidation, sample plugin reuse and the actual empty starter export. No production GUI changes.
+- See docs/NOUS_RESEARCH_REPORT_BUILD255_ENCRYPTED_OWNER_MEMORY_CONVERSATIONS_2026-12-05.md and docs/NOUS_PENPOT_HOSTED_MCP_CONNECTION_RUNBOOK_2026-12-05.md.
+
+---
+
 ## December 4, 2026 — Build254 security workstream
 
 - **Build254 — OpenSSF Scorecard supply-chain baseline:** branch feature/build254-openssf-scorecard. Adds a least-privilege, public-repository Scorecard workflow and a research report. This is CI/security infrastructure only; no Android version bump, runtime dependency, paid service or app GUI change. It will produce a genuine default-branch score only after owner-approved merge and a completed run. See [Build254 research report](docs/NOUS_RESEARCH_REPORT_BUILD254_OPENSSF_SCORECARD_2026-12-04.md).
