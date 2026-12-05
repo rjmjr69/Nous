@@ -1,9 +1,9 @@
 # NOUS Universal Assistant Roadmap — Current Owner Direction
 
-**Updated:** December 4, 2026  
-**Current verified integration candidate:** Build242 — `feature/build242-secure-full-lite-local-runtime`  
-**Build:** NOUS 1.10.196 / versionCode 242  
-**CI:** run #842 passed Full and Lite validation, build and tests; device acceptance remains pending.  
+**Updated:** December 5, 2026  
+**Current verified integration candidate:** Build245 — `feature/build245-openrouter-reset-header-resilience`; Build247 repair branch is in validation  
+**Build:** NOUS 1.10.199 / versionCode 245 verified; Build247 targets 1.10.201 / versionCode 247  
+**CI:** Build245 run #853 passed Full/Lite APK assembly and unit tests; Build246 run #854 failed Kotlin test compilation due to new tests appended outside their fixture class. Build247 repairs test placement; device acceptance remains pending.  
 **Research standard:** `docs/NOUS_RESEARCH_STANDARDS.md` is mandatory for every development and research workstream.  
 **Branch policy:** preserve independent feature branches; no merge to `main`, release signing, production publishing or production GUI changes without explicit owner approval.
 
@@ -602,3 +602,16 @@ See `docs/NOUS_CHATGPT_GUI_APP_DISCOVERY_2026-12-05.md` for the latest directory
 ## Parallel provider reliability track — Build245 (December 5, 2026)
 
 Build245 extends Build244's account/upstream rate-limit classification with robust reset timing. It parses OpenRouter's documented millisecond `X-RateLimit-Reset`, then falls back to `Retry-After` delay seconds or HTTP-date. Invalid/past values are ignored. Full CI/APK acceptance is pending; see `docs/NOUS_RESEARCH_REPORT_BUILD245_RESET_HEADERS_2026-12-05.md`. No paid fallback is added.
+
+
+## December 5, 2026 — Penpot and quota-routing continuation
+
+### Penpot route (research only; no production GUI changes)
+
+The practical no-local-install route is Penpot's hosted editor at https://design.penpot.app/ plus its hosted remote MCP server. The official flow requires a remote-MCP-capable client, Penpot account authorization, and opening a design file then selecting MCP → Connect. The current ChatGPT workspace has no Penpot-specific connector, so direct canvas editing from this session is not currently possible. Do not ask the owner to install Penpot or paste an MCP key into chat/GitHub. Keep preparing portable SVG/design-token assets and use connected Figma/MagicPath/tldraw tools where available. See `docs/NOUS_PENPOT_INTEGRATION_RESEARCH_2026-12-05.md` when that report is copied into the active branch.
+
+### Build246 failure and Build247 repair
+
+Build246 run #854 source patch/validation passed and APK assembly returned exit code 0, but Kotlin unit-test compilation failed. Root cause verified in workflow logs: the Build246 patch appended methods after the closing brace of `OpenRouterAccountQuotaFallbackTest`, leaving them at file scope and outside the class's private fixture helpers. The compiler consequently could not resolve `seedFreeModels`, `FakeProvider`, `routes`, or `options`. The three retries reproduced the same compile failure.
+
+Build247 starts from verified Build245, inserts both tests before the fixture class's closing brace, and adds a validator to prevent duplicate/misplaced test methods. Both tests explicitly enforce Free Only and `allowPaidApi = false`. Branch: `feature/build247-quota-router-test-fixture-fix`. No merge to main and no production GUI changes.
