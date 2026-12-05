@@ -87,11 +87,17 @@ object McpOAuthSecurity {
         scopes: List<String> = emptyList()
     ): PkceRequest {
         val endpoint = requireHttpsUri(authorizationEndpoint)
-        require(endpoint.rawFragment == null) { "Authorization endpoint cannot contain a fragment." }
+        require(endpoint.rawFragment == null && endpoint.rawQuery == null) {
+            "Authorization endpoint cannot contain query or fragment data."
+        }
         require(clientId.isNotBlank() && clientId.length <= 512) { "Invalid OAuth client ID." }
         val redirect = URI(redirectUri)
-        require(redirect.isAbsolute && redirect.scheme != null && redirect.rawFragment == null &&
-            redirect.rawUserInfo == null) { "Invalid OAuth redirect URI." }
+        val redirectScheme = redirect.scheme.orEmpty().lowercase()
+        require(redirect.isAbsolute && redirectScheme !in setOf("http", "javascript", "file", "content", "data", "intent") &&
+            redirect.rawQuery == null && redirect.rawFragment == null && redirect.rawUserInfo == null &&
+            (redirectScheme != "https" || !redirect.host.isNullOrBlank())) {
+            "Invalid OAuth redirect URI. Use a registered HTTPS app link or private-use app scheme."
+        }
         val resourceUri = requireHttpsUri(resource)
         require(resourceUri.rawQuery == null && resourceUri.rawFragment == null) {
             "Protected resource identifier cannot contain query or fragment data."
