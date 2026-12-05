@@ -20,6 +20,18 @@ for path in (gradle, main, checker_overlay, test_overlay):
 shutil.copyfile(checker_overlay, checker)
 shutil.copyfile(test_overlay, test)
 
+store = root / "app/src/main/java/com/aetherai/app/data/PenpotOAuthEncryptedStore.kt"
+if not store.is_file():
+    raise SystemExit("Build267 could not find the Penpot OAuth metadata store.")
+store_text = store.read_text()
+old_manifest_url = "https://rjmjr69.github.io/Nous/manifest.json"
+new_manifest_url = "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json"
+if old_manifest_url in store_text:
+    store_text = store_text.replace(old_manifest_url, new_manifest_url, 1)
+elif new_manifest_url not in store_text:
+    raise SystemExit("Build267 could not find the expected Penpot manifest URL constant.")
+store.write_text(store_text)
+
 g = gradle.read_text()
 if "versionCode = 267" not in g:
     if "versionCode = 266" not in g or 'versionName = "1.10.220"' not in g:
