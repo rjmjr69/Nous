@@ -6,6 +6,7 @@ import sys
 
 root = Path(sys.argv[1]).resolve()
 repo = Path(__file__).resolve().parent
+# Reviewed Kotlin overlays are stored under ci/overlays/build257/.
 gradle = root / "app/build.gradle.kts"
 main = root / "app/src/main/java/com/aetherai/app/data"
 tests = root / "app/src/test/java/com/aetherai/app/data"
