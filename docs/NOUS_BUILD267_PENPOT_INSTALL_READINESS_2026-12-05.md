@@ -28,6 +28,7 @@ Build267 removes guesswork about whether the standalone Penpot Read-Only Bridge 
 - `NOT_PUBLISHED`: the pinned raw GitHub manifest returns 404/403; verify the exact commit and `dist/manifest.json` path in the public repository.
 - `ASSET_MISSING`: manifest exists but plugin.js or icon.svg is missing/redirected; rerun the bridge publishing workflow.
 - `INVALID_MANIFEST`: identity, scope, permissions or asset paths do not match the pinned read-only policy.
+- `CORS_BLOCKED`: the public file is reachable but Penpot's browser origin is not allowed by the response headers.
 - `NETWORK_ERROR`: public endpoint could not be reached or returned an unexpected status.
 
 ## Security and privacy
