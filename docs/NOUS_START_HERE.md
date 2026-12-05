@@ -1,3 +1,15 @@
+## December 5, 2026 — Penpot 2.20 compatibility incident research
+
+- New primary-source review of Penpot issue #13458 (closed Dec 3, 2026; milestone 2.20.0) found that the Dec 1 hosted 2.20 rollout was rolled back after remote MCP sessions repeatedly disconnected. The report shows `initialize` and `tools/list` could succeed while session-bound operations failed with `No Penpot sessions are connected`.
+- The issue's investigation identifies a likely plugin/server version skew: cached 2.19.5 plugin code could be paired with a 2.20 MCP server requiring connection metadata, and the reverse mismatch occurred after rollback. This is documented by the reporter as a likely cause, not conclusively proven by production logs. Do not state the root cause is confirmed merely because the issue is closed.
+- Other failure conditions listed include Host/Origin allowlist rejection, missing initialization metadata, a 10-second initialization timeout, invalid connection-init schema, rejected session registration, and a newer connection displacing the previous one. The plugin may stop reconnecting after a policy close (1008).
+- Design consequence: Build260 must not equate successful OAuth + MCP `initialize` + `tools/list` with a usable Penpot design session. It needs an explicit owner-selected session record, per-session state/last-seen/connection status, version/compatibility diagnostics where available, and clear recovery guidance. Do not expose `execute_code` as a health check. Keep all Penpot file operations read-only and allowlisted.
+- Penpot's current help documentation confirms several tabs can connect independently; when multiple sessions exist, the client should explicitly select a session ID. If a tab is suspended, focus it and wait for reconnect; if unloaded/reloaded, reconnect and use its new session ID. Session IDs stay stable while navigating within a connected tab, but tab reload/unload can invalidate them.
+- Build259 CI: runs #913/#914 failed at validator-only Python syntax checks; #915–#918 were superseded/cancelled. The validator syntax and Bearer-parameter cursor defects were corrected. Run #920 is the current attempt after the direct-call test correction; its result is pending and must be checked before claiming a successful Build259 build.
+- Sources: https://github.com/penpot/penpot/issues/13458 ; https://help.penpot.app/mcp/ ; https://penpot.app/release-notes/2-20-harder-better-faster-stronger
+
+---
+
 ## December 5, 2026 — Build259 parser correction and CI rerun
 
 - Build259's first two CI attempts (#913 and #914) stopped at the source validator due to a Python quoting/syntax defect in the validator itself; they did not reach Kotlin compilation. The validator was repaired and its quote-detection expression now matches the actual Kotlin source syntax.
