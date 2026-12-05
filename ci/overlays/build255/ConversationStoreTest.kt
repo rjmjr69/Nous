@@ -50,6 +50,21 @@ class ConversationStoreTest {
         assertEquals("Legacy message", store.load(id).single().text)
     }
 
+    @Test fun ciphertextCannotBeMovedBetweenConversationIds() {
+        val store = store()
+        val first = store.newId()
+        val second = store.newId()
+        store.save(first, listOf(ChatMessage(text = "First conversation", fromUser = true)))
+        store.save(second, listOf(ChatMessage(text = "Second conversation", fromUser = true)))
+        val dir = java.io.File(tmp.root, "conversations")
+        val firstFile = java.io.File(dir, first + ".json")
+        val secondFile = java.io.File(dir, second + ".json")
+        secondFile.writeText(firstFile.readText())
+        assertTrue(store.load(second).isEmpty())
+        assertNotNull(store.lastReadError)
+        assertTrue(secondFile.readText().startsWith("nousenc:v1:"))
+    }
+
     @Test fun corruptCiphertextIsPreservedAndBackupFailsClosed() {
         val store = store()
         val id = store.newId()
