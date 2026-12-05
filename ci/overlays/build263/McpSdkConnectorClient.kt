@@ -1,0 +1,257 @@
+package com.aetherai.app.data
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.sse.SSE
+import io.ktor.http.HttpHeaders
+import io.ktor.http.headers
+import io.modelcontextprotocol.kotlin.sdk.client.Client
+import io.modelcontextprotocol.kotlin.sdk.client.StreamableHttpClientTransport
+import io.modelcontextprotocol.kotlin.sdk.types.Implementation
+import io.modelcontextprotocol.kotlin.sdk.types.TextContent
+import java.net.URI
+
+/** Host policy for generic MCP discovery and two pre-verified read-only profiles. */
+object McpSdkConnectorPolicy {
+    const val CONTEXT7_ENDPOINT = "https://mcp.context7.com/mcp"
+    const val PENPOT_ENDPOINT = "https://design.penpot.app/mcp/stream"
+
+    private val penpotReadOnlyTools = setOf("high_level_overview", "penpot_api_info", "export_shape")
+
+    fun isSecureEndpoint(candidate: String): Boolean = try {
+        val uri = URI(candidate)
+        uri.scheme.equals("https", ignoreCase = true) &&
+            !uri.host.isNullOrBlank() && uri.port == -1 &&
+            uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null
+    } catch (_: Exception) { false }
+
+    fun isPenpotEndpoint(candidate: String): Boolean = try {
+        val uri = URI(candidate)
+        uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host.equals("design.penpot.app", ignoreCase = true) &&
+            uri.port == -1 && uri.rawUserInfo == null &&
+            uri.rawQuery == null && uri.rawFragment == null &&
+            uri.path == "/mcp/stream"
+    } catch (_: Exception) { false }
+
+    fun isContext7Endpoint(candidate: String): Boolean = try {
+        val uri = URI(candidate)
+        uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host.equals("mcp.context7.com", ignoreCase = true) &&
+            uri.port == -1 && uri.rawUserInfo == null &&
+            uri.rawQuery == null && uri.rawFragment == null &&
+            uri.path == "/mcp"
+    } catch (_: Exception) { false }
+
+    fun isPenpotReadOnlyTool(name: String): Boolean = name in penpotReadOnlyTools
+    fun isAlwaysBlockedTool(name: String): Boolean = name.equals("execute_code", ignoreCase = true)
+    fun requiresExplicitSessionSelection(name: String): Boolean =
+        name.equals("export_shape", ignoreCase = true)
+
+    /** The /docs pack expects the library name first, e.g. "/docs Ktor client SSE". */
+    fun firstContext7LibraryName(queryText: String): String? =
+        queryText.trim().split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() }
+
+    fun parseContext7LibraryId(raw: String): String? =
+        Regex("Context7-compatible library ID:\\s*(/[^\\s]+)")
+            .find(raw)?.groupValues?.getOrNull(1)
+}
+
+/**
+ * Short-lived official Kotlin MCP SDK client used by NOUS-owned connector workflows.
+ * The SDK owns JSON-RPC, initialization and Streamable HTTP; this class exposes only
+ * host-authored read-only profiles and never a generic model-call API.
+ */
+class McpSdkConnectorClient {
+    suspend fun queryReadOnly(
+        endpointUrl: String,
+        bearerToken: String,
+        connectorId: String,
+        toolName: String,
+        queryText: String,
+        selectedSessionId: String? = null
+    ): String {
+        require(McpSdkConnectorPolicy.isSecureEndpoint(endpointUrl)) {
+            "MCP endpoints must use HTTPS and must not put credentials in the URL. Store credentials in the encrypted token field."
+        }
+        require(bearerToken.length <= 4096) { "Connector credential exceeds the supported size." }
+        if (connectorId == "builtin_context7_mcp") {
+            require(McpSdkConnectorPolicy.isContext7Endpoint(endpointUrl)) {
+                "The built-in Context7 profile is pinned to its official HTTPS endpoint."
+            }
+        }
+
+        return withClient(endpointUrl, bearerToken) { client ->
+            val isPenpot = McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)
+
+            // Penpot's documented workflow requires high_level_overview before any other tool call.
+            val penpotOverview = if (isPenpot) {
+                extractText(client.callTool("high_level_overview", emptyMap()))
+            } else ""
+
+            val tools = client.listTools().tools
+            val availableNames = tools.map { it.name }.toSet()
+
+            if (connectorId == "builtin_context7_mcp") {
+                require("resolve-library-id" in availableNames && "query-docs" in availableNames) {
+                    "Context7 did not expose the expected read-only documentation tools."
+                }
+                val libraryName = McpSdkConnectorPolicy.firstContext7LibraryName(queryText)
+                    ?: throw IllegalArgumentException("Use /docs [library name] [question], for example: /docs Ktor Streamable HTTP client.")
+                val resolved = client.callTool(
+                    "resolve-library-id",
+                    mapOf("libraryName" to libraryName, "query" to queryText)
+                )
+                val libraryId = McpSdkConnectorPolicy.parseContext7LibraryId(extractText(resolved))
+                    ?: throw IllegalStateException("Context7 did not return a recognizable library ID. No documentation query was sent.")
+                val docs = client.callTool(
+                    "query-docs",
+                    mapOf("libraryId" to libraryId, "query" to queryText)
+                )
+                "Context7 library: $libraryId\n\n" + extractText(docs)
+            } else if (isPenpot) {
+                val safeTools = tools.filter { McpSdkConnectorPolicy.isPenpotReadOnlyTool(it.name) }
+                if (toolName.isBlank() || toolName == "high_level_overview") {
+                    buildString {
+                        appendLine(penpotOverview)
+                        appendLine()
+                        appendLine("Candidate read-only Penpot tools (typed arguments still required for API info/export):")
+                        safeTools.forEach { appendLine("- ${it.name}: ${it.description.orEmpty().take(300)}") }
+                        appendLine("Penpot write execution is not enabled. Raw execute_code is blocked.")
+                    }.trim()
+                } else {
+                    require(!McpSdkConnectorPolicy.isAlwaysBlockedTool(toolName)) {
+                        "Raw Penpot code execution is permanently blocked by NOUS."
+                    }
+                    require(McpSdkConnectorPolicy.isPenpotReadOnlyTool(toolName)) {
+                        "Penpot tool '$toolName' is not on the NOUS read-only allowlist."
+                    }
+                    if (McpSdkConnectorPolicy.requiresExplicitSessionSelection(toolName)) {
+                        val selected = (PenpotSessionRegistry.selection() as? PenpotSessionRegistry.Selection.Selected)?.sessionId
+                        require(!selectedSessionId.isNullOrBlank() && selectedSessionId == selected) {
+                            "Select a verified Penpot design tab in owner mode before requesting this operation."
+                        }
+                    }
+                    throw IllegalStateException(
+                        "This Penpot tool requires typed arguments. Use the overview profile until a host-authored argument mapping is available."
+                    )
+                }
+            } else {
+                val summary = tools.joinToString("\n") { tool ->
+                    "- ${tool.name}: ${tool.description.orEmpty().take(300)}"
+                }.ifBlank { "The MCP server did not advertise any tools." }
+                if (toolName.isNotBlank()) {
+                    throw IllegalStateException(
+                        "This connector is in discovery-only mode. No host-authored read-only profile exists for '$toolName'."
+                    )
+                }
+                summary
+            }
+        }
+    }
+
+    /**
+     * Verifies one owner-pasted session ID with a fixed host-authored metadata-only probe.
+     * This is the sole internal use of execute_code; model-authored code remains blocked.
+     */
+    suspend fun verifyPenpotSession(
+        bearerToken: String,
+        sessionId: String,
+        endpointUrl: String = McpSdkConnectorPolicy.PENPOT_ENDPOINT
+    ): PenpotWorkspaceMetadata {
+        require(McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)) {
+            "Penpot session verification is pinned to the official HTTPS MCP endpoint."
+        }
+        require(bearerToken.isNotBlank() && bearerToken.length <= 4096) {
+            "Penpot authorization token is missing or invalid."
+        }
+        require(PenpotSessionRegistry.isValidSessionId(sessionId)) {
+            "Paste the 10-character session ID copied from the Penpot MCP menu."
+        }
+        return withClient(endpointUrl, bearerToken) { client ->
+            // This server-side overview is static guidance and does not route to a design tab.
+            extractText(client.callTool("high_level_overview", emptyMap()))
+            val tools = client.listTools().tools
+            require(tools.any { it.name == "execute_code" }) {
+                "Penpot did not advertise the required metadata-probe tool."
+            }
+            val result = client.callTool(
+                "execute_code",
+                mapOf(
+                    "code" to PENPOT_WORKSPACE_METADATA_PROBE,
+                    "sessionId" to sessionId
+                )
+            )
+            val text = runCatching { extractText(result) }.getOrElse {
+                throw IllegalStateException(
+                    "NOUS could not verify that Penpot session. Confirm the tab is connected and the copied ID is current."
+                )
+            }
+            PenpotWorkspaceMetadataParser.parse(text, sessionId)
+        }
+    }
+
+    private suspend fun <T> withClient(
+        endpointUrl: String,
+        bearerToken: String,
+        block: suspend (Client) -> T
+    ): T {
+        val http = HttpClient(OkHttp) {
+            install(SSE)
+            install(HttpTimeout) {
+                connectTimeoutMillis = 15_000
+                requestTimeoutMillis = 30_000
+                socketTimeoutMillis = 45_000
+            }
+        }
+        val client = Client(
+            clientInfo = Implementation(name = "NOUS", version = "1.10.217")
+        )
+        val transport = StreamableHttpClientTransport(
+            client = http,
+            url = endpointUrl,
+            requestBuilder = {
+                if (bearerToken.isNotBlank()) {
+                    headers.append(HttpHeaders.Authorization, "Bearer $bearerToken")
+                }
+            }
+        )
+        try {
+            client.connect(transport)
+            return block(client)
+        } finally {
+            runCatching { client.close() }
+            http.close()
+        }
+    }
+
+    private companion object {
+        /**
+         * Read-only metadata only. Never interpolate model text or user-controlled code.
+         * The caller supplies the explicit sessionId as a separate MCP tool argument.
+         */
+        const val PENPOT_WORKSPACE_METADATA_PROBE = """
+const workspace = penpotMgmt ? penpotMgmt.workspace : {
+  status: penpot.currentFile ? "ready" : "none",
+  fileId: penpot.currentFile?.id ?? null,
+  fileName: penpot.currentFile?.name ?? null
+};
+return {
+  fileId: workspace.fileId ?? null,
+  fileName: workspace.fileName ?? null,
+  workspaceState: workspace.status
+};
+"""
+    }
+
+    private fun extractText(result: io.modelcontextprotocol.kotlin.sdk.types.CallToolResult): String {
+        if (result.isError == true) {
+            val detail = result.content.filterIsInstance<TextContent>().joinToString("\n") { it.text }
+            throw IllegalStateException(detail.ifBlank { "MCP tool returned an error." }.take(500))
+        }
+        return result.content.filterIsInstance<TextContent>()
+            .joinToString("\n") { it.text }
+            .ifBlank { "MCP tool returned no text content." }
+    }
+}
