@@ -17,6 +17,13 @@ class McpSdkConnectorClientPolicyTest {
     }
 
     @Test
+    fun context7EndpointIsPinnedToOfficialHostAndPath() {
+        assertTrue(McpSdkConnectorPolicy.isContext7Endpoint("https://mcp.context7.com/mcp"))
+        assertFalse(McpSdkConnectorPolicy.isContext7Endpoint("https://mcp.context7.com.evil.example/mcp"))
+        assertFalse(McpSdkConnectorPolicy.isContext7Endpoint("https://mcp.context7.com/mcp?token=secret"))
+    }
+
+    @Test
     fun penpotEndpointAndReadOnlyToolsAreExactAllowlistedValues() {
         assertTrue(McpSdkConnectorPolicy.isPenpotEndpoint("https://design.penpot.app/mcp/stream"))
         assertFalse(McpSdkConnectorPolicy.isPenpotEndpoint("https://design.penpot.app.evil.example/mcp/stream"))
