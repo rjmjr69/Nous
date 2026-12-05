@@ -44,7 +44,7 @@ Do not use the official integrated global MCP plugin for this test. No live Penp
 
 ## First-party plugin hosting prerequisite
 
-The manifest URL copied by Build265 is `https://rjmjr69.github.io/Nous/manifest.json`. The standalone plugin bundle is workspace-scoped and committed on `feature/penpot-readonly-plugin`. GitHub Pages enablement is not confirmed. The owner must open **Repository Settings → Pages → Build and deployment → Source: GitHub Actions** and save before the workflow can publish the bundle.
+The original Build265 handoff URL used GitHub Pages, which was not enabled. Build267 supersedes that URL with the commit-pinned raw GitHub manifest: `https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json`. No GitHub Pages setup is required for the current path.
 
 The app's key-copy action is ready, but do not attempt live plugin installation until the Pages deployment is successful and the manifest/asset URLs are verified.
 
