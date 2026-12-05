@@ -31,7 +31,9 @@ checks = {
     "SDK Streamable HTTP transport": "StreamableHttpClientTransport" in c,
     "Penpot overview preflight": 'callTool("high_level_overview"' in c,
     "Context7 resolve then docs": 'callTool("resolve-library-id"' in c and 'callTool("query-docs"' in c,
-    "Penpot raw code execution blocked": 'isAlwaysBlockedTool' in c and '"execute_code"' in c,
+    "Penpot raw code execution blocked": 'isAlwaysBlockedTool' in c and '"execute_code"' in c and "Raw Penpot code execution is permanently blocked" in c,
+    "Context7 endpoint pinned before connect": 'if (connectorId == "builtin_context7_mcp")' in c and "isContext7Endpoint(endpointUrl)" in c,
+    "nullable MCP error flag handled": "result.isError == true" in c,
     "exact Penpot endpoint policy": 'design.penpot.app' in c and '/mcp/stream' in c,
     "policy tests present": "context7LibraryIdParserAcceptsOnlyExpectedMarker" in t,
 }
