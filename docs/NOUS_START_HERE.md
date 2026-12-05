@@ -1,3 +1,15 @@
+## Current restart — Build266 (December 5, 2026)
+
+Development has restarted on the isolated branch `feature/build266-penpot-connection-health`. Build265 is already verified; workflow #989 succeeded and uploaded Full/Lite debug APKs plus source and diagnostics artifacts. Build266 is the next Android feature and is not yet verified.
+
+Penpot connection failures now have a documented recovery matrix. OAuth success and a successful MCP transport do not prove that the browser plugin tab is ready. Build266 adds safe diagnoses for known version mismatch, tab readiness, browser suspension, origin, timeout, session replacement and authentication failures.
+
+**Owner setup still needed before live plugin testing:** enable repository GitHub Pages using Settings → Pages → Build and deployment → Source: GitHub Actions. Do not paste the Penpot MCP key into ChatGPT, issues or screenshots.
+
+Start with `docs/NOUS_MASTER_HANDOFF.md`, then the Build266 research report.
+
+---
+
 ## Build265 Penpot key handoff — December 5, 2026
 
 - New isolated branch: `feature/build265-penpot-key-handoff`, based on verified Build264.
