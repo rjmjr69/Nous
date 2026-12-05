@@ -4,7 +4,7 @@
 **Branch:** `feature/build255-encrypted-owner-memory-conversations`  
 **Version target:** 1.10.209 (versionCode 255)  
 **Base:** Build253 integrated source archive; Build254 Scorecard branch retained in history  
-**Status:** Source patch and validator passed in the current CI attempt; Android Gradle/unit-test, CodeQL, lint and APK stages are pending.
+**Status:** Patch application passed, but run #873 failed the source validator because a stale write reverted the portable-memory backup additions. The stale write was removed; run #878 is pending. Gradle/unit tests, CodeQL, lint and APK stages are not yet verified.
 
 ## 1. Why this work exists
 
