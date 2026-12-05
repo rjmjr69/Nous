@@ -1,181 +1,34 @@
 # NOUS — Current Development Status
-**Updated:** December 4, 2026, 18:40 EST  
-**Active integration branch:** [Build241 — Secure OpenRouter Unified](https://github.com/rjmjr69/Nous/tree/feature/build241-secure-openrouter-unified)  
-**Current CI:** [Run #834](https://github.com/rjmjr69/Nous/actions/runs/47448827503) — in progress.
 
-## Verified parallel build matrix
+**Updated:** December 5, 2026  
+**Verified provider-routing baseline:** [Build245](https://github.com/rjmjr69/Nous/tree/feature/build245-openrouter-reset-header-resilience)  
+**Build245 CI:** [Run #853 — passed](https://github.com/rjmjr69/Nous/actions/runs/47459904699)  
+**Build246 CI:** [Run #854 — failed Kotlin test compilation](https://github.com/rjmjr69/Nous/actions/runs/47460003120)  
+**Build247 repair branch:** [feature/build247-quota-router-test-fixture-fix](https://github.com/rjmjr69/Nous/tree/feature/build247-quota-router-test-fixture-fix)
 
-| Build | Focus | CI | Tests | APK evidence |
-|---:|---|---|---:|---|
-| 236 | Exact-scope permissions + authenticated backup v4 + transactional restore | #804 passed | 313 / 61 suites | 46,143,474 B |
-| 237 | OpenRouter universal endpoint routing + BYOK attestation | #808 passed | 306 / 64 suites | 46,127,090 B |
-| 238 | Optional local runtime; Full/Lite variants | #816 passed | 307 Full + 307 Lite | 46,127,466 B Full; 22,051,034 B Lite |
-| 239 | OpenRouter account quota intelligence | #827 passed | 316 / 66 suites | 46,143,474 B |
-| 240 | Attempted Build239-to-Build236 security port | #829–832 failed at integration gates | No APK/test acceptance | Superseded; not a candidate |
-| 241 | Build236 security/backup base + Build237/239 OpenRouter | #834 running | Pending | Pending |
+## Current build matrix
 
-All listed successful test results have zero failures, errors and skips. Builds236–239 are debug builds; CI success does not establish physical-device acceptance or production signing.
+| Build | Focus | Status |
+|---:|---|---|
+| 242 | Optional Full/Lite local runtime packaging | CI passed; device acceptance pending |
+| 243 | Owner-controlled adaptive presentation and truthful activity | CI passed |
+| 244 | OpenRouter limit-source-aware quota classification | CI passed |
+| 245 | OpenRouter reset-header and Retry-After resilience | CI passed; Full/Lite APKs and tests passed |
+| 246 | Quota-source-to-router integration tests | Failed test compilation; APK assembly succeeded |
+| 247 | Repair regression test fixture placement | New isolated branch; CI pending |
 
-### Verified APK SHA-256
+## Build246 diagnostic finding
 
-- Build236: `60e1b4dcfeba566a03ec8ca0cc045a25a5a38cb5ff073d646819f652d9738a37`
-- Build237: `2690d4f5161db95695753cd0ac1d43bb35ae75a26bbe1c4d943207fd081dafad`
-- Build238 Full: `4edd9c49862b404709463cfd6b6b4a388b5f90708a519cbe4cdaa31ced7fc098`
-- Build238 Lite: `08c0dfa04afdc0f0fae795a3eb4c5ad591f77f7048ea687f4405bb373dcf0771`
-- Build239: `8d28a750d5bcfb60ae85e75ccfb29537884c669aec4adfd782915bfc8dc22950`
+The Build246 patch appended test methods after the closing brace of `OpenRouterAccountQuotaFallbackTest.kt`. The methods were therefore outside the fixture class and could not access `seedFreeModels`, `FakeProvider`, `routes`, and `options`. This is a deterministic test-source placement defect, not an OpenRouter runtime failure or transient dependency failure.
 
-### Parallel workstream boundaries
+## Build247 correction
 
-- **Build236** remains the secure backup/restore and exact-scope permission foundation.
-- **Build237 + Build239** remain the verified OpenRouter routing and quota line.
-- **Build238** remains the separate Full/Lite packaging experiment; its Lite variant saves 24,076,432 bytes.
-- **Build241** combines the compatible foundations in a new branch. No existing product branch is overwritten or merged.
-- **Build240** is retained as an experiment only. Its Build239 base lacked Build231 encrypted ResearchWorkspace restore APIs, so Build236's transaction patch could not be applied safely.
+Build247 is based on the verified Build245 branch. It inserts the same account-wide and upstream-pool limit-source integration tests inside the existing fixture class and validates their unique presence and placement. Free Only remains explicit and paid API use remains disabled in both tests.
 
-### Next actions
+## Penpot / GUI research
 
-1. Complete Build241 patch chain and inspect CI run #834.
-2. Fix only evidence-backed failures; rerun on the same isolated branch.
-3. Inspect test XML, APK metadata/hash, source ZIP and CodeQL/Lint outputs.
-4. Update README, roadmap, build history and handoff with the actual result.
-5. Keep device acceptance, release signing, and merge approval as separate owner gates.
+Penpot can be used without a local installation through its hosted editor and hosted MCP server. However, this ChatGPT workspace currently has no Penpot connector, so direct canvas editing is not yet available from this session. Never place a Penpot MCP key in chat, source code, or GitHub. GUI work remains mockup/research only; no production GUI changes are authorized.
 
----
-## Build231 run #716 — FULL CI PASSED
+## Release and acceptance boundaries
 
-- Workflow run: `47273831950` / run #716.
-- Build229 trusted-intent baseline, Build228 encryption and Build231 portability patchers/validators passed.
-- Android APK compilation and all unit tests passed: **58 suites / 290 tests, zero failures and zero errors**.
-- CodeQL passed.
-- Android Lint completed successfully.
-- Debug APK: **46,110,706 bytes**.
-- APK SHA-256: `8f08d99e90ffb3d1a66038b47e07031ca323412f4077a9305d0c6a4ec8e2879f`.
-- APK, patched source and diagnostics are uploaded and verified in Dropbox:
-  - `/NOUS/Builds/APK/Build231-debug-APK-run716.zip`
-  - `/NOUS/Builds/Source/Build231-patched-source-run716.zip`
-  - `/NOUS/Builds/Diagnostics/Build231-diagnostics-run716.zip`
-- Debug build only; not release-signed or device-tested. Real two-device restore and Keystore invalidation tests remain required.
-
----
-
-# Current development status — 2026-12-04
-
-- **Latest CI-verified feature line:** Build229 / NOUS 1.10.183 / code 229, run [#653](https://github.com/rjmjr69/Nous/actions/runs/47269269886) passed source validation, Kotlin/Android build, unit tests, CodeQL, Android Lint and artifact uploads. Debug APK 46,110,710 bytes; device acceptance pending.
-- **Build226 OpenRouter endpoint routing:** current run #677 is active after correcting duplicate `allModels` insertion and adding explicit free-endpoint allowlists to test fixtures. Earlier gzip integrity and fixture failures are not yet fully cleared; final compile/test status pending.
-- **Build230 permission necessity:** run #660 passed CI after correcting a test-directory variable typo. Runtime/device acceptance remains separate.
-- **Build230 adaptive/expressive GUI:** design-only exploration; editable mockups and research, no production UI code changes. See [GUI concept file](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP/NOUS-GUI-Concept-Studies), `docs/NOUS_GUI_ADAPTIVE_EXPERIENCE_CONCEPT.md` and `docs/NOUS_RESEARCH_REPORT_ADAPTIVE_GUI_2026-12-04.md`.
-- **Build231:** portable encrypted Research Workspace backup/restore, based on verified Build229 plus Build228 encryption. Run #667 hit Maven Central HTTP 429 while Robolectric fetched its runtime SDK; run #694 is active after switching the test-only runtime repository to the GCS mirror. See `docs/NOUS_BUILD231_STATUS.md`.
-- **Build228:** encrypted Research Workspace passed run #623, but was a separate branch and was not yet integrated into Build229. Build231 performs that integration and adds portable export/import.
-- **Build227:** action provenance/authorization envelope passed run #613. Build206 capability manager passed run #643. Feature branches remain separate until source integration is reviewed.
-- **Owner acceptance:** physical-device tests, real two-device workspace restore, and release signing remain pending. These are debug CI artifacts, not a released APK.
-
-Always read `docs/NOUS_RESEARCH_STANDARDS.md` before research. Current handoff: `docs/NOUS_MASTER_HANDOFF.md`; current start guide: `docs/NOUS_START_HERE.md`.
-
-
-
-
-## Current development status — 2026-12-03
-
-- **Latest verified APK:** NOUS 1.10.168 / Build214, CI run #463; 48 suites / 194 tests, zero failures/errors/skips. Debug APK SHA-256: `92dea4f805e034cf579d9848aac98bf373a19be44c2a4d80b271555fb97d7b89`. Phone acceptance remains pending.
-- **Build215:** branch `feature/build215-tool-loop-coordinator`, target 1.10.169 / code 215. Run #568 completed successfully: source validation, APK compilation, 213 unit tests, CodeQL and advisory Android Lint passed.
-- **Build216:** branch `feature/build216-free-only-security-hardening`, target 1.10.170 / code 216. Run #578 passed source validation, APK compilation, 216 unit tests, CodeQL, advisory Android Lint and artifact upload. Debug APK SHA-256 `9a3da1159e2485d711e6a264801aa9ef1a35cfadce99d2422fa8c2c8e6f1263d`.
-- **CodeRabbit:** completed PR #5 review covered 11 changed workflow/patcher/docs files, not the extracted Kotlin source. PR #4's review attempt failed after the docs-only PR closed. GitHub App permissions are not confirmed read-only; no Autofix or Contents write is authorized.
-- The Android source is assembled from a versioned ZIP by the CI patch pipeline. Build-specific patch scripts and regression tests live under `ci/`.
-- Project continuity and decisions are indexed in [docs/NOUS_START_HERE.md](docs/NOUS_START_HERE.md), [Master Handoff](docs/NOUS_MASTER_HANDOFF.md), and [Build History](docs/NOUS_BUILD_HISTORY.md).
-
-## Latest verified Build207 result
-
-NOUS 1.10.161 / Build207 passed GitHub Actions run #425: 41 suites, 172 tests, zero failures/errors/skips. Debug APK: 45,946,954 bytes; SHA-256 `2ec3e02f31e0b2641b4f57fc3b9d80de1f984dadea94f0abce7d6340ac06d4b1`. The APK artifact is attached to [run #425](https://github.com/rjmjr69/Nous/actions/runs/46984617793). Owner phone testing is still pending; it is not a release build.
-
-
-## Build208 status — CI verified
-
-NOUS 1.10.162 / Build208 passed [GitHub Actions run #426](https://github.com/rjmjr69/Nous/actions/runs/46991301735): 42 suites, 175 tests, zero failures/errors/skips. Debug APK: 45,963,338 bytes (43.83 MiB), SHA-256 `f4af3226a9bfbcd3c70f8704be45e0c4949e461cb52850142215aa1879409801`. Its development signing certificate matches Build205–207. Owner phone acceptance is pending; this is not a release build.
-
-Build208 adds an owner-triggered, bounded Research source preview with requested/final URL, retrieval time, excerpt, excerpt hash and separate review status. No background crawling or new runtime dependency was added.
-
-
-Build208 (NOUS 1.10.162 / code 208) stages an owner-triggered source preview in the Research workspace. It reuses existing HTML extraction, records requested/final URL, retrieval time, bounded excerpt and excerpt SHA-256, and keeps retrieval state separate from owner review. Redirects are manually limited and every hop is checked against local/private destinations; response size is capped at 1 MiB. Existing Build207 records migrate from schema v1. The patcher passed local syntax and two-pass idempotency checks. Local Gradle could not download Gradle 9.3.1 because DNS/network access to services.gradle.org was unavailable. GitHub Actions is the authoritative next compile/test/APK gate; Build208 is not yet verified.
-
-
-## Build209 development status
-
-Build209 (NOUS 1.10.163 / code 209) is implementing the OpenRouter client tool-calling protocol: model capability detection, bounded structured tool-call parsing and router event propagation. This is protocol groundwork only; no model-requested function is executed yet. Build210 will connect app-owned tools and approvals; Build211 will add persistent jobs using existing WorkManager. GitHub Actions [run #427](https://github.com/rjmjr69/Nous/actions/runs/46992784375) is running. Build208 remains the latest verified APK until Build209 passes CI.
-
-## Current development status — 2026-12-03
-
-- Latest verified APK: **Build211 / NOUS 1.10.165**. GitHub Actions [run #448](https://github.com/rjmjr69/Nous/actions/runs/47008308834) passed 45 suites / 185 tests with zero failures/errors/skips. APK SHA-256: `12091aaae17a6b502c57f93d93dcb6d0e1607c9d1f424d527b33b4cc839946c5`.
-- Build211's phone-side API-key restore acceptance is pending. Do not treat automated CI as proof of a successful device restore.
-- Active development: `feature/build212-credential-restore-roundtrip`, target Build212 / NOUS 1.10.166. Run #449 adds linked-account persistence/read-back checks and encrypted backup credential round-trip tests; currently in progress.
-- PIN behavior is accepted: legacy installs may require one manual first unlock; subsequent correct PIN entries auto-unlock.
-- See [Build History](docs/NOUS_BUILD_HISTORY.md), [Master Handoff](docs/NOUS_MASTER_HANDOFF.md), and [Universal Assistant Roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md) for current status and acceptance boundaries.
-
-## Latest verified development build — 2026-12-03
-
-**NOUS 1.10.166 / Build212** passed [GitHub Actions run #451](https://github.com/rjmjr69/Nous/actions/runs/47011134722): 46 suites / 187 tests, zero failures/errors/skips. Debug APK size 45,979,722 bytes; SHA-256 `821c832d18d4526df8f23b5fa002089b7c57c4a3bb51da7125a72127bedff51a`. APK artifact 15674259019.
-
-Build212 adds synchronous encrypted linked-account persistence and restore read-back verification, alongside provider API-key checks. The encrypted backup round-trip and wrong-passphrase tests pass. Real-device restore acceptance is still pending; this is not a release-signed APK.
-
-Next milestone: Build213 owner-session binding and trusted read-only tool runtime foundations. See [OpenRouter Runtime Wiring Audit](docs/NOUS_OPENROUTER_RUNTIME_WIRING_AUDIT.md) and [Master Handoff](docs/NOUS_MASTER_HANDOFF.md).
-
-## Active development — Build213
-
-Build212 / NOUS 1.10.166 is the latest verified CI APK (run #451, 46 suites / 187 tests). Owner phone restore acceptance is pending.
-
-Build213 / NOUS 1.10.167 is under development on feature/build213-trusted-tool-runtime. It adds owner-session-bound trusted runtime foundations and two read-only research tools. It is not yet an end-to-end chat tool executor; that is the next Build214 milestone. Current CI run: [#455](https://github.com/rjmjr69/Nous/actions/runs/47012186423).
-
-## Latest verified development build — Build213
-
-NOUS 1.10.167 / versionCode 213 passed [GitHub Actions run #457](https://github.com/rjmjr69/Nous/actions/runs/47014268348): 47 suites / 190 tests, zero failures/errors/skips. APK size 45,996,106 bytes; SHA-256 `fa1461585ea654f416f0b5d9c47c3d7ff1c70661d7f6f1226863e4b2cba0ccc8`; artifact 15675078572.
-
-Build213 establishes owner-session-bound trusted runtime foundations and two read-only tools. The bounded end-to-end OpenRouter chat tool loop is planned for Build214; see [design](docs/NOUS_BUILD214_OPENROUTER_CHAT_TOOL_LOOP.md).
-
-- **Build217 integration:** branch `feature/build217-integrated-from-build216` adds notification reply and heartbeat owner-session hardening on top of Build216. Run #579 completed successfully: all source validators, APK compilation, 222 unit tests, CodeQL, Android Lint and artifact uploads passed. Debug APK SHA-256 `40a5318f8f72b871cff320be94fb9df4a67f2ec9a2a900906827adab8189dd04`.
-
-- **Build218 active:** `feature/build218-strict-openrouter-tool-batches`, target 1.10.172 / versionCode 218. Run #581 passed all source validators and patch idempotency; CodeQL initialization succeeded, APK compilation and tests remain pending.
-
-## Build227 — Action Provenance and Authorization Envelope
-
-- Target NOUS 1.10.181 / versionCode 227 on branch feature/build227-action-provenance-envelope.
-- Adds task-scoped provenance, host-generated action envelopes and exact approval binding.
-- 31 targeted local regression tests passed; full Android CI run #613 passed compilation, unit tests, CodeQL, Android Lint and APK generation. Device acceptance and Dropbox archival remain pending. APK SHA-256: `b224f30315f1397443972ea538def0e583b2d3390876b1bae578b1f536a644cb`.
-- See [Build227 status](docs/NOUS_BUILD227_STATUS.md), [design](docs/NOUS_BUILD227_ACTION_PROVENANCE_DESIGN.md), [changelog](BUILD227_CHANGELOG.md) and [test report](BUILD227_TEST_REPORT.md).
-- All future development chats must follow [NOUS_RESEARCH_STANDARDS.md](docs/NOUS_RESEARCH_STANDARDS.md).
-
-
-## Persistent research standard and December 4 findings
-
-Every future chat must read the canonical project-wide research standard: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md. New primary research on mobile agent permission over-granting, accessibility-layer injection, screen-perception attacks, ADB shell injection and trajectory verification is documented at https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md. The report includes source limitations and community/field evidence.
-
-
-## Build229 — Trusted Intent and Observation Boundary (design stage)
-
-New branch feature/build229-intent-observation-boundary is based on the verified Build227 source. It is design-only: no runtime source change or APK is claimed yet. The scope is a host-owned immutable task intent, untrusted observation provenance for app/UI content, exact action binding and a production no-shell guard. See docs/NOUS_BUILD229_INTENT_OBSERVATION_BOUNDARY_DESIGN.md and BUILD229_TEST_PLAN.md.
-
-Mandatory research standard and December 4 report are canonical on main: https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_STANDARDS.md and https://github.com/rjmjr69/Nous/blob/main/docs/NOUS_RESEARCH_REPORT_AGENT_SECURITY_AND_DEVICE_TRUST_2026-12-04.md.
-
-
-## Active development workstreams — December 4, 2026
-
-NOUS is being advanced in parallel, isolated branches rather than serially blocking on one feature:
-
-- Build236: integrated least-privilege capability policy, authenticated portable backup and crash-safe restore recovery.
-- Build237: OpenRouter first-class provider routing, endpoint-level free-price checks and owner-controlled BYOK exclusion.
-- Build238: optional local inference runtime packaging, preserving the Full app while offering a separate Lite APK.
-
-See [the active development handoff](docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md) for exact branches, CI status, research reports and owner/device gates. These branches are isolated and have not been merged into main.
-
-
-## Active parallel delivery — December 4, 2026
-
-The current work is tracked across isolated branches: Build236 security/backup recovery, Build237 OpenRouter endpoint routing and short-lived BYOK confirmation, Build238 Full/Lite runtime packaging, and Build239 OpenRouter free-quota intelligence. No branch is merged into `main`. See [the active parallel workstreams handoff](docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md), [the GUI concept review](docs/NOUS_GUI_CONCEPT_REVIEW_2026-12-04.md), and the per-build status/research reports.
-
-
-### Build238 packaging milestone and Build239 quota work
-
-Build238 run #816 passed both Full and Lite variants (64 suites / 307 tests each), CodeQL and advisory lint; the Lite APK is 52.2% smaller and excludes the LiteRT-LM JNI library. Both APKs are published. Build239 adds OpenRouter account quota tracking and account-vs-provider rate-limit handling; run #827 is in progress. See the current branch audit and handoff for evidence. No merges are authorized.
-
-
-## Build242 Full/Lite verification — December 4, 2026
-
-Build242 (`1.10.196`, code 242) carries the verified Build241 security/OpenRouter stack into separate Full and Lite Android packages. CI run #842 passed 68 suites / 342 tests in each flavor, CodeQL and advisory lint. Full is 46,176,618 bytes; Lite is 22,100,186 bytes and excludes `liblitertlm_jni.so`, saving 24,076,432 bytes (52.1%). Device acceptance remains pending; these are debug APKs, not release-signed. See [Build242 status](docs/NOUS_BUILD242_STATUS.md), [research report](docs/NOUS_RESEARCH_REPORT_BUILD242_OPTIONAL_LOCAL_RUNTIME_2026-12-04.md), and [Build242/GUI handoff](docs/NOUS_HANDOFF_BUILD242_GUI_2026-12-04.md). No merges are authorized.
+All CI APKs discussed here are debug artifacts. CI success is not physical-device acceptance, release signing, or production publication. Do not merge to main or release without owner approval. Full research and branch history: `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`.
