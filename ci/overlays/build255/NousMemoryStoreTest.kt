@@ -53,6 +53,18 @@ class NousMemoryStoreTest {
         assertEquals(original, p.getString("facts_encrypted_v1", null))
     }
 
+    @Test fun portableBackupRestoreReplacesFactsAndReencryptsLocally() {
+        NousMemoryStore.saveFacts(context, listOf(MemoryFact("old", "Profile", "Old fact", 1L)), cipher)
+        val restored = NousMemoryStore.restoreFactsJson(
+            context,
+            """[{"id":"new","category":"Project","content":"Restored portable fact","updatedAtMs":2}]""",
+            cipher
+        )
+        assertEquals(listOf("Restored portable fact"), restored.map { it.content })
+        assertEquals("Restored portable fact", NousMemoryStore.loadFacts(context, cipher).single().content)
+        assertFalse(prefs().getString("facts_encrypted_v1", "").orEmpty().contains("Restored portable fact"))
+    }
+
     @Test fun newMemoryIsNotStoredAsPlaintext() {
         val p = prefs()
         NousMemoryStore.saveFacts(context, listOf(MemoryFact("id", "Profile", "Sensitive detail", 1L)), cipher)
