@@ -1,3 +1,13 @@
+## Penpot MCP — December 5, 2026
+
+- Penpot 2.20.0 now supports remote MCP OAuth and multi-file/dashboard workflows. NOUS can become a remote MCP client using the official Kotlin SDK; no local server or phone-side Node install required.
+- Review docs/NOUS_PENPOT_MCP_CLIENT_ARCHITECTURE_2026-12-05.md and docs/NOUS_PENPOT_HOSTED_MCP_CONNECTION_RUNBOOK_2026-12-05.md.
+- Reuse Penpot AI Kit workflows with CC BY 4.0 attribution. Do not reinvent its router, skills, tokens, audit or Suggest → Apply-with-review policy.
+- ChatGPT Free/mobile currently cannot add custom MCP servers. NOUS-as-client is the route to direct design access. Never paste MCP keys into chat.
+- No production GUI changes or live Penpot mutation until owner-approved NOUS connector is implemented and the host approval gate is tested.
+
+---
+
 ## Latest security workstream — December 4, 2026
 
 - Build254 Scorecard workflow is isolated on feature/build254-openssf-scorecard; CI-only, no app version bump. Review docs/NOUS_RESEARCH_REPORT_BUILD254_OPENSSF_SCORECARD_2026-12-04.md before any merge. No default-branch Scorecard result exists yet.
