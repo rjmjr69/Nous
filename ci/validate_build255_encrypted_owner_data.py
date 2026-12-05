@@ -43,6 +43,7 @@ require("memoryEnabled && ownerUnlocked && !guestMode" in activity, "owner memor
 require("path=\"conversations\"" not in backup and "path=\"conversations\"" not in extract, "device-bound chat ciphertext is excluded from Android Auto Backup")
 require("versionCode = 255" in gradle and 'versionName = "1.10.209"' in gradle, "Build255 version is stamped")
 require("corruptCiphertextIsPreservedAndBackupFailsClosed" in conv_test, "conversation corruption and backup-failure regression test exists")
+require("ciphertextCannotBeMovedBetweenConversationIds" in conv_test, "conversation ciphertext is bound to its UUID by AEAD associated data")
 require("corruptedCiphertextIsPreservedAndCannotBeOverwritten" in mem_test, "memory corruption-preservation regression test exists")
 require("portableBackupRestoreReplacesFactsAndReencryptsLocally" in mem_test, "portable backup memory restore has regression coverage")
 require("startupDeniesOwnerDataUntilOwnerUnlocks" in gate_test, "startup owner gate defaults to deny")
