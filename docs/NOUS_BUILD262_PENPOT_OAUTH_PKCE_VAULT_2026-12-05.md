@@ -27,7 +27,7 @@ The public CIMD file contains only application metadata. It contains no secret o
 
 - Adds a flow builder that accepts only verified metadata for the configured Penpot hosted resource and issuer, requires CIMD and RFC 9207 issuer protection, intersects supported scopes and creates an authorization-code PKCE request.
 - Adds a separate reverse-domain Android callback intent filter and dispatch route. The existing `aetherai://oauth/callback` OpenRouter route remains in place.
-- Adds a strict callback validator that checks exact redirect URI, one-use state, exact issuer, code and pending-flow lifetime; duplicate query parameters are rejected.
+- Adds a strict callback validator that checks exact Android-matchable reverse-domain redirect URI, one-use state, exact issuer, code and pending-flow lifetime; duplicate query parameters are rejected. Authorization and token endpoints are constrained to the verified issuer origin.
 - Persists pending PKCE data in an Android Keystore/Tink encrypted envelope using purpose `mcp_oauth_pending_v1`. The ciphertext is consumed before callback validation to prevent replay.
 - Exchanges authorization codes as a public client: grant type, code, redirect URI, CIMD client ID, verifier and resource. No client secret or bearer Authorization header is sent.
 - Bounds the token response, requires Bearer token type and `mcp` scope, and validates optional token lifetime.
