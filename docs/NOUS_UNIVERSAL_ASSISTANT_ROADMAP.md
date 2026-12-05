@@ -947,3 +947,8 @@ A separate Build269 branch, `feature/build269-penpot-hierarchy-inspection`, has 
 ## Build269 implementation progress — December 5, 2026
 
 Build269 branch `feature/build269-penpot-hierarchy-inspection` now contains an initial strict Kotlin hierarchy parser foundation, JVM regression tests, a source patcher, a static validator, and a GitHub Actions branch trigger plus validation steps. Latest known head before this documentation update: `e94ee30b51c5fc833077010555690628e8ec4dd9`. This is groundwork only: no JavaScript hierarchy producer or typed MCP operation/client/skill integration has been added yet, and no Build269 CI result is claimed. Transfer document: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`.
+
+
+### Build268 verification milestone — December 5, 2026
+
+Build268 workflow #1017 completed successfully: Full/Lite Android build and unit tests, CodeQL, lint and artifact uploads passed. Full/Lite debug APK artifact `15957513986`; diagnostics `15957409261`; source `15956849988`; archive `15956719349`. Artifacts expire January 4, 2027. These are debug APKs, not production-signed release APKs. Build269 parser foundation is now in CI; latest run #1020 is pending. See `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`.
