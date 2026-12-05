@@ -1,3 +1,15 @@
+## December 5, 2026 — Build256 implementation update
+
+- Branch: feature/build256-penpot-mcp-client-foundation.
+- Added CI patch/validator and read-only Penpot MCP client source. Target NOUS 1.10.210 / versionCode 256.
+- Dependencies: official Kotlin MCP SDK client 0.16.0; Ktor 3.5.2 OkHttp engine and SSE plugin. Existing OkHttp, Custom Tabs and OAuth PKCE patterns remain reusable.
+- Client pins official SaaS endpoint, injects Bearer header, calls high_level_overview before tools/list, and exposes only high_level_overview / penpot_api_info / export_shape in the read-only allowlist. No generic tool-call method; raw execute_code is never called or exposed.
+- No OAuth discovery/DCR/PKCE flow, token persistence, settings UI, model routing or writes yet. No secret was collected.
+- CI workflow is wired in branch but no run is associated with latest commit. Manual workflow_dispatch on this branch is required before build success or APK-size impact can be reported.
+- Current ChatGPT Free/mobile cannot add custom MCP servers per current OpenAI docs; NOUS-as-client remains the long-term route.
+
+---
+
 ## December 5, 2026 — Build256 Penpot MCP client research handoff
 
 - **Branch:** feature/build256-penpot-mcp-client-foundation (based on Build254 Scorecard branch).
