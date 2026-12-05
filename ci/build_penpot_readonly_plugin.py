@@ -220,6 +220,155 @@ def main():
             f'process.env.WS_URI || "{WS_URI}"'
         ))
 
+        # Show a versioned, secret-safe connection diagnostics panel for owner troubleshooting.
+        bridge_build_id = "NOUS-ReadOnly-Bridge-2026.12.05-" + UPSTREAM_COMMIT[:12]
+        replace_once(
+            index_html,
+            '            <details class="collapsible-section" id="execution-status">',
+            '''            <details class="collapsible-section" id="connection-diagnostics">
+                <summary class="collapsible-header">
+                    <span class="body-s">Connection diagnostics</span>
+                </summary>
+                <div class="collapsible-body">
+                    <span class="body-s tool-label">Safe diagnostic summary (does not include the MCP key or design content)</span>
+                    <textarea id="connection-diagnostics-output" class="code-textarea" readonly rows="8"></textarea>
+                    <button type="button" id="copy-connection-diagnostics" data-appearance="secondary">
+                        Copy safe diagnostics
+                    </button>
+                    <span id="connection-diagnostics-feedback" class="body-s" role="status"></span>
+                </div>
+            </details>
+
+            <p id="bridge-build-label" class="body-s">NOUS Read-Only Bridge</p>
+
+            <details class="collapsible-section" id="execution-status">'''
+        )
+
+        replace_once(
+            main_ts,
+            'const sessionIdDisplay = sessionIdEl ? new SessionIdDisplay(sessionIdEl, navigator.clipboard) : null;',
+            '''const sessionIdDisplay = sessionIdEl ? new SessionIdDisplay(sessionIdEl, navigator.clipboard) : null;
+const NOUS_BRIDGE_BUILD_ID = "${bridge_build_id}";
+const NOUS_PENPOT_UPSTREAM_COMMIT = "${UPSTREAM_COMMIT}";
+const bridgeBuildLabel = document.getElementById("bridge-build-label") as HTMLElement;
+const diagnosticsOutput = document.getElementById("connection-diagnostics-output") as HTMLTextAreaElement;
+const copyDiagnosticsBtn = document.getElementById("copy-connection-diagnostics") as HTMLButtonElement;
+const diagnosticsFeedback = document.getElementById("connection-diagnostics-feedback") as HTMLElement;
+if (bridgeBuildLabel) bridgeBuildLabel.textContent = "Bridge build: " + NOUS_BRIDGE_BUILD_ID;'''
+        )
+
+        replace_once(
+            main_ts,
+            'let isIntegratedRemoteMcp = false;',
+            '''let isIntegratedRemoteMcp = false;
+let lastCloseCode: number | null = null;
+let lastCloseCategory = "not_closed";
+let versionMismatchDetected = false;'''
+        )
+
+        replace_once(
+            main_ts,
+            'function updateConnectionStatus(code: string, label: string): void {',
+            '''function buildConnectionDiagnostics(): string {
+    const socketState = ws
+        ? (["CONNECTING", "OPEN", "CLOSING", "CLOSED"][ws.readyState] ?? "UNKNOWN")
+        : "NONE";
+    return [
+        "NOUS Penpot Read-Only Bridge",
+        "Bridge build: " + NOUS_BRIDGE_BUILD_ID,
+        "Pinned Penpot upstream: " + NOUS_PENPOT_UPSTREAM_COMMIT,
+        "WebSocket endpoint: " + PENPOT_MCP_WEBSOCKET_URL,
+        "UI connection state: " + (statusPill?.dataset.status ?? "unknown"),
+        "WebSocket ready state: " + socketState,
+        "Plugin initialize handshake complete: " + (connectionReady ? "yes" : "no"),
+        "Design session ID present: " + (connectionSessionId ? "yes" : "no"),
+        "Last close code: " + (lastCloseCode === null ? "none" : String(lastCloseCode)),
+        "Last close category: " + lastCloseCategory,
+        "Version mismatch warning received: " + (versionMismatchDetected ? "yes" : "no"),
+        "Reconnect attempts: " + String(reconnectAttempts),
+        "Penpot tab visibility: " + document.visibilityState,
+        "Integrated remote mode: " + (isIntegratedRemoteMcp ? "yes" : "no"),
+        "MCP key included: no",
+        "Design content included: no",
+    ].join("\\n");
+}
+
+function refreshConnectionDiagnostics(): void {
+    if (diagnosticsOutput) diagnosticsOutput.value = buildConnectionDiagnostics();
+}
+
+function updateConnectionStatus(code: string, label: string): void {'''
+        )
+
+        replace_once(
+            main_ts,
+            '''    parent.postMessage(
+        {
+            type: "update-connection-status",''',
+            '''    refreshConnectionDiagnostics();
+    parent.postMessage(
+        {
+            type: "update-connection-status",'''
+        )
+
+        replace_once(
+            main_ts,
+            '''        ws.onclose = (event: CloseEvent) => {
+            if (ws !== socket) return;
+            stopHeartbeat();''',
+            '''        ws.onclose = (event: CloseEvent) => {
+            if (ws !== socket) return;
+            lastCloseCode = event.code;
+            lastCloseCategory = event.code === 1008
+                ? "policy_violation_or_protocol_mismatch"
+                : event.code === 1011
+                    ? "server_error_or_initialization_failure"
+                    : event.code === 1006
+                        ? "abnormal_disconnect"
+                        : "closed";
+            stopHeartbeat();'''
+        )
+
+        replace_once(
+            main_ts,
+            '''            connectionSessionId = null;
+            connectionReady = false;
+            if (!shouldReconnectAfterClose(event.code)) {''',
+            '''            connectionSessionId = null;
+            connectionReady = false;
+            refreshConnectionDiagnostics();
+            if (!shouldReconnectAfterClose(event.code)) {'''
+        )
+
+        replace_once(
+            main_ts,
+            '''    if (event.data.type === "version-mismatch") {
+        if (versionWarningEl && versionWarningTextEl) {''',
+            '''    if (event.data.type === "version-mismatch") {
+        versionMismatchDetected = true;
+        refreshConnectionDiagnostics();
+        if (versionWarningEl && versionWarningTextEl) {'''
+        )
+
+        replace_once(
+            main_ts,
+            '''disconnectBtn?.addEventListener("click", () => {
+    disconnectFromMcpServer();
+});''',
+            '''disconnectBtn?.addEventListener("click", () => {
+    disconnectFromMcpServer();
+});
+
+copyDiagnosticsBtn?.addEventListener("click", () => {
+    refreshConnectionDiagnostics();
+    navigator.clipboard.writeText(buildConnectionDiagnostics()).then(() => {
+        if (diagnosticsFeedback) diagnosticsFeedback.textContent = "Copied safe diagnostics. No MCP key or design content is included.";
+    }).catch(() => {
+        if (diagnosticsFeedback) diagnosticsFeedback.textContent = "Clipboard unavailable. Select and copy the diagnostic text above.";
+    });
+});'''
+        )
+
         # Build with the upstream pinned workspace and lockfile.
         run(["corepack", "enable"])
         run(["corepack", "prepare", "pnpm@12.23.0", "--activate"])
