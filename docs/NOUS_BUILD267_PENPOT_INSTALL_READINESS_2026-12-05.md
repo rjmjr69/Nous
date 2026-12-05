@@ -36,7 +36,7 @@ The checker accepts no model-provided URL, does not load credentials, never call
 
 ## CI
 
-Build267's patcher and custom validator passed in workflow #1003; CodeQL initialization and Gradle setup succeeded, and the Android APK/test phase is in progress. Do not claim final build/test/APK success until the workflow completes.
+Build267's patcher/validator and Full/Lite APK compilation/unit tests passed in workflow #1003; CodeQL is running and Lint/artifact upload remain pending. Do not claim final APK availability until the workflow completes.
 
 ## Next
 
