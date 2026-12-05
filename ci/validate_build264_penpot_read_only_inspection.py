@@ -31,7 +31,7 @@ checks = {
     "flat bounded layer inventory": "page.findShapes()" in policy and "MAX_SHAPES = 50" in policy,
     "root shape excluded": "s.id !== rootId" in policy,
     "no text content exported": "textContent" not in policy and "shape.text" not in policy,
-    "applied token names bounded": "Object.keys(sourceTokens).slice(0, 32)" in policy,
+    "applied token names bounded": "Object.keys(sourceTokens).slice(0, 8)" in policy,
     "token catalog uses documented local and connected libraries": "penpot.library.local" in policy and "penpot.library.connected" in policy,
     "library output excludes image and gradient payloads": "c.gradient" not in policy and "c.image" not in policy,
     "response capped at 64 KiB": "MAX_RESPONSE_CHARS = 64 * 1024" in policy,
