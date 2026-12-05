@@ -110,6 +110,25 @@ class McpOAuthSecurityTest {
         }.isFailure)
     }
 
+    @Test fun pendingAuthorizationIsConsumedExactlyOnce() {
+        val request = McpOAuthSecurity.createPkceRequest(
+            "https://auth.example/authorize",
+            "nous-client",
+            "com.aetherai.app:/oauth/callback",
+            "https://design.penpot.app/mcp/stream",
+            "https://auth.example"
+        )
+        val store = McpOAuthSecurity.PendingAuthorizationStore()
+        store.begin(request)
+        val callback = "com.aetherai.app:/oauth/callback?code=once&state=" + request.state
+        val first = store.consume(callback)
+        assertTrue(first is McpOAuthSecurity.PendingFlowResult.Accepted)
+        val accepted = (first as McpOAuthSecurity.PendingFlowResult.Accepted).authorization
+        assertEquals(request.codeVerifier, accepted.codeVerifier)
+        assertEquals(request.resource, accepted.resource)
+        assertTrue(store.consume(callback) is McpOAuthSecurity.PendingFlowResult.Rejected)
+    }
+
     @Test fun callbackReportsAuthorizationDenialWithoutTreatingItAsSuccess() {
         assertEquals(
             McpOAuthSecurity.CallbackResult.Failure("access_denied"),
