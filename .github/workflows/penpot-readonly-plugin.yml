@@ -14,6 +14,9 @@ permissions:
   contents: write
   pages: write
   id-token: write
+concurrency:
+  group: penpot-readonly-plugin-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -72,12 +75,23 @@ jobs:
         uses: actions/deploy-pages@v4
         continue-on-error: true
 
-      - name: Commit generated static bundle for jsDelivr hosting
+      - name: Commit generated static bundle for GitHub Pages
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          temp_dir="$(mktemp -d)"
+          cp -a penpot-readonly-plugin/dist "$temp_dir/dist"
+          git reset --hard HEAD
+          git fetch origin "$GITHUB_REF_NAME"
+          if ! git diff --quiet HEAD "origin/$GITHUB_REF_NAME" -- ci/build_penpot_readonly_plugin.py ci/validate_penpot_readonly_plugin.py; then
+            echo "The plugin build source changed during this run; refusing to publish a stale bundle."
+            exit 0
+          fi
+          git rebase "origin/$GITHUB_REF_NAME"
+          rm -rf penpot-readonly-plugin/dist
+          cp -a "$temp_dir/dist" penpot-readonly-plugin/dist
           git add penpot-readonly-plugin/dist
           if git diff --cached --quiet; then
             echo "Generated bundle is unchanged."
