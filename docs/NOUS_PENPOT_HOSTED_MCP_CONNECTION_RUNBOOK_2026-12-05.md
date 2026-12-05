@@ -209,3 +209,20 @@ The source-level follow-through found that NOUS already contains a generic MCP c
 - OAuth discovery, PKCE callback and token lifecycle are deferred to a later build; no token should be pasted into chat.
 - See `docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md`.
 
+
+
+## December 5, 2026 — current Penpot failure diagnosis
+
+Penpot issue [#13458](https://github.com/penpot/penpot/issues/13458) documents that MCP OAuth initialization and `tools/list` may succeed while the browser plugin tab never reaches server-side `ready`. In that state, calls fail with `No Penpot sessions are connected`. The issue describes several possible causes, not one confirmed root cause:
+
+- Cached plugin/server version mismatch: old plugin does not send required connection metadata; server closes with code 1008 or initialization times out.
+- Reverse mismatch: new plugin calls `penpot.waitForSave` while an older editor build lacks that API.
+- WebSocket host/origin rejection.
+- Ten-second initialization timeout, potentially including multi-instance/Redis session-claim delays.
+- A newer connection replaces the active tab connection.
+- A possible old token issuer mismatch after OAuth key replacement; not confirmed as the production cause.
+
+Do not repeatedly regenerate the key or reload the editor as a generic fix. NOUS Build266 classifies the known failure families and reports a specific recovery action without exposing raw server exception text. The separate Read-Only Bridge requests only `user:read`, `content:read`, and `library:read`; its live WSS handshake and read-only enforcement still require owner-assisted acceptance.
+
+Build265 Android CI is verified: workflow #989, https://github.com/rjmjr69/Nous/actions/runs/47545974702. Build266 health diagnostics are under development on `feature/build266-penpot-connection-health`.
+
