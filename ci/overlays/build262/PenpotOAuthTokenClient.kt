@@ -69,7 +69,9 @@ class PenpotOAuthTokenClient(
     ): Result<PenpotMcpToken> = withContext(Dispatchers.IO) {
         runCatching {
             val pending = authorization.pending
-            require(isSafeHttpsEndpoint(pending.tokenEndpoint))
+            require(isSafeHttpsEndpoint(pending.tokenEndpoint) &&
+                isSameOrigin(pending.tokenEndpoint, pending.issuer))
+            require(pending.issuer == PenpotOAuthClientMetadata.ISSUER)
             require(pending.clientId == PenpotOAuthClientMetadata.CLIENT_ID)
             require(pending.redirectUri == PenpotOAuthClientMetadata.REDIRECT_URI)
             require(pending.resource == PenpotOAuthClientMetadata.RESOURCE)
@@ -125,5 +127,13 @@ class PenpotOAuthTokenClient(
             !uri.host.isNullOrBlank() && uri.rawUserInfo == null &&
             uri.rawFragment == null && uri.rawQuery == null &&
             (uri.port == -1 || uri.port == 443)
+    }.getOrDefault(false)
+
+    private fun isSameOrigin(left: String, right: String): Boolean = runCatching {
+        val a = URI(left)
+        val b = URI(right)
+        a.scheme.equals("https", true) && b.scheme.equals("https", true) &&
+            a.host.equals(b.host, true) && (a.port == -1 || a.port == 443) &&
+            (b.port == -1 || b.port == 443)
     }.getOrDefault(false)
 }
