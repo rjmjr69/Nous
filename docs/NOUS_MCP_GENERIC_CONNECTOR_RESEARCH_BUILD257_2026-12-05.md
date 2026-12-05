@@ -93,7 +93,7 @@ Penpot's authentication layer accepts a Bearer token and also contains a legacy 
 - **Build253:** run #865 passed.
 - **Build254:** OpenSSF Scorecard is a separate CI/security branch; no default-branch score exists until owner-approved integration and a completed run.
 - **Build255:** encrypted owner memory/conversation work is on its own branch. Run #878 is the pending verification gate in the current handoff; do not claim APK success until confirmed.
-- **Build256:** original run #882 failed because the patcher declared a nonexistent separate Ktor SSE artifact. The dependency was removed. Corrected run #884 has passed APK build/unit tests and CodeQL; Android Lint and remaining artifact/final steps are not yet complete at the time of this report.
+- **Build256:** original run #882 failed because the patcher declared a nonexistent separate Ktor SSE artifact. The dependency was removed. Corrected run #884 completed successfully: APK build/unit tests, CodeQL, Android Lint and artifact uploads all passed. Full debug APK: 46.50 MiB; Lite debug APK: 24.74 MiB. Debug artifacts only; no production signing or device acceptance.
 - **Build257:** branch and patcher/validator are staged. GitHub Actions must be manually dispatched against `feature/build257-generic-mcp-sdk-client`; the default branch's push filter does not yet include this branch. CI result is pending.
 
 ## 6. Next work
