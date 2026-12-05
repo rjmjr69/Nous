@@ -968,3 +968,8 @@ The standalone bridge is pinned to Penpot commit `c69e584129e46293f79561cc5190d0
 ## December 5, 2026 — next-chat transfer and Build269 parser foundation
 
 The current transfer document is `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`. Build269 branch `feature/build269-penpot-hierarchy-inspection` now has a strict bounded Kotlin parser foundation, JVM regression tests, patcher, validator and CI trigger/steps. Latest branch head at handoff creation: `e94ee30b51c5fc833077010555690628e8ec4dd9`; the handoff document commit follows. This is not yet an integrated app feature: the bounded JS producer, closed operation enum, typed client dispatch and skill connector/slash command remain to be implemented. Build268 workflow #1017 had passed Android compile/unit tests and CodeQL was running/completing; lint was in progress, APK artifact uploads pending. Recheck live workflow before reporting final status. No merge/main changes or device acceptance are authorized/claimed.
+
+
+## Build268 verified — December 5, 2026
+
+Build268 workflow #1017 (run ID `47578701382`) completed successfully. Full/Lite compilation and unit tests, CodeQL, Android Lint and artifact uploads passed. Full/Lite debug APK artifact `15957513986`; diagnostics `15957409261`; source `15956849988`; source archive `15956719349`. Artifacts expire January 4, 2027. Not production-signed. Build269 parser foundation is on `feature/build269-penpot-hierarchy-inspection`; latest head before this doc refresh `fdef836f90e24055a087433f59ea27f2c0b5e2f8`, with latest workflow #1020 pending. Detailed transfer: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`.
