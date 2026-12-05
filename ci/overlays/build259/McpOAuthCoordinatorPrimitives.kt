@@ -84,7 +84,7 @@ object McpOAuthCoordinatorPrimitives {
                         val nextEnd = index
                         while (index < header.length && header[index].isWhitespace()) index++
                         val isAnotherParameter = nextStart < nextEnd && index < header.length && header[index] == '='
-                        index = if (isAnotherParameter) nextEnd else lookahead
+                        index = if (isAnotherParameter) nextStart else lookahead
                         if (!isAnotherParameter) break
                     } else {
                         break
