@@ -113,5 +113,36 @@ if old in s:
 elif "PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)" not in s:
     raise SystemExit("Build266 could not find typed Penpot design-read call.")
 
+# Interpret MCP CallToolResult.isError before trying to parse the returned text as JSON.
+old = '            val text = PenpotReadOnlyInspectionPolicy.parseResponse(extractText(response), operation)'
+new = '            val text = PenpotReadOnlyInspectionPolicy.parseResponse(extractPenpotToolText(response, selectedSessionId), operation)'
+if old in s:
+    s = s.replace(old, new, 1)
+elif "parseResponse(extractPenpotToolText(response, selectedSessionId), operation)" not in s:
+    raise SystemExit("Build266 could not find Penpot response parser boundary.")
+
+# MCP tool failures are normally CallToolResult(isError=true), not thrown transport exceptions.
+helper_anchor = '''    private suspend fun <T> withClient(
+        endpointUrl: String,'''
+helper = '''    private fun extractPenpotToolText(
+        result: io.modelcontextprotocol.kotlin.sdk.types.CallToolResult,
+        selectedSessionId: String?
+    ): String {
+        val text = extractText(result)
+        if (result.isError == true) {
+            throw PenpotConnectionHealthPolicy.asSafeException(
+                IllegalStateException(text),
+                selectedSessionId
+            )
+        }
+        return text
+    }
+
+'''
+if "private fun extractPenpotToolText(" not in s:
+    if helper_anchor not in s:
+        raise SystemExit("Build266 could not find MCP client helper insertion point.")
+    s = s.replace(helper_anchor, helper + helper_anchor, 1)
+
 client.write_text(s)
 print("Build266 Penpot connection health patch applied.")
