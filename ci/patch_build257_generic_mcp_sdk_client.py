@@ -5,7 +5,7 @@ import shutil
 import sys
 
 root = Path(sys.argv[1]).resolve()
-repo = Path(__file__).resolve().parent
+repo = Path(__file__).resolve().parents[1]  # patcher lives in <repo>/ci/
 # Reviewed Kotlin overlays are stored under ci/overlays/build257/.
 gradle = root / "app/build.gradle.kts"
 main = root / "app/src/main/java/com/aetherai/app/data"
