@@ -1,3 +1,13 @@
+## Build267 parallel feature — Penpot install readiness
+
+- New isolated branch: `feature/build267-penpot-install-readiness`, based on the Build266 health workstream. Target 1.10.221 / versionCode 267.
+- Adds an owner-invoked, public-only GitHub Pages manifest checker in Penpot settings. It validates the pinned HTTPS host/path, exact bridge identity, workspace scope, manifest version, exact read-only permission set, safe relative plugin.js/icon.svg paths, and both asset HEAD responses.
+- Bounded to a 64 KiB manifest and 8-second connect/read timeouts. It does not use OAuth credentials or the MCP key and does not connect to Penpot or read design data.
+- Results distinguish AVAILABLE, NOT_PUBLISHED, ASSET_MISSING, INVALID_MANIFEST and NETWORK_ERROR. The NOT_PUBLISHED state gives the exact GitHub Pages setup action.
+- CI verification pending. Research report: `docs/NOUS_BUILD267_PENPOT_INSTALL_READINESS_2026-12-05.md`.
+
+---
+
 ## Build266 restart — December 5, 2026
 
 - Development restarted at the owner's explicit request after the earlier Stop. Work is isolated on `feature/build266-penpot-connection-health`, based on Build265; no merge to main and no changes to other active branches.
