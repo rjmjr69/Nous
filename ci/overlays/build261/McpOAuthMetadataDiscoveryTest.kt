@@ -53,6 +53,8 @@ class McpOAuthMetadataDiscoveryTest {
         assertEquals(issuer, result.authorizationServer.issuer)
         assertTrue(result.authorizationServer.clientIdMetadataDocumentSupported)
         assertTrue(result.authorizationServer.codeChallengeMethodsSupported.contains("S256"))
+        assertEquals(listOf("mcp"), result.authorizationServer.scopesSupported)
+        assertTrue(result.authorizationServer.authorizationResponseIssuerParameterSupported)
         assertEquals(listOf(challengeUrl, asUrl), transport.requested)
     }
 
@@ -83,6 +85,17 @@ class McpOAuthMetadataDiscoveryTest {
             fail("Expected missing PKCE S256 rejection.")
         } catch (expected: IllegalArgumentException) {
             assertTrue(expected.message.orEmpty().contains("PKCE S256"))
+        }
+    }
+
+    @Test fun rejectsAuthorizationServerWithoutAuthorizationCodeGrant() {
+        val discovery = McpOAuthMetadataDiscovery(FakeTransport(mutableMapOf()))
+        val invalid = asMetadata().replace("\\"response_types_supported\\":[\\"code\\"],", "\\"response_types_supported\\":[\\"code\\"],\\"grant_types_supported\\":[\\"client_credentials\\"],")
+        try {
+            discovery.parseAuthorizationServerMetadata(invalid, issuer)
+            fail("Expected authorization-code grant rejection.")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(expected.message.orEmpty().contains("authorization-code grant"))
         }
     }
 
