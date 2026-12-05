@@ -5,7 +5,7 @@
 - Context7 read-only docs flow is resolve-library → query-docs. Penpot profile is overview-first and read-only; raw `execute_code` and all generic MCP writes remain blocked until typed, exact-argument approvals are implemented.
 - SDK 0.16.0 supports MCP through 2025-11-25 only; Penpot's legacy compatibility path needs live validation. OAuth and GUI are not in Build257.
 - Build257 CI is pending manual dispatch on this branch. Read `docs/NOUS_MCP_GENERIC_CONNECTOR_RESEARCH_BUILD257_2026-12-05.md`.
-- Build256 corrected run #884 passed Android build/unit tests and CodeQL; lint/final artifacts are pending. Build255 run #878 still needs verification.
+- Build256 corrected run #884 passed Android build/unit tests and CodeQL; lint and artifact uploads passed; Full debug APK 46.50 MiB, Lite debug APK 24.74 MiB. Debug artifacts only. Build255 run #878 still needs verification.
 
 ---
 
