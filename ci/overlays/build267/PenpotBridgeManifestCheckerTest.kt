@@ -69,6 +69,14 @@ class PenpotBridgeManifestCheckerTest {
     }
 
     @Test
+    fun acceptsWildcardOrExactPenpotCorsAndRejectsMissingHeader() {
+        assertTrue(PenpotBridgeManifestChecker.hasAllowedCorsHeader("*"))
+        assertTrue(PenpotBridgeManifestChecker.hasAllowedCorsHeader("https://design.penpot.app"))
+        assertFalse(PenpotBridgeManifestChecker.hasAllowedCorsHeader(null))
+        assertFalse(PenpotBridgeManifestChecker.hasAllowedCorsHeader("https://evil.example"))
+    }
+
+    @Test
     fun resolvesOnlyApprovedRelativeAssets() {
         assertEquals(
             "https://rjmjr69.github.io/Nous/plugin.js",
