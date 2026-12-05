@@ -1,5 +1,5 @@
 {
-  "client_id": "https://raw.githubusercontent.com/rjmjr69/Nous/research/penpot-cimd-hosting/oauth/penpot-client-metadata.json",
+  "client_id": "https://cdn.jsdelivr.net/gh/rjmjr69/Nous@penpot-cimd-hosting/oauth/penpot-client-metadata.json",
   "client_name": "NOUS",
   "client_uri": "https://github.com/rjmjr69/Nous",
   "redirect_uris": [
