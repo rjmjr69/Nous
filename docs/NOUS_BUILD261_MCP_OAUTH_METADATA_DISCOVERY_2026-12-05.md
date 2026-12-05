@@ -100,3 +100,19 @@ The Build261 branch adds the patcher and validator to the Android workflow. Acce
 - MCP client registration specification: https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/authorization/client-registration.mdx
 - OAuth Protected Resource Metadata, RFC 9728: https://www.rfc-editor.org/rfc/rfc9728
 - OAuth Authorization Server Metadata, RFC 8414: https://www.rfc-editor.org/rfc/rfc8414
+
+
+## Build261 CI acceptance — completed
+
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47537928310
+- Commit: `d297474b6891bcba36f1e965dcf4644f91bcb3f4`
+- Full Debug: 414 tests, 0 failures, 0 errors, 0 skipped.
+- Lite Debug: 414 tests, 0 failures, 0 errors, 0 skipped.
+- The 11 Build261 metadata-discovery tests passed in both variants.
+- CodeQL completed successfully.
+- Android Lint: 176 advisory warnings, 0 errors; no findings in Build261 metadata discovery or the new Build260 Penpot session-registry files.
+- Full Debug APK: 48,807,037 bytes; SHA-256 `b4cc1701461ae111e1f49f82b882dd9dab92142f16fbf119c8c79217818441cf`.
+- Lite Debug APK: 25,993,135 bytes; SHA-256 `129c5a805af0963e960f95dd8b315c8e53d04f2009fce9bf3812e30167eddbdd`.
+- Artifacts: source `15940935178`, diagnostics `15940731053`, Full/Lite APKs `15940701199`; expiration January 4, 2027.
+
+The artifacts are debug builds, not release-signed distribution packages. Real Penpot owner consent, token exchange and physical-device callback testing remain separate acceptance gates.
