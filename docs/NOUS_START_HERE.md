@@ -501,4 +501,4 @@ The standalone bridge now has its own versioned safe-diagnostics build on `featu
 Build266 workflow #1002 has passed its patchers/validators and Full/Lite APK build/unit-test step. CodeQL is running; Lint and APK uploads are still pending.
 
 
-**One owner action remains for live installation:** in the GitHub repository on a phone browser, open the repository menu → **Settings** → **Pages** → **Build and deployment** → set **Source** to **GitHub Actions** → **Save**. If the mobile page hides Settings, use the browser's **Desktop site** option. This requires repository admin/maintainer access. Do not create a personal access token for this; the workflow cannot safely self-enable Pages with the default GitHub token.
+**No GitHub Pages setup is required for the current install path.** Build267 uses the public raw GitHub manifest pinned to a commit and checks the CORS headers on the manifest and both assets. If CORS fails, the app will show a specific fallback-host message; do not create a personal access token.
