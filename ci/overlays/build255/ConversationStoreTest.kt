@@ -1,0 +1,87 @@
+package com.aetherai.app
+
+import com.aetherai.app.data.ChatMessage
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.util.Base64
+
+class ConversationStoreTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private fun store(root: java.io.File = tmp.root, gate: () -> Boolean = { true }) =
+        ConversationStore(root, gate, TestConversationCipher())
+
+    @Test fun saveSearchRenameDelete() {
+        val store = store()
+        val id = store.newId()
+        store.save(id, listOf(ChatMessage(text = "Plan a trip to Lisbon", fromUser = true), ChatMessage(text = "Sure", fromUser = false)))
+        assertEquals("Plan a trip to Lisbon", store.list().single().title)
+        assertEquals(1, store.search("lisbon").size)
+        assertEquals(0, store.search("tokyo").size)
+        store.rename(id, "Trip")
+        assertEquals("Trip", store.list().single().title)
+        store.delete(id)
+        assertTrue(store.list().isEmpty())
+    }
+
+    @Test fun conversationAndIndexAreEncryptedAtRest() {
+        val store = store()
+        val id = store.newId()
+        store.save(id, listOf(ChatMessage(text = "Private owner conversation", fromUser = true)))
+        val dir = java.io.File(tmp.root, "conversations")
+        val file = java.io.File(dir, id + ".json")
+        val index = java.io.File(dir, "index.json")
+        assertTrue(file.readText().startsWith("nousenc:v1:"))
+        assertTrue(index.readText().startsWith("nousenc:v1:"))
+        assertFalse(file.readText().contains("Private owner conversation"))
+        assertEquals("Private owner conversation", store.load(id).single().text)
+    }
+
+    @Test fun migratesLegacyPlaintextAndPreservesReadableContent() {
+        val id = "123e4567-e89b-12d3-a456-426614174000"
+        val dir = java.io.File(tmp.root, "conversations").apply { mkdirs() }
+        java.io.File(dir, "index.json").writeText("""[{"id":"$id","title":"Legacy chat","updatedAt":1}]""")
+        java.io.File(dir, id + ".json").writeText("""[{"id":1,"text":"Legacy message","fromUser":true,"timestamp":1,"images":[]}]""")
+        val store = store()
+        assertTrue(store.migrateLegacyData())
+        assertTrue(java.io.File(dir, "index.json").readText().startsWith("nousenc:v1:"))
+        assertTrue(java.io.File(dir, id + ".json").readText().startsWith("nousenc:v1:"))
+        assertEquals("Legacy message", store.load(id).single().text)
+    }
+
+    @Test fun corruptCiphertextIsPreservedAndBackupFailsClosed() {
+        val store = store()
+        val id = store.newId()
+        store.save(id, listOf(ChatMessage(text = "Original message", fromUser = true)))
+        val file = java.io.File(java.io.File(tmp.root, "conversations"), id + ".json")
+        file.writeText("nousenc:v1:corrupted")
+        assertTrue(store.load(id).isEmpty())
+        assertNotNull(store.lastReadError)
+        assertThrows(IllegalStateException::class.java) { SecureKeyVault.serializeAllConversations(store) }
+        assertEquals("nousenc:v1:corrupted", file.readText())
+    }
+
+    @Test fun guestGateCannotReadOrMutateOwnerHistory() {
+        var allowed = true
+        val store = store(gate = { allowed })
+        val id = store.newId()
+        store.save(id, listOf(ChatMessage(text = "Owner private chat", fromUser = true)))
+        allowed = false
+        assertTrue(store.list().isEmpty())
+        assertTrue(store.load(id).isEmpty())
+        store.delete(id)
+        store.save(id, listOf(ChatMessage(text = "Guest text", fromUser = true)))
+        allowed = true
+        assertEquals("Owner private chat", store.load(id).single().text)
+    }
+}
+
+internal class TestConversationCipher : ConversationCipher {
+    override fun encrypt(plaintext: String, purpose: String) =
+        purpose + ":" + Base64.getEncoder().encodeToString(plaintext.toByteArray(Charsets.UTF_8))
+    override fun decrypt(ciphertext: String, purpose: String): String {
+        require(ciphertext.startsWith(purpose + ":")) { "Wrong purpose." }
+        return String(Base64.getDecoder().decode(ciphertext.removePrefix(purpose + ":")), Charsets.UTF_8)
+    }
+}
