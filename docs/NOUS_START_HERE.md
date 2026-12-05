@@ -1,3 +1,9 @@
+## Build267 — install readiness check
+
+A second Android feature branch, `feature/build267-penpot-install-readiness`, adds an owner-invoked check that verifies the public read-only bridge manifest and both static assets, including exact permissions and pinned host. It uses no Penpot key and does not connect to a design file. CI is pending.
+
+---
+
 ## Current restart — Build266 (December 5, 2026)
 
 Development has restarted on the isolated branch `feature/build266-penpot-connection-health`. Build265 is already verified; workflow #989 succeeded and uploaded Full/Lite debug APKs plus source and diagnostics artifacts. Build266 is the next Android feature and is not yet verified.
