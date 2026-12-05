@@ -134,7 +134,7 @@ def main():
         handler = plugin / "src" / "task-handlers" / "ExecuteCodeTaskHandler.ts"
         handler_text = handler.read_text()
         if "ALLOWED_NOUS_READ_ONLY_CODE_HASHES" not in handler_text:
-            import_anchor = 'import { ExecuteCodeTaskConsole } from "../ExecuteCodeTaskConsole";'
+            import_anchor = 'import { ExecuteCodeTaskConsole } from "../ExecuteCodeTaskConsole.ts";'
             hash_lines = ",\n    ".join(json.dumps(value) for value in sorted(READ_ONLY_HASHES))
             allowlist = (
                 import_anchor
