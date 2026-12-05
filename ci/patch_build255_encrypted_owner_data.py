@@ -56,6 +56,53 @@ s = s.replace('val maxCiphertextChars = when (purpose) { "research_workspace_v2"
 s = s.replace('val maxBytes = when (purpose) { "research_workspace_v2" -> 1_500_000; "system_restore_transaction_v1" -> 8 * 1024 * 1024; else -> 128 * 1024 }', 'val maxBytes = localDataPlaintextLimit(purpose)', 1)
 p.write_text(s)
 
+# Portable memory backup: serialize plaintext only inside the outer passphrase-encrypted envelope.
+p = main / "SecureKeyVault.kt"
+s = p.read_text()
+old = '''        put("researchWorkspaceSnapshot", com.aetherai.app.agent.ResearchWorkspaceStore.create(context).exportForBackup())
+        put("preferenceFiles", JSONObject().apply {
+            listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
+                "nous_assistant_persona", "nous_persistent_memory").forEach { fileName ->'''
+new = '''        put("researchWorkspaceSnapshot", com.aetherai.app.agent.ResearchWorkspaceStore.create(context).exportForBackup())
+        // Persistent memory is decrypted locally, then protected only by the outer user-passphrase backup envelope.
+        // Never export device-bound Keystore ciphertext as if it were portable.
+        put("persistentMemoryJson", com.aetherai.app.data.NousMemoryStore.exportFactsJson(context))
+        put("persistentMemoryEnabled", com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context))
+        put("preferenceFiles", JSONObject().apply {
+            listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
+                "nous_assistant_persona").forEach { fileName ->'''
+replace_once(p, old, new, "portable persistent memory backup export")
+
+old = '''                val values = prefFiles.optJSONObject(fileName) ?: return@forEach
+                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()'''
+new = '''                val values = prefFiles.optJSONObject(fileName) ?: return@forEach
+                if (fileName == "nous_persistent_memory") {
+                    // Older backups stored legacy plaintext facts inside the outer encrypted envelope.
+                    // Ignore any device-bound ciphertext from intermediate builds.
+                    if (restoreAssistantData) {
+                        if (values.has("memory_enabled")) com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, values.optBoolean("memory_enabled", true))
+                        val legacyFacts = values.optString("facts_json", "")
+                        if (legacyFacts.isNotBlank()) com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, legacyFacts)
+                    }
+                    return@forEach
+                }
+                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()'''
+replace_once(p, old, new, "legacy memory backup compatibility")
+
+old = '''        if (restoreConnectorTokens) {
+            val connectorTokens = workspace.optJSONObject("connectorTokens")'''
+new = '''        if (restoreAssistantData && workspace.has("persistentMemoryJson")) {
+            val memoryJson = workspace.optString("persistentMemoryJson", "")
+            if (memoryJson.isNotBlank()) com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, memoryJson)
+            if (workspace.has("persistentMemoryEnabled")) {
+                com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, workspace.optBoolean("persistentMemoryEnabled", true))
+            }
+        }
+        if (restoreConnectorTokens) {
+            val connectorTokens = workspace.optJSONObject("connectorTokens")'''
+replace_once(p, old, new, "portable persistent memory backup restore")
+p.write_text(s)
+
 # Enable the owner-data gate before any conversation read and use the Keystore-backed cipher.
 p = main / "MainActivity.kt"
 s = p.read_text()
