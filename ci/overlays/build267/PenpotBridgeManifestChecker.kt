@@ -17,12 +17,13 @@ object PenpotBridgeManifestChecker {
     const val CONNECT_TIMEOUT_MILLIS = 8_000
     const val READ_TIMEOUT_MILLIS = 8_000
 
+    private const val PENPOT_ORIGIN = "https://design.penpot.app"
     private const val EXPECTED_NAME = "NOUS Penpot Read-Only Bridge"
     private const val EXPECTED_SCOPE = "workspace"
     private const val EXPECTED_VERSION = 2
     private val expectedPermissions = setOf("user:read", "content:read", "library:read")
 
-    enum class State { AVAILABLE, NOT_PUBLISHED, ASSET_MISSING, INVALID_MANIFEST, NETWORK_ERROR }
+    enum class State { AVAILABLE, NOT_PUBLISHED, ASSET_MISSING, CORS_BLOCKED, INVALID_MANIFEST, NETWORK_ERROR }
 
     data class CheckResult(val state: State, val message: String)
 
@@ -50,6 +51,9 @@ object PenpotBridgeManifestChecker {
             uri.rawQuery == null && uri.rawFragment == null &&
             uri.path in setOf("/Nous/plugin.js", "/Nous/icon.svg")
     } catch (_: Exception) { false }
+
+    fun hasAllowedCorsHeader(value: String?): Boolean =
+        value == "*" || value == PENPOT_ORIGIN
 
     fun parseManifest(body: String): ManifestInfo {
         require(body.toByteArray(StandardCharsets.UTF_8).size in 1..MAX_MANIFEST_BYTES) {
@@ -114,6 +118,12 @@ object PenpotBridgeManifestChecker {
                     "The bridge manifest redirected outside the pinned NOUS GitHub Pages URL. No Penpot connection was attempted."
                 )
             }
+            if (!hasAllowedCorsHeader(manifestResponse.accessControlAllowOrigin)) {
+                return@withContext CheckResult(
+                    State.CORS_BLOCKED,
+                    "The bridge manifest does not allow browser requests from Penpot. Use a static host that serves Access-Control-Allow-Origin: * or https://design.penpot.app, such as Cloudflare Pages or Netlify."
+                )
+            }
 
             val manifest = try {
                 parseManifest(manifestResponse.body.orEmpty())
@@ -126,8 +136,8 @@ object PenpotBridgeManifestChecker {
 
             val codeUrl = resolveAssetUrl(MANIFEST_URL, manifest.codeAsset)
             val iconUrl = resolveAssetUrl(MANIFEST_URL, manifest.iconAsset)
-            val codeResponse = request(codeUrl, "HEAD", 0)
-            val iconResponse = request(iconUrl, "HEAD", 0)
+            val codeResponse = request(codeUrl, "GET", 0)
+            val iconResponse = request(iconUrl, "GET", 0)
             if (codeResponse.status != HttpURLConnection.HTTP_OK ||
                 iconResponse.status != HttpURLConnection.HTTP_OK ||
                 !isAllowedAssetUrl(codeResponse.finalUrl.toString()) ||
@@ -136,6 +146,15 @@ object PenpotBridgeManifestChecker {
                 return@withContext CheckResult(
                     State.ASSET_MISSING,
                     "The read-only manifest is published, but its plugin.js or icon.svg asset is missing or redirected. Re-run the Penpot bridge publishing workflow."
+                )
+            }
+
+            if (!hasAllowedCorsHeader(codeResponse.accessControlAllowOrigin) ||
+                !hasAllowedCorsHeader(iconResponse.accessControlAllowOrigin)
+            ) {
+                return@withContext CheckResult(
+                    State.CORS_BLOCKED,
+                    "The bridge assets do not allow browser requests from Penpot. Use a static host that serves Access-Control-Allow-Origin: * or https://design.penpot.app."
                 )
             }
 
@@ -151,7 +170,12 @@ object PenpotBridgeManifestChecker {
         }
     }
 
-    private data class HttpResponse(val status: Int, val finalUrl: URI, val body: String?)
+    private data class HttpResponse(
+        val status: Int,
+        val finalUrl: URI,
+        val body: String?,
+        val accessControlAllowOrigin: String?
+    )
 
     private fun request(url: String, method: String, maxBodyBytes: Int): HttpResponse {
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -160,12 +184,13 @@ object PenpotBridgeManifestChecker {
             readTimeout = READ_TIMEOUT_MILLIS
             instanceFollowRedirects = true
             setRequestProperty("Accept", "application/json, */*")
+            setRequestProperty("Origin", PENPOT_ORIGIN)
             setRequestProperty("Cache-Control", "no-cache")
         }
         try {
             val status = connection.responseCode
             val finalUrl = URI(connection.url.toString())
-            val body = if (method == "GET" && status == HttpURLConnection.HTTP_OK) {
+            val body = if (method == "GET" && status == HttpURLConnection.HTTP_OK && maxBodyBytes > 0) {
                 val length = connection.contentLengthLong
                 require(length < 0 || length <= maxBodyBytes) {
                     "Penpot bridge manifest exceeds the size limit."
@@ -184,7 +209,12 @@ object PenpotBridgeManifestChecker {
                 }
                 String(output.toByteArray(), StandardCharsets.UTF_8)
             } else null
-            return HttpResponse(status, finalUrl, body)
+            return HttpResponse(
+                status,
+                finalUrl,
+                body,
+                connection.getHeaderField("Access-Control-Allow-Origin")
+            )
         } finally {
             connection.disconnect()
         }
