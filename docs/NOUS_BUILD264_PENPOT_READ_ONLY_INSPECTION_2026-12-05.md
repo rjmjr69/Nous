@@ -1,3 +1,13 @@
+## Penpot plugin hosting prerequisite — December 5, 2026
+
+- The standalone plugin now uses the official Penpot `workspace` scope, not `file`, and only `user:read`, `content:read`, and `library:read`.
+- Its production bundle is committed on `feature/penpot-readonly-plugin` at `d9a4a14240d04978999e14e9dc76f4ead6410f46`; 65 upstream tests and bundle validation passed.
+- The first-party install URL is `https://rjmjr69.github.io/Nous/manifest.json`, but the GitHub Pages deployment is currently skipped because Pages is not enabled for the repository.
+- **Owner action required:** open the repository Settings → Pages → Build and deployment → Source, select **GitHub Actions**, and save. Then the next build can publish the plugin assets. Do not use the old raw GitHub or jsDelivr URLs for token entry.
+- No live Penpot authorization or connection has been performed.
+
+---
+
 ## Penpot least-privilege bridge progress — December 5, 2026
 
 A separate branch, `feature/penpot-readonly-plugin`, has produced a standalone Penpot MCP plugin built from pinned upstream Penpot source. Workflow #9 passed: 65 upstream tests, TypeScript/Vite production build, and bundle validation. The manifest is workspace-scoped and grants only `user:read`, `content:read`, and `library:read`; no write, global, project/team management, comment or local-storage permissions.
