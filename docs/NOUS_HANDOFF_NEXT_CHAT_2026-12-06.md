@@ -87,3 +87,10 @@ Preserve established requirements:
 
 ## Exact next-chat opening instruction
 “Read this handoff and the referenced Build269, Penpot, Dropbox and GUI concept documents. Continue on isolated branches. First repair Dropbox OAuth diagnostics without exposing secrets; verify Build269 backup files only after listing them in Dropbox. Finish and share the three-direction GUI concept board. Keep all GUI work pre-design until I approve. Continue parallel research and development, update roadmap/handoffs, and report only meaningful milestones.”
+
+## Latest continuation checkpoint
+- Dropbox repair branch: `fix/dropbox-oauth-diagnostics`.
+- Workflow correction commit: `71248bd87bd4f315cfa0ed31ffd809142a835927`; branch trigger allowlist commit: `793840009e9e3432d5c653e790e305814f328911`.
+- Corrected workflow #1035 / run ID `47584118758`: currently in progress. Parser and integration validators have passed; Java/Gradle and Android build steps are underway. Next chat should check this run and inspect the new safe OAuth error output.
+- The new workflow captures only safe OAuth error fields and safe Dropbox API error summaries; token response bodies and secrets are never logged. It adds a visible Dropbox status to the Actions summary.
+- The Canva editable GUI concept presentation generation was initiated; its generation widget is visible in the preceding chat and should be allowed to complete there. Avoid duplicate design generation calls.
