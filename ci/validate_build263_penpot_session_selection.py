@@ -8,6 +8,7 @@ gradle = root / "app/build.gradle.kts"
 main = root / "app/src/main/java/com/aetherai/app"
 data = main / "data"
 tests = root / "app/src/test/java/com/aetherai/app/data"
+owner_gate_test = root / "app/src/test/java/com/aetherai/app/OwnerDataAccessGatePenpotTest.kt"
 activity = main / "MainActivity.kt"
 engine = data / "NousSkillPackEngine.kt"
 files = [
@@ -18,7 +19,7 @@ files = [
     tests / "PenpotWorkspaceMetadataParserTest.kt",
     tests / "McpSdkConnectorPolicySessionTest.kt",
 ]
-for path in [gradle, activity, engine, *files]:
+for path in [gradle, activity, engine, owner_gate_test, *files]:
     if not path.is_file():
         raise SystemExit("Build263 required file missing: " + str(path))
 
@@ -48,6 +49,7 @@ checks = {
     "skill-pack resolution receives shared owner gate": "resolveForPrompt(context, latestUserQuery, ownerDataGate)" in a and "ownerDataGate: OwnerDataAccessGate? = null" in engine_text,
     "Penpot token load occurs after owner gate": engine_text.find("ownerDataGate?.canAccessOwnerData() == true") < engine_text.find("PenpotOAuthEncryptedStore(context)"),
     "selected-session MCP call receives owner gate": "ownerDataGate = ownerDataGate" in engine_text,
+    "guest and locked gate regression tests included": "guestModeDeniesPenpotEvenWhenOwnerWasPreviouslyUnlocked" in owner_gate_test.read_text(),
     "no session persistence": "PenpotSessionRegistry.snapshot()" in a and "SharedPreferences" not in registry,
 }
 failed = [name for name, ok in checks.items() if not ok]
