@@ -81,6 +81,7 @@ ui = """                    Text("Penpot design tabs", color = Cyan, fontSize = 
                                             PenpotOAuthClientMetadata.RESOURCE
                                         ) ?: error("Authorize Penpot first.")
                                         val verified = McpSdkConnectorClient().verifyPenpotSession(
+                                            ownerDataGate,
                                             token.accessToken,
                                             penpotSessionIdInput.trim()
                                         )
@@ -156,10 +157,21 @@ ui = """                    Text("Penpot design tabs", color = Cyan, fontSize = 
 """
 if "Verify & add Penpot tab" not in activity_text:
     activity_text = activity_text.replace(ui_marker, ui + ui_marker, 1)
+activity_text = activity_text.replace(
+    "NousSkillPackEngine.resolveForPrompt(context, latestUserQuery)",
+    "NousSkillPackEngine.resolveForPrompt(context, latestUserQuery, ownerDataGate)",
+    1
+)
 
 activity.write_text(activity_text)
 
 engine_text = engine.read_text()
+if "import com.aetherai.app.OwnerDataAccessGate" not in engine_text:
+    engine_text = engine_text.replace(
+        "package com.aetherai.app.data",
+        "package com.aetherai.app.data\\n\\nimport com.aetherai.app.OwnerDataAccessGate",
+        1
+    )
 engine_start = engine_text.find("    suspend fun queryConnectorReadOnly(")
 engine_end = engine_text.find("\n    /** Builds a validated, schema-specific JSON payload", engine_start)
 if engine_start < 0 or engine_end < 0:
@@ -167,13 +179,17 @@ if engine_start < 0 or engine_end < 0:
 new_engine_method = """    suspend fun queryConnectorReadOnly(
         context: Context,
         connector: NousRemoteConnector,
-        queryText: String
+        queryText: String,
+        ownerDataGate: OwnerDataAccessGate? = null
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             require(connector.endpointUrl.startsWith("https://", ignoreCase = true)) {
                 "Insecure HTTP connector blocked. Reconfigure this connector using HTTPS."
             }
             if (McpSdkConnectorPolicy.isPenpotHost(connector.endpointUrl)) {
+                require(ownerDataGate?.canAccessOwnerData() == true) {
+                    "Unlock NOUS owner mode before accessing Penpot design data."
+                }
                 require(McpSdkConnectorPolicy.isPenpotEndpoint(connector.endpointUrl)) {
                     "The hosted Penpot connector is pinned to its official MCP endpoint."
                 }
@@ -188,7 +204,8 @@ new_engine_method = """    suspend fun queryConnectorReadOnly(
                     connectorId = connector.id,
                     toolName = connector.toolName,
                     queryText = queryText,
-                    selectedSessionId = selectedSessionId
+                    selectedSessionId = selectedSessionId,
+                    ownerDataGate = ownerDataGate
                 )
             } else {
                 val token = loadConnectorToken(context, connector.id)
@@ -224,6 +241,16 @@ new_engine_method = """    suspend fun queryConnectorReadOnly(
         }
     }"""
 engine_text = engine_text[:engine_start] + new_engine_method + engine_text[engine_end:]
+engine_text = engine_text.replace(
+    "suspend fun resolveForPrompt(context: Context, rawPrompt: String): SkillPackResolution",
+    "suspend fun resolveForPrompt(context: Context, rawPrompt: String, ownerDataGate: OwnerDataAccessGate? = null): SkillPackResolution",
+    1
+)
+engine_text = engine_text.replace(
+    "queryConnectorReadOnly(context, conn, cleanedQuery).getOrElse",
+    "queryConnectorReadOnly(context, conn, cleanedQuery, ownerDataGate).getOrElse",
+    1
+)
 engine.write_text(engine_text)
 g = g.replace("versionCode = 262", "versionCode = 263", 1)
 g = g.replace('versionName = "1.10.216"', 'versionName = "1.10.217"', 1)
