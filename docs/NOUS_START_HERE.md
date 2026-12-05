@@ -1,3 +1,15 @@
+## Build265 Penpot key handoff — December 5, 2026
+
+- New isolated branch: `feature/build265-penpot-key-handoff`, based on verified Build264.
+- Adds an owner-confirmed copy action for the existing encrypted Penpot bearer token, so it can be pasted into the standalone NOUS Read-Only Bridge plugin.
+- Clipboard item is labeled, marked sensitive on Android 13+, and best-effort cleared after 60 seconds only if the same key is still present. Owner lock/guest mode clears the labeled item immediately.
+- Adds a copy-manifest-URL action and explains the standalone plugin flow. The UI explicitly warns against Penpot's official integrated global plugin because its permission set includes write and project/team management/delete access.
+- Token is never displayed, logged, or persisted by the clipboard helper. The helper reuses the existing encrypted token store.
+- Target version 1.10.219 / versionCode 265. Current CI: [workflow #987](https://github.com/rjmjr69/Nous/actions/runs/47545361770), queued. No Build265 APK is claimed yet.
+- Live Penpot install, WSS, session selection, read-only permission and lock/clipboard acceptance remain owner-assisted gates.
+
+---
+
 ## Penpot least-privilege bridge progress — December 5, 2026
 
 A separate branch, `feature/penpot-readonly-plugin`, has produced a standalone Penpot MCP plugin built from pinned upstream Penpot source. Workflow #9 passed: 65 upstream tests, TypeScript/Vite production build, and bundle validation. The manifest is file-scoped and grants only `user:read`, `content:read`, and `library:read`; no write, global, project/team management, comment or local-storage permissions.
