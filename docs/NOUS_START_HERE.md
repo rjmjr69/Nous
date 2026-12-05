@@ -498,7 +498,7 @@ See `docs/NOUS_HANDOFF_2026-12-04_ACTIVE_PARALLEL_WORKSTREAMS.md` for exact bran
 Build238 run #816 passed: Full and Lite each 64 suites / 307 tests, CodeQL and advisory lint passed, and both APK artifacts were published. Lite is 24,076,432 bytes smaller (52.2%) and excludes `liblitertlm_jni.so`. Build239's latest run #827 has passed patcher/validator steps and is in Android build/test. See per-build status reports and the active handoff for artifact IDs and hashes.
 The standalone bridge now has its own versioned safe-diagnostics build on `feature/penpot-bridge-diagnostics`. CI plugin workflow #19 passed and uploaded artifact 15955430541. GitHub Pages is not enabled yet, so this is not a live install URL.
 
-Build266 is still being validated on its own branch. Workflow #1001 found an explicit session-probe error-result gap; that has been fixed and workflow #1002 is the current rerun.
+Build266 workflow #1002 has passed its patchers/validators and Full/Lite APK build/unit-test step. CodeQL is running; Lint and APK uploads are still pending.
 
 
 **One owner action remains for live installation:** in the GitHub repository on a phone browser, open the repository menu → **Settings** → **Pages** → **Build and deployment** → set **Source** to **GitHub Actions** → **Save**. If the mobile page hides Settings, use the browser's **Desktop site** option. This requires repository admin/maintainer access. Do not create a personal access token for this; the workflow cannot safely self-enable Pages with the default GitHub token.
