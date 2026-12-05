@@ -22,14 +22,14 @@ In `MainActivity.kt`, after the coordinator returned, NOUS recorded latency and 
 
 ### Metric semantics
 
-Build250 defines provider-response success narrowly: the provider must deliver a terminal `isDone = true` event. This is distinct from application/task success. If a provider sends a terminal response but NOUS safely rejects a malformed, unadvertised or otherwise unsafe tool call, the provider still delivered a completed response; that is not a provider transport failure. Conversely, a partial stream with no terminal event is incomplete and should increment the provider error counter rather than success.
+Build250 defines provider-response success narrowly: a known provider must deliver a terminal `isDone = true` event. This is distinct from application/task success. If a provider sends a terminal response but NOUS safely rejects a malformed, unadvertised or otherwise unsafe tool call, the provider still delivered a completed response; that is not a provider transport failure. Conversely, a partial stream with no terminal event is incomplete and should increment the provider error counter rather than success.
 
 ## Build250 implementation
 
 - Introduces a small pure `ProviderExecutionOutcomePolicy` classifier.
 - Gates `providerLiveSuccesses` on `loopResult.lastEvent?.isDone == true`.
-- Increments `providerLiveErrors` when the coordinator returns without a terminal provider event.
-- Keeps latency measurement as an attempt-duration observation, not a success indicator.
+- Increments `providerLiveErrors` only when a known provider emitted at least one event but the coordinator received no terminal response. If no provider event was observed, counters remain unchanged rather than blaming the user-selected/default provider.
+- Keeps latency measurement tied to the observed provider only; unknown provider attribution does not update latency or success/error counters.
 - Adds unit tests for terminal and incomplete outcomes.
 - Leaves Free Only, paid-use authorization, tool execution, owner-session and cancellation policy unchanged.
 
