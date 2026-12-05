@@ -1,7 +1,7 @@
 ## Latest security build — Build255 (December 5, 2026)
 
 - Branch feature/build255-encrypted-owner-memory-conversations; target 1.10.209 / versionCode 255.
-- Patch and source validator passed; Gradle/unit tests and remaining CI stages pending. See docs/NOUS_RESEARCH_REPORT_BUILD255_ENCRYPTED_OWNER_MEMORY_CONVERSATIONS_2026-12-05.md.
+- Patch application passed; run #873 exposed a validator failure in portable-memory backup patch persistence. The patcher is corrected and run #878 is pending. Gradle/unit tests and remaining CI stages are not yet verified. See docs/NOUS_RESEARCH_REPORT_BUILD255_ENCRYPTED_OWNER_MEMORY_CONVERSATIONS_2026-12-05.md.
 - Do not duplicate Research Workspace/agent-job encryption. Build255 encrypts the separate memory and conversation stores using existing SecureKeyVault primitives.
 - Continue source-level audit of provider-key hydration before owner unlock; this is a separate residual risk.
 - Penpot updates are in the existing hosted MCP runbook; no new GUI code or plugin runtime should be written before evaluating the existing Penpot plugin/MCP APIs.
