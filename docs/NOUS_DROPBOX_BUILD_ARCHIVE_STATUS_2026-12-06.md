@@ -36,3 +36,14 @@ The secrets are present in the GitHub Actions environment (values masked). Their
 
 ## Recovery / continuity
 GitHub Actions artifacts are the current verified backup fallback. Download the Full/Lite APK bundle, source ZIP and diagnostics ZIP from run #1034 before their January 4, 2027 expiry if long-term retention is needed. Do not represent Dropbox as current until post-upload folder verification succeeds.
+
+
+## Diagnostic workflow correction started
+
+- Isolated branch: `fix/dropbox-oauth-diagnostics`
+- Workflow change commit: `71248bd87bd4f315cfa0ed31ffd809142a835927`
+- The Dropbox step now captures the OAuth HTTP status and response privately, emits only the bounded `error` and `error_description` fields on failure, and never prints successful token response bodies.
+- Upload failures are separately classified and emit only bounded Dropbox API error summaries.
+- The Actions summary now reports whether Dropbox was uploaded, skipped, or failed.
+- The build remains deliverable if Dropbox fails; the backup status will no longer be silently represented as a successful archive.
+- The first workflow run for this correction must be inspected before determining whether the refresh token needs owner reauthorization.
