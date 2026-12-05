@@ -60,7 +60,7 @@ The policy:
 
 1. **Android Build266:** local connection diagnosis and session-state invalidation. This work can compile/test without live Penpot credentials.
 2. **Standalone bridge branch:** `feature/penpot-readonly-plugin`. Its pinned-upstream tests, TypeScript/Vite build and bundle validator passed. It remains a separate branch; no live WSS or Penpot permission acceptance is claimed.
-3. **Owner setup gate:** repository GitHub Pages must be enabled with Settings → Pages → Build and deployment → Source: GitHub Actions before the documented first-party manifest URL can be used. This is a one-time owner action, not a coding task. Do not ask the user to share the MCP key in chat.
+3. **Hosting route:** Build267 pins the standalone bridge manifest and assets to a public raw GitHub commit and checks CORS. No GitHub Pages configuration or PAT is required. Do not ask the user to share the MCP key in chat.
 4. **Live acceptance:** after Pages deploys, test manifest loading, WebSocket handshake, read-only permission set, explicit session verification, all four inspection commands, and owner-lock cleanup.
 
 ## Security boundaries
@@ -97,7 +97,7 @@ Build266 Android CI is triggered by the new branch and its new patcher/validator
 - The Kotlin MCP SDK's official `CallToolResult` contract confirms that tool-level errors are returned as `isError = true` results rather than necessarily thrown exceptions. Build266 now checks this flag before parsing the result in the overview, typed inspection, and explicit session-verification paths. This closes the exact error-handling blind spot that could otherwise turn Penpot's no-session response into a JSON parse failure.
 - Build266 workflow #1001 reached the new patcher and failed only the custom validator because explicit session verification still lacked the result-boundary check. That gap is fixed; #1002 is the rerun. No Build266 compile/test/APK claim yet.
 - Standalone bridge diagnostics branch `feature/penpot-bridge-diagnostics` has completed CI plugin workflow #19 successfully. Artifact `15955430541` (22,291 bytes). It displays the pinned build identity and safe socket/initialize/session-presence/close-code/version-warning state. No key, session ID value, raw close reason or design content is included.
-- GitHub Pages deployment is still not enabled. Workflow #1004 built and validated the bundle but skipped Pages upload/deploy after GitHub returned 404 for the repository Pages site. Owner action remains Settings → Pages → Build and deployment → Source: GitHub Actions.
+- The optional GitHub Pages deployment was skipped because the repository Pages site is not configured. Build267 now uses raw GitHub directly and validates CORS, so this is not a blocker.
 
 
 ## Upstream compatibility check — December 5, 2026
