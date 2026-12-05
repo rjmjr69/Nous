@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Build263 session routing, metadata and owner-selection security checks."""
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1]).resolve()
+gradle = root / "app/build.gradle.kts"
+main = root / "app/src/main/java/com/aetherai/app"
+data = main / "data"
+tests = root / "app/src/test/java/com/aetherai/app/data"
+activity = main / "MainActivity.kt"
+files = [
+    data / "PenpotSessionRegistry.kt",
+    data / "PenpotWorkspaceMetadataParser.kt",
+    data / "McpSdkConnectorClient.kt",
+    tests / "PenpotSessionRegistryTest.kt",
+    tests / "PenpotWorkspaceMetadataParserTest.kt",
+    tests / "McpSdkConnectorPolicySessionTest.kt",
+]
+for path in [gradle, activity, *files]:
+    if not path.is_file():
+        raise SystemExit("Build263 required file missing: " + str(path))
+
+g, a = gradle.read_text(), activity.read_text()
+registry, parser, client = files[0].read_text(), files[1].read_text(), files[2].read_text()
+checks = {
+    "versionCode 263": "versionCode = 263" in g,
+    "versionName 1.10.217": 'versionName = "1.10.217"' in g,
+    "Penpot-generated 10-character Base32 IDs": "MAX_SESSION_ID_LENGTH = 10" in registry and "it in '2'..'7'" in registry,
+    "bounded nullable file metadata": "MAX_FILE_ID_LENGTH = 128" in registry and "MAX_FILE_NAME_LENGTH = 256" in registry,
+    "workspace states none/loading/ready": '"none" -> WorkspaceState.NONE' in registry and '"loading" -> WorkspaceState.LOADING' in registry and '"ready" -> WorkspaceState.READY' in registry,
+    "no automatic selection for a single session": "Never silently chooses a tab" in registry and "OwnerSelectionRequired(readyCount)" in registry,
+    "dashboard/loading sessions cannot be selected": "session.workspaceState == WorkspaceState.READY" in registry,
+    "bounded fixed-probe parser": "MAX_RESULT_CHARS" in parser and "workspaceState" in parser,
+    "fixed host-authored probe only": "PENPOT_WORKSPACE_METADATA_PROBE" in client and "penpotMgmt.workspace" in client,
+    "explicit sessionId sent to routed tool": '"sessionId" to sessionId' in client,
+    "raw execute_code remains blocked from model": 'isAlwaysBlockedTool(name: String): Boolean = name.equals("execute_code"' in client,
+    "export_shape requires explicit selected session": "requiresExplicitSessionSelection(toolName)" in client and "selectedSessionId == selected" in client,
+    "owner-pasted session ID UI": "Copy the session ID" in a and "Penpot MCP session ID" in a,
+    "owner must tap Select": "NOUS has not selected it automatically" in a and 'Text("Select"' in a,
+    "session controls owner-gated": "enabled = canAccessPenpot" in a and "Unlock owner mode to view or manage verified Penpot tabs." in a,
+    "no session persistence": "PenpotSessionRegistry.snapshot()" in a and "SharedPreferences" not in registry,
+}
+failed = [name for name, ok in checks.items() if not ok]
+for name, ok in checks.items():
+    print(("PASS " if ok else "FAIL ") + name)
+if failed:
+    raise SystemExit("Build263 validation failed: " + ", ".join(failed))
+print("Build263 validation passed.")
