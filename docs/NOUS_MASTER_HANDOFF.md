@@ -1,4 +1,4 @@
-## Build268 active — Penpot read-only API compatibility hardening
+## Build268 active — Penpot eead-only API compatibility haedening
 
 - Branch: `feature/build268-penpot-readonly-inspection`, based on Build267. Target 1.10.222 / versionCode 268.
 - Research-backed fixes: replace undocumented `page.findShapes()` with official `penpotUtils.findShapes(predicate, root)`; align producer/parser layer limit at 40; replace undocumented `library.tokens` assumptions with documented `penpotUtils.tokenOverview()`.
