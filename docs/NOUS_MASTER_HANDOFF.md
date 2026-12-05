@@ -16,7 +16,7 @@
 - Research update: Penpot issue #13458 describes a misleading connected indicator while the backend has no ready plugin tab. Root causes include cached plugin/server version skew, WebSocket origin rejection, initialization timeout, replaced connections and a possible old token issuer mismatch (not confirmed). Do not assume OAuth success means a design tab is ready.
 - Separate branch `feature/penpot-readonly-plugin` has a successful pinned-upstream plugin build/test workflow; manifest is workspace-scoped and requests only `user:read`, `content:read`, and `library:read`. Live WSS, Penpot permission enforcement and read acceptance remain untested.
 - No Pages setup is required for the current path: Build267 pins the standalone bridge manifest and assets directly to the public raw GitHub commit, then checks CORS. Do not send MCP keys in chat.
-- Build266 workflow #1002 passed patchers/validators, Full/Lite compilation/unit tests and CodeQL; Android Lint and artifact upload remain pending.
+- Build266 workflow #1002 is fully verified: 455 Full + 455 Lite tests, 0 failures/skips, CodeQL success, Lint 186 warnings/0 errors, and Full/Lite APK/source/diagnostics artifacts uploaded. Both APKs share the Build265 development signing certificate; details and hashes are in the Build266 report.
 - Full research/recovery matrix: `docs/NOUS_BUILD266_PENPOT_CONNECTION_HEALTH_2026-12-05.md`.
 
 ---
