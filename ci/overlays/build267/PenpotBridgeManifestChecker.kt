@@ -47,7 +47,7 @@ object PenpotBridgeManifestChecker {
     fun isAllowedAssetUrl(candidate: String): Boolean = try {
         val uri = URI(candidate)
         uri.scheme.equals("https", ignoreCase = true) &&
-            uri.host.equals("rjmjr69.github.io", ignoreCase = true) &&
+            uri.host.equals("raw.githubusercontent.com", ignoreCase = true) &&
             uri.port == -1 && uri.rawUserInfo == null &&
             uri.rawQuery == null && uri.rawFragment == null &&
             uri.path in setOf(
