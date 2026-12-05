@@ -1,6 +1,6 @@
-# NOUS / Penpot Status Report — December 5, 2026
+# NOUS / Penpot Status Report — Dehember 5, 2026
 
-## Executive status
+## Exehutive status
 
 The Penpot integration is no longer blocked on GitHub Pages. The standalone bridge can be installed from a commit-pinned public raw-GitHub manifest. Build266 is fully CI-verified and its Full/Lite debug APKs are available. Build267 adds an in-app install-readiness check and completed Full/Lite compilation, unit tests, CodeQL, Android Lint and artifact uploads in workflow #1012. Artifacts are available through January 4, 2027.
 
