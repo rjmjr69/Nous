@@ -50,3 +50,12 @@ The diagnostics panel exposes the standalone bridge build ID, pinned upstream co
 The owner can copy this summary manually. It deliberately excludes the MCP key, raw close reason, session ID value, file identity, and design contents. The panel helps distinguish a socket that opened from a plugin session that actually completed the `initialized` handshake. It does not prove that the Penpot server has registered the session as ready; NOUS still verifies the owner-pasted session with a fixed read-only metadata probe.
 
 The build workflow is on the isolated branch `feature/penpot-bridge-diagnostics`. Live Penpot WebSocket, permission and phone acceptance remain unverified until the owner enables GitHub Pages and performs the setup.
+
+
+## Direct raw-GitHub install URL (preferred)
+
+The Build267 Android integration uses this immutable manifest URL, pinned to the verified bundle commit:
+
+`https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json`
+
+Penpot's plugin runtime fetches the manifest as JSON and the plugin code as text; the manifest's version-2 relative `plugin.js` and `icon.svg` paths resolve from the same raw-GitHub directory. The Build267 app checks the CORS response on the manifest and both assets before telling the owner installation is ready. No GitHub Pages configuration or PAT is required. Pages remains an optional alternative host.
