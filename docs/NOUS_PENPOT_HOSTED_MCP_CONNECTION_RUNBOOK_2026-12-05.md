@@ -85,6 +85,12 @@ These are documented source examples, not proof that every sample is currently o
 
 Penpot's token API already models colors, dimensions, spacing, typography, shadows and other token types. The official MCP can create tokens, variants, organize components, audit style consistency, extract layout metadata and export design assets. This removes several reasons to build custom GUI tooling.
 
+## ChatGPT Plugin Directory check — December 5, 2026
+
+A live Plugin Directory search for “Penpot” returned no plugins. Searches for design/prototyping and diagramming returned the already enabled tools: Product Design, Figma, tldraw, Canva and MagicPath. No additional installation is needed for the current GUI research workflow.
+
+The directory also surfaced Webflow, Wix and WordPress, but those are website/CMS builders, not a missing Penpot or native Android GUI editor; they are not recommended for NOUS. Canva's listing states that design/image generation consumes Canva AI credits and Bulk Create requires eligible Enterprise access. Do not make Canva the default free-first workflow. No new plugin was installed or suggested.
+
 ## Existing NOUS design work — do not duplicate
 
 The project already has GUI exploration material in:
