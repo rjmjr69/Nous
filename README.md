@@ -1,3 +1,14 @@
+## December 5, 2026 — verified parallel build results
+
+- **Build249:** NOUS 1.10.203 / code 249, run #857 passed; Full/Lite debug APK artifact exists. A partial tool-call stream without terminal completion cannot invoke the app-owned executor. [Run #857](https://github.com/rjmjr69/Nous/actions/runs/47469387941)
+- **Build248:** NOUS 1.10.202 / code 248, run #859 passed; Full/Lite debug APK artifact exists. Account-wide and upstream-pool quota fallback tests pass with verified-free fixtures. [Run #859](https://github.com/rjmjr69/Nous/actions/runs/47469571088)
+- **Build250:** NOUS 1.10.204 / code 250, run #862 passed; Full/Lite debug APK artifact exists. Provider health counts only a known provider's terminal response as success. [Run #862](https://github.com/rjmjr69/Nous/actions/runs/47469738137)
+- **Build251:** target 1.10.205 / code 251; independent branch `feature/build251-provider-diagnostic-secret-redaction`, run #863 in progress. Redacts provider-controlled error text before it is saved in route diagnostics.
+
+These are CI debug APK artifacts, not production-signed releases; device acceptance remains outstanding. Penpot hosted export/MCP instructions are in [the runbook](docs/NOUS_PENPOT_HOSTED_MCP_CONNECTION_RUNBOOK_2026-12-05.md). No token requested or stored. No GUI production code changes or merges to main authorized.
+
+---
+
 ## December 5, 2026 — active parallel work update
 
 **Verified baseline:** Build245 / NOUS 1.10.199 / code 245, run #853 passed.
