@@ -5,7 +5,7 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator, feature/build216-free-only-security-hardening, feature/build217-integrated-from-build216, feature/build218-strict-openrouter-tool-batches, feature/build219-combined-openrouter-notification-hardening, feature/build220-restore-navigation-ux, feature/build221-durable-task-checkpoints, feature/build222-agent-task-runtime-recovery, feature/build223-agent-task-orchestration, feature/build224-durable-agent-jobs, feature/build225-agent-job-store-integrity, feature/build227-action-provenance-envelope, feature/build229-intent-observation-boundary, feature/build231-encrypted-workspace-backup-portability, feature/build236-integrated-security-backup-capability, feature/build241-secure-openrouter-unified]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator, feature/build216-free-only-security-hardening, feature/build217-integrated-from-build216, feature/build218-strict-openrouter-tool-batches, feature/build219-combined-openrouter-notification-hardening, feature/build220-restore-navigation-ux, feature/build221-durable-task-checkpoints, feature/build222-agent-task-runtime-recovery, feature/build223-agent-task-orchestration, feature/build224-durable-agent-jobs, feature/build225-agent-job-store-integrity, feature/build227-action-provenance-envelope, feature/build229-intent-observation-boundary, feature/build231-encrypted-workspace-backup-portability, feature/build236-integrated-security-backup-capability, feature/build241-secure-openrouter-unified, feature/build242-secure-full-lite-local-runtime]
     paths:
       - '**.zip'
       - 'ci/**'
@@ -758,6 +758,20 @@ jobs:
           python3 -m py_compile ci/validate_build241.py
           python3 ci/validate_build241.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
+      - name: Apply Build242 optional local inference runtime flavors
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build242.py
+          python3 ci/patch_build242.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Validate Build242 secure Full and Lite distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/validate_build242.py
+          python3 ci/validate_build242.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
       - name: Initialize CodeQL for Kotlin and Android
         uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
         continue-on-error: true
@@ -1000,15 +1014,15 @@ jobs:
           : > "$DIAGNOSTICS_DIR/gradle-build.log"
 
           set +e
-          gradle assembleDebug --no-daemon --console=plain --stacktrace \
+          gradle :app:assembleFullDebug :app:assembleLiteDebug --no-daemon --console=plain --stacktrace \
             2>&1 | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
           apk_result=${PIPESTATUS[0]}
 
           test_result=1
           for attempt in 1 2 3; do
-            echo "Unit-test attempt $attempt/3" | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
+            echo "Full + Lite unit-test attempt $attempt/3" | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
             set +e
-            gradle testDebugUnitTest --no-daemon --console=plain --stacktrace \
+            gradle :app:testFullDebugUnitTest :app:testLiteDebugUnitTest --no-daemon --console=plain --stacktrace \
               2>&1 | tee -a "$DIAGNOSTICS_DIR/gradle-build.log"
             test_result=${PIPESTATUS[0]}
             set -e
@@ -1046,7 +1060,7 @@ jobs:
           set -uo pipefail
           cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
           set +e
-          gradle lintDebug --no-daemon --console=plain --stacktrace \
+          gradle :app:lintFullDebug :app:lintLiteDebug --no-daemon --console=plain --stacktrace \
             2>&1 | tee "$DIAGNOSTICS_DIR/android-lint.log"
           result=${PIPESTATUS[0]}
           set -e
@@ -1059,21 +1073,42 @@ jobs:
           exit 0
 
       - name: Record APK metadata
-        if: always()
+        if: success()
         shell: bash
         run: |
-          apk="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          if [[ -f "$apk" ]]; then
+          apk_root="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk"
+          mapfile -t full_apks < <(find "$apk_root" -type f -path '*/full/debug/*.apk' -print | sort)
+          mapfile -t lite_apks < <(find "$apk_root" -type f -path '*/lite/debug/*.apk' -print | sort)
+          if [[ "${#full_apks[@]}" -ne 1 || "${#lite_apks[@]}" -ne 1 ]]; then
+            echo "Expected exactly one Full and one Lite debug APK; found Full=${#full_apks[@]} Lite=${#lite_apks[@]}" | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            find "$apk_root" -type f -name '*.apk' -print | sort | tee -a "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            exit 1
+          fi
+          full_apk="${full_apks[0]}"
+          lite_apk="${lite_apks[0]}"
+          : > "$DIAGNOSTICS_DIR/apk-metadata.txt"
+          for apk in "$full_apk" "$lite_apk"; do
             {
               echo "APK: $apk"
               sha256sum "$apk"
               ls -lh "$apk"
-            } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
-            python3 "$GITHUB_WORKSPACE/ci/apk_size_report.py" "$apk" "$DIAGNOSTICS_DIR/apk-size-report.md"
-            cat "$DIAGNOSTICS_DIR/apk-size-report.md" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No debug APK was produced." | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            } | tee -a "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            name=$(basename "$apk" .apk)
+            python3 "$GITHUB_WORKSPACE/ci/apk_size_report.py" "$apk" "$DIAGNOSTICS_DIR/$name-size-report.md"
+            cat "$DIAGNOSTICS_DIR/$name-size-report.md" >> "$GITHUB_STEP_SUMMARY"
+          done
+          full_size=$(stat -c%s "$full_apk")
+          lite_size=$(stat -c%s "$lite_apk")
+          savings=$((full_size - lite_size))
+          if unzip -l "$lite_apk" | grep -q 'liblitertlm_jni.so'; then
+            echo "Lite APK still contains liblitertlm_jni.so." | tee -a "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            exit 1
           fi
+          if [[ "$savings" -lt 15000000 ]]; then
+            echo "Lite APK saved only $savings bytes; expected at least 15 MB savings." | tee -a "$DIAGNOSTICS_DIR/apk-metadata.txt"
+            exit 1
+          fi
+          echo "Lite APK savings versus full APK: $savings bytes" | tee -a "$DIAGNOSTICS_DIR/apk-metadata.txt"
 
       - name: Package patched source archive
         if: always()
@@ -1114,13 +1149,15 @@ jobs:
           if-no-files-found: warn
           retention-days: ${{ steps.artifact_retention.outputs.days }}
 
-      - name: Upload debug APK
-        if: always()
+      - name: Upload full and Lite debug APKs
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-debug-APK-run-${{ github.run_number }}
-          path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: warn
+          name: NOUS-v${{ steps.app_version.outputs.version_name }}-Build${{ steps.app_version.outputs.version_code }}-full-and-lite-debug-APKs-run-${{ github.run_number }}
+          path: |
+            source/AetherAI/app/build/outputs/apk/full/debug/*.apk
+            source/AetherAI/app/build/outputs/apk/lite/debug/*.apk
+          if-no-files-found: error
           retention-days: ${{ steps.artifact_retention.outputs.days }}
 
       - name: Write GitHub Actions summary
@@ -1136,7 +1173,7 @@ jobs:
             echo
             if [[ "${{ steps.build.outputs.exit_code }}" == "0" ]]; then
               echo "## Result: SUCCESS"
-              echo "The debug APK and diagnostics are available under Artifacts."
+              echo "Both Full and Lite debug APKs, source archive and diagnostics are available under Artifacts."
             else
               echo "## Result: FAILED"
               echo "Download the diagnostics artifact. It includes complete Kotlin source files, plugin environment, dependency details, and build logs when generated."
