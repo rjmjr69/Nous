@@ -109,7 +109,7 @@ class PenpotConnectionHealthPolicyTest {
             PenpotSessionRegistry.Status.RECONNECT_REQUIRED,
             PenpotSessionRegistry.snapshot().single().status
         )
-        assertEquals(PenpotSessionRegistry.Selection.SelectedSessionUnavailable, PenpotSessionRegistry.selection())
+        assertEquals(PenpotSessionRegistry.Selection.NoReadySessions(1), PenpotSessionRegistry.selection())
         PenpotSessionRegistry.clear()
     }
 
