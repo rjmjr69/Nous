@@ -209,7 +209,8 @@ return {
     private const val TOKEN_INVENTORY_SCRIPT = """
 const libraries = [penpot.library.local, ...(penpot.library.connected || [])].filter(Boolean).slice(0, 8);
 const catalog = penpotUtils.tokenOverview() || {};
-const setNames = Object.keys(catalog);
+const allSetNames = Object.keys(catalog);
+const setNames = allSetNames.slice(0, 100);
 const tokens = [];
 let totalTokenCount = 0;
 setNames.forEach(setName => {
@@ -234,7 +235,7 @@ return {
   })),
   tokenCount: totalTokenCount,
   tokens,
-  truncated: setNames.length > 100 || totalTokenCount > tokens.length || libraries.length >= 8
+  truncated: allSetNames.length > setNames.length || totalTokenCount > tokens.length || tokens.length >= 30 || libraries.length >= 8
 };
 """
     private const val LIBRARY_INVENTORY_SCRIPT = """
