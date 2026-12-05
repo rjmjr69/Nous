@@ -15,7 +15,7 @@ No local Penpot MCP server, Docker stack, Node installation or VPS is required f
 
 1. Penpot 2.20.0 is now released (December 3, 2026), not just RC.
 2. Penpot 2.20 documents OAuth authorization-code with PKCE. The user approves the requesting client inside Penpot; the client receives a Bearer token through the token endpoint. The token is never put in the browser redirect URL.
-3. Penpot 2.20 adds dashboard and multi-file MCP workflows. Older instructions to keep one specific browser tab open for the entire session are superseded by the 2.20 release behavior.
+3. Penpot 2.20 adds dashboard and multi-file MCP workflows. Each connected browser tab has its own session; it can navigate between dashboard and files, but browser suspension/unloading can stale or drop the session. Keep the relevant Penpot tab active during long operations and reconnect if its session expires.
 4. A 2.20 plugin-cache/session bug (#13458) was closed December 3 after plugin asset versioning/cache fixes. Keep a connection probe and surface real errors; do not assume every 2.20 deployment is healthy without testing.
 5. The standalone penpot/penpot-mcp repository is archived. The maintained MCP implementation lives in penpot/penpot under /mcp.
 
