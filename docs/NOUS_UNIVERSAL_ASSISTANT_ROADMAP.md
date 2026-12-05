@@ -18,7 +18,7 @@
 - Mark only the affected selected session as reconnect/auth-required/degraded; preserve unrelated session selection.
 - Keep OAuth, MCP transport, plugin-tab readiness and owner-selected tab as distinct states. No auto-selection, fallback to another tab, raw model `execute_code`, or write permission.
 - Parallel branch `feature/penpot-readonly-plugin` remains isolated; its CI-built plugin requests only read permissions. GitHub Pages enablement and live Penpot acceptance remain owner gates.
-- Next: Build267 bridge deployment/build identity verification; Build268 bounded connection-stage telemetry. Continue other roadmap work independently of live Penpot access.
+- Next: Build268 bounded connection-stage telemetry and independent agent/task reliability work. Continue other roadmap work independently of live Penpot access.
 - Research: `docs/NOUS_BUILD266_PENPOT_CONNECTION_HEALTH_2026-12-05.md`.
 
 ---
@@ -30,19 +30,16 @@
 - Clipboard item is labeled, marked sensitive on Android 13+, and best-effort cleared after 60 seconds only if the same key is still present. Owner lock/guest mode clears the labeled item immediately.
 - Adds a copy-manifest-URL action and explains the standalone plugin flow. The UI explicitly warns against Penpot's official integrated global plugin because its permission set includes write and project/team management/delete access.
 - Token is never displayed, logged, or persisted by the clipboard helper. The helper reuses the existing encrypted token store.
-- Target version 1.10.219 / versionCode 265. Current CI: [workflow #987](https://github.com/rjmjr69/Nous/actions/runs/47545361770), queued. No Build265 APK is claimed yet.
+- Verified version 1.10.219 / versionCode 265. [Workflow #989](https://github.com/rjmjr69/Nous/actions/runs/47545974702) succeeded; Full/Lite debug APK bundle, source archive and diagnostics uploaded. Artifacts expire January 4, 2027. This verifies CI, not live Penpot or phone acceptance.
 - Live Penpot install, WSS, session selection, read-only permission and lock/clipboard acceptance remain owner-assisted gates.
 
 ---
 
 ## Penpot least-privilege bridge progress — December 5, 2026
 
-A separate branch, `feature/penpot-readonly-plugin`, has produced a standalone Penpot MCP plugin built from pinned upstream Penpot source. Workflow #9 passed: 65 upstream tests, TypeScript/Vite production build, and bundle validation. The manifest is file-scoped and grants only `user:read`, `content:read`, and `library:read`; no write, global, project/team management, comment or local-storage permissions.
+The standalone plugin branch `feature/penpot-readonly-plugin` is built from pinned official Penpot source and requests only `user:read`, `content:read`, and `library:read`. The separate `feature/penpot-bridge-diagnostics` branch adds a visible bridge build ID and a copyable safe diagnostics panel. Penpot plugin workflow #19 passed the upstream tests, TypeScript/Vite build, and read-only bundle validator; artifact `15955430541` was uploaded.
 
-Pinned manifest URL:
-`https://raw.githubusercontent.com/rjmjr69/Nous/cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad/penpot-readonly-plugin/dist/manifest.json`
-
-The bridge requires a user-supplied MCP key in a password field, holds it in memory only, and enforces SHA-256 hashes for the four fixed Build264 read templates. It uses the hosted Penpot WebSocket path. **Live Penpot installation, WebSocket connection, permission enforcement, and NOUS read acceptance are still untested** and require owner action. Keep this branch isolated; do not merge or authorize the official integrated global plugin by default.
+The public Pages URL is `https://rjmjr69.github.io/Nous/manifest.json`, but **GitHub Pages is not enabled/configured for this repository**. Workflow #19 built and validated the bundle, but Pages upload/deployment was skipped after GitHub returned 404 for the Pages site. The app-side Build267 branch now checks manifest and asset availability and verifies the exact read-only permissions. The bridge key is held in memory only and the plugin enforces SHA-256 hashes for the four fixed Build264 read templates. **Live Penpot installation, WebSocket connection, permission enforcement and NOUS read acceptance remain untested** and require owner action. Keep branches isolated; do not merge or authorize the official integrated global plugin by default.
 
 ---
 
@@ -66,14 +63,13 @@ The bridge requires a user-supplied MCP key in a password field, holds it in mem
 
 ---
 
-## Build264 CI progress — December 5, 2026
+## Build264 CI completion — December 5, 2026
 
-- Current Android workflow #985: https://github.com/rjmjr69/Nous/actions/runs/47543479196
+- Android workflow #985: https://github.com/rjmjr69/Nous/actions/runs/47543479196 — completed successfully.
 - Build264 patchers and validators passed, including the four slash-command routes and pinned read-only connector definitions.
-- Full/Lite Android APK build and unit-test step passed.
-- CodeQL analysis completed successfully.
-- Android Lint is still running; APK metadata, source archive, diagnostics and APK artifact uploads are pending.
-- Do not call Build264 complete or claim downloadable APKs until the workflow reaches success and artifacts are verified.
+- Full/Lite Android APK build and unit-test step passed; CodeQL and Android Lint completed.
+- Full/Lite APK bundle artifact `15942857079`, source artifact `15943096699`, diagnostics `15942916903`; all expire January 4, 2027.
+- Build264 is CI-verified; it still has no live Penpot tab or phone acceptance.
 
 ---
 
