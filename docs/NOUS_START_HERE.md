@@ -1,3 +1,14 @@
+## Build264 CI progress — December 5, 2026
+
+- Current Android workflow #985: https://github.com/rjmjr69/Nous/actions/runs/47543479196
+- Build264 patchers and validators passed, including the four slash-command routes and pinned read-only connector definitions.
+- Full/Lite Android APK build and unit-test step passed.
+- CodeQL analysis completed successfully.
+- Android Lint is still running; APK metadata, source archive, diagnostics and APK artifact uploads are pending.
+- Do not call Build264 complete or claim downloadable APKs until the workflow reaches success and artifacts are verified.
+
+---
+
 ## Penpot least-privilege research update — December 5, 2026
 
 - Penpot source confirms the integrated MCP plugin's permission set is hard-coded in the frontend. Besides read permissions, it includes `content:write`, `library:write`, `comment:write`, `allow:global`, `manage:projects`, `manage:teams`, and `manage:delete`. Sources: https://github.com/penpot/penpot/blob/develop/frontend/src/app/main/data/workspace/mcp.cljs and https://github.com/penpot/penpot/blob/develop/frontend/src/app/plugins/register.cljs
