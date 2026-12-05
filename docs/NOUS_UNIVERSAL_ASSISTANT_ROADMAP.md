@@ -602,3 +602,8 @@ See `docs/NOUS_CHATGPT_GUI_APP_DISCOVERY_2026-12-05.md` for the latest directory
 ## Parallel provider reliability track — Build245 (December 5, 2026)
 
 Build245 extends Build244's account/upstream rate-limit classification with robust reset timing. It parses OpenRouter's documented millisecond `X-RateLimit-Reset`, then falls back to `Retry-After` delay seconds or HTTP-date. Invalid/past values are ignored. Full CI/APK acceptance is pending; see `docs/NOUS_RESEARCH_REPORT_BUILD245_RESET_HEADERS_2026-12-05.md`. No paid fallback is added.
+
+
+## Parallel provider reliability track — Build246 (December 5, 2026)
+
+Build246 adds router-boundary integration regression tests that feed Build244's explicit OpenRouter `limit_source` classifications into actual fallback routing under Free Only. It verifies account-wide free-tier throttling skips all remaining OpenRouter free endpoints, while upstream shared-pool capacity may try another verified-free endpoint. No paid route is enabled. See `docs/NOUS_RESEARCH_REPORT_BUILD246_QUOTA_ROUTING_2026-12-05.md`.
