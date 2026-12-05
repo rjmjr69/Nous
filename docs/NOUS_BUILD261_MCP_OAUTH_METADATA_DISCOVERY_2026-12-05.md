@@ -65,12 +65,12 @@ A free hosting experiment found:
 - GitHub Pages is not currently published for this repository (404).
 - jsDelivr serves the document as `application/json; charset=utf-8` with HTTP 200.
 
-A dedicated public metadata branch, `penpot-cimd-v2`, now serves this verified document URL:
-`https://cdn.jsdelivr.net/gh/rjmjr69/Nous@penpot-cimd-v2/oauth/penpot-client-metadata.json`
+A dedicated public metadata branch, `penpot-cimd-v3`, now serves this verified document URL:
+`https://cdn.jsdelivr.net/gh/rjmjr69/Nous@penpot-cimd-v3/oauth/penpot-client-metadata.json`
 
-The document contains only public client metadata, no secrets or user tokens. It identifies NOUS, advertises the authorization-code grant and public-client method `none`, and registers the proposed reverse-domain callback `com.aetherai.app:/oauth/callback`. Keep this branch/path stable; changing the URL changes the OAuth client identifier.
+The document contains only public client metadata, no secrets or user tokens. It identifies NOUS, advertises the authorization-code grant and public-client method `none`, and registers the proposed reverse-domain callback `com.aetherai.app://oauth/callback`. Keep this branch/path stable; changing the URL changes the OAuth client identifier.
 
-Build262 should add the reverse-domain Penpot callback as a separate Android intent filter and dispatcher route while preserving the existing OpenRouter `aetherai://oauth/callback` flow. The dispatcher must validate one-use state and the issuer parameter before token exchange. Full details and source evidence: `docs/NOUS_PENPOT_CIMD_HOSTING_RESEARCH_2026-12-05.md` on branch `penpot-cimd-v2`.
+Build262 should add the reverse-domain Penpot callback as a separate Android intent filter and dispatcher route while preserving the existing OpenRouter `aetherai://oauth/callback` flow. The dispatcher must validate one-use state and the issuer parameter before token exchange. Full details and source evidence: `docs/NOUS_PENPOT_CIMD_HOSTING_RESEARCH_2026-12-05.md` on branch `penpot-cimd-v3`.
 
 
 ## Important limits
