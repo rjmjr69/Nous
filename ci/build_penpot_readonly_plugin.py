@@ -248,13 +248,13 @@ def main():
             main_ts,
             'const sessionIdDisplay = sessionIdEl ? new SessionIdDisplay(sessionIdEl, navigator.clipboard) : null;',
             '''const sessionIdDisplay = sessionIdEl ? new SessionIdDisplay(sessionIdEl, navigator.clipboard) : null;
-const NOUS_BRIDGE_BUILD_ID = "${bridge_build_id}";
-const NOUS_PENPOT_UPSTREAM_COMMIT = "${UPSTREAM_COMMIT}";
+const NOUS_BRIDGE_BUILD_ID = "__BRIDGE_BUILD_ID__";
+const NOUS_PENPOT_UPSTREAM_COMMIT = "__UPSTREAM_COMMIT__";
 const bridgeBuildLabel = document.getElementById("bridge-build-label") as HTMLElement;
 const diagnosticsOutput = document.getElementById("connection-diagnostics-output") as HTMLTextAreaElement;
 const copyDiagnosticsBtn = document.getElementById("copy-connection-diagnostics") as HTMLButtonElement;
 const diagnosticsFeedback = document.getElementById("connection-diagnostics-feedback") as HTMLElement;
-if (bridgeBuildLabel) bridgeBuildLabel.textContent = "Bridge build: " + NOUS_BRIDGE_BUILD_ID;'''
+if (bridgeBuildLabel) bridgeBuildLabel.textContent = "Bridge build: " + NOUS_BRIDGE_BUILD_ID;'''.replace("__BRIDGE_BUILD_ID__", bridge_build_id).replace("__UPSTREAM_COMMIT__", UPSTREAM_COMMIT)
         )
 
         replace_once(
