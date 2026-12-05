@@ -4,7 +4,7 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Penpot MCP Plugin</title>
-      <script type="module" crossorigin src="./assets/index-DTi_6SaL.js"></script>
+      <script type="module" crossorigin src="./assets/index-C3u_zXoq.js"></script>
       <link rel="stylesheet" crossorigin href="./assets/index-Bjc5nHZc.css">
     </head>
     <body>
@@ -45,6 +45,22 @@
                 </div>
                 <span id="session-id-feedback" class="body-s" role="status"></span>
             </div>
+
+            <details class="collapsible-section" id="connection-diagnostics">
+                <summary class="collapsible-header">
+                    <span class="body-s">Connection diagnostics</span>
+                </summary>
+                <div class="collapsible-body">
+                    <span class="body-s tool-label">Safe diagnostic summary (does not include the MCP key or design content)</span>
+                    <textarea id="connection-diagnostics-output" class="code-textarea" readonly rows="8"></textarea>
+                    <button type="button" id="copy-connection-diagnostics" data-appearance="secondary">
+                        Copy safe diagnostics
+                    </button>
+                    <span id="connection-diagnostics-feedback" class="body-s" role="status"></span>
+                </div>
+            </details>
+
+            <p id="bridge-build-label" class="body-s">NOUS Read-Only Bridge</p>
 
             <details class="collapsible-section" id="execution-status">
                 <summary class="collapsible-header">
