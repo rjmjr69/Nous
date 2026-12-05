@@ -21,6 +21,10 @@ object PenpotOAuthFlowBuilder {
         require(server.issuer == PenpotOAuthClientMetadata.ISSUER) {
             "Discovered Penpot issuer does not match the configured hosted service."
         }
+        require(isSameOrigin(server.authorizationEndpoint, server.issuer) &&
+            isSameOrigin(server.tokenEndpoint, server.issuer)) {
+            "Penpot OAuth endpoints must remain on the verified issuer origin."
+        }
         require(server.clientIdMetadataDocumentSupported) {
             "Penpot authorization server does not advertise CIMD support."
         }
@@ -59,4 +63,14 @@ object PenpotOAuthFlowBuilder {
         )
         return PreparedPenpotOAuth(pending, request.authorizationUrl)
     }
+
+    private fun isSameOrigin(endpoint: String, issuer: String): Boolean = runCatching {
+        val endpointUri = java.net.URI(endpoint)
+        val issuerUri = java.net.URI(issuer)
+        endpointUri.scheme.equals("https", true) && issuerUri.scheme.equals("https", true) &&
+            endpointUri.host.equals(issuerUri.host, true) &&
+            (endpointUri.port == -1 || endpointUri.port == 443) &&
+            (issuerUri.port == -1 || issuerUri.port == 443) &&
+            endpointUri.rawUserInfo == null && endpointUri.rawFragment == null
+    }.getOrDefault(false)
 }
