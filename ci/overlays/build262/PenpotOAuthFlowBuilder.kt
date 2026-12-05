@@ -21,6 +21,9 @@ object PenpotOAuthFlowBuilder {
         require(server.issuer == "https://design.penpot.app/api/mcp/oauth") {
             "Discovered Penpot issuer does not match the configured hosted service."
         }
+        require(server.clientIdMetadataDocumentSupported) {
+            "Penpot authorization server does not advertise CIMD support."
+        }
         require(server.authorizationResponseIssuerParameterSupported) {
             "Penpot authorization server must return the RFC 9207 issuer parameter."
         }
