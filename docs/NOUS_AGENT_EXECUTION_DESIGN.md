@@ -291,3 +291,12 @@ WorkManager remains a later, separate phase for deferrable persistent work. Buil
 ### Build222 implementation refinement — Keystore work dispatch
 
 Checkpoint encryption/decryption and synchronous SharedPreferences commits are dispatched to `Dispatchers.IO` in the production execution path. Coroutine-based execution alone does not guarantee that synchronous cryptographic/storage calls leave the main thread. This follows Android's guidance to keep potentially slow Keystore-backed operations away from UI work and preserves responsiveness while checkpoints are recorded.
+
+
+## 2026-12-05 security research update — OWASP LLM03:2026 Excessive Agency
+
+OWASP's current LLM03:2026 guidance identifies excessive functionality, excessive permissions and excessive autonomy as the root causes. It recommends minimizing tool/function surface, avoiding open-ended tools, using least-privilege downstream scopes, preserving the original user's context in delegated workflows, requiring human approval for high-impact actions, enforcing complete mediation, monitoring tool use and applying rate limits/circuit breakers.
+
+This reinforces the existing NOUS design: model output is an untrusted proposal; the host app remains the reference monitor; exact-scope approvals are single-use and app-generated; nested workflows cannot increase authority; and workers are not approval authorities. The next source audit must enumerate every runtime dispatch and every credential/data hydration path to prove complete mediation. Do not add LangChain/LangGraph or another agent framework to solve a problem already addressed by the native Kotlin host architecture.
+
+Source: https://genai.owasp.org/llm2026/llm032026-excessive-agency/
