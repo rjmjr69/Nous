@@ -93,9 +93,9 @@ object McpOAuthCoordinatorPrimitives {
                 if (!malformed) {
                     val resource = params["resource_metadata"]
                     val scopes = params["scope"]?.split(Regex("\\s+"))?.filter { it.isNotBlank() }.orEmpty()
-                    if (scopes.size <= 64 && scopes.all { it.length <= 128 }) {
-                        val safeResource = resource?.takeIf(::isSafeMetadataUrl)
-                        output += BearerChallenge(safeResource, scopes)
+                    if (scopes.size <= 64 && scopes.all { it.length <= 128 } &&
+                        (resource == null || isSafeMetadataUrl(resource))) {
+                        output += BearerChallenge(resource, scopes)
                     }
                 }
                 if (index < header.length && header[index] == ',') index++
