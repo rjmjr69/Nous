@@ -103,3 +103,16 @@ Build266 Android CI is triggered by the new branch and its new patcher/validator
 ## Upstream compatibility check — December 5, 2026
 
 The standalone bridge is pinned to Penpot commit `c69e584129e46293f79561cc5190d004e8cfdd36`. GitHub confirms this was also the `develop` branch HEAD on December 5, 2026 at 15:38 UTC, so the local bridge source is not stale relative to Penpot's current development branch. Its plugin package declares `@penpot/plugin-types` 1.7.0. This does **not** prove the hosted `design.penpot.app` deployment is running that same commit; frontend/backend deployment skew remains possible. Penpot issue #13458 was closed on December 3, but its reported symptoms and discussion did not identify one definitive production root cause. This further supports the decision to expose build identity and actual handshake/close diagnostics instead of repeatedly rotating keys.
+
+
+## Build266 final verification — workflow #1002
+
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47573299904 — completed successfully.
+- Full and Lite: 455 tests each; 0 failures and 0 skipped in both suites.
+- CodeQL completed successfully. Android Lint completed with 186 warnings and 0 errors; this matches the previous Build262 warning count (no increase).
+- Full debug APK: 48,872,617 bytes; SHA-256 `322eff9accde9a75ed625102f1252f25661122983b4a56b3ac9892656bb23ae7`.
+- Lite debug APK: 26,058,735 bytes; SHA-256 `74e131f9336c684fb7c6e722a2e59f2cedb0d9d18da45bfbb9fc04f1a863da98`.
+- Both variants use application ID `com.aetherai.app` (Lite suffix `.lite`), version 1.10.220 / versionCode 266.
+- Signing certificate SHA-256 fingerprint: `25:83:B6:C7:50:F6:5D:4F:F7:EE:DE:A0:7C:03:93:CD:B7:86:4E:BF:17:62:3C:26:DD:E8:42:4E:9C:11:3A:33`. Verified identical across Build265 and Build266 Full/Lite APKs, so the Build266 debug builds can update Build265 without uninstalling (provided the same variant is installed).
+- Artifacts: APK bundle `15954914465` (61,789,163 bytes), source `15956100350` (1,895,242 bytes), diagnostics `15955038899` (623,212 bytes). Expire January 4, 2027.
+- These are development/debug APKs, not the official release-signed build. No phone/device acceptance has been performed.
