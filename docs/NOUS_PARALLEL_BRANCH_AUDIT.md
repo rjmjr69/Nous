@@ -135,6 +135,6 @@ No branches are merged. GUI remains documentation-only; see `docs/NOUS_GUI_CONCE
 | Build252 | `feature/build252-openrouter-error-body-parser` | Run #864 passed | Full/Lite debug APKs uploaded; device acceptance pending |
 | Build253 | `feature/build253-agent-job-store-corruption-guard` | Run #865 passed | Full/Lite debug APKs uploaded; device acceptance pending |
 | Build254 security | `feature/build254-openssf-scorecard` | No default-branch run by design | CI-only Scorecard workflow; requires owner-approved merge to produce a score |
-| Build255 | `feature/build255-encrypted-owner-memory-conversations` | Run #873 in progress; patcher/validator previously passed on run #869, then superseded | Gradle/tests, CodeQL, lint and APK artifact pending |
+| Build255 | `feature/build255-encrypted-owner-memory-conversations` | Run #873 validator failed due patcher stale-write bug; corrected patcher pending run #878 | Gradle/tests, CodeQL, lint and APK artifact pending |
 
 Branches remain independent. No merge to main, production GUI changes or release signing performed.
