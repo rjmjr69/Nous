@@ -248,3 +248,18 @@ Plugin-directory search in this ChatGPT workspace did not find a Penpot app. Exi
 - **Verified:** ChatGPT Free/mobile custom MCP limitation in current OpenAI Help Center.
 - **Inferred implementation path:** integrate official Kotlin MCP client into NOUS, bridge discovered tools through existing NOUS tool runtime.
 - **Not yet implemented or tested:** NOUS-to-Penpot live OAuth, MCP handshake, tool calls, APK size impact and physical device acceptance.
+
+
+## 9. Build256 implementation progress — 2026-12-05
+
+The isolated Build256 branch now contains:
+- CI patch script and validator for the official Kotlin MCP client 0.16.0 and Ktor 3.5.2 OkHttp/SSE transport dependencies.
+- A read-only Penpot MCP adapter pinned to the official SaaS endpoint.
+- Bearer-header injection only; no query-string credential transport.
+- The required high_level_overview preflight before tools/list.
+- A model-visible read-only allowlist for high_level_overview, penpot_api_info and export_shape. Raw execute_code, import_image, submit_feedback and unknown tools are excluded.
+- Endpoint allowlist tests, raw-code-execution exclusion tests and version bump to NOUS 1.10.210 / versionCode 256.
+
+**Not yet complete:** OAuth discovery/DCR/PKCE, encrypted token storage, UI linking, model tool dispatch and any write capability. The current class accepts an access token as an in-memory argument only for transport proof-of-concept; it does not persist or acquire credentials. No Penpot key was requested or used.
+
+**CI:** the Build256 workflow steps are wired into the branch, but no Actions run is currently associated with the latest branch commit. The repository workflow supports workflow_dispatch; a manual run on this branch is required to obtain Android build/test and APK-size evidence. Do not call Build256 successful until that run completes.
