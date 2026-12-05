@@ -40,7 +40,7 @@ class McpOAuthCoordinatorPrimitivesTest {
         assertFalse(McpOAuthCoordinatorPrimitives.validateAuthorizationResponseIssuer(issuer, "https://evil.example", false))
     }
 
-    @Test fun prefersIssuerBoundRegistrationThenCimdThenLegacyDcr() {
+    @Test fun prefersIssuerBoundRegistrationThenCimd() {
         assertEquals(
             McpOAuthCoordinatorPrimitives.RegistrationMethod.PRE_REGISTERED,
             McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(true, true, "https://auth.example/register")
@@ -49,13 +49,22 @@ class McpOAuthCoordinatorPrimitivesTest {
             McpOAuthCoordinatorPrimitives.RegistrationMethod.CLIENT_ID_METADATA_DOCUMENT,
             McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(false, true, "https://auth.example/register")
         )
+    }
+
+    @Test fun legacyDcrIsDisabledUnlessExplicitlyEnabled() {
         assertEquals(
-            McpOAuthCoordinatorPrimitives.RegistrationMethod.DYNAMIC_REGISTRATION,
+            McpOAuthCoordinatorPrimitives.RegistrationMethod.USER_ACTION_REQUIRED,
             McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(false, false, "https://auth.example/register")
         )
         assertEquals(
+            McpOAuthCoordinatorPrimitives.RegistrationMethod.DYNAMIC_REGISTRATION,
+            McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(
+                false, false, "https://auth.example/register", allowLegacyDynamicRegistration = true
+            )
+        )
+        assertEquals(
             McpOAuthCoordinatorPrimitives.RegistrationMethod.USER_ACTION_REQUIRED,
-            McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(false, false, "http://auth.example/register")
+            McpOAuthCoordinatorPrimitives.chooseRegistrationMethod(false, false, "http://auth.example/register", true)
         )
     }
 
