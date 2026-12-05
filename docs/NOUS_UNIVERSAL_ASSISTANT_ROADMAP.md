@@ -1,3 +1,18 @@
+## December 5, 2026 — active parallel work update
+
+**Verified baseline:** Build245 / NOUS 1.10.199 / code 245, run #853 passed.
+- **Build249:** run #857; source patch and validator passed; Gradle Full/Lite build and tests running. Target 1.10.203 / code 249.
+- **Build248:** independent branch `feature/build248-openrouter-account-quota-router-guard`, run #859; source patch and validator passed; Gradle build/tests running. Target 1.10.202 / code 248.
+- **Build250:** independent branch `feature/build250-provider-response-health-telemetry`, run #861 queued after refinement to avoid attributing errors to an unobserved provider. Target 1.10.204 / code 250.
+
+Build249 proves that partial tool-call data without a terminal completion event never reaches the app-owned executor. Cancellation propagation, owner-session checks, exact model pinning and bounded tool execution remain intact.
+
+Penpot's no-install hosted MCP route and ChatGPT limitation are documented in [Penpot Hosted MCP Connection Runbook](NOUS_PENPOT_HOSTED_MCP_CONNECTION_RUNBOOK_2026-12-05.md). No token has been requested or stored. This ChatGPT mobile workspace has no Penpot connector; the export/import bridge is the practical route.
+
+No production GUI changes or merges are authorized. Free Only, paid-use consent, owner-session checks and truthful completion remain hard boundaries.
+
+---
+
 ## December 5, 2026 — parallel build update
 
 **Verified baseline:** Build245 / NOUS 1.10.199 / versionCode 245; run #853 passed Full/Lite APK assembly and tests.
