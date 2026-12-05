@@ -1,3 +1,11 @@
+## Latest security workstream — December 4, 2026
+
+- Build254 Scorecard workflow is isolated on feature/build254-openssf-scorecard; CI-only, no app version bump. Review docs/NOUS_RESEARCH_REPORT_BUILD254_OPENSSF_SCORECARD_2026-12-04.md before any merge. No default-branch Scorecard result exists yet.
+- Read docs/NOUS_RESEARCH_STANDARDS.md and docs/NOUS_SECURITY_REVIEW_CHECKLIST.md before new implementation.
+- Penpot: prefer hosted OAuth MCP through a compatible client; this ChatGPT mobile session cannot attach that MCP directly. Keep using native .penpot export/import bridge for this conversation.
+
+---
+
 ## December 5, 2026 — Build253 and parallel reliability work
 
 ### Verified builds
