@@ -29,10 +29,34 @@ Build261 advances Penpot connectivity from static OAuth primitives to bounded me
 - Changes DCR selection to explicit opt-in; no DCR request is implemented or sent by this build.
 - Adds regression coverage for valid discovery, issuer/resource mismatch, missing PKCE, missing public-client support, redirects, size limits and the credential-free transport contract.
 
+## Live Penpot SaaS verification
+
+A fresh unauthenticated MCP `initialize` request was sent to the official hosted endpoint. It returned HTTP 401 with this challenge (no credentials supplied and no tools invoked):
+
+`Bearer resource_metadata="https://design.penpot.app/api/mcp/oauth/resource", scope="mcp"`
+
+The exact challenged resource-metadata URL returned JSON confirming:
+- `resource`: `https://design.penpot.app/mcp/stream`
+- `authorization_servers`: `https://design.penpot.app/api/mcp/oauth`
+- `scopes_supported`: `mcp`
+- `bearer_methods_supported`: `header`
+
+The issuer-specific Authorization Server Metadata URL returned JSON confirming:
+- issuer: `https://design.penpot.app/api/mcp/oauth`
+- authorization endpoint: `https://design.penpot.app/api/mcp/oauth/authorize`
+- token endpoint: `https://design.penpot.app/api/mcp/oauth/token`
+- authorization-code grant and response type
+- PKCE `S256`
+- public-client token authentication `none`
+- `client_id_metadata_document_supported: true`
+- `authorization_response_iss_parameter_supported: true`
+
+This resolves the earlier uncertainty: hosted Penpot exposes a non-well-known protected-resource metadata URL through its live `WWW-Authenticate` challenge, while its authorization-server metadata is available at the issuer-specific RFC 8414 path. The Build261 API accepts that challenged metadata URL and enforces same-origin binding.
+
 ## Important limits
 
-- Build261 does not prove that Penpot SaaS currently exposes the expected live metadata documents. The documentation-backed endpoint candidates are implemented, but a live Penpot metadata response has not yet been captured and verified.
-- No OAuth callback, browser launch, code exchange, token storage, MCP connection, session inventory request or design inspection is included.
+- Live Penpot OAuth metadata discovery is now independently verified, but the Build261 Android implementation still needs a successful CI run and a real owner-authorized browser/token exchange test.
+- No OAuth callback, browser launch, code exchange, token storage, MCP authenticated connection, session inventory request or design inspection is included.
 - The metadata discovery call is synchronous and must be invoked from an IO dispatcher.
 - No raw server body or credential is written to diagnostics.
 - DCR is not automatically attempted, even when a registration endpoint is advertised.
