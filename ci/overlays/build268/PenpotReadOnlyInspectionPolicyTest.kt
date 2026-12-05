@@ -65,7 +65,7 @@ class PenpotReadOnlyInspectionPolicyTest {
         val longValue = "v".repeat(513)
         assertTrue(runCatching {
             PenpotReadOnlyInspectionPolicy.parseResponse(
-                """{"result":{"kind":"token_inventory","libraries":[],"tokenCount":1,"tokens":[{"id":"t1","name":"space.1","type":"dimension","description":"","resolvedValue":"$longValue","libraryId":"l1","libraryName":"Local","setName":"base"}],"truncated":false}}""",
+                """{"result":{"kind":"token_inventory","libraries":[],"tokenCount":1,"tokens":[{"name":"space.1","type":"dimension","setName":"base","resolvedValue":"$longValue"}],"truncated":false}}""",
                 PenpotReadOnlyInspectionPolicy.Operation.TOKEN_INVENTORY
             )
         }.isFailure)
