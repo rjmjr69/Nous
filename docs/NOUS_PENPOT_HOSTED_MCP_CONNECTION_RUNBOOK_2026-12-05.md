@@ -110,6 +110,29 @@ These are research/design assets, not production Compose code. Reuse and reconci
 
 OpenAI source: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
 
+## NOUS pre-existing MCP connector audit — reuse, do not duplicate
+
+The Build253 source archive was searched directly. NOUS already has a generic connector framework in `NousSkillPackEngine.kt` and its settings/approval flow in `MainActivity.kt`:
+
+- Built-in Context7 Hosted Docs MCP connector already exists.
+- Custom connectors support `MCP_JSONRPC`, HTTPS GET and HTTPS POST.
+- Connector bearer tokens are encrypted with the existing Android Keystore/Tink AEAD and bound to connector ID.
+- Read-only MCP mode is deliberately restricted to `tools/list`; it cannot execute `tools/call`.
+- Mutating connector actions are queued for explicit owner approval, show an exact preview, and write an audit record before dispatch.
+- Skill Packs and bounded UI Playbooks already exist; do not create a second add-on registry or approval queue.
+
+**Compatibility gap:** this is a limited one-shot JSON-RPC connector, not yet a complete modern Streamable HTTP MCP client. It posts `tools/list` or `tools/call` directly, uses a fixed generic argument shape, and stores a static bearer token. The inspected implementation does not show the MCP `initialize` / `notifications/initialized` handshake, negotiated protocol-version headers, `Mcp-Session-Id` handling, event-stream response processing, schema-driven arbitrary tool arguments, or browser OAuth/PKCE authorization. Penpot's hosted remote server uses Streamable HTTP and an OAuth sign-in flow. Therefore do not claim that adding the Penpot URL to the existing connector will work.
+
+**Correct engineering decision:** upgrade the existing generic MCP connector/client once, with protocol conformance tests and owner-controlled auth, then configure Penpot as a connector profile plus a Penpot Skill Pack. Do not create a separate Penpot-only transport/client. Keep all connectors read-only by default; write tools require exact owner approval and auditable execution. Penpot's `execute_code` tool can run JavaScript in the design-file plugin context and must be treated as a high-risk write capability.
+
+## Reusable Penpot agent skill (community, MIT)
+
+The community repository `ar27111994/penpot-mcp` is an existing MIT-licensed agent skill, not a server or a new connector. It includes current remote/local setup guidance, Penpot API patterns, design-system/token workflows, prototypes, and safety guidance such as READ → PLAN → WRITE → VERIFY, small write batches (about ten operations), and separating page navigation from writes. It is compatible with MCP-capable clients, but not a direct ChatGPT Free plugin and not a replacement for NOUS's transport/auth implementation.
+
+Reuse candidate: review its SKILL.md and references for selected workflow guidance after the generic MCP client is upgraded. If code/text is copied, preserve the MIT copyright and license notice. Do not install it into the Android app as a second MCP runtime.
+
+Remote Penpot currently documents four tools: `execute_code`, `high_level_overview`, `penpot_api_info`, and `export_shape`. `import_image` is local-only and cannot use local filesystem paths through remote MCP. The remote server has no privileged access to the phone's local filesystem. Keep the Penpot tab active while a remote MCP session is running.
+
 ## Free-use assessment
 
 - Penpot is open source; Penpot describes its MCP server as free and open with no MCP paywall. Hosted remote MCP avoids a local server and local installation.
