@@ -1,0 +1,278 @@
+package com.aetherai.app.data
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Closed, app-authored Penpot inspection operations. No model-supplied JavaScript or
+ * dynamic argument mapping is accepted by this policy.
+ */
+object PenpotReadOnlyInspectionPolicy {
+    const val MAX_RESPONSE_CHARS = 64 * 1024
+    const val MAX_PAGES = 100
+    const val MAX_SHAPES = 40
+    const val MAX_TOKENS = 30
+    const val MAX_LIBRARY_ITEMS = 25
+    const val MAX_LIBRARIES = 8
+
+    enum class Operation(val toolName: String, val resultKind: String) {
+        FILE_OVERVIEW("nous_penpot_file_overview", "file_overview"),
+        LAYER_INVENTORY("nous_penpot_layer_inventory", "layer_inventory"),
+        TOKEN_INVENTORY("nous_penpot_token_inventory", "token_inventory"),
+        LIBRARY_INVENTORY("nous_penpot_library_inventory", "library_inventory");
+
+        companion object {
+            fun fromToolName(value: String): Operation? = entries.firstOrNull { it.toolName == value }
+        }
+    }
+
+    fun scriptFor(toolName: String): String? = when (Operation.fromToolName(toolName)) {
+        Operation.FILE_OVERVIEW -> FILE_OVERVIEW_SCRIPT
+        Operation.LAYER_INVENTORY -> LAYER_INVENTORY_SCRIPT
+        Operation.TOKEN_INVENTORY -> TOKEN_INVENTORY_SCRIPT
+        Operation.LIBRARY_INVENTORY -> LIBRARY_INVENTORY_SCRIPT
+        null -> null
+    }
+
+    /** Validate the MCP text envelope and the operation-specific bounded result shape. */
+    fun parseResponse(responseText: String, operation: Operation): String {
+        require(responseText.length in 1..MAX_RESPONSE_CHARS) {
+            "Penpot inspection response is empty or exceeds 64 KiB."
+        }
+        val envelope = JSONObject(responseText)
+        val result = envelope.optJSONObject("result")
+            ?: throw IllegalArgumentException("Penpot inspection result is missing.")
+        require(result.optString("kind") == operation.resultKind) {
+            "Penpot returned an unexpected inspection result type."
+        }
+        when (operation) {
+            Operation.FILE_OVERVIEW -> {
+                require(result.optJSONArray("pages") != null) { "Penpot page list is missing." }
+                val pages = result.getJSONArray("pages")
+                require(pages.length() <= MAX_PAGES) { "Penpot page list exceeds its limit." }
+                require(result.optInt("pageCount", -1) >= pages.length()) { "Penpot page count is invalid." }
+                validateNamedItems(pages, "page")
+            }
+            Operation.LAYER_INVENTORY -> {
+                val shapes = result.optJSONArray("shapes")
+                    ?: throw IllegalArgumentException("Penpot layer list is missing.")
+                require(shapes.length() <= MAX_SHAPES) { "Penpot layer list exceeds its limit." }
+                for (index in 0 until shapes.length()) {
+                    val shape = shapes.getJSONObject(index)
+                    requireBoundedString(shape, "id", 128, required = true)
+                    requireBoundedString(shape, "name", 128)
+                    requireBoundedString(shape, "type", 64, required = true)
+                    requireFiniteNumber(shape, "x")
+                    requireFiniteNumber(shape, "y")
+                    requireFiniteNumber(shape, "width")
+                    requireFiniteNumber(shape, "height")
+                    requireFiniteNumber(shape, "rotation")
+                    requireFiniteNumber(shape, "opacity")
+                    requireBoundedString(shape, "parentId", 128)
+                    require(shape.optInt("parentIndex", -1) >= -1) { "Penpot parent index is invalid." }
+                    val tokens = shape.optJSONObject("tokens")
+                    require(tokens == null || tokens.length() <= 4) { "Penpot applied-token map exceeds its limit." }
+                }
+            }
+            Operation.TOKEN_INVENTORY -> {
+                val tokens = result.optJSONArray("tokens")
+                    ?: throw IllegalArgumentException("Penpot token list is missing.")
+                require(tokens.length() <= MAX_TOKENS) { "Penpot token list exceeds its limit." }
+                for (index in 0 until tokens.length()) {
+                    val token = tokens.getJSONObject(index)
+                    requireBoundedString(token, "name", 128, required = true)
+                    requireBoundedString(token, "type", 64, required = true)
+                    requireBoundedString(token, "setName", 128, required = true)
+                }
+                val libraries = result.optJSONArray("libraries")
+                    ?: throw IllegalArgumentException("Penpot token library list is missing.")
+                require(libraries.length() <= MAX_LIBRARIES) { "Penpot token library list exceeds its limit." }
+                for (index in 0 until libraries.length()) {
+                    val library = libraries.getJSONObject(index)
+                    requireBoundedString(library, "id", 128, required = true)
+                    requireBoundedString(library, "name", 256, required = true)
+                }
+                require(result.optInt("tokenCount", -1) >= tokens.length()) {
+                    "Penpot token count is invalid."
+                }
+            }
+            Operation.LIBRARY_INVENTORY -> {
+                val libraries = result.optJSONArray("libraries")
+                    ?: throw IllegalArgumentException("Penpot library list is missing.")
+                require(libraries.length() <= MAX_LIBRARIES) { "Penpot library list exceeds its limit." }
+                for (index in 0 until libraries.length()) {
+                    val library = libraries.getJSONObject(index)
+                    requireBoundedString(library, "id", 128, required = true)
+                    requireBoundedString(library, "name", 256, required = true)
+                    validateNamedItems(library.optJSONArray("colors") ?: JSONArray(), "color")
+                    validateNamedItems(library.optJSONArray("typographies") ?: JSONArray(), "typography")
+                    validateNamedItems(library.optJSONArray("components") ?: JSONArray(), "component")
+                    require((library.optJSONArray("colors")?.length() ?: 0) <= MAX_LIBRARY_ITEMS)
+                    require((library.optJSONArray("typographies")?.length() ?: 0) <= MAX_LIBRARY_ITEMS)
+                    require((library.optJSONArray("components")?.length() ?: 0) <= MAX_LIBRARY_ITEMS)
+                }
+            }
+        }
+        return result.toString()
+    }
+
+    private fun validateNamedItems(items: JSONArray, kind: String) {
+        for (index in 0 until items.length()) {
+            val item = items.getJSONObject(index)
+            requireBoundedString(item, "id", 128, required = true)
+            requireBoundedString(item, "name", 256, required = true)
+            if (kind == "color") {
+                requireBoundedString(item, "path", 256)
+                requireBoundedString(item, "color", 32)
+                val opacity = item.optDouble("opacity", 1.0)
+                require(opacity.isFinite() && opacity in 0.0..1.0) { "Penpot color opacity is invalid." }
+            } else if (kind == "typography") {
+                listOf("path", "fontFamily", "fontSize", "fontWeight", "fontStyle", "lineHeight", "letterSpacing", "textTransform")
+                    .forEach { requireBoundedString(item, it, 256) }
+            } else if (kind == "component") {
+                requireBoundedString(item, "path", 256)
+                requireBoundedString(item, "annotation", 256)
+            } else {
+                requireBoundedString(item, "name", 256, required = true)
+            }
+        }
+    }
+
+    private fun requireBoundedString(json: JSONObject, key: String, max: Int, required: Boolean = false) {
+        if (!json.has(key) || json.isNull(key)) {
+            require(!required) { "Penpot inspection field '$key' is missing." }
+            return
+        }
+        val value = json.opt(key)
+        require(value is String && value.length <= max) {
+            "Penpot inspection field '$key' is invalid or too long."
+        }
+    }
+
+    private fun requireFiniteNumber(json: JSONObject, key: String) {
+        require(json.has(key) && json.opt(key) is Number && json.getDouble(key).isFinite()) {
+            "Penpot inspection numeric field '$key' is invalid."
+        }
+    }
+
+    private const val FILE_OVERVIEW_SCRIPT = """
+const file = penpot.currentFile;
+const page = penpot.currentPage;
+const allPages = file ? file.pages : [];
+const pages = allPages.slice(0, 100).map(p => ({
+  id: String(p.id || "").slice(0, 128),
+  name: String(p.name || "").slice(0, 256)
+}));
+return {
+  kind: "file_overview",
+  file: file ? { id: String(file.id || "").slice(0, 128), name: String(file.name || "").slice(0, 256), revision: Number(file.revn) || 0 } : null,
+  currentPage: page ? { id: String(page.id || "").slice(0, 128), name: String(page.name || "").slice(0, 256) } : null,
+  pageCount: allPages.length,
+  pages,
+  truncated: allPages.length > pages.length
+};
+"""
+
+    private const val LAYER_INVENTORY_SCRIPT = """
+const page = penpot.currentPage;
+if (!page) return { kind: "layer_inventory", page: null, totalShapes: 0, shapes: [], truncated: false };
+const rootId = page.root ? page.root.id : null;
+const allShapes = penpotUtils.findShapes(() => true, page.root).filter(s => s.id !== rootId);
+const shapes = allShapes.slice(0, 40).map(s => {
+  const tokenMap = {};
+  const sourceTokens = s.tokens || {};
+  Object.keys(sourceTokens).slice(0, 4).forEach(k => {
+    tokenMap[String(k).slice(0, 48)] = String(sourceTokens[k] || "").slice(0, 64);
+  });
+  return {
+    id: String(s.id || "").slice(0, 128),
+    parentId: s.parent && s.parent.id ? String(s.parent.id).slice(0, 128) : null,
+    parentIndex: Number.isFinite(s.parentIndex) ? s.parentIndex : -1,
+    name: String(s.name || "").slice(0, 128),
+    type: String(s.type || "unknown").slice(0, 64),
+    x: Number(s.x) || 0, y: Number(s.y) || 0,
+    width: Number(s.width) || 0, height: Number(s.height) || 0,
+    rotation: Number(s.rotation) || 0,
+    visible: !!s.visible, opacity: Number(s.opacity) || 0,
+    tokens: tokenMap
+  };
+});
+return {
+  kind: "layer_inventory",
+  page: { id: String(page.id || "").slice(0, 128), name: String(page.name || "").slice(0, 256) },
+  totalShapes: allShapes.length,
+  shapes,
+  truncated: allShapes.length > shapes.length
+};
+"""
+
+    private const val TOKEN_INVENTORY_SCRIPT = """
+const libraries = [penpot.library.local, ...(penpot.library.connected || [])].filter(Boolean).slice(0, 8);
+const catalog = penpotUtils.tokenOverview() || {};
+const setNames = Object.keys(catalog);
+const tokens = [];
+let totalTokenCount = 0;
+setNames.forEach(setName => {
+  const types = catalog[setName] || {};
+  Object.keys(types).forEach(type => {
+    const names = Array.isArray(types[type]) ? types[type] : [];
+    totalTokenCount += names.length;
+    names.forEach(name => {
+      if (tokens.length < 30) tokens.push({
+        name: String(name).slice(0, 128),
+        type: String(type).slice(0, 64),
+        setName: String(setName).slice(0, 128)
+      });
+    });
+  });
+});
+return {
+  kind: "token_inventory",
+  libraries: libraries.map(lib => ({
+    id: String(lib.id || "").slice(0, 128),
+    name: String(lib.name || "").slice(0, 256)
+  })),
+  tokenCount: totalTokenCount,
+  tokens,
+  truncated: setNames.length > 100 || totalTokenCount > tokens.length || libraries.length >= 8
+};
+"""
+    private const val LIBRARY_INVENTORY_SCRIPT = """
+const libraries = [penpot.library.local, ...(penpot.library.connected || [])].filter(Boolean).slice(0, 8);
+let remainingColors = 25, remainingTypographies = 25, remainingComponents = 25;
+const output = libraries.map(lib => {
+  const colors = (lib.colors || []).slice(0, remainingColors).map(c => ({
+    id: String(c.id || "").slice(0, 128), name: String(c.name || "").slice(0, 128),
+    path: String(c.path || "").slice(0, 128),
+    color: typeof c.color === "string" ? c.color.slice(0, 32) : null,
+    opacity: Number.isFinite(c.opacity) ? c.opacity : 1
+  }));
+  remainingColors -= colors.length;
+  const typographies = (lib.typographies || []).slice(0, remainingTypographies).map(t => ({
+    id: String(t.id || "").slice(0, 128), name: String(t.name || "").slice(0, 256),
+    path: String(t.path || "").slice(0, 128), fontFamily: String(t.fontFamily || "").slice(0, 128),
+    fontSize: String(t.fontSize || "").slice(0, 64), fontWeight: String(t.fontWeight || "").slice(0, 64),
+    fontStyle: t.fontStyle == null ? null : String(t.fontStyle).slice(0, 32),
+    lineHeight: String(t.lineHeight || "").slice(0, 64), letterSpacing: String(t.letterSpacing || "").slice(0, 64),
+    textTransform: t.textTransform == null ? null : String(t.textTransform).slice(0, 32)
+  }));
+  remainingTypographies -= typographies.length;
+  const components = (lib.components || []).slice(0, remainingComponents).map(c => ({
+    id: String(c.id || "").slice(0, 128), name: String(c.name || "").slice(0, 256),
+    path: String(c.path || "").slice(0, 256),
+    annotation: c.annotation == null ? null : String(c.annotation).slice(0, 128)
+  }));
+  remainingComponents -= components.length;
+  return {
+    id: String(lib.id || "").slice(0, 128), name: String(lib.name || "").slice(0, 256),
+    colors, typographies, components,
+    colorCount: (lib.colors || []).length,
+    typographyCount: (lib.typographies || []).length,
+    componentCount: (lib.components || []).length
+  };
+});
+return { kind: "library_inventory", libraries: output, truncated:
+  libraries.length >= 8 || remainingColors === 0 || remainingTypographies === 0 || remainingComponents === 0
+};
+"""
+}
