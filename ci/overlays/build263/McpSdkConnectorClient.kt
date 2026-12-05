@@ -87,6 +87,11 @@ class McpSdkConnectorClient {
                 "The built-in Context7 profile is pinned to its official HTTPS endpoint."
             }
         }
+        if (McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)) {
+            require(ownerDataGate?.canAccessOwnerData() == true) {
+                "Unlock NOUS owner mode before accessing Penpot design data."
+            }
+        }
 
         return withClient(endpointUrl, bearerToken) { client ->
             val isPenpot = McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)
