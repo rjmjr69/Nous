@@ -42,16 +42,18 @@ class McpOAuthMetadataDiscoveryTest {
     )
 
     @Test fun discoversResourceAndIssuerBoundAuthorizationMetadata() {
-        val prmUrl = McpOAuthSecurity.protectedResourceMetadataCandidates(resource).first()
+        val challengeUrl = "https://design.penpot.app/api/mcp/oauth/resource"
         val asUrl = McpOAuthSecurity.authorizationServerMetadataCandidates(issuer).first()
-        val transport = FakeTransport(mutableMapOf(prmUrl to json(prm()), asUrl to json(asMetadata())))
-        val result = McpOAuthMetadataDiscovery(transport).discover(resource)
+        val livePrm = """{"resource":"https://design.penpot.app/mcp/stream","authorization_servers":["https://design.penpot.app/api/mcp/oauth"],"scopes_supported":["mcp"],"bearer_methods_supported":["header"],"resource_name":"Penpot MCP"}"""
+        val liveAs = """{"grant_types_supported":["authorization_code"],"token_endpoint_auth_methods_supported":["none","client_secret_basic","client_secret_post"],"authorization_response_iss_parameter_supported":true,"registration_endpoint":"https://design.penpot.app/api/mcp/oauth/register","authorization_endpoint":"https://design.penpot.app/api/mcp/oauth/authorize","scopes_supported":["mcp"],"issuer":"https://design.penpot.app/api/mcp/oauth","code_challenge_methods_supported":["S256"],"client_id_metadata_document_supported":true,"response_types_supported":["code"],"token_endpoint":"https://design.penpot.app/api/mcp/oauth/token"}"""
+        val transport = FakeTransport(mutableMapOf(challengeUrl to json(livePrm), asUrl to json(liveAs)))
+        val result = McpOAuthMetadataDiscovery(transport).discover(resource, challengeUrl)
         assertEquals(resource, result.protectedResource.resource)
         assertEquals(listOf(issuer), result.protectedResource.authorizationServers)
         assertEquals(issuer, result.authorizationServer.issuer)
         assertTrue(result.authorizationServer.clientIdMetadataDocumentSupported)
         assertTrue(result.authorizationServer.codeChallengeMethodsSupported.contains("S256"))
-        assertEquals(listOf(prmUrl, asUrl), transport.requested)
+        assertEquals(listOf(challengeUrl, asUrl), transport.requested)
     }
 
     @Test fun rejectsResourceIdentifierMismatch() {
