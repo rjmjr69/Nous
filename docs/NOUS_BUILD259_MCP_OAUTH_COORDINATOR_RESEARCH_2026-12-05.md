@@ -2,7 +2,7 @@
 
 - Build259's first two CI attempts (#913 and #914) stopped at the source validator due to a Python quoting/syntax defect in the validator itself; they did not reach Kotlin compilation. The validator was repaired and its quote-detection expression now matches the actual Kotlin source syntax.
 - During manual source review, found and corrected a separate parser cursor defect: after recognizing a comma-separated Bearer parameter, the parser advanced beyond the next parameter name. It now resumes at the parameter name so `resource_metadata` and `scope` are parsed rather than silently skipped. Existing tests cover quoted commas, multiple parameters, mixed Basic/Bearer challenges and unsafe metadata rejection.
-- Runs #915–#918 were cancelled as newer commits superseded earlier attempts. **Run #919** is the current CI attempt, triggered from the corrected parser source. Its final result must be checked before claiming Build259 validation, compilation or APK success.
+- Runs #915–#919 were superseded or cancelled during validator/parser correction. **Run #920 succeeded** on commit `8cb7c369ace7c483db74c3daba8ebc6ae9c4ef3c`. Android build and unit tests passed; CodeQL and Android Lint completed; Full/Lite debug APKs and source/diagnostic artifacts were uploaded. This is CI verification only; live Penpot OAuth and physical-device acceptance remain outstanding.
 - No live metadata fetch, OAuth browser, token exchange, vault write, Penpot file operation or model tool dispatch is part of Build259. This build remains a tested-policy-primitives stage only.
 
 ---
