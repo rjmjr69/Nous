@@ -32,12 +32,10 @@ for dep in deps:
 
 kotlin = r'''package com.aetherai.app.data
 
-import com.aetherai.app.BuildConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.sse.SSE
-import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headers
 import io.modelcontextprotocol.kotlin.sdk.client.Client
@@ -130,7 +128,7 @@ class PenpotMcpClient {
         val client = Client(
             clientInfo = Implementation(
                 name = "NOUS",
-                version = BuildConfig.VERSION_NAME
+                version = "1.10.210"
             )
         )
         val transport = StreamableHttpClientTransport(
