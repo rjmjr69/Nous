@@ -20,7 +20,7 @@ class PenpotOAuthCallbackValidatorTest {
     )
 
     @Test fun acceptsExactReverseDomainCallbackWithStateAndIssuer() {
-        val callback = "com.aetherai.app:/oauth/callback?code=one-time&state=${pending.state}&iss=${pending.issuer}"
+        val callback = "com.aetherai.app://oauth/callback?code=one-time&state=${pending.state}&iss=${pending.issuer}"
         val result = PenpotOAuthCallbackValidator.validate(callback, pending, now)
         assertTrue(result is PenpotOAuthCallbackResult.Accepted)
         assertEquals(
@@ -30,7 +30,7 @@ class PenpotOAuthCallbackValidatorTest {
     }
 
     @Test fun rejectsMissingIssuerWhenAdvertisedAsRequired() {
-        val callback = "com.aetherai.app:/oauth/callback?code=x&state=${pending.state}"
+        val callback = "com.aetherai.app://oauth/callback?code=x&state=${pending.state}"
         assertTrue(
             PenpotOAuthCallbackValidator.validate(callback, pending, now) is
                 PenpotOAuthCallbackResult.Rejected
@@ -38,7 +38,7 @@ class PenpotOAuthCallbackValidatorTest {
     }
 
     @Test fun rejectsIssuerMismatch() {
-        val callback = "com.aetherai.app:/oauth/callback?code=x&state=${pending.state}&iss=https%3A%2F%2Fevil.example"
+        val callback = "com.aetherai.app://oauth/callback?code=x&state=${pending.state}&iss=https%3A%2F%2Fevil.example"
         assertTrue(
             PenpotOAuthCallbackValidator.validate(callback, pending, now) is
                 PenpotOAuthCallbackResult.Rejected
@@ -46,8 +46,8 @@ class PenpotOAuthCallbackValidatorTest {
     }
 
     @Test fun rejectsStateMismatchAndDuplicateParameters() {
-        val mismatch = "com.aetherai.app:/oauth/callback?code=x&state=wrong&iss=${pending.issuer}"
-        val duplicate = "com.aetherai.app:/oauth/callback?code=x&state=${pending.state}&state=${pending.state}&iss=${pending.issuer}"
+        val mismatch = "com.aetherai.app://oauth/callback?code=x&state=wrong&iss=${pending.issuer}"
+        val duplicate = "com.aetherai.app://oauth/callback?code=x&state=${pending.state}&state=${pending.state}&iss=${pending.issuer}"
         assertTrue(PenpotOAuthCallbackValidator.validate(mismatch, pending, now) is PenpotOAuthCallbackResult.Rejected)
         assertTrue(PenpotOAuthCallbackValidator.validate(duplicate, pending, now) is PenpotOAuthCallbackResult.Rejected)
     }
@@ -58,7 +58,7 @@ class PenpotOAuthCallbackValidatorTest {
         assertTrue(PenpotOAuthCallbackValidator.validate(wrongRedirect, pending, now) is PenpotOAuthCallbackResult.Rejected)
         assertTrue(
             PenpotOAuthCallbackValidator.validate(
-                "com.aetherai.app:/oauth/callback?code=x&state=${pending.state}&iss=${pending.issuer}",
+                "com.aetherai.app://oauth/callback?code=x&state=${pending.state}&iss=${pending.issuer}",
                 expired,
                 now
             ) is PenpotOAuthCallbackResult.Rejected
@@ -66,7 +66,7 @@ class PenpotOAuthCallbackValidatorTest {
     }
 
     @Test fun requiresReverseDomainNativeScheme() {
-        assertTrue(PenpotOAuthCallbackValidator.isReverseDomainRedirect("com.aetherai.app:/oauth/callback"))
+        assertTrue(PenpotOAuthCallbackValidator.isReverseDomainRedirect("com.aetherai.app://oauth/callback"))
         assertFalse(PenpotOAuthCallbackValidator.isReverseDomainRedirect("aetherai://oauth/callback"))
         assertFalse(PenpotOAuthCallbackValidator.isReverseDomainRedirect("https://example.com/oauth/callback"))
     }
