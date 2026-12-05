@@ -1,3 +1,29 @@
+# NOUS / Penpot Status Report — December 6, 2026
+
+## Current verified executive status
+Build269 is complete and CI-verified on isolated branch `feature/build269-penpot-hierarchy-inspection` (workflow #1034, run ID `47581642743`, version 1.10.223 / code269). The bounded hierarchy parser and typed operation integration validators passed; Full/Lite APK build and unit tests, CodeQL, Lint advisory step and artifact packaging completed.
+
+The Penpot work is still source-level / owner-gated for live acceptance. The hierarchy inspection operation is bounded and read-only; it does not expose arbitrary model code, switch pages or write to a Penpot canvas.
+
+**Dropbox caveat:** The Build269 workflow's archive step returned HTTP 400, masked by `continue-on-error`. Fresh folder listings show no Build269 files. See `docs/NOUS_DROPBOX_BUILD_ARCHIVE_STATUS_2026-12-06.md`. A safe diagnostic fix is in progress on `fix/dropbox-oauth-diagnostics`.
+
+## Workstream D — Build269 bounded hierarchy inspection
+- Branch: `feature/build269-penpot-hierarchy-inspection`
+- Commit: `f97312349e4ef051413aad9ba58fb35f35994be7`
+- Version: 1.10.223 / code269
+- Workflow: [#1034](https://github.com/rjmjr69/Nous/actions/runs/47581642743) — success
+- Validated: bounded hierarchy parser, typed operation integration, owner gates; Full/Lite compilation and unit tests; CodeQL; Lint advisory step; source, diagnostics and APK artifact packaging.
+- Artifacts expire January 4, 2027: APK `15958329722`; source `15959141011`; diagnostics `15959610010`.
+- Live Penpot tab acceptance and device install remain owner-gated.
+
+## Next actions
+1. Inspect Build269 output in a disposable Penpot design when owner-authorized access is available.
+2. Keep hierarchy output bounded and metadata-only; do not expose arbitrary `execute_code`, page switching or write operations.
+3. Continue the Dropbox repair branch; do not report backups as current until files are listed in all three Dropbox destinations.
+4. Keep GUI redesign work in pre-design mode until the owner reviews the three concept directions.
+
+---
+
 # NOUS / Penpot Status Report — Dehember 5, 2026
 
 ## Exehutive status
