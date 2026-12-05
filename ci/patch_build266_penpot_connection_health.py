@@ -34,9 +34,11 @@ old = '''            val penpotOverview = if (isPenpot) {
             } else ""'''
 new = '''            val penpotOverview = if (isPenpot) {
                 try {
-                    extractText(client.callTool("high_level_overview", emptyMap()))
+                    extractPenpotToolText(client.callTool("high_level_overview", emptyMap()), selectedSessionId)
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
+                } catch (diagnosed: PenpotConnectionHealthPolicy.DiagnosedFailure) {
+                    throw diagnosed
                 } catch (error: Exception) {
                     throw PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)
                 }
@@ -50,9 +52,11 @@ old = '''            // This server-side overview is static guidance and does no
             extractText(client.callTool("high_level_overview", emptyMap()))'''
 new = '''            // This server-side overview is static guidance and does not route to a design tab.
             try {
-                extractText(client.callTool("high_level_overview", emptyMap()))
+                extractPenpotToolText(client.callTool("high_level_overview", emptyMap()), sessionId)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
+            } catch (diagnosed: PenpotConnectionHealthPolicy.DiagnosedFailure) {
+                throw diagnosed
             } catch (error: Exception) {
                 throw PenpotConnectionHealthPolicy.asSafeException(error, sessionId)
             }'''
@@ -99,6 +103,8 @@ new = '''        val response = try {
             )
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
+        } catch (diagnosed: PenpotConnectionHealthPolicy.DiagnosedFailure) {
+            throw diagnosed
         } catch (error: Exception) {
             throw PenpotConnectionHealthPolicy.asSafeException(error, selectedSessionId)
         }'''
