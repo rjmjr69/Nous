@@ -1,3 +1,15 @@
+## December 5, 2026 — Penpot MCP integration research (Build256)
+
+- **Penpot 2.20.0 is released** (Dec 3) with OAuth MCP sign-in, dashboard and multi-file workflows. NOUS can become a Penpot MCP client using the official Kotlin SDK; no local Penpot server or Node installation is needed.
+- **Build256 research branch:** feature/build256-penpot-mcp-client-foundation. Documents the NOUS client architecture and updates the hosted MCP runbook. No Android runtime code or GUI has changed yet.
+- Existing work reused: Penpot AI Kit (CC BY 4.0, attribution required), official Kotlin MCP SDK 0.16.0, and NOUS's existing OAuth PKCE/Custom Tabs/OkHttp foundations. Do not rebuild the Penpot server or duplicate these components.
+- OpenAI custom MCP is not available in this ChatGPT Free/mobile workflow under current Help Center rules. The practical long-term route is NOUS as the MCP client; native .penpot export/import remains the bridge for this ChatGPT conversation.
+- **Security:** never expose raw Penpot execute_code to the model; use host-authored typed tools, owner approval, encrypted credentials, read-only-first and bounded reversible changes.
+
+See [Penpot MCP client architecture](docs/NOUS_PENPOT_MCP_CLIENT_ARCHITECTURE_2026-12-05.md) and [hosted MCP runbook](docs/NOUS_PENPOT_HOSTED_MCP_CONNECTION_RUNBOOK_2026-12-05.md).
+
+---
+
 ## December 4, 2026 — Build254 security workstream
 
 - **Build254 — OpenSSF Scorecard supply-chain baseline:** branch feature/build254-openssf-scorecard. Adds a least-privilege, public-repository Scorecard workflow and a research report. This is CI/security infrastructure only; no Android version bump, runtime dependency, paid service or app GUI change. It will produce a genuine default-branch score only after owner-approved merge and a completed run. See [Build254 research report](docs/NOUS_RESEARCH_REPORT_BUILD254_OPENSSF_SCORECARD_2026-12-04.md).
