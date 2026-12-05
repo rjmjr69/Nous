@@ -1,3 +1,13 @@
+## Build256 status — December 5, 2026
+
+- Read-only Penpot MCP client source and CI patch/validator staged on feature/build256-penpot-mcp-client-foundation; target version 1.10.210 / code 256.
+- Uses official Kotlin MCP SDK 0.16.0, Ktor 3.5.2, Penpot SaaS endpoint and Bearer header.
+- high_level_overview first, then tools/list; raw execute_code and all unknown/mutating tools excluded.
+- OAuth, encrypted token storage, UI and write gateway remain future steps. No key or token was collected.
+- Manual workflow_dispatch on this branch is needed to validate compilation/tests and APK size. No successful Build256 CI claim yet.
+
+---
+
 ## Penpot MCP — December 5, 2026
 
 - Penpot 2.20.0 now supports remote MCP OAuth and multi-file/dashboard workflows. NOUS can become a remote MCP client using the official Kotlin SDK; no local server or phone-side Node install required.
