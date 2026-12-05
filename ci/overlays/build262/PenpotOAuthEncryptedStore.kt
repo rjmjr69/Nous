@@ -1,5 +1,6 @@
 package com.aetherai.app.data
 
+import com.aetherai.app.SecureKeyVault
 import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONObject
