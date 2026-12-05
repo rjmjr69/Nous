@@ -90,3 +90,11 @@ Build266 Android CI is triggered by the new branch and its new patcher/validator
 - Build267: make the standalone bridge's deployed manifest URL and asset URLs verifiable, publish a deployment/health report, and expose bridge build identity so version mismatch can be proven rather than guessed.
 - Build268: add explicit connection-stage telemetry (OAuth authorized, MCP transport initialized, plugin tab ready, owner-selected session, operation accepted) with bounded enums only; no tokens or raw errors.
 - Continue independent roadmap work on capability planning and agent task reliability rather than waiting for live Penpot access.
+
+
+## Additional parallel bridge work — December 5, 2026
+
+- The Kotlin MCP SDK's official `CallToolResult` contract confirms that tool-level errors are returned as `isError = true` results rather than necessarily thrown exceptions. Build266 now checks this flag before parsing the result in the overview, typed inspection, and explicit session-verification paths. This closes the exact error-handling blind spot that could otherwise turn Penpot's no-session response into a JSON parse failure.
+- Build266 workflow #1001 reached the new patcher and failed only the custom validator because explicit session verification still lacked the result-boundary check. That gap is fixed; #1002 is the rerun. No Build266 compile/test/APK claim yet.
+- Standalone bridge diagnostics branch `feature/penpot-bridge-diagnostics` has completed CI workflow #1004 successfully. Artifact `15955430541` (22,291 bytes). It displays the pinned build identity and safe socket/initialize/session-presence/close-code/version-warning state. No key, session ID value, raw close reason or design content is included.
+- GitHub Pages deployment is still not enabled. Workflow #1004 built and validated the bundle but skipped Pages upload/deploy after GitHub returned 404 for the repository Pages site. Owner action remains Settings → Pages → Build and deployment → Source: GitHub Actions.
