@@ -11,7 +11,8 @@ main = root / "app/src/main/java/com/aetherai/app"
 data = main / "data"
 tests = root / "app/src/test/java/com/aetherai/app/data"
 activity = main / "MainActivity.kt"
-for path in (gradle, data, tests, activity):
+engine = data / "NousSkillPackEngine.kt"
+for path in (gradle, data, tests, activity, engine):
     if not path.exists():
         raise SystemExit("Build263 required path missing: " + str(path))
 
@@ -157,6 +158,73 @@ if "Verify & add Penpot tab" not in activity_text:
     activity_text = activity_text.replace(ui_marker, ui + ui_marker, 1)
 
 activity.write_text(activity_text)
+
+engine_text = engine.read_text()
+engine_start = engine_text.find("    suspend fun queryConnectorReadOnly(")
+engine_end = engine_text.find("\n    /** Builds a validated, schema-specific JSON payload", engine_start)
+if engine_start < 0 or engine_end < 0:
+    raise SystemExit("Build263 could not locate the generic connector read-only routing method.")
+new_engine_method = """    suspend fun queryConnectorReadOnly(
+        context: Context,
+        connector: NousRemoteConnector,
+        queryText: String
+    ): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(connector.endpointUrl.startsWith("https://", ignoreCase = true)) {
+                "Insecure HTTP connector blocked. Reconfigure this connector using HTTPS."
+            }
+            if (McpSdkConnectorPolicy.isPenpotHost(connector.endpointUrl)) {
+                require(McpSdkConnectorPolicy.isPenpotEndpoint(connector.endpointUrl)) {
+                    "The hosted Penpot connector is pinned to its official MCP endpoint."
+                }
+                val token = PenpotOAuthEncryptedStore(context)
+                    .loadToken(PenpotOAuthClientMetadata.ISSUER, PenpotOAuthClientMetadata.RESOURCE)
+                    ?.accessToken ?: error("Authorize Penpot in owner mode before using its MCP connector.")
+                val selectedSessionId =
+                    (PenpotSessionRegistry.selection() as? PenpotSessionRegistry.Selection.Selected)?.sessionId
+                McpSdkConnectorClient().queryReadOnly(
+                    endpointUrl = connector.endpointUrl,
+                    bearerToken = token,
+                    connectorId = connector.id,
+                    toolName = connector.toolName,
+                    queryText = queryText,
+                    selectedSessionId = selectedSessionId
+                )
+            } else {
+                val token = loadConnectorToken(context, connector.id)
+                when (connector.method.uppercase()) {
+                    "GET" -> {
+                        val reqBuilder = Request.Builder()
+                            .url(connector.endpointUrl)
+                            .header("Accept", "application/json, text/event-stream, text/plain")
+                        if (token.isNotBlank()) reqBuilder.header("Authorization", "Bearer " + token)
+                        reqBuilder.get()
+                        httpClient.newCall(reqBuilder.build()).execute().use { resp ->
+                            val body = resp.body?.string().orEmpty()
+                            if (!resp.isSuccessful) {
+                                throw IllegalStateException("Connector HTTP " + resp.code + ": " + body.take(180))
+                            }
+                            truncateToolOutput(body.ifBlank { "Connector returned empty response." })
+                        }
+                    }
+                    "POST" -> throw IllegalStateException(
+                        "POST is not permitted for a read-only connector. Configure it as an approval-gated action."
+                    )
+                    else -> truncateToolOutput(
+                        McpSdkConnectorClient().queryReadOnly(
+                            endpointUrl = connector.endpointUrl,
+                            bearerToken = token,
+                            connectorId = connector.id,
+                            toolName = connector.toolName,
+                            queryText = queryText
+                        )
+                    )
+                }
+            }
+        }
+    }"""
+engine_text = engine_text[:engine_start] + new_engine_method + engine_text[engine_end:]
+engine.write_text(engine_text)
 g = g.replace("versionCode = 262", "versionCode = 263", 1)
 g = g.replace('versionName = "1.10.216"', 'versionName = "1.10.217"', 1)
 gradle.write_text(g)
