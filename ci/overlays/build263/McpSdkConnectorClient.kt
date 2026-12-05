@@ -90,6 +90,11 @@ class McpSdkConnectorClient {
 
         return withClient(endpointUrl, bearerToken) { client ->
             val isPenpot = McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)
+            if (isPenpot) {
+                require(ownerDataGate?.canAccessOwnerData() == true) {
+                    "Unlock NOUS owner mode before accessing Penpot design data."
+                }
+            }
 
             // Penpot's documented workflow requires high_level_overview before any other tool call.
             val penpotOverview = if (isPenpot) {
