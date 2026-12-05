@@ -60,4 +60,4 @@ A green CI run does not prove a real owner-authorized Penpot browser flow; that 
 
 ## Next milestone
 
-**Build263:** use the encrypted Penpot token to authenticate the MCP Streamable HTTP connection, retrieve live Penpot session inventory, require explicit owner selection of the design-tab session, and never silently select or cross-session fallback. Typed read-only design operations remain a later milestone.
+**Build263:** use the encrypted Penpot token to authenticate the MCP Streamable HTTP connection and implement explicit session selection. Penpot has no public `list_sessions` MCP tool; the owner copies the session ID from the Penpot MCP menu, pastes it into NOUS, and the app verifies it with a fixed host-authored read-only workspace-metadata probe using that exact ID. The owner must then explicitly select the verified tab—even if it is the only one. No no-ID routed calls, silent single-session selection, or cross-session fallback. Typed read-only design operations remain a later milestone. Research: `docs/NOUS_PENPOT_SESSION_DISCOVERY_RESEARCH_2026-12-05.md` on branch `penpot-cimd-v3`.
