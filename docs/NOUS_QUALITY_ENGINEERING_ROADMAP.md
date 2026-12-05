@@ -1,3 +1,25 @@
+## December 5, 2026 — Build261 acceptance and Build262 gates
+
+### Build261 CI #928 — passed
+- Full Debug: 414 tests; Lite Debug: 414 tests; 0 failures, 0 errors, 0 skipped.
+- CodeQL successful; Android Lint 176 advisory warnings / 0 errors.
+- No Lint findings in Build261 metadata discovery, Build260 Penpot session registry or Build259 OAuth coordinator files.
+- Full APK: 48,807,037 bytes; SHA-256 `b4cc1701461ae111e1f49f82b882dd9dab92142f16fbf119c8c79217818441cf`.
+- Lite APK: 25,993,135 bytes; SHA-256 `129c5a805af0963e960f95dd8b315c8e53d04f2009fce9bf3812e30167eddbdd`.
+- Workflow: https://github.com/rjmjr69/Nous/actions/runs/47537928310.
+
+### Build262 security and acceptance gates
+- Build262 adds owner-triggered Penpot OAuth, separate reverse-domain callback, RFC9207 issuer/state validation, bounded public-client token exchange, purpose-separated Keystore/Tink encrypted pending and token envelopes, read-back verification and local disconnect.
+- Preserve the OpenRouter callback exactly; test both callback routes independently.
+- Guest/locked owner gate must prevent starting and completing Penpot authorization.
+- Verify the pending envelope is one-use, expires within 10 minutes and is removed before callback validation.
+- Verify no token/client secret enters logs, model context, URLs, diagnostics or plaintext preferences.
+- Build262 workflow #937 is in progress. Earlier run #930 passed patcher and validator before being superseded; no Build262 compile/test or APK acceptance is claimed yet.
+- Physical-device gate: owner starts Custom Tabs, reviews Penpot consent, returns through `com.aetherai.app://oauth/callback`, token exchange succeeds, encrypted token can be read back, and OpenRouter OAuth remains unchanged.
+- Token authorization is not MCP session connection. Build263 must test the actual bearer-authenticated Streamable HTTP connection and explicit Penpot design-tab selection.
+
+---
+
 ## December 5, 2026 — Build260 verified; Build261 security acceptance pending
 
 ### Build260 verified artifact evidence
