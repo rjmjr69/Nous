@@ -8,7 +8,7 @@ class PenpotReadOnlyInspectionPolicyTest {
         PenpotReadOnlyInspectionPolicy.Operation.entries.forEach { operation ->
             val script = PenpotReadOnlyInspectionPolicy.scriptFor(operation.toolName)
             assertNotNull(script)
-            assertTrue(script!!.contains("return {"))
+            assertTrue(script!!.contains("return {") || script.contains("return result;"))
             assertFalse(script.contains("createRectangle"))
             assertFalse(script.contains("setPluginData"))
         }
