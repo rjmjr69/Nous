@@ -22,6 +22,7 @@ checks = {
     "RFC9207 issuer validation": "validateAuthorizationResponseIssuer" in s and "expectedIssuer == returnedIssuer" in s,
     "CIMD preferred over DCR": "if (cimdSupported)" in s and "DYNAMIC_REGISTRATION" in s,
     "unit tests for issuer and registration": "enforcesRfc9207IssuerRules" in t and "prefersIssuerBoundRegistrationThenCimdThenLegacyDcr" in t,
+    "unsafe metadata challenge fails closed": "unsafe.isEmpty()" in t and "resource == null || isSafeMetadataUrl(resource)" in s,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
