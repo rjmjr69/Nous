@@ -44,3 +44,10 @@ Build267's patcher and custom validator passed in workflow #1003; CodeQL initial
 2. Complete Build267 Android build/test verification.
 3. Owner enables GitHub Pages; rerun plugin workflow and use the app's readiness check.
 4. Perform live Penpot acceptance: plugin initialization, session verification, overview/layers/tokens/library reads, owner lock cleanup.
+
+
+## Owner setup: GitHub Pages
+
+GitHub's official instructions require a repository admin/maintainer to open **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**, and save. GitHub does not automatically enable Pages merely because a workflow uses the Pages actions. See https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site.
+
+On a phone, open the repository in a browser, use the browser menu's **Desktop site** option if the Settings/Pages controls are hidden, then select **GitHub Actions** as the source. The bridge site is public; the published bundle contains only the static plugin, manifest and icon. Never put a Penpot key, OAuth token, design file, or private project data in the Pages bundle.
