@@ -100,7 +100,7 @@ object PenpotConnectionHealthPolicy {
             "NOUS could not establish a healthy Penpot design-tab connection. Confirm the bridge is connected in the intended file, keep the plugin window open, and retry once. The raw server error was withheld from diagnostics."
     }
 
-    class DiagnosedFailure(val failure: Failure) : IllegalStateException(userMessage(failure))
+    class DiagnosedFailure(val failure: Failure) : IllegalStateException(PenpotConnectionHealthPolicy.userMessage(failure))
 
     fun asSafeException(error: Throwable, selectedSessionId: String? = null): DiagnosedFailure {
         val failure = classify(error)
