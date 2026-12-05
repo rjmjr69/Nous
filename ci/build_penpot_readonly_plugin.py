@@ -127,7 +127,7 @@ def main():
         # Cap the plugin response before it reaches the hosted server.
         main_ts.write_text(main_ts.read_text().replace(
             "const MAX_TASK_RESPONSE_SIZE_REMOTE_MCP = 15_000_000;",
-            "const MAX_TASK_RESPONSE_SIZE_REMOTE_MCP = 64 * 1024;"
+            "const MAX_TASK_RESPONSE_SIZE_REMOTE_MCP = 48 * 1024;"
         ))
 
         # Fixed-template hash allowlist: the hosted server may only execute the four NOUS reads.
