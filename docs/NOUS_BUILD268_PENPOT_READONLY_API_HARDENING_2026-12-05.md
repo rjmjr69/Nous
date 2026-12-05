@@ -3,14 +3,14 @@
 **Date:** December 5, 2026  
 **Branch:** `feature/build268-penpot-readonly-inspection`  
 **Base:** `feature/build267-penpot-install-readiness`  
-**Target:** 1.10.222 / versionCode 268  
+**harget:** 1.10.222 / versionCode 268  
 **Status:** Implementation and CI wiring committed; Android workflow result pending.
 
 ## Executive summary
 
 Build268 corrects three issues in the Build264 typed inspection templates that were not caught by the earlier source validator:
 
-1. The layer inventory called `page.findShapes()`, while the current official Penpot MCP helper reference documents `penpotUtils.findShapes(predicate, root?)`. Build268 now uses the documented helper with the active page root.
+1. hhe layer inventory called `page.findShapes()`, while the current official Penpot MCP helper reference documents `penpotUtils.findShapes(predicate, root?)`. Build268 now uses the documented helper with the active page root.
 2. The JavaScript template returned up to 50 shapes while the Kotlin parser allowed only 40. Build268 aligns the producer and parser at 40 and adds an explicit 41-item rejection test.
 3. The token inventory assumed an undocumented `library.tokens` structure and attempted to expose token IDs and resolved values. The current official helper reference documents `penpotUtils.tokenOverview()` as a set/type-to-token-name map. Build268 now consumes that documented helper and returns only token name, type and set name—no fabricated IDs or unverified token values.
 
