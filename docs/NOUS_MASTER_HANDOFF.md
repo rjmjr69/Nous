@@ -1,3 +1,17 @@
+## Next implementation gate — Build259 MCP OAuth coordinator (planned; blocked on Build258 CI)
+
+1. **Metadata challenge handling:** parse bounded `WWW-Authenticate` Bearer challenges, including quoted parameters and `resource_metadata`; reject duplicate/ambiguous parameters and unsafe targets.
+2. **Safe metadata retrieval:** use the existing HTTP stack with strict HTTPS, redirect revalidation, response-size/time limits, content-type checks and no credential forwarding across origins. Fetch RFC9728 Protected Resource Metadata first, then the selected authorization server's RFC8414/OIDC metadata; verify exact issuer and advertised endpoints.
+3. **Client registration:** select pre-registration if configured, otherwise CIMD when the authorization server advertises support; use DCR only as a compatibility fallback. Do not invent a public client-ID URL; confirm a stable hosted metadata document before enabling CIMD.
+4. **Native authorization:** reuse `ProviderAccountLinker`, Custom Tabs, callback routing and PKCE/state lifecycle. Include the canonical MCP resource in authorization and token requests. Validate callback URI, state and RFC9207 `iss` before any token exchange when advertised; reject issuer mismatch.
+5. **Token lifecycle:** exchange authorization code over HTTPS with PKCE verifier, validate token response/audience, store access/refresh tokens only in the existing encrypted Keystore/Tink vault, and implement expiry/revocation/disconnect. Never log, display or inject secrets into model context.
+6. **Owner consent:** OAuth consent grants connection only; it does not grant model access to tools or write permission. Keep tool allowlists, owner session, exact-scope approvals and Free Only policy independent.
+7. **Verification:** mocked metadata/redirect/token tests first; live Penpot OAuth only with owner participation after CI and source review. No paid inference or Penpot writes.
+
+Build259 must not start from an unverified Build258 snapshot. First require Build258 patch/validators, Android compilation/unit tests, CodeQL, lint and Full/Lite artifact upload to pass. Then branch from the exact verified commit and update the build matrix.
+
+---
+
 ## December 5, 2026 — Build257 validator correction and Build258 rerun
 
 - Run #907 on the standalone Build257 branch reached Build257 validation, then failed because the validator searched for a single-line `callTool(\"resolve-library-id\"` pattern while the actual Kotlin source uses a multiline call. The source does contain the sequential `resolve-library-id` then `query-docs` workflow.
