@@ -1,3 +1,20 @@
+# December 5, 2026 — Build257 (staged; not a release)
+
+- Upgrades the existing generic MCP connector using the official Kotlin SDK Streamable HTTP transport.
+- Adds Context7 resolve-library/query-docs flow and Penpot overview-first read-only discovery.
+- Marks external connector output as untrusted, pins Context7/Penpot endpoints and fails closed on MCP writes pending exact schema-bound approval.
+- Raw Penpot `execute_code` is blocked. No GUI, OAuth onboarding, paid provider or release-signing changes.
+- Target 1.10.211 / code 257. CI is pending manual dispatch; no APK success is claimed.
+
+---
+
+# December 5, 2026 — Build256 compatibility experiment (not a release)
+
+- Corrected run #884 passed Android APK build/unit tests and CodeQL after removal of an unnecessary Ktor SSE artifact dependency. Android Lint and final artifact steps remain pending.
+- Build256 remains an isolated compatibility experiment; Build257 is the generic-client architecture.
+
+---
+
 # December 5, 2026 — Build255 (in progress; not a release)
 
 - Added source patch for encrypted persistent memory and conversation storage using existing Keystore/Tink; purpose-bound AEAD, verified legacy migration, corruption-preserving fail-closed behavior, owner/guest gating and portable passphrase backup re-encryption.
