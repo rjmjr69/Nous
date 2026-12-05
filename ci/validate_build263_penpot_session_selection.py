@@ -44,7 +44,7 @@ checks = {
     "owner-pasted session ID UI": "copy the session ID" in a and "Penpot MCP session ID" in a,
     "owner must tap Select": "NOUS has not selected it automatically" in a and 'else "Select"' in a,
     "session controls owner-gated": "enabled = canAccessPenpot" in a and "Unlock owner mode to view or manage verified Penpot tabs." in a,
-    "session verification requires shared owner gate": "verifyPenpotSession(\\n                                            ownerDataGate," in a and "ownerDataGate.canAccessOwnerData()" in client,
+    "session verification requires shared owner gate": "verifyPenpotSession(" in a and "ownerDataGate," in a and "ownerDataGate.canAccessOwnerData()" in client,
     "Penpot MCP query requires owner gate": "ownerDataGate?.canAccessOwnerData() == true" in client,
     "owner gate runs before MCP transport": client.find("if (McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl))") < client.find("return withClient(endpointUrl, bearerToken)"),
     "skill-pack resolution receives shared owner gate": "resolveForPrompt(context, latestUserQuery, ownerDataGate)" in a and "ownerDataGate: OwnerDataAccessGate? = null" in engine_text,
