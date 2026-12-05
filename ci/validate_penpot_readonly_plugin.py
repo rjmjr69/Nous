@@ -40,6 +40,12 @@ checks = {
     "bundle rejects unrecognized code": "unrecognized code template" in plugin,
     "token field is password-only": 'id="mcp-token" type="password"' in index,
     "token memory-only notice is visible": "kept in memory only" in index,
+    "connection diagnostics panel is visible": 'id="connection-diagnostics-output"' in index and "Copy safe diagnostics" in index,
+    "bridge build identity is displayed": "NOUS_BRIDGE_BUILD_ID" in all_js and "NOUS-ReadOnly-Bridge-2026.12.05-" in build_script,
+    "diagnostics expose plugin initialization readiness": "Plugin initialize handshake complete" in all_js and "WebSocket ready state" in all_js,
+    "diagnostics include close code and version mismatch flag": "Last close code" in all_js and "Version mismatch warning received" in all_js,
+    "diagnostics explicitly exclude credentials and design content": "MCP key included: no" in all_js and "Design content included: no" in all_js,
+    "diagnostics do not include raw bearer token": "lastConnectionToken" not in build_script[build_script.find("function buildConnectionDiagnostics"):build_script.find("function refreshConnectionDiagnostics")],
     "disconnect clears token": "lastConnectionToken = undefined;" in build_script and "mcpTokenInput.value = \"\";" in build_script,
     "bundle has no global integrated plugin management": "manage:projects" not in json.dumps(manifest),
 }
