@@ -33,4 +33,5 @@ at=activity_test.read_text()
 for marker in ("runningStateUsesRecordedDetailAndDoesNotInventProgress","waitingAndReviewStatesClearlyRequireOwner",
                "missingSummaryDoesNotInventAnAction","summaryIsBounded"):
     if marker not in at: raise SystemExit(f"Build243 activity test missing: {marker}")
-print("Build243 owner-controlled adaptive preferences and truthful activity presentation validated.")
+print("Build243 owner-controlled adaptive preferences and truthful activity presentation validated.")if "@Config(sdk = [35])" not in t: raise SystemExit("Build243 Robolectric SDK must be pinned to supported API 35.")
+
