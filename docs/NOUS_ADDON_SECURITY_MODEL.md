@@ -156,3 +156,22 @@ No user-facing AI-generated add-on marketplace or unrestricted workflow scriptin
 
 The security conclusion is that a capability is not a role label or a boolean in a manifest. It is a narrowly scoped, non-forgeable authority to invoke a specific host-controlled operation. It must be revocable and checked at the point of use.
 
+
+
+## OWASP LLM03:2026 Excessive Agency — reviewed 2026-12-05
+
+The current OWASP GenAI Top 10 identifies Excessive Agency as a root vulnerability caused by excessive functionality, permissions or autonomy. It explicitly connects the issue to Tool Misuse & Exploitation, Identity & Privilege Abuse and Cascading Failures. Its mitigation guidance maps directly to this model:
+
+1. Minimize the tools an agent can call; do not expose unused capabilities.
+2. Minimize each tool's function surface; separate read from write rather than bundling them.
+3. Avoid open-ended tools such as generic shell execution or arbitrary URL fetch when a narrow operation will do.
+4. Enforce least privilege in the downstream identity and OAuth scopes.
+5. Execute in the original user's context and preserve that scope through delegated workflows.
+6. Require human approval for high-impact actions.
+7. Apply complete mediation in host logic or an independent policy decision point; never delegate authorization to the model.
+8. Monitor tool use and downstream effects.
+9. Apply rate limits and circuit breakers, including cumulative-value limits where relevant.
+
+NOUS already has the core architecture for items 1–7 in its add-on security model and agent execution design. Builds249–253 add concrete protections around incomplete tool streams, response telemetry, diagnostic redaction and encrypted durable job-state preservation. Build255 extends protection to persistent memory and conversation data. The remaining priority is to verify every actual dispatch path and credential hydration path against the written model, not add a third-party agent framework.
+
+Official source: https://genai.owasp.org/llm2026/llm032026-excessive-agency/
