@@ -942,3 +942,8 @@ The standalone bridge is pinned to Penpot commit `c69e584129e46293f79561cc5190d0
 ## Penpot hierarchical inspection — Build269 (December 5, 2026)
 
 A separate Build269 branch, `feature/build269-penpot-hierarchy-inspection`, has been created from the Build268 source head. The next feature is a typed, read-only hierarchy of the active Penpot page while preserving the existing flat layer inventory. Research found that the documented `penpotUtils.shapeStructure(shape, maxDepth)` helper bounds depth but not breadth; the implementation must therefore use a global node budget, bounded app-authored traversal, explicit metadata allowlists and an independent byte cap. The design and test plan are in `docs/NOUS_BUILD269_PENPOT_HIERARCHY_INSPECTION_DESIGN_2026-12-05.md`. Build269 implementation/CI are not yet claimed. Build268 workflow #1017 remains the dependency and is still pending full Android build/tests, CodeQL, lint and artifact upload. No merge or main-branch change is authorized.
+
+
+## Build269 implementation progress — December 5, 2026
+
+Build269 branch `feature/build269-penpot-hierarchy-inspection` now contains an initial strict Kotlin hierarchy parser foundation, JVM regression tests, a source patcher, a static validator, and a GitHub Actions branch trigger plus validation steps. Latest known head before this documentation update: `e94ee30b51c5fc833077010555690628e8ec4dd9`. This is groundwork only: no JavaScript hierarchy producer or typed MCP operation/client/skill integration has been added yet, and no Build269 CI result is claimed. Transfer document: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`.
