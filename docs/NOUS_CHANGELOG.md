@@ -1,3 +1,19 @@
+## Build266 — 1.10.220 (versionCode 266) — in progress
+
+- Added Penpot connection health classification for plugin/server protocol skew, editor API skew, unready design tabs, browser suspension, origin rejection, initialization timeout, replaced sessions and authentication failures.
+- Added secret-safe, actionable error guidance and affected-session state invalidation.
+- Preserves coroutine cancellation; no raw server exception text, credentials, or design data are emitted.
+- CI verification pending.
+
+## Build265 — 1.10.219 (versionCode 265) — verified
+
+- Owner-gated Penpot key handoff to standalone read-only plugin.
+- Sensitive clipboard flag, conditional 60-second cleanup, owner-lock clipboard cleanup.
+- Copy manifest URL and clear warning about official integrated plugin permissions.
+- Android workflow #989 succeeded; Full/Lite APK and source/diagnostic artifacts uploaded.
+
+---
+
 ## December 5, 2026 — Build259 parser correction and CI rerun
 
 - Build259's first two CI attempts (#913 and #914) stopped at the source validator due to a Python quoting/syntax defect in the validator itself; they did not reach Kotlin compilation. The validator was repaired and its quote-detection expression now matches the actual Kotlin source syntax.
