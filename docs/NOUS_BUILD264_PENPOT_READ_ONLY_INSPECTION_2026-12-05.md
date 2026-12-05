@@ -142,3 +142,23 @@ Before owner OAuth approval/device acceptance:
 3. If custom read-only hosting cannot be proven, require informed owner approval for the broader official Penpot permission grant and continue to enforce NOUS's internal write-deny policy.
 4. Do not enable write operations in NOUS, regardless of the broader external grant.
 
+
+### Confirmed Penpot integrated permission set and safer path
+
+The frontend source confirms the integrated plugin manifest is constructed internally, not loaded from a user-controlled manifest. `frontend/src/app/main/data/workspace/mcp.cljs` uses the built-in `default-manifest` with `scope: global` and `preg/mcp-permissions`. In `frontend/src/app/plugins/register.cljs`, that permission set currently includes:
+- `user:read`, `content:read`, `library:read`, `comment:read`
+- **`content:write`, `library:write`, `comment:write`**
+- **`allow:global`, `manage:projects`, `manage:teams`, `manage:delete`**
+- `allow:localstorage`
+
+This is a critical distinction: the broad permission set is assigned by Penpot's own frontend code, not merely declared by a hosted manifest that NOUS can replace. Official sources:
+- https://github.com/penpot/penpot/blob/develop/frontend/src/app/main/data/workspace/mcp.cljs
+- https://github.com/penpot/penpot/blob/develop/frontend/src/app/plugins/register.cljs
+
+A viable alternative is now under investigation: build a **standalone custom Penpot plugin** from the official MCP plugin source, with a manifest limited to `user:read`, `content:read`, and `library:read` (no global scope, no write permissions, no project/team management). The official frontend config defines the WebSocket URL as the public URI joined with `mcp/ws`; the MCP plugin connects with `?userToken=`, and the server's `PluginBridge` extracts that token and routes it to the matching user. This may allow the custom plugin to connect to the hosted MCP server without the privileged integrated plugin object. It is not yet proven and requires a browser-origin and live tab test.
+
+- WebSocket URL pattern: `wss://design.penpot.app/mcp/ws` (derived from the official public-URI + `mcp/ws` config; verify against the live instance before use).
+- The custom plugin would collect the user's MCP key in a password field, keep it in memory only, and connect directly to the official WebSocket endpoint.
+- The custom plugin's read-only Penpot permissions would constrain the plugin API even if the MCP server sent a mutating script. NOUS would still independently block raw code and expose only fixed read operations.
+- No OAuth approval should be requested until this least-privilege route is built and tested. If it fails, report the exact failure and require informed approval for the official broad grant.
+
