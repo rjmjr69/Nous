@@ -20,7 +20,7 @@ if 'versionCode = 258' in g and 'versionName = "1.10.212"' in g:
 if 'versionCode = 257' not in g or 'versionName = "1.10.211"' not in g:
     raise SystemExit("Build258 requires Build257 baseline (1.10.211 / 257).")
 
-source = repo / "overlays/build258/McpOAuthSecurity.kt"
+source = repo / "ci/overlays/build258/McpOAuthSecurity.kt"
 test = repo / "overlays/build258/McpOAuthSecurityTest.kt"
 if not source.is_file() or not test.is_file():
     raise SystemExit("Build258 reviewed overlay files missing.")
