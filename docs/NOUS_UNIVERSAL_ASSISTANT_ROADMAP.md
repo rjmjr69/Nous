@@ -910,3 +910,4 @@ See `docs/NOUS_CHATGPT_GUI_APP_DISCOVERY_2026-12-05.md` for the latest directory
 ## Parallel provider reliability track — Build245 (December 5, 2026)
 
 Build245 extends Build244's account/upstream rate-limit classification with robust reset timing. It parses OpenRouter's documented millisecond `X-RateLimit-Reset`, then falls back to `Retry-After` delay seconds or HTTP-date. Invalid/past values are ignored. Full CI/APK acceptance is pending; see `docs/NOUS_RESEARCH_REPORT_BUILD245_RESET_HEADERS_2026-12-05.md`. No paid fallback is added.
+- Parallel bridge workstream: `feature/penpot-bridge-diagnostics` now builds a safe, versioned connection diagnostics panel in the standalone plugin. Workflow #1004 passed the upstream plugin tests, TypeScript/Vite build and read-only bundle validator; artifact 15955430541 is uploaded. Pages deployment is still blocked by repository Pages configuration.
