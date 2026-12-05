@@ -183,6 +183,22 @@ def main():
         ]) } },
         exports: taskExports,"""
         )
+        test_text = handler_test.read_text()
+        if "context.crypto =" not in test_text:
+            replace_once(
+                handler_test,
+                '    Object.defineProperty(context, "penpot",',
+                """    context.crypto = { subtle: { digest: async () => Uint8Array.from([
+        0xd2, 0xe1, 0x57, 0x65, 0xde, 0xb3, 0x4b, 0xc6,
+        0x8a, 0xf3, 0x36, 0x0e, 0x1f, 0x1c, 0xd0, 0x07,
+        0x96, 0x1c, 0x1a, 0x4c, 0x15, 0x98, 0x7a, 0x7d,
+        0x99, 0xf7, 0x2f, 0x75, 0x3c, 0x6c, 0xb6, 0xcd
+    ]) } };
+    context.TextEncoder = TextEncoder;
+    Object.defineProperty(context, "penpot","""
+            )
+        if "context.crypto =" not in handler_test.read_text():
+            raise SystemExit("Failed to install deterministic crypto in plugin test VM.")
 
         # Point the standalone plugin at Penpot SaaS' hosted MCP WebSocket endpoint.
         vite = plugin / "vite.config.ts"
