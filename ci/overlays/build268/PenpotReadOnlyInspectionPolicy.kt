@@ -80,6 +80,13 @@ object PenpotReadOnlyInspectionPolicy {
                 require(tokens.length() <= MAX_TOKENS) { "Penpot token list exceeds its limit." }
                 for (index in 0 until tokens.length()) {
                     val token = tokens.getJSONObject(index)
+                    val allowedTokenFields = setOf("name", "type", "setName")
+                    val keys = token.keys()
+                    while (keys.hasNext()) {
+                        require(keys.next() in allowedTokenFields) {
+                            "Penpot token response contains an unsupported field."
+                        }
+                    }
                     requireBoundedString(token, "name", 128, required = true)
                     requireBoundedString(token, "type", 64, required = true)
                     requireBoundedString(token, "setName", 128, required = true)
