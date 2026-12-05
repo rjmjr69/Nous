@@ -1,3 +1,14 @@
+## December 5, 2026 — Build260 Penpot session lifecycle foundation
+
+- **Branch:** `feature/build260-penpot-session-registry`; base is the exact successful Build259 CI head `8cb7c369ace7c483db74c3daba8ebc6ae9c4ef3c`; target NOUS 1.10.214 / versionCode 260.
+- Adds an in-memory, bounded Penpot session registry, explicit owner selection, per-tab session state and reconnect/authentication distinctions. No implicit target selection or cross-session fallback.
+- Patcher and source validator passed in workflow #921. Full Android Gradle/test, CodeQL, Lint and Full/Lite artifact stages are still in progress; do not treat Build260 as complete until run #921 finishes.
+- Build259 is verified: workflow #920 passed Android build/unit tests, CodeQL, Android Lint and Full/Lite debug APK packaging. [Run #920](https://github.com/rjmjr69/Nous/actions/runs/47499247401).
+- New research correction: Penpot's tool reference says deep design reads and mutations both use `execute_code`; it accepts a Penpot `sessionId` argument. NOUS will never expose raw model-authored JavaScript. A future typed host-owned read adapter must construct fixed reviewed templates and serialize validated arguments. See `docs/NOUS_PENPOT_SAFE_READ_ONLY_EXECUTION_DESIGN_2026-12-05.md`.
+- No live Penpot session discovery, OAuth exchange, token persistence, design read/write, or device acceptance is included yet.
+
+---
+
 ## December 5, 2026 — Build258 MCP OAuth security foundation
 
 - **Branch:** `feature/build258-mcp-oauth-security-foundation`; target NOUS 1.10.212 / versionCode 258; based on Build257 generic MCP client.
