@@ -36,6 +36,7 @@ checks = {
     "Penpot callback consumes encrypted pending state": "secureStore.consumePending(uri.toString())" in a,
     "owner gate protects Penpot callback": "isPenpotCallback && !ownerDataGate.canAccessOwnerData()" in a,
     "owner-triggered Penpot authorization UI": "Connect Penpot (OAuth)" in a,
+    "guest/locked mode hides linked-account state": "val canAccessPenpot = ownerDataGate.canAccessOwnerData()" in a and "if (canAccessPenpot && penpotStore.hasStoredToken())" in a,
     "CIMD and PKCE builder": "clientIdMetadataDocumentSupported" in builder and "createPkceRequest" in builder,
     "authorization and token endpoints issuer-bound": "isSameOrigin(server.authorizationEndpoint, server.issuer)" in builder,
     "fixed Penpot issuer bound": "PenpotOAuthClientMetadata.ISSUER" in vault,
