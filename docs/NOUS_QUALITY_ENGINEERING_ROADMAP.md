@@ -14,7 +14,7 @@
 - Guest/locked owner gate must prevent starting and completing Penpot authorization.
 - Verify the pending envelope is one-use, expires within 10 minutes and is removed before callback validation.
 - Verify no token/client secret enters logs, model context, URLs, diagnostics or plaintext preferences.
-- Build262 workflow #937 is in progress. Earlier run #930 passed patcher and validator before being superseded; no Build262 compile/test or APK acceptance is claimed yet.
+- Build262 workflow #945 passed patcher, validator, compilation and unit tests, and CodeQL; Android Lint is the remaining active stage. Build263 workflow #950 passed patcher and validator; Gradle build/tests are running. No Build263 APK acceptance is claimed yet.
 - Physical-device gate: owner starts Custom Tabs, reviews Penpot consent, returns through `com.aetherai.app://oauth/callback`, token exchange succeeds, encrypted token can be read back, and OpenRouter OAuth remains unchanged.
 - Token authorization is not MCP session connection. Build263 must test the bearer-authenticated Streamable HTTP connection and explicit Penpot design-tab selection. Penpot exposes no public `list_sessions` MCP tool: the owner copies a tab ID from its MCP menu, NOUS verifies it with a fixed host-authored read-only probe using that exact ID, then requires a separate owner tap to select it. A no-ID routed call can auto-select the sole session and is therefore prohibited. Official session IDs are 10 lowercase Base32 characters; workspace metadata is `fileId`, `fileName`, and `workspaceState` (`none`, `loading`, `ready`). Research note is on `penpot-cimd-v3`.
 
