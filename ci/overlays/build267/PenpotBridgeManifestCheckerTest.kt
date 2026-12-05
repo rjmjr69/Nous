@@ -50,9 +50,9 @@ class PenpotBridgeManifestCheckerTest {
     }
 
     @Test
-    fun pinsManifestAndAssetUrlsToHttpsGitHubPages() {
+    fun pinsManifestAndAssetUrlsToPinnedRawGitHub() {
         assertTrue(PenpotBridgeManifestChecker.isAllowedManifestUrl(
-            "https://rjmjr69.github.io/Nous/manifest.json"
+            "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json"
         ))
         assertFalse(PenpotBridgeManifestChecker.isAllowedManifestUrl(
             "http://rjmjr69.github.io/Nous/manifest.json"
@@ -61,10 +61,10 @@ class PenpotBridgeManifestCheckerTest {
             "https://evil.example/Nous/manifest.json"
         ))
         assertTrue(PenpotBridgeManifestChecker.isAllowedAssetUrl(
-            "https://rjmjr69.github.io/Nous/plugin.js"
+            "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/plugin.js"
         ))
         assertFalse(PenpotBridgeManifestChecker.isAllowedAssetUrl(
-            "https://rjmjr69.github.io/Nous/other.js"
+            "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/other.js"
         ))
     }
 
@@ -79,7 +79,7 @@ class PenpotBridgeManifestCheckerTest {
     @Test
     fun resolvesOnlyApprovedRelativeAssets() {
         assertEquals(
-            "https://rjmjr69.github.io/Nous/plugin.js",
+            "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/plugin.js",
             PenpotBridgeManifestChecker.resolveAssetUrl(
                 PenpotBridgeManifestChecker.MANIFEST_URL,
                 "plugin.js"
