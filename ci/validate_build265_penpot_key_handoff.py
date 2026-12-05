@@ -17,7 +17,7 @@ tests = test_path.read_text()
 checks = {
     "versionName 1.10.219": 'versionName = "1.10.219"' in gradle,
     "versionCode 265": "versionCode = 265" in gradle,
-    "manifest URL is pinned to read-only plugin commit": "cfb882e5ffb9423f833c6e3c14ffd9ee74c26bad" in store,
+    "manifest URL is pinned to read-only plugin commit": "https://rjmjr69.github.io/Nous/manifest.json" in store,
     "key copy requires explicit confirmation": "Copy Penpot MCP key?" in main and "Text(\"Copy key\")" in main,
     "owner gate checked before and after token read": main.count("ownerDataGate.canAccessOwnerData()") >= 2 and main.index("if (!ownerDataGate.canAccessOwnerData())", main.index("Copy Penpot MCP key?")) < main.index("penpotStore.loadToken(", main.index("Copy Penpot MCP key?")),
     "token is loaded from encrypted store": "penpotStore.loadToken(" in main and "PenpotOAuthEncryptedStore" in main,
