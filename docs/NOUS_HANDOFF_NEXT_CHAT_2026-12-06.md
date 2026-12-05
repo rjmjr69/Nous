@@ -71,6 +71,11 @@ Preserve established requirements:
 - Task evidence/provenance and scoped owner approval.
 - Lightweight app; accessible touch targets; reduced motion; adaptive phone/tablet/desktop layouts.
 
+## Dropbox repair branch already started
+- Branch: `fix/dropbox-oauth-diagnostics`
+- Commit: `71248bd87bd4f315cfa0ed31ffd809142a835927`
+- The workflow now captures safe OAuth/upload error diagnostics, avoids printing token bodies, and adds a visible archive status to the Actions summary. Inspect its first CI run and follow the exact safe error code before requesting owner action.
+
 ## Immediate work plan
 1. **Dropbox repair:** update the workflow to report the real OAuth error safely, then validate and fix the correct failure. Do not ask the owner to rotate secrets unless logs prove reauthorization is necessary.
 2. **GUI:** finish and share the editable concept board; compare three directions; wait for owner preference before permanent app UI work.
