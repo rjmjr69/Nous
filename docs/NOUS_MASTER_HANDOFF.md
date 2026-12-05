@@ -17,7 +17,7 @@
 - **Penpot status:** 2.20.0 released Dec 3, 2026; remote OAuth MCP, dashboard and multi-file workflows. OAuth PR #12480 merged. Issue #13458 (stale plugin asset/session bug) closed Dec 3 after cache/versioning fixes.
 - **Reusable components:** Penpot AI Kit (CC BY 4.0, attribution required), official Kotlin MCP SDK client 0.16.0 (Kotlin 2.4.21 / Ktor 3.5.2), NOUS existing OkHttp 4.12, Android Custom Tabs and PKCE/state validation. Build253 source audit found no MCP client or Penpot tool adapters.
 - **OpenAI constraint:** current Help Center lists custom MCP connections for Business/Enterprise/Edu web and Pro read/fetch; Free is not listed and mobile cannot add custom MCP. The user's current Free/Android workflow therefore needs NOUS-as-client, not a ChatGPT custom connector. Keep .penpot export/import for this chat.
-- **Security boundary:** Penpot execute_code runs JS in the live plugin. Never expose it raw to the model. Build256 is planned read-only transport/discovery only; Build257 OAuth/Keystore lifecycle; Build258 host-authored allowlisted tool gateway with exact-scope single-use owner approvals and save-version rollback.
+- **Security boundary:** Penpot execute_code runs JS in the live plugin. Never expose it raw to the model. Build256 now stages the read-only transport/discovery foundation; Build257 is OAuth/Keystore lifecycle; Build258 is the host-authored allowlisted tool gateway with exact-scope single-use owner approvals and save-version rollback.
 - **Current commit scope:** research report and runbook only. No Android code, GUI, version bump, secret, or main merge.
 
 Read docs/NOUS_PENPOT_MCP_CLIENT_ARCHITECTURE_2026-12-05.md before implementation.
