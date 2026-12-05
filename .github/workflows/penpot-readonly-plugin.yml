@@ -1,0 +1,67 @@
+name: Penpot Read-Only Bridge
+
+on:
+  push:
+    branches:
+      - feature/penpot-readonly-plugin
+    paths:
+      - "ci/build_penpot_readonly_plugin.py"
+      - "ci/validate_penpot_readonly_plugin.py"
+      - ".github/workflows/penpot-readonly-plugin.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout NOUS branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate build scripts
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/build_penpot_readonly_plugin.py ci/validate_penpot_readonly_plugin.py
+
+      - name: Build pinned upstream plugin with read-only permissions
+        run: python3 ci/build_penpot_readonly_plugin.py
+
+      - name: Validate read-only bundle and permissions
+        run: python3 ci/validate_penpot_readonly_plugin.py
+
+      - name: Upload standalone plugin bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOUS-Penpot-ReadOnly-Bridge
+          path: penpot-readonly-plugin/dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit generated static bundle for jsDelivr hosting
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add penpot-readonly-plugin/dist
+          if git diff --cached --quiet; then
+            echo "Generated bundle is unchanged."
+            exit 0
+          fi
+          git commit -m "Build standalone Penpot read-only bridge [skip ci]"
+          git push origin "HEAD:$GITHUB_REF_NAME"
