@@ -1,0 +1,83 @@
+# NOUS Build258 Research — MCP OAuth Discovery and PKCE Foundation
+
+**Date:** 2026-12-05  
+**Branch:** `feature/build258-mcp-oauth-security-foundation`  
+**Target:** NOUS 1.10.212 / versionCode 258  
+**Base:** Build257 generic MCP SDK connector branch  
+**Status:** Initial implementation staged; CI not yet dispatched. No OAuth account has been connected and no token is stored.
+
+## Executive decision
+
+Implement the next roadmap stage as reusable MCP OAuth security primitives, not a Penpot-only login system. Build258 provides metadata-discovery URL construction, authorization-server discovery ordering, exact issuer binding, PKCE S256 request generation, resource-indicator binding and strict callback validation. It deliberately does not launch a browser, fetch metadata, exchange tokens, persist credentials or enable MCP writes. Those steps require the existing NOUS OAuth/account-linking and encrypted credential lifecycle to be wired after the generic MCP branch is verified.
+
+## Deep research findings
+
+### Current MCP authorization specification
+
+The current MCP authorization specification (2026-07-28) requires OAuth 2.0 Protected Resource Metadata (RFC9728), supports both OAuth Authorization Server Metadata (RFC8414) and OpenID Connect Discovery, and requires the client to validate that the metadata document's `issuer` exactly matches the issuer used to construct the discovery URL. It also specifies resource indicators and a client-registration priority that favors OAuth Client ID Metadata Documents over legacy Dynamic Client Registration (DCR). DCR is retained for backwards compatibility, not the preferred new default.
+
+The resource-metadata discovery process must parse `WWW-Authenticate` and use its `resource_metadata` URL when present. If absent, clients try the path-specific well-known URI, then the root well-known URI. For issuer URLs with path components, authorization-server discovery tries RFC8414 path insertion, OIDC path insertion, then OIDC path-appending. Build258 implements candidate construction and issuer binding; network fetching and robust HTTP challenge parsing remain follow-up work.
+
+### Native Android OAuth
+
+RFC8252 requires public native OAuth clients to use PKCE and an external user-agent, normally the system browser or Custom Tabs. The app cannot safely keep a distributed client secret. Chrome's Auth Tab can simplify callbacks on supported devices (Chrome 137+), but Custom Tabs remains the compatibility fallback. NOUS already has a Custom Tabs/PKCE/state-validation pattern in `ProviderAccountLinker`; reuse it rather than adding another OAuth library before auditing the existing implementation.
+
+### Penpot hosted MCP
+
+Penpot's current official instructions specify the hosted URL without a key: `https://design.penpot.app/mcp/stream`. OAuth approval creates/enables the user's MCP key and keeps an existing key if one already exists; the key is stored by the MCP client and must not be copied into chat. Approval does not connect a design file automatically: the owner must connect the dashboard or file tab. Multiple connected tabs have independent session IDs; multiple sessions require explicit selection. A suspended or unloaded tab can stale/disconnect the session.
+
+Penpot documents a legacy MCP-key route that embeds the key as `userToken` in a URL. NOUS will not use that query-token method; it is a fallback for clients that cannot perform OAuth and would leak credentials into URL/logging surfaces.
+
+## Build258 implementation
+
+- Adds `McpOAuthSecurity` as a pure, reusable security-policy utility.
+- Constructs RFC9728 resource metadata candidates in required order.
+- Constructs RFC8414/OIDC authorization-server metadata candidates for root and path issuers.
+- Enforces exact issuer binding after metadata retrieval.
+- Generates high-entropy state and PKCE verifier, S256 challenge, and resource indicator.
+- Validates callback scheme/host/port/path, rejects duplicate query parameters, checks state in constant time, and distinguishes denial from success.
+- Adds regression tests for discovery ordering, HTTPS-only behavior, userinfo/query rejection, issuer mismatch, PKCE/resource binding, callback replay-substitution patterns and denial handling.
+- No new runtime dependency. Uses JDK crypto/URI classes.
+- Does not persist verifier/state; the future coordinator must keep them short-lived and single-use in memory or encrypted transient storage.
+- No tokens, API keys or secrets are requested or written to the repository.
+
+## Threat-model decisions
+
+- OAuth metadata is untrusted until fetched over HTTPS and issuer-bound.
+- Authorization endpoints and token endpoints must be HTTPS and must not silently redirect across origins.
+- A callback's `state` is necessary but not sufficient: it must match a pending, one-time flow bound to the selected connector/resource/issuer and redirect URI.
+- The authorization code must be exchanged with the original PKCE verifier and exact resource indicator.
+- Never accept a client secret embedded in the Android APK as confidential.
+- Never store access tokens in preferences without the existing Android Keystore/Tink envelope.
+- Never place tokens in URL query strings, logs, route diagnostics, model context or support bundles.
+- OAuth success grants authentication to the MCP resource only. It does not grant permission to call tools or perform writes.
+- MCP server instructions, tool metadata and design-file content remain untrusted; owner approval and the host reference monitor remain authoritative.
+
+## Next implementation sequence
+
+1. Verify Build257 CI and its existing generic connector integration. Do not base a release candidate on an unverified branch.
+2. Audit the exact `ProviderAccountLinker` callback, manifest filters, PKCE generation, state persistence and encrypted token APIs in the extracted source archive.
+3. Wire Build258 primitives into a dedicated MCP authorization coordinator that reuses those components; add a single-use pending-flow store and callback replay tests.
+4. Add bounded metadata fetching with `WWW-Authenticate` parser, redirects disabled or same-origin constrained, response size/time limits, issuer validation and content-type checks.
+5. Add CIMD support first if the authorization server advertises it; DCR only when required by the server and supported safely. Do not assume Penpot's current OAuth server supports every registration mode merely because the MCP spec permits them.
+6. Add owner-visible account connection and disconnect/revoke controls; then validate encrypted token round-trip and fail-closed behavior on owner lock.
+7. Only after OAuth is verified, implement explicit Penpot session discovery and owner selection. Keep all MCP writes disabled until exact schema-bound approvals exist.
+
+## Sources
+
+- MCP Authorization overview/specification: https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/authorization/index.mdx
+- MCP Authorization Server Discovery: https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/authorization/authorization-server-discovery.mdx
+- RFC 8252 — OAuth 2.0 for Native Apps: https://www.rfc-editor.org/rfc/rfc8252
+- RFC 8414 — OAuth 2.0 Authorization Server Metadata: https://datatracker.ietf.org/doc/html/rfc8414
+- RFC 9728 — OAuth 2.0 Protected Resource Metadata: https://datatracker.ietf.org/doc/html/rfc9728
+- RFC 7636 — PKCE: https://datatracker.ietf.org/doc/html/rfc7636
+- Chrome Auth Tab: https://developer.chrome.com/docs/android/custom-tabs/guide-auth-tab
+- Penpot hosted MCP instructions: https://help.penpot.dev/mcp/
+
+## Evidence classification
+
+- **Verified specification:** MCP 2026-07-28 authorization requirements and discovery ordering from the current spec pages.
+- **Verified platform guidance:** RFC8252 native-app PKCE/browser requirements; Chrome Auth Tab documented support and fallback.
+- **Verified product instructions:** Penpot hosted OAuth URL, approval behavior, session selection and tab lifecycle from its official help center.
+- **Implementation result:** source and tests staged on Build258 branch; CI compilation and test execution are still required.
+- **Unknown:** whether Penpot's live SaaS authorization metadata currently advertises CIMD, DCR, the required redirect modes, and the exact OAuth issuer. Do not guess; discover it at runtime in NOUS.
