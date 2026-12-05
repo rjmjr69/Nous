@@ -27,10 +27,12 @@
 - CodeQL initialization passed.
 - Android compilation and unit tests completed successfully (the job had moved on to CodeQL and then Android Lint).
 - CodeQL analysis completed sufficiently for workflow to proceed to lint; no final workflow conclusion yet.
-- At the latest check, Android Lint was in progress.
-- APK metadata, source archive, diagnostics, and Full/Lite APK artifact uploads were still pending.
-- Source archive artifact `15956719349` was uploaded earlier; do not treat it as proof of APK upload.
-- Do not call Build268 complete until workflow conclusion is success and Full/Lite APK artifacts are confirmed.
+- **Final result:** workflow #1017 completed successfully. Full/Lite APK build and tests, CodeQL, lint, metadata, and artifact uploads completed.
+- Full/Lite debug APK artifact: `15957513986` (`NOUS-v1.10.222-Build268-full-and-lite-debug-APKs-run-1017`, 61,802,539 bytes).
+- Diagnostics artifact: `15957409261`.
+- Build268 source artifact: `15956849988`.
+- Source archive artifact: `15956719349`.
+- Artifacts expire January 4, 2027. These are debug APKs, not production-signed release builds.
 
 ### Build268 changes and diagnosis
 - Replaced undocumented `page.findShapes()` with documented `penpotUtils.findShapes(() => true, page.root)`.
@@ -45,7 +47,7 @@
 
 **Branch:** `feature/build269-penpot-hierarchy-inspection`  
 **Target:** 1.10.223 / versionCode 269  
-**Latest branch head:** `e94ee30b51c5fc833077010555690628e8ec4dd9`  
+**Latest branch head:** `fdef836f90e24055a087433f59ea27f2c0b5e2f8`  
 **Base:** Build268 source commit `3672db157ffb6bc72be6c9a809e3397e53de708d`
 
 ### Work completed on Build269
@@ -120,3 +122,11 @@ Update the Build268 report with final workflow conclusion and exact artifact IDs
 6. Report exact completed work and any real owner action needed.
 
 **No owner assistance is required at handoff time.** The owner will be needed later for the live Penpot OAuth/tab connection and on-device acceptance. Do not ask for that prematurely.
+
+
+## Latest live checkpoint
+
+- Build268 workflow #1017: **success**. Run URL: https://github.com/rjmjr69/Nous/actions/runs/47578701382.
+- Build269 branch latest head: `fdef836f90e24055a087433f59ea27f2c0b5e2f8`.
+- Build269 workflow #1020 / run ID `47579393045`: pending at the last query. Run URL: https://github.com/rjmjr69/Nous/actions/runs/47579393045.
+- Build269 intermediate run #1018 / `47579284253` was superseded; #1019 / `47579382236` was cancelled after another commit. Focus on #1020.
