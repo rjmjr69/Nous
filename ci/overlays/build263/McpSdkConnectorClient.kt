@@ -26,6 +26,10 @@ object McpSdkConnectorPolicy {
             uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null
     } catch (_: Exception) { false }
 
+    fun isPenpotHost(candidate: String): Boolean = try {
+        URI(candidate).host.equals("design.penpot.app", ignoreCase = true)
+    } catch (_: Exception) { false }
+
     fun isPenpotEndpoint(candidate: String): Boolean = try {
         val uri = URI(candidate)
         uri.scheme.equals("https", ignoreCase = true) &&
