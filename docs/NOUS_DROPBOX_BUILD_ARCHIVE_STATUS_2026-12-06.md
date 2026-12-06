@@ -84,3 +84,16 @@ The secrets are present in the GitHub Actions environment (values masked). Their
 
 ## Recovery / continuity
 GitHub Actions artifacts are the current verified backup fallback. Download the Full/Lite APK bundle, source ZIP and diagnostics ZIP from run #1034 before their January 4, 2027 expiry if long-term retention is needed. Do not represent Dropbox as current until post-upload folder verification succeeds.
+
+## Permanent prevention and operating procedure
+This incident is now a permanent roadmap and CI rule, not a one-off workaround.
+
+- The original connected Dropbox integration and the later developer-app OAuth uploader are separate authentication paths.
+- Do not request developer-console setup, team OAuth settings, or owner-supplied tokens for the connected-integration process.
+- GitHub Actions artifacts remain the authoritative fallback until post-build Dropbox transfer and independent verification complete.
+- Verify each upload using a new folder listing (not a stale cursor) and compare exact filename, destination, and byte size.
+- A successful build is not a successful Dropbox backup. Report the two statuses separately.
+- Do not reintroduce Dropbox developer-app secret references in the connector-based workflow. Any future unattended API integration needs a separate approved design and tested recovery path.
+
+See `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md` for the full permanent policy.
+
