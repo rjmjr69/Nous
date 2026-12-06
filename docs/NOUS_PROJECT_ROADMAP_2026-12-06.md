@@ -96,3 +96,17 @@ NOUS is not “finished” merely because it compiles. Completion requires:
 - No unapproved external writes or background actions.
 - Documented backup/restore and release signing procedure.
 - Updated README, master handoff, branch map, build history, changelog and user guide.
+
+
+## 7. New parallel security milestone — Build297
+
+Build297 is a child branch of Build296 that disables automatic redirects on Pollinations device-token, key-inspection, catalog and image-generation requests. The goal is to prevent a scoped user secret key from following an unexpected redirect. Current official Pollinations docs distinguish public App Keys (pk_) used as OAuth client IDs from user-authorized secret keys (sk_) used for generation. Both authorization-code + PKCE and device flow are documented; the app currently uses device flow. PKCE remains a future option requiring a registered App Key and exact callback URI. See the Build297 changelog and PR #29 for exact scope.
+
+Official research links:
+- https://gen.pollinations.ai/docs
+- https://github.com/pollinations/pollinations/blob/main/BRING_YOUR_OWN_POLLEN.md
+- https://learn.openrouter.ai/courses/control-routing/provider-selection
+- https://openrouter.ai/docs/guides/routing/provider-selection
+
+## 8. Email notification cleanup (operational)
+The NOUS/GitHub Actions/Failed Runs label exists, but no matching GitHub notification filter was found. Twelve recent failure notices were moved out of Inbox, marked read and labeled. The connected Gmail tools cannot create filters, so the permanent rule still requires Gmail settings. The master handoff records the exact suggested criteria and limitation.
