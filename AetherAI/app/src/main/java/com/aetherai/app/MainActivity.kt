@@ -8,6 +8,9 @@ import com.aetherai.app.data.NousSkillPackEngine
 import com.aetherai.app.agent.ResearchWorkspaceStore
 import com.aetherai.app.agent.ResearchWorkspaceScreen
 import com.aetherai.app.agent.AgentTasksScreen
+import com.aetherai.app.ui.SignalLoomActivityItem
+import com.aetherai.app.ui.SignalLoomWorkCenter
+import com.aetherai.app.ui.SignalLoomWorkCenterSnapshot
 import com.aetherai.app.agent.AgentTaskCheckpoint
 import android.os.Build
 import android.os.Bundle
@@ -3641,6 +3644,7 @@ private fun NousApp(
     }
     val chatListState = rememberLazyListState()
     var selectedTab by remember { mutableStateOf("Chat") }
+    var showWorkCenter by remember { mutableStateOf(false) }
     var showNavigationOverflow by remember { mutableStateOf(false) }
     var recoveredAgentTasks by remember { mutableStateOf<List<AgentTaskCheckpoint>>(emptyList()) }
     var recoveredAgentJobs by remember { mutableStateOf<List<com.aetherai.app.agent.AgentJobRecord>>(emptyList()) }
@@ -3651,6 +3655,9 @@ private fun NousApp(
         agentToolRuntime?.pendingApprovals ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList<com.aetherai.app.agent.AgentApprovalRequest>())
     }
     val pendingApprovalRequests by approvalRequestFlow.collectAsState()
+    LaunchedEffect(selectedTab, ownerUnlocked, guestMode) {
+        showWorkCenter = selectedTab == "Tasks" && ownerUnlocked && !guestMode
+    }
     LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime) {
         if (!ownerUnlocked || guestMode) agentToolRuntime?.cancelPendingApprovals()
     }
@@ -6400,7 +6407,51 @@ private fun NousApp(
             }
             when (selectedTab) {
                 "Chat" -> ChatTabContent()
-                "Tasks" -> AgentTasksScreen(
+                "Tasks" -> if (showWorkCenter && ownerUnlocked && !guestMode) {
+                    val lastAssistant = messages.lastOrNull { !it.fromUser }
+                    val terminalTaskStates = setOf(
+                        com.aetherai.app.agent.AgentTaskCheckpointStatus.COMPLETED,
+                        com.aetherai.app.agent.AgentTaskCheckpointStatus.PARTIALLY_COMPLETED,
+                        com.aetherai.app.agent.AgentTaskCheckpointStatus.FAILED,
+                        com.aetherai.app.agent.AgentTaskCheckpointStatus.CANCELLED
+                    )
+                    SignalLoomWorkCenter(
+                        snapshot = SignalLoomWorkCenterSnapshot(
+                            activeTasks = recoveredAgentTasks.count { it.status !in terminalTaskStates },
+                            pendingApprovals = pendingApprovalRequests.size,
+                            savedNotes = recoveredOwnerNotes.size,
+                            actualProvider = lastAssistant?.actualProviderName?.takeIf { it.isNotBlank() }
+                                ?: lastAssistant?.providerName?.takeIf { it.isNotBlank() }
+                                ?: "Not reported yet",
+                            actualModel = lastAssistant?.actualModelId?.takeIf { it.isNotBlank() }
+                                ?: lastAssistant?.modelId?.takeIf { it.isNotBlank() }
+                                ?: "Not reported yet",
+                            routeMode = lastAssistant?.routingModeLabel?.takeIf { it.isNotBlank() }
+                                ?: "Awaiting first response",
+                            freeOnly = freeOnlyMode,
+                            strictPrivacy = com.aetherai.app.data.OpenRouterPrivacyRoutingPolicy.isEnabled(
+                                context.getSharedPreferences("aether_settings", android.content.Context.MODE_PRIVATE)
+                            ),
+                            recentActivity = recoveredAgentTasks
+                                .sortedByDescending { it.updatedAtMillis }
+                                .take(5)
+                                .map { task ->
+                                    SignalLoomActivityItem(
+                                        id = task.taskId,
+                                        title = task.goal,
+                                        detail = task.progressSummary.ifBlank { "Saved task checkpoint" },
+                                        status = task.status.name.replace('_', ' ')
+                                    )
+                                }
+                        ),
+                        onNewChat = { navigateToTab("Chat") },
+                        onOpenTasks = { showWorkCenter = false },
+                        onOpenResearch = { navigateToTab("Research") },
+                        onOpenModels = { navigateToTab("Settings") },
+                        onOpenApprovals = { showWorkCenter = false },
+                        onOpenNotes = { showWorkCenter = false }
+                    )
+                } else AgentTasksScreen(
                     tasks = recoveredAgentTasks,
                     loading = recoveredAgentTasksLoading,
                     errorMessage = recoveredAgentTasksError,
@@ -6454,6 +6505,7 @@ private fun NousApp(
                     paidBudgetVerified = false,
                     onApproveApproval = { request -> agentToolRuntime?.approvePendingAction(request) },
                     onDenyApproval = { request -> agentToolRuntime?.denyPendingAction(request) },
+                    onOpenWorkCenter = { showWorkCenter = true },
                     onCreateLocalNote = { title, body ->
                         val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                             agentToolRuntime?.createOwnerApprovedLocalNote(title, body)
