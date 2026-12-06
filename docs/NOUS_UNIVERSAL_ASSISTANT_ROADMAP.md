@@ -1,3 +1,14 @@
+## December 6, 2026 — Living Interface design track (pre-design only)
+
+- Owner direction: NOUS should feel like a living, futuristic interface that adapts to the person and situation. Controls may be moved, hidden, or removed from a layout, but NOUS never takes control away from the owner.
+- Design a reversible adaptation system: contextual modes, personal layout profiles, preview/accept, undo/restore defaults, transparent preference learning, pause/reset controls, and immutable protected security/permission/payment controls.
+- Separate “move”, “hide”, “remove from this layout”, and “delete feature”; permanent feature deletion must be explicit and impact-aware.
+- Use Android window size classes and posture to reflow/reposition while preserving task state; situation modes should be suggested when confidence is low.
+- No production UI or personalization code is authorized yet. See the Living Interface section in `docs/NOUS_GUI_CONCEPT_STUDIO_2026-12-06.md`.
+- A second Canva presentation, “NOUS — The Living Interface”, is generating to demonstrate compact/medium/expanded layouts, context modes, user-directed customization and trust boundaries.
+
+---
+
 ## December 6, 2026 — Dropbox repair continuation
 
 - Isolated repair branch: `fix/dropbox-oauth-diagnostics`.
