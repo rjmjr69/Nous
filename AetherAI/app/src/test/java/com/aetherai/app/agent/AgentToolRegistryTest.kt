@@ -140,4 +140,76 @@ class AgentToolRegistryTest {
         assertEquals(AgentToolResultStatus.UNAVAILABLE, registry.execute("local.read", mapOf("path" to "private.txt"), "owner-1").status)
         assertFalse(executed)
     }
+    @Test
+    fun localWriteRequiresExactSingleUseOwnerApproval() = runBlocking {
+        var executed = false
+        var now = 30_000L
+        val grants = AgentApprovalGrantManager({ it == "owner-1" }) { now }
+        val registry = AgentToolRegistry(
+            GuestSessionManager(), grants,
+            envelopeFactory = AgentActionAuthorizationEnvelopeFactory(clock = { now }),
+            authorizationPolicy = AgentActionAuthorizationPolicy { now }
+        ) { it == "owner-1" }
+        registry.register(
+            AgentToolSpec(
+                name = "notes.save", description = "Save a note on this device.",
+                argumentTypes = mapOf("path" to AgentArgumentType.STRING, "content" to AgentArgumentType.STRING),
+                requiredArguments = setOf("path", "content"), risk = AgentActionRisk.LOCAL_WRITE,
+                availability = AgentToolAvailability.AVAILABLE, targetArgument = "path", cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler { executed = true; AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Saved.") }
+        )
+        val args = mapOf("path" to "notes/today.txt", "content" to "Remember this")
+        assertEquals(AgentToolResultStatus.NEEDS_APPROVAL, registry.execute("notes.save", args, "owner-1").status)
+        assertFalse(executed)
+        val request = registry.createApprovalRequest("notes.save", args, "task-local", "step-1", "owner-1", "Save this note")!!
+        val grant = grants.issueAfterOwnerConfirmation(request, "owner-1")
+        assertEquals(AgentToolResultStatus.SUCCEEDED, registry.execute("notes.save", args, "owner-1", "task-local", "step-1", grant, "Save this note").status)
+        assertTrue(executed)
+    }
+
+    @Test
+    fun perToolStringAllowlistAndNumericRangeAreEnforced() = runBlocking {
+        var executed = false
+        val registry = AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager({ true })) { true }
+        registry.register(
+            AgentToolSpec(
+                name = "settings.update", description = "Update a bounded setting.",
+                argumentTypes = mapOf("mode" to AgentArgumentType.STRING, "level" to AgentArgumentType.NUMBER),
+                requiredArguments = setOf("mode", "level"), availability = AgentToolAvailability.AVAILABLE,
+                cost = CapabilityCost.FREE,
+                stringArgumentAllowlist = mapOf("mode" to setOf("quiet", "normal")),
+                numericArgumentRanges = mapOf("level" to (0.0..5.0)),
+                argumentMaxLengths = mapOf("mode" to 12)
+            ),
+            AgentToolHandler { executed = true; AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Updated.") }
+        )
+        val invalidMode = registry.execute("settings.update", mapOf("mode" to "admin", "level" to 2), "owner-1")
+        val invalidRange = registry.execute("settings.update", mapOf("mode" to "quiet", "level" to 9), "owner-1")
+        assertEquals(AgentToolResultStatus.INVALID_ARGUMENTS, invalidMode.status)
+        assertEquals(AgentToolResultStatus.INVALID_ARGUMENTS, invalidRange.status)
+        assertFalse(executed)
+    }
+
+    @Test
+    fun cancellationPropagatesAndExceptionDetailsAreSanitized() = runBlocking {
+        val registry = AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager({ true })) { true }
+        registry.register(
+            AgentToolSpec("test.cancel", "Test cancellation.", mapOf("value" to AgentArgumentType.STRING), setOf("value"), availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE),
+            AgentToolHandler { throw kotlinx.coroutines.CancellationException("private cancellation detail") }
+        )
+        val cancellation = org.junit.Assert.assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            runBlocking { registry.execute("test.cancel", mapOf("value" to "x"), "owner-1") }
+        }
+        assertFalse(cancellation.message?.contains("private") == true)
+
+        registry.register(
+            AgentToolSpec("test.failure", "Test sanitized failure.", mapOf("value" to AgentArgumentType.STRING), setOf("value"), availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE),
+            AgentToolHandler { throw IllegalStateException("secret internal stack detail") }
+        )
+        val result = registry.execute("test.failure", mapOf("value" to "x"), "owner-1")
+        assertEquals(AgentToolResultStatus.FAILED, result.status)
+        assertFalse(result.message.contains("secret"))
+    }
+
 }
