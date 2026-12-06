@@ -8,6 +8,7 @@ on:
       - "ci/build_penpot_readonly_plugin.py"
       - "ci/validate_penpot_readonly_plugin.py"
       - "ci/penpot_readonly_hashes.py"
+      - "ci/test_penpot_readonly_hashes.py"
       - "ci/fixtures/PenpotReadOnlyInspectionPolicy.kt"
       - ".github/workflows/penpot-readonly-plugin.yml"
   workflow_dispatch:
