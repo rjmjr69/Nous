@@ -1,12 +1,8 @@
 name: NOUS Android CI
 
 on:
-  push:
-    branches: [main, feature/build226-openrouter-endpoint-routing, feature/build227-action-provenance-envelope, feature/build228-encrypted-research-workspace, feature/build229-intent-observation-boundary, feature/build230-adaptive-expressive-interface-design, feature/build231-encrypted-workspace-backup-portability, feature/build235-capability-aware-task-intake, feature/build233-portable-research-workspace-backup, feature/build234-capability-explorer, feature/build240-integrated-openrouter-backup-security, feature/build241-secure-openrouter-unified]
-    paths:
-      - '**.zip'
-      - 'ci/**'
-      - 'scripts/**'
+  # Main is documentation/coordination only until committed source migration is reviewed.
+  # Manual dispatch remains available; routine documentation changes cannot invoke legacy ZIP builds.
   workflow_dispatch:
     inputs:
       archive_file:
