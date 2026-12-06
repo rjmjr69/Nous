@@ -15,4 +15,4 @@
 - Paid routes remain subject to existing explicit authorization and budget preflight.
 
 ## Validation
-Full/Lite tests, Android Lint and APK assembly are pending.
+Run #1356 passed on exact PR head: Full/Lite tests, Android Lint, Full/Lite debug APK assembly, source archive and diagnostics all succeeded. Physical-device and live-route acceptance remain required.
