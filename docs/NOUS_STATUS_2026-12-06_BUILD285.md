@@ -156,3 +156,13 @@ Fresh listings of /NOUS/Builds/APK, Source-Archives, Diagnostics and Source show
 ## OS backup security correction
 
 Build286 now explicitly declares Android 12+ data extraction rules and legacy full-backup rules. Both cloud and device-to-device transfer exclude all app-private data domains, while android:allowBackup remains false. This replaces the previous XML rules that included settings and AetherAI files. NOUS's own encrypted export/import remains the supported backup path. See the Android Auto Backup documentation: https://developer.android.com/identity/data/autobackup
+
+
+## Build288 development — December 6
+
+- Branch: feature/build288-owner-approval-inbox; draft PR #12 based on Build286.
+- Adds a bounded, process-local AgentApprovalInboxController exposing pending exact-action requests through StateFlow.
+- Explicit Approve creates a single-use grant through AgentApprovalGrantManager; Deny, timeout, task cancellation, owner logout, guest activation, process cancellation and owner/guest state callback errors fail closed.
+- Pending approvals are not persisted; process death cannot resume an action. Queue maximum is eight; wait maximum is two minutes.
+- This is the approval-inbox foundation only. It does not yet connect a real action, external connector or paid API. The next increment wires one app-authored LOCAL_WRITE encrypted-note action and Compose UI.
+- Latest CI run #1337 is pending against commit 5c395de96819db911c0b6f0310347a1a5e7fa1da.
