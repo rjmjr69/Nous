@@ -471,3 +471,8 @@ OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-
 ## Latest validation checkpoint
 
 Build286's run #1313 caught a test-only missing import; it is corrected and run #1319 is in progress. PR #7's Penpot hierarchy review finding has been addressed and its thread resolved; run #1318 is in progress. Build287 response-only zoom run #1315 is pending. Build285 remains the last fully verified integrated candidate.
+
+
+## OS backup security correction
+
+Build286 now explicitly declares Android 12+ data extraction rules and legacy full-backup rules. Both cloud and device-to-device transfer exclude all app-private data domains, while android:allowBackup remains false. This replaces the previous XML rules that included settings and AetherAI files. NOUS's own encrypted export/import remains the supported backup path. See the Android Auto Backup documentation: https://developer.android.com/identity/data/autobackup
