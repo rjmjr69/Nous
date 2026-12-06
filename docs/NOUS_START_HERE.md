@@ -65,3 +65,10 @@ Review source diffs, tests, lint, artifact hashes and security boundaries. A suc
 - Build287 is the response-only pinch zoom GUI branch (draft PR #11, CI run #1315 pending).
 - Build285 remains the last verified integrated candidate; Build286 and Build287 are not yet accepted.
 - The Build285/PR #7 ancestry divergence requires selective security porting, not a blind merge.
+
+
+## Build288 / Build289 next steps
+
+- Build288 PR #12 provides the bounded in-memory owner approval inbox foundation; latest CI run #1349 is in progress.
+- Build289 will wire that inbox into AgentTaskExecutor and one app-authored encrypted local-note action. No external side effects or paid API use are included in the first action.
+- Detailed specification: [NOUS_BUILD289_FIRST_OWNER_APPROVED_LOCAL_ACTION_SPEC.md](NOUS_BUILD289_FIRST_OWNER_APPROVED_LOCAL_ACTION_SPEC.md).
