@@ -7,6 +7,8 @@ on:
     paths:
       - "ci/build_penpot_readonly_plugin.py"
       - "ci/validate_penpot_readonly_plugin.py"
+      - "ci/penpot_readonly_hashes.py"
+      - "ci/fixtures/PenpotReadOnlyInspectionPolicy.kt"
       - ".github/workflows/penpot-readonly-plugin.yml"
   workflow_dispatch:
 
@@ -42,7 +44,8 @@ jobs:
       - name: Validate build scripts
         run: |
           set -euo pipefail
-          python3 -m py_compile ci/build_penpot_readonly_plugin.py ci/validate_penpot_readonly_plugin.py
+          python3 -m py_compile ci/build_penpot_readonly_plugin.py ci/validate_penpot_readonly_plugin.py ci/penpot_readonly_hashes.py
+          python3 ci/test_penpot_readonly_hashes.py
 
       - name: Build pinned upstream plugin with read-only permissions
         run: python3 ci/build_penpot_readonly_plugin.py
