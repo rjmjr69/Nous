@@ -18,7 +18,7 @@
 - Paid Pollinations use is allowed only when Free Only is disabled and Allow Paid API is explicitly enabled.
 
 ## Current status
-No authoritative completed Build273 run has been confirmed. Do not claim compilation, tests or APK success until the latest CI run completes.
+Run #1067 completed successfully. The current follow-up hardening run #1075 must finish before calling the latest branch head green.
 
 ## Owner/device acceptance
 - Reconnect Pollinations and enable Quest Pollen only on the consent screen.
@@ -29,3 +29,10 @@ No authoritative completed Build273 run has been confirmed. Do not claim compila
 
 ## Release status
 Debug validation only. No release signing, publishing, merge to main, or automatic paid usage is authorized.
+
+## Verified CI result — run #1067
+- Run ID: `47596332425`
+- Full/Lite APK build and unit tests passed.
+- CodeQL, Android Lint, APK metadata and artifact packaging passed.
+- Artifacts: APK bundle `15965520673`, patched source `15964899542`, diagnostics `15964849645`, source archive `15964593734`.
+- Build273 is verified at this commit. Follow-up hardening run #1075 (ID `47597629500`) is active after changing package import insertion to tolerate BOM/whitespace variations; it must finish before calling the latest branch head green.
