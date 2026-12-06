@@ -16,7 +16,7 @@ object OpenRouterModelCatalog {
  const val PREF_CATALOG="openrouter_model_catalog_json"
  const val PREF_UPDATED_AT="openrouter_model_catalog_updated_at"
  const val MAX_AGE_MILLIS=12L*60L*60L*1000L
- private val client=OkHttpClient.Builder().connectTimeout(15,TimeUnit.SECONDS).readTimeout(30,TimeUnit.SECONDS).callTimeout(40,TimeUnit.SECONDS).build()
+ private val client=OkHttpClient.Builder().connectTimeout(15,TimeUnit.SECONDS).readTimeout(30,TimeUnit.SECONDS).callTimeout(40,TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
  @Volatile private var models:Map<String,OpenRouterModelInfo> = emptyMap()
  @Volatile private var verifiedAtMillis=0L
  fun parseCatalog(json:String):List<OpenRouterModelInfo>{
