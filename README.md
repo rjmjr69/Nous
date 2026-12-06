@@ -1,16 +1,20 @@
-## December 6, 2026 — Current verified project status (Build269)
+## December 6, 2026 — Current verified project status (Build270 verified; Build271/272/273 in parallel)
 
-- Latest verified app build: **NOUS 1.10.223 / versionCode 269**. Workflow #1035 completed successfully: https://github.com/rjmjr69/Nous/actions/runs/47584118758
-- Full/Lite debug APKs, tests, CodeQL and artifact packaging passed. These are debug builds, not production release-signed APKs.
-- Dropbox backups have been restored through the existing connected ChatGPT Dropbox integration. The GitHub Actions workflow's later-added developer OAuth uploader was a separate mechanism and returned `invalid_grant`; it was not the original quick-link connection. The Build235 successful CI run did not contain a Dropbox upload step.
-- Verified Build269 files were uploaded through the connected Dropbox account and freshly listed:
-  - `/NOUS/Builds/APK/NOUS-Build269-APK-artifacts.zip`
-  - `/NOUS/Builds/Source-Archives/NOUS-Build269-source-artifact.zip`
-  - `/NOUS/Builds/Diagnostics/NOUS-Build269-diagnostics.zip`
-  - `/NOUS/Builds/Source/NOUS-Build269-source-archive.zip`
-- Going forward, GitHub Actions creates and retains artifacts; the post-build ChatGPT Dropbox integration syncs those artifacts to the existing Dropbox folders and verifies each upload. No Dropbox developer OAuth token setup is required for this path.
-- Current development branch for this CI/backup correction: `fix/build270-dropbox-connector-backup`. No merge to main is authorized.
-- Living Interface design remains pre-design only. Owner approval is required before production UI implementation.
+- Latest verified build: **NOUS 1.10.224 / code270**. Run #1048 passed: Full/Lite each 478 tests, zero failures/errors/skips; CodeQL passed; artifacts verified in Dropbox.
+- **Build271** 1.10.225 / code271 passed run #1052: Full/Lite each 480 tests, zero failures/errors/skips; CodeQL passed; all four artifacts verified in Dropbox.
+- **Build272** 1.10.226 / code272: owner-controlled encrypted Task Inbox and WorkManager wake-only worker; process-death recovery guard and no-auto-send behavior. CI is active.
+- **Build273** 1.10.227 / code273: Pollinations Quest-only billing guard, Free Only / paid-use wiring for chat and image generation, canonical FLUX.1 Schnell model, and explicit Quest-only setup guidance. CI pending.
+- Pollinations is prepaid; Free Only requires a server-confirmed `questPollenOnly=true` key. If the existing key lacks this restriction, reconnect and enable Quest Pollen only. No secret should be shared in chat.
+- Build271, Build272 and Build273 are isolated feature branches based on verified Build270. They are not cumulative. No merge to main is authorized.
+- Main still reports Build241 and is diverged from the feature line. See `docs/NOUS_BRANCH_INTEGRATION_PLAN_2026-12-06.md`.
+
+## Latest build evidence
+- Build270: `BUILD270_TEST_REPORT.md`
+- Build271: `BUILD271_CHANGELOG.md`, `BUILD271_TEST_REPORT.md`
+- Build272: `BUILD272_CHANGELOG.md`, `BUILD272_TEST_REPORT.md`
+- Build273: `BUILD273_CHANGELOG.md`, `BUILD273_TEST_REPORT.md`
+- Roadmap: `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`
+- Master handoff: `docs/NOUS_MASTER_HANDOFF.md`
 
 ---
 
