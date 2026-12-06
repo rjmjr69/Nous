@@ -1,7 +1,7 @@
 # NOUS Universal Assistant Roadmap
 
 **Updated:** December 6, 2026  
-**Current phase:** Source-tree consolidation with parallel feature and GUI development
+**Current phase:** Committed-source migration with parallel security, image, GUI and integration development
 
 ## Product north star
 
@@ -13,30 +13,38 @@ NOUS is intended to become a lightweight, local-first, free-first personal assis
 |---|---|---|---|
 | M0 | Stop main's automatic legacy ZIP failures | Complete | Manual-only coordination workflow; no root ZIP |
 | M1 | Preserve Build178 rollback baseline | Complete | `archive/build178-snapshot-2026-12-06` |
-| M2 | Commit Android source tree and remove ZIP build dependency | In progress | Build280 direct-source CI |
-| M3 | Stabilize Build277 routing/security/accessibility | In progress | Full/Lite tests, lint and APK build |
-| M4 | Living Interface / Signal Loom GUI | Prototype advanced | Figma dark phone + expanded Work Center |
+| M2 | Commit Android source tree and remove ZIP build dependency | Baseline CI passed; owner review pending | Build280 run #1178; post-sync runs #1190/#1191 pending; draft PR #7 |
+| M3 | Stabilize routing, security and accessibility | Build277 CI passed; Build278 hardening continues | Build277 #1176 passed; Build278 #1193 running |
+| M4 | Living Interface / Signal Loom GUI | Prototype advanced | Figma dark phone + expanded Work Center; Compose implementation pending |
 | M5 | OpenRouter model/route/image/quota intelligence | Continuing | Catalog-grounded eligibility and quota regression tests |
-| M6 | Agent task execution and durable recovery | Continuing | Owner session, action authorization, checkpoints and cancellation tests |
+| M5.1 | Pollinations Quest-only image reliability | Implementation in CI | Build281 Quest-only guard, live image catalog and fallback; run #1194 queued |
+| M6 | Agent execution and durable recovery | Continuing | Owner session, action authorization, checkpoints and cancellation tests |
 | M7 | Device acceptance and release preparation | Not started | Install, launch, provider, image, backup and signing gates |
+| M8 | Release engineering and supply-chain evidence | Planned | SBOM, provenance attestation, reproducible artifact metadata and signing controls |
 
 ## M2 — Source-tree consolidation (Build280)
 
-**Branch:** `migration/build280-source-tree-ci`
+**Branch:** `migration/build280-source-tree-ci`  
+**Draft PR:** [#7 — committed Android source and direct-source CI](https://github.com/rjmjr69/Nous/pull/7)
 
 - Build directly from committed `AetherAI/` source.
 - Remove the root `NOUS-*.zip` selection/fallback path.
 - Pin Gradle 9.3.1 and Java 21 in CI.
 - Run Full and Lite unit tests, Android Lint and debug APK assembly.
 - Upload diagnostics, test reports, lint reports, APKs and SHA-256 metadata.
-- Keep main as documentation/coordination only.
+- Produce a committed-source ZIP and SHA-256 manifest from `git archive`.
+- Keep main as documentation/coordination only until owner-approved integration.
 - Preserve Build178 on its archive branch.
 
-Historical patchers are version-locked. The Build178 Compose patcher targets Build178 → Build179, while the Build244 OpenRouter patcher targets Build243 → Build244. Build277 already contains the Compose extraction and OpenRouter `limit_source` handling; those old patchers must not be replayed against Build277.
+**Verified:** Build280 direct-source run #1178 passed Full/Lite tests, Lint and APK assembly. Main was synchronized into the migration branch while preserving the direct-source workflow. The new source-archive workflow is being validated in runs #1190/#1191. PR #7 is a draft; no merge has occurred.
 
-**Exit criteria:** green Full/Lite CI, source verifier pass, readable diff, owner-reviewed PR, and successful device smoke test.
+Historical patchers are version-locked. The Build178 Compose patcher targets Build178 → Build179, while the Build244 OpenRouter patcher targets Build243 → Build244. Build277 already contains the Compose extraction and OpenRouter `limit_source` handling; those old patchers must not be replayed against Build277 or the committed-source tree.
 
-## M3 — Build277 feature stabilization
+**Remaining exit criteria:** post-sync Full/Lite CI, source archive and checksum verification, readable diff review, owner-reviewed PR, and successful device smoke test. Owner approval is required before merge.
+
+## M3 — Routing, security and accessibility
+
+### Build277 feature stabilization
 
 **Branch:** `feature/build277-adaptive-accessibility-router-security`
 
@@ -47,7 +55,19 @@ Historical patchers are version-locked. The Build178 Compose patcher targets Bui
 - Test provider routing, tool advertisement, permission gates and adaptive navigation.
 - Do not hide failures by disabling assertions or skipping security tests.
 
-**Exit criteria:** Full/Lite tests, lint and APK assembly pass; behavioral failures are fixed in implementation or corrected fixtures; no test is weakened merely to obtain a green run.
+**Verified:** Build277 CI run #1176 passed. Actual Compose rendering and device-level accessibility remain acceptance gates.
+
+### Build278 route/tool security hardening
+
+**Branch:** `security/build278-route-and-tool-registry-hardening`
+
+- Strengthen route eligibility with real credential and model-capability fixtures.
+- Preserve account-level and provider-level quota distinctions.
+- Keep tool schemas bounded and app-authored.
+- Keep owner approval and active-session checks separate from model output.
+- Validate the patcher-generated Kotlin tests before Gradle compilation.
+
+A CI failure exposed a literal escaped newline in the generated Kotlin import block. The patcher now emits a real newline and validates the required imports. Run #1193 is testing the correction. The source ZIP/patcher line remains isolated from main and the Build280 committed-source branch.
 
 ## M4 — Build279 Living Interface / Signal Loom
 
@@ -67,8 +87,16 @@ Next design work:
 2. Keep response text readable and support response-only zoom in the Android implementation.
 3. Show actual provider, exact model ID and routing mode only when runtime metadata exists; never invent route values.
 4. Add compact, medium and expanded responsive behavior.
-5. Convert approved screens into Compose implementation tasks on a separate feature branch.
+5. Convert approved screens into Compose implementation tasks on a source-based feature branch.
 6. Preserve owner choice for presentation mood; appearance preferences never change permissions or provider eligibility.
+
+### Penpot read-only bridge
+
+- `feature/penpot-readonly-plugin`: plugin test suite passed in run #14.
+- `feature/penpot-bridge-diagnostics`: bridge diagnostics passed in run #19.
+- GitHub Pages is not enabled; the raw-GitHub manifest installation route is the current deployment path.
+- The plugin uses an owner-issued least-privilege MCP credential held in memory. It does not require a team-level OAuth application or an offline permission.
+- Workspace installation and owner connection test remain open.
 
 ## M5 — OpenRouter and provider intelligence
 
@@ -78,6 +106,22 @@ Next design work:
 - Keep cache age, key fingerprint, request budget and provider health visible in diagnostics.
 - Prevent repeated retries when account-level quota is exhausted.
 - Keep image-generation providers and image-understanding models as separate capabilities.
+
+## M5.1 — Pollinations Quest-only image reliability (Build281)
+
+**Branch:** `feature/build281-pollinations-quest-only-image-fallback`
+
+- Verify `GET /account/key` before image generation.
+- Require a valid secret key with `questPollenOnly=true`; reject publishable `pk_` credentials and keys that can spend paid balance.
+- Require permitted image-model access and a usable key budget; block account-management permissions not needed for image generation.
+- Read the live official image catalog and admit only healthy models marked `paid_only=false`.
+- Prefer `black-forest-labs/flux.1-schnell`; use `tongyi-mai/z-image-turbo` as a controlled fallback when healthy and permitted.
+- Capture the actual model from `x-model-used`; preserve JPEG/PNG/WebP response MIME.
+- Show estimated Quest Pollen usage in the generated-image caption.
+
+Current catalog snapshot: Flux.1 Schnell 0.002 Pollen/image; Z-Image Turbo 0.004 Pollen/image. Prices are read from the live catalog and may change. **Quest-only is not zero-cost:** it consumes Quest Pollen, never paid balance. If Quest balance is insufficient, NOUS stops rather than falling back to paid balance.
+
+Build281 CI run #1194 is queued after the Pollinations metadata test was updated. Physical-device acceptance and the negative paid-enabled-key test remain required.
 
 ## M6 — Agent execution
 
@@ -93,7 +137,7 @@ Next design work:
 Required before any production release:
 - Install Full and Lite debug APKs on a physical Android device.
 - Verify startup, chat, scrolling, attachments, image generation, provider attribution and model ID display.
-- Verify Free Only blocks paid providers.
+- Verify Free Only blocks paid providers, including Pollinations keys without Quest-only policy.
 - Verify owner approval and permission boundaries.
 - Verify backup/restore and keystore invalidation behavior.
 - Check battery, storage, network and app startup cost.
@@ -101,15 +145,30 @@ Required before any production release:
 - Archive source, APK, diagnostics, test results and checksums in Dropbox.
 - Do not equate CI success with device acceptance.
 
+## M8 — Release engineering and supply-chain evidence
+
+Before production release:
+- Generate an SBOM for the Android dependency graph.
+- Add signed build provenance/attestation for release artifacts.
+- Verify Gradle dependency metadata and lock/verification files.
+- Pin third-party GitHub Actions to immutable commit SHAs.
+- Record source commit, workflow run, toolchain versions, APK hashes and signing certificate fingerprint.
+- Keep debug/test artifacts separate from release-signed artifacts.
+- Follow the owner-approved keystore recovery and backup plan; do not generate or replace signing keys without approval.
+
 ## Parallel branch rules
 
-- Build280 owns source-tree migration and CI foundation.
-- Build277 owns routing, accessibility and security feature stabilization.
+- Build280 owns committed-source migration and direct-source CI.
+- Build277 owns verified routing/accessibility feature baseline.
+- Build278 owns separate route/tool security hardening.
+- Build281 owns Pollinations Quest-only image reliability.
 - Build279 owns Figma prototype and GUI specification.
+- Penpot branches own read-only design-tool integration and diagnostics.
+- Dropbox archive branch owns the optional automated uploader; connector-based uploads are independently verified.
 - Build178 archive is immutable rollback evidence.
 - Main owns documentation and coordination only.
 - One writer per branch; no automatic merges; all integration PRs require owner review.
 
 ## Research and engineering standards
 
-Use primary specifications and official vendor documentation first, then peer-reviewed research and field-tested release practices. Relevant sources include the JVM Specification, Android DEX format, Gradle dependency verification, Google SRE release/canary guidance, NIST SSDF and empirical CI/flaky-test research. See `NOUS_BUILD280_SOURCE_TREE_MIGRATION.md` for the source-migration evidence and references.
+Use primary specifications and official vendor documentation first, then peer-reviewed research and field-tested release practices. Current references include NIST SSDF (SP 800-218), NIST SP 800-204D, SLSA Build Provenance, OWASP MASVS, Gradle dependency verification, GitHub Actions security hardening, Android app signing, and peer-reviewed software supply-chain research. See `NOUS_RESEARCH_STANDARDS.md` and `NOUS_BUILD280_SOURCE_TREE_MIGRATION.md` for application to NOUS.
