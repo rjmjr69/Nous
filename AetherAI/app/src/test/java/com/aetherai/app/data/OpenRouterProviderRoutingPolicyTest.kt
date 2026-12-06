@@ -31,6 +31,25 @@ class OpenRouterProviderRoutingPolicyTest {
         assertFalse(config.has("require_parameters"))
     }
 
+    @Test fun fastestModeRequestsLowestLatencyButSmartLeavesDefaultRouterUntouched() {
+        assertEquals("latency", OpenRouterProviderRoutingPolicy.sortForRoutingMode(
+            ChatOptions(routingModeLabel = "Fastest")
+        ))
+        assertNull(OpenRouterProviderRoutingPolicy.sortForRoutingMode(
+            ChatOptions(routingModeLabel = "Smart")
+        ))
+        val fastest = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+            listOf("free-a"), requireParameters = false,
+            sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(ChatOptions(routingModeLabel = "Fastest"))
+        )!!
+        assertEquals("latency", fastest.getString("sort"))
+        val smart = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+            listOf("free-a"), requireParameters = false,
+            sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(ChatOptions(routingModeLabel = "Smart"))
+        )!!
+        assertFalse(smart.has("sort"))
+    }
+
     @Test fun toolRequestsRequireProviderParameterSupport() {
         val config = OpenRouterProviderRoutingPolicy.buildProviderConfig(listOf("tool-free"), requireParameters = true)!!
         assertTrue(config.getBoolean("require_parameters"))
