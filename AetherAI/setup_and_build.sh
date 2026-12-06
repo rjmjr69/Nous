@@ -24,9 +24,29 @@ fi
 export ANDROID_HOME="$SDK_DIR"
 export ANDROID_SDK_ROOT="$SDK_DIR"
 
-echo "==> Running unit tests & assembling Debug + R8 Release APKs..."
+echo "==> Running Full/Lite unit tests, lint and Debug APK assembly..."
 chmod +x "$PROJ_DIR/gradlew"
-"$PROJ_DIR/gradlew" test assembleDebug assembleRelease --no-daemon --stacktrace
+TASKS=(
+  testFullDebugUnitTest
+  testLiteDebugUnitTest
+  lintFullDebug
+  lintLiteDebug
+  assembleFullDebug
+  assembleLiteDebug
+)
+
+if [[ -n "${AETHER_KEYSTORE_PATH:-}" &&
+      -n "${AETHER_STORE_PASSWORD:-}" &&
+      -n "${AETHER_KEY_ALIAS:-}" &&
+      -n "${AETHER_KEY_PASSWORD:-}" &&
+      -f "${AETHER_KEYSTORE_PATH}" ]]; then
+  echo "==> Complete release signing configuration found; including signed Release APK assembly."
+  TASKS+=(assembleFullRelease assembleLiteRelease)
+else
+  echo "==> Release signing configuration is incomplete; skipping signed Release APKs. Debug builds and tests remain available."
+fi
+
+"$PROJ_DIR/gradlew" "${TASKS[@]}" --no-daemon --stacktrace
 
 echo "==> Build complete! APKs:"
 find "$PROJ_DIR/app/build/outputs/apk" -name "*.apk" -print
