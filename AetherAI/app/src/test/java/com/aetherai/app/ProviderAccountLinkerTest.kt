@@ -73,14 +73,18 @@ class ProviderAccountLinkerTest {
                 accountLabel = "robert@gmail.com",
                 identityBadge = IdentityBadge.GOOGLE,
                 authMethod = "Console SSO",
-                linkedAtMillis = 1764144000000L
+                linkedAtMillis = 1764144000000L,
+                accessToken = "gemini-access-token-distinct",
+                refreshToken = "gemini-refresh-token-distinct"
             ),
             "openrouter" to LinkedProviderAccount(
                 providerId = "openrouter",
                 accountLabel = "openrouter-oauth",
                 identityBadge = IdentityBadge.GITHUB,
                 authMethod = "OAuth PKCE",
-                linkedAtMillis = 1764144050000L
+                linkedAtMillis = 1764144050000L,
+                accessToken = "openrouter-access-token-distinct",
+                refreshToken = "openrouter-refresh-token-distinct"
             )
         )
         val json = ProviderAccountLinker.serializeLinkedAccountsJson(original)
@@ -90,6 +94,10 @@ class ProviderAccountLinkerTest {
         assertEquals(IdentityBadge.GOOGLE, restored["gemini"]?.identityBadge)
         assertEquals(IdentityBadge.GITHUB, restored["openrouter"]?.identityBadge)
         assertEquals("OAuth PKCE", restored["openrouter"]?.authMethod)
+        assertEquals("gemini-access-token-distinct", restored["gemini"]?.accessToken)
+        assertEquals("gemini-refresh-token-distinct", restored["gemini"]?.refreshToken)
+        assertEquals("openrouter-access-token-distinct", restored["openrouter"]?.accessToken)
+        assertEquals("openrouter-refresh-token-distinct", restored["openrouter"]?.refreshToken)
     }
 
     @Test
@@ -105,5 +113,6 @@ class ProviderAccountLinkerTest {
         assertFalse(ProviderAccountLinker.validateOAuthState("wrong-state-token", session))
         assertFalse(ProviderAccountLinker.validateOAuthState(null, session))
         assertFalse(ProviderAccountLinker.validateOAuthState("expected-state-token", null))
+        assertFalse(ProviderAccountLinker.validateOAuthState("unexpected", session.copy(state = "")))
     }
 }
