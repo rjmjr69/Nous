@@ -165,4 +165,10 @@ Run #1048 passed end-to-end. Full and Lite each passed 478 tests / 87 suites, ze
 
 ## Build271 active work
 Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Semantic duplicate detection uses canonicalized JSON + SHA-256 fingerprints; no raw argument values are retained. Regression tests cover same-batch duplicates and repeats across tool rounds. Check latest CI run before claiming build success.
+## Build272 parallel feature
+- Branch `feature/build272-owner-task-inbox`, target 1.10.226 / code272.
+- Connects the existing encrypted AgentJobStore and WorkManager wake-only worker to the Tasks screen.
+- Queueing only records a request for owner review; it does not execute a model or tool.
+- Owner-only queue, cancel/remove and Review in chat controls added.
+- Two store lifecycle regression tests added. CI is pending; check latest run before claiming acceptance.
 
