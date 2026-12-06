@@ -1041,4 +1041,6 @@ Build270 1.10.224 / code270 passed GitHub Actions run #1048. Full and Lite each 
 
 ## Active feature — Build271
 Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. It adds semantic duplicate tool-call loop detection without persisting raw arguments or changing permissions. CI verification is pending. Build271 owner approval UI remains a separate prerequisite before consequential tools are enabled.
+## Active Build272 — Owner-controlled task inbox
+Branch `feature/build272-owner-task-inbox`, target 1.10.226 / code272. Connects the existing encrypted AgentJobStore and WorkManager wake-only worker to the Tasks screen. Owner can queue a request, review it in chat, cancel eligible records and remove terminal records. Background worker does not execute models or tools. CI pending; physical-device acceptance required.
 
