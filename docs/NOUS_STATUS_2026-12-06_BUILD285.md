@@ -146,3 +146,8 @@ Build285 remains the last integrated candidate with fully successful recorded CI
 - PR #7 review's Penpot hierarchy dispatch comment was addressed with an explicit unreachable HIERARCHY_TREE branch; the review thread is resolved. PR #7 latest source-head CI run #1318 is in progress.
 - Build287 run #1315 remains pending; its branch contains the response-only zoom implementation and unit tests.
 - None of these runs is yet a successful final-head validation. Build285 remains the last fully verified integrated candidate.
+
+
+## Dropbox archive inventory recheck — December 6
+
+Fresh listings of /NOUS/Builds/APK, Source-Archives, Diagnostics and Source show Build280 artifacts as the newest integrated candidate currently archived. Build269, Build270 and Build271 are also present. Build284, Build285, Build286 and Build287 artifacts are not present in the inspected folders. The connected Dropbox integration is working, but no new artifact upload was initiated in this session.
