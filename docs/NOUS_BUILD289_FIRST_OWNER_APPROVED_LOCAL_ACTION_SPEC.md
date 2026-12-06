@@ -1,6 +1,6 @@
 # Build289 — First Owner-Approved Local Action Specification
 
-**Status:** Implemented in draft PR #13; Full/Lite CI validation is running on Build289 branch.  
+**Status:** Implemented in draft PR #13; exact-head run #1364 passed. Build291 extends the approved note action into chat only for explicit note intent.  
 **Scope:** One app-owned, local-only action. No network, paid provider, external app or account connector.
 
 ## Objective
