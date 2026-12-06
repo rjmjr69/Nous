@@ -1,46 +1,58 @@
-# NOUS Status — 6 December 2026 — Build294 integration checkpoint
+# NOUS Status — December 6, 2026 (Build294)
 
-**Canonical checkpoint:** Build294 feature stack is consolidated through the Build286 branch; Build285-to-Build280 source-tree integration is underway. No Android feature stack has been merged to `main` yet.
+**Checkpoint time:** 3:49 PM EST  
+**Repository:** https://github.com/rjmjr69/Nous
 
-## Main branch
-- Penpot read-only bridge PR #8 merged to `main` as `d6924af`; hardening PR #15 was first merged into its base branch as `43c4369`.
-- Penpot workflow run #43 passed on source revision `f996561`; the generated standalone bundle was committed by the guarded publication workflow. Pages upload/deploy was skipped because GitHub Pages is not enabled. No public deployment is claimed.
-- Documentation checkpoint PR #21 is merged.
-- Main still needs the Android committed-source migration and feature-line integration; do not treat the old root ZIP workflow as the final source build.
+## Current delivery candidate
 
-## Android feature stack — merged down the branch chain
+**Build294 — 1.10.281 / versionCode 294** is the latest feature integration candidate. It combines OpenRouter strict privacy and Free Only policy, assistant-response-only zoom, encrypted owner-private notes, exact owner-approved chat note writes and Work Center/Tasks approval/note surfaces.
 
-| PR | Result | Current lineage |
-|---|---|---|
-| #20 | Merged as `5810701` | Build293/294 branch |
-| #18 | Merged as `9d199e9` | Build292 branch |
-| #17 | Merged as `6798784` | Build290 / OpenRouter provider-intelligence branch |
-| #14 | Merged as `de653e8` | Build288 owner-approval-inbox branch |
-| #12 | Merged as `649be89` | Build286 owner-approval-review branch |
-| #10 | Open draft | Build286 head into Build285 base; exact-head run #1510 in progress |
+Build294 is not yet in mainline Android source. Its current delivery route is PR #24 on top of PR #22 and PR #7. Build295 has also started as an independent GUI workstream in PR #25, based on PR #22.
 
-The integrated Build294 feature set includes OpenRouter catalog/provider intelligence, request-level privacy filters, assistant-response-only zoom, encrypted owner-private notes, the explicit-intent local chat-note tool, and the owner approval inbox. Exact-head validation passed on the updated Build292 (#1473), Build290 (#1491), and Build288 (#1503) branches. PR #10's updated Build286 head is still under run #1510; do not merge it until that run succeeds.
+## Active delivery chain
 
-## Committed-source migration and Build285 port
-- PR #7, `migration/build280-source-tree-ci`, remains draft. Latest head `fa057d6`; run #1506 is in progress. Source verification passed. The preceding runs #1490 and #1501 each exposed one issue in the positive trusted-intent control; both are fixed in the current head.
-- PR #22, `integration/build285-features-onto-build280-source-tree`, remains draft and targets PR #7's branch. It ports Build285 features file-by-file rather than merging the divergent Build285 branch wholesale.
-- PR #22 includes compact navigation, live OpenRouter model capability metadata, Pollinations device sign-in, server-attested Quest-only key validation, a live non-paid image-model catalog, actual model/request attribution, and image MIME validation.
-- PR #22 current exact-head run #1507 is in progress. The positive trusted-intent test fix was ported to the integration branch. Source verification is expected to run before Full/Lite tests, Lint and APK assembly.
-- Do not merge PR #7 or #22 to `main` until both exact-head CI and the remaining security review are complete.
+| PR | Branch | State | Latest push CI |
+|---|---|---|---|
+| #7 | `migration/build280-source-tree-ci` | Open draft, mergeable; head `de31c677a63b65e6affede07db4719a59d842b37` | Run #1531 pending |
+| #22 | `integration/build285-features-onto-build280-source-tree` | Open draft, mergeable; head `87b9028aa6daee621abbd63f8e64ce79ce059ab3` | Run #1533 in progress |
+| #24 | `integration/build294-onto-build285-source-tree` | Open draft, mergeable; head `587835dbc8ba1220188d9177c749496c593e3dd1` | Run #1534 in progress |
+| #25 | `feature/build295-signal-loom-work-center` | Open draft; head `5071ce0d19cbb069f61bf01abf7552daec0f5997` | Run #1519 in progress |
 
-## Security and provider policy
-- Free Only remains the default. No automatic paid fallback, automatic credit purchase, or paid provider use without explicit owner authorization.
-- OpenRouter free-model limits are 20 requests/minute and 50/day on the free tier; failed attempts count. NOUS tracks daily reservations and a local RPM window. It uses exact `:free` model IDs, not the `openrouter/free` alias.
-- OpenRouter request-level privacy sends `provider.zdr=true` and `data_collection=deny`. **This does not override account-level Safety Retention settings.** OpenRouter documents that self-serve accounts may still permit Safety Retention endpoints unless the owner configures ZDR-only privacy / disables Safety Retention at account level or through a guardrail. NOUS does not change or verify those settings and must not claim a zero-retention guarantee.
-- Pollinations device flow uses `/api/device/code` and `/api/device/token`; `sk_` is the user-authorized secret key. An optional `pk_` is only an app/client identifier, not an API credential. The app verifies `questPollenOnly`, key budget and model permissions before generation; it never uses paid balance or buys credits.
-- Credential-bearing HTTP clients disable redirects to prevent token forwarding.
+### CI investigation and test correction
 
-## GUI roadmap
-- Build285 compact navigation and Model Manager capability cards are in PR #22.
-- Build295 Signal Loom / Work Center design specification is on the docs branch and awaits owner approval before implementation. The proposed design is not yet an approved code target.
-- Physical Android acceptance remains outstanding for response-only zoom, owner approval inbox, private notes, compact navigation and Pollinations image generation.
+- PR run #1511 and PR run #1515 both failed one Full unit test: `AgentTrustedIntentExecutorTest.plannerGoalDriftIsBlockedBeforeAnyToolRuns`.
+- Investigation of run #1517's uploaded JUnit XML showed the failing assertion was the added positive control expecting a matching plan to complete; actual result was BLOCKED. That positive control was an additional test enhancement introduced during this session, not an existing product regression.
+- The original negative test already checks the security property that a planner goal drift is blocked and no tool executes. The extra positive control used a test tool/capability fixture that did not satisfy the validator's executable capability conditions.
+- A proposed state-machine change allowing `PLANNING -> BLOCKED` was unnecessary: the executor's mismatch branch transitions `DRAFT -> PLANNING -> VALIDATING -> BLOCKED`, and `VALIDATING -> BLOCKED` was already permitted. That change has been reverted.
+- The extra positive control has been removed from PR #7, #22 and #24 branches. Current exact-head push validations are #1531, #1533 and #1534. Build295 UI validation is #1519.
+- Run #1517 therefore does not validate the code; it failed because of the extra positive-control test. Do not claim any of the current runs have passed until their exact-head conclusion is success.
 
-## Release gates
-- No production signing, release publication, permissions expansion, or paid-provider authorization has been performed.
-- Debug APKs from earlier Build294 validation runs are not a release build.
-- Owner phone acceptance and final source-tree/feature integration are still required.
+## Merged feature work (destinations matter)
+
+- PR #8 Penpot read-only bridge: merged to `main` as `d6924af4e66dbc0a68578a05944d65303b20377d8`.
+- PR #15 Penpot hardening: merged into the Penpot feature branch and included in #8.
+- PR #14 OpenRouter provider intelligence: merged into Build288 approval-inbox branch.
+- PR #17 strict privacy/approved-note/zoom work: merged into OpenRouter provider-intelligence branch.
+- PR #18 Build293 privacy/zoom: merged into Build292 branch.
+- PR #20 Build294 encrypted notes/chat tool: merged into Build293 feature branch as `5810701d0489b672f3732744f770b34e733ee64d`.
+- PR #9 canonical docs sync: merged to `main` as `c66d236ac68924981f679d6ba1600b21e93ba74b`.
+
+These feature merges do not mean Build294 is already integrated into mainline.
+
+## Gmail failure notices
+
+- Dedicated label: `NOUS/GitHub Actions/Failed Runs`.
+- Current label count: 23 threads / 24 messages; zero unread.
+- The 23 current GitHub failure notices are labeled, archived (not in Inbox) and read.
+- There is no Gmail filter matching GitHub Actions failures. Previous cleanup was manual, so future notices are not automatically routed. Gmail connector available here can list filters but cannot create one.
+- Current Gmail searches for GitHub notices/failure terms in Inbox returned no results. If the phone inbox still displays them, check account selection and refresh; the connected account's search state shows them under the dedicated label.
+- To make this permanent, create a Gmail filter in Gmail UI using sender `notifications@github.com` and subject `Run failed`; actions: apply label `NOUS/GitHub Actions/Failed Runs`, skip inbox/archive, mark as read, optionally apply to existing matches. Verify it in Settings > Filters and Blocked Addresses.
+
+## Next actions
+
+1. Validate run #1517 and PR #7.
+2. Sync #22 to the fixed #7 head and rerun Full/Lite tests, Lint and APK builds.
+3. Sync #24 to #22 and validate the combined Build294 source.
+4. Update all canonical docs with exact latest heads/runs/artifact URLs.
+5. Continue GUI Build295, agent/security, provider, backup and Penpot work in parallel where safe.
+6. Phone acceptance and release signing remain owner gates.
