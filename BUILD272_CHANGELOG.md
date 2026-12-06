@@ -27,3 +27,5 @@
 
 ## Validation
 See `BUILD272_TEST_REPORT.md` and the latest GitHub Actions run. Physical-device and owner-session acceptance remain required after CI.
+- Adds a process-scoped recovery guard for the encrypted job store. On first owner inbox access after process start, stale READY/RUNNING work is converted to NEEDS_REVIEW; recovery is not repeated during the same process.
+
