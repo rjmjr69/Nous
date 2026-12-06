@@ -41,10 +41,12 @@ object OpenRouterEndpointCatalog {
     private const val MAX_ENDPOINTS_PER_MODEL = 64
 
     private data class Cached(val updatedAtMillis: Long, val endpoints: List<OpenRouterProviderEndpoint>)
-    private val client = OkHttpClient.Builder()
+    internal val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
         .callTimeout(35, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
     @Volatile private var cache: Map<String, Cached> = emptyMap()
 
