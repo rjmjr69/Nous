@@ -163,3 +163,8 @@ Exact-head CI after this change:
 - Build286 run #1345 in progress.
 - Build287 run #1347 in progress.
 - Build288 run #1349 queued.
+
+
+## Build287 gesture refinement
+
+Response zoom now consumes only two-finger pinch gestures. One-finger scrolling and text selection remain available inside assistant responses. Double-tap resets the response to 100%; the zoom state remains independent per assistant message. Latest exact-head validation run #1351 is pending.
