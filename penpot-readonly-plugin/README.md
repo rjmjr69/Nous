@@ -13,7 +13,7 @@ It does not request global scope, content/library/comment write permissions, loc
 
 The plugin asks for a Penpot MCP key in a password field. The key is sent over WSS, held in JavaScript memory for reconnects, never written to local storage, and cleared on manual disconnect or policy rejection.
 
-The plugin also enforces a SHA-256 allowlist of the four fixed NOUS Build264 read templates. It rejects any other `execute_code` task before execution. If the NOUS templates change, update the hash allowlist in `ci/build_penpot_readonly_plugin.py` and rebuild.
+The plugin also enforces a SHA-256 allowlist of the five fixed NOUS Build280 read templates, including the hierarchy tree. It rejects any other `execute_code` task before execution. If the NOUS templates change, update the hash allowlist in `ci/build_penpot_readonly_plugin.py` and rebuild.
 
 ## Build
 
@@ -44,11 +44,12 @@ GitHub Pages is optional. It is not enabled in this repository, but the pinned r
 - The key is held in JavaScript memory and cleared on disconnect; do not paste it into ChatGPT, GitHub issues or project documentation.
 - Penpot's WebSocket API requires the key in the connection URL query string. TLS protects it in transit, but query strings can be recorded by infrastructure logs. Use a dedicated read-only key, inspect access/logging controls, and revoke the key after testing if exposure is a concern.
 
-Copy the session ID shown by the plugin and select that exact session in NOUS. The four NOUS commands are:
+Copy the session ID shown by the plugin and select that exact session in NOUS. The five NOUS commands are:
 - `/penpot-overview`
 - `/penpot-layers`
 - `/penpot-tokens`
 - `/penpot-library`
+- `/penpot-hierarchy`
 
 ## Important
 
