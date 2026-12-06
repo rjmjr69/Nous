@@ -182,7 +182,7 @@ budget_anchor = "    @Test fun cancellationIsReportedAndPropagated() = runBlocki
 if budget_test.strip() not in test_source:
     if budget_anchor not in test_source:
         raise SystemExit("Could not find task-budget test insertion anchor.")
-    test_source = test_source.replace(budget_anchor, budget_test + "\\n" + budget_anchor, 1)
+    test_source = test_source.replace(budget_anchor, budget_test + "\n" + budget_anchor, 1)
 
 executor.write_text(source)
 tests.write_text(test_source)
