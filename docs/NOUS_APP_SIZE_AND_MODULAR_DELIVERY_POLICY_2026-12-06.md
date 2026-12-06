@@ -95,3 +95,12 @@ The parser was corrected in `ci/dependency_size_report.py`; run #1073 is regener
 
 ## Build276 size discipline
 Build276's adaptive workspace uses the already-present Compose Material 3 components, Android's current window Configuration and a pure Kotlin width/height policy. It adds no runtime library, asset pack, SDK, native binary or downloadable executable. The UI's route inspector is read-only and uses existing message metadata.
+
+## R8 and release optimization research
+The Build274 environment report confirms Android Gradle Plugin **9.1.1** and Gradle **9.3.1**. The app's release build already sets `isMinifyEnabled = true`, `isShrinkResources = true`, and `proguard-android-optimize.txt`. Therefore, the next step is measurement—not blindly toggling shrink settings.
+- AGP 9.0+ integrates optimized resource shrinking when optimization is enabled; the current 9.1.1 toolchain is new enough. Verify the actual release task output and R8 usage/mapping before attributing size savings.
+- Build unsigned release-like Full/Lite artifacts in CI without production signing, inspect R8 usage/mapping and APK Analyzer output, and run reflection/serialization/provider smoke tests.
+- Android's R8 guidance: https://developer.android.com/topic/performance/app-optimization/enable-app-optimization/
+- Incremental optimization guidance: https://developer.android.com/topic/performance/app-optimization/adopt-optimizations-incrementally
+- Baseline Profiles are a later startup/scroll performance optimization, not a replacement for size analysis: https://developer.android.com/topic/performance/baselineprofiles/overview
+
