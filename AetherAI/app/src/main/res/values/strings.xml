@@ -2,4 +2,9 @@
 <resources>
     <string name="app_name">NOUS</string>
     <string name="nous_a11y_service_desc">NOUS Opt-In Screen Control: Disabled by default. Only inspects or taps UI elements during timed, user-armed sessions in non-financial apps.</string>
+  <string name="nous_tasks_review_only">Tasks wait for your review. They are not automatically executed.</string>
+  <plurals name="nous_saved_task_count">
+    <item quantity="one">%1$d saved task</item>
+    <item quantity="other">%1$d saved tasks</item>
+  </plurals>
 </resources>
