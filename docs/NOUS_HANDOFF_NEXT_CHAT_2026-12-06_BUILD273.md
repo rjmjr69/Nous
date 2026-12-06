@@ -94,4 +94,10 @@ User works primarily from Android phone and expects parallel workstreams, detail
 - Pollinations docs also state Quest-only keys stop when Quest balance is exhausted and cannot use paid-only models. A 402 `QUEST_POLLEN_ONLY` response is therefore an expected safeguard signal, not a reason to retry through a paid provider.
 - Pollinations mobile/browser apps should use the Pollinations Pay BYOP OAuth authorization-code flow with PKCE or supported device flow: the `pk_` App Key identifies the app but does not authenticate generation requests; the user authorizes a scoped `sk_` secret key. Keep that credential protected and out of logs. See https://gen.pollinations.ai/docs.
 - `GET /account/key` is an authenticated account operation. Pollinations documents a shared account allowance of 120 account operations per 60 seconds; Build273 checks the key before each request and fails closed on verification failure. Monitor 429 behavior and consider a safe bounded throttle without weakening the paid-balance guarantee.
-
+## Additional parallel workstream — Build275 approval TTL coordination
+- Branch: `feature/build275-approval-ttl-coordination`, target 1.10.228 / code275, based on verified Build270.
+- Fixes the documented mismatch between 180-second authorization envelopes and 120-second approval grants. A delayed owner confirmation now clamps the one-time grant to the remaining envelope lifetime using one monotonic-clock reading.
+- If less than one second remains, it rejects the approval and requires a fresh request; it never extends the envelope.
+- Two regression tests cover delayed clamping and near-expiry rejection.
+- Runtime remains read-only/fail-closed. No approval UI or consequential tool is enabled.
+- CI run #1068 / ID 47596522360 is in progress; recheck before claiming validation.
