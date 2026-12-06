@@ -359,3 +359,10 @@ See docs/NOUS_STATUS_2026-12-06_BUILD285.md for the authoritative milestone ledg
 ## Build286 security reconciliation — December 6
 
 Build285 and PR #7 are diverged (42 commits ahead / 164 behind from their common merge base). A blind merge is prohibited. Build286 selectively ports source-migration hardening into the Build285 feature baseline and retains later UI/model capabilities. The exact inventory and acceptance gates are recorded in docs/NOUS_BUILD286_SECURITY_RECONCILIATION.md on the Build286 branch. Latest recorded validation run #1300 is still in progress; no pass is claimed.
+
+
+## Build286 / Build287 workstream status
+
+- Build286 PR #10: owner approval review surface plus selective security parity with PR #7; latest CI run #1313 in progress. The UI has no live consequential-action callback because the current runtime is read-only.
+- Build287 PR #11: assistant-response-only pinch zoom; run #1315 pending. This corrects the previous global chat-list zoom behavior.
+- Both branches derive from Build285 through Build286; do not merge before exact-head CI, review and owner approval.
