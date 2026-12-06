@@ -88,6 +88,8 @@ No change to provider identity, API key scope, pricing, model eligibility, Free 
 
 ## Source migration / PR #7 review
 
+Detailed review disposition: [NOUS_PR7_SOURCE_MIGRATION_REVIEW_DISPOSITION_2026-12-06.md](NOUS_PR7_SOURCE_MIGRATION_REVIEW_DISPOSITION_2026-12-06.md).
+
 PR #7 (`migration/build280-source-tree-ci`) is not safe to merge as-is:
 - exact head `de31c677a63b65e6affede07db4719a59d842b37`;
 - its exact-head push #1531 and PR #1532 passed;
