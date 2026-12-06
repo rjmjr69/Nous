@@ -480,7 +480,7 @@ Build286 now explicitly declares Android 12+ data extraction rules and legacy fu
 
 ## Proposed Build288 — first owner-approved local action
 
-After Build286 security reconciliation and Build287 response-only zoom pass validation, Build288 should connect the existing AgentTaskExecutor approval callback to an in-memory owner approval inbox and AgentApprovalGrantManager. Start with one app-authored LOCAL_WRITE tool that creates a note in the app's encrypted private workspace. No network, paid API, external connector, arbitrary file access or background execution is enabled. See docs/NOUS_BUILD288_OWNER_APPROVED_LOCAL_ACTION_SPEC.md for the execution sequence, security invariants, UI requirements and acceptance tests.
+After Build286 security reconciliation and Build287 response-only zoom pass validation, Build288 should connect the existing AgentTaskExecutor approval callback to an in-memory owner approval inbox and AgentApprovalGrantManager. Start with one app-authored LOCAL_WRITE tool that creates a note in the app's encrypted private workspace. No network, paid API, external connector, arbitrary file access or background execution is enabled. See docs/NOUS_BUILD289_FIRST_OWNER_APPROVED_LOCAL_ACTION_SPEC.md for the execution sequence, security invariants, UI requirements and acceptance tests.
 
 
 ## Build286 latest validation — run #1333
