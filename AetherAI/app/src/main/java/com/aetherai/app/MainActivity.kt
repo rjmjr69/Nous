@@ -6596,6 +6596,7 @@ private fun NousApp(
                     routingMode = routingMode,
                     freeOnly = freeOnlyMode,
                     fallbackEnabled = automaticFallback,
+                    strictPrivacy = OpenRouterPrivacyRoutingPolicy.isEnabled(prefs),
                     ownerTaskCount = recoveredAgentJobs.size,
                     onCopyDiagnostics = {
                         copyText(
@@ -6605,7 +6606,8 @@ private fun NousApp(
                                 providerModels[selectedSpec.id].orEmpty().ifBlank { selectedSpec.defaultModel },
                                 routingMode,
                                 freeOnlyMode,
-                                automaticFallback
+                                automaticFallback,
+                                OpenRouterPrivacyRoutingPolicy.isEnabled(prefs)
                             )
                         )
                     },
@@ -11138,6 +11140,7 @@ private fun NousAdaptiveContextInspector(
     routingMode: String,
     freeOnly: Boolean,
     fallbackEnabled: Boolean,
+    strictPrivacy: Boolean,
     ownerTaskCount: Int,
     onCopyDiagnostics: () -> Unit,
     onOpenTasks: () -> Unit
@@ -11177,6 +11180,11 @@ private fun NousAdaptiveContextInspector(
                 Text("Routing: " + routeMode, color = ui.textPrimary, fontSize = 12.sp)
                 Text("Free Only: " + if (freeOnly) "ON" else "OFF", color = ui.textPrimary, fontSize = 12.sp)
                 Text("Automatic fallback: " + if (fallbackEnabled) "ON" else "OFF", color = ui.textPrimary, fontSize = 12.sp)
+                Text(
+                    "OpenRouter strict privacy: " + if (strictPrivacy) "ON (ZDR + data collection deny)" else "OFF",
+                    color = if (strictPrivacy) ui.accentColor else ui.textMuted,
+                    fontSize = 11.sp
+                )
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("ELIGIBLE ROUTE ORDER", color = ui.accentColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -11211,7 +11219,8 @@ private fun buildNousRouteDiagnostics(
     primaryModelId: String,
     routingMode: String,
     freeOnly: Boolean,
-    fallbackEnabled: Boolean
+    fallbackEnabled: Boolean,
+    strictPrivacy: Boolean
 ): String = buildString {
     appendLine("NOUS route diagnostics")
     appendLine("Requested provider: " + primaryProvider)
@@ -11224,5 +11233,6 @@ private fun buildNousRouteDiagnostics(
     appendLine("Fallback used: " + (message?.didFailOver ?: false))
     appendLine("Free Only: " + freeOnly)
     appendLine("Automatic fallback enabled: " + fallbackEnabled)
+    appendLine("OpenRouter strict privacy: " + if (strictPrivacy) "Enabled (ZDR + data collection deny requested)" else "Disabled (provider defaults)")
 }
 
