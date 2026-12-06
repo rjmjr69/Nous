@@ -155,6 +155,35 @@ if old_name in gradle_source:
 elif new_name not in gradle_source:
     raise SystemExit("Unexpected versionName; refusing to stamp Build270.")
 
+budget_test = '''
+    @Test fun taskBudgetIncludesOwnerApprovalWait() = runBlocking {
+        var elapsed = 0L
+        var sent = false
+        val approval = AgentApprovalGrantManager({ it == "owner" })
+        val registry = AgentToolRegistry(GuestSessionManager(), approval) { it == "owner" }
+        registry.register(AgentToolSpec("gmail.send", "Send mail.", mapOf("to" to AgentArgumentType.STRING), setOf("to"), AgentActionRisk.EXTERNAL_WRITE, AgentToolAvailability.AVAILABLE, targetArgument = "to", destinationArgument = "to", cost = CapabilityCost.FREE), AgentToolHandler { sent = true; AgentToolResult(AgentToolResultStatus.SUCCEEDED, "sent") })
+        val plan = AgentTaskPlan("task-approval-budget", "Send", listOf(AgentTaskStep("send", "gmail.send", "Send", mapOf("to" to "a@example.com"))))
+        val result = AgentTaskExecutor(
+            registry, AgentTaskPlanValidator(registry), elapsedClock = { elapsed },
+            maxTaskDurationMillis = 1_000L, approvalTimeoutMillis = 5_000L
+        ).execute(
+            plan, "owner",
+            AgentApprovalRequester { request ->
+                approval.issueAfterOwnerConfirmation(request, "owner").also { elapsed = 1_500L }
+            },
+            AgentToolResultVerifier { _, _ -> true }
+        )
+        assertEquals(AgentTaskStatus.BLOCKED, result.status)
+        assertFalse("External handler must not run after the task budget expires during approval", sent)
+        assertTrue(result.failureReason.orEmpty().contains("time budget expired"))
+    }
+'''
+budget_anchor = "    @Test fun cancellationIsReportedAndPropagated() = runBlocking {"
+if budget_test.strip() not in test_source:
+    if budget_anchor not in test_source:
+        raise SystemExit("Could not find task-budget test insertion anchor.")
+    test_source = test_source.replace(budget_anchor, budget_test + "\\n" + budget_anchor, 1)
+
 executor.write_text(source)
 tests.write_text(test_source)
 state_machine.write_text(state_source)
