@@ -137,3 +137,11 @@ The owner wants NOUS to feel like a living, futuristic interface that adjusts to
 - Official docs: https://docs.dropboxapi.com/dropbox-api/docs/oauth
 - After the secret update, trigger the Dropbox repair workflow and verify actual files in all three folders.
 
+## Permanent Dropbox prevention rule — December 6, 2026
+- The old OAuth failure was the separate GitHub Actions developer-app uploader, not the original connected Dropbox integration. The connected integration was used successfully to upload and verify Build269 archives.
+- Permanent policy: `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md`.
+- Roadmap, master handoff, and Dropbox archive status now contain the same rule. GitHub Actions keeps the artifacts as canonical fallback; connected Dropbox transfer is a separate post-build stage; every upload requires a fresh folder-list verification.
+- The workflow now includes a CI guard against adding Dropbox developer-app secrets to the connector-based workflow. Its corrected matcher is being validated by run #1038.
+- Run #1036 passed (Full/Lite APKs, unit tests, CodeQL, source/diagnostic packaging). Run #1038 is queued/running on branch `fix/build270-dropbox-connector-backup`.
+- Do not merge any branch to main without owner approval. Build269 app source is unchanged by the Dropbox fix.
+
