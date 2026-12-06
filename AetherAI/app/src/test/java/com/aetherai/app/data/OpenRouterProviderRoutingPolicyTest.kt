@@ -21,10 +21,10 @@ class OpenRouterProviderRoutingPolicyTest {
 
     @Test fun requestPinsOnlyVerifiedProvidersAndDisablesFallbacks() {
         val config = OpenRouterProviderRoutingPolicy.buildProviderConfig(listOf("free-a", "free-b"), requireParameters = false)!!
-        assertEquals(2, config.getJSONArray("order").length())
-        assertEquals("free-a", config.getJSONArray("order").getString(0))
-        assertEquals("free-b", config.getJSONArray("order").getString(1))
+        // OpenRouter's provider.only is the allowlist; it is not the deprecated order preference.
         assertEquals(2, config.getJSONArray("only").length())
+        assertEquals("free-a", config.getJSONArray("only").getString(0))
+        assertEquals("free-b", config.getJSONArray("only").getString(1))
         assertFalse(config.getBoolean("allow_fallbacks"))
         assertEquals(0.0, config.getJSONObject("max_price").getDouble("prompt"), 0.0)
         assertEquals(0.0, config.getJSONObject("max_price").getDouble("completion"), 0.0)

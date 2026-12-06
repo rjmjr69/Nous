@@ -5,6 +5,7 @@ on:
     branches:
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
+      - integration/build294-onto-build285-source-tree
       - feature/build281-pollinations-quest-only-image-fallback
       - feature/build282-signal-loom-compose
       - feature/build285-integrated-navigation-model-manager
@@ -16,6 +17,7 @@ on:
     branches:
       - main
       - migration/build280-source-tree-ci
+      - integration/build285-features-onto-build280-source-tree
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'

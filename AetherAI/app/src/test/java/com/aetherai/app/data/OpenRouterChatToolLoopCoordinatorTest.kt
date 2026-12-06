@@ -54,7 +54,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { requested, owner, trustedIntent ->
+            executeToolCall = { requested, owner, trustedIntent ->
                 executed += 1
                 assertEquals(call, requested)
                 assertEquals("owner-session-1", owner)
@@ -112,7 +112,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ -> error("No tool should execute.") }
+            executeToolCall = { _, _, _ -> error("No tool should execute.") }
         )
 
         val result = coordinator.execute(
@@ -146,7 +146,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
             }
@@ -177,7 +177,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Unexpected.")
             }
@@ -209,7 +209,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { guest },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
             }
@@ -242,7 +242,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { session },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
             }
@@ -288,7 +288,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Retrieved.", mapOf("summary" to "ok"))
             }
@@ -324,7 +324,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
             }
@@ -364,7 +364,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Retrieved.")
             }
@@ -397,7 +397,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
             }
@@ -441,7 +441,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 AgentToolResult(
                     AgentToolResultStatus.SUCCEEDED,
                     "Retrieved.",
@@ -466,7 +466,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             stream = { _, _, _ -> flow<StreamRouteEvent> { throw CancellationException("cancelled") } },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ -> error("No tool should execute.") }
+            executeToolCall = { _, _, _ -> error("No tool should execute.") }
         )
         var cancelled = false
         try {
@@ -496,7 +496,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
             }
@@ -527,7 +527,7 @@ class OpenRouterChatToolLoopCoordinatorTest {
             },
             currentOwnerSessionId = { "owner-session-1" },
             isGuestSession = { false },
-            executeReadOnlyCall = { _, _, _ ->
+            executeToolCall = { _, _, _ ->
                 executed += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Must not run.")
             }

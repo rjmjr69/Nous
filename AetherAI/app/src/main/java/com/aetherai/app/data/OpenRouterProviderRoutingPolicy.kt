@@ -13,7 +13,14 @@ object OpenRouterProviderRoutingPolicy {
             options.openRouterByokDisabledConfirmed &&
             allowedProviders.isNotEmpty()
 
-    fun buildProviderConfig(allowedTags: List<String>, requireParameters: Boolean): JSONObject? {
+    fun sortForRoutingMode(options: ChatOptions): String? =
+        if (options.routingModeLabel.equals("Fastest", ignoreCase = true)) "latency" else null
+
+    fun buildProviderConfig(
+        allowedTags: List<String>,
+        requireParameters: Boolean,
+        sort: String? = null
+    ): JSONObject? {
         val tags = allowedTags.map { it.trim().lowercase() }
             .filter { it.matches(Regex("[a-z0-9_-]{1,64}")) }
             .distinct()
@@ -29,6 +36,7 @@ object OpenRouterProviderRoutingPolicy {
                 .put("request", 0.0)
                 .put("image", 0.0))
         if (requireParameters) config.put("require_parameters", true)
+        sort?.takeIf { it in setOf("price", "throughput", "latency") }?.let { config.put("sort", it) }
         return config
     }
 }
