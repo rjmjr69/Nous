@@ -76,10 +76,10 @@ class NousAgentToolRuntime private constructor(
                     if (step.toolName != "nous.notes.create" || result.status != AgentToolResultStatus.SUCCEEDED) {
                         false
                     } else {
-                        val noteId = result.output["noteId"] as? String ?: return@AgentToolResultVerifier false
-                        val expectedHash = result.output["contentSha256"] as? String ?: return@AgentToolResultVerifier false
-                        val stored = localNoteStore.findById(noteId)
-                        stored != null && stored.title == arguments["title"] &&
+                        val noteId = result.output["noteId"] as? String
+                        val expectedHash = result.output["contentSha256"] as? String
+                        val stored = noteId?.let(localNoteStore::findById)
+                        stored != null && expectedHash != null && stored.title == arguments["title"] &&
                             stored.body == arguments["body"] && stored.contentSha256 == expectedHash
                     }
                 },
