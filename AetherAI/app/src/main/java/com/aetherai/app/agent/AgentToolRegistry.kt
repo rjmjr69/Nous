@@ -1,5 +1,7 @@
 package com.aetherai.app.agent
 
+import kotlinx.coroutines.CancellationException
+
 enum class AgentActionRisk { READ_ONLY, LOCAL_WRITE, EXTERNAL_WRITE, DESTRUCTIVE, FINANCIAL }
 enum class AgentToolAvailability { AVAILABLE, NEEDS_CONNECTION, NEEDS_PERMISSION, NEEDS_IMPLEMENTATION, BLOCKED }
 enum class AgentArgumentType { STRING, BOOLEAN, NUMBER }
@@ -23,7 +25,10 @@ data class AgentToolSpec(
         else -> CapabilityCost.FREE
     },
     val requiredConnections: Set<String> = emptySet(),
-    val requiredPermissions: Set<String> = emptySet()
+    val requiredPermissions: Set<String> = emptySet(),
+    val stringArgumentAllowlist: Map<String, Set<String>> = emptyMap(),
+    val numericArgumentRanges: Map<String, ClosedFloatingPointRange<Double>> = emptyMap(),
+    val argumentMaxLengths: Map<String, Int> = emptyMap()
 ) {
     init {
         require(name.matches(Regex("[a-z][a-z0-9_.-]{1,63}"))) { "Tool names must be stable lowercase identifiers." }
@@ -37,7 +42,12 @@ data class AgentToolSpec(
             "A destination argument must be declared and required."
         }
         require(estimatedCostMicros == null || estimatedCostMicros >= 0L) { "Estimated action cost cannot be negative." }
-        if (risk == AgentActionRisk.EXTERNAL_WRITE || risk == AgentActionRisk.DESTRUCTIVE || risk == AgentActionRisk.FINANCIAL) {
+        require(stringArgumentAllowlist.keys.all { argumentTypes[it] == AgentArgumentType.STRING }) { "String allowlists must target declared string arguments." }
+        require(numericArgumentRanges.keys.all { argumentTypes[it] == AgentArgumentType.NUMBER }) { "Numeric ranges must target declared numeric arguments." }
+        require(argumentMaxLengths.all { (key, limit) -> argumentTypes[key] == AgentArgumentType.STRING && limit in 1..16_384 }) { "Argument string limits must be bounded and target string arguments." }
+        require(stringArgumentAllowlist.values.all { it.isNotEmpty() && it.all { value -> value.length <= 16_384 } }) { "String allowlists must contain bounded values." }
+        require(numericArgumentRanges.values.all { it.start.isFinite() && it.endInclusive.isFinite() && it.start <= it.endInclusive }) { "Numeric ranges must be finite and ordered." }
+        if (risk in setOf(AgentActionRisk.LOCAL_WRITE, AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.DESTRUCTIVE, AgentActionRisk.FINANCIAL)) {
             require(!targetArgument.isNullOrBlank()) { "Consequential tools must declare the target argument shown to the owner." }
         }
         if (risk == AgentActionRisk.EXTERNAL_WRITE || risk == AgentActionRisk.FINANCIAL) {
@@ -48,7 +58,7 @@ data class AgentToolSpec(
         }
     }
     val requiresApproval: Boolean
-        get() = risk == AgentActionRisk.EXTERNAL_WRITE || risk == AgentActionRisk.DESTRUCTIVE || risk == AgentActionRisk.FINANCIAL
+        get() = risk in setOf(AgentActionRisk.LOCAL_WRITE, AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.DESTRUCTIVE, AgentActionRisk.FINANCIAL)
 }
 
 data class AgentToolResult(
@@ -281,10 +291,29 @@ class AgentToolRegistry(
         if (!isOwnerSessionActive(ownerSessionId)) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The owner session ended before this tool could execute.")
         }
+        val latestRegistration = synchronized(this) { registrations[name] }
+        if (latestRegistration !== registration || latestRegistration.spec.availability != AgentToolAvailability.AVAILABLE ||
+            latestRegistration.handler == null || !isOwnerSessionActive(ownerSessionId)) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Tool availability or owner authorization changed before dispatch.")
+        }
+        val finalCapabilityEvaluation = AgentCapabilityPolicy.evaluate(latestRegistration.spec.capabilityRequirements) { scope ->
+            hasCapabilityGrant(ownerSessionId, scope)
+        }
+        if (finalCapabilityEvaluation.decision != AgentCapabilityDecision.GRANTED &&
+            finalCapabilityEvaluation.decision != AgentCapabilityDecision.NOT_REQUIRED) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Required owner permission is no longer available.")
+        }
+        if (latestRegistration.spec.cost in setOf(CapabilityCost.PAID, CapabilityCost.UNKNOWN) &&
+            !isPaidUseAuthorized(ownerSessionId)) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Paid or unpriced tool use is no longer authorized.")
+        }
         return try {
-            registration.handler.execute(arguments)
-        } catch (error: Exception) {
-            AgentToolResult(AgentToolResultStatus.FAILED, error.message ?: "Tool execution failed.")
+            // Handlers MUST revalidate live Android/account permissions immediately at the side-effect boundary.
+            latestRegistration.handler.execute(arguments)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            AgentToolResult(AgentToolResultStatus.FAILED, "Tool execution failed. Internal error details were withheld.")
         }
     }
 
@@ -298,9 +327,13 @@ class AgentToolRegistry(
         arguments.forEach { (key, value) ->
             val expected = spec.argumentTypes[key] ?: return@forEach
             val valid = when (expected) {
-                AgentArgumentType.STRING -> value is String && value.length <= 16_384
+                AgentArgumentType.STRING -> value is String &&
+                    value.length <= (spec.argumentMaxLengths[key] ?: 16_384) &&
+                    (spec.stringArgumentAllowlist[key].isNullOrEmpty() || value in spec.stringArgumentAllowlist.getValue(key))
                 AgentArgumentType.BOOLEAN -> value is Boolean
-                AgentArgumentType.NUMBER -> value is Number && value.toDouble().isFinite() && kotlin.math.abs(value.toDouble()) <= 1.0e15
+                AgentArgumentType.NUMBER -> value is Number && value.toDouble().isFinite() &&
+                    kotlin.math.abs(value.toDouble()) <= 1.0e15 &&
+                    (spec.numericArgumentRanges[key]?.let { value.toDouble() in it } ?: true)
             }
             if (!valid) errors += "Argument '$key' must be a valid ${expected.name.lowercase()} within the permitted size and range."
         }
