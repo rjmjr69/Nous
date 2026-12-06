@@ -412,6 +412,15 @@ object SecureKeyVault {
     private const val MAX_BACKUP_JSON_CHARS = 50_000_000
     private const val MAX_BACKUP_CIPHER_B64_CHARS = 49_000_000
 
+    private const val BACKUP_V4_GCM_TAG_BYTES = 16L
+
+    /** Includes the GCM authentication tag in the encoded-ciphertext limit before encryption. */
+    internal fun isBackupPlaintextWithinCipherLimit(plaintextBytes: Long): Boolean {
+        if (plaintextBytes < 0L) return false
+        val maximumCipherBytes = MAX_BACKUP_CIPHER_B64_CHARS.toLong() * 3L / 4L
+        return plaintextBytes <= maximumCipherBytes - BACKUP_V4_GCM_TAG_BYTES
+    }
+
     private fun deriveBackupAesKey(passphrase: String, salt: ByteArray, iterations: Int): SecretKeySpec {
         val passChars = passphrase.toCharArray()
         val spec = PBEKeySpec(passChars, salt, iterations, 256)
@@ -506,7 +515,7 @@ object SecureKeyVault {
             BACKUP_V4_ITERATIONS, BACKUP_V4_CIPHER, BACKUP_V4_PURPOSE, saltB64, ivB64
         ))
         val payloadBytes = payloadObj.toString().toByteArray(Charsets.UTF_8)
-        require(payloadBytes.size <= MAX_BACKUP_CIPHER_B64_CHARS * 3 / 4) {
+        require(isBackupPlaintextWithinCipherLimit(payloadBytes.size.toLong())) {
             "Backup contents exceed the supported size limit."
         }
         val cipherText = cipher.doFinal(payloadBytes)
