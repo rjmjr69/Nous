@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - migration/build280-source-tree-ci
+      - feature/build281-pollinations-quest-only-image-fallback
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
@@ -110,7 +111,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nous-build280-diagnostics-run-${{ github.run_number }}
+          name: nous-source-build-diagnostics-run-${{ github.run_number }}
           path: |
             diagnostics/
             source-verification.txt
@@ -124,7 +125,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: nous-build280-full-lite-apks-run-${{ github.run_number }}
+          name: nous-source-build-full-lite-apks-run-${{ github.run_number }}
           path: AetherAI/app/build/outputs/apk/**/debug/*.apk
           if-no-files-found: error
           retention-days: 30
