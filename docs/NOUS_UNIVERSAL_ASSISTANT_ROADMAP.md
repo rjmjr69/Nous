@@ -451,3 +451,8 @@ Acceptance requirements:
 5. No automatic execution after task queueing, app resume or notification wakeup.
 6. Add deterministic policy/UI tests for missing destination, unknown provenance, expired request, guest session, revoked owner session, paid action without explicit authorization and changed arguments.
 7. Keep the feature modular and reviewable; Full/Lite tests, Lint, debug APKs and diagnostics required.
+
+
+## Integration architecture correction — Build285 / PR #7 divergence
+
+The source-migration branch is 164 commits ahead of Build285 while Build285 is 42 commits ahead of it. These branches must not be merged wholesale. Build286 is the selective security-parity line: port hardened agent storage/execution, grants, OAuth, OpenRouter budgets/usage/pricing, cookie-free public research and backup/restore transaction controls while preserving Build285's later GUI and modality metadata. CI and artifact evidence must be checked against the final source commit. See docs/NOUS_BUILD286_SECURITY_RECONCILIATION.md in the Build286 branch.
