@@ -88,4 +88,4 @@ References:
 - https://developer.android.com/identity/data/autobackup
 - https://developer.android.com/about/versions/12/behavior-changes-12#backup-restore
 
-The next Build286 CI run must confirm the DataExtractionRules warning is gone and that Full/Lite builds still pass.
+Build286 run #1333 confirmed the DataExtractionRules warning is gone. Full and Lite each passed 559 tests with zero failures/errors/skips; Android Lint passed with 181 non-blocking warnings per variant; Full/Lite debug APKs and source/diagnostics artifacts were produced.
