@@ -29,11 +29,17 @@ object OpenRouterModelCatalog {
    val prompt=pricing.optString("prompt","").trim(); val completion=pricing.optString("completion","").trim()
    val p=prompt.toBigDecimalOrNull(); val c=completion.toBigDecimalOrNull()
    var tier=if(p==null||c==null||p.signum()<0||c.signum()<0) ModelBillingTier.UNKNOWN else if(p.signum()>0||c.signum()>0) ModelBillingTier.PAID else ModelBillingTier.FREE
-   if(tier==ModelBillingTier.FREE) for(field in listOf("request","image","input_cache_read","input_cache_write","web_search","audio","audio_input","audio_output","video")){
-    if(!pricing.has(field)||pricing.isNull(field)) continue
-    val v=pricing.optString(field,"").toBigDecimalOrNull()
-    if(v==null||v.signum()<0){tier=ModelBillingTier.UNKNOWN;break}
-    if(v.signum()>0){tier=ModelBillingTier.PAID;break}
+   if(tier==ModelBillingTier.FREE) {
+    // Treat every catalog pricing key as a possible billable component. New fields
+    // (for example reasoning or modality surcharges) must never silently remain FREE.
+    val keys=pricing.keys()
+    while(keys.hasNext()){
+     val field=keys.next()
+     if(field=="prompt"||field=="completion"||pricing.isNull(field)) continue
+     val value=pricing.optString(field,"").toBigDecimalOrNull()
+     if(value==null||value.signum()<0){tier=ModelBillingTier.UNKNOWN;break}
+     if(value.signum()>0){tier=ModelBillingTier.PAID;break}
+    }
    }
    val modalities=item.optJSONObject("architecture")?.optJSONArray("input_modalities")?:JSONArray()
    val images=(0 until modalities.length()).any{modalities.optString(it).equals("image",true)}
