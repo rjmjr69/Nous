@@ -1070,4 +1070,10 @@ This is a permanent workflow constraint and should be carried into every future 
 - Keep all consequential tools unavailable until the approval UX and TTL behavior are verified. Build270's bounded wait does not authorize any new tool or relax current read-only policy.
 
 Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SPEC.md`. This is a requirements/spec artifact only; it does not enable consequential tools or change the current read-only runtime.
+## December 6, 2026 — Build270 verified; Build271 implementation in CI
+- Build270 (1.10.224 / code270) passed run #1048 end-to-end: Full/Lite 478 tests each across 87 suites, zero failures/errors/skips; CodeQL passed; Android Lint completed; all four artifacts were verified in Dropbox.
+- Build271 branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. It adds an ephemeral SHA-256 fingerprint over canonicalized tool name + JSON arguments. Repeated semantically identical calls stop before execution, including different call IDs, key ordering, and equivalent numeric forms. Raw arguments are not retained by the duplicate detector.
+- Regression tests cover duplicates within one response batch and across separate tool rounds. Full CI is pending.
+- No tool permission is added; read-only execution, owner session, provider/model pinning, Free Only and paid-use authorization remain unchanged.
+- Next priorities: finish Build271 validation; implement the owner approval surface and TTL coordination spec; then pursue a local-first task inbox with safe background scheduling.
 
