@@ -66,6 +66,8 @@ data class GeneratedImageOutcome(
 
 object ImageGeneratorService {
     private val client = OkHttpClient.Builder()
+        .followRedirects(false)
+        .followSslRedirects(false)
         .connectTimeout(25, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS)
         .followRedirects(true)
