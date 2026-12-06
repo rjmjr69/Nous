@@ -260,7 +260,7 @@ catalog_path.write_text(catalog)
 auth_path.write_text(auth)
 device_path.write_text(device)
 activity_path.write_text(activity)
-test_source = '''package com.aetherai.app.data
+test_source = r'''package com.aetherai.app.data
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -275,10 +275,10 @@ class PollinationsBillingGuardTest {
     }
 
     @Test fun keyInfoMustExplicitlyConfirmQuestOnlyRestriction() {
-        assertTrue(PollinationsBillingGuard.isQuestOnlyKeyInfo("""{"valid":true,"questPollenOnly":true}"""))
-        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("""{"valid":true,"questPollenOnly":false}"""))
-        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("""{"valid":true}"""))
-        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("""{"valid":false,"questPollenOnly":true}"""))
+        assertTrue(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\"valid\":true,\"questPollenOnly\":true}"))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\"valid\":true,\"questPollenOnly\":false}"))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\"valid\":true}"))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\"valid\":false,\"questPollenOnly\":true}"))
         assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("not-json"))
     }
 }
