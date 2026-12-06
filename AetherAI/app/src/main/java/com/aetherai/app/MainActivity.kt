@@ -3573,6 +3573,7 @@ private fun NousApp(
     }
     val chatListState = rememberLazyListState()
     var selectedTab by remember { mutableStateOf("Chat") }
+    var showNavigationOverflow by remember { mutableStateOf(false) }
     var recoveredAgentTasks by remember { mutableStateOf<List<AgentTaskCheckpoint>>(emptyList()) }
     var recoveredAgentJobs by remember { mutableStateOf<List<com.aetherai.app.agent.AgentJobRecord>>(emptyList()) }
     var recoveredAgentTasksLoading by remember { mutableStateOf(false) }
@@ -6194,26 +6195,22 @@ private fun NousApp(
         bottomBar = {
             if (com.aetherai.app.data.shouldShowBottomNavigation(adaptiveLayout, guestMode, isKeyboardOpen, selectedTab, chatFocusMode)) {
                 NavigationBar(containerColor = LocalNousUi.current.barColor, contentColor = OnInk) {
-                NOUS_NAVIGATION_TABS.forEach { tab ->
-                    val iconType = when (tab) {
-                        "Chat" -> NousIconType.CHAT
-                        "Explore" -> NousIconType.EXPLORE
-                        "History" -> NousIconType.HISTORY
-                        else -> NousIconType.TOOLS
-                    }
+                com.aetherai.app.data.NousNavigationPolicy.primaryTabs.forEach { tab ->
                     val activeTint = if (selectedTab == tab) Cyan else Muted
                     NavigationBarItem(
                         selected = selectedTab == tab,
                         onClick = {
+                            showNavigationOverflow = false
                             showSystemShortcuts = false
                             showPhoneShortcuts = false
                             navigateToTab(tab)
                         },
                         icon = {
                             when (tab) {
+                                "Chat" -> NousCustomIcon(type = NousIconType.CHAT, tint = activeTint, size = 21.dp)
                                 "Research" -> Icon(Icons.Default.Search, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
                                 "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
-                                else -> NousCustomIcon(type = iconType, tint = activeTint, size = 21.dp)
+                                else -> NousCustomIcon(type = NousIconType.TOOLS, tint = activeTint, size = 21.dp)
                             }
                         },
                         label = { Text(tab) },
@@ -6225,6 +6222,50 @@ private fun NousApp(
                             unselectedTextColor = Muted
                         )
                     )
+                }
+                Box {
+                    NavigationBarItem(
+                        selected = com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab),
+                        onClick = { showNavigationOverflow = true },
+                        icon = {
+                            Icon(
+                                Icons.Default.MoreHoriz,
+                                contentDescription = "More destinations",
+                                tint = if (com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)) Cyan else Muted,
+                                modifier = Modifier.size(21.dp)
+                            )
+                        },
+                        label = { Text("More") },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Cyan,
+                            selectedTextColor = Cyan,
+                            indicatorColor = LocalNousUi.current.highlightColor,
+                            unselectedIconColor = Muted,
+                            unselectedTextColor = Muted
+                        )
+                    )
+                    DropdownMenu(
+                        expanded = showNavigationOverflow,
+                        onDismissRequest = { showNavigationOverflow = false }
+                    ) {
+                        com.aetherai.app.data.NousNavigationPolicy.overflowTabs.forEach { tab ->
+                            DropdownMenuItem(
+                                text = { Text(tab) },
+                                leadingIcon = {
+                                    NousAdaptiveTabIcon(
+                                        tab,
+                                        if (selectedTab == tab) Cyan else Muted
+                                    )
+                                },
+                                onClick = {
+                                    showNavigationOverflow = false
+                                    showSystemShortcuts = false
+                                    showPhoneShortcuts = false
+                                    navigateToTab(tab)
+                                }
+                            )
+                        }
+                    }
                 }
             }
             }
