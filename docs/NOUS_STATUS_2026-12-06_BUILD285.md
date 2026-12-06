@@ -138,3 +138,11 @@ Build286 CI run #1300 was still running against source commit 73b788c69343359da8
 - Phone gesture acceptance remains outstanding.
 
 Build285 remains the last integrated candidate with fully successful recorded CI. Build286 and Build287 are still development branches, not accepted releases.
+
+
+## Validation update — December 6, 2026
+
+- Build286 run #1313 failed during unit-test compilation because the added route-capability test omitted the assertFalse import. The import has been added; latest run #1319 is in progress against source commit 09f8930469af34a2e73edf9a2ccf07a243f12fe2.
+- PR #7 review's Penpot hierarchy dispatch comment was addressed with an explicit unreachable HIERARCHY_TREE branch; the review thread is resolved. PR #7 latest source-head CI run #1318 is in progress.
+- Build287 run #1315 remains pending; its branch contains the response-only zoom implementation and unit tests.
+- None of these runs is yet a successful final-head validation. Build285 remains the last fully verified integrated candidate.
