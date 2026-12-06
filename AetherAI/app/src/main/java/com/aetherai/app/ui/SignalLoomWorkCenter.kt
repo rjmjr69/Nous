@@ -75,6 +75,23 @@ object SignalLoomWorkCenterPolicy {
 
     fun columnsForWidth(widthDp: Int): Int =
         if (layoutForWidth(widthDp) == SignalLoomWorkCenterLayout.WIDE) 2 else 1
+
+    fun activityStatusLabel(status: String): String = when (status.uppercase()) {
+        "QUEUED" -> "Queued"
+        "SCHEDULED" -> "Scheduled"
+        "WAITING_FOR_OWNER" -> "Waiting for your approval"
+        "READY_FOR_OWNER" -> "Ready for your review"
+        "RUNNING" -> "In progress"
+        "PAUSED" -> "Paused"
+        "NEEDS_REVIEW" -> "Needs review"
+        "COMPLETED" -> "Completed"
+        "FAILED" -> "Failed"
+        "CANCELLED" -> "Cancelled"
+        else -> status.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }.ifBlank { "Status unavailable" }
+    }
+
+    fun isAttentionStatus(status: String): Boolean =
+        status.uppercase() in setOf("FAILED", "NEEDS_REVIEW", "WAITING_FOR_OWNER", "READY_FOR_OWNER")
 }
 
 /**
@@ -216,13 +233,13 @@ fun SignalLoomWorkCenter(
                                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                                 ) {
                                     Surface(
-                                        color = activityStatusContainer(item.status, colors),
+                                        color = if (SignalLoomWorkCenterPolicy.isAttentionStatus(item.status)) colors.tertiaryContainer else colors.secondaryContainer,
                                         shape = RoundedCornerShape(999.dp)
                                     ) {
                                         Text(
-                                            activityStatusLabel(item.status),
+                                            SignalLoomWorkCenterPolicy.activityStatusLabel(item.status),
                                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                                            color = activityStatusContent(item.status, colors),
+                                            color = if (SignalLoomWorkCenterPolicy.isAttentionStatus(item.status)) colors.onTertiaryContainer else colors.onSecondaryContainer,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -417,30 +434,3 @@ private fun SectionHeading(kicker: String, title: String) {
 }
 
 
-private fun activityStatusLabel(status: String): String = when (status.uppercase()) {
-    "QUEUED" -> "Queued"
-    "SCHEDULED" -> "Scheduled"
-    "WAITING_FOR_OWNER" -> "Waiting for your approval"
-    "READY_FOR_OWNER" -> "Ready for your review"
-    "RUNNING" -> "In progress"
-    "PAUSED" -> "Paused"
-    "NEEDS_REVIEW" -> "Needs review"
-    "COMPLETED" -> "Completed"
-    "FAILED" -> "Failed"
-    "CANCELLED" -> "Cancelled"
-    else -> status.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }.ifBlank { "Status unavailable" }
-}
-
-private fun activityStatusContainer(status: String, colors: androidx.compose.material3.ColorScheme) =
-    if (status.uppercase() in setOf("FAILED", "NEEDS_REVIEW", "WAITING_FOR_OWNER", "READY_FOR_OWNER")) {
-        colors.tertiaryContainer
-    } else {
-        colors.secondaryContainer
-    }
-
-private fun activityStatusContent(status: String, colors: androidx.compose.material3.ColorScheme) =
-    if (status.uppercase() in setOf("FAILED", "NEEDS_REVIEW", "WAITING_FOR_OWNER", "READY_FOR_OWNER")) {
-        colors.onTertiaryContainer
-    } else {
-        colors.onSecondaryContainer
-    }
