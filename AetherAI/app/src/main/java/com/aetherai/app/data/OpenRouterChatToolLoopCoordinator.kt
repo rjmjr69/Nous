@@ -209,6 +209,7 @@ class OpenRouterChatToolLoopCoordinator(
 
                 if (call.name == "nous.notes.create" && result.status != AgentToolResultStatus.SUCCEEDED) {
                     stopAfterResults = "The owner did not approve this private note. NOUS will not retry or recreate it in this turn."
+                    break
                 }
 
                 val payload = runCatching {
