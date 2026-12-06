@@ -18,7 +18,7 @@ required = [
 missing = [item for item in required if item not in executor]
 if missing:
     raise SystemExit("Build270 executor invariants missing: " + ", ".join(missing))
-for test_name in ("approvalWaitIsBoundedAndNeverExecutesAfterTimeout", "parentCancellationDuringApprovalIsPropagated"):
+for test_name in ("approvalWaitIsBoundedAndNeverExecutesAfterTimeout", "parentCancellationDuringApprovalIsPropagated", "taskBudgetIncludesOwnerApprovalWait"):
     if test_name not in tests:
         raise SystemExit("Build270 regression test missing: " + test_name)
 if "AgentTaskStatus.PARTIALLY_COMPLETED" not in state_machine.split("AgentTaskStatus.AWAITING_APPROVAL to setOf", 1)[1].split("\n", 1)[0]:
