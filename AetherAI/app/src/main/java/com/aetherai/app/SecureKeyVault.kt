@@ -39,7 +39,9 @@ object SecureKeyVault {
     private val BLOCKED_BACKUP_PREFERENCE_KEYS = setOf(
         "provider_keys_json", "gemini_key", "openai_key",
         "linked_provider_accounts_json", "encrypted_provider_keys_b64",
-        "encrypted_linked_accounts_b64", "persistent_vault_backup_uri", "chat_history"
+        "encrypted_linked_accounts_b64", "persistent_vault_backup_uri", "chat_history",
+        // Device-local owner access controls must never be imported from a backup.
+        "owner_app_lock_enabled"
     )
 
     internal fun isRestorableBackupPreferenceFile(fileName: String): Boolean =
