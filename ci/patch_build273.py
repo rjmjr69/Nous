@@ -124,6 +124,11 @@ elif 'if (id == "pollinations") {\n            PollinationsBillingGuard.requireA
     raise SystemExit("Could not find OpenAI-compatible non-stream guard anchor.")
 
 image = image.replace(
+    "import android.util.Base64\\n",
+    "import android.util.Base64\\nimport org.json.JSONObject\\n", 1
+)
+
+image = image.replace(
 """        referenceImageBase64: String? = null,
         referenceImageMimeType: String = "image/jpeg"
     ): GeneratedImageOutcome = withContext(Dispatchers.IO) {""",
@@ -270,10 +275,10 @@ class PollinationsBillingGuardTest {
     }
 
     @Test fun keyInfoMustExplicitlyConfirmQuestOnlyRestriction() {
-        assertTrue(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\\"valid\\":true,\\"questPollenOnly\\":true}"))
-        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\\"valid\\":true,\\"questPollenOnly\\":false}"))
-        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\\"valid\\":true}"))
-        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\\"valid\\":false,\\"questPollenOnly\\":true}"))
+        assertTrue(PollinationsBillingGuard.isQuestOnlyKeyInfo("""{"valid":true,"questPollenOnly":true}"""))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("""{"valid":true,"questPollenOnly":false}"""))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("""{"valid":true}"""))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("""{"valid":false,"questPollenOnly":true}"""))
         assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("not-json"))
     }
 }
