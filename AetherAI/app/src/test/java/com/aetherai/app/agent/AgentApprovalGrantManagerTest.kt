@@ -39,8 +39,19 @@ class AgentApprovalGrantManagerTest {
         val request = request("task", "step", "files.delete", mapOf("file" to "report.pdf"), AgentActionRisk.DESTRUCTIVE, { 10_000L }, "file")
         val grant = manager.issueAfterOwnerConfirmation(request, "owner-A")
         assertFalse(manager.consume(grant, request.copy(toolName = "files.share"), "owner-A"))
+        val changedArgumentsGrant = manager.issueAfterOwnerConfirmation(request, "owner-A")
+        assertFalse(manager.consume(changedArgumentsGrant, request.copy(argumentsSha256 = "f".repeat(64)), "owner-A"))
         val second = manager.issueAfterOwnerConfirmation(request, "owner-A")
         assertFalse(manager.consume(second, request, "owner-B"))
+    }
+
+    @Test fun revokedOwnerSessionCannotConsumeGrant() {
+        var activeOwner = "owner-A"
+        val manager = AgentApprovalGrantManager({ it == activeOwner }) { 10_000L }
+        val request = request("task", "step", "files.delete", mapOf("file" to "report.pdf"), AgentActionRisk.DESTRUCTIVE, { 10_000L }, "file")
+        val grant = manager.issueAfterOwnerConfirmation(request, "owner-A")
+        activeOwner = "owner-B"
+        assertFalse(manager.consume(grant, request, "owner-A"))
     }
 
     @Test fun cannotIssueForReadOnlyOrInactiveOwner() {
