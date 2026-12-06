@@ -16,7 +16,7 @@
 
 ### Important integration warning
 
-PR #6 is an earlier source-recovery experiment whose base is the Build178 archive branch, not main. It is not the current Build280 migration candidate. Do not merge it as a shortcut. The new migration branch is the review candidate; create a PR to main only after its CI passes. Never merge automatically.
+PR #6 is the earlier Build276 source-recovery PR targeting main; it remains open and unmerged. Its head is Build276 (versionCode 276), older than the current Build277 feature source. Build280 is the newer source-tree migration candidate based on Build277. Compare PR #6 against Build280 before any integration decision; do not merge either automatically.
 
 ## Completed in this work session
 
