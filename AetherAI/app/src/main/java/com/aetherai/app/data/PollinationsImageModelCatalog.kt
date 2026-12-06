@@ -101,7 +101,8 @@ object PollinationsImageModelCatalog {
         return buildMap {
             for (index in 0 until array.length()) {
                 val item = array.optJSONObject(index) ?: continue
-                val id = item.optString("name").ifBlank { item.optString("id") }.trim()
+                val namedId = item.optString("name").trim().takeUnless { it.isBlank() || it == "null" }
+                val id = (namedId ?: item.optString("id").trim()).trim()
                 if (id.isBlank() || id == "null") continue
                 val aliases = item.optJSONArray("aliases").toStringSetOrEmpty()
                 val healthValue = item.opt("health")
