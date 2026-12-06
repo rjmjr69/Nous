@@ -55,7 +55,7 @@ Run #1174 reached production compilation and executed the unit-test suite. Failu
 
 ### Run #1178 — baseline direct-source validation
 
-<badge>Verified baseline</badge>
+**Verified baseline.**
 
 Run #1178 passed:
 - Source verifier.
@@ -131,5 +131,5 @@ The next post-sync run adds the source archive and SHA-256 manifest. Upload and 
 - OWASP, [Mobile Application Security Verification Standard](https://mas.owasp.org/MASVS/): apply mobile storage, cryptography, authentication, network and platform controls.
 - GitHub, [Secure use reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions): least-privilege workflow permissions and immutable action references.
 - Android Developers, [App signing](https://developer.android.com/studio/publish/app-signing): separate upload/signing key decisions and protect release credentials.
-- ACM Transactions on Software Engineering and Methodology (2025), [Research Directions in Software Supply Chain Security](https://dl.acm.org/doi/10.1145/3721146): peer-reviewed survey of supply-chain risks and research directions.
+- ACM Transactions on Software Engineering and Methodology (2025), [Research Directions in Software Supply Chain Security](https://doi.org/10.1145/3714464): peer-reviewed survey of supply-chain risks and research directions.
 - IEEE Transactions on Software Engineering (2026), [An Empirical Study of Detected and Undetected Flaky Test Failures in Real-World CI Pipelines](https://doi.org/10.1109/TSE.2026.3729363): CI outcomes vary with environment; reproduce and isolate failures rather than suppressing them.
