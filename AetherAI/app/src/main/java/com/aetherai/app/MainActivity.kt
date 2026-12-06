@@ -6223,50 +6223,50 @@ private fun NousApp(
                         )
                     )
                 }
-                Box {
-                    NavigationBarItem(
-                        selected = com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab),
-                        onClick = { showNavigationOverflow = true },
-                        icon = {
+                NavigationBarItem(
+                    selected = com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab),
+                    onClick = { showNavigationOverflow = true },
+                    icon = {
+                        Box {
                             Icon(
                                 Icons.Default.MoreHoriz,
                                 contentDescription = "More destinations",
                                 tint = if (com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)) Cyan else Muted,
                                 modifier = Modifier.size(21.dp)
                             )
-                        },
-                        label = { Text("More") },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Cyan,
-                            selectedTextColor = Cyan,
-                            indicatorColor = LocalNousUi.current.highlightColor,
-                            unselectedIconColor = Muted,
-                            unselectedTextColor = Muted
-                        )
-                    )
-                    DropdownMenu(
-                        expanded = showNavigationOverflow,
-                        onDismissRequest = { showNavigationOverflow = false }
-                    ) {
-                        com.aetherai.app.data.NousNavigationPolicy.overflowTabs.forEach { tab ->
-                            DropdownMenuItem(
-                                text = { Text(tab) },
-                                leadingIcon = {
-                                    NousAdaptiveTabIcon(
-                                        tab,
-                                        if (selectedTab == tab) Cyan else Muted
+                            DropdownMenu(
+                                expanded = showNavigationOverflow,
+                                onDismissRequest = { showNavigationOverflow = false }
+                            ) {
+                                com.aetherai.app.data.NousNavigationPolicy.overflowTabs.forEach { tab ->
+                                    DropdownMenuItem(
+                                        text = { Text(tab) },
+                                        leadingIcon = {
+                                            NousAdaptiveTabIcon(
+                                                tab,
+                                                if (selectedTab == tab) Cyan else Muted
+                                            )
+                                        },
+                                        onClick = {
+                                            showNavigationOverflow = false
+                                            showSystemShortcuts = false
+                                            showPhoneShortcuts = false
+                                            navigateToTab(tab)
+                                        }
                                     )
-                                },
-                                onClick = {
-                                    showNavigationOverflow = false
-                                    showSystemShortcuts = false
-                                    showPhoneShortcuts = false
-                                    navigateToTab(tab)
                                 }
-                            )
+                            }
                         }
-                    }
-                }
+                    },
+                    label = { Text("More") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Cyan,
+                        selectedTextColor = Cyan,
+                        indicatorColor = LocalNousUi.current.highlightColor,
+                        unselectedIconColor = Muted,
+                        unselectedTextColor = Muted
+                    )
+                )
             }
             }
         }
