@@ -2,6 +2,7 @@ package com.aetherai.app.agent
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AgentTrustedIntentExecutorTest {
@@ -11,7 +12,7 @@ class AgentTrustedIntentExecutorTest {
         var executions = 0
         registry.register(
             AgentToolSpec("local.read", "Read a local test item.", mapOf("id" to AgentArgumentType.STRING),
-                setOf("id"), availability = AgentToolAvailability.AVAILABLE),
+                setOf("id"), availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE),
             AgentToolHandler {
                 executions += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "read")
@@ -28,6 +29,13 @@ class AgentTrustedIntentExecutorTest {
         assertEquals(AgentTaskStatus.BLOCKED, result.status)
         assertEquals(0, executions)
 
-
+        val matchingPlan = plan.copy(goal = "Read the requested item")
+        val matchingResult = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+            matchingPlan, "owner", AgentApprovalRequester { null },
+            AgentToolResultVerifier { _, _ -> true }, trustedIntent = lock
+        )
+        assertEquals(AgentTaskStatus.COMPLETED, matchingResult.status)
+        assertNull(matchingResult.failureReason)
+        assertEquals(1, executions)
     }
 }
