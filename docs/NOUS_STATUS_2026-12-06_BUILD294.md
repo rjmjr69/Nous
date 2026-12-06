@@ -9,7 +9,7 @@ Head: `8897bcd671173524acbff82090e3ccacf6f4c7af`
 
 ### Exact-head validation
 
-<badge>Push CI passed — run #1456</badge>
+**Push CI passed — run #1456**
 
 - Committed-source verification passed.
 - Full and Lite unit tests passed.
