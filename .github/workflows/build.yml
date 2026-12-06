@@ -33,6 +33,7 @@ on:
       - feature/build296-welcome-workspace-dashboard
       - feature/build297-pollinations-redirect-hardening
       - feature/build298-work-center-navigation
+      - feature/build299-work-center-activity-polish
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
