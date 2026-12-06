@@ -1,131 +1,65 @@
-# NOUS GitHub Source-of-Truth Repair — December 6, 2026
+# GitHub Source-of-Truth Repair — December 6, 2026
 
-## Verified repository state
+## Problem statement
 
-Repository: `rjmjr69/Nous`
-Default branch: `main`
-Observed main head: `7c2ca600cb7b3951b3385cf1702e72367b5884ba`
-Authenticated GitHub account: `rjmjr69`
-Reported repository permissions: Admin, Maintain, Push, Pull.
-Visibility: Public.
-Main branch protection: disabled.
-Required status checks on main: none.
+The legacy `main` workflow required exactly one root-level `NOUS-*.zip`, extracted it and built the included `AetherAI/` project. Main contained the historical Build178 snapshot. The workflow did not run the newer `ci/patch_build*.py` patchers, so documentation/CI commits could trigger an obsolete build path. Build178's large Compose method also required the version-specific Compose extraction patch; changing unrelated files could not make that snapshot equivalent to later source.
 
-The root of `main` currently contains the legacy `NOUS-v1.10.132-Build178.zip`, README, `ci/`, `docs/`, and `.github/`. It does not contain a committed Android Gradle project tree. The existing Android workflow therefore extracts an archive and applies recorded patchers before building. This is a fragile legacy compatibility mechanism, not an acceptable long-term source-of-truth arrangement.
+## Decision
 
-The main README and master handoff identify Build241 as the active integration line and contain older status snapshots. The Build276 feature branch contains later Build255–279 workstream documentation. Main documentation must be reconciled against the actual branch evidence before it is represented as current.
+Use the two-step repair recommended in the handoff:
 
-## Confirmed CI configuration defects
+1. Stop main's known-bad automatic build path immediately.
+2. Migrate to a committed Android source tree on a separate branch and require owner review before integration.
 
-1. The workflow push trigger uses a fixed branch allowlist. Newer Build255–279 branches are not included.
-2. The main branch is not protected and has no required checks.
-3. The workflow assumes source is extracted into `source/AetherAI`; it cannot directly build a committed project tree.
-4. The archive-based source pipeline and patcher chain make it difficult to review the exact app source independently of CI.
-5. The legacy main source archive is Build178. The repository README records that main CI run #749 failed on the legacy Compose/JVM method-size limit. That old archive must not be treated as the latest app baseline.
+Option 2 (replace Build178 with another root ZIP) was rejected. It would preserve binary-only source history, hide code diffs and require another ZIP replacement for every update.
 
-## Changes in this repair branch
+## Completed — Option 1
 
-- Push CI is configured to match all branches instead of a manually maintained branch list.
-- Pull-request validation triggers are added for app source, Gradle configuration, CI and script changes.
-- Source selection prefers a committed Gradle project at `AetherAI/` or repository root.
-- The ZIP extraction path remains as a clearly labeled compatibility fallback until source recovery is complete.
-- All downstream build, test and APK paths use the selected project path.
+- Main's legacy workflow is manual-only (`workflow_dispatch`).
+- The root Build178 ZIP was removed from main.
+- The Build178 snapshot is preserved on `archive/build178-snapshot-2026-12-06`.
+- Main contains no Android source tree and no root-level `NOUS-*.zip`.
+- Main is the documentation/coordination branch until the owner approves source migration.
 
-Branch: `chore/github-ci-foundation`
-Draft PR: #6 — Repair CI branch coverage and restore committed-source support.
+## Completed implementation — Option 3
 
-These changes are not merged and have not yet been validated by a GitHub Actions run. Do not describe this PR as a passing CI repair.
+Branch: `migration/build280-source-tree-ci`
 
-## Required source-tree recovery
+- Committed `AetherAI/` as normal reviewable source files.
+- Removed root-ZIP selection and extraction from the source build.
+- Added direct Gradle 9.3.1 / Java 21 CI.
+- Added Full/Lite unit tests, Android Lint and debug APK assembly.
+- Added source verifier checks for app identity, build flavors, critical source markers and absence of root ZIP/legacy patcher workflow logic.
+- Added a source archive generated from the committed Git tree, SHA-256 and build manifest.
+- Synchronized main into the migration branch while preserving the direct-source workflow.
 
-1. Retrieve the latest successful Build276 source artifact and identify its exact source commit, workflow run, archive digest, and project layout.
-2. Inspect the artifact contents before extracting or committing anything. Confirm that it contains the complete app source, Gradle wrapper/configuration, resources, manifests, tests, and generated-file exclusions.
-3. Compare Build276 source with its parent Build272 and every intervening patcher/overlay. Record the exact source delta and provenance.
-4. Recover a complete, reviewable Android project tree from the newest verified source artifact—not from the stale Build178 ZIP.
-5. Commit the source tree on a dedicated recovery branch. Preserve the old ZIP as a historical artifact; do not silently overwrite or delete it.
-6. Build directly from the committed tree. Run unit tests, Android Lint, CodeQL, source/secret checks, and APK metadata/hash verification.
-7. Keep the ZIP-based path only until the direct-source workflow is proven reproducible; then deprecate the patcher-only source pipeline in a separate reviewed change.
+## Verification
 
-## GitHub repository settings still requiring owner-side configuration
+- Build280 baseline run #1178 passed Full/Lite tests, Lint and APK assembly.
+- Build277 run #1176 passed.
+- Post-sync/source-archive runs #1190/#1191 are the current validation gates.
+- Build280 run #1178 Full/Lite APK and diagnostics artifacts were uploaded to Dropbox.
+- Source archive upload is pending the post-sync run.
+- GitHub reports the migration branch mergeable after main synchronization.
 
-The available GitHub connection can inspect repository and branch-protection state but does not expose a write action for branch protection. Configure this in GitHub repository Settings after the correct workflow check names are known:
+## Pull requests
 
-- Protect `main`.
-- Require pull requests before merging.
-- Require the successful Android CI status check(s) from the direct-source workflow.
-- Require branches to be up to date before merging, if the workflow is reliable and does not create excessive churn.
-- Block force pushes and branch deletion on `main`.
-- Do not require an unknown or unstable check name; first obtain a successful Actions run and copy the exact check name.
-- Keep owner bypass limited to the repository owner.
+- [PR #7 — current Build280 source migration](https://github.com/rjmjr69/Nous/pull/7): draft, mergeable after synchronization, not merged. Owner review and explicit approval required.
+- [PR #6 — older source recovery](https://github.com/rjmjr69/Nous/pull/6): uses the superseded `chore/github-ci-foundation` head and is unmergeable. Do not merge.
 
-Do not enable a ruleset with guessed check names or merge this draft PR before its workflow is validated.
+## Remaining gates
 
-## Parallel branch policy
+- [ ] Post-sync Build280 CI passes.
+- [ ] Source archive, manifest and SHA-256 are uploaded to Dropbox and independently verified.
+- [ ] Full/Lite APKs are installed and launched on the owner's Android device.
+- [ ] Provider routing, Free Only, image generation, owner approval and backup/restore are accepted on device.
+- [ ] Owner reviews PR #7's complete source/workflow diff.
+- [ ] Owner explicitly approves merge.
+- [ ] After an approved merge, run manual CI on main and independently verify artifacts.
 
-- Do not mass-merge branches by build number.
-- Do not delete or archive branches until their commit ancestry, unique changes, CI evidence and supersession status are mapped.
-- Keep independent feature branches isolated while source recovery and security review proceed.
-- Record one authoritative integration candidate and explicit source ancestry for each build.
-- Every APK must be traceable to repository, branch, commit, workflow run, source artifact digest, test report and APK SHA-256.
-- Debug APK CI success is not physical-device acceptance or release signing.
+## Non-negotiable safeguards
 
-## Acceptance criteria
-
-- [ ] Complete source tree committed and reviewable.
-- [ ] CI builds the committed source tree without extracting Build178 or applying opaque patch archives.
-- [ ] A clean workflow run succeeds on the source-recovery branch.
-- [ ] Tests, Lint and CodeQL evidence are attached to the same commit.
-- [ ] APK SHA-256 and source artifact digest are recorded.
-- [ ] Main branch protection and required checks are enabled by the owner.
-- [ ] README, universal roadmap, build history and handoffs are reconciled with verified current branches.
-- [ ] Build255, Build262, Build236, Build276 and Build278 receive independent source/security review before integration.
-
-
-## Build276 artifact recovery evidence
-
-- Workflow run: `47597434483` (run #1071); job `145917618260`; completed successfully.
-- Source artifact: `15965706904`, downloaded and inspected. The artifact contains an outer ZIP wrapping `NOUS-v1.10.230-Build276.zip`; the inner archive contains a Gradle project rooted at `AetherAI/`.
-- The extracted project contains the real `MainActivity.kt`, Gradle wrapper/settings, app module, manifest, resources, actual agent registry/approval manager, route optimizer and test sources. It is suitable as the source-recovery candidate, subject to provenance/diff and generated-file cleanup.
-- Diagnostics artifact: `15966370415`.
-- Full unit tests: 486 passed, 0 failures, 0 skipped.
-- Lite unit tests: 486 passed, 0 failures, 0 skipped.
-- CodeQL step completed successfully. Android Lint completed as advisory; findings still need triage.
-- Full debug APK: 48,938,153 bytes; SHA-256 `9238e07c40fa2d996aa771c4d1830890bcf48497d9c60f762ead25f426d193c2`.
-- Lite debug APK: 26,124,267 bytes; SHA-256 `56d58d34fd20b41e01c135c9493e40689908dba484e1946e8f2b7be91ff16d88`.
-- Lite saves 22,813,886 bytes relative to Full.
-- Both APKs are debug artifacts. They are not device-accepted or production release-signed.
-
-A local reproduction attempt could not bootstrap Gradle 9.3.1 because this isolated analysis environment could not resolve `services.gradle.org`. This does not invalidate the successful GitHub Actions run; it means the independent local rebuild was not performed.
-
-## Source-level review findings confirmed against Build276 app source
-
-### Adaptive Signal Loom
-- Drawer rows use a custom `Surface.clickable` without selected/tab semantics and 11dp vertical padding; the interactive target is below the recommended 48dp minimum.
-- The rail and drawer content do not provide vertical scrolling for short windows/split-screen.
-- Research and Tasks icons set content descriptions despite adjacent visible text labels.
-- The bottom bar and adaptive navigation each hard-code their own tab list.
-- The inspector recomputes `messages.lastOrNull { !it.fromUser }` on recomposition without `remember(messages)`.
-- New task-inbox strings are hard-coded, including concatenated singular/plural text.
-- Existing policy tests cover 900x479, but not the reported 840x479 boundary. No Compose UI tests were found for bottom-bar visibility in rail/drawer modes or IME padding continuity.
-- Layout reads window width/height from `LocalConfiguration` and does not observe fold posture through WindowManager.
-
-### Router
-- FASTEST and REASONING sort the candidate list but do not hard-filter candidates that lack credentials or image capability. Image support is currently a score penalty, not an eligibility condition.
-- MainActivity filters missing-key fallback providers, but always inserts the selected primary route before that filter; a selected primary with no usable key can still enter the optimizer.
-- Missing telemetry defaults to one success and zero errors, which gives an unobserved provider a favorable reliability term.
-- Reasoning matching uses substring checks such as `pro`.
-- Numeric rationale formatting uses the process default locale.
-- SMART falls back to the first eligible list item when the selected primary is absent, rather than choosing the lowest-cost eligible route.
-- Free-only classification is already fail-closed for several account-billed providers and uses the OpenRouter model catalog for model-level tiering. The remaining review must verify that every OpenRouter endpoint candidate is constrained by live endpoint pricing / `max_price == 0`, not merely a model-level free flag.
-
-### Agent tool registry
-- The app source already has a process-local, expiring, single-use approval grant bound to task, step, tool, argument hash, intent, target, destination and provenance. This is stronger than the stale `ci/AgentToolRegistry.kt` mirror.
-- The actual registry still catches generic `Exception` without rethrowing `CancellationException`, and returns raw `error.message` to the caller.
-- `LOCAL_WRITE` is not included in `requiresApproval` or the default authorization-policy approval-risk set; this needs an explicit least-privilege decision and tests.
-- Argument validation has global count/size/finite-number bounds, but lacks per-tool enum/range constraints.
-- Owner session is rechecked before dispatch, but the handler must revalidate OS/account permission and current capability state at the actual side-effect boundary.
-
-### Owner task inbox truth claim
-The runtime's queue operation schedules only a bounded wake-up; the inbox transitions records to ready-for-owner-review and does not execute a model or tool. This supports the UI wording, but a regression test should assert that enqueue/recovery never invokes a model or handler and that only an explicit owner execution path can do so.
-
-These are source-review findings, not fixes. No Build276 application source was modified in this repair PR.
+- No automatic PR merge.
+- No restoration of Build178 as main's build input.
+- No release signing secrets or keystore changes without owner authorization.
+- A passing CI run is not proof of device acceptance.

@@ -8,48 +8,70 @@
 
 | Branch | Purpose | Latest known state |
 |---|---|---|
-| `main` | Docs/coordination | Manual-only health check; no Android source or root ZIP |
-| `migration/build280-source-tree-ci` | Option 3 source-tree migration | Direct Gradle CI in progress |
-| `feature/build277-adaptive-accessibility-router-security` | Routing, security, adaptive navigation | Feature/test fixes in progress |
-| `design/build279-living-interface-prototype` | GUI/Figma | Dark Signal Loom prototype frames added |
+| `main` | Docs/coordination | Manual-only workflow; no Android source or root ZIP |
+| `migration/build280-source-tree-ci` | Option 3 source-tree migration | Build280 #1178 passed; post-sync/source-archive runs #1190/#1191 pending; draft PR #7 |
+| `feature/build277-adaptive-accessibility-router-security` | Routing, security, adaptive navigation | CI #1176 passed; device acceptance remains |
+| `security/build278-route-and-tool-registry-hardening` | Route/tool security | Patcher import newline corrected; CI #1193 running |
+| `feature/build281-pollinations-quest-only-image-fallback` | Image generation reliability | Quest-only policy/model fallback implemented; CI #1194 queued |
+| `design/build279-living-interface-prototype` | GUI/Figma | Dark Signal Loom phone and Work Center prototypes |
+| `feature/penpot-readonly-plugin` | Penpot plugin | CI #14 passed; workspace install test pending |
+| `feature/penpot-bridge-diagnostics` | Penpot bridge | CI #19 passed |
+| `feature/dropbox-build-archive` | Dropbox automation | CI #1022 passed; connector uploads verified separately |
 | `archive/build178-snapshot-2026-12-06` | Historical rollback | Preserve unchanged |
 
 ### Important integration warning
 
-PR #6 is the earlier Build276 source-recovery PR targeting main; it remains open and unmerged. Its head is Build276 (versionCode 276), older than the current Build277 feature source. Build280 is the newer source-tree migration candidate based on Build277. Compare PR #6 against Build280 before any integration decision; do not merge either automatically.
+PR #7 is the current Build280 committed-source integration review: [Draft PR #7](https://github.com/rjmjr69/Nous/pull/7). Main was synchronized into the migration branch, preserving the direct-source workflow; GitHub now reports the branch mergeable. The PR remains a draft and is not merged. Post-sync CI and owner review are still required.
+
+PR #6 points to the older `chore/github-ci-foundation` head and is superseded for current source migration. It remains open and unmerged, with earlier review findings. Do not merge PR #6. Do not merge PR #7 until the owner has reviewed the complete diff and explicitly approved.
 
 ## Completed in this work session
 
-1. Confirmed main's workflow was manual-only, then replaced its old ZIP build job with a manual-only coordination health check.
-2. Confirmed main has no root-level `NOUS-*.zip` and no Android source tree.
-3. Preserved Build178 on `archive/build178-snapshot-2026-12-06`.
-4. Created `migration/build280-source-tree-ci` from the current Build277 source line.
-5. Removed the Build178 ZIP from the migration branch.
-6. Replaced ZIP selection/fallback with committed `AetherAI/` source validation and direct Gradle build.
-7. Pinned Gradle 9.3.1 and Java 21 in the migration workflow.
-8. Added a source verifier and a migration research/decision record.
-9. Inspected Build178 and Build244 patchers; neither is safe to replay on Build277 because their version guards target older baselines and the changes already exist in Build277.
-10. Diagnosed and corrected test fixtures: owner-session advertisement test now models an active owner session; adaptive-navigation policy tests no longer invoke Espresso's unsupported InputManager path under Robolectric.
-11. Added dark Signal Loom tokens, reusable components and editable Figma screens for phone idle chat and expanded Work Center.
+1. Verified main is manual-only and has no root-level `NOUS-*.zip` or Android source tree.
+2. Verified Build178 is preserved on `archive/build178-snapshot-2026-12-06`.
+3. Created and validated the Build280 committed `AetherAI/` source-tree branch.
+4. Replaced ZIP selection/fallback with source verification and direct Gradle 9.3.1/Java 21 build.
+5. Build280 run #1178 passed Full/Lite unit tests, Android Lint and APK assembly.
+6. Synchronized current main into the Build280 migration branch while preserving the direct-source workflow; PR #7 is now mergeable and remains draft.
+7. Added a committed-source ZIP artifact and SHA-256 manifest to the Build280/Build281 direct-source workflows.
+8. Uploaded Build280 run #1178 Full/Lite APK artifact and diagnostics artifact to Dropbox; source archive is being added to the next run.
+9. Build277 run #1176 passed after correcting the owner-session fixture and replacing unsupported Robolectric/Espresso UI-rule tests with pure policy tests.
+10. Corrected Build278's generated Kotlin import block after CI exposed a literal escaped newline; run #1193 is validating the fix.
+11. Started Build281 Pollinations reliability work: server-attested Quest-only key verification, live model catalog, healthy/non-paid model filtering, fallback, actual model attribution, MIME preservation and Quest Pollen cost estimate.
+12. Updated Pollinations device-flow metadata and tests to reflect the new Quest-only authorization mode.
+13. Updated the Dropbox Project Control Center with current CI, source migration, image and email-routing milestones.
+14. Updated the private Dropbox Project Control Center with the latest milestones, CI results and handoff actions.
+15. Reviewed Penpot plugin and bridge branches: tests passed (#14 and #19); workspace installation and connection remain owner acceptance gates.
 
 ## Current CI pointers
 
 - [Build280 migration runs](https://github.com/rjmjr69/Nous/actions?query=branch%3Amigration%2Fbuild280-source-tree-ci)
 - [Build277 feature runs](https://github.com/rjmjr69/Nous/actions?query=branch%3Afeature%2Fbuild277-adaptive-accessibility-router-security)
+- [Build278 security runs](https://github.com/rjmjr69/Nous/actions?query=branch%3Asecurity%2Fbuild278-route-and-tool-registry-hardening)
+- [Build281 Pollinations runs](https://github.com/rjmjr69/Nous/actions?query=branch%3Afeature%2Fbuild281-pollinations-quest-only-image-fallback)
+- [Penpot plugin runs](https://github.com/rjmjr69/Nous/actions?query=branch%3Afeature%2Fpenpot-readonly-plugin)
+- [Penpot bridge diagnostics runs](https://github.com/rjmjr69/Nous/actions?query=branch%3Afeature%2Fpenpot-bridge-diagnostics)
 - [Build280 migration record](NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
-
-Run #1168 on Build277 exposed:
-- One incorrect test fixture: the registry was configured with `isOwnerSessionActive = false` while expecting a tool to be advertised. Corrected to true; production gating remains unchanged.
-- Three navigation tests failed because Compose's Robolectric idling bridge invokes Espresso, which reflectively calls `InputManager.getInstance()`; Robolectric does not provide that method. Replaced those tests with pure policy tests. Actual Compose rendering still requires an instrumented/device test.
+- [Build281 Pollinations implementation](https://github.com/rjmjr69/Nous/blob/feature/build281-pollinations-quest-only-image-fallback/docs/NOUS_BUILD281_POLLINATIONS_QUEST_ONLY_IMAGE_ROUTING_2026-12-06.md)
 
 ## Source-tree migration decisions
 
 - The Build178 ZIP is a rollback artifact, not the current source of truth.
 - Build280 builds `AetherAI/` directly.
-- The legacy custom `gradlew` script lacks a standard wrapper JAR. Rather than pretending wrapper validation passed, CI installs exactly Gradle 9.3.1 through the Gradle setup action and invokes `gradle -p AetherAI`.
-- The historical Build178 Compose patcher expects versionCode 178/versionName 1.10.132 and produces Build179. Build277 already contains `ColumnScope.ChatTabContent()`.
-- The Build244 patcher expects Build243/versionName 1.10.197. Build277 already contains the explicit OpenRouter `limit_source` handling and regression coverage.
-- Version-locked patchers are not replayed against a newer source tree. The committed verifier checks the resulting source features instead.
+- Main is manual-only; documentation pushes do not run the known-bad Build178 build.
+- The legacy custom `gradlew` script lacks a standard wrapper JAR. CI installs exactly Gradle 9.3.1 through the Gradle setup action and invokes `gradle -p AetherAI`.
+- The historical Build178 Compose patcher expects versionCode 178/versionName 1.10.132 and produces Build179. The Build244 patcher expects Build243/versionName 1.10.197. Build277 already contains `ColumnScope.ChatTabContent()` and explicit OpenRouter `limit_source` handling. Do not replay these patchers against newer source.
+- Version-locked patchers are not replayed against a newer committed source tree. The committed verifier rejects root ZIPs and legacy patcher workflow logic.
+
+## Build281 Pollinations policy
+
+- `GET /account/key` must attest `valid=true`, `type=secret`, and `questPollenOnly=true` before image generation.
+- Publishable `pk_` keys are rejected; request credentials must be user-authorized `sk_` keys.
+- The live official image catalog is filtered for healthy models with `paid_only=false`.
+- Current catalog snapshot: Flux.1 Schnell 0.002 Pollen/image; Z-Image Turbo fallback 0.004 Pollen/image. The app reads pricing dynamically.
+- Quest-only consumes Quest Pollen but never paid balance. Insufficient Quest balance must fail closed.
+- Actual model comes from `x-model-used`; supported response MIME is preserved.
+- No owner secret key has been used in CI. Physical-device positive/negative tests remain required.
 
 ## GUI handoff
 
@@ -58,13 +80,18 @@ Figma file: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP
 - Node `16:422`: dark phone idle chat.
 - Node `16:464`: dark expanded Work Center.
 - Dark tokens live in `NOUS Signal Loom Dark Tokens`; existing Light collections/frames were preserved.
-- Next: active conversation phone screen, then owner review, then Compose implementation branch.
+- Next: active conversation phone screen, response-only zoom behavior and Compose implementation tasks.
 - The idle greeting belongs only to the empty state. The active conversation state must not show it.
 - Actual provider/model metadata must come from runtime; placeholder values must be visibly marked as not reported.
+- Penpot read-only plugin and diagnostics are separate optional design-tool tracks. The plugin does not require team-level OAuth or an offline permission; it uses an owner-issued least-privilege MCP key.
 
 ## Dropbox continuity
 
-Dropbox is connected. Existing Build269, Build270 and Build271 APK/source/diagnostic backups were verified in the prior audit. Continue artifact archiving after each accepted build:
+Existing Build269, Build270 and Build271 APK/source/diagnostic backups were verified. Build280 run #1178 Full/Lite APK and diagnostics artifacts have now been uploaded to:
+- `/NOUS/Builds/APK/NOUS-Build280-Full-Lite-APKs-run1178.zip`
+- `/NOUS/Builds/Diagnostics/NOUS-Build280-diagnostics-run1178.zip`
+
+The next direct-source run adds a source ZIP and SHA-256 manifest. After it passes:
 1. Download GitHub artifacts.
 2. Upload APK, source and diagnostics to the corresponding `/NOUS/Builds/` subfolders.
 3. List destination folders again.
@@ -75,6 +102,7 @@ Dropbox is connected. Existing Build269, Build270 and Build271 APK/source/diagno
 
 - Free Only is default.
 - Paid providers require explicit owner authorization.
+- Pollinations image generation requires server-verified Quest-only policy; paid balance is never an automatic fallback.
 - Never let model output authorize a tool.
 - Owner-session and exact-scope permission gates remain fail-closed.
 - Keep credentials out of logs and diagnostics.
@@ -84,78 +112,249 @@ Dropbox is connected. Existing Build269, Build270 and Build271 APK/source/diagno
 
 ## Immediate next actions
 
-1. Finish Build280 CI; fix the first actionable failure and rerun.
-2. Finish Build277 CI; inspect XML reports, not just the red/green badge.
-3. Once Build280 is green, create a PR to main and leave it open for owner review.
-4. Update the design branch with the new Figma frame IDs and next UI implementation tasks.
-5. Keep provider, agent, and GUI work moving independently.
-6. Complete device acceptance and Dropbox artifact verification before release preparation.
+1. Complete Build280 post-sync CI #1190/#1191; verify source archive, APK and diagnostics artifacts.
+2. Complete Build278 run #1193 after the patcher import correction.
+3. Complete Build281 run #1194 and resolve any remaining test failures.
+4. Continue Build279 GUI development and create a source-based Compose implementation track.
+5. Verify Penpot plugin installation/connection in the owner's workspace.
+6. Upload the next verified Build280/281 artifacts to Dropbox and confirm SHA-256.
+7. Complete device acceptance and backup/restore tests before release preparation.
+8. Keep production signing deferred until the owner approves keystore reuse/recovery, secrets and secure backup.
 
-## Chat handoff checkpoint — December 6, 2026 (00:06 ET)
 
-### Verified current branch and CI state
+## December 6 continuation checkpoint — 00:12 ET
 
-| Workstream | Branch | Latest verified commit/run | State |
-|---|---|---|---|
-| Source-tree migration | `migration/build280-source-tree-ci` | `0a91da05fc`, run #1191 | CI success; PR #7 open, draft |
-| Routing/security/accessibility | `feature/build277-adaptive-accessibility-router-security` | `24d0426eb8`, run #1176 | CI success |
-| Security route/tool registry | `security/build278-route-and-tool-registry-hardening` | `ab9ced8512`, run #1193 | CI success |
-| Quest-only image generation | `feature/build281-pollinations-quest-only-image-fallback` | `fc24e6a427`, run #1195 | CI success |
-| GUI prototype | `design/build279-living-interface-prototype` | `16316717dc` | Figma prototype documented; implementation remains pending |
-| Historical rollback | `archive/build178-snapshot-2026-12-06` | `7c2ca600cb` | Preserve unchanged |
-| Coordination | `main` | `79fb742d98` | Documentation/coordination only |
+**Receiving-chat directive:** Continue seven independent workstreams. Do not restart the Build178 investigation or repeat completed research. The dedicated continuation document is `docs/NOUS_HANDOFF_2026-12-06_CONTINUATION.md`.
 
-Run links:
-- Build280: https://github.com/rjmjr69/Nous/actions/runs/47609719127
-- Build277: https://github.com/rjmjr69/Nous/actions/runs/47607205142
-- Build278: https://github.com/rjmjr69/Nous/actions/runs/47609820949
-- Build281: https://github.com/rjmjr69/Nous/actions/runs/47610408618
-- Build280 PR #7: https://github.com/rjmjr69/Nous/pull/7
+### Corrected live state
+- PR #7 remains open, draft and unmerged. Current reported head is `5563f998427b998fb23bb196674589c75a3cbc0e`; GitHub reports 327 files, 42,758 additions, 20 deletions, 81 commits and `mergeable=false`. No formal reviews/review threads were returned. Investigate mergeability and run CI against this exact head; Build280 #1191 validated earlier head `0a91da05fc82713f584e7f300a48f300a17e436e`, not the current head.
+- PR #6 remains open/unmerged and is superseded for current migration. Do not merge PR #6 or #7 without explicit owner approval.
+- Build277 #1176, Build278 #1193, Build280 #1191 and Build281 #1195 are documented successful CI runs. Build280 source archive #1190 also passed.
+- Build281 #1195 GitHub artifacts: Full/Lite ZIP 61,960,095 bytes (artifact digest `dc4f918643ce081611cb92e3610f4d061c899a89098beaa52aa3e237cd8d7870`); diagnostics 509,520 bytes (digest `0669cf3e244554531028f427e700d5e67a4d001435c037a534d4e2a3cdacc9f`); source archive 2,038,773 bytes (digest `bfec09318d7103abf8d1bd948f6d00186b0d35d464ee790aa3fa4af4962caef9`). GitHub artifacts expire 2027-01-05.
+- Build280 #1191 GitHub artifacts: APK ZIP 61,926,061 bytes (digest `b0ee8b7bf39feaebf07e17b1c861d894c89a498e0305d7b02792c5527c1c38a3`); diagnostics 500,311 bytes (digest `82097849aaa230b47fca99dd964b0ca4f17b59c9cbbc16a5bd5cfc4eb744a950`); source archive 2,010,201 bytes (digest `be0c92111fa464ecef44a62ccf964ab1f6284a6a0affb9410b03ca8cb4b33bdb`). These artifacts are also tied to earlier head `0a91da05fc`.
+- Dropbox currently contains Build280 #1178 APK (61,926,059 bytes) and diagnostics (500,044 bytes), plus Build269–271 artifacts. Current folder listings did not show #1191 or #1195 uploads. Verify/upload those exact builds before marking archived.
 
-### Build280 integration boundary
+### Parallel workstream ownership
+1. Source migration: PR #7 review, mergeability repair, exact-head CI and owner review.
+2. OpenRouter/provider intelligence: live catalog, capability, pricing, quota, route and model attribution.
+3. Agent execution/security: durable tasks, scoped approvals, owner-session, bounded tools, cancellation and recovery.
+4. Build281: physical-device Quest-only image acceptance; Quest Pollen is metered, no paid fallback.
+5. Build279: Signal Loom GUI and source-based Compose implementation; do not wait for Penpot.
+6. Penpot: read-only plugin/bridge, workspace install and owner connection test.
+7. Dropbox: verify exact archive contents, APK metadata, file sizes and SHA-256; update Project Control Center.
 
-PR #7 is **open and draft**. Do not merge or mark it owner-approved. It contains 321 changed files and approximately 42.5k additions because it restores the committed Android source tree. Run #1191 passed the direct-source CI workflow; run #1190 passed source-archive/checksum publication. CI success is not device acceptance. Review the complete PR diff, verify artifacts/checksums, and ask for owner approval before any merge.
+### Email notification follow-up
+The existing Gmail label and daily sorter are a scheduled workaround, not a real-time Gmail filter. Recheck their current state; do not change GitHub notification preferences without owner direction.
 
-Main remains documentation/coordination only, with a manual-only workflow and no root ZIP or Android source tree. Build178 remains on its archive branch. The migration workflow builds committed `AetherAI/` directly; do not reintroduce the legacy ZIP selection path.
+Keep Free Only, owner authorization, least privilege, secret redaction, no automatic merges/releases and device acceptance gates unchanged.
 
-### Build277/278/281 current outcomes
 
-- Build277 run #1176 passed after fixing a test fixture to represent an active owner session and replacing Robolectric/Espresso UI-rule tests with pure adaptive-layout policy tests. Actual Compose rendering still requires device/instrumented testing.
-- Build278 run #1193 passed. Branch: `security/build278-route-and-tool-registry-hardening`.
-- Build281 run #1195 passed, versionName `1.10.235`, versionCode 281. It implements Pollinations Quest-only key policy, live catalog filtering, model selection and MIME preservation. Quest Pollen is metered, not free/zero-cost: stop if balance is insufficient and never fall back to paid balance automatically. Run #1194 also passed.
+## Engineering continuation update — 00:18 ET
 
-### Pollinations acceptance still required
+### New agent-security work
+- Created isolated branch `security/agent-cancellation-propagation` from Build281 commit `fc24e6a42710eb71e918492b2b613fe09fdb45c0`.
+- Found a concrete cancellation-propagation defect in `AgentTaskExecutor`: the result-verifier call caught all `Exception` values, which also swallowed coroutine `CancellationException`. This could report a failed verification instead of a cancelled task when cancellation occurred during verification.
+- Fixed the catch order to rethrow `CancellationException` before handling ordinary verifier exceptions; added regression test `cancellationDuringResultVerificationIsReportedAndPropagated`.
+- Commits: `c3741d68e66fc0fa8d5bec60bb44a3b06da9e974` (fix), `847ebcce17e2d69b8b5f4cf0142e2e195fbd4c8c` (test). CI is not yet verified; the source workflow's push filter does not include this branch. Do not call this fix CI-passed until a supported test run executes.
 
-Before declaring image generation fixed on a real device, test:
-1. Valid `sk_` key with `questPollenOnly=true` and an allowed healthy model.
-2. Paid-enabled key or key with administration scopes is rejected before image request.
-3. Expired/invalid key is rejected.
-4. Exhausted Quest balance stops without paid fallback.
-5. Returned raster bytes, JPEG/PNG/WebP MIME and actual `x-model-used` are preserved.
-6. Settings key check and real account flow work on the owner's Android device.
+### PR #7 source review findings
+- Comparing current `main` with `migration/build280-source-tree-ci` reports `diverged`: 81 commits ahead, 22 behind. The merge base is `3cf81bc155aa570d5de3836735cea2fcf8af5e9e`; current main is `99561806a78ac1cab57edef93f23f406db49bf8a`. This explains the current `mergeable=false` state; it is not evidence of a Build178 regression.
+- Root `.github/workflows/build.yml` is the intended direct-source workflow: Java 21, Gradle 9.3.1, source verifier, Full/Lite tests, Lint, debug APKs, source archive and diagnostics. It does not select a ZIP or run patchers.
+- Review identified a second workflow at `AetherAI/.github/workflows/build.yml`. GitHub does not activate workflows from this nested path, so it is currently inert. It is stale/confusing: Java 17, Gradle setup action v5, `actions: write`, push-to-main trigger, and optional signed release using signing secrets. Decide whether to remove it or clearly document it as inert before final PR approval; do not copy it to the repository root.
+- PR #7 latest head remains `5563f998427b998fb23bb196674589c75a3cbc0e`; run #1191 validated earlier head `0a91da05fc`, not the current head. No PR review or review-thread records were returned. Keep draft/unmerged.
 
-### Dropbox and email continuity
+### GUI/Compose source inspection
+- Build280 source already contains `ColumnScope.ChatTabContent()` extraction and the empty-state `ChatScreenPolicy.shouldShowWelcome(messages.size,busy)` gate; the welcome greeting is already conditional on empty/idle state.
+- Existing Compose code has six functional navigation destinations (Chat, Research, Explore, History, Tasks, Tools), a bottom NavigationBar and an adaptive NavigationRail. Figma compact design notes specify four primary items (Talk, Work, Research, Tools) with a 72dp bar and 48dp minimum hit areas. Compose work must preserve access to Explore and History rather than silently dropping destinations.
+- Keep response-only text zoom and actual runtime provider/model attribution as explicit acceptance criteria. No Figma node was changed in this continuation.
 
-Dropbox Project Control Center has Build281 milestone notes. Existing verified artifact backups include Build269–271; do not claim Build280/281 APKs are in Dropbox until folder listings, file sizes and SHA-256 have been checked. The Gmail label `NOUS/GitHub Actions/Failed Runs` and daily sorting automation are documented in Dropbox; this is scheduled routing, not an immediate native Gmail filter.
+### Current Dropbox verification remains unchanged
+- Dropbox has Build280 #1178 APK and diagnostics plus earlier Build269–271 backups. The checked destination listings did not show Build280 #1191 or Build281 #1195 uploads. Preserve the GitHub artifacts before 2027-01-05 and verify actual Dropbox contents before claiming archive completion.
 
-### GUI and parallel work
 
-Figma file: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP
-- Dark idle chat node `16:422`.
-- Expanded Work Center node `16:464`.
-- Next: active-conversation state, responsive compact/medium/expanded layouts, owner review, then Compose implementation on its own branch.
-- Continue Penpot bridge work independently; do not let connector/tooling investigation block GUI implementation.
+## 00:22 ET status delta
 
-### Next actions for the receiving chat
+- Agent cancellation branch now has latest commit `dea185f5feb94cd5551e2ad58c5bc127d00a86cc`. Earlier commits: executor fix `c3741d68`, regression test `847ebcce`, CI branch filter `8233a3bd`, change note `dea185f5`. The branch's root workflow now includes the branch in its push filter, but GitHub returned no workflow run for the latest commit; CI remains pending/unverified.
+- Dropbox source-archive folder inspection confirms Build269–271 source backups and older archives, but no Build280 #1191 or Build281 #1195 source archives. The source folder likewise has no #1191/#1195 entries.
+- Build279 Compose work remains a design-to-source task, not a completed implementation. Existing code already gates the idle welcome state and has a six-destination nav; the four-primary-item design must preserve Explore/History access.
 
-1. Inspect Build280 run #1191 artifacts and run #1190 source archive/checksum manifest; verify whether Full and Lite APKs and diagnostics were actually published.
-2. Review PR #7 file-by-file, especially workflow, source verifier, Gradle/AGP/Kotlin pins, Full/Lite flavors and source changes. Keep draft and unmerged pending owner approval.
-3. Compare PR #7 with PR #6 (Build276 source) and explain why Build280 is the newer baseline; do not merge PR #6 by default.
-4. Update the Dropbox Project Control Center with verified Build280/281 artifact archive status only after upload and SHA-256 verification.
-5. Continue independent feature work: OpenRouter quota/model/image intelligence, agent runtime/security, GUI implementation, and Penpot bridge.
-6. Perform physical-device acceptance: install Full/Lite, startup/chat, actual provider/model attribution, attachments, image generation, Free Only/paid authorization, owner approvals, backup/restore, accessibility, battery/storage/network.
-7. Keep production signing and secrets owner-controlled. No automatic merge, release signing, paid provider authorization or device access changes.
 
-### Non-negotiable invariants
+## 00:26 ET — OpenRouter OAuth and migration security review
 
-Free Only default; paid API usage requires explicit owner authorization; model output is never execution authority; active owner session and exact-scope permission checks remain fail-closed; credentials are redacted; cancellation propagates; debug APKs are not release-signed; CI success is not device acceptance.
+- Created isolated branch `security/openrouter-oauth-state-fail-closed` from Build281 source commit `fc24e6a42710eb71e918492b2b613fe09fdb45c0`.
+- Found a fail-open edge case in `ProviderAccountLinker.validateOAuthState`: a blank expected state returned true. The normal PKCE start method generates a state token, but a blank/corrupt/legacy pending session could bypass callback state validation.
+- Changed validation to reject missing or blank expected/returned state and compare the exact opaque UTF-8 values with `MessageDigest.isEqual`; no trimming/normalization. Added tests for blank expected state and exact opaque comparison.
+- Commits: `62decd496b18742598bc6804e07b6c76a4369540` (fix), `b022d6ce8cc240e78cbbbbe293cbf21d3dbdee9c` (tests), `abc977466f25568cc1a564fedef22b297501f822` (change note). CI has not run; do not mark tested/verified.
+- Android manifest review: FileProvider and notification/accessibility services are non-exported; MainActivity is exported for launcher/ASSIST/OAuth/share intents. Manifest declares high-impact optional permissions (SMS, phone, contacts, camera, microphone, location, local network) and `REQUEST_INSTALL_PACKAGES`; preserve explicit runtime owner consent and verify each capability's need before release. `largeHeap=true` also deserves measurement against the lightweight/storage/battery requirement; do not remove without profiling.
+- Agent registry review shows owner-session checks before execution, guest-session blocking, exact approval grant consumption, live permission/paid-use rechecks before dispatch, and generic handler error redaction. Keep these as security invariants.
+
+
+## 00:30 ET — downloaded artifact verification completed
+
+- Created canonical evidence report: `docs/NOUS_ARTIFACT_VERIFICATION_2026-12-06.md`.
+- Downloaded all six Build280 #1191 / Build281 #1195 GitHub artifact ZIPs and recomputed SHA-256. All six ZIP hashes exactly match GitHub artifact digests.
+- Parsed JUnit XML from diagnostics: Build280 Full 1,006 + Lite 503 = 1,509 tests, zero failures/errors/skips; Build281 Full 1,032 + Lite 516 = 1,548 tests, zero failures/errors/skips. Both runs report Full/Lite tests, Lint and APK assembly passed.
+- Verified inner APK hashes against each diagnostics `apk-metadata.txt`; all four match. Verified inner source ZIP SHA-256 against the included .sha256 file for both builds.
+- Build280 source manifest: Build 277 / 1.10.231, source commit in run manifest `9598810221d55beecf29a34cefcbd7f8a737e599`, PR head at run `0a91da05fc`; it is not validation of today's later PR #7 head.
+- Build281 source manifest: Build 281 / 1.10.235, commit `fc24e6a42710eb71e918492b2b613fe09fdb45c0`.
+- Extracted Build281 debug APKs for physical-device testing: Full 48,955,468 bytes, SHA-256 `abf9337cee2d1c079bd3ebd68b33000565608cf0b8d48691ffebf9afb7f44b67`; Lite 26,141,582 bytes, SHA-256 `acfb86916adde439c4472e50b3cd54e4426cf281f882b0de1b678f05cb82f85b`.
+- Dropbox verification is still pending for these six artifacts: current listings did not show #1191/#1195 in APK, diagnostics or source folders. GitHub artifacts expire 2027-01-05. APKs are debug builds, not production-signed; device acceptance remains outstanding.
+
+
+## Development continuation — December 6, 2026 (current session)
+
+### Parallel engineering progress
+
+**Agent execution/security — CI verified**
+- Branch: `security/agent-cancellation-propagation`, latest tested commit `dea185f5feb94cd5551e2ad58c5bc127d00a86cc`.
+- Fixed the broad `Exception` catch around the suspending result verifier so coroutine `CancellationException` propagates to the task-cancelled path. Added regression coverage that asserts `TASK_CANCELLED` and no `TASK_FAILED` event.
+- Direct-source workflow run #1197 passed all steps, including Full/Lite unit tests, Lint, APK assembly and all artifact uploads. JUnit XML independently parsed: Full 517 tests, Lite 517 tests; zero failures/errors/skips in both.
+- Build281 debug APKs are available from run #1197: Full SHA-256 `b48521511df797134ecf715a3dc770434239e30a89f5414820bbc54d468cc108`; Lite SHA-256 `d7f455b2769bebb9b7772ac263c9d1c10d784f92d62d374f924f3763c6e11253`. These remain debug APKs and require owner device acceptance.
+
+**Build282 — Compose Signal Loom navigation**
+- Branch: `feature/build282-signal-loom-compose`, target versionCode 282 / versionName `1.10.239`; latest CI run #1198 is in progress.
+- Replaced the six-item compact bottom bar with four primary destinations (Chat, Tasks, Research, Tools) plus a clearly labeled More overflow menu for Explore and History. All six destinations remain available in adaptive rail/drawer layouts; no feature was removed.
+- Added `NousNavigationPolicy` and unit tests for primary destinations, secondary reachability, overflow selection and unknown destinations.
+- Files: `AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt`, `AetherAI/app/src/main/java/com/aetherai/app/data/NousNavigationPolicy.kt`, `AetherAI/app/src/test/java/com/aetherai/app/NousNavigationPolicyTest.kt`.
+- MainActivity change commit `1933f533`; test commit `e89b609f`; version commit `111c5481`; workflow commit `c11b90b2`.
+
+**Build283 — OpenRouter capability intelligence**
+- Branch: `feature/build283-openrouter-capability-intelligence`, target versionCode 283 / versionName `1.10.243`; latest CI run #1200 is in progress.
+- Extended the fresh model catalog to preserve verified input/output modalities, context length, maximum completion tokens and whether the model ID is a `:free` variant, alongside pricing, image and tool capability. Added stale-catalog fail-closed accessors and tests for multimodal metadata/context limits.
+- This supports model selection based on actual capabilities rather than model-name heuristics. It does not relax the no-paid-without-owner-authorization rule.
+- Main implementation commit `18b291eb`; test commit `07c2dbf1`; version commit `ee899007`; workflow commit `270d756a`.
+
+**OpenRouter OAuth hardening — CI running**
+- Branch: `security/openrouter-oauth-state-fail-closed`; latest commit `f245fdf52351ec0cd702ff4c98d78360f98bf203`; run #1199 in progress.
+- Blank or missing expected OAuth state now fails closed. Comparison uses exact opaque UTF-8 bytes with `MessageDigest.isEqual`; no trimming or normalization. Added blank-state and exact-match regression tests.
+- Fix commit `62decd49`; test commit `b022d6ce`; CI branch-filter commit `f245fdf5`. CI result remains pending.
+
+### Research and Penpot correction
+- OpenRouter official Models API documents `architecture.input_modalities`, `architecture.output_modalities`, `context_length`, `top_provider.max_completion_tokens` and `supported_parameters`; Build283 now parses and retains those fields. Reference: https://openrouter.ai/docs/api/api-reference/models/get-models
+- OpenRouter documents that the standard free tier's `:free` variants are limited to 20 requests/minute and 50/day; failures count toward the daily cap. Other zero-dollar models may still require a funded account. Keep the account-scoped quota guard on `:free` model IDs and never substitute a paid model when free quota is exhausted. Reference: https://openrouter.ai/collections/free-models
+- Penpot official docs require independently hosted plugin assets and suitable CORS headers. Workflow #14 on `feature/penpot-readonly-plugin` passed build, upstream plugin tests, read-only bundle validation, artifact upload and generated static bundle commit. GitHub Pages setup succeeded but Pages upload/deploy were skipped because Pages is not enabled. The raw-GitHub manifest route remains the install path.
+- Fixed a documentation pin mismatch: `penpot-readonly-plugin/README.md` now uses the exact commit `b743058ca4bb4d470ac3265687bac614a3337c37` enforced by `PenpotBridgeManifestChecker`. The former pin `d9a4a14240d04978999e14e9dc76f4ead6410f46` resolved to identical manifest/plugin/icon Git blobs, but the app's enforced pin is now consistently documented. README correction commit `dbd90e43`.
+- Penpot install URL: https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json
+- Still requires owner installation, direct entry of a dedicated read-only Penpot MCP key into the plugin (never into ChatGPT/GitHub/Dropbox), explicit session-ID selection in NOUS and a real read-only inspection test. Do not claim end-to-end Penpot operation yet.
+
+### Source migration and Dropbox
+- PR #7 remains draft/open/unmerged. Latest head remains `5563f998427b998fb23bb196674589c75a3cbc0e`; comparison against main is diverged (81 ahead / 39 behind). The additional behind count includes the documentation continuity commits; resolve deliberately and run CI against the exact current head. No merge authorization.
+- Build281 run #1197 source archive, diagnostics and APK artifacts are uploaded to GitHub Actions and expire 2027-01-05. Build280/281 previous artifact evidence remains in `docs/NOUS_ARTIFACT_VERIFICATION_2026-12-06.md`.
+- Dropbox folder checks have not yet found the new Build281 #1197 APK/diagnostics/source archive. Dropbox archival is still outstanding. Do not report it as complete.
+- Build281 device testing remains owner-dependent; Full/Lite APKs were extracted and their SHA-256 values match the run diagnostics. They are debug APKs, not production-signed packages.
+
+
+## CI completion update — December 6, 2026 (05:45 UTC)
+
+The parallel engineering builds have now completed successfully. Independent JUnit XML parsing was performed from each uploaded diagnostics artifact, not inferred from the green workflow badge alone.
+
+| Workstream | Run | Version | Full tests | Lite tests | Result |
+|---|---:|---|---:|---:|---|
+| Agent cancellation propagation | [#1197](https://github.com/rjmjr69/Nous/actions/runs/47612689756) | Build281 / 1.10.235 | 517 | 517 | Passed |
+| Build282 compact Compose navigation | [#1203](https://github.com/rjmjr69/Nous/actions/runs/47613718422) | Build282 / 1.10.239 | 520 | 520 | Passed |
+| OpenRouter capability intelligence | [#1200](https://github.com/rjmjr69/Nous/actions/runs/47613573840) | Build283 / 1.10.243 | 518 | 518 | Passed |
+| OpenRouter OAuth state hardening | [#1199](https://github.com/rjmjr69/Nous/actions/runs/47613504311) | Build281 / 1.10.235 | 518 | 518 | Passed |
+
+All four runs: zero JUnit failures, zero errors, zero skipped; direct-source verifier, Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly and artifact uploads succeeded. Build282 initially failed because its More `NavigationBarItem` was outside Compose `RowScope`; moved the dropdown into the item's icon slot, then run #1203 passed. The failed earlier attempts remain historical CI failures, not the current branch state.
+
+### APK identities (debug only; not release signed)
+- Build282 Full: `NOUS-v1.10.239-full-debug.apk`, 48,971,852 bytes, SHA-256 `50810ee46ba18928f32ec635ebbe0732674dcffca468cf69a9546577269979ff`.
+- Build282 Lite: `NOUS-v1.10.239-lite-debug.apk`, 26,157,962 bytes, SHA-256 `f493ca2c5a9d823344c8d6a4a67f70751b7d188ccc3902a87c0350d2f2b91ee1`.
+- Build283 Full: `NOUS-v1.10.243-full-debug.apk`, 48,955,468 bytes, SHA-256 `63cda6a2ce52c7d8e5a9f3231a9b46cee344cfa664d206c2289a6e7077cdabc1`.
+- Build283 Lite: `NOUS-v1.10.243-lite-debug.apk`, 26,157,966 bytes, SHA-256 `11abb82018c78009d1f09a37587db73d2c377791092e5cfd4da665b6cdb1002b`.
+- Agent cancellation Build281 Full: `NOUS-v1.10.235-full-debug.apk`, SHA-256 `b48521511df797134ecf715a3dc770434239e30a89f5414820bbc54d468cc108`; Lite SHA-256 `d7f455b2769bebb9b7772ac263c9d1c10d784f92d62d374f924f3763c6e11253`.
+- OAuth state hardening Build281 Full SHA-256 `2ac651da18dcd9eb97589a0b3cb7ac27d357289602ea1b8b91c7bad14a2b630c`; Lite SHA-256 `786fc57f4972afec4ab102d10dcf4609f6fc22b88c7efe1b52f1341f9f78528c`.
+- GitHub artifact IDs: Build282 APK 15972453343, diagnostics 15972328862, source 15972239220; Build283 APK 15972263712, diagnostics 15972397989, source 15972258714; OAuth Build281 APK 15972223835, diagnostics 15972891466, source 15972273692; Agent Build281 APK 15972257502, diagnostics 15972591115, source 15972441820. Expiry: 2027-01-05.
+
+### PR #7 review update
+- Triggered CodeRabbit's full review manually; CodeRabbit acknowledged that the full review was triggered and reported it is processing the current PR diff. No completed findings have been returned yet.
+- PR #7 remains draft/open/unmerged, head `5563f998427b998fb23bb196674589c75a3cbc0e`. Latest compare with main is diverged, 81 ahead / 43 behind (merge base `3cf81bc155aa570d5de3836735cea2fcf8af5e9e`). The behind count has grown as main documentation commits continue; reconcile only after review. No merge authorization.
+
+### Email notification housekeeping
+- Found 14 existing GitHub failed-run notification threads and filed them under Gmail label `NOUS/GitHub Actions/Failed Runs`, removed Inbox and Unread labels (archived and marked read).
+- The connected Gmail actions expose label/archive/read operations but no create-filter operation. Thus existing notices are filed; a future-notification auto-filter has not been created. User can create a Gmail filter using sender `notifications@github.com` plus repository/workflow subject criteria, with action Skip Inbox, Mark as read, and Apply label `NOUS/GitHub Actions/Failed Runs`.
+
+### Remaining acceptance gates
+- Install/test the debug APK on the owner's Android phone; exercise Build282 navigation (Chat/Tasks/Research/Tools/More -> Explore/History), orientation, keyboard and TalkBack; verify Build283 catalog data on a live OpenRouter account without permitting paid use.
+- Penpot install, key entry and real read-only selected-session check still require owner action.
+- Dropbox archival of Build280/281/282/283 artifacts remains outstanding; GitHub artifacts are present but not copied to Dropbox.
+
+
+## PR #7 CodeRabbit remediation — December 6, 2026 (CI pending)
+
+A full CodeRabbit review was completed for PR #7. It reported one critical finding and a large backlog of major/minor findings. The critical finding was a non-exhaustive `when` over the Penpot inspection operation enum; this was fixed with an explicit `HIERARCHY_TREE` branch. The initial review also found release signing checks blocking unsigned tests/lint; those checks now run only at release APK packaging, and local `setup_and_build.sh` runs tests/lint/debug APKs without a keystore, adding signed release assembly only when all signing inputs and the keystore file are present.
+
+Additional verified security/correctness remediations on the same source-migration branch:
+- **OpenRouter pricing classification:** all fields in the model pricing object are examined. Any nonzero additional component (including reasoning or future pricing fields) classifies the model as paid; malformed/negative fields classify unknown. Tests cover reasoning and future surcharge fields.
+- **OpenRouter free-model quota:** quota acquisition now runs for every model ID ending `:free`, even when paid routes are separately authorized. The account free-model daily and 20-RPM controls cannot be bypassed by disabling Free Only mode.
+- **OpenRouter paid spend guard:** paid-model dispatch now refreshes `GET /api/v1/key` immediately before each paid request and fails closed if current monthly usage, key remaining limit or effective budget cannot be verified; checks local configured monthly budget against the greater of local recorded spend and authoritative OpenRouter monthly usage. Explicit paid authorization remains required; free-priced models are not incorrectly treated as paid by the guard.
+- **Model-level image support:** router dispatch now prefers the selected route/model's explicit `supportsImages` value over provider-wide capability flags in both streaming and non-streaming paths.
+- **Public research isolation / SSRF:** public page retrieval now delegates to Research Workspace's DNS-pinned, redirect-by-redirect public URL validator. Public research no longer attaches authenticated social WebView cookies; the legacy social scrape entry point delegates to cookie-free public retrieval.
+- **Agent execution deadlines:** result verification is now bounded by both the step timeout and remaining task-wide budget. Timeout and parent cancellation are distinguished; parent cancellation propagates. Added regression test.
+- **Backup restore boundary:** imported preference filenames are restricted to the current exporter-owned allowlist and secret/token/password/credential keys are rejected. Conversation history read errors now abort backup/restore/rollback instead of being treated as empty data. Successful rollback writes a durable `ROLLED_BACK` terminal marker before journal cleanup so interrupted cleanup cannot replay an already completed rollback over later legitimate writes. Added tests for preference allowlisting, set-valued preference restoration, real import outcome counts, and terminal-marker recovery.
+- **Usage ledger:** monthly spend and request totals are now persisted independently of the capped 1,000-entry recent history, preventing history trimming from understating monthly spend and allowing budget checks to remain correct. Request IDs are separately deduplicated with a bounded per-month set.
+
+### Current validation status
+- Latest PR #7 source branch head: `270208c6a1b8f67c548af09b22cdaf5c95101dd4` at the last status check; the latest test commit is expected to supersede it as additional fixes land. The exact current branch head and latest CI run must be rechecked before merge decisions.
+- Root workflow now includes Full/Lite debug and release unit tests, Full/Lite debug and release Lint, and Full/Lite debug APK assembly. No signing secrets are required for tests or lint; release APK signing is guarded only at package tasks.
+- Latest workflow run after the initial security patches was #1233 and was pending; later commits may have superseded it. Do not claim these new PR #7 remediations pass until the latest-head run completes.
+- PR #7 remains draft/open/unmerged. No merge authorization. CodeRabbit should be asked for a fresh review after current-head CI passes.
+
+### OpenRouter source research
+- OpenRouter's current `GET /api/v1/key` response exposes `usage_monthly`, nullable `limit_remaining`, `budgets`, and `effective_budget.remaining_usd`; the app now uses these authoritative fields before paid requests. Reference: https://openrouter.ai/docs/api/api-reference/api-keys/get-current-key and https://github.com/OpenRouterTeam/docs/blob/main/api_reference/limits.mdx
+- OpenRouter documents `:free` model rate caps as 20 requests/minute and 50/day for accounts below the paid-credit threshold, with higher daily allowance after qualifying purchases; failed attempts count toward the daily cap. The app uses the account-specific `free_model_daily_requests` response instead of hardcoding the daily count. Reference: https://openrouter.ai/collections/free-models
+
+
+### Follow-up corrections — December 6, 2026
+- PR #7 exact latest branch head is `c9864e8b89bc5c65493f64f6a866c348255d5316`. Run #1233/#1234 exposed a workflow task-name issue: this Android project does not create `testFullReleaseUnitTest` / `testLiteReleaseUnitTest` tasks (its unit-test build type is Debug). Those unavailable tasks were removed. Release Lint variants remain in CI to verify release configuration does not require signing secrets. Latest-head run #1237 is queued; do not treat it as passed.
+- Gmail housekeeping count corrected to **15** existing GitHub failed-run threads, all filed under `NOUS/GitHub Actions/Failed Runs`, archived and marked read (0 unread). Gmail connector does not expose filter creation, so future auto-filing still requires a manual Gmail filter.
+
+
+### PR #7 divergence reconciliation plan
+- Latest comparison after the December 6 documentation commits: PR branch is 115 commits ahead / 55 behind main, merge base `3cf81bc155aa570d5de3836735cea2fcf8af5e9e`. The 55 main-only commits affect README and 11 documentation files; the PR-only 300-file diff has **no filename overlap** with those 12 main-only files. After exact-head CI and fresh CodeRabbit review, the safe next step is a two-parent merge commit that preserves the PR source tree and adds the 12 non-overlapping main documentation files. This will resolve graph divergence without rebasing or force-pushing source history. Do not merge PR #7 itself without explicit owner approval.
+
+
+## Build284 and Build285 artifact verification — December 6, 2026
+
+Both integrated feature builds completed Full/Lite tests, Lint and debug APK assembly. Artifact ZIPs were downloaded independently; outer ZIP sizes/SHA-256 digests match GitHub artifact metadata. APK SHA-256 values match the diagnostics manifest. Inner source archive SHA-256 values match their embedded `.sha256` files.
+
+### Build284 — Model Manager capability cards
+- Branch: `feature/build284-model-manager-capability-cards`; commit: `ae1be2f83663a44844ebeb93151fc549c567de44`; versionCode 284 / versionName `1.10.247`.
+- Run: https://github.com/rjmjr69/Nous/actions/runs/47616583612
+- Tests: Full 521, Lite 521; total 1,042; failures/errors/skips 0. Lint and APK assembly passed.
+- Source manifest: 130 source files. Inner source ZIP: 2,153,118 bytes; SHA-256 `6ce7454b9ec2fc07768ac48321584c3e276f77caeb47545ff234cab81ec4b231`.
+- APKs: Full 48,971,852 bytes, SHA-256 `e84927e73d1ed7cad5324b5c2b6bf702e847f2e30ba3efa0b278719adf56cfe3`; Lite 26,157,966 bytes, SHA-256 `7f58fed4599b706ee45082b980a5bdf95300fb667a275eedf4062da3e21c4f8e`.
+- Outer artifact ZIPs: diagnostics 514,552 bytes / `3b9183333634a12679e342b27da9e1b5f980a01a5e4555f646979d4a3b9022be`; APKs 61,981,563 bytes / `838070a43ea687bf0a11a5f2be738ad9737dd01864e1a6bf43428ed37318bf0a`; source 2,042,676 bytes / `bd68ac35a458b2623efe82c9bd2bd7994f928a7bb9ce3100ab724922739f789d`.
+
+### Build285 — integrated Signal Loom + Model Manager
+- Branch: `feature/build285-integrated-navigation-model-manager`; commit: `cb3e5e91cf02b35d91bea0a067af2f13474baa7f`; versionCode 285 / versionName `1.10.251`.
+- Run: https://github.com/rjmjr69/Nous/actions/runs/47616896054
+- Tests: Full 525, Lite 525; total 1,050; failures/errors/skips 0. Lint and APK assembly passed.
+- Integrated Build282 compact navigation with Build283 model catalog intelligence and Build284 capability cards. Explore and History remain available in More and adaptive rail/drawer navigation.
+- Source manifest: 131 source files. Inner source ZIP: 2,154,477 bytes; SHA-256 `3e7a433a0950298eb71d8ecccc0b6049b2babf06089f43964de356f5d9463f9c`.
+- APKs: Full 48,971,852 bytes, SHA-256 `2a580920543e3fd5c19023f5be83a788f0af7dfc4c7ed70860fb9f51fd5e7de9`; Lite 26,157,966 bytes, SHA-256 `a38142900827295a7a6632830dd805cfa8f7928af3f90de624f65753882e900b`.
+- Outer artifact ZIPs: diagnostics 518,259 bytes / `11ab28b74b49ede52f00ec1b7d7d52b2b13698f616e82b54100e2c415f9d7a5d`; APKs 61,995,423 bytes / `197030948ef2329ba3fd35b39dd2b7d02fb752a84cb41275b9a98f8fc9f6813f`; source 2,043,622 bytes / `d8688601a32eff9506985ff740d9580cd13f2609d471e3581bd473ed3397c084`.
+
+**Release status:** These are debug APKs, not production-signed release APKs. Physical-device acceptance is still outstanding. Build284 and Build285 are separate branches; Build285 is the integrated build. Dropbox archival of these newly verified artifact ZIPs is still outstanding.
+
+
+## Penpot read-only bridge — Build280 hierarchy compatibility update
+- Penpot bridge workflow #27 passed: https://github.com/rjmjr69/Nous/actions/runs/47617598762. It rebuilt the standalone static plugin against five pinned Build280 read-only scripts, including hierarchy-tree inspection; the validator checks the exact five script hashes and rejects Penpot write API calls in the allowlisted scripts.
+- Generated bundle commit: `b3427385b1ac37bc61bc12049e3fa7c988482953`. Plugin artifact: 21,533 bytes; SHA-256 `3d51d5f5688f28369e8be713b113e3dad66d2c53576ee588b8035750961aa8cc`. Manifest permissions remain exactly `user:read`, `content:read`, `library:read`.
+- Updated the app's `PenpotBridgeManifestChecker` and its tests to pin that exact commit; updated plugin README install URL. GitHub Pages deployment is still skipped because Pages is not enabled in repository settings. Raw GitHub manifest is the current installation route, but actual Penpot browser CORS and phone installation must still be confirmed by the checker/device test.
+- This standalone bridge uses a user-supplied Penpot MCP key held in JavaScript memory; it does not use OAuth and is not offline. The key is sent to Penpot's WebSocket endpoint over TLS; use a dedicated least-privilege key and revoke after testing if needed.
+
+
+### Penpot bridge clean-branch correction — December 6
+- The original `feature/penpot-readonly-plugin` branch is historically divergent (1,290 ahead / 157 behind main) and is **not** the merge candidate. A clean branch from main was created instead: `feature/penpot-readonly-bridge-clean`, with draft PR #8: https://github.com/rjmjr69/Nous/pull/8.
+- Clean-branch Penpot workflows #34 and #35 passed; #35: https://github.com/rjmjr69/Nous/actions/runs/47618281505. Artifact size 21,533 bytes; SHA-256 `b81ede8ca6f199befaeb5961d3dd116f1f9d7398649f3818794954ae1336230f`. Manifest, plugin.js, icon.svg and built web assets were verified in the ZIP. The manifest carries only `user:read`, `content:read`, `library:read`.
+- Current clean-branch generated bundle commit and manifest pin: `743f56289283a3e0dadabc788e14465c44936512`. The app checker and setup guide now pin this commit. PR #8 is draft, up to date with main, and not merged. Actual browser CORS/device acceptance remains outstanding; GitHub Pages is still disabled.
+
+
+## PR #7 source-migration and security validation — December 6
+- Exact reviewed branch head: `816849febfe31b101183c41a4ddd16f933448c15`; PR #7 remains draft/unmerged. CI run #1270 passed: https://github.com/rjmjr69/Nous/actions/runs/47618199969.
+- Full tests: 523 passed; Lite tests: 523 passed; total 1,046; failures/errors/skips 0. Android Lint and Full/Lite debug APK assembly passed.
+- Artifact ZIPs independently downloaded and verified against GitHub digests: diagnostics 576,728 bytes / SHA-256 `24308cd352887625e2add6405a939416e1164ee9efe87e420358d39da59b874d`; APKs 61,956,895 bytes / `0cf8de0ba382b53d2cd999ce3c2026bc3178a47ecc2d894d5b911acb3fdcd699`; source 2,024,840 bytes / `35cac11e65bd3241e0127f5157e30fa18212d3690f71615ce9fecd58a3a58f94`.
+- Full APK `NOUS-v1.10.231-full-debug.apk`: 48,955,468 bytes, SHA-256 `8f49dfbac84527420a4f5440d4acb6b20cfdf043e7e04095f0843c84e9bddc5c`; Lite: 26,141,582 bytes, SHA-256 `9ba861b29e370327a5fcfc6c708466c4f5290b07917cd2a10da4cb0a29069767`. Inner source archive 2,133,995 bytes; SHA-256 `7a27e8242cfa75160da47987351eff8e0032f28ce0cb04d61f0fd437ac915443`, matching its embedded checksum. This migrated source manifest is Build277 / versionName `1.10.231`.
+- Additional review fixes in this validated head: process-wide AgentJobStore transaction locking with concurrent-instance regression; checkpoint retention now preserves the submitted checkpoint and evicts history to fit the UTF-8 payload limit; task deadline is enforced before result verification; approval grant expiry is capped at its authorization envelope; declared action targets/destinations must be valid strings; blocked tools cannot resolve through ready siblings; read-only tools cannot declare approval-gated destinations; scheduler failures preserve saved inbox requests and do not block cancellation; public source preview requires HTTPS.
+- Next: reconcile main's documentation commits into PR #7, obtain a fresh CodeRabbit review on the exact merged head, run CI again, inspect remaining findings. PR #7 is not merged.

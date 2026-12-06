@@ -4,43 +4,69 @@
 **Project direction:** Universal, owner-controlled assistant for Android  
 **Repository:** https://github.com/rjmjr69/Nous
 
-> **Current truth:** `main` is now the documentation and coordination branch. Android source migration and feature development continue on isolated branches. No feature branch is merged automatically.
+> **Current truth:** `main` is the documentation and coordination branch. Android source builds run from isolated source/feature branches. No feature branch is merged automatically.
 
 ## Current workstreams
 
 | Workstream | Branch | Status |
 |---|---|---|
-| Source-tree migration | `migration/build280-source-tree-ci` | CI validation in progress |
-| Adaptive routing, accessibility and security | `feature/build277-adaptive-accessibility-router-security` | Feature/test stabilization in progress |
-| Living interface prototype | `design/build279-living-interface-prototype` | Figma prototype expanded; owner review pending |
+| Committed Android source migration | `migration/build280-source-tree-ci` | Baseline CI #1178 passed; main synchronized; post-sync CI #1190/#1191 pending |
+| Adaptive routing and accessibility | `feature/build277-adaptive-accessibility-router-security` | CI #1176 passed; device rendering acceptance pending |
+| Route/tool security hardening | `security/build278-route-and-tool-registry-hardening` | Test-import defect corrected; CI #1193 running |
+| Owner approval review UI plan | `feature/build277-owner-approval-review-ui` | Design/implementation plan only; source-based Build282 implementation not started |
+| Pollinations image reliability | `feature/build281-pollinations-quest-only-image-fallback` | Quest-only key guard, live model catalog and fallback implemented; CI #1194 queued |
+| Living interface prototype | `design/build279-living-interface-prototype` | Figma prototype expanded; Compose implementation and owner review pending |
+| Penpot read-only plugin | `feature/penpot-readonly-plugin` | Plugin tests passed (#14); workspace installation/owner connection test pending |
+| Penpot bridge diagnostics | `feature/penpot-bridge-diagnostics` | CI #19 passed; deployment remains optional |
+| Dropbox build archive automation | `feature/dropbox-build-archive` | CI #1022 passed; connector-based archive path is verified separately |
 | Build178 rollback snapshot | `archive/build178-snapshot-2026-12-06` | Preserved |
 
-### Source migration
+### Source migration — Build280
 
-The new Build280 migration branch starts from the current Build277 source tree and builds the committed `AetherAI/` Gradle project directly. It removes the legacy root ZIP selection, pins Gradle 9.3.1, and runs Full/Lite unit tests, Android Lint and APK assembly.
+The Build280 migration branch contains the recovered `AetherAI/` Gradle project as normal, reviewable files. Its direct-source workflow builds Full and Lite, runs unit tests and Android Lint, and no longer selects a root ZIP or replays historical patchers.
 
 - [Build280 migration branch](https://github.com/rjmjr69/Nous/tree/migration/build280-source-tree-ci)
 - [Build280 CI runs](https://github.com/rjmjr69/Nous/actions?query=branch%3Amigration%2Fbuild280-source-tree-ci)
 - [Build280 migration record](docs/NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
+- [Draft integration PR #7](https://github.com/rjmjr69/Nous/pull/7)
 
-The branch is not accepted until tests, lint, Full/Lite APK artifacts and device checks pass.
+Run #1178 passed the direct-source Full/Lite tests, Lint and APK assembly. Main was synchronized into the migration branch while preserving its direct-source workflow. The latest post-sync run is pending. PR #7 is a draft and is not merged; owner review is required. Older PR #6 uses the superseded `chore/github-ci-foundation` head and must not be merged.
 
-### Build277 feature work
+Main's legacy workflow is manual-only. The Build178 ZIP was removed from main and preserved on the archive branch.
 
-Build277 continues independently. Its latest fixes correct the owner-session fixture in the tool-advertisement test and replace Robolectric/Espresso UI-rule tests with pure policy tests. The production owner-session gate remains fail-closed.
+### Build277 and Build278 — routing, accessibility and security
 
-- [Build277 feature branch](https://github.com/rjmjr69/Nous/tree/feature/build277-adaptive-accessibility-router-security)
-- [Build277 CI runs](https://github.com/rjmjr69/Nous/actions?query=branch%3Afeature%2Fbuild277-adaptive-accessibility-router-security)
+Build277's latest source tests passed in run #1176. Its production owner-session gate remains fail-closed; pure policy tests replace Robolectric/Espresso UI-rule tests where the Android input-manager bridge is unavailable.
+
+Build278 continues separately on the legacy patcher line. Its latest failure exposed a patcher-generated literal newline in Kotlin test imports. The patcher was corrected to emit actual newlines and validate its required imports; run #1193 is testing that correction.
+
+- [Build277 branch](https://github.com/rjmjr69/Nous/tree/feature/build277-adaptive-accessibility-router-security)
+- [Build278 branch](https://github.com/rjmjr69/Nous/tree/security/build278-route-and-tool-registry-hardening)
+
+### Build281 — Pollinations image reliability
+
+The Build281 feature branch adds server-attested Pollinations key-policy checks before image generation. It requires a valid secret key with `questPollenOnly=true`, permitted image-model access and a usable key budget. Keys that can spend paid balance are blocked before the image request.
+
+The app reads the live official image catalog, selects only healthy models marked `paid_only=false`, uses a controlled fallback, records the actual model from `x-model-used`, and preserves JPEG/PNG/WebP MIME types. Captions include the actual model and estimated Quest Pollen cost.
+
+Quest-only is not zero-cost per request: it consumes Quest Pollen, never paid balance. If Quest balance is insufficient, generation stops.
+
+- [Build281 branch](https://github.com/rjmjr69/Nous/tree/feature/build281-pollinations-quest-only-image-fallback)
+- [Build281 implementation and research record](https://github.com/rjmjr69/Nous/blob/feature/build281-pollinations-quest-only-image-fallback/docs/NOUS_BUILD281_POLLINATIONS_QUEST_ONLY_IMAGE_ROUTING_2026-12-06.md)
 
 ### GUI progress
 
-The Build279 Figma file now includes a dedicated dark Signal Loom token collection and two editable screens:
+The Build279 Figma file includes a dedicated dark Signal Loom token collection and two editable screens:
 - Dark compact phone chat / idle state — node `16:422`
 - Dark expanded Work Center — node `16:464`
 
 [Open the NOUS Figma prototype](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP)
 
-These are design prototypes, not production Android UI. Existing Light-mode frames remain intact.
+These are design prototypes, not production Android UI. Existing Light-mode frames remain intact. Next GUI gate: define the active-conversation phone state and translate approved tokens/components into Compose.
+
+### Penpot integration
+
+The read-only plugin and bridge diagnostics have passing CI runs. The plugin uses an owner-supplied, least-privilege MCP key held in memory; it does not require a team-level OAuth application or an offline permission. GitHub Pages is not enabled, so the documented raw-GitHub manifest installation route remains the deployment path. Actual installation and connection in the owner's Penpot workspace remain acceptance gates.
 
 ## Main branch build policy
 
@@ -48,11 +74,13 @@ These are design prototypes, not production Android UI. Existing Light-mode fram
 - Main's workflow is manual-only and verifies that the coordination branch stays free of legacy build inputs.
 - Do not run an Android APK build from main.
 - Build APKs from the migration/feature source branches.
+- The Build280 direct-source workflow produces Full/Lite APKs, diagnostics and a committed-source ZIP with SHA-256 metadata.
 
 ## Non-negotiable product and security rules
 
 - Free Only is the default.
 - Paid providers must never be selected automatically; explicit owner authorization is required.
+- Pollinations image generation requires a server-verified Quest-only key; paid balance is never an automatic fallback.
 - Model output is an untrusted proposal, never execution authority.
 - Sensitive tool actions require app-owned permission and approval checks.
 - Device access and signing secrets remain owner-controlled.
@@ -68,12 +96,15 @@ These are design prototypes, not production Android UI. Existing Light-mode fram
 - [Build history](docs/NOUS_BUILD_HISTORY.md)
 - [Build280 migration](docs/NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
 - [Research standards](docs/NOUS_RESEARCH_STANDARDS.md)
+- [Branch inventory](docs/NOUS_BRANCH_INVENTORY_2026-12-06.md)
+- [Current status report](docs/NOUS_STATUS_2026-12-06_BUILD281.md)
 
 ## Immediate next gates
 
-1. Get Build280 direct-source CI green.
-2. Get Build277 feature CI green without suppressing real security tests.
-3. Review the Build280 PR diff; owner approval is required before merge.
-4. Continue the active-conversation GUI state and Compose implementation plan.
-5. Archive accepted Full/Lite APKs, source and diagnostics to Dropbox with SHA-256 verification.
-6. Complete phone install/launch and real-provider acceptance before release preparation.
+1. Complete post-sync Build280 CI and verify the new source archive, APK and diagnostics artifacts.
+2. Get Build278's corrected patcher/import tests green.
+3. Get Build281's Quest-only policy and image tests green, then perform owner-controlled device acceptance.
+4. Continue Build279's active-conversation GUI and Compose implementation plan.
+5. Verify Penpot plugin installation/connection and Dropbox artifact archiving.
+6. Complete phone install/launch, real-provider and backup/restore acceptance before release preparation.
+7. Keep production signing deferred until the owner approves keystore reuse/recovery, GitHub secrets and secure backup.
