@@ -1090,3 +1090,8 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Build271/272/273 are isolated branches based on Build270; they are not yet one integrated build. Plan a separate integration candidate after Build273 passes.
 - New policy: `docs/NOUS_APP_SIZE_AND_MODULAR_DELIVERY_POLICY_2026-12-06.md`. Prioritize OS APIs, existing dependencies, remote provider APIs, R8/resource shrinking, compressed assets, Full/Lite and optional Play Feature Delivery. Do not remotely download executable DEX/JAR/native code.
 - Next-chat handoff: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-06_BUILD273.md`.
+## December 6, 2026 — Parallel size and approval-lifetime tracks
+- Build274 CI-only branch `chore/build274-size-audit` adds Full/Lite runtime dependency graph capture and a comparison report using Python's standard library. Run #1066 has passed source setup and the graph-capture step; final CI still pending.
+- Build275 branch `feature/build275-approval-ttl-coordination`, target 1.10.228/code275, clamps approval-grant TTL to remaining authorization-envelope lifetime and rejects less than one second remaining. Two regression tests added; run #1068 pending.
+- Build275 does not add a UI or enable write/destructive/financial tools. It corrects an authorization-lifetime edge case while keeping the existing fail-closed runtime.
+- Current size policy is documented at `docs/NOUS_APP_SIZE_AND_MODULAR_DELIVERY_POLICY_2026-12-06.md`.
