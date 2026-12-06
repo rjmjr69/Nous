@@ -16,6 +16,7 @@ class AgentApprovalInboxController(
     private val grantManager: AgentApprovalGrantManager,
     private val isOwnerSessionActive: (String) -> Boolean,
     private val isGuestSessionActive: () -> Boolean,
+    private val isPaidBudgetVerified: () -> Boolean = { false },
     private val clock: () -> Long = { System.nanoTime() / 1_000_000L },
     private val maxPendingRequests: Int = DEFAULT_MAX_PENDING,
     private val approvalTimeoutMillis: Long = DEFAULT_APPROVAL_TIMEOUT_MILLIS
@@ -84,7 +85,16 @@ class AgentApprovalInboxController(
     /** Called only by the authenticated owner's explicit Approve control. */
     fun approve(request: AgentApprovalRequest, ownerSessionId: String): Boolean {
         val entry = takePending(request, ownerSessionId) ?: return false
-        val grant = if (ownerIsActive(ownerSessionId) && !guestIsActive()) {
+        val ownerActive = ownerIsActive(ownerSessionId)
+        val guestActive = guestIsActive()
+        val budgetVerified = runCatching { isPaidBudgetVerified() }.getOrDefault(false)
+        val review = AgentApprovalReviewPolicy.evaluate(
+            entry.request,
+            nowElapsedMillis = clock(),
+            ownerSessionActive = ownerActive && !guestActive,
+            paidBudgetVerified = budgetVerified
+        )
+        val grant = if (review.canApprove) {
             runCatching { grantManager.issueAfterOwnerConfirmation(entry.request, ownerSessionId) }.getOrNull()
         } else null
         if (grant == null) {
