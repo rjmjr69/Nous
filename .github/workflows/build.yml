@@ -5,6 +5,7 @@ on:
     branches:
       - migration/build280-source-tree-ci
       - feature/build281-pollinations-quest-only-image-fallback
+      - feature/build283-openrouter-capability-intelligence
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
