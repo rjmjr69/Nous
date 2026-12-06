@@ -63,3 +63,6 @@ Existing Figma concept file key: `hTohsme2uru1kP5M3vDXxP`.
 - Candidate Build277 adds a reusable owner-only approval review surface after Build275/276 are green. It must not register external-write, destructive, financial or paid-provider tools.
 - Approval card must show exact action, destination, data/provenance, risk/reversibility, cost/provider and expiry. One-time exact-action approve or cancel; timeout/logout/guest/process death fails closed. No approve-all, persistent grant or auto-confirm.
 - Existing Material3 Compose components are sufficient; no new runtime dependencies.
+
+## Build275 final CI confirmation
+Run #1070 (ID `47596668920`) completed successfully after the prior snapshot. Full/Lite APKs, unit tests, CodeQL, Android Lint and packaging passed. The approval grant manager test suite passed 6/6 in both variants, including delayed TTL clamping and the sub-one-second rejection case. This is a verified reliability milestone, not permission to enable consequential actions.
