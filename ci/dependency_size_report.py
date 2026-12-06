@@ -12,7 +12,7 @@ def modules(path):
     text = path.read_text(errors="replace")
     found = set()
     for line in text.splitlines():
-        match = re.search(r"(?:\\+---|\\\\---)\\s+([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[^\\s]+)", line)
+        match = re.search(r"(?:\+---|\\---)\s+([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[^\s]+)", line)
         if match:
             coordinate = match.group(1).split(" -> ")[0].strip()
             found.add(coordinate)
@@ -57,5 +57,5 @@ lines = [
     "- Remove a dependency only after tests prove no runtime or transitive consumer requires it.",
     "- Keep this report paired with exact Full/Lite APK sizes and SHA-256 from CI.",
 ]
-output_path.write_text("\\n".join(lines) + "\\n")
+output_path.write_text("\n".join(lines) + "\n")
 print(f"Dependency comparison written: {output_path}")
