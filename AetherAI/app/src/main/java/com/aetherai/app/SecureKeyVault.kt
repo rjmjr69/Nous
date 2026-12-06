@@ -29,6 +29,30 @@ object SecureKeyVault {
     private const val ENCRYPTED_KEYS_BLOB = "encrypted_provider_keys_b64"
     private const val ASSOCIATED_DATA = "com.aetherai.app.provider_keys.v1"
 
+    private val RESTORABLE_BACKUP_PREFERENCE_FILES = setOf(
+        "aether_settings",
+        "nous_skill_packs_v1",
+        "nous_deep_control_guard_v1",
+        "nous_assistant_persona",
+        "nous_persistent_memory"
+    )
+    private val BLOCKED_BACKUP_PREFERENCE_KEYS = setOf(
+        "provider_keys_json", "gemini_key", "openai_key",
+        "linked_provider_accounts_json", "encrypted_provider_keys_b64",
+        "encrypted_linked_accounts_b64", "persistent_vault_backup_uri", "chat_history"
+    )
+
+    internal fun isRestorableBackupPreferenceFile(fileName: String): Boolean =
+        fileName in RESTORABLE_BACKUP_PREFERENCE_FILES
+
+    internal fun isRestorableBackupPreferenceKey(key: String): Boolean {
+        val clean = key.trim()
+        if (clean.isBlank() || clean.length > 256 || clean in BLOCKED_BACKUP_PREFERENCE_KEYS) return false
+        val lower = clean.lowercase()
+        return listOf("token", "secret", "password", "credential", "api_key", "apikey", "private_key")
+            .none { lower.contains(it) }
+    }
+
     private const val ENCRYPTED_ACCOUNTS_BLOB = "encrypted_linked_accounts_b64"
     private const val LEGACY_ACCOUNTS_JSON = "linked_provider_accounts_json"
     private const val ACCOUNTS_ASSOCIATED_DATA = "com.aetherai.app.linked_accounts.v1"
@@ -318,9 +342,9 @@ object SecureKeyVault {
         val prefFiles = workspace.optJSONObject("preferenceFiles")
         if (prefFiles != null && (restoreSettings || restoreAssistantData)) {
             prefFiles.keys().forEach { fileName ->
-                // Never restore another device's Keystore-bound Research Workspace ciphertext.
-                // New backups carry a portable snapshot separately and re-encrypt it locally.
-                if (fileName == "nous_research_workspace") return@forEach
+                // A backup may select only preference files that the current exporter owns.
+                // Never let backup data target Keystore, OAuth, owner-lock or arbitrary app state.
+                if (!isRestorableBackupPreferenceFile(fileName)) return@forEach
                 val allowed = if (fileName == "aether_settings") restoreSettings else restoreAssistantData
                 if (!allowed) return@forEach
                 val values = prefFiles.optJSONObject(fileName) ?: return@forEach
@@ -336,6 +360,7 @@ object SecureKeyVault {
                 }
                 val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
                 values.keys().forEach { key ->
+                    if (!isRestorableBackupPreferenceKey(key)) return@forEach
                     when (val value = values.opt(key)) {
                         is Boolean -> editor.putBoolean(key, value)
                         is Int -> editor.putInt(key, value)
