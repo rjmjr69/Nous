@@ -95,8 +95,13 @@ jobs:
           git status --short
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find AetherAI -type d \( -name .kotlin -o -name .gradle -o -name build \) -prune -exec rm -rf {} +
+          find AetherAI -type f \( -name 'local.properties' -o -name '*.jks' -o -name '*.keystore' -o -name '*.p12' \) -delete
           git add AetherAI
+          git rm -f ci/RECOVER_BUILD276_SOURCE.txt
           git commit -m "Recover verified Build276 Android source tree"
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
 
       - name: Select committed source tree or validated legacy archive
