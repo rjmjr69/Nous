@@ -309,8 +309,9 @@ class AgentToolRegistry(
         return try {
             // Handlers MUST revalidate live Android/account permissions immediately at the side-effect boundary.
             latestRegistration.handler.execute(arguments)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
+        } catch (_: CancellationException) {
+            // Preserve cancellation semantics without leaking exception text from a handler.
+            throw CancellationException("Tool execution cancelled.")
         } catch (_: Exception) {
             AgentToolResult(AgentToolResultStatus.FAILED, "Tool execution failed. Internal error details were withheld.")
         }
