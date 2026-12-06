@@ -20,3 +20,6 @@
 
 ## Validation
 Run #1380 passed on exact PR head 50aa023de37afdc31b5d9ca0c865d86c234327981b: Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, source archive and diagnostics succeeded. Physical-device and real OpenRouter request acceptance remain outstanding.
+
+- Copy Diagnostics and the Live Context inspector now report whether the OpenRouter strict privacy request is enabled, alongside actual provider/model, route mode, eligible order, Free Only and fallback state.
+- Latest diagnostics UI commit is queued for exact-head CI validation.
