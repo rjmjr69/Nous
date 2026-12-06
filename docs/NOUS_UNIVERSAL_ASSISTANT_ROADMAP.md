@@ -1084,4 +1084,7 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Two new AgentJobStore regression tests ensure queued/waiting records can become ready for owner review without incrementing execution attempts.
 - CI is pending; physical-device acceptance remains a separate gate.
 - Additional Build272 hardening: a process-scoped `AgentJobRecoveryGuard` runs once on first owner inbox access, converting stale READY/RUNNING records to NEEDS_REVIEW after restart. New regression test verifies recovery is not repeatedly applied during the same process.
+## Build271 verification milestone — December 6, 2026
+- Build271 1.10.225 / code271 passed run #1052. Full/Lite each passed 480 tests across 87 suites; zero failures/errors/skips. CodeQL passed; Android Lint completed. Four artifacts verified in Dropbox.
+- Build272 1.10.226 / code272 remains active on `feature/build272-owner-task-inbox`; run #1061 has passed the Build272 patcher and validator and is in environment setup before Full/Lite build/tests.
 
