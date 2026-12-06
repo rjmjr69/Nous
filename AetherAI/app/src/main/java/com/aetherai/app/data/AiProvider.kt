@@ -19,7 +19,9 @@ data class ChatOptions(
     val toolChoice: String? = null,
     val openRouterAllowedProviders: List<String> = emptyList(),
     val openRouterToolProviders: List<String> = emptyList(),
-    val openRouterByokDisabledConfirmed: Boolean = false
+    val openRouterByokDisabledConfirmed: Boolean = false,
+    /** Explicit per-request OpenRouter privacy constraints; false preserves provider defaults. */
+    val openRouterStrictPrivacy: Boolean = false
 )
 
 /** Describes a candidate provider/model route in priority order. */
