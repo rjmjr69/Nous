@@ -485,4 +485,10 @@ A checkpoint is a recovery note, not a permission token. Process death always in
 - Full debug APK 48,889,001 bytes; SHA-256 `79e0f03c901f5fcc5f7053f6a2504c121ec10edce3f8b1739d186017c4e322f7`. Lite debug APK 26,075,119 bytes; SHA-256 `a3e395306c84028498940cce38c334045af0d9ed4b221d85c3afaeb2c85cc814`.
 - Four Build270 artifacts were verified in Dropbox. Run: https://github.com/rjmjr69/Nous/actions/runs/47592434761.
 - Build271 branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Adds semantic duplicate tool-call detection using canonicalized arguments and ephemeral SHA-256 fingerprints. Same-batch and cross-round regression tests added; CI pending.
+## December 6, 2026 — Build271 verified
+- Branch `feature/build271-semantic-tool-loop-guard`, version 1.10.225 / code271, passed GitHub Actions run #1052.
+- Full and Lite each passed 87 suites / 480 tests, zero failures/errors/skips. CodeQL passed; Android Lint completed.
+- Full APK 48,889,001 bytes; SHA-256 `0e4fa57bebf290da809310cc02d9b8e8d03d2cf06571a6f2171ac7b629381e03`. Lite APK 26,075,115 bytes; SHA-256 `f26639c27d91a455917580f96e6295b6af89ffefee04f21f2c9f598403584954`.
+- Four artifacts independently verified in Dropbox. Run: https://github.com/rjmjr69/Nous/actions/runs/47594612314.
+- Build272 owner task inbox remains active on its separate branch.
 
