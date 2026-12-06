@@ -58,6 +58,7 @@ object PenpotReadOnlyInspectionPolicy {
                 require(result.optInt("pageCount", -1) >= pages.length()) { "Penpot page count is invalid." }
                 validateNamedItems(pages, "page")
             }
+            Operation.HIERARCHY_TREE -> throw IllegalStateException("Hierarchy responses return before this dispatch.")
             Operation.LAYER_INVENTORY -> {
                 val shapes = result.optJSONArray("shapes")
                     ?: throw IllegalArgumentException("Penpot layer list is missing.")
