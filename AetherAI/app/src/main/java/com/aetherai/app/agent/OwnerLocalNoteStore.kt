@@ -35,6 +35,7 @@ class OwnerLocalNoteStore(
         private const val KEY = "encrypted_owner_local_notes_v1"
         const val MAX_NOTES = 100
         const val MAX_TITLE_CHARS = 120
+        const val DESTINATION_LABEL = "NOUS encrypted private notes"
         const val MAX_BODY_CHARS = 700
         private const val MAX_PLAINTEXT_BYTES = 128 * 1024
         private const val MAX_CIPHERTEXT_CHARS = 200_000
