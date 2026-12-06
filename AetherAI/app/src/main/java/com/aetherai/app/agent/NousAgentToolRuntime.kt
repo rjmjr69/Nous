@@ -47,6 +47,9 @@ class NousAgentToolRuntime private constructor(
 
     fun cancelPendingApprovals() = approvalInboxController.cancelAll()
 
+    fun listOwnerPrivateNotes(): List<OwnerLocalNote> =
+        if (hasOwnerTaskAccess()) localNoteStore.list() else emptyList()
+
     /** One app-authored local write. The executor pauses until this exact request is approved. */
     suspend fun createOwnerApprovedLocalNote(title: String, body: String): AgentToolResult {
         val owner = currentOwnerSessionId()
