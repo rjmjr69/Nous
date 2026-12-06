@@ -83,3 +83,36 @@ Create an original NOUS visual language rather than selecting a generic template
 
 ## Explicit implementation boundary
 This document is design theory and review material only. No Compose code, production theme, navigation rewrite, asset replacement or permanent UI change is authorized by this document. The next step is owner review of the visual concept board, then a disposable/prototype-only design file. Implementation requires a separate explicit decision.
+
+
+## Living Interface — owner-directed adaptation (new owner requirement, December 6)
+
+The interface should feel alive because it responds intelligently to the owner's context and habits, while remaining a predictable tool. It does not have autonomy over its own product design or the owner's workspace.
+
+### Adaptation layers
+1. **Environment adaptation:** react to actual available app-window size, orientation, fold posture and input mode. Keep task/navigation state continuous through reflow.
+2. **Situation modes:** offer context profiles such as Focus/Reading, Voice/On-the-go and Deep Work. Activate automatically only from reliable, low-risk context signals; otherwise suggest the mode. Never assume a safety-critical situation from weak signals.
+3. **Personal layout:** allow the owner to reorder, move, hide, pin, or remove controls from a layout. Distinguish hiding/removing from deleting a feature. Feature deletion requires an explicit owner confirmation, impact explanation, and recovery path where possible.
+4. **Preference learning:** observe only non-sensitive interaction patterns needed to improve the UI. Present explanations such as “You often open Work first” as suggestions, not conclusions. Owner can accept, dismiss, disable a specific learning, pause learning or reset it.
+5. **Contextual controls:** reveal the relevant controls for the current task while keeping core navigation stable. Never hide critical security, account, privacy, paid-use or permission controls.
+6. **Motion as state:** signal filaments respond to actual states (idle, generating, researching, awaiting owner approval, offline/degraded). Provide reduced-motion/static alternatives; no perpetual animation.
+
+### Owner control / safety contract
+- No silent permanent deletion, no silent navigation takeover and no irreversible layout changes.
+- Every AI-proposed change is previewable; apply only after explicit acceptance.
+- Provide Undo and Restore Defaults; retain an accessible route to customization/settings.
+- Distinguish “Move”, “Hide”, “Remove from this layout” and “Delete feature”.
+- Preserve core navigation, security and owner-approval controls.
+- Never infer or store sensitive traits for layout personalization.
+- Learning can be paused, scoped, reviewed and reset by the owner.
+- Layout adaptation must never authorize an agent/tool action or change provider spending permissions.
+
+### Proposed architecture (design-stage only)
+- `AdaptiveContextSnapshot`: window size class, posture, input mode, active app task, optional explicit owner-selected situation mode.
+- `OwnerLayoutProfile`: ordered destinations, pinned actions, hidden controls, per-context overrides, version and timestamp.
+- `AdaptationSuggestion`: proposed diff, reason, confidence, affected controls, reversible action and expiry.
+- `AdaptationPolicy`: immutable protected controls, confirmation requirements, allowed low-risk auto-reflow and reduced-motion preference.
+- `LayoutChangeJournal`: undo/redo and restore-defaults history; no silent writes.
+- Keep the inference engine local-first and deterministic where possible. Avoid background tracking and remote profiling.
+
+This is a pre-design architecture proposal only. No production UI or personalization code is authorized yet.
