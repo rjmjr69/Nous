@@ -87,3 +87,15 @@ If an existing Pollinations key reports questPollenOnly=false, NOUS will not use
 ## Research limitation
 
 The live model catalog and OpenAPI were reviewed. No image request was made using the owner's secret key; CI validates the local policy and parsing logic, while final provider acceptance requires the owner-controlled Android device test.
+
+
+## Official API contract refresh — 6 December 2026
+
+The current Pollinations OpenAPI contract is published at [gen.pollinations.ai/openapi.json](https://gen.pollinations.ai/openapi.json) and the [API documentation](https://gen.pollinations.ai/docs).
+
+- Device authorization uses `POST https://enter.pollinations.ai/api/device/code` and `POST https://enter.pollinations.ai/api/device/token`. The device flow returns a user-authorized `sk_` secret key. An optional `pk_` app key is only the OAuth client identifier / attribution; it is not an API bearer credential and is not required for the flow.
+- `GET https://gen.pollinations.ai/account/key` returns key validity, permissions, allowed models, `pollenBudget` and `questPollenOnly`. NOUS requires server-attested `questPollenOnly=true`, a usable key budget and an allowed non-paid image model before generation.
+- The image model catalog is live; NOUS filters unhealthy and `paid_only` models, uses canonical model IDs/aliases, and records the `x-model-used` response header where present.
+- The image endpoint returns image bytes (JPEG/PNG/SVG depending on model). NOUS accepts supported raster formats and rejects unsupported SVG rather than mislabeling it.
+- Structured errors include `QUEST_POLLEN_RESTRICTED`, `QUEST_POLLEN_ONLY`, `KEY_BUDGET_EXHAUSTED` and `INSUFFICIENT_BALANCE`. A Quest-only key prevents paid-balance fallback; NOUS must not buy credits or change key policy automatically.
+- Pollinations documents that a `pk_` is an app identifier, while the `sk_` is the user's secret key. Never place the secret key in a URL or forward it through redirects.
