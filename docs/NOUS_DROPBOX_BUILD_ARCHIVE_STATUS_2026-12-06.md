@@ -102,4 +102,10 @@ Fresh Dropbox folder listings verified:
 - Source artifact: `/NOUS/Builds/Source/NOUS-Build270-source-run1048.zip` — 1,904,711 bytes.
 - Diagnostics: `/NOUS/Builds/Diagnostics/NOUS-Build270-diagnostics-run1048.zip` — 633,885 bytes.
 - Source archive: `/NOUS/Builds/Source-Archives/NOUS-Build270-source-archive-run1048.zip` — 1,716,521 bytes.
+## Build271 backup verification — run #1052
+Fresh Dropbox folder listings verified:
+- APK bundle: `/NOUS/Builds/APK/NOUS-Build271-Full-Lite-APKs-run1052.zip` — 61,829,882 bytes.
+- Source artifact: `/NOUS/Builds/Source/NOUS-Build271-source-run1052.zip` — 1,905,351 bytes.
+- Diagnostics: `/NOUS/Builds/Diagnostics/NOUS-Build271-diagnostics-run1052.zip` — 633,824 bytes.
+- Source archive: `/NOUS/Builds/Source-Archives/NOUS-Build271-source-archive-run1052.zip` — 1,716,521 bytes.
 
