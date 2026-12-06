@@ -20,4 +20,14 @@ class ImageGeneratorServiceTest {
         assertNull(ImageGeneratorService.extractImagePrompt("create a list of weekend chores"))
         assertNull(ImageGeneratorService.extractImagePrompt("write a story about a horse"))
     }
+    @Test fun preservesActualRasterMimeTypeAndRejectsUnsupportedImageFormats() {
+        assertEquals("image/png", ImageGeneratorService.normalizedImageMimeType("image/png; charset=binary"))
+        assertEquals("image/jpeg", ImageGeneratorService.normalizedImageMimeType("image/jpeg"))
+        assertEquals("image/jpeg", ImageGeneratorService.normalizedImageMimeType("image/jpg"))
+        assertEquals("image/jpeg", ImageGeneratorService.normalizedImageMimeType("image/pjpeg"))
+        assertEquals("image/webp", ImageGeneratorService.normalizedImageMimeType("image/webp"))
+        assertNull(ImageGeneratorService.normalizedImageMimeType("image/svg+xml"))
+        assertNull(ImageGeneratorService.normalizedImageMimeType("text/html"))
+    }
+
 }

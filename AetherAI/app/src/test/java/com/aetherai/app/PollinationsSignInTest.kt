@@ -51,6 +51,16 @@ class PollinationsSignInTest {
     }
 
     @Test
+    fun pollinationsDeviceFlowRejectsPublishableKeysAndArbitraryTokens() {
+        assertNull(PollinationsDeviceAuth.extractKey(org.json.JSONObject("""{"access_token":"pk_app123"}""")))
+        assertNull(PollinationsDeviceAuth.extractKey(org.json.JSONObject("""{"api_key":"not-a-secret"}""")))
+        assertEquals(
+            PollOutcome.Failed("Unexpected response from Pollinations (HTTP 200)."),
+            PollinationsDeviceAuth.classifyPollOutcome(200, """{"access_token":"pk_app123"}""")
+        )
+    }
+
+    @Test
     fun extractsGeminiKeyFromClipboardText() {
         val key = "AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q"
         assertEquals(key, ApiKeyClipboard.extractGeminiKey(key))

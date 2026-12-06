@@ -20,8 +20,9 @@ import java.util.concurrent.TimeUnit
  * 2. The user approves in the browser
  * 3. POST /api/device/token is polled until it returns the user's key
  *
- * The key is created for the signed-in user's own account (free allowance) and, per
- * Pollinations' defaults, expires after about 7 days; reconnect when it stops working.
+ * The returned credential must be a user-authorized secret key (sk_). NOUS separately
+ * verifies the server-attested Quest-only flag before any image request. Reconnect when
+ * the key expires or its Quest-only policy is not enabled.
  */
 object PollinationsDeviceAuth {
     /** Optional publishable App Key (pk_...) from enter.pollinations.ai. Blank works without app attribution. */
@@ -36,6 +37,8 @@ object PollinationsDeviceAuth {
     private val http = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
 
     data class DeviceCode(
@@ -73,15 +76,18 @@ object PollinationsDeviceAuth {
     fun extractKey(o: JSONObject): String? {
         for (name in listOf("access_token", "api_key", "key", "token")) {
             val v = o.optString(name).trim()
-            if (v.isNotBlank() && !v.contains(' ')) return v
+            if (isSecretKey(v)) return v
         }
         val names = o.keys()
         while (names.hasNext()) {
             val v = o.optString(names.next()).trim()
-            if (v.startsWith("sk_") && !v.contains(' ')) return v
+            if (isSecretKey(v)) return v
         }
         return null
     }
+
+    private fun isSecretKey(value: String): Boolean =
+        value.startsWith("sk_") && value.none(Char::isWhitespace)
 
     fun classifyPollOutcome(httpCode: Int, body: String): PollOutcome {
         val o = runCatching { JSONObject(body) }.getOrNull()
