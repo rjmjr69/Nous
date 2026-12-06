@@ -410,3 +410,8 @@ OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-
 ## Dropbox archive inventory
 
 Fresh listing confirms Build280 is the newest integrated artifact set currently in Dropbox. Build269/270/271 also remain present. Build284/285/286/287 are not archived in the inspected APK/source/diagnostics folders. Do not report backup complete until the connected integration uploads each artifact class and a fresh listing confirms exact filename and size.
+
+
+## OS backup security correction
+
+Build286 now explicitly declares Android 12+ data extraction rules and legacy full-backup rules. Both cloud and device-to-device transfer exclude all app-private data domains, while android:allowBackup remains false. This replaces the previous XML rules that included settings and AetherAI files. NOUS's own encrypted export/import remains the supported backup path. See the Android Auto Backup documentation: https://developer.android.com/identity/data/autobackup
