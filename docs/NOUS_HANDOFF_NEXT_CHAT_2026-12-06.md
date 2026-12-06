@@ -94,3 +94,11 @@ Preserve established requirements:
 - Corrected workflow #1035 / run ID `47584118758`: currently in progress. Parser and integration validators have passed; Java/Gradle and Android build steps are underway. Next chat should check this run and inspect the new safe OAuth error output.
 - The new workflow captures only safe OAuth error fields and safe Dropbox API error summaries; token response bodies and secrets are never logged. It adds a visible Dropbox status to the Actions summary.
 - The Canva editable GUI concept presentation generation was initiated; its generation widget is visible in the preceding chat and should be allowed to complete there. Avoid duplicate design generation calls.
+
+## New owner direction — Living Interface
+The owner wants NOUS to feel like a living, futuristic interface that adjusts to the user and situation. Controls may be moved, hidden, or removed from a particular layout, but the owner remains in charge. See the expanded “Living Interface” section in `docs/NOUS_GUI_CONCEPT_STUDIO_2026-12-06.md`.
+- Context-aware adaptation should be previewable, reversible and explainable.
+- Differentiate move / hide / remove from layout / permanently delete feature.
+- Never silently delete, reorder protected controls, or change security/payment/permission settings.
+- Owner can pause/reset learning and restore defaults.
+- New Canva concept presentation: “NOUS — The Living Interface” is generating in Canva. The existing “NOUS Interface Study” is available at https://www.canva.com/d/MuRWobwxB_wtiIQ .
