@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import re
 from penpot_readonly_hashes import TEMPLATE_NAMES, load_read_only_template_hashes, load_read_only_templates
 
 root = Path.cwd()
