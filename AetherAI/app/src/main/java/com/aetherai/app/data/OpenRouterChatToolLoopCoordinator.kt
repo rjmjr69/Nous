@@ -29,7 +29,7 @@ class OpenRouterChatToolLoopCoordinator(
     private val stream: OpenRouterToolLoopStream,
     private val currentOwnerSessionId: () -> String,
     private val isGuestSession: () -> Boolean,
-    private val executeReadOnlyCall: OpenRouterToolLoopExecutor
+    private val executeToolCall: OpenRouterToolLoopExecutor
 ) {
     suspend fun execute(
         initialHistory: List<ChatMessage>,
@@ -190,11 +190,12 @@ class OpenRouterChatToolLoopCoordinator(
                             when (call.name) {
                                 "nous.web_search" -> "Searching public sources…"
                                 "nous.fetch_source_preview" -> "Reading a source preview…"
+                                "nous.notes.create" -> "Waiting for your approval to save a private note…"
                                 else -> "Checking requested tool…"
                             }
                         )
                         try {
-                            executeReadOnlyCall(call, ownerSessionAtRequest, trustedUserIntent.orEmpty())
+                            executeToolCall(call, ownerSessionAtRequest, trustedUserIntent.orEmpty())
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (error: Exception) {
@@ -204,6 +205,10 @@ class OpenRouterChatToolLoopCoordinator(
                             )
                         }
                     }
+                }
+
+                if (call.name == "nous.notes.create" && result.status != AgentToolResultStatus.SUCCEEDED) {
+                    stopAfterResults = "The owner did not approve this private note. NOUS will not retry or recreate it in this turn."
                 }
 
                 val payload = runCatching {
