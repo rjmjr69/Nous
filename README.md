@@ -1,20 +1,17 @@
-## December 6, 2026 — Current verified project status (Build270; Build271/272 in progress)
+## December 6, 2026 — Current verified project status (Build271; Build272 in progress)
 
-- Latest fully verified build: **NOUS 1.10.224 / versionCode 270**. GitHub Actions run #1048 passed end-to-end: https://github.com/rjmjr69/Nous/actions/runs/47592434761
-- Full and Lite each passed 478 unit tests across 87 suites, with zero failures, errors or skipped tests. CodeQL passed; Android Lint completed with advisory findings.
-- Full debug APK: 48,889,001 bytes; SHA-256 `79e0f03c901f5fcc5f7053f6a2504c121ec10edce3f8b1739d186017c4e322f7`.
-- Lite debug APK: 26,075,119 bytes; SHA-256 `a3e395306c84028498940cce38c334045af0d9ed4b221d85c3afaeb2c85cc814`. Lite is 46.7% smaller.
-- Build270 APK/source/diagnostics/source-archive artifacts were freshly verified in Dropbox under `/NOUS/Builds/`.
-- Dropbox's original connected integration is the supported post-build archive path. The separate developer-app OAuth uploader was removed from the connector-based workflow; a CI guard prevents its secrets from being reintroduced.
-- **Build271:** `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Adds ephemeral SHA-256 semantic duplicate-call detection to the read-only OpenRouter tool loop. CI patch/validator passed; Full/Lite build/tests are running.
-- **Build272:** `feature/build272-owner-task-inbox`, target 1.10.226 / code272. Connects the existing encrypted AgentJobStore and WorkManager wake-only worker to the Tasks screen. Owner can queue, review in chat, cancel or remove eligible records. No background model/tool execution. Patch/validator passed; CI is running.
-- Build271 and Build272 are isolated parallel branches based on verified Build270. No merge to main is authorized.
-- Living Interface production UI remains pre-design only; owner approval is required before implementation.
+- Latest verified app build: **NOUS 1.10.225 / versionCode 271**. Run #1052 passed end-to-end: https://github.com/rjmjr69/Nous/actions/runs/47594612314
+- Full/Lite each passed 480 tests across 87 suites; zero failures, errors or skipped. CodeQL passed; Android Lint completed.
+- Full debug APK SHA-256: `0e4fa57bebf290da809310cc02d9b8e8d03d2cf06571a6f2171ac7b629381e03`; Lite: `f26639c27d91a455917580f96e6295b6af89ffefee04f21f2c9f598403584954`.
+- All four Build271 artifacts verified in Dropbox under `/NOUS/Builds/`.
+- Build270 remains verified on run #1048; Dropbox recovery/prevention policy remains in force.
+- **Build272:** `feature/build272-owner-task-inbox`, target 1.10.226 / code272. Adds owner-only encrypted Task Inbox, WorkManager wake-only status, cancel/remove, Review in chat, process-death review guard and no-auto-send behavior. Run #1061 patcher/validator passed; build/tests pending.
+- Build271 and Build272 remain isolated feature branches. No merge to main is authorized.
+- Living Interface production redesign remains pre-design only.
 
 ## Latest build evidence
-- Build270 test report: `BUILD270_TEST_REPORT.md`
-- Build271 changelog/test report: `BUILD271_CHANGELOG.md`, `BUILD271_TEST_REPORT.md`
-- Build272 changelog/test report: `BUILD272_CHANGELOG.md`, `BUILD272_TEST_REPORT.md`
+- Build271: `BUILD271_CHANGELOG.md`, `BUILD271_TEST_REPORT.md`
+- Build272: `BUILD272_CHANGELOG.md`, `BUILD272_TEST_REPORT.md`
 - Roadmap: `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`
 - Build history: `docs/NOUS_BUILD_HISTORY.md`
 - Master handoff: `docs/NOUS_MASTER_HANDOFF.md`
