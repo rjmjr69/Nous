@@ -412,3 +412,42 @@ Both integrated feature builds completed Full/Lite tests, Lint and debug APK ass
 - Full APK `NOUS-v1.10.231-full-debug.apk`: 48,955,468 bytes, SHA-256 `8f49dfbac84527420a4f5440d4acb6b20cfdf043e7e04095f0843c84e9bddc5c`; Lite: 26,141,582 bytes, SHA-256 `9ba861b29e370327a5fcfc6c708466c4f5290b07917cd2a10da4cb0a29069767`. Inner source archive 2,133,995 bytes; SHA-256 `7a27e8242cfa75160da47987351eff8e0032f28ce0cb04d61f0fd437ac915443`, matching its embedded checksum. This migrated source manifest is Build277 / versionName `1.10.231`.
 - Additional review fixes in this validated head: process-wide AgentJobStore transaction locking with concurrent-instance regression; checkpoint retention now preserves the submitted checkpoint and evicts history to fit the UTF-8 payload limit; task deadline is enforced before result verification; approval grant expiry is capped at its authorization envelope; declared action targets/destinations must be valid strings; blocked tools cannot resolve through ready siblings; read-only tools cannot declare approval-gated destinations; scheduler failures preserve saved inbox requests and do not block cancellation; public source preview requires HTTPS.
 - Next: reconcile main's documentation commits into PR #7, obtain a fresh CodeRabbit review on the exact merged head, run CI again, inspect remaining findings. PR #7 is not merged.
+
+
+## Current milestone reconciliation — December 6, 2026
+
+The milestone table above is historical where it refers to Build277/Build280/Build281 as the newest state. This section is the current checkpoint.
+
+| Milestone | Current state | Exit evidence still needed |
+|---|---|---|
+| Source migration / PR #7 | Latest head 6ac6bcd5aff428684a83d7c9c2db93f93b719474; run #1271 passed; draft/open/unmerged | Fresh CodeRabbit review, full diff review, owner approval, post-merge main build |
+| Integrated Android candidate | Build285 / 1.10.251; run #1248 passed 1,050 tests, Lint, Full/Lite debug APK assembly | Physical phone install, launch, navigation and regression acceptance |
+| OpenRouter intelligence | Integrated through Build283–285 catalog/capability work | Real-key tests across free and paid models; paid-route denial tests; exact route/model attribution; rate-limit and budget-edge validation |
+| Signal Loom GUI | Build282 Compose navigation integrated into Build285 | Active-chat, Work Center, adaptive screen and accessibility device acceptance |
+| Agent execution/security | Durable job/task, provenance, approval-envelope, bounded execution and recovery foundations present | Human-facing exact-action approval review, denial/expiry/session-revocation tests, UI/device acceptance |
+| Pollinations image | Build281 Quest-only policy and live catalog implementation | Actual image bytes, decode/display, fallback, Quest exhaustion and no-paid-spend device tests |
+| Penpot bridge | Clean branch PR #8; workflow #35 passed; read-only permissions pinned | Browser CORS, owner workspace install and phone connection acceptance |
+| Dropbox backup | Connector path verified; Build269 restored | Upload and verify latest candidate APK/source/diagnostics artifacts |
+| Release engineering | Debug builds only | Device acceptance, release keystore decision, secret setup and signed release verification |
+
+## Research update — provider economics and mobile security
+
+- OpenRouter currently documents free :free variants at 20 requests/minute and 50 requests/day for accounts below the qualifying credit threshold; accounts that have purchased at least $10 receive a higher 1,000/day allowance. Failed attempts count. The app must prefer live account/model responses and treat published caps as explanatory defaults, not hard-coded entitlement truth. Sources: [OpenRouter free models](https://openrouter.ai/collections/free-models), [OpenRouter pricing and limits](https://openrouter.ai/pricing).
+- OpenRouter's openrouter/free alias can select a free model dynamically. For NOUS diagnostics, retain the actual resolved model/provider rather than reporting only the alias. Use this only if catalog/capability and Free Only policy can prove the selected route is free.
+- Android's current security guidance warns that addJavascriptInterface exposes methods to every frame and recommends disabling JavaScript when not required, restricting content/origins and using HTTPS. Prefer AndroidX WebKit origin-allowlisted message listeners for a narrowly scoped bridge when supported. Sources: [Android security checklist](https://developer.android.com/privacy-and-security/security-tips), [Android WebView native bridge risks](https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges), [Android JS bridge guidance](https://developer.android.com/develop/ui/views/layout/webapps/native-api-access-jsbridge).
+- Use OWASP MASVS as a verification map across storage, cryptography, authentication, network, platform interaction, code, resilience and privacy. MASVS is a control framework, not a claim of certification. Source: [OWASP MASVS](https://mas.owasp.org/MASVS/03-Using_the_MASVS/).
+
+## Next development increment — Build286
+
+**Proposed branch:** feature/build286-owner-approval-review-center, based on verified Build285. Keep PR #7 and PR #8 independent.
+
+Objective: turn the existing app-owned authorization envelope and approval grant foundations into an understandable owner review experience without widening tool permissions.
+
+Acceptance requirements:
+1. Show the exact tool/action, target, destination, risk class, estimated cost and provenance summary before approval.
+2. Show whether paid use is involved and fail closed when authorization/budget evidence is absent.
+3. Distinguish approve, deny, cancel and expired states; no default/implicit approval.
+4. Bind approval to the exact task/step/arguments/owner session and short expiry; any changed argument invalidates the grant.
+5. No automatic execution after task queueing, app resume or notification wakeup.
+6. Add deterministic policy/UI tests for missing destination, unknown provenance, expired request, guest session, revoked owner session, paid action without explicit authorization and changed arguments.
+7. Keep the feature modular and reviewable; Full/Lite tests, Lint, debug APKs and diagnostics required.
