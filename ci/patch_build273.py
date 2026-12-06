@@ -10,6 +10,7 @@ auth_path = root / "app/src/main/java/com/aetherai/app/data/ProviderAccountLinke
 device_path = root / "app/src/main/java/com/aetherai/app/data/PollinationsDeviceAuth.kt"
 activity_path = root / "app/src/main/java/com/aetherai/app/MainActivity.kt"
 gradle_path = root / "app/build.gradle.kts"
+tests_path = root / "app/src/test/java/com/aetherai/app/data/PollinationsBillingGuardTest.kt"
 
 provider, image, catalog, auth, device, activity, gradle = (
     provider_path.read_text(), image_path.read_text(), catalog_path.read_text(),
@@ -254,5 +255,35 @@ catalog_path.write_text(catalog)
 auth_path.write_text(auth)
 device_path.write_text(device)
 activity_path.write_text(activity)
+test_source = '''package com.aetherai.app.data
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PollinationsBillingGuardTest {
+    @Test fun freeOnlyAlwaysRequiresQuestOnlyKey() {
+        assertTrue(PollinationsBillingGuard.requiresQuestOnlyKey(freeOnlyMode = true, allowPaidApi = false))
+        assertTrue(PollinationsBillingGuard.requiresQuestOnlyKey(freeOnlyMode = true, allowPaidApi = true))
+        assertTrue(PollinationsBillingGuard.requiresQuestOnlyKey(freeOnlyMode = false, allowPaidApi = false))
+        assertFalse(PollinationsBillingGuard.requiresQuestOnlyKey(freeOnlyMode = false, allowPaidApi = true))
+    }
+
+    @Test fun keyInfoMustExplicitlyConfirmQuestOnlyRestriction() {
+        assertTrue(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\\"valid\\":true,\\"questPollenOnly\\":true}"))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\\"valid\\":true,\\"questPollenOnly\\":false}"))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\\"valid\\":true}"))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("{\\"valid\\":false,\\"questPollenOnly\\":true}"))
+        assertFalse(PollinationsBillingGuard.isQuestOnlyKeyInfo("not-json"))
+    }
+}
+'''
+tests_path.parent.mkdir(parents=True, exist_ok=True)
+if tests_path.exists():
+    if tests_path.read_text() != test_source:
+        raise SystemExit("Pollinations billing tests already exist with different content.")
+else:
+    tests_path.write_text(test_source)
+
 gradle_path.write_text(gradle)
 print("Build273 Pollinations Quest-only billing guard and image cost-policy wiring applied.")
