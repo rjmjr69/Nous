@@ -96,4 +96,10 @@ This incident is now a permanent roadmap and CI rule, not a one-off workaround.
 - Do not reintroduce Dropbox developer-app secret references in the connector-based workflow. Any future unattended API integration needs a separate approved design and tested recovery path.
 
 See `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md` for the full permanent policy.
+## Build270 backup verification — run #1048
+Fresh Dropbox folder listings verified:
+- APK bundle: `/NOUS/Builds/APK/NOUS-Build270-Full-Lite-APKs-run1048.zip` — 61,825,438 bytes.
+- Source artifact: `/NOUS/Builds/Source/NOUS-Build270-source-run1048.zip` — 1,904,711 bytes.
+- Diagnostics: `/NOUS/Builds/Diagnostics/NOUS-Build270-diagnostics-run1048.zip` — 633,885 bytes.
+- Source archive: `/NOUS/Builds/Source-Archives/NOUS-Build270-source-archive-run1048.zip` — 1,716,521 bytes.
 
