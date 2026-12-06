@@ -124,10 +124,10 @@ elif 'if (id == "pollinations") {\n            PollinationsBillingGuard.requireA
     raise SystemExit("Could not find OpenAI-compatible non-stream guard anchor.")
 
 if "import org.json.JSONObject" not in image:
-    package_anchor = "package com.aetherai.app.data\\n"
+    package_anchor = "package com.aetherai.app.data\n"
     if package_anchor not in image:
         raise SystemExit("Could not find ImageGeneratorService package declaration.")
-    image = image.replace(package_anchor, package_anchor + "\\nimport org.json.JSONObject\\n", 1)
+    image = image.replace(package_anchor, package_anchor + "\nimport org.json.JSONObject\n", 1)
 
 image = image.replace(
 """        referenceImageBase64: String? = null,
