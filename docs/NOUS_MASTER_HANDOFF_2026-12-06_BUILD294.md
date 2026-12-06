@@ -25,8 +25,8 @@ The immediate delivery chain is:
 | PR | Purpose | Current state | Next action |
 |---|---|---|---|
 | #7 | Build280 committed-source migration and CI | Open draft, mergeable; latest head `beeec457b5a4dca64cf77314ad41a151b304fc5a`; PR run #1511 failed one unit test; fix commit `e2b32125a5426e35853a6a6e40a03920ac0572ec` is under push run #1517 | Wait for #1517; if green, update PR head and rerun PR CI; reconcile remaining review findings before merge |
-| #22 | Build285 Signal Loom/navigation/Model Manager/Quest-only image port | Open draft, mergeable; head `5eaa889038ab8b298a43df25549ca9f58fc16c5f`; PR run #1515 failed the same planner trusted-intent transition test inherited from PR #7 | Rebase/sync from the fixed PR #7 head, then rerun exact-head CI |
-| #24 | Build294 owner approvals/private notes/privacy/zoom source-tree port | Open draft, mergeable; head `ca9c377475f424148aa4f2bd63674c15bdab2de4`; no PR workflow run was returned for that exact head | Update from validated #22, run full CI, inspect merge conflicts and verify all Build294 behavior |
+| #22 | Build285 Signal Loom/navigation/Model Manager/Quest-only image port | Open draft, mergeable; head `87b9028aa6daee621abbd63f8e64ce79ce059ab3`; exact-head run #1533 in progress | Rebase/sync from the fixed PR #7 head, then rerun exact-head CI |
+| #24 | Build294 owner approvals/private notes/privacy/zoom source-tree port | Open draft, mergeable; head `587835dbc8ba1220188d9177c749496c593e3dd1`; exact-head run #1534 in progress | Update from validated #22, run full CI, inspect merge conflicts and verify all Build294 behavior |
 | #8 | Penpot read-only bridge with hierarchy inspection | Closed, merged to `main`; merge commit `d6924af4e66dbc0a68578a05944d65303b20377d8` | Keep read-only security contract; phone acceptance still open |
 | #15 | Penpot bridge security hardening | Closed, merged into Penpot feature branch; later included in #8 | Already incorporated into #8 |
 | #14 | OpenRouter provider intelligence | Closed, merged into Build288 approval-inbox branch | Feature-chain integration source for #17/#18/#20 |
@@ -45,13 +45,12 @@ PR links:
 
 ### Latest CI investigation
 
-- PR #7 run #1511 and PR #22 run #1515 both failed at `:app:testFullDebugUnitTest`, not at source verification, Java setup or Gradle setup.
-- Both failures point to `AgentTrustedIntentExecutorTest > plannerGoalDriftIsBlockedBeforeAnyToolRuns`.
-- Root cause found: `AgentTaskExecutor` intentionally transitions a planner/intent mismatch directly from `PLANNING` to `BLOCKED`, but `AgentTaskStateMachine` did not permit that transition. The exception escaped the intended blocked result and caused the test to fail.
-- Fix committed to PR #7 branch: allow `PLANNING -> BLOCKED` in `AgentTaskStateMachine`.
-- Fix commit: `e2b32125a5426e35853a6a6e40a03920ac0572ec`.
-- Push run #1517 was in progress at the time this handoff was written. **Do not mark the fix validated until #1517 and the updated PR #7 run both pass.**
-- Run #1511 had 533 Full tests with 1 failure; run #1515 had 556 Full tests with 1 failure. APK assembly was skipped because the Full test task failed. Diagnostics/test reports were uploaded.
+- PR #7 run #1511 and PR #22 run #1515 failed one Full unit test: `AgentTrustedIntentExecutorTest.plannerGoalDriftIsBlockedBeforeAnyToolRuns`.
+- The uploaded JUnit XML for run #1517 identified the failing assertion as an added positive control expecting a matching plan to complete; it returned BLOCKED because the test fixture did not satisfy the validator's executable capability conditions.
+- The original negative test's planner-goal-drift rejection remains the intended security assertion. The extra positive control was removed from PR #7, #22 and #24.
+- A proposed `PLANNING -> BLOCKED` state-machine addition was unnecessary because the mismatch path transitions through `VALIDATING`, which already allows `BLOCKED`; the state-machine change has been reverted.
+- Current exact-head runs: PR #7 #1531 pending; PR #22 #1533 in progress; PR #24 #1534 in progress; Build295 PR #25 #1519 in progress.
+- Run #1517 failed on the extra test assertion; do not cite it as a product-code failure or a passing fix. No current CI pass is claimed.
 
 ## 3. Project journey — from the beginning to today
 
@@ -186,8 +185,8 @@ If any older document contradicts this checkpoint, prefer this handoff plus the 
 
 ## 7. Immediate next actions at resume
 
-1. Check push run #1517 for commit `e2b32125a5426e35853a6a6e40a03920ac0572ec`.
-2. If green, verify PR #7 now points at that fix, trigger/verify PR validation, then inspect unresolved CodeRabbit/review comments and update the PR body.
+1. Check exact-head runs #1531 (PR #7), #1533 (PR #22), #1534 (PR #24) and #1519 (Build295 PR #25).
+2. If green, inspect unresolved CodeRabbit/review comments and update PR #7; its only returned review thread was resolved.
 3. Sync PR #22 with the new PR #7 head. Run Full/Lite tests, lint and APK assembly; do not merge while it still carries the old state-machine code.
 4. Sync PR #24 with validated PR #22. Run exact-head CI and inspect its changed files for source conflicts, dropped Build294 features or accidental permission/provider changes.
 5. Update status, handoff, build history, branch inventory and README with the exact new run IDs and APK artifact URLs. Never say a run passed until conclusion is success.
