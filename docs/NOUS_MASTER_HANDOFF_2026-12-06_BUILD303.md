@@ -5,7 +5,7 @@ Repository: https://github.com/rjmjr69/Nous
 Current frontier: Build303 — OpenRouter endpoint health in Model Manager  
 Version: 1.10.290 / code 303  
 PR: https://github.com/rjmjr69/Nous/pull/43  
-Exact head: aa651b8cc60536d56ac2e042e5f936d1f4757d2d  
+Exact head: c7c9f1d28e2f352bf66a0fefd69092410e9936f1  
 Base: Build302 branch head 4b3f30a7156a48d32413677baee5394ad4064262.
 
 ## Mission and invariants
@@ -33,8 +33,8 @@ Model Manager now shows provider health beneath the OpenRouter model catalog:
 Presentation helper: OpenRouterEndpointHealthPresentation. Tests verify that status code 0 is displayed literally (not interpreted as healthy) and missing health metrics are reported as unavailable.
 
 Build303 exact-head CI:
-- push #47715066618 in progress;
-- PR #47715079160 in progress.
+- push #47715399345 in progress;
+- PR #47715405341 in progress.
 Do not claim pass until both complete.
 
 ## Build302 data foundation
@@ -49,7 +49,7 @@ Build302 PR #42 adds optional endpoint health metadata to OpenRouterEndpointCata
 
 Health is informational only; no route ranking, eligibility or fallback changes. Build302 CI:
 - push #47714720766 in progress;
-- PR #47714725780 in progress.
+- PR #47714725780 passed (598 Full/Lite tests each across 101 suites, Lint and APK assembly).
 
 ## Build301 completed
 
