@@ -222,7 +222,14 @@ return {
 """
 
     private const val TOKEN_INVENTORY_SCRIPT = """
-const libraries = [penpot.library.local, ...(penpot.library.connected || [])].filter(Boolean).slice(0, 8);
+const seenLibraryIds = new Set();
+const libraries = [penpot.library.local, ...(penpot.library.connected || [])]
+  .filter(lib => {
+    if (!lib || typeof lib.id !== "string" || !lib.id || seenLibraryIds.has(lib.id)) return false;
+    seenLibraryIds.add(lib.id);
+    return true;
+  })
+  .slice(0, 8);
 const catalog = penpotUtils.tokenOverview() || {};
 const allSetNames = Object.keys(catalog);
 const setNames = allSetNames.slice(0, 100);
@@ -341,7 +348,14 @@ return result;
 """;
 
     private const val LIBRARY_INVENTORY_SCRIPT = """
-const libraries = [penpot.library.local, ...(penpot.library.connected || [])].filter(Boolean).slice(0, 8);
+const seenLibraryIds = new Set();
+const libraries = [penpot.library.local, ...(penpot.library.connected || [])]
+  .filter(lib => {
+    if (!lib || typeof lib.id !== "string" || !lib.id || seenLibraryIds.has(lib.id)) return false;
+    seenLibraryIds.add(lib.id);
+    return true;
+  })
+  .slice(0, 8);
 let remainingColors = 25, remainingTypographies = 25, remainingComponents = 25;
 const output = libraries.map(lib => {
   const colors = (lib.colors || []).slice(0, remainingColors).map(c => ({
