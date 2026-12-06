@@ -193,33 +193,22 @@ $sourceLines
         }
     }
 
-    suspend fun fetchUrlContent(url: String, maxChars: Int = 2400): WebLookupResult? = withContext(Dispatchers.IO) {
+    /**
+     * Public research fetches use the same DNS-pinned, redirect-by-redirect public
+     * destination guard as Research Workspace. They never attach WebView session cookies.
+     */
+    suspend fun fetchUrlContent(url: String, maxChars: Int = 2400): WebLookupResult? {
         val normalized = rewriteSocialUrlForPublicRead(normalizeTargetUrl(url))
-        if (!normalized.startsWith("http://", true) && !normalized.startsWith("https://", true)) return@withContext null
-        runCatching {
-            val req = Request.Builder()
-                .url(normalized)
-                .header("User-Agent", "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36")
-                .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-                .header("Accept-Language", "en-US,en;q=0.9")
-                .get()
-                .build()
-            client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return@use null
-                val body = resp.body?.string().orEmpty()
-                if (body.isBlank()) return@use null
-                val titleMatch = Regex("(?is)<title[^>]*>(.*?)</title>").find(body)
-                val pageTitle = titleMatch?.groupValues?.get(1)
-                    ?.replace(Regex("<[^>]+>"), " ")
-                    ?.replace(Regex("\\s+"), " ")
-                    ?.trim()
-                    .orEmpty()
-                    .ifBlank { url }
-                val readable = htmlToReadableText(body, maxChars = maxChars)
-                if (readable.isBlank()) return@use null
-                WebLookupResult(query = url, summary = readable, sourceUrl = url, sourceTitle = pageTitle)
-            }
-        }.getOrNull()
+        if (!normalized.startsWith("http://", true) && !normalized.startsWith("https://", true)) return null
+        val capture = com.aetherai.app.agent.ResearchSourceIntelligence.retrieve(normalized) ?: return null
+        val excerpt = capture.excerpt.take(maxChars.coerceIn(1, 8_000))
+        if (excerpt.isBlank()) return null
+        return WebLookupResult(
+            query = normalized,
+            summary = excerpt,
+            sourceUrl = capture.finalUrl,
+            sourceTitle = capture.title
+        )
     }
 
     fun isWeatherQuery(query: String): Boolean {
@@ -523,8 +512,7 @@ $sourceLines
             val pages = coroutineScope {
                 urls.take(3).map { url ->
                     async {
-                        SocialHubHelper.scrapeWithSessionCookies(url, maxChars = 2600)
-                            ?: fetchUrlContent(url, maxChars = 2400)
+                        fetchUrlContent(url, maxChars = 2400)
                     }
                 }.awaitAll().filterNotNull()
             }
@@ -577,8 +565,7 @@ $sourceLines
                     coroutineScope {
                         topLinks.map { link ->
                             async {
-                                SocialHubHelper.scrapeWithSessionCookies(link, maxChars = 1500)
-                                    ?: fetchUrlContent(link, maxChars = 1500)
+                                fetchUrlContent(link, maxChars = 1500)
                             }
                         }.awaitAll().filterNotNull()
                     }
