@@ -1,0 +1,1245 @@
+package com.aetherai.app
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.util.Base64
+import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
+import com.google.crypto.tink.Aead
+import com.google.crypto.tink.KeyTemplates
+import com.google.crypto.tink.RegistryConfiguration
+import com.google.crypto.tink.aead.AeadConfig
+import com.google.crypto.tink.integration.android.AndroidKeysetManager
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Encrypts API keys and linked provider account credentials/tokens at rest using
+ * Google Tink AES256-GCM backed by the Android Keystore, and migrates any legacy
+ * plaintext entries out of SharedPreferences on first read.
+ */
+object SecureKeyVault {
+    private const val KEYSET_NAME = "aether_api_keys_keyset"
+    private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
+    private const val MASTER_KEY_URI = "android-keystore://aether_master_key_v1"
+    private const val ENCRYPTED_KEYS_BLOB = "encrypted_provider_keys_b64"
+    private const val ASSOCIATED_DATA = "com.aetherai.app.provider_keys.v1"
+
+    private val RESTORABLE_BACKUP_PREFERENCE_FILES = setOf(
+        "aether_settings",
+        "nous_skill_packs_v1",
+        "nous_deep_control_guard_v1",
+        "nous_assistant_persona",
+        "nous_persistent_memory"
+    )
+    private val BLOCKED_BACKUP_PREFERENCE_KEYS = setOf(
+        "provider_keys_json", "gemini_key", "openai_key",
+        "linked_provider_accounts_json", "encrypted_provider_keys_b64",
+        "encrypted_linked_accounts_b64", "persistent_vault_backup_uri", "chat_history"
+    )
+
+    internal fun isRestorableBackupPreferenceFile(fileName: String): Boolean =
+        fileName in RESTORABLE_BACKUP_PREFERENCE_FILES
+
+    internal fun isRestorableBackupPreferenceKey(key: String): Boolean {
+        val clean = key.trim()
+        if (clean.isBlank() || clean.length > 256 || clean in BLOCKED_BACKUP_PREFERENCE_KEYS) return false
+        val lower = clean.lowercase()
+        return listOf("token", "secret", "password", "credential", "api_key", "apikey", "private_key")
+            .none { lower.contains(it) }
+    }
+
+    private const val ENCRYPTED_ACCOUNTS_BLOB = "encrypted_linked_accounts_b64"
+    private const val LEGACY_ACCOUNTS_JSON = "linked_provider_accounts_json"
+    private const val ACCOUNTS_ASSOCIATED_DATA = "com.aetherai.app.linked_accounts.v1"
+
+    @Volatile
+    private var cachedAead: Aead? = null
+
+    private fun getOrInitAead(context: Context): Aead? {
+        cachedAead?.let { return it }
+        return synchronized(this) {
+            cachedAead?.let { return it }
+            runCatching {
+                AeadConfig.register()
+                val keysetHandle = AndroidKeysetManager.Builder()
+                    .withSharedPref(context.applicationContext, KEYSET_NAME, KEYSET_PREF_FILE)
+                    .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
+                    .withMasterKeyUri(MASTER_KEY_URI)
+                    .build()
+                    .keysetHandle
+                keysetHandle.getPrimitive(RegistryConfiguration.get(), Aead::class.java).also {
+                    cachedAead = it
+                }
+            }.getOrNull()
+        }
+    }
+
+    private fun localDataPlaintextLimit(purpose: String): Int = when {
+        purpose == "research_workspace_v2" -> 1_500_000
+        purpose == "system_restore_transaction_v1" -> 8 * 1024 * 1024
+        purpose == "conversation_index_v1" -> 256 * 1024
+        purpose.startsWith("conversation_file_") -> 1_500_000
+        else -> 128 * 1024
+    }
+
+    private fun localDataCiphertextLimit(purpose: String): Int = when {
+        purpose == "research_workspace_v2" -> 2_500_000
+        purpose == "system_restore_transaction_v1" -> 16 * 1024 * 1024
+        purpose == "conversation_index_v1" -> 400_000
+        purpose.startsWith("conversation_file_") -> 3_000_000
+        else -> 200_000
+    }
+
+    /** Encrypt bounded app-private state with a purpose-specific AEAD domain. */
+    fun encryptLocalData(context: Context, purpose: String, plaintext: String): String {
+        require(purpose.matches(Regex("[a-z0-9_.-]{1,80}"))) { "Invalid local-data purpose." }
+        val bytes = plaintext.toByteArray(Charsets.UTF_8)
+        val maxBytes = localDataPlaintextLimit(purpose)
+        require(bytes.size <= maxBytes) { "Local data exceeds the encrypted storage limit." }
+        val aead = getOrInitAead(context) ?: throw IllegalStateException("Secure storage is unavailable.")
+        val aad = "com.aetherai.app.local_data.v1:$purpose".toByteArray(Charsets.UTF_8)
+        return Base64.encodeToString(aead.encrypt(bytes, aad), Base64.NO_WRAP)
+    }
+
+    /** Decrypts only data encrypted for the same explicit purpose. */
+    fun decryptLocalData(context: Context, purpose: String, ciphertextB64: String): String {
+        require(purpose.matches(Regex("[a-z0-9_.-]{1,80}"))) { "Invalid local-data purpose." }
+        val maxCiphertextChars = localDataCiphertextLimit(purpose)
+        require(ciphertextB64.length <= maxCiphertextChars) { "Encrypted local data exceeds the storage limit." }
+        val aead = getOrInitAead(context) ?: throw IllegalStateException("Secure storage is unavailable.")
+        val aad = "com.aetherai.app.local_data.v1:$purpose".toByteArray(Charsets.UTF_8)
+        val plaintext = aead.decrypt(Base64.decode(ciphertextB64, Base64.NO_WRAP), aad)
+        val maxBytes = localDataPlaintextLimit(purpose)
+        require(plaintext.size <= maxBytes) { "Decrypted local data exceeds the storage limit." }
+        return String(plaintext, Charsets.UTF_8)
+    }
+
+    fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
+        val aead = getOrInitAead(context) ?: return mutableMapOf()
+        val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        val decryptedMap = mutableMapOf<String, String>()
+
+        if (aead != null && encryptedBlob.isNotBlank()) {
+            runCatching {
+                val cipherBytes = Base64.decode(encryptedBlob, Base64.NO_WRAP)
+                val plainBytes = aead.decrypt(cipherBytes, ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
+                val obj = JSONObject(String(plainBytes, Charsets.UTF_8))
+                obj.keys().forEach { k ->
+                    val v = obj.optString(k, "")
+                    if (v.isNotBlank()) decryptedMap[k] = v
+                }
+            }
+        }
+
+        var foundLegacy = false
+        val legacyJson = prefs.getString("provider_keys_json", "").orEmpty()
+        if (legacyJson.isNotBlank()) {
+            runCatching {
+                val obj = JSONObject(legacyJson)
+                obj.keys().forEach { k ->
+                    val v = obj.optString(k, "")
+                    if (v.isNotBlank()) {
+                        if (decryptedMap[k].isNullOrBlank()) decryptedMap[k] = v
+                        foundLegacy = true
+                    }
+                }
+            }
+        }
+        val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
+        if (legacyGemini.isNotBlank()) {
+            if (decryptedMap["gemini"].isNullOrBlank()) decryptedMap["gemini"] = legacyGemini
+            foundLegacy = true
+        }
+        val legacyOpenAi = prefs.getString("openai_key", "").orEmpty()
+        if (legacyOpenAi.isNotBlank()) {
+            if (decryptedMap["openai"].isNullOrBlank()) decryptedMap["openai"] = legacyOpenAi
+            foundLegacy = true
+        }
+
+        // Migrate legacy values only when the Keystore-backed AEAD is available.
+        // If initialization fails, leave the old values untouched for recovery and
+        // never copy them into a new plaintext location.
+        if (foundLegacy && aead != null) {
+            saveProviderKeys(context, prefs, decryptedMap)
+        }
+        return decryptedMap
+    }
+
+    /** Compares only nonblank provider credentials; never exposes or logs their values. */
+    fun providerKeyMapsMatch(expected: Map<String, String>, actual: Map<String, String>): Boolean {
+        val cleanExpected = expected.filterValues { it.isNotBlank() }
+        val cleanActual = actual.filterValues { it.isNotBlank() }
+        return cleanActual.keys.containsAll(cleanExpected.keys) &&
+            cleanExpected.all { (provider, key) -> cleanActual[provider] == key }
+    }
+
+    fun saveProviderKeys(context: Context, prefs: SharedPreferences, keysMap: Map<String, String>) {
+        val cleanMap = keysMap.filterValues { it.isNotBlank() }
+        val jsonPayload = JSONObject().apply {
+            cleanMap.forEach { (k, v) -> put(k, v) }
+        }.toString()
+
+        val aead = getOrInitAead(context)
+        val editor = prefs.edit()
+        if (aead != null) {
+            val encrypted = aead.encrypt(
+                jsonPayload.toByteArray(Charsets.UTF_8),
+                ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
+            )
+            editor.putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            editor.remove("provider_keys_json")
+            editor.remove("gemini_key")
+            editor.remove("openai_key")
+        } else {
+            throw IllegalStateException("Secure storage is unavailable. Provider keys were not saved.")
+        }
+        check(editor.commit()) { "Android could not persist encrypted provider credentials." }
+        val persisted = loadProviderKeys(context, prefs)
+        check(providerKeyMapsMatch(cleanMap, persisted)) {
+            "Encrypted provider credentials failed read-back verification. The backup was not fully restored."
+        }
+    }
+
+    fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
+        val aead = getOrInitAead(context) ?: return "{}"
+        val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        var decryptedJson = "{}"
+
+        if (aead != null && encryptedBlob.isNotBlank()) {
+            runCatching {
+                val cipherBytes = Base64.decode(encryptedBlob, Base64.NO_WRAP)
+                val plainBytes = aead.decrypt(cipherBytes, ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
+                decryptedJson = String(plainBytes, Charsets.UTF_8)
+            }
+        }
+
+        val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
+        if (legacyRaw.isNotBlank()) {
+            if (decryptedJson == "{}" || decryptedJson.isBlank()) {
+                decryptedJson = legacyRaw
+            }
+            if (aead != null) saveLinkedAccountsJson(context, prefs, decryptedJson)
+        }
+        return decryptedJson
+    }
+
+    fun saveLinkedAccountsJson(context: Context, prefs: SharedPreferences, accountsJson: String) {
+        val cleanJson = accountsJson.trim().ifBlank { "{}" }
+        val aead = getOrInitAead(context)
+        val editor = prefs.edit()
+        if (aead != null) {
+            val encrypted = aead.encrypt(
+                cleanJson.toByteArray(Charsets.UTF_8),
+                ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
+            )
+            editor.putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            editor.remove(LEGACY_ACCOUNTS_JSON)
+        } else {
+            throw IllegalStateException("Secure storage is unavailable. Linked accounts were not saved.")
+        }
+        check(editor.commit()) { "Android could not persist encrypted linked-account credentials." }
+        val persisted = loadLinkedAccountsJson(context, prefs).trim().ifBlank { "{}" }
+        check(persisted == cleanJson) {
+            "Encrypted linked-account credentials failed read-back verification."
+        }
+    }
+
+    fun serializeWorkspaceData(context: Context): String = JSONObject().apply {
+        put("triggerRules", JSONArray().apply {
+            com.aetherai.app.data.NousTriggerEngine.loadRules(context).forEach { r ->
+                put(JSONObject().put("id", r.id).put("name", r.name).put("triggerType", r.triggerType)
+                    .put("matchPattern", r.matchPattern).put("promptOrReplyTemplate", r.promptOrReplyTemplate)
+                    .put("autoExecute", r.autoExecute).put("enabled", r.enabled))
+            }
+        })
+        put("pendingTriggerActions", JSONArray().apply {
+            com.aetherai.app.data.NousTriggerEngine.loadPendingActions(context).forEach { a ->
+                put(JSONObject().put("id", a.id).put("ruleName", a.ruleName).put("summary", a.summary)
+                    .put("draftReply", a.draftReply).put("targetAlertId", a.targetAlertId ?: "")
+                    .put("createdAtMillis", a.createdAtMillis))
+            }
+        })
+        put("connectorTokens", JSONObject().apply {
+            com.aetherai.app.data.NousSkillPackEngine.loadConnectors(context).forEach { connector ->
+                val token = com.aetherai.app.data.NousSkillPackEngine.loadConnectorToken(context, connector.id)
+                if (token.isNotBlank()) put(connector.id, token)
+            }
+        })
+        // Export plaintext only inside the outer PBKDF2/AES-GCM backup envelope. The
+        // per-device Keystore ciphertext is intentionally not portable and must never
+        // be copied to another installation.
+        put("researchWorkspaceSnapshot", com.aetherai.app.agent.ResearchWorkspaceStore.create(context).exportForBackup())
+        // Persistent memory is decrypted locally, then protected only by the outer user-passphrase backup envelope.
+        // Never export device-bound Keystore ciphertext as if it were portable.
+        put("persistentMemoryJson", com.aetherai.app.data.NousMemoryStore.exportFactsJson(context))
+        put("persistentMemoryEnabled", com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context))
+        put("preferenceFiles", JSONObject().apply {
+            listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
+                "nous_assistant_persona").forEach { fileName ->
+                val source = context.getSharedPreferences(fileName, Context.MODE_PRIVATE)
+                val safe = JSONObject()
+                source.all.forEach { (key, value) ->
+                    val sensitive = key in setOf("provider_keys_json", "gemini_key", "openai_key",
+                        "linked_provider_accounts_json", "encrypted_provider_keys_b64",
+                        "encrypted_linked_accounts_b64", "persistent_vault_backup_uri", "chat_history") ||
+                        key.contains("token", true) || key.contains("secret", true) || key.contains("password", true)
+                    if (!sensitive) when (value) {
+                        is String, is Boolean, is Int, is Long, is Float -> safe.put(key, value)
+                        is Set<*> -> safe.put(key, JSONArray(value.filterIsInstance<String>()))
+                    }
+                }
+                put(fileName, safe)
+            }
+        })
+    }.toString()
+
+    fun restoreWorkspaceData(
+        context: Context,
+        rawJson: String,
+        restoreTriggers: Boolean = true,
+        restoreSettings: Boolean = true,
+        restoreAssistantData: Boolean = true,
+        restoreConnectorTokens: Boolean = true,
+        restoreResearchWorkspace: Boolean = true,
+        replaceExistingResearchWorkspace: Boolean = false
+    ): Pair<Int, Int> {
+        if (rawJson.isBlank()) return 0 to 0
+        val workspace = JSONObject(rawJson)
+        var rulesCount = 0
+        var pendingCount = 0
+        if (restoreTriggers) {
+            val rulesArray = workspace.optJSONArray("triggerRules") ?: JSONArray()
+            val rules = (0 until rulesArray.length()).mapNotNull { i ->
+                val r = rulesArray.optJSONObject(i) ?: return@mapNotNull null
+                com.aetherai.app.data.NousTriggerRule(
+                    id = r.optString("id"), name = r.optString("name", "Restored rule"),
+                    triggerType = r.optString("triggerType", "notification"), matchPattern = r.optString("matchPattern"),
+                    promptOrReplyTemplate = r.optString("promptOrReplyTemplate"), autoExecute = r.optBoolean("autoExecute"),
+                    enabled = r.optBoolean("enabled", true)
+                )
+            }
+            com.aetherai.app.data.NousTriggerEngine.saveRules(context, rules)
+            check(com.aetherai.app.data.NousTriggerEngine.loadRules(context) == rules) { "Restored trigger rules could not be verified." }
+            val pendingArray = workspace.optJSONArray("pendingTriggerActions") ?: JSONArray()
+            val pending = (0 until pendingArray.length()).mapNotNull { i ->
+                val a = pendingArray.optJSONObject(i) ?: return@mapNotNull null
+                com.aetherai.app.data.PendingTriggerAction(
+                    id = a.optString("id"), ruleName = a.optString("ruleName"), summary = a.optString("summary"),
+                    draftReply = a.optString("draftReply"), targetAlertId = a.optString("targetAlertId").ifBlank { null },
+                    createdAtMillis = a.optLong("createdAtMillis", System.currentTimeMillis())
+                )
+            }
+            com.aetherai.app.data.NousTriggerEngine.savePendingActions(context, pending)
+            check(com.aetherai.app.data.NousTriggerEngine.loadPendingActions(context) == pending.takeLast(25)) { "Restored pending trigger actions could not be verified." }
+            rulesCount = rules.size
+            pendingCount = pending.size
+        }
+        val prefFiles = workspace.optJSONObject("preferenceFiles")
+        if (prefFiles != null && (restoreSettings || restoreAssistantData)) {
+            prefFiles.keys().forEach { fileName ->
+                // A backup may select only preference files that the current exporter owns.
+                // Never let backup data target Keystore, OAuth, owner-lock or arbitrary app state.
+                if (!isRestorableBackupPreferenceFile(fileName)) return@forEach
+                val allowed = if (fileName == "aether_settings") restoreSettings else restoreAssistantData
+                if (!allowed) return@forEach
+                val values = prefFiles.optJSONObject(fileName) ?: return@forEach
+                if (fileName == "nous_persistent_memory") {
+                    // Older backups stored legacy plaintext facts inside the outer encrypted envelope.
+                    // Ignore any device-bound ciphertext from intermediate builds.
+                    if (restoreAssistantData) {
+                        if (values.has("memory_enabled")) com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, values.optBoolean("memory_enabled", true))
+                        val legacyFacts = values.optString("facts_json", "")
+                        if (legacyFacts.isNotBlank()) com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, legacyFacts)
+                    }
+                    return@forEach
+                }
+                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
+                values.keys().forEach { key ->
+                    if (!isRestorableBackupPreferenceKey(key)) return@forEach
+                    when (val value = values.opt(key)) {
+                        is Boolean -> editor.putBoolean(key, value)
+                        is Int -> editor.putInt(key, value)
+                        is Long -> editor.putLong(key, value)
+                        is Double -> editor.putFloat(key, value.toFloat())
+                        is String -> editor.putString(key, value)
+                        is JSONArray -> editor.putStringSet(key, (0 until value.length()).map { value.optString(it) }.toSet())
+                    }
+                }
+                if (!editor.commit()) throw IllegalStateException("Could not persist restored preferences for $fileName.")
+            }
+        }
+        if (restoreAssistantData && workspace.has("persistentMemoryJson")) {
+            val memoryJson = workspace.optString("persistentMemoryJson", "")
+            if (memoryJson.isNotBlank()) com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, memoryJson)
+            if (workspace.has("persistentMemoryEnabled")) {
+                com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, workspace.optBoolean("persistentMemoryEnabled", true))
+            }
+        }
+        if (restoreConnectorTokens) {
+            val connectorTokens = workspace.optJSONObject("connectorTokens")
+            if (connectorTokens != null) connectorTokens.keys().forEach { connectorId ->
+                val token = connectorTokens.optString(connectorId)
+                if (token.isNotBlank()) {
+                    com.aetherai.app.data.NousSkillPackEngine.saveConnectorToken(context, connectorId, token)
+                    check(com.aetherai.app.data.NousSkillPackEngine.loadConnectorToken(context, connectorId) == token) { "Connector credential $connectorId could not be verified after restore." }
+                }
+            }
+        }
+        val researchSnapshot = workspace.optString("researchWorkspaceSnapshot", "")
+        if (restoreResearchWorkspace && researchSnapshot.isNotBlank()) {
+            check(com.aetherai.app.agent.ResearchWorkspaceStore.create(context).restoreFromBackup(researchSnapshot, replaceExistingResearchWorkspace)) {
+                "Research Workspace could not be restored and verified on this device. Existing encrypted workspace data was preserved."
+            }
+        }
+        return rulesCount to pendingCount
+    }
+
+
+    private const val BACKUP_V4_FORMAT = "nous_system_backup_v4"
+    private const val BACKUP_V4_TYPE = "FULL_SYSTEM_BACKUP"
+    private const val BACKUP_V4_KDF = "PBKDF2-HMAC-SHA256"
+    private const val BACKUP_V4_CIPHER = "AES-256-GCM"
+    private const val BACKUP_V4_PURPOSE = "nous-system-backup-v4"
+    private const val BACKUP_V4_SCHEMA = 4
+    private const val BACKUP_V4_ITERATIONS = 600000
+    private const val BACKUP_V4_MIN_ITERATIONS = 310000
+    private const val BACKUP_V4_MAX_ITERATIONS = 600000
+    private const val MAX_BACKUP_JSON_CHARS = 50_000_000
+    private const val MAX_BACKUP_CIPHER_B64_CHARS = 49_000_000
+
+    private const val BACKUP_V4_GCM_TAG_BYTES = 16L
+
+    /** Includes the GCM authentication tag in the encoded-ciphertext limit before encryption. */
+    internal fun isBackupPlaintextWithinCipherLimit(plaintextBytes: Long): Boolean {
+        if (plaintextBytes < 0L) return false
+        val maximumCipherBytes = MAX_BACKUP_CIPHER_B64_CHARS.toLong() * 3L / 4L
+        return plaintextBytes <= maximumCipherBytes - BACKUP_V4_GCM_TAG_BYTES
+    }
+
+    private fun deriveBackupAesKey(passphrase: String, salt: ByteArray, iterations: Int): SecretKeySpec {
+        val passChars = passphrase.toCharArray()
+        val spec = PBEKeySpec(passChars, salt, iterations, 256)
+        val keyBytes = try {
+            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+        } finally {
+            spec.clearPassword()
+            passChars.fill('\u0000')
+        }
+        return try {
+            SecretKeySpec(keyBytes, "AES")
+        } finally {
+            keyBytes.fill(0)
+        }
+    }
+
+    private fun backupV4AssociatedData(
+        format: String,
+        schemaVersion: Int,
+        backupType: String,
+        kdf: String,
+        iterations: Int,
+        cipherName: String,
+        purpose: String,
+        saltB64: String,
+        ivB64: String
+    ): ByteArray = listOf(
+        "product=NOUS",
+        "format=$format",
+        "schemaVersion=$schemaVersion",
+        "backupType=$backupType",
+        "kdf=$kdf",
+        "kdfIterations=$iterations",
+        "cipher=$cipherName",
+        "purpose=$purpose",
+        "saltB64=$saltB64",
+        "ivB64=$ivB64"
+    ).joinToString("\\n").toByteArray(Charsets.UTF_8)
+
+
+    fun exportEncryptedVaultBackup(
+        passphrase: String,
+        keysMap: Map<String, String>,
+        linkedAccountsJson: String,
+        settingsMap: Map<String, Any?>,
+        conversationsJson: String = "",
+        workspaceDataJson: String = ""
+    ): String {
+        val cleanPass = passphrase.trim()
+        require(cleanPass.length >= 20) { "Use a memorable backup passphrase of at least 20 characters for new backups." }
+        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
+        val saltB64 = java.util.Base64.getEncoder().encodeToString(salt)
+        val ivB64 = java.util.Base64.getEncoder().encodeToString(iv)
+        val secretKey = deriveBackupAesKey(cleanPass, salt, BACKUP_V4_ITERATIONS)
+
+        val payloadObj = JSONObject().apply {
+            put("keys", JSONObject().apply {
+                keysMap.filterValues { it.isNotBlank() }.forEach { (k, v) -> put(k, v) }
+            })
+            put("linkedAccountsJson", linkedAccountsJson.ifBlank { "{}" })
+            put("settings", JSONObject().apply {
+                settingsMap.forEach { (k, v) -> if (v != null) put(k, v) }
+            })
+            if (conversationsJson.isNotBlank()) put("conversationsJson", conversationsJson)
+            if (workspaceDataJson.isNotBlank()) put("workspaceData", JSONObject(workspaceDataJson))
+            put("backupManifest", JSONObject().apply {
+                put("product", "NOUS")
+                put("backupType", BACKUP_V4_TYPE)
+                put("formatVersion", BACKUP_V4_SCHEMA)
+                put("included", JSONArray(listOf(
+                    "provider_api_keys", "linked_account_tokens", "provider_and_routing_settings",
+                    "appearance_and_assistant_preferences", "conversation_history_and_saved_previews",
+                    "trigger_rules", "pending_trigger_actions", "custom_skills_and_connectors",
+                    "connector_credentials", "assistant_persona", "persistent_memory",
+                    "safety_configuration", "research_workspace_portable"
+                )))
+                put("excluded", JSONArray(listOf(
+                    "installed_apk_and_android_os", "downloaded_local_ai_models_and_rebuildable_cache",
+                    "android_permission_grants_and_device_bound_keystore_keys",
+                    "original_full_resolution_chat_attachments_not_retained_by_chat_history"
+                )))
+                put("notes", "NOUS system backup v4. PBKDF2-HMAC-SHA256 with 600000 iterations (imports accept 310000-600000) and AES-256-GCM. Header metadata is authenticated as GCM associated data. Credentials are re-encrypted on restore. Research Workspace records are serialized in memory and re-encrypted with the destination device Keystore key on restore.")
+            })
+            put("exportedAt", System.currentTimeMillis())
+        }
+
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey, GCMParameterSpec(128, iv))
+        cipher.updateAAD(backupV4AssociatedData(
+            BACKUP_V4_FORMAT, BACKUP_V4_SCHEMA, BACKUP_V4_TYPE, BACKUP_V4_KDF,
+            BACKUP_V4_ITERATIONS, BACKUP_V4_CIPHER, BACKUP_V4_PURPOSE, saltB64, ivB64
+        ))
+        val payloadBytes = payloadObj.toString().toByteArray(Charsets.UTF_8)
+        require(isBackupPlaintextWithinCipherLimit(payloadBytes.size.toLong())) {
+            "Backup contents exceed the supported size limit."
+        }
+        val cipherText = cipher.doFinal(payloadBytes)
+        val cipherB64 = java.util.Base64.getEncoder().encodeToString(cipherText)
+        val wrapper = JSONObject().apply {
+            put("format", BACKUP_V4_FORMAT)
+            put("schemaVersion", BACKUP_V4_SCHEMA)
+            put("backupType", BACKUP_V4_TYPE)
+            put("kdf", BACKUP_V4_KDF)
+            put("kdfIterations", BACKUP_V4_ITERATIONS)
+            put("cipher", BACKUP_V4_CIPHER)
+            put("purpose", BACKUP_V4_PURPOSE)
+            put("saltB64", saltB64)
+            put("ivB64", ivB64)
+            put("cipherB64", cipherB64)
+        }.toString(2)
+        require(wrapper.length <= MAX_BACKUP_JSON_CHARS) { "Encrypted backup exceeds the supported size limit." }
+        return wrapper
+    }
+
+    data class RestoredVaultData(
+        val keys: Map<String, String>,
+        val linkedAccountsJson: String,
+        val settings: Map<String, Any?>,
+        val conversationsJson: String = "",
+        val workspaceDataJson: String = "",
+        val backupManifestJson: String = "{}",
+        val formatVersion: Int = 1
+    )
+
+
+    fun importEncryptedVaultBackup(rawJson: String, passphrase: String): RestoredVaultData {
+        require(rawJson.isNotBlank() && rawJson.length <= MAX_BACKUP_JSON_CHARS) {
+            "Selected backup is empty or exceeds the supported size limit."
+        }
+        val cleanPass = passphrase.trim()
+        require(cleanPass.isNotEmpty()) { "Enter the passphrase used when exporting this vault backup." }
+        val wrapper = JSONObject(rawJson)
+        val format = wrapper.optString("format")
+        val isV4 = format == BACKUP_V4_FORMAT
+        require(format == "aether_encrypted_vault_v1" ||
+            format == "nous_system_backup_v2" ||
+            format == "nous_system_backup_v3" ||
+            isV4
+        ) { "Selected file is not a supported NOUS backup." }
+
+        val saltB64 = wrapper.getString("saltB64")
+        val ivB64 = wrapper.getString("ivB64")
+        val cipherB64 = wrapper.getString("cipherB64")
+        require(cipherB64.isNotBlank() && cipherB64.length <= MAX_BACKUP_CIPHER_B64_CHARS) {
+            "Encrypted backup payload is missing or too large."
+        }
+        if (isV4) {
+            require(wrapper.optInt("schemaVersion", -1) == BACKUP_V4_SCHEMA) { "Unsupported backup schema version." }
+            require(wrapper.optString("backupType") == BACKUP_V4_TYPE) { "Unsupported backup type." }
+            require(wrapper.optString("kdf") == BACKUP_V4_KDF) { "Unsupported backup key-derivation algorithm." }
+            require(wrapper.optString("cipher") == BACKUP_V4_CIPHER) { "Unsupported backup encryption algorithm." }
+            require(wrapper.optString("purpose") == BACKUP_V4_PURPOSE) { "Unsupported backup purpose." }
+            require(saltB64.length == 24 && ivB64.length == 16) { "Backup salt or nonce length is invalid." }
+        }
+
+        val salt = java.util.Base64.getDecoder().decode(saltB64)
+        val iv = java.util.Base64.getDecoder().decode(ivB64)
+        val cipherBytes = java.util.Base64.getDecoder().decode(cipherB64)
+        if (isV4) {
+            require(salt.size == 16 && iv.size == 12 && cipherBytes.size >= 16) {
+                "Backup salt, nonce or authenticated payload is invalid."
+            }
+            require(java.util.Base64.getEncoder().encodeToString(salt) == saltB64 &&
+                java.util.Base64.getEncoder().encodeToString(iv) == ivB64) {
+                "Backup header encoding is not canonical."
+            }
+        }
+
+        val iterations = if (isV4) {
+            wrapper.optInt("kdfIterations", -1).also {
+                require(it in BACKUP_V4_MIN_ITERATIONS..BACKUP_V4_MAX_ITERATIONS) {
+                    "Backup key-derivation work factor is outside the supported range."
+                }
+            }
+        } else {
+            wrapper.optInt("kdfIterations", 65536).coerceIn(65536, 600000)
+        }
+        val secretKey = deriveBackupAesKey(cleanPass, salt, iterations)
+        val plainBytes = runCatching {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, GCMParameterSpec(128, iv))
+            if (isV4) {
+                cipher.updateAAD(backupV4AssociatedData(
+                    format,
+                    wrapper.getInt("schemaVersion"),
+                    wrapper.getString("backupType"),
+                    wrapper.getString("kdf"),
+                    iterations,
+                    wrapper.getString("cipher"),
+                    wrapper.getString("purpose"),
+                    saltB64,
+                    ivB64
+                ))
+            }
+            cipher.doFinal(cipherBytes)
+        }.getOrElse {
+            throw IllegalArgumentException("Incorrect passphrase, tampered backup header or corrupted backup file.")
+        }
+
+        val payload = JSONObject(String(plainBytes, Charsets.UTF_8))
+        if (isV4) {
+            require(payload.optJSONObject("backupManifest")?.optInt("formatVersion", -1) == BACKUP_V4_SCHEMA) {
+                "Backup manifest version does not match the authenticated envelope."
+            }
+        }
+        val keysObj = payload.optJSONObject("keys") ?: JSONObject()
+        val restoredKeys = buildMap {
+            keysObj.keys().forEach { k ->
+                val v = keysObj.optString(k, "")
+                if (v.isNotBlank()) put(k, v)
+            }
+        }
+        val settingsObj = payload.optJSONObject("settings") ?: JSONObject()
+        val restoredSettings = buildMap<String, Any?> {
+            settingsObj.keys().forEach { k -> put(k, settingsObj.opt(k)) }
+        }
+        return RestoredVaultData(
+            keys = restoredKeys,
+            linkedAccountsJson = payload.optString("linkedAccountsJson", "{}"),
+            settings = restoredSettings,
+            conversationsJson = payload.optString("conversationsJson", ""),
+            workspaceDataJson = payload.optJSONObject("workspaceData")?.toString().orEmpty(),
+            backupManifestJson = payload.optJSONObject("backupManifest")?.toString().orEmpty().ifBlank { "{}" },
+            formatVersion = payload.optJSONObject("backupManifest")?.optInt("formatVersion", 1) ?: 1
+        )
+    }
+
+
+    data class SystemRestoreRollbackSnapshot(
+        val preferenceFiles: Map<String, Map<String, Any?>>,
+        val conversationIds: Set<String>,
+        val createdConversationIds: Set<String> = emptySet()
+    )
+
+    private const val RESTORE_JOURNAL_FILENAME = "nous_restore_transaction_v1.enc"
+    private const val RESTORE_JOURNAL_COMMIT_FILENAME = "nous_restore_transaction_v1.committed"
+    private const val RESTORE_JOURNAL_PURPOSE = "system_restore_transaction_v1"
+    private const val MAX_RESTORE_JOURNAL_BYTES = 8 * 1024 * 1024
+
+    private val RESTORE_ROLLBACK_PREFERENCE_FILES = listOf(
+        "aether_settings",
+        "nous_skill_packs_v1",
+        "nous_deep_control_guard_v1",
+        "nous_assistant_persona",
+        "nous_persistent_memory",
+        "nous_triggers_v1",
+        "nous_research_workspace"
+    )
+
+    private fun restoreJournalFile(context: Context) =
+        java.io.File(context.noBackupFilesDir, RESTORE_JOURNAL_FILENAME)
+
+    private fun restoreJournalCommitFile(context: Context) =
+        java.io.File(context.noBackupFilesDir, RESTORE_JOURNAL_COMMIT_FILENAME)
+
+    private fun encodeRestoreRollbackSnapshot(snapshot: SystemRestoreRollbackSnapshot): String {
+        val preferenceFiles = JSONObject()
+        snapshot.preferenceFiles.forEach { (fileName, values) ->
+            val fileObject = JSONObject()
+            values.forEach { (key, value) ->
+                val entry = JSONObject()
+                when (value) {
+                    is String -> { entry.put("type", "string"); entry.put("value", value) }
+                    is Boolean -> { entry.put("type", "boolean"); entry.put("value", value) }
+                    is Int -> { entry.put("type", "int"); entry.put("value", value) }
+                    is Long -> { entry.put("type", "long"); entry.put("value", value) }
+                    is Float -> { entry.put("type", "float"); entry.put("value", value.toDouble()) }
+                    is Set<*> -> {
+                        entry.put("type", "string_set")
+                        entry.put("value", JSONArray(value.filterIsInstance<String>()))
+                    }
+                    else -> throw IllegalArgumentException("Unsupported preference value in restore journal: $fileName/$key")
+                }
+                fileObject.put(key, entry)
+            }
+            preferenceFiles.put(fileName, fileObject)
+        }
+        return JSONObject()
+            .put("schemaVersion", 1)
+            .put("preferenceFiles", preferenceFiles)
+            .put("conversationIds", JSONArray(snapshot.conversationIds.toList()))
+            .put("createdConversationIds", JSONArray(snapshot.createdConversationIds.toList()))
+            .toString()
+    }
+
+    private fun decodeRestoreRollbackSnapshot(raw: String): SystemRestoreRollbackSnapshot {
+        require(raw.toByteArray(Charsets.UTF_8).size <= MAX_RESTORE_JOURNAL_BYTES) {
+            "Restore journal exceeds the supported size."
+        }
+        val root = JSONObject(raw)
+        require(root.optInt("schemaVersion", -1) == 1) { "Unsupported restore journal version." }
+        val fileObject = root.optJSONObject("preferenceFiles")
+            ?: throw IllegalArgumentException("Restore journal is missing preference snapshots.")
+        val allowedFiles = RESTORE_ROLLBACK_PREFERENCE_FILES.toSet()
+        val preferenceFiles = linkedMapOf<String, Map<String, Any?>>()
+        val fileKeys = fileObject.keys()
+        while (fileKeys.hasNext()) {
+            val fileName = fileKeys.next()
+            require(fileName in allowedFiles) { "Restore journal contains an unexpected preference file." }
+            val valuesObject = fileObject.optJSONObject(fileName)
+                ?: throw IllegalArgumentException("Restore journal preference file is malformed.")
+            val values = linkedMapOf<String, Any?>()
+            val keys = valuesObject.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val entry = valuesObject.optJSONObject(key)
+                    ?: throw IllegalArgumentException("Restore journal preference entry is malformed.")
+                val value = when (entry.optString("type")) {
+                    "string" -> entry.getString("value")
+                    "boolean" -> entry.getBoolean("value")
+                    "int" -> entry.getInt("value")
+                    "long" -> entry.getLong("value")
+                    "float" -> entry.getDouble("value").toFloat()
+                    "string_set" -> {
+                        val array = entry.optJSONArray("value")
+                            ?: throw IllegalArgumentException("Restore journal string set is malformed.")
+                        (0 until array.length()).map { array.getString(it) }.toSet()
+                    }
+                    else -> throw IllegalArgumentException("Restore journal contains an unknown value type.")
+                }
+                values[key] = value
+            }
+            preferenceFiles[fileName] = values
+        }
+        val ids = root.optJSONArray("conversationIds")
+            ?: throw IllegalArgumentException("Restore journal is missing conversation identifiers.")
+        val conversationIds = (0 until ids.length()).map { ids.getString(it) }.toSet()
+        require(conversationIds.all { com.aetherai.app.data.NousSecurityHardening.isValidConversationId(it) }) {
+            "Restore journal contains an invalid conversation identifier."
+        }
+        val createdArray = root.optJSONArray("createdConversationIds") ?: JSONArray()
+        val createdConversationIds = (0 until createdArray.length()).map { createdArray.getString(it) }.toSet()
+        require(createdConversationIds.size <= 500 && createdConversationIds.all {
+            com.aetherai.app.data.NousSecurityHardening.isValidConversationId(it)
+        }) { "Restore journal contains an invalid imported conversation identifier." }
+        return SystemRestoreRollbackSnapshot(preferenceFiles, conversationIds, createdConversationIds)
+    }
+
+    private fun persistRestoreRollbackSnapshot(context: Context, snapshot: SystemRestoreRollbackSnapshot) {
+        val journal = restoreJournalFile(context)
+        val encrypted = encryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encodeRestoreRollbackSnapshot(snapshot))
+        val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_FILENAME.tmp")
+        java.io.FileOutputStream(temporary).use { stream ->
+            stream.write(encrypted.toByteArray(Charsets.UTF_8))
+            stream.fd.sync()
+        }
+        try {
+            java.nio.file.Files.move(
+                temporary.toPath(), journal.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE
+            )
+        } catch (_: Exception) {
+            java.nio.file.Files.move(
+                temporary.toPath(), journal.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+    }
+
+    fun recordRestoreConversationIntent(
+        context: Context,
+        snapshot: SystemRestoreRollbackSnapshot,
+        conversationId: String
+    ): SystemRestoreRollbackSnapshot {
+        require(com.aetherai.app.data.NousSecurityHardening.isValidConversationId(conversationId)) {
+            "Restore attempted to register an invalid conversation identifier."
+        }
+        check(restoreJournalFile(context).exists() && !restoreJournalCommitFile(context).exists()) {
+            "Secure restore journal is unavailable for imported conversation tracking."
+        }
+        if (conversationId in snapshot.createdConversationIds) return snapshot
+        check(snapshot.createdConversationIds.size < 500) { "Restore exceeds the supported imported conversation count." }
+        val updated = snapshot.copy(createdConversationIds = snapshot.createdConversationIds + conversationId)
+        persistRestoreRollbackSnapshot(context, updated)
+        return updated
+    }
+
+    fun captureSystemRestoreRollbackSnapshot(
+        context: Context,
+        store: ConversationStore
+    ): SystemRestoreRollbackSnapshot {
+        val journal = restoreJournalFile(context)
+        val commitMarker = restoreJournalCommitFile(context)
+        check(!journal.exists() && !commitMarker.exists()) {
+            "An earlier restore transaction still needs recovery before another restore can start."
+        }
+        val snapshots = RESTORE_ROLLBACK_PREFERENCE_FILES.associateWith { fileName ->
+            context.getSharedPreferences(fileName, Context.MODE_PRIVATE).all.mapValues { (_, value) ->
+                if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
+            }
+        }
+        val existingConversations = store.list()
+        check(store.lastReadError == null) {
+            "Cannot begin system restore because conversation history could not be read safely: ${store.lastReadError}"
+        }
+        val snapshot = SystemRestoreRollbackSnapshot(
+            preferenceFiles = snapshots,
+            conversationIds = existingConversations.map { it.id }.toSet()
+        )
+        persistRestoreRollbackSnapshot(context, snapshot)
+        return snapshot
+    }
+
+    private fun markSystemRestoreTerminal(context: Context, state: String): Boolean = runCatching {
+        require(state in setOf("COMMITTED", "ROLLED_BACK"))
+        check(restoreJournalFile(context).exists()) { "Restore journal is missing." }
+        val marker = restoreJournalCommitFile(context)
+        val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_COMMIT_FILENAME.tmp")
+        java.io.FileOutputStream(temporary).use { stream ->
+            stream.write(state.toByteArray(Charsets.UTF_8))
+            stream.fd.sync()
+        }
+        check(temporary.renameTo(marker)) { "Could not atomically persist the restore terminal marker." }
+        true
+    }.getOrDefault(false)
+
+    fun markSystemRestoreCommitted(context: Context): Boolean =
+        markSystemRestoreTerminal(context, "COMMITTED")
+
+    private fun markSystemRestoreRolledBack(context: Context): Boolean =
+        markSystemRestoreTerminal(context, "ROLLED_BACK")
+
+    fun clearSystemRestoreRollbackSnapshot(context: Context): Boolean {
+        val journal = restoreJournalFile(context)
+        val marker = restoreJournalCommitFile(context)
+        // A valid commit marker must survive if the journal cannot be deleted.
+        // Otherwise a later launch could mistake a committed restore for an interrupted one.
+        val journalDeleted = !journal.exists() || journal.delete()
+        if (!journalDeleted) return false
+        val markerDeleted = !marker.exists() || marker.delete()
+        return markerDeleted
+    }
+
+    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
+        val journal = restoreJournalFile(context)
+        val marker = restoreJournalCommitFile(context)
+        val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
+        if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
+            clearSystemRestoreRollbackSnapshot(context)
+            return null
+        }
+        if (!journal.exists()) return null
+        return runCatching {
+            require(journal.length() <= 16L * 1024L * 1024L) { "Restore journal file exceeds the supported size." }
+            val encrypted = journal.readText()
+            val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
+            val snapshot = decodeRestoreRollbackSnapshot(raw)
+            val failures = rollbackSystemRestore(context, store, snapshot)
+            if (failures.isEmpty()) "An interrupted system restore was safely rolled back to the previous data."
+            else "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
+        }.getOrElse {
+            "An interrupted system restore needs recovery, but the secure rollback journal could not be opened: " + (it.message ?: "secure storage unavailable") + "."
+        }
+    }
+
+    fun rollbackSystemRestore(
+        context: Context,
+        store: ConversationStore,
+        snapshot: SystemRestoreRollbackSnapshot
+    ): List<String> {
+        val failures = mutableListOf<String>()
+        for ((fileName, values) in snapshot.preferenceFiles) {
+            runCatching {
+                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit().clear()
+                values.forEach { (key, value) ->
+                    when (value) {
+                        is String -> editor.putString(key, value)
+                        is Boolean -> editor.putBoolean(key, value)
+                        is Int -> editor.putInt(key, value)
+                        is Long -> editor.putLong(key, value)
+                        is Float -> editor.putFloat(key, value)
+                        is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                    }
+                }
+                check(editor.commit()) { "Could not restore preference file $fileName." }
+            }.onFailure { failures += fileName }
+        }
+        runCatching {
+            // Delete only IDs durably registered by this restore before each save.
+            // Concurrent owner-created chats are never inferred from a before/after diff.
+            snapshot.createdConversationIds.forEach { id ->
+                store.delete(id)
+                val remainingMessages = store.load(id)
+                check(store.lastReadError == null) {
+                    "Conversation history could not be verified during rollback: ${store.lastReadError}"
+                }
+                check(remainingMessages.isEmpty()) {
+                    "Imported conversation $id could not be removed during restore rollback."
+                }
+            }
+            val remaining = store.list()
+            check(store.lastReadError == null) {
+                "Conversation history could not be verified after rollback: ${store.lastReadError}"
+            }
+            check(remaining.none { it.id in snapshot.createdConversationIds }) {
+                "Imported conversations remain after restore rollback."
+            }
+        }.onFailure { failures += "conversation_history" }
+        if (failures.isEmpty()) {
+            if (!markSystemRestoreRolledBack(context)) {
+                failures += "restore_terminal_marker"
+            } else if (!clearSystemRestoreRollbackSnapshot(context)) {
+                failures += "restore_journal_cleanup"
+            }
+        }
+        return failures
+    }
+
+    private const val PREF_VAULT_URI = "persistent_vault_backup_uri"
+    private const val PREF_VAULT_PROMPT_DISMISSED = "vault_first_launch_prompt_dismissed"
+
+    fun saveVaultDocumentUri(context: Context, prefs: SharedPreferences, uri: android.net.Uri) {
+        // OpenDocument grants read access. Requesting write access here can throw
+        // SecurityException on providers that only granted READ; never persist a dead URI.
+        context.contentResolver.takePersistableUriPermission(
+            uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+        )
+        val readable = context.contentResolver.openInputStream(uri)?.use { true } ?: false
+        check(readable) { "Android could not open the selected backup file." }
+        prefs.edit()
+            .putString(PREF_VAULT_URI, uri.toString())
+            .putBoolean(PREF_VAULT_PROMPT_DISMISSED, true)
+            .apply()
+    }
+
+    fun getSavedVaultDocumentUri(prefs: SharedPreferences): android.net.Uri? {
+        val raw = prefs.getString(PREF_VAULT_URI, "").orEmpty().trim()
+        if (raw.isBlank()) return null
+        return runCatching { android.net.Uri.parse(raw) }.getOrNull()
+    }
+
+    fun isFirstLaunchRestorePromptDismissed(prefs: SharedPreferences): Boolean =
+        prefs.getBoolean(PREF_VAULT_PROMPT_DISMISSED, false)
+
+    fun setFirstLaunchRestorePromptDismissed(prefs: SharedPreferences, dismissed: Boolean = true) {
+        prefs.edit().putBoolean(PREF_VAULT_PROMPT_DISMISSED, dismissed).apply()
+    }
+
+    /**
+     * Automatically mirrors the encrypted vault backup to the user's linked SAF document URI
+     * AND (when permitted on Android 10+) to Downloads/NOUS-KeyVault-Backup.json so
+     * fresh installs can auto-restore keys on launch without manual export steps.
+     */
+    fun defaultLocalVaultFile(context: Context): java.io.File {
+        val dir = java.io.File(context.filesDir, "AetherAI").apply { mkdirs() }
+        return java.io.File(dir, "default_key_vault.enc.json")
+    }
+
+    fun serializeAllConversations(store: ConversationStore): String {
+        val all = store.list()
+        check(store.lastReadError == null) {
+            store.lastReadError ?: "Conversation history could not be read safely for backup."
+        }
+        val arr = org.json.JSONArray()
+        for (info in all) {
+            val msgs = store.load(info.id)
+            check(store.lastReadError == null) { store.lastReadError ?: "A conversation could not be read for backup." }
+            if (msgs.isNotEmpty()) {
+                arr.put(
+                    JSONObject()
+                        .put("id", info.id)
+                        .put("title", info.title)
+                        .put("updatedAt", info.updatedAt)
+                        .put("messages", JSONArray(serializeMessages(msgs)))
+                )
+            }
+        }
+        return arr.toString()
+    }
+
+    data class ConversationRestoreReport(
+        val imported: Int,
+        val duplicates: Int,
+        val malformed: Int,
+        val failed: Int,
+        val total: Int
+    )
+
+    fun restoreAllConversationsDetailed(
+        store: ConversationStore,
+        rawJson: String,
+        beforeImport: (String) -> Unit = {}
+    ): ConversationRestoreReport {
+        if (rawJson.isBlank()) return ConversationRestoreReport(0, 0, 0, 0, 0)
+        val arr = JSONArray(rawJson) // Invalid top-level JSON is a restore error, never a false success.
+        var imported = 0
+        var duplicates = 0
+        var malformed = 0
+        var failed = 0
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i)
+            if (obj == null) { malformed++; continue }
+            val msgsArr = obj.optJSONArray("messages")
+            if (msgsArr == null || msgsArr.length() == 0) { malformed++; continue }
+            val msgs = runCatching { loadMessages(msgsArr.toString()) }.getOrNull()
+            if (msgs.isNullOrEmpty()) { malformed++; continue }
+            val importedId = obj.optString("id", "")
+            val id = if (com.aetherai.app.data.NousSecurityHardening.isValidConversationId(importedId)) importedId else store.newId()
+            val title = obj.optString("title", "Restored Chat").take(60).ifBlank { "Restored Chat" }
+            try {
+                val existing = store.load(id)
+                check(store.lastReadError == null) {
+                    store.lastReadError ?: "Conversation history could not be read safely during restore."
+                }
+                if (existing.isNotEmpty()) { duplicates++; continue }
+                beforeImport(id) // Persist rollback intent before any imported conversation bytes are written.
+                store.save(id, msgs)
+                val persisted = store.load(id)
+                check(store.lastReadError == null) {
+                    store.lastReadError ?: "Restored conversation could not be read back safely."
+                }
+                if (persisted.isNotEmpty()) {
+                    store.rename(id, title)
+                    imported++
+                } else failed++
+            } catch (_: Exception) { failed++ }
+        }
+        return ConversationRestoreReport(imported, duplicates, malformed, failed, arr.length())
+    }
+
+    fun restoreAllConversations(store: ConversationStore, rawJson: String): Int =
+        restoreAllConversationsDetailed(store, rawJson).imported
+
+    fun autoMirrorEncryptedVault(
+        context: Context,
+        prefs: SharedPreferences,
+        passphrase: String,
+        keysMap: Map<String, String>,
+        linkedAccountsJson: String,
+        settingsMap: Map<String, Any?>,
+        conversationsJson: String = ""
+    ): Boolean {
+        val cleanKeys = keysMap.filterValues { it.isNotBlank() }
+        if (cleanKeys.isEmpty() && settingsMap.isEmpty() && conversationsJson.isBlank()) return false
+        // Automatic mirroring is disabled: backups must use a user-chosen passphrase.
+        // Never create a portable backup protected by a password embedded in the APK.
+        val effectivePass = passphrase.trim()
+        if (effectivePass.length < 4) return false
+        val encryptedJson = runCatching {
+            exportEncryptedVaultBackup(effectivePass, cleanKeys, linkedAccountsJson, settingsMap, conversationsJson)
+        }.getOrNull() ?: return false
+
+        var wroteAny = false
+
+        // 0. Always write to the default local app vault file first
+        runCatching {
+            val localFile = defaultLocalVaultFile(context)
+            localFile.writeText(encryptedJson, Charsets.UTF_8)
+            wroteAny = true
+        }
+
+        // 1. Write to persisted SAF document URI if user linked one
+        getSavedVaultDocumentUri(prefs)?.let { uri ->
+            runCatching {
+                context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
+                    out.write(encryptedJson.toByteArray(Charsets.UTF_8))
+                }
+                wroteAny = true
+            }
+        }
+
+        // 2. Also mirror to MediaStore Downloads (Android 10+) so clean reinstalls find it automatically
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            runCatching {
+                val resolver = context.contentResolver
+                val collection = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                val selection = android.provider.MediaStore.MediaColumns.DISPLAY_NAME + " IN (?, ?)"
+                val selectionArgs = arrayOf("NOUS-System-Backup.json", "NOUS-KeyVault-Backup.json")
+                var existingUri: android.net.Uri? = null
+                resolver.query(
+                    collection,
+                    arrayOf(android.provider.MediaStore.MediaColumns._ID),
+                    selection,
+                    selectionArgs,
+                    null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val id = cursor.getLong(0)
+                        existingUri = android.content.ContentUris.withAppendedId(collection, id)
+                    }
+                }
+                val targetUri = existingUri ?: resolver.insert(
+                    collection,
+                    android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "NOUS-KeyVault-Backup.json")
+                        put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                    }
+                )
+                if (targetUri != null) {
+                    resolver.openOutputStream(targetUri, "wt")?.use { out ->
+                        out.write(encryptedJson.toByteArray(Charsets.UTF_8))
+                    }
+                    wroteAny = true
+                }
+            }
+        }
+        return wroteAny
+    }
+
+    data class AutoLaunchVaultResult(
+        val restored: RestoredVaultData? = null,
+        val lockedBackupRawJson: String? = null,
+        val sourceLabel: String = ""
+    )
+
+    /**
+     * Called on app launch when local key store is empty:
+     * 1. Looks for a persisted SAF vault URI or Downloads/NOUS-KeyVault-Backup.json.
+     * 2. If encrypted with the automatic device-portable vault key (or supplied passphrase), decrypts and restores immediately.
+     * 3. If protected by a custom user passphrase, returns lockedBackupRawJson so the UI can immediately prompt for the passphrase.
+     */
+    internal fun isSupportedBackupFormat(raw: String): Boolean {
+        if (raw.isBlank() || raw.length > MAX_BACKUP_JSON_CHARS) return false
+        val format = runCatching { JSONObject(raw).optString("format", "") }.getOrDefault("")
+        return format in setOf(
+            "aether_encrypted_vault_v1",
+            "nous_system_backup_v2",
+            "nous_system_backup_v3",
+            BACKUP_V4_FORMAT
+        )
+    }
+
+    /** Reads only a bounded candidate; oversized backups are skipped before allocating the full file. */
+    internal fun readBoundedBackupCandidate(
+        input: java.io.InputStream?,
+        maxBytes: Int = MAX_BACKUP_JSON_CHARS
+    ): String? {
+        if (input == null || maxBytes < 1) return null
+        return input.use { stream ->
+            val output = java.io.ByteArrayOutputStream(minOf(maxBytes, 8192))
+            val buffer = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val count = stream.read(buffer)
+                if (count < 0) break
+                total += count
+                if (total > maxBytes) return@use null
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray().toString(Charsets.UTF_8)
+        }
+    }
+
+    fun tryAutoRestoreOnLaunch(
+        context: Context,
+        prefs: SharedPreferences,
+        customPassphrase: String = ""
+    ): AutoLaunchVaultResult {
+        var foundJson: String? = null
+        var sourceName = ""
+
+        val localVault = defaultLocalVaultFile(context)
+        if (localVault.exists() && localVault.length() > 0L) {
+            runCatching {
+                val txt = readBoundedBackupCandidate(localVault.inputStream())
+                if (txt != null && isSupportedBackupFormat(txt)) {
+                    foundJson = txt
+                    sourceName = "Local Vault (files/AetherAI/default_key_vault.enc.json)"
+                }
+            }
+        }
+
+        if (foundJson == null) {
+        getSavedVaultDocumentUri(prefs)?.let { uri ->
+            runCatching {
+                val txt = readBoundedBackupCandidate(context.contentResolver.openInputStream(uri))
+                if (txt != null && isSupportedBackupFormat(txt)) {
+                    foundJson = txt
+                    sourceName = "Linked Vault File"
+                }
+            }
+        }
+
+        }
+
+        if (foundJson == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            runCatching {
+                val resolver = context.contentResolver
+                val collection = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                val selection = android.provider.MediaStore.MediaColumns.DISPLAY_NAME + " IN (?, ?)"
+                val selectionArgs = arrayOf("NOUS-System-Backup.json", "NOUS-KeyVault-Backup.json")
+                resolver.query(
+                    collection,
+                    arrayOf(android.provider.MediaStore.MediaColumns._ID),
+                    selection,
+                    selectionArgs,
+                    "${android.provider.MediaStore.MediaColumns.DATE_MODIFIED} DESC"
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val id = cursor.getLong(0)
+                        val uri = android.content.ContentUris.withAppendedId(collection, id)
+                        val txt = readBoundedBackupCandidate(resolver.openInputStream(uri))
+                        if (txt != null && isSupportedBackupFormat(txt)) {
+                            foundJson = txt
+                            sourceName = "Downloads/NOUS-KeyVault-Backup.json"
+                        }
+                    }
+                }
+            }
+        }
+
+        val raw = foundJson ?: return AutoLaunchVaultResult()
+        // Only the passphrase explicitly supplied by the user may decrypt a backup.
+        val candidates = listOfNotNull(customPassphrase.trim().takeIf { it.isNotEmpty() })
+        for (pass in candidates) {
+            val decrypted = runCatching { importEncryptedVaultBackup(raw, pass) }.getOrNull()
+            if (decrypted != null && (decrypted.keys.isNotEmpty() || decrypted.settings.isNotEmpty() || decrypted.conversationsJson.isNotBlank())) {
+                return AutoLaunchVaultResult(
+                    restored = decrypted,
+                    sourceLabel = sourceName
+                )
+            }
+        }
+        return AutoLaunchVaultResult(
+            lockedBackupRawJson = raw,
+            sourceLabel = sourceName
+        )
+    }
+}

@@ -1,0 +1,185 @@
+package com.aetherai.app.agent
+
+import java.security.MessageDigest
+
+/** Where a value came from. UNKNOWN is intentionally conservative and never treated as trusted. */
+enum class AgentDataOrigin {
+    USER_DIRECT, APP_PRIVATE, CONNECTED_SERVICE, EXTERNAL_CONTENT, TOOL_OUTPUT, MODEL_GENERATED, UNKNOWN
+}
+
+enum class AgentDataSensitivity { PUBLIC, PERSONAL, SENSITIVE, SECRET, UNKNOWN }
+
+data class AgentDataProvenanceDescriptor(
+    val sourceId: String,
+    val origin: AgentDataOrigin,
+    val sensitivity: AgentDataSensitivity
+) {
+    init {
+        require(sourceId.isNotBlank() && sourceId.length <= 128)
+    }
+}
+
+data class AgentDataProvenance(
+    val sourceId: String,
+    val origin: AgentDataOrigin,
+    val sensitivity: AgentDataSensitivity,
+    val valueSha256: String
+) {
+    init {
+        require(sourceId.isNotBlank() && sourceId.length <= 128)
+        require(valueSha256.matches(Regex("[0-9a-f]{64}")))
+    }
+}
+
+/**
+ * Immutable host-generated authorization envelope. It contains hashes plus the concrete target and
+ * destination needed for an owner review; it never accepts an envelope supplied by a model.
+ */
+class AgentActionAuthorizationEnvelope internal constructor(
+    val taskId: String,
+    val stepId: String,
+    val intentSha256: String,
+    val toolName: String,
+    val risk: AgentActionRisk,
+    val argumentsSha256: String,
+    val target: String,
+    val destination: String?,
+    val provenance: List<AgentDataProvenance>,
+    val provenanceSha256: String,
+    val estimatedCostMicros: Long?,
+    val paidUseAuthorized: Boolean,
+    val envelopeSha256: String,
+    val createdAtMillis: Long,
+    val expiresAtMillis: Long
+)
+
+class AgentActionAuthorizationEnvelopeFactory(
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000L },
+    private val ttlMillis: Long = 180_000L
+) {
+    init { require(ttlMillis in 1_000L..300_000L) }
+
+    fun create(
+        taskId: String,
+        stepId: String,
+        intent: String,
+        spec: AgentToolSpec,
+        arguments: Map<String, Any?>,
+        provenance: List<AgentDataProvenance>,
+        paidUseAuthorized: Boolean
+    ): AgentActionAuthorizationEnvelope? {
+        if (taskId.isBlank() || taskId.length > 128 || stepId.isBlank() || stepId.length > 128) return null
+        if (intent.isBlank() || intent.length > 4_000 || provenance.size > 32) return null
+        if (spec.risk != AgentActionRisk.READ_ONLY && spec.targetArgument.isNullOrBlank()) return null
+        val target = if (spec.targetArgument == null) spec.name else
+            (arguments[spec.targetArgument] as? String)?.takeIf { it.isNotBlank() } ?: return null
+        if (target.isBlank() || target.length > 512) return null
+        val destination = if (spec.destinationArgument == null) null else
+            (arguments[spec.destinationArgument] as? String)?.takeIf { it.isNotBlank() } ?: return null
+        if (destination != null && destination.length > 512) return null
+        if (spec.risk == AgentActionRisk.EXTERNAL_WRITE || spec.risk == AgentActionRisk.FINANCIAL) {
+            if (destination.isNullOrBlank() || destination.length > 512) return null
+        }
+        val estimatedCost = spec.estimatedCostMicros
+        if (spec.risk == AgentActionRisk.FINANCIAL && estimatedCost == null) return null
+        if (estimatedCost != null && estimatedCost < 0L) return null
+        val sortedProvenance = provenance.distinctBy { it.valueSha256 }
+            .sortedWith(compareBy<AgentDataProvenance> { it.sourceId }.thenBy { it.valueSha256 })
+        val intentHash = sha256(intent.trim())
+        val argumentsHash = runCatching { AgentApprovalGrantManager.hashArguments(arguments) }.getOrNull() ?: return null
+        val provenanceCanonical = sortedProvenance.joinToString("|") {
+            listOf(it.sourceId, it.origin.name, it.sensitivity.name, it.valueSha256).joinToString(":")
+        }
+        val provenanceHash = sha256(provenanceCanonical)
+        val createdAt = clock()
+        if (createdAt <= 0L || createdAt > Long.MAX_VALUE - ttlMillis) return null
+        val expiresAt = createdAt + ttlMillis
+        val canonical = listOf(
+            taskId, stepId, intentHash, spec.name, spec.risk.name, argumentsHash, target,
+            destination.orEmpty(), provenanceHash, estimatedCost?.toString().orEmpty(),
+            paidUseAuthorized.toString()
+        ).joinToString("|") { "${it.length}:$it" }
+        val envelopeHash = sha256(canonical)
+        return AgentActionAuthorizationEnvelope(
+            taskId, stepId, intentHash, spec.name, spec.risk, argumentsHash, target,
+            destination, sortedProvenance, provenanceHash, estimatedCost, paidUseAuthorized,
+            envelopeHash, createdAt, expiresAt
+        )
+    }
+
+    private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+}
+
+enum class AgentActionAuthorizationDecision { ALLOW, REQUIRE_OWNER_APPROVAL, DENY }
+
+class AgentActionAuthorizationPolicy(
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000L }
+) {
+    fun evaluate(
+        envelope: AgentActionAuthorizationEnvelope,
+        ownerSessionActive: Boolean,
+        guestSessionActive: Boolean,
+        paidUseAuthorized: Boolean
+    ): AgentActionAuthorizationDecision {
+        if (!ownerSessionActive || guestSessionActive || clock() >= envelope.expiresAtMillis) {
+            return AgentActionAuthorizationDecision.DENY
+        }
+        if (envelope.risk == AgentActionRisk.FINANCIAL && envelope.estimatedCostMicros == null) {
+            return AgentActionAuthorizationDecision.DENY
+        }
+        if ((envelope.estimatedCostMicros ?: 0L) > 0L && (!envelope.paidUseAuthorized || !paidUseAuthorized)) {
+            return AgentActionAuthorizationDecision.DENY
+        }
+        val provenanceNeedsReview = envelope.destination != null && envelope.provenance.any {
+            it.origin == AgentDataOrigin.UNKNOWN || it.origin == AgentDataOrigin.MODEL_GENERATED ||
+                it.sensitivity in setOf(AgentDataSensitivity.SENSITIVE, AgentDataSensitivity.SECRET, AgentDataSensitivity.UNKNOWN)
+        }
+        if (envelope.risk in setOf(AgentActionRisk.LOCAL_WRITE, AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.DESTRUCTIVE, AgentActionRisk.FINANCIAL) || provenanceNeedsReview) {
+            return AgentActionAuthorizationDecision.REQUIRE_OWNER_APPROVAL
+        }
+        return AgentActionAuthorizationDecision.ALLOW
+    }
+}
+
+/** In-memory, task-scoped provenance. It is never persisted and is cleared when execution ends. */
+class AgentProvenanceLedger {
+    private val byTask = linkedMapOf<String, MutableMap<String, AgentDataProvenance>>()
+
+    @Synchronized
+    fun recordVerifiedOutputs(
+        taskId: String,
+        output: Map<String, Any?>,
+        descriptors: Map<String, AgentDataProvenanceDescriptor>
+    ) {
+        if (taskId.isBlank() || taskId.length > 128) return
+        val records = byTask.getOrPut(taskId) { linkedMapOf() }
+        output.forEach { (field, value) ->
+            val descriptor = descriptors[field] ?: return@forEach
+            val hash = hashValueOrNull(value) ?: return@forEach
+            records[hash] = AgentDataProvenance(descriptor.sourceId, descriptor.origin, descriptor.sensitivity, hash)
+        }
+        while (records.size > 128) records.remove(records.keys.first())
+    }
+
+    @Synchronized
+    fun resolveArguments(taskId: String, arguments: Map<String, Any?>): List<AgentDataProvenance> {
+        val records = byTask[taskId].orEmpty()
+        return arguments.values.mapNotNull { value ->
+            val hash = hashValueOrNull(value) ?: return@mapNotNull null
+            records[hash] ?: AgentDataProvenance("unclassified:$hash", AgentDataOrigin.UNKNOWN, AgentDataSensitivity.UNKNOWN, hash)
+        }.distinctBy { it.valueSha256 }.sortedBy { it.valueSha256 }
+    }
+
+    @Synchronized fun clear(taskId: String) { byTask.remove(taskId) }
+    @Synchronized fun clearAll() { byTask.clear() }
+
+    companion object {
+        fun hashValue(value: Any?): String = hashValueOrNull(value)
+            ?: throw IllegalArgumentException("Provenance values must be primitive and bounded.")
+
+        private fun hashValueOrNull(value: Any?): String? = runCatching {
+            AgentApprovalGrantManager.hashArguments(mapOf("value" to value))
+        }.getOrNull()
+    }
+}

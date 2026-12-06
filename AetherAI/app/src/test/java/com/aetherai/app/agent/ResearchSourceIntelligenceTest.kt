@@ -1,0 +1,62 @@
+package com.aetherai.app.agent
+
+import java.net.InetAddress
+import java.net.UnknownHostException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.fail
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ResearchSourceIntelligenceTest {
+    @Test fun fetchPolicyRejectsLocalAndPrivateDestinations() {
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("http://127.0.0.1/admin"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("http://192.168.1.10/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("http://10.0.0.1/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("http://localhost/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("http://router.local/"))
+    }
+
+    @Test fun fetchPolicyRejectsPublicHttpBeforeAnyConnection() {
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("http://example.com/public-page"))
+    }
+
+    @Test fun fetchPolicyRejectsCredentialsUnsupportedPortsAndNonWebSchemes() {
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://user:pass@example.com/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://example.com:8443/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("file:///etc/passwd"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("javascript:alert(1)"))
+    }
+
+    @Test fun pinnedDnsReturnsOnlyPreviouslyValidatedAddresses() {
+        val address = InetAddress.getByAddress("example.com", byteArrayOf(93.toByte(), 184.toByte(), 216.toByte(), 34.toByte()))
+        val dns = ResearchSourceIntelligence.pinnedDns("example.com", listOf(address))
+        assertEquals(listOf(address), dns.lookup("example.com"))
+        try {
+            dns.lookup("other.example")
+            fail("Pinned DNS must reject an unexpected hostname.")
+        } catch (_: UnknownHostException) {
+            // Expected: a request may only resolve to the hostname validated for this hop.
+        }
+    }
+
+
+    @Test fun fetchPolicyRejectsIanaIpv6SpecialPurposeRanges() {
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://[2001:2::1]/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://[2001:20::1]/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://[2620:4f:8000::1]/"))
+    }
+
+    @Test fun ipv6LiteralHostIsNormalizedBeforePinnedDns() {
+        val target = ResearchSourceIntelligence.resolveSafeFetchTarget("https://[2606:4700:4700::1111]/")
+        assertNotNull(target)
+        val resolved = target!!
+        assertEquals("2606:4700:4700::1111", resolved.host)
+        assertEquals(
+            resolved.addresses,
+            ResearchSourceIntelligence.pinnedDns(resolved.host, resolved.addresses).lookup(resolved.host)
+        )
+    }
+
+}

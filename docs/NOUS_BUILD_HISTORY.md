@@ -120,3 +120,22 @@ Proposed Build236 integration (not started): retain Build231's Build228/Build229
 ## Release and device acceptance
 
 All APKs listed here are CI-generated debug APKs. None is release-signed. Device testing remains outstanding for cross-device Research Workspace export/import, wrong-passphrase/corrupt backup rejection, replacement confirmation, Keystore invalidation, credential restore, task recovery and GUI behavior. Do not call a debug artifact released.
+
+## December 6, 2026 — source migration and parallel feature evidence
+
+| Build/workstream | Branch | Run | Result | Notes |
+|---|---|---:|---|---|
+| Build277 | `feature/build277-adaptive-accessibility-router-security` | #1176 | Passed | Owner-session test fixture corrected; adaptive layout policy tests isolated from Robolectric/Espresso reflection |
+| Build278 | `security/build278-route-and-tool-registry-hardening` | #1193 | Passed | Kotlin import newline patcher corrected |
+| Build280 | `migration/build280-source-tree-ci` | #1191 | Passed | Direct Gradle build from committed `AetherAI/`; PR #7 remains draft/open |
+| Build280 source archive | same | #1190 | Passed | Source archive and SHA-256 manifest workflow |
+| Build281 | `feature/build281-pollinations-quest-only-image-fallback` | #1195 | Passed | Version 1.10.235; Quest-only Pollinations image policy and live catalog/model filtering |
+
+Evidence:
+- [Build277 #1176](https://github.com/rjmjr69/Nous/actions/runs/47607205142)
+- [Build278 #1193](https://github.com/rjmjr69/Nous/actions/runs/47609820949)
+- [Build280 #1191](https://github.com/rjmjr69/Nous/actions/runs/47609719127)
+- [Build280 archive #1190](https://github.com/rjmjr69/Nous/actions/runs/47609714717)
+- [Build281 #1195](https://github.com/rjmjr69/Nous/actions/runs/47610408618)
+
+These are CI results, not physical-device acceptance. Do not claim Build280/281 artifacts have been uploaded to Dropbox until filenames, sizes and SHA-256 have been verified. Build281's Quest Pollen use is metered and must not fall back to paid balance.

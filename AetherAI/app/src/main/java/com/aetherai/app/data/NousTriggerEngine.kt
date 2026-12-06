@@ -1,0 +1,221 @@
+package com.aetherai.app.data
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
+
+data class NousTriggerRule(
+    val id: String,
+    val name: String,
+    val triggerType: String, // "notification" | "schedule" | "event"
+    val matchPattern: String,
+    val promptOrReplyTemplate: String,
+    val autoExecute: Boolean = false,
+    val enabled: Boolean = true
+)
+
+data class PendingTriggerAction(
+    val id: String,
+    val ruleName: String,
+    val summary: String,
+    val draftReply: String = "",
+    val targetAlertId: String? = null,
+    val createdAtMillis: Long = System.currentTimeMillis()
+)
+
+object NousTriggerEngine {
+    private const val PREFS_NAME = "nous_triggers_v1"
+    private const val KEY_RULES_JSON = "rules_json"
+    private const val KEY_PENDING_JSON = "pending_json"
+
+    fun loadRules(context: Context): List<NousTriggerRule> {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_RULES_JSON, "[]").orEmpty()
+        val arr = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
+        val out = mutableListOf<NousTriggerRule>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            out.add(
+                NousTriggerRule(
+                    id = obj.optString("id", UUID.randomUUID().toString()),
+                    name = obj.optString("name", "Rule"),
+                    triggerType = obj.optString("triggerType", "notification"),
+                    matchPattern = obj.optString("matchPattern", ""),
+                    promptOrReplyTemplate = obj.optString("promptOrReplyTemplate", ""),
+                    autoExecute = obj.optBoolean("autoExecute", false),
+                    enabled = obj.optBoolean("enabled", true)
+                )
+            )
+        }
+        return out
+    }
+
+    fun saveRules(context: Context, rules: List<NousTriggerRule>) {
+        val arr = JSONArray()
+        rules.forEach { r ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", r.id)
+                    put("name", r.name)
+                    put("triggerType", r.triggerType)
+                    put("matchPattern", r.matchPattern)
+                    put("promptOrReplyTemplate", r.promptOrReplyTemplate)
+                    put("autoExecute", r.autoExecute)
+                    put("enabled", r.enabled)
+                }
+            )
+        }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_RULES_JSON, arr.toString())
+            .apply()
+    }
+
+    fun addRule(
+        context: Context,
+        name: String,
+        triggerType: String,
+        matchPattern: String,
+        promptOrReplyTemplate: String,
+        autoExecute: Boolean = false
+    ): NousTriggerRule {
+        val rule = NousTriggerRule(
+            id = UUID.randomUUID().toString().take(8),
+            name = name.trim().ifBlank { "Custom Trigger" },
+            triggerType = triggerType.trim().ifBlank { "notification" },
+            matchPattern = matchPattern.trim(),
+            promptOrReplyTemplate = promptOrReplyTemplate.trim(),
+            autoExecute = autoExecute,
+            enabled = true
+        )
+        val updated = loadRules(context) + rule
+        saveRules(context, updated)
+        return rule
+    }
+
+    fun matchingRulesForNotification(context: Context, alert: CapturedTextAlert): List<NousTriggerRule> {
+        val haystack = "${alert.sender} ${alert.message} ${alert.packageName}"
+        return loadRules(context).filter { rule ->
+            rule.enabled &&
+                rule.triggerType.equals("notification", ignoreCase = true) &&
+                (rule.matchPattern.isBlank() || haystack.contains(rule.matchPattern, ignoreCase = true))
+        }
+    }
+
+    fun loadPendingActions(context: Context): List<PendingTriggerAction> {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_PENDING_JSON, "[]").orEmpty()
+        val arr = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
+        val out = mutableListOf<PendingTriggerAction>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            out.add(
+                PendingTriggerAction(
+                    id = obj.optString("id", UUID.randomUUID().toString()),
+                    ruleName = obj.optString("ruleName", "Trigger"),
+                    summary = obj.optString("summary", ""),
+                    draftReply = obj.optString("draftReply", ""),
+                    targetAlertId = obj.optString("targetAlertId", "").ifBlank { null },
+                    createdAtMillis = obj.optLong("createdAtMillis", System.currentTimeMillis())
+                )
+            )
+        }
+        return out
+    }
+
+    fun savePendingActions(context: Context, list: List<PendingTriggerAction>) {
+        val arr = JSONArray()
+        list.takeLast(25).forEach { item ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", item.id)
+                    put("ruleName", item.ruleName)
+                    put("summary", item.summary)
+                    put("draftReply", item.draftReply)
+                    put("targetAlertId", item.targetAlertId ?: "")
+                    put("createdAtMillis", item.createdAtMillis)
+                }
+            )
+        }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_PENDING_JSON, arr.toString())
+            .apply()
+    }
+
+    fun queuePendingAction(
+        context: Context,
+        ruleName: String,
+        summary: String,
+        draftReply: String = "",
+        targetAlertId: String? = null
+    ): PendingTriggerAction {
+        val item = PendingTriggerAction(
+            id = UUID.randomUUID().toString().take(8),
+            ruleName = ruleName,
+            summary = summary,
+            draftReply = draftReply,
+            targetAlertId = targetAlertId
+        )
+        savePendingActions(context, loadPendingActions(context) + item)
+        return item
+    }
+
+    fun enqueuePendingAction(
+        context: Context,
+        action: PendingTriggerAction
+    ): PendingTriggerAction {
+        val current = loadPendingActions(context)
+        if (current.any { it.id == action.id }) return action
+        savePendingActions(context, current + action)
+        return action
+    }
+
+    fun approveAndSendReply(context: Context, pendingId: String): Result<String> {
+        val current = loadPendingActions(context)
+        val match = current.firstOrNull { it.id == pendingId }
+            ?: return Result.failure(IllegalArgumentException("Pending action not found."))
+        val alertId = match.targetAlertId
+            ?: return Result.failure(IllegalStateException("No target notification alert attached to this action."))
+        val now = System.currentTimeMillis()
+        if (NotificationReplyExpiryPolicy.isExpired(
+                match.createdAtMillis, now, NotificationReplyExpiryPolicy.PENDING_REPLY_APPROVAL_TTL_MILLIS
+            )
+        ) {
+            return Result.failure(IllegalStateException("This pending reply approval has expired. Review the notification again before sending."))
+        }
+        if (!OwnerAccessController.isOwnerSessionActive(context)) {
+            return Result.failure(SecurityException("Unlock the owner session before approving a notification reply."))
+        }
+        val ownerSessionId = OwnerAccessController.currentOwnerSessionId(context)
+        if (ownerSessionId.isBlank()) {
+            return Result.failure(SecurityException("A valid owner session is required to approve a notification reply."))
+        }
+        val sendResult = TextNotificationListenerService.sendNotificationReply(
+            context, alertId, match.draftReply, ownerSessionId
+        )
+        if (sendResult.isSuccess) {
+            savePendingActions(context, current.filterNot { it.id == pendingId })
+        }
+        return sendResult
+    }
+
+    fun toggleRuleEnabled(context: Context, ruleId: String): List<NousTriggerRule> {
+        val updated = loadRules(context).map { r ->
+            if (r.id == ruleId) r.copy(enabled = !r.enabled) else r
+        }
+        saveRules(context, updated)
+        return updated
+    }
+
+    fun dismissPendingAction(context: Context, pendingId: String): List<PendingTriggerAction> {
+        val updated = loadPendingActions(context).filterNot { it.id == pendingId }
+        savePendingActions(context, updated)
+        return updated
+    }
+
+    fun isConnectorWriteAction(action: PendingTriggerAction): Boolean =
+        action.draftReply.startsWith("MCP_CALL:")
+
+}
