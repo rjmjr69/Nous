@@ -3656,7 +3656,7 @@ private fun NousApp(
     }
     val pendingApprovalRequests by approvalRequestFlow.collectAsState()
     LaunchedEffect(selectedTab, ownerUnlocked, guestMode) {
-        showWorkCenter = selectedTab == "Tasks" && ownerUnlocked && !guestMode
+        showWorkCenter = com.aetherai.app.ui.SignalLoomWorkCenterPolicy.shouldShowForSession(ownerUnlocked, guestMode, selectedTab)
     }
     LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime) {
         if (!ownerUnlocked || guestMode) agentToolRuntime?.cancelPendingApprovals()
