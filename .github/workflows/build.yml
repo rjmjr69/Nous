@@ -129,10 +129,10 @@ jobs:
             [[ "$archive" != */* ]] || { echo "Only root-level ZIP files are accepted."; exit 1; }
             [[ -f "$archive" ]] || { echo "Archive not found: $archive"; exit 1; }
           else
-            mapfile -t archives < <(find . -maxdepth 1 -type f -iname 'NOUS-*.zip' -printf '%f\\n' | sort)
+            mapfile -t archives < <(find . -maxdepth 1 -type f -iname 'NOUS-*.zip' -printf '%f\n' | sort)
             if [[ "${#archives[@]}" -ne 1 ]]; then
               echo "Expected exactly one root-level NOUS-*.zip; found ${#archives[@]}."
-              printf '%s\\n' "${archives[@]}"
+              printf '%s\n' "${archives[@]}"
               exit 1
             fi
             archive="${archives[0]}"
