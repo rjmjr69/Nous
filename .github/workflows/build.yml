@@ -54,7 +54,7 @@ jobs:
           workflow = Path(".github/workflows/build.yml").read_text()
           # This workflow uses the already-connected Dropbox integration after CI.
           # Reject any attempt to bind Dropbox developer-app credentials as Actions secrets.
-          if re.search(r"secrets\\.[A-Z0-9_]*DROPBOX", workflow, re.IGNORECASE):
+          if re.search(r"secrets[.][A-Z0-9_]*DROPBOX", workflow, re.IGNORECASE):
               raise SystemExit("Dropbox developer-app secrets must not be added to this connector-based workflow.")
           print("Dropbox authentication boundary verified: no developer-app secret dependency.")
           PY
