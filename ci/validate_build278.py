@@ -11,6 +11,7 @@ def source(rel):
 
 gradle = source("app/build.gradle.kts")
 route = source("app/src/main/java/com/aetherai/app/data/QuantumRouteOptimizer.kt")
+provider_catalog = source("app/src/main/java/com/aetherai/app/data/ProviderCatalog.kt")
 main = source("app/src/main/java/com/aetherai/app/MainActivity.kt")
 registry = source("app/src/main/java/com/aetherai/app/agent/AgentToolRegistry.kt")
 approval = source("app/src/main/java/com/aetherai/app/agent/AgentApprovalGrantManager.kt")
@@ -25,6 +26,7 @@ for token in (
     "private fun isRouteEligible(",
     "provider.requiresApiKey && !telemetry.hasApiKey",
     "OpenRouterModelCatalog.allModels().firstOrNull { it.id == route.model }?.supportsImages == true",
+    "ProviderCatalog.supportsImagesForModel(route.providerId, route.model)",
     "selectionMode == RouteSelectionMode.FREE_ONLY || options.freeOnlyMode || !options.allowPaidApi",
     "val recentSuccesses: Int = 0",
     "if (totalCalls == 0)",
@@ -61,6 +63,9 @@ if "error.message" in registry:
 if "AgentActionRisk.LOCAL_WRITE" not in approval or "AgentActionRisk.LOCAL_WRITE" not in policy:
     raise SystemExit("Build278 local writes are not covered by exact-action approval.")
 
+if "fun supportsImagesForModel(" not in provider_catalog:
+    raise SystemExit("Build278 provider catalog lacks conservative model-level image capability.")
+
 for name in (
     "fastestModeExcludesKeylessPrimaryBeforeRanking",
     "imageRequestsExcludeTextOnlyRoutesBeforeRanking",
@@ -69,6 +74,7 @@ for name in (
     "reasoningTokenMatchingDoesNotTreatPromptAsPro",
     "routeRationaleUsesLocaleIndependentDecimalSeparator",
     "linkedAccountLabelDoesNotSatisfyApiKeyRequirement",
+    "providerWideVisionDoesNotAdmitTextOnlyModel",
 ):
     if name not in route_tests:
         raise SystemExit("Build278 route regression test missing: " + name)
