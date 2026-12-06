@@ -1,0 +1,72 @@
+# NOUS Session Log — December 6, 2026
+
+## Session objective
+
+Continue the NOUS project without stalling on one branch: investigate GitHub failure emails, verify the live PR/CI state, fix the active regression, produce a detailed restart-safe handoff, and keep parallel GUI/provider/agent workstreams moving.
+
+## Starting checkpoint
+
+The prior session had Build294 integrated on feature branches, with Penpot read-only bridge and documentation synchronization merged to main. Mainline Android source still depended on PR #7. Build285 GUI/provider/image changes and Build294 security/owner-note changes were being ported to the source tree via PRs #22 and #24.
+
+## Email investigation
+
+- Prior manual cleanup had moved GitHub Actions failure notices to `NOUS/GitHub Actions/Failed Runs`.
+- Live Gmail inspection found 23 matching GitHub failure threads / 24 messages, zero unread, already carrying the dedicated label.
+- Search of the connected Gmail account found no matching GitHub notification threads in Inbox.
+- Filter listing found no persistent filter for `notifications@github.com` / subject `Run failed`.
+- The Gmail connector exposes listing but not filter creation. Therefore the earlier action was manual cleanup, not durable automatic routing. New notifications can return to Inbox.
+- A permanent Gmail filter must be created in Gmail UI: sender `notifications@github.com`, subject contains `Run failed`; apply label `NOUS/GitHub Actions/Failed Runs`, Skip Inbox, Mark as read, and apply to existing matches. Verify it in Settings > Filters and Blocked Addresses.
+- If the Android app still displays those emails in Inbox despite the connected-account search returning none, refresh and verify that Gmail is showing `rjmjr69@gmail.com` and not another account.
+
+## GitHub audit
+
+Open PRs verified:
+- #7: Build280 committed source and direct-source CI; open draft; head `beeec457b5a4dca64cf77314ad41a151b304fc5a`.
+- #22: Build285 Signal Loom/navigation/Model Manager/Quest image port; open draft; head `5eaa889038ab8b298a43df25549ca9f58fc16c5f`.
+- #24: Build294 owner approvals/private notes/privacy/zoom source-tree port; open draft; head `ca9c377475f424148aa4f2bd63674c15bdab2de4`.
+- #8 Penpot bridge and #9 docs sync are merged into main.
+- #14/#17/#18/#20 feature work is merged along a feature-branch chain, not into main.
+
+## CI failure and code fix
+
+- PR run #1511 (PR #7) failed one Full unit test: `AgentTrustedIntentExecutorTest.plannerGoalDriftIsBlockedBeforeAnyToolRuns`; 533 tests completed, one failed.
+- PR run #1515 (PR #22) failed the same test; 556 tests completed, one failed.
+- Source verification, Java 21 and Gradle 9.3.1 setup succeeded. APK assembly/source archive were skipped because Full unit tests failed; diagnostic reports were uploaded.
+- Root cause: `AgentTaskExecutor` intentionally transitions from `PLANNING` directly to `BLOCKED` when host-locked intent does not match the planner's goal. `AgentTaskStateMachine` omitted this allowed transition, so an invalid-transition exception escaped the intended blocked result.
+- Added `AgentTaskStatus.BLOCKED` to the allowed transitions from `PLANNING`.
+- Fix commit: `e2b32125a5426e35853a6a6e40a03920ac0572ec`.
+- Push run #1517 started for that commit and was in progress at checkpoint time. No pass is claimed.
+
+## Documentation produced
+
+Created/updated on branch `docs/2026-12-06-complete-project-handoff`:
+- `docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md`
+- `docs/NOUS_ROADMAP_TO_COMPLETION_2026-12-06.md`
+- `docs/NOUS_RESUME_READ_ORDER_2026-12-06.md`
+- `docs/NOUS_STATUS_2026-12-06_BUILD294.md`
+- `docs/NOUS_BRANCH_INVENTORY_2026-12-06.md`
+- Added current checkpoint pointers to README, Start Here, Project Map, Universal Assistant Roadmap and Master Handoff.
+- This documentation branch is based on main commit `78a8dc89f0ec793315ae369fd8fb9443f703c6b6`. Open a docs PR to main after final consistency review.
+
+## Resume point
+
+1. Check run #1517.
+2. If green, sync PR #22 to the fixed PR #7 head and rerun exact-head CI.
+3. Sync PR #24 to validated PR #22 and run exact-head CI.
+4. Inspect all changed files and review comments; update PR bodies and all canonical docs.
+5. Continue GUI Build295 on a separate branch with a screenshot-reviewable Work Center/Signal Loom milestone.
+6. Continue agent/security, OpenRouter/provider, image generation, backup/restore and Penpot work independently where safe.
+7. Mainline merge, phone acceptance and release preparation remain separate gates.
+
+## Additional work after the first checkpoint
+
+- Created Build295 branch `feature/build295-signal-loom-work-center` from the Build285 integration head.
+- Added `SignalLoomWorkCenter.kt`: stateless Compose surface, host-supplied snapshot, responsive compact/wide layout based on local available width, active task/approval/note metrics, actual provider/model route, Free Only/strict-privacy chips, quick access and honest empty states.
+- Added policy tests for 393 dp, 599 dp and 600 dp breakpoints.
+- Added `AetherAI/BUILD295_CHANGELOG.md` and `docs/NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_DESIGN.md`.
+- Bumped Build295 to version 1.10.282 / code 295; enabled workflow push and PR base triggers.
+- Opened draft PR #25: https://github.com/rjmjr69/Nous/pull/25 (base is the Build285 integration branch). The Work Center is intentionally not yet wired into MainActivity; next integration step is a narrow route hook after validation.
+- Researched current Android adaptive UI guidance. Android recommends sizing decisions based on the app/component's available window rather than physical display, using adaptive layouts and preserving hoisted state. Build295 follows local component width and stateless host-supplied data.
+- Rechecked run #1517's JUnit XML. The failing assertion was the added positive control expecting a matching tool plan to complete, not the negative drift-block assertion. The extra positive control was removed from PR #7/#22/#24.
+- Reverted the unnecessary state-machine PLANNING->BLOCKED addition. The existing executor mismatch path transitions through VALIDATING, which already allows BLOCKED.
+- Current exact-head CI: #1531 for PR #7 pending, #1533 for PR #22 in progress, #1534 for PR #24 in progress, #1519 for Build295 in progress. No final pass claimed.

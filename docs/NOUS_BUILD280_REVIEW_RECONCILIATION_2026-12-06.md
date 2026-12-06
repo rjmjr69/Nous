@@ -47,3 +47,23 @@ PR #7 remains draft. Do not merge until run #1418 passes, remaining review findi
 - [Gradle official release checksums](https://gradle.org/release-checksums/)
 - [Gradle wrapper distribution integrity guidance](https://docs.gradle.org/current/userguide/securing_build_tool.html)
 - [Android network security configuration](https://developer.android.com/privacy-and-security/security-config)
+
+
+## Updated review reconciliation — 6 December 2026
+
+### Resolved in current PR #7 head
+- Independent v4 AES-GCM/AAD fixture and KDF-specific out-of-range error assertion.
+- Production restore-report tests cover imported, duplicate, malformed and failed records; owner-lock preference exclusion has a regression test.
+- Authorization-envelope tests assert exact target, destination and provenance.
+- Trusted-intent drift test includes a positive execution control using a fresh one-shot intent and active-owner validator.
+- Tool schema test verifies active-owner context and excludes unhandled tools.
+- OAuth tests reject foreign scheme/host callbacks; blank state fails closed.
+- Penpot hierarchy negative test mutates an otherwise valid fixture.
+- MCP connector tests call the production endpoint-validation policy.
+- Provider account serialization round-trips distinct access and refresh tokens.
+- OAuth token exchange and connector/provider credential clients disable redirects.
+
+### CI status
+- Run #1490 and #1501 each found one failure in the positive trusted-intent control. The failures revealed one-shot grant consumption and the validator's need for an active-owner provider; both are fixed in current PR #7 head. Exact-head rerun #1506 is in progress.
+- Do not mass-dismiss CodeRabbit findings. Reconcile each remaining Free Only/BYOK control and any stale comments against current code after #1506 completes.
+
