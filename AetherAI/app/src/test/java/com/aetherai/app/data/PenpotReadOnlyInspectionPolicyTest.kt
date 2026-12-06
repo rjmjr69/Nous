@@ -106,6 +106,7 @@ class PenpotReadOnlyInspectionPolicyTest {
         assertFalse(layerScript.contains("page.findShapes()"))
         val tokenScript = PenpotReadOnlyInspectionPolicy.scriptFor("nous_penpot_token_inventory")!!
         assertTrue(tokenScript.contains("penpotUtils.tokenOverview()"))
+        assertTrue(tokenScript.contains("names.slice(0, Math.max(0, 30 - tokens.length))"))
         assertFalse(tokenScript.contains("lib.tokens"))
         assertFalse(tokenScript.contains("resolvedValueString"))
         assertFalse(tokenScript.contains("penpot.openPage"))
