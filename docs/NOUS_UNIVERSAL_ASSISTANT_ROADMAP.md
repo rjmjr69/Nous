@@ -1,4 +1,12 @@
 
+## Build294 integration merge — PR #20
+
+- PR #20 passed both exact-head runs #1456 and #1457 and was squash-merged into `feature/build293-openrouter-privacy-response-zoom` as commit `5810701d0489b672f3732744f770b34e733ee64d`.
+- The merged Build293 branch now contains the Build294 encrypted owner-note and chat-approved local-write integration.
+- Updated branch CI runs #1471 (push) and #1472 (PR) are in progress; do not merge PR #18 into Build292 until these complete successfully.
+- PR #7 latest source/security head `fc42e1fb4e84e4c5c0275c8c50cd8c2cde65aedd` is under run #1469 after a second compile issue in the owner approval callback was corrected.
+
+
 ## Build294 integration checkpoint
 
 - PR #20 is the deliberate conflict-resolved integration of Build289/291 owner-approved private notes with Build293 OpenRouter strict privacy and response-only zoom.
@@ -17,7 +25,7 @@
 
 # NOUS Universal Assistant Roadmap
 
-> **Canonical checkpoint — December 6, 2026:** PR #9 documentation synchronization is merged to `main` (squash commit `c66d236`). Build293 (1.10.280 / code 293) passed exact-head CI #1438. Build294 (1.10.281 / code 294) integrates encrypted owner-approved notes with OpenRouter strict privacy and response-only zoom; exact-head push run #1456 passed Full/Lite tests, Android Lint, debug APK assembly and artifact uploads. PR #20's pull-request run #1457 is still in progress. Source-migration PR #7 has new security fixes; exact-head run #1467 is in progress. See [Build294 status](docs/NOUS_STATUS_2026-12-06_BUILD294.md), [continuation handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md), and [Build295 Signal Loom Work Center proposal](docs/NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_SPEC.md).
+> **Canonical checkpoint — December 6, 2026:** PR #9 docs synchronization is merged to `main` (squash commit `c66d236`). Build293 passed its original exact-head CI #1438. Build294's exact-head Full/Lite tests, Android Lint, Full/Lite APK assembly and artifact uploads passed in runs #1456 and #1457; PR #20 is now squash-merged into the Build293 feature branch as `5810701`. The updated Build293 branch is running CI #1471 (push) and #1472 (PR). Source-migration PR #7's latest security-fix head is running CI #1469. See [Build294 status](docs/NOUS_STATUS_2026-12-06_BUILD294.md), [continuation handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md), and [Build295 Signal Loom Work Center proposal](docs/NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_SPEC.md).
 
 
 **Updated:** December 6, 2026  
