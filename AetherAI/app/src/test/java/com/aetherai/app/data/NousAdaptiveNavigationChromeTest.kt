@@ -1,66 +1,47 @@
 package com.aetherai.app.data
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationRail
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Rule
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-@RunWith(RobolectricTestRunner::class)
+/**
+ * These are pure window-policy tests. Compose rendering belongs in an instrumented
+ * device test; createComposeRule() pulls Espresso's InputManager injector into
+ * Robolectric, where InputManager.getInstance() is not implemented.
+ */
 class NousAdaptiveNavigationChromeTest {
-    @get:Rule
-    val composeRule = createComposeRule()
-
     @Test
     fun bottomNavigationIsHiddenWhenRailLayoutIsSelected() {
-        composeRule.setContent {
-            val layout = NousAdaptiveWindowLayoutPolicy.forWindow(600, 800)
-            if (shouldShowBottomNavigation(layout, false, false, "Research", false)) {
-                NavigationBar(modifier = Modifier.testTag("nous-bottom-navigation")) {}
-            }
-            if (layout.navigation == NousNavigationLayout.RAIL) {
-                NavigationRail(modifier = Modifier.testTag("nous-navigation-rail")) {}
-            }
-        }
-        assertTrue(composeRule.onAllNodesWithTag("nous-bottom-navigation").fetchSemanticsNodes().isEmpty())
-        assertFalse(composeRule.onAllNodesWithTag("nous-navigation-rail").fetchSemanticsNodes().isEmpty())
+        val layout = NousAdaptiveWindowLayoutPolicy.forWindow(600, 800)
+
+        assertEquals(NousNavigationLayout.RAIL, layout.navigation)
+        assertFalse(shouldShowBottomNavigation(layout, false, false, "Research", false))
     }
 
     @Test
     fun bottomNavigationIsHiddenWhenPermanentDrawerLayoutIsSelected() {
-        composeRule.setContent {
-            val layout = NousAdaptiveWindowLayoutPolicy.forWindow(840, 800)
-            if (shouldShowBottomNavigation(layout, false, false, "Research", false)) {
-                NavigationBar(modifier = Modifier.testTag("nous-bottom-navigation")) {}
-            }
-            if (layout.navigation == NousNavigationLayout.DRAWER) {
-                Box(Modifier.fillMaxSize().testTag("nous-permanent-drawer"))
-            }
-        }
-        assertTrue(composeRule.onAllNodesWithTag("nous-bottom-navigation").fetchSemanticsNodes().isEmpty())
-        assertFalse(composeRule.onAllNodesWithTag("nous-permanent-drawer").fetchSemanticsNodes().isEmpty())
+        val layout = NousAdaptiveWindowLayoutPolicy.forWindow(840, 800)
+
+        assertEquals(NousNavigationLayout.DRAWER, layout.navigation)
+        assertFalse(shouldShowBottomNavigation(layout, false, false, "Research", false))
     }
 
     @Test
     fun keyboardAndGuestSessionsSuppressBottomNavigationOnCompactWindows() {
-        composeRule.setContent {
-            val layout = NousAdaptiveWindowLayoutPolicy.forWindow(390, 844)
-            val visibleForKeyboard = shouldShowBottomNavigation(layout, false, true, "Research", false)
-            val visibleForGuest = shouldShowBottomNavigation(layout, true, false, "Research", false)
-            if (visibleForKeyboard || visibleForGuest) {
-                NavigationBar(modifier = Modifier.testTag("nous-bottom-navigation")) {}
-            }
-        }
-        assertTrue(composeRule.onAllNodesWithTag("nous-bottom-navigation").fetchSemanticsNodes().isEmpty())
+        val layout = NousAdaptiveWindowLayoutPolicy.forWindow(390, 844)
+
+        assertEquals(NousNavigationLayout.BOTTOM_BAR, layout.navigation)
+        assertTrue(shouldShowBottomNavigation(layout, false, false, "Research", false))
+        assertFalse(shouldShowBottomNavigation(layout, false, true, "Research", false))
+        assertFalse(shouldShowBottomNavigation(layout, true, false, "Research", false))
+    }
+
+    @Test
+    fun chatFocusModeHidesBottomNavigationOnlyForTheChatTab() {
+        val layout = NousAdaptiveWindowLayoutPolicy.forWindow(390, 844)
+
+        assertFalse(shouldShowBottomNavigation(layout, false, false, "Chat", true))
+        assertTrue(shouldShowBottomNavigation(layout, false, false, "Research", true))
     }
 }
