@@ -38,6 +38,8 @@ object GeminiDiagnostics {
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(45, TimeUnit.SECONDS)
         .callTimeout(60, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
 
     suspend fun inspectAndTest(apiKey: String): GeminiDiagnosticResult = withContext(Dispatchers.IO) {
