@@ -1093,3 +1093,14 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Then audit main-only commits and prepare a narrow reviewable integration proposal. Owner approval is required before any main merge or release.
 - See `docs/NOUS_BRANCH_INTEGRATION_PLAN_2026-12-06.md`.
 
+## December 6, 2026 — Current verified status and forward plan
+- Build271 (1.10.225/code271) passed run #1052; Build272 (1.10.226/code272) passed run #1061.
+- Build273 (1.10.227/code273) passed end-to-end CI in run #1067. Follow-up package-import hardening is being checked in run #1075.
+- Build274 initial CI passed run #1066. Its corrected dependency parser is being regenerated in run #1073. Build274 is diagnostic-only and does not bump the app version.
+- Build275 approval-grant TTL coordination passed patch and validator; run #1070 is at Android Lint.
+- Build276 adaptive Signal Loom shell is implemented as a feature patch. Source patch and validator passed in run #1071; Full/Lite compilation and tests are active.
+- Build276 uses compact bottom navigation, medium navigation rail, expanded permanent drawer and a large-window context inspector. It reuses existing Compose Material 3 and Android configuration APIs; no new runtime dependency.
+- Figma expanded workspace frame `9:48`; owner approval design frame `10:55` (card `10:65`); file key `hTohsme2uru1kP5M3vDXxP`.
+- Build277 candidate: reusable owner approval review surface. It remains read-only/fail-closed until Build275 and Build276 pass and exact owner-session/grant/expiry/replay protections are fully tested. No external-write, destructive, financial or paid-provider tool is authorized.
+- App-size report: Build274 debug Full 48,889,001 bytes; Lite 26,075,119 bytes; 22,813,882 bytes (~46.7%) saved. The Full-only `liblitertlm_jni.so` is 21.64 MiB. Corrected graph parsing is in run #1073.
+- These are separate feature branches, not an integrated release candidate. Main remains untouched; no merges or release signing authorized.
