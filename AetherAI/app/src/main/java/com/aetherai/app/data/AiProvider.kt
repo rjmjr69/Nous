@@ -30,7 +30,9 @@ data class ProviderRoute(
     val supportsWebSearch: Boolean = false,
     val supportsTools: Boolean = false,
     val openRouterAllowedProviders: List<String> = emptyList(),
-    val openRouterToolProviders: List<String> = emptyList()
+    val openRouterToolProviders: List<String> = emptyList(),
+    /** Explicit model-level image capability; null falls back to provider defaults. */
+    val supportsImages: Boolean? = null
 )
 
 /** Result of a routed completion, including which provider/model answered and whether failover occurred. */
