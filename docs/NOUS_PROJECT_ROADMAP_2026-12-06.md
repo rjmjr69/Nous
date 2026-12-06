@@ -129,3 +129,10 @@ PR #22 merged the Build285 Signal Loom navigation, Model Manager and Quest-only 
 The next merge sequence is Build294 PR #24 (owner approval, private notes, strict privacy and response zoom), then Build295 PR #25 (standalone Signal Loom Work Center), followed by retargeting Build296 and Build297 onto the resulting mainline. PR #24's first CI run caught a stale test expecting `provider.order`; the documented OpenRouter config uses `provider.only` and disables fallbacks, so the test was corrected. Run #1592 is pending.
 
 PR #30 separately adds a positive control for the trusted-intent guard: a plan with matching task ID, normalized intent and active owner session should complete using a zero-cost read tool; planner goal drift remains blocked. This test-only PR is queued for CI.
+
+
+## 11. Build294 is now part of main
+
+PR #24 merged on December 6 at `2f214442ad809cf21ebbe9908b9b905ef9074943`. The mainline now contains the Build294 owner approval center/inbox, encrypted private notes, strict-privacy routing and response-only zoom. Exact-head CI run #1592 passed 587 Full + 587 Lite tests (100 suites each), Full/Lite lint and debug APK assembly.
+
+Build295 Work Center was re-ported onto this new baseline as PR #32 because the earlier PR #25 was based on the old Build285 main and became non-mergeable after Build294 landed. PR #32 needs its own fresh CI. The trusted-intent matching positive-control test was similarly re-ported as PR #33 after old PR #30 became stale. This preserves clean history and avoids force-pushing or broad file replacement.
