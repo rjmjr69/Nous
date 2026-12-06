@@ -7,6 +7,7 @@ on:
       - feature/build281-pollinations-quest-only-image-fallback
       - feature/build282-signal-loom-compose
       - feature/build285-integrated-navigation-model-manager
+      - feature/build286-owner-approval-review-center
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
