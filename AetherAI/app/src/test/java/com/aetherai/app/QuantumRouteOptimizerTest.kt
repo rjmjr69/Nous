@@ -6,6 +6,7 @@ import com.aetherai.app.data.ProviderRouteOptimizer
 import com.aetherai.app.data.RouteTelemetry
 import com.aetherai.app.data.RouteSelectionMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
