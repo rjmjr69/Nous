@@ -11,7 +11,7 @@ class AgentTrustedIntentExecutorTest {
         var executions = 0
         registry.register(
             AgentToolSpec("local.read", "Read a local test item.", mapOf("id" to AgentArgumentType.STRING),
-                setOf("id"), availability = AgentToolAvailability.AVAILABLE),
+                setOf("id"), availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE),
             AgentToolHandler {
                 executions += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "read")
