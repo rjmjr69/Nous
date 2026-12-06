@@ -90,6 +90,61 @@ class AgentToolSchemaBuilderTest {
     }
 
     @Test
+    fun chatOnlyAdvertisesTheExactOwnerApprovedLocalNoteAfterExplicitIntentGate() {
+        val grants = AgentApprovalGrantManager({ false })
+        val registry = AgentToolRegistry(GuestSessionManager(), grants) { it == "owner-1" }
+        registry.register(
+            AgentToolSpec(
+                name = "nous.read",
+                description = "Read-only test capability.",
+                argumentTypes = mapOf("query" to AgentArgumentType.STRING),
+                requiredArguments = setOf("query"),
+                risk = AgentActionRisk.READ_ONLY,
+                availability = AgentToolAvailability.AVAILABLE
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+        )
+        registry.register(
+            AgentToolSpec(
+                name = "nous.notes.create",
+                description = "Create an encrypted private note after approval.",
+                argumentTypes = mapOf(
+                    "title" to AgentArgumentType.STRING,
+                    "body" to AgentArgumentType.STRING,
+                    "destination" to AgentArgumentType.STRING
+                ),
+                requiredArguments = setOf("title", "body", "destination"),
+                risk = AgentActionRisk.LOCAL_WRITE,
+                availability = AgentToolAvailability.AVAILABLE,
+                targetArgument = "title",
+                destinationArgument = "destination",
+                cost = CapabilityCost.FREE,
+                approvalPreviewArguments = listOf("title", "body")
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "saved") }
+        )
+        registry.register(
+            AgentToolSpec(
+                name = "filesystem.write",
+                description = "Arbitrary local write.",
+                argumentTypes = mapOf("path" to AgentArgumentType.STRING),
+                requiredArguments = setOf("path"),
+                risk = AgentActionRisk.LOCAL_WRITE,
+                availability = AgentToolAvailability.AVAILABLE,
+                targetArgument = "path"
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "written") }
+        )
+        val withoutIntent = AgentToolSchemaBuilder.executableChatDefinitions(registry, "owner-1")
+        assertEquals(listOf("nous.read"), withoutIntent.map { it.name })
+        val withIntent = AgentToolSchemaBuilder.executableChatDefinitions(
+            registry, "owner-1", includeOwnerApprovedNote = true
+        )
+        assertEquals(listOf("nous.read", "nous.notes.create"), withIntent.map { it.name })
+        assertFalse(withIntent.any { it.name == "filesystem.write" })
+    }
+
+    @Test
     fun rejectsExtraArgumentsAtRegistryBoundary() {
         val grants = AgentApprovalGrantManager({ false })
         val registry = AgentToolRegistry(GuestSessionManager(), grants) { false }
