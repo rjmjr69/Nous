@@ -22,6 +22,8 @@ class AnthropicProvider : AiProvider {
         .connectTimeout(25, TimeUnit.SECONDS)
         .readTimeout(120, TimeUnit.SECONDS)
         .callTimeout(150, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
 
     private fun fail(model: String, kind: ProviderFailureKind, message: String, code: Int? = null, cause: Throwable? = null): Nothing =
