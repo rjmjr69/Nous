@@ -14,6 +14,10 @@ class NousAdaptiveWindowLayoutPolicyTest {
         assertEquals(NousNavigationLayout.BOTTOM_BAR, NousAdaptiveWindowLayoutPolicy.forWindow(900, 479).navigation)
     }
 
+    @Test fun exactWideButShortWindowUsesBottomNavigationAt840By479() {
+        assertEquals(NousNavigationLayout.BOTTOM_BAR, NousAdaptiveWindowLayoutPolicy.forWindow(840, 479).navigation)
+    }
+
     @Test fun mediumWindowUsesNavigationRailAtBreakpoint() {
         assertEquals(NousNavigationLayout.RAIL, NousAdaptiveWindowLayoutPolicy.forWindow(600, 480).navigation)
         assertEquals(NousNavigationLayout.RAIL, NousAdaptiveWindowLayoutPolicy.forWindow(839, 700).navigation)
