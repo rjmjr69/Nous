@@ -1,12 +1,14 @@
 # Current handoff override — December 6, 2026
-The operating charter below remains valid, but its older branch/build labels are historical and must not be used as live status. Current verified pointers:
-- Integration/source-recovery branch: `chore/github-ci-foundation`; draft PR #6 to `main`, not merged.
+The operating charter below remains valid; its older build labels and branch names are historical. Read the Dropbox Paper **NOUS Project Control Center — Must-Do, Must-Read & Progress Log** in `/NOUS` at the start of every new NOUS chat.
+- Integration/source-recovery branch: `chore/github-ci-foundation`; PR #6 to `main`, open and not merged.
+- PR #6 head `f74ea865c5d1f7a747ea11c5a7452db068d0d4ae`; two Actions checks passed. CodeRabbit PMD timed out after 180 seconds, so review remains incomplete and merge state is blocked.
+- Recovered Android Gradle source is committed at `AetherAI/` on the integration branch, not yet on `main`.
 - Active feature candidate: `feature/build277-adaptive-accessibility-router-security`.
-- Current design track: `design/build279-living-interface-prototype`.
-- Recovered Android Gradle source exists at `AetherAI/` on the integration branch and Build277.
-- GitHub reports `main` protected. Individual protection settings have not been read through the connected integration.
-- Build277 CI run #1114 / ID `47600446689` reached unit tests and APK assembly; final result is pending verification.
-- See [dated live status and handoff](NOUS_STATUS_2026-12-06_BUILD277.md) and the [master roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md).
+- Build276 run #1071 passed Full/Lite tests and APK assembly, Android Lint, and diagnostics upload. Debug artifacts only; not device-tested or release-signed.
+- Build277 run #1125 failed because Compose UI assertion symbols were missing from the unit-test classpath. Commit `a8d5f5ea` adds explicit `androidx.compose.ui:ui-test`; run #1129 is queued/pending. Run #1126 was still in progress at last check.
+- GitHub reports `main` protected at branch metadata level; the connected integration cannot read detailed protection settings (403).
+- `main` remains at `7c2ca600cb7b3951b3385cf1702e72367b5884ba` and still contains the legacy Build178 ZIP. Preserve it until a fresh committed-source build on main passes.
+- Latest status: [NOUS_STATUS_2026-12-06_BUILD277.md](NOUS_STATUS_2026-12-06_BUILD277.md); roadmap: [NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md); source repair: [NOUS_GITHUB_SOURCE_OF_TRUTH_REPAIR_2026-12-06.md](NOUS_GITHUB_SOURCE_OF_TRUTH_REPAIR_2026-12-06.md).
 
 ---
 
