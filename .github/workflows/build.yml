@@ -55,7 +55,8 @@ jobs:
           # This workflow uses the already-connected Dropbox integration after CI.
           # Reject any attempt to bind Dropbox developer-app credentials as Actions secrets.
           forbidden_secret = re.compile(r"secrets[.][A-Z0-9_]*DROPBOX[A-Z0-9_]*", re.IGNORECASE)
-          if not forbidden_secret.search("secrets.DROPBOX_APP_KEY"):
+          sample_secret_reference = "secrets." + "DROPBOX" + "_APP_KEY"
+          if not forbidden_secret.search(sample_secret_reference):
               raise SystemExit("Dropbox secret guard self-test failed; refusing to continue.")
           if forbidden_secret.search(workflow):
               raise SystemExit("Dropbox developer-app secrets must not be added to this connector-based workflow.")
