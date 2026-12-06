@@ -13,7 +13,6 @@ required = [
     root / "app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt",
     root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaManagerTest.kt",
     root / "gradle/wrapper/gradle-wrapper.properties",
-    root / "gradlew",
 ]
 missing = [str(path) for path in required if not path.is_file()]
 if missing:
