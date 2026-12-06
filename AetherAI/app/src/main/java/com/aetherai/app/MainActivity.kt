@@ -3667,8 +3667,16 @@ private fun NousApp(
     var showNavigationOverflow by remember { mutableStateOf(false) }
     var recoveredAgentTasks by remember { mutableStateOf<List<AgentTaskCheckpoint>>(emptyList()) }
     var recoveredAgentJobs by remember { mutableStateOf<List<com.aetherai.app.agent.AgentJobRecord>>(emptyList()) }
+    var recoveredOwnerNotes by remember { mutableStateOf<List<com.aetherai.app.agent.OwnerLocalNote>>(emptyList()) }
     var recoveredAgentTasksLoading by remember { mutableStateOf(false) }
     var recoveredAgentTasksError by remember { mutableStateOf<String?>(null) }
+    val approvalRequestFlow = remember(agentToolRuntime) {
+        agentToolRuntime?.pendingApprovals ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList<com.aetherai.app.agent.AgentApprovalRequest>())
+    }
+    val pendingApprovalRequests by approvalRequestFlow.collectAsState()
+    LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime) {
+        if (!ownerUnlocked || guestMode) agentToolRuntime?.cancelPendingApprovals()
+    }
     LaunchedEffect(ownerUnlocked, guestMode, selectedTab, agentToolRuntime) {
         if (selectedTab == "Tasks" && ownerUnlocked && !guestMode) {
             recoveredAgentTasksLoading = true
@@ -3680,9 +3688,13 @@ private fun NousApp(
                 recoveredAgentJobs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     agentToolRuntime?.listOwnerJobs().orEmpty()
                 }
+                recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                }
             } catch (_: Exception) {
                 recoveredAgentTasks = emptyList()
                 recoveredAgentJobs = emptyList()
+                recoveredOwnerNotes = emptyList()
                 recoveredAgentTasksError = "Secure task recovery is unavailable. No task was resumed. Check device security storage and try again."
             } finally {
                 recoveredAgentTasksLoading = false
@@ -3690,6 +3702,7 @@ private fun NousApp(
         } else if (guestMode || !ownerUnlocked) {
             recoveredAgentTasks = emptyList()
             recoveredAgentJobs = emptyList()
+            recoveredOwnerNotes = emptyList()
             recoveredAgentTasksError = null
             recoveredAgentTasksLoading = false
         }
@@ -4499,7 +4512,8 @@ private fun NousApp(
                     else -> "Smart"
                 }
                 val diagnosticRouteOrder = modeRoutes.joinToString(" → ") { "${it.providerId}:${it.model}" }
-                val availableAgentTools = if (!guestMode) agentToolRuntime?.availableToolDefinitions().orEmpty() else emptyList()
+                val latestUserQuery = messages.lastOrNull { it.fromUser }?.text.orEmpty().trim()
+                val availableAgentTools = if (!guestMode) agentToolRuntime?.availableToolDefinitions(latestUserQuery).orEmpty() else emptyList()
                 val toolCapableRoutes = modeRoutes.filter { it.providerId == "openrouter" && it.supportsTools }
                 val enableClientTools = availableAgentTools.isNotEmpty() && toolCapableRoutes.isNotEmpty()
                 val executionRoutes = if (enableClientTools) toolCapableRoutes else modeRoutes
@@ -4518,7 +4532,6 @@ private fun NousApp(
                     geminiCooldowns = geminiCooldownStore
                 )
                 val activePrimarySpec = ProviderCatalog.byId(selectedProvider)
-                val latestUserQuery = messages.lastOrNull { it.fromUser }?.text.orEmpty().trim()
                 val recentLocationContextNeeded = !guestMode && messages.takeLast(4).any { it.fromUser && DeviceCapabilities.needsLocationContext(it.text) }
                 if (latestUserQuery.isNotBlank() && recentLocationContextNeeded && !DeviceCapabilities.hasLocationPermission(context)) {
                     locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
@@ -4642,8 +4655,8 @@ private fun NousApp(
                     stream = { routes, history, options -> router.streamExecute(routes, history, options) },
                     currentOwnerSessionId = { agentToolRuntime?.currentOwnerSessionId().orEmpty() },
                     isGuestSession = { guestMode },
-                    executeReadOnlyCall = { call, ownerSession, trustedUserIntent ->
-                        agentToolRuntime?.executeReadOnlyCall(call, ownerSession, trustedUserIntent)
+                    executeToolCall = { call, ownerSession, trustedUserIntent ->
+                        agentToolRuntime?.executeChatToolCall(call, ownerSession, trustedUserIntent)
                             ?: com.aetherai.app.agent.AgentToolResult(
                                 com.aetherai.app.agent.AgentToolResultStatus.UNAVAILABLE,
                                 "Agent tools are unavailable in this session."
@@ -4699,6 +4712,12 @@ private fun NousApp(
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
                     }
                 )
+                if (!guestMode && com.aetherai.app.agent.AgentLocalNoteIntentPolicy.isExplicitNoteRequest(latestUserQuery) &&
+                    loopResult.toolCallsExecuted > 0) {
+                    recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                    }
+                }
                 if (loopResult.lastProviderId.isNotBlank()) {
                     lastAnsweredProviderId = loopResult.lastProviderId
                 }
@@ -6498,6 +6517,27 @@ private fun NousApp(
                                 recoveredAgentTasksError = "The task history entry could not be removed. It has not been deleted."
                             }
                         }
+                    },
+                    pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests else emptyList(),
+                    privateNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes else emptyList(),
+                    ownerSessionActive = ownerUnlocked && !guestMode && !agentToolRuntime?.currentOwnerSessionId().isNullOrBlank(),
+                    paidBudgetVerified = false,
+                    onApproveApproval = { request -> agentToolRuntime?.approvePendingAction(request) },
+                    onDenyApproval = { request -> agentToolRuntime?.denyPendingAction(request) },
+                    onCreateLocalNote = { title, body ->
+                        val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            agentToolRuntime?.createOwnerApprovedLocalNote(title, body)
+                                ?: com.aetherai.app.agent.AgentToolResult(
+                                    com.aetherai.app.agent.AgentToolResultStatus.UNAVAILABLE,
+                                    "Agent tools are unavailable in this session."
+                                )
+                        }
+                        if (result.status == com.aetherai.app.agent.AgentToolResultStatus.SUCCEEDED) {
+                            recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                            }
+                        }
+                        result
                     }
                 )
                 "Tools" -> ToolsScreen(
