@@ -6421,10 +6421,8 @@ private fun NousApp(
                             pendingApprovals = pendingApprovalRequests.size,
                             savedNotes = recoveredOwnerNotes.size,
                             actualProvider = lastAssistant?.actualProviderName?.takeIf { it.isNotBlank() }
-                                ?: lastAssistant?.providerName?.takeIf { it.isNotBlank() }
                                 ?: "Not reported yet",
                             actualModel = lastAssistant?.actualModelId?.takeIf { it.isNotBlank() }
-                                ?: lastAssistant?.modelId?.takeIf { it.isNotBlank() }
                                 ?: "Not reported yet",
                             routeMode = lastAssistant?.routingModeLabel?.takeIf { it.isNotBlank() }
                                 ?: "Awaiting first response",
