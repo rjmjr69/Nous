@@ -41,6 +41,9 @@ data class AgentToolSpec(
         require(destinationArgument == null || (destinationArgument in argumentTypes && destinationArgument in requiredArguments)) {
             "A destination argument must be declared and required."
         }
+        require(risk != AgentActionRisk.READ_ONLY || destinationArgument == null) {
+            "Read-only tools must validate public destinations inside their handler; approval grants are reserved for consequential actions."
+        }
         require(estimatedCostMicros == null || estimatedCostMicros >= 0L) { "Estimated action cost cannot be negative." }
         require(stringArgumentAllowlist.keys.all { argumentTypes[it] == AgentArgumentType.STRING }) { "String allowlists must target declared string arguments." }
         require(numericArgumentRanges.keys.all { argumentTypes[it] == AgentArgumentType.NUMBER }) { "Numeric ranges must target declared numeric arguments." }
