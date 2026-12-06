@@ -6,8 +6,8 @@ Live status: NOUS_STATUS_2026-12-06_BUILD303.md
 
 | PR | Branch | Base | Scope | Exact-head CI |
 |---|---|---|---|---|
-| #43 | feature/build303-openrouter-endpoint-health-ui | Build302 | Model Manager endpoint health display; version 1.10.290 / code 303 | Push #47715066618 and PR #47715079160 in progress |
-| #42 | feature/build302-openrouter-endpoint-health-intelligence | Build301 | Parse/persist endpoint health metadata; version 1.10.289 / code 302 | Push #47714720766 and PR #47714725780 in progress |
+| #43 | feature/build303-openrouter-endpoint-health-ui | Build302 | Model Manager endpoint health display; version 1.10.290 / code 303 | Push #47715399345 and PR #47715405341 in progress |
+| #42 | feature/build302-openrouter-endpoint-health-intelligence | Build301 | Parse/persist endpoint health metadata; version 1.10.289 / code 302 | Push #47714720766 in progress; PR #47714725780 passed |
 | #41 | feature/build301-openrouter-credential-redirect-hardening | Build300 | Disable redirects for authenticated OpenRouter catalog clients | Push #47713572635 and PR #47713578141 passed |
 | #39 | feature/build300-openrouter-privacy-disclosure | Build299 | ZDR/Safety Retention/external-tool disclosure | PR #47713044919 and push #47713039431 passed |
 | #37 | feature/build299-work-center-activity-polish | Build298 | Work Center statuses, icons, attention and timestamps | PR #47713019584 passed |
