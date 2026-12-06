@@ -383,11 +383,13 @@ flowchart TD
     PR7["PR #7 source migration<br/>42 behind / 164 ahead divergence"]
     B286["Build286<br/>owner approval review + selective security parity"]
     B287["Build287<br/>response-only pinch zoom"]
+    B288["Build288<br/>bounded owner approval inbox"]
     PR8["PR #8 Penpot read-only bridge<br/>separate integration"]
     PR9["PR #9 documentation synchronization<br/>main target"]
     B285 --> B286
     PR7 -->|"reviewed security fixes ported selectively"| B286
     B286 --> B287
+    B286 --> B288
     B285 -.->|"no blind merge"| PR7
     PR8 -.->|"independent plugin/device acceptance"| B285
     PR9 -.->|"documentation only"| B285
