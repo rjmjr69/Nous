@@ -27,8 +27,10 @@ class ProviderAccountLinkerTest {
             assertTrue(meta.keySetupSteps.isNotEmpty())
             when (spec.id) {
                 "pollinations" -> {
-                    assertEquals(ProviderAuthSupportMode.API_KEY_ONLY, meta.supportMode)
+                    assertEquals(ProviderAuthSupportMode.DEVICE_CODE, meta.supportMode)
+                    assertTrue(meta.consoleLoginUrl.startsWith("https://"))
                     assertTrue(meta.apiKeysPortalUrl.startsWith("https://"))
+                    assertTrue(meta.ssoSummary.contains("Quest-only"))
                 }
                 "openrouter" -> {
                     assertEquals(ProviderAuthSupportMode.DIRECT_OAUTH_PKCE, meta.supportMode)
