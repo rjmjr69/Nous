@@ -37,9 +37,10 @@ class PenpotReadOnlyInspectionPolicyTest {
         )
         assertTrue(parsed.contains("\"Board\""))
         assertTrue(parsed.contains("\"Title\""))
+        val withPrivateText = """{"result":{"kind":"hierarchy_inventory","page":{"id":"p1","name":"Home"},"nodeCount":2,"truncated":false,"roots":[{"id":"b1","name":"Board","type":"board","children":[{"id":"s1","name":"Title","type":"text","children":[],"textContent":"private copy"}]}]}}"""
         assertTrue(runCatching {
             PenpotReadOnlyInspectionPolicy.parseResponse(
-                """{"result":{"kind":"hierarchy_inventory","page":{"id":"p1","name":"Home"},"nodeCount":1,"roots":[{"id":"x","type":"text","textContent":"private"}]}}""",
+                withPrivateText,
                 PenpotReadOnlyInspectionPolicy.Operation.HIERARCHY_TREE
             )
         }.isFailure)
