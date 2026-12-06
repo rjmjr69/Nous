@@ -113,3 +113,42 @@ Required before any production release:
 ## Research and engineering standards
 
 Use primary specifications and official vendor documentation first, then peer-reviewed research and field-tested release practices. Relevant sources include the JVM Specification, Android DEX format, Gradle dependency verification, Google SRE release/canary guidance, NIST SSDF and empirical CI/flaky-test research. See `NOUS_BUILD280_SOURCE_TREE_MIGRATION.md` for the source-migration evidence and references.
+
+## December 6 checkpoint — parallel Build277/278/280/281 progress
+
+The current implementation has advanced beyond the earlier Build241/Build277-only checkpoint. Current verified CI outcomes:
+
+| Workstream | Branch | CI | Status |
+|---|---|---:|---|
+| Build277 routing/security/accessibility | `feature/build277-adaptive-accessibility-router-security` | #1176 | Passed |
+| Build278 route/tool registry hardening | `security/build278-route-and-tool-registry-hardening` | #1193 | Passed |
+| Build280 committed-source migration | `migration/build280-source-tree-ci` | #1191; source archive #1190 | Passed; PR #7 draft/open |
+| Build281 Pollinations Quest-only image reliability | `feature/build281-pollinations-quest-only-image-fallback` | #1195; preceding #1194 | Passed |
+| Build279 GUI | `design/build279-living-interface-prototype` | Design commits | Prototype; production implementation pending |
+
+### Updated milestone board
+
+| Milestone | Workstream | Status | Next acceptance |
+|---|---|---|---|
+| M0 | Stop legacy automatic main failures | Complete | Keep main manual-only |
+| M1 | Preserve Build178 rollback | Complete | Keep archive immutable |
+| M2 | Committed source-tree migration | CI passed; PR #7 draft | Owner review, artifact verification, device smoke test |
+| M3 | Build277/278 routing and security | CI passed | Device/instrumented checks and integration review |
+| M4 | Build279 Signal Loom GUI | Prototype advanced | Active conversation state, responsive spec, owner approval, Compose implementation |
+| M5 | OpenRouter and provider intelligence | Continuing | Verify model catalog, quota-source handling, image modality and route metadata |
+| M6 | Agent task execution and durable recovery | Continuing | Device task/approval/cancellation and restore tests |
+| M7 | Build281 Pollinations Quest-only image | CI passed | Real account/device positive and negative acceptance |
+| M8 | Device acceptance and release preparation | Not complete | Full/Lite install, provider/image/security/backup/accessibility checks; signing owner decision |
+
+### Build281 cost/security clarification
+
+Pollinations Quest Pollen is metered. The selected models in the recorded catalog snapshot have per-image Pollen costs; they are not zero-cost. NOUS must require a valid Quest-only secret key, reject paid-balance-enabled or overprivileged keys, filter to healthy models explicitly marked non-paid-only, and stop on insufficient Quest balance. Never silently use paid balance or a paid provider.
+
+### Immediate sequence
+
+1. Review PR #7 and its #1191 CI/source archive evidence; keep draft and unmerged until owner approval.
+2. Verify the Build280 artifact contents and hashes, then upload accepted APK/source/diagnostics to Dropbox.
+3. Complete Build281 physical-device Quest-only positive, paid-enabled negative and exhausted-balance tests.
+4. Continue GUI and Penpot tracks independently; turn the approved Build279 design into Compose work.
+5. Continue OpenRouter and agent-runtime work without weakening Free Only, owner-session, scoped-approval or secret-redaction boundaries.
+6. Update build history only with CI evidence and artifact paths that have actually been checked.
