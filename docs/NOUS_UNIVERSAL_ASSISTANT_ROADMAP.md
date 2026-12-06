@@ -1055,3 +1055,11 @@ This is a permanent workflow constraint and should be carried into every future 
 - Local Gradle could not fetch its distribution due network restrictions; GitHub Actions provides authoritative compile/test verification.
 - See `docs/NOUS_BUILD270_AGENT_APPROVAL_TIMEOUT.md`.
 
+## December 6, 2026 — OpenRouter tool-loop research milestone
+- Compared NOUS's Build209/214/215/218/237/249 tool-loop implementation against OpenRouter's current official tool-calling and reliable-agent-loop guidance.
+- Confirmed alignment on per-model `supported_parameters` gating, indexed streaming delta assembly, multi-call ID/result handling, bounded rounds/calls, and application-owned execution.
+- Confirmed that OpenRouter Auto Exacto may reorder provider endpoints for tool requests by default. NOUS's exact provider/model pinning during a tool transcript is a deliberate safety/integrity choice; do not silently introduce mid-loop provider failover.
+- Sequential tool execution remains the safe default until tool handlers explicitly declare concurrency safety.
+- Candidate Build271 research: semantic duplicate-call fingerprints, route decision telemetry, live catalog capability fixtures, and an optional evaluation of the free Toolcall constrained-decoding model. No automatic provider changes or paid routing are authorized.
+- See `docs/NOUS_OPENROUTER_TOOL_LOOP_RESEARCH_2026-12-06.md`.
+
