@@ -1,3 +1,23 @@
+# Current engineering status — December 6, 2026
+
+- **Build271:** CI passed (run #1052). Semantic duplicate tool-call loop protection.
+- **Build272:** CI passed (run #1061). Encrypted owner Task Inbox, wake-only worker, review-only recovery.
+- **Build273:** Full CI passed in run #1067 (1.10.227/code273). Pollinations Quest-only key verification protects paid balance. A follow-up regex/BOM-tolerant import hardening run #1075 is in progress.
+- **Build274:** Initial CI passed in run #1066. Corrected dependency-report parser is running in #1073. Full/Lite APKs: 48,889,001 bytes / 26,075,119 bytes; Lite saves 22,813,882 bytes (~46.7%). The 21.64 MiB LiteRT-LM JNI library accounts for nearly all of the size gap.
+- **Build275:** Approval-grant TTL clamp and validator passed; full CI run #1070 is at Android Lint.
+- **Build276:** New adaptive Signal Loom shell, route inspector and responsive navigation are implemented in the feature patch; patch and validator passed. Full/Lite build and tests are running in #1071.
+- **Build277 preparation:** Owner Approval Review UI research and Figma design proposal are ready; no consequential tool is enabled.
+
+**GUI:** Figma concept file key `hTohsme2uru1kP5M3vDXxP`. Expanded workspace frame `9:48`; sample approval screen frame `10:55` (card `10:65`). These are editable design proposals, not production screenshots.
+
+**Size policy:** [NOUS App Size and Modular Delivery](docs/NOUS_APP_SIZE_AND_MODULAR_DELIVERY_POLICY_2026-12-06.md). No new runtime dependency in Build276. Do not merge isolated branches into main or treat separate CI-green branches as one integrated release.
+
+**Next-chat handoff:** [Build276 handoff](docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-06_BUILD276.md).  
+**Build276 spec:** [Adaptive Signal Loom](docs/NOUS_BUILD276_ADAPTIVE_SIGNAL_LOOM_SPEC_2026-12-06.md).  
+**Build277 research:** [Owner Approval Review](docs/NOUS_BUILD277_OWNER_APPROVAL_REVIEW_RESEARCH_2026-12-06.md).
+
+---
+
 ## December 6, 2026 — Current verified project status (Build271; Build272 in progress)
 
 - Latest verified app build: **NOUS 1.10.225 / versionCode 271**. Run #1052 passed end-to-end: https://github.com/rjmjr69/Nous/actions/runs/47594612314
