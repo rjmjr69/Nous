@@ -6,7 +6,8 @@ runtime_path = root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRun
 screen_path = root / "app/src/main/java/com/aetherai/app/agent/AgentTasksScreen.kt"
 activity_path = root / "app/src/main/java/com/aetherai/app/MainActivity.kt"
 gradle_path = root / "app/build.gradle.kts"
-runtime, screen, activity, gradle = runtime_path.read_text(), screen_path.read_text(), activity_path.read_text(), gradle_path.read_text()
+job_tests_path = root / "app/src/test/java/com/aetherai/app/agent/AgentJobStoreTest.kt"
+runtime, screen, activity, gradle, job_tests = runtime_path.read_text(), screen_path.read_text(), activity_path.read_text(), gradle_path.read_text(), job_tests_path.read_text()
 
 if "versionCode = 270" in gradle and 'versionName = "1.10.224"' in gradle:
     gradle = gradle.replace("versionCode = 270", "versionCode = 272", 1)
@@ -294,8 +295,33 @@ if "private fun AgentJobStatus.displayLabel()" not in screen:
     if label_anchor not in screen: raise SystemExit("Could not find task status label anchor.")
     screen = screen.replace(label_anchor, job_label + label_anchor, 1)
 
+job_test_source = """
+    @Test fun queuedInboxItemCanBecomeReadyWithoutStartingExecution() {
+        val job = store().enqueue("Review this request later")
+        assertTrue(store().transition(job.jobId, AgentJobStatus.READY_FOR_OWNER, "owner review"))
+        val ready = store().get(job.jobId)!!
+        assertEquals(AgentJobStatus.READY_FOR_OWNER, ready.status)
+        assertEquals(0, ready.attempts)
+    }
+
+    @Test fun waitingInboxItemCanBecomeReadyWhenOwnerReturns() {
+        val job = store().enqueue("Review after owner returns")
+        assertTrue(store().transition(job.jobId, AgentJobStatus.WAITING_FOR_OWNER, "owner inactive"))
+        assertTrue(store().transition(job.jobId, AgentJobStatus.READY_FOR_OWNER, "owner returned"))
+        val ready = store().get(job.jobId)!!
+        assertEquals(AgentJobStatus.READY_FOR_OWNER, ready.status)
+        assertEquals(0, ready.attempts)
+    }
+"""
+job_test_anchor = "    @Test fun processDeathRequiresReviewAndNeverReplays()"
+if "queuedInboxItemCanBecomeReadyWithoutStartingExecution" not in job_tests:
+    if job_test_anchor not in job_tests:
+        raise SystemExit("Could not find AgentJobStore test insertion anchor.")
+    job_tests = job_tests.replace(job_test_anchor, job_test_source + "\n" + job_test_anchor, 1)
+
 runtime_path.write_text(runtime)
 screen_path.write_text(screen)
 activity_path.write_text(activity)
 gradle_path.write_text(gradle)
+job_tests_path.write_text(job_tests)
 print("Build272 owner-controlled encrypted task inbox integration applied.")
