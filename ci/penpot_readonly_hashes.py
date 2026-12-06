@@ -24,7 +24,7 @@ def load_read_only_template_hashes(root: Path) -> set[str]:
     hashes: set[str] = set()
     for name in TEMPLATE_NAMES:
         pattern = re.compile(
-            rf"private const val {re.escape(name)}\\s*=\\s*\"\"\"(.*?)\"\"\"",
+            rf"private const val {re.escape(name)}\s*=\s*\"\"\"(.*?)\"\"\"",
             re.DOTALL,
         )
         matches = pattern.findall(source)
