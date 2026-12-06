@@ -89,10 +89,18 @@ jobs:
           cp -a penpot-readonly-plugin/dist "$temp_dir/dist"
           git reset --hard HEAD
           git fetch origin "$GITHUB_REF_NAME"
-          if ! git diff --quiet HEAD "origin/$GITHUB_REF_NAME" -- ci/build_penpot_readonly_plugin.py ci/validate_penpot_readonly_plugin.py; then
+          if ! git diff --quiet HEAD "origin/$GITHUB_REF_NAME" -- \
+            .github/workflows/penpot-readonly-plugin.yml \
+            ci/build_penpot_readonly_plugin.py \
+            ci/validate_penpot_readonly_plugin.py \
+            ci/penpot_readonly_hashes.py \
+            ci/test_penpot_readonly_hashes.py \
+            ci/fixtures/PenpotReadOnlyInspectionPolicy.kt; then
             echo "The plugin build source changed during this run; refusing to publish a stale bundle."
             exit 0
           fi
+          # Remove only untracked generated output before rebasing onto the latest branch head.
+          git clean -fd penpot-readonly-plugin/dist
           git rebase "origin/$GITHUB_REF_NAME"
           rm -rf penpot-readonly-plugin/dist
           cp -a "$temp_dir/dist" penpot-readonly-plugin/dist
