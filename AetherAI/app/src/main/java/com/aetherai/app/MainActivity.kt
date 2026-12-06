@@ -6145,7 +6145,7 @@ private fun NousApp(
         contentWindowInsets = WindowInsets.systemBars,
         containerColor = Ink,
         bottomBar = {
-            if (!guestMode && !isKeyboardOpen && adaptiveLayout.navigation == com.aetherai.app.data.NousNavigationLayout.BOTTOM_BAR && !(selectedTab == "Chat" && chatFocusMode)) {
+            if (com.aetherai.app.data.shouldShowBottomNavigation(adaptiveLayout, guestMode, isKeyboardOpen, selectedTab, chatFocusMode)) {
                 NavigationBar(containerColor = LocalNousUi.current.barColor, contentColor = OnInk) {
                 NOUS_NAVIGATION_TABS.forEach { tab ->
                     val iconType = when (tab) {
