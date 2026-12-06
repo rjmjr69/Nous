@@ -17,6 +17,7 @@ Target: versionCode 295 / versionName 1.10.282 (prototype branch; not yet integr
 - Integration into the Tasks/Work Center navigation requires a separate, small host wiring change after CI review.
 
 ## Validation
+- Source branch synchronized with the validated Build285/mainline base after PR #22's Penpot preservation update.
 - Unit tests cover compact/wide width breakpoints at 393, 599 and 600+ dp.
 - Full/Lite CI, Android Lint and APK assembly pending.
 - Physical phone and split-screen acceptance pending.
