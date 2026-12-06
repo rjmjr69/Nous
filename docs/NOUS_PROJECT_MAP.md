@@ -373,3 +373,24 @@ Build285 and PR #7 are diverged (42 commits ahead / 164 behind from their common
 - Build286 run #1313 caught a missing assertFalse import in the added routing test; corrected on the branch. Run #1319 is validating the corrected source head.
 - PR #7 Penpot hierarchy dispatch review thread is resolved after adding an explicit unreachable enum branch; run #1318 validates the new head.
 - Build287 response-only zoom run #1315 is pending.
+
+
+## Current branch relationship map
+
+~~~mermaid
+flowchart TD
+    B285["Build285 integrated baseline<br/>1.10.251 · last verified candidate"]
+    PR7["PR #7 source migration<br/>42 behind / 164 ahead divergence"]
+    B286["Build286<br/>owner approval review + selective security parity"]
+    B287["Build287<br/>response-only pinch zoom"]
+    PR8["PR #8 Penpot read-only bridge<br/>separate integration"]
+    PR9["PR #9 documentation synchronization<br/>main target"]
+    B285 --> B286
+    PR7 -->|"reviewed security fixes ported selectively"| B286
+    B286 --> B287
+    B285 -.->|"no blind merge"| PR7
+    PR8 -.->|"independent plugin/device acceptance"| B285
+    PR9 -.->|"documentation only"| B285
+~~~
+
+Build286 is the integration point for the newer Build285 feature set and the security fixes selectively ported from PR #7. Build287 is a dependent GUI increment. PR #8 remains an independent Penpot plugin integration. PR #9 is documentation-only. All pull requests remain draft/unmerged until exact-head CI, review and owner approval.
