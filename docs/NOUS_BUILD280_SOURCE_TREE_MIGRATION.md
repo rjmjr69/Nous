@@ -84,3 +84,24 @@ Earlier Build277 failures also exposed behavioral assertions around owner-sessio
 - Google SRE Workbook, *Canarying Releases*: use time-bounded validation and rollback gates rather than treating one successful compile as release acceptance.
 - NIST SP 800-218, *Secure Software Development Framework*: maintain provenance, controlled release processes and evidence-based verification.
 - Leinen et al., IEEE Transactions on Software Engineering (2026), *An Empirical Study of Detected and Undetected Flaky Test Failures in Real-World CI Pipelines*, DOI 10.1109/TSE.2026.3729363: test outcomes vary with environment; isolate and reproduce failures rather than suppressing them.
+
+
+## CI execution findings — December 6, 2026
+
+### Direct Gradle setup
+
+The first direct-source run confirmed the committed source tree and source verifier were usable. The checked-in `AetherAI/gradlew` is a short custom bootstrap script and the repository does not contain a standard `gradle-wrapper.jar`. The Gradle Wrapper Validation action correctly rejected that incomplete wrapper layout. CI was changed to install the exact Gradle 9.3.1 distribution through `gradle/actions/setup-gradle@v4` and invoke `gradle -p .` from the checked-out `AetherAI/` directory. This is a direct checkout build and avoids treating the custom script as an official wrapper.
+
+### Run #1174
+
+Run #1174 reached production compilation and executed the unit-test suite. The source verification and Gradle setup succeeded. The test failures were carried over from the older test revision: one owner-session fixture expected a tool to be advertised while its callback returned false, and three Compose UI-rule tests invoked Espresso's reflective `InputManager.getInstance()` path under Robolectric. These are test-fixture/environment issues, not a reason to disable production owner-session checks.
+
+### Corrections carried into #1178
+
+- The read-only tool-advertisement fixture now supplies an active owner session. Production owner-session gating remains unchanged and fail-closed.
+- The adaptive navigation regression suite now tests the pure `NousAdaptiveWindowLayoutPolicy` and `shouldShowBottomNavigation` functions. It covers rail, drawer, compact bottom bar, keyboard suppression, guest suppression and chat focus. Actual Compose rendering remains a device/instrumented-test acceptance item.
+- Run #1178 is the latest migration validation run; do not call Build280 accepted until it completes with Full/Lite tests, Lint and both APK artifacts.
+
+### PR #6 comparison
+
+PR #6 targets `main` and carries Build276 source (versionCode 276; current head `2bc40baf52ac7132b49332ad98a21ad491976493`). It remains open and unmerged. Build280 is based on the newer Build277 source line. Compare the PR diff and latest Build280 result before choosing an integration path; no automatic merge is permitted.
