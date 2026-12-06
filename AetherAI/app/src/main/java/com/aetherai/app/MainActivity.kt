@@ -4449,7 +4449,6 @@ private fun NousApp(
                     geminiCooldowns = geminiCooldownStore
                 )
                 val activePrimarySpec = ProviderCatalog.byId(selectedProvider)
-                val latestUserQuery = messages.lastOrNull { it.fromUser }?.text.orEmpty().trim()
                 val recentLocationContextNeeded = !guestMode && messages.takeLast(4).any { it.fromUser && DeviceCapabilities.needsLocationContext(it.text) }
                 if (latestUserQuery.isNotBlank() && recentLocationContextNeeded && !DeviceCapabilities.hasLocationPermission(context)) {
                     locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
