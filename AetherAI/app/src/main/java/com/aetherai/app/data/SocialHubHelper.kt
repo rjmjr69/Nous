@@ -12,12 +12,9 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebChromeClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 data class SocialPlatformSpec(
     val id: String,
@@ -82,11 +79,6 @@ object SocialHubHelper {
         webView.loadUrl(initialUrl)
     }
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(18, TimeUnit.SECONDS)
-        .followRedirects(true)
-        .build()
 
     fun findPlatform(query: String): SocialPlatformSpec? {
         val q = query.lowercase(Locale.ROOT).trim()
@@ -112,41 +104,14 @@ object SocialHubHelper {
         }
     }
 
-    suspend fun scrapeWithSessionCookies(url: String, maxChars: Int = 3200): WebLookupResult? = withContext(Dispatchers.IO) {
-        val normalized = WebSearchHelper.normalizeTargetUrl(url)
-        if (!normalized.startsWith("http://", true) && !normalized.startsWith("https://", true)) return@withContext null
-        val cookieHeader = getSessionCookieHeader(normalized)
-        runCatching {
-            val builder = Request.Builder()
-                .url(normalized)
-                .header("User-Agent", "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36")
-                .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-                .header("Accept-Language", "en-US,en;q=0.9")
-            if (cookieHeader.isNotBlank()) {
-                builder.header("Cookie", cookieHeader)
-            }
-            client.newCall(builder.get().build()).execute().use { resp ->
-                if (!resp.isSuccessful) return@use null
-                val body = resp.body?.string().orEmpty()
-                if (body.isBlank()) return@use null
-                val titleMatch = Regex("(?is)<title[^>]*>(.*?)</title>").find(body)
-                val pageTitle = titleMatch?.groupValues?.get(1)
-                    ?.replace(Regex("<[^>]+>"), " ")
-                    ?.replace(Regex("\\s+"), " ")
-                    ?.trim()
-                    .orEmpty()
-                    .ifBlank { normalized }
-                val readable = WebSearchHelper.htmlToReadableText(body, maxChars = maxChars)
-                if (readable.isBlank()) return@use null
-                WebLookupResult(
-                    query = normalized,
-                    summary = readable,
-                    sourceUrl = normalized,
-                    sourceTitle = if (cookieHeader.isNotBlank()) "$pageTitle (Authenticated Session)" else pageTitle
-                )
-            }
-        }.getOrNull()
-    }
+    /**
+     * Legacy compatibility entry point. Public research never receives WebView cookies;
+     * delegate to the DNS-pinned, redirect-validated public fetch implementation.
+     */
+    @Deprecated("Authenticated WebView cookies are never attached to public research.")
+    suspend fun scrapeWithSessionCookies(url: String, maxChars: Int = 3200): WebLookupResult? =
+        WebSearchHelper.fetchUrlContent(url, maxChars)
+
 
     fun buildComposeUrl(spec: SocialPlatformSpec, postText: String): String {
         val encoded = URLEncoder.encode(postText.trim(), StandardCharsets.UTF_8.name())
