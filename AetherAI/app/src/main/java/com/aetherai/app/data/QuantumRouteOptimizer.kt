@@ -76,10 +76,10 @@ object ProviderRouteOptimizer {
             val spec = ProviderCatalog.byId(route.providerId)
             val telemetry = telemetryByProvider[route.providerId] ?: RouteTelemetry()
             val credentialReady = !spec.requiresApiKey || telemetry.hasApiKey || telemetry.isLinkedAccount
-            val imageCapable = route.supportsImages ?: if (route.providerId == "openrouter") {
-                OpenRouterModelCatalog.supportsImages(route.model)
-            } else {
-                spec.supportsImages
+            val imageCapable = when (route.providerId.lowercase(Locale.ROOT)) {
+                "openrouter" -> route.supportsImages ?: OpenRouterModelCatalog.supportsImages(route.model)
+                "custom" -> route.supportsImages == true
+                else -> ProviderCatalog.supportsImagesForModel(route.providerId, route.model)
             }
             val imageReady = !requiresImages || imageCapable
             val priceReady = !freeOnly || route.isFreeTier
