@@ -28,6 +28,28 @@ elif "versionCode = 278" not in gradle or 'versionName = "1.10.232"' not in grad
     raise SystemExit("Build278 requires Build276 source (1.10.230 / 276).")
 write(gradle_path, gradle)
 
+# Provider-wide image flags are too broad: eligibility must be model-specific.
+catalog_path, catalog = read("app/src/main/java/com/aetherai/app/data/ProviderCatalog.kt")
+image_helper = '''    /** Conservative model-level image capability; unknown models fail closed. */
+    fun supportsImagesForModel(providerId: String, modelId: String): Boolean {
+        val provider = providerId.trim().lowercase(java.util.Locale.ROOT)
+        val model = modelId.trim().lowercase(java.util.Locale.ROOT)
+        if (model.isBlank()) return false
+        return when (provider) {
+            "gemini" -> model.startsWith("gemini-")
+            "groq" -> model.contains("llama-4-scout") || model.contains("llama-4-maverick")
+            "mistral" -> model.startsWith("pixtral") || model in setOf("mistral-small-latest", "ministral-3-14b-latest", "ministral-3-8b-latest", "ministral-3-3b-latest")
+            "anthropic" -> model.startsWith("claude-3") || model.startsWith("claude-sonnet-5") || model.startsWith("claude-opus-5") || model.startsWith("claude-haiku-5")
+            "openai" -> model.startsWith("gpt-4o") || model.startsWith("gpt-4.1") || model.startsWith("gpt-5") || model.startsWith("gpt-6")
+            else -> false
+        }
+    }
+
+'''
+if "fun supportsImagesForModel(" not in catalog:
+    catalog = replace_once(catalog, "    fun byId(id: String): ProviderSpec =", image_helper + "    fun byId(id: String): ProviderSpec =", "model-level image capability helper")
+    write(catalog_path, catalog)
+
 # Route optimizer: eligibility before ranking; deterministic, locale-safe ranking.
 route_path, route = read("app/src/main/java/com/aetherai/app/data/QuantumRouteOptimizer.kt")
 if "import java.util.Locale" not in route:
@@ -48,7 +70,7 @@ helper = '''    /** Hard gates are applied before any heuristic ranking. */
             val supportsImages = if (route.providerId.equals("openrouter", ignoreCase = true)) {
                 OpenRouterModelCatalog.allModels().firstOrNull { it.id == route.model }?.supportsImages == true
             } else {
-                provider.supportsImages
+                ProviderCatalog.supportsImagesForModel(route.providerId, route.model)
             }
             if (!supportsImages) return false
         }
@@ -320,6 +342,20 @@ route_additions = '''
     }
 
     @Test
+    fun providerWideVisionDoesNotAdmitTextOnlyModel() {
+        val routes = listOf(
+            ProviderRoute("groq", "deepseek-r1-distill-llama-70b", true),
+            ProviderRoute("gemini", "gemini-3.5-flash", true)
+        )
+        val telemetry = mapOf("groq" to RouteTelemetry(hasApiKey = true), "gemini" to RouteTelemetry(hasApiKey = true))
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
+            routes, "groq", telemetry, ChatOptions(freeOnlyMode = true),
+            requiresImages = true, selectionMode = RouteSelectionMode.FASTEST
+        )
+        assertEquals(listOf("gemini"), ordered.map { it.providerId })
+    }
+
+    @Test
     fun smartFallbackIsDeterministicWhenPrimaryIsIneligible() {
         val routes = listOf(ProviderRoute("gemini", "gemini-3.5-flash", true), ProviderRoute("cerebras", "llama3.1-8b", true), ProviderRoute("groq", "llama-3.1-8b-instant", true))
         val telemetry = mapOf("gemini" to RouteTelemetry(hasApiKey = false), "cerebras" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 500), "groq" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 250))
@@ -367,7 +403,7 @@ route_additions = '''
         assertTrue(ordered.isEmpty())
     }
 '''
-if "fastestModeExcludesKeylessPrimaryBeforeRanking" not in route_tests:
+if "providerWideVisionDoesNotAdmitTextOnlyModel" not in route_tests:
     route_tests = route_tests.rsplit("}", 1)[0] + route_additions + "}\n"
 write(route_test_path, route_tests)
 
