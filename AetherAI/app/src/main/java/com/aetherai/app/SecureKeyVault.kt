@@ -652,7 +652,8 @@ object SecureKeyVault {
 
     data class SystemRestoreRollbackSnapshot(
         val preferenceFiles: Map<String, Map<String, Any?>>,
-        val conversationIds: Set<String>
+        val conversationIds: Set<String>,
+        val createdConversationIds: Set<String> = emptySet()
     )
 
     private const val RESTORE_JOURNAL_FILENAME = "nous_restore_transaction_v1.enc"
@@ -702,6 +703,7 @@ object SecureKeyVault {
             .put("schemaVersion", 1)
             .put("preferenceFiles", preferenceFiles)
             .put("conversationIds", JSONArray(snapshot.conversationIds.toList()))
+            .put("createdConversationIds", JSONArray(snapshot.createdConversationIds.toList()))
             .toString()
     }
 
@@ -750,7 +752,52 @@ object SecureKeyVault {
         require(conversationIds.all { com.aetherai.app.data.NousSecurityHardening.isValidConversationId(it) }) {
             "Restore journal contains an invalid conversation identifier."
         }
-        return SystemRestoreRollbackSnapshot(preferenceFiles, conversationIds)
+        val createdArray = root.optJSONArray("createdConversationIds") ?: JSONArray()
+        val createdConversationIds = (0 until createdArray.length()).map { createdArray.getString(it) }.toSet()
+        require(createdConversationIds.size <= 500 && createdConversationIds.all {
+            com.aetherai.app.data.NousSecurityHardening.isValidConversationId(it)
+        }) { "Restore journal contains an invalid imported conversation identifier." }
+        return SystemRestoreRollbackSnapshot(preferenceFiles, conversationIds, createdConversationIds)
+    }
+
+    private fun persistRestoreRollbackSnapshot(context: Context, snapshot: SystemRestoreRollbackSnapshot) {
+        val journal = restoreJournalFile(context)
+        val encrypted = encryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encodeRestoreRollbackSnapshot(snapshot))
+        val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_FILENAME.tmp")
+        java.io.FileOutputStream(temporary).use { stream ->
+            stream.write(encrypted.toByteArray(Charsets.UTF_8))
+            stream.fd.sync()
+        }
+        try {
+            java.nio.file.Files.move(
+                temporary.toPath(), journal.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE
+            )
+        } catch (_: Exception) {
+            java.nio.file.Files.move(
+                temporary.toPath(), journal.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+    }
+
+    fun recordRestoreConversationIntent(
+        context: Context,
+        snapshot: SystemRestoreRollbackSnapshot,
+        conversationId: String
+    ): SystemRestoreRollbackSnapshot {
+        require(com.aetherai.app.data.NousSecurityHardening.isValidConversationId(conversationId)) {
+            "Restore attempted to register an invalid conversation identifier."
+        }
+        check(restoreJournalFile(context).exists() && !restoreJournalCommitFile(context).exists()) {
+            "Secure restore journal is unavailable for imported conversation tracking."
+        }
+        if (conversationId in snapshot.createdConversationIds) return snapshot
+        check(snapshot.createdConversationIds.size < 500) { "Restore exceeds the supported imported conversation count." }
+        val updated = snapshot.copy(createdConversationIds = snapshot.createdConversationIds + conversationId)
+        persistRestoreRollbackSnapshot(context, updated)
+        return updated
     }
 
     fun captureSystemRestoreRollbackSnapshot(
@@ -775,13 +822,7 @@ object SecureKeyVault {
             preferenceFiles = snapshots,
             conversationIds = existingConversations.map { it.id }.toSet()
         )
-        val encrypted = encryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encodeRestoreRollbackSnapshot(snapshot))
-        val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_FILENAME.tmp")
-        java.io.FileOutputStream(temporary).use { stream ->
-            stream.write(encrypted.toByteArray(Charsets.UTF_8))
-            stream.fd.sync()
-        }
-        check(temporary.renameTo(journal)) { "Could not atomically persist the secure restore journal." }
+        persistRestoreRollbackSnapshot(context, snapshot)
         return snapshot
     }
 
@@ -860,18 +901,24 @@ object SecureKeyVault {
             }.onFailure { failures += fileName }
         }
         runCatching {
-            val current = store.list()
-            check(store.lastReadError == null) {
-                "Conversation history could not be read safely during rollback: ${store.lastReadError}"
+            // Delete only IDs durably registered by this restore before each save.
+            // Concurrent owner-created chats are never inferred from a before/after diff.
+            snapshot.createdConversationIds.forEach { id ->
+                store.delete(id)
+                val remainingMessages = store.load(id)
+                check(store.lastReadError == null) {
+                    "Conversation history could not be verified during rollback: ${store.lastReadError}"
+                }
+                check(remainingMessages.isEmpty()) {
+                    "Imported conversation $id could not be removed during restore rollback."
+                }
             }
-            val addedIds = current.map { it.id }.filterNot { it in snapshot.conversationIds }.toSet()
-            addedIds.forEach { store.delete(it) }
             val remaining = store.list()
             check(store.lastReadError == null) {
                 "Conversation history could not be verified after rollback: ${store.lastReadError}"
             }
-            check(remaining.none { it.id in addedIds }) {
-                "New conversations could not be removed during restore rollback."
+            check(remaining.none { it.id in snapshot.createdConversationIds }) {
+                "Imported conversations remain after restore rollback."
             }
         }.onFailure { failures += "conversation_history" }
         if (failures.isEmpty()) {
@@ -954,7 +1001,11 @@ object SecureKeyVault {
         val total: Int
     )
 
-    fun restoreAllConversationsDetailed(store: ConversationStore, rawJson: String): ConversationRestoreReport {
+    fun restoreAllConversationsDetailed(
+        store: ConversationStore,
+        rawJson: String,
+        beforeImport: (String) -> Unit = {}
+    ): ConversationRestoreReport {
         if (rawJson.isBlank()) return ConversationRestoreReport(0, 0, 0, 0, 0)
         val arr = JSONArray(rawJson) // Invalid top-level JSON is a restore error, never a false success.
         var imported = 0
@@ -977,6 +1028,7 @@ object SecureKeyVault {
                     store.lastReadError ?: "Conversation history could not be read safely during restore."
                 }
                 if (existing.isNotEmpty()) { duplicates++; continue }
+                beforeImport(id) // Persist rollback intent before any imported conversation bytes are written.
                 store.save(id, msgs)
                 val persisted = store.load(id)
                 check(store.lastReadError == null) {
