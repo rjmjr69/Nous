@@ -1,65 +1,64 @@
 package com.aetherai.app.data
 
-import kotlin.math.exp
+import java.util.Locale
 
 enum class RouteSelectionMode { SMART, FREE_ONLY, FASTEST, REASONING }
 
 data class RouteTelemetry(
     val recentLatencyMs: Long = 850L,
     val recentErrors: Int = 0,
-    val recentSuccesses: Int = 1,
+    val recentSuccesses: Int = 0,
     val isLinkedAccount: Boolean = false,
     val hasApiKey: Boolean = false,
     val latencyMeasured: Boolean = false
 )
 
-data class QuantumScoredRoute(
+data class ScoredProviderRoute(
     val route: ProviderRoute,
-    val hamiltonianCost: Double,
-    val quantumBoltzmannWeight: Double,
+    val score: Double,
     val rationale: String
 )
 
-/** Classical route scoring. Historical Quantum/Hamiltonian names remain for compatibility. */
-object QuantumRouteOptimizer {
-    fun computeHamiltonianCost(
+/** Deterministic, classical route eligibility and scoring. No quantum/annealing simulation is used. */
+object ProviderRouteOptimizer {
+    fun computeRouteScore(
         route: ProviderRoute,
         telemetry: RouteTelemetry = RouteTelemetry(),
         options: ChatOptions = ChatOptions(),
         requiresImages: Boolean = false
     ): Double {
-        var energy = 0.0
-        if (options.freeOnlyMode || !options.allowPaidApi) {
-            energy += if (route.isFreeTier) -1.25 else 8.5
-        } else {
-            energy += if (route.isFreeTier) -0.4 else 0.35
-        }
-        if (!telemetry.hasApiKey) energy += 6.0 else energy -= 0.75
-        if (telemetry.isLinkedAccount) energy -= 0.55
+        var score = 0.0
+        score += if (route.isFreeTier) -0.4 else 0.35
         val spec = ProviderCatalog.byId(route.providerId)
-        if (requiresImages && !spec.supportsImages) energy += 5.0
-        if (options.webSearch && route.providerId == "gemini") energy -= 0.45
+        if (spec.requiresApiKey && !telemetry.hasApiKey && !telemetry.isLinkedAccount) score += 6.0
+        if (telemetry.isLinkedAccount) score -= 0.55
+        if (options.webSearch && route.providerId == "gemini") score -= 0.45
         val latencyTerm = (telemetry.recentLatencyMs.coerceIn(100L, 10_000L) / 1000.0) * 0.45
-        val totalCalls = (telemetry.recentErrors + telemetry.recentSuccesses).coerceAtLeast(1)
-        val errorRate = telemetry.recentErrors.toDouble() / totalCalls.toDouble()
-        val reliabilityTerm = (errorRate * 3.5) - ((1.0 - errorRate) * 0.5)
-        return energy + latencyTerm + reliabilityTerm
+        val observations = telemetry.recentErrors.coerceAtLeast(0) + telemetry.recentSuccesses.coerceAtLeast(0)
+        val reliabilityTerm = if (observations == 0) {
+            0.0
+        } else {
+            val errorRate = telemetry.recentErrors.coerceAtLeast(0).toDouble() / observations.toDouble()
+            (errorRate * 3.5) - ((1.0 - errorRate) * 0.5)
+        }
+        return score + latencyTerm + reliabilityTerm
     }
 
     private fun reasoningCapabilityScore(route: ProviderRoute): Int {
-        val id = route.providerId.lowercase()
-        val model = route.model.lowercase()
+        val id = route.providerId.lowercase(Locale.ROOT)
+        val model = route.model.lowercase(Locale.ROOT)
+        val tokens = Regex("[a-z0-9]+(?:-[a-z0-9]+)*").findAll(model).map { it.value }.toSet()
         var score = 0
-        if (listOf("reason", "thinking", "pro", "opus", "sonnet", "deepseek", "gpt-oss", "qwen3").any { it in model }) score += 3
+        if (tokens.any { it in REASONING_MODEL_TOKENS }) score += 3
         if (id in setOf("deepseek", "anthropic")) score += 2
-        if (id == "gemini" && listOf("pro", "carbon", "research").any { it in model }) score += 2
-        if (id == "openrouter" && listOf("deepseek", "claude", "nemotron").any { it in model }) score += 2
+        if (id == "gemini" && tokens.any { it in setOf("pro", "carbon", "research") }) score += 2
+        if (id == "openrouter" && tokens.any { it in setOf("deepseek", "claude", "nemotron") }) score += 2
         return score
     }
 
     /**
-     * Smart preserves the user's primary route. Specialized modes deliberately promote
-     * their best eligible route to the first position actually attempted by the router.
+     * Eligibility is applied before any mode-specific ranking. Missing credentials and unsupported
+     * image requests are never promoted by FASTEST, REASONING, or SMART scoring.
      */
     fun optimizeRoutes(
         routes: List<ProviderRoute>,
@@ -67,57 +66,60 @@ object QuantumRouteOptimizer {
         telemetryByProvider: Map<String, RouteTelemetry> = emptyMap(),
         options: ChatOptions = ChatOptions(),
         requiresImages: Boolean = false,
-        annealingTemperature: Double = 1.15,
         pinnedFallbackOrder: List<String> = emptyList(),
         selectionMode: RouteSelectionMode = RouteSelectionMode.SMART
-    ): List<QuantumScoredRoute> {
+    ): List<ScoredProviderRoute> {
         if (routes.isEmpty()) return emptyList()
-        val eligible = when {
-            selectionMode == RouteSelectionMode.FREE_ONLY || options.freeOnlyMode -> routes.filter { it.isFreeTier }
-            else -> routes.filter { it.isFreeTier || options.allowPaidApi }
+        val freeOnly = selectionMode == RouteSelectionMode.FREE_ONLY || options.freeOnlyMode || !options.allowPaidApi
+        val eligible = routes.filter { route ->
+            val spec = ProviderCatalog.byId(route.providerId)
+            val telemetry = telemetryByProvider[route.providerId] ?: RouteTelemetry()
+            val credentialReady = !spec.requiresApiKey || telemetry.hasApiKey || telemetry.isLinkedAccount
+            val imageReady = !requiresImages || spec.supportsImages
+            val priceReady = !freeOnly || route.isFreeTier
+            credentialReady && imageReady && priceReady
         }
         if (eligible.isEmpty()) return emptyList()
 
-        val temperature = annealingTemperature.coerceAtLeast(0.15)
         val scored = eligible.map { route ->
             val telemetry = telemetryByProvider[route.providerId] ?: RouteTelemetry()
-            val cost = computeHamiltonianCost(route, telemetry, options, requiresImages)
-            QuantumScoredRoute(route, cost, 0.0, "")
+            ScoredProviderRoute(
+                route = route,
+                score = computeRouteScore(route, telemetry, options, requiresImages),
+                rationale = ""
+            )
         }
-        val minCost = scored.minOf { it.hamiltonianCost }
-        val weights = scored.map { exp(-((it.hamiltonianCost - minCost).coerceAtLeast(0.0)) / temperature) }
-        val weightSum = weights.sum().coerceAtLeast(1e-9)
-        val weighted = scored.mapIndexed { index, item ->
+        val weighted = scored.map { item ->
             item.copy(
-                quantumBoltzmannWeight = weights[index] / weightSum,
-                rationale = "${selectionMode.name} candidate · E=${String.format("%.2f", item.hamiltonianCost)}"
+                rationale = "${selectionMode.name} eligible route · score=${String.format(Locale.US, "%.2f", item.score)}"
             )
         }
 
         val sorted = when (selectionMode) {
             RouteSelectionMode.SMART -> {
-                val primary = eligible.firstOrNull { it.providerId == primaryProviderId } ?: eligible.first()
-                val pinnedRank = pinnedFallbackOrder.map { it.trim().lowercase() }
-                    .filter { it.isNotBlank() && it != primary.providerId.lowercase() }
+                val primary = eligible.firstOrNull { it.providerId == primaryProviderId }
+                val pinnedRank = pinnedFallbackOrder.map { it.trim().lowercase(Locale.ROOT) }
+                    .filter { it.isNotBlank() && it != primary?.providerId?.lowercase(Locale.ROOT) }
                     .distinct().withIndex().associate { it.value to it.index }
-                val primaryScore = weighted.first { it.route == primary }
-                listOf(primaryScore) + weighted.filterNot { it.route == primary }.sortedWith(
-                    compareBy<QuantumScoredRoute> { pinnedRank[it.route.providerId.lowercase()] ?: Int.MAX_VALUE }
+                val fallbacks = weighted.filterNot { it.route == primary }.sortedWith(
+                    compareBy<ScoredProviderRoute> { pinnedRank[it.route.providerId.lowercase(Locale.ROOT)] ?: Int.MAX_VALUE }
                         .thenBy { if (it.route.providerId.equals("pollinations", ignoreCase = true)) 1 else 0 }
-                        .thenBy { it.hamiltonianCost }
-                        .thenByDescending { it.quantumBoltzmannWeight }
+                        .thenBy { it.score }
                 )
+                if (primary == null) fallbacks
+                else listOf(weighted.first { it.route == primary }) + fallbacks
             }
             RouteSelectionMode.FASTEST -> weighted.sortedWith(
-                compareBy<QuantumScoredRoute> { if ((telemetryByProvider[it.route.providerId] ?: RouteTelemetry()).latencyMeasured) 0 else 1 }
-                    .thenBy { (telemetryByProvider[it.route.providerId] ?: RouteTelemetry()).recentLatencyMs }
-                    .thenBy { it.hamiltonianCost }
+                compareBy<ScoredProviderRoute> {
+                    if ((telemetryByProvider[it.route.providerId] ?: RouteTelemetry()).latencyMeasured) 0 else 1
+                }.thenBy { (telemetryByProvider[it.route.providerId] ?: RouteTelemetry()).recentLatencyMs }
+                    .thenBy { it.score }
             )
             RouteSelectionMode.REASONING -> weighted.sortedWith(
-                compareByDescending<QuantumScoredRoute> { reasoningCapabilityScore(it.route) }
-                    .thenBy { it.hamiltonianCost }
+                compareByDescending<ScoredProviderRoute> { reasoningCapabilityScore(it.route) }
+                    .thenBy { it.score }
             )
-            RouteSelectionMode.FREE_ONLY -> weighted.sortedBy { it.hamiltonianCost }
+            RouteSelectionMode.FREE_ONLY -> weighted.sortedBy { it.score }
         }
         return sorted
     }
@@ -140,13 +142,19 @@ object QuantumRouteOptimizer {
         selectionMode = selectionMode
     ).map { it.route }
 
-    fun describePlan(scored: List<QuantumScoredRoute>): String {
-        if (scored.isEmpty()) return "No routes configured."
+    fun describePlan(scored: List<ScoredProviderRoute>): String {
+        if (scored.isEmpty()) return "No eligible routes configured."
         val fallbacks = scored.drop(1).take(3)
         if (fallbacks.isEmpty()) return scored.first().rationale
         val summary = fallbacks.joinToString(" → ") {
-            "${ProviderCatalog.byId(it.route.providerId).displayName} (${String.format("%.2f", it.hamiltonianCost)})"
+            "${ProviderCatalog.byId(it.route.providerId).displayName} (${String.format(Locale.US, "%.2f", it.score)})"
         }
-        return "Smart fallback order: $summary"
+        return "Eligible fallback order: $summary"
     }
+
+    private val REASONING_MODEL_TOKENS = setOf(
+        "reason", "reasoning", "thinking", "pro", "opus", "sonnet",
+        "deepseek", "gpt-oss", "qwen3", "r1", "o1", "o3", "o4",
+        "nemotron", "research", "carbon"
+    )
 }
