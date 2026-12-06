@@ -463,3 +463,6 @@ The source-migration branch is 164 commits ahead of Build285 while Build285 is 4
 - **Build286:** exact-action owner review card and fail-closed review policy; selective port of PR #7 hardening into the Build285 baseline. Latest CI #1313 is in progress. Remaining: exact-head Full/Lite tests, lint, APK artifacts, fresh code review, and real host integration of approval callbacks only when a safe execution path exists.
 - **Build287:** response-only pinch zoom with per-message scale and double-tap reset. Latest CI #1315 is pending. Remaining: exact-head Full/Lite tests, lint, APK artifacts and phone gesture acceptance.
 - The source-migration branch and Build285 branch are divergent. Security fixes are being ported selectively; do not resolve the divergence with a blind merge.
+
+
+OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-12-06.md](docs/NOUS_OPENROUTER_RESEARCH_2026-12-06.md) for live key metadata, free-tier quotas, dynamic alias/provider routing, paid spend guards, model capability metadata and release test requirements.
