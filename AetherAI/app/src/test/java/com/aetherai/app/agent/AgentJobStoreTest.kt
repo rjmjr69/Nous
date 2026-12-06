@@ -146,6 +146,19 @@ class AgentJobStoreTest {
         assertEquals("nous_agent_job_v1_job-123", AgentJobSchedulingPolicy.uniqueWorkName("job-123"))
         assertThrows(IllegalArgumentException::class.java) { AgentJobSchedulingPolicy.uniqueWorkName("../bad") }
     }
+
+
+    @Test
+    fun backgroundWakeOnlyMovesJobToOwnerReviewAndNeverExecution() {
+        val active = AgentJobWakePolicy.forOwnerSession(ownerSessionActive = true)
+        assertEquals(AgentJobStatus.READY_FOR_OWNER, active.status)
+        assertTrue(active.summary.contains("no model or tool was executed"))
+        assertFalse(active.status in setOf(AgentJobStatus.RUNNING, AgentJobStatus.COMPLETED))
+
+        val inactive = AgentJobWakePolicy.forOwnerSession(ownerSessionActive = false)
+        assertEquals(AgentJobStatus.WAITING_FOR_OWNER, inactive.status)
+        assertFalse(inactive.status in setOf(AgentJobStatus.RUNNING, AgentJobStatus.COMPLETED))
+    }
 }
 
 private class JobTestPreferences : SharedPreferences {
@@ -173,17 +186,6 @@ private class JobTestPreferences : SharedPreferences {
         override fun clear(): SharedPreferences.Editor = apply { values.clear() }
         override fun commit(): Boolean { apply(); return true }
         override fun apply() { updates.forEach { (key, value) -> if (value == null) values.remove(key) else values[key] = value!! } }
-    }
-    @Test
-    fun backgroundWakeOnlyMovesJobToOwnerReviewAndNeverExecution() {
-        val active = AgentJobWakePolicy.forOwnerSession(ownerSessionActive = true)
-        assertEquals(AgentJobStatus.READY_FOR_OWNER, active.status)
-        assertTrue(active.summary.contains("no model or tool was executed"))
-        assertFalse(active.status in setOf(AgentJobStatus.RUNNING, AgentJobStatus.COMPLETED))
-
-        val inactive = AgentJobWakePolicy.forOwnerSession(ownerSessionActive = false)
-        assertEquals(AgentJobStatus.WAITING_FOR_OWNER, inactive.status)
-        assertFalse(inactive.status in setOf(AgentJobStatus.RUNNING, AgentJobStatus.COMPLETED))
     }
 
 }
