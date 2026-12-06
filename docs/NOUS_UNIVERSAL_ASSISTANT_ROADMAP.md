@@ -1036,3 +1036,14 @@ The original successful Build235 workflow did not upload to Dropbox. The quick-l
 
 This is a permanent workflow constraint and should be carried into every future handoff.
 
+## December 6, 2026 — Build270 agent approval timeout and cancellation safety (in progress)
+
+- New isolated feature branch: `feature/build270-agent-approval-timeout-recovery`, target 1.10.224 / versionCode 270.
+- Code review identified an unbounded owner-approval await and stale task-time budget after approval.
+- Implementation adds a bounded owner-approval wait (default 120 seconds), deducts approval time from the task budget, blocks without executing the external action when approval times out, and preserves parent cancellation propagation.
+- Regression tests cover timeout/no external side effect and cancellation during approval.
+- Dedicated CI patch and validator are wired into the existing build workflow. Run #1039 is validating the feature.
+- This feature does not relax owner approval, Free Only, or trusted-intent safeguards.
+- Local Gradle could not fetch its distribution due network restrictions; GitHub Actions provides authoritative compile/test verification.
+- See `docs/NOUS_BUILD270_AGENT_APPROVAL_TIMEOUT.md`.
+
