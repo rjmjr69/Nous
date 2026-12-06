@@ -1,3 +1,5 @@
+> **Live checkpoint — December 6, 2026, approximately 6:15 PM EST:** Build301 PR #41 pull-request CI passed 596 Full/Lite tests, Lint and APK assembly; its push run remains in progress. Build300/299/298/295 exact-head CI passed and Build296 selective integration passed both events. PR #7 remains divergent and unmergeable; no blind merge. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md).
+
 > **Live checkpoint — December 6, 2026, approximately 6:10 PM EST:** Build301 PR #41 is validating credential redirect hardening. Build300/299/298/295 exact-head CI passed, and Build296 selective integration passed both events. PR #7 remains divergent and unmergeable; no blind merge. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md) for current gates.
 
 > **Live checkpoint — December 6, 2026, 6:05 PM EST:** Build301 PR #41 is validating OpenRouter authenticated catalog redirect hardening. Build300 and Build295 metadata exact-head CI passed. Build296 integration PR #31 passed both CI events. Source migration PR #7 remains divergent and unmergeable; no blind merge. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md) for current gates.
