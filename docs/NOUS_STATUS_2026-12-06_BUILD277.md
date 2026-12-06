@@ -50,3 +50,15 @@
 - Build278 CI selected the legacy Build178 ZIP, SHA-256 `30353de350eac987542bbadc7b8a688169e3b3466097e26894fcc7077e097077`, not recovered Build276 source. Build278 must be treated as a legacy patcher/test workstream until ported onto canonical `AetherAI/` source and retested; do not integrate its ZIP build as current app source.
 - Build279 Figma review: desktop frame `13:55` is a polished three-column Work Center composition. Phone frame `13:161` has a text-only bottom navigation with a 14dp-high frame; require 48dp minimum hit targets, icons and selected semantics before implementation acceptance. Figma review was read-only.
 - New-chat continuity record: Dropbox Paper `/NOUS/NOUS Project Control Center — Must-Do, Must-Read & Progress Log.paper`; read it first in every new NOUS chat and update at meaningful milestones.
+
+
+## Latest Build277 development — December 6, 2026
+- Run #1135 failed at test compilation because two remaining onNodeWithTag calls were left after the Compose assertion cleanup. Commit 665d8572ddd672e30825f16a275f5a267d0608fb replaces those remaining calls with onAllNodesWithTag(...).fetchSemanticsNodes() and JUnit assertions.
+- Routing test fixtures were corrected in commit 41b97b2b to provide explicit API-key telemetry for routes intended to be eligible. Production MainActivity already constructs telemetry from actual providerKeys and linkedAccounts; do not weaken fail-closed routing defaults.
+- Added model-specific image capability to ProviderRoute and OpenRouter model catalog. OpenRouter image eligibility now uses verified model architecture.input_modalities and fails closed when catalog data is stale or absent. MainActivity attaches model modality to primary and fallback routes. Commits: a7b8b7b1, 674e93a7, 7c422015, 70c24e76.
+- Added fresh/stale model modality and per-route eligibility tests in commits 964c2841 and b42feaa5.
+- Security fix: AgentToolRegistry.isExecutableForOwner now requires an active owner session before treating an empty capability-requirements list as executable. Added regression test. Commits 1ea2c033 and 3d48aacf.
+- Latest Build277 run #1144 / ID 47602442325 on commit b42feaa5 was still in progress at last check. Run #1147 / ID 47602502678 on latest security-test commit 3d48aacf was queued. These changes are not yet CI-verified.
+- OpenRouter's official guidance confirms image input support is model-specific and exposed by architecture.input_modalities containing image: https://openrouter.ai/blog/tutorials/send-image-to-llm/.
+- PR #6 integration branch CI: run #1137 on commit 1ff5fd10 completed successfully; run #1136 was still in progress. CodeRabbit on the same head was in progress after its earlier PMD timeout. PR #6 remains open and unmerged.
+- Dropbox continuity: read /NOUS/NOUS Project Control Center — Must-Do, Must-Read & Progress Log.paper at the start of every new NOUS chat and update it after significant progress.
