@@ -35,3 +35,5 @@ No completed authoritative Build272 run has been confirmed. Do not claim compila
 
 ## Release status
 Debug validation only. No release signing, publishing, merge to main, or automatic background execution is authorized.
+- Added `processRecoveryGuardRunsOnceAndRequiresReview`: stale ready work becomes NEEDS_REVIEW after process restart, and the guard does not reclassify a fresh queue item during the same process.
+
