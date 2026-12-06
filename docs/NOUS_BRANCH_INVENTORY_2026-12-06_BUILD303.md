@@ -1,0 +1,39 @@
+# NOUS Branch Inventory — December 6, 2026 — Build303
+
+Live status: NOUS_STATUS_2026-12-06_BUILD303.md
+
+## Current GUI / provider stack
+
+| PR | Branch | Base | Scope | Exact-head CI |
+|---|---|---|---|---|
+| #43 | feature/build303-openrouter-endpoint-health-ui | Build302 | Model Manager endpoint health display; version 1.10.290 / code 303 | Push #47715066618 and PR #47715079160 in progress |
+| #42 | feature/build302-openrouter-endpoint-health-intelligence | Build301 | Parse/persist endpoint health metadata; version 1.10.289 / code 302 | Push #47714720766 and PR #47714725780 in progress |
+| #41 | feature/build301-openrouter-credential-redirect-hardening | Build300 | Disable redirects for authenticated OpenRouter catalog clients | Push #47713572635 and PR #47713578141 passed |
+| #39 | feature/build300-openrouter-privacy-disclosure | Build299 | ZDR/Safety Retention/external-tool disclosure | PR #47713044919 and push #47713039431 passed |
+| #37 | feature/build299-work-center-activity-polish | Build298 | Work Center statuses, icons, attention and timestamps | PR #47713019584 passed |
+| #34 | feature/build298-work-center-navigation | Build297 | Work Center navigation/live host state | Push #47712991348 passed |
+| #29 | feature/build297-pollinations-redirect-hardening | Build296 | Pollinations credential redirect hardening | Push #1648 passed; device test pending |
+| #31 | feature/build296-work-center-and-welcome-mainline | integration branch | Selective Work Center + Welcome integration | PR #47711370504 and push #47711364709 passed |
+
+## Mainline / metadata
+
+- PR #32 merged Work Center component; run #1618 passed 590 Full/Lite tests each, Lint and debug APK.
+- PR #36 merged trusted-intent positive-control test.
+- PR #40 release/build295-version-alignment-v3; version 1.10.282 / code 295; PR #47712827374 passed, draft/open.
+
+## Owner approval / private notes / zoom
+
+- PR #16 Build291 head 4f60dedc2f48438818e63bc7cb0a84f90f46c60d; push #1381 passed; 23 ahead/0 behind; mergeable=true.
+- PR #13 Build289 head 5fe8e441db6e19b20758e86083784ef9ec736c1f; push #1364 passed; 24 ahead/1 behind; mergeable=false.
+- PR #11 Build287 response-only zoom head 14359c58520975159155817e57e1044da5fb5744; push #1352 passed; 20 ahead/14 behind; mergeable=false.
+
+## Source migration
+
+PR #7 migration/build280-source-tree-ci, head de31c677a63b65e6affede07db4719a59d842b37, old exact-head runs #1531/#1532 passed. Compare against main: 202 ahead / 34 behind, 325 files, mergeable=false. Do not merge or force-push wholesale. See NOUS_PR7_SOURCE_MIGRATION_REVIEW_DISPOSITION_2026-12-06.md.
+
+## Superseded
+
+- PR #38 and #35 Build295 metadata are superseded by #40.
+- PR #28 initial Build296 welcome variant conflicts with response-only zoom; do not merge as-is.
+
+Mergeability is not validation or authorization. Preserve Free Only, owner/guest isolation, response-only zoom, Quest-only image generation, privacy and credential redirect hardening.
