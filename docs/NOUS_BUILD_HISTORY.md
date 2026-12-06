@@ -242,3 +242,13 @@ All APKs listed here are CI-generated debug APKs. None is release-signed. Device
 - Build295 metadata PR #40 is the latest replacement (v3) based on current main; exact-head PR run #47712827374 was in progress. PRs #38 and #35 are superseded.
 - Re-read GitHub README, Start Here, master handoff, project map, universal roadmap, session log, resume order, Build history, provider research and Work Center design/spec. Re-read Dropbox Project Control Center and Dropbox recovery handoff/status. The Dropbox Control Center still contained Build277-era priorities and must be refreshed.
 - Updated GitHub entry-point documents and created Build300 status/master handoff. Physical-device acceptance, actual image generation, actual provider attribution, owner account ZDR-only configuration and release signing remain unverified/owner-gated.
+
+## December 6, 2026 — Build298/299 exact-head CI completed; Build301 in progress
+
+- Build298 PR #34 exact-head push run #47712991348 (run #1675) passed source verification, Full/Lite tests, Android Lint, Full/Lite debug APK assembly, metadata, source archive and diagnostics. Diagnostics: Full 590/590 across 100 suites; Lite 590/590 across 100 suites; zero failures/errors. Full APK SHA-256 `2f729e0bffcd7c76e3756188654aba2fb87b68ab0082921188810cbd784eac55`; Lite `8164514501e09f16453c6cbd2198bb42228d2e8685ef1602e2d10adee7ca7d39`. Debug only.
+- Build299 PR #37 exact-head PR run #47713019584 (run #1680) passed source verification, Full/Lite tests, Android Lint, Full/Lite debug APK assembly, metadata, source archive and diagnostics. Diagnostics: Full 592/592 across 100 suites; Lite 592/592 across 100 suites; zero failures/errors. Full APK SHA-256 `6c5b367137944061e82068e12f094a9efa49872632f6e1787804eed1fd3cf06a`; Lite `2ce02c00279ad14fd25547f3e1f58f67dcd8ece1c73539ffc020e57ee9473e6c`. Debug only.
+- Build300 PR #39 passed exact-head PR #47713044919 and push #47713039431; Full/Lite 594/594 each across 100 suites, zero failures/errors/skips, Lint, APK assembly, source archive, metadata and diagnostics. Full SHA-256 `5b5574598731cd9fd49a990804472f2ce72f41ecec6c239f49bb577e050a9e15`; Lite `f23f5e5393b879f3801a8cdecde60a86e7c56f9313eac327df5504687e90d0a8`.
+- Build295 metadata PR #40 exact-head PR #47712827374 passed all workflow steps.
+- Build301 PR #41 exact head `ab37d27251fac0909c582eaa6cc35709aa4fe341`; push #47713572635 and PR #47713578141 were still in progress at the 6:05 PM EST checkpoint.
+- PR #7 source migration remains 202 ahead / 34 behind main, 325 changed files, diverged and mergeable=false. Do not merge or force-push as-is.
+- See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md) for the authoritative current PR matrix and owner gates.
