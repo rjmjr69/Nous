@@ -405,3 +405,8 @@ OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-
 - PR #7's explicit Penpot hierarchy dispatch review finding has been addressed and the thread resolved; run #1318 is validating the updated PR branch.
 - Build287 response-only zoom CI run #1315 is pending.
 - Preserve the rule: no candidate is called green until its exact source head completes Full/Lite tests, Lint and APK assembly.
+
+
+## Dropbox archive inventory
+
+Fresh listing confirms Build280 is the newest integrated artifact set currently in Dropbox. Build269/270/271 also remain present. Build284/285/286/287 are not archived in the inspected APK/source/diagnostics folders. Do not report backup complete until the connected integration uploads each artifact class and a fresh listing confirms exact filename and size.
