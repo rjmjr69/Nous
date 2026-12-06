@@ -61,6 +61,6 @@ class NousAdaptiveNavigationChromeTest {
                 NavigationBar(modifier = Modifier.testTag("nous-bottom-navigation")) {}
             }
         }
-        composeRule.onNodeWithTag("nous-bottom-navigation").assertDoesNotExist()
+        assertTrue(composeRule.onAllNodesWithTag("nous-bottom-navigation").fetchSemanticsNodes().isEmpty())
     }
 }
