@@ -1,3 +1,15 @@
+# Current handoff override — December 6, 2026
+The operating charter below remains valid, but its older branch/build labels are historical and must not be used as live status. Current verified pointers:
+- Integration/source-recovery branch: `chore/github-ci-foundation`; draft PR #6 to `main`, not merged.
+- Active feature candidate: `feature/build277-adaptive-accessibility-router-security`.
+- Current design track: `design/build279-living-interface-prototype`.
+- Recovered Android Gradle source exists at `AetherAI/` on the integration branch and Build277.
+- GitHub reports `main` protected. Individual protection settings have not been read through the connected integration.
+- Build277 CI run #1114 / ID `47600446689` reached unit tests and APK assembly; final result is pending verification.
+- See [dated live status and handoff](NOUS_STATUS_2026-12-06_BUILD277.md) and the [master roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md).
+
+---
+
 # NOUS — Development Handoff and Operating Charter
 
 **Repository:** https://github.com/rjmjr69/Nous  
