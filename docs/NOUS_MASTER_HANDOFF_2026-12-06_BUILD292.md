@@ -73,3 +73,15 @@ PR #15 run #43 passed build, tests, bundle validation and guarded publication; P
 ## Safety invariants
 
 Free Only default. Paid API use requires explicit authorization plus fresh positive budget verification. No automatic paid fallback. Never paste secrets into chat or commit them. No app/model self-approval. Guest mode cannot invoke owner tools. Do not weaken backup/restore encryption or privacy. Keep archive/build178-snapshot-2026-12-06 unchanged.
+
+
+## Build293 active development — PR #18
+
+**Branch:** feature/build293-openrouter-privacy-response-zoom  
+**Base:** feature/build292-openrouter-privacy-routing  
+**Version:** 1.10.280 / versionCode 293  
+**CI:** Run #1438 is currently in progress; no passing result is claimed.
+
+Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
+
+Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
