@@ -47,3 +47,13 @@ Review source diffs, tests, lint, artifact hashes and security boundaries. A suc
 - [Research standards](NOUS_RESEARCH_STANDARDS.md)
 - [Branch inventory](NOUS_BRANCH_INVENTORY_2026-12-06.md)
 - [Current status report](NOUS_STATUS_2026-12-06_BUILD281.md)
+
+
+## Current verified checkpoint — December 6, 2026
+
+- Read NOUS_STATUS_2026-12-06_BUILD285.md first; older Build277/Build280 notes below are historical.
+- Integrated candidate: Build285 1.10.251, run #1248 passed 1,050 Full/Lite tests, Lint and Full/Lite debug APK assembly.
+- PR #7 source migration: current head 6ac6bcd5aff428684a83d7c9c2db93f93b719474, run #1271 passed; draft/open/unmerged; owner approval required.
+- PR #8 Penpot bridge: clean branch, workflow #35 passed; device/browser acceptance pending.
+- Dropbox Build269 backup is verified; latest integrated artifact archive is still pending.
+- Next feature candidate: Build286 owner approval review center on Build285; keep it isolated from migration and Penpot PRs.
