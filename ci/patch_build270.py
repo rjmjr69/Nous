@@ -4,9 +4,13 @@ import sys
 root = Path(sys.argv[1])
 executor = root / "app/src/main/java/com/aetherai/app/agent/AgentTaskExecutor.kt"
 tests = root / "app/src/test/java/com/aetherai/app/agent/AgentTaskExecutorTest.kt"
+state_machine = root / "app/src/main/java/com/aetherai/app/agent/AgentTaskStateMachine.kt"
+state_tests = root / "app/src/test/java/com/aetherai/app/agent/AgentTaskStateMachineTest.kt"
 gradle = root / "app/build.gradle.kts"
 source = executor.read_text()
 test_source = tests.read_text()
+state_source = state_machine.read_text()
+state_test_source = state_tests.read_text()
 gradle_source = gradle.read_text()
 
 old_import = "import kotlinx.coroutines.TimeoutCancellationException\nimport kotlinx.coroutines.withTimeout\n"
@@ -77,6 +81,31 @@ if old_tool_timeout in source:
 elif new_tool_timeout not in source:
     raise SystemExit("Unexpected tool timeout handler; refusing to patch.")
 
+old_approval_transition = "AgentTaskStatus.AWAITING_APPROVAL to setOf(AgentTaskStatus.READY, AgentTaskStatus.RUNNING, AgentTaskStatus.BLOCKED, AgentTaskStatus.CANCELLED, AgentTaskStatus.NEEDS_USER_INPUT)"
+new_approval_transition = "AgentTaskStatus.AWAITING_APPROVAL to setOf(AgentTaskStatus.READY, AgentTaskStatus.RUNNING, AgentTaskStatus.BLOCKED, AgentTaskStatus.PARTIALLY_COMPLETED, AgentTaskStatus.CANCELLED, AgentTaskStatus.NEEDS_USER_INPUT)"
+if old_approval_transition in state_source:
+    state_source = state_source.replace(old_approval_transition, new_approval_transition, 1)
+elif new_approval_transition not in state_source:
+    raise SystemExit("Unexpected AWAITING_APPROVAL transition set; refusing to patch.")
+
+state_test = """
+    @Test fun approvalWaitCanFinishWithPartialProgress() {
+        val machine = AgentTaskStateMachine("task-approval-partial")
+        machine.transition(AgentTaskStatus.PLANNING)
+        machine.transition(AgentTaskStatus.VALIDATING)
+        machine.transition(AgentTaskStatus.READY)
+        machine.transition(AgentTaskStatus.RUNNING)
+        machine.transition(AgentTaskStatus.AWAITING_APPROVAL)
+        machine.transition(AgentTaskStatus.PARTIALLY_COMPLETED)
+        assertEquals(AgentTaskStatus.PARTIALLY_COMPLETED, machine.status())
+    }
+"""
+state_anchor = "    @Test fun terminalTaskCannotRestart()"
+if state_test.strip() not in state_test_source:
+    if state_anchor not in state_test_source:
+        raise SystemExit("Could not find state-machine test insertion anchor.")
+    state_test_source = state_test_source.replace(state_anchor, state_test + "\n" + state_anchor, 1)
+
 new_test = '''
     @Test fun approvalWaitIsBoundedAndNeverExecutesAfterTimeout() = runBlocking {
         var sent = false
@@ -128,5 +157,7 @@ elif new_name not in gradle_source:
 
 executor.write_text(source)
 tests.write_text(test_source)
+state_machine.write_text(state_source)
+state_tests.write_text(state_test_source)
 gradle.write_text(gradle_source)
 print("Build270 approval timeout, cancellation-boundary, tests and version stamp applied.")
