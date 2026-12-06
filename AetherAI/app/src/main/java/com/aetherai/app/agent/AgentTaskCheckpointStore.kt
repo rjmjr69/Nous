@@ -69,7 +69,7 @@ class AgentTaskCheckpointStore(
     fun save(checkpoint: AgentTaskCheckpoint): Boolean {
         val now = clock()
         val current = readStored()
-        val existing = current.firstOrNull { it.taskId == checkpoint.taskId }
+        val existing = current.firstOrNull { it.taskId == checkpoint.taskId && it.expiresAtMillis > now }
         val normalized = if (existing == null) checkpoint else checkpoint.copy(
             createdAtMillis = existing.createdAtMillis,
             expiresAtMillis = existing.expiresAtMillis
