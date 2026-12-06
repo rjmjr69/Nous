@@ -80,8 +80,11 @@ jobs:
           gradle -p . \
             testFullDebugUnitTest \
             testLiteDebugUnitTest \
+            testFullReleaseUnitTest \
+            testLiteReleaseUnitTest \
             lintFullDebug \
             lintLiteDebug \
+            lintFullRelease \
             assembleFullDebug \
             assembleLiteDebug \
             --no-daemon --console=plain --stacktrace \
