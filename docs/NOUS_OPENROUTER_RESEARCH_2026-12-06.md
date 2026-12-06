@@ -148,11 +148,17 @@ Official references:
 
 NOUS Build290 now preserves OpenRouter's adaptive router in Smart mode and uses `provider.only` (not `provider.order`) to enforce the verified free-endpoint allowlist. Fastest mode explicitly uses `provider.sort: "latency"`; the free allowlist, zero price caps and `allow_fallbacks: false` remain in force.
 
-Build292 adds an owner-controlled, opt-in strict privacy switch that merges `zdr: true` and `data_collection: "deny"` into the request's existing provider object. The switch is off by default. It must preserve Free Only, price caps, no-fallback and latency preferences. If no endpoint meets the combined restrictions, NOUS must fail closed rather than relax the request. This is a provider-routing request, not a claim that NOUS can verify every provider's internal data-handling practices.
+Build292 adds an owner-controlled, opt-in strict privacy switch that merges `zdr: true` and `data_collection: "deny"` into the request's existing provider object. The switch is off by default. It preserves Free Only, price caps, no-fallback and latency preferences. If no endpoint meets the combined restrictions, NOUS fails closed rather than relax the request. Source head 50aa023de37afdc31b5d9ca0c865d86c234327981b passed Full/Lite CI, Lint and debug APK assembly (run #1380); the follow-up changelog commit is being revalidated in run #1393. This is a provider-routing request, not a claim that NOUS can verify every provider's internal data-handling practices.
 
 ## 9. Latest implementation status
 
 - Build289 / PR #13: encrypted owner-private note action; exact-head CI run #1364 passed (574 Full + 574 Lite tests).
 - Build290 / PR #14: adaptive OpenRouter provider selection and actual route attribution; exact-head CI run #1356 passed (573 Full + 573 Lite tests).
 - Build291 / PR #16: explicit-intent chat access to one owner-approved encrypted note; exact-head CI run #1372 passed.
-- Build292 / PR #17: strict privacy request policy; Full/Lite CI run #1380 is in progress. Device and real-provider acceptance remain outstanding.
+- Build292 / PR #17: strict privacy request policy passed Full/Lite CI, Android Lint and Full/Lite debug APK assembly on source head 50aa023de37afdc31b5d9ca0c865d86c234327981b (run #1380). A changelog-only follow-up commit is being revalidated in run #1393. Device and real-provider acceptance remain outstanding.
+
+
+## Additional review work — December 6
+
+- PR #7 source migration: fixed the backup export boundary so the AES-GCM 16-byte authentication tag is included in the ciphertext/Base64 size cap; removed disabled automatic vault-mirroring callers that still eagerly serialized conversation history despite an empty passphrase; launch backup discovery now recognizes v4 and reads candidates through a bounded streaming reader. New boundary/discovery tests were added. Exact-head Full/Lite CI run #1392 is in progress.
+- Build292: strict OpenRouter privacy request policy passed run #1380 on source head 50aa023de37afdc31b5d9ca0c865d86c234327981b; a changelog-only follow-up is being validated in run #1393.
