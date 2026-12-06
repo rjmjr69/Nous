@@ -6409,6 +6409,8 @@ private fun NousApp(
                 "Chat" -> ChatTabContent()
                 "Tasks" -> if (showWorkCenter && ownerUnlocked && !guestMode) {
                     val lastAssistant = messages.lastOrNull { !it.fromUser }
+                    val ownerSessionActive = ownerUnlocked && !guestMode &&
+                        !agentToolRuntime?.currentOwnerSessionId().isNullOrBlank()
                     val terminalTaskStates = setOf(
                         com.aetherai.app.agent.AgentTaskCheckpointStatus.COMPLETED,
                         com.aetherai.app.agent.AgentTaskCheckpointStatus.PARTIALLY_COMPLETED,
@@ -6417,9 +6419,9 @@ private fun NousApp(
                     )
                     SignalLoomWorkCenter(
                         snapshot = SignalLoomWorkCenterSnapshot(
-                            activeTasks = recoveredAgentTasks.count { it.status !in terminalTaskStates },
-                            pendingApprovals = pendingApprovalRequests.size,
-                            savedNotes = recoveredOwnerNotes.size,
+                            activeTasks = if (ownerSessionActive) recoveredAgentTasks.count { it.status !in terminalTaskStates } else 0,
+                            pendingApprovals = if (ownerSessionActive) pendingApprovalRequests.size else 0,
+                            savedNotes = if (ownerSessionActive) recoveredOwnerNotes.size else 0,
                             actualProvider = lastAssistant?.actualProviderName?.takeIf { it.isNotBlank() }
                                 ?: "Not reported yet",
                             actualModel = lastAssistant?.actualModelId?.takeIf { it.isNotBlank() }
@@ -6430,7 +6432,7 @@ private fun NousApp(
                             strictPrivacy = com.aetherai.app.data.OpenRouterPrivacyRoutingPolicy.isEnabled(
                                 context.getSharedPreferences("aether_settings", android.content.Context.MODE_PRIVATE)
                             ),
-                            recentActivity = recoveredAgentTasks
+                            recentActivity = if (ownerSessionActive) recoveredAgentTasks
                                 .sortedByDescending { it.updatedAtMillis }
                                 .take(5)
                                 .map { task ->
@@ -6440,7 +6442,7 @@ private fun NousApp(
                                         detail = task.progressSummary.ifBlank { "Saved task checkpoint" },
                                         status = task.status.name.replace('_', ' ')
                                     )
-                                }
+                                } else emptyList()
                         ),
                         onNewChat = { navigateToTab("Chat") },
                         onOpenTasks = { showWorkCenter = false },
