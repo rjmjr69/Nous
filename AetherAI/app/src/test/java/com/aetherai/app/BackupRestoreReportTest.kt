@@ -4,6 +4,7 @@ import com.aetherai.app.data.ChatMessage
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +49,11 @@ class BackupRestoreReportTest {
         assertEquals(4, report.total)
         assertTrue(store.list().map { it.id }.containsAll(listOf(duplicateId, newId)))
         assertEquals("Restored message", store.load(newId).single().text)
+    }
+
+    @Test fun backupRestoreCannotChangeTheDeviceLocalOwnerLockSetting() {
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("owner_app_lock_enabled"))
+        assertTrue(SecureKeyVault.isRestorableBackupPreferenceKey("theme_mode"))
     }
 
     @Test fun blankBackupIsCountedThroughRestoreOperation() {
