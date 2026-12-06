@@ -11,6 +11,15 @@ object AgentLocalNoteIntentPolicy {
     )
     private val negativePattern = Regex("""\b(?:don't|do\s+not|never|stop)\s+(?:(?:want|need|wish)\s+(?:you\s+to\s+)?)?(?:make|create|write|save|add|keep|remember|note)\b""")
 
+    fun trustedTaskIntent(userText: String?, fallbackTitle: String): String {
+        val candidate = userText?.trim().orEmpty()
+        return if (isExplicitNoteRequest(candidate)) {
+            candidate
+        } else {
+            "Create a private NOUS note titled: ${fallbackTitle.trim().take(OwnerLocalNoteStore.MAX_TITLE_CHARS)}"
+        }
+    }
+
     fun isExplicitNoteRequest(userText: String): Boolean {
         if (userText.isBlank() || userText.length > 4_000) return false
         val normalized = userText.lowercase(Locale.US)
