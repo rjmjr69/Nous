@@ -133,3 +133,13 @@ Key consequences:
 - Context7 is now part of the persistent research protocol for version-sensitive library/API work; WorkManager scheduling delays define earliest eligibility, not exact execution time.
 
 The report distinguishes arXiv evidence, Scite metadata-only coverage, secondary discovery results and NOUS-specific hypotheses. Do not claim complete defense until relevant adversarial tests pass.
+
+
+## Mandatory GitHub repair handoff — December 6, 2026
+1. Read docs/NOUS_GITHUB_SOURCE_OF_TRUTH_REPAIR_2026-12-06.md and docs/NOUS_BRANCH_INVENTORY_2026-12-06.md before touching GitHub integration.
+2. Main's legacy ZIP build is disabled by removing push triggers in proposed PR #6 workflow. It retains pull_request validation and manual workflow_dispatch. Do not reintroduce push-on-docs/CI triggers.
+3. Build178 is preserved on archive/build178-snapshot-2026-12-06. Do not delete that branch.
+4. PR #6 removes root Build178 ZIP from migration branch and commits the recovered Build276 AetherAI source as normal files. Workflow requires AetherAI and runs Full/Lite tests, lint and APK assembly directly.
+5. Wait for latest PR #6 CI and review. Do not merge without owner approval. After approval, verify main direct-source build and only then call migration complete.
+6. ci/patch_compose_refactor.py was not found in inspected main, PR #6, or Build277 trees. Build276 run #1071 assembled successfully; do not create speculative patches.
+7. Continue Build277 UI/router/security and port useful Build278 changes only after canonical-source verification. Keep all CI/build claims tied to exact commit/run/artifact evidence.
