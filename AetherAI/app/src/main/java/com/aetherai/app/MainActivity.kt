@@ -124,7 +124,7 @@ import com.aetherai.app.data.PromptTemplateLibrary
 import com.aetherai.app.data.ImageStylePreset
 import com.aetherai.app.data.ProviderCatalog
 import com.aetherai.app.data.QuantumCircuitSimulator
-import com.aetherai.app.data.QuantumRouteOptimizer
+import com.aetherai.app.data.ProviderRouteOptimizer
 import com.aetherai.app.data.RouteTelemetry
 import com.aetherai.app.data.RouteSelectionMode
 import com.aetherai.app.data.ProviderRoute
@@ -4227,7 +4227,7 @@ private fun NousApp(
                         recentLatencyMs = providerLiveLatencyMs[spec.id] ?: defaultLatency,
                         latencyMeasured = providerLiveLatencyMs.containsKey(spec.id),
                         recentErrors = providerLiveErrors[spec.id] ?: 0,
-                        recentSuccesses = providerLiveSuccesses[spec.id] ?: 1,
+                        recentSuccesses = providerLiveSuccesses[spec.id] ?: 0,
                         isLinkedAccount = linkedAccounts.containsKey(spec.id),
                         hasApiKey = !providerKeys[spec.id].isNullOrBlank()
                     )
@@ -4260,7 +4260,7 @@ private fun NousApp(
                     )
                 }
                 val optimizedRoutes = if (automaticFallback) {
-                    QuantumRouteOptimizer.buildOptimizedRouteList(
+                    ProviderRouteOptimizer.buildOptimizedRouteList(
                         routes = filteredRoutes,
                         primaryProviderId = selectedProvider,
                         telemetryByProvider = telemetryMap,
@@ -4341,7 +4341,7 @@ private fun NousApp(
                     else -> RouteSelectionMode.SMART
                 }
                 val modeRoutes = if (modeOptions.automaticFallback) {
-                    QuantumRouteOptimizer.buildOptimizedRouteList(
+                    ProviderRouteOptimizer.buildOptimizedRouteList(
                         routes = filteredRoutes,
                         primaryProviderId = selectedProvider,
                         telemetryByProvider = modeTelemetry,
