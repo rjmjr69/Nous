@@ -1076,4 +1076,11 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Regression tests cover duplicates in the same batch and across separate tool rounds. CI validation is pending.
 - This is a bounded reliability improvement, not a new permission. Existing read-only tool policy, exact provider/model pinning, owner session checks, Free Only and paid-use authorization remain unchanged.
 - Next: verify Build271 Full/Lite compilation and tests, then implement the Build271 owner approval surface and TTL coordination spec before enabling consequential tools.
+## December 6, 2026 — Build272 owner task inbox in implementation
+- Build270 is verified on run #1048: Full/Lite 478 tests each, CodeQL passed, Lint completed, and four Dropbox artifacts independently verified.
+- Build271 semantic duplicate-call loop guard is in a separate branch and CI is running.
+- Build272 branch `feature/build272-owner-task-inbox`, target 1.10.226 / code272, connects the existing encrypted AgentJobStore + WorkManager wake-only worker to the Tasks screen. It adds queue, status, cancel/remove and Review in chat.
+- The background worker only changes inbox status; it never executes a model or tool. Queueing does not authorize action. Owner-session checks and guest isolation remain enforced.
+- Two new AgentJobStore regression tests ensure queued/waiting records can become ready for owner review without incrementing execution attempts.
+- CI is pending; physical-device acceptance remains a separate gate.
 
