@@ -155,7 +155,7 @@ def main():
             "if (ws && ws.readyState === WebSocket.OPEN) {\n        let responseString = JSON.stringify(response);",
             "if (targetSocket && targetSocket === ws && targetSocket.readyState === WebSocket.OPEN) {\n        let responseString = JSON.stringify(response);"
         )
-        replace_once(main_ts, "                rollbacks: response.rollbacks,\n", "")
+        replace_once(main_ts, "                rollbacks: response.rollbacks,", "                rollbacks: [],")
         replace_once(main_ts, "                id: response.id,", "                id: String(response.id || \"\").slice(0, 128),")
         replace_once(main_ts, "        ws.send(responseString);", "        targetSocket.send(responseString);")
         replace_once(
