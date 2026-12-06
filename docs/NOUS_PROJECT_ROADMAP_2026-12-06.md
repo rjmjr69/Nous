@@ -1,0 +1,98 @@
+# NOUS Project Roadmap — From Original Brief to Build295 and Completion
+
+**As of:** December 6, 2026  
+**Current candidate:** Build295 — Welcome Workspace Dashboard  
+**Canonical restart source:** [Master Handoff Build295](NOUS_MASTER_HANDOFF_2026-12-06_BUILD295.md)
+
+## 1. The original objective
+
+The project began as an Android Studio app using Gemini as the primary AI provider, with an original identity, modern chat interface, support for additional AI engines, larger image uploads, saved progress and an installable APK. It was first referred to as Aether AI and later became NOUS.
+
+The goal expanded into a Universal Assistant: ChatGPT-like conversation plus the ability to research, organize projects, use connected services, plan and execute tasks, learn useful context over time, and operate device features only under owner control.
+
+## 2. Product principles established early
+
+- Lightweight Android app; keep storage, battery, network and API use low.
+- Free/open providers and local Android capabilities prioritized.
+- Free Only is default; no automatic paid-provider use or paid fallback.
+- Explicit owner authorization before any paid API call.
+- Provider diagnostics must report actual provider and exact model ID.
+- Image uploads and image generation must work, not merely display placeholders.
+- The chat UI should be clean and familiar, with a futuristic visual identity.
+- Welcome banner only in an empty idle chat.
+- Pinch zoom applies only to assistant response text, not the whole app.
+- Owner controls access; guest mode is isolated.
+- Agent tools require app-owned validation and owner approval for consequential actions.
+
+## 3. Development history — milestone progression
+
+### Foundation and early Aether AI
+- Created the Android app concept with Gemini-first routing, multi-provider ambition, custom branding and chat-first UX.
+- Preserved Aether AI v1.4.0 fixes as the project evolved.
+- Identified Gemini daily quota failures, including 429 handling and false assumptions about unused quota.
+- Defined quota resilience: bounded retries/backoff, caching/dedupe, request optimization, model eligibility, fallback policy and usage diagnostics.
+- Found that apparent provider fallback made responses look identical; required actual provider/model ID, route order and routing mode in diagnostics.
+
+### Build178 archive and source-of-truth problem
+- The old root-level NOUS ZIP and main workflow became a source-of-truth risk: workflow expected a single root archive, and the archive was a stale Build178 snapshot.
+- Decision: stop treating the ZIP as the canonical development source; move to committed Android source and direct-source CI.
+- Preserve the Build178 ZIP branch as historical archive only.
+
+### Source migration / Build280-labelled branch
+- PR #7 (`migration/build280-source-tree-ci`) established a committed Android source tree and direct Gradle CI; it is now merged into main.
+- CI contract verifies source files, runs Full/Lite unit tests, Android Lint, builds Full/Lite debug APKs, records APK metadata, creates source archive and diagnostics.
+- Release signing remains separate and is not required for debug CI.
+- The branch label is not the app version: main's observed Gradle version was 1.10.231 / code 277 at this snapshot.
+
+### Build281–Build285 capability, image and navigation direction
+- Build281 investigated Pollinations Quest-only image generation and key handling; the goal is to use legitimate authentication paths and verify returned image bytes.
+- Build282 introduced Signal Loom / Compose visual direction and adaptive interface groundwork.
+- Build285 navigation/model-manager work added adaptive navigation and provider/model capability formatting, while the integration line advanced to the current OpenRouter branch.
+- Build285 port to the source-migration baseline is an experimental branch and must be validated before merging.
+
+### Owner approval and chat workspace line
+- Build286: Owner Approval Review Center.
+- Build287: assistant-response-only pinch zoom.
+- Build288: Owner Approval Inbox.
+- Build289: encrypted owner-private local notes.
+- Build290: OpenRouter provider intelligence.
+- Build291: chat-level tool path for an explicitly owner-approved local note.
+- Build292: strict-privacy routing constraints and diagnostics.
+- Build293: integrated OpenRouter privacy baseline with response-only zoom.
+- Build294: integrated OpenRouter intelligence, strict privacy, response zoom, encrypted notes and explicit owner-approved local note creation.
+
+### Build295 — current GUI milestone
+- Adds a richer empty-chat landing dashboard with Research, Plan, Create and Tools quick actions.
+- Shows a visible Free-first / Owner-controlled cue.
+- Quick actions prefill the composer only; they do not send, run tools, grant access or authorize paid providers.
+- Keeps the existing empty-idle welcome policy and the Build294 provider/security baseline.
+- Fresh Full/Lite CI and phone acceptance remain required.
+
+## 4. Branch reality — what “merged” means
+
+The source migration PR #7 is merged to main. Some later work was merged into feature branches (Build293 into Build292, Build294 into the OpenRouter intelligence line). These are valid feature integrations but are not equivalent to merging all those changes into main.
+
+Build295 is based on the Build294 OpenRouter feature branch. The experimental Build285-to-source-migration port has selected files but is not yet validated. The next major engineering objective is a controlled integration that brings the latest provider, privacy, owner-approval, notes and GUI work onto one canonical source branch.
+
+## 5. Remaining completion roadmap
+
+1. **Converge source branches:** compare feature line to main, port modules deliberately, resolve workflow/version/changelog conflicts, test exact head.
+2. **Complete GUI:** Chat, Tasks, Research, Projects, Memory, Automations, approvals and provider status; consistent responsive visual language; accessibility and phone acceptance.
+3. **Provider reliability:** OpenRouter catalog, exact model attribution, zero-cost eligibility, quota monitoring, strict privacy, Gemini resilience and working image generation.
+4. **Agent execution:** validated planner, capability registry, exact approvals, provenance, timeouts, cancellation, checkpoints, verification and guest isolation.
+5. **Integrations:** Gmail/Dropbox with scoped owner-approved actions; Penpot remains read-only pending separate review.
+6. **Memory/projects:** encrypted local notes, project state, backup/restore, retention/deletion and transparent provenance.
+7. **Automation:** visible, bounded, revocable schedules/triggers; no silent background actions.
+8. **Release readiness:** Full/Lite APKs, source archive, hashes, CodeQL, lint, dependency/license checks, device tests, signing key recovery and owner-approved release.
+
+## 6. Definition of done
+
+NOUS is not “finished” merely because it compiles. Completion requires:
+- A single reproducible source baseline.
+- Green exact-head Full/Lite CI and no unresolved high-risk security findings.
+- Installable debug APKs with verifiable hashes and source archive.
+- Successful phone acceptance of core chat, providers, images, approvals, workspaces and adaptive UI.
+- No paid API usage without fresh owner authorization.
+- No unapproved external writes or background actions.
+- Documented backup/restore and release signing procedure.
+- Updated README, master handoff, branch map, build history, changelog and user guide.
