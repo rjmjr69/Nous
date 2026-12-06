@@ -18,7 +18,7 @@ NOUS is intended to become a lightweight, local-first, free-first personal assis
 | M4 | Living Interface / Signal Loom GUI | Prototype advanced | Figma dark phone + expanded Work Center; Compose implementation pending |
 | M5 | OpenRouter model/route/image/quota intelligence | Continuing | Catalog-grounded eligibility and quota regression tests |
 | M5.1 | Pollinations Quest-only image reliability | Implementation in CI | Build281 Quest-only guard, live image catalog and fallback; run #1194 queued |
-| M6 | Agent execution and durable recovery | Continuing | Owner session, action authorization, checkpoints and cancellation tests |
+| M6 | Agent task execution and durable recovery | Continuing | Owner session, action authorization, checkpoints and cancellation tests |
 | M7 | Device acceptance and release preparation | Not started | Install, launch, provider, image, backup and signing gates |
 | M8 | Release engineering and supply-chain evidence | Planned | SBOM, provenance attestation, reproducible artifact metadata and signing controls |
 
@@ -173,3 +173,31 @@ Before production release:
 ## Research and engineering standards
 
 Use primary specifications and official vendor documentation first, then peer-reviewed research and field-tested release practices. Current references include NIST SSDF (SP 800-218), NIST SP 800-204D, SLSA Build Provenance, OWASP MASVS, Gradle dependency verification, GitHub Actions security hardening, Android app signing, and peer-reviewed software supply-chain research. See `NOUS_RESEARCH_STANDARDS.md` and `NOUS_BUILD280_SOURCE_TREE_MIGRATION.md` for application to NOUS.
+
+
+## December 6 continuation — 00:12 ET: parallel delivery plan
+
+The seven active workstreams are source migration/PR #7, OpenRouter/provider intelligence, agent execution/security, Build281 image device acceptance, Build279 GUI/Compose, Penpot integration and Dropbox artifact verification. Their detailed current state and receiving-chat instructions are in `NOUS_HANDOFF_2026-12-06_CONTINUATION.md`.
+
+### Corrected milestones
+| Milestone | Workstream | Current status | Next proof |
+|---|---|---|---|
+| M0 | Main legacy ZIP failure containment | Complete | Keep main manual-only |
+| M1 | Build178 archive | Complete | Preserve archive branch unchanged |
+| M2 | Build280 source migration | Earlier CI #1191 passed; current PR #7 head is newer and mergeability false | Resolve base/head conflict, run exact-head Full/Lite CI, review complete diff; owner approval |
+| M3 | Build277/278 routing and security | CI #1176/#1193 passed | Continue behavioral/security review and device checks |
+| M4 | Build279 GUI/Compose | Figma prototype advanced; Compose implementation not yet proven | Active chat state, responsive screens, accessible navigation, Compose branch and device UI test |
+| M5 | OpenRouter/provider intelligence | Catalog/tool/image metadata foundations exist | Freshness, quota source, paid eligibility, actual model/route diagnostics and fallback tests |
+| M5.1 | Build281 Pollinations Quest-only | CI #1195 passed | Real-device positive/negative/exhaustion tests |
+| M6 | Agent execution | Runtime/checkpoint/security foundations exist | Approval UX, idempotency, cancellation, task recovery and device validation |
+| M7 | Penpot | Plugin #14 and bridge #19 documented passing | Workspace installation and owner connection acceptance |
+| M8 | Dropbox archive | Build280 #1178 and Build269–271 present; #1191/#1195 absent from checked listings | Archive, verify exact contents, metadata and SHA-256 |
+| M9 | Device acceptance/release | Not complete | Full/Lite device test matrix; owner-controlled signing decision |
+
+### Parallel execution rules
+- Do not serialize independent tracks behind PR #7 review.
+- One writer per branch; keep feature work isolated.
+- Do not port an old patcher unless its target version and source anchors are proven. Build178→179 and Build243→244 patchers are historical/version-locked.
+- Do not claim artifact archival based only on a GitHub workflow artifact listing; Dropbox destination listing and content/hash verification are separate gates.
+- Quest-only Pollinations consumes Quest Pollen. Insufficient Quest balance must stop without paid fallback.
+- CI green is not device acceptance; owner approval remains required for merges, paid usage, signing, release publication and sensitive device permissions.
