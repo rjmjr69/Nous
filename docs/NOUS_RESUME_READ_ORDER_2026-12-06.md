@@ -13,7 +13,9 @@ Use this index when returning after a break. It identifies the authoritative doc
 7. [Build history](NOUS_BUILD_HISTORY.md) — evidence by build and CI run.
 8. [Branch inventory](NOUS_BRANCH_INVENTORY_2026-12-06.md) — active and archived branches.
 9. [Build285 changelog](../AetherAI/BUILD285_CHANGELOG.md) and [Build294 changelog](../AetherAI/BUILD294_CHANGELOG.md) — code scope.
-10. PR #7, #22 and #24 — active source-tree delivery chain.
+10. [Build295 Signal Loom Work Center design](NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_DESIGN.md) — current GUI workstream and acceptance criteria.
+11. PR #7, #22 and #24 — active source-tree delivery chain.
+12. PR #25 — Build295 GUI implementation and tests.
 
 ## Exact resume point
 
