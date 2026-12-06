@@ -1,3 +1,8 @@
+> **Current canonical status — December 6, 2026 (Build295 in progress)**  
+> The active GUI candidate is [Build295](https://github.com/rjmjr69/Nous/tree/feature/build295-welcome-workspace-dashboard), based on Build294's OpenRouter/privacy/approved-notes feature line. It adds Research, Plan, Create and Tools welcome actions plus a Free-first / Owner-controlled cue. These cards only prefill the composer or open existing tools; they do not execute actions. Exact-head CI and phone acceptance are pending.  
+> **Restart first:** [Master Handoff Build295](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD295.md) → [Start Here](docs/NOUS_START_HERE.md) → [Full Project Roadmap](docs/NOUS_PROJECT_ROADMAP_2026-12-06.md) → [GUI Direction](docs/NOUS_GUI_DIRECTION_BUILD295.md).  
+> PR #7 source migration is merged to main. Build293/294 feature merges are on the OpenRouter feature line, not automatically main. Do not merge Build295 to main before source-line convergence and exact-head validation.  
+> 
 # NOUS — Current Development Status
 **Updated:** December 4, 2026, 18:45 EST  
 **Active integration branch:** [Build241 — Secure OpenRouter Unified](https://github.com/rjmjr69/Nous/tree/feature/build241-secure-openrouter-unified)  
