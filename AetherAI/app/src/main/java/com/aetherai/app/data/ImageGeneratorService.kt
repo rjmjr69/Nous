@@ -3,6 +3,7 @@ package com.aetherai.app.data
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
+import com.aetherai.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -57,7 +58,10 @@ data class GeneratedImageOutcome(
     val attachment: ImageAttachment,
     val engineLabel: String,
     val caption: String,
-    val resolvedPrompt: String = ""
+    val resolvedPrompt: String = "",
+    val modelId: String = "",
+    val questOnly: Boolean = true,
+    val requestId: String = ""
 )
 
 object ImageGeneratorService {
@@ -219,7 +223,12 @@ object ImageGeneratorService {
         return "$clean${style.promptSuffix}"
     }
 
-    private fun bytesToAttachment(rawBytes: ByteArray, label: String): ImageAttachment {
+    internal fun normalizedImageMimeType(contentType: String): String? {
+        val mime = contentType.substringBefore(';').trim().lowercase()
+        return mime.takeIf { it == "image/jpeg" || it == "image/png" || it == "image/webp" }
+    }
+
+    private fun bytesToAttachment(rawBytes: ByteArray, label: String, mimeType: String): ImageAttachment {
         val bitmap = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size)
             ?: throw IllegalStateException("The image service returned invalid image bytes.")
         val maxPreview = 480
@@ -239,10 +248,33 @@ object ImageGeneratorService {
 
         return ImageAttachment(
             dataBase64 = Base64.encodeToString(rawBytes, Base64.NO_WRAP),
-            mimeType = "image/jpeg",
+            mimeType = mimeType,
             previewBase64 = Base64.encodeToString(previewOut.toByteArray(), Base64.NO_WRAP),
             label = label
         )
+    }
+
+    private fun pollinationsErrorHint(httpCode: Int, body: String): String {
+        val code = runCatching {
+            org.json.JSONObject(body).optJSONObject("error")?.optString("code").orEmpty()
+        }.getOrDefault("")
+        return when {
+            code == "QUEST_POLLEN_ONLY" || code == "QUEST_POLLEN_RESTRICTED" ->
+                "Pollinations Quest-only balance is unavailable or insufficient. NOUS did not use paid balance."
+            code == "KEY_BUDGET_EXHAUSTED" ->
+                "Pollinations key budget is exhausted. No paid balance was used."
+            code == "INSUFFICIENT_BALANCE" ->
+                "Pollinations Quest balance is insufficient. NOUS did not use paid balance."
+            code == "FORBIDDEN" ->
+                "Pollinations key is not permitted to use the selected image model."
+            code == "UNAUTHORIZED" || httpCode == 401 ->
+                "Pollinations secret key is invalid or expired. Reconnect Pollinations in Settings."
+            httpCode == 403 ->
+                "Pollinations denied access to the selected image model. Check the key's model permissions."
+            httpCode == 429 ->
+                "Pollinations rate limit reached. Wait before trying again."
+            else -> "Pollinations image generation failed (HTTP $httpCode)."
+        }
     }
 
     suspend fun generateImage(
@@ -261,51 +293,70 @@ object ImageGeneratorService {
             defaultStyle = ImageStylePreset.fromId(styleId)
         )
         val styledPrompt = applyStylePrompt(parsed.subject, parsed.style)
-        val errors = mutableListOf<String>()
-
         val pollKey = apiKeys["pollinations"].orEmpty().trim()
         if (pollKey.isBlank()) {
             throw IllegalStateException(
-                "Pollinations is not connected. Open Settings and tap Connect Pollinations (sign in) to enable free image generation."
+                "Pollinations is not connected. Open Settings and tap Connect Pollinations (sign in) to enable image generation."
             )
         }
+
+        val keyPolicy = PollinationsKeyPolicyClient.inspect(pollKey)
+        keyPolicy.freeOnlyBlockReason(emptyList())?.let { throw IllegalStateException(it) }
+        val modelChain = PollinationsImageModelCatalog.eligibleModelChain(keyPolicy)
+        if (modelChain.isEmpty()) {
+            throw IllegalStateException(
+                "No healthy Quest-eligible Pollinations image model is allowed by this key. No generation request was sent."
+            )
+        }
+        keyPolicy.freeOnlyBlockReason(modelChain)?.let { throw IllegalStateException(it) }
 
         val encoded = URLEncoder.encode(styledPrompt, StandardCharsets.UTF_8.name())
         val seed = seedOverride ?: ((System.currentTimeMillis() xor parsed.subject.hashCode().toLong()) and 0x7FFFFFFFL).toInt()
         val w = parsed.aspect.width
         val h = parsed.aspect.height
         val metaSuffix = "${parsed.aspect.id} · ${parsed.style.label}"
-        val url = "https://gen.pollinations.ai/image/$encoded?model=flux&width=$w&height=$h&seed=$seed&nologo=true"
+        val modelParameter = URLEncoder.encode(modelChain.joinToString(","), StandardCharsets.UTF_8.name())
+        val url = "https://gen.pollinations.ai/image/$encoded?model=$modelParameter&width=$w&height=$h&seed=$seed&nologo=true"
         val request = Request.Builder()
             .url(url)
-            .header("User-Agent", "NOUS-Android/1.10.134")
+            .header("User-Agent", "NOUS-Android/${BuildConfig.VERSION_NAME}")
             .header("Authorization", "Bearer $pollKey")
             .get()
             .build()
 
         client.newCall(request).execute().use { response ->
-            val contentType = response.header("Content-Type").orEmpty().substringBefore(';').trim().lowercase()
             if (!response.isSuccessful) {
-                val detail = response.body?.string()?.take(240).orEmpty()
-                val hint = when (response.code) {
-                    401, 403 -> "Pollinations authentication failed. Reconnect Pollinations in Settings and try again."
-                    429 -> "Pollinations free image-generation quota is temporarily exhausted. Try again later."
-                    else -> "Pollinations image generation failed (HTTP ${response.code})."
-                }
-                throw IllegalStateException(if (detail.isBlank()) hint else "$hint $detail")
+                val detail = response.body?.string()?.take(480).orEmpty()
+                val hint = pollinationsErrorHint(response.code, detail)
+                val requestId = response.header("x-request-id").orEmpty()
+                throw IllegalStateException(
+                    listOf(hint, detail, requestId.takeIf { it.isNotBlank() }?.let { "Request ID: $it" })
+                        .filterNotNull().filter { it.isNotBlank() }.joinToString(" ")
+                )
             }
-            if (!contentType.startsWith("image/")) {
-                val detail = response.body?.string()?.take(240).orEmpty()
-                throw IllegalStateException("Pollinations returned a non-image response${if (detail.isBlank()) "." else ": $detail"}")
-            }
+            val contentType = response.header("Content-Type").orEmpty()
+            val mimeType = normalizedImageMimeType(contentType)
+                ?: throw IllegalStateException("Pollinations returned an unsupported image format ($contentType).")
             val bytes = response.body?.bytes()?.takeIf { it.isNotEmpty() }
                 ?: throw IllegalStateException("Pollinations returned an empty image response.")
-            val attachment = bytesToAttachment(bytes, "Pollinations Flux: ${parsed.subject.take(36)}")
+            val actualModelId = response.header("x-model-used")
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: modelChain.first()
+            val requestId = response.header("x-request-id").orEmpty()
+            val attachment = bytesToAttachment(
+                bytes,
+                "Pollinations $actualModelId: ${parsed.subject.take(30)}",
+                mimeType
+            )
             GeneratedImageOutcome(
                 attachment = attachment,
-                engineLabel = "Pollinations Flux",
-                caption = "Generated with Pollinations Flux for ${parsed.subject} ($metaSuffix · seed $seed)",
-                resolvedPrompt = parsed.subject
+                engineLabel = "Pollinations (Quest-only)",
+                caption = "Generated with Pollinations · $actualModelId · Quest-only · ${parsed.subject} ($metaSuffix · seed $seed)",
+                resolvedPrompt = parsed.subject,
+                modelId = actualModelId,
+                questOnly = true,
+                requestId = requestId
             )
         }
 
