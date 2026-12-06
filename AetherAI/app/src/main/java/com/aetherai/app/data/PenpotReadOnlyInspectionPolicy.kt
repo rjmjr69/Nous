@@ -234,7 +234,7 @@ setNames.forEach(setName => {
   Object.keys(types).forEach(type => {
     const names = Array.isArray(types[type]) ? types[type] : [];
     totalTokenCount += names.length;
-    names.forEach(name => {
+    names.slice(0, Math.max(0, 30 - tokens.length)).forEach(name => {
       if (tokens.length < 30) tokens.push({
         name: String(name).slice(0, 128),
         type: String(type).slice(0, 64),
