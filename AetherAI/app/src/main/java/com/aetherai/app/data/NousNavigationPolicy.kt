@@ -7,7 +7,7 @@ package com.aetherai.app.data
  */
 object NousNavigationPolicy {
     val primaryTabs = listOf("Chat", "Tasks", "Research", "Tools")
-    val overflowTabs = listOf("Explore", "History")
+    val overflowTabs = listOf("Explore", "History", "Work Center")
     val allTabs = primaryTabs + overflowTabs
 
     fun isOverflowSelected(selectedTab: String): Boolean = selectedTab in overflowTabs
