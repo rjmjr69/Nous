@@ -22,7 +22,6 @@ class OpenRouterUsageLedgerTest {
     }
 
     @Test fun monthlySpendAndRequestCountSurviveRecentHistoryTrim() {
-        val ledger = ledger()
         val now = System.currentTimeMillis()
         val legacyHistory = JSONArray()
         repeat(1_000) { index ->
@@ -37,7 +36,7 @@ class OpenRouterUsageLedgerTest {
             )
         }
         val prefs = RuntimeEnvironment.getApplication()
-            .getSharedPreferences("openrouter-ledger-test-history", Context.MODE_PRIVATE)
+            .getSharedPreferences("openrouter-ledger-history-${UUID.randomUUID()}", Context.MODE_PRIVATE)
         prefs.edit().putString(OpenRouterUsageLedger.ENTRIES_KEY, legacyHistory.toString()).commit()
         val seededLedger = OpenRouterUsageLedger(prefs)
         seededLedger.record(
