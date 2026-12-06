@@ -19,3 +19,5 @@ Full/Lite tests, Android Lint and debug APK assembly are required on the final b
 
 ## Inherited OS backup hardening
 - Build287 includes explicit Android 12+ data extraction rules and legacy backup rules that exclude all app-private state from cloud backup and device-to-device transfer. NOUS's encrypted export/import remains the supported backup path.
+
+- Pinch detection now consumes only two-finger gestures; one-finger vertical scrolling and text selection remain available inside the response.
