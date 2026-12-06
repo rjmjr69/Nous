@@ -76,7 +76,12 @@ object ProviderRouteOptimizer {
             val spec = ProviderCatalog.byId(route.providerId)
             val telemetry = telemetryByProvider[route.providerId] ?: RouteTelemetry()
             val credentialReady = !spec.requiresApiKey || telemetry.hasApiKey || telemetry.isLinkedAccount
-            val imageReady = !requiresImages || spec.supportsImages
+            val imageCapable = route.supportsImages ?: if (route.providerId == "openrouter") {
+                OpenRouterModelCatalog.supportsImages(route.model)
+            } else {
+                spec.supportsImages
+            }
+            val imageReady = !requiresImages || imageCapable
             val priceReady = !freeOnly || route.isFreeTier
             credentialReady && imageReady && priceReady
         }
