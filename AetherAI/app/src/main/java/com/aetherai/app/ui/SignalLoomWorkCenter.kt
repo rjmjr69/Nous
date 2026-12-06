@@ -92,6 +92,13 @@ object SignalLoomWorkCenterPolicy {
 
     fun isAttentionStatus(status: String): Boolean =
         status.uppercase() in setOf("FAILED", "NEEDS_REVIEW", "WAITING_FOR_OWNER", "READY_FOR_OWNER")
+
+    fun privacyDisclosure(strictPrivacy: Boolean): String =
+        if (!strictPrivacy) {
+            "Route details are shown only when returned by the serving provider."
+        } else {
+            "NOUS requests ZDR and denies data collection. Account-level ZDR-only settings are not verified; Safety Retention may remain available. ZDR covers inference routing, not external tools, and OpenRouter documents narrow CSAM and legal-preservation exceptions."
+        }
 }
 
 /**
@@ -320,7 +327,7 @@ private fun WorkCenterRouteCard(
                 WorkCenterPolicyChip(if (snapshot.strictPrivacy) "ZDR REQUESTED" else "STANDARD PRIVACY")
             }
             Text(
-                if (snapshot.strictPrivacy) "OpenRouter account-level ZDR-only settings are not verified by NOUS; configure them in your account for stronger retention protection." else "Route details are shown only when returned by the serving provider.",
+                SignalLoomWorkCenterPolicy.privacyDisclosure(snapshot.strictPrivacy),
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
