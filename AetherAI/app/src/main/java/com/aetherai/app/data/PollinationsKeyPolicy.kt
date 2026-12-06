@@ -87,6 +87,8 @@ object PollinationsKeyPolicyClient {
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(12, TimeUnit.SECONDS)
         .callTimeout(18, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
 
     suspend fun inspect(secretKey: String): PollinationsKeyPolicy = withContext(Dispatchers.IO) {
