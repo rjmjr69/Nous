@@ -1,3 +1,19 @@
+## December 6, 2026 — Current verified project status (Build269)
+
+- Latest verified app build: **NOUS 1.10.223 / versionCode 269**. Workflow #1035 completed successfully: https://github.com/rjmjr69/Nous/actions/runs/47584118758
+- Full/Lite debug APKs, tests, CodeQL and artifact packaging passed. These are debug builds, not production release-signed APKs.
+- Dropbox backups have been restored through the existing connected ChatGPT Dropbox integration. The GitHub Actions workflow's later-added developer OAuth uploader was a separate mechanism and returned `invalid_grant`; it was not the original quick-link connection. The Build235 successful CI run did not contain a Dropbox upload step.
+- Verified Build269 files were uploaded through the connected Dropbox account and freshly listed:
+  - `/NOUS/Builds/APK/NOUS-Build269-APK-artifacts.zip`
+  - `/NOUS/Builds/Source-Archives/NOUS-Build269-source-artifact.zip`
+  - `/NOUS/Builds/Diagnostics/NOUS-Build269-diagnostics.zip`
+  - `/NOUS/Builds/Source/NOUS-Build269-source-archive.zip`
+- Going forward, GitHub Actions creates and retains artifacts; the post-build ChatGPT Dropbox integration syncs those artifacts to the existing Dropbox folders and verifies each upload. No Dropbox developer OAuth token setup is required for this path.
+- Current development branch for this CI/backup correction: `fix/build270-dropbox-connector-backup`. No merge to main is authorized.
+- Living Interface design remains pre-design only. Owner approval is required before production UI implementation.
+
+---
+
 ## December 5, 2026 — Build261 verified; Build262 OAuth and Build263 session selection in progress
 
 - **Build261 CI #928 passed:** [workflow #928](https://github.com/rjmjr69/Nous/actions/runs/47537928310), commit `d297474b6891bcba36f1e965dcf4644f91bcb3f4`. Full and Lite each passed 414 tests with 0 failures, 0 errors and 0 skipped. CodeQL and Android Lint completed; Lint reported 176 advisory warnings / 0 errors and no findings in the new metadata-discovery code.
