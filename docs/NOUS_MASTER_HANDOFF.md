@@ -358,3 +358,30 @@ Both integrated feature builds completed Full/Lite tests, Lint and debug APK ass
 - Full APK `NOUS-v1.10.231-full-debug.apk`: 48,955,468 bytes, SHA-256 `8f49dfbac84527420a4f5440d4acb6b20cfdf043e7e04095f0843c84e9bddc5c`; Lite: 26,141,582 bytes, SHA-256 `9ba861b29e370327a5fcfc6c708466c4f5290b07917cd2a10da4cb0a29069767`. Inner source archive 2,133,995 bytes; SHA-256 `7a27e8242cfa75160da47987351eff8e0032f28ce0cb04d61f0fd437ac915443`, matching its embedded checksum. This migrated source manifest is Build277 / versionName `1.10.231`.
 - Additional review fixes in this validated head: process-wide AgentJobStore transaction locking with concurrent-instance regression; checkpoint retention now preserves the submitted checkpoint and evicts history to fit the UTF-8 payload limit; task deadline is enforced before result verification; approval grant expiry is capped at its authorization envelope; declared action targets/destinations must be valid strings; blocked tools cannot resolve through ready siblings; read-only tools cannot declare approval-gated destinations; scheduler failures preserve saved inbox requests and do not block cancellation; public source preview requires HTTPS.
 - Next: reconcile main's documentation commits into PR #7, obtain a fresh CodeRabbit review on the exact merged head, run CI again, inspect remaining findings. PR #7 is not merged.
+
+
+## December 6 canonical continuation — Build285 and latest PR state
+
+Use docs/NOUS_STATUS_2026-12-06_BUILD285.md as the single current engineering snapshot. This section supersedes older pending-run notes above; retain them as historical chronology.
+
+- Integrated candidate: Build285 / 1.10.251, versionCode 285, branch feature/build285-integrated-navigation-model-manager, commit cb3e5e91cf02b35d91bea0a067af2f13474baa7f.
+- CI run #1248 passed 525 Full + 525 Lite tests, Android Lint and Full/Lite debug APK assembly. No device acceptance or production signing is claimed.
+- PR #7 latest head 6ac6bcd5aff428684a83d7c9c2db93f93b719474, run #1271 passed; draft/open/unmerged. Fresh review and owner approval required.
+- PR #8 clean Penpot bridge head 9a3072622d90a4f2804995fd5a96c8975cd4641a; workflow #35 passed; draft/open. Actual browser/device acceptance remains open.
+- Dropbox connected integration works; Build269 archive is verified. Latest integrated candidate artifacts still require connector upload and independent destination verification.
+
+## Immediate execution queue
+
+1. Keep PR #7 review and source migration moving; never merge without owner approval.
+2. Start Build286 from Build285 as an isolated owner approval review-center increment; do not base it on the divergent legacy patcher line.
+3. Continue OpenRouter model intelligence and free/paid policy tests independently of UI work.
+4. Continue Signal Loom active-chat and Work Center Compose work independently of approval logic.
+5. Validate Pollinations end-to-end and Penpot on-device rather than declaring either fixed from CI alone.
+6. Archive the verified Full/Lite APK, source and diagnostics ZIPs to Dropbox; verify each destination after upload.
+7. Keep physical-device acceptance and production signing as explicit gates.
+
+## Research references
+
+- OpenRouter limits and current free-model catalog: https://openrouter.ai/pricing and https://openrouter.ai/collections/free-models.
+- Android security guidance: https://developer.android.com/privacy-and-security/security-tips and https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges.
+- OWASP mobile verification controls: https://mas.owasp.org/MASVS/03-Using_the_MASVS/.
