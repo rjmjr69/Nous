@@ -230,3 +230,15 @@ All APKs listed here are CI-generated debug APKs. None is release-signed. Device
 - Build298 Work Center navigation PR #34: push run #1656 in progress; GitHub reported `mergeable=false` at checkpoint.
 - Build299 Work Center activity polish PR #37: push run #1657 and PR run #1658 in progress on head `39f1e8faa4ed1a0f2bef4239ef1cf9a99f320a0a`.
 - Exact current heads, destinations, and remaining gates are maintained in [live status](NOUS_STATUS_2026-12-06_BUILD299.md) and [branch inventory](NOUS_BRANCH_INVENTORY_2026-12-06.md).
+
+## December 6, 2026 — Build300 privacy disclosure and live handoff refresh (approximately 5:55 PM EST)
+
+- Created/verified Build300 PR #39: `feature/build300-openrouter-privacy-disclosure` → Build299; version 1.10.287 / code 300; exact head `e05e319abed12d742508938c01d3a5891750720a`.
+- Build300 adds accurate strict/standard OpenRouter privacy copy, test coverage, KDoc clarification, changelog and push CI trigger. It does not change request routing, cost, permissions, network calls, external writes or background behavior.
+- Exact-head Build300 PR run #47713044919 and push run #47713039431 were in progress.
+- Build299 PR #37 PR run #47713019584 was in progress.
+- Build298 PR #34 push run #47712991348 was in progress; latest PR query reported mergeable=true.
+- Build296 selective integration PR #31 exact-head PR #47711370504 and push #47711364709 both passed.
+- Build295 metadata PR #40 is the latest replacement (v3) based on current main; exact-head PR run #47712827374 was in progress. PRs #38 and #35 are superseded.
+- Re-read GitHub README, Start Here, master handoff, project map, universal roadmap, session log, resume order, Build history, provider research and Work Center design/spec. Re-read Dropbox Project Control Center and Dropbox recovery handoff/status. The Dropbox Control Center still contained Build277-era priorities and must be refreshed.
+- Updated GitHub entry-point documents and created Build300 status/master handoff. Physical-device acceptance, actual image generation, actual provider attribution, owner account ZDR-only configuration and release signing remain unverified/owner-gated.
