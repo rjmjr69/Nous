@@ -136,3 +136,8 @@ PR #30 separately adds a positive control for the trusted-intent guard: a plan w
 PR #24 merged on December 6 at `2f214442ad809cf21ebbe9908b9b905ef9074943`. The mainline now contains the Build294 owner approval center/inbox, encrypted private notes, strict-privacy routing and response-only zoom. Exact-head CI run #1592 passed 587 Full + 587 Lite tests (100 suites each), Full/Lite lint and debug APK assembly.
 
 Build295 Work Center was re-ported onto this new baseline as PR #32 because the earlier PR #25 was based on the old Build285 main and became non-mergeable after Build294 landed. PR #32 needs its own fresh CI. The trusted-intent matching positive-control test was similarly re-ported as PR #33 after old PR #30 became stale. This preserves clean history and avoids force-pushing or broad file replacement.
+
+
+## 12. Build298 — Work Center navigation and live host state
+
+Build298 now integrates the standalone Work Center into adaptive navigation. On compact phones it appears in the overflow menu so the four high-frequency tabs remain uncluttered; on larger layouts it is part of the full navigation destination set. The dashboard reads actual job/approval/private-note/provider state from host-owned data, and owner-only data is fetched only in an unlocked owner session. It is read-only: actions navigate to existing screens and do not run tools or approve tasks. PR #34 is in CI; phone acceptance remains required.
