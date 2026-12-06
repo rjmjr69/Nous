@@ -18,3 +18,10 @@ Run #1071 (ID `47597434483`) passed the Build276 patcher and validator, and the 
 
 ## Device acceptance still required
 Phone portrait, phone landscape, split-screen, medium/tablet width, large width, keyboard open, guest mode, route metadata absent/present, state preservation while resizing, and accessibility touch-target review.
+
+## Latest run #1071 progression
+- Build276 patcher and validator: passed.
+- Full/Lite Android compilation and unit tests: passed.
+- CodeQL: passed.
+- Android Lint: active at the latest poll.
+- APK metadata and artifact packaging: pending.
