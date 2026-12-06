@@ -114,3 +114,26 @@ Physical-device acceptance, actual image generation, actual provider attribution
 4. Verify Model Manager on compact widths and large text when a phone is available.
 5. Keep endpoint health informational until a separate, measured routing policy is approved.
 6. Continue agent/security, GUI, backup/restore, Penpot and source migration independently.
+
+
+## Build302 PR-event validation milestone — December 6, 2026, approximately 6:35 PM EST
+
+Build302 exact-head PR run #47714725780 (run #1692) **passed**:
+- Full unit tests: 598/598 across 101 suites; zero failures/errors.
+- Lite unit tests: 598/598 across 101 suites; zero failures/errors.
+- Full/Lite Android Lint passed.
+- Full/Lite debug APK assembly passed.
+- Source verification, APK metadata, committed source archive, diagnostics, test/lint reports and artifact uploads passed.
+- Version metadata: 1.10.289 / code 302.
+- Full APK SHA-256: `2a6648620b0f28b3ff1d77d2ead5a378e3b70cbadc7523f47b14a6f3530d3cdf`.
+- Lite APK SHA-256: `5239dd9aeb38e2c96329c551620a616fdc0c5bb843c85ebab2793781583b481b`.
+- Debug only; not release-signed.
+
+Build302 push run #47714720766 remains in progress.
+
+## Build303 head / CI refresh — December 6, 2026, approximately 6:35 PM EST
+
+After adding Robolectric persistence coverage for health metadata round-trip and legacy cached endpoint records without a health object, Build303 PR #43 advanced to exact head `c7c9f1d28e2f352bf66a0fefd69092410e9936f1`.
+- push run #47715399345 (run #1696) in progress;
+- PR run #47715405341 (run #1697) in progress.
+The prior Build303 runs on the older head were superseded by this exact-head validation. The new persistence tests are part of the current PR diff.
