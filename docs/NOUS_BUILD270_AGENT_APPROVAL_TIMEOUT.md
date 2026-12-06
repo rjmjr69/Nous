@@ -2,7 +2,7 @@
 
 **Branch:** `feature/build270-agent-approval-timeout-recovery`  
 **Target:** NOUS 1.10.224 / versionCode 270  
-**State:** Implementation wired into CI; run #1039 is validating it.  
+**State:** Verified — GitHub Actions run #1048 passed end-to-end.  
 **Base:** Dropbox recovery / permanent backup policy branch.
 
 ## Problem found in Build269 source review
@@ -55,4 +55,10 @@ A deeper state-machine review found that an approval wait after one or more veri
 The implementation follows the official kotlinx.coroutines guidance: `withTimeout` cancels its child with `TimeoutCancellationException`, while cancellation is cooperative; `currentCoroutineContext().ensureActive()` rethrows the current parent cancellation cause instead of swallowing it as an ordinary timeout. This was checked against the Kotlin API documentation:
 - https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-timeout.html
 - https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/ensure-active.html
+## Final verification — December 6, 2026
+- Run #1048 passed all patchers and validators, Full/Lite Android builds and unit tests, CodeQL, advisory Android Lint, and artifact packaging.
+- Full: 87 suites / 478 tests; zero failures/errors/skips.
+- Lite: 87 suites / 478 tests; zero failures/errors/skips.
+- Dropbox independently verified all four Build270 artifact uploads.
+- Build270 is a verified debug-build milestone. Physical-device acceptance, release signing and production publishing remain separate.
 
