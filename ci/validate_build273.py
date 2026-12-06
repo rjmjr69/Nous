@@ -8,6 +8,7 @@ image = (root / "app/src/main/java/com/aetherai/app/data/ImageGeneratorService.k
 catalog = (root / "app/src/main/java/com/aetherai/app/data/ProviderCatalog.kt").read_text()
 auth = (root / "app/src/main/java/com/aetherai/app/data/ProviderAccountLinker.kt").read_text()
 activity = (root / "app/src/main/java/com/aetherai/app/MainActivity.kt").read_text()
+tests = (root / "app/src/test/java/com/aetherai/app/data/PollinationsBillingGuardTest.kt").read_text()
 gradle = (root / "app/build.gradle.kts").read_text()
 
 for token in (
@@ -35,6 +36,9 @@ if "Quest Pollen only" not in auth:
     raise SystemExit("Build273 account-linking guidance must require Quest Pollen only.")
 if activity.count("freeOnlyMode = freeOnlyMode") < 2 or activity.count("allowPaidApi = allowPaidApi") < 2:
     raise SystemExit("Build273 image-generation entry points are not both wired to owner cost settings.")
+for test_name in ("freeOnlyAlwaysRequiresQuestOnlyKey", "keyInfoMustExplicitlyConfirmQuestOnlyRestriction"):
+    if test_name not in tests:
+        raise SystemExit("Build273 Pollinations billing regression test missing: " + test_name)
 if "versionCode = 273" not in gradle or 'versionName = "1.10.227"' not in gradle:
     raise SystemExit("Build273 version stamp is incorrect.")
 print("Build273 Pollinations Quest-only guard, direct image cost policy, routing integration and version stamp validated.")
