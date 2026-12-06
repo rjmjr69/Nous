@@ -84,6 +84,8 @@ data class PollinationsKeyPolicy(
 
 object PollinationsKeyPolicyClient {
     private val client = OkHttpClient.Builder()
+        .followRedirects(false)
+        .followSslRedirects(false)
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(12, TimeUnit.SECONDS)
         .callTimeout(18, TimeUnit.SECONDS)
