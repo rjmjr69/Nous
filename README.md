@@ -136,3 +136,13 @@ OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-
 ## Next development increment — Build288
 
 Proposed next increment after Build286/Build287 validation: connect AgentTaskExecutor to an in-memory owner approval inbox and AgentApprovalGrantManager, then execute one app-authored LOCAL_WRITE action that creates a note in the encrypted private workspace. No external connector, network action, paid API or background execution is enabled. Full execution sequence and security acceptance tests: docs/NOUS_BUILD288_OWNER_APPROVED_LOCAL_ACTION_SPEC.md.
+
+
+## Build288 development — December 6
+
+- Branch: feature/build288-owner-approval-inbox; draft PR #12 based on Build286.
+- Adds a bounded, process-local AgentApprovalInboxController exposing pending exact-action requests through StateFlow.
+- Explicit Approve creates a single-use grant through AgentApprovalGrantManager; Deny, timeout, task cancellation, owner logout, guest activation, process cancellation and owner/guest state callback errors fail closed.
+- Pending approvals are not persisted; process death cannot resume an action. Queue maximum is eight; wait maximum is two minutes.
+- This is the approval-inbox foundation only. It does not yet connect a real action, external connector or paid API. The next increment wires one app-authored LOCAL_WRITE encrypted-note action and Compose UI.
+- Latest CI run #1337 is pending against commit 5c395de96819db911c0b6f0310347a1a5e7fa1da.
