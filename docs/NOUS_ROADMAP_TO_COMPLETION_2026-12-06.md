@@ -1,3 +1,5 @@
+> **Live checkpoint — December 6, 2026, approximately 6:50 PM EST:** Build303 and Build302 feature-stack CI passed both events; Build301 passed both. Clean mainline integration PR #44 is now in CI (#47716339061). Do not merge divergent historical branches wholesale. See [mainline integration status](NOUS_MAINLINE_INTEGRATION_STATUS_2026-12-06.md).
+
 > **Live checkpoint — December 6, 2026, approximately 6:45 PM EST:** PR #44 is the clean main-based integration candidate for Build296–303 features; PR CI #47716339061 is in progress. Do not merge divergent historical feature branches wholesale. Read [mainline integration status](NOUS_MAINLINE_INTEGRATION_STATUS_2026-12-06.md) and [handoff](NOUS_MAINLINE_INTEGRATION_HANDOFF_2026-12-06.md).
 
 > **Live checkpoint — December 6, 2026, approximately 6:35 PM EST:** Build303 PR #43 is validating current head `c7c9f1d28e2f352bf66a0fefd69092410e9936f1`; Build302 PR-event CI passed, push event active; Build301 both events passed. Build300/299/298/295 metadata and Build296 selective integration passed. PR #7 remains divergent and unmergeable. See [Build303 live status](NOUS_STATUS_2026-12-06_BUILD303.md).
