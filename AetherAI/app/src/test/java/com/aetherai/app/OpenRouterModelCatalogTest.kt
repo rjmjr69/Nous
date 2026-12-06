@@ -15,6 +15,17 @@ class OpenRouterModelCatalogTest {
   assertTrue(models.first{it.id=="tool-model"}.supportsTools)
   assertFalse(models.first{it.id=="plain-model"}.supportsTools)
  }
+ @Test fun modelImageCapabilityRequiresFreshVerifiedModalityMetadata(){
+  val now=System.currentTimeMillis()
+  val model=OpenRouterModelCatalog.parseCatalog("""{"data":[{"id":"vision-free","pricing":{"prompt":"0","completion":"0"},"architecture":{"input_modalities":["text","image"]}},{"id":"text-free","pricing":{"prompt":"0","completion":"0"},"architecture":{"input_modalities":["text"]}}]}""")
+  OpenRouterModelCatalog.replace(model,now)
+  assertTrue(OpenRouterModelCatalog.supportsImages("vision-free",now+1L))
+  assertFalse(OpenRouterModelCatalog.supportsImages("text-free",now+1L))
+  assertFalse(OpenRouterModelCatalog.supportsImages("missing",now+1L))
+  val stale=now+OpenRouterModelCatalog.MAX_AGE_MILLIS+1L
+  assertFalse(OpenRouterModelCatalog.supportsImages("vision-free",stale))
+  OpenRouterModelCatalog.replace(emptyList())
+ }
  @Test fun stalePricingIsNotFree(){
   OpenRouterModelCatalog.replace(listOf(OpenRouterModelInfo("m","M",ModelBillingTier.FREE,"0","0",false)),1000L)
   assertEquals(ModelBillingTier.FREE,OpenRouterModelCatalog.tierFor("m",1001L))
