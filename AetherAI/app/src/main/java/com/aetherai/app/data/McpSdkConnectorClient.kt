@@ -264,8 +264,19 @@ class McpSdkConnectorClient {
         require(currentSelection == selectedSessionId) {
             "The selected Penpot tab changed. Select the intended design tab again."
         }
-        require(client.listTools().tools.any { it.name == "execute_code" }) {
+        val availableTools = client.listTools().tools
+        require(availableTools.any { it.name == "execute_code" }) {
             "Penpot did not advertise the required internal inspection capability."
+        }
+        // listTools() is a suspension point. Revalidate both owner access and the selected
+        // design tab after discovery and immediately before dispatching the read.
+        require(gate.canAccessOwnerData()) {
+            "Owner access closed during Penpot tool discovery; no design read was sent."
+        }
+        val selectionAfterDiscovery =
+            (PenpotSessionRegistry.selection() as? PenpotSessionRegistry.Selection.Selected)?.sessionId
+        require(selectionAfterDiscovery == selectedSessionId) {
+            "The selected Penpot tab changed during tool discovery. No design read was sent."
         }
         val script = PenpotReadOnlyInspectionPolicy.scriptFor(operation.toolName)
             ?: throw IllegalStateException("Penpot inspection operation is not supported.")
@@ -312,6 +323,8 @@ class McpSdkConnectorClient {
         block: suspend (Client) -> T
     ): T {
         val http = HttpClient(OkHttp) {
+            // Connector bearer tokens must never be forwarded to a redirect target.
+            followRedirects = false
             install(SSE)
             install(HttpTimeout) {
                 connectTimeoutMillis = 15_000
