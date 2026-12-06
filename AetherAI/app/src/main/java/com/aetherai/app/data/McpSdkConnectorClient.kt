@@ -27,6 +27,10 @@ object McpSdkConnectorPolicy {
             uri.rawUserInfo == null && uri.rawQuery == null && uri.rawFragment == null
     } catch (_: Exception) { false }
 
+    fun isAllowedEndpoint(candidate: String, connectorId: String): Boolean =
+        isSecureEndpoint(candidate) &&
+            (connectorId != "builtin_context7_mcp" || isContext7Endpoint(candidate))
+
     fun isPenpotHost(candidate: String): Boolean = try {
         URI(candidate).host.equals("design.penpot.app", ignoreCase = true)
     } catch (_: Exception) { false }
@@ -80,15 +84,10 @@ class McpSdkConnectorClient {
         selectedSessionId: String? = null,
         ownerDataGate: OwnerDataAccessGate? = null
     ): String {
-        require(McpSdkConnectorPolicy.isSecureEndpoint(endpointUrl)) {
-            "MCP endpoints must use HTTPS and must not put credentials in the URL. Store credentials in the encrypted token field."
+        require(McpSdkConnectorPolicy.isAllowedEndpoint(endpointUrl, connectorId)) {
+            "MCP endpoints must use HTTPS without URL credentials; the built-in Context7 profile is pinned to its official endpoint."
         }
         require(bearerToken.length <= 4096) { "Connector credential exceeds the supported size." }
-        if (connectorId == "builtin_context7_mcp") {
-            require(McpSdkConnectorPolicy.isContext7Endpoint(endpointUrl)) {
-                "The built-in Context7 profile is pinned to its official HTTPS endpoint."
-            }
-        }
         if (McpSdkConnectorPolicy.isPenpotEndpoint(endpointUrl)) {
             require(ownerDataGate?.canAccessOwnerData() == true) {
                 "Unlock NOUS owner mode before accessing Penpot design data."
