@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Recover verified Build276 source tree when explicitly requested
-        if: ${{ inputs.recover_build276_source == true }}
+        if: ${{ inputs.recover_build276_source == true || (github.event_name == 'push' && hashFiles('ci/RECOVER_BUILD276_SOURCE.txt') != '') }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
