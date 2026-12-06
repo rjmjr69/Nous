@@ -3,6 +3,7 @@ package com.aetherai.app.agent
 import android.content.SharedPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Base64
@@ -210,6 +211,44 @@ class ResearchWorkspaceStoreTest {
         assertFalse(restoringStore.restoreFromBackup(incoming, replaceExisting = true))
         assertEquals(originalCiphertext, preferences.getString("research_workspace_snapshot_encrypted_v2", null))
         assertEquals(original, ResearchWorkspaceStore(preferences, stableCipher).load())
+    }
+
+
+}
+
+class OwnerLocalNoteStoreTest {
+    @Test fun storesOnlyEncryptedNoteContentAndVerifiesReadBack() {
+        val preferences = MemorySharedPreferences()
+        val cipher = TestResearchWorkspaceCipher()
+        val store = OwnerLocalNoteStore(preferences, cipher) { 1234L }
+        val note = store.create("Private title", "Sensitive note body")
+        assertNotNull(note)
+        assertEquals("Private title", note!!.title)
+        assertEquals("Sensitive note body", note.body)
+        assertEquals(note, OwnerLocalNoteStore(preferences, cipher).findById(note.id))
+        val encrypted = preferences.getString("encrypted_owner_local_notes_v1", null)
+        assertTrue(encrypted!!.startsWith("test.v1:"))
+        assertFalse(encrypted.contains("Sensitive note body"))
+        assertEquals(1, store.list().size)
+    }
+
+    @Test fun invalidAndOversizedNotesAreRejectedWithoutChangingStoredData() {
+        val preferences = MemorySharedPreferences()
+        val cipher = TestResearchWorkspaceCipher()
+        val store = OwnerLocalNoteStore(preferences, cipher)
+        val note = store.create("Keep", "Existing note")!!
+        assertEquals(null, store.create("", "No title"))
+        assertEquals(null, store.create("Oversized", "x".repeat(OwnerLocalNoteStore.MAX_BODY_CHARS + 1)))
+        assertEquals(listOf(note), store.list())
+    }
+
+    @Test fun corruptEncryptedStoreFailsClosedAndIsNotOverwritten() {
+        val preferences = MemorySharedPreferences()
+        preferences.edit().putString("encrypted_owner_local_notes_v1", "corrupt").commit()
+        val store = OwnerLocalNoteStore(preferences, TestResearchWorkspaceCipher())
+        assertEquals(null, store.create("Do not overwrite", "Corrupt data"))
+        assertEquals("corrupt", preferences.getString("encrypted_owner_local_notes_v1", null))
+        assertTrue(store.list().isEmpty())
     }
 
 }

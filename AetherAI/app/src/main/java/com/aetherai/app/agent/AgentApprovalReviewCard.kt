@@ -32,6 +32,10 @@ fun AgentApprovalReviewCard(
             Text("Owner approval required", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(request.toolName, style = MaterialTheme.typography.titleSmall)
             ReviewDetail("Target", request.target)
+            if (request.approvalPreview.isNotBlank()) {
+                Text("Exact content to be saved", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Text(request.approvalPreview, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             request.destination?.let { ReviewDetail("Destination", it) }
             ReviewDetail("Risk", request.risk.name.lowercase().replace('_', ' '))
             ReviewDetail("Cost", request.estimatedCostMicros?.let { formatMicros(it) } ?: "Not provided")
