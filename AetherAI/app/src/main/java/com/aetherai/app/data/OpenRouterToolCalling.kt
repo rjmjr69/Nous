@@ -139,6 +139,7 @@ object OpenRouterToolCalling {
                     }
                 }
                 if (item.toString().contains("[REDACTED]")) complete = false
+                if (!complete) return
             }
         }
 
