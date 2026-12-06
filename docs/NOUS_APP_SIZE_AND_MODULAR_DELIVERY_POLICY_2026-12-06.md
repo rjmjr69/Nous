@@ -11,13 +11,22 @@ Build270 Lite debug APK: 26,075,115 bytes (24.87 MiB).
 Lite is 22,813,886 bytes / approximately 46.7% smaller than Full.  
 Build271 and Build272 CI artifacts were produced at approximately 48.9 MB Full and 26.1 MB Lite; these are debug APK sizes, not optimized release download sizes. Measure release/AAB and per-device split size before making a final size claim.
 
+## What the latest APK breakdown tells us
+Build272's actual APK Analyzer report is more informative than the total sizes:
+- Full debug: 48,905,385 bytes. Stored contents: DEX 23.10 MiB (49.6%), native libraries 21.65 MiB (46.5%), resources 1.77 MiB (3.8%), assets 0.05 MiB.
+- Lite debug: 26,091,499 bytes. Stored contents: DEX 23.00 MiB (92.5%), resources 1.77 MiB (7.1%), assets 0.05 MiB, native libraries 0.01 MiB.
+- Full's largest single entry is `lib/arm64-v8a/liblitertlm_jni.so` at 21.64 MiB. Lite excludes it. This accounts for almost all the Full/Lite size gap.
+- Both variants still carry about 23 MiB of compressed DEX. Therefore, further large savings will not come from image compression alone. The next meaningful target is measured release R8 shrinking and dependency/DEX analysis.
+- Current `app/build.gradle.kts` already sets release `isMinifyEnabled = true` and `isShrinkResources = true`. This is configured, but the current APK reports are debug builds. We still need a measured, optimized release-like build and AAB split-size analysis. No production signing is authorized for this audit.
+- Resource/asset optimization is still worthwhile, but the main logo/foreground images total about 1 MiB uncompressed; expected gains are much smaller than the optional local inference native runtime.
+
 ## Preferred techniques, in order
 1. **Reuse Android platform capabilities first.** Prefer platform APIs already on supported Android versions over adding a third-party library for a small utility. Use Android ImageDecoder for supported image formats, system biometric/credential APIs, WorkManager only for bounded scheduled work, and AndroidX already present where appropriate.
 2. **Use existing app dependencies before adding new ones.** Audit Gradle dependency graph and APK contents. Avoid duplicate JSON, HTTP, image, crypto, coroutine, serialization, or UI stacks. Exclude unused transitive artifacts only when tests prove they are unnecessary.
 3. **Keep providers remote and modular by protocol.** OpenRouter, Gemini, Pollinations and other inference providers should use small HTTP/API adapters and a shared transport/serialization stack. Do not bundle model weights or vendor server-side runtimes into the app. Catalog metadata should be fetched/cached, not copied into a large static asset.
 4. **Make optional heavy capabilities genuinely optional.** Keep local inference engines, advanced media codecs, large diagnostics, and rarely used features out of Lite/base package when not required. Evaluate a separate Full APK and Play Feature Delivery module for eligible Play-distributed builds.
 5. **Compress assets.** Prefer WebP/AVIF where supported by the actual image pipeline, vector drawables for small icons, and generated Compose/vector primitives for simple shapes. Avoid frame-by-frame raster animation and duplicate density assets. Keep large reference images and debug captures outside the install package.
-6. **Optimize release builds with R8 and resource shrinking.** Verify the actual Android Gradle Plugin (AGP) and R8 versions first. Enable release-only code shrinking/minification and resource shrinking, then run Full/Lite release-like smoke tests, reflection/serialization/provider tests and startup checks. Use narrowly scoped keep rules; do not disable shrinking globally to fix one reflection issue.
+6. **Measure the already-configured release R8/resource shrinking.** The current app Gradle file already enables `isMinifyEnabled = true` and `isShrinkResources = true` for release. Do not blindly toggle it. Verify the AGP/R8 versions, build an unsigned optimized release-like artifact in CI without production signing, inspect R8 usage/mapping and APK contents, and run reflection/serialization/provider smoke tests. Use narrowly scoped keep rules; do not disable shrinking globally to fix one reflection issue.
 7. **Measure every change.** Preserve baseline APK/AAB bytes, DEX count, native library inventory, resource sizes, dependency tree, and install-size estimates. Compare before/after on CI. No size reduction claim without artifacts and measurements.
 
 ## Library linking vs downloading code
