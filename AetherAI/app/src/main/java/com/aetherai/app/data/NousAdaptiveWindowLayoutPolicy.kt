@@ -29,3 +29,14 @@ object NousAdaptiveWindowLayoutPolicy {
         )
     }
 }
+
+/** Single visibility contract shared by the Scaffold and navigation regression tests. */
+fun shouldShowBottomNavigation(
+    layout: NousAdaptiveLayoutSpec,
+    guestMode: Boolean,
+    keyboardOpen: Boolean,
+    selectedTab: String,
+    chatFocusMode: Boolean
+): Boolean = !guestMode && !keyboardOpen &&
+    layout.navigation == NousNavigationLayout.BOTTOM_BAR &&
+    !(selectedTab == "Chat" && chatFocusMode)
