@@ -1,0 +1,104 @@
+package com.aetherai.app
+
+import com.aetherai.app.data.ChatMessage
+import com.aetherai.app.data.LocalAcceleratorMode
+import com.aetherai.app.data.LocalEngineHolder
+import com.aetherai.app.data.LocalDeviceProvider
+import com.aetherai.app.data.ProviderCatalog
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], manifest = Config.NONE)
+class LocalDeviceProviderTest {
+
+    @Test
+    fun catalogContainsLocalDeviceProviderWithoutApiKeyRequirement() {
+        val spec = ProviderCatalog.byId("local_device")
+        assertEquals("local_device", spec.id)
+        assertTrue(spec.isFreeTierDefault)
+        assertTrue(!spec.requiresApiKey)
+        assertTrue(ProviderCatalog.isModelFreeTier("local_device", "gemma-4-e2b-it"))
+    }
+
+    @Test
+    fun backendCandidateChainFollowsRequestedAcceleratorPriority() {
+        val autoChain = LocalDeviceProvider.buildBackendCandidates(LocalAcceleratorMode.AUTO)
+        assertEquals(listOf(LocalAcceleratorMode.NPU, LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), autoChain)
+
+        val gpuChain = LocalDeviceProvider.buildBackendCandidates(LocalAcceleratorMode.GPU)
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), gpuChain)
+
+        val cpuChain = LocalDeviceProvider.buildBackendCandidates(LocalAcceleratorMode.CPU)
+        assertEquals(listOf(LocalAcceleratorMode.CPU), cpuChain)
+    }
+
+    @Test
+    fun localRuntimeAvailabilityMatchesFlavorImplementation() {
+        val provider = LocalDeviceProvider(
+            appContext = org.robolectric.RuntimeEnvironment.getApplication(),
+            modelPathProvider = { "" },
+            acceleratorModeProvider = { LocalAcceleratorMode.AUTO }
+        )
+        if (LocalEngineHolder.isAvailable) {
+            assertTrue(provider.displayName.contains("NPU / GPU"))
+        } else {
+            assertTrue(provider.displayName.contains("full runtime required"))
+            assertTrue(LocalEngineHolder.currentStatusLabel().contains("NOUS Lite"))
+        }
+    }
+
+    @Test
+    fun formatsMultiTurnPromptCleanlyForLocalEngine() {
+        val history = listOf(
+            ChatMessage(text = "Hello", fromUser = true),
+            ChatMessage(text = "Hi there!", fromUser = false),
+            ChatMessage(text = "Summarize quantum entanglement.", fromUser = true)
+        )
+        val formatted = LocalDeviceProvider.buildConversationPrompt(history, "Be concise.")
+        assertTrue(formatted.contains("User: Hello"))
+        assertTrue(formatted.contains("Assistant: Hi there!"))
+        assertTrue(formatted.endsWith("User: Summarize quantum entanglement."))
+    }
+
+    @Test
+    fun recognizesSupportedModelExtensionsAndSkipsQnnNpuOnNonQualcommSocs() {
+        assertTrue(LocalDeviceProvider.isSupportedModelFileName("gemma-4-E2B-it.litertlm"))
+        assertTrue(LocalDeviceProvider.isSupportedModelFileName("gemma-3-1b-it-int4.task"))
+        assertTrue(!LocalDeviceProvider.isSupportedModelFileName("notes.txt"))
+
+        val mtkChain = LocalDeviceProvider.buildBackendCandidates(
+            LocalAcceleratorMode.AUTO,
+            socHint = "MediaTek MT6989"
+        )
+        assertEquals(listOf(LocalAcceleratorMode.GPU, LocalAcceleratorMode.CPU), mtkChain)
+    }
+
+    @Test
+    fun matchesCatalogTiersAndRecommendsAppropriateSizeForDeviceRam() {
+        val lowRamTier = LocalDeviceProvider.recommendedTierForDevice(4096L)
+        assertEquals("functiongemma-270m", lowRamTier.id)
+
+        val midRamTier = LocalDeviceProvider.recommendedTierForDevice(8192L)
+        assertEquals("gemma4-e2b", midRamTier.id)
+
+        val highRamTier = LocalDeviceProvider.recommendedTierForDevice(12288L)
+        assertEquals("gemma4-e4b", highRamTier.id)
+
+        val matched = LocalDeviceProvider.matchCatalogByFileName("gemma-4-E2B-it.litertlm")
+        assertEquals("gemma4-e2b", matched?.id)
+    }
+
+    @Test
+    fun returnsNullForMissingModelPathDuringIntrospection() {
+        assertNull(LocalDeviceProvider.inspectLocalModelFile(
+            org.robolectric.RuntimeEnvironment.getApplication(),
+            "/nonexistent/path/model.litertlm"
+        ))
+    }
+}

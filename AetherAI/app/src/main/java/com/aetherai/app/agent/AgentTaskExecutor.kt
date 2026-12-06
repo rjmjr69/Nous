@@ -1,0 +1,259 @@
+package com.aetherai.app.agent
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeout
+
+fun interface AgentApprovalRequester {
+    suspend fun requestApproval(request: AgentApprovalRequest): AgentApprovalGrant?
+}
+
+fun interface AgentToolResultVerifier {
+    suspend fun verify(step: AgentTaskStep, result: AgentToolResult): Boolean
+}
+
+fun interface AgentTaskPlanner {
+    /** Implementations may use Gemini, OpenRouter or another provider; the returned plan is always untrusted. */
+    suspend fun createPlan(goal: String, maxSteps: Int): AgentTaskPlan
+}
+
+enum class AgentExecutionEventType {
+    TASK_STARTED, PLAN_VALIDATED, STEP_STARTED, APPROVAL_REQUIRED, STEP_VERIFIED,
+    TASK_COMPLETED, TASK_BLOCKED, TASK_FAILED, TASK_PARTIAL, TASK_CANCELLED
+}
+
+data class AgentExecutionEvent(
+    val taskId: String,
+    val stepId: String?,
+    val type: AgentExecutionEventType,
+    val message: String,
+    val timestampMillis: Long
+)
+
+data class AgentStepExecutionResult(
+    val stepId: String,
+    val toolName: String,
+    val resultStatus: AgentToolResultStatus,
+    val verified: Boolean,
+    val message: String,
+    val output: Map<String, Any?> = emptyMap()
+)
+
+data class AgentTaskExecutionResult(
+    val taskId: String,
+    val status: AgentTaskStatus,
+    val stepResults: List<AgentStepExecutionResult>,
+    val events: List<AgentExecutionEvent>,
+    val failureReason: String? = null
+)
+
+/** Executes only app-validated plans through the trusted registry. */
+class AgentTaskExecutor(
+    private val registry: AgentToolRegistry,
+    private val validator: AgentTaskPlanValidator,
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val elapsedClock: () -> Long = { System.nanoTime() / 1_000_000L },
+    private val maxTaskDurationMillis: Long = 300_000L,
+    private val stepTimeoutMillis: Long = 30_000L,
+    private val checkpointRecorder: AgentTaskCheckpointRecorder? = null,
+    private val approvalTimeoutMillis: Long = 120_000L
+) {
+    private val observationLedger = AgentObservationLedger()
+
+    init {
+        require(maxTaskDurationMillis in 1_000L..900_000L) { "Task time budget must be between 1 second and 15 minutes." }
+        require(stepTimeoutMillis in 100L..120_000L) { "Step timeout must be between 100 milliseconds and 2 minutes." }
+        require(approvalTimeoutMillis in 100L..300_000L) { "Approval timeout must be between 100 milliseconds and 5 minutes." }
+    }
+    suspend fun execute(
+        plan: AgentTaskPlan,
+        ownerSessionId: String,
+        approvalRequester: AgentApprovalRequester,
+        resultVerifier: AgentToolResultVerifier,
+        trustedIntent: AgentTrustedTaskIntent? = null,
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {}
+    ): AgentTaskExecutionResult {
+        val state = AgentTaskStateMachine(plan.taskId, clock)
+        val events = mutableListOf<AgentExecutionEvent>()
+        val results = mutableListOf<AgentStepExecutionResult>()
+        val startedAt = elapsedClock()
+
+        suspend fun emit(type: AgentExecutionEventType, stepId: String? = null, message: String) {
+            val event = AgentExecutionEvent(plan.taskId, stepId, type, message.take(500), clock())
+            events += event
+            try {
+                onEvent(event)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Progress observers must not be able to fail an otherwise valid tool operation.
+            }
+        }
+        fun finish(status: AgentTaskStatus, reason: String? = null) =
+            AgentTaskExecutionResult(plan.taskId, status, results.toList(), events.toList(), reason)
+        fun move(status: AgentTaskStatus, detail: String = "") {
+            state.transition(status, detail)
+            checkpointRecorder?.record(plan.taskId, trustedIntent?.originalIntent ?: plan.goal, status, results.filter { it.verified }.map { it.stepId })
+        }
+        suspend fun block(stepId: String?, reason: String): AgentTaskExecutionResult {
+            val target = if (results.any { it.verified }) AgentTaskStatus.PARTIALLY_COMPLETED else AgentTaskStatus.BLOCKED
+            move(target, reason)
+            emit(if (target == AgentTaskStatus.PARTIALLY_COMPLETED) AgentExecutionEventType.TASK_PARTIAL else AgentExecutionEventType.TASK_BLOCKED, stepId, reason)
+            return finish(target, reason)
+        }
+        suspend fun fail(stepId: String?, reason: String): AgentTaskExecutionResult {
+            val target = if (results.any { it.verified }) AgentTaskStatus.PARTIALLY_COMPLETED else AgentTaskStatus.FAILED
+            move(target, reason)
+            emit(if (target == AgentTaskStatus.PARTIALLY_COMPLETED) AgentExecutionEventType.TASK_PARTIAL else AgentExecutionEventType.TASK_FAILED, stepId, reason)
+            return finish(target, reason)
+        }
+
+        try {
+            if (trustedIntent != null && !trustedIntent.matches(plan.taskId, plan.goal, ownerSessionId)) {
+                state.transition(AgentTaskStatus.PLANNING, "Validating host-locked task intent.")
+                state.transition(AgentTaskStatus.VALIDATING, "Checking planner output against the original request.")
+                state.transition(AgentTaskStatus.BLOCKED, "Planner output did not match the host-locked user intent.")
+                emit(AgentExecutionEventType.TASK_BLOCKED, message = "Plan intent changed or owner session no longer matches; execution was blocked.")
+                return finish(AgentTaskStatus.BLOCKED, "Plan intent changed or owner session no longer matches.")
+            }
+            emit(AgentExecutionEventType.TASK_STARTED, message = "Task planning started.")
+            move(AgentTaskStatus.PLANNING, "Plan supplied to app validator.")
+            move(AgentTaskStatus.VALIDATING, "Validating tools, arguments and dependencies.")
+            val validation = validator.validate(plan)
+            if (!validation.valid) return block(null, validation.errors.joinToString(" "))
+            emit(AgentExecutionEventType.PLAN_VALIDATED, message = "Plan passed app-owned validation.")
+            move(AgentTaskStatus.READY, "Plan validated.")
+            move(AgentTaskStatus.RUNNING, "Executing validated steps.")
+
+            for (step in plan.steps) {
+                val remainingTaskMillis = maxTaskDurationMillis - (elapsedClock() - startedAt)
+                if (remainingTaskMillis <= 0L) return fail(step.id, "Task exceeded its time budget.")
+                emit(AgentExecutionEventType.STEP_STARTED, step.id, "Starting ${step.toolName}.")
+                val spec = registry.find(step.toolName) ?: return block(step.id, "Tool '${step.toolName}' is no longer registered.")
+                var grant: AgentApprovalGrant? = null
+                if (spec.requiresApproval) {
+                    move(AgentTaskStatus.AWAITING_APPROVAL, "Waiting for owner approval for ${step.toolName}.")
+                    val request = registry.createApprovalRequest(
+                        step.toolName, step.arguments, plan.taskId, step.id, ownerSessionId, trustedIntent?.originalIntent ?: plan.goal
+                    ) ?: return block(step.id, "Could not create a valid approval request for ${step.toolName}.")
+                    emit(AgentExecutionEventType.APPROVAL_REQUIRED, step.id, "Owner approval is required for ${step.toolName}.")
+                    grant = try {
+                        withTimeout(minOf(approvalTimeoutMillis, remainingTaskMillis)) {
+                            approvalRequester.requestApproval(request)
+                        }
+                    } catch (timeout: TimeoutCancellationException) {
+                        currentCoroutineContext().ensureActive()
+                        return block(step.id, "Owner approval timed out or the task time budget expired; no action was executed.")
+                    } ?: return block(step.id, "Owner approval was not granted.")
+                    move(AgentTaskStatus.RUNNING, "Owner approved this exact tool call.")
+                }
+                val remainingAfterApprovalMillis = maxTaskDurationMillis - (elapsedClock() - startedAt)
+                if (remainingAfterApprovalMillis <= 0L) {
+                    return block(step.id, "Task time budget expired while waiting for owner approval; no action was executed.")
+                }
+                val result = try {
+                    withTimeout(minOf(stepTimeoutMillis, remainingAfterApprovalMillis)) {
+                        registry.execute(step.toolName, step.arguments, ownerSessionId, plan.taskId, step.id, grant, trustedIntent?.originalIntent ?: plan.goal)
+                    }
+                } catch (timeout: TimeoutCancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    return fail(step.id, "Tool '${step.toolName}' exceeded its execution time limit.")
+                }
+                if (result.status != AgentToolResultStatus.SUCCEEDED) {
+                    val reason = result.message.ifBlank { "Tool '${step.toolName}' did not succeed." }
+                    if (result.status == AgentToolResultStatus.NEEDS_APPROVAL || result.status == AgentToolResultStatus.UNAVAILABLE) return block(step.id, reason)
+                    return fail(step.id, reason)
+                }
+                val remainingBeforeVerification = maxTaskDurationMillis - (elapsedClock() - startedAt)
+                if (remainingBeforeVerification <= 0L) {
+                    return fail(step.id, "Task time budget expired before result verification; the result was not accepted.")
+                }
+                val verified = try {
+                    withTimeout(minOf(stepTimeoutMillis, remainingBeforeVerification)) {
+                        resultVerifier.verify(step, result)
+                    }
+                } catch (timeout: TimeoutCancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    return fail(step.id, "Result verification for '${step.toolName}' exceeded its time limit.")
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
+                }
+                if (maxTaskDurationMillis - (elapsedClock() - startedAt) <= 0L) {
+                    return fail(step.id, "Task time budget expired during result verification; the result was not accepted.")
+                }
+                results += AgentStepExecutionResult(step.id, step.toolName, result.status, verified, result.message, result.output)
+                if (!verified) return fail(step.id, "The result of '${step.toolName}' could not be independently verified.")
+                val observationProvenance = result.outputProvenance.mapNotNull { (field, descriptor) ->
+                    if (descriptor.origin != AgentDataOrigin.EXTERNAL_CONTENT) return@mapNotNull null
+                    val content = result.output[field] as? String ?: return@mapNotNull null
+                    val source = when (descriptor.sourceId) {
+                        "web-search", "source-preview" -> AgentObservationSource.WEB_CONTENT
+                        else -> AgentObservationSource.TOOL_OUTPUT
+                    }
+                    val observation = observationLedger.capture(
+                        taskId = plan.taskId,
+                        observationId = "${step.id}:${field.take(64)}",
+                        source = source,
+                        content = content,
+                        sourcePackage = descriptor.sourceId,
+                        surface = "tool:${step.toolName}",
+                        sensitivity = descriptor.sensitivity,
+                        capturedAtMillis = clock()
+                    ) ?: return@mapNotNull null
+                    field to observation.toProvenanceDescriptor()
+                }.toMap()
+                registry.recordVerifiedOutputProvenance(
+                    plan.taskId, result.output, result.outputProvenance + observationProvenance
+                )
+                emit(AgentExecutionEventType.STEP_VERIFIED, step.id, "${step.toolName} completed and was verified.")
+            }
+
+            move(AgentTaskStatus.VERIFYING, "All steps completed; verifying task completion.")
+            move(AgentTaskStatus.COMPLETED, "All step outcomes were independently verified.")
+            emit(AgentExecutionEventType.TASK_COMPLETED, message = "Task completed and verified.")
+            return finish(AgentTaskStatus.COMPLETED)
+        } catch (cancelled: CancellationException) {
+            try {
+                if (state.status() !in setOf(AgentTaskStatus.COMPLETED, AgentTaskStatus.FAILED, AgentTaskStatus.CANCELLED, AgentTaskStatus.BLOCKED, AgentTaskStatus.PARTIALLY_COMPLETED)) {
+                    move(AgentTaskStatus.CANCELLED, "Task cancelled.")
+                    emit(AgentExecutionEventType.TASK_CANCELLED, message = "Task cancelled.")
+                }
+            } catch (_: IllegalArgumentException) { }
+            throw cancelled
+        } catch (error: Exception) {
+            val reason = error.message ?: "Unexpected task execution error."
+            val target = if (results.any { it.verified }) AgentTaskStatus.PARTIALLY_COMPLETED else AgentTaskStatus.FAILED
+            try { move(target, reason) } catch (_: IllegalArgumentException) { }
+            emit(if (target == AgentTaskStatus.PARTIALLY_COMPLETED) AgentExecutionEventType.TASK_PARTIAL else AgentExecutionEventType.TASK_FAILED, message = reason)
+            return finish(target, reason)
+        } finally {
+            registry.clearTaskProvenance(plan.taskId)
+            observationLedger.clear(plan.taskId)
+        }
+    }
+}
+
+class AgentTaskOrchestrator(
+    private val planner: AgentTaskPlanner,
+    private val executor: AgentTaskExecutor,
+    private val maxSteps: Int = 12
+) {
+    suspend fun execute(
+        goal: String,
+        ownerSessionId: String,
+        approvalRequester: AgentApprovalRequester,
+        resultVerifier: AgentToolResultVerifier,
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {}
+    ): AgentTaskExecutionResult {
+        require(goal.isNotBlank() && goal.length <= 4_000) { "Task goal must contain 1–4,000 characters." }
+        val hostTaskId = java.util.UUID.randomUUID().toString()
+        val plan = planner.createPlan(goal, maxSteps).copy(taskId = hostTaskId)
+        val intentLock = AgentTrustedTaskIntent.create(hostTaskId, goal, ownerSessionId)
+            ?: return AgentTaskExecutionResult(hostTaskId, AgentTaskStatus.BLOCKED, emptyList(), emptyList(), "Could not bind the original user intent to this task.")
+        return executor.execute(plan, ownerSessionId, approvalRequester, resultVerifier, trustedIntent = intentLock, onEvent = onEvent)
+    }
+}

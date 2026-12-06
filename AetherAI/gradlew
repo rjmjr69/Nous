@@ -1,0 +1,42 @@
+#!/bin/sh
+# Lightweight Gradle bootstrap: reads the version from gradle/wrapper/gradle-wrapper.properties
+set -e
+APP_HOME="$(cd "$(dirname "$0")" && pwd)"
+PROPS="$APP_HOME/gradle/wrapper/gradle-wrapper.properties"
+DIST_URL="$(sed -n 's/^distributionUrl=//p' "$PROPS" | sed 's#\\:#:#g' | head -n1)"
+GRADLE_VER="$(printf '%s' "$DIST_URL" | sed -E 's#.*/gradle-([0-9][^/]*)-(bin|all)\.zip#\1#')"
+if [ -z "$GRADLE_VER" ] || [ "$GRADLE_VER" = "$DIST_URL" ]; then
+  echo "Could not read Gradle version from $PROPS" >&2; exit 1
+fi
+DIST_DIR="$HOME/.gradle/wrapper/dists/gradle-${GRADLE_VER}-bin"
+GRADLE_BIN="$DIST_DIR/gradle-${GRADLE_VER}/bin/gradle"
+
+if [ ! -x "$GRADLE_BIN" ]; then
+  mkdir -p "$DIST_DIR"
+  ZIP_FILE="$DIST_DIR/gradle-${GRADLE_VER}-bin.zip"
+  echo "Downloading Gradle ${GRADLE_VER}..."
+  URL="$DIST_URL"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$URL" -o "$ZIP_FILE"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q "$URL" -O "$ZIP_FILE"
+  else
+    python3 -c "import urllib.request; urllib.request.urlretrieve('$URL', '$ZIP_FILE')"
+  fi
+  EXPECTED_SHA="$(sed -n 's/^distributionSha256Sum=//p' "$PROPS" | head -n1)"
+  if [ -z "$EXPECTED_SHA" ]; then
+    echo "distributionSha256Sum is required in gradle-wrapper.properties." >&2
+    rm -f "$ZIP_FILE"
+    exit 1
+  fi
+  ACTUAL_SHA="$(python3 -c "import hashlib,sys; h=hashlib.sha256(); f=open(sys.argv[1],'rb'); [h.update(c) for c in iter(lambda:f.read(1048576),b'')]; f.close(); print(h.hexdigest())" "$ZIP_FILE")"
+  if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+    echo "Gradle distribution SHA-256 mismatch." >&2
+    rm -f "$ZIP_FILE"
+    exit 1
+  fi
+  python3 -c "import zipfile; zipfile.ZipFile('$ZIP_FILE').extractall('$DIST_DIR')"
+  chmod +x "$GRADLE_BIN"
+fi
+
+exec "$GRADLE_BIN" -p "$APP_HOME" "$@"
