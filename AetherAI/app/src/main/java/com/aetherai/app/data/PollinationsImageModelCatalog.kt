@@ -32,6 +32,8 @@ object PollinationsImageModelCatalog {
 
     private const val CATALOG_TTL_MILLIS = 6L * 60L * 60L * 1000L
     private val client = OkHttpClient.Builder()
+        .followRedirects(false)
+        .followSslRedirects(false)
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(18, TimeUnit.SECONDS)
         .callTimeout(22, TimeUnit.SECONDS)
