@@ -4,6 +4,8 @@ from pathlib import Path
 import json
 import sys
 
+from penpot_readonly_hashes import load_read_only_template_hashes
+
 root = Path.cwd()
 dist = root / "penpot-readonly-plugin" / "dist"
 manifest_path = dist / "manifest.json"
@@ -31,12 +33,10 @@ checks = {
     ),
     "manifest identifies NOUS bridge": manifest.get("name") == "NOUS Penpot Read-Only Bridge",
     "bundle pins hosted Penpot WebSocket": "wss://design.penpot.app/mcp/ws" in all_js,
-    "bundle includes exactly four approved code hashes": all(value in plugin for value in (
-        "d2e15765deb34bc68af3360e1f1cd007961c1a4c15987a7d99f72f753c6cb6cd",
-        "7e0375134613608697b01329da4a240fc197b7c3dc27125ee797183ac9b71fa8",
-        "197a6a6c604f2831599c5dd05bf8e12f0a65c6525946bd156ef7777c48d1ce35",
-        "80d50228343f796631a23791582eb7586f1b67e828bd438359f0f2c02429cb8d3c"
-    )),
+    "bundle includes exactly the five pinned Build280 read-only code hashes": (
+        len(load_read_only_template_hashes(root)) == 5
+        and all(value in plugin for value in load_read_only_template_hashes(root))
+    ),
     "bundle rejects unrecognized code": "unrecognized code template" in plugin,
     "token field is password-only": 'id="mcp-token" type="password"' in index,
     "token memory-only notice is visible": "kept in memory only" in index,
