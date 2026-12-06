@@ -87,6 +87,8 @@ object OpenRouterToolCalling {
     class ReasoningDetailsDeltaAccumulator {
         private val ordered = mutableListOf<JSONObject>()
         private val byKey = mutableMapOf<String, JSONObject>()
+        // Tracks the JSON-array size incrementally; build() still performs the exact final check.
+        private var encodedChars = 2 // opening and closing brackets
         var complete: Boolean = true
             private set
 
@@ -106,9 +108,17 @@ object OpenRouterToolCalling {
                 }
                 val existing = key.takeIf { it.isNotBlank() }?.let { byKey[it] }
                 if (existing == null) {
+                    val itemChars = item.toString().length
+                    val nextSize = encodedChars + itemChars + if (ordered.isEmpty()) 0 else 1
+                    if (nextSize > MAX_REASONING_DETAILS_CHARS) {
+                        complete = false
+                        return
+                    }
                     ordered += item
+                    encodedChars = nextSize
                     if (key.isNotBlank()) byKey[key] = item
                 } else {
+                    val previousChars = existing.toString().length
                     listOf("text", "summary", "data").forEach { field ->
                         if (item.has(field) && !item.isNull(field)) {
                             existing.put(field, existing.optString(field) + item.optString(field))
@@ -122,12 +132,13 @@ object OpenRouterToolCalling {
                         val field = keys.next()
                         if (!existing.has(field)) existing.put(field, item.opt(field))
                     }
+                    encodedChars += existing.toString().length - previousChars
+                    if (encodedChars > MAX_REASONING_DETAILS_CHARS) {
+                        complete = false
+                        return
+                    }
                 }
                 if (item.toString().contains("[REDACTED]")) complete = false
-                if (ordered.joinToString("") { it.toString() }.length > MAX_REASONING_DETAILS_CHARS) {
-                    complete = false
-                    return
-                }
             }
         }
 
