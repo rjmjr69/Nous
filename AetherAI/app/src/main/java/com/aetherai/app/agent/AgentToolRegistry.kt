@@ -299,8 +299,7 @@ class AgentToolRegistry(
         val finalCapabilityEvaluation = AgentCapabilityPolicy.evaluate(latestRegistration.spec.capabilityRequirements) { scope ->
             hasCapabilityGrant(ownerSessionId, scope)
         }
-        if (finalCapabilityEvaluation.decision != AgentCapabilityDecision.GRANTED &&
-            finalCapabilityEvaluation.decision != AgentCapabilityDecision.NOT_REQUIRED) {
+        if (finalCapabilityEvaluation.decision != AgentCapabilityDecision.GRANTED) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Required owner permission is no longer available.")
         }
         if (latestRegistration.spec.cost in setOf(CapabilityCost.PAID, CapabilityCost.UNKNOWN) &&
