@@ -170,3 +170,17 @@ After adding Robolectric persistence coverage for health metadata round-trip and
 - push run #47715399345 (run #1696) in progress;
 - PR run #47715405341 (run #1697) in progress.
 The prior Build303 runs on the older head were superseded by this exact-head validation. The new persistence tests are part of the current PR diff.
+
+
+## Build302 complete exact-head CI milestone — December 6, 2026, approximately 6:40 PM EST
+
+Both Build302 workflow events passed on exact head `4b3f30a7156a48d32413677baee5394ad4064262`:
+- PR run #47714725780 / #1692: success.
+- Push run #47714720766 / #1691: success.
+- Each passed source verification, Full/Lite tests, Full/Lite Android Lint, Full/Lite debug APK assembly, APK metadata, source archive, diagnostics/test/lint reports and artifact uploads.
+- Each run: Full 598/598 across 101 suites; Lite 598/598 across 101 suites; zero failures/errors.
+- PR run #1692 Full APK SHA-256 `2a6648620b0f28b3ff1d77d2ead5a378e3b70cbadc7523f47b14a6f3530d3cdf`; Lite `5239dd9aeb38e2c96329c551620a616fdc0c5bb843c85ebab2793781583b481b`.
+- Push run #1691 Full APK SHA-256 `74802b92a66a21cc55e183f0fbf845e8dc8727af969b74919c619b91f8a5566b`; Lite `ee6648c7b8b400dd2ae21892846cd770d8e860266682fea58cd49957aeddd121`.
+- Debug APKs only; not release-signed. GitHub Actions artifacts have not been copied to Dropbox or physically installed.
+
+Build303 current head `c7c9f1d28e2f352bf66a0fefd69092410e9936f1` is validating with added Robolectric cache persistence and legacy-cache tests. Push #47715399345 and PR #47715405341 are in progress.
