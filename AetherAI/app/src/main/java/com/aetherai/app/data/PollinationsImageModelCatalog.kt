@@ -15,7 +15,8 @@ data class PollinationsImageModelInfo(
     val id: String,
     val aliases: Set<String>,
     val paidOnly: Boolean,
-    val healthStatus: String
+    val healthStatus: String,
+    val pricePollenPerImage: Double? = null
 ) {
     val questEligible: Boolean
         get() = !paidOnly && healthStatus.equals("healthy", ignoreCase = true)
@@ -50,6 +51,9 @@ object PollinationsImageModelCatalog {
             model != null && model.questEligible && policy.allowsModel(modelId)
         }
     }
+
+    suspend fun modelInfo(modelId: String): PollinationsImageModelInfo? =
+        loadCatalog()[modelId]
 
     suspend fun loadCatalog(forceRefresh: Boolean = false): Map<String, PollinationsImageModelInfo> =
         withContext(Dispatchers.IO) {
@@ -111,11 +115,14 @@ object PollinationsImageModelCatalog {
                 } else {
                     item.optBoolean("paidOnly", true)
                 }
+                val pricing = item.optJSONObject("pricing")
+                val price = pricing?.optDoubleOrNull("completionImageTokens")
                 val model = PollinationsImageModelInfo(
                     id = id,
                     aliases = aliases,
                     paidOnly = paidOnly,
-                    healthStatus = health
+                    healthStatus = health,
+                    pricePollenPerImage = price
                 )
                 put(id, model)
                 aliases.forEach { alias -> putIfAbsent(alias, model) }
