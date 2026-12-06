@@ -385,3 +385,12 @@ Use docs/NOUS_STATUS_2026-12-06_BUILD285.md as the single current engineering sn
 - OpenRouter limits and current free-model catalog: https://openrouter.ai/pricing and https://openrouter.ai/collections/free-models.
 - Android security guidance: https://developer.android.com/privacy-and-security/security-tips and https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges.
 - OWASP mobile verification controls: https://mas.owasp.org/MASVS/03-Using_the_MASVS/.
+
+
+## Build286 / Build287 parallel development — December 6
+
+- Build286 branch: feature/build286-owner-approval-review-center; draft PR #10 against Build285. It selectively ports security hardening from PR #7 into the Build285 feature baseline and adds an owner approval review surface.
+- Branch ancestry is divergent: Build285 is 42 commits ahead and PR #7 is 164 commits ahead from common merge base 6e0ad68f2647e3b845000881bbd83a118b26b7c6. Do not blind-merge.
+- Build286 run #1300 failed on integration contract mismatches. The request model now carries paidUseAuthorized, OpenRouterFreeQuotaManager paid budget status is ported, and restore-read errors are checked. Latest Build286 run #1313 is in progress against commit caefb40ce6a9c9ce142abdf5baaab71cec3a5fd1.
+- Build287 branch: feature/build287-response-only-zoom; draft PR #11 based on Build286. It removes global LazyColumn zoom and confines pinch/double-tap zoom to individual assistant response text. Run #1315 is pending.
+- Both branches are debug-only work. No merge, release signing or device acceptance is authorized or claimed.
