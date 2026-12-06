@@ -24,6 +24,8 @@ import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import java.io.ByteArrayOutputStream
+import java.text.DateFormat
+import java.util.Date
 import java.io.File
 import androidx.core.content.FileProvider
 import androidx.compose.ui.graphics.asImageBitmap
@@ -6622,7 +6624,8 @@ private fun NousApp(
                                     id = job.jobId,
                                     title = job.goal,
                                     detail = job.summary,
-                                    status = job.status.name
+                                    status = job.status.name,
+                                    updatedAtLabel = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(job.updatedAt))
                                 )
                             }
                         ),
