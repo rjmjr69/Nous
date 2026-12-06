@@ -466,3 +466,8 @@ The source-migration branch is 164 commits ahead of Build285 while Build285 is 4
 
 
 OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-12-06.md](docs/NOUS_OPENROUTER_RESEARCH_2026-12-06.md) for live key metadata, free-tier quotas, dynamic alias/provider routing, paid spend guards, model capability metadata and release test requirements.
+
+
+## Latest validation checkpoint
+
+Build286's run #1313 caught a test-only missing import; it is corrected and run #1319 is in progress. PR #7's Penpot hierarchy review finding has been addressed and its thread resolved; run #1318 is in progress. Build287 response-only zoom run #1315 is pending. Build285 remains the last fully verified integrated candidate.
