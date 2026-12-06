@@ -19,11 +19,9 @@ class OpenRouterProviderRoutingPolicyTest {
         ))
     }
 
-    @Test fun requestPinsOnlyVerifiedProvidersAndDisablesFallbacks() {
+    @Test fun freeOnlyRestrictsEligibleProvidersWithoutDisablingOpenRouterDynamicRouting() {
         val config = OpenRouterProviderRoutingPolicy.buildProviderConfig(listOf("free-a", "free-b"), requireParameters = false)!!
-        assertEquals(2, config.getJSONArray("order").length())
-        assertEquals("free-a", config.getJSONArray("order").getString(0))
-        assertEquals("free-b", config.getJSONArray("order").getString(1))
+        assertFalse(config.has("order"))
         assertEquals(2, config.getJSONArray("only").length())
         assertFalse(config.getBoolean("allow_fallbacks"))
         assertEquals(0.0, config.getJSONObject("max_price").getDouble("prompt"), 0.0)
@@ -31,6 +29,25 @@ class OpenRouterProviderRoutingPolicyTest {
         assertEquals(0.0, config.getJSONObject("max_price").getDouble("request"), 0.0)
         assertEquals(0.0, config.getJSONObject("max_price").getDouble("image"), 0.0)
         assertFalse(config.has("require_parameters"))
+    }
+
+    @Test fun fastestModeRequestsLowestLatencyButSmartLeavesDefaultRouterUntouched() {
+        assertEquals("latency", OpenRouterProviderRoutingPolicy.sortForRoutingMode(
+            ChatOptions(routingModeLabel = "Fastest")
+        ))
+        assertNull(OpenRouterProviderRoutingPolicy.sortForRoutingMode(
+            ChatOptions(routingModeLabel = "Smart")
+        ))
+        val fastest = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+            listOf("free-a"), requireParameters = false,
+            sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(ChatOptions(routingModeLabel = "Fastest"))
+        )!!
+        assertEquals("latency", fastest.getString("sort"))
+        val smart = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+            listOf("free-a"), requireParameters = false,
+            sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(ChatOptions(routingModeLabel = "Smart"))
+        )!!
+        assertFalse(smart.has("sort"))
     }
 
     @Test fun toolRequestsRequireProviderParameterSupport() {
