@@ -1016,6 +1016,15 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 modifier = Modifier.background(Color(0xFF1B253E)).heightIn(max = 340.dp)
             ) {
                 mergedPresets.forEach { preset ->
+                    val presetInput = if (currentSpec.id == "openrouter") OpenRouterModelCatalog.inputModalitiesFor(preset.id) else emptySet()
+                    val presetOutput = if (currentSpec.id == "openrouter") OpenRouterModelCatalog.outputModalitiesFor(preset.id) else emptySet()
+                    val presetCapabilities = if (currentSpec.id == "openrouter" && OpenRouterModelCatalog.isFresh()) {
+                        com.aetherai.app.data.OpenRouterModelCapabilityFormatter.labels(
+                            presetInput, presetOutput, OpenRouterModelCatalog.supportsTools(preset.id),
+                            OpenRouterModelCatalog.contextLengthFor(preset.id),
+                            OpenRouterModelCatalog.maxCompletionTokensFor(preset.id)
+                        )
+                    } else emptyList()
                     DropdownMenuItem(
                         text = {
                             Column(Modifier.padding(vertical = 2.dp)) {
@@ -1026,6 +1035,9 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                     fontWeight = if (preset.id == currentModel) FontWeight.SemiBold else FontWeight.Normal
                                 )
                                 Text(preset.id, color = Muted, fontSize = 12.sp)
+                                if (presetCapabilities.isNotEmpty()) {
+                                    Text(presetCapabilities.joinToString(" · "), color = Cyan, fontSize = 10.sp, maxLines = 1)
+                                }
                             }
                         },
                         onClick = {
@@ -1054,6 +1066,60 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Custom Model ID") }
             )
+        }
+
+        if (currentSpec.id == "openrouter") {
+            val capabilityFresh = OpenRouterModelCatalog.isFresh()
+            val inputModalities = OpenRouterModelCatalog.inputModalitiesFor(currentModel)
+            val outputModalities = OpenRouterModelCatalog.outputModalitiesFor(currentModel)
+            val contextLength = OpenRouterModelCatalog.contextLengthFor(currentModel)
+            val maxCompletion = OpenRouterModelCatalog.maxCompletionTokensFor(currentModel)
+            val capabilityLabels = com.aetherai.app.data.OpenRouterModelCapabilityFormatter.labels(
+                inputModalities = inputModalities,
+                outputModalities = outputModalities,
+                supportsTools = OpenRouterModelCatalog.supportsTools(currentModel),
+                contextLength = contextLength,
+                maxCompletionTokens = maxCompletion
+            )
+            Column(
+                Modifier.fillMaxWidth().background(Color(0xFF14243A), RoundedCornerShape(12.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Model capabilities", color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (capabilityFresh) "Catalog verified" else "Refresh required",
+                        color = if (capabilityFresh) Color(0xFF7DD3A7) else Color(0xFFFFC66D),
+                        fontSize = 10.sp
+                    )
+                }
+                if (!capabilityFresh || inputModalities.isEmpty()) {
+                    Text(
+                        "Capability metadata is unavailable or stale. Refresh the live catalog before relying on vision, audio, video, tool or context-limit claims.",
+                        color = Muted, fontSize = 11.sp, lineHeight = 15.sp
+                    )
+                } else {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        capabilityLabels.forEach { label ->
+                            Text(
+                                label,
+                                modifier = Modifier.background(Color(0xFF203653), RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 5.dp),
+                                color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                    Text("Input: " + inputModalities.sorted().joinToString(" · ") +
+                        "    Output: " + outputModalities.sorted().joinToString(" · "),
+                        color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+                }
+            }
         }
 
         if (currentSpec.isCustomEndpoint) {
@@ -1443,6 +1509,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             var pollConnecting by remember { mutableStateOf(false) }
             var pollJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
             var pollUserCode by remember { mutableStateOf<String?>(null) }
+            var pollPolicyChecking by remember { mutableStateOf(false) }
             OutlinedButton(
                 onClick = {
                     if (pollConnecting) {
@@ -1463,9 +1530,17 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                     deviceCode.verificationUriComplete.ifBlank { deviceCode.verificationUri }
                                 )
                                 val issuedKey = PollinationsDeviceAuth.pollForKey(deviceCode)
+                                val policy = com.aetherai.app.data.PollinationsKeyPolicyClient.inspect(issuedKey)
+                                policy.freeOnlyBlockReason(emptyList())?.let { throw IllegalStateException(it) }
+                                val eligibleModels = com.aetherai.app.data.PollinationsImageModelCatalog.eligibleModelChain(policy)
+                                if (eligibleModels.isEmpty()) {
+                                    throw IllegalStateException("The key is Quest-only, but it does not allow a currently healthy free image model. No key was saved.")
+                                }
+                                policy.freeOnlyBlockReason(eligibleModels)?.let { throw IllegalStateException(it) }
                                 providerKeys = providerKeys + ("pollinations" to issuedKey)
-                                oauthStatusBanner = "Pollinations connected. Your key was saved automatically."
-                                android.widget.Toast.makeText(context, "Pollinations connected", android.widget.Toast.LENGTH_SHORT).show()
+                                val leastPrivilegeNote = policy.leastPrivilegeNotice()?.let { " $it" }.orEmpty()
+                                oauthStatusBanner = "Pollinations connected. Quest-only verified; paid balance is disabled.$leastPrivilegeNote"
+                                android.widget.Toast.makeText(context, "Pollinations Quest-only access verified", android.widget.Toast.LENGTH_SHORT).show()
                             } catch (e: kotlinx.coroutines.CancellationException) {
                                 throw e
                             } catch (e: Exception) {
@@ -1481,7 +1556,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
-                    if (pollConnecting) "Waiting for approval… (tap to cancel)" else "Connect Pollinations (sign in)",
+                    if (pollConnecting) "Waiting for approval… (tap to cancel)" else "Connect Pollinations (Quest-only)",
                     color = Cyan,
                     fontSize = 13.sp
                 )
@@ -1494,10 +1569,39 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 )
             }
             Text(
-                "Keys made this way last about a week. If Pollinations stops working, tap Connect again.",
+                "On the approval page, choose Quest-only and keep paid balance disabled. NOUS verifies this before every image request. Keys expire; reconnect when prompted.",
                 color = Muted,
                 fontSize = 12.sp
             )
+            OutlinedButton(
+                enabled = currentKey.isNotBlank() && !pollPolicyChecking,
+                onClick = {
+                    pollPolicyChecking = true
+                    scope.launch {
+                        try {
+                            val policy = com.aetherai.app.data.PollinationsKeyPolicyClient.inspect(currentKey)
+                            policy.freeOnlyBlockReason(emptyList())?.let { throw IllegalStateException(it) }
+                            val eligibleModels = com.aetherai.app.data.PollinationsImageModelCatalog.eligibleModelChain(policy)
+                            if (eligibleModels.isEmpty()) throw IllegalStateException("No healthy Quest-eligible image model is allowed by this key.")
+                            policy.freeOnlyBlockReason(eligibleModels)?.let { throw IllegalStateException(it) }
+                            val note = policy.leastPrivilegeNotice()?.let { " $it" }.orEmpty()
+                            oauthStatusBanner = "Pollinations Quest-only access verified. Paid balance is disabled.$note"
+                        } catch (e: Exception) {
+                            oauthStatusBanner = "Pollinations Free Only verification failed: ${e.message}"
+                        } finally {
+                            pollPolicyChecking = false
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text(
+                    if (pollPolicyChecking) "Verifying Quest-only access…" else "Verify Free Only / Quest-only access",
+                    color = Cyan,
+                    fontSize = 12.sp
+                )
+            }
         }
 
         if (currentSpec.id == "gemini") {
@@ -3512,6 +3616,7 @@ private fun NousApp(
     }
     val chatListState = rememberLazyListState()
     var selectedTab by remember { mutableStateOf("Chat") }
+    var showNavigationOverflow by remember { mutableStateOf(false) }
     var recoveredAgentTasks by remember { mutableStateOf<List<AgentTaskCheckpoint>>(emptyList()) }
     var recoveredAgentJobs by remember { mutableStateOf<List<com.aetherai.app.agent.AgentJobRecord>>(emptyList()) }
     var recoveredAgentTasksLoading by remember { mutableStateOf(false) }
@@ -4769,7 +4874,12 @@ private fun NousApp(
                     )
                     val first = outcomes.first()
                     val summaryText = if (outcomes.size > 1) {
-                        "Generated ${outcomes.size} images for \"$imagePrompt\" (${selectedImageAspect})"
+                        val actualModels = outcomes.map { it.modelId }.filter { it.isNotBlank() }.distinct().joinToString()
+                        val totalQuestEstimate = outcomes.mapNotNull { it.estimatedQuestPollen }.sum()
+                        val costSuffix = if (totalQuestEstimate > 0.0) {
+                            " · estimated Quest cost ${String.format(java.util.Locale.ROOT, "%.3f", totalQuestEstimate)} Pollen"
+                        } else ""
+                        "Generated ${outcomes.size} images for \"$imagePrompt\" (${selectedImageAspect}) using ${first.engineLabel} · $actualModels$costSuffix"
                     } else {
                         first.caption
                     }
@@ -4779,7 +4889,7 @@ private fun NousApp(
                             fromUser = false,
                             images = outcomes.map { it.attachment },
                             providerName = first.engineLabel,
-                            modelId = "image-gen"
+                            modelId = first.modelId.ifBlank { "image-gen" }
                         )
                     )
                 } catch (e: Exception) {
@@ -6081,26 +6191,22 @@ private fun NousApp(
         bottomBar = {
             if (com.aetherai.app.data.shouldShowBottomNavigation(adaptiveLayout, guestMode, isKeyboardOpen, selectedTab, chatFocusMode)) {
                 NavigationBar(containerColor = LocalNousUi.current.barColor, contentColor = OnInk) {
-                NOUS_NAVIGATION_TABS.forEach { tab ->
-                    val iconType = when (tab) {
-                        "Chat" -> NousIconType.CHAT
-                        "Explore" -> NousIconType.EXPLORE
-                        "History" -> NousIconType.HISTORY
-                        else -> NousIconType.TOOLS
-                    }
+                com.aetherai.app.data.NousNavigationPolicy.primaryTabs.forEach { tab ->
                     val activeTint = if (selectedTab == tab) Cyan else Muted
                     NavigationBarItem(
                         selected = selectedTab == tab,
                         onClick = {
+                            showNavigationOverflow = false
                             showSystemShortcuts = false
                             showPhoneShortcuts = false
                             navigateToTab(tab)
                         },
                         icon = {
                             when (tab) {
+                                "Chat" -> NousCustomIcon(type = NousIconType.CHAT, tint = activeTint, size = 21.dp)
                                 "Research" -> Icon(Icons.Default.Search, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
                                 "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
-                                else -> NousCustomIcon(type = iconType, tint = activeTint, size = 21.dp)
+                                else -> NousCustomIcon(type = NousIconType.TOOLS, tint = activeTint, size = 21.dp)
                             }
                         },
                         label = { Text(tab) },
@@ -6113,6 +6219,50 @@ private fun NousApp(
                         )
                     )
                 }
+                NavigationBarItem(
+                    selected = com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab),
+                    onClick = { showNavigationOverflow = true },
+                    icon = {
+                        Box {
+                            Icon(
+                                Icons.Default.MoreHoriz,
+                                contentDescription = "More destinations",
+                                tint = if (com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)) Cyan else Muted,
+                                modifier = Modifier.size(21.dp)
+                            )
+                            DropdownMenu(
+                                expanded = showNavigationOverflow,
+                                onDismissRequest = { showNavigationOverflow = false }
+                            ) {
+                                com.aetherai.app.data.NousNavigationPolicy.overflowTabs.forEach { tab ->
+                                    DropdownMenuItem(
+                                        text = { Text(tab) },
+                                        leadingIcon = {
+                                            NousAdaptiveTabIcon(
+                                                tab,
+                                                if (selectedTab == tab) Cyan else Muted
+                                            )
+                                        },
+                                        onClick = {
+                                            showNavigationOverflow = false
+                                            showSystemShortcuts = false
+                                            showPhoneShortcuts = false
+                                            navigateToTab(tab)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    label = { Text("More") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Cyan,
+                        selectedTextColor = Cyan,
+                        indicatorColor = LocalNousUi.current.highlightColor,
+                        unselectedIconColor = Muted,
+                        unselectedTextColor = Muted
+                    )
+                )
             }
             }
         }
