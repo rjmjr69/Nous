@@ -38,4 +38,25 @@ object AgentToolSchemaBuilder {
         registry.listTools()
             .filter { registry.isExecutableForOwner(it.name, ownerSessionId) }
             .map(::fromSpec)
+
+    /**
+     * Chat may propose read-only tools plus this one narrowly scoped owner-approved local write.
+     * Every other write-capable tool stays out of model-visible schemas until separately reviewed.
+     */
+    fun executableChatDefinitions(
+        registry: AgentToolRegistry,
+        ownerSessionId: String = ""
+    ): List<ProviderToolDefinition> = registry.listTools()
+        .filter { spec ->
+            registry.isExecutableForOwner(spec.name, ownerSessionId) &&
+                (spec.risk == AgentActionRisk.READ_ONLY ||
+                    (spec.name == "nous.notes.create" &&
+                        spec.risk == AgentActionRisk.LOCAL_WRITE &&
+                        spec.cost == CapabilityCost.FREE &&
+                        spec.targetArgument == "title" &&
+                        spec.destinationArgument == "destination" &&
+                        spec.requiredArguments.containsAll(setOf("title", "body", "destination")) &&
+                        spec.approvalPreviewArguments.containsAll(listOf("title", "body"))))
+        }
+        .map(::fromSpec)
 }
