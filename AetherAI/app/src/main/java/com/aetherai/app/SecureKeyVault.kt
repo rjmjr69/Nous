@@ -758,9 +758,13 @@ object SecureKeyVault {
                 if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
             }
         }
+        val existingConversations = store.list()
+        check(store.lastReadError == null) {
+            "Cannot begin system restore because conversation history could not be read safely: ${store.lastReadError}"
+        }
         val snapshot = SystemRestoreRollbackSnapshot(
             preferenceFiles = snapshots,
-            conversationIds = store.list().map { it.id }.toSet()
+            conversationIds = existingConversations.map { it.id }.toSet()
         )
         val encrypted = encryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encodeRestoreRollbackSnapshot(snapshot))
         val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_FILENAME.tmp")
@@ -772,17 +776,24 @@ object SecureKeyVault {
         return snapshot
     }
 
-    fun markSystemRestoreCommitted(context: Context): Boolean = runCatching {
+    private fun markSystemRestoreTerminal(context: Context, state: String): Boolean = runCatching {
+        require(state in setOf("COMMITTED", "ROLLED_BACK"))
         check(restoreJournalFile(context).exists()) { "Restore journal is missing." }
         val marker = restoreJournalCommitFile(context)
         val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_COMMIT_FILENAME.tmp")
         java.io.FileOutputStream(temporary).use { stream ->
-            stream.write("COMMITTED".toByteArray(Charsets.UTF_8))
+            stream.write(state.toByteArray(Charsets.UTF_8))
             stream.fd.sync()
         }
-        check(temporary.renameTo(marker)) { "Could not atomically commit the restore journal." }
+        check(temporary.renameTo(marker)) { "Could not atomically persist the restore terminal marker." }
         true
     }.getOrDefault(false)
+
+    fun markSystemRestoreCommitted(context: Context): Boolean =
+        markSystemRestoreTerminal(context, "COMMITTED")
+
+    private fun markSystemRestoreRolledBack(context: Context): Boolean =
+        markSystemRestoreTerminal(context, "ROLLED_BACK")
 
     fun clearSystemRestoreRollbackSnapshot(context: Context): Boolean {
         val journal = restoreJournalFile(context)
@@ -798,7 +809,8 @@ object SecureKeyVault {
     fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
-        if (marker.exists() && runCatching { marker.readText() == "COMMITTED" }.getOrDefault(false)) {
+        val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
+        if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
             clearSystemRestoreRollbackSnapshot(context)
             return null
         }
@@ -839,12 +851,26 @@ object SecureKeyVault {
             }.onFailure { failures += fileName }
         }
         runCatching {
-            val addedIds = store.list().map { it.id }.filterNot { it in snapshot.conversationIds }.toSet()
+            val current = store.list()
+            check(store.lastReadError == null) {
+                "Conversation history could not be read safely during rollback: ${store.lastReadError}"
+            }
+            val addedIds = current.map { it.id }.filterNot { it in snapshot.conversationIds }.toSet()
             addedIds.forEach { store.delete(it) }
-            check(store.list().none { it.id in addedIds }) { "New conversations could not be removed during restore rollback." }
+            val remaining = store.list()
+            check(store.lastReadError == null) {
+                "Conversation history could not be verified after rollback: ${store.lastReadError}"
+            }
+            check(remaining.none { it.id in addedIds }) {
+                "New conversations could not be removed during restore rollback."
+            }
         }.onFailure { failures += "conversation_history" }
-        if (failures.isEmpty() && !clearSystemRestoreRollbackSnapshot(context)) {
-            failures += "restore_journal_cleanup"
+        if (failures.isEmpty()) {
+            if (!markSystemRestoreRolledBack(context)) {
+                failures += "restore_terminal_marker"
+            } else if (!clearSystemRestoreRollbackSnapshot(context)) {
+                failures += "restore_journal_cleanup"
+            }
         }
         return failures
     }
@@ -891,6 +917,9 @@ object SecureKeyVault {
 
     fun serializeAllConversations(store: ConversationStore): String {
         val all = store.list()
+        check(store.lastReadError == null) {
+            "Conversation history could not be read safely for backup: ${store.lastReadError}"
+        }
         check(store.lastReadError == null) { store.lastReadError ?: "Conversation history could not be read for backup." }
         val arr = org.json.JSONArray()
         for (info in all) {
