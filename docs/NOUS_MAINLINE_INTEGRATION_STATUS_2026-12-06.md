@@ -61,3 +61,14 @@ Passing feature-branch CI does not validate the selective mainline result. Physi
 ## Resume
 
 Start with this file, then read NOUS_MAINLINE_INTEGRATION_HANDOFF_2026-12-06.md and the Build303 status/handoff. Confirm exact PR head and final workflow result before acting.
+
+
+## Feature-stack validation completed — December 6, 2026, approximately 6:50 PM EST
+
+Build303 PR #43 passed both exact-head events on c7c9f1d28e2f352bf66a0fefd69092410e9936f1: push #47715399345 / #1696 and PR #47715405341 / #1697. Each passed 602 Full and 602 Lite tests across 103 suites, zero failures/errors, Full/Lite Lint, debug APK assembly, source verification, metadata, source archive, diagnostics and artifact uploads.
+
+Build302 PR #42 passed both exact-head events on 4b3f30a7156a48d32413677baee5394ad4064262: push #47714720766 / #1691 and PR #47714725780 / #1692. Each passed 598 Full and 598 Lite tests across 101 suites, zero failures/errors, Lint and APK assembly.
+
+Build301 PR #41 passed both exact-head events on ab37d27251fac0909c582eaa6cc35709aa4fe341: push #47713572635 / #1687 and PR #47713578141 / #1688. Each passed 596 Full and 596 Lite tests across 101 suites, zero failures/errors, Lint and APK assembly.
+
+These feature-stack results are source-level validation only. Clean mainline integration PR #44 still requires its own exact-head CI; PR run #47716339061 / #1698 is in progress.
