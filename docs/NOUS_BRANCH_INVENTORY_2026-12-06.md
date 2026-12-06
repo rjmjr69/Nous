@@ -1,5 +1,8 @@
 # NOUS Branch and PR Inventory
 
+> **Current canonical snapshot — December 6, 2026:** Build292 (1.10.279) is the latest documented completed milestone. Build293 (1.10.280) is now in development on draft PR #18; CI run #1438 is in progress, not yet passed. Build286–292 feature PRs are separate dependency branches, not one combined APK. See [current status](docs/NOUS_STATUS_2026-12-06_BUILD292.md) and [master handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD292.md).
+
+
 **Updated:** December 6, 2026  
 **Repository:** https://github.com/rjmjr69/Nous
 
