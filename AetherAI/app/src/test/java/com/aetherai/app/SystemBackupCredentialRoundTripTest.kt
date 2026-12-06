@@ -139,6 +139,28 @@ class SystemBackupCredentialRoundTripTest {
         assertFalse(SecureKeyVault.isBackupPlaintextWithinCipherLimit(-1L))
     }
 
+
+    @Test fun launchDiscoveryRecognizesV4AndLegacyBackupFormats() {
+        val backup = SecureKeyVault.exportEncryptedVaultBackup(
+            "correct horse battery staple test phrase", emptyMap(), "{}", emptyMap()
+        )
+        assertTrue(SecureKeyVault.isSupportedBackupFormat(backup))
+        assertTrue(SecureKeyVault.isSupportedBackupFormat("""{"format":"nous_system_backup_v3"}"""))
+        assertFalse(SecureKeyVault.isSupportedBackupFormat("""{"format":"unknown"}"""))
+        assertFalse(SecureKeyVault.isSupportedBackupFormat("not-json nous_system_backup_v4"))
+    }
+
+    @Test fun launchDiscoveryRejectsOversizedCandidateBeforeReturningText() {
+        val accepted = SecureKeyVault.readBoundedBackupCandidate(
+            java.io.ByteArrayInputStream("12345".toByteArray()), maxBytes = 5
+        )
+        val rejected = SecureKeyVault.readBoundedBackupCandidate(
+            java.io.ByteArrayInputStream("123456".toByteArray()), maxBytes = 5
+        )
+        assertEquals("12345", accepted)
+        assertEquals(null, rejected)
+    }
+
     private fun createLegacyBackupFixture(format: String, version: Int, passphrase: String): String {
         val salt = ByteArray(16) { it.toByte() }
         val iv = ByteArray(12) { (it + 1).toByte() }
