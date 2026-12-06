@@ -332,12 +332,23 @@ for required_import in (
     if required_import not in route_tests:
         route_tests = route_tests.replace(
             "import com.aetherai.app.data.RouteSelectionMode",
-            required_import + "\\nimport com.aetherai.app.data.RouteSelectionMode",
+            required_import + "\nimport com.aetherai.app.data.RouteSelectionMode",
             1,
         )
 
 # Existing Build276 route tests predate the hard credential gate. Model real API-key
 # availability explicitly; do not weaken the production eligibility check.
+for required_import in (
+    "import com.aetherai.app.data.ModelBillingTier",
+    "import com.aetherai.app.data.OpenRouterModelCatalog",
+    "import com.aetherai.app.data.OpenRouterModelInfo",
+    "import com.aetherai.app.data.RouteSelectionMode",
+):
+    if required_import not in route_tests:
+        raise SystemExit(f"Build278 route tests missing required import: {required_import}")
+if "\\nimport com.aetherai.app.data." in route_tests:
+    raise SystemExit("Build278 route tests contain a literal escaped newline in the import block")
+
 route_tests = replace_once(route_tests,
 '''routes, "openai",
             options = ChatOptions(freeOnlyMode = true, allowPaidApi = true),''',
