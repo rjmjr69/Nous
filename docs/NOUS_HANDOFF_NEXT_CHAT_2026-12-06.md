@@ -137,3 +137,10 @@ The owner wants NOUS to feel like a living, futuristic interface that adjusts to
 - Official docs: https://docs.dropboxapi.com/dropbox-api/docs/oauth
 - After the secret update, trigger the Dropbox repair workflow and verify actual files in all three folders.
 
+## Current verified updates — December 6, 2026
+- Dropbox: connected integration is working; Build269 archives uploaded and verified. The old developer-app OAuth failure was a separate path. Permanent rule: `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md`. CI guard added; run #1038 is validating the guard.
+- Build270 app feature: `feature/build270-agent-approval-timeout-recovery`, target 1.10.224 / code270. Approval waits are now bounded, count against task time budget, and cannot execute external actions after timeout. Parent cancellation is preserved. Review also found and corrected the state-machine transition needed when a later approval is blocked after earlier verified steps; dedicated regression coverage added.
+- CI feature validators passed in run #1039 before the final state-machine hardening. Runs #1040/#1041 are revalidating the final patch; #1041 is the latest.
+- Local Gradle could not download Gradle 9.3.1 due restricted network; rely on GitHub Actions build/test results.
+- Do not merge to main or release-sign. Dropbox branch and Build270 feature branch remain isolated.
+
