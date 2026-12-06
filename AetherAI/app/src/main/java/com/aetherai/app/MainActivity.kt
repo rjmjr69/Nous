@@ -1411,7 +1411,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("Strict provider privacy", color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Ask OpenRouter to use only Zero Data Retention endpoints and providers that deny data collection. This can make some models unavailable; requests fail rather than silently relaxing the privacy rules. Provider-side terms and account settings still apply.",
+                        "Ask OpenRouter to use only Zero Data Retention endpoints and providers that deny data collection. For stronger protection, set your OpenRouter account or workspace privacy setting to ZDR-only; request-level ZDR can still permit Safety Retention endpoints otherwise. NOUS cannot verify that account setting. Some models may become unavailable; requests fail rather than silently relaxing privacy.",
                         color = Muted, fontSize = 10.sp, lineHeight = 14.sp
                     )
                 }
