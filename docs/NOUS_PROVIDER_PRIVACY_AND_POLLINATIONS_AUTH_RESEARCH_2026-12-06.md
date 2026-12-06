@@ -190,3 +190,17 @@ The model parser does not depend on the legacy `brand` field. If future UI needs
 - [ ] Verify whether the current OpenRouter account has ZDR-only selected for both Google and All Other model groups; this is an owner account setting, not something NOUS can infer.
 - [ ] Keep Pollinations Quest-only attestation mandatory and explain that a key budget is an estimate/preflight limit, not a guaranteed final-charge ceiling.
 - [ ] Retest device-flow denial, expiry, revocation, redirects and Quest-only false on a physical Android device.
+
+
+## Build301 source audit — OpenRouter credential redirect policy (December 6, 2026)
+
+A fresh audit of the OpenRouter HTTP clients found that the quota/key metadata client and chat-completion client already disabled both OkHttp redirect modes, but two catalog clients did not:
+
+- `OpenRouterModelCatalog` attaches the user's Bearer key to `/api/v1/models/user`.
+- `OpenRouterEndpointCatalog` attaches the user's Bearer key to per-model `/endpoints` requests.
+
+Both clients previously used OkHttp's default redirect-following behavior. Build301 (PR #41) now sets `followRedirects(false)` and `followSslRedirects(false)` on both clients while preserving existing timeouts and request URLs. The existing unsuccessful-response path rejects unexpected 3xx responses. Regression tests inspect both actual clients and assert both flags are disabled.
+
+**Security invariant:** every NOUS HTTP client that sends an OpenRouter Bearer key must reject redirects. Do not re-enable redirects for convenience. If an endpoint legitimately changes host, implement an explicit allowlisted destination and a deliberate credential-forwarding decision; never forward the owner key to an arbitrary Location.
+
+Build301 CI was in progress at the 6:05 PM EST checkpoint. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md) and [PR #41](https://github.com/rjmjr69/Nous/pull/41).
