@@ -18,8 +18,8 @@ object OpenRouterModelCapabilityFormatter {
     }
 
     private fun compact(tokens: Int): String = when {
-        tokens >= 1_000_000 -> "${tokens / 1_000_000}M"
-        tokens >= 1_000 -> "${tokens / 1_000}K"
+        tokens >= 1_048_576 -> "${tokens / 1_048_576}M"
+        tokens >= 1_024 -> "${tokens / 1_024}K"
         else -> tokens.toString()
     }
 }
