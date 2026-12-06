@@ -63,7 +63,7 @@ if 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false' not 
 if "gradle-9.3.1-bin.zip" not in wrapper:
     raise SystemExit("Gradle wrapper is not pinned to 9.3.1.")
 
-print("Committed NOUS source tree verified after main synchronization.")
+print("Committed NOUS source tree verified; legacy root ZIP and patcher build path are absent.")
 print(f"Application: {application_id.group(1)}")
 print(f"Version: {version_name.group(1)} / Build {version_code.group(1)}")
 print("Full/Lite flavors: present")
