@@ -962,9 +962,17 @@ object SecureKeyVault {
             val id = if (com.aetherai.app.data.NousSecurityHardening.isValidConversationId(importedId)) importedId else store.newId()
             val title = obj.optString("title", "Restored Chat").take(60).ifBlank { "Restored Chat" }
             try {
-                if (store.load(id).isNotEmpty()) { duplicates++; continue }
+                val existing = store.load(id)
+                check(store.lastReadError == null) {
+                    store.lastReadError ?: "Conversation history could not be read safely during restore."
+                }
+                if (existing.isNotEmpty()) { duplicates++; continue }
                 store.save(id, msgs)
-                if (store.load(id).isNotEmpty()) {
+                val persisted = store.load(id)
+                check(store.lastReadError == null) {
+                    store.lastReadError ?: "Restored conversation could not be read back safely."
+                }
+                if (persisted.isNotEmpty()) {
                     store.rename(id, title)
                     imported++
                 } else failed++
