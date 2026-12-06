@@ -1,11 +1,11 @@
-# NOUS Master Handoff — December 6, 2026 — Build295
+# NOUS Master Handoff — December 6, 2026 — Build296
 
 **Status snapshot:** 2026-12-06  
-**Current GUI candidate:** [feature/build295-welcome-workspace-dashboard](https://github.com/rjmjr69/Nous/tree/feature/build295-welcome-workspace-dashboard)  
-**Build295 base:** Build294 / `feature/openrouter-provider-intelligence` at `6798784a68762caf798da8c28617e9c8f1bbcaa9`  
-**App version:** 1.10.282 / versionCode 295  
+**Current GUI candidate:** [feature/build296-welcome-workspace-dashboard](https://github.com/rjmjr69/Nous/tree/feature/build296-welcome-workspace-dashboard)  
+**Build296 base:** Build294 / `feature/openrouter-provider-intelligence` at `6798784a68762caf798da8c28617e9c8f1bbcaa9`  
+**App version:** 1.10.283 / versionCode 296  
 **Current source-migration validation:** run #1563 (after trusted-intent positive-control correction); check live status before relying on it.  
-**GUI candidate validation:** pending until Build295 push/PR CI completes.
+**GUI candidate validation:** pending until Build296 push/PR CI completes.
 
 > This is the restart document. Read this first after any extended pause. It deliberately distinguishes merged-to-main work, feature-branch integrations, unvalidated ports, and physical-device/release gates.
 
@@ -13,14 +13,14 @@
 
 Read in this exact order:
 
-1. **This file:** `docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD295.md` — canonical state, restart sequence, safety gates.
+1. **This file:** `docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD296.md` — canonical state, restart sequence, safety gates.
 2. **`README.md`** — top-level current status and links.
 3. **`docs/NOUS_START_HERE.md`** — operational entry point and branch map.
 4. **`docs/NOUS_PROJECT_ROADMAP_2026-12-06.md`** — complete journey from the original AetherAI brief through remaining release work.
-5. **`docs/NOUS_GUI_DIRECTION_BUILD295.md`** — GUI concept, current implementation, next screens and acceptance criteria.
+5. **`docs/NOUS_GUI_DIRECTION_BUILD296.md`** — GUI concept, current implementation, next screens and acceptance criteria.
 6. **`docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`** — product capabilities and longer-term universal assistant architecture.
 7. **`docs/NOUS_BUILD_HISTORY.md`** — historical build/branch matrix; treat this handoff as newer where dates/status conflict.
-8. **`AetherAI/BUILD295_CHANGELOG.md`** — exact Build295 code changes.
+8. **`AetherAI/BUILD296_CHANGELOG.md`** — exact Build296 code changes.
 9. **`AetherAI/BUILD294_CHANGELOG.md`** — integrated base behavior and safety invariants.
 10. **`.github/workflows/build.yml`** and **`ci/verify_committed_source.py`** — source-CI contract; do not revive the obsolete root ZIP pipeline.
 
@@ -42,13 +42,13 @@ If any older note contradicts this handoff, first inspect current GitHub branch 
 - These PR merges are **feature-branch integrations**. They do not by themselves mean Build294 is on `main`.
 - PR #8's Penpot bridge was separately merged to `main` as a read-only bridge (verify current main commit/PR record if revisiting).
 
-### Build295 GUI candidate — active work
-- Branch: `feature/build295-welcome-workspace-dashboard`.
+### Build296 GUI candidate — active work
+- Branch: `feature/build296-welcome-workspace-dashboard`.
 - Base: Build294 OpenRouter branch head `6798784a68762caf798da8c28617e9c8f1bbcaa9`.
-- Version: 1.10.282 / code 295.
+- Version: 1.10.283 / code 296.
 - Implemented: redesigned empty-chat welcome panel with Research, Plan, Create and Tools quick actions; visible “FREE-FIRST · OWNER CONTROLLED” cue; prompt actions only prefill the existing composer; Tools toggles the existing tool shortcuts.
 - Existing idle welcome visibility policy remains authoritative; the panel should disappear after the first message. No quick action sends or executes anything.
-- CI workflow push trigger includes Build295 branch; PR target `feature/openrouter-provider-intelligence` was added to pull_request filters.
+- CI workflow push trigger includes Build296 branch; PR target `feature/openrouter-provider-intelligence` was added to pull_request filters.
 - Fresh CI and phone acceptance are still required. Do not claim this build passes until the exact head run completes.
 
 ### GUI / workspace code already present in Build294 base
@@ -57,7 +57,7 @@ If any older note contradicts this handoff, first inspect current GitHub branch 
 - Tasks and Research workspace screens.
 - Chat composer with file/image attachments, voice, tool shortcuts, conversation history, export and copy.
 - Assistant-response-only zoom (80%–240%, per-message state, double-tap reset).
-- Build295 improves the first-run/empty-chat experience, but the complete workspace visual direction still needs Tasks/Research/Projects/Memory/Automation screens to feel cohesive.
+- Build296 improves the first-run/empty-chat experience, but the complete workspace visual direction still needs Tasks/Research/Projects/Memory/Automation screens to feel cohesive.
 
 ## 3. Branch and merge discipline
 
@@ -66,8 +66,8 @@ If any older note contradicts this handoff, first inspect current GitHub branch 
 - `migration/build280-source-tree-ci`: historical migration branch; PR #7 is closed/merged. Do not assume its branch head is identical to main.
 
 ### Feature line
-- `feature/openrouter-provider-intelligence`: Build294 integration line; Build295 is based on it.
-- `feature/build295-welcome-workspace-dashboard`: active GUI candidate; validate before any merge.
+- `feature/openrouter-provider-intelligence`: Build294 integration line; Build296 is based on it.
+- `feature/build296-welcome-workspace-dashboard`: active GUI candidate; validate before any merge.
 - `feature/build292-openrouter-privacy-routing`: strict-privacy base for Build293/294 lineage.
 - `feature/build293-openrouter-privacy-response-zoom`: Build293 integration branch; PR #18 merged to its base.
 - `feature/build285-integrated-navigation-model-manager`: Build285 navigation/model-manager work; keep as a source for controlled porting, not an automatic overwrite.
@@ -108,11 +108,11 @@ Cost/privacy/security rules:
 ## 5. Current blocker / next immediate action
 
 1. Check source migration run #1563 on commit `4a18236325782a3eb0b0c571a9d51a0385fd420c`. If failed, inspect the diagnostics ZIP and XML before changing anything.
-2. Check Build295 branch head and push CI after the latest GUI, version, changelog and workflow commits. Run Full/Lite tests, Lint and APK assembly.
-3. Create/update draft PR for Build295 against `feature/openrouter-provider-intelligence`, not main.
-4. Inspect Build295 GUI in code for touch targets, text scale, contrast, TalkBack semantics, keyboard-open behavior and compact-height overflow.
+2. Check Build296 branch head and push CI after the latest GUI, version, changelog and workflow commits. Run Full/Lite tests, Lint and APK assembly.
+3. Create/update draft PR for Build296 against `feature/openrouter-provider-intelligence`, not main.
+4. Inspect Build296 GUI in code for touch targets, text scale, contrast, TalkBack semantics, keyboard-open behavior and compact-height overflow.
 5. Update this handoff with exact head SHA, CI run ID, test counts, APK hashes and any failures. No “green” status based on a prior commit.
-6. Resume the Build285 integration port separately; do not combine it with the Build295 welcome UI patch until the port is validated.
+6. Resume the Build285 integration port separately; do not combine it with the Build296 welcome UI patch until the port is validated.
 
 ## 6. Remaining roadmap to finish
 
@@ -123,7 +123,7 @@ Cost/privacy/security rules:
 - Produce one current integration candidate with Full/Lite CI and APK artifacts.
 
 ### Phase B — Finish the user-facing GUI
-- Build295 welcome dashboard.
+- Build296 welcome dashboard.
 - Cohesive Chat / Tasks / Research / Projects / Memory / Automations workspace navigation.
 - Owner Approval Center and approval inbox with exact-action preview and clear allow/deny states.
 - Provider/model status and diagnostics that report the actual route, not merely the requested route.
