@@ -3,7 +3,6 @@ package com.aetherai.app.data
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
-import com.aetherai.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -324,7 +323,7 @@ object ImageGeneratorService {
         val url = "https://gen.pollinations.ai/image/$encoded?model=$modelParameter&width=$w&height=$h&seed=$seed&nologo=true"
         val request = Request.Builder()
             .url(url)
-            .header("User-Agent", "NOUS-Android/${BuildConfig.VERSION_NAME}")
+            .header("User-Agent", "NOUS-Android")
             .header("Authorization", "Bearer $pollKey")
             .get()
             .build()
