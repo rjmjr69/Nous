@@ -215,17 +215,13 @@ catalog = catalog.replace("Mistral Small via Pollinations (Free Tier)","Mistral 
 catalog = catalog.replace("Qwen Coder via Pollinations (Free Tier)","Qwen Coder via Pollinations (Quest-only in Free Only)",1)
 
 auth = auth.replace(
-'ssoSummary = "Pollinations now requires a free API key (sign in at enter.pollinations.ai). Free accounts get a weekly allowance for chat and image generation."',
-'ssoSummary = "Pollinations is a prepaid service. Free Only requires a verified Quest Pollen-only key; NOUS blocks requests if the key could fall through to paid balance."',
-1
+    """                "Easiest: tap 'Connect Pollinations (sign in)' above, approve NOUS in the browser, and the key is saved for you.",
+                "Manual: open enter.pollinations.ai, sign in (it is free), create an API key, and paste it into the API key box." """.rstrip(),
+    """                "Tap Connect Pollinations and, on the consent screen, enable 'Quest Pollen only'. NOUS verifies this restriction before each request in Free Only.",
+                "If Quest Pollen only is unavailable or unchecked, NOUS blocks Pollinations in Free Only. Paid use requires disabling Free Only and explicitly enabling Allow Paid API." """.rstrip(),
+    1
 )
-auth = auth.replace(
-'"Easiest: tap \'Connect Pollinations (sign in)\' above, approve NOUS in the browser, and the key is saved for you.",
-                "Manual: open enter.pollinations.ai, sign in (it is free), create an API key, and paste it into the API key box."',
-'"Tap Connect Pollinations and, on the consent screen, enable \'Quest Pollen only\'. NOUS verifies this restriction before each request in Free Only.",
-                "If Quest Pollen only is unavailable or unchecked, NOUS blocks Pollinations in Free Only. Paid use requires disabling Free Only and explicitly enabling Allow Paid API."',
-1
-)
+
 device = device.replace(
 """ * The key is created for the signed-in user's own account (free allowance) and, per
  * Pollinations' defaults, expires after about 7 days; reconnect when it stops working.""",
