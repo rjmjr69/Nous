@@ -1043,4 +1043,9 @@ Build270 1.10.224 / code270 passed GitHub Actions run #1048. Full and Lite each 
 Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. It adds semantic duplicate tool-call loop detection without persisting raw arguments or changing permissions. CI verification is pending. Build271 owner approval UI remains a separate prerequisite before consequential tools are enabled.
 ## Active Build273 — Pollinations billing safety
 Branch `feature/build273-pollinations-quest-only-guard`, target 1.10.227 / code273. Pollinations is prepaid; a normal key can use paid balance when Quest credits are insufficient. Build273 requires a valid server-confirmed Quest Pollen-only key for Free Only and for any request without explicit paid authorization. Direct image generation now receives owner cost settings. CI pending. User may need to reconnect Pollinations with Quest Pollen only enabled.
-
+## December 6, 2026 — Current engineering handoff update
+- Verified Build271 and Build272 are separate CI-green feature branches. Build271 run #1052; Build272 run #1061.
+- Build273 Pollinations billing guard is isolated and awaiting clean CI. Earlier runs failed on patcher syntax and a missing JSON import; both were corrected, but a green full build is still required.
+- Current planning estimate is 6–10 weeks to a dependable first usable release, subject to integration, owner device testing and release preparation. This is a subjective engineering estimate, not a measured completion score.
+- Size policy: `docs/NOUS_APP_SIZE_AND_MODULAR_DELIVERY_POLICY_2026-12-06.md`.
+- Next-chat handoff: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-06_BUILD273.md`.
