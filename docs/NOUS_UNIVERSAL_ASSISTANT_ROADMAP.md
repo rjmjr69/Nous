@@ -456,3 +456,10 @@ Acceptance requirements:
 ## Integration architecture correction — Build285 / PR #7 divergence
 
 The source-migration branch is 164 commits ahead of Build285 while Build285 is 42 commits ahead of it. These branches must not be merged wholesale. Build286 is the selective security-parity line: port hardened agent storage/execution, grants, OAuth, OpenRouter budgets/usage/pricing, cookie-free public research and backup/restore transaction controls while preserving Build285's later GUI and modality metadata. CI and artifact evidence must be checked against the final source commit. See docs/NOUS_BUILD286_SECURITY_RECONCILIATION.md in the Build286 branch.
+
+
+## Active build increments — December 6
+
+- **Build286:** exact-action owner review card and fail-closed review policy; selective port of PR #7 hardening into the Build285 baseline. Latest CI #1313 is in progress. Remaining: exact-head Full/Lite tests, lint, APK artifacts, fresh code review, and real host integration of approval callbacks only when a safe execution path exists.
+- **Build287:** response-only pinch zoom with per-message scale and double-tap reset. Latest CI #1315 is pending. Remaining: exact-head Full/Lite tests, lint, APK artifacts and phone gesture acceptance.
+- The source-migration branch and Build285 branch are divergent. Security fixes are being ported selectively; do not resolve the divergence with a blind merge.
