@@ -324,6 +324,111 @@ write(policy_path, policy)
 
 # Route regression tests.
 route_test_path, route_tests = read("app/src/test/java/com/aetherai/app/QuantumRouteOptimizerTest.kt")
+
+# Existing Build276 route tests predate the hard credential gate. Model real API-key
+# availability explicitly; do not weaken the production eligibility check.
+route_tests = replace_once(route_tests,
+'''routes, "openai",
+            options = ChatOptions(freeOnlyMode = true, allowPaidApi = true),''',
+'''routes, "openai",
+            telemetryByProvider = mapOf(
+                "openai" to RouteTelemetry(hasApiKey = true),
+                "gemini" to RouteTelemetry(hasApiKey = true)
+            ),
+            options = ChatOptions(freeOnlyMode = true, allowPaidApi = true),''',
+"free-only credential fixture")
+route_tests = replace_once(route_tests,
+'''            primaryProviderId = "gemini",
+            options = ChatOptions(freeOnlyMode = false, allowPaidApi = true),''',
+'''            primaryProviderId = "gemini",
+            telemetryByProvider = mapOf(
+                "gemini" to RouteTelemetry(hasApiKey = true),
+                "groq" to RouteTelemetry(hasApiKey = true),
+                "openrouter" to RouteTelemetry(hasApiKey = true),
+                "anthropic" to RouteTelemetry(hasApiKey = true)
+            ),
+            options = ChatOptions(freeOnlyMode = false, allowPaidApi = true),''',
+"pinned fallback credential fixtures")
+route_tests = replace_once(route_tests,
+'''            mapOf(
+                "pollinations" to RouteTelemetry(recentLatencyMs = 120, recentSuccesses = 9, hasApiKey = true),''',
+'''            mapOf(
+                "gemini" to RouteTelemetry(hasApiKey = true),
+                "pollinations" to RouteTelemetry(recentLatencyMs = 120, recentSuccesses = 9, hasApiKey = true),''',
+"smart fallback first snapshot credential")
+route_tests = replace_once(route_tests,
+'''            mapOf(
+                "pollinations" to RouteTelemetry(recentLatencyMs = 2200, recentErrors = 4, hasApiKey = true),''',
+'''            mapOf(
+                "gemini" to RouteTelemetry(hasApiKey = true),
+                "pollinations" to RouteTelemetry(recentLatencyMs = 2200, recentErrors = 4, hasApiKey = true),''',
+"smart fallback second snapshot credential")
+route_tests = replace_once(route_tests,
+'''            routes, "gemini",
+            options = ChatOptions(freeOnlyMode = true),
+            selectionMode = RouteSelectionMode.REASONING''',
+'''            routes, "gemini",
+            telemetryByProvider = mapOf(
+                "gemini" to RouteTelemetry(hasApiKey = true),
+                "groq" to RouteTelemetry(hasApiKey = true),
+                "cerebras" to RouteTelemetry(hasApiKey = true)
+            ),
+            options = ChatOptions(freeOnlyMode = true),
+            selectionMode = RouteSelectionMode.REASONING''',
+"reasoning route credential fixtures")
+route_tests = replace_once(route_tests,
+'''    fun penalizesNonVisionFallbackWhenImagePromptIsRequired() {
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+            ProviderRoute("cerebras", "gpt-oss-120b", isFreeTier = true),
+            ProviderRoute("openrouter", "nvidia/nemotron-3.5-super-vl:free", isFreeTier = true)
+        )
+        val telemetry = mapOf(
+            "gemini" to RouteTelemetry(hasApiKey = true, isLinkedAccount = true),
+            "cerebras" to RouteTelemetry(hasApiKey = true, isLinkedAccount = true, recentLatencyMs = 250),
+            "openrouter" to RouteTelemetry(hasApiKey = true, isLinkedAccount = true, recentLatencyMs = 900)
+        )
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
+            routes = routes,
+            primaryProviderId = "gemini",
+            telemetryByProvider = telemetry,
+            options = ChatOptions(freeOnlyMode = true, automaticFallback = true),
+            requiresImages = true
+        )
+        assertEquals("gemini", ordered[0].providerId)
+        assertEquals("openrouter", ordered[1].providerId)
+    }''',
+'''    fun penalizesNonVisionFallbackWhenImagePromptIsRequired() {
+        val modelId = "nvidia/nemotron-3.5-super-vl:free"
+        OpenRouterModelCatalog.replace(
+            listOf(OpenRouterModelInfo(modelId, "Nemotron Vision", ModelBillingTier.FREE, "0", "0", true)),
+            updatedAt = System.currentTimeMillis()
+        )
+        try {
+            val routes = listOf(
+                ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+                ProviderRoute("cerebras", "gpt-oss-120b", isFreeTier = true),
+                ProviderRoute("openrouter", modelId, isFreeTier = true)
+            )
+            val telemetry = mapOf(
+                "gemini" to RouteTelemetry(hasApiKey = true),
+                "cerebras" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 250),
+                "openrouter" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 900)
+            )
+            val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
+                routes = routes,
+                primaryProviderId = "gemini",
+                telemetryByProvider = telemetry,
+                options = ChatOptions(freeOnlyMode = true, automaticFallback = true),
+                requiresImages = true
+            )
+            assertEquals("gemini", ordered[0].providerId)
+            assertEquals("openrouter", ordered[1].providerId)
+        } finally {
+            OpenRouterModelCatalog.replace(emptyList(), updatedAt = 0L)
+        }
+    }''',
+"fresh OpenRouter vision catalog fixture")
 route_additions = '''
     @Test
     fun fastestModeExcludesKeylessPrimaryBeforeRanking() {
@@ -479,6 +584,7 @@ registry_additions = '''
 '''
 if "localWriteRequiresExactOwnerApproval" not in registry_tests:
     registry_tests = registry_tests.rsplit("}", 1)[0] + registry_additions + "}\n"
+registry_tests = replace_once(registry_tests, 'registry.execute("workspace.save", args, "owner-1", "task-local", "step-local", grant).status', 'registry.execute("workspace.save", args, "owner-1", "task-local", "step-local", grant, intent = "Save notes").status', "approval test reuses exact approved intent")
 write(registry_test_path, registry_tests)
 
 print("Build278 source patch applied: credential and modality gates, neutral telemetry, deterministic fallback, exact model tokens, locale safety, identity-label separation, LOCAL_WRITE approval, UNKNOWN-cost denial, cancellation, sanitization and dispatch revalidation.")
