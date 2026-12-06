@@ -218,19 +218,4 @@ object NousTriggerEngine {
     fun isConnectorWriteAction(action: PendingTriggerAction): Boolean =
         action.draftReply.startsWith("MCP_CALL:")
 
-    suspend fun approveConnectorWriteAction(context: Context, pendingId: String): Result<String> {
-        val current = loadPendingActions(context)
-        val match = current.firstOrNull { it.id == pendingId }
-            ?: return Result.failure(IllegalArgumentException("Pending action not found."))
-        val payload = match.draftReply.removePrefix("MCP_CALL:")
-        val pipeIdx = payload.indexOf('|')
-        val connectorId = if (pipeIdx >= 0) payload.substring(0, pipeIdx) else payload
-        val argQuery = if (pipeIdx >= 0) payload.substring(pipeIdx + 1) else ""
-        val conn = NousSkillPackEngine.loadConnectors(context).firstOrNull { it.id == connectorId && it.enabled }
-            ?: return Result.failure(IllegalStateException("Connector '$connectorId' is disabled or missing."))
-        return NousSkillPackEngine.queryConnectorReadOnly(context, conn, argQuery).map { out ->
-            savePendingActions(context, current.filterNot { it.id == pendingId })
-            out
-        }
-    }
 }
