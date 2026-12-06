@@ -59,3 +59,6 @@ A change touching backup is not complete until:
 ## CI guard implementation note
 The workflow now rejects any GitHub Actions secret reference whose name contains `DROPBOX`. The matcher also has a built-in self-test using a representative `secrets.DROPBOX_APP_KEY` reference so a future regex edit cannot silently weaken the guard. The check is run before the build steps.
 
+## Branch-scope clarification
+A direct inspection of the current `main` workflow found neither the developer-app OAuth secret references nor a Dropbox uploader. The invalid refresh-token path was introduced on a later feature branch. The correction and guard are carried on the active Dropbox-fix and Build270 development branches; no change has been merged to `main`. This preserves branch safety while preventing the same token dependency from being copied into the current development line.
+
