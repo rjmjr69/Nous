@@ -13,7 +13,8 @@ Always begin with current GitHub state, not historical status blocks.
 9. [Branch Inventory — Build301](NOUS_BRANCH_INVENTORY_2026-12-06_BUILD301.md)
 10. [Build History](NOUS_BUILD_HISTORY.md)
 11. [Session Log](NOUS_SESSION_LOG_2026-12-06.md)
-12. PRs #31, #29, #34, #37, #39, #40, #41 and #7 — inspect current full diffs and exact-head CI.
+12. [PR #7 migration review disposition](NOUS_PR7_SOURCE_MIGRATION_REVIEW_DISPOSITION_2026-12-06.md).
+13. PRs #31, #29, #34, #37, #39, #40, #41 and #7 — inspect current full diffs and exact-head CI.
 
 ## Current resume gates
 - Build301 PR/push runs #47713578141/#47713572635 are in progress on head `ab37d27251fac0909c582eaa6cc35709aa4fe341`.
