@@ -57,3 +57,11 @@ Review source diffs, tests, lint, artifact hashes and security boundaries. A suc
 - PR #8 Penpot bridge: clean branch, workflow #35 passed; device/browser acceptance pending.
 - Dropbox Build269 backup is verified; latest integrated artifact archive is still pending.
 - Next feature candidate: Build286 owner approval review center on Build285; keep it isolated from migration and Penpot PRs.
+
+
+## Active work after Build285
+
+- Build286 is the security-reconciliation and owner approval review branch (draft PR #10, CI run #1313 in progress).
+- Build287 is the response-only pinch zoom GUI branch (draft PR #11, CI run #1315 pending).
+- Build285 remains the last verified integrated candidate; Build286 and Build287 are not yet accepted.
+- The Build285/PR #7 ancestry divergence requires selective security porting, not a blind merge.
