@@ -17,7 +17,7 @@ Head: `8897bcd671173524acbff82090e3ccacf6f4c7af`
 - Full and Lite debug APK assembly passed.
 - APK metadata, source archive, diagnostics and test/lint reports were generated.
 - GitHub Actions uploaded the source archive (about 2.1 MB), Full/Lite APK package (about 62.1 MB), and diagnostics (about 547 KB).
-- PR-triggered run #1457 is still running and remains a merge gate.
+- PR-triggered run #1457 also passed. PR #20 is squash-merged into the Build293 feature branch as `5810701`. Updated Build293 branch runs #1471 (push) and #1472 (PR) are now the merge gate for PR #18.
 
 Build294 integrates:
 - Build293 OpenRouter strict-privacy request routing, Free Only safeguards, provider/model attribution and response-only pinch zoom.
