@@ -53,8 +53,8 @@ No Build301 pass is claimed yet.
 
 ### Earlier GUI chain
 - Build297 PR #29 Pollinations redirect hardening passed run #1648; physical-device image generation remains unverified.
-- Build298 PR #34 exact-head push run #47712991348 was in progress at this checkpoint.
-- Build299 PR #37 exact-head PR run #47713019584 was in progress at this checkpoint.
+- Build298 PR #34 exact-head push run #47712991348 (run #1675) passed. Full 590/590 and Lite 590/590 across 100 suites each; Lint and debug APKs passed. Full SHA-256 `2f729e0bffcd7c76e3756188654aba2fb87b68ab0082921188810cbd784eac55`; Lite `8164514501e09f16453c6cbd2198bb42228d2e8685ef1602e2d10adee7ca7d39`. Debug only.
+- Build299 PR #37 exact-head PR run #47713019584 (run #1680) passed. Full 592/592 and Lite 592/592 across 100 suites each; Lint and debug APKs passed. Full SHA-256 `6c5b367137944061e82068e12f094a9efa49872632f6e1787804eed1fd3cf06a`; Lite `2ce02c00279ad14fd25547f3e1f58f67dcd8ece1c73539ffc020e57ee9473e6c`. Debug only.
 - Build300 PR #39 passed as above.
 
 ## Active PR / build matrix
