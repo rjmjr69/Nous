@@ -6,6 +6,14 @@ source_path = root / "app/src/main/java/com/aetherai/app/data/OpenRouterChatTool
 test_path = root / "app/src/test/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinatorTest.kt"
 source = source_path.read_text()
 tests = test_path.read_text()
+gradle_path = root / "app/build.gradle.kts"
+gradle = gradle_path.read_text()
+
+if "versionCode = 270" in gradle and 'versionName = "1.10.224"' in gradle:
+    gradle = gradle.replace("versionCode = 270", "versionCode = 271", 1)
+    gradle = gradle.replace('versionName = "1.10.224"', 'versionName = "1.10.225"', 1)
+elif "versionCode = 271" not in gradle or 'versionName = "1.10.225"' not in gradle:
+    raise SystemExit("Unexpected version stamp; refusing to patch.")
 
 old_import = "import org.json.JSONObject\n"
 new_import = "import java.math.BigDecimal\nimport java.security.MessageDigest\nimport org.json.JSONArray\nimport org.json.JSONObject\n"
@@ -156,4 +164,5 @@ if "semanticallyDuplicateCallsInSameBatchAreBlockedBeforeAnyHandlerRuns" not in 
 
 source_path.write_text(source)
 test_path.write_text(tests)
-print("Build271 semantic duplicate-call fingerprint guard applied.")
+gradle_path.write_text(gradle)
+print("Build271 semantic duplicate-call fingerprint guard and version stamp applied.")
