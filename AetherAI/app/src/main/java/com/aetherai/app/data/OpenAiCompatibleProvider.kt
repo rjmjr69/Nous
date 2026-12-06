@@ -175,6 +175,7 @@ class OpenAiCompatibleProvider(
         if (apiKey.isNotBlank()) {
             requestBuilder.header("Authorization", "Bearer $apiKey")
         }
+        if (id == "openrouter") requestBuilder.header("X-OpenRouter-Metadata", "enabled")
         if (stream) {
             requestBuilder.header("Accept", "text/event-stream")
         }
@@ -409,16 +410,28 @@ class OpenAiCompatibleProvider(
 }
 
 internal fun parseOpenRouterResponseMetadata(obj: JSONObject, requestedModel: String): ProviderResponseMetadata {
-    val usage=obj.optJSONObject("usage") ?: JSONObject()
-    val cost=if(usage.has("cost")&&!usage.isNull("cost")) usage.opt("cost").toString() else ""
+    val usage = obj.optJSONObject("usage") ?: JSONObject()
+    val routerMetadata = obj.optJSONObject("openrouter_metadata") ?: JSONObject()
+    val endpoints = routerMetadata.optJSONObject("endpoints") ?: JSONObject()
+    val available = endpoints.optJSONArray("available") ?: JSONArray()
+    val selected = (0 until available.length())
+        .mapNotNull { available.optJSONObject(it) }
+        .firstOrNull { it.optBoolean("selected", false) }
+    val actualModel = obj.optString("model", "").takeIf { it.isNotBlank() && it != "null" }
+        ?: selected?.optString("model", "")?.takeIf { it.isNotBlank() && it != "null" }
+        ?: ""
+    val actualProvider = obj.optString("provider", "").takeIf { it.isNotBlank() && it != "null" }
+        ?: selected?.optString("provider", "")?.takeIf { it.isNotBlank() && it != "null" }
+        ?: ""
+    val cost = if (usage.has("cost") && !usage.isNull("cost")) usage.opt("cost").toString() else ""
     return ProviderResponseMetadata(
-        actualModel=obj.optString("model", "").takeIf { it.isNotBlank() && it!="null" }.orEmpty(),
-        actualProvider=obj.optString("provider", "").takeIf { it.isNotBlank() && it!="null" }.orEmpty(),
-        requestId=obj.optString("id", "").takeIf { it.isNotBlank() && it!="null" }.orEmpty(),
-        promptTokens=usage.optLong("prompt_tokens").takeIf { usage.has("prompt_tokens") && !usage.isNull("prompt_tokens") },
-        completionTokens=usage.optLong("completion_tokens").takeIf { usage.has("completion_tokens") && !usage.isNull("completion_tokens") },
-        totalTokens=usage.optLong("total_tokens").takeIf { usage.has("total_tokens") && !usage.isNull("total_tokens") },
-        costCredits=cost
+        actualModel = actualModel,
+        actualProvider = actualProvider,
+        requestId = obj.optString("id", "").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+        promptTokens = usage.optLong("prompt_tokens").takeIf { usage.has("prompt_tokens") && !usage.isNull("prompt_tokens") },
+        completionTokens = usage.optLong("completion_tokens").takeIf { usage.has("completion_tokens") && !usage.isNull("completion_tokens") },
+        totalTokens = usage.optLong("total_tokens").takeIf { usage.has("total_tokens") && !usage.isNull("total_tokens") },
+        costCredits = cost
     )
 }
 internal fun mergeOpenRouterMetadata(old: ProviderResponseMetadata, next: ProviderResponseMetadata)=ProviderResponseMetadata(
