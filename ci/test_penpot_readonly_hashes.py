@@ -10,7 +10,7 @@ assert len(templates) == 5
 assert len(hashes) == 5
 assert LEGACY_BUILD264_HASHES.issubset(hashes)
 write_api = re.compile(
-    r"\\bpenpot(?:Utils)?\\s*\\.\\s*(?:create|delete|remove|add|set|update|move|duplicate|paste|undo|redo|import|rename|resize|reorder)\\w*\\s*\\(",
+    r"\bpenpot(?:Utils)?\s*\.\s*(?:create|delete|remove|add|set|update|move|duplicate|paste|undo|redo|import|rename|resize|reorder)\w*\s*\(",
     re.IGNORECASE,
 )
 for name, code in templates.items():
