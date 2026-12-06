@@ -10,6 +10,7 @@ on:
       - feature/build286-owner-approval-review-center
       - feature/build288-owner-approval-inbox
       - feature/build289-owner-approved-local-note
+      - feature/build291-chat-approved-local-note
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'

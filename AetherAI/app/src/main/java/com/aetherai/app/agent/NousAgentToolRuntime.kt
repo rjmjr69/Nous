@@ -51,7 +51,7 @@ class NousAgentToolRuntime private constructor(
         if (hasOwnerTaskAccess()) localNoteStore.list() else emptyList()
 
     /** One app-authored local write. The executor pauses until this exact request is approved. */
-    suspend fun createOwnerApprovedLocalNote(title: String, body: String): AgentToolResult {
+    suspend fun createOwnerApprovedLocalNote(title: String, body: String, trustedUserIntent: String? = null): AgentToolResult {
         val owner = currentOwnerSessionId()
         if (!hasOwnerTaskAccess() || owner.isBlank()) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "An unlocked owner session is required.")
@@ -97,7 +97,7 @@ class NousAgentToolRuntime private constructor(
             AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Private note saved and verified in encrypted NOUS storage.", step.output)
         } else {
             AgentToolResult(
-                if (execution.status == AgentTaskStatus.BLOCKED) AgentToolResultStatus.NEEDS_APPROVAL else AgentToolResultStatus.FAILED,
+                if (execution.status == AgentTaskStatus.BLOCKED) AgentToolResultStatus.UNAVAILABLE else AgentToolResultStatus.FAILED,
                 execution.failureReason ?: step?.message ?: "The note was not saved."
             )
         }
@@ -269,12 +269,61 @@ class NousAgentToolRuntime private constructor(
     }
 
     /** Tools are not even advertised in guest mode or without a live owner session. */
-    fun availableToolDefinitions(): List<ProviderToolDefinition> {
+
+    /** Dispatches model proposals through read-only execution or the one explicitly approved local write. */
+    suspend fun executeChatToolCall(
+        call: ProviderToolCall,
+        expectedOwnerSessionId: String,
+        trustedUserIntent: String
+    ): AgentToolResult {
+        if (call.name != "nous.notes.create") {
+            return executeReadOnlyCall(call, expectedOwnerSessionId, trustedUserIntent)
+        }
+        if (!AgentLocalNoteIntentPolicy.isExplicitNoteRequest(trustedUserIntent)) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The current user request does not explicitly ask NOUS to create or remember a note.")
+        }
+        if (expectedOwnerSessionId.isBlank() || currentOwnerSessionId() != expectedOwnerSessionId ||
+            guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "An active owner session is required for note creation.")
+        }
+        if (call.argumentsJson.length > OpenRouterToolCalling.MAX_ARGUMENTS_CHARS) {
+            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Note arguments exceed the size limit.")
+        }
+        val json = runCatching { JSONObject(call.argumentsJson) }.getOrNull()
+            ?: return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Note arguments must be a JSON object.")
+        val arguments = linkedMapOf<String, Any?>()
+        val keys = json.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            when (val value = json.opt(key)) {
+                is String, is Boolean, is Number -> arguments[key] = value
+                else -> return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Nested note arguments are not accepted.")
+            }
+        }
+        val errors = registry.validateArgumentsFor(call.name, arguments)
+        if (errors.isNotEmpty()) {
+            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, errors.joinToString(" "))
+        }
+        if (arguments["destination"] != OwnerLocalNoteStore.DESTINATION_LABEL) {
+            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Only the fixed NOUS encrypted private-notes destination is allowed.")
+        }
+        val title = arguments["title"] as? String
+            ?: return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "A note title is required.")
+        val body = arguments["body"] as? String
+            ?: return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Note content is required.")
+        return createOwnerApprovedLocalNote(title, body, trustedUserIntent)
+    }
+
+    fun availableToolDefinitions(trustedUserIntent: String? = null): List<ProviderToolDefinition> {
         if (currentOwnerSessionId().isBlank()) return emptyList()
         if (guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) {
             return emptyList()
         }
-        return AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry, currentOwnerSessionId())
+        return AgentToolSchemaBuilder.executableChatDefinitions(
+            registry,
+            currentOwnerSessionId(),
+            includeOwnerApprovedNote = AgentLocalNoteIntentPolicy.isExplicitNoteRequest(trustedUserIntent.orEmpty())
+        )
     }
 
     companion object {
@@ -296,7 +345,7 @@ class NousAgentToolRuntime private constructor(
             registry.register(
                 AgentToolSpec(
                     name = "nous.notes.create",
-                    description = "Create one encrypted note in the owner's private NOUS workspace after exact-action approval.",
+                    description = "Create one encrypted private note after owner approval. destination must be exactly NOUS encrypted private notes.",
                     argumentTypes = mapOf("title" to AgentArgumentType.STRING, "body" to AgentArgumentType.STRING, "destination" to AgentArgumentType.STRING),
                     requiredArguments = setOf("title", "body", "destination"),
                     risk = AgentActionRisk.LOCAL_WRITE,

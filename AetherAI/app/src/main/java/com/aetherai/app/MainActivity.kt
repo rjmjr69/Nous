@@ -4485,7 +4485,8 @@ private fun NousApp(
                     else -> "Smart"
                 }
                 val diagnosticRouteOrder = modeRoutes.joinToString(" → ") { "${it.providerId}:${it.model}" }
-                val availableAgentTools = if (!guestMode) agentToolRuntime?.availableToolDefinitions().orEmpty() else emptyList()
+                val latestUserQuery = messages.lastOrNull { it.fromUser }?.text.orEmpty().trim()
+                val availableAgentTools = if (!guestMode) agentToolRuntime?.availableToolDefinitions(latestUserQuery).orEmpty() else emptyList()
                 val toolCapableRoutes = modeRoutes.filter { it.providerId == "openrouter" && it.supportsTools }
                 val enableClientTools = availableAgentTools.isNotEmpty() && toolCapableRoutes.isNotEmpty()
                 val executionRoutes = if (enableClientTools) toolCapableRoutes else modeRoutes
@@ -4504,7 +4505,6 @@ private fun NousApp(
                     geminiCooldowns = geminiCooldownStore
                 )
                 val activePrimarySpec = ProviderCatalog.byId(selectedProvider)
-                val latestUserQuery = messages.lastOrNull { it.fromUser }?.text.orEmpty().trim()
                 val recentLocationContextNeeded = !guestMode && messages.takeLast(4).any { it.fromUser && DeviceCapabilities.needsLocationContext(it.text) }
                 if (latestUserQuery.isNotBlank() && recentLocationContextNeeded && !DeviceCapabilities.hasLocationPermission(context)) {
                     locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
@@ -4628,8 +4628,8 @@ private fun NousApp(
                     stream = { routes, history, options -> router.streamExecute(routes, history, options) },
                     currentOwnerSessionId = { agentToolRuntime?.currentOwnerSessionId().orEmpty() },
                     isGuestSession = { guestMode },
-                    executeReadOnlyCall = { call, ownerSession, trustedUserIntent ->
-                        agentToolRuntime?.executeReadOnlyCall(call, ownerSession, trustedUserIntent)
+                    executeToolCall = { call, ownerSession, trustedUserIntent ->
+                        agentToolRuntime?.executeChatToolCall(call, ownerSession, trustedUserIntent)
                             ?: com.aetherai.app.agent.AgentToolResult(
                                 com.aetherai.app.agent.AgentToolResultStatus.UNAVAILABLE,
                                 "Agent tools are unavailable in this session."
@@ -4685,6 +4685,12 @@ private fun NousApp(
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
                     }
                 )
+                if (!guestMode && com.aetherai.app.agent.AgentLocalNoteIntentPolicy.isExplicitNoteRequest(latestUserQuery) &&
+                    loopResult.toolCallsExecuted > 0) {
+                    recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                    }
+                }
                 if (loopResult.lastProviderId.isNotBlank()) {
                     lastAnsweredProviderId = loopResult.lastProviderId
                 }
