@@ -15,7 +15,7 @@
 
 ## CI evidence
 - Build276 historical run #1071 passed before recovery: 486 tests passed in both Full and Lite test invocations. Its APKs were debug artifacts, not release-signed builds or physical-device acceptance.
-- Build277 run ID `47600446689`, head SHA `1c1bd336114a8270ba3086731809076f7185e64a`, successfully completed source selection, Java 17/Gradle setup, configuration capture, dependency inspection, Compose compatibility patch, and source capture. It reached unit tests and APK assembly and was still running at handoff. Do not mark passed until final conclusion, test counts, APK metadata and artifact hashes are checked.
+- Build277 earlier run ID `47600446689`, head SHA `1c1bd336114a8270ba3086731809076f7185e64a`, reached unit tests and APK assembly. After UI regression updates, latest runs are #1118 / ID `47601214300` (commit `7e795529`) and #1119 / ID `47601232513` (commit `d2428a6e`); at last check #1118 was in progress and #1119 pending. Do not mark passed until the latest commit's final CI conclusion, test counts, APK metadata and artifact hashes are checked.
 - An earlier Build277 run failed before compilation because the one-time recovery step attempted to extract Build276 while `AetherAI/` already existed. This was a pre-build workflow failure, not a Kotlin compilation failure. The newer workflow source-selection step succeeded.
 - Several rapid pushes created superseded/cancelled runs. Judge only the newest run for the current branch head.
 
