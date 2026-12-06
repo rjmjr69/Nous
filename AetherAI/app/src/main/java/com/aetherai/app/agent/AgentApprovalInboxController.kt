@@ -81,8 +81,15 @@ class AgentApprovalInboxController(
         val grant = if (isOwnerSessionActive(ownerSessionId) && !isGuestSessionActive()) {
             runCatching { grantManager.issueAfterOwnerConfirmation(entry.request, ownerSessionId) }.getOrNull()
         } else null
-        entry.completion.complete(grant)
-        return grant != null
+        if (grant == null) {
+            entry.completion.complete(null)
+            return false
+        }
+        if (!entry.completion.complete(grant)) {
+            grantManager.revokeGrant(grant)
+            return false
+        }
+        return true
     }
 
     /** Denial is terminal for this request and never produces an authorization grant. */
