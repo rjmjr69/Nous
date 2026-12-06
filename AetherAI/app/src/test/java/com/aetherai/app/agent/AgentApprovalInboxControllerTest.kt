@@ -15,7 +15,8 @@ class AgentApprovalInboxControllerTest {
             "nous.notes.create", "Create an encrypted local note.",
             arguments.mapValues { AgentArgumentType.STRING }, arguments.keys,
             AgentActionRisk.LOCAL_WRITE, AgentToolAvailability.AVAILABLE,
-            targetArgument = "title"
+            targetArgument = "title",
+            approvalPreviewArguments = listOf("title", "body")
         )
         val envelope = AgentActionAuthorizationEnvelopeFactory(now).create(
             task, "step-1", "Create a private note", spec, arguments, emptyList(), false
@@ -24,8 +25,19 @@ class AgentApprovalInboxControllerTest {
             task, "step-1", spec.name, envelope.argumentsSha256, envelope.risk,
             envelope.envelopeSha256, envelope.intentSha256, envelope.target, envelope.destination,
             envelope.provenance, envelope.estimatedCostMicros, envelope.createdAtMillis,
-            envelope.expiresAtMillis, envelope.paidUseAuthorized
+            envelope.expiresAtMillis, envelope.paidUseAuthorized, envelope.approvalPreview
         )
+    }
+
+    @Test fun approvalRequestCarriesExactBoundedNotePreview() {
+        val now = System.nanoTime() / 1_000_000L
+        val request = request(now = { now })
+        assertTrue(request.approvalPreview.contains("title:"))
+        assertTrue(request.approvalPreview.contains("Owner note"))
+        assertTrue(request.approvalPreview.contains("body:"))
+        assertTrue(request.approvalPreview.contains("Remember this"))
+        assertTrue(request.approvalPreview.length <= 1_600)
+        assertFalse(request.sameAction(request.copy(approvalPreview = "changed preview")))
     }
 
     @Test fun explicitOwnerApprovalReturnsSingleUseGrant() = runBlocking {
