@@ -231,3 +231,14 @@ Cost/privacy/security rules:
 - Recommended sequence: validate and merge PR #24 first (Build294), then revalidate and merge PR #25 (Build295). Their feature sets should then be present on main before retargeting Build296 and Build297.
 - PR #24's initial run #1574 failed because a test expected a nonexistent `provider.order` array. The implementation correctly emits OpenRouter `provider.only` plus `allow_fallbacks=false`. The test was corrected to assert the allowlist; follow-up run #1592 is pending.
 - PR #30 adds the trusted-intent positive-control test (same original intent succeeds, drift remains blocked) with an explicitly FREE test tool. Run #1597 is queued.
+
+
+## 12. Build294 is now merged to main
+
+- PR #24 merged successfully to main as commit `2f214442ad809cf21ebbe9908b9b905ef9074943`.
+- It passed exact-head run #1592: Full 587/587 and Lite 587/587 tests (100 suites each), zero failures/errors/skips; Full/Lite lint and debug APK assembly passed.
+- Main now includes Build294: owner approval center/inbox, encrypted private notes, strict privacy routing and response-only zoom. Verify current Gradle version from main before any new version bump; expected Build294 is 1.10.281 / code 294.
+- PR #25 was closed as superseded because it was based on the pre-Build294 main and became non-mergeable after PR #24. Its component is cleanly ported into PR #32 (`integration/build295-work-center-mainline`), based on the current Build294 main. PR #32 requires fresh exact-head CI.
+- PR #30 was closed as superseded. The trusted-intent matching positive-control test is cleanly ported into PR #33 (`test/build294-trusted-intent-positive-control-mainline`), also based on current main. Run #1597 from the prior branch is not accepted as validation for PR #33; fresh exact-head CI is required.
+- PR #28 Build296 remains on the Build294 feature branch until PR #32 lands; then retarget it to main and revalidate.
+- PR #29 Build297 passed exact-head run #1586 on its current branch: 587 Full + 587 Lite tests, 99 suites each, zero failures/errors/skips; Full/Lite lint and debug APK assembly passed. It remains based on Build296 and should be retargeted after Build296 lands.
