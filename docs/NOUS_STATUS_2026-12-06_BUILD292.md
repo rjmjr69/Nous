@@ -9,7 +9,9 @@
 | Work | PR | Exact-head evidence | State |
 |---|---:|---|---|
 | Build280 committed source migration | #7 | Run #1429 succeeded on current head fd2a80e29edd0bd6b1ac41f73e4e63c58fd78c79 | Draft; review gates remain |
-| Build287 response-only zoom | #11 | No PR-event run returned for current head 14359c58520975159155817e57e1044da5fb5744 in current check | Draft; phone acceptance required |
+| Build286 approval review/security | #10 | Run #1345 succeeded on current head 75c4e534097307dc849b3237daa44b3bdc905f3e | Draft; device acceptance required |
+| Build287 response-only zoom | #11 | Run #1352 succeeded on current head 14359c58520975159155817e57e1044da5fb5744 | Draft; phone acceptance required |
+| Build288 approval inbox | #12 | Run #1353 succeeded on current head 5d596a75efc8296155da4ba3da399546daa53ef0 | Draft; device acceptance required |
 | Build289 encrypted private notes | #13 | Run #1364; 574 Full + 574 Lite tests | Draft; phone acceptance required |
 | Build290 OpenRouter routing | #14 | Run #1382; Full/Lite, lint, debug APKs, source, diagnostics | Draft; live request/device test required |
 | Build291 chat-approved notes | #16 | Run #1381; Full/Lite, lint, debug APKs, source, diagnostics | Draft; phone acceptance required |
