@@ -60,8 +60,7 @@ PR #6 points to the older `chore/github-ci-foundation` head and is superseded fo
 - Build280 builds `AetherAI/` directly.
 - Main is manual-only; documentation pushes do not run the known-bad Build178 build.
 - The legacy custom `gradlew` script lacks a standard wrapper JAR. CI installs exactly Gradle 9.3.1 through the Gradle setup action and invokes `gradle -p AetherAI`.
-- The historical Build178 Compose patcher expects versionCode 178/versionName 1.10.132 and produces Build179. Build277 already contains `ColumnScope.ChatTabContent()`.
-- The Build244 patcher expects Build243/versionName 1.10.197. Build277 already contains explicit OpenRouter `limit_source` handling and regression coverage.
+- The historical Build178 Compose patcher expects versionCode 178/versionName 1.10.132 and produces Build179. The Build244 patcher expects Build243/versionName 1.10.197. Build277 already contains `ColumnScope.ChatTabContent()` and explicit OpenRouter `limit_source` handling. Do not replay these patchers against newer source.
 - Version-locked patchers are not replayed against a newer committed source tree. The committed verifier rejects root ZIPs and legacy patcher workflow logic.
 
 ## Build281 Pollinations policy
@@ -84,7 +83,7 @@ Figma file: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP
 - Next: active conversation phone screen, response-only zoom behavior and Compose implementation tasks.
 - The idle greeting belongs only to the empty state. The active conversation state must not show it.
 - Actual provider/model metadata must come from runtime; placeholder values must be visibly marked as not reported.
-- Penpot read-only plugin and diagnostics are separate optional design-tool tracks. The plugin does not require team-level OAuth or offline permission; it uses an owner-issued least-privilege MCP key.
+- Penpot read-only plugin and diagnostics are separate optional design-tool tracks. The plugin does not require team-level OAuth or an offline permission; it uses an owner-issued least-privilege MCP key.
 
 ## Dropbox continuity
 
@@ -121,3 +120,30 @@ The next direct-source run adds a source ZIP and SHA-256 manifest. After it pass
 6. Upload the next verified Build280/281 artifacts to Dropbox and confirm SHA-256.
 7. Complete device acceptance and backup/restore tests before release preparation.
 8. Keep production signing deferred until the owner approves keystore reuse/recovery, secrets and secure backup.
+
+
+## December 6 continuation checkpoint — 00:12 ET
+
+**Receiving-chat directive:** Continue seven independent workstreams. Do not restart the Build178 investigation or repeat completed research. The dedicated continuation document is `docs/NOUS_HANDOFF_2026-12-06_CONTINUATION.md`.
+
+### Corrected live state
+- PR #7 remains open, draft and unmerged. Current reported head is `5563f998427b998fb23bb196674589c75a3cbc0e`; GitHub reports 327 files, 42,758 additions, 20 deletions, 81 commits and `mergeable=false`. No formal reviews/review threads were returned. Investigate mergeability and run CI against this exact head; Build280 #1191 validated earlier head `0a91da05fc82713f584e7f300a48f300a17e436e`, not the current head.
+- PR #6 remains open/unmerged and is superseded for current migration. Do not merge PR #6 or #7 without explicit owner approval.
+- Build277 #1176, Build278 #1193, Build280 #1191 and Build281 #1195 are documented successful CI runs. Build280 source archive #1190 also passed.
+- Build281 #1195 GitHub artifacts: Full/Lite ZIP 61,960,095 bytes (artifact digest `dc4f918643ce081611cb92e3610f4d061c899a89098beaa52aa3e237cd8d7870`); diagnostics 509,520 bytes (digest `0669cf3e244554531028f427e700d5e67a4d001435c037a534d4e2a3cdacc9f`); source archive 2,038,773 bytes (digest `bfec09318d7103abf8d1bd948f6d00186b0d35d464ee790aa3fa4af4962caef9`). GitHub artifacts expire 2027-01-05.
+- Build280 #1191 GitHub artifacts: APK ZIP 61,926,061 bytes (digest `b0ee8b7bf39feaebf07e17b1c861d894c89a498e0305d7b02792c5527c1c38a3`); diagnostics 500,311 bytes (digest `82097849aaa230b47fca99dd964b0ca4f17b59c9cbbc16a5bd5cfc4eb744a950`); source archive 2,010,201 bytes (digest `be0c92111fa464ecef44a62ccf964ab1f6284a6a0affb9410b03ca8cb4b33bdb`). These artifacts are also tied to earlier head `0a91da05fc`.
+- Dropbox currently contains Build280 #1178 APK (61,926,059 bytes) and diagnostics (500,044 bytes), plus Build269–271 artifacts. Current folder listings did not show #1191 or #1195 uploads. Verify/upload those exact builds before marking archived.
+
+### Parallel workstream ownership
+1. Source migration: PR #7 review, mergeability repair, exact-head CI and owner review.
+2. OpenRouter/provider intelligence: live catalog, capability, pricing, quota, route and model attribution.
+3. Agent execution/security: durable tasks, scoped approvals, owner-session, bounded tools, cancellation and recovery.
+4. Build281: physical-device Quest-only image acceptance; Quest Pollen is metered, no paid fallback.
+5. Build279: Signal Loom GUI and source-based Compose implementation; do not wait for Penpot.
+6. Penpot: read-only plugin/bridge, workspace install and owner connection test.
+7. Dropbox: verify exact archive contents, APK metadata, file sizes and SHA-256; update Project Control Center.
+
+### Email notification follow-up
+The existing Gmail label and daily sorter are a scheduled workaround, not a real-time Gmail filter. Recheck their current state; do not change GitHub notification preferences without owner direction.
+
+Keep Free Only, owner authorization, least privilege, secret redaction, no automatic merges/releases and device acceptance gates unchanged.
