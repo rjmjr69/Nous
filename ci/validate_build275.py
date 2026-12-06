@@ -11,6 +11,7 @@ for token in (
     "val remainingEnvelopeMillis = request.expiresAtMillis - now",
     "val effectiveTtlMillis = minOf(ttlMillis, remainingEnvelopeMillis)",
     "require(effectiveTtlMillis >= 1_000L)",
+    "require(ttlMillis in 1_000L..DEFAULT_TTL_MILLIS)",
     "now + effectiveTtlMillis"
 ):
     if token not in manager:
