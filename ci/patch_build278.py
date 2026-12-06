@@ -19,7 +19,7 @@ def replace_once(text, old, new, label):
 def write(path, text):
     path.write_text(text, encoding="utf-8")
 
-# Version stamp: this branch is based on the verified Build276 source archive.
+# Build278 is based on the verified Build276 application source archive.
 gradle_path, gradle = read("app/build.gradle.kts")
 if "versionCode = 276" in gradle and 'versionName = "1.10.230"' in gradle:
     gradle = gradle.replace("versionCode = 276", "versionCode = 278", 1)
@@ -28,10 +28,10 @@ elif "versionCode = 278" not in gradle or 'versionName = "1.10.232"' not in grad
     raise SystemExit("Build278 requires Build276 source (1.10.230 / 276).")
 write(gradle_path, gradle)
 
-# Route optimizer: hard eligibility before scoring; stable and locale-independent ranking.
+# Route optimizer: eligibility before ranking; deterministic, locale-safe ranking.
 route_path, route = read("app/src/main/java/com/aetherai/app/data/QuantumRouteOptimizer.kt")
 if "import java.util.Locale" not in route:
-    route = replace_once(route, "import kotlin.math.exp", "import java.util.Locale\nimport kotlin.math.exp", "route Locale import")
+    route = replace_once(route, "import kotlin.math.exp", "import java.util.Locale\nimport kotlin.math.exp", "Locale import")
 route = replace_once(route, "val recentSuccesses: Int = 1", "val recentSuccesses: Int = 0", "neutral telemetry default")
 helper = '''    /** Hard gates are applied before any heuristic ranking. */
     private fun isRouteEligible(
@@ -42,7 +42,8 @@ helper = '''    /** Hard gates are applied before any heuristic ranking. */
         selectionMode: RouteSelectionMode
     ): Boolean {
         val provider = ProviderCatalog.byId(route.providerId)
-        if (provider.requiresApiKey && !telemetry.hasApiKey && !telemetry.isLinkedAccount) return false
+        // A saved account label is not an API credential.
+        if (provider.requiresApiKey && !telemetry.hasApiKey) return false
         if (requiresImages) {
             val supportsImages = if (route.providerId.equals("openrouter", ignoreCase = true)) {
                 OpenRouterModelCatalog.allModels().firstOrNull { it.id == route.model }?.supportsImages == true
@@ -58,7 +59,7 @@ helper = '''    /** Hard gates are applied before any heuristic ranking. */
 
 '''
 if "private fun isRouteEligible(" not in route:
-    route = replace_once(route, "object QuantumRouteOptimizer {\n", "object QuantumRouteOptimizer {\n" + helper, "route hard eligibility helper")
+    route = replace_once(route, "object QuantumRouteOptimizer {\n", "object QuantumRouteOptimizer {\n" + helper, "route eligibility helper")
 old_reliability = '''        val totalCalls = (telemetry.recentErrors + telemetry.recentSuccesses).coerceAtLeast(1)
         val errorRate = telemetry.recentErrors.toDouble() / totalCalls.toDouble()
         val reliabilityTerm = (errorRate * 3.5) - ((1.0 - errorRate) * 0.5)
@@ -71,10 +72,11 @@ new_reliability = '''        val totalCalls = telemetry.recentErrors.coerceAtLea
             (errorRate * 3.5) - ((1.0 - errorRate) * 0.5)
         }
 '''
-route = replace_once(route, old_reliability, new_reliability, "neutral reliability calculation")
+route = replace_once(route, old_reliability, new_reliability, "neutral reliability")
+route = route.replace("        if (telemetry.isLinkedAccount) energy -= 0.55\n", "")
 start = route.index("    private fun reasoningCapabilityScore(route: ProviderRoute): Int {")
 end = route.index("\n    /**", start)
-new_reasoning = '''    private fun reasoningCapabilityScore(route: ProviderRoute): Int {
+route = route[:start] + '''    private fun reasoningCapabilityScore(route: ProviderRoute): Int {
         val id = route.providerId.lowercase(Locale.ROOT)
         val tokens = route.model.lowercase(Locale.ROOT)
             .split(Regex("[^a-z0-9]+"))
@@ -88,8 +90,7 @@ new_reasoning = '''    private fun reasoningCapabilityScore(route: ProviderRoute
         if (id == "openrouter" && tokens.any { it in setOf("deepseek", "claude", "nemotron") }) score += 2
         return score
     }
-'''
-route = route[:start] + new_reasoning + route[end:]
+''' + route[end:]
 old_eligible = '''        val eligible = when {
             selectionMode == RouteSelectionMode.FREE_ONLY || options.freeOnlyMode -> routes.filter { it.isFreeTier }
             else -> routes.filter { it.isFreeTier || options.allowPaidApi }
@@ -105,7 +106,7 @@ new_eligible = '''        val eligible = routes.filter { route ->
             )
         }
 '''
-route = replace_once(route, old_eligible, new_eligible, "eligibility before scoring")
+route = replace_once(route, old_eligible, new_eligible, "hard eligibility before scoring")
 old_smart = '''            RouteSelectionMode.SMART -> {
                 val primary = eligible.firstOrNull { it.providerId == primaryProviderId } ?: eligible.first()
                 val pinnedRank = pinnedFallbackOrder.map { it.trim().lowercase() }
@@ -144,7 +145,6 @@ new_smart = '''            RouteSelectionMode.SMART -> {
 '''
 route = replace_once(route, old_smart, new_smart, "deterministic SMART fallback")
 route = route.replace('String.format("%.2f",', 'String.format(Locale.ROOT, "%.2f",')
-# Stable tie-breaks for every specialized ranking mode.
 old_sort = '''            RouteSelectionMode.FASTEST -> weighted.sortedWith(
                 compareBy<QuantumScoredRoute> { if ((telemetryByProvider[it.route.providerId] ?: RouteTelemetry()).latencyMeasured) 0 else 1 }
                     .thenBy { (telemetryByProvider[it.route.providerId] ?: RouteTelemetry()).recentLatencyMs }
@@ -175,15 +175,22 @@ new_sort = '''            RouteSelectionMode.FASTEST -> weighted.sortedWith(
                     .thenBy { it.route.model.lowercase(Locale.ROOT) }
             )
 '''
-route = replace_once(route, old_sort, new_sort, "stable specialized route sorting")
+route = replace_once(route, old_sort, new_sort, "stable specialized sorting")
 write(route_path, route)
 
-# MainActivity's telemetry collector must not synthesize a successful request either.
+# Linked account tags are identity labels, not API authentication.
 main_path, main = read("app/src/main/java/com/aetherai/app/MainActivity.kt")
-main = replace_once(main, "recentSuccesses = providerLiveSuccesses[spec.id] ?: 1", "recentSuccesses = providerLiveSuccesses[spec.id] ?: 0", "live telemetry neutral default")
+main = replace_once(main, "recentSuccesses = providerLiveSuccesses[spec.id] ?: 1", "recentSuccesses = providerLiveSuccesses[spec.id] ?: 0", "neutral live telemetry")
+main = replace_once(
+    main,
+    "(!spec.requiresApiKey || !providerKeys[spec.id].isNullOrBlank() || linkedAccounts.containsKey(spec.id))",
+    "(!spec.requiresApiKey || !providerKeys[spec.id].isNullOrBlank())",
+    "identity labels are not credentials"
+)
+main = main.replace("                        isLinkedAccount = linkedAccounts.containsKey(spec.id),\n", "")
 write(main_path, main)
 
-# Agent registry: local writes are owner-reviewed, unknown cost never runs, and dispatch is revalidated.
+# Agent registry: review all writes, block unknown cost, revalidate dispatch and preserve cancellation.
 registry_path, registry = read("app/src/main/java/com/aetherai/app/agent/AgentToolRegistry.kt")
 if "import kotlinx.coroutines.CancellationException" not in registry:
     registry = replace_once(registry, "package com.aetherai.app.agent\n", "package com.aetherai.app.agent\n\nimport kotlinx.coroutines.CancellationException\n", "CancellationException import")
@@ -269,10 +276,10 @@ new_dispatch = '''        // Revalidate the registration and owner boundary imme
             AgentToolResult(AgentToolResultStatus.FAILED, "Tool execution failed.")
         }
 '''
-registry = replace_once(registry, old_dispatch, new_dispatch, "dispatch revalidation and sanitized cancellation-safe errors")
+registry = replace_once(registry, old_dispatch, new_dispatch, "dispatch revalidation and sanitized errors")
 write(registry_path, registry)
 
-# Approval grants and the authorization policy must recognize LOCAL_WRITE as an exact-action approval class.
+# Extend exact-action approvals to local writes.
 approval_path, approval = read("app/src/main/java/com/aetherai/app/agent/AgentApprovalGrantManager.kt")
 approval = replace_once(approval,
 '''        require(request.risk in setOf(AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.DESTRUCTIVE, AgentActionRisk.FINANCIAL)) {
@@ -293,54 +300,29 @@ policy = replace_once(policy,
 ''', "authorization policy local write review")
 write(policy_path, policy)
 
-# Regression tests are appended only if their test names are not already present.
+# Route regression tests.
 route_test_path, route_tests = read("app/src/test/java/com/aetherai/app/QuantumRouteOptimizerTest.kt")
 route_additions = '''
     @Test
     fun fastestModeExcludesKeylessPrimaryBeforeRanking() {
-        val routes = listOf(
-            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
-            ProviderRoute("groq", "llama-3.1-8b-instant", isFreeTier = true)
-        )
-        val telemetry = mapOf(
-            "gemini" to RouteTelemetry(hasApiKey = false, isLinkedAccount = false, recentLatencyMs = 100),
-            "groq" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 900)
-        )
-        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
-            routes, "gemini", telemetry, ChatOptions(freeOnlyMode = true), selectionMode = RouteSelectionMode.FASTEST
-        )
+        val routes = listOf(ProviderRoute("gemini", "gemini-3.5-flash", true), ProviderRoute("groq", "llama-3.1-8b-instant", true))
+        val telemetry = mapOf("gemini" to RouteTelemetry(hasApiKey = false, recentLatencyMs = 100), "groq" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 900))
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(routes, "gemini", telemetry, ChatOptions(freeOnlyMode = true), selectionMode = RouteSelectionMode.FASTEST)
         assertEquals(listOf("groq"), ordered.map { it.providerId })
     }
 
     @Test
     fun imageRequestsExcludeTextOnlyRoutesBeforeRanking() {
-        val routes = listOf(
-            ProviderRoute("pollinations", "openai", isFreeTier = true),
-            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true)
-        )
-        val telemetry = mapOf(
-            "pollinations" to RouteTelemetry(hasApiKey = true),
-            "gemini" to RouteTelemetry(hasApiKey = true)
-        )
-        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
-            routes, "pollinations", telemetry, ChatOptions(freeOnlyMode = true), requiresImages = true,
-            selectionMode = RouteSelectionMode.FASTEST
-        )
+        val routes = listOf(ProviderRoute("pollinations", "openai", true), ProviderRoute("gemini", "gemini-3.5-flash", true))
+        val telemetry = mapOf("pollinations" to RouteTelemetry(hasApiKey = true), "gemini" to RouteTelemetry(hasApiKey = true))
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(routes, "pollinations", telemetry, ChatOptions(freeOnlyMode = true), requiresImages = true, selectionMode = RouteSelectionMode.FASTEST)
         assertEquals(listOf("gemini"), ordered.map { it.providerId })
     }
 
     @Test
     fun smartFallbackIsDeterministicWhenPrimaryIsIneligible() {
-        val routes = listOf(
-            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
-            ProviderRoute("cerebras", "llama3.1-8b", isFreeTier = true),
-            ProviderRoute("groq", "llama-3.1-8b-instant", isFreeTier = true)
-        )
-        val telemetry = mapOf(
-            "gemini" to RouteTelemetry(hasApiKey = false),
-            "cerebras" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 500),
-            "groq" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 250)
-        )
+        val routes = listOf(ProviderRoute("gemini", "gemini-3.5-flash", true), ProviderRoute("cerebras", "llama3.1-8b", true), ProviderRoute("groq", "llama-3.1-8b-instant", true))
+        val telemetry = mapOf("gemini" to RouteTelemetry(hasApiKey = false), "cerebras" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 500), "groq" to RouteTelemetry(hasApiKey = true, recentLatencyMs = 250))
         val options = ChatOptions(freeOnlyMode = true, allowPaidApi = false)
         val first = QuantumRouteOptimizer.buildOptimizedRouteList(routes, "gemini", telemetry, options)
         val reversed = QuantumRouteOptimizer.buildOptimizedRouteList(routes.reversed(), "gemini", telemetry, options)
@@ -350,7 +332,7 @@ route_additions = '''
 
     @Test
     fun missingTelemetryDoesNotReceiveSyntheticReliabilityBonus() {
-        val route = ProviderRoute("groq", "llama-3.1-8b-instant", isFreeTier = true)
+        val route = ProviderRoute("groq", "llama-3.1-8b-instant", true)
         val unknown = QuantumRouteOptimizer.computeHamiltonianCost(route, RouteTelemetry(recentErrors = 0, recentSuccesses = 0))
         val observed = QuantumRouteOptimizer.computeHamiltonianCost(route, RouteTelemetry(recentErrors = 0, recentSuccesses = 4))
         assertTrue(unknown > observed)
@@ -358,14 +340,9 @@ route_additions = '''
 
     @Test
     fun reasoningTokenMatchingDoesNotTreatPromptAsPro() {
-        val routes = listOf(
-            ProviderRoute("groq", "prompt-engine-7b", isFreeTier = true),
-            ProviderRoute("cerebras", "reasoning-llama-8b", isFreeTier = true)
-        )
+        val routes = listOf(ProviderRoute("groq", "prompt-engine-7b", true), ProviderRoute("cerebras", "reasoning-llama-8b", true))
         val telemetry = mapOf("groq" to RouteTelemetry(hasApiKey = true), "cerebras" to RouteTelemetry(hasApiKey = true))
-        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
-            routes, "groq", telemetry, ChatOptions(freeOnlyMode = true), selectionMode = RouteSelectionMode.REASONING
-        )
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(routes, "groq", telemetry, ChatOptions(freeOnlyMode = true), selectionMode = RouteSelectionMode.REASONING)
         assertEquals("cerebras", ordered.first().providerId)
     }
 
@@ -374,41 +351,40 @@ route_additions = '''
         val previous = java.util.Locale.getDefault()
         try {
             java.util.Locale.setDefault(java.util.Locale.GERMANY)
-            val routes = listOf(ProviderRoute("groq", "llama-3.1-8b-instant", isFreeTier = true))
-            val result = QuantumRouteOptimizer.optimizeRoutes(
-                routes, "groq", mapOf("groq" to RouteTelemetry(hasApiKey = true)),
-                ChatOptions(freeOnlyMode = true)
-            ).single()
+            val routes = listOf(ProviderRoute("groq", "llama-3.1-8b-instant", true))
+            val result = QuantumRouteOptimizer.optimizeRoutes(routes, "groq", mapOf("groq" to RouteTelemetry(hasApiKey = true)), ChatOptions(freeOnlyMode = true)).single()
             assertTrue(result.rationale.contains("E=") && result.rationale.contains("."))
         } finally {
             java.util.Locale.setDefault(previous)
         }
+    }
+
+    @Test
+    fun linkedAccountLabelDoesNotSatisfyApiKeyRequirement() {
+        val routes = listOf(ProviderRoute("gemini", "gemini-3.5-flash", true))
+        val telemetry = mapOf("gemini" to RouteTelemetry(hasApiKey = false, isLinkedAccount = true))
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(routes, "gemini", telemetry, ChatOptions(freeOnlyMode = true), selectionMode = RouteSelectionMode.FASTEST)
+        assertTrue(ordered.isEmpty())
     }
 '''
 if "fastestModeExcludesKeylessPrimaryBeforeRanking" not in route_tests:
     route_tests = route_tests.rsplit("}", 1)[0] + route_additions + "}\n"
 write(route_test_path, route_tests)
 
+# Agent registry regression tests.
 registry_test_path, registry_tests = read("app/src/test/java/com/aetherai/app/agent/AgentToolRegistryTest.kt")
 registry_additions = '''
     @Test
     fun localWriteRequiresExactOwnerApproval() = runBlocking {
         var now = 40_000L
         val approval = AgentApprovalGrantManager({ it == "owner-1" }) { now }
-        val registry = AgentToolRegistry(
-            GuestSessionManager(), approval,
+        val registry = AgentToolRegistry(GuestSessionManager(), approval,
             envelopeFactory = AgentActionAuthorizationEnvelopeFactory(clock = { now }),
-            authorizationPolicy = AgentActionAuthorizationPolicy { now }
-        ) { it == "owner-1" }
-        registry.register(
-            AgentToolSpec(
-                "workspace.save", "Save a workspace file.",
-                mapOf("path" to AgentArgumentType.STRING), setOf("path"),
-                AgentActionRisk.LOCAL_WRITE, AgentToolAvailability.AVAILABLE,
-                targetArgument = "path", cost = CapabilityCost.FREE
-            ),
-            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Saved.") }
-        )
+            authorizationPolicy = AgentActionAuthorizationPolicy { now }) { it == "owner-1" }
+        registry.register(AgentToolSpec("workspace.save", "Save a workspace file.",
+            mapOf("path" to AgentArgumentType.STRING), setOf("path"), AgentActionRisk.LOCAL_WRITE,
+            AgentToolAvailability.AVAILABLE, targetArgument = "path", cost = CapabilityCost.FREE),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Saved.") })
         val args = mapOf("path" to "research/notes.md")
         assertEquals(AgentToolResultStatus.NEEDS_APPROVAL, registry.execute("workspace.save", args, "owner-1").status)
         val request = registry.createApprovalRequest("workspace.save", args, "task-local", "step-local", "owner-1", "Save notes")!!
@@ -419,18 +395,12 @@ registry_additions = '''
     @Test
     fun unknownCostIsBlockedEvenWhenPaidUseWasAuthorized() = runBlocking {
         var executed = false
-        val registry = AgentToolRegistry(
-            GuestSessionManager(), AgentApprovalGrantManager({ it == "owner-1" }),
-            isPaidUseAuthorized = { true }, isOwnerSessionActive = { it == "owner-1" }
-        )
-        registry.register(
-            AgentToolSpec(
-                "tool.unpriced", "Unpriced tool.",
-                mapOf("query" to AgentArgumentType.STRING), setOf("query"),
-                availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.UNKNOWN
-            ),
-            AgentToolHandler { executed = true; AgentToolResult(AgentToolResultStatus.SUCCEEDED, "done") }
-        )
+        val registry = AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager({ it == "owner-1" }),
+            isPaidUseAuthorized = { true }, isOwnerSessionActive = { it == "owner-1" })
+        registry.register(AgentToolSpec("tool.unpriced", "Unpriced tool.",
+            mapOf("query" to AgentArgumentType.STRING), setOf("query"),
+            availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.UNKNOWN),
+            AgentToolHandler { executed = true; AgentToolResult(AgentToolResultStatus.SUCCEEDED, "done") })
         val result = registry.execute("tool.unpriced", mapOf("query" to "x"), "owner-1")
         assertEquals(AgentToolResultStatus.UNAVAILABLE, result.status)
         assertFalse(executed)
@@ -439,19 +409,14 @@ registry_additions = '''
     @Test
     fun cancellationIsRethrownAndInternalFailureTextIsSanitized() = runBlocking {
         val registry = AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager({ true })) { true }
-        registry.register(
-            AgentToolSpec("tool.cancel", "Cancellation test.", availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE),
-            AgentToolHandler { throw kotlinx.coroutines.CancellationException("private cancellation detail") }
-        )
+        registry.register(AgentToolSpec("tool.cancel", "Cancellation test.", availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE),
+            AgentToolHandler { throw kotlinx.coroutines.CancellationException("private cancellation detail") })
         var cancelled = false
         try { registry.execute("tool.cancel", emptyMap(), "owner-1") }
         catch (_: kotlinx.coroutines.CancellationException) { cancelled = true }
         assertTrue(cancelled)
-
-        registry.register(
-            AgentToolSpec("tool.failure", "Sanitization test.", availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE),
-            AgentToolHandler { throw IllegalStateException("private path /secret and token") }
-        )
+        registry.register(AgentToolSpec("tool.failure", "Sanitization test.", availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE),
+            AgentToolHandler { throw IllegalStateException("private path /secret and token") })
         val failed = registry.execute("tool.failure", emptyMap(), "owner-1")
         assertEquals(AgentToolResultStatus.FAILED, failed.status)
         assertEquals("Tool execution failed.", failed.message)
@@ -462,25 +427,15 @@ registry_additions = '''
         lateinit var registry: AgentToolRegistry
         var revoked = false
         var executed = false
-        registry = AgentToolRegistry(
-            GuestSessionManager(), AgentApprovalGrantManager({ true }),
+        registry = AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager({ true }),
             isPaidUseAuthorized = {
-                if (!revoked) {
-                    revoked = true
-                    registry.updateAvailability("tool.paid-read", AgentToolAvailability.NEEDS_PERMISSION)
-                }
+                if (!revoked) { revoked = true; registry.updateAvailability("tool.paid-read", AgentToolAvailability.NEEDS_PERMISSION) }
                 true
-            },
-            isOwnerSessionActive = { true }
-        )
-        registry.register(
-            AgentToolSpec(
-                "tool.paid-read", "Paid read tool.",
-                mapOf("query" to AgentArgumentType.STRING), setOf("query"),
-                availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.PAID
-            ),
-            AgentToolHandler { executed = true; AgentToolResult(AgentToolResultStatus.SUCCEEDED, "done") }
-        )
+            }, isOwnerSessionActive = { true })
+        registry.register(AgentToolSpec("tool.paid-read", "Paid read tool.",
+            mapOf("query" to AgentArgumentType.STRING), setOf("query"),
+            availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.PAID),
+            AgentToolHandler { executed = true; AgentToolResult(AgentToolResultStatus.SUCCEEDED, "done") })
         val result = registry.execute("tool.paid-read", mapOf("query" to "x"), "owner-1")
         assertEquals(AgentToolResultStatus.UNAVAILABLE, result.status)
         assertFalse(executed)
@@ -490,4 +445,4 @@ if "localWriteRequiresExactOwnerApproval" not in registry_tests:
     registry_tests = registry_tests.rsplit("}", 1)[0] + registry_additions + "}\n"
 write(registry_test_path, registry_tests)
 
-print("Build278 source patch applied: route eligibility, neutral telemetry, deterministic fallback, exact token matching, Locale.ROOT, exact LOCAL_WRITE approvals, UNKNOWN-cost denial, cancellation, sanitization and dispatch revalidation.")
+print("Build278 source patch applied: credential and modality gates, neutral telemetry, deterministic fallback, exact model tokens, locale safety, identity-label separation, LOCAL_WRITE approval, UNKNOWN-cost denial, cancellation, sanitization and dispatch revalidation.")
