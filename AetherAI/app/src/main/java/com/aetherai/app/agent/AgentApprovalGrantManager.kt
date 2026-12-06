@@ -19,14 +19,16 @@ data class AgentApprovalRequest internal constructor(
     val estimatedCostMicros: Long?,
     val createdAtMillis: Long,
     val expiresAtMillis: Long,
-    val paidUseAuthorized: Boolean = false
+    val paidUseAuthorized: Boolean = false,
+    val approvalPreview: String = ""
 ) {
     internal fun sameAction(other: AgentApprovalRequest): Boolean =
         taskId == other.taskId && stepId == other.stepId && toolName == other.toolName &&
             argumentsSha256 == other.argumentsSha256 && risk == other.risk &&
             authorizationEnvelopeSha256 == other.authorizationEnvelopeSha256 && intentSha256 == other.intentSha256 &&
             target == other.target && destination == other.destination && provenance == other.provenance &&
-            estimatedCostMicros == other.estimatedCostMicros && paidUseAuthorized == other.paidUseAuthorized
+            estimatedCostMicros == other.estimatedCostMicros && paidUseAuthorized == other.paidUseAuthorized &&
+            approvalPreview == other.approvalPreview
 }
 
 /** Opaque, process-local, single-use authorization. It is never serialized or supplied by a model. */
@@ -124,6 +126,14 @@ class AgentApprovalGrantManager(
         if (clock() >= stored.expiresAtMillis) return false
         if (stored !== grant || !stored.request.sameAction(request) || stored.ownerSessionId != ownerSessionId) return false
         return isOwnerSessionActive(ownerSessionId)
+    }
+
+    @Synchronized
+    fun revokeGrant(grant: AgentApprovalGrant?) {
+        if (grant == null) return
+        pending.remove(grant.nonce)?.let { stored ->
+            if (stored !== grant) pending[stored.nonce] = stored
+        }
     }
 
     @Synchronized
