@@ -546,30 +546,7 @@ class MainActivity : ComponentActivity() {
                             .putFloat("text_scale", textScaleState)
                             .putString("accent_color", accentColorState)
                             .commit()
-                        SecureKeyVault.autoMirrorEncryptedVault(
-                            context = this,
-                            prefs = prefs,
-                            passphrase = "",
-                            keysMap = keysMap,
-                            linkedAccountsJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap),
-                            settingsMap = mapOf(
-                                "provider" to provider,
-                                "provider_models_json" to serializeStringMap(modelsMap),
-                                "custom_endpoint_url" to customUrl,
-                                "upgrade_service_url" to updateUrl,
-                                "system_prompt" to instructions,
-                                "web_search" to webSearch,
-                                "free_only_mode" to freeOnly,
-                                "automatic_fallback" to autoFallback,
-                                "allow_paid_api" to allowPaid,
-                                "fallback_priority_csv" to fallbackOrderList.joinToString(","),
-                                "routing_mode" to (if (freeOnly) "free_only" else "auto"),
-                                "theme_mode" to themeModeState,
-                                "text_scale" to textScaleState.toDouble(),
-                                "accent_color" to accentColorState
-                            ),
-                            conversationsJson = SecureKeyVault.serializeAllConversations(store)
-                        )
+                        // Automatic mirroring is disabled; backups require an explicit owner export.
                     },
                     store = store,
                     ownerDataGate = ownerDataGate,
@@ -3688,68 +3665,8 @@ private fun NousApp(
         }
     }
 
-    LaunchedEffect(
-        providerKeys,
-        linkedAccounts,
-        providerModels,
-        selectedProvider,
-        customEndpointUrl,
-        upgradeServiceUrl,
-        instructions,
-        webSearch,
-        freeOnlyMode,
-        automaticFallback,
-        allowPaidApi,
-        fallbackOrder,
-        routingMode,
-        themeMode,
-        textScale,
-        accentColor,
-        store.list().size,
-        ownerUnlocked,
-        guestMode
-    ) {
-        if (ownerDataGate.canAccessOwnerData()) SecureKeyVault.autoMirrorEncryptedVault(
-            context = context,
-            prefs = prefs,
-            passphrase = "",
-            keysMap = providerKeys,
-            linkedAccountsJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedAccounts),
-            settingsMap = mapOf(
-                "provider" to selectedProvider,
-                "provider_models_json" to serializeStringMap(providerModels),
-                "custom_endpoint_url" to customEndpointUrl,
-                "upgrade_service_url" to upgradeServiceUrl,
-                "system_prompt" to instructions,
-                "web_search" to webSearch,
-                "free_only_mode" to freeOnlyMode,
-                "automatic_fallback" to automaticFallback,
-                "allow_paid_api" to allowPaidApi,
-                "fallback_priority_csv" to fallbackOrder.joinToString(","),
-                "routing_mode" to routingMode,
-                "theme_mode" to themeMode,
-                "text_scale" to textScale.toDouble(),
-                "accent_color" to accentColor,
-                "show_chat_tips" to prefs.getBoolean("show_chat_tips", true),
-                "voice_style" to (prefs.getString("voice_style", "natural") ?: "natural"),
-                "attitude_style" to (prefs.getString("attitude_style", "balanced") ?: "balanced"),
-                "personality_preset" to (prefs.getString("personality_preset", "assistant") ?: "assistant"),
-                "response_style" to (prefs.getString("response_style", "balanced") ?: "balanced"),
-                "proactive_followups" to prefs.getBoolean("proactive_followups", false),
-                "allow_adult_content" to prefs.getBoolean("allow_adult_content", false),
-                "refresh_interval_minutes" to prefs.getInt("refresh_interval_minutes", 60),
-                "panel_transparency_pct" to prefs.getInt("panel_transparency_pct", 92),
-                "custom_font_hex" to (prefs.getString("custom_font_hex", "") ?: ""),
-                "custom_bg_hex" to (prefs.getString("custom_bg_hex", "") ?: ""),
-                "widget_bg_color" to (prefs.getString("widget_bg_color", "#121622") ?: "#121622"),
-                "widget_bg_alpha" to prefs.getInt("widget_bg_alpha", 92),
-                "widget_font_color" to (prefs.getString("widget_font_color", "") ?: ""),
-                "widget_size_preset" to (prefs.getString("widget_size_preset", "normal") ?: "normal"),
-                "widget_scale_pct" to (prefs.getString("widget_scale_pct", "100") ?: "100")
-            ),
-            conversationsJson = SecureKeyVault.serializeAllConversations(store)
-        )
-    }
+    // Automatic vault mirroring is intentionally disabled. Explicit owner export remains available.
+
 
     val exportWorkspaceBundleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri != null) {
