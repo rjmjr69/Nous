@@ -1019,3 +1019,11 @@ The current transfer document is `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`. Bu
 ## Build268 verified — December 5, 2026
 
 Build268 workflow #1017 (run ID `47578701382`) completed successfully. Full/Lite compilation and unit tests, CodeQL, Android Lint and artifact uploads passed. Full/Lite debug APK artifact `15957513986`; diagnostics `15957409261`; source `15956849988`; source archive `15956719349`. Artifacts expire January 4, 2027. Not production-signed. Build269 parser foundation is on `feature/build269-penpot-hierarchy-inspection`; latest head before this doc refresh `fdef836f90e24055a087433f59ea27f2c0b5e2f8`, with latest workflow #1020 pending. Detailed transfer: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`.
+
+## Permanent Dropbox backup rule — do not regress
+The December 6, 2026 incident was caused by conflating two separate authentication paths: the already-connected Dropbox integration (the original quick-link path, which still worked) and a later-added GitHub Actions Dropbox developer-app OAuth uploader (which failed with `invalid_grant`). The historical Build235 workflow had no Dropbox upload step; Build269 archives were successfully uploaded and verified through the existing connected integration.
+
+**Required future process:** GitHub Actions build/test/package → retain GitHub artifacts → transfer through the existing connected Dropbox integration → start fresh Dropbox folder listings → verify exact names, destinations, and byte sizes → update records. A successful CI run alone is never proof of Dropbox backup.
+
+Do not ask the owner to create a Dropbox app, hunt for team/OAuth settings, or paste tokens for this path. Do not reintroduce developer-app secrets into this workflow. Any future unattended Dropbox API integration requires separate owner-approved design, least-privilege authorization, secure secret storage, an end-to-end test, and a tested fallback. If Dropbox transfer fails, leave GitHub artifacts intact and report the backup as pending. See `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md`.
+
