@@ -19,7 +19,7 @@ class AgentApprovalGrantManagerTest {
         )!!
         return AgentApprovalRequest(task, step, tool, envelope.argumentsSha256, risk, envelope.envelopeSha256,
             envelope.intentSha256, envelope.target, envelope.destination, envelope.provenance,
-            envelope.estimatedCostMicros, envelope.createdAtMillis, envelope.expiresAtMillis)
+            envelope.estimatedCostMicros, envelope.createdAtMillis, envelope.expiresAtMillis, envelope.paidUseAuthorized)
     }
 
     @Test fun grantExpiresAndCannotBeReplayed() {
