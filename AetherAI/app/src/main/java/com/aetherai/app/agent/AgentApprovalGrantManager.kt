@@ -18,14 +18,15 @@ data class AgentApprovalRequest internal constructor(
     val provenance: List<AgentDataProvenance>,
     val estimatedCostMicros: Long?,
     val createdAtMillis: Long,
-    val expiresAtMillis: Long
+    val expiresAtMillis: Long,
+    val paidUseAuthorized: Boolean = false
 ) {
     internal fun sameAction(other: AgentApprovalRequest): Boolean =
         taskId == other.taskId && stepId == other.stepId && toolName == other.toolName &&
             argumentsSha256 == other.argumentsSha256 && risk == other.risk &&
             authorizationEnvelopeSha256 == other.authorizationEnvelopeSha256 && intentSha256 == other.intentSha256 &&
             target == other.target && destination == other.destination && provenance == other.provenance &&
-            estimatedCostMicros == other.estimatedCostMicros
+            estimatedCostMicros == other.estimatedCostMicros && paidUseAuthorized == other.paidUseAuthorized
 }
 
 /** Opaque, process-local, single-use authorization. It is never serialized or supplied by a model. */
