@@ -26,6 +26,10 @@ class AgentActionAuthorizationEnvelopeTest {
         val changedDestination = factory.create("task-1", "step-1", "Send the report to Alice", spec(), args + ("to" to "bob@example.com"), provenance, false)!!
         val changedProvenance = factory.create("task-1", "step-1", "Send the report to Alice", spec(), args,
             provenance.map { it.copy(sensitivity = AgentDataSensitivity.SENSITIVE) }, false)!!
+        assertEquals("alice@example.com", first.target)
+        assertEquals("alice@example.com", first.destination)
+        assertEquals("research-1", first.provenance.single().sourceId)
+        assertEquals(AgentDataOrigin.EXTERNAL_CONTENT, first.provenance.single().origin)
         assertEquals(first.envelopeSha256, same.envelopeSha256)
         assertNotEquals(first.envelopeSha256, changedIntent.envelopeSha256)
         assertNotEquals(first.envelopeSha256, changedDestination.envelopeSha256)
