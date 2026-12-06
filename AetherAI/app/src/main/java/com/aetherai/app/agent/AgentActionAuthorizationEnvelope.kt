@@ -77,7 +77,7 @@ class AgentActionAuthorizationEnvelopeFactory(
         if (target.isBlank() || target.length > 512) return null
         val approvalPreview = spec.approvalPreviewArguments.mapNotNull { key ->
             (arguments[key] as? String)?.takeIf { it.isNotBlank() }?.let { "$key:\\n${it.take(700)}" }
-        }.joinToString("\\n\\n").take(1_600)
+        }.joinToString("\n\n").take(1_600)
         val destination = if (spec.destinationArgument == null) null else
             (arguments[spec.destinationArgument] as? String)?.takeIf { it.isNotBlank() } ?: return null
         if (destination != null && destination.length > 512) return null
