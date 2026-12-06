@@ -45,6 +45,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.*
@@ -156,6 +158,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+
+private val NOUS_NAVIGATION_TABS = listOf("Chat", "Research", "Explore", "History", "Tasks", "Tools")
 
 private val Ink: Color
     @Composable get() = LocalNousUi.current.bgColor
@@ -6025,7 +6029,7 @@ private fun NousApp(
                         )
                     }
                     Text(
-                        text = messages.lastOrNull { !it.fromUser }?.text?.take(220)
+                        text = remember { derivedStateOf { messages.lastOrNull { !it.fromUser }?.text?.take(220) } }.value
                             ?: "Type a quick reply below to chat directly from this bubble.",
                         color = OnInk,
                         fontSize = 13.sp,
@@ -6143,7 +6147,7 @@ private fun NousApp(
         bottomBar = {
             if (!guestMode && !isKeyboardOpen && adaptiveLayout.navigation == com.aetherai.app.data.NousNavigationLayout.BOTTOM_BAR && !(selectedTab == "Chat" && chatFocusMode)) {
                 NavigationBar(containerColor = LocalNousUi.current.barColor, contentColor = OnInk) {
-                listOf("Chat", "Research", "Explore", "History", "Tasks", "Tools").forEach { tab ->
+                NOUS_NAVIGATION_TABS.forEach { tab ->
                     val iconType = when (tab) {
                         "Chat" -> NousIconType.CHAT
                         "Explore" -> NousIconType.EXPLORE
@@ -6160,8 +6164,8 @@ private fun NousApp(
                         },
                         icon = {
                             when (tab) {
-                                "Research" -> Icon(Icons.Default.Search, contentDescription = "Research", tint = activeTint, modifier = Modifier.size(21.dp))
-                                "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = "Tasks", tint = activeTint, modifier = Modifier.size(21.dp))
+                                "Research" -> Icon(Icons.Default.Search, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
+                                "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = null, tint = activeTint, modifier = Modifier.size(21.dp))
                                 else -> NousCustomIcon(type = iconType, tint = activeTint, size = 21.dp)
                             }
                         },
@@ -6403,7 +6407,7 @@ private fun NousApp(
                 !guestMode &&
                 !isKeyboardOpen
             ) {
-                val latestAssistantMessage = messages.lastOrNull { !it.fromUser }
+                val latestAssistantMessage by remember { derivedStateOf { messages.lastOrNull { !it.fromUser } } }
                 val selectedSpec = ProviderCatalog.byId(selectedProvider)
                 NousAdaptiveContextInspector(
                     message = latestAssistantMessage,
@@ -8632,7 +8636,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     }
 
     if (showAppFactoryDialog) {
-        val latestAssistantMsg = messages.lastOrNull { !it.fromUser }?.text.orEmpty()
+        val latestAssistantMsg = remember { derivedStateOf { messages.lastOrNull { !it.fromUser }?.text.orEmpty() } }.value
         val parsedBundle = remember(latestAssistantMsg) {
             GitHubAppBuilder.parseAppBundle(latestAssistantMsg)
         }
@@ -10862,10 +10866,10 @@ private fun NousAdaptiveNavigation(
     onSettings: () -> Unit
 ) {
     val ui = LocalNousUi.current
-    val tabs = listOf("Chat", "Research", "Explore", "History", "Tasks", "Tools")
+    val tabs = NOUS_NAVIGATION_TABS
     if (layout == com.aetherai.app.data.NousNavigationLayout.RAIL) {
         NavigationRail(
-            modifier = Modifier.fillMaxHeight(),
+            modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()),
             containerColor = ui.barColor,
             contentColor = ui.textPrimary
         ) {
@@ -10892,7 +10896,7 @@ private fun NousAdaptiveNavigation(
             color = ui.barColor
         ) {
             Column(
-                modifier = Modifier.fillMaxHeight().padding(horizontal = 12.dp, vertical = 20.dp),
+                modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Column(Modifier.padding(start = 10.dp, bottom = 18.dp)) {
@@ -10905,7 +10909,7 @@ private fun NousAdaptiveNavigation(
                     Surface(
                         color = if (selected) ui.highlightColor else Color.Transparent,
                         shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth().clickable { onNavigate(tab) }
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, role = Role.Tab, onClick = { onNavigate(tab) })
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
@@ -10922,7 +10926,7 @@ private fun NousAdaptiveNavigation(
                         }
                     }
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.height(12.dp))
                 HorizontalDivider(color = ui.borderColor)
                 TextButton(onClick = onSettings, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.Tune, contentDescription = null, tint = ui.textMuted)
@@ -10940,8 +10944,8 @@ private fun NousAdaptiveTabIcon(tab: String, tint: Color) {
         "Chat" -> NousCustomIcon(type = NousIconType.CHAT, tint = tint, size = 21.dp)
         "Explore" -> NousCustomIcon(type = NousIconType.EXPLORE, tint = tint, size = 21.dp)
         "History" -> NousCustomIcon(type = NousIconType.HISTORY, tint = tint, size = 21.dp)
-        "Research" -> Icon(Icons.Default.Search, contentDescription = "Research", tint = tint, modifier = Modifier.size(21.dp))
-        "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = "Tasks", tint = tint, modifier = Modifier.size(21.dp))
+        "Research" -> Icon(Icons.Default.Search, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
+        "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
         else -> NousCustomIcon(type = NousIconType.TOOLS, tint = tint, size = 21.dp)
     }
 }
@@ -11003,8 +11007,9 @@ private fun NousAdaptiveContextInspector(
             Surface(color = ui.highlightColor, shape = RoundedCornerShape(12.dp)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("OWNER TASK INBOX", color = ui.accentColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Text(ownerTaskCount.toString() + " saved task" + if (ownerTaskCount == 1) "" else "s", color = ui.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Tasks wait for your review. They are not automatically executed.", color = ui.textMuted, fontSize = 11.sp, lineHeight = 15.sp)
+                    val context = LocalContext.current
+                    Text(context.resources.getQuantityString(R.plurals.nous_saved_task_count, ownerTaskCount, ownerTaskCount), color = ui.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(context.getString(R.string.nous_tasks_review_only), color = ui.textMuted, fontSize = 11.sp, lineHeight = 15.sp)
                     TextButton(onClick = onOpenTasks, contentPadding = PaddingValues(0.dp)) {
                         Text("Open task inbox", color = ui.accentColor, fontSize = 12.sp)
                         Icon(Icons.Default.ArrowForward, contentDescription = null, tint = ui.accentColor, modifier = Modifier.size(15.dp))
