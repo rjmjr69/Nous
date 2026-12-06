@@ -1,3 +1,13 @@
+## December 6, 2026 — Living Interface research and Dropbox diagnosis milestone
+
+- Build269 rerun workflow #1035 / run ID `47584118758` completed successfully. APK artifact `15960220155`, source `15959842516`, diagnostics `15958979561`, archive `15959542740`; expiry Jan 4, 2027.
+- Dropbox root cause confirmed: `HTTP 400 invalid_grant: refresh token is invalid or revoked`. All three Dropbox destination folders remain empty. Owner must reauthorize same Dropbox app with OAuth code flow and `token_access_type=offline`, then update GitHub Actions secret `DROPBOX_REFRESH_TOKEN`. See Dropbox status document and official docs.
+- Owner approved the living-interface direction conceptually: futuristic, context-responsive UI that can move/hide/remove controls from layouts while the owner retains control. Permanent feature deletion and changes to protected controls require explicit owner approval.
+- New design-only specification: `docs/NOUS_LIVING_INTERFACE_ADAPTIVE_EXPERIENCE_SPEC_2026-12-06.md`. New Canva follow-up presentation is generating. No production UI code authorized.
+- Next: complete Canva presentation review, owner-guided Dropbox reauthorization, then build a disposable Penpot/Figma-like prototype and validate layout states before any production UI implementation.
+
+---
+
 ## December 6, 2026 — Living Interface design track (pre-design only)
 
 - Owner direction: NOUS should feel like a living, futuristic interface that adapts to the person and situation. Controls may be moved, hidden, or removed from a layout, but NOUS never takes control away from the owner.
