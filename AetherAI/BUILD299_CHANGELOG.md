@@ -24,3 +24,8 @@
 ## Validation
 - Exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly are pending.
 - Physical phone acceptance is required for 320/360/393 dp layouts, TalkBack labels, large text, and status/timestamp readability.
+
+
+## Integration sync note
+
+- Reconciled the Build298 base branch into this branch. The Work Center component, navigation baseline and CI branch filters are retained; Build299 presentation changes remain on top.
