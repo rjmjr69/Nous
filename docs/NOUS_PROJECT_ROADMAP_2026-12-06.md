@@ -120,3 +120,12 @@ The NOUS/GitHub Actions/Failed Runs label exists, but no matching GitHub notific
 - Build297 Pollinations redirect hardening PR #29 run #1586 is in progress.
 - Build285 port PR #22 run #1568 is in progress and currently reports merge conflicts / non-mergeable status; do not merge until reconciled.
 - Build295 Signal Loom Work Center PR #25 run #1579 is in progress. It is a distinct parallel Build295 workstream; Build296 has its own unique version code 296.
+
+
+## 10. Mainline milestone: Build285 merged
+
+PR #22 merged the Build285 Signal Loom navigation, Model Manager and Quest-only image routing into main at commit `611c26f89749fdfde526d30b4d1428b1b8ee6b1f`. Main now reports version 1.10.251 / code 285. The committed-source migration is therefore no longer the only content on main; Build285 is the new base.
+
+The next merge sequence is Build294 PR #24 (owner approval, private notes, strict privacy and response zoom), then Build295 PR #25 (standalone Signal Loom Work Center), followed by retargeting Build296 and Build297 onto the resulting mainline. PR #24's first CI run caught a stale test expecting `provider.order`; the documented OpenRouter config uses `provider.only` and disables fallbacks, so the test was corrected. Run #1592 is pending.
+
+PR #30 separately adds a positive control for the trusted-intent guard: a plan with matching task ID, normalized intent and active owner session should complete using a zero-cost read tool; planner goal drift remains blocked. This test-only PR is queued for CI.
