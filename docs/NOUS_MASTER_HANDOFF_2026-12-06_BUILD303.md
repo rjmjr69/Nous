@@ -1,0 +1,107 @@
+# NOUS Master Handoff — December 6, 2026 — Build303
+
+Live status: NOUS_STATUS_2026-12-06_BUILD303.md  
+Repository: https://github.com/rjmjr69/Nous  
+Current frontier: Build303 — OpenRouter endpoint health in Model Manager  
+Version: 1.10.290 / code 303  
+PR: https://github.com/rjmjr69/Nous/pull/43  
+Exact head: aa651b8cc60536d56ac2e042e5f936d1f4757d2d  
+Base: Build302 branch head 4b3f30a7156a48d32413677baee5394ad4064262.
+
+## Mission and invariants
+
+NOUS remains a lightweight, free-first, owner-controlled Android universal assistant. The app owns permissions and execution policy; model output cannot grant itself authority.
+
+- Free Only default; paid APIs never automatic fallbacks.
+- Exact-action owner approvals, owner/guest separation and one-use grants.
+- External writes, new permissions, background execution, signing and publication remain owner gates.
+- Actual provider/model attribution must come from execution metadata.
+- OpenRouter request-level ZDR flags do not prove account-level ZDR-only.
+- Preserve response-only zoom, chat-first UI and truthful Work Center activity.
+- Build from committed AetherAI source, never the stale Build178 root ZIP.
+- Exact-head CI required; debug APKs are not release-signed.
+
+## Build303 UI changes
+
+Model Manager now shows provider health beneath the OpenRouter model catalog:
+- raw status code;
+- 30-minute uptime;
+- p50 latency and throughput;
+- up to four endpoint rows;
+- unavailable/stale text if no current snapshot exists.
+
+Presentation helper: OpenRouterEndpointHealthPresentation. Tests verify that status code 0 is displayed literally (not interpreted as healthy) and missing health metrics are reported as unavailable.
+
+Build303 exact-head CI:
+- push #47715066618 in progress;
+- PR #47715079160 in progress.
+Do not claim pass until both complete.
+
+## Build302 data foundation
+
+Build302 PR #42 adds optional endpoint health metadata to OpenRouterEndpointCatalog:
+- provider status code;
+- uptime 5m/30m/1d;
+- p50/p75/p90/p99 latency and throughput;
+- persistence and restore;
+- backwards compatibility for cache entries without health object;
+- range checks.
+
+Health is informational only; no route ranking, eligibility or fallback changes. Build302 CI:
+- push #47714720766 in progress;
+- PR #47714725780 in progress.
+
+## Build301 completed
+
+Build301 PR #41 passed exact-head push #47713572635 and PR #47713578141:
+596 Full + 596 Lite tests across 101 suites each, zero failures/errors, Lint, debug APK assembly, source verification, metadata, source archive, diagnostics and artifact uploads.
+
+It disables HTTP and HTTPS redirects for the authenticated OpenRouter model and endpoint catalog clients while preserving required Bearer authentication and timeouts. Official endpoint docs: https://openrouter.ai/docs/api/api-reference/endpoints/list-endpoints.
+
+## Earlier validation
+
+- Build300 PR #39 passed 594 Full/Lite tests each, 100 suites.
+- Build299 PR #37 passed 592 Full/Lite tests each, 100 suites.
+- Build298 PR #34 passed 590 Full/Lite tests each, 100 suites.
+- Build295 metadata PR #40 passed; version 1.10.282 / code 295.
+- Build296 selective integration PR #31 passed both PR and push events.
+- Build297 Pollinations redirect hardening PR #29 passed; phone image generation remains unverified.
+
+## Branch map
+
+GUI/provider stack:
+#29 Build297 → #34 Build298 → #37 Build299 → #39 Build300 → #41 Build301 → #42 Build302 → #43 Build303.
+
+Mainline:
+- PR #32 merged Work Center component; run #1618 passed 590 Full/Lite tests, Lint and debug APKs.
+- PR #36 merged trusted-intent positive-control test.
+- PR #40 Build295 metadata passed CI but remains draft/open.
+- PR #41 Build301 passed both exact-head CI events but remains draft/open.
+
+Selective integration:
+- PR #31 Build296 selective integration passed both events; compare against the GUI chain before selecting integration.
+
+Source migration:
+- PR #7 is 202 ahead / 34 behind, 325 files, mergeable=false. See NOUS_PR7_SOURCE_MIGRATION_REVIEW_DISPOSITION_2026-12-06.md. Do not merge or force-push wholesale.
+
+Owner approvals / notes / zoom:
+- PR #16 Build291 push #1381 passed, 23 ahead / 0 behind.
+- PR #13 Build289 push #1364 passed, 24 ahead / 1 behind.
+- PR #11 Build287 response-only zoom push #1352 passed, 20 ahead / 14 behind.
+Keep separate pending ancestry reconciliation.
+
+## Parallel work
+
+Continue OpenRouter catalog/model intelligence and route attribution; agent execution/security; Pollinations image generation; Work Center GUI/accessibility; encrypted backup/restore; Dropbox artifact verification; Penpot/MCP; PR #7 selective reconciliation.
+
+## Immediate actions
+
+1. Poll Build302 and Build303 exact-head push/PR CI.
+2. Verify backward-compatible endpoint cache restore.
+3. Review Model Manager health text and compact phone layout.
+4. Keep health informational; no route ranking until separately designed and validated.
+5. Keep other workstreams moving in parallel.
+
+## Owner gates
+
+Physical device, image generation, actual provider attribution, ZDR-only account settings, paid API use, new permissions, external writes, signing and publication require owner intervention.
