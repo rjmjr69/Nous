@@ -67,3 +67,27 @@ main (documentation + coordination only)
 - [Build280 migration record](NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
 - [Build history](NOUS_BUILD_HISTORY.md)
 - [Research standards](NOUS_RESEARCH_STANDARDS.md)
+
+## December 6, 2026 — current parallel branch map
+
+| Branch | Responsibility | Latest verified state |
+|---|---|---|
+| `main` | Documentation/coordination | Manual-only check; no Android source tree or root ZIP |
+| `migration/build280-source-tree-ci` | Direct Gradle source-tree build | Run #1191 passed; PR #7 draft/open |
+| `feature/build277-adaptive-accessibility-router-security` | Routing, owner security, adaptive layout | Run #1176 passed |
+| `security/build278-route-and-tool-registry-hardening` | Route and tool-registry security | Run #1193 passed |
+| `feature/build281-pollinations-quest-only-image-fallback` | Quest-only image generation | Run #1195 passed; device validation pending |
+| `design/build279-living-interface-prototype` | Signal Loom design/Figma | Prototype documented; Compose implementation pending |
+| `archive/build178-snapshot-2026-12-06` | Historical rollback | Preserve unchanged |
+
+Build280 PR #7 is a 321-file source migration candidate and remains draft/unmerged pending owner review. Build277/278/281 CI passes do not imply that their changes have been integrated into Build280 or main. Treat these as isolated branches until their ancestry and diffs are reviewed.
+
+### Current evidence links
+
+- Build280 run #1191: https://github.com/rjmjr69/Nous/actions/runs/47609719127
+- Build277 run #1176: https://github.com/rjmjr69/Nous/actions/runs/47607205142
+- Build278 run #1193: https://github.com/rjmjr69/Nous/actions/runs/47609820949
+- Build281 run #1195: https://github.com/rjmjr69/Nous/actions/runs/47610408618
+- Build280 PR #7: https://github.com/rjmjr69/Nous/pull/7
+
+The Dropbox Project Control Center also contains the Build281 Quest-only policy and Gmail routing milestone. Verify artifact uploads independently before marking new APKs archived.
