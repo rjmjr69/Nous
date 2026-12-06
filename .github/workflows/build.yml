@@ -11,6 +11,7 @@ on:
       - feature/build288-owner-approval-inbox
       - feature/openrouter-provider-intelligence
       - feature/build292-openrouter-privacy-routing
+      - feature/build293-openrouter-privacy-response-zoom
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
@@ -18,6 +19,7 @@ on:
   pull_request:
     branches:
       - main
+      - feature/build292-openrouter-privacy-routing
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
