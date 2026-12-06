@@ -5,6 +5,13 @@ on:
     branches: ['**']
     paths:
       - '**.zip'
+      - 'AetherAI/**'
+      - 'app/**'
+      - 'src/**'
+      - 'build.gradle*'
+      - 'settings.gradle*'
+      - 'gradle/**'
+      - 'gradle.properties'
       - 'ci/**'
       - 'scripts/**'
   pull_request:
