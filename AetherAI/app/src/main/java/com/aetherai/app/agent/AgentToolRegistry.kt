@@ -151,13 +151,15 @@ class AgentToolRegistry(
     fun resolveCapability(requirement: CapabilityRequirement): CapabilityResolution =
         CapabilityGapAnalyzer().analyze(requirement, capabilityCatalog())
 
-    fun resolveToolCapability(spec: AgentToolSpec, ownerSessionId: String? = null): CapabilityResolution =
-        resolveCapability(CapabilityRequirement(
+    fun resolveToolCapability(spec: AgentToolSpec, ownerSessionId: String? = null): CapabilityResolution {
+        val exactDescriptor = capabilityCatalog().filter { it.id == spec.name }
+        return CapabilityGapAnalyzer().analyze(CapabilityRequirement(
             id = "tool.${spec.name}",
             goal = spec.description,
             tags = spec.capabilityTags.ifEmpty { setOf("tool") },
             paidUseAuthorized = ownerSessionId?.takeIf { it.isNotBlank() }?.let(isPaidUseAuthorized) ?: false
-        ))
+        ), exactDescriptor)
+    }
 
     fun validateArgumentsFor(name: String, arguments: Map<String, Any?>): List<String> {
         val spec = find(name) ?: return listOf("Tool '$name' is not registered.")
