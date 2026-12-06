@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -93,6 +94,20 @@ class AgentToolRegistryTest {
         val result = registry.execute("files.search", mapOf("query" to 42), "owner-1")
         assertEquals(AgentToolResultStatus.INVALID_ARGUMENTS, result.status)
         assertFalse(executed)
+    }
+
+    @Test
+    fun readOnlyToolsCannotDeclareApprovalGatedDestinations() {
+        assertThrows(IllegalArgumentException::class.java) {
+            AgentToolSpec(
+                name = "web.preview", description = "Preview a public source.",
+                argumentTypes = mapOf("url" to AgentArgumentType.STRING),
+                requiredArguments = setOf("url"),
+                risk = AgentActionRisk.READ_ONLY,
+                availability = AgentToolAvailability.AVAILABLE,
+                destinationArgument = "url"
+            )
+        }
     }
 
     @Test
