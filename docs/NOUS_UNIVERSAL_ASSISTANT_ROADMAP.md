@@ -1009,3 +1009,30 @@ Build269 branch `feature/build269-penpot-hierarchy-inspection` now contains an i
 ### Build268 verification milestone — December 5, 2026
 
 Build268 workflow #1017 completed successfully: Full/Lite Android build and unit tests, CodeQL, lint and artifact uploads passed. Full/Lite debug APK artifact `15957513986`; diagnostics `15957409261`; source `15956849988`; archive `15956719349`. Artifacts expire January 4, 2027. These are debug APKs, not production-signed release APKs. Build269 parser foundation is now in CI; latest run #1020 is pending. See `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-05.md`.
+
+## Permanent engineering rule — Dropbox backup authentication boundary (December 6, 2026)
+
+**Decision:** Preserve the existing connected Dropbox integration as the supported post-build archive path. Do not silently replace it with a separate Dropbox developer-app OAuth flow.
+
+### Incident and verified cause
+The original successful Build235 workflow did not upload to Dropbox. The quick-link upload experience came from the already-connected Dropbox integration. A later workflow introduced a second uploader that depended on developer-app credentials and a refresh token; its token refresh returned `HTTP 400 invalid_grant`. That failure was incorrectly conflated with the original connection. The existing connector was still usable and successfully uploaded and verified the Build269 archives.
+
+### Prevention controls
+1. Keep GitHub Actions artifacts as the authoritative build outputs; never report Dropbox backup complete based only on a successful build.
+2. Use the existing connected Dropbox integration for post-build transfer unless a separately approved, tested unattended integration is deliberately introduced.
+3. Verify every uploaded artifact by starting a fresh folder listing and matching exact filename, destination, and byte size. Record the verified result.
+4. Never ask the owner to create a Dropbox app, paste tokens, or change OAuth permissions for the connected-integration workflow.
+5. Never reuse refresh tokens across Dropbox apps or assume a token belongs to the same app/user authorization. Dropbox documents that refresh tokens are issued for a specific authorization and can be revoked.
+6. If an automated Dropbox API integration is ever proposed, require explicit architecture approval, a dedicated least-privilege app, secure secret storage, an end-to-end OAuth test, a non-destructive upload-and-verify test, clear recovery instructions, and an independent fallback to GitHub artifacts.
+7. Keep the workflow guard that rejects reintroduction of Dropbox developer-app secrets into this connector-based workflow. Review this policy whenever CI backup steps change.
+
+### Operational checklist
+- [ ] Build and unit tests pass.
+- [ ] GitHub source, diagnostics, and APK artifacts exist and have expected sizes.
+- [ ] Connected Dropbox integration upload completes.
+- [ ] Fresh Dropbox listings verify each exact destination and file size.
+- [ ] Roadmap, build history, Dropbox status, and next-chat handoff are updated.
+- [ ] If Dropbox is unavailable, preserve GitHub artifacts and report backup as pending—not complete.
+
+This is a permanent workflow constraint and should be carried into every future handoff.
+
