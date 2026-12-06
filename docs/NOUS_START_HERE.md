@@ -35,3 +35,16 @@ Do not merge feature branches automatically. Review source diffs, tests, lint, a
 - [Master handoff](NOUS_MASTER_HANDOFF.md)
 - [Build history](NOUS_BUILD_HISTORY.md)
 - [Security model](NOUS_ADDON_SECURITY_MODEL.md)
+
+## Latest checkpoint — December 6, 2026
+
+The current active branches and latest verified CI runs are:
+- Build280 source-tree migration: [run #1191 passed](https://github.com/rjmjr69/Nous/actions/runs/47609719127); [PR #7 remains draft/open](https://github.com/rjmjr69/Nous/pull/7).
+- Build277 routing/security/accessibility: [run #1176 passed](https://github.com/rjmjr69/Nous/actions/runs/47607205142).
+- Build278 route/tool registry hardening: [run #1193 passed](https://github.com/rjmjr69/Nous/actions/runs/47609820949).
+- Build281 Pollinations Quest-only image reliability: [run #1195 passed](https://github.com/rjmjr69/Nous/actions/runs/47610408618).
+- Build279 GUI: Figma prototype is available; active-conversation state and Compose implementation remain pending.
+
+**Do not merge PR #7 automatically.** Review the 321-file diff and verify artifacts/checksums before owner approval. CI is not device acceptance.
+
+Pollinations Quest Pollen is metered, not free/zero-cost. NOUS must reject paid-enabled/overprivileged keys and stop when Quest balance is insufficient. Physical-device tests remain required.
