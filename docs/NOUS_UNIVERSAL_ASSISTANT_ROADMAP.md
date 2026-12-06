@@ -1110,3 +1110,6 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Both Full and Lite `AgentApprovalGrantManagerTest` suites passed 6/6 tests, including delayed owner confirmation clamping to envelope expiry and rejection with less than one second remaining.
 - Build275 does not enable consequential tools or implement an approval UI. It fixes grant lifetime correctness only.
 - Build273 run #1075, Build274 corrected report run #1073 and Build276 adaptive UI run #1071 are currently in Full/Lite build/test stages.
+
+## Build276 Android test milestone
+Run #1071 (ID `47597434483`) has passed the adaptive patch and validator plus Full/Lite Android compilation and unit tests. CodeQL is now running; Android Lint and artifact packaging remain. Do not label the whole workflow complete yet.
