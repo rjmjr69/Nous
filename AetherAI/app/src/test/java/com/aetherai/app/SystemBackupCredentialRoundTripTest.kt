@@ -37,6 +37,21 @@ class SystemBackupCredentialRoundTripTest {
         assertFalse(restored.keys.containsKey("blank-provider"))
     }
 
+    @Test fun backupPreferenceRestoreUsesOnlyExporterOwnedFilesAndNonSecretKeys() {
+        assertTrue(SecureKeyVault.isRestorableBackupPreferenceFile("aether_settings"))
+        assertTrue(SecureKeyVault.isRestorableBackupPreferenceFile("nous_skill_packs_v1"))
+        assertTrue(SecureKeyVault.isRestorableBackupPreferenceFile("nous_assistant_persona"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceFile("aether_tink_keyset_prefs"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceFile("nous_owner_access"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceFile("arbitrary_private_store"))
+
+        assertTrue(SecureKeyVault.isRestorableBackupPreferenceKey("response_style"))
+        assertTrue(SecureKeyVault.isRestorableBackupPreferenceKey("free_only_mode"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("provider_keys_json"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("openrouter_access_token"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("owner_password"))
+    }
+
     @Test
     fun encryptedSystemBackupRejectsWrongPassphrase() {
         val backup = SecureKeyVault.exportEncryptedVaultBackup(
