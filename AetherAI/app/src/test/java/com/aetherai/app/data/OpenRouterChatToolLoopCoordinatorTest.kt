@@ -95,6 +95,64 @@ class OpenRouterChatToolLoopCoordinatorTest {
     }
 
     @Test
+    fun explicitlyRequestedPrivateNoteCanContinueOnlyAfterApprovedSuccess() = runBlocking {
+        val noteDefinition = ProviderToolDefinition(
+            name = "nous.notes.create",
+            description = "Create an encrypted private note after owner approval.",
+            parametersJson = """{"type":"object","properties":{"title":{"type":"string"},"body":{"type":"string"},"destination":{"type":"string"}},"required":["title","body","destination"],"additionalProperties":false}"""
+        )
+        val noteOptions = ChatOptions(toolDefinitions = listOf(noteDefinition))
+        val noteCall = ProviderToolCall(
+            "call_note_success",
+            "nous.notes.create",
+            """{"title":"Car service","body":"Due Friday","destination":"NOUS encrypted private notes"}"""
+        )
+        var requests = 0
+        var executed = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, history, _ ->
+                requests += 1
+                flow {
+                    if (requests == 1) {
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "", isDone = true, toolCalls = listOf(noteCall),
+                            reasoningDetailsJson = """[{"type":"reasoning.text","text":"create note","signature":"sig-note-success"}]"""
+                        ))
+                    } else {
+                        assertTrue(history.any { it.protocolRole == "tool" && it.toolCallId == noteCall.id })
+                        emit(StreamRouteEvent(
+                            providerId = "openrouter", providerName = "OpenRouter",
+                            modelId = "free-tool-model", didFailOver = false,
+                            accumulatedText = "Your private note is saved.", isDone = true
+                        ))
+                    }
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeToolCall = { requested, owner, trustedIntent ->
+                executed += 1
+                assertEquals(noteCall, requested)
+                assertEquals("owner-session-1", owner)
+                assertEquals("Please make a note that car service is due Friday.", trustedIntent)
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Private note saved and verified.", mapOf("noteId" to "note-1"))
+            }
+        )
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Please make a note that car service is due Friday.", fromUser = true)),
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = toolRoutes,
+            initialOptions = noteOptions
+        )
+        assertEquals(2, requests)
+        assertEquals(1, executed)
+        assertEquals("Your private note is saved.", result.lastEvent?.accumulatedText)
+        assertEquals(null, result.stopReason)
+    }
+
+    @Test
     fun ownerDenialStopsLocalNoteToolLoopWithoutRetrying() = runBlocking {
         val noteDefinition = ProviderToolDefinition(
             name = "nous.notes.create",
