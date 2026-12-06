@@ -51,7 +51,7 @@ class NousAgentToolRuntime private constructor(
         if (hasOwnerTaskAccess()) localNoteStore.list() else emptyList()
 
     /** One app-authored local write. The executor pauses until this exact request is approved. */
-    suspend fun createOwnerApprovedLocalNote(title: String, body: String): AgentToolResult {
+    suspend fun createOwnerApprovedLocalNote(title: String, body: String, trustedUserIntent: String? = null): AgentToolResult {
         val owner = currentOwnerSessionId()
         if (!hasOwnerTaskAccess() || owner.isBlank()) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "An unlocked owner session is required.")
@@ -269,12 +269,57 @@ class NousAgentToolRuntime private constructor(
     }
 
     /** Tools are not even advertised in guest mode or without a live owner session. */
+
+    /** Dispatches model proposals through read-only execution or the one explicitly approved local write. */
+    suspend fun executeChatToolCall(
+        call: ProviderToolCall,
+        expectedOwnerSessionId: String,
+        trustedUserIntent: String
+    ): AgentToolResult {
+        if (call.name != "nous.notes.create") {
+            return executeReadOnlyCall(call, expectedOwnerSessionId, trustedUserIntent)
+        }
+        if (trustedUserIntent.isBlank() || trustedUserIntent.length > 4_000) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The original user request is unavailable; note creation was blocked.")
+        }
+        if (expectedOwnerSessionId.isBlank() || currentOwnerSessionId() != expectedOwnerSessionId ||
+            guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "An active owner session is required for note creation.")
+        }
+        if (call.argumentsJson.length > OpenRouterToolCalling.MAX_ARGUMENTS_CHARS) {
+            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Note arguments exceed the size limit.")
+        }
+        val json = runCatching { JSONObject(call.argumentsJson) }.getOrNull()
+            ?: return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Note arguments must be a JSON object.")
+        val arguments = linkedMapOf<String, Any?>()
+        val keys = json.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            when (val value = json.opt(key)) {
+                is String, is Boolean, is Number -> arguments[key] = value
+                else -> return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Nested note arguments are not accepted.")
+            }
+        }
+        val errors = registry.validateArgumentsFor(call.name, arguments)
+        if (errors.isNotEmpty()) {
+            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, errors.joinToString(" "))
+        }
+        if (arguments["destination"] != OwnerLocalNoteStore.DESTINATION_LABEL) {
+            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Only the fixed NOUS encrypted private-notes destination is allowed.")
+        }
+        val title = arguments["title"] as? String
+            ?: return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "A note title is required.")
+        val body = arguments["body"] as? String
+            ?: return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Note content is required.")
+        return createOwnerApprovedLocalNote(title, body, trustedUserIntent)
+    }
+
     fun availableToolDefinitions(): List<ProviderToolDefinition> {
         if (currentOwnerSessionId().isBlank()) return emptyList()
         if (guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) {
             return emptyList()
         }
-        return AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry, currentOwnerSessionId())
+        return AgentToolSchemaBuilder.executableChatDefinitions(registry, currentOwnerSessionId())
     }
 
     companion object {
