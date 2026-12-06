@@ -14,7 +14,9 @@
 - Run #1039 (run ID `47592074483`) passed the first Build270 patch and validator stages; it predates the final state-machine correction.
 - Run #1040 was superseded/cancelled during refinement.
 - Run #1041 (run ID `47592148850`) completed its full patch/build/test pipeline before the final task-budget regression was added; it is not the final verification.
-- Run #1044 (latest run ID `47592323381`) is the authoritative validation run for the final source patch, including all four regression scenarios. Record its final conclusion and APK/test results after completion.
+- Run #1044 (run ID `47592323381`) was superseded/cancelled during CI guard refinement; it is not a complete build result.
+- Run #1046 (run ID `47592380249`) correctly failed at the Dropbox guard because the guard matched its own literal self-test sample. The sample was changed to be assembled from string fragments so the self-test no longer matches the workflow text.
+- Run #1048 (run ID `47592434761`) is the current authoritative run for the final source patch and corrected guard. Record its final conclusion and APK/test results after completion.
 
 ## Local validation limitation
 A local Gradle test attempt could not download Gradle 9.3.1 because this execution environment cannot resolve `services.gradle.org`. This is not an application test failure; GitHub Actions is the authoritative build/test environment.
