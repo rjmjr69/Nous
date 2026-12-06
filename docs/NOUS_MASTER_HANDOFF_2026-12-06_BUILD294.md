@@ -13,7 +13,7 @@ PR #20: https://github.com/rjmjr69/Nous/pull/20
 Branch: `feature/build294-notes-openrouter-zoom-integration`  
 Exact head: `8897bcd671173524acbff82090e3ccacf6f4c7af`
 
-Run #1456 passed exact-head push CI: source verification, Full/Lite tests, Lint, Full/Lite debug APKs, metadata, source archive, diagnostics and artifact uploads. PR run #1457 is still in progress. Do not merge before it succeeds.
+Run #1456 passed exact-head push CI: source verification, Full/Lite tests, Lint, Full/Lite debug APKs, metadata, source archive, diagnostics and artifact uploads. PR run #1457 also passed. PR #20 is squash-merged into Build293 as `5810701`. Updated Build293 branch runs #1471/#1472 are in progress; do not merge PR #18 until they pass.
 
 ## Immediate merge plan
 
