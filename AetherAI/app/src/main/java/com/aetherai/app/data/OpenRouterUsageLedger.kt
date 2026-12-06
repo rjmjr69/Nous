@@ -80,18 +80,18 @@ class OpenRouterUsageLedger(private val prefs: SharedPreferences) {
         monthTotal.put("requests", monthTotal.optInt("requests", 0) + 1)
         totals.put(month, monthTotal)
 
+        var retainedIds = ids
         if (entry.requestId.isNotBlank()) {
-            ids.put(entry.requestId)
-            while (ids.length() > MAX_DEDUPLICATED_IDS_PER_MONTH) {
+            retainedIds.put(entry.requestId)
+            if (retainedIds.length() > MAX_DEDUPLICATED_IDS_PER_MONTH) {
                 val compact = JSONArray()
-                for (index in ids.length() - MAX_DEDUPLICATED_IDS_PER_MONTH + 1 until ids.length()) {
-                    compact.put(ids.optString(index))
+                for (index in retainedIds.length() - MAX_DEDUPLICATED_IDS_PER_MONTH until retainedIds.length()) {
+                    compact.put(retainedIds.optString(index))
                 }
-                requestIds.put(month, compact)
-                break
+                retainedIds = compact
             }
         }
-        requestIds.put(month, ids)
+        requestIds.put(month, retainedIds)
 
         val monthKeys = (0 until totals.length()).map { totals.names()?.optString(it).orEmpty() }
             .filter { it.matches(Regex("\\d{4}-\\d{2}")) }.sorted()
