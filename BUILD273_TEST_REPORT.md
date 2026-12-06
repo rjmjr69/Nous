@@ -36,3 +36,10 @@ Debug validation only. No release signing, publishing, merge to main, or automat
 - CodeQL, Android Lint, APK metadata and artifact packaging passed.
 - Artifacts: APK bundle `15965520673`, patched source `15964899542`, diagnostics `15964849645`, source archive `15964593734`.
 - Build273 is verified at this commit. Follow-up hardening run #1075 (ID `47597629500`) is active after changing package import insertion to tolerate BOM/whitespace variations; it must finish before calling the latest branch head green.
+
+## Follow-up hardening run #1075
+- Run ID: `47597629500`
+- Package/BOM-tolerant JSON import patcher and dedicated validator passed.
+- Full/Lite Android compilation and unit tests passed.
+- CodeQL passed.
+- Android Lint is active; APK metadata and artifacts remain pending.
