@@ -41,6 +41,13 @@ class OpenRouterModelCatalogTest {
   assertTrue(OpenRouterModelCatalog.inputModalitiesFor("text-only",5001L).contains("text"))
   OpenRouterModelCatalog.replace(emptyList())
  }
+ @Test fun missingCapabilityMetadataRemainsUnknownRatherThanAssumingText(){
+  val models=OpenRouterModelCatalog.parseCatalog("""{"data":[{"id":"unknown-capabilities","pricing":{"prompt":"0","completion":"0"},"architecture":{},"context_length":8192}]}""")
+  OpenRouterModelCatalog.replace(models,7000L)
+  assertTrue(OpenRouterModelCatalog.inputModalitiesFor("unknown-capabilities",7001L).isEmpty())
+  assertTrue(OpenRouterModelCatalog.outputModalitiesFor("unknown-capabilities",7001L).isEmpty())
+  OpenRouterModelCatalog.replace(emptyList())
+ }
  @Test fun capabilityMetadataIsUnavailableWhenCatalogIsStale(){
   val models=OpenRouterModelCatalog.parseCatalog("""{"data":[{"id":"capable","pricing":{"prompt":"0","completion":"0"},"architecture":{"input_modalities":["text","image"]},"context_length":8192}]}""")
   OpenRouterModelCatalog.replace(models,1000L)
