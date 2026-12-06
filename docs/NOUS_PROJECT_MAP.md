@@ -12,6 +12,8 @@ main (documentation + coordination; manual-only health workflow)
   │     └── routing, owner-session security and adaptive navigation; CI #1176 passed
   ├── security/build278-route-and-tool-registry-hardening
   │     └── stricter route eligibility and tool registry; patcher test repair in CI
+  ├── feature/build277-owner-approval-review-ui
+  │     └── owner approval review UI implementation plan; source-based implementation not started
   ├── feature/build281-pollinations-quest-only-image-fallback
   │     └── server-attested Quest-only key policy, live image catalog and fallback
   ├── design/build279-living-interface-prototype
