@@ -5169,7 +5169,6 @@ private fun NousApp(
 
     @Composable
     fun ColumnScope.ChatTabContent() {
-        var chatTextScale by remember { mutableStateOf(1f) }
         if (com.aetherai.app.data.ChatScreenPolicy.shouldShowWelcome(messages.size,busy)) {
             WelcomeScreen(
                 onPrompt = { promptText ->
@@ -5208,29 +5207,6 @@ private fun NousApp(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .pointerInput(Unit) {
-                        awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false)
-                            do {
-                                val event = awaitPointerEvent()
-                                if (event.changes.count { it.pressed } >= 2) {
-                                    val pointers = event.changes.filter { it.pressed }.take(2)
-                                    if (pointers.size == 2) {
-                                        val oldX = pointers[0].previousPosition.x - pointers[1].previousPosition.x
-                                        val oldY = pointers[0].previousPosition.y - pointers[1].previousPosition.y
-                                        val newX = pointers[0].position.x - pointers[1].position.x
-                                        val newY = pointers[0].position.y - pointers[1].position.y
-                                        val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
-                                        val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
-                                        val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
-                                        if (zoom.isFinite() && zoom != 1f) chatTextScale = (chatTextScale * zoom).coerceIn(0.8f, 2.4f)
-                                        event.changes.forEach { it.consume() }
-                                    }
-                                }
-                            } while (event.changes.any { it.pressed })
-                        }
-                    }
-                    .pointerInput(Unit) { detectTapGestures(onDoubleTap = { chatTextScale = 1f }) }
                     .padding(horizontal = if (chatFocusMode) 12.dp else 18.dp),
                 contentPadding = PaddingValues(vertical = if (chatFocusMode) 10.dp else 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -5245,7 +5221,6 @@ private fun NousApp(
                     MessageBubble(
                         message = m,
                         expandedWidth = chatFocusMode,
-                        textScale = chatTextScale,
                         onCopy = { copyText(m.text) },
                         onFeedback = { positive ->
                             if (!guestMode) {
@@ -9943,7 +9918,6 @@ private fun WelcomeScreen(
 private fun MessageBubble(
     message: ChatMessage,
     expandedWidth: Boolean = false,
-    textScale: Float = 1f,
     onCopy: () -> Unit = {},
     onFeedback: (Boolean) -> Unit = {},
     onCopyDiagnostics: () -> Unit = {},
@@ -10096,7 +10070,31 @@ private fun MessageBubble(
                         if (message.fromUser) {
                             val fs = LocalNousUi.current.fontScale * textScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
                         } else {
-                            RichMessageText(text = message.text, textScale = textScale, onCopyCode = onCopyCode, onUseCode = onUseCode, onPreviewCode = onPreviewCode, onSaveCode = onSaveCode, onOpenImage = onOpenImage)
+                            var responseTextScale by rememberSaveable(message.id) { mutableStateOf(1f) }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .pointerInput(message.id) {
+                                        detectTransformGestures { _, _, zoom, _ ->
+                                            if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
+                                                responseTextScale = (responseTextScale * zoom).coerceIn(0.8f, 2.4f)
+                                            }
+                                        }
+                                    }
+                                    .pointerInput(message.id) {
+                                        detectTapGestures(onDoubleTap = { responseTextScale = 1f })
+                                    }
+                            ) {
+                                RichMessageText(
+                                    text = message.text,
+                                    textScale = responseTextScale,
+                                    onCopyCode = onCopyCode,
+                                    onUseCode = onUseCode,
+                                    onPreviewCode = onPreviewCode,
+                                    onSaveCode = onSaveCode,
+                                    onOpenImage = onOpenImage
+                                )
+                            }
                         }
                     }
                 }
