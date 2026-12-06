@@ -6029,7 +6029,7 @@ private fun NousApp(
                         )
                     }
                     Text(
-                        text = remember { derivedStateOf { messages.lastOrNull { !it.fromUser }?.text?.take(220) } }.value
+                        text = remember(messages) { derivedStateOf { messages.lastOrNull { !it.fromUser }?.text?.take(220) } }.value
                             ?: "Type a quick reply below to chat directly from this bubble.",
                         color = OnInk,
                         fontSize = 13.sp,
