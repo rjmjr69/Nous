@@ -1,65 +1,50 @@
-# NOUS Master Handoff — December 6, 2026 (Build294)
+# NOUS Master Handoff — 6 December 2026 — Build294
 
-## Current state
+## Current objective
+Consolidate the Android feature line (Build285–Build294) onto the hardened committed-source tree, validate it on Full and Lite variants, and only then merge the integrated source line to `main`. Keep the Penpot read-only plugin as a separate already-merged component.
 
-Build294 is the newest integrated source candidate, version 1.10.281 / code 294. It combines:
-- Build292 OpenRouter strict-privacy and Free Only routing.
-- Build287 assistant-response-only pinch zoom.
-- Build289 encrypted local owner notes.
-- Build291 explicit-intent chat note tool and owner approval.
-- Work Center/Tasks display of approvals and private notes.
+## What is merged
+- Penpot read-only bridge PR #8 is merged to `main` (`d6924af`); security hardening PR #15 was merged into its feature base first (`43c4369`). Run #43 passed the source revision; the only later changes were generated bundle and main-history synchronization. Pages remains disabled.
+- Build294 stack merges are complete through Build286:
+  - PR #20 → Build293/294 (`5810701`)
+  - PR #18 → Build292 (`9d199e9`)
+  - PR #17 → Build290 (`6798784`)
+  - PR #14 → Build288 (`de653e8`)
+  - PR #12 → Build286 (`649be89`)
+- PR #10 remains open from Build286 to Build285. Updated exact-head CI run #1510 is in progress.
 
-PR #20: https://github.com/rjmjr69/Nous/pull/20  
-Branch: `feature/build294-notes-openrouter-zoom-integration`  
-Exact head: `8897bcd671173524acbff82090e3ccacf6f4c7af`
+## Immediate work queue
+1. **Finish PR #10 CI (#1510).** If it passes, update the PR description and merge into Build285. If it fails, inspect the diagnostics artifact, fix only the failing issue, and rerun exact-head CI.
+2. **Finish PR #7 CI (#1506).** Source verification passed; Full/Lite tests, Lint and APK assembly are running. The prior positive-control failures were fixed by using a fresh single-use intent and an active-owner validator.
+3. **Finish PR #22 CI (#1507).** This draft ports Build285 navigation, OpenRouter capability metadata and Pollinations Quest-only image generation onto PR #7's source tree. Review all test results and APK metadata before merging into PR #7.
+4. **Reconcile OpenRouter privacy semantics.** Request-level `zdr=true` and `data_collection=deny` do not override account-level Safety Retention settings. Add a clear UI/handoff warning; do not claim zero retention unless account settings or a guardrail are configured and owner-verified.
+5. **After PR #7 + #22 are stable, port the Build286–294 stack onto the committed-source integration branch.** Do not blindly merge the old Build285 branch. Port feature commits/file changes and resolve conflicts in MainActivity, provider catalog, provider clients, build config and workflow. Keep owner-security fixes.
+6. **Update canonical docs and run a clean Full/Lite build from the final integration head.**
+7. **Phone acceptance:** user installs debug APK and verifies response-only zoom, owner approval inbox, owner-private notes, compact navigation and real Pollinations image generation.
 
-Run #1456 passed exact-head push CI: source verification, Full/Lite tests, Lint, Full/Lite debug APKs, metadata, source archive, diagnostics and artifact uploads. PR run #1457 also passed. PR #20 is squash-merged into Build293 as `5810701`. Updated Build293 branch runs #1471/#1472 are in progress; do not merge PR #18 until they pass.
+## Important branch relationships
+- `main`: docs and Penpot read-only plugin are merged; Android source migration is not yet merged.
+- `migration/build280-source-tree-ci`: PR #7, current source/security line.
+- `integration/build285-features-onto-build280-source-tree`: PR #22, file-by-file Build285 port onto PR #7.
+- `feature/build285-integrated-navigation-model-manager`: Build285 base for the feature stack.
+- Build286/288/290/292/293/294 branches are stacked on the Build285 lineage; PR #10 is the final parent PR still open.
 
-## Immediate merge plan
+The Build285 and Build280 lines diverged. The PR #22 integration branch is intentionally not a wholesale merge of Build285; it ports the 23-file feature delta and preserves source-tree security changes.
 
-The integration is deliberately stacked. Merge only in this dependency order after exact-head checks and review:
+## Provider/privacy facts to preserve
+- OpenRouter free tier: 20 RPM, 50 requests/day; failed attempts count. The app enforces a local RPM window and daily reservations. It uses catalog-verified `:free` model IDs; the `openrouter/free` alias is not currently used.
+- OpenRouter request-level filters: `provider.zdr=true`, `data_collection=deny`. Account-level Safety Retention can still apply on self-serve accounts unless the owner configures ZDR-only / disables Safety Retention through account privacy settings or a guardrail. NOUS cannot change or verify those settings.
+- Pollinations device flow: `https://enter.pollinations.ai/api/device/code` and `/api/device/token`. Device flow returns a scoped `sk_` secret key. Optional `pk_` is only an app/client identifier. `GET /account/key` verifies `questPollenOnly`, key budget and model permissions. Paid-only models and paid-balance fallback are forbidden.
+- Pollinations image response exposes `x-model-used`; model catalog is live and filters unhealthy/paid-only models. The app rejects unsupported MIME types and reports the actual model/request ID where available.
+- All credential-bearing clients must disable redirects; do not forward bearer credentials to redirect targets.
 
-1. PR #20 Build294 into Build293 branch.
-2. PR #18 Build293 into Build292 branch.
-3. PR #17 Build292 into Build290 branch.
-4. PR #14 Build290 into Build288 branch.
-5. PR #12 Build288 into Build286 branch.
-6. PR #10 Build286 into Build285 branch.
+## Hard safety gates
+- Free Only default; no automatic paid fallback, no credit purchase, no paid API use without explicit owner authorization.
+- Model output is never execution authority.
+- Consequential writes require exact owner approval bound to the action envelope.
+- Guest sessions cannot access owner approvals or private notes.
+- No arbitrary shell, arbitrary file paths, unrestricted network writes, or background execution.
+- No production signing or release publication without a separate explicit owner decision.
 
-Build287 zoom and Build289/291 note work are now integrated into Build294; do not blindly merge sibling PRs #11, #13 or #16 over the combined source. After the integration chain is consolidated, close superseded sibling PRs with a clear reference to the integrated build.
-
-PR #7 source migration to main is independent and remains blocked on fresh exact-head CI and security review reconciliation. Main was synchronized into its branch via a two-parent merge commit and GitHub reports the PR mergeable; do not merge while CI or review gates are open.
-
-## PR #7 security fixes already committed
-
-- Backup restore cannot change the destination device's owner-lock preference.
-- PIN registration/recovery rotation use synchronous commit and do not return a recovery code after failed persistence.
-- Owner-trigger approval cards are hidden in guest sessions; callbacks recheck owner access.
-- MCP, Gemini diagnostic and Anthropic API clients disable redirects.
-- Penpot selection and owner access are rechecked after tool discovery before read dispatch.
-- Public page retrieval avoids WebView session cookies and uses the pinned public-read policy.
-
-Latest source-migration head: `36df907d7d1b9fc65bfd946ec47d69a367703d2b`. Run #1467 is in progress after earlier duplicate-state compile failure was fixed. Remaining CodeRabbit findings are listed in PR #7 body.
-
-## Build295 GUI proposal
-
-The existing Figma file contains Signal Loom Dark Phone Chat (node 16:422) and Dark Expanded Work Center (node 16:464). These are currently owner-review designs; an adjacent exploration-notes frame is explicitly marked not approved for implementation. A responsive Work Center spec has been drafted for owner review. Do not implement that visual redesign until the owner approves the direction.
-
-## Non-negotiable safeguards
-
-- Free Only remains the default. A $0 model label does not prove endpoint availability or privacy eligibility.
-- No paid provider, BYOK, paid fallback or credit purchase without explicit owner authorization.
-- No model output can authorize itself. Consequential writes require exact, single-use owner approval.
-- Guest sessions cannot view owner approval queues or private notes.
-- No external writes, shell, arbitrary file paths or background execution in the local-note capability.
-- No production signing, keystore changes, permission expansion or release publication without separate explicit owner approval.
-- Physical-device acceptance remains required before a release claim.
-
-## Phone acceptance checklist
-
-- Install and launch Build294 debug APK.
-- Verify response-only pinch zoom, independent response scale, double-tap reset, one-finger scrolling, text selection and image preview.
-- Ask NOUS explicitly to make one private note; verify the exact title/body/destination preview and owner approval.
-- Deny once and verify no write occurs; approve a separate request and verify one saved note appears.
-- Switch to guest mode and verify approval queue and private notes are hidden.
-- Verify actual provider/model attribution and strict-privacy behavior using a free endpoint only.
+## Owner decision needed
+The Build295 Signal Loom / Work Center Figma direction is ready for review but not implementation-approved. Ask the owner to approve that visual direction before replacing the current chat/Work Center GUI. The docs-only spec is on the docs branch; no production UI was changed for that proposal.
