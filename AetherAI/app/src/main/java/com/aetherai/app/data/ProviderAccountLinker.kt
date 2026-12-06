@@ -36,6 +36,7 @@ enum class ProviderAuthSupportMode(val label: String) {
     KEYLESS_FREE("No Key Required (Free)"),
     DIRECT_OAUTH_PKCE("Direct OAuth PKCE"),
     WEB_SSO_CONSOLE("Google / Social SSO Console"),
+    DEVICE_CODE("Device Code Sign-In"),
     API_KEY_ONLY("API Key Only")
 }
 
@@ -108,13 +109,17 @@ object ProviderAccountLinker {
     val catalog: Map<String, ProviderAuthMetadata> = mapOf(
         "pollinations" to ProviderAuthMetadata(
             providerId = "pollinations",
-            supportMode = ProviderAuthSupportMode.API_KEY_ONLY,
-            consoleLoginUrl = "https://enter.pollinations.ai/",
-            apiKeysPortalUrl = "https://enter.pollinations.ai/",
-            ssoSummary = "Pollinations now requires a free API key (sign in at enter.pollinations.ai). Free accounts get a weekly allowance for chat and image generation.",
+            supportMode = ProviderAuthSupportMode.DEVICE_CODE,
+            consoleLoginUrl = "https://enter.pollinations.ai/device",
+            apiKeysPortalUrl = "https://enter.pollinations.ai/keys",
+            ssoSummary = "Pollinations device sign-in returns a user-authorized secret key. NOUS verifies the key is Quest-only and will never use paid balance for image generation.",
             keySetupSteps = listOf(
-                "Easiest: tap 'Connect Pollinations (sign in)' above, approve NOUS in the browser, and the key is saved for you.",
-                "Manual: open enter.pollinations.ai, sign in (it is free), create an API key, and paste it into the API key box."
+                "1. Tap Connect Pollinations (Quest-only), approve NOUS in the browser, and return to the app.",
+                "2. On the Pollinations approval page, enable Quest-only balance and keep paid balance disabled. Do not approve paid-balance access for the NOUS Free Only route.",
+                "3. Restrict model permissions to the image category or the approved image models when the consent page offers that option. NOUS verifies the key before every image request.",
+                "4. NOUS selects only healthy image models whose live catalog marks paid_only=false. If Quest balance is exhausted, generation stops; it does not fall back to paid balance.",
+                "5. Secret keys expire. Reconnect when NOUS reports that the key is invalid or expired.",
+                "Manual: create a user-authorized secret key beginning with sk_, ensure Quest-only is enabled, and paste it into the Pollinations key field. Publishable App Keys beginning with pk_ are not valid request credentials."
             )
         ),
         "openrouter" to ProviderAuthMetadata(
