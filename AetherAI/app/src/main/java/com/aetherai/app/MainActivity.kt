@@ -1393,6 +1393,27 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             Text(catalog.size.toString() + " catalog entries · " + free + " verified free · " + paid + " paid. " + status,
                 color = if (OpenRouterModelCatalog.isFresh()) Muted else Color(0xFFFFC66D), fontSize = 11.sp, lineHeight = 15.sp)
 
+            val endpointSnapshot = OpenRouterEndpointCatalog.endpointsFor(currentModel)
+            val healthRows = endpointSnapshot.filter { it.health.hasMetrics }.take(4)
+            Text(
+                when {
+                    endpointSnapshot.isEmpty() -> "Provider health snapshot unavailable or stale; route eligibility is unchanged."
+                    healthRows.isEmpty() -> "OpenRouter returned no health telemetry for this model's provider endpoints."
+                    else -> "Provider health snapshot · ${healthRows.size} endpoints with telemetry"
+                },
+                color = Muted,
+                fontSize = 11.sp,
+                lineHeight = 15.sp
+            )
+            healthRows.forEach { endpoint ->
+                Text(
+                    com.aetherai.app.ui.OpenRouterEndpointHealthPresentation.row(endpoint),
+                    color = Muted,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp
+                )
+            }
+
             var byokConfirmed by remember(currentSpec.id, currentKey) {
                 mutableStateOf(OpenRouterByokConfirmation.isConfirmed(prefs, currentKey))
             }
