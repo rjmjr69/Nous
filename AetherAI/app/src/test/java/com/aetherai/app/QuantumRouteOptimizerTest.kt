@@ -177,6 +177,21 @@ class ProviderRouteOptimizerTest {
     }
 
     @Test
+    fun imageFallbackUsesRouteSpecificModelCapabilityForOpenRouter() {
+        val routes = listOf(
+            ProviderRoute("openrouter", "text-only-free", isFreeTier = true, supportsImages = false),
+            ProviderRoute("openrouter", "vision-free", isFreeTier = true, supportsImages = true)
+        )
+        val telemetry = mapOf("openrouter" to RouteTelemetry(hasApiKey = true))
+        val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
+            routes, "openrouter", telemetry,
+            ChatOptions(freeOnlyMode = true),
+            requiresImages = true
+        )
+        assertEquals(listOf("vision-free"), ordered.map { it.model })
+    }
+
+    @Test
     fun fastestModeFiltersMissingCredentialsAndUnsupportedImagesBeforeRanking() {
         val routes = listOf(
             ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
