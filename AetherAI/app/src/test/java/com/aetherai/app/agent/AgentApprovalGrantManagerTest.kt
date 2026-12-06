@@ -22,6 +22,18 @@ class AgentApprovalGrantManagerTest {
             envelope.estimatedCostMicros, envelope.createdAtMillis, envelope.expiresAtMillis, envelope.paidUseAuthorized)
     }
 
+
+    @Test fun revokeGrantRemovesOnlyTheUnclaimedGrant() {
+        val manager = AgentApprovalGrantManager({ it == "owner" }) { 10_000L }
+        val request = request("task", "step", "files.delete", mapOf("file" to "note.txt"),
+            AgentActionRisk.LOCAL_WRITE, { 10_000L }, "file")
+        val first = manager.issueAfterOwnerConfirmation(request, "owner")
+        val second = manager.issueAfterOwnerConfirmation(request.copy(stepId = "step-2"), "owner")
+        manager.revokeGrant(first)
+        assertFalse(manager.consume(first, request, "owner"))
+        assertTrue(manager.consume(second, request.copy(stepId = "step-2"), "owner"))
+    }
+
     @Test fun grantExpiresAndCannotBeReplayed() {
         var now = 1_000L
         val manager = AgentApprovalGrantManager({ it == "owner" }) { now }
