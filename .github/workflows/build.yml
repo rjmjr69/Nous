@@ -1,293 +1,40 @@
-name: NOUS Android CI
+name: NOUS Coordination Branch Check
 
 on:
-  # Main is documentation/coordination only until committed source migration is reviewed.
-  # Manual dispatch remains available; routine documentation changes cannot invoke legacy ZIP builds.
   workflow_dispatch:
-    inputs:
-      archive_file:
-        description: 'Optional exact source ZIP path in the repository root'
-        required: false
-        type: string
 
 permissions:
   contents: read
-  actions: read
-
-concurrency:
-  group: nous-android-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
-  build:
-    name: Validate, diagnose, test and build APK
+  coordination:
+    name: Verify documentation-only main branch
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-
-    env:
-      PROJECT_DIR: AetherAI
-      DIAGNOSTICS_DIR: ${{ github.workspace }}/diagnostics
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Check out coordination branch
+        uses: actions/checkout@v5
 
-      - name: Select and validate source ZIP
-        id: archive
+      - name: Verify legacy build inputs are absent
         shell: bash
-        env:
-          REQUESTED_ARCHIVE: ${{ inputs.archive_file }}
         run: |
           set -euo pipefail
-          mkdir -p "$DIAGNOSTICS_DIR"
-
-          if [[ -n "$REQUESTED_ARCHIVE" ]]; then
-            archive="$REQUESTED_ARCHIVE"
-            [[ "$archive" != */* ]] || { echo "Only root-level ZIP files are accepted."; exit 1; }
-            [[ -f "$archive" ]] || { echo "Archive not found: $archive"; exit 1; }
-          else
-            mapfile -t archives < <(find . -maxdepth 1 -type f -iname 'NOUS-*.zip' -printf '%f\n' | sort)
-            if [[ "${#archives[@]}" -ne 1 ]]; then
-              echo "Expected exactly one root-level NOUS-*.zip; found ${#archives[@]}."
-              printf '%s\n' "${archives[@]}"
-              exit 1
-            fi
-            archive="${archives[0]}"
-          fi
-
-          echo "archive=$archive" >> "$GITHUB_OUTPUT"
-          {
-            echo "Selected source archive: $archive"
-            sha256sum "$archive"
-          } | tee "$DIAGNOSTICS_DIR/archive-selection.txt"
-
-          unzip -t "$archive" | tee "$DIAGNOSTICS_DIR/zip-validation.txt"
-          mkdir -p source
-          unzip -q "$archive" -d source
-
-          if [[ ! -d "source/$PROJECT_DIR" ]]; then
-            echo "Expected project directory '$PROJECT_DIR' was not found."
-            find source -maxdepth 3 -type d | sort
+          if [[ -d AetherAI ]]; then
+            echo "::error::main is the coordination branch; Android source belongs on the migration branch."
             exit 1
           fi
-          echo "project_path=$GITHUB_WORKSPACE/source/$PROJECT_DIR" >> "$GITHUB_OUTPUT"
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: gradle
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.1'
-
-      - name: Capture original project configuration
-        shell: bash
-        run: |
-          set -uo pipefail
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-
-          {
-            echo "## Java"
-            java -version 2>&1
-            echo
-            echo "## Gradle"
-            gradle --version
-            echo
-            echo "## Kotlin / Compose / Android plugin declarations"
-            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)|com\.android\.tools\.build:gradle' . \
-              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \
-              --include='gradle.properties' --exclude-dir=build || true
-          } > "$DIAGNOSTICS_DIR/project-versions-before-patch.txt" 2>&1
-
-          {
-            while IFS= read -r file; do
-              echo
-              echo "===== $file ====="
-              cat "$file"
-            done < <(find . -maxdepth 4 -type f \( \
-              -name 'settings.gradle' -o -name 'settings.gradle.kts' -o \
-              -name 'build.gradle' -o -name 'build.gradle.kts' -o \
-              -name 'gradle.properties' -o -name 'libs.versions.toml' -o \
-              -name 'gradle-wrapper.properties' \
-            \) -not -path '*/build/*' | sort)
-          } > "$DIAGNOSTICS_DIR/gradle-config-before-patch.txt"
-
-      - name: Inspect resolved Kotlin standard library
-        shell: bash
-        continue-on-error: true
-        run: |
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-          gradle :app:dependencyInsight \
-            --dependency kotlin-stdlib \
-            --configuration debugCompileClasspath \
-            --no-daemon --console=plain \
-            > "$DIAGNOSTICS_DIR/kotlin-dependency-insight.txt" 2>&1 || true
-
-      - name: Apply recorded Kotlin Compose compatibility patch
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("build.gradle.kts")
-          s = p.read_text()
-          old = 'id("org.jetbrains.kotlin.plugin.compose") version "2.2.20"'
-          new = 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"'
-
-          if old in s:
-              p.write_text(s.replace(old, new, 1))
-              print("Patched Compose plugin declaration: 2.2.20 -> 2.4.21")
-          elif new in s:
-              print("Compose plugin declaration is already 2.4.21; no change needed.")
-          else:
-              raise SystemExit("Expected Compose plugin declaration not found; refusing to guess.")
-
-          print("\nEffective root build.gradle.kts:")
-          print(p.read_text())
-          PY
-
-          {
-            echo "## Effective Kotlin / Compose plugin declarations after patch"
-            grep -RInE 'org\.jetbrains\.kotlin|kotlin-stdlib|com\.android\.(application|library)' . \
-              --include='*.gradle' --include='*.gradle.kts' --include='*.toml' \
-              --include='gradle.properties' --exclude-dir=build || true
-          } > "$DIAGNOSTICS_DIR/plugin-declarations-after-patch.txt"
-
-      - name: Capture resolved Gradle plugin build environment
-        shell: bash
-        continue-on-error: true
-        run: |
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-          gradle buildEnvironment --no-daemon --console=plain \
-            > "$DIAGNOSTICS_DIR/build-environment-after-patch.txt" 2>&1 || true
-
-      - name: Capture complete Kotlin source files for repair
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-          mkdir -p "$DIAGNOSTICS_DIR/source-snippets"
-
-          python3 - <<'PY'
-          from pathlib import Path
-          import os
-
-          root = Path(".")
-          out = Path(os.environ["DIAGNOSTICS_DIR"]) / "source-snippets"
-
-          def capture(filename, output_name):
-              matches = [
-                  p for p in root.rglob(filename)
-                  if "build" not in p.parts and ".gradle" not in p.parts
-              ]
-              target = out / output_name
-
-              if not matches:
-                  target.write_text(f"ERROR: Could not locate {filename}\n")
-                  print(f"Missing source file: {filename}")
-                  return
-
-              if len(matches) > 1:
-                  target.write_text(
-                      "Multiple matches found:\n"
-                      + "\n".join(map(str, matches)) + "\n"
-                  )
-                  print(f"Multiple matches for {filename}; see {target}")
-                  return
-
-              path = matches[0]
-              content = path.read_text(errors="replace")
-              target.write_text(
-                  f"FILE: {path}\n"
-                  f"TOTAL LINES: {len(content.splitlines())}\n\n"
-                  + content
-              )
-              print(f"Captured complete source: {path}")
-
-          capture("MainActivity.kt", "MainActivity-full.txt")
-          capture("NousMemoryStore.kt", "NousMemoryStore-full.txt")
-          PY
-
-          echo "## Complete Kotlin source files captured" >> "$GITHUB_STEP_SUMMARY"
-          find "$DIAGNOSTICS_DIR/source-snippets" -maxdepth 1 -type f -printf '%f\n' \
-            >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Run unit tests and assemble debug APK
-        id: build
-        shell: bash
-        run: |
-          set -uo pipefail
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
-          set +e
-          gradle testDebugUnitTest assembleDebug \
-            --no-daemon --console=plain --stacktrace \
-            2>&1 | tee "$DIAGNOSTICS_DIR/gradle-build.log"
-          result=${PIPESTATUS[0]}
-          set -e
-
-          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
-          if [[ "$result" -ne 0 ]]; then
-            echo "Build failed with exit code $result" | tee "$DIAGNOSTICS_DIR/build-result.txt"
-            exit "$result"
+          if compgen -G 'NOUS-*.zip' > /dev/null; then
+            echo "::error::A legacy root-level NOUS ZIP must not be restored to main."
+            exit 1
           fi
-          echo "Build and unit-test tasks completed successfully." | tee "$DIAGNOSTICS_DIR/build-result.txt"
+          echo "Coordination branch verified: no Android source tree or legacy root ZIP."
 
-      - name: Record APK metadata
-        if: success()
-        shell: bash
-        run: |
-          apk="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$apk"
-          {
-            echo "APK: $apk"
-            sha256sum "$apk"
-            ls -lh "$apk"
-          } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
-
-      - name: Upload diagnostics and test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nous-diagnostics-run-${{ github.run_number }}
-          path: |
-            diagnostics/
-            source/AetherAI/app/build/reports/tests/
-            source/AetherAI/app/build/test-results/
-          if-no-files-found: warn
-          retention-days: 30
-
-      - name: Upload debug APK
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: nous-debug-apk-run-${{ github.run_number }}
-          path: source/AetherAI/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Write GitHub Actions summary
-        if: always()
-        shell: bash
+      - name: Publish source migration pointer
         run: |
           {
-            echo "# NOUS Android build"
+            echo "# NOUS coordination branch"
             echo
-            echo "- Source archive: ${{ steps.archive.outputs.archive || 'selection failed' }}"
-            echo "- Commit: \`$GITHUB_SHA\`"
-            echo "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            echo
-            if [[ "${{ steps.build.outputs.exit_code }}" == "0" ]]; then
-              echo "## Result: SUCCESS"
-              echo "The debug APK and diagnostics are available under Artifacts."
-            else
-              echo "## Result: FAILED"
-              echo "Download the diagnostics artifact. It includes complete Kotlin source files, plugin environment, dependency details, and build logs when generated."
-            fi
+            echo "- main is documentation and coordination only."
+            echo "- Android source migration: migration/build280-source-tree-ci"
+            echo "- Build178 rollback archive: archive/build178-snapshot-2026-12-06"
+            echo "- No Android APK build is run from main."
           } >> "$GITHUB_STEP_SUMMARY"
