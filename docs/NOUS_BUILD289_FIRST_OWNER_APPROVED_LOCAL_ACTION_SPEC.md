@@ -1,6 +1,6 @@
 # Build289 — First Owner-Approved Local Action Specification
 
-**Status:** Proposed next development increment after the Build288 approval-inbox foundation passes CI.  
+**Status:** Implemented in draft PR #13; Full/Lite CI validation is running on Build289 branch.  
 **Scope:** One app-owned, local-only action. No network, paid provider, external app or account connector.
 
 ## Objective
@@ -15,20 +15,20 @@ Create a local note in the app's private workspace.
 
 - Tool name and schema are app-authored and registered in AgentToolRegistry.
 - Risk is LOCAL_WRITE and requires owner approval.
-- Title and body have strict length limits.
+- Title is capped at 120 characters; body is capped at 700 characters so the entire content can be displayed in the approval preview.
 - No model-generated file path, URI, JavaScript, shell command or dynamic tool registration is accepted.
-- The destination is a fixed app-owned encrypted notes/workspace store, not arbitrary storage.
+- The destination is the fixed label `NOUS encrypted private notes`, backed by the app-private encrypted notes store; no arbitrary storage target is accepted.
 - The action returns a note ID and bounded summary; the result verifier checks that the note exists and matches the approved content hash.
 
 This is a capability proof, not a general file manager.
 
 ## Required execution path
 
-1. User asks NOUS to create a note.
-2. The planner returns an untrusted plan; AgentTaskPlanValidator checks exact app-registered tool, schema, risk and step bounds.
+1. Owner enters a title and body in the Tasks/Work Center Private Notes panel and selects Request note creation. This is the initial host-authored request surface; chat/planner intent integration is deliberately deferred.
+2. The runtime creates a bounded app-authored plan; AgentTaskPlanValidator checks exact registered tool, schema, risk and step bounds.
 3. AgentTaskExecutor requests an approval for the exact immutable action envelope.
 4. AgentApprovalInboxController publishes a pending request to an in-memory StateFlow and suspends the executor on a bounded CompletableDeferred.
-5. Tasks/Work Center displays AgentApprovalReviewCard with exact target, destination, cost, provenance, expiry and argument fingerprint.
+5. Tasks/Work Center displays AgentApprovalReviewCard with the complete title/body preview (body capped at 700 characters), fixed destination label, cost, provenance, expiry and argument fingerprint.
 6. Approve callback verifies the same authenticated owner session and no active guest session, then asks AgentApprovalGrantManager to issue a single-use grant.
 7. Deny, timeout, cancellation, owner logout, guest activation or process death returns no grant and causes no write.
 8. AgentTaskExecutor passes the grant to AgentToolRegistry. The registry revalidates owner session, guest state, exact argument hash, envelope, tool, destination and grant before dispatch.
@@ -48,9 +48,9 @@ This is a capability proof, not a general file manager.
 
 ## UI requirements
 
-- Pending approval appears in Tasks/Work Center and can be reached from the originating chat.
+- Pending approval appears in Tasks/Work Center. The first milestone starts from the Private Notes panel; originating-chat entry is a later increment.
 - Show one approval request at a time for the first increment; bounded queue maximum 8.
-- Display exact tool, title/body preview, local destination, risk, provenance, created/expiry time and fingerprint.
+- Display exact tool, complete title/body preview, fixed local destination, risk, provenance, created/expiry time and fingerprint.
 - Approve and Deny are explicit controls. No default selection.
 - If owner state or budget evidence is missing/stale, Approve remains disabled with a clear reason.
 - Denial and expiry are visible in task history, but never auto-retried.
