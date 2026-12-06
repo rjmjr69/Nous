@@ -235,3 +235,14 @@ Build302 parses and persists those optional fields in OpenRouterEndpointCatalog.
 
 Official reference: https://openrouter.ai/docs/api/api-reference/endpoints/list-endpoints  
 Build302 implementation: PR #42, branch feature/build302-openrouter-endpoint-health-intelligence. Exact-head push #47714720766 pending and PR #47714725780 queued at the 6:25 PM EST checkpoint.
+
+
+## Build303 — Model Manager endpoint health display (December 6, 2026)
+
+Build303 surfaces the Build302 endpoint health snapshot below the live OpenRouter catalog summary in Model Manager. It displays provider name, raw status code, 30-minute uptime, p50 latency and p50 throughput when available; it caps the visible list at four endpoints for compact layouts. Missing/stale snapshots are explicitly reported as unavailable.
+
+The presentation helper deliberately renders status as a numeric code rather than inferring healthy/degraded/offline. It does not manufacture missing metrics. This is read-only UI; health remains informational and does not alter provider route order, Free Only, price verification, tool eligibility or fallback.
+
+PR #43: https://github.com/rjmjr69/Nous/pull/43  
+Exact head: aa651b8cc60536d56ac2e042e5f936d1f4757d2d  
+Push #47715066618 and PR #47715079160 were in progress at the 6:30 PM EST checkpoint.
