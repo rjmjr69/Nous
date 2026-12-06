@@ -70,7 +70,6 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
@@ -10075,10 +10074,25 @@ private fun MessageBubble(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .pointerInput(message.id) {
-                                        detectTransformGestures { _, _, zoom, _ ->
-                                            if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
-                                                responseTextScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, zoom)
-                                            }
+                                        awaitEachGesture {
+                                            awaitFirstDown(requireUnconsumed = false)
+                                            do {
+                                                val event = awaitPointerEvent()
+                                                val pointers = event.changes.filter { it.pressed }.take(2)
+                                                if (pointers.size == 2) {
+                                                    val oldX = pointers[0].previousPosition.x - pointers[1].previousPosition.x
+                                                    val oldY = pointers[0].previousPosition.y - pointers[1].previousPosition.y
+                                                    val newX = pointers[0].position.x - pointers[1].position.x
+                                                    val newY = pointers[0].position.y - pointers[1].position.y
+                                                    val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
+                                                    val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
+                                                    val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
+                                                    if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
+                                                        responseTextScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, zoom)
+                                                    }
+                                                    event.changes.forEach { it.consume() }
+                                                }
+                                            } while (event.changes.any { it.pressed })
                                         }
                                     }
                                     .pointerInput(message.id) {
