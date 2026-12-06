@@ -3644,6 +3644,13 @@ private fun NousApp(
     var recoveredAgentJobs by remember { mutableStateOf<List<com.aetherai.app.agent.AgentJobRecord>>(emptyList()) }
     var recoveredAgentTasksLoading by remember { mutableStateOf(false) }
     var recoveredAgentTasksError by remember { mutableStateOf<String?>(null) }
+    val approvalRequestFlow = remember(agentToolRuntime) {
+        agentToolRuntime?.pendingApprovals ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList<com.aetherai.app.agent.AgentApprovalRequest>())
+    }
+    val pendingApprovalRequests by approvalRequestFlow.collectAsState()
+    LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime) {
+        if (!ownerUnlocked || guestMode) agentToolRuntime?.cancelPendingApprovals()
+    }
     LaunchedEffect(ownerUnlocked, guestMode, selectedTab, agentToolRuntime) {
         if (selectedTab == "Tasks" && ownerUnlocked && !guestMode) {
             recoveredAgentTasksLoading = true
@@ -6471,6 +6478,20 @@ private fun NousApp(
                             } catch (_: Exception) {
                                 recoveredAgentTasksError = "The task history entry could not be removed. It has not been deleted."
                             }
+                        }
+                    },
+                    pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests else emptyList(),
+                    ownerSessionActive = ownerUnlocked && !guestMode && !agentToolRuntime?.currentOwnerSessionId().isNullOrBlank(),
+                    paidBudgetVerified = false,
+                    onApproveApproval = { request -> agentToolRuntime?.approvePendingAction(request) },
+                    onDenyApproval = { request -> agentToolRuntime?.denyPendingAction(request) },
+                    onCreateLocalNote = { title, body ->
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            agentToolRuntime?.createOwnerApprovedLocalNote(title, body)
+                                ?: com.aetherai.app.agent.AgentToolResult(
+                                    com.aetherai.app.agent.AgentToolResultStatus.UNAVAILABLE,
+                                    "Agent tools are unavailable in this session."
+                                )
                         }
                     }
                 )
