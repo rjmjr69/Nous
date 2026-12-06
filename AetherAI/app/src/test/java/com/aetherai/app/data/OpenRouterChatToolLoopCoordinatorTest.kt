@@ -239,7 +239,8 @@ class OpenRouterChatToolLoopCoordinatorTest {
     fun unadvertisedRegisteredToolCallIsRejectedBeforeAnyHandlerRuns() = runBlocking {
         var executed = 0
         val unadvertised = ProviderToolCall(
-            "call_hidden", "nous.fetch_source_preview", """{"url":"https://example.org"}"""
+            "call_hidden", "nous.notes.create",
+            """{"title":"Unrequested note","body":"Must not be written","destination":"NOUS encrypted private notes"}"""
         )
         val coordinator = OpenRouterChatToolLoopCoordinator(
             stream = { _, _, _ ->
