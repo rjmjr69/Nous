@@ -1062,3 +1062,7 @@ Main still identifies Build241. GitHub reports main and the Build270 feature lin
 - Build277 research: `docs/NOUS_BUILD277_OWNER_APPROVAL_REVIEW_RESEARCH_2026-12-06.md`. Owner approval UI remains a proposal. Runtime still registers only READ_ONLY tools and passes a null approval requester; do not enable consequential actions.
 - Full handoff: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-06_BUILD276.md`.
 - Keep branches isolated; no main merge, release signing, Dropbox OAuth secrets, paid provider activation or external-write tools without separate owner authorization.
+
+## Build275 final verification update
+Build275 run #1070 (ID `47596668920`) is fully green. Full/Lite APKs, unit tests, CodeQL, Android Lint and packaging passed. The new approval grant TTL regression tests passed 6/6 in both flavors. This fixes a delayed-confirmation expiry edge case; it does not enable external actions.
+At the latest poll, Build273 #1075, Build274 #1073 and Build276 #1071 had reached Full/Lite build and test stages, with no failures reported yet.
