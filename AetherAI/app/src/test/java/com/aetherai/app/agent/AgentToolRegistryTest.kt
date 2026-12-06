@@ -212,4 +212,27 @@ class AgentToolRegistryTest {
         assertFalse(result.message.contains("secret"))
     }
 
+
+    @Test
+    fun executableCapabilityRequiresLiveOwnerEvenWithoutAdditionalScopes() {
+        var ownerActive = false
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            AgentApprovalGrantManager({ ownerActive && it == "owner-1" })
+        ) { ownerActive && it == "owner-1" }
+        registry.register(
+            AgentToolSpec(
+                "web.lookup", "Look up public information.",
+                mapOf("query" to AgentArgumentType.STRING),
+                setOf("query"),
+                availability = AgentToolAvailability.AVAILABLE,
+                cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+        )
+        assertFalse(registry.isExecutableForOwner("web.lookup", "owner-1"))
+        assertFalse(registry.isExecutableForOwner("web.lookup", ""))
+        ownerActive = true
+        assertTrue(registry.isExecutableForOwner("web.lookup", "owner-1"))
+    }
 }
