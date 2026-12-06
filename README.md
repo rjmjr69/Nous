@@ -16,6 +16,8 @@
 - Build history: `docs/NOUS_BUILD_HISTORY.md`
 - Master handoff: `docs/NOUS_MASTER_HANDOFF.md`
 
+
+> **Integration gate:** Main still reports Build241 and is diverged from the Build270 feature line (1,566 ahead / 76 behind). Build271/272 are not merged. See `docs/NOUS_BRANCH_INTEGRATION_PLAN_2026-12-06.md` before integration.
 ---
 
 ## December 5, 2026 — Build261 verified; Build262 OAuth and Build263 session selection in progress
