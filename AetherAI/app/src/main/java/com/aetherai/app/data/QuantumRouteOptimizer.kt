@@ -47,9 +47,10 @@ object ProviderRouteOptimizer {
     private fun reasoningCapabilityScore(route: ProviderRoute): Int {
         val id = route.providerId.lowercase(Locale.ROOT)
         val model = route.model.lowercase(Locale.ROOT)
-        val tokens = Regex("[a-z0-9]+(?:-[a-z0-9]+)*").findAll(model).map { it.value }.toSet()
+        val tokens = Regex("[a-z0-9]+").findAll(model).map { it.value }.toList()
+        val hasGptOssModel = Regex("(^|[^a-z0-9])gpt-oss([^a-z0-9]|$)").containsMatchIn(model)
         var score = 0
-        if (tokens.any { it in REASONING_MODEL_TOKENS }) score += 3
+        if (tokens.any { it in REASONING_MODEL_TOKENS } || hasGptOssModel) score += 3
         if (id in setOf("deepseek", "anthropic")) score += 2
         if (id == "gemini" && tokens.any { it in setOf("pro", "carbon", "research") }) score += 2
         if (id == "openrouter" && tokens.any { it in setOf("deepseek", "claude", "nemotron") }) score += 2
