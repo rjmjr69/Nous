@@ -250,6 +250,7 @@ class OwnerLocalNoteStoreTest {
         assertTrue(store.list().isEmpty())
     }
 
+}
 
 private class TestResearchWorkspaceCipher(private val failEncrypt: Boolean = false, private val prefix: String = "test.v1:") : AgentTaskCheckpointCipher {
     override fun encrypt(plaintext: String): String {
