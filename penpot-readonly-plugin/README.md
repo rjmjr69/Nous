@@ -26,11 +26,11 @@ The `Penpot Read-Only Bridge` GitHub Actions workflow:
 
 ## Install now — raw GitHub manifest (Pages not required)
 
-The tested standalone bundle is pinned to commit `d9a4a14240d04978999e14e9dc76f4ead6410f46`. Its manifest, `plugin.js` and `icon.svg` are present at that commit.
+The tested standalone bundle is pinned to commit `b743058ca4bb4d470ac3265687bac614a3337c37`. Its manifest, `plugin.js` and `icon.svg` are present at that commit.
 
 Manifest URL:
 
-`https://raw.githubusercontent.com/rjmjr69/Nous/d9a4a14240d04978999e14e9dc76f4ead6410f46/penpot-readonly-plugin/dist/manifest.json`
+`https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json`
 
 In Penpot, open a design file, open the Plugins panel/Plugin Manager, choose **Add plugin by URL**, and paste the manifest URL. Penpot's official plugin guide describes the manifest-URL installation flow: https://help.penpot.app/plugins/getting-started/.
 
@@ -53,3 +53,11 @@ Copy the session ID shown by the plugin and select that exact session in NOUS. T
 ## Important
 
 The custom bridge build has passed its pinned-upstream plugin tests, TypeScript/Vite build and bundle validator; the generated static bundle is committed at the SHA above. It is not considered operational until its manifest URL loads in Penpot, the WebSocket connection is accepted, the read-only permission boundary is verified, and NOUS completes a real read against the owner-selected tab. The official integrated global plugin remains a separate, broader-permission option and is not the default.
+
+
+
+## December 6 verification note
+
+- The Android `PenpotBridgeManifestChecker` pins the same tested bundle at commit `b743058ca4bb4d470ac3265687bac614a3337c37`. The previous README pin `d9a4a14240d04978999e14e9dc76f4ead6410f46` resolved to identical manifest, plugin.js and icon.svg Git blobs, but the documentation now uses the exact pin enforced by the app.
+- Workflow #14 passed the pinned upstream build, least-privilege validator, bundle upload and generated static-bundle commit. GitHub Pages configuration step completed, but Pages upload/deploy were skipped because Pages is not enabled. Use the pinned raw-GitHub manifest URL below; do not claim Pages hosting is live.
+- Operational acceptance is still pending: install the manifest in Penpot, paste the owner's dedicated read-only MCP key directly into the plugin, connect, copy the exact session ID into NOUS, and run an owner-approved read-only inspection. Never place the MCP key in ChatGPT, GitHub, Dropbox or project documents.
