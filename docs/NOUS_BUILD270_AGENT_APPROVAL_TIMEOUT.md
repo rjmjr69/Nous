@@ -51,3 +51,8 @@ A deeper state-machine review found that an approval wait after one or more veri
 - Run #1040 was superseded/cancelled when the patch was refined.
 - Run #1041 (latest run ID `47592148850`) validates the final patch and regression test, followed by the full build/test pipeline.
 
+## Kotlin coroutine semantics cross-check
+The implementation follows the official kotlinx.coroutines guidance: `withTimeout` cancels its child with `TimeoutCancellationException`, while cancellation is cooperative; `currentCoroutineContext().ensureActive()` rethrows the current parent cancellation cause instead of swallowing it as an ordinary timeout. This was checked against the Kotlin API documentation:
+- https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/with-timeout.html
+- https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/ensure-active.html
+
