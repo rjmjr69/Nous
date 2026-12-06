@@ -93,3 +93,5 @@ The parser was corrected in `ci/dependency_size_report.py`; run #1073 is regener
 4. Keep local inference optional. Any future on-demand delivery must be a genuine optional feature module and use Play Feature Delivery/AAB; do not download executable DEX/JAR/native code from an arbitrary server.
 5. Preserve Lite's exclusion of the 21.64 MiB LiteRT-LM JNI library.
 
+## Build276 size discipline
+Build276's adaptive workspace uses the already-present Compose Material 3 components, Android's current window Configuration and a pure Kotlin width/height policy. It adds no runtime library, asset pack, SDK, native binary or downloadable executable. The UI's route inspector is read-only and uses existing message metadata.
