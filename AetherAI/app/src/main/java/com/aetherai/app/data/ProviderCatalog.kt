@@ -202,6 +202,31 @@ object ProviderCatalog {
         )
     )
 
+    /**
+     * Conservative model-level image capability. Provider-wide flags are not sufficient:
+     * a provider can expose both vision and text-only models. Unknown models fail closed.
+     */
+    fun supportsImagesForModel(providerId: String, modelId: String): Boolean {
+        val provider = providerId.trim().lowercase(java.util.Locale.ROOT)
+        val model = modelId.trim().lowercase(java.util.Locale.ROOT)
+        if (model.isBlank()) return false
+        return when (provider) {
+            "gemini" -> model.startsWith("gemini-")
+            "groq" -> model.contains("llama-4-scout") || model.contains("llama-4-maverick")
+            "mistral" -> model.startsWith("pixtral") || model in setOf(
+                "mistral-small-latest", "ministral-3-14b-latest",
+                "ministral-3-8b-latest", "ministral-3-3b-latest"
+            )
+            "anthropic" -> model.startsWith("claude-3") || model.startsWith("claude-sonnet-5") ||
+                model.startsWith("claude-opus-5") || model.startsWith("claude-haiku-5")
+            "openai" -> model.startsWith("gpt-4o") || model.startsWith("gpt-4.1") ||
+                model.startsWith("gpt-5") || model.startsWith("gpt-6")
+            // Custom endpoints must explicitly opt into image support at the route boundary.
+            "custom" -> false
+            else -> false
+        }
+    }
+
     fun byId(id: String): ProviderSpec =
         builtIn.firstOrNull { it.id == id } ?: builtIn.first()
 
