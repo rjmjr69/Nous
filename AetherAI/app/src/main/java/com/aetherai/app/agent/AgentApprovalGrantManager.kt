@@ -78,8 +78,11 @@ class AgentApprovalGrantManager(
         require(request.taskId.length <= 128 && request.stepId.length <= 128) { "Task and step identifiers are too long." }
         require(request.authorizationEnvelopeSha256.matches(Regex("[0-9a-f]{64}"))) { "A valid authorization envelope is required." }
         require(request.intentSha256.matches(Regex("[0-9a-f]{64}"))) { "A valid user-intent hash is required." }
-        require(request.createdAtMillis <= clock() && request.expiresAtMillis > clock()) { "The authorization envelope is expired or from the future." }
-        require(ttlMillis <= request.expiresAtMillis - clock()) { "Approval cannot outlive its authorization envelope." }
+        require(ttlMillis in 1_000L..DEFAULT_TTL_MILLIS) { "Approval lifetime must be between 1 second and 2 minutes." }
+        val validationNow = clock()
+        require(request.createdAtMillis <= validationNow && request.expiresAtMillis > validationNow) {
+            "The authorization envelope is expired or from the future."
+        }
         require(request.target.isNotBlank() && request.target.length <= 512) { "The exact action target must be shown to the owner." }
         require(request.provenance.size <= 32) { "Too many provenance records are attached to one action." }
         if (request.risk == AgentActionRisk.EXTERNAL_WRITE || request.risk == AgentActionRisk.FINANCIAL) {
@@ -91,13 +94,20 @@ class AgentApprovalGrantManager(
         require(request.risk in setOf(AgentActionRisk.LOCAL_WRITE, AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.DESTRUCTIVE, AgentActionRisk.FINANCIAL)) {
             "Approval grants are only issued for consequential actions."
         }
-        require(ttlMillis in 1_000L..DEFAULT_TTL_MILLIS) { "Approval lifetime must be between 1 second and 2 minutes." }
         require(ownerSessionId.isNotBlank() && isOwnerSessionActive(ownerSessionId)) {
             "An authenticated owner session is required to approve this action."
         }
         pruneExpired()
+        val grantNow = clock()
+        val remainingEnvelopeMillis = request.expiresAtMillis - grantNow
+        require(remainingEnvelopeMillis >= 1_000L) {
+            "The authorization envelope expires too soon to issue a usable approval grant."
+        }
+        val grantTtlMillis = minOf(ttlMillis, remainingEnvelopeMillis)
         while (pending.size >= MAX_PENDING_GRANTS) pending.remove(pending.keys.first())
-        val grant = AgentApprovalGrant(UUID.randomUUID().toString(), request, ownerSessionId, clock() + ttlMillis)
+        val grant = AgentApprovalGrant(
+            UUID.randomUUID().toString(), request, ownerSessionId, grantNow + grantTtlMillis
+        )
         pending[grant.nonce] = grant
         return grant
     }
