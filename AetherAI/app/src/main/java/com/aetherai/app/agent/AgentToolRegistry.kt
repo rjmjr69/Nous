@@ -28,7 +28,8 @@ data class AgentToolSpec(
     val requiredPermissions: Set<String> = emptySet(),
     val stringArgumentAllowlist: Map<String, Set<String>> = emptyMap(),
     val numericArgumentRanges: Map<String, ClosedFloatingPointRange<Double>> = emptyMap(),
-    val argumentMaxLengths: Map<String, Int> = emptyMap()
+    val argumentMaxLengths: Map<String, Int> = emptyMap(),
+    val approvalPreviewArguments: List<String> = emptyList()
 ) {
     init {
         require(name.matches(Regex("[a-z][a-z0-9_.-]{1,63}"))) { "Tool names must be stable lowercase identifiers." }
@@ -227,7 +228,7 @@ class AgentToolRegistry(
         taskId: String, stepId: String, toolName: String, risk: AgentActionRisk
     ) = AgentApprovalRequest(
         taskId, stepId, toolName, argumentsSha256, risk, envelopeSha256, intentSha256,
-        target, destination, provenance, estimatedCostMicros, createdAtMillis, expiresAtMillis, paidUseAuthorized
+        target, destination, provenance, estimatedCostMicros, createdAtMillis, expiresAtMillis, paidUseAuthorized, approvalPreview
     )
 
     suspend fun execute(

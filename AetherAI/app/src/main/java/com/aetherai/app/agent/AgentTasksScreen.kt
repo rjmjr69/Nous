@@ -41,15 +41,21 @@ fun AgentTasksScreen(
     onDeleteJob: suspend (String) -> Boolean = { false },
     onUseGoal: (String) -> Unit = {},
     pendingApprovals: List<AgentApprovalRequest> = emptyList(),
+    privateNotes: List<OwnerLocalNote> = emptyList(),
     ownerSessionActive: Boolean = false,
     paidBudgetVerified: Boolean = false,
     onApproveApproval: ((AgentApprovalRequest) -> Unit)? = null,
-    onDenyApproval: ((AgentApprovalRequest) -> Unit)? = null
+    onDenyApproval: ((AgentApprovalRequest) -> Unit)? = null,
+    onCreateLocalNote: suspend (String, String) -> AgentToolResult = { _, _ -> AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Local notes are unavailable.") }
 ) {
     val scope = rememberCoroutineScope()
     var newGoal by remember { mutableStateOf("") }
     var queueBusy by remember { mutableStateOf(false) }
     var inboxFeedback by remember { mutableStateOf<String?>(null) }
+    var noteTitle by remember { mutableStateOf("") }
+    var noteBody by remember { mutableStateOf("") }
+    var noteBusy by remember { mutableStateOf(false) }
+    var noteFeedback by remember { mutableStateOf<String?>(null) }
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -82,12 +88,70 @@ fun AgentTasksScreen(
                 )
             }
         }
+        Text("Saved private notes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        if (privateNotes.isEmpty()) {
+            Text("No private notes have been saved yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            privateNotes.forEach { note ->
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(note.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(DateFormat.getDateTimeInstance().format(Date(note.createdAtMillis)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(note.body, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
         Text("Task inbox", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(
             "Queue a request for later owner review. Background work only wakes this inbox; NOUS does not run a model or tools automatically. Review in chat only fills the composer; it never sends automatically.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Text("Private notes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(
+            "Create a note in encrypted app-private storage. NOUS will pause and show the exact title and body for your approval before saving anything.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        OutlinedTextField(
+            value = noteTitle,
+            onValueChange = { noteTitle = it.take(OwnerLocalNoteStore.MAX_TITLE_CHARS) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Note title") },
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = noteBody,
+            onValueChange = { noteBody = it.take(OwnerLocalNoteStore.MAX_BODY_CHARS) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Note content") },
+            minLines = 3,
+            maxLines = 6
+        )
+        Button(
+            onClick = {
+                val title = noteTitle.trim()
+                val body = noteBody.trim()
+                scope.launch {
+                    noteBusy = true
+                    noteFeedback = "Waiting for owner approval. Nothing is saved until you approve."
+                    val result = try { onCreateLocalNote(title, body) } catch (_: Exception) {
+                        AgentToolResult(AgentToolResultStatus.FAILED, "The note request could not be completed.")
+                    }
+                    noteBusy = false
+                    if (result.status == AgentToolResultStatus.SUCCEEDED) {
+                        noteTitle = ""
+                        noteBody = ""
+                    }
+                    noteFeedback = result.message
+                }
+            },
+            enabled = !noteBusy && noteTitle.isNotBlank() && noteBody.isNotBlank() &&
+                noteTitle.length <= OwnerLocalNoteStore.MAX_TITLE_CHARS && noteBody.length <= OwnerLocalNoteStore.MAX_BODY_CHARS
+        ) { Text(if (noteBusy) "Waiting for approval…" else "Request note creation") }
+        noteFeedback?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+
         OutlinedTextField(
             value = newGoal,
             onValueChange = { newGoal = it.take(4_000) },
