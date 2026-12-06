@@ -56,3 +56,18 @@ The card shows action, destination, data, provenance, risk, cost/provider, expir
 
 ## Go/no-go
 Build277 may implement the reusable review component after Build275 and Build276 are green. Consequential tool registration, paid use, and execution remain separate decisions requiring explicit owner authorization and additional end-to-end tests.
+
+## Additional source-level gaps found before implementation
+The current `AgentApprovalRequest` is intentionally hash-oriented and contains no raw argument map. It includes action/tool name, argument hash, risk, envelope/intent hashes, target, destination, provenance, estimated cost and monotonic creation/expiry times. This is a good basis for binding, but it is not yet enough to render every field required by the UX spec.
+
+Before wiring a real approval card, add an app-owned, in-memory presentation projection with:
+- A safe action summary and a field-by-field data preview generated from the registered tool schema, not arbitrary model-authored display text.
+- Per-field sensitivity labels and redaction rules. Show exact values only when necessary for the owner's decision; never persist the raw argument map in checkpoints or diagnostics.
+- Provider/service identity, model ID and billing tier where a provider call or paid service is involved. Bind these values into the request's exact-action comparison; do not infer them from a generic tool name.
+- A reversibility label and an undo/recall explanation supplied by the app-owned tool definition.
+- A short, bounded explanation linking the proposal to the trusted original user intent. The current request has an intent hash but not a human-readable summary.
+
+Expiry uses a monotonic clock (the manager defaults to `System.nanoTime() / 1_000_000L`). The countdown must use the same monotonic time basis; never compare the envelope's expiry with wall-clock `System.currentTimeMillis()`, extend it while the sheet is open, or recreate a fresh envelope when the user waits.
+
+The manager's `consume` removes the nonce before validating the stored request and owner session, which is useful for replay prevention. The UI must still re-check guest-mode state and current owner session at confirmation and immediately before the executor runs. The grant is process-local and must not be restored after process death.
+
