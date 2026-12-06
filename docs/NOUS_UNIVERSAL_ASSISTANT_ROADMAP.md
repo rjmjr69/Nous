@@ -131,6 +131,7 @@ Build281 CI run #1194 is queued after the Pollinations metadata test was updated
 - Tool argument schemas are strict and bounded.
 - Cancellation must propagate; error text must not expose credentials or private data.
 - Durable tasks need checkpoints, idempotency and recoverable state transitions.
+- The owner approval review UI has a documentation-only plan on `feature/build277-owner-approval-review-ui`; implement it on a source-based Build282 branch after the Build280 source line is stable. Show action summary, exact requested scope, risk, data affected, expiry and Approve once / Deny controls; the model cannot preselect approval.
 
 ## M7 — Device acceptance and release
 
