@@ -95,6 +95,13 @@ if old_create in runtime:
 elif new_create not in runtime:
     raise SystemExit("Could not find runtime factory construction anchor.")
 
+old_job_guard = "        private val processRecoveryGuard = AgentTaskRecoveryGuard()\\n"
+new_job_guard = old_job_guard + "        private val processJobRecoveryGuard = AgentJobRecoveryGuard()\\n"
+if old_job_guard in runtime:
+    runtime = runtime.replace(old_job_guard, new_job_guard, 1)
+elif "private val processJobRecoveryGuard = AgentJobRecoveryGuard()" not in runtime:
+    raise SystemExit("Could not find process recovery guard companion anchor.")
+
 screen_imports = {
     "import androidx.compose.foundation.layout.fillMaxWidth\n": "import androidx.compose.foundation.layout.fillMaxWidth\nimport androidx.compose.foundation.layout.heightIn\n",
     "import androidx.compose.material3.Card\n": "import androidx.compose.material3.Button\nimport androidx.compose.material3.Card\n",
