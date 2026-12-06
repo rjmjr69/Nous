@@ -1,0 +1,116 @@
+# NOUS Live Status — December 6, 2026 — Build303
+
+Repository: https://github.com/rjmjr69/Nous  
+Current frontier: Build303 — OpenRouter endpoint health in Model Manager  
+Version: 1.10.290 / versionCode 303  
+PR #43: https://github.com/rjmjr69/Nous/pull/43  
+Branch: feature/build303-openrouter-endpoint-health-ui  
+Exact head: aa651b8cc60536d56ac2e042e5f936d1f4757d2d  
+Base: Build302 branch, head 4b3f30a7156a48d32413677baee5394ad4064262  
+Checkpoint: December 6, 2026, approximately 6:30 PM EST.
+
+## Executive status
+
+Build303 surfaces OpenRouter endpoint health in the existing Model Manager:
+- provider name and raw provider status code;
+- 30-minute uptime;
+- p50 latency and p50 throughput when returned;
+- neutral unavailable/stale messaging when no current health snapshot exists;
+- maximum four endpoint rows to keep the screen compact.
+
+A pure presentation helper and tests verify that the UI reports raw status codes without interpreting them and never describes missing metrics as healthy. Health remains informational; it does not change route order, provider selection, Free Only, pricing, tool eligibility or fallback.
+
+PR #43 is draft/open and mergeable=true. Exact-head CI:
+- push #47715066618 — in progress;
+- PR #47715079160 — in progress.
+
+Build302 PR #42 is also running:
+- push #47714720766 — in progress;
+- PR #47714725780 — in progress.
+
+No Build302 or Build303 pass is claimed yet.
+
+## Verified milestones
+
+### Build301 — PR #41 fully passed
+Exact head ab37d27251fac0909c582eaa6cc35709aa4fe341.
+- PR #47713578141 / #1688 and push #47713572635 / #1687 both passed.
+- Each run passed 596 Full + 596 Lite tests across 101 suites each, zero failures/errors, Lint, debug APK assembly, source verification, metadata, source archive, diagnostics and artifact uploads.
+- PR run #1688 Full SHA-256: 514b781d0e18cd3515cab4a024e2c238b57558be308328ecd47cb41de9d450aa; Lite: 0db085b72f9855c68f1dfba76fb79ed43c100ef3e8d52de592ac0e6e745af4db.
+- Push run #1687 Full SHA-256: a7e11a651850e92cf9c6fb94445800dfa8c0000a4a3f525338511825b4fb92eb; Lite: 3ae5143066ba5774915269bb4c0e0261b057ea6eabeacd5397db4ec0d57c8507.
+- Debug builds only, not release-signed. GitHub Actions artifacts have not been copied to Dropbox or physically installed.
+
+### Build300 — PR #39 passed
+PR #47713044919 and push #47713039431 passed. Full/Lite 594/594 each across 100 suites, zero failures/errors/skips, Lint and debug APK assembly.
+
+### Build299 — PR #37 passed
+PR #47713019584 passed. Full/Lite 592/592 each across 100 suites, Lint and debug APK assembly.
+
+### Build298 — PR #34 passed
+Push #47712991348 passed. Full/Lite 590/590 each across 100 suites, Lint and debug APK assembly.
+
+### Build295 metadata — PR #40 passed
+PR #47712827374 passed; version 1.10.282 / code 295. Draft/open; review/merge separate. PRs #38/#35 superseded.
+
+### Build296 selective integration — PR #31 passed
+PR #47711370504 and push #47711364709 passed. Draft/open; integration base must be compared against GUI chain.
+
+## Active PR matrix
+
+| PR | Build / branch | Base | Exact-head CI | State |
+|---|---|---|---|---|
+| #43 | Build303 Model Manager health UI — feature/build303-openrouter-endpoint-health-ui | Build302 | push #47715066618 and PR #47715079160 in progress; head aa651b8cc60536d56ac2e042e5f936d1f4757d2d | Draft/open; validate GUI and tests |
+| #42 | Build302 endpoint health metadata — feature/build302-openrouter-endpoint-health-intelligence | Build301 | push #47714720766 and PR #47714725780 in progress; head 4b3f30a7156a48d32413677baee5394ad4064262 | Draft/open; validate parsing/cache compatibility |
+| #41 | Build301 OpenRouter catalog redirect hardening | Build300 | push #47713572635 and PR #47713578141 passed | Draft/open |
+| #40 | Build295 metadata — release/build295-version-alignment-v3 | main | PR #47712827374 passed | Draft/open |
+| #39 | Build300 privacy disclosure | Build299 | PR #47713044919 and push #47713039431 passed | Draft/open |
+| #37 | Build299 Work Center polish | Build298 | PR #47713019584 passed | Draft/open |
+| #34 | Build298 Work Center navigation | Build297 | push #47712991348 passed | Draft/open |
+| #31 | Build296 selective integration | integration branch | PR #47711370504 and push #47711364709 passed | Draft/open |
+| #29 | Build297 Pollinations redirect hardening | Build296 | push #1648 passed | Draft/open; device image test pending |
+| #7 | Build280 source migration | main | old #1531/#1532 passed | 202 ahead / 34 behind; 325 files; unmergeable |
+
+## Build302 / Build303 implementation review
+
+Build302:
+- adds OpenRouterEndpointHealth fields for raw status, uptime windows, latency and throughput percentiles;
+- persists/restores health metadata; old cache entries without a health object remain valid;
+- ignores malformed, non-finite, negative and out-of-range values;
+- tests valid telemetry and ensures health does not change verified-free eligibility;
+- does not use health for route ranking.
+
+Build303:
+- displays endpoint health beneath the OpenRouter catalog summary in Model Manager;
+- limits display to four endpoints;
+- labels status as a raw status code, never as healthy/degraded/offline;
+- shows explicit unavailable/stale text when no health snapshot is present;
+- tests the presentation helper for raw status and missing metrics;
+- does not add network calls, permissions, background tasks or paid API use.
+
+## Source migration PR #7
+
+PR #7 is not safe to merge wholesale: current head de31c677a63b65e6affede07db4719a59d842b37, 202 commits ahead / 34 behind, 325 changed files, mergeable=false. Several old review findings are fixed in the current branch, but ancestry remains divergent. See NOUS_PR7_SOURCE_MIGRATION_REVIEW_DISPOSITION_2026-12-06.md. Do not force-push or mass-rebase.
+
+## Other active branches
+
+- PR #16 Build291 private notes: push #1381 passed, 23 ahead / 0 behind its base, mergeable=true.
+- PR #13 Build289 private note action: push #1364 passed, 24 ahead / 1 behind, mergeable=false.
+- PR #11 Build287 response-only zoom: push #1352 passed, 20 ahead / 14 behind, mergeable=false.
+These older stacks need ancestry reconciliation; preserve encrypted notes, exact owner approval, guest isolation and response-only zoom.
+
+## Parallel workstreams
+
+Continue independently: OpenRouter model intelligence and actual route attribution; agent execution/security; Pollinations image generation; GUI/accessibility; encrypted backup/restore and Dropbox verification; Penpot/MCP; PR #7 selective source reconciliation.
+
+## Owner gates
+
+Physical-device acceptance, actual image generation, actual provider attribution, OpenRouter account-level ZDR-only configuration, paid API use, new Android permissions, external writes, signing-key decisions and release publication remain owner-controlled. Debug APKs are not release-signed.
+
+## Immediate next actions
+
+1. Poll Build302 #47714720766/#47714725780 and Build303 #47715066618/#47715079160.
+2. Inspect Full/Lite totals, Lint, APK metadata, source archives and diagnostics.
+3. Confirm old endpoint-cache entries restore without health fields.
+4. Verify Model Manager on compact widths and large text when a phone is available.
+5. Keep endpoint health informational until a separate, measured routing policy is approved.
+6. Continue agent/security, GUI, backup/restore, Penpot and source migration independently.
