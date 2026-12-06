@@ -1063,3 +1063,9 @@ This is a permanent workflow constraint and should be carried into every future 
 - Candidate Build271 research: semantic duplicate-call fingerprints, route decision telemetry, live catalog capability fixtures, and an optional evaluation of the free Toolcall constrained-decoding model. No automatic provider changes or paid routing are authorized.
 - See `docs/NOUS_OPENROUTER_TOOL_LOOP_RESEARCH_2026-12-06.md`.
 
+## Build271 prerequisite — owner approval UX before consequential tools
+- Source review confirms `NousAgentToolRuntime.executeReadOnlyCall` deliberately advertises and executes only registered read-only tools; its executor currently supplies `AgentApprovalRequester { null }`. This is fail-closed behavior, not a live external-write approval UI.
+- Before enabling any connected-service write, destructive, or financial tool, build an owner-facing approval surface that displays the exact action, target, destination, risk, provenance, and any cost; requires explicit confirm/cancel; and binds a one-time grant to the exact authorization envelope and active owner session.
+- TTL coordination must be fixed and tested: the authorization envelope factory defaults to 180 seconds, while approval grants default to 120 seconds. The grant manager rejects a grant whose TTL exceeds the envelope's remaining lifetime. A delayed owner confirmation using the default grant TTL can therefore fail before the envelope itself expires. Clamp the grant TTL to the remaining envelope lifetime (with a safe minimum) and add delayed-confirmation tests before shipping the approval UX.
+- Keep all consequential tools unavailable until the approval UX and TTL behavior are verified. Build270's bounded wait does not authorize any new tool or relax current read-only policy.
+
