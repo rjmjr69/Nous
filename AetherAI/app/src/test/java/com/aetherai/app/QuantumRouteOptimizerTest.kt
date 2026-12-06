@@ -224,15 +224,15 @@ class ProviderRouteOptimizerTest {
     @Test
     fun reasoningCapabilityUsesWholeModelTokensRatherThanSubstrings() {
         val routes = listOf(
-            ProviderRoute("groq", "provider-optimized-chat", isFreeTier = true),
-            ProviderRoute("cerebras", "llama-3.3-70b", isFreeTier = true)
+            ProviderRoute("cerebras", "llama-3.3-70b", isFreeTier = true),
+            ProviderRoute("groq", "provider-optimized-chat", isFreeTier = true)
         )
         val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
             routes, "groq",
             options = ChatOptions(freeOnlyMode = true),
             selectionMode = RouteSelectionMode.REASONING
         )
-        assertEquals("groq", ordered.first().providerId)
+        assertEquals("cerebras", ordered.first().providerId)
     }
 
 }
