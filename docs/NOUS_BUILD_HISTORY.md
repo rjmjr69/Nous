@@ -486,4 +486,9 @@ A checkpoint is a recovery note, not a permission token. Process death always in
 - Full debug APK 48,889,001 bytes, SHA-256 `79e0f03c901f5fcc5f7053f6a2504c121ec10edce3f8b1739d186017c4e322f7`. Lite debug APK 26,075,119 bytes, SHA-256 `a3e395306c84028498940cce38c334045af0d9ed4b221d85c3afaeb2c85cc814`.
 - All four Build270 artifact destinations and sizes were verified in Dropbox. Run: https://github.com/rjmjr69/Nous/actions/runs/47592434761.
 - Build271 branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Adds bounded semantic duplicate-call detection using canonicalized arguments and ephemeral SHA-256 fingerprints; regression tests cover same-batch and cross-round repeats. CI pending.
+## December 6, 2026 — Build273 Pollinations billing guard started
+- Branch `feature/build273-pollinations-quest-only-guard`, target 1.10.227 / code273.
+- Adds server-side verification that Pollinations key is valid and Quest Pollen-only before use when Free Only is active or paid use is not explicitly authorized.
+- Wires direct image generation to the Free Only / Allow Paid API settings, updates canonical FLUX.1 Schnell model ID and prompt encoding, and adds Quest-only billing error messages.
+- Adds unit tests for the cost-policy matrix and key-info parser. CI pending.
 
