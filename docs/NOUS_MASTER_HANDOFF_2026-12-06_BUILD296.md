@@ -1,0 +1,192 @@
+# NOUS Master Handoff — December 6, 2026 — Build296
+
+**Status snapshot:** 2026-12-06  
+**Current GUI candidate:** [feature/build296-welcome-workspace-dashboard](https://github.com/rjmjr69/Nous/tree/feature/build296-welcome-workspace-dashboard)  
+**Build296 base:** Build294 / `feature/openrouter-provider-intelligence` at `6798784a68762caf798da8c28617e9c8f1bbcaa9`  
+**App version:** 1.10.283 / versionCode 296  
+**Current source-migration validation:** run #1563 (after trusted-intent positive-control correction); check live status before relying on it.  
+**GUI candidate validation:** pending until Build296 push/PR CI completes.
+
+> This is the restart document. Read this first after any extended pause. It deliberately distinguishes merged-to-main work, feature-branch integrations, unvalidated ports, and physical-device/release gates.
+
+## 1. Read-this-first direction list
+
+Read in this exact order:
+
+1. **This file:** `docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD296.md` — canonical state, restart sequence, safety gates.
+2. **`README.md`** — top-level current status and links.
+3. **`docs/NOUS_START_HERE.md`** — operational entry point and branch map.
+4. **`docs/NOUS_PROJECT_ROADMAP_2026-12-06.md`** — complete journey from the original AetherAI brief through remaining release work.
+5. **`docs/NOUS_GUI_DIRECTION_BUILD296.md`** — GUI concept, current implementation, next screens and acceptance criteria.
+6. **`docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`** — product capabilities and longer-term universal assistant architecture.
+7. **`docs/NOUS_BUILD_HISTORY.md`** — historical build/branch matrix; treat this handoff as newer where dates/status conflict.
+8. **`AetherAI/BUILD296_CHANGELOG.md`** — exact Build296 code changes.
+9. **`AetherAI/BUILD294_CHANGELOG.md`** — integrated base behavior and safety invariants.
+10. **`.github/workflows/build.yml`** and **`ci/verify_committed_source.py`** — source-CI contract; do not revive the obsolete root ZIP pipeline.
+
+If any older note contradicts this handoff, first inspect current GitHub branch heads and run IDs, then update the older note. Never resolve contradictions by guessing.
+
+## 2. Current verified position
+
+### Main/source migration
+- PR #7 (`migration/build280-source-tree-ci`) is now merged to `main`. This is the canonical committed Android source-tree/CI foundation. It removes the operational dependency on the stale Build178 root ZIP for the new source-tree workflow.
+- The main branch app Gradle version observed during this session is still versionCode 277 / versionName 1.10.231. The branch label “build280” is a migration label, not proof the main app version is Build280.
+- The source migration's recent CI failures were not production-source compiler failures. A trusted-intent test's *positive control* was blocked because its test-only read tool had default UNKNOWN cost. The test was corrected to explicitly declare `CapabilityCost.FREE`; the latest observed push run is #1563 and must be rechecked.
+- Earlier failed run #1511 and the Build285 integration run #1515 each reported `plannerGoalDriftIsBlockedBeforeAnyToolRuns`. The XML report showed the new positive control expected COMPLETED but got BLOCKED. The security guard was not relaxed. The fixture was corrected to declare the intended zero-cost read capability.
+
+### Feature integration line
+- PR #14 (`feature/openrouter-provider-intelligence`) includes OpenRouter provider intelligence and has Build294 integrated from PR #17.
+- PR #17's Build294 work was squash-integrated into the OpenRouter intelligence branch as commit `6798784a68762caf798da8c28617e9c8f1bbcaa9`.
+- PR #18's Build293 work was merged into the Build292 strict-privacy branch. Build294 then deliberately combined privacy, response zoom and approved private notes.
+- Build294 is version 1.10.281 / code 294. It combines OpenRouter intelligence, strict privacy, assistant-response-only zoom, encrypted owner notes, and explicit owner-approved local note creation.
+- These PR merges are **feature-branch integrations**. They do not by themselves mean Build294 is on `main`.
+- PR #8's Penpot bridge was separately merged to `main` as a read-only bridge (verify current main commit/PR record if revisiting).
+
+### Build296 GUI candidate — active work
+- Branch: `feature/build296-welcome-workspace-dashboard`.
+- Base: Build294 OpenRouter branch head `6798784a68762caf798da8c28617e9c8f1bbcaa9`.
+- Version: 1.10.283 / code 296.
+- Implemented: redesigned empty-chat welcome panel with Research, Plan, Create and Tools quick actions; visible “FREE-FIRST · OWNER CONTROLLED” cue; prompt actions only prefill the existing composer; Tools toggles the existing tool shortcuts.
+- Existing idle welcome visibility policy remains authoritative; the panel should disappear after the first message. No quick action sends or executes anything.
+- CI workflow push trigger includes Build296 branch; PR target `feature/openrouter-provider-intelligence` was added to pull_request filters.
+- Fresh CI and phone acceptance are still required. Do not claim this build passes until the exact head run completes.
+
+### GUI / workspace code already present in Build294 base
+- Adaptive bottom navigation / navigation rail / expanded drawer based on window size.
+- Large-window context inspector with actual provider/model, routing mode, Free Only and copy diagnostics.
+- Tasks and Research workspace screens.
+- Chat composer with file/image attachments, voice, tool shortcuts, conversation history, export and copy.
+- Assistant-response-only zoom (80%–240%, per-message state, double-tap reset).
+- Build296 improves the first-run/empty-chat experience, but the complete workspace visual direction still needs Tasks/Research/Projects/Memory/Automation screens to feel cohesive.
+
+## 3. Branch and merge discipline
+
+### Canonical foundation
+- `main`: source migration PR #7 is merged. Inspect live main head before every integration.
+- `migration/build280-source-tree-ci`: historical migration branch; PR #7 is closed/merged. Do not assume its branch head is identical to main.
+
+### Feature line
+- `feature/openrouter-provider-intelligence`: Build294 integration line; Build296 is based on it.
+- `feature/build296-welcome-workspace-dashboard`: active GUI candidate; validate before any merge.
+- `feature/build292-openrouter-privacy-routing`: strict-privacy base for Build293/294 lineage.
+- `feature/build293-openrouter-privacy-response-zoom`: Build293 integration branch; PR #18 merged to its base.
+- `feature/build285-integrated-navigation-model-manager`: Build285 navigation/model-manager work; keep as a source for controlled porting, not an automatic overwrite.
+- `integration/build285-features-onto-build280-source-tree`: experimental port branch. Only selected files were manually ported; it needs review and fresh CI. It is not merge-ready.
+- `archive/build178-snapshot-2026-12-06`: historical archive only; never use as the current build source.
+
+### Merge rules
+1. Inspect exact PR head SHA, base SHA, diff, checks and mergeability.
+2. Require exact-head CI success (Full and Lite tests, Android Lint, debug APK assembly, metadata, source archive, diagnostics).
+3. Reconcile CodeRabbit/reviewer findings; do not dismiss security issues without evidence.
+4. Merge only into the intended feature base; use squash merge and record resulting commit.
+5. Keep the main integration separate from feature-branch integration. Do not merge Build294/295 to main until source migration and every intervening feature diff are deliberately reconciled.
+6. Never force-push, delete branches, or merge a draft/failed/unreviewed PR merely to clear the queue.
+
+## 4. Product intent and non-negotiable requirements
+
+NOUS is a lightweight Android universal assistant, not just a chat front end. It should combine:
+- Natural conversation and multi-provider AI.
+- Search/research with source tracking.
+- Owner-controlled agent task planning and execution.
+- Modular integrations, skills and capability discovery.
+- Persistent local project knowledge and encrypted private notes.
+- Workspace, task, memory and automation surfaces.
+- Device capabilities only with scoped permissions and visible owner control.
+- Adaptive, clean, futuristic GUI with a usable small-phone experience.
+
+Cost/privacy/security rules:
+- Free-first / Free Only is the default.
+- Paid providers are never silently selected or used as automatic fallback. Require fresh, explicit owner authorization before any paid call; show the provider/model/cost context.
+- Strict privacy is a routing constraint, not a compliance certification. If no eligible endpoint exists, fail closed; do not silently downgrade.
+- Model output is untrusted data. It cannot grant itself permissions or execute arbitrary code.
+- Exact owner approval is required for consequential writes. Approval is bound to the exact action, target, destination and intent, is single-use/short-lived, and is rechecked at execution.
+- Guest sessions cannot access owner data/actions.
+- No arbitrary shell, unrestricted filesystem, hidden background action, or remote execution without a separate reviewed security design and owner approval.
+- Never add Android permissions, broaden OAuth scopes, enable paid routing, sign a release, or publish a release without explicit owner approval.
+- Preserve lightweight Full/Lite variants and avoid unnecessary storage, network, battery and API consumption.
+
+## 5. Current blocker / next immediate action
+
+1. Check source migration run #1563 on commit `4a18236325782a3eb0b0c571a9d51a0385fd420c`. If failed, inspect the diagnostics ZIP and XML before changing anything.
+2. Check Build296 branch head and push CI after the latest GUI, version, changelog and workflow commits. Run Full/Lite tests, Lint and APK assembly.
+3. Create/update draft PR for Build296 against `feature/openrouter-provider-intelligence`, not main.
+4. Inspect Build296 GUI in code for touch targets, text scale, contrast, TalkBack semantics, keyboard-open behavior and compact-height overflow.
+5. Update this handoff with exact head SHA, CI run ID, test counts, APK hashes and any failures. No “green” status based on a prior commit.
+6. Resume the Build285 integration port separately; do not combine it with the Build296 welcome UI patch until the port is validated.
+
+## 6. Remaining roadmap to finish
+
+### Phase A — Establish one validated source line
+- Complete source migration and PR #7 follow-through.
+- Port Build285 navigation/model-manager changes and all intervening feature modules onto the committed-source baseline.
+- Reconcile Build286–Build294 features by module, not by replacing entire MainActivity or Gradle files.
+- Produce one current integration candidate with Full/Lite CI and APK artifacts.
+
+### Phase B — Finish the user-facing GUI
+- Build296 welcome dashboard.
+- Cohesive Chat / Tasks / Research / Projects / Memory / Automations workspace navigation.
+- Owner Approval Center and approval inbox with exact-action preview and clear allow/deny states.
+- Provider/model status and diagnostics that report the actual route, not merely the requested route.
+- Project cards, recent work, progress timeline, and actionable empty states.
+- Accessibility, dynamic font scaling, landscape, split-screen, compact devices, dark/light theme and reduced-motion review.
+- Phone screenshots and owner acceptance before marking GUI complete.
+
+### Phase C — Complete provider and media reliability
+- OpenRouter first-class provider, fresh model catalog, pricing/modality/capability checks, exact model IDs.
+- Free quota and usage monitoring; zero-price allowlist, cache/dedupe, bounded retries/backoff and request-size controls.
+- No automatic paid fallback; no accidental BYOK or credit purchase.
+- Gemini quota handling and legitimate fallback.
+- Fix and verify Pollinations image generation; validate actual image return, not placeholder success.
+- Image-capable free alternatives and explicit provider attribution.
+- Strict privacy route verification and diagnostics.
+
+### Phase D — Agent execution and security
+- Planner output remains untrusted; validate tool names, arguments, dependencies, cost and capability requirements.
+- Trusted intent lock, provenance ledger, exact owner approval and single-use grant.
+- Task lifecycle, cancellation, timeout, checkpoint/recovery and independent result verification.
+- Tool catalog with honest READY / NEEDS_CONNECTION / NEEDS_PERMISSION / NEEDS_IMPLEMENTATION / BLOCKED states.
+- Owner-only data boundary and guest-mode negative tests.
+- Continue security review for OAuth redirect/state, token endpoint redirects, encrypted backup authentication/AAD, restore transactionality, MCP endpoint allowlists and response-size limits.
+- Only add external-write tools after separate threat model, exact consent UX and tests.
+
+### Phase E — Integrations, memory and automation
+- Gmail and Dropbox workflows through explicit connected integrations and scoped actions.
+- Penpot remains read-only until separate write-scope review.
+- Local encrypted notes and project memory, import/export, retention/deletion controls and restore verification.
+- Skill packs with provenance and safe execution boundaries.
+- Automations must be visible, revocable, bounded and owner-configured; no silent always-on behavior.
+
+### Phase F — Release and long-term operations
+- Full/Lite APKs, deterministic metadata, source archive, checksums, dependency/license review, CodeQL and Android Lint.
+- Phone installation and acceptance test matrix.
+- Resolve release signing key reuse/recovery; configure GitHub secrets only with owner present and explicit consent.
+- Back up signing material safely; never place secrets in repository/docs/chat.
+- Release notes, upgrade/rollback, privacy/security disclosures and support guide.
+- Maintain a current README, project map, branch inventory, changelog, build history and handoff after each milestone.
+
+## 7. Phone acceptance checklist
+
+- [ ] Install latest Full debug APK and confirm launch / upgrade behavior.
+- [ ] Empty chat shows welcome dashboard; first message removes it.
+- [ ] Research/Plan/Create only prefill prompt; no automatic send or execution.
+- [ ] Tools opens existing shortcut panel.
+- [ ] Composer, voice, attachment and keyboard behave normally.
+- [ ] Response-only pinch zoom affects assistant response only; user message and app chrome stay unchanged.
+- [ ] Provider/model attribution matches actual response; diagnostics copy works.
+- [ ] Free Only never selects a paid route.
+- [ ] Guest session cannot access owner-only tasks, notes, approvals or private data.
+- [ ] Consequential action cannot run without exact owner approval.
+- [ ] Navigation works in compact phone, landscape and large-window layouts.
+- [ ] TalkBack labels, contrast and touch target sizes are usable.
+
+## 8. What not to do on restart
+
+- Do not restart the old Build178 ZIP pipeline.
+- Do not assume every feature PR merged into main because one feature PR merged into another.
+- Do not cherry-pick the whole MainActivity from a sibling branch.
+- Do not weaken authorization tests to make CI green.
+- Do not mark a debug APK as a release or a CI pass as device acceptance.
+- Do not change Gmail rules, GitHub notification settings, provider billing, signing secrets, or app permissions without explicit user approval.
+- Do not ask the owner to repeat context already captured here. First inspect the current repository state and update this handoff.
+
+**Restart instruction:** Start with sections 1 and 5, verify the current GitHub heads/runs, then continue parallel workstreams. Update this document and its linked copies before ending each substantial work session.
