@@ -44,6 +44,26 @@ class AgentApprovalReviewPolicyTest {
         assertFalse(result.canApprove); assertTrue(result.blockReason!!.contains("not explicitly authorized"))
     }
 
+
+    @Test fun explicitlyAuthorizedPaidActionRequiresKnownCostAndFreshBudget() {
+        val unknownCost = AgentApprovalReviewPolicy.evaluate(
+            request(cost = null, paidAuthorized = true), now, true, true
+        )
+        assertFalse(unknownCost.canApprove)
+        assertTrue(unknownCost.blockReason!!.contains("cost is unknown"))
+
+        val noBudget = AgentApprovalReviewPolicy.evaluate(
+            request(cost = 1_000L, paidAuthorized = true), now, true, false
+        )
+        assertFalse(noBudget.canApprove)
+        assertTrue(noBudget.blockReason!!.contains("budget"))
+
+        val verified = AgentApprovalReviewPolicy.evaluate(
+            request(cost = 1_000L, paidAuthorized = true), now, true, true
+        )
+        assertTrue(verified.canApprove)
+    }
+
     @Test fun paidActionRequiresCurrentBudgetEvidence() {
         val result = AgentApprovalReviewPolicy.evaluate(request(cost = 1_000L, paidAuthorized = true), now, true, false)
         assertFalse(result.canApprove); assertTrue(result.blockReason!!.contains("budget"))
