@@ -61,7 +61,7 @@ class NousAgentToolRuntime private constructor(
         val intent = "Create a private NOUS note titled: \${title.trim().take(OwnerLocalNoteStore.MAX_TITLE_CHARS)}"
         val trustedIntent = AgentTrustedTaskIntent.create(taskId, intent, owner)
             ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Could not bind this note request to the active owner session.")
-        val arguments = mapOf("title" to title.trim(), "body" to body.trim())
+        val arguments = mapOf("title" to title.trim(), "body" to body.trim(), "destination" to OwnerLocalNoteStore.DESTINATION_LABEL)
         val plan = AgentTaskPlan(taskId, intent, listOf(
             AgentTaskStep("create-note", "nous.notes.create", "Create one encrypted private note after owner approval.", arguments)
         ))
@@ -294,19 +294,21 @@ class NousAgentToolRuntime private constructor(
                 AgentToolSpec(
                     name = "nous.notes.create",
                     description = "Create one encrypted note in the owner's private NOUS workspace after exact-action approval.",
-                    argumentTypes = mapOf("title" to AgentArgumentType.STRING, "body" to AgentArgumentType.STRING),
-                    requiredArguments = setOf("title", "body"),
+                    argumentTypes = mapOf("title" to AgentArgumentType.STRING, "body" to AgentArgumentType.STRING, "destination" to AgentArgumentType.STRING),
+                    requiredArguments = setOf("title", "body", "destination"),
                     risk = AgentActionRisk.LOCAL_WRITE,
                     availability = AgentToolAvailability.AVAILABLE,
                     capabilityTags = setOf("notes", "local_storage", "owner_approval"),
                     targetArgument = "title",
+                    destinationArgument = "destination",
                     cost = CapabilityCost.FREE,
-                    argumentMaxLengths = mapOf("title" to OwnerLocalNoteStore.MAX_TITLE_CHARS, "body" to OwnerLocalNoteStore.MAX_BODY_CHARS),
+                    argumentMaxLengths = mapOf("title" to OwnerLocalNoteStore.MAX_TITLE_CHARS, "body" to OwnerLocalNoteStore.MAX_BODY_CHARS, "destination" to 80),
                     approvalPreviewArguments = listOf("title", "body")
                 ),
                 AgentToolHandler { arguments ->
                     val activeOwner = ownerSessionId()
-                    if (activeOwner.isBlank() || guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) {
+                    if (activeOwner.isBlank() || guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION ||
+                        arguments["destination"] != OwnerLocalNoteStore.DESTINATION_LABEL) {
                         AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The owner session is not active.")
                     } else {
                         val note = noteStore.create(
