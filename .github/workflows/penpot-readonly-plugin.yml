@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/penpot-readonly-bridge-clean
+      - feature/penpot-readonly-bridge-security-hardening
       - main
     paths:
       - "ci/build_penpot_readonly_plugin.py"
@@ -15,9 +16,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
+
 concurrency:
   group: penpot-readonly-plugin-${{ github.ref }}
   cancel-in-progress: true
@@ -25,13 +25,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment: github-pages
     timeout-minutes: 25
+    permissions:
+      contents: read
     steps:
-      - name: Checkout NOUS branch
+      - name: Checkout NOUS branch without write credentials
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -49,13 +51,13 @@ jobs:
           python3 -m py_compile ci/build_penpot_readonly_plugin.py ci/validate_penpot_readonly_plugin.py ci/penpot_readonly_hashes.py
           python3 ci/test_penpot_readonly_hashes.py
 
-      - name: Build pinned upstream plugin with read-only permissions
+      - name: Build pinned upstream plugin in read-only job
         run: python3 ci/build_penpot_readonly_plugin.py
 
       - name: Validate read-only bundle and permissions
         run: python3 ci/validate_penpot_readonly_plugin.py
 
-      - name: Upload standalone plugin bundle
+      - name: Upload validated standalone plugin bundle
         uses: actions/upload-artifact@v4
         with:
           name: NOUS-Penpot-ReadOnly-Bridge
@@ -63,52 +65,75 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Configure GitHub Pages when owner enables it
-        id: pages
-        uses: actions/configure-pages@v5
-        continue-on-error: true
-
-      - name: Upload Pages site
-        if: steps.pages.outcome == 'success'
-        uses: actions/upload-pages-artifact@v3
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout current branch for publication
+        uses: actions/checkout@v4
         with:
-          path: penpot-readonly-plugin/dist/
+          fetch-depth: 0
 
-      - name: Deploy read-only bridge to GitHub Pages
-        if: steps.pages.outcome == 'success'
-        id: deployment
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
+      - name: Download validated plugin bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: NOUS-Penpot-ReadOnly-Bridge
+          path: penpot-readonly-plugin/dist
 
-      - name: Commit generated static bundle for GitHub Pages
+      - name: Publish only if the source revision is still current
+        id: publish
         shell: bash
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           temp_dir="$(mktemp -d)"
           cp -a penpot-readonly-plugin/dist "$temp_dir/dist"
           git reset --hard HEAD
           git fetch origin "$GITHUB_REF_NAME"
-          if ! git diff --quiet HEAD "origin/$GITHUB_REF_NAME" -- \
+          if ! git diff --quiet "$GITHUB_SHA" "origin/$GITHUB_REF_NAME" -- \
             .github/workflows/penpot-readonly-plugin.yml \
             ci/build_penpot_readonly_plugin.py \
             ci/validate_penpot_readonly_plugin.py \
             ci/penpot_readonly_hashes.py \
             ci/test_penpot_readonly_hashes.py \
             ci/fixtures/PenpotReadOnlyInspectionPolicy.kt; then
-            echo "The plugin build source changed during this run; refusing to publish a stale bundle."
+            echo "The source revision changed during this build; refusing to publish a stale plugin."
+            echo "published=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Remove only untracked generated output before rebasing onto the latest branch head.
-          git clean -fd penpot-readonly-plugin/dist
           git rebase "origin/$GITHUB_REF_NAME"
           rm -rf penpot-readonly-plugin/dist
           cp -a "$temp_dir/dist" penpot-readonly-plugin/dist
           git add penpot-readonly-plugin/dist
-          if git diff --cached --quiet; then
-            echo "Generated bundle is unchanged."
-            exit 0
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Build standalone Penpot read-only bridge [skip ci]"
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
-          git commit -m "Build standalone Penpot read-only bridge [skip ci]"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Configure GitHub Pages when owner enables it
+        if: steps.publish.outputs.published == 'true'
+        id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+
+      - name: Upload Pages site
+        if: steps.publish.outputs.published == 'true' && steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: penpot-readonly-plugin/dist
+
+      - name: Deploy read-only bridge to GitHub Pages
+        if: steps.publish.outputs.published == 'true' && steps.pages.outcome == 'success'
+        id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true

@@ -134,6 +134,68 @@ def main():
             "const MAX_TASK_RESPONSE_SIZE_REMOTE_MCP = 15_000_000;",
             "const MAX_TASK_RESPONSE_SIZE_REMOTE_MCP = 48 * 1024;"
         ))
+        replace_once(
+            main_ts,
+            "if (isIntegratedRemoteMcp && responseString.length > MAX_TASK_RESPONSE_SIZE_REMOTE_MCP) {",
+            "if (responseString.length > MAX_TASK_RESPONSE_SIZE_REMOTE_MCP) {"
+        )
+        replace_once(main_ts, "let isIntegratedRemoteMcp = false;", "// Response size is capped in every operating mode.")
+        replace_once(
+            main_ts,
+            '    if (event.data.type === "mcp-mode") {\n        isIntegratedRemoteMcp = event.data.integratedRemoteMcp;\n    }\n',
+            "    // No mode-specific response handling is needed.\n"
+        )
+        replace_once(
+            main_ts,
+            "function sendTaskResponse(response: any): void {",
+            "function sendTaskResponse(response: any, targetSocket: WebSocket | null = ws): void {"
+        )
+        replace_once(
+            main_ts,
+            "if (ws && ws.readyState === WebSocket.OPEN) {\n        let responseString = JSON.stringify(response);",
+            "if (targetSocket && targetSocket === ws && targetSocket.readyState === WebSocket.OPEN) {\n        let responseString = JSON.stringify(response);"
+        )
+        replace_once(main_ts, "                rollbacks: response.rollbacks,", "                rollbacks: [],")
+        replace_once(main_ts, "                id: response.id,", "                id: String(response.id || \"\").slice(0, 128),")
+        replace_once(main_ts, "        ws.send(responseString);", "        targetSocket.send(responseString);")
+        replace_once(
+            main_ts,
+            "                    updateExecutedCode(request.params?.code ?? null);\n                }",
+            "                    updateExecutedCode(request.params?.code ?? null);\n                    request.connectionRequestId = connectionRequestId;\n                }"
+        )
+        replace_once(
+            main_ts,
+            "        // Forward task response back to MCP server\n        sendTaskResponse(event.data.response);",
+            "        // A task reply is valid only for the connection that admitted the task.\n        if (typeof event.data.connectionRequestId !== \"string\" ||\n            event.data.connectionRequestId !== connectionRequestId || !ws) return;\n        sendTaskResponse(event.data.response, ws);"
+        )
+
+        # Bind each plugin task reply to the WebSocket connection that admitted the task.
+        replace_once(
+            plugin_ts,
+            "          rollbacks?: ContentRollbackEvent[];",
+            "          rollbacks?: ContentRollbackEvent[];\n          connectionRequestId?: string;"
+        )
+        replace_once(
+            plugin_ts,
+            "async function handlePluginTaskRequest(request: { id: string; task: string; params: any }): Promise<void> {",
+            "async function handlePluginTaskRequest(request: { id: string; task: string; params: any; connectionRequestId?: string }): Promise<void> {"
+        )
+        replace_once(
+            plugin_ts,
+            "const task = new Task(request.id, request.task, request.params, rollbackLog);",
+            "const task = new Task(request.id, request.task, request.params, rollbackLog, request.connectionRequestId);"
+        )
+        task_handler = plugin / "src" / "TaskHandler.ts"
+        replace_once(
+            task_handler,
+            "        private readonly rollbackLog?: RollbackLog\n    ) {}",
+            "        private readonly rollbackLog?: RollbackLog,\n        private readonly connectionRequestId?: string\n    ) {}"
+        )
+        replace_once(
+            task_handler,
+            "            type: \"task-response\",\n            // NOTE: This inner response schema also constructed in main.ts/sendTaskResponse.\n            response:",
+            "            type: \"task-response\",\n            connectionRequestId: this.connectionRequestId,\n            // NOTE: This inner response schema also constructed in main.ts/sendTaskResponse.\n            response:"
+        )
 
         # Fixed-template hash allowlist: the hosted server may only execute the five NOUS reads.
         handler = plugin / "src" / "task-handlers" / "ExecuteCodeTaskHandler.ts"
