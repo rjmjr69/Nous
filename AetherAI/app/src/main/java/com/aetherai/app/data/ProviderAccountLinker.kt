@@ -273,9 +273,13 @@ object ProviderAccountLinker {
 
     fun validateOAuthState(returnedState: String?, expectedSession: PendingOAuthSession?): Boolean {
         val session = expectedSession ?: return false
-        if (session.state.isBlank()) return true
-        if (returnedState.isNullOrBlank()) return false
-        return returnedState.trim() == session.state.trim()
+        val expected = session.state
+        val actual = returnedState ?: return false
+        if (expected.isBlank() || actual.isBlank()) return false
+        return java.security.MessageDigest.isEqual(
+            expected.toByteArray(Charsets.UTF_8),
+            actual.toByteArray(Charsets.UTF_8)
+        )
     }
 
     fun launchCustomTab(context: Context, uri: Uri) {
