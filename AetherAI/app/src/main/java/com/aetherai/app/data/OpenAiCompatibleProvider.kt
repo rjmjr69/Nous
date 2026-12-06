@@ -123,7 +123,7 @@ class OpenAiCompatibleProvider(
             .put("temperature", 0.7)
             .put("stream", stream)
         if (id == "openrouter") {
-            if (OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options) && model.endsWith(":free", ignoreCase = true)) {
+            if (model.endsWith(":free", ignoreCase = true)) {
                 val quotaDecision = OpenRouterFreeQuotaManager.acquire(model, apiKey)
                 if (!quotaDecision.allowed) {
                     throw ProviderException(
@@ -191,6 +191,7 @@ class OpenAiCompatibleProvider(
     override fun streamReplyWithMetadata(
         history: List<ChatMessage>, apiKey: String, model: String, options: ChatOptions
     ): Flow<ProviderStreamChunk> = flow {
+        enforceOpenRouterPaidSpendBudget(id, apiKey, model, options)
         val request = buildRequest(history, apiKey, model, options, stream = true)
         try {
             client.newCall(request).execute().use { response ->
@@ -307,6 +308,7 @@ class OpenAiCompatibleProvider(
         model: String,
         options: ChatOptions
     ): String = withContext(Dispatchers.IO) {
+        enforceOpenRouterPaidSpendBudget(id, apiKey, model, options)
         if (id == "openrouter" && options.toolDefinitions.isNotEmpty()) throw ProviderException(providerId=id, model=model, kind=ProviderFailureKind.UNSUPPORTED_CAPABILITY, message="OpenRouter tool calls require the metadata streaming route.")
         val request = buildRequest(history, apiKey, model, options, stream = false)
         try {
@@ -426,6 +428,55 @@ internal fun mergeOpenRouterMetadata(old: ProviderResponseMetadata, next: Provid
     costCredits=next.costCredits.ifBlank{old.costCredits}
 )
 
+private suspend fun enforceOpenRouterPaidSpendBudget(
+    providerId: String,
+    apiKey: String,
+    model: String,
+    options: ChatOptions
+) {
+    if (!providerId.equals("openrouter", ignoreCase = true)) return
+    if (model.endsWith(":free", ignoreCase = true)) return
+    when (OpenRouterModelCatalog.tierFor(model)) {
+        ModelBillingTier.FREE -> return
+        ModelBillingTier.PAID -> Unit
+        ModelBillingTier.UNKNOWN -> throw ProviderException(
+            providerId = providerId, model = model, kind = ProviderFailureKind.QUOTA_OR_RATE_LIMIT,
+            message = "OpenRouter model pricing is not verified; the request was blocked before dispatch."
+        )
+    }
+    if (options.freeOnlyMode || !options.allowPaidApi) {
+        throw ProviderException(
+            providerId = providerId, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+            message = "Paid OpenRouter routing is disabled; the request was blocked before dispatch."
+        )
+    }
+    val status = OpenRouterFreeQuotaManager.refreshPaidSpendStatus(apiKey)
+        ?: throw ProviderException(
+            providerId = providerId, model = model, kind = ProviderFailureKind.QUOTA_OR_RATE_LIMIT,
+            message = "Current OpenRouter spend and budget status could not be verified; paid routing was blocked."
+        )
+    val currentSpend = maxOf(options.openRouterMonthSpendCredits, status.usageMonthlyCredits)
+    if (OpenRouterBudgetPolicy.shouldBlockPaid(
+            currentSpend, options.openRouterBudgetCredits, options.freeOnlyMode, options.allowPaidApi
+        )) {
+        throw ProviderException(
+            providerId = providerId, model = model, kind = ProviderFailureKind.QUOTA_OR_RATE_LIMIT,
+            message = "The configured OpenRouter monthly spend limit has been reached; paid routing was blocked."
+        )
+    }
+    if (status.limitRemainingCredits?.let { it <= 0.0 } == true ||
+        (status.hasEffectiveBudget && status.effectiveBudgetRemainingCredits?.let { it <= 0.0 } != false)) {
+        throw ProviderException(
+            providerId = providerId, model = model, kind = ProviderFailureKind.QUOTA_OR_RATE_LIMIT,
+            message = "OpenRouter reports no remaining key or effective budget; paid routing was blocked."
+        )
+    }
+}
+
+/** Use explicit route/model capability when present; provider-wide flags are only a legacy fallback. */
+internal fun routeSupportsImages(route: ProviderRoute, providerSupportsImages: Boolean): Boolean =
+    route.supportsImages ?: providerSupportsImages
+
 /** Routes requests across ordered routes while enforcing free-only, multimodal, streaming, and fallback preferences. */
 class QuotaAwareRouter(
     private val providers: Map<String, AiProvider>,
@@ -480,7 +531,8 @@ class QuotaAwareRouter(
                 continue
             }
 
-            if ((hasImages && !provider.supportsImages) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {
+            val routeImageCapability = routeSupportsImages(route, provider.supportsImages)
+            if ((hasImages && !routeImageCapability) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {
                 lastError = ProviderException(
                     providerId = provider.id,
                     model = route.model,
@@ -584,7 +636,8 @@ class QuotaAwareRouter(
                 continue
             }
 
-            if ((hasImages && !provider.supportsImages) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {
+            val routeImageCapability = routeSupportsImages(route, provider.supportsImages)
+            if ((hasImages && !routeImageCapability) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {
                 routeExecutionTrace.add("${provider.displayName}:${route.model} — skipped: unsupported attachment capability")
                 lastError = ProviderException(
                     providerId = provider.id,
