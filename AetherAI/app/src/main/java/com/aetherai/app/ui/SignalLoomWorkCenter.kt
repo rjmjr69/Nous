@@ -66,6 +66,9 @@ object SignalLoomWorkCenterPolicy {
 
     fun columnsForWidth(widthDp: Int): Int =
         if (layoutForWidth(widthDp) == SignalLoomWorkCenterLayout.WIDE) 2 else 1
+
+    fun shouldShowForSession(ownerUnlocked: Boolean, guestMode: Boolean, selectedTab: String): Boolean =
+        ownerUnlocked && !guestMode && selectedTab == "Tasks"
 }
 
 /**
