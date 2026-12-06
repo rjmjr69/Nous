@@ -1,4 +1,32 @@
+
+## Build294 integration merge — PR #20
+
+- PR #20 passed both exact-head runs #1456 and #1457 and was squash-merged into `feature/build293-openrouter-privacy-response-zoom` as commit `5810701d0489b672f3732744f770b34e733ee64d`.
+- The merged Build293 branch now contains the Build294 encrypted owner-note and chat-approved local-write integration.
+- Updated branch CI runs #1471 (push) and #1472 (PR) are in progress; do not merge PR #18 into Build292 until these complete successfully.
+- PR #7 latest source/security head `fc42e1fb4e84e4c5c0275c8c50cd8c2cde65aedd` is under run #1469 after a second compile issue in the owner approval callback was corrected.
+
+
+## Build294 integration checkpoint
+
+- PR #20 is the deliberate conflict-resolved integration of Build289/291 owner-approved private notes with Build293 OpenRouter strict privacy and response-only zoom.
+- Exact-head push run #1456 passed committed-source verification, Full/Lite unit tests, Android Lint, debug APK assembly, APK metadata, source archive, diagnostics and artifact uploads. PR run #1457 remains pending.
+- Build294's chat path preserves the original explicit user request in the trusted approval intent. The Tasks-screen local-note action uses a separate owner-initiated intent. Owner approval remains mandatory; guest sessions cannot create notes.
+- PR #7 has added owner-lock restore exclusion, durable owner credential rotation, guest-hidden approval queue, connector redirect protection and Penpot selection rechecks. Its latest exact-head run #1467 is in progress; merge remains blocked on successful CI and remaining review reconciliation.
+- PR #9 is merged. No feature PR has been merged to main in this checkpoint.
+
+
+## Build293 exact-head validation — run #1438
+
+- PR #18 (`feature/build293-openrouter-privacy-response-zoom`) passed all workflow jobs on head `1e60cc443d8810b7e5da5b40a57e787ec602ca0f`.
+- Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, APK metadata, committed source archive, diagnostics/reports and artifact uploads all succeeded.
+- Build293 combines Build292 OpenRouter strict-privacy routing with assistant-response-only pinch zoom (0.8x–2.4x, double-tap reset per response). This is CI validation only; phone gesture acceptance and a real OpenRouter request remain open.
+- PR #18 remains draft/unmerged pending review and device acceptance. Build289/291 encrypted note work remains a sibling branch and is not in this APK.
+
 # NOUS Project Map
+
+> **Canonical checkpoint — December 6, 2026:** PR #9 docs synchronization is merged to `main` (squash commit `c66d236`). Build293 passed its original exact-head CI #1438. Build294's exact-head Full/Lite tests, Android Lint, Full/Lite APK assembly and artifact uploads passed in runs #1456 and #1457; PR #20 is now squash-merged into the Build293 feature branch as `5810701`. The updated Build293 branch is running CI #1471 (push) and #1472 (PR). Source-migration PR #7's latest security-fix head is running CI #1469. See [Build294 status](docs/NOUS_STATUS_2026-12-06_BUILD294.md), [continuation handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md), and [Build295 Signal Loom Work Center proposal](docs/NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_SPEC.md).
+
 
 **Updated:** December 6, 2026
 
@@ -317,3 +345,297 @@ Both integrated feature builds completed Full/Lite tests, Lint and debug APK ass
 - Generated bundle commit: `b3427385b1ac37bc61bc12049e3fa7c988482953`. Plugin artifact: 21,533 bytes; SHA-256 `3d51d5f5688f28369e8be713b113e3dad66d2c53576ee588b8035750961aa8cc`. Manifest permissions remain exactly `user:read`, `content:read`, `library:read`.
 - Updated the app's `PenpotBridgeManifestChecker` and its tests to pin that exact commit; updated plugin README install URL. GitHub Pages deployment is still skipped because Pages is not enabled in repository settings. Raw GitHub manifest is the current installation route, but actual Penpot browser CORS and phone installation must still be confirmed by the checker/device test.
 - This standalone bridge uses a user-supplied Penpot MCP key held in JavaScript memory; it does not use OAuth and is not offline. The key is sent to Penpot's WebSocket endpoint over TLS; use a dedicated least-privilege key and revoke after testing if needed.
+
+
+### Penpot bridge clean-branch correction — December 6
+- The original `feature/penpot-readonly-plugin` branch is historically divergent (1,290 ahead / 157 behind main) and is **not** the merge candidate. A clean branch from main was created instead: `feature/penpot-readonly-bridge-clean`, with draft PR #8: https://github.com/rjmjr69/Nous/pull/8.
+- Clean-branch Penpot workflows #34 and #35 passed; #35: https://github.com/rjmjr69/Nous/actions/runs/47618281505. Artifact size 21,533 bytes; SHA-256 `b81ede8ca6f199befaeb5961d3dd116f1f9d7398649f3818794954ae1336230f`. Manifest, plugin.js, icon.svg and built web assets were verified in the ZIP. The manifest carries only `user:read`, `content:read`, `library:read`.
+- Current clean-branch generated bundle commit and manifest pin: `743f56289283a3e0dadabc788e14465c44936512`. The app checker and setup guide now pin this commit. PR #8 is draft, up to date with main, and not merged. Actual browser CORS/device acceptance remains outstanding; GitHub Pages is still disabled.
+
+
+## PR #7 source-migration and security validation — December 6
+- Exact reviewed branch head: `816849febfe31b101183c41a4ddd16f933448c15`; PR #7 remains draft/unmerged. CI run #1270 passed: https://github.com/rjmjr69/Nous/actions/runs/47618199969.
+- Full tests: 523 passed; Lite tests: 523 passed; total 1,046; failures/errors/skips 0. Android Lint and Full/Lite debug APK assembly passed.
+- Artifact ZIPs independently downloaded and verified against GitHub digests: diagnostics 576,728 bytes / SHA-256 `24308cd352887625e2add6405a939416e1164ee9efe87e420358d39da59b874d`; APKs 61,956,895 bytes / `0cf8de0ba382b53d2cd999ce3c2026bc3178a47ecc2d894d5b911acb3fdcd699`; source 2,024,840 bytes / `35cac11e65bd3241e0127f5157e30fa18212d3690f71615ce9fecd58a3a58f94`.
+- Full APK `NOUS-v1.10.231-full-debug.apk`: 48,955,468 bytes, SHA-256 `8f49dfbac84527420a4f5440d4acb6b20cfdf043e7e04095f0843c84e9bddc5c`; Lite: 26,141,582 bytes, SHA-256 `9ba861b29e370327a5fcfc6c708466c4f5290b07917cd2a10da4cb0a29069767`. Inner source archive 2,133,995 bytes; SHA-256 `7a27e8242cfa75160da47987351eff8e0032f28ce0cb04d61f0fd437ac915443`, matching its embedded checksum. This migrated source manifest is Build277 / versionName `1.10.231`.
+- Additional review fixes in this validated head: process-wide AgentJobStore transaction locking with concurrent-instance regression; checkpoint retention now preserves the submitted checkpoint and evicts history to fit the UTF-8 payload limit; task deadline is enforced before result verification; approval grant expiry is capped at its authorization envelope; declared action targets/destinations must be valid strings; blocked tools cannot resolve through ready siblings; read-only tools cannot declare approval-gated destinations; scheduler failures preserve saved inbox requests and do not block cancellation; public source preview requires HTTPS.
+- Next: reconcile main's documentation commits into PR #7, obtain a fresh CodeRabbit review on the exact merged head, run CI again, inspect remaining findings. PR #7 is not merged.
+
+
+## Canonical status delta — December 6, 2026
+
+This section supersedes earlier status statements in this map that describe Build277/Build280 as the newest integrated candidate or show PR #7 run #1190/#1191/#1270 as pending. Historical records remain intentionally preserved below.
+
+- **Current integrated Android candidate:** Build285 / NOUS 1.10.251, versionCode 285, branch feature/build285-integrated-navigation-model-manager, commit cb3e5e91cf02b35d91bea0a067af2f13474baa7f.
+- **Build285 CI run #1248:** Full 525 and Lite 525 tests passed (1,050 total); Lint and Full/Lite debug APK assembly passed. Physical-device acceptance is not established.
+- **PR #7:** migration/build280-source-tree-ci, current head 6ac6bcd5aff428684a83d7c9c2db93f93b719474; latest-head CI run #1271 passed. PR remains draft/open/unmerged. Fresh review and explicit owner approval remain mandatory.
+- **PR #8:** feature/penpot-readonly-bridge-clean, head 9a3072622d90a4f2804995fd5a96c8975cd4641a; draft/open. Penpot workflow #35 passed. Browser CORS, owner workspace connection and phone installation remain unverified.
+- **Dropbox:** Existing connected Dropbox integration is functional. Build269 artifacts are verified. The Build284/285 artifact ZIPs are not yet archived in Dropbox; archive each artifact class and verify exact filename/size after upload.
+- **Main:** documentation/coordination only. Do not treat it as the Android build source until PR #7 is explicitly approved and integrated.
+
+See docs/NOUS_STATUS_2026-12-06_BUILD285.md for the authoritative milestone ledger, research notes, risks and next actions.
+
+## Active architecture and product invariants
+
+- Free-first/local-first by default. No paid provider, paid model, or paid image balance may be selected automatically. Paid use requires explicit owner authorization and a separate verified budget gate.
+- Models produce untrusted proposals. App-owned policy validates tools, arguments, owner session, grants, exact targets/destinations, provenance, expiry and result verification.
+- A queued task is not an execution request. Background wakeups may notify/update the inbox but may not autonomously invoke a model or execute tools.
+- Distinguish source implemented, compiled, unit-tested, CI-verified, artifact-verified, device-tested and released. Never collapse these into one status.
+- Treat WebView/native bridges as privileged boundaries: HTTPS-only, origin allowlists, narrow messages, no broad JavaScript interface exposed to arbitrary content, and explicit user approval for consequential native operations.
+
+
+## Build286 security reconciliation — December 6
+
+Build285 and PR #7 are diverged (42 commits ahead / 164 behind from their common merge base). A blind merge is prohibited. Build286 selectively ports source-migration hardening into the Build285 feature baseline and retains later UI/model capabilities. The exact inventory and acceptance gates are recorded in docs/NOUS_BUILD286_SECURITY_RECONCILIATION.md on the Build286 branch. Latest recorded validation run #1300 is still in progress; no pass is claimed.
+
+
+## Build286 / Build287 workstream status
+
+- Build286 PR #10: owner approval review surface plus selective security parity with PR #7; latest CI run #1313 in progress. The UI has no live consequential-action callback because the current runtime is read-only.
+- Build287 PR #11: assistant-response-only pinch zoom; run #1315 pending. This corrects the previous global chat-list zoom behavior.
+- Both branches derive from Build285 through Build286; do not merge before exact-head CI, review and owner approval.
+
+
+## CI corrections after Build286 first pass
+
+- Build286 run #1313 caught a missing assertFalse import in the added routing test; corrected on the branch. Run #1319 is validating the corrected source head.
+- PR #7 Penpot hierarchy dispatch review thread is resolved after adding an explicit unreachable enum branch; run #1318 validates the new head.
+- Build287 response-only zoom run #1315 is pending.
+
+
+## Current branch relationship map
+
+~~~mermaid
+flowchart TD
+    B285["Build285 integrated baseline<br/>1.10.251 · last verified candidate"]
+    PR7["PR #7 source migration<br/>42 behind / 164 ahead divergence"]
+    B286["Build286<br/>owner approval review + selective security parity"]
+    B287["Build287<br/>response-only pinch zoom"]
+    B288["Build288<br/>bounded owner approval inbox"]
+    PR8["PR #8 Penpot read-only bridge<br/>separate integration"]
+    PR9["PR #9 documentation synchronization<br/>main target"]
+    B285 --> B286
+    PR7 -->|"reviewed security fixes ported selectively"| B286
+    B286 --> B287
+    B286 --> B288
+    B285 -.->|"no blind merge"| PR7
+    PR8 -.->|"independent plugin/device acceptance"| B285
+    PR9 -.->|"documentation only"| B285
+~~~
+
+Build286 is the integration point for the newer Build285 feature set and the security fixes selectively ported from PR #7. Build287 is a dependent GUI increment. PR #8 remains an independent Penpot plugin integration. PR #9 is documentation-only. All pull requests remain draft/unmerged until exact-head CI, review and owner approval.
+
+
+## Next development increment — Build288
+
+Proposed next increment after Build286/Build287 validation: connect AgentTaskExecutor to an in-memory owner approval inbox and AgentApprovalGrantManager, then execute one app-authored LOCAL_WRITE action that creates a note in the encrypted private workspace. No external connector, network action, paid API or background execution is enabled. Full execution sequence and security acceptance tests: docs/NOUS_BUILD289_FIRST_OWNER_APPROVED_LOCAL_ACTION_SPEC.md.
+
+
+## Build288 development — December 6
+
+- Branch: feature/build288-owner-approval-inbox; draft PR #12 based on Build286.
+- Adds a bounded, process-local AgentApprovalInboxController exposing pending exact-action requests through StateFlow.
+- Explicit Approve creates a single-use grant through AgentApprovalGrantManager; Deny, timeout, task cancellation, owner logout, guest activation, process cancellation and owner/guest state callback errors fail closed.
+- Pending approvals are not persisted; process death cannot resume an action. Queue maximum is eight; wait maximum is two minutes.
+- This is the approval-inbox foundation only. It does not yet connect a real action, external connector or paid API. The next increment wires one app-authored LOCAL_WRITE encrypted-note action and Compose UI.
+- Latest CI run #1337 is pending against commit 5c395de96819db911c0b6f0310347a1a5e7fa1da.
+
+
+## Build286 latest validation — run #1333
+
+Build286 run #1333 passed against source commit 9623680f79401301fedd50101fd04468cffa28ed:
+- Full: 559 tests passed, 0 failures/errors/skips.
+- Lite: 559 tests passed, 0 failures/errors/skips.
+- Full/Lite Android Lint passed with 181 non-blocking warnings per variant.
+- Full/Lite debug APKs, source archive and diagnostics were produced.
+- The previous DataExtractionRules warning is gone after explicit Android 12+ cloud/device-transfer exclusions and legacy backup exclusions.
+- APK SHA-256: Full 40eb31c0409d94d68dc6f63dfa9fd5456a1a51909997038a91dea53e3e4e25cf; Lite fd5f4641af0ddc3d0cd19979d5aacceb54548174d58c9728b8eab44e287b7048.
+- These remain debug APKs; phone installation and production signing are outstanding.
+
+Build287 run #1338 reached unit tests and failed only because the test expected a NaN current scale combined with a valid zoom factor to remain at 100%; the correct safe behavior is to default the current scale to 100% and apply the valid zoom. The test now uses both invalid inputs for the reset case. Latest run #1343 is queued. The test now uses both invalid inputs for the reset case. Latest run #1343 is queued.
+
+
+## Latest Build287/Build288 checkpoint — December 6
+
+- Build287: the stale global zoom reference and test imports are corrected. Run #1338 found one incorrect test expectation for NaN current scale combined with valid zoom; the test now verifies the both-invalid fallback. Run #1347 is in progress.
+- Build288: the owner approval inbox now re-evaluates AgentApprovalReviewPolicy at grant issuance, requires a fresh positive paid-budget verification callback for paid actions, and fails closed if owner/guest state checks throw. Run #1349 is in progress.
+- Build288 remains an inbox foundation only. Build289 will wire the encrypted private-note action and Compose approval UI.
+
+
+## Paid-action approval hardening — December 6
+
+AgentApprovalReviewPolicy now treats explicit paid authorization as a paid action even when estimated cost is zero/unknown. Paid actions with unknown cost are blocked; paid actions with a known positive cost require both explicit owner authorization and a fresh positive budget-verification result. This policy is re-evaluated inside AgentApprovalInboxController at grant issuance, not only in the Compose card.
+
+Exact-head CI after this change:
+- Build286 run #1345 in progress.
+- Build287 run #1347 in progress.
+- Build288 run #1349 queued.
+
+
+## Build287 gesture refinement
+
+Response zoom now consumes only two-finger pinch gestures. One-finger scrolling and text selection remain available inside assistant responses. Double-tap resets the response to 100%; the zoom state remains independent per assistant message. Latest exact-head validation run #1351 is pending.
+
+
+## Build288 validation — run #1349
+
+Build288 owner approval inbox foundation passed against source commit bec1923414743e01403042a5a0663f003ef293aa:
+- Full: 570 tests passed, zero failures/errors/skips.
+- Lite: 570 tests passed, zero failures/errors/skips.
+- Full/Lite Android Lint passed with 181 non-blocking warnings per variant.
+- Full/Lite debug APKs, source archive and diagnostics were produced.
+- Full APK SHA-256: 5b66b7b547f2a27fad4445d3f66a90b9e1248e939f7a311607f004037469f7e0.
+- Lite APK SHA-256: 69fc9abddb67caac9a0b332f834429b67b1c65b00965a574100f911062ae6b26.
+- This is the approval-inbox foundation only; no actual local or external action is wired. Build289 owns the first encrypted local-note action and Compose connection.
+
+
+## Build287 CI correction
+
+Run #1351 failed at Kotlin compilation because the detectTransformGestures import was removed while the separate image-preview zoom still uses it. The import has been restored; assistant response zoom continues to use the dedicated two-finger-only gesture handler. Latest exact-head run #1352 is queued.
+
+## December 6 — parallel development checkpoint
+
+### Validated feature branches
+- Build286 / 1.10.255 — PR #10. Run #1345 passed; Full/Lite tests, lint and debug APK artifacts completed. This line contains the selective security reconciliation and owner approval review.
+- Build287 — PR #11. Run #1352 passed after restoring the image-preview transform import. Assistant-response pinch zoom is per-message; only two-finger pinch is consumed, preserving one-finger scroll and selection.
+- Build288 — PR #12. Run #1353 passed after removing duplicate approval cards. The process-local inbox remains bounded to eight requests/two minutes, revalidates the exact request at grant issuance, and fails closed on owner/guest errors. This is an inbox foundation, not an action executor.
+
+### Active build branches
+- Build289 / 1.10.267 — PR #13, branch `feature/build289-owner-approved-local-note`. Run #1364 is validating the first end-to-end owner-approved local action: one fixed LOCAL_WRITE tool creates a private note in app-private encrypted storage. The exact title, body and fixed destination are shown before approval; body is capped at 700 characters so the full content fits the approval preview. The Tasks Work Center displays saved notes after verified write. No network, external connector, paid API, shell, arbitrary path or background execution.
+- Build290 / 1.10.271 — PR #14, branch `feature/openrouter-provider-intelligence`. Run #1356 is validating OpenRouter routing changes: free-only uses `provider.only` without forced `provider.order`, preserving adaptive provider selection inside the verified free allowlist; Smart leaves OpenRouter's adaptive router alone; Fastest explicitly requests latency sorting. `X-OpenRouter-Metadata: enabled` is parsed to attribute the selected provider/model when top-level metadata omits it.
+
+### Penpot bridge security follow-up
+- PR #8 remains the original read-only bridge draft with outstanding review findings.
+- PR #15 stacks a hardening branch on PR #8: unconditional 48 KiB task-response cap, per-connection response binding to prevent stale task replies crossing reconnects, library deduplication before the eight-library cap, real SHA-256 tamper tests, read-only build job separated from privileged publication, and source-freshness gating before Pages deployment. Latest workflow run #43 is pending; prior runs #36–#41 exposed and corrected build-script issues.
+
+### Source migration and coordination
+- PR #7 remains draft. Run #1332 passed, and current source includes the exhaustive Penpot hierarchy branch, release-signing checks at signed package execution rather than Gradle configuration, preference restore allowlists, conversation read-error checks, and durable restore terminal markers. Code review state still needs a fresh review/owner disposition; do not merge solely on the green run.
+- PR #9 remains documentation-only and keeps all feature branches isolated. PR #10–#15 remain draft and require review/explicit owner approval before merge.
+- Dropbox's inspected build-artifact folders still lag GitHub: Build280 was the newest archived artifact set in the folders inspected; newer build outputs are available as GitHub Actions artifacts and have not yet been mirrored there.
+
+### Safety and release
+- All Android CI runs above produce debug artifacts only. No production signing, keystore rotation, release publication or merge was performed.
+- Paid providers remain owner-authorized only; Build289's local note action is free/local and has no external side effects.
+
+### Research references
+- OpenRouter provider selection: https://openrouter.ai/docs/guides/routing/provider-selection
+- OpenRouter adaptive-routing design update: https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/
+- OpenRouter Chat Completions routing metadata header and response schema: https://openrouter.ai/docs/api/api-reference/chat/send-chat-completion-request
+
+## Build289/Build290 validation results
+
+- Build289 / 1.10.267 — PR #13, branch feature/build289-owner-approved-local-note. Run #1364 PASSED: Full 574/574 and Lite 574/574, zero failures/errors/skips; Android Lint and Full/Lite debug APK assembly passed. The first owner-approved encrypted local note is wired into Tasks/Work Center with exact title/body preview, fixed destination and saved-note listing. Lite APK SHA-256 290985700f3d99acfecdeae1b8f1adcea2ddf2662e5b0ea0b8aeaf5f1d2281c7; Full APK SHA-256 d639309ebf3fe372fdd94e40fc904459da2fbc7bbf6a3cd7c43b2aad1ae0256d.
+- Build290 / 1.10.271 — PR #14, branch feature/openrouter-provider-intelligence. Run #1356 PASSED: Full 573/573 and Lite 573/573, zero failures/errors/skips; Android Lint and Full/Lite debug APK assembly passed. Free Only now preserves OpenRouter adaptive selection within the verified allowlist; Smart uses the default router; Fastest requests latency sorting; selected endpoint metadata populates provider attribution. Lite APK SHA-256 27e89e24fdd52bb6fb29db4b9b488e3630ae9008b0b48f8feed399ad05e6f601; Full APK SHA-256 a1e9e18476ab1c4eb40558631909f2a33b17e5b9ebe0e83705d8e076e3818835.
+
+
+## Build291 — chat-requested private note (December 6)
+
+- Draft PR #16, branch `feature/build291-chat-approved-local-note`, version 1.10.275 / code 291, stacked on Build289.
+- Chat advertises the local-note tool only for an explicit note request; negative or unrelated messages do not receive the tool schema. The runtime independently checks the same intent gate.
+- The model can propose title/body, but the full content and fixed NOUS encrypted private-notes destination must be approved by the owner. Build289's encrypted store and exact-action single-use grant remain the only write path.
+- Owner denial/timeout/session change stops the current tool loop without retry. At most one note is created per user request. All other write-capable tools remain excluded.
+- Full/Lite CI is pending on the latest exact head. Physical-device acceptance remains required.
+- Specification: [NOUS_BUILD291_CHAT_NOTE_TOOL_SPEC.md](NOUS_BUILD291_CHAT_NOTE_TOOL_SPEC.md).
+
+
+## December 6 — latest parallel development checkpoint
+
+- **Build289 / PR #13:** encrypted private-note action passed exact-head run #1364. Full/Lite: 574 tests each, zero failures/errors/skips; Lint and debug APK assembly passed. This is a draft feature branch, not merged or device-accepted.
+- **Build290 / PR #14:** OpenRouter adaptive provider routing and actual provider/model attribution passed run #1356. Full/Lite: 573 tests each; Lint and debug APK assembly passed. Free Only retains verified zero-price endpoint allowlisting, no fallback and BYOK owner attestation.
+- **Build291 / PR #16:** explicit-intent chat integration for one owner-approved encrypted note passed exact-head run #1372. Full/Lite CI, Lint, debug APKs and artifacts succeeded. Other write tools remain excluded; denial/timeout stops the tool loop.
+- **Penpot / PR #15:** security-hardening workflow run #43 passed pinned upstream build, plugin tests, bundle validation and guarded publication job. Pages deployment was skipped because Pages is not enabled.
+- **Build292 / PR #17:** in progress on `feature/build292-openrouter-privacy-routing`. Adds an explicit owner-controlled OpenRouter privacy option requesting `zdr: true` and `data_collection: "deny"`, while preserving Free Only allowlists, zero-price caps, no-fallback and Fastest sorting. It is opt-in and fails closed if no eligible endpoint exists. Latest CI run #1380 is pending.
+
+### Current gates
+1. Complete Build292 Full/Lite CI and inspect exact-head diagnostics.
+2. Perform owner-controlled phone acceptance for Build287 response zoom and Build289/291 private-note approval; verify real OpenRouter provider/model attribution.
+3. Validate the current PR #15 head after its workflow-generated bundle commit; keep Pages deployment unclaimed until repository Pages is enabled.
+4. Keep PRs #7–#17 separate; no merge, production signing or paid-provider authorization without owner approval.
+
+
+## Additional review work — December 6
+
+- PR #7 source migration: fixed the backup export boundary so the AES-GCM 16-byte authentication tag is included in the ciphertext/Base64 size cap; removed disabled automatic vault-mirroring callers that still eagerly serialized conversation history despite an empty passphrase; launch backup discovery now recognizes v4 and reads candidates through a bounded streaming reader. New boundary/discovery tests were added. Exact-head Full/Lite CI run #1392 is in progress.
+- Build292: strict OpenRouter privacy request policy passed run #1380 on source head 50aa023de37afdc31b5d9ca0c865d86c234327981b; a changelog-only follow-up is being validated in run #1393.
+
+
+### Exact-head revalidation — December 6
+- Build290 follow-up current PR head 049655341118ef23446b46e6a07ac6c44d8a3129 passed run #1382 (Full/Lite tests, Lint, debug APKs, source archive and diagnostics).
+- Build291 follow-up current PR head 4f60dedc2f48438818e63bc7cb0a84f90f46c60d passed run #1381 (Full/Lite tests, Lint, debug APKs, source archive and diagnostics).
+
+
+## PR #7 source-migration review follow-up — current scope
+
+- Added an explicit Android Network Security Configuration: cleartext is denied by default and permitted only for localhost/loopback hosts; external HTTP remains blocked.
+- Updated Android Studio minimum guidance to Panda 3 (2025.3.3 Patch 1) or newer for the API 37 / AGP 9.1.1 baseline.
+- Source verifier now rejects root-level NOUS ZIP inputs and legacy ZIP/patcher workflow references.
+- Restore rollback now journals each imported conversation ID before its file write and deletes only those IDs. A concurrent owner chat created during restore is not inferred as an import and is preserved.
+- The same transaction-aware import callback is used for both encrypted system backups and legacy workspace bundles. Added regression coverage for concurrent chats and interrupted restore recovery.
+- Exact-head Full/Lite CI run #1408 is in progress; the Windows Gradle bootstrap and remaining review findings are still open.
+
+
+### Build292 exact-head validation complete
+- Current PR #17 head 2bb33a7bad1e7e66903874e67beb02eacac2dbba passed run #1393. Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, source archive and diagnostics succeeded. Real OpenRouter endpoint acceptance and handset UI acceptance remain open.
+
+
+### Build292 diagnostics refinement — December 6
+- Live Context and Copy Diagnostics now include the OpenRouter strict-privacy setting state (ZDR and data-collection denial requested) alongside actual provider/model, routing mode, eligible routes, Free Only and fallback state. This makes the owner-controlled privacy constraint visible in the same diagnostic artifact used to inspect route attribution.
+- Exact-head validation of the diagnostics UI and changelog is pending in run #1410; previous Build292 source and docs head passed run #1393.
+
+
+### Build292 diagnostics validation complete
+- Exact PR #17 head 433f3144f2d28b8e38f8496a74e92c6cd5f48d1a passed run #1410. Strict-privacy state is visible in Live Context and Copy Diagnostics beside actual provider/model, route mode, eligible route order, Free Only and fallback state. Full/Lite tests, Lint, APK assembly, source archive and diagnostics passed.
+
+
+## Build280 source-migration review reconciliation
+See [NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md](NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md) for the fixes now implemented, the remaining CodeRabbit findings, current CI heads and explicit merge gate.
+
+
+## Additional PR #7 review fixes — December 6
+- Attachment previews now default to empty, preventing accidental persistence of full Base64 image payloads when a producer omits the thumbnail.
+- Penpot token inventory enumerates only the remaining prefix that fits the 30-token output cap.
+- OpenRouter reasoning-detail accumulation tracks encoded size incrementally, preserves exact final-size validation and stops immediately when the reasoning stream becomes incomplete.
+- Removed the unused conflicting connector approval helper; the active approved-connector execution path remains unchanged.
+- Added regression tests for attachment preview privacy, bounded Penpot token enumeration and OpenRouter reasoning delta aggregation/oversize rejection. Latest exact-head CI run #1420 is pending.
+
+
+## Feature branch dependency map — verified December 6
+
+| PR | Build | Base branch | Integration note |
+|---|---|---|---|
+| #10 | 286 | Build285 integrated navigation/model-manager branch | Security/approval review base |
+| #11 | 287 | Build286 | Response-only zoom; sibling of Build288 |
+| #12 | 288 | Build286 | Owner approval inbox foundation |
+| #13 | 289 | Build288 | Encrypted private-note storage/action |
+| #14 | 290 | Build288 | OpenRouter provider intelligence; sibling of Build289 |
+| #16 | 291 | Build289 | Chat request → one owner-approved private note |
+| #17 | 292 | Build290 | Strict OpenRouter privacy routing |
+
+**Integration rule:** keep sibling branches separate while they are under review. Build289 and Build290 both descend from Build288; Build291 descends from Build289; Build292 descends from Build290. To produce a combined release, first integrate/rebase Build289 and Build290 onto one reviewed baseline, then rebase Build291 and Build292 onto that combined baseline and run full Full/Lite CI. Do not merge Build291 and Build292 as if they were a single linear stack. Build287 is an independent UI child of Build286. PR #15 is a follow-up to Penpot bridge PR #8. PR #7 remains a source-migration path to main, with its own review reconciliation.
+
+
+> **CANONICAL STATUS OVERRIDE — December 6, 2026 (Build292)**
+>
+> This section supersedes older build numbers and pending-run statements elsewhere in this document. The latest documented engineering milestone is Build292 (version 1.10.279), not Build281. Feature PRs remain separate drafts; a higher build number does not imply that sibling branches have been combined into one APK.
+>
+> **Verified exact-head CI:** Build289 PR #13 run #1364 (574 Full + 574 Lite tests); Build290 PR #14 run #1382; Build291 PR #16 run #1381; Build292 PR #17 run #1410. Build290–292 validation includes Full/Lite tests, Android Lint, Full/Lite debug APK assembly, source archive and diagnostics. Build292 run #1410 also covers strict-privacy state in Live Context and Copy Diagnostics.
+>
+> **Other verified work:** Penpot hardening PR #15 run #43 passed plugin build/tests, bundle validation and guarded publication; Pages deployment was skipped because Pages is not enabled. PR #7 source-migration follow-ups passed run #1411; later attachment-preview, Penpot token-cap, OpenRouter reasoning accumulator and connector-helper fixes are reported in exact-head runs #1428/#1429, whose final status must be checked before claiming completion.
+>
+> **Open owner/device gates:** Build287 response zoom and Build289/291 private-note flows need phone acceptance; OpenRouter provider/model attribution and strict-privacy routing need a real request; PR #7 still needs remaining CodeRabbit reconciliation and exact-head confirmation; PR #15 current head needs confirmation after its generated bundle commit. No merge, release signing or paid-provider authorization has occurred.
+>
+> **Integration topology:** Build289 and Build290 are siblings off Build288; Build291 continues Build289; Build292 continues Build290. Build287 continues Build286. A combined release baseline must explicitly reconcile these branches and pass a fresh full CI run. Do not equate independent PR success with a combined application.
+>
+> **Current owner safeguards:** Free Only remains default; paid routes require explicit owner authorization and budget preflight; strict OpenRouter privacy is opt-in and is not a legal compliance guarantee; no automatic paid fallback; model output never grants execution authority; consequential local writes require exact owner approval; no production signing or merge without explicit owner approval.
+
+
+## Build293 active development — PR #18
+
+**Branch:** feature/build293-openrouter-privacy-response-zoom  
+**Base:** feature/build292-openrouter-privacy-routing  
+**Version:** 1.10.280 / versionCode 293  
+**CI:** Run #1438 is currently in progress; no passing result is claimed.
+
+Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
+
+Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
