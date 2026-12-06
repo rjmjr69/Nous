@@ -48,6 +48,7 @@ class AgentJobStore(
 ) {
     companion object {
         private const val KEY = "encrypted_agent_jobs_v1"
+        private val PROCESS_LOCK = Any()
         private const val MAX_JOBS = 20
         private const val MAX_EVENTS = 30
         private const val MAX_GOAL = 4_000
@@ -68,7 +69,10 @@ class AgentJobStore(
         }
     }
 
-    @Synchronized fun enqueue(goal: String): AgentJobRecord {
+    /** Every read-modify-write transaction is process-wide serialized across store instances. */
+    private inline fun <T> withProcessLock(block: () -> T): T = synchronized(PROCESS_LOCK, block)
+
+    fun enqueue(goal: String): AgentJobRecord = withProcessLock {
         require(goal.isNotBlank() && goal.length <= MAX_GOAL)
         val now = clock()
         val job = AgentJobRecord(UUID.randomUUID().toString(), goal.trim(), AgentJobStatus.QUEUED, now, now, now + TTL,
@@ -79,24 +83,24 @@ class AgentJobStore(
             "Agent job capacity reached; delete a terminal job before creating another."
         }
         check(write(retained + job))
-        return job
+        job
     }
 
-    @Synchronized fun transition(id: String, next: AgentJobStatus, summary: String): Boolean {
+    fun transition(id: String, next: AgentJobStatus, summary: String): Boolean = withProcessLock {
         require(summary.length <= MAX_SUMMARY)
         val items = read().filter { it.expiresAt > clock() }
-        val old = items.firstOrNull { it.jobId == id } ?: return false
-        if (next !in transitions[old.status].orEmpty()) return false
+        val old = items.firstOrNull { it.jobId == id } ?: return@withProcessLock false
+        if (next !in transitions[old.status].orEmpty()) return@withProcessLock false
         val attempts = old.attempts + if (next == AgentJobStatus.RUNNING) 1 else 0
-        if (attempts > 20) return false
+        if (attempts > 20) return@withProcessLock false
         val now = clock().coerceAtLeast(old.updatedAt)
         val changed = old.copy(status = next, updatedAt = now, attempts = attempts, summary = summary)
             .event(old.status, next, now, summary)
-        return write(items.map { if (it.jobId == id) changed else it })
+        write(items.map { if (it.jobId == id) changed else it })
     }
 
     /** Process death never resumes execution; owner must review and create a fresh plan. */
-    @Synchronized fun recoverAfterProcessDeath(): List<AgentJobRecord> {
+    fun recoverAfterProcessDeath(): List<AgentJobRecord> = withProcessLock {
         val now = clock()
         val items = read().filter { it.expiresAt > now }
         val recovered = items.map { job ->
@@ -108,18 +112,24 @@ class AgentJobStore(
             } else job
         }
         if (recovered != items) check(write(recovered))
-        return recovered
+        recovered
     }
 
-    @Synchronized fun get(id: String) = read().firstOrNull { it.jobId == id && it.expiresAt > clock() }
-    @Synchronized fun list() = read().filter { it.expiresAt > clock() }.sortedByDescending { it.updatedAt }
-    @Synchronized fun clearExpired() = write(read().filter { it.expiresAt > clock() })
+    fun get(id: String): AgentJobRecord? = withProcessLock {
+        read().firstOrNull { it.jobId == id && it.expiresAt > clock() }
+    }
+    fun list(): List<AgentJobRecord> = withProcessLock {
+        read().filter { it.expiresAt > clock() }.sortedByDescending { it.updatedAt }
+    }
+    fun clearExpired(): Boolean = withProcessLock {
+        write(read().filter { it.expiresAt > clock() })
+    }
 
-    @Synchronized fun deleteTerminal(id: String): Boolean {
+    fun deleteTerminal(id: String): Boolean = withProcessLock {
         val items = read()
-        val job = items.firstOrNull { it.jobId == id } ?: return false
-        if (job.status !in setOf(AgentJobStatus.COMPLETED, AgentJobStatus.PARTIALLY_COMPLETED, AgentJobStatus.FAILED, AgentJobStatus.CANCELLED)) return false
-        return write(items.filterNot { it.jobId == id })
+        val job = items.firstOrNull { it.jobId == id } ?: return@withProcessLock false
+        if (job.status !in setOf(AgentJobStatus.COMPLETED, AgentJobStatus.PARTIALLY_COMPLETED, AgentJobStatus.FAILED, AgentJobStatus.CANCELLED)) return@withProcessLock false
+        write(items.filterNot { it.jobId == id })
     }
 
     private fun AgentJobRecord.event(from: AgentJobStatus?, to: AgentJobStatus, at: Long, summary: String) =
