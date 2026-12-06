@@ -11,7 +11,7 @@
 - Blocks safely when approval times out or the task budget expires; the external handler is never invoked without an active exact-call grant.
 - Ensures parent coroutine cancellation is propagated from timeout handlers.
 - Fixed the missing `AWAITING_APPROVAL → PARTIALLY_COMPLETED` state transition for tasks with earlier verified steps.
-- Added regression tests for approval timeout/no external side effect, parent cancellation during approval, and partial completion after an approval wait.
+- Added regression tests for approval timeout/no external side effect, parent cancellation during approval, task-wide budget expiry during approval, and partial completion after an approval wait.
 
 ## Preserved safeguards
 - Host-locked user intent and owner session binding.
