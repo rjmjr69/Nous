@@ -23,3 +23,8 @@
 ## Validation
 - Exact-head Full/Lite unit tests, Android Lint and Full/Lite debug APK assembly required.
 - Phone acceptance required for readability at 320/360/393 dp, large text and TalkBack.
+
+
+## Integration sync note
+
+- Synced the latest Build299 Work Center base and its CI trigger update before continuing Build300 privacy disclosure work.
