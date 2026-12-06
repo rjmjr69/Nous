@@ -139,6 +139,12 @@ def main():
             "if (isIntegratedRemoteMcp && responseString.length > MAX_TASK_RESPONSE_SIZE_REMOTE_MCP) {",
             "if (responseString.length > MAX_TASK_RESPONSE_SIZE_REMOTE_MCP) {"
         )
+        replace_once(main_ts, "let isIntegratedRemoteMcp = false;", "")
+        replace_once(
+            main_ts,
+            '    if (event.data.type === "mcp-mode") {\n        isIntegratedRemoteMcp = event.data.integratedRemoteMcp;\n    }\n',
+            ""
+        )
         replace_once(
             main_ts,
             "function sendTaskResponse(response: any): void {",
