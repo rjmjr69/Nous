@@ -16,6 +16,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -53,7 +60,8 @@ data class SignalLoomActivityItem(
     val id: String,
     val title: String,
     val detail: String,
-    val status: String
+    val status: String,
+    val updatedAtLabel: String? = null
 )
 
 enum class SignalLoomWorkCenterLayout { COMPACT, WIDE }
@@ -199,10 +207,35 @@ fun SignalLoomWorkCenter(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer)
                         ) {
-                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Text(item.title, color = colors.onSurface, fontWeight = FontWeight.SemiBold)
                                 Text(item.detail, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                                Text(item.status, color = colors.primary, style = MaterialTheme.typography.labelSmall)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        color = activityStatusContainer(item.status, colors),
+                                        shape = RoundedCornerShape(999.dp)
+                                    ) {
+                                        Text(
+                                            activityStatusLabel(item.status),
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                            color = activityStatusContent(item.status, colors),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                    item.updatedAtLabel?.takeIf { it.isNotBlank() }?.let { timestamp ->
+                                        Text(
+                                            "Updated $timestamp",
+                                            color = colors.onSurfaceVariant,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontSize = 11.sp
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -310,9 +343,32 @@ private fun WorkCenterAction(
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
         border = BorderStroke(1.dp, colors.outlineVariant)
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, color = colors.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Text(detail, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        Row(
+            Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            val icon = when (title) {
+                "New chat" -> Icons.Default.Chat
+                "Tasks" -> Icons.Default.List
+                "Research" -> Icons.Default.Search
+                else -> Icons.Default.Settings
+            }
+            Surface(
+                color = colors.primaryContainer,
+                shape = RoundedCornerShape(11.dp)
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = colors.onPrimaryContainer,
+                    modifier = Modifier.padding(9.dp)
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = colors.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(detail, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
@@ -359,3 +415,32 @@ private fun SectionHeading(kicker: String, title: String) {
         Text(title, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     }
 }
+
+
+private fun activityStatusLabel(status: String): String = when (status.uppercase()) {
+    "QUEUED" -> "Queued"
+    "SCHEDULED" -> "Scheduled"
+    "WAITING_FOR_OWNER" -> "Waiting for your approval"
+    "READY_FOR_OWNER" -> "Ready for your review"
+    "RUNNING" -> "In progress"
+    "PAUSED" -> "Paused"
+    "NEEDS_REVIEW" -> "Needs review"
+    "COMPLETED" -> "Completed"
+    "FAILED" -> "Failed"
+    "CANCELLED" -> "Cancelled"
+    else -> status.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }.ifBlank { "Status unavailable" }
+}
+
+private fun activityStatusContainer(status: String, colors: androidx.compose.material3.ColorScheme) =
+    if (status.uppercase() in setOf("FAILED", "NEEDS_REVIEW", "WAITING_FOR_OWNER", "READY_FOR_OWNER")) {
+        colors.tertiaryContainer
+    } else {
+        colors.secondaryContainer
+    }
+
+private fun activityStatusContent(status: String, colors: androidx.compose.material3.ColorScheme) =
+    if (status.uppercase() in setOf("FAILED", "NEEDS_REVIEW", "WAITING_FOR_OWNER", "READY_FOR_OWNER")) {
+        colors.onTertiaryContainer
+    } else {
+        colors.onSecondaryContainer
+    }
