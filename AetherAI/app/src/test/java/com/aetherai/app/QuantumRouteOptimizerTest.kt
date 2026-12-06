@@ -90,6 +90,11 @@ class ProviderRouteOptimizerTest {
         )
         val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
             routes, "gemini",
+            telemetryByProvider = mapOf(
+                "gemini" to RouteTelemetry(hasApiKey = true),
+                "groq" to RouteTelemetry(hasApiKey = true),
+                "cerebras" to RouteTelemetry(hasApiKey = true)
+            ),
             options = ChatOptions(freeOnlyMode = true),
             selectionMode = RouteSelectionMode.REASONING
         )
@@ -104,6 +109,7 @@ class ProviderRouteOptimizerTest {
         )
         val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
             routes, "openai",
+            telemetryByProvider = mapOf("gemini" to RouteTelemetry(hasApiKey = true)),
             options = ChatOptions(freeOnlyMode = true, allowPaidApi = true),
             selectionMode = RouteSelectionMode.FREE_ONLY
         )
@@ -121,6 +127,12 @@ class ProviderRouteOptimizerTest {
         val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
             routes = routes,
             primaryProviderId = "gemini",
+            telemetryByProvider = mapOf(
+                "gemini" to RouteTelemetry(hasApiKey = true),
+                "openrouter" to RouteTelemetry(hasApiKey = true),
+                "groq" to RouteTelemetry(hasApiKey = true),
+                "anthropic" to RouteTelemetry(hasApiKey = true)
+            ),
             options = ChatOptions(freeOnlyMode = false, allowPaidApi = true),
             pinnedFallbackOrder = listOf("openrouter", "groq")
         )
@@ -138,10 +150,12 @@ class ProviderRouteOptimizerTest {
         )
         val telemetrySnapshots = listOf(
             mapOf(
+                "gemini" to RouteTelemetry(hasApiKey = true),
                 "pollinations" to RouteTelemetry(recentLatencyMs = 120, recentSuccesses = 9, hasApiKey = true),
                 "openrouter" to RouteTelemetry(recentLatencyMs = 1800, recentErrors = 3, hasApiKey = true)
             ),
             mapOf(
+                "gemini" to RouteTelemetry(hasApiKey = true),
                 "pollinations" to RouteTelemetry(recentLatencyMs = 2200, recentErrors = 4, hasApiKey = true),
                 "openrouter" to RouteTelemetry(recentLatencyMs = 300, recentSuccesses = 8, hasApiKey = true)
             )
@@ -229,6 +243,10 @@ class ProviderRouteOptimizerTest {
         )
         val ordered = ProviderRouteOptimizer.buildOptimizedRouteList(
             routes, "groq",
+            telemetryByProvider = mapOf(
+                "cerebras" to RouteTelemetry(hasApiKey = true),
+                "groq" to RouteTelemetry(hasApiKey = true)
+            ),
             options = ChatOptions(freeOnlyMode = true),
             selectionMode = RouteSelectionMode.REASONING
         )
