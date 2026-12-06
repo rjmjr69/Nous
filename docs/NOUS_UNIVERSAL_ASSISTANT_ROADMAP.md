@@ -1,3 +1,16 @@
+# Live status — December 6, 2026
+**Current integration branch:** `chore/github-ci-foundation` (PR #6 open, draft; not merged)  
+**Current feature candidate:** `feature/build277-adaptive-accessibility-router-security`  
+**Design track:** `design/build279-living-interface-prototype`  
+**Repository safety:** GitHub reports `main` protected. The connected integration cannot read individual branch-rule settings; protection is confirmed at branch metadata level only.  
+**Source-of-truth repair:** The recovered Gradle Android project is committed under `AetherAI/` on the integration branch. It is not yet on `main`.  
+**Current validation:** Build277 run #1114 (run ID `47600446689`, commit `1c1bd336114a8270ba3086731809076f7185e64a`) reached unit tests and debug APK assembly after all source-selection and environment preparation steps succeeded. Final CI outcome and APK evidence remain pending. Earlier failures on obsolete commits stopped at a one-time recovery step because the source tree already existed; they were not compiler failures.  
+**Detailed current handoff:** [NOUS_STATUS_2026-12-06_BUILD277.md](NOUS_STATUS_2026-12-06_BUILD277.md).
+
+> Historical sections below retain the build state as it was recorded at the time. Do not treat their older "current" labels or branch names as live status.
+
+---
+
 # NOUS — Current Development Status
 **Updated:** December 4, 2026, 18:45 EST  
 **Active integration branch:** [Build241 — Secure OpenRouter Unified](https://github.com/rjmjr69/Nous/tree/feature/build241-secure-openrouter-unified)  
