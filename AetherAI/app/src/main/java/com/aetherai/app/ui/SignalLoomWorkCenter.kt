@@ -2,7 +2,6 @@ package com.aetherai.app.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +22,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -32,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
 
 /**
  * Host-owned, stateless snapshot for the Signal Loom Work Center.
@@ -303,7 +302,10 @@ private fun WorkCenterAction(
 ) {
     val colors = MaterialTheme.colorScheme
     Card(
-        modifier = modifier.semantics { role = Role.Button }.then(Modifier),
+        modifier = modifier.clickable(onClick = onClick).semantics {
+            role = Role.Button
+            contentDescription = "$title. $detail"
+        },
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
         border = BorderStroke(1.dp, colors.outlineVariant)
     ) {
