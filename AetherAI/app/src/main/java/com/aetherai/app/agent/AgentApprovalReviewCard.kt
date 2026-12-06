@@ -89,4 +89,4 @@ private fun ReviewDetail(label: String, value: String) {
 }
 
 private fun formatMicros(value: Long): String =
-    String.format(Locale.US, "$%.6f USD", value.toDouble() / 1_000_000.0)
+    String.format(Locale.US, "\$%.6f USD", value.toDouble() / 1_000_000.0)
