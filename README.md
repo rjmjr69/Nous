@@ -13,6 +13,7 @@
 | Committed Android source migration | `migration/build280-source-tree-ci` | Baseline CI #1178 passed; main synchronized; post-sync CI #1190/#1191 pending |
 | Adaptive routing and accessibility | `feature/build277-adaptive-accessibility-router-security` | CI #1176 passed; device rendering acceptance pending |
 | Route/tool security hardening | `security/build278-route-and-tool-registry-hardening` | Test-import defect corrected; CI #1193 running |
+| Owner approval review UI plan | `feature/build277-owner-approval-review-ui` | Design/implementation plan only; source-based Build282 implementation not started |
 | Pollinations image reliability | `feature/build281-pollinations-quest-only-image-fallback` | Quest-only key guard, live model catalog and fallback implemented; CI #1194 queued |
 | Living interface prototype | `design/build279-living-interface-prototype` | Figma prototype expanded; Compose implementation and owner review pending |
 | Penpot read-only plugin | `feature/penpot-readonly-plugin` | Plugin tests passed (#14); workspace installation/owner connection test pending |
