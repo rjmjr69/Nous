@@ -4,7 +4,7 @@
 
 | Branch | Role | Current disposition |
 |---|---|---|
-| main | Committed source-tree baseline after PR #7 | Foundation plus Build285 (PR #22 merged); app version 1.10.251 / code 285 |
+| main | Committed source-tree baseline | Build285 PR #22 and Build294 PR #24 merged; current app version 1.10.281 / code 294 |
 | migration/build280-source-tree-ci | Source migration PR #7 branch | Closed/merged to main; run #1563 passed 533 Full + 533 Lite tests |
 | feature/openrouter-provider-intelligence | Build294 OpenRouter/provider intelligence line | Feature branch; base of Build296, PR #14 integrated with PR #17 |
 | feature/build296-welcome-workspace-dashboard | Build296 welcome/workspace GUI candidate | Active; version 1.10.283 / code 296; fresh CI pending |
@@ -33,3 +33,8 @@
 - PR #28 Build296 GUI remains on the Build294 feature line until PR #24/25 are integrated.
 - PR #29 Build297 Pollinations redirect hardening follows Build296.
 - PR #30 adds trusted-intent matching positive control; CI pending.
+
+- PR #24 Build294 merged to main at `2f214442ad809cf21ebbe9908b9b905ef9074943`; exact-head run #1592 passed 587 Full/Lite tests, Lint and APK assembly.
+- PR #32 is the clean Build295 Work Center port onto Build294 main; fresh CI pending.
+- PR #33 is the clean trusted-intent matching positive-control test on current main; fresh CI pending.
+- PR #28 Build296 and PR #29 Build297 remain on the feature line; retarget only after the mainline Work Center integration is complete.
