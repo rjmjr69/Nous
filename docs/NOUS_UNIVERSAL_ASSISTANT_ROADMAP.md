@@ -1,3 +1,11 @@
+# Current verified status — December 6, 2026
+
+**Dropbox correction:** The connected Dropbox integration is working. Build269 archives were uploaded and verified. Earlier entries below that say the folders were empty or owner OAuth reauthorization was required are historical, superseded checkpoints—not current instructions. The permanent prevention rule is `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md`.
+
+**Active app feature:** Build270 / 1.10.224 is in development on `feature/build270-agent-approval-timeout-recovery`; see `docs/NOUS_BUILD270_AGENT_APPROVAL_TIMEOUT.md`.
+
+---
+
 ## December 6, 2026 — Dropbox connection recovery and verified Build269 archive
 
 - Investigation compared the successful Build235 workflow run #753 (run ID `47297757047`) with the later Build269 workflow. The Build235 workflow file at commit `c13fa599a8fd2fb1053b14999cf3beb2d25ed77e` contains no Dropbox uploader. The developer-app OAuth uploader was added later in the workflow history; it is a separate integration from the connected Dropbox account used by ChatGPT.
@@ -15,7 +23,7 @@
 ## December 6, 2026 — Living Interface research and Dropbox diagnosis milestone
 
 - Build269 rerun workflow #1035 / run ID `47584118758` completed successfully. APK artifact `15960220155`, source `15959842516`, diagnostics `15958979561`, archive `15959542740`; expiry Jan 4, 2027.
-- Dropbox root cause confirmed: `HTTP 400 invalid_grant: refresh token is invalid or revoked`. All three Dropbox destination folders remain empty. Owner must reauthorize same Dropbox app with OAuth code flow and `token_access_type=offline`, then update GitHub Actions secret `DROPBOX_REFRESH_TOKEN`. See Dropbox status document and official docs.
+- Historical note (superseded): the separate developer-app OAuth uploader returned `HTTP 400 invalid_grant`. This did not mean the connected Dropbox integration was broken. Build269 archives were subsequently uploaded and verified through the connected integration. Do not ask the owner to reauthorize this separate app for the connector workflow.
 - Owner approved the living-interface direction conceptually: futuristic, context-responsive UI that can move/hide/remove controls from layouts while the owner retains control. Permanent feature deletion and changes to protected controls require explicit owner approval.
 - New design-only specification: `docs/NOUS_LIVING_INTERFACE_ADAPTIVE_EXPERIENCE_SPEC_2026-12-06.md`. New Canva follow-up presentation is generating. No production UI code authorized.
 - Next: complete Canva presentation review, owner-guided Dropbox reauthorization, then build a disposable Penpot/Figma-like prototype and validate layout states before any production UI implementation.
@@ -39,7 +47,7 @@
 - Workflow diagnostics correction commit: `71248bd87bd4f315cfa0ed31ffd809142a835927`; branch trigger allowlist commit: `793840009e9e3432d5c653e790e305814f328911`.
 - Workflow #1035 / run ID `47584118758` is in progress. Parser and typed integration validators passed; Android build steps were underway at the last check.
 - The Dropbox step now captures HTTP status and parses only safe OAuth error/error_description or Dropbox API error_summary fields. It does not log token bodies or secret values, and the Actions summary will expose archive state.
-- Next: inspect run #1035; if OAuth returns invalid_grant or invalid_client, request owner reauthorization only then. Verify Dropbox files by fresh folder listings before marking backups current.
+- Next: inspect run #1035; if the separate developer-app OAuth flow returns invalid_grant or invalid_client, classify it as that app's credential/authorization failure; do not infer that the connected Dropbox integration is broken. Verify Dropbox files by fresh folder listings before marking backups current.
 
 ---
 
@@ -48,7 +56,7 @@
 - Build269 branch `feature/build269-penpot-hierarchy-inspection`, commit `f97312349e4ef051413aad9ba58fb35f35994be7`, target 1.10.223 / versionCode 269.
 - Workflow #1034 / run ID `47581642743` completed successfully: bounded Penpot hierarchy parser and typed integration validators passed; Full/Lite APK build, unit tests, CodeQL, Lint advisory step, and artifact packaging completed.
 - GitHub artifacts: APK bundle `15958329722`, source `15959141011`, diagnostics `15959610010`; expire January 4, 2027. Debug builds only.
-- Dropbox archive is **not verified and did not upload**. The workflow's continue-on-error setting masked an HTTP 400 failure. The failure appears to occur during OAuth token refresh, but the exact Dropbox error code is not yet captured. Do not mark Dropbox current. Repair workflow diagnostics, then validate any required owner reauthorization only after the safe OAuth error is known. See `docs/NOUS_DROPBOX_BUILD_ARCHIVE_STATUS_2026-12-06.md`.
+- Historical checkpoint only: Dropbox archive was not yet verified at that time. This was superseded on December 6, 2026 when the existing connected integration uploaded and verified all four Build269 archive files. See the permanent prevention policy. See `docs/NOUS_DROPBOX_BUILD_ARCHIVE_STATUS_2026-12-06.md`.
 - GUI work is pre-design only. Three original directions are being compared: Signal Loom (recommended exploration), Field Station, and Constellation. No production UI code is authorized until owner review. See `docs/NOUS_GUI_CONCEPT_STUDIO_2026-12-06.md`.
 - Penpot hierarchy inspection is implemented as a bounded read-only operation with owner-gated use. Live Penpot tab acceptance and on-device install remain owner-gated.
 - Immediate priorities: Dropbox OAuth diagnostics/repair; finish and share GUI concept board; update master handoff and feature docs; continue independent workstreams without merging or changing `main`.
