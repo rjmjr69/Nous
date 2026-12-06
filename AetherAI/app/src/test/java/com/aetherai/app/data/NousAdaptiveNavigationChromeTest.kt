@@ -1,0 +1,66 @@
+package com.aetherai.app.data
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationRail
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class NousAdaptiveNavigationChromeTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun bottomNavigationIsHiddenWhenRailLayoutIsSelected() {
+        composeRule.setContent {
+            val layout = NousAdaptiveWindowLayoutPolicy.forWindow(600, 800)
+            if (shouldShowBottomNavigation(layout, false, false, "Research", false)) {
+                NavigationBar(modifier = Modifier.testTag("nous-bottom-navigation")) {}
+            }
+            if (layout.navigation == NousNavigationLayout.RAIL) {
+                NavigationRail(modifier = Modifier.testTag("nous-navigation-rail")) {}
+            }
+        }
+        composeRule.onNodeWithTag("nous-bottom-navigation").assertDoesNotExist()
+        composeRule.onNodeWithTag("nous-navigation-rail").assertExists()
+    }
+
+    @Test
+    fun bottomNavigationIsHiddenWhenPermanentDrawerLayoutIsSelected() {
+        composeRule.setContent {
+            val layout = NousAdaptiveWindowLayoutPolicy.forWindow(840, 800)
+            if (shouldShowBottomNavigation(layout, false, false, "Research", false)) {
+                NavigationBar(modifier = Modifier.testTag("nous-bottom-navigation")) {}
+            }
+            if (layout.navigation == NousNavigationLayout.DRAWER) {
+                Box(Modifier.fillMaxSize().testTag("nous-permanent-drawer"))
+            }
+        }
+        composeRule.onNodeWithTag("nous-bottom-navigation").assertDoesNotExist()
+        composeRule.onNodeWithTag("nous-permanent-drawer").assertExists()
+    }
+
+    @Test
+    fun keyboardAndGuestSessionsSuppressBottomNavigationOnCompactWindows() {
+        composeRule.setContent {
+            val layout = NousAdaptiveWindowLayoutPolicy.forWindow(390, 844)
+            val visibleForKeyboard = shouldShowBottomNavigation(layout, false, true, "Research", false)
+            val visibleForGuest = shouldShowBottomNavigation(layout, true, false, "Research", false)
+            if (visibleForKeyboard || visibleForGuest) {
+                NavigationBar(modifier = Modifier.testTag("nous-bottom-navigation")) {}
+            }
+        }
+        composeRule.onNodeWithTag("nous-bottom-navigation").assertDoesNotExist()
+    }
+}
