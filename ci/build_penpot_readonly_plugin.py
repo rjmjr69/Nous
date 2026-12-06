@@ -7,16 +7,12 @@ import shutil
 import subprocess
 import tempfile
 
+from penpot_readonly_hashes import load_read_only_template_hashes
+
 UPSTREAM = "https://github.com/penpot/penpot.git"
 UPSTREAM_COMMIT = "c69e584129e46293f79561cc5190d004e8cfdd36"
 WS_URI = "wss://design.penpot.app/mcp/ws"
 
-READ_ONLY_HASHES = {
-    "d2e15765deb34bc68af3360e1f1cd007961c1a4c15987a7d99f72f753c6cb6cd",
-    "7e0375134613608697b01329da4a240fc197b7c3dc27125ee797183ac9b71fa8",
-    "197a6a6c604f2831599c5dd05bf8e12f0a65c6525946bd156ef7777c48d1ce35",
-    "80d50228343f796631a23791582eb7586f1b67e828bd438359f0f2c02429cb8d3c",
-}
 
 def run(args, cwd=None, env=None):
     print("+", " ".join(map(str, args)))
@@ -32,6 +28,7 @@ def replace_once(path: Path, old: str, new: str):
 
 def main():
     repo = Path.cwd()
+    READ_ONLY_HASHES = load_read_only_template_hashes(repo)
     output = repo / "penpot-readonly-plugin" / "dist"
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="nous-penpot-") as temp:
