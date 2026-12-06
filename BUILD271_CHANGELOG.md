@@ -2,7 +2,7 @@
 
 **Target:** NOUS 1.10.225 / versionCode 271  
 **Branch:** `feature/build271-semantic-tool-loop-guard`  
-**State:** Source patch and CI validator wired; full CI verification pending.
+**State:** Verified — GitHub Actions run #1052 passed end-to-end.
 
 ## Change
 The OpenRouter client-side tool loop previously rejected repeated call IDs but did not detect a model issuing the same semantic operation again with a fresh ID. Build271 computes an ephemeral SHA-256 fingerprint from:
@@ -24,3 +24,8 @@ The loop rejects a duplicate in the same response batch or a later round before 
 
 ## Validation
 See `BUILD271_TEST_REPORT.md` and GitHub Actions run linked from the report.
+## Final validation
+- 480 Full tests and 480 Lite tests passed; zero failures/errors/skips.
+- CodeQL passed; Android Lint completed with advisory findings.
+- Both APKs and all supporting artifacts were backed up and verified in Dropbox.
+
