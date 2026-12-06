@@ -120,3 +120,14 @@ Proposed Build236 integration (not started): retain Build231's Build228/Build229
 ## Release and device acceptance
 
 All APKs listed here are CI-generated debug APKs. None is release-signed. Device testing remains outstanding for cross-device Research Workspace export/import, wrong-passphrase/corrupt backup rejection, replacement confirmation, Keystore invalidation, credential restore, task recovery and GUI behavior. Do not call a debug artifact released.
+
+
+## Build286 — Owner Approval Review Center (in progress)
+
+- Branch: feature/build286-owner-approval-review-center; base Build285 commit cb3e5e91cf02b35d91bea0a067af2f13474baa7f.
+- Version 1.10.255 / versionCode 286.
+- Added fail-closed approval review policy and an owner-facing exact-action review card, plus optional Tasks-screen presentation hooks.
+- Added deterministic tests for expiry, owner session, paid authorization/budget, unknown financial cost, missing destination and unsafe provenance.
+- The UI card does not issue grants. Host callbacks default to null and controls are disabled until the app supplies explicit owner-bound approval handlers.
+- Known integration limit: current runtime executes only read-only calls with a null approval requester; the new card is a presentation/policy foundation, not end-to-end consequential-action approval.
+- CI run #1272 is validating Full/Lite tests, lint and APK assembly.
