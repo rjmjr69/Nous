@@ -1,3 +1,21 @@
+
+
+## December 6, 2026 — official free-tier and privacy recheck
+
+Current OpenRouter documentation confirms:
+- Free model variants ending in `:free` are currently limited to 20 requests/minute and 50 requests/day; the daily cap rises to 1,000 only after the account has purchased $10 of credits. Failed attempts count toward the daily cap. This is an external provider limit, not a guarantee of availability.
+- Other $0-priced models that do not use the `:free` variant can still require a funded account and may have provider-specific rate limits. Do not equate `$0` with guaranteed eligibility.
+- `openrouter/free` selects among currently available free models and filters for requested capabilities such as image input, tool calling and structured outputs; the actual model and context window can vary per request.
+- OpenRouter says prompt/response retention is off by default unless users opt into logging/product use or content is flagged for CSAM review. Request metadata such as token counts and latency is retained. Safety-retention endpoints may retain prompts/responses; ZDR-only filtering is the control for excluding those endpoints. Provider-level policies still matter.
+
+NOUS implications:
+- Keep Free Only as the default and do not purchase credits or enable paid routes automatically.
+- Count failed requests against the free daily quota; use bounded retry/backoff, caching and request deduplication.
+- Use current catalog/endpoint metadata, not hard-coded model lists. Check exact feature support and endpoint pricing before routing.
+- In strict-privacy mode, require compatible provider endpoint policies and fail closed when none qualify; do not silently drop ZDR or data-collection restrictions.
+- Report actual provider/model IDs, endpoint policy and quota failure reason in diagnostics.
+
+Official references: [OpenRouter free models](https://openrouter.ai/collections/free-models), [Free Models Router](https://openrouter.ai/openrouter/free), [OpenRouter data collection](https://openrouter.ai/docs/guides/privacy/data-collection), [OpenRouter pricing](https://openrouter.ai/pricing).
 # NOUS OpenRouter Research — December 6, 2026
 
 ## Executive conclusion

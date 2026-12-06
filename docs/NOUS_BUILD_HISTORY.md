@@ -208,3 +208,13 @@ All APKs listed here are CI-generated debug APKs. None is release-signed. Device
 > **Integration topology:** Build289 and Build290 are siblings off Build288; Build291 continues Build289; Build292 continues Build290. Build287 continues Build286. A combined release baseline must explicitly reconcile these branches and pass a fresh full CI run. Do not equate independent PR success with a combined application.
 >
 > **Current owner safeguards:** Free Only remains default; paid routes require explicit owner authorization and budget preflight; strict OpenRouter privacy is opt-in and is not a legal compliance guarantee; no automatic paid fallback; model output never grants execution authority; consequential local writes require exact owner approval; no production signing or merge without explicit owner approval.
+
+
+## 6 December 2026 — Build294 feature stack and Build285 source-tree port
+
+- Build294 feature stack is consolidated through Build286: PR #20 → #18 → #17 → #14 → #12 merged in dependency order. PR #10 is the remaining parent integration into Build285; exact-head CI #1510 is pending.
+- PR #8 Penpot read-only bridge merged to main after PR #15 hardening. Run #43 validated the plugin source and guarded publication; Pages is not enabled.
+- PR #7 committed-source migration remains draft. PR #22 ports Build285 compact navigation, OpenRouter capability metadata and Pollinations Quest-only image generation onto that hardened source tree.
+- No Android feature line is merged to main yet. Final merge requires PR #7/#22 integration, a clean Full/Lite CI run, and phone acceptance.
+- OpenRouter privacy filters are request-level only; account-level Safety Retention must be configured separately by the owner for a zero-retention posture.
+
