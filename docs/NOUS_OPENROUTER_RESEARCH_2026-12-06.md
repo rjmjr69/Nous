@@ -1,0 +1,131 @@
+# NOUS OpenRouter Research — December 6, 2026
+
+## Executive conclusion
+
+NOUS should treat OpenRouter as a first-class, model-catalog-driven provider, but never trust a model alias or catalog label alone to establish cost, capability or actual route. Keep the app's own Free Only and paid authorization checks as the primary policy boundary. Use live account metadata before paid requests and report the actual resolved model/provider after every response.
+
+## 1. Current account and quota metadata
+
+OpenRouter's key endpoint is documented at:
+
+- https://openrouter.ai/docs/api/api-reference/api-keys/get-current-key
+- https://openrouter.ai/docs/api-reference/limits
+
+Relevant fields include:
+- usage_monthly: account key's monthly spend/usage.
+- limit_remaining: remaining key-level spend limit; nullable can represent no configured cap.
+- effective_budget.remaining_usd: remaining effective budget when a budget is configured.
+- free_model_daily_requests: account-specific free-model daily request count/limit metadata.
+- Additional day/week/month usage and BYOK information may be present.
+
+Implementation guidance:
+1. Normalize only the fields NOUS needs; never persist or log the raw API key response.
+2. Treat null as a distinct state, not zero. For example, a null limit may mean unlimited, while a missing or malformed required usage field means unverified.
+3. Cache briefly (target 1–5 minutes) and fail closed for paid routing when required metadata is stale or unavailable.
+4. Use server-reported free quota when present; do not hard-code one daily limit as an account entitlement.
+5. Keep a local sliding request window as an additional conservative guard against bursts and stale account metadata.
+
+## 2. Free model policy
+
+OpenRouter documents free model variants using the :free suffix. Published limits include 20 requests/minute and 50 requests/day for accounts below the qualifying credit threshold; accounts with at least $10 in purchased credits receive a higher documented daily allowance of 1,000 requests. Failed attempts count toward the daily allowance. The catalog and account response are authoritative for current availability; these published values are explanatory defaults, not entitlement constants.
+
+Reference: https://openrouter.ai/collections/free-models
+
+NOUS requirements:
+- Free Only means zero-priced route and provider eligibility must be proven, not inferred from a model name alone.
+- Keep BYOK disabled for free-only OpenRouter routes unless the owner explicitly configures a supported exception.
+- Enforce account daily quota and local RPM limits before dispatch.
+- Do not automatically switch to a paid variant after a free model returns 429, 402 or quota exhaustion.
+- Do not interpret "no budget configured" as permission to spend.
+
+## 3. Dynamic aliases and actual route attribution
+
+OpenRouter's openrouter/free alias can select a free model dynamically. This is useful for resilient free routing, but NOUS must record the resolved model/provider returned by the API. The alias alone is not a meaningful diagnostic identity.
+
+The OpenRouter provider routing algorithm is dynamic and can consider effective price, throughput, latency, failure/rate-limit state and tool-call quality. A configured provider order can change routing behavior; use explicit provider ordering only when deterministic selection is required and its tradeoffs are understood.
+
+References:
+- https://openrouter.ai/docs/guides/routing/provider-selection
+- https://openrouter.ai/docs/api-reference/overview
+- https://openrouter.ai/docs/guides/routing/provider-routing
+
+Required diagnostics per response:
+- requested model ID or alias
+- actual resolved model ID
+- actual serving provider
+- OpenRouter request ID
+- selected route policy and allowed provider set
+- attempts and fallback reason
+- prompt/completion/total tokens
+- reported cost and currency/credits
+- whether route was Free Only, paid-authorized or local
+
+Never display a requested alias as if it were the model that served the response.
+
+## 4. Paid spend guard
+
+Before paid dispatch:
+1. Require explicit owner setting allowing paid use.
+2. Reject when Free Only is enabled.
+3. Verify model pricing from a fresh catalog record. Unknown/malformed pricing is not free.
+4. Fetch current key spend and effective budget metadata.
+5. Enforce the app's local monthly budget and OpenRouter key/effective budget.
+6. Reject when metadata is stale, malformed, depleted or cannot be checked.
+7. After response, record actual cost and request ID with bounded deduplication.
+
+A positive remaining budget is not itself proof that a request is affordable. If NOUS later adds request-cost estimation, compare the estimate with remaining budget before dispatch. The provider remains responsible for enforcing its own account limits.
+
+Reference: https://openrouter.ai/docs/api/api-reference/api-keys/get-current-key
+
+## 5. Catalog and modality policy
+
+Model records should include:
+- model ID and display name
+- prompt/completion and all additional pricing components
+- input/output modalities
+- supported_parameters (especially tools)
+- context length
+- maximum completion tokens
+- provider availability/eligibility
+- catalog retrieval time and freshness
+
+Treat every price key as potentially billable. If a new price field is added by the provider and NOUS cannot parse it, classify the model as UNKNOWN rather than FREE. Do not let a text-only model inherit image capability from a provider-wide flag when model-specific modality metadata exists.
+
+References:
+- https://openrouter.ai/docs/api-reference/models
+- https://openrouter.ai/docs/features/multimodal
+- https://openrouter.ai/docs/features/tool-calling
+
+## 6. Tests required for every provider release
+
+- Missing, stale and malformed account metadata.
+- Null limit_remaining vs explicit zero.
+- Effective budget absent, positive and depleted.
+- Free model daily quota and local RPM exhaustion.
+- Failed requests counting against quota.
+- :free model eligibility with BYOK disabled.
+- Paid route blocked in Free Only and when paid authorization is false.
+- Unknown/new pricing component fails closed.
+- Actual resolved model/provider differs from requested alias.
+- Model-specific image capability overrides provider-wide support.
+- Tool-capable vs non-tool model catalog metadata.
+- Request ID deduplication and monthly totals after recent-history trimming.
+- No paid fallback after a free route quota error.
+
+## 7. NOUS current implementation status
+
+Build286 selectively ports the OpenRouter paid-spend preflight and persistent monthly usage ledger from PR #7 while retaining Build285 model modalities/context/capability metadata. Build286 also updates catalog pricing classification to inspect every pricing key. Exact-head Full/Lite CI and provider tests remain required before acceptance.
+
+Relevant source areas:
+- OpenRouterFreeQuotaManager
+- OpenRouterUsageLedger
+- OpenRouterModelCatalog
+- OpenAiCompatibleProvider
+- OpenRouterProviderRoutingPolicy
+- QuotaAwareRouter
+
+## Related mobile security references
+
+- Android security tips: https://developer.android.com/privacy-and-security/security-tips
+- Android WebView native bridge risks: https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges
+- OWASP MASVS: https://mas.owasp.org/MASVS/03-Using_the_MASVS/
