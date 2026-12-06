@@ -2,6 +2,7 @@ package com.aetherai.app
 
 import com.aetherai.app.data.OpenRouterEndpointCatalog
 import com.aetherai.app.data.OpenRouterByokConfirmation
+import com.aetherai.app.data.OpenRouterPrivacyRoutingPolicy
 
 import com.aetherai.app.data.NousSkillPackEngine
 import com.aetherai.app.agent.ResearchWorkspaceStore
@@ -1410,6 +1411,30 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     Text("BYOK safety confirmation", color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Text(
                         "I verified no BYOK key can apply to this NOUS API key, or that BYOK keys are restricted to exclude it. BYOK can bill an upstream provider separately. This is an owner attestation, not a remote check; it expires after 15 minutes. Re-confirm after any workspace BYOK change.",
+                        color = Muted, fontSize = 10.sp, lineHeight = 14.sp
+                    )
+                }
+            }
+
+            var strictPrivacy by remember(currentSpec.id) {
+                mutableStateOf(OpenRouterPrivacyRoutingPolicy.isEnabled(prefs))
+            }
+            Row(
+                Modifier.fillMaxWidth().background(Color(0xFF17243A), RoundedCornerShape(10.dp)).padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Switch(
+                    checked = strictPrivacy,
+                    onCheckedChange = { enabled ->
+                        OpenRouterPrivacyRoutingPolicy.setEnabled(prefs, enabled)
+                        strictPrivacy = OpenRouterPrivacyRoutingPolicy.isEnabled(prefs)
+                    }
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Strict provider privacy", color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Ask OpenRouter to use only Zero Data Retention endpoints and providers that deny data collection. This can make some models unavailable; requests fail rather than silently relaxing the privacy rules. Provider-side terms and account settings still apply.",
                         color = Muted, fontSize = 10.sp, lineHeight = 14.sp
                     )
                 }
@@ -4329,7 +4354,8 @@ private fun NousApp(
                     allowPaidApi = allowPaidApi && !guestMode,
                     openRouterBudgetCredits = openRouterUsageLedger.budgetCredits(),
                     openRouterMonthSpendCredits = openRouterUsageLedger.monthToDateSpendCredits(),
-                    openRouterByokDisabledConfirmed = OpenRouterByokConfirmation.isConfirmed(prefs, providerKeys["openrouter"].orEmpty())
+                    openRouterByokDisabledConfirmed = OpenRouterByokConfirmation.isConfirmed(prefs, providerKeys["openrouter"].orEmpty()),
+                    openRouterStrictPrivacy = OpenRouterPrivacyRoutingPolicy.isEnabled(prefs)
                 )
                 val hasImagesInPrompt = messages.takeLast(24).any { msg ->
                     msg.fromUser && msg.images.any { it.dataBase64.isNotBlank() && it.mimeType.startsWith("image/") }
