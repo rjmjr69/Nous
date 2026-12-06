@@ -5145,7 +5145,7 @@ private fun NousApp(
             }
         }
         val nextPendingAction = pendingTriggerActions.firstOrNull()
-        if (nextPendingAction != null) {
+        if (!guestMode && ownerUnlocked && ownerDataGate.canAccessOwnerData() && nextPendingAction != null) {
             Surface(
                 color = Color(0xFF17223B),
                 shape = RoundedCornerShape(12.dp),
@@ -5192,12 +5192,16 @@ private fun NousApp(
                         if (nextPendingAction.targetAlertId != null && nextPendingAction.draftReply.isNotBlank()) {
                             TextButton(
                                 onClick = {
-                                    NousTriggerEngine.approveAndSendReply(context, nextPendingAction.id)
-                                        .onSuccess { msg ->
-                                            pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
-                                            messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Trigger Engine", modelId = "trigger"))
-                                        }
-                                        .onFailure { err -> error = err.message ?: "Could not send reply." }
+                                    if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
+                                        error = "Unlock owner mode before reviewing this pending action."
+                                    } else {
+                                        NousTriggerEngine.approveAndSendReply(context, nextPendingAction.id)
+                                            .onSuccess { msg ->
+                                                pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
+                                                messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Trigger Engine", modelId = "trigger"))
+                                            }
+                                            .onFailure { err -> error = err.message ?: "Could not send reply." }
+                                    }
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                             ) {
@@ -5212,7 +5216,9 @@ private fun NousApp(
                         ) {
                             TextButton(
                                 onClick = {
-                                    if (nextPendingAction.draftReply.startsWith("MCP_CALL:")) {
+                                    if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
+                                        error = "Unlock owner mode before executing this pending action."
+                                    } else if (nextPendingAction.draftReply.startsWith("MCP_CALL:")) {
                                         val payload = nextPendingAction.draftReply.removePrefix("MCP_CALL:")
                                         val connId = payload.substringBefore("|")
                                         val queryArg = payload.substringAfter("|", "")
@@ -5255,6 +5261,7 @@ private fun NousApp(
                                             error = err.message ?: "Screen action failed."
                                         }
                                     }
+                                    }
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                             ) {
@@ -5274,9 +5281,13 @@ private fun NousApp(
                         }
                         TextButton(
                             onClick = {
-                                val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                NousTriggerEngine.savePendingActions(context, remaining)
-                                pendingTriggerActions = remaining
+                                if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
+                                    error = "Unlock owner mode before dismissing this pending action."
+                                } else {
+                                    val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
+                                    NousTriggerEngine.savePendingActions(context, remaining)
+                                    pendingTriggerActions = remaining
+                                }
                             },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
