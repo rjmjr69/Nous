@@ -165,4 +165,6 @@ Run #1048 passed end-to-end. Full and Lite each passed 478 tests / 87 suites, ze
 
 ## Build271 active work
 Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Semantic duplicate detection uses canonicalized JSON + SHA-256 fingerprints; no raw argument values are retained. Regression tests cover same-batch duplicates and repeats across tool rounds. Check latest CI run before claiming build success.
+## Build273 Pollinations billing safeguard
+Branch `feature/build273-pollinations-quest-only-guard`, target 1.10.227 / code273. Adds fail-closed `GET /account/key` verification for `valid=true` and `questPollenOnly=true` whenever Free Only is active or paid use is not explicitly enabled. Chat and direct image calls are guarded. FLUX.1 Schnell canonical model and path encoding corrected. CI pending. If existing Pollinations key is not Quest-only, owner must reconnect and enable Quest Pollen only in consent; never ask for key in chat.
 
