@@ -81,3 +81,17 @@ Do not ask the owner to create a Dropbox developer app, hunt for Teams/OAuth set
 
 ## Working style
 User works primarily from Android phone and expects parallel workstreams, detailed research, meaningful milestone reports, and documents updated. Do not ask repetitive questions or make the user perform developer-console tasks unless truly unavoidable. Continue coding while waiting on external acceptance. Ask for owner assistance only for a real device/consent action or an explicit product decision.
+
+## Additional parallel workstream — Build274 size audit
+- Branch: `chore/build274-size-audit`, based on verified Build270 commit `317db74dfc8530e327a86b84cdb518ea0959f7b7`.
+- CI-only diagnostics; no app source, dependency, permission or version changes.
+- Adds Full/Lite Gradle runtime dependency graph capture and a Python standard-library comparison report. Existing APK size report remains the source for packaged-size measurements.
+- Current run #1066 / ID 47596313751 is running; recheck before claiming the audit passed.
+- Design note: `docs/NOUS_BUILD274_SIZE_AUDIT.md`.
+
+## Pollinations research clarification
+- Current Pollinations API docs specify `GET /account/key` returns a top-level `questPollenOnly` boolean, in addition to validity, type, expiry, permissions and budget. This field means the key spends only Quest balance and never paid balance. See https://gen.pollinations.ai/docs and the current endpoint schema: https://skmtc.dev/pollinations/apis/pollinations-api/docs/account/key/get
+- Pollinations docs also state Quest-only keys stop when Quest balance is exhausted and cannot use paid-only models. A 402 `QUEST_POLLEN_ONLY` response is therefore an expected safeguard signal, not a reason to retry through a paid provider.
+- Pollinations mobile/browser apps should use the Pollinations Pay BYOP OAuth authorization-code flow with PKCE or supported device flow: the `pk_` App Key identifies the app but does not authenticate generation requests; the user authorizes a scoped `sk_` secret key. Keep that credential protected and out of logs. See https://gen.pollinations.ai/docs.
+- `GET /account/key` is an authenticated account operation. Pollinations documents a shared account allowance of 120 account operations per 60 seconds; Build273 checks the key before each request and fails closed on verification failure. Monitor 429 behavior and consider a safe bounded throttle without weakening the paid-balance guarantee.
+
