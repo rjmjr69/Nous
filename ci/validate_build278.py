@@ -21,9 +21,9 @@ registry_tests = source("app/src/test/java/com/aetherai/app/agent/AgentToolRegis
 if "versionCode = 278" not in gradle or 'versionName = "1.10.232"' not in gradle:
     raise SystemExit("Build278 version stamp must be 1.10.232 / versionCode 278.")
 
-route_tokens = (
+for token in (
     "private fun isRouteEligible(",
-    "provider.requiresApiKey && !telemetry.hasApiKey && !telemetry.isLinkedAccount",
+    "provider.requiresApiKey && !telemetry.hasApiKey",
     "OpenRouterModelCatalog.allModels().firstOrNull { it.id == route.model }?.supportsImages == true",
     "selectionMode == RouteSelectionMode.FREE_ONLY || options.freeOnlyMode || !options.allowPaidApi",
     "val recentSuccesses: Int = 0",
@@ -31,16 +31,19 @@ route_tokens = (
     "Locale.ROOT",
     "tokens = route.model.lowercase(Locale.ROOT)",
     "if (primary == null)",
-)
-for token in route_tokens:
+):
     if token not in route:
         raise SystemExit("Build278 route optimizer invariant missing: " + token)
 if 'String.format("%.2f"' in route:
     raise SystemExit("Build278 route diagnostics still use the process default locale.")
+if "if (telemetry.isLinkedAccount) energy" in route:
+    raise SystemExit("A linked identity label must not earn a routing score bonus.")
 if "recentSuccesses = providerLiveSuccesses[spec.id] ?: 0" not in main:
     raise SystemExit("Build278 live telemetry still fabricates a successful request.")
+if "linkedAccounts.containsKey(spec.id))" in main or "isLinkedAccount = linkedAccounts.containsKey(spec.id)" in main:
+    raise SystemExit("A linked identity label must not substitute for provider credentials.")
 
-registry_tokens = (
+for token in (
     "import kotlinx.coroutines.CancellationException",
     "risk != AgentActionRisk.READ_ONLY",
     "AgentActionRisk.LOCAL_WRITE, AgentActionRisk.EXTERNAL_WRITE",
@@ -50,39 +53,35 @@ registry_tokens = (
     "dispatchCapability.decision != AgentCapabilityDecision.GRANTED",
     "catch (cancelled: CancellationException)",
     'AgentToolResult(AgentToolResultStatus.FAILED, "Tool execution failed.")',
-)
-for token in registry_tokens:
+):
     if token not in registry:
         raise SystemExit("Build278 tool registry invariant missing: " + token)
 if "error.message" in registry:
     raise SystemExit("Build278 must not return raw exception messages to the model.")
-if "AgentActionRisk.LOCAL_WRITE" not in approval:
-    raise SystemExit("Build278 approval manager does not issue exact grants for local writes.")
-if "AgentActionRisk.LOCAL_WRITE" not in policy:
-    raise SystemExit("Build278 authorization policy does not require review for local writes.")
+if "AgentActionRisk.LOCAL_WRITE" not in approval or "AgentActionRisk.LOCAL_WRITE" not in policy:
+    raise SystemExit("Build278 local writes are not covered by exact-action approval.")
 
-route_test_names = (
+for name in (
     "fastestModeExcludesKeylessPrimaryBeforeRanking",
     "imageRequestsExcludeTextOnlyRoutesBeforeRanking",
     "smartFallbackIsDeterministicWhenPrimaryIsIneligible",
     "missingTelemetryDoesNotReceiveSyntheticReliabilityBonus",
     "reasoningTokenMatchingDoesNotTreatPromptAsPro",
     "routeRationaleUsesLocaleIndependentDecimalSeparator",
-)
-for name in route_test_names:
+    "linkedAccountLabelDoesNotSatisfyApiKeyRequirement",
+):
     if name not in route_tests:
         raise SystemExit("Build278 route regression test missing: " + name)
 
-registry_test_names = (
+for name in (
     "localWriteRequiresExactOwnerApproval",
     "unknownCostIsBlockedEvenWhenPaidUseWasAuthorized",
     "cancellationIsRethrownAndInternalFailureTextIsSanitized",
     "availabilityRevocationDuringAuthorizationPreventsDispatch",
-)
-for name in registry_test_names:
+):
     if name not in registry_tests:
         raise SystemExit("Build278 registry regression test missing: " + name)
 
 if 'implementation("androidx.compose.material3:material3-adaptive' in gradle:
     raise SystemExit("Build278 must not add an adaptive UI dependency.")
-print("Build278 source validator passed: route hard gates, neutral telemetry, deterministic fallback, exact model tokens, locale safety, owner approval, UNKNOWN-cost denial, cancellation, sanitized errors, dispatch revalidation and regression tests.")
+print("Build278 source validator passed: credentials, modality, pricing, routing, approval, cancellation, sanitization and dispatch regression invariants.")
