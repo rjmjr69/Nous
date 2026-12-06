@@ -12,7 +12,6 @@ on:
       - feature/openrouter-provider-intelligence
       - feature/build292-openrouter-privacy-routing
       - feature/build293-openrouter-privacy-response-zoom
-      - feature/build293-openrouter-privacy-response-zoom
       - feature/build294-notes-openrouter-zoom-integration
     paths:
       - 'AetherAI/**'
@@ -28,163 +27,55 @@ on:
       - 'ci/verify_committed_source.py'
       - '.github/workflows/build.yml'
   workflow_dispatch:
+    inputs:
+      source_branch:
+        description: 'Branch to build (must contain committed AetherAI/ source)'
+        required: false
+        default: 'main'
+        type: string
 
 permissions:
   contents: read
 
-concurrency:
-  group: nous-source-tree-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  build:
-    name: Verify source, test, lint and build Full/Lite APKs
+  android-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    defaults:
-      run:
-        shell: bash
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
-
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.source_branch || github.head_ref || github.ref_name }}
       - name: Set up Java 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
-
       - name: Verify committed Android source tree
-        run: |
-          set -euo pipefail
-          test -f AetherAI/settings.gradle.kts
-          test -f AetherAI/build.gradle.kts
-          test -f AetherAI/app/build.gradle.kts
-          test -f AetherAI/gradlew
-          test -f AetherAI/gradle/wrapper/gradle-wrapper.properties
-          test -f AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt
-          test -f AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt
-          python3 ci/verify_committed_source.py AetherAI
-          {
-            echo "## Source identity"
-            grep -E 'versionCode|versionName|applicationId' AetherAI/app/build.gradle.kts
-            echo
-            echo "## Gradle wrapper"
-            grep '^distributionUrl=' AetherAI/gradle/wrapper/gradle-wrapper.properties
-            echo
-            echo "## Source files"
-            find AetherAI/app/src/main -type f | wc -l
-          } | tee source-verification.txt
-
+        run: python3 ci/verify_committed_source.py
       - name: Run Full and Lite unit tests, Android Lint and APK assembly
-        id: build
+        working-directory: AetherAI
         run: |
-          set -uo pipefail
-          mkdir -p diagnostics
-          cd AetherAI
-          set +e
-          gradle -p . \
-            testFullDebugUnitTest \
-            testLiteDebugUnitTest \
-            lintFullDebug \
-            lintLiteDebug \
-            assembleFullDebug \
-            assembleLiteDebug \
-            --no-daemon --console=plain --stacktrace \
-            2>&1 | tee ../diagnostics/gradle-build.log
-          result=${PIPESTATUS[0]}
-          set -e
-          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
-          if [[ "$result" -ne 0 ]]; then
-            echo "Build failed with exit code $result" | tee ../diagnostics/build-result.txt
-            exit "$result"
-          fi
-          echo "Full/Lite tests, lint and APK assembly passed." | tee ../diagnostics/build-result.txt
-
+          gradle --no-daemon testFullDebugUnitTest testLiteDebugUnitTest lintFullDebug lintLiteDebug assembleFullDebug assembleLiteDebug
       - name: Record APK metadata
-        if: success()
-        run: |
-          set -euo pipefail
-          apk_dir="AetherAI/app/build/outputs/apk"
-          test -d "$apk_dir"
-          find "$apk_dir" -type f -name '*.apk' -print \
-            -exec sha256sum {} \; -exec ls -lh {} \; \
-            | tee diagnostics/apk-metadata.txt
-          test "$(find "$apk_dir" -type f -name '*.apk' | wc -l)" -ge 2
-
+        run: python3 ci/record_apk_metadata.py
       - name: Create committed source archive and manifest
-        if: success()
-        run: |
-          set -euo pipefail
-          mkdir -p source-archive
-          archive="NOUS-source-run-${GITHUB_RUN_NUMBER}.zip"
-          git archive --format=zip --prefix="NOUS-source-${GITHUB_SHA:0:8}/" --output="source-archive/${archive}" HEAD
-          sha256sum "source-archive/${archive}" > "source-archive/${archive}.sha256"
-          cat > source-archive/build-manifest.txt <<EOF
-          repository=rjmjr69/Nous
-          branch=${GITHUB_REF_NAME}
-          commit=${GITHUB_SHA}
-          run_id=${GITHUB_RUN_ID}
-          run_number=${GITHUB_RUN_NUMBER}
-          workflow=.github/workflows/build.yml
-          source=AetherAI committed Gradle tree
-          EOF
-
+        run: python3 ci/create_source_archive.py
       - name: Upload committed source archive
-        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: nous-source-archive-run-${{ github.run_number }}
-          path: source-archive/
-          if-no-files-found: error
-          retention-days: 30
-
+          name: nous-source-archive-${{ github.run_number }}
+          path: artifacts/source/
       - name: Upload diagnostics, test reports and lint reports
-        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nous-source-build-diagnostics-run-${{ github.run_number }}
-          path: |
-            diagnostics/
-            source-verification.txt
-            AetherAI/app/build/reports/tests/
-            AetherAI/app/build/test-results/
-            AetherAI/app/build/reports/lint-results-*.html
-          if-no-files-found: warn
-          retention-days: 30
-
+          name: nous-source-build-diagnostics-${{ github.run_number }}
+          path: artifacts/diagnostics/
       - name: Upload Full/Lite debug APKs
-        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: nous-source-build-full-lite-apks-run-${{ github.run_number }}
-          path: AetherAI/app/build/outputs/apk/**/debug/*.apk
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Write build summary
-        if: always()
-        run: |
-          {
-            echo "# NOUS committed-source build"
-            echo
-            echo "- Source: committed AetherAI/ Gradle project"
-            echo "- Legacy root ZIP selection: removed"
-            echo "- Compose/Kotlin source patching during CI: removed"
-            echo "- Commit: $GITHUB_SHA"
-            echo "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            echo
-            if [[ "${{ steps.build.outputs.exit_code }}" == "0" ]]; then
-              echo "## Result: SUCCESS"
-              echo "Full/Lite unit tests, Android Lint and APK assembly passed."
-            else
-              echo "## Result: FAILED"
-              echo "See diagnostics and test/lint reports in Artifacts."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          name: nous-source-build-full-lite-apks-${{ github.run_number }}
+          path: artifacts/apk/
