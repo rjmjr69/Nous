@@ -4,9 +4,9 @@
 
 | PR | Branch | Role | Current state |
 |---|---|---|---|
-| #7 | `migration/build280-source-tree-ci` | Committed Android source and direct-source CI | Open; awaiting run #1517 after state-machine fix |
-| #22 | `integration/build285-features-onto-build280-source-tree` | Signal Loom, navigation, Model Manager and Quest-only image route | Open; needs sync to #7 fix |
-| #24 | `integration/build294-onto-build285-source-tree` | Build294 approvals, encrypted notes, strict privacy and response zoom | Open; needs sync to #22 and CI |
+| #7 | `migration/build280-source-tree-ci` | Committed Android source and direct-source CI | Open; run #1531 pending |
+| #22 | `integration/build285-features-onto-build280-source-tree` | Signal Loom, navigation, Model Manager and Quest-only image route | Open; run #1533 in progress |
+| #24 | `integration/build294-onto-build285-source-tree` | Build294 approvals, encrypted notes, strict privacy and response zoom | Open; run #1534 in progress |
 
 ## Merged feature branches (not all merged to main)
 
@@ -19,6 +19,8 @@
 | #18 | `feature/build293-openrouter-privacy-response-zoom` | Build292 branch |
 | #20 | `feature/build294-notes-openrouter-zoom-integration` | Build293 branch |
 | #9 | `docs/2026-12-06-canonical-status-and-roadmap` | `main` |
+
+| #25 | `feature/build295-signal-loom-work-center` | Adaptive Work Center GUI foundation | Open draft PR #25; run #1519 in progress; based on PR #22 |
 
 ## Important independent work
 
