@@ -3,6 +3,10 @@ package com.aetherai.app.agent
 import android.content.SharedPreferences
 import org.junit.Assert.*
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.ConcurrentHashMap
 
 class AgentJobStoreTest {
     private var now = 2_000_000L
@@ -39,6 +43,31 @@ class AgentJobStoreTest {
         val protectedStore = AgentJobStore(prefs, malformedCipher) { now }
         assertThrows(AgentJobStoreReadException::class.java) { protectedStore.list() }
         assertEquals(original, prefs.getString("encrypted_agent_jobs_v1", null))
+    }
+
+    @Test fun separateStoreInstancesCannotOverwriteConcurrentInboxEnqueues() {
+        val sharedPrefs = JobTestPreferences(readDelayMillis = 40)
+        val firstStore = AgentJobStore(sharedPrefs, cipher) { now }
+        val secondStore = AgentJobStore(sharedPrefs, cipher) { now }
+        val start = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(2)
+        try {
+            val first = executor.submit {
+                start.await()
+                repeat(10) { firstStore.enqueue("Foreground job $it") }
+            }
+            val second = executor.submit {
+                start.await()
+                repeat(10) { secondStore.enqueue("Worker job $it") }
+            }
+            start.countDown()
+            first.get(20, TimeUnit.SECONDS)
+            second.get(20, TimeUnit.SECONDS)
+            assertEquals(20, firstStore.list().size)
+            assertEquals(20, secondStore.list().size)
+        } finally {
+            executor.shutdownNow()
+        }
     }
 
     @Test fun metadataIsEncryptedAndRoundTrips() {
@@ -161,10 +190,14 @@ class AgentJobStoreTest {
     }
 }
 
-private class JobTestPreferences : SharedPreferences {
-    private val values = mutableMapOf<String, Any>()
+private class JobTestPreferences(private val readDelayMillis: Long = 0L) : SharedPreferences {
+    private val values = ConcurrentHashMap<String, Any>()
     override fun getAll(): MutableMap<String, *> = values.toMutableMap()
-    override fun getString(key: String, defValue: String?): String? = values[key] as? String ?: defValue
+    override fun getString(key: String, defValue: String?): String? {
+        val value = values[key] as? String ?: defValue
+        if (readDelayMillis > 0L && key == "encrypted_agent_jobs_v1") Thread.sleep(readDelayMillis)
+        return value
+    }
     override fun getStringSet(key: String, defValues: MutableSet<String>?): MutableSet<String>? = (values[key] as? Set<String>)?.toMutableSet() ?: defValues?.toMutableSet()
     override fun getInt(key: String, defValue: Int) = values[key] as? Int ?: defValue
     override fun getLong(key: String, defValue: Long) = values[key] as? Long ?: defValue

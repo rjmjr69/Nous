@@ -39,7 +39,12 @@ fun AgentTasksScreen(
     onQueue: suspend (String) -> Boolean = { false },
     onCancelJob: suspend (String) -> Boolean = { false },
     onDeleteJob: suspend (String) -> Boolean = { false },
-    onUseGoal: (String) -> Unit = {}
+    onUseGoal: (String) -> Unit = {},
+    pendingApprovals: List<AgentApprovalRequest> = emptyList(),
+    ownerSessionActive: Boolean = false,
+    paidBudgetVerified: Boolean = false,
+    onApproveApproval: ((AgentApprovalRequest) -> Unit)? = null,
+    onDenyApproval: ((AgentApprovalRequest) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
     var newGoal by remember { mutableStateOf("") }
@@ -58,6 +63,40 @@ fun AgentTasksScreen(
         errorMessage?.let { message ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                 Text(message, Modifier.padding(14.dp), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        if (pendingApprovals.isNotEmpty()) {
+            Text("Action approvals", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Review the exact action, destination, cost and data sources. Nothing runs until you explicitly approve a valid request.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            pendingApprovals.forEach { request ->
+                AgentApprovalReviewCard(
+                    request = request,
+                    ownerSessionActive = ownerSessionActive,
+                    paidBudgetVerified = paidBudgetVerified,
+                    onApprove = onApproveApproval?.let { callback -> { callback(request) } },
+                    onDeny = onDenyApproval?.let { callback -> { callback(request) } }
+                )
+            }
+        }
+        if (pendingApprovals.isNotEmpty()) {
+            Text("Action approvals", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Review the exact action, destination, cost and data sources. Nothing runs until you explicitly approve a valid request.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            pendingApprovals.forEach { request ->
+                AgentApprovalReviewCard(
+                    request = request,
+                    ownerSessionActive = ownerSessionActive,
+                    paidBudgetVerified = paidBudgetVerified,
+                    onApprove = onApproveApproval?.let { callback -> { callback(request) } },
+                    onDeny = onDenyApproval?.let { callback -> { callback(request) } }
+                )
             }
         }
         Text("Task inbox", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)

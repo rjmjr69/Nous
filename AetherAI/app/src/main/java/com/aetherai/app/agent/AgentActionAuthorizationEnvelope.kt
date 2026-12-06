@@ -71,9 +71,12 @@ class AgentActionAuthorizationEnvelopeFactory(
         if (taskId.isBlank() || taskId.length > 128 || stepId.isBlank() || stepId.length > 128) return null
         if (intent.isBlank() || intent.length > 4_000 || provenance.size > 32) return null
         if (spec.risk != AgentActionRisk.READ_ONLY && spec.targetArgument.isNullOrBlank()) return null
-        val target = spec.targetArgument?.let { arguments[it] as? String } ?: spec.name
+        val target = if (spec.targetArgument == null) spec.name else
+            (arguments[spec.targetArgument] as? String)?.takeIf { it.isNotBlank() } ?: return null
         if (target.isBlank() || target.length > 512) return null
-        val destination = spec.destinationArgument?.let { arguments[it] as? String }
+        val destination = if (spec.destinationArgument == null) null else
+            (arguments[spec.destinationArgument] as? String)?.takeIf { it.isNotBlank() } ?: return null
+        if (destination != null && destination.length > 512) return null
         if (spec.risk == AgentActionRisk.EXTERNAL_WRITE || spec.risk == AgentActionRisk.FINANCIAL) {
             if (destination.isNullOrBlank() || destination.length > 512) return null
         }

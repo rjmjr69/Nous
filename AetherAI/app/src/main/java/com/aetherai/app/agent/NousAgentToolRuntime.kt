@@ -83,13 +83,20 @@ class NousAgentToolRuntime private constructor(
     fun queueTaskForOwnerReview(goal: String): AgentJobRecord? {
         if (!hasOwnerTaskAccess() || goal.isBlank() || goal.length > 4_000) return null
         val job = jobStore.enqueue(goal)
-        return try {
+        val wakeScheduled = runCatching {
             AgentJobScheduler.enqueue(appContext, job.jobId)
-            listOwnerJobs().firstOrNull { it.jobId == job.jobId }
-        } catch (_: Exception) {
-            jobStore.transition(job.jobId, AgentJobStatus.FAILED, "The owner-review wake-up could not be scheduled.")
-            null
+        }.isSuccess
+        if (!wakeScheduled) {
+            // The encrypted inbox commit is authoritative. A WorkManager scheduling failure
+            // must not erase or mark the already-saved owner request as failed.
+            jobStore.transition(
+                job.jobId, AgentJobStatus.WAITING_FOR_OWNER,
+                "The background wake-up was unavailable; the saved request remains in the owner inbox."
+            )
         }
+        return runCatching {
+            listOwnerJobs().firstOrNull { it.jobId == job.jobId }
+        }.getOrNull() ?: runCatching { jobStore.get(job.jobId) }.getOrNull() ?: job
     }
 
     /** Cancellation affects only the queued review record; no model/tool execution is stopped or replayed. */
@@ -102,7 +109,11 @@ class NousAgentToolRuntime private constructor(
             )
         ) return false
         val changed = jobStore.transition(jobId, AgentJobStatus.CANCELLED, "Cancelled by the owner from the task inbox.")
-        if (changed) AgentJobScheduler.cancel(appContext, jobId)
+        if (changed) {
+            // Cancellation is committed in the encrypted store first. WorkManager cleanup
+            // is best-effort and must not prevent the UI from refreshing the committed state.
+            runCatching { AgentJobScheduler.cancel(appContext, jobId) }
+        }
         return changed
     }
 

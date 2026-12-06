@@ -166,7 +166,25 @@ class AgentTaskExecutor(
                     if (result.status == AgentToolResultStatus.NEEDS_APPROVAL || result.status == AgentToolResultStatus.UNAVAILABLE) return block(step.id, reason)
                     return fail(step.id, reason)
                 }
-                val verified = try { resultVerifier.verify(step, result) } catch (_: Exception) { false }
+                val remainingBeforeVerification = maxTaskDurationMillis - (elapsedClock() - startedAt)
+                if (remainingBeforeVerification <= 0L) {
+                    return fail(step.id, "Task time budget expired before result verification; the result was not accepted.")
+                }
+                val verified = try {
+                    withTimeout(minOf(stepTimeoutMillis, remainingBeforeVerification)) {
+                        resultVerifier.verify(step, result)
+                    }
+                } catch (timeout: TimeoutCancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    return fail(step.id, "Result verification for '${step.toolName}' exceeded its time limit.")
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
+                }
+                if (maxTaskDurationMillis - (elapsedClock() - startedAt) <= 0L) {
+                    return fail(step.id, "Task time budget expired during result verification; the result was not accepted.")
+                }
                 results += AgentStepExecutionResult(step.id, step.toolName, result.status, verified, result.message, result.output)
                 if (!verified) return fail(step.id, "The result of '${step.toolName}' could not be independently verified.")
                 val observationProvenance = result.outputProvenance.mapNotNull { (field, descriptor) ->

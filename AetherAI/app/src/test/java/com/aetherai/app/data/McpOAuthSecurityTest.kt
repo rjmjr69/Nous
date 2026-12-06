@@ -129,6 +129,32 @@ class McpOAuthSecurityTest {
         assertTrue(store.consume(callback) is McpOAuthSecurity.PendingFlowResult.Rejected)
     }
 
+    @Test fun staleCallbackDoesNotConsumeCurrentPendingAuthorization() {
+        val request = McpOAuthSecurity.createPkceRequest(
+            "https://auth.example/authorize",
+            "nous-client",
+            "com.aetherai.app:/oauth/callback",
+            "https://design.penpot.app/mcp/stream",
+            "https://auth.example"
+        )
+        val store = McpOAuthSecurity.PendingAuthorizationStore()
+        store.begin(request)
+
+        val stale = store.consume(
+            "com.aetherai.app:/oauth/callback?code=stale&state=wrong-state"
+        )
+        assertTrue(stale is McpOAuthSecurity.PendingFlowResult.Rejected)
+
+        val valid = store.consume(
+            "com.aetherai.app:/oauth/callback?code=current&state=" + request.state
+        )
+        assertTrue(valid is McpOAuthSecurity.PendingFlowResult.Accepted)
+        assertEquals(
+            "current",
+            (valid as McpOAuthSecurity.PendingFlowResult.Accepted).authorization.code
+        )
+    }
+
     @Test fun callbackReportsAuthorizationDenialWithoutTreatingItAsSuccess() {
         assertEquals(
             McpOAuthSecurity.CallbackResult.Failure("access_denied"),

@@ -56,4 +56,15 @@ class OpenRouterModelCatalogTest {
   assertFalse(OpenRouterModelCatalog.isFresh(stale));assertEquals(ModelBillingTier.UNKNOWN,OpenRouterModelCatalog.tierFor("m",stale))
   OpenRouterModelCatalog.replace(emptyList())
  }
+ @Test fun everyNewPricingComponentMustBeVerifiedBeforeModelIsFree(){
+  val models=OpenRouterModelCatalog.parseCatalog("""{"data":[
+   {"id":"reasoning-surcharge","pricing":{"prompt":"0","completion":"0","reasoning":"0.0001"}},
+   {"id":"future-surcharge","pricing":{"prompt":"0","completion":"0","internal_reasoning":"0.0001"}},
+   {"id":"unparseable-component","pricing":{"prompt":"0","completion":"0","future_component":"unknown"}}
+  ]}""")
+  assertEquals(ModelBillingTier.PAID,models.first{it.id=="reasoning-surcharge"}.tier)
+  assertEquals(ModelBillingTier.PAID,models.first{it.id=="future-surcharge"}.tier)
+  assertEquals(ModelBillingTier.UNKNOWN,models.first{it.id=="unparseable-component"}.tier)
+ }
+
 }

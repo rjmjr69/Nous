@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -30,4 +31,11 @@ class QuotaAwareRouterOpenRouterPolicyTest {
         val eligible = router.filterEligibleRoutes(listOf(route), ChatOptions(freeOnlyMode = true, openRouterByokDisabledConfirmed = true))
         assertEquals(listOf(route), eligible)
     }
+    @Test fun explicitModelImageCapabilityOverridesProviderWideSupport() {
+        assertFalse(routeSupportsImages(ProviderRoute("openrouter", "text-only", supportsImages = false), true))
+        assertTrue(routeSupportsImages(ProviderRoute("openrouter", "vision", supportsImages = true), false))
+        assertTrue(routeSupportsImages(ProviderRoute("legacy", "model"), true))
+        assertFalse(routeSupportsImages(ProviderRoute("legacy", "model"), false))
+    }
+
 }
