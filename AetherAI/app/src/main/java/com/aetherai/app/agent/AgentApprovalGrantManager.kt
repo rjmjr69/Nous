@@ -127,6 +127,14 @@ class AgentApprovalGrantManager(
     }
 
     @Synchronized
+    fun revokeGrant(grant: AgentApprovalGrant?) {
+        if (grant == null) return
+        pending.remove(grant.nonce)?.let { stored ->
+            if (stored !== grant) pending[stored.nonce] = stored
+        }
+    }
+
+    @Synchronized
     fun revokeForOwnerSession(ownerSessionId: String) {
         pending.entries.removeAll { it.value.ownerSessionId == ownerSessionId }
     }
