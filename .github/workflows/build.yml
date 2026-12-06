@@ -13,6 +13,7 @@ on:
       - feature/build292-openrouter-privacy-routing
       - feature/build293-openrouter-privacy-response-zoom
       - feature/build294-notes-openrouter-zoom-integration
+      - feature/build295-welcome-workspace-dashboard
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
@@ -22,6 +23,7 @@ on:
       - main
       - feature/build292-openrouter-privacy-routing
       - feature/build293-openrouter-privacy-response-zoom
+      - feature/openrouter-provider-intelligence
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
