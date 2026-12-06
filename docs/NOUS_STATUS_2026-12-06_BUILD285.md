@@ -151,3 +151,8 @@ Build285 remains the last integrated candidate with fully successful recorded CI
 ## Dropbox archive inventory recheck — December 6
 
 Fresh listings of /NOUS/Builds/APK, Source-Archives, Diagnostics and Source show Build280 artifacts as the newest integrated candidate currently archived. Build269, Build270 and Build271 are also present. Build284, Build285, Build286 and Build287 artifacts are not present in the inspected folders. The connected Dropbox integration is working, but no new artifact upload was initiated in this session.
+
+
+## OS backup security correction
+
+Build286 now explicitly declares Android 12+ data extraction rules and legacy full-backup rules. Both cloud and device-to-device transfer exclude all app-private data domains, while android:allowBackup remains false. This replaces the previous XML rules that included settings and AetherAI files. NOUS's own encrypted export/import remains the supported backup path. See the Android Auto Backup documentation: https://developer.android.com/identity/data/autobackup
