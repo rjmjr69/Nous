@@ -166,7 +166,13 @@ class AgentTaskExecutor(
                     if (result.status == AgentToolResultStatus.NEEDS_APPROVAL || result.status == AgentToolResultStatus.UNAVAILABLE) return block(step.id, reason)
                     return fail(step.id, reason)
                 }
-                val verified = try { resultVerifier.verify(step, result) } catch (_: Exception) { false }
+                val verified = try {
+                    resultVerifier.verify(step, result)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
+                }
                 results += AgentStepExecutionResult(step.id, step.toolName, result.status, verified, result.message, result.output)
                 if (!verified) return fail(step.id, "The result of '${step.toolName}' could not be independently verified.")
                 val observationProvenance = result.outputProvenance.mapNotNull { (field, descriptor) ->
