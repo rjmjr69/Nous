@@ -19,6 +19,7 @@ object AgentApprovalReviewPolicy {
         if (nowElapsedMillis < request.createdAtMillis) return blocked("Approval request is not yet valid.")
         if (remaining == 0L) return blocked("This approval request has expired. Create a fresh plan.")
         if (!ownerSessionActive) return blocked("An active owner session is required.")
+        if (request.estimatedCostMicros != null && request.estimatedCostMicros < 0L) return blocked("The estimated cost is invalid.")
         if (request.risk == AgentActionRisk.FINANCIAL && request.estimatedCostMicros == null) {
             return blocked("Financial approval is blocked because its estimated cost is unknown.")
         }
