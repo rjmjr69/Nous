@@ -4533,8 +4533,8 @@ private fun NousApp(
                     stream = { routes, history, options -> router.streamExecute(routes, history, options) },
                     currentOwnerSessionId = { agentToolRuntime?.currentOwnerSessionId().orEmpty() },
                     isGuestSession = { guestMode },
-                    executeReadOnlyCall = { call, ownerSession, trustedUserIntent ->
-                        agentToolRuntime?.executeReadOnlyCall(call, ownerSession, trustedUserIntent)
+                    executeToolCall = { call, ownerSession, trustedUserIntent ->
+                        agentToolRuntime?.executeChatToolCall(call, ownerSession, trustedUserIntent)
                             ?: com.aetherai.app.agent.AgentToolResult(
                                 com.aetherai.app.agent.AgentToolResultStatus.UNAVAILABLE,
                                 "Agent tools are unavailable in this session."
