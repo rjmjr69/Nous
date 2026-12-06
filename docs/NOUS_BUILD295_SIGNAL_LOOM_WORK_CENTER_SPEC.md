@@ -48,3 +48,10 @@ Evolve the current Talk / Work / Research / Tools experience into a coherent, ad
 ## Implementation gate
 
 The Figma frames are owner-review proposals. The file also contains an adjacent frame explicitly marked “Exploration Notes — not approved for implementation.” Do not implement those notes or begin Build295 visual redesign until the owner approves the Work Center direction and phone/expanded layout scope.
+
+
+## Privacy and execution boundary note — 6 December 2026
+
+The Build294 OpenRouter request policy sends `provider.zdr=true` and `data_collection=deny`, but OpenRouter documents that self-serve accounts may still permit Safety Retention endpoints unless the owner configures ZDR-only privacy / disables Safety Retention at account level or via a guardrail. The app cannot verify or change those settings. The proposed Work Center must distinguish request-level privacy filters from account-level retention settings and must never label the route as guaranteed zero-retention without owner verification.
+
+The visual direction remains a proposal. Do not replace the current chat/Work Center UI until the owner explicitly approves the Signal Loom direction.
