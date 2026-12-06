@@ -4890,7 +4890,12 @@ private fun NousApp(
                     )
                     val first = outcomes.first()
                     val summaryText = if (outcomes.size > 1) {
-                        "Generated ${outcomes.size} images for \"$imagePrompt\" (${selectedImageAspect}) using ${first.engineLabel} · ${first.modelId}"
+                        val actualModels = outcomes.map { it.modelId }.filter { it.isNotBlank() }.distinct().joinToString()
+                        val totalQuestEstimate = outcomes.mapNotNull { it.estimatedQuestPollen }.sum()
+                        val costSuffix = if (totalQuestEstimate > 0.0) {
+                            " · estimated Quest cost ${String.format(java.util.Locale.ROOT, "%.3f", totalQuestEstimate)} Pollen"
+                        } else ""
+                        "Generated ${outcomes.size} images for \"$imagePrompt\" (${selectedImageAspect}) using ${first.engineLabel} · $actualModels$costSuffix"
                     } else {
                         first.caption
                     }
