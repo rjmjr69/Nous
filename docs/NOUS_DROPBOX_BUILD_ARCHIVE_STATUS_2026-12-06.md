@@ -47,3 +47,22 @@ GitHub Actions artifacts are the current verified backup fallback. Download the 
 - The Actions summary now reports whether Dropbox was uploaded, skipped, or failed.
 - The build remains deliverable if Dropbox fails; the backup status will no longer be silently represented as a successful archive.
 - The first workflow run for this correction must be inspected before determining whether the refresh token needs owner reauthorization.
+
+## Confirmed root cause — workflow #1035
+
+Workflow #1035 (run ID `47584118758`) completed the Android build and tests successfully, but Dropbox token refresh failed with:
+`HTTP 400 — invalid_grant: refresh token is invalid or revoked`.
+
+This confirms the failure is not an upload path or file-size problem. The refresh token currently stored in GitHub Actions is invalid/revoked for this Dropbox app/user authorization. Fresh Dropbox folder listings still show no files in the three archive destinations.
+
+### Required owner action
+A new Dropbox OAuth authorization-code flow must be completed with offline access, then the newly issued refresh token must replace the GitHub Actions secret `DROPBOX_REFRESH_TOKEN`. Dropbox's official docs specify:
+- authorize with `response_type=code` and `token_access_type=offline`;
+- exchange the one-time authorization code at `https://api.dropbox.com/oauth2/token` with `grant_type=authorization_code` and the matching app credentials;
+- store the returned `refresh_token` securely;
+- keep the existing app key/secret only if they belong to the same Dropbox app registration that issues the new token.
+
+Official guidance: https://docs.dropboxapi.com/dropbox-api/docs/oauth and https://dropbox.tech/developers/using-oauth-2-0-with-offline-access.
+
+Do not paste the authorization code, refresh token, app secret or access token into ChatGPT. The owner should update the GitHub secret directly. The workflow's next run will verify the new token and actual file uploads. Afterward, freshly list all three Dropbox folders before marking backup status current.
+
