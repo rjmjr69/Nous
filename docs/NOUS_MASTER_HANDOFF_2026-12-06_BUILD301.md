@@ -73,6 +73,8 @@ Do not merge a PR solely because GitHub says mergeable=true. Check exact head, f
 
 ## PR #7 source migration disposition
 
+Detailed review disposition: [NOUS_PR7_SOURCE_MIGRATION_REVIEW_DISPOSITION_2026-12-06.md](NOUS_PR7_SOURCE_MIGRATION_REVIEW_DISPOSITION_2026-12-06.md).
+
 PR #7 has passed exact-head CI #1531/#1532 but is not mergeable against current main. Compare reports 202 commits ahead / 34 behind, diverged, 325 changed files; latest PR metadata reports mergeable=false. Its current head is Build280-era and contains broad source/history changes. Main already contains the committed source tree and Build285 metadata. Do not merge, force-push or mass-rebase PR #7. A selective reconciliation is required if any unique content remains needed. PR #31 is a newer selective Build296 integration candidate with both CI events passing.
 
 ## Provider privacy and Pollinations
