@@ -1,0 +1,110 @@
+# NOUS — Canonical Engineering Status
+
+**Snapshot:** December 6, 2026  
+**Repository:** https://github.com/rjmjr69/Nous  
+**Purpose:** Single current snapshot. Historical status files remain useful as chronology but must not override this document.
+
+## Executive status
+
+NOUS has a verified integrated Android debug candidate at Build285. Source migration PR #7 has passed its latest recorded head CI but remains draft and unmerged. Penpot read-only bridge PR #8 has passed plugin CI but still needs real workspace/browser/device acceptance. Dropbox's connected integration is working, but latest candidate artifacts have not yet been archived. No production-signed release or physical-device acceptance is claimed.
+
+## Verified build candidate
+
+| Item | Evidence |
+|---|---|
+| Build | 285 |
+| Version | 1.10.251 / versionCode 285 |
+| Branch | feature/build285-integrated-navigation-model-manager |
+| Commit | cb3e5e91cf02b35d91bea0a067af2f13474baa7f |
+| CI | [Run #1248](https://github.com/rjmjr69/Nous/actions/runs/47616896054) |
+| Tests | Full 525 + Lite 525 = 1,050; zero failures/errors/skips |
+| Other checks | Android Lint and Full/Lite debug APK assembly passed |
+| Release state | Debug APK only; no physical-device acceptance; no production signing |
+
+Build285 integrates Build282 Signal Loom compact navigation, Build283 model catalog/capability intelligence, and Build284 Model Manager capability cards. Explore and History remain reachable through More and adaptive navigation.
+
+## Pull requests and integration controls
+
+### PR #7 — source migration
+
+- URL: https://github.com/rjmjr69/Nous/pull/7
+- Branch: migration/build280-source-tree-ci
+- Current head: 6ac6bcd5aff428684a83d7c9c2db93f93b719474
+- Latest-head CI: [run #1271](https://github.com/rjmjr69/Nous/actions/runs/47618922772), completed successfully.
+- State: draft, open, unmerged; mergeable at last inspection.
+- Remaining: fresh CodeRabbit review against exact current head, review all findings and complete diff, owner approval, then post-merge main validation.
+
+### PR #8 — Penpot read-only bridge
+
+- URL: https://github.com/rjmjr69/Nous/pull/8
+- Branch: feature/penpot-readonly-bridge-clean
+- Head: 9a3072622d90a4f2804995fd5a96c8975cd4641a
+- State: draft, open, unmerged.
+- Workflow #35 passed. Plugin permissions are limited to user:read, content:read, library:read.
+- Remaining: browser CORS validation, owner workspace install, phone connection test and least-privilege key handling. GitHub Pages is disabled; raw GitHub manifest is the current installation route.
+
+No PR is to be merged automatically. Do not revive superseded PR #6 or the historically divergent feature/penpot-readonly-plugin branch as an integration candidate.
+
+## Workstream map
+
+| Workstream | Current baseline | Next acceptance |
+|---|---|---|
+| Source migration | PR #7 latest CI green | Fresh review + owner merge approval |
+| OpenRouter | Build283/285 catalog and model capability work | Live-key free/paid/429/budget and exact route attribution tests |
+| Agent execution | Durable jobs, checkpoints, provenance, scoped approval grants and bounded executor | Exact-action owner review UI and device flow |
+| GUI | Build282 Compose navigation + Build285 integration | Active chat, Work Center and adaptive device acceptance |
+| Image generation | Build281 Quest-only policy and live catalog | Actual image bytes, decode/display; Quest exhaustion never spends paid balance |
+| Penpot | PR #8 plugin CI green | Browser and phone connection acceptance |
+| Dropbox | Connected integration recovered; Build269 archived | Archive Build284/285 and verify file names/sizes |
+| Release | Debug artifacts | Device acceptance, keystore decision and owner-authorized signing |
+
+## Deep research notes
+
+### OpenRouter
+
+- OpenRouter publishes current free-model inventory and limits. Free variants ending in :free are documented at 20 requests/minute and 50 requests/day for accounts below the qualifying credit threshold; after at least $10 purchased, the documented daily allowance rises to 1,000. Failed attempts count toward the daily cap. These are platform defaults, not an entitlement value to hard-code; NOUS should consume authoritative live account/model metadata and report the actual resolved provider/model. Sources: https://openrouter.ai/collections/free-models and https://openrouter.ai/pricing.
+- The openrouter/free alias dynamically chooses an eligible free model. If adopted, UI/diagnostics must record the actual returned model/provider rather than showing only the alias. Use only when Free Only policy and requested modalities/tool support can be verified.
+- OpenRouter pricing currently lists the Free plan with no platform fee, free model access and no budget/spend-control features; Standard pay-as-you-go lists a 5.5% platform fee on credit purchases. Do not infer a model's cost from plan tier; use model pricing and account budget/remaining balance at dispatch.
+
+### Android and mobile security
+
+- Android security guidance recommends minimizing access to user data, validating all inputs, avoiding sensitive logging, keeping credentials in secure storage, and disabling WebView JavaScript unless required. It warns that addJavascriptInterface can expose native methods to untrusted frames. Source: https://developer.android.com/privacy-and-security/security-tips.
+- For required WebView/native communication, use HTTPS, narrow origin allowlists and message validation; avoid wildcard origins and expose only the minimum methods. Source: https://developer.android.com/develop/ui/views/layout/webapps/native-api-access-jsbridge.
+- OWASP MASVS provides a control map for storage, cryptography, authentication, network, platform interaction, code, resilience and privacy. It is a verification framework, not a certification claim. Sources: https://mas.owasp.org/MASVS/03-Using_the_MASVS/ and https://mas.owasp.org/MASVS/08-MASVS-NETWORK/.
+
+## Product invariants — non-negotiable
+
+1. Free-first/local-first; no automatic paid provider, model, image balance or subscription action.
+2. Explicit owner authorization is required before paid API usage; a model's suggestion is not consent.
+3. Model output is untrusted. App-owned policy validates tool name, schema, arguments, exact target/destination, provenance, risk, owner session, capability grants, expiry and result verification.
+4. Queueing a task, app resume, notification wakeup or background scheduling does not authorize model invocation or tool execution.
+5. Consequential actions require visible exact-action review and single-use short-lived authorization bound to task/step/arguments/session.
+6. Secrets are encrypted and redacted from logs, diagnostics, crash reports and exported artifacts.
+7. Keep the app lightweight; prefer local capabilities and bounded caching/retries; avoid unnecessary polling and background work.
+8. Distinguish implemented, compiled, tested, CI-verified, artifact-verified, device-tested and released.
+
+## Build286 — next feature increment
+
+**Branch target:** feature/build286-owner-approval-review-center, starting from Build285 commit cb3e5e91cf02b35d91bea0a067af2f13474baa7f.
+
+Objective: make the existing owner-bound approval machinery understandable and safe in the GUI. This increment must not widen tool permissions or enable new external side effects.
+
+Acceptance: display exact action/tool, target, destination, risk, cost and provenance; clearly identify paid use; deny if owner session or budget evidence is absent; distinguish approve/deny/cancel/expired; bind a single-use grant to exact action arguments and session; ensure task queue/background wake never executes; add deterministic policy/UI tests for guest, expired, revoked, unknown provenance, missing destination, changed arguments and unauthorized paid actions.
+
+## Immediate next actions
+
+1. Build and validate Build286 on a separate branch from Build285.
+2. Continue OpenRouter integration tests independently, especially free-only route eligibility, resolved-model attribution and spend guard behavior.
+3. Continue active-chat/Work Center GUI development independently.
+4. Re-run current-head PR #7 review and resolve only verified findings.
+5. Complete image generation, Penpot and Dropbox acceptance as separate tasks.
+6. Archive Build284/285 artifact ZIPs to Dropbox and verify each uploaded object.
+7. Do not sign or publish a production release until the owner authorizes the keystore and device acceptance is complete.
+
+## Evidence links
+
+- Build285 CI: https://github.com/rjmjr69/Nous/actions/runs/47616896054
+- PR #7: https://github.com/rjmjr69/Nous/pull/7
+- PR #7 run #1271: https://github.com/rjmjr69/Nous/actions/runs/47618922772
+- PR #8: https://github.com/rjmjr69/Nous/pull/8
+- Penpot workflow #35: https://github.com/rjmjr69/Nous/actions/runs/47618281505
