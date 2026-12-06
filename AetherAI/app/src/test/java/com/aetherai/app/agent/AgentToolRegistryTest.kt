@@ -96,6 +96,30 @@ class AgentToolRegistryTest {
     }
 
     @Test
+    fun blockedToolCannotResolveToReadySiblingWithSharedCapabilityTags() {
+        val registry = AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager({ true })) { true }
+        val sharedTags = setOf("web", "search")
+        val blocked = AgentToolSpec(
+            "web.blocked", "Blocked web lookup.", mapOf("query" to AgentArgumentType.STRING),
+            setOf("query"), risk = AgentActionRisk.READ_ONLY,
+            availability = AgentToolAvailability.BLOCKED, capabilityTags = sharedTags
+        )
+        val readySibling = AgentToolSpec(
+            "web.ready", "Ready web lookup.", mapOf("query" to AgentArgumentType.STRING),
+            setOf("query"), risk = AgentActionRisk.READ_ONLY,
+            availability = AgentToolAvailability.AVAILABLE, capabilityTags = sharedTags
+        )
+        registry.register(blocked)
+        registry.register(readySibling, AgentToolHandler {
+            AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok")
+        })
+
+        val resolution = registry.resolveToolCapability(blocked)
+        assertEquals(CapabilityResolutionKind.BLOCKED, resolution.kind)
+        assertEquals("web.blocked", resolution.selected?.id)
+    }
+
+    @Test
     fun unavailableCapabilityExplainsWhatIsMissing() = runBlocking {
         val registry = AgentToolRegistry(GuestSessionManager(), AgentApprovalGrantManager({ it == "owner-1" })) { it == "owner-1" }
         registry.register(AgentToolSpec("gmail.search", "Search Gmail.", mapOf("query" to AgentArgumentType.STRING), setOf("query"), availability = AgentToolAvailability.NEEDS_CONNECTION, cost = CapabilityCost.FREE))
