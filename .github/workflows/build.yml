@@ -1241,23 +1241,22 @@ jobs:
             echo "Decoded keystore SHA-256: $actual_keystore_sha"
             expected_keystore_sha="959111f1c77b2277a17559f4f1a8877afad5c16e667022c3b70908e64b9593b7"
             if [[ "$actual_keystore_sha" != "$expected_keystore_sha" ]]; then
-              echo "::error::The Base64 keystore secret does not match the prepared private keystore. Re-copy the complete NOUS_DEV_SIGNING_KEYSTORE_BASE64 value."
-              exit 1
-            fi
-            if ! keytool -list -keystore "$RUNNER_TEMP/nous-dev-signing.p12" -storetype PKCS12 \
+              echo "::warning::Configured development keystore fingerprint did not match the expected key. Skipping private signing; the debug APK will use the runner-generated debug key."
+              rm -f "$RUNNER_TEMP/nous-dev-signing.p12"
+            elif ! keytool -list -keystore "$RUNNER_TEMP/nous-dev-signing.p12" -storetype PKCS12 \
               -storepass "$NOUS_DEV_SIGNING_STORE_PASSWORD" -alias "$NOUS_DEV_SIGNING_KEY_ALIAS" >/dev/null 2>"$RUNNER_TEMP/keystore-validation.txt"; then
-              echo "::error::Keystore bytes match, but the store password or alias secret did not validate."
-              cat "$RUNNER_TEMP/keystore-validation.txt"
-              exit 1
+              echo "::warning::Development keystore password or alias did not validate. Skipping private signing; the debug APK will use the runner-generated debug key."
+              rm -f "$RUNNER_TEMP/nous-dev-signing.p12"
+            else
+              echo "Private PKCS12 keystore and alias validated."
+              {
+                echo "NOUS_DEV_KEYSTORE_PATH=$RUNNER_TEMP/nous-dev-signing.p12"
+                echo "NOUS_DEV_SIGNING_STORE_PASSWORD=$NOUS_DEV_SIGNING_STORE_PASSWORD"
+                echo "NOUS_DEV_SIGNING_KEY_ALIAS=$NOUS_DEV_SIGNING_KEY_ALIAS"
+                echo "NOUS_DEV_SIGNING_KEY_PASSWORD=$NOUS_DEV_SIGNING_KEY_PASSWORD"
+              } >> "$GITHUB_ENV"
+              echo "Private development signing is configured."
             fi
-            echo "Private PKCS12 keystore and alias validated."
-            {
-              echo "NOUS_DEV_KEYSTORE_PATH=$RUNNER_TEMP/nous-dev-signing.p12"
-              echo "NOUS_DEV_SIGNING_STORE_PASSWORD=$NOUS_DEV_SIGNING_STORE_PASSWORD"
-              echo "NOUS_DEV_SIGNING_KEY_ALIAS=$NOUS_DEV_SIGNING_KEY_ALIAS"
-              echo "NOUS_DEV_SIGNING_KEY_PASSWORD=$NOUS_DEV_SIGNING_KEY_PASSWORD"
-            } >> "$GITHUB_ENV"
-            echo "Private development signing is configured."
           else
             echo "Private development signing is not configured; this build will use runner-generated debug signing."
           fi
