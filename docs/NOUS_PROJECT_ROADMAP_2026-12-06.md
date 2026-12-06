@@ -1,8 +1,8 @@
-# NOUS Project Roadmap — From Original Brief to Build295 and Completion
+# NOUS Project Roadmap — From Original Brief to Build296 and Completion
 
 **As of:** December 6, 2026  
-**Current candidate:** Build295 — Welcome Workspace Dashboard  
-**Canonical restart source:** [Master Handoff Build295](NOUS_MASTER_HANDOFF_2026-12-06_BUILD295.md)
+**Current candidate:** Build296 — Welcome Workspace Dashboard  
+**Canonical restart source:** [Master Handoff Build296](NOUS_MASTER_HANDOFF_2026-12-06_BUILD296.md)
 
 ## 1. The original objective
 
@@ -61,7 +61,7 @@ The goal expanded into a Universal Assistant: ChatGPT-like conversation plus the
 - Build293: integrated OpenRouter privacy baseline with response-only zoom.
 - Build294: integrated OpenRouter intelligence, strict privacy, response zoom, encrypted notes and explicit owner-approved local note creation.
 
-### Build295 — current GUI milestone
+### Build296 — current GUI milestone
 - Adds a richer empty-chat landing dashboard with Research, Plan, Create and Tools quick actions.
 - Shows a visible Free-first / Owner-controlled cue.
 - Quick actions prefill the composer only; they do not send, run tools, grant access or authorize paid providers.
@@ -72,7 +72,7 @@ The goal expanded into a Universal Assistant: ChatGPT-like conversation plus the
 
 The source migration PR #7 is merged to main. Some later work was merged into feature branches (Build293 into Build292, Build294 into the OpenRouter intelligence line). These are valid feature integrations but are not equivalent to merging all those changes into main.
 
-Build295 is based on the Build294 OpenRouter feature branch. The experimental Build285-to-source-migration port has selected files but is not yet validated. The next major engineering objective is a controlled integration that brings the latest provider, privacy, owner-approval, notes and GUI work onto one canonical source branch.
+Build296 is based on the Build294 OpenRouter feature branch. The experimental Build285-to-source-migration port has selected files but is not yet validated. The next major engineering objective is a controlled integration that brings the latest provider, privacy, owner-approval, notes and GUI work onto one canonical source branch.
 
 ## 5. Remaining completion roadmap
 
