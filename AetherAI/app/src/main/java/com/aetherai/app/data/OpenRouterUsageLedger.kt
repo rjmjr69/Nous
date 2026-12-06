@@ -33,23 +33,89 @@ class OpenRouterUsageLedger(private val prefs: SharedPreferences) {
     companion object {
         const val ENTRIES_KEY = "openrouter_usage_entries_v1"
         const val BUDGET_KEY = "openrouter_monthly_budget_credits"
+        const val MONTHLY_TOTALS_KEY = "openrouter_monthly_totals_v1"
+        const val MONTHLY_REQUEST_IDS_KEY = "openrouter_monthly_request_ids_v1"
         private const val MAX_ENTRIES = 1000
+        private const val MAX_MONTHS = 24
+        private const val MAX_DEDUPLICATED_IDS_PER_MONTH = 5000
+    }
+
+    private fun monthKey(timestamp: Long): String =
+        SimpleDateFormat("yyyy-MM", Locale.US).format(Date(timestamp))
+
+    private fun parseMonthlyObject(key: String): JSONObject =
+        runCatching { JSONObject(prefs.getString(key, "{}") ?: "{}") }.getOrDefault(JSONObject())
+
+    private fun seedMonthlyTotals(entries: List<OpenRouterUsageEntry>): JSONObject {
+        val totals = JSONObject()
+        entries.forEach { entry ->
+            val month = monthKey(entry.timestamp)
+            val current = totals.optJSONObject(month) ?: JSONObject()
+                .put("spend", 0.0).put("requests", 0)
+            val cost = entry.reportedCostCredits.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+            current.put("spend", current.optDouble("spend", 0.0) + cost)
+            current.put("requests", current.optInt("requests", 0) + 1)
+            totals.put(month, current)
+        }
+        return totals
     }
 
     @Synchronized fun record(entry: OpenRouterUsageEntry) {
         val current = readEntries().toMutableList()
         if (entry.requestId.isNotBlank() && current.any { it.requestId == entry.requestId }) return
+
+        val month = monthKey(entry.timestamp)
+        val storedTotals = prefs.getString(MONTHLY_TOTALS_KEY, null)
+        val totals = if (storedTotals.isNullOrBlank()) seedMonthlyTotals(current) else parseMonthlyObject(MONTHLY_TOTALS_KEY)
+        val requestIds = parseMonthlyObject(MONTHLY_REQUEST_IDS_KEY)
+        val ids = requestIds.optJSONArray(month) ?: JSONArray().also { array ->
+            current.filter { monthKey(it.timestamp) == month && it.requestId.isNotBlank() }
+                .forEach { array.put(it.requestId) }
+        }
+        if (entry.requestId.isNotBlank() && (0 until ids.length()).any { ids.optString(it) == entry.requestId }) return
+
+        val monthTotal = totals.optJSONObject(month) ?: JSONObject().put("spend", 0.0).put("requests", 0)
+        val cost = entry.reportedCostCredits.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+        monthTotal.put("spend", monthTotal.optDouble("spend", 0.0) + cost)
+        monthTotal.put("requests", monthTotal.optInt("requests", 0) + 1)
+        totals.put(month, monthTotal)
+
+        var retainedIds = ids
+        if (entry.requestId.isNotBlank()) {
+            retainedIds.put(entry.requestId)
+            if (retainedIds.length() > MAX_DEDUPLICATED_IDS_PER_MONTH) {
+                val compact = JSONArray()
+                for (index in retainedIds.length() - MAX_DEDUPLICATED_IDS_PER_MONTH until retainedIds.length()) {
+                    compact.put(retainedIds.optString(index))
+                }
+                retainedIds = compact
+            }
+        }
+        requestIds.put(month, retainedIds)
+
+        val monthKeys = (0 until totals.length()).map { totals.names()?.optString(it).orEmpty() }
+            .filter { it.matches(Regex("\\d{4}-\\d{2}")) }.sorted()
+        if (monthKeys.size > MAX_MONTHS) {
+            monthKeys.take(monthKeys.size - MAX_MONTHS).forEach { oldMonth ->
+                totals.remove(oldMonth)
+                requestIds.remove(oldMonth)
+            }
+        }
+
         current.add(entry)
-        val trimmed = current.takeLast(MAX_ENTRIES)
         val json = JSONArray()
-        trimmed.forEach { e ->
+        current.takeLast(MAX_ENTRIES).forEach { e ->
             json.put(JSONObject().put("timestamp", e.timestamp).put("model", e.model)
                 .put("requestId", e.requestId).put("promptTokens", e.promptTokens ?: JSONObject.NULL)
                 .put("completionTokens", e.completionTokens ?: JSONObject.NULL)
                 .put("totalTokens", e.totalTokens ?: JSONObject.NULL)
                 .put("reportedCostCredits", e.reportedCostCredits))
         }
-        prefs.edit().putString(ENTRIES_KEY, json.toString()).apply()
+        prefs.edit()
+            .putString(ENTRIES_KEY, json.toString())
+            .putString(MONTHLY_TOTALS_KEY, totals.toString())
+            .putString(MONTHLY_REQUEST_IDS_KEY, requestIds.toString())
+            .apply()
     }
 
     fun readEntries(): List<OpenRouterUsageEntry> {
@@ -70,14 +136,25 @@ class OpenRouterUsageLedger(private val prefs: SharedPreferences) {
     }
 
     fun monthToDateSpendCredits(now: Long = System.currentTimeMillis()): Double {
-        val month = SimpleDateFormat("yyyy-MM", Locale.US).format(Date(now))
-        return readEntries().filter { SimpleDateFormat("yyyy-MM", Locale.US).format(Date(it.timestamp)) == month }
+        val month = monthKey(now)
+        val stored = prefs.getString(MONTHLY_TOTALS_KEY, null)
+        if (!stored.isNullOrBlank()) {
+            val totals = parseMonthlyObject(MONTHLY_TOTALS_KEY)
+            if (totals.has(month)) return totals.optJSONObject(month)?.optDouble("spend", 0.0)
+                ?.takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
+        }
+        return readEntries().filter { monthKey(it.timestamp) == month }
             .mapNotNull { it.reportedCostCredits.toDoubleOrNull()?.takeIf { n -> n.isFinite() && n >= 0.0 } }
             .sum()
     }
 
     fun monthToDateRequestCount(now: Long = System.currentTimeMillis()): Int {
-        val month = SimpleDateFormat("yyyy-MM", Locale.US).format(Date(now))
-        return readEntries().count { SimpleDateFormat("yyyy-MM", Locale.US).format(Date(it.timestamp)) == month }
+        val month = monthKey(now)
+        val stored = prefs.getString(MONTHLY_TOTALS_KEY, null)
+        if (!stored.isNullOrBlank()) {
+            val totals = parseMonthlyObject(MONTHLY_TOTALS_KEY)
+            if (totals.has(month)) return totals.optJSONObject(month)?.optInt("requests", 0) ?: 0
+        }
+        return readEntries().count { monthKey(it.timestamp) == month }
     }
 }
