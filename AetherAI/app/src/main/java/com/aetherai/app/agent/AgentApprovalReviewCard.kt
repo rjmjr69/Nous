@@ -37,7 +37,7 @@ fun AgentApprovalReviewCard(
             ReviewDetail("Cost", request.estimatedCostMicros?.let { formatMicros(it) } ?: "Not provided")
             ReviewDetail("Paid use", if (request.estimatedCostMicros?.let { it > 0L } == true) {
                 if (request.paidUseAuthorized) "Explicitly authorized" else "Not authorized"
-            } else "No paid cost declared")
+            } else if (request.estimatedCostMicros == null) "Cost unknown — verify paid use" else "No paid cost declared")
             ReviewDetail("Task / step", "${request.taskId} / ${request.stepId}")
             ReviewDetail("Expires", if (decision.remainingMillis == 0L) "Expired" else "In ${((decision.remainingMillis + 999L) / 1_000L)} seconds")
             if (request.provenance.isNotEmpty()) {
