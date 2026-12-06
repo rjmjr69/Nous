@@ -40,7 +40,7 @@ PR #6 points to the older `chore/github-ci-foundation` head and is superseded fo
 11. Started Build281 Pollinations reliability work: server-attested Quest-only key verification, live model catalog, healthy/non-paid model filtering, fallback, actual model attribution, MIME preservation and Quest Pollen cost estimate.
 12. Updated Pollinations device-flow metadata and tests to reflect the new Quest-only authorization mode.
 13. Updated the Dropbox Project Control Center with current CI, source migration, image and email-routing milestones.
-14. Created Gmail label `NOUS/GitHub Actions/Failed Runs`; 12 existing NOUS failure notices were archived and marked read. A daily 08:00 America/New_York automation will sort future matching notices. Native Gmail filter creation is not exposed by the connected Gmail actions.
+14. Updated the private Dropbox Project Control Center with the latest milestones, CI results and handoff actions.
 15. Reviewed Penpot plugin and bridge branches: tests passed (#14 and #19); workspace installation and connection remain owner acceptance gates.
 
 ## Current CI pointers
