@@ -61,7 +61,8 @@ data class GeneratedImageOutcome(
     val resolvedPrompt: String = "",
     val modelId: String = "",
     val questOnly: Boolean = true,
-    val requestId: String = ""
+    val requestId: String = "",
+    val estimatedQuestPollen: Double? = null
 )
 
 object ImageGeneratorService {
@@ -348,6 +349,10 @@ object ImageGeneratorService {
                 ?.takeIf { it.isNotBlank() }
                 ?: modelChain.first()
             val requestId = response.header("x-request-id").orEmpty()
+            val estimatedQuestPollen = PollinationsImageModelCatalog.modelInfo(actualModelId)?.pricePollenPerImage
+            val questCostLabel = estimatedQuestPollen?.let {
+                " · estimated Quest cost ${String.format(java.util.Locale.ROOT, "%.3f", it)} Pollen"
+            }.orEmpty()
             val attachment = bytesToAttachment(
                 bytes,
                 "Pollinations $actualModelId: ${parsed.subject.take(30)}",
@@ -356,11 +361,12 @@ object ImageGeneratorService {
             GeneratedImageOutcome(
                 attachment = attachment,
                 engineLabel = "Pollinations (Quest-only)",
-                caption = "Generated with Pollinations · $actualModelId · Quest-only · ${parsed.subject} ($metaSuffix · seed $seed)",
+                caption = "Generated with Pollinations · $actualModelId · Quest-only$questCostLabel · ${parsed.subject} ($metaSuffix · seed $seed)",
                 resolvedPrompt = parsed.subject,
                 modelId = actualModelId,
                 questOnly = true,
-                requestId = requestId
+                requestId = requestId,
+                estimatedQuestPollen = estimatedQuestPollen
             )
         }
 
