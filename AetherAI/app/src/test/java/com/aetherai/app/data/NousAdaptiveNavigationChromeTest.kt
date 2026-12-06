@@ -47,7 +47,7 @@ class NousAdaptiveNavigationChromeTest {
                 Box(Modifier.fillMaxSize().testTag("nous-permanent-drawer"))
             }
         }
-        composeRule.onNodeWithTag("nous-bottom-navigation").assertDoesNotExist()
+        assertTrue(composeRule.onAllNodesWithTag("nous-bottom-navigation").fetchSemanticsNodes().isEmpty())
         assertFalse(composeRule.onAllNodesWithTag("nous-permanent-drawer").fetchSemanticsNodes().isEmpty())
     }
 
