@@ -33,7 +33,7 @@ class ProviderRouteOptimizerTest {
         )
         assertEquals("gemini", scored.first().route.providerId)
         assertEquals("groq", scored[1].route.providerId)
-        assertTrue(scored[1].score < scored[2].hamiltonianCost)
+        assertTrue(scored[1].score < scored[2].score)
         assertTrue(scored[1].score.isFinite())
     }
 
