@@ -102,3 +102,26 @@ The owner wants NOUS to feel like a living, futuristic interface that adjusts to
 - Never silently delete, reorder protected controls, or change security/payment/permission settings.
 - Owner can pause/reset learning and restore defaults.
 - New Canva concept presentation: “NOUS — The Living Interface” is generating in Canva. The existing “NOUS Interface Study” is available at https://www.canva.com/d/MuRWobwxB_wtiIQ .
+
+## Latest milestone — December 6, 2026, evening
+
+### Build269 rerun / workflow #1035
+- Run ID `47584118758`, job ID `145875062289`, conclusion **success**.
+- Full/Lite debug APK build and unit tests passed; CodeQL and packaging completed.
+- APK bundle artifact `15960220155` (61,817,297 bytes), source artifact `15959842516` (1,903,931 bytes), diagnostics `15958979561` (634,032 bytes), source archive `15959542740` (1,716,521 bytes). Expiry January 4, 2027.
+- Dropbox step's safe error output confirmed `HTTP 400 invalid_grant: refresh token is invalid or revoked`. Dropbox folder listings remain empty for all three destinations. Owner reauthorization is now required; do not ask for tokens in chat.
+
+### GUI / living interface
+- Existing editable presentation located: “NOUS Interface Study” (5 pages), view https://www.canva.com/d/MuRWobwxB_wtiIQ ; edit https://www.canva.com/d/GlBJIR_Gh28_QJq .
+- Second presentation “NOUS — The Living Interface” has been started in Canva; the Canva generation widget is displayed in the preceding conversation and should be allowed to finish. Do not create duplicates or poll while its widget is visible.
+- Owner direction: futuristic living interface adapting to user/situation, but owner retains control. Controls may be moved, hidden, or removed from a layout. Permanent feature deletion is explicit and impact-aware; adaptation must be previewable, reversible, and explainable. Never silently alter security/payment/permission controls.
+- New documents: `docs/NOUS_LIVING_INTERFACE_ADAPTIVE_EXPERIENCE_SPEC_2026-12-06.md` and expanded `docs/NOUS_GUI_CONCEPT_STUDIO_2026-12-06.md`.
+- No production UI code has been changed or authorized.
+
+### Dropbox owner action
+- Open https://www.dropbox.com/developers/apps and select the same app that owns the existing GitHub secrets.
+- Re-authorize with OAuth authorization-code flow using `response_type=code` and `token_access_type=offline`; exchange the one-time code using the matching app key/secret at `https://api.dropbox.com/oauth2/token`.
+- Replace only GitHub Actions secret `DROPBOX_REFRESH_TOKEN` with the newly returned refresh token. Never paste app secret, authorization code, access token or refresh token into ChatGPT.
+- Official docs: https://docs.dropboxapi.com/dropbox-api/docs/oauth
+- After the secret update, trigger the Dropbox repair workflow and verify actual files in all three folders.
+
