@@ -87,7 +87,7 @@ object OpenRouterModelCatalog {
     val inputs=o.optJSONArray("inputModalities")?:JSONArray()
     val outputs=o.optJSONArray("outputModalities")?:JSONArray()
     val inputSet=(0 until inputs.length()).map{inputs.optString(it)} .toSet()
-    val outputSet=(0 until outputs.length()).map{outputs.optString(it)}.toSet().ifEmpty{setOf("text")}
+    val outputSet=(0 until outputs.length()).map{outputs.optString(it)} .toSet()
     OpenRouterModelInfo(
      id,o.optString("name",id),tier,o.optString("prompt",""),o.optString("completion",""),
      o.optBoolean("images",false),o.optBoolean("tools",false),inputSet,outputSet,
