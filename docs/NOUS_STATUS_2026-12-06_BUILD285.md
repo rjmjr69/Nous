@@ -180,3 +180,14 @@ Build286 run #1333 passed against source commit 9623680f79401301fedd50101fd04468
 - These remain debug APKs; phone installation and production signing are outstanding.
 
 Build287 run #1334 failed because the inherited route-capability test lacked an assertFalse import; the import is now added on the Build287 branch. Latest run #1338 is queued against commit 190263a17b3e27c0a050116dc4393952d8bbc9c7. The earlier stale user-message textScale reference was corrected before the backup-rule validation cycle.
+
+
+## PR #7 latest validation — run #1332
+
+The source-migration branch passed run #1332:
+- Full: 523 tests passed, zero failures/errors/skips.
+- Lite: 523 tests passed, zero failures/errors/skips.
+- Full/Lite Debug and Release Lint passed; 181 non-blocking warnings per variant.
+- Full/Lite debug APKs, source archive and diagnostics artifacts were created.
+- Explicit Android backup exclusions are present; DataExtractionRules warning is absent.
+- The Penpot HIERARCHY_TREE review thread is resolved.
