@@ -1041,4 +1041,9 @@ Build270 1.10.224 / code270 passed run #1048. Full and Lite each passed 478 test
 
 ## Active feature — Build271
 Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Adds ephemeral semantic duplicate tool-call detection and two regression tests. CI must pass before acceptance. Owner approval UI remains a prerequisite before consequential tools are enabled.
+## Latest verified Build271
+NOUS 1.10.225 / code271 passed run #1052. Full/Lite each passed 480 tests / 87 suites, zero failures/errors/skips; CodeQL passed; Lint completed. Full SHA-256 `0e4fa57bebf290da809310cc02d9b8e8d03d2cf06571a6f2171ac7b629381e03`; Lite SHA-256 `f26639c27d91a455917580f96e6295b6af89ffefee04f21f2c9f598403584954`. Four artifacts verified in Dropbox.
+
+## Active Build272
+Branch `feature/build272-owner-task-inbox`, target 1.10.226 / code272. Owner-only task inbox backed by encrypted AgentJobStore and WorkManager wake-only worker. Process-death recovery and no-auto-send protections included. CI pending.
 
