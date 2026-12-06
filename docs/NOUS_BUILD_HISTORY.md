@@ -252,3 +252,19 @@ All APKs listed here are CI-generated debug APKs. None is release-signed. Device
 - Build301 PR #41 exact head `ab37d27251fac0909c582eaa6cc35709aa4fe341`; push #47713572635 and PR #47713578141 were still in progress at the 6:05 PM EST checkpoint.
 - PR #7 source migration remains 202 ahead / 34 behind main, 325 changed files, diverged and mergeable=false. Do not merge or force-push as-is.
 - See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md) for the authoritative current PR matrix and owner gates.
+
+
+## Build301 PR-event validation milestone — December 6, 2026, approximately 6:15 PM EST
+
+Build301 exact-head pull-request run #47713578141 (run #1688) **passed**:
+- Full unit tests: 596/596 across 101 suites; zero failures/errors.
+- Lite unit tests: 596/596 across 101 suites; zero failures/errors.
+- Full/Lite Android Lint passed.
+- Full/Lite debug APK assembly passed.
+- APK metadata, source archive, diagnostics, test/lint reports and artifact uploads passed.
+- Source verification reports versionName 1.10.288 / versionCode 301 and 138 source files.
+- Full debug APK SHA-256: `514b781d0e18cd3515cab4a024e2c238b57558be308328ecd47cb41de9d450aa`.
+- Lite debug APK SHA-256: `0db085b72f9855c68f1dfba76fb79ed43c100ef3e8d52de592ac0e6e745af4db`.
+- Debug builds only; not release-signed.
+
+Build301 push run #47713572635 was still in progress at this checkpoint. Do not mark the complete Build301 workflow matrix green until that push run also succeeds.
