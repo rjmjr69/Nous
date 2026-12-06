@@ -107,6 +107,33 @@ jobs:
             | tee diagnostics/apk-metadata.txt
           test "$(find "$apk_dir" -type f -name '*.apk' | wc -l)" -ge 2
 
+      - name: Create committed source archive and manifest
+        if: success()
+        run: |
+          set -euo pipefail
+          mkdir -p source-archive
+          archive="NOUS-source-run-${GITHUB_RUN_NUMBER}.zip"
+          git archive --format=zip --prefix="NOUS-source-${GITHUB_SHA:0:8}/" --output="source-archive/${archive}" HEAD
+          sha256sum "source-archive/${archive}" > "source-archive/${archive}.sha256"
+          cat > source-archive/build-manifest.txt <<EOF
+          repository=rjmjr69/Nous
+          branch=${GITHUB_REF_NAME}
+          commit=${GITHUB_SHA}
+          run_id=${GITHUB_RUN_ID}
+          run_number=${GITHUB_RUN_NUMBER}
+          workflow=.github/workflows/build.yml
+          source=AetherAI committed Gradle tree
+          EOF
+
+      - name: Upload committed source archive
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nous-source-archive-run-${{ github.run_number }}
+          path: source-archive/
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload diagnostics, test reports and lint reports
         if: always()
         uses: actions/upload-artifact@v4
