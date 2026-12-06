@@ -37,4 +37,20 @@ class SignalLoomWorkCenterPolicyTest {
         assertEquals(false, SignalLoomWorkCenterPolicy.isAttentionStatus("RUNNING"))
         assertEquals(false, SignalLoomWorkCenterPolicy.isAttentionStatus("COMPLETED"))
     }
+
+    @Test fun strictPrivacyDisclosureDoesNotOverstateRetentionGuarantees() {
+        val disclosure = SignalLoomWorkCenterPolicy.privacyDisclosure(strictPrivacy = true)
+        assertEquals(true, disclosure.contains("ZDR"))
+        assertEquals(true, disclosure.contains("data collection"))
+        assertEquals(true, disclosure.contains("Safety Retention"))
+        assertEquals(true, disclosure.contains("not external tools"))
+        assertEquals(true, disclosure.contains("legal-preservation exceptions"))
+    }
+
+    @Test fun standardPrivacyDisclosureDoesNotClaimStrictPrivacy() {
+        assertEquals(
+            "Route details are shown only when returned by the serving provider.",
+            SignalLoomWorkCenterPolicy.privacyDisclosure(strictPrivacy = false)
+        )
+    }
 }
