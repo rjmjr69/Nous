@@ -19,6 +19,7 @@ on:
   pull_request:
     branches:
       - main
+      - feature/build292-openrouter-privacy-routing
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
