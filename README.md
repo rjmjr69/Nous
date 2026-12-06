@@ -108,3 +108,15 @@ The read-only plugin and bridge diagnostics have passing CI runs. The plugin use
 5. Verify Penpot plugin installation/connection and Dropbox artifact archiving.
 6. Complete phone install/launch, real-provider and backup/restore acceptance before release preparation.
 7. Keep production signing deferred until the owner approves keystore reuse/recovery, GitHub secrets and secure backup.
+
+
+## Current verified status — December 6, 2026 (supersedes older status notes)
+
+- **Integrated Android candidate:** Build285, version 1.10.251 / versionCode 285, branch feature/build285-integrated-navigation-model-manager, commit cb3e5e91cf02b35d91bea0a067af2f13474baa7f.
+- **Build285 CI:** run #1248 passed Full 525 + Lite 525 tests (1,050 total), Lint and Full/Lite debug APK assembly. This is CI evidence, not device acceptance or a signed release.
+- **Source migration:** PR #7 remains draft/open/unmerged. Current head 6ac6bcd5aff428684a83d7c9c2db93f93b719474; latest-head run #1271 passed. Fresh review, full diff review and owner approval remain required.
+- **Penpot:** clean branch feature/penpot-readonly-bridge-clean, draft PR #8; workflow #35 passed. Browser CORS and phone installation remain unverified.
+- **Dropbox:** connected account works; Build269 archive is verified. Build284/285 latest artifacts still need connector upload and fresh destination verification.
+- **Release:** debug artifacts only. Physical-device acceptance and production signing remain outstanding; signing stays owner-controlled.
+
+See [canonical current status](docs/NOUS_STATUS_2026-12-06_BUILD285.md), [project map](docs/NOUS_PROJECT_MAP.md), [roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md), and [master handoff](docs/NOUS_MASTER_HANDOFF.md).
