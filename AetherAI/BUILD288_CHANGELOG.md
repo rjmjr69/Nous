@@ -17,3 +17,5 @@ Branch: feature/build288-owner-approval-inbox
 
 ## Scope limitation
 This branch implements the inbox controller foundation. It does not yet connect a real app action or external connector. Build289 is expected to wire one app-authored LOCAL_WRITE encrypted-note action and Compose approval UI after this foundation passes CI.
+
+- Approval policy is re-evaluated inside the controller before grant issuance; paid actions require a fresh positive budget verification callback, and callback failures fail closed.
