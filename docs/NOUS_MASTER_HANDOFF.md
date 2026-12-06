@@ -1034,3 +1034,6 @@ Do not ask the owner to create a Dropbox app, hunt for team/OAuth settings, or p
 - See `docs/NOUS_BUILD270_AGENT_APPROVAL_TIMEOUT.md`.
 - Dropbox recovery policy is permanent and documented at `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md`; do not regress to the separate developer-app OAuth uploader.
 
+## Build271 owner-approval UI prerequisite
+The chat runtime remains read-only and consequential tools fail closed. Before any write/destructive/financial tool is enabled, implement the owner approval surface defined in `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SPEC.md`. Coordinate approval-grant TTL with the remaining authorization-envelope lifetime (envelope default 180s; grant default 120s) and test delayed confirmations. Build270 only adds bounded waits; it does not authorize new tool categories.
+
