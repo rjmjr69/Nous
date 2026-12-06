@@ -198,3 +198,13 @@ The source-migration branch passed run #1332:
 - Build287: the stale global zoom reference and test imports are corrected. Run #1338 found one incorrect test expectation for NaN current scale combined with valid zoom; the test now verifies the both-invalid fallback. Run #1343 is in progress.
 - Build288: the owner approval inbox now re-evaluates AgentApprovalReviewPolicy at grant issuance, requires a fresh positive paid-budget verification callback for paid actions, and fails closed if owner/guest state checks throw. Run #1342 is in progress.
 - Build288 remains an inbox foundation only. It does not yet execute a real local or external action; the next increment is the encrypted private-note action and Compose wiring.
+
+
+## Paid-action approval hardening — December 6
+
+AgentApprovalReviewPolicy now treats explicit paid authorization as a paid action even when estimated cost is zero/unknown. Paid actions with unknown cost are blocked; paid actions with a known positive cost require both explicit owner authorization and a fresh positive budget-verification result. This policy is re-evaluated inside AgentApprovalInboxController at grant issuance, not only in the Compose card.
+
+Exact-head CI after this change:
+- Build286 run #1345 in progress.
+- Build287 run #1347 in progress.
+- Build288 run #1349 queued.
