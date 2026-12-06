@@ -160,7 +160,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private val NOUS_NAVIGATION_TABS = listOf("Chat", "Research", "Explore", "History", "Tasks", "Tools")
+private val NOUS_NAVIGATION_TABS = listOf("Chat", "Research", "Explore", "History", "Tasks", "Tools", "Work Center")
 
 private val Ink: Color
     @Composable get() = LocalNousUi.current.bgColor
@@ -3678,7 +3678,7 @@ private fun NousApp(
         if (!ownerUnlocked || guestMode) agentToolRuntime?.cancelPendingApprovals()
     }
     LaunchedEffect(ownerUnlocked, guestMode, selectedTab, agentToolRuntime) {
-        if (selectedTab == "Tasks" && ownerUnlocked && !guestMode) {
+        if (selectedTab in setOf("Tasks", "Work Center") && ownerUnlocked && !guestMode) {
             recoveredAgentTasksLoading = true
             recoveredAgentTasksError = null
             try {
@@ -6596,6 +6596,44 @@ private fun NousApp(
                     onReportError = { msg -> error = msg }
                 )
                 "Explore" -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
+                "Work Center" -> {
+                    val latestAssistant = messages.lastOrNull { !it.fromUser }
+                    val activeStatuses = setOf(
+                        com.aetherai.app.agent.AgentJobStatus.QUEUED,
+                        com.aetherai.app.agent.AgentJobStatus.SCHEDULED,
+                        com.aetherai.app.agent.AgentJobStatus.WAITING_FOR_OWNER,
+                        com.aetherai.app.agent.AgentJobStatus.READY_FOR_OWNER,
+                        com.aetherai.app.agent.AgentJobStatus.RUNNING,
+                        com.aetherai.app.agent.AgentJobStatus.PAUSED,
+                        com.aetherai.app.agent.AgentJobStatus.NEEDS_REVIEW
+                    )
+                    com.aetherai.app.ui.SignalLoomWorkCenter(
+                        snapshot = com.aetherai.app.ui.SignalLoomWorkCenterSnapshot(
+                            activeTasks = recoveredAgentJobs.count { it.status in activeStatuses },
+                            pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests.size else 0,
+                            savedNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes.size else 0,
+                            actualProvider = latestAssistant?.actualProviderName?.takeIf { it.isNotBlank() } ?: "Not reported yet",
+                            actualModel = latestAssistant?.actualModelId?.takeIf { it.isNotBlank() } ?: "Not reported yet",
+                            routeMode = latestAssistant?.routingModeLabel?.takeIf { it.isNotBlank() } ?: "Awaiting first response",
+                            freeOnly = freeOnlyMode,
+                            strictPrivacy = com.aetherai.app.data.OpenRouterPrivacyRoutingPolicy.isEnabled(prefs),
+                            recentActivity = recoveredAgentJobs.sortedByDescending { it.updatedAt }.take(6).map { job ->
+                                com.aetherai.app.ui.SignalLoomActivityItem(
+                                    id = job.jobId,
+                                    title = job.goal,
+                                    detail = job.summary,
+                                    status = job.status.name
+                                )
+                            }
+                        ),
+                        onNewChat = { navigateToTab("Chat"); openChat(null) },
+                        onOpenTasks = { navigateToTab("Tasks") },
+                        onOpenResearch = { navigateToTab("Research") },
+                        onOpenModels = { showSettings = true },
+                        onOpenApprovals = { navigateToTab("Tasks") },
+                        onOpenNotes = { navigateToTab("Tasks") }
+                    )
+                }
                 "Research" -> ResearchWorkspaceScreen(
                     store = remember(context) { ResearchWorkspaceStore.create(context) },
                     onInsertPrompt = { prompt -> navigateToTab("Chat"); draft = prompt }
@@ -11297,6 +11335,7 @@ private fun NousAdaptiveTabIcon(tab: String, tint: Color) {
     when (tab) {
         "Chat" -> NousCustomIcon(type = NousIconType.CHAT, tint = tint, size = 21.dp)
         "Explore" -> NousCustomIcon(type = NousIconType.EXPLORE, tint = tint, size = 21.dp)
+        "Work Center" -> Icon(Icons.Default.Dashboard, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
         "History" -> NousCustomIcon(type = NousIconType.HISTORY, tint = tint, size = 21.dp)
         "Research" -> Icon(Icons.Default.Search, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
         "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
