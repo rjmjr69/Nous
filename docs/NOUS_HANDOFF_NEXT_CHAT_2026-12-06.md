@@ -160,4 +160,9 @@ The owner wants NOUS to feel like a living, futuristic interface that adjusts to
 - Current chat runtime is intentionally read-only; `NousAgentToolRuntime.executeReadOnlyCall` supplies a null approval requester, so consequential tools fail closed. Do not interpret Build270 timeout support as authorization to enable external writes.
 - Before adding a write/destructive/financial tool, implement an owner-facing approval UI showing exact action/target/destination/risk/provenance/cost and confirm/cancel, bound to a one-time grant and active owner session.
 - Fix grant/envelope TTL coordination: envelope default is 180 seconds, grant default is 120 seconds, and grant creation rejects a TTL greater than remaining envelope lifetime. A delayed confirmation may fail; clamp grant TTL to remaining envelope lifetime and test delayed approval before enabling consequential tools.
+## Build270 final status
+Run #1048 passed end-to-end. Full and Lite each passed 478 tests / 87 suites, zero failures/errors/skips; CodeQL passed and Lint completed. Full APK SHA-256 `79e0f03c901f5fcc5f7053f6a2504c121ec10edce3f8b1739d186017c4e322f7`; Lite SHA-256 `a3e395306c84028498940cce38c334045af0d9ed4b221d85c3afaeb2c85cc814`. All four artifacts were verified in Dropbox.
+
+## Build271 active work
+Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Semantic duplicate detection uses canonicalized JSON + SHA-256 fingerprints; no raw argument values are retained. Regression tests cover same-batch duplicates and repeats across tool rounds. Check latest CI run before claiming build success.
 
