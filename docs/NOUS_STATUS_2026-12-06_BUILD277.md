@@ -14,10 +14,11 @@
 - The branch inventory is large. Preserve branches; do not mass-delete or archive without explicit owner approval.
 
 ## CI evidence
-- Build276 historical run #1071 passed before recovery: 486 tests passed in both Full and Lite test invocations. Its APKs were debug artifacts, not release-signed builds or physical-device acceptance.
-- Build277 earlier run ID `47600446689`, head SHA `1c1bd336114a8270ba3086731809076f7185e64a`, reached unit tests and APK assembly. After UI regression updates, latest runs are #1118 / ID `47601214300` (commit `7e795529`) and #1119 / ID `47601232513` (commit `d2428a6e`); at last check #1118 was in progress and #1119 pending. Do not mark passed until the latest commit's final CI conclusion, test counts, APK metadata and artifact hashes are checked.
-- An earlier Build277 run failed before compilation because the one-time recovery step attempted to extract Build276 while `AetherAI/` already existed. This was a pre-build workflow failure, not a Kotlin compilation failure. The newer workflow source-selection step succeeded.
-- Several rapid pushes created superseded/cancelled runs. Judge only the newest run for the current branch head.
+- Build276 run #1071 completed successfully: Full/Lite unit tests and APK assembly, Android Lint, and diagnostics/test-report upload. Full debug APK: 48,938,153 bytes, SHA-256 `9238e07c40fa2d996aa771c4d1830890bcf48497d9c60f762ead25f426d193c2`; Lite debug APK: 26,124,267 bytes, SHA-256 `56d58d34fd20b41e01c135c9493e40689908dba484e1946e8f2b7be91ff16d88`. Debug only; no device or release acceptance.
+- Build277 run #1125 (commit `7e795529`) failed in test compilation: `NousAdaptiveNavigationChromeTest.kt` could not resolve Compose UI test assertions `assertDoesNotExist` and `assertExists`.
+- Added explicit `testImplementation("androidx.compose.ui:ui-test")` on Build277 branch in commit `a8d5f5eaae577b84e699ed9273f30b9b8b75b61b`. Run #1129 / ID `47601617116` is queued/pending; this fix is not yet verified.
+- Run #1126 / ID `47601232513`, commit `d2428a6e`, was still in progress at last check. Inspect its final result but prioritize run #1129 for the current branch head.
+- PR #6 head `f74ea865c5d1f7a747ea11c5a7452db068d0d4ae` has two GitHub Actions checks completed successfully. PR remains open and merge state is blocked. CodeRabbit's PMD scan exceeded its 180-second time budget across many files; review is incomplete and no formal review/inline findings were returned.
 
 ## Build277 implementation requiring validation
 - `ProviderRouteOptimizer` in `QuantumRouteOptimizer.kt` applies credential, image-capability and free-only eligibility before ranking; uses neutral cold telemetry, whole-token reasoning matching and Locale.US formatting; and scores SMART fallbacks.
