@@ -135,7 +135,7 @@ def main():
             "const MAX_TASK_RESPONSE_SIZE_REMOTE_MCP = 48 * 1024;"
         ))
 
-        # Fixed-template hash allowlist: the hosted server may only execute the four NOUS reads.
+        # Fixed-template hash allowlist: the hosted server may only execute the five NOUS reads.
         handler = plugin / "src" / "task-handlers" / "ExecuteCodeTaskHandler.ts"
         handler_text = handler.read_text()
         if "ALLOWED_NOUS_READ_ONLY_CODE_HASHES" not in handler_text:
