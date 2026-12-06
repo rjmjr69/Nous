@@ -1,16 +1,21 @@
-## December 6, 2026 — Current verified project status (Build269)
+## December 6, 2026 — Current verified project status (Build271; Build272 in progress)
 
-- Latest verified app build: **NOUS 1.10.223 / versionCode 269**. Workflow #1035 completed successfully: https://github.com/rjmjr69/Nous/actions/runs/47584118758
-- Full/Lite debug APKs, tests, CodeQL and artifact packaging passed. These are debug builds, not production release-signed APKs.
-- Dropbox backups have been restored through the existing connected ChatGPT Dropbox integration. The GitHub Actions workflow's later-added developer OAuth uploader was a separate mechanism and returned `invalid_grant`; it was not the original quick-link connection. The Build235 successful CI run did not contain a Dropbox upload step.
-- Verified Build269 files were uploaded through the connected Dropbox account and freshly listed:
-  - `/NOUS/Builds/APK/NOUS-Build269-APK-artifacts.zip`
-  - `/NOUS/Builds/Source-Archives/NOUS-Build269-source-artifact.zip`
-  - `/NOUS/Builds/Diagnostics/NOUS-Build269-diagnostics.zip`
-  - `/NOUS/Builds/Source/NOUS-Build269-source-archive.zip`
-- Going forward, GitHub Actions creates and retains artifacts; the post-build ChatGPT Dropbox integration syncs those artifacts to the existing Dropbox folders and verifies each upload. No Dropbox developer OAuth token setup is required for this path.
-- Current development branch for this CI/backup correction: `fix/build270-dropbox-connector-backup`. No merge to main is authorized.
-- Living Interface design remains pre-design only. Owner approval is required before production UI implementation.
+- Latest verified app build: **NOUS 1.10.225 / versionCode 271**. Run #1052 passed end-to-end: https://github.com/rjmjr69/Nous/actions/runs/47594612314
+- Full/Lite each passed 480 unit tests across 87 suites; zero failures, errors or skipped. CodeQL passed; Android Lint completed with advisory findings.
+- Full debug APK: 48,889,001 bytes; SHA-256 `0e4fa57bebf290da809310cc02d9b8e8d03d2cf06571a6f2171ac7b629381e03`.
+- Lite debug APK: 26,075,115 bytes; SHA-256 `f26639c27d91a455917580f96e6295b6af89ffefee04f21f2c9f598403584954`.
+- All four Build271 artifacts were freshly verified in Dropbox under `/NOUS/Builds/`.
+- Build270 remains verified on run #1048; Dropbox recovery and prevention policy remain in force.
+- **Build272:** `feature/build272-owner-task-inbox`, target 1.10.226 / code272. Connects encrypted AgentJobStore and WorkManager wake-only worker to Tasks screen. Owner can queue, review in chat, cancel/remove. Process-death recovery is review-only; no background model/tool execution and no auto-send. CI pending.
+- Build271 and Build272 are isolated branches based on verified Build270. No merge to main is authorized.
+- Living Interface production redesign remains pre-design only; owner approval required before implementation.
+
+## Latest build evidence
+- Build271: `BUILD271_CHANGELOG.md`, `BUILD271_TEST_REPORT.md`
+- Build272: `BUILD272_CHANGELOG.md`, `BUILD272_TEST_REPORT.md`
+- Roadmap: `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`
+- Build history: `docs/NOUS_BUILD_HISTORY.md`
+- Master handoff: `docs/NOUS_MASTER_HANDOFF.md`
 
 ---
 
