@@ -1087,4 +1087,9 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 ## Build271 verification milestone — December 6, 2026
 - Build271 1.10.225 / code271 passed run #1052. Full/Lite each passed 480 tests across 87 suites; zero failures/errors/skips. CodeQL passed; Android Lint completed. Four artifacts verified in Dropbox.
 - Build272 1.10.226 / code272 remains active on `feature/build272-owner-task-inbox`; run #1061 has passed the Build272 patcher and validator and is in environment setup before Full/Lite build/tests.
+## Branch integration gate
+- Main still reports Build241, while the verified feature line has reached Build271 and Build272 is in CI. GitHub reports the main/Build270 histories as diverged (1,566 ahead / 76 behind). Do not merge directly or assume a successful feature build is already integrated.
+- After Build272 passes, create a new cumulative integration branch from verified Build272, port only Build271's code patch/tests, bump to Build273 / 1.10.227, and run the full pipeline.
+- Then audit main-only commits and prepare a narrow reviewable integration proposal. Owner approval is required before any main merge or release.
+- See `docs/NOUS_BRANCH_INTEGRATION_PLAN_2026-12-06.md`.
 
