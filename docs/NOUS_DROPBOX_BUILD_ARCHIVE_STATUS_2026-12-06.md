@@ -1,3 +1,51 @@
+# December 6, 2026 — corrected diagnosis and recovery
+
+## Executive result
+**The existing connected Dropbox integration is working.** No developer-console OAuth setup is needed to use that connection. Build269 archives have been uploaded through the connected integration and verified in the expected Dropbox folders.
+
+## Why the issue appeared suddenly
+A comparison of historical workflow sources found:
+- Build235 successful CI run #753 (run ID `47297757047`, commit `c13fa599a8fd2fb1053b14999cf3beb2d25ed77e`) used a workflow with no Dropbox upload step.
+- The later Build269 workflow added a distinct Dropbox API uploader using GitHub Actions secrets `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, and `DROPBOX_REFRESH_TOKEN`.
+- That separate uploader fails during OAuth refresh with `HTTP 400 invalid_grant: refresh token is invalid or revoked`.
+- This does not mean the quick-link Dropbox integration was revoked. It means the later-added developer-app credential path is invalid or mismatched.
+
+Dropbox's official documentation confirms refresh tokens are app- and user-specific, are long-lived but revocable, and must be used with the matching app key/secret. A refresh token from another app registration will fail. Sources:
+- https://docs.dropboxapi.com/dropbox-api/docs/oauth
+- https://dropbox.tech/developers/using-oauth-2-0-with-offline-access
+- https://community.dropbox.com/en/discussion/583067/400-badrequest-from-net-client-when-using-refresh-tokens
+
+## Recovery completed
+Connected account identity: personal Dropbox account.
+Build269 files uploaded through the existing connector and independently verified:
+| Destination | File | Size |
+|---|---|---:|
+| /NOUS/Builds/APK | NOUS-Build269-APK-artifacts.zip | 61,817,297 bytes |
+| /NOUS/Builds/Source-Archives | NOUS-Build269-source-artifact.zip | 1,903,931 bytes |
+| /NOUS/Builds/Diagnostics | NOUS-Build269-diagnostics.zip | 634,032 bytes |
+| /NOUS/Builds/Source | NOUS-Build269-source-archive.zip | 1,716,521 bytes |
+
+The uploads completed successfully and fresh Dropbox folder listings returned all four files.
+
+## CI correction
+Branch: `fix/build270-dropbox-connector-backup`.
+The workflow is being changed to stop attempting the unrelated developer-app OAuth flow. GitHub Actions will create and retain artifacts; the connected Dropbox integration will perform the post-build sync and verify the resulting paths. No Dropbox app secrets or refresh-token setup is needed for that connector path.
+
+## Operating procedure
+1. Run the Android CI workflow.
+2. Confirm APK/source/diagnostics artifacts exist.
+3. Download the exact artifacts from that run.
+4. Upload each through the connected Dropbox integration to the established destination folders.
+5. Fresh-list each destination and confirm exact filename and size.
+6. Only then mark the Dropbox backup complete.
+7. Keep GitHub artifacts as a second copy until Dropbox verification succeeds.
+
+## Remaining limitation
+The connected Dropbox upload is an assistant-side post-build operation, not an action GitHub Actions can invoke directly. Fully unattended CI-to-Dropbox uploads would require a separately valid Dropbox developer-app OAuth integration. The owner does not need to configure that now to restore the existing backup workflow.
+
+
+---
+
 # Dropbox Build Archive — Verified Status and Diagnostic Plan
 **Date:** December 6, 2026  
 **Branch:** `feature/build269-penpot-hierarchy-inspection`
