@@ -27,6 +27,7 @@ object OpenRouterProviderRoutingPolicy {
             .take(64)
         if (tags.isEmpty()) return null
         val config = JSONObject()
+            .put("order", JSONArray(tags))
             .put("only", JSONArray(tags))
             .put("allow_fallbacks", false)
             .put("max_price", JSONObject()
