@@ -1044,4 +1044,9 @@ Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. I
 ## Active Build272 — Owner-controlled task inbox
 Branch `feature/build272-owner-task-inbox`, target 1.10.226 / code272. Connects the existing encrypted AgentJobStore and WorkManager wake-only worker to the Tasks screen. Owner can queue a request, review it in chat, cancel eligible records and remove terminal records. Background worker does not execute models or tools. CI pending; physical-device acceptance required.
 Build272 also adds a process-scoped job recovery guard: stale READY/RUNNING records become NEEDS_REVIEW on first owner inbox access after restart; a regression test ensures recovery runs only once per process.
+## Build271 verified
+Run #1052 passed Full/Lite 480 tests each, CodeQL and Lint. Four artifacts independently verified in Dropbox. Full APK SHA-256 `0e4fa57bebf290da809310cc02d9b8e8d03d2cf06571a6f2171ac7b629381e03`; Lite SHA-256 `f26639c27d91a455917580f96e6295b6af89ffefee04f21f2c9f598403584954`.
+
+## Build272 CI
+Run #1061 has passed the Build272 source patcher and dedicated validator. Full/Lite build and unit tests are pending.
 
