@@ -93,3 +93,19 @@ Created/updated on branch `docs/2026-12-06-complete-project-handoff`:
 - Build295 metadata PR #40 exact-head run #47712827374 passed; PR remains draft/open pending review.
 - PR #7 comparison against main: 202 ahead / 34 behind, diverged, 325 changed files, mergeable=false. Keep unmerged and plan selective reconciliation only if required.
 - Dropbox Project Control Center updated to Build300 earlier in this session; latest Build301 update is pending the next Paper revision. Historical Dropbox Markdown recovery notes remain archival records.
+
+
+## Build301 PR-event validation milestone — December 6, 2026, approximately 6:15 PM EST
+
+Build301 exact-head pull-request run #47713578141 (run #1688) **passed**:
+- Full unit tests: 596/596 across 101 suites; zero failures/errors.
+- Lite unit tests: 596/596 across 101 suites; zero failures/errors.
+- Full/Lite Android Lint passed.
+- Full/Lite debug APK assembly passed.
+- APK metadata, source archive, diagnostics, test/lint reports and artifact uploads passed.
+- Source verification reports versionName 1.10.288 / versionCode 301 and 138 source files.
+- Full debug APK SHA-256: `514b781d0e18cd3515cab4a024e2c238b57558be308328ecd47cb41de9d450aa`.
+- Lite debug APK SHA-256: `0db085b72f9855c68f1dfba76fb79ed43c100ef3e8d52de592ac0e6e745af4db`.
+- Debug builds only; not release-signed.
+
+Build301 push run #47713572635 was still in progress at this checkpoint. Do not mark the complete Build301 workflow matrix green until that push run also succeeds.
