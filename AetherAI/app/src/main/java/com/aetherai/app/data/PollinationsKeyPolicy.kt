@@ -53,6 +53,9 @@ data class PollinationsKeyPolicy(
     }
 
     fun leastPrivilegeNotice(): String? {
+        if (accountPermissions.orEmpty().isNotEmpty()) {
+            return "Quest-only is verified, but this key also has account scopes (${accountPermissions!!.joinToString()}); NOUS image generation does not need account permissions."
+        }
         if (allowedModels == null) {
             return "Quest-only is verified. For least privilege, restrict this key to the image category or the approved image models."
         }
