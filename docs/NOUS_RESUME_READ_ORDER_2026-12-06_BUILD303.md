@@ -16,7 +16,7 @@
 
 ## Resume rules
 
-- Build303 head aa651b8cc60536d56ac2e042e5f936d1f4757d2d; push #47715066618 and PR #47715079160 in progress.
+- Build303 head c7c9f1d28e2f352bf66a0fefd69092410e9936f1; push #47715399345 and PR #47715405341 in progress.
 - Build302 head 4b3f30a7156a48d32413677baee5394ad4064262; push #47714720766 and PR #47714725780 in progress.
 - Build301 both exact-head CI events passed (#47713572635/#47713578141).
 - Keep endpoint health informational; do not change provider route order or fallback.
