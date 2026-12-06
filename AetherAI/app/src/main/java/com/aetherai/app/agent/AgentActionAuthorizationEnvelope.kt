@@ -43,6 +43,7 @@ class AgentActionAuthorizationEnvelope internal constructor(
     val risk: AgentActionRisk,
     val argumentsSha256: String,
     val target: String,
+    val approvalPreview: String,
     val destination: String?,
     val provenance: List<AgentDataProvenance>,
     val provenanceSha256: String,
@@ -74,6 +75,9 @@ class AgentActionAuthorizationEnvelopeFactory(
         val target = if (spec.targetArgument == null) spec.name else
             (arguments[spec.targetArgument] as? String)?.takeIf { it.isNotBlank() } ?: return null
         if (target.isBlank() || target.length > 512) return null
+        val approvalPreview = spec.approvalPreviewArguments.mapNotNull { key ->
+            (arguments[key] as? String)?.takeIf { it.isNotBlank() }?.let { "$key:\\n${it.take(700)}" }
+        }.joinToString("\n\n").take(1_600)
         val destination = if (spec.destinationArgument == null) null else
             (arguments[spec.destinationArgument] as? String)?.takeIf { it.isNotBlank() } ?: return null
         if (destination != null && destination.length > 512) return null
@@ -96,13 +100,13 @@ class AgentActionAuthorizationEnvelopeFactory(
         val expiresAt = createdAt + ttlMillis
         val canonical = listOf(
             taskId, stepId, intentHash, spec.name, spec.risk.name, argumentsHash, target,
-            destination.orEmpty(), provenanceHash, estimatedCost?.toString().orEmpty(),
+            approvalPreview, destination.orEmpty(), provenanceHash, estimatedCost?.toString().orEmpty(),
             paidUseAuthorized.toString()
         ).joinToString("|") { "${it.length}:$it" }
         val envelopeHash = sha256(canonical)
         return AgentActionAuthorizationEnvelope(
             taskId, stepId, intentHash, spec.name, spec.risk, argumentsHash, target,
-            destination, sortedProvenance, provenanceHash, estimatedCost, paidUseAuthorized,
+            approvalPreview, destination, sortedProvenance, provenanceHash, estimatedCost, paidUseAuthorized,
             envelopeHash, createdAt, expiresAt
         )
     }
