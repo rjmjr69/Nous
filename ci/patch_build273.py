@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1])
@@ -124,10 +125,15 @@ elif 'if (id == "pollinations") {\n            PollinationsBillingGuard.requireA
     raise SystemExit("Could not find OpenAI-compatible non-stream guard anchor.")
 
 if "import org.json.JSONObject" not in image:
-    package_anchor = "package com.aetherai.app.data\n"
-    if package_anchor not in image:
-        raise SystemExit("Could not find ImageGeneratorService package declaration.")
-    image = image.replace(package_anchor, package_anchor + "\nimport org.json.JSONObject\n", 1)
+    image = image.lstrip("\ufeff")
+    package_match = re.search(r"(?m)^[ \\t]*package[ \\t]+[A-Za-z0-9_.]+[ \\t]*\\r?$", image)
+    if package_match:
+        image = image[:package_match.end()] + "\\n\\nimport org.json.JSONObject" + image[package_match.end():]
+    else:
+        import_match = re.search(r"(?m)^import[ \\t]+", image)
+        if not import_match:
+            raise SystemExit("Could not locate a Kotlin package or import line in ImageGeneratorService.kt.")
+        image = image[:import_match.start()] + "import org.json.JSONObject\\n" + image[import_match.start():]
 
 image = image.replace(
 """        referenceImageBase64: String? = null,
