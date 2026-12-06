@@ -144,3 +144,82 @@ Initial applied finding (December 4, 2026): current AndroidX WorkManager documen
 
 ### Firecrawl feedback ledger — December 4
 A separate official AndroidX release-note search returned no web hits and consumed 0 credits. I submitted an honest BAD feedback record describing the missing official release-note/BOM results; the service confirmed 0 credits refunded for that search (no credit had been consumed). No results were fabricated or repeatedly down-rated. The current Firecrawl balance remains 777/1,000.
+
+---
+
+## 11. Applied research review — December 6, 2026
+
+This section records the sources reviewed for the Build280 source migration, Build277 CI diagnosis and Build279 GUI track. It distinguishes full-text review from abstract/metadata-only access.
+
+### A. Peer-reviewed test reliability research
+
+**Parry, Kapfhammer, Hilton and McMinn, “A Survey of Flaky Tests,” ACM Transactions on Software Engineering and Methodology, 31(1), 2022, 74 pages.** The full author-produced paper was reviewed. The survey screened 218 search results from ACM, IEEE, Scopus and Springer, selected 76 peer-reviewed papers, and organized evidence around causes, costs, detection and mitigation. It identifies asynchronous/concurrency issues as common causes, platform dependencies as a significant source, and insufficient UI-render waits as a domain-specific risk. The survey also notes Android test causes broadly resemble Java project causes. Its evidence is heterogeneous and comes from many different systems; it is not a single pooled estimate for Compose/Robolectric.
+
+- DOI: https://doi.org/10.1145/3476105
+- Full author PDF: https://philmcminn.com/publications/parry2021.pdf
+- Research implications: distinguish deterministic platform/API incompatibility from true nondeterminism; isolate shared test state; do not blindly rerun and ignore failures; keep UI tests in a supported execution environment.
+
+**Luo, Hariri, Eloussi and Marinov, “An Empirical Analysis of Flaky Tests,” ACM SIGSOFT FSE 2014.** The full paper was reviewed. Its study examined 201 commits that repaired flaky tests across 51 Apache projects and categorized causes including asynchronous waits, concurrency, test order, randomness and platform/environment behavior. The subject set is predominantly open-source Apache projects, so its frequencies should not be assumed to describe NOUS exactly.
+
+- DOI: https://doi.org/10.1145/2635868.2635920
+- Research implications: use the observed failure trace and execution environment to classify a failure before changing code or test policy.
+
+**Leinen, Gruber, Erdogan, Stahlbauer and Pretschner, “An Empirical Study of Detected and Undetected Flaky Test Failures in Real-World CI Pipelines,” IEEE Transactions on Software Engineering, 2026.** The publisher/repository metadata and abstract were reviewed, along with the associated replication-package description. The publisher's full text was not accessible during this review; detailed claims beyond the abstract and repository metadata are therefore not treated as independently verified.
+
+- DOI: https://doi.org/10.1109/TSE.2026.3729363
+- Research implications: retain failure provenance and CI environment metadata; do not equate one red run with a code defect or one subsequent green run with proof of a flaky test.
+
+### B. Peer-reviewed release engineering and deployment research
+
+**Laukkanen, Paasivaara, Itkonen and colleagues, “Comparison of release engineering practices in a large mature company and a startup,” Empirical Software Engineering, 2018.** The full paper was reviewed, including research questions, interview/data collection, case descriptions, results, discussion and threats/limitations. It is a two-organization case study with 18 interviews and quantitative CI evidence, not a randomized comparison or a universal recipe. It shows that release processes must balance feedback speed, verification depth and production risk; more checks do not automatically guarantee fewer production defects. It also describes staged pilot/customer validation in deployed environments.
+
+- DOI: https://doi.org/10.1007/s10664-018-9616-7
+- Research implications: NOUS should not treat CI as the release gate by itself. Keep source verification, Full/Lite tests, Lint, artifact hashes, physical-device acceptance and owner approval as distinct gates. A small owner-controlled pilot is more appropriate than an automatic public rollout.
+
+**Google SRE Workbook — Canarying Releases.** Official operational guidance was reviewed. Canarying uses limited exposure and explicit evaluation before broader rollout, with rollback as a planned control.
+
+- https://sre.google/workbook/canarying-releases/
+- Research implication: use a staged internal/owner acceptance path; do not promote an APK merely because CI passed.
+
+**NIST SP 800-218, Secure Software Development Framework (SSDF) v1.1.** The final publication was reviewed as a security lifecycle reference. It is guidance, not a product certification or a substitute for application-specific threat modeling.
+
+- https://csrc.nist.gov/pubs/sp/800/218/final
+- Research implication: preserve source/artifact provenance, review changes, protect credentials, and keep security checks integrated into development and release.
+
+### C. Primary platform and build specifications
+
+- **Java SE 21 JVM Specification, §4.7.3:** a method Code attribute's code_length must be less than 65,536 bytes. https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.7.3
+- **AOSP DEX format:** code_item.insns_size is a 32-bit count of 16-bit code units; this is not the JVM class-file Code attribute limit. https://source.android.com/docs/core/runtime/dex-format
+- **Android Gradle Plugin 9.1.1 release notes:** compatibility table specifies Gradle 9.3.1 and JDK 17 as the minimum/default baseline. NOUS pins Gradle 9.3.1 and uses JDK 21 in CI for the current Android API 37/Robolectric test line. https://developer.android.com/build/releases/agp-9-1-0-release-notes
+- **Gradle Dependency Verification:** checksum/signature verification is available; generated metadata must be reviewed against trusted sources before committing. https://docs.gradle.org/current/userguide/dependency_verification.html
+- **Gradle Configuration Cache:** build logic and plugins must be compatible; enablement is deferred until the direct-source build is stable. https://docs.gradle.org/current/userguide/configuration_cache.html
+- **GitHub Actions workflow triggers:** workflow_dispatch supports a manual-only coordination workflow, while branch/path filters constrain source CI. https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run
+
+### D. Library documentation consulted for the Build277 test failure
+
+Context7 was used to consult the Robolectric 4.18.1 and official Jetpack Compose UI testing documentation. The Compose documentation shows createComposeRule/createAndroidComposeRule examples in app/src/androidTest, and documents runComposeUiTest for synchronized Compose/coroutine clocks. The actual Build277 failure was a concrete NoSuchMethodException from Espresso's InputManagerEventInjectionStrategy path under the Robolectric local-test environment. The failure was not evidence of a flaky product behavior.
+
+- Robolectric 4.18.1 documentation: https://github.com/robolectric/robolectric/tree/robolectric-4.18.1
+- Android Compose UI testing: https://developer.android.com/develop/ui/compose/testing
+- Compose testing migration guidance: https://developer.android.com/develop/ui/compose/testing/migrate-v2
+
+**NOUS test decision:** keep deterministic window/navigation policy checks in local JUnit tests; place actual Compose rendering, focus, keyboard and semantics interactions in instrumented/device tests. Do not describe the local policy suite as full UI acceptance.
+
+### E. Applied engineering decisions and limits
+
+1. Main is a documentation/coordination branch with a manual-only health check; source CI runs from the migration/feature branches.
+2. Build280 builds the committed AetherAI tree directly with Gradle 9.3.1. The custom gradlew bootstrap is not treated as a standard wrapper because the repository has no gradle-wrapper.jar.
+3. Build178's Compose extraction is already present in Build277. The Build178-to-Build179 patcher is version-locked and is not replayed.
+4. Build244's OpenRouter limit_source patch is already present in Build277. The Build243-to-Build244 patcher is version-locked and is not replayed.
+5. The current Compose/Robolectric failure was separated into pure policy tests and a future instrumented UI-test gate. No security assertion was removed.
+6. Gradle dependency verification metadata is planned after the source baseline is stable; it is not yet enabled.
+7. Configuration Cache remains deferred pending plugin/build-logic compatibility testing.
+8. Release signing, device acceptance, Dropbox archive verification and owner approval remain separate from CI success.
+
+### F. Limitations and follow-up research
+
+- The IEEE 2026 TSE full text was not available in the current research session; do not rely on detailed quantitative claims beyond the publisher abstract/repository metadata until the full article is obtained.
+- The release engineering case study covers two organizations and should inform trade-offs, not dictate a single process.
+- The flaky-test survey aggregates heterogeneous projects and testing frameworks; it does not establish that a specific NOUS test is flaky.
+- Before enabling dependency verification, review official Gradle plugin and library checksums/signatures and record the source of trust for each entry.
+- Before release signing, review the Android release-signing lifecycle, key custody/recovery and GitHub secret handling in a separate owner-approved release-readiness task.
