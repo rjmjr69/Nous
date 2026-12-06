@@ -179,4 +179,4 @@ Build286 run #1333 passed against source commit 9623680f79401301fedd50101fd04468
 - APK SHA-256: Full 40eb31c0409d94d68dc6f63dfa9fd5456a1a51909997038a91dea53e3e4e25cf; Lite fd5f4641af0ddc3d0cd19979d5aacceb54548174d58c9728b8eab44e287b7048.
 - These remain debug APKs; phone installation and production signing are outstanding.
 
-Build287 run #1334 failed on the stale user-message textScale reference. It has been corrected and run #1321 was superseded; the current run after backup-rule changes is #1334 and must be rechecked. Build288 owner approval inbox run #1337 is pending.
+Build287 run #1334 failed because the inherited route-capability test lacked an assertFalse import; the import is now added on the Build287 branch. Latest run #1338 is queued against commit 190263a17b3e27c0a050116dc4393952d8bbc9c7. The earlier stale user-message textScale reference was corrected before the backup-rule validation cycle.
