@@ -222,3 +222,12 @@ Cost/privacy/security rules:
 - Source archive ZIP SHA-256: `0e2d6cb4abf6c8a980e6d0a0b9d164dffab9e77f1972b643da5fb01b2577ac16`
 - APK names: `NOUS-v1.10.231-full-debug.apk` and `NOUS-v1.10.231-lite-debug.apk`
 - Artifacts: [Run #1563](https://github.com/rjmjr69/Nous/actions/runs/47702601719)
+
+## 11. Mainline convergence update — Build285 is now on main
+
+- PR #22 (Build285 Signal Loom navigation, Model Manager and Quest-only image routing) merged to main at `611c26f89749fdfde526d30b4d1428b1b8ee6b1f`.
+- Main Gradle now reports versionName 1.10.251 / versionCode 285.
+- This is the source baseline for the next integration steps. Build294 PR #24 and Build295 Work Center PR #25 are both based on main and are independent in their source file changes except the CI workflow. PR #24 changes MainActivity and provider/agent policies; PR #25 adds a standalone Work Center screen and tests.
+- Recommended sequence: validate and merge PR #24 first (Build294), then revalidate and merge PR #25 (Build295). Their feature sets should then be present on main before retargeting Build296 and Build297.
+- PR #24's initial run #1574 failed because a test expected a nonexistent `provider.order` array. The implementation correctly emits OpenRouter `provider.only` plus `allow_fallbacks=false`. The test was corrected to assert the allowlist; follow-up run #1592 is pending.
+- PR #30 adds the trusted-intent positive-control test (same original intent succeeds, drift remains blocked) with an explicitly FREE test tool. Run #1597 is queued.
