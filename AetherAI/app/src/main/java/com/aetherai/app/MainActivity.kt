@@ -4685,6 +4685,12 @@ private fun NousApp(
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
                     }
                 )
+                if (!guestMode && com.aetherai.app.agent.AgentLocalNoteIntentPolicy.isExplicitNoteRequest(latestUserQuery) &&
+                    loopResult.toolCallsExecuted > 0) {
+                    recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                    }
+                }
                 if (loopResult.lastProviderId.isNotBlank()) {
                     lastAnsweredProviderId = loopResult.lastProviderId
                 }
