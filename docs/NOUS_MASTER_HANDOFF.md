@@ -394,3 +394,6 @@ Use docs/NOUS_STATUS_2026-12-06_BUILD285.md as the single current engineering sn
 - Build286 run #1300 failed on integration contract mismatches. The request model now carries paidUseAuthorized, OpenRouterFreeQuotaManager paid budget status is ported, and restore-read errors are checked. Latest Build286 run #1313 is in progress against commit caefb40ce6a9c9ce142abdf5baaab71cec3a5fd1.
 - Build287 branch: feature/build287-response-only-zoom; draft PR #11 based on Build286. It removes global LazyColumn zoom and confines pinch/double-tap zoom to individual assistant response text. Run #1315 is pending.
 - Both branches are debug-only work. No merge, release signing or device acceptance is authorized or claimed.
+
+
+OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-12-06.md](docs/NOUS_OPENROUTER_RESEARCH_2026-12-06.md) for live key metadata, free-tier quotas, dynamic alias/provider routing, paid spend guards, model capability metadata and release test requirements.
