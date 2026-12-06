@@ -110,3 +110,13 @@ Official research links:
 
 ## 8. Email notification cleanup (operational)
 The NOUS/GitHub Actions/Failed Runs label exists, but no matching GitHub notification filter was found. Twelve recent failure notices were moved out of Inbox, marked read and labeled. The connected Gmail tools cannot create filters, so the permanent rule still requires Gmail settings. The master handoff records the exact suggested criteria and limitation.
+
+
+## 9. Latest validation results
+
+- Source migration exact-head run #1563 passed on `4a18236325782a3eb0b0c571a9d51a0385fd420c`: 533 Full + 533 Lite tests, 92 suites per flavor, zero failures/errors/skips; Full/Lite lint and debug APK assembly passed; source archive and diagnostics uploaded.
+- Build294-to-source PR #24 run #1574 found one stale assertion in `OpenRouterProviderRoutingPolicyTest`: it expected a provider `order` array that the implementation does not emit. The implementation uses the documented `provider.only` allowlist and `allow_fallbacks=false`; the test was corrected to assert the actual allowlist contract. Follow-up run #1592 is in progress.
+- Build296 GUI PR #28 run #1589 is in progress.
+- Build297 Pollinations redirect hardening PR #29 run #1586 is in progress.
+- Build285 port PR #22 run #1568 is in progress and currently reports merge conflicts / non-mergeable status; do not merge until reconciled.
+- Build295 Signal Loom Work Center PR #25 run #1579 is in progress. It is a distinct parallel Build295 workstream; Build296 has its own unique version code 296.
