@@ -5,6 +5,18 @@ import re
 import sys
 
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path("AetherAI").resolve()
+repo_root = root.parent
+legacy_root_zips = sorted(repo_root.glob("NOUS-*.zip"))
+if legacy_root_zips:
+    raise SystemExit(
+        "Legacy root-level NOUS ZIPs must stay out of the source-of-truth branch: "
+        + ", ".join(path.name for path in legacy_root_zips)
+    )
+workflow_path = repo_root / ".github/workflows/build.yml"
+if workflow_path.is_file():
+    workflow_text = workflow_path.read_text()
+    if "unzip " in workflow_text or "ci/patch_build" in workflow_text:
+        raise SystemExit("Direct-source workflow must not unzip legacy snapshots or run historical patchers.")
 required = [
     root / "settings.gradle.kts",
     root / "build.gradle.kts",
