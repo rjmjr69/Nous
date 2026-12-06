@@ -38,3 +38,8 @@ The host must supply current owner-session state and fresh paid-budget evidence.
 - Android recommends narrow WebView/native bridge exposure, HTTPS and validation of untrusted inputs: https://developer.android.com/privacy-and-security/security-tips
 - OWASP MASVS organizes mobile controls across storage, crypto, authentication, network, platform, code, resilience and privacy: https://mas.owasp.org/MASVS/03-Using_the_MASVS/
 - Paid-provider authorization remains governed by NOUS's Free Only and owner-authorization invariants, not by model output.
+
+
+## Security reconciliation added in parallel
+
+The Build285 base diverged from PR #7 by 42 commits ahead / 164 behind at merge base 6e0ad68f2647e3b845000881bbd83a118b26b7c6. To preserve Build285 GUI/model capabilities without losing PR #7 hardening, Build286 selectively ports security changes across agent storage/execution, approval envelopes/grants, OAuth, OpenRouter budgets/usage/pricing, public research cookie isolation, and backup restore boundaries. Details and the complete file/test inventory are in docs/NOUS_BUILD286_SECURITY_RECONCILIATION.md. Latest-head CI run #1300 was pending at the time of writing; no pass is claimed.
