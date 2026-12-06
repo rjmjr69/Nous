@@ -56,7 +56,7 @@ The reconciliation intentionally retains Build285's:
 
 ## Validation state
 
-GitHub Actions run #1300 was running against commit 73b788c69343359da85fccad03e8f21bbdb1f327 when this document was written. It must not be called passed until the exact latest source commit finishes Full/Lite tests, Lint and APK assembly.
+GitHub Actions run #1300 failed on two integration contract mismatches: AgentApprovalRequest did not carry the paidUseAuthorized bit from the immutable envelope, and the OpenRouter paid-spend guard was ported before its OpenRouterFreeQuotaManager API. Both were corrected; restore read-error checks were also completed. Latest run #1313 is in progress against commit caefb40ce6a9c9ce142abdf5baaab71cec3a5fd1. Do not call it passed until Full/Lite tests, Lint and APK assembly complete successfully.
 
 Further changes after this run require another latest-head run. Physical device testing and artifact verification remain separate gates.
 
