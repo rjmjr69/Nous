@@ -88,7 +88,7 @@ class AgentApprovalGrantManager(
         if (request.risk == AgentActionRisk.FINANCIAL) require(request.estimatedCostMicros != null && request.estimatedCostMicros >= 0L) {
             "Financial approval must include a valid estimated cost."
         }
-        require(request.risk in setOf(AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.DESTRUCTIVE, AgentActionRisk.FINANCIAL)) {
+        require(request.risk in setOf(AgentActionRisk.LOCAL_WRITE, AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.DESTRUCTIVE, AgentActionRisk.FINANCIAL)) {
             "Approval grants are only issued for consequential actions."
         }
         require(ttlMillis in 1_000L..DEFAULT_TTL_MILLIS) { "Approval lifetime must be between 1 second and 2 minutes." }
