@@ -1466,6 +1466,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             var pollConnecting by remember { mutableStateOf(false) }
             var pollJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
             var pollUserCode by remember { mutableStateOf<String?>(null) }
+            var pollPolicyChecking by remember { mutableStateOf(false) }
             OutlinedButton(
                 onClick = {
                     if (pollConnecting) {
@@ -1486,9 +1487,17 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                     deviceCode.verificationUriComplete.ifBlank { deviceCode.verificationUri }
                                 )
                                 val issuedKey = PollinationsDeviceAuth.pollForKey(deviceCode)
+                                val policy = com.aetherai.app.data.PollinationsKeyPolicyClient.inspect(issuedKey)
+                                policy.freeOnlyBlockReason(emptyList())?.let { throw IllegalStateException(it) }
+                                val eligibleModels = com.aetherai.app.data.PollinationsImageModelCatalog.eligibleModelChain(policy)
+                                if (eligibleModels.isEmpty()) {
+                                    throw IllegalStateException("The key is Quest-only, but it does not allow a currently healthy free image model. No key was saved.")
+                                }
+                                policy.freeOnlyBlockReason(eligibleModels)?.let { throw IllegalStateException(it) }
                                 providerKeys = providerKeys + ("pollinations" to issuedKey)
-                                oauthStatusBanner = "Pollinations connected. Your key was saved automatically."
-                                android.widget.Toast.makeText(context, "Pollinations connected", android.widget.Toast.LENGTH_SHORT).show()
+                                val leastPrivilegeNote = policy.leastPrivilegeNotice()?.let { " $it" }.orEmpty()
+                                oauthStatusBanner = "Pollinations connected. Quest-only verified; paid balance is disabled.$leastPrivilegeNote"
+                                android.widget.Toast.makeText(context, "Pollinations Quest-only access verified", android.widget.Toast.LENGTH_SHORT).show()
                             } catch (e: kotlinx.coroutines.CancellationException) {
                                 throw e
                             } catch (e: Exception) {
@@ -1504,7 +1513,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
-                    if (pollConnecting) "Waiting for approval… (tap to cancel)" else "Connect Pollinations (sign in)",
+                    if (pollConnecting) "Waiting for approval… (tap to cancel)" else "Connect Pollinations (Quest-only)",
                     color = Cyan,
                     fontSize = 13.sp
                 )
@@ -1517,10 +1526,39 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 )
             }
             Text(
-                "Keys made this way last about a week. If Pollinations stops working, tap Connect again.",
+                "On the approval page, choose Quest-only and keep paid balance disabled. NOUS verifies this before every image request. Keys expire; reconnect when prompted.",
                 color = Muted,
                 fontSize = 12.sp
             )
+            OutlinedButton(
+                enabled = currentKey.isNotBlank() && !pollPolicyChecking,
+                onClick = {
+                    pollPolicyChecking = true
+                    scope.launch {
+                        try {
+                            val policy = com.aetherai.app.data.PollinationsKeyPolicyClient.inspect(currentKey)
+                            policy.freeOnlyBlockReason(emptyList())?.let { throw IllegalStateException(it) }
+                            val eligibleModels = com.aetherai.app.data.PollinationsImageModelCatalog.eligibleModelChain(policy)
+                            if (eligibleModels.isEmpty()) throw IllegalStateException("No healthy Quest-eligible image model is allowed by this key.")
+                            policy.freeOnlyBlockReason(eligibleModels)?.let { throw IllegalStateException(it) }
+                            val note = policy.leastPrivilegeNotice()?.let { " $it" }.orEmpty()
+                            oauthStatusBanner = "Pollinations Quest-only access verified. Paid balance is disabled.$note"
+                        } catch (e: Exception) {
+                            oauthStatusBanner = "Pollinations Free Only verification failed: ${e.message}"
+                        } finally {
+                            pollPolicyChecking = false
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp)
+            ) {
+                Text(
+                    if (pollPolicyChecking) "Verifying Quest-only access…" else "Verify Free Only / Quest-only access",
+                    color = Cyan,
+                    fontSize = 12.sp
+                )
+            }
         }
 
         if (currentSpec.id == "gemini") {
@@ -4852,7 +4890,7 @@ private fun NousApp(
                     )
                     val first = outcomes.first()
                     val summaryText = if (outcomes.size > 1) {
-                        "Generated ${outcomes.size} images for \"$imagePrompt\" (${selectedImageAspect})"
+                        "Generated ${outcomes.size} images for \"$imagePrompt\" (${selectedImageAspect}) using ${first.engineLabel} · ${first.modelId}"
                     } else {
                         first.caption
                     }
@@ -4862,7 +4900,7 @@ private fun NousApp(
                             fromUser = false,
                             images = outcomes.map { it.attachment },
                             providerName = first.engineLabel,
-                            modelId = "image-gen"
+                            modelId = first.modelId.ifBlank { "image-gen" }
                         )
                     )
                 } catch (e: Exception) {
