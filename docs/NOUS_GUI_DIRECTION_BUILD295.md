@@ -1,10 +1,10 @@
-# NOUS GUI Direction — Build295 and Beyond
+# NOUS GUI Direction — Build296 and Beyond
 
 ## Visual target
 
 The current concept direction is a dark, high-contrast NOUS interface with restrained cyan/blue/purple accents, a clear infinity mark, compact rounded cards and readable response surfaces. The interface should feel futuristic without sacrificing information density, touch usability or speed.
 
-## Build295 implementation
+## Build296 implementation
 - Empty-chat landing panel replaces the text-only welcome with four quick actions: Research, Plan, Create and Tools.
 - A Free-first / Owner-controlled status pill communicates the core operating policy.
 - Research, Plan and Create prepare prompts in the existing composer. They do not submit automatically.
