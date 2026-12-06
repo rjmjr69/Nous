@@ -227,7 +227,7 @@ class AgentToolRegistry(
         taskId: String, stepId: String, toolName: String, risk: AgentActionRisk
     ) = AgentApprovalRequest(
         taskId, stepId, toolName, argumentsSha256, risk, envelopeSha256, intentSha256,
-        target, destination, provenance, estimatedCostMicros, createdAtMillis, expiresAtMillis
+        target, destination, provenance, estimatedCostMicros, createdAtMillis, expiresAtMillis, paidUseAuthorized
     )
 
     suspend fun execute(
