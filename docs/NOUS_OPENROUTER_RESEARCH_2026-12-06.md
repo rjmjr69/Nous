@@ -129,3 +129,30 @@ Relevant source areas:
 - Android security tips: https://developer.android.com/privacy-and-security/security-tips
 - Android WebView native bridge risks: https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges
 - OWASP MASVS: https://mas.owasp.org/MASVS/03-Using_the_MASVS/
+
+
+## 8. Updated provider-routing behavior and privacy controls — December 6
+
+OpenRouter's current adaptive routing behavior matters to NOUS's route design:
+- With no explicit provider sort or provider order, OpenRouter uses its adaptive router.
+- `provider.only` and `provider.ignore` constrain the eligible set while allowing the router to choose within that set.
+- `provider.order` bypasses the adaptive router and tries providers in the specified order.
+- `provider.sort` explicitly prioritizes price, throughput or latency and therefore replaces the default adaptive selection behavior.
+- For sensitive requests, the request-level provider object supports `zdr: true` and `data_collection: "deny"`; this restricts eligible endpoints according to the provider's published data policies. It does not override account-level settings or independently establish a legal compliance guarantee.
+
+Official references:
+- Provider selection and adaptive routing: https://learn.openrouter.ai/courses/control-routing/provider-selection
+- OpenRouter routing redesign: https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/
+- ZDR and data collection controls: https://openrouter.ai/blog/insights/ai-data-residency/
+- Current pricing and Free plan limits: https://openrouter.ai/pricing
+
+NOUS Build290 now preserves OpenRouter's adaptive router in Smart mode and uses `provider.only` (not `provider.order`) to enforce the verified free-endpoint allowlist. Fastest mode explicitly uses `provider.sort: "latency"`; the free allowlist, zero price caps and `allow_fallbacks: false` remain in force.
+
+Build292 adds an owner-controlled, opt-in strict privacy switch that merges `zdr: true` and `data_collection: "deny"` into the request's existing provider object. The switch is off by default. It must preserve Free Only, price caps, no-fallback and latency preferences. If no endpoint meets the combined restrictions, NOUS must fail closed rather than relax the request. This is a provider-routing request, not a claim that NOUS can verify every provider's internal data-handling practices.
+
+## 9. Latest implementation status
+
+- Build289 / PR #13: encrypted owner-private note action; exact-head CI run #1364 passed (574 Full + 574 Lite tests).
+- Build290 / PR #14: adaptive OpenRouter provider selection and actual route attribution; exact-head CI run #1356 passed (573 Full + 573 Lite tests).
+- Build291 / PR #16: explicit-intent chat access to one owner-approved encrypted note; exact-head CI run #1372 passed.
+- Build292 / PR #17: strict privacy request policy; Full/Lite CI run #1380 is in progress. Device and real-provider acceptance remain outstanding.
