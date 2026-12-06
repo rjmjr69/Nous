@@ -10077,7 +10077,7 @@ private fun MessageBubble(
                                     .pointerInput(message.id) {
                                         detectTransformGestures { _, _, zoom, _ ->
                                             if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
-                                                responseTextScale = (responseTextScale * zoom).coerceIn(0.8f, 2.4f)
+                                                responseTextScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, zoom)
                                             }
                                         }
                                     }
