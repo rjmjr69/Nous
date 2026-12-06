@@ -41,6 +41,7 @@ fun AgentTasksScreen(
     onDeleteJob: suspend (String) -> Boolean = { false },
     onUseGoal: (String) -> Unit = {},
     pendingApprovals: List<AgentApprovalRequest> = emptyList(),
+    privateNotes: List<OwnerLocalNote> = emptyList(),
     ownerSessionActive: Boolean = false,
     paidBudgetVerified: Boolean = false,
     onApproveApproval: ((AgentApprovalRequest) -> Unit)? = null,
@@ -85,6 +86,20 @@ fun AgentTasksScreen(
                     onApprove = onApproveApproval?.let { callback -> { callback(request) } },
                     onDeny = onDenyApproval?.let { callback -> { callback(request) } }
                 )
+            }
+        }
+        Text("Saved private notes", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        if (privateNotes.isEmpty()) {
+            Text("No private notes have been saved yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            privateNotes.forEach { note ->
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(note.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(DateFormat.getDateTimeInstance().format(Date(note.createdAtMillis)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(note.body, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
         Text("Task inbox", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
