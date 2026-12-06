@@ -94,3 +94,30 @@ PR #7 is the current source-tree integration review. It remains a draft and is n
 - [Branch inventory](NOUS_BRANCH_INVENTORY_2026-12-06.md)
 - [Build281 Pollinations implementation](https://github.com/rjmjr69/Nous/blob/feature/build281-pollinations-quest-only-image-fallback/docs/NOUS_BUILD281_POLLINATIONS_QUEST_ONLY_IMAGE_ROUTING_2026-12-06.md)
 - [Current status report](NOUS_STATUS_2026-12-06_BUILD281.md)
+
+
+## December 6 continuation — live branch and evidence map (00:12 ET)
+
+| Branch/PR | Responsibility | Current verified evidence | Next action |
+|---|---|---|---|
+| `main` | Docs/coordination only | Manual-only health workflow; no Android source or root ZIP | Keep coordination-only |
+| `migration/build280-source-tree-ci` / PR #7 | Build280 source migration | PR head `5563f998`, 327 files, draft/open, mergeable=false; #1191 passed on earlier `0a91da05fc` | Resolve mergeability, run exact-head CI, review; no merge without owner |
+| `chore/github-ci-foundation` / PR #6 | Older source migration candidate | Open/unmerged, mergeable=false; superseded | Do not merge by default |
+| `feature/build277-adaptive-accessibility-router-security` | Routing/security/adaptive layout | CI #1176 passed | Device/instrumented UI and integration review |
+| `security/build278-route-and-tool-registry-hardening` | Route/tool security | CI #1193 passed | Continue independent review and source-based integration planning |
+| `feature/build281-pollinations-quest-only-image-fallback` | Quest-only image | CI #1195 passed; GitHub APK/source/diagnostics artifacts exist | Physical-device acceptance and Dropbox archive |
+| `design/build279-living-interface-prototype` | Figma GUI | Dark idle chat node 16:422; Work Center 16:464 | Active conversation + responsive specs; Compose implementation separate |
+| `feature/penpot-readonly-plugin` | Penpot plugin | Test #14 documented passed | Workspace installation/owner acceptance |
+| `feature/penpot-bridge-diagnostics` | Penpot bridge | CI #19 documented passed | Live connection acceptance |
+| `feature/dropbox-build-archive` | Dropbox uploader | CI #1022 documented passed | Verify actual connector uploads; do not infer |
+| `archive/build178-snapshot-2026-12-06` | Historical rollback | Preserved | Immutable |
+
+## Dropbox evidence map
+- Root: `/NOUS`.
+- Folders: `Builds/APK`, `Builds/Diagnostics`, `Builds/Source`, `Builds/Source-Archives`, `Documentation/Handoffs`, `Documentation/Roadmap`, `Documentation/Build-History`.
+- Verified current APK folder includes Build280 run #1178 ZIP (61,926,059 bytes) and prior Build269–271 artifacts.
+- Verified current diagnostics folder includes Build280 run #1178 (500,044 bytes).
+- Checked listings did not contain Build280 #1191 or Build281 #1195 artifacts. Their GitHub artifacts expire 2027-01-05.
+- Dropbox Paper Project Control Center: `/NOUS/NOUS Project Control Center — Must-Do, Must-Read & Progress Log.paper`.
+
+The receiving chat must use `NOUS_HANDOFF_2026-12-06_CONTINUATION.md` as the exact start point. Build178 investigation is closed; do not restart it.
