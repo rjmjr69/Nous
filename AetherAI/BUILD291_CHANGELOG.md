@@ -20,4 +20,4 @@ Expose the first local write to the chat tool loop only when the current user me
 - Existing Build289 storage encryption, bounded note limits and verification are reused.
 
 ## Validation
-Full/Lite tests, Android Lint and APK assembly are pending. Physical-device approval flow remains required.
+Run #1372 passed on exact PR head: Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, source archive and diagnostics all succeeded. Physical-device approval flow remains required.
