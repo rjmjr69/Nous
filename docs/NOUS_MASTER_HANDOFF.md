@@ -1052,3 +1052,13 @@ Run #1061 has passed the Build272 source patcher and dedicated validator. Full/L
 ## Branch integration warning
 Main still identifies Build241. GitHub reports main and the Build270 feature line as diverged (1,566 ahead / 76 behind). Build271 and Build272 are isolated branches; neither is integrated into main. After Build272 passes, create a cumulative Build273 integration branch from verified Build272 and port only Build271's source patch/tests. Audit main-only commits separately. No direct merge or release without owner approval. Full plan: `docs/NOUS_BRANCH_INTEGRATION_PLAN_2026-12-06.md`.
 
+## December 6, 2026 — New handoff snapshot
+- Build271 and Build272 are individually CI-green (runs #1052 and #1061).
+- Build273 full CI passed run #1067. A follow-up hardening run #1075 is active after changing JSON import insertion to tolerate BOM/spacing/package variations.
+- Build274 initial CI passed run #1066; corrected Full/Lite dependency comparison is running in #1073. Full/Lite debug APK sizes are 48,889,001 and 26,075,119 bytes; the 21.64 MiB LiteRT-LM JNI library explains nearly all of the size difference.
+- Build275 TTL patch/validator passed; run #1070 is at lint.
+- Build276 adaptive Signal Loom patch and validator passed; run #1071 is at Full/Lite build and unit tests. Target 1.10.230/code276.
+- Figma file key `hTohsme2uru1kP5M3vDXxP`: expanded workspace frame `9:48`; approval sample frame `10:55`, card `10:65`.
+- Build277 research: `docs/NOUS_BUILD277_OWNER_APPROVAL_REVIEW_RESEARCH_2026-12-06.md`. Owner approval UI remains a proposal. Runtime still registers only READ_ONLY tools and passes a null approval requester; do not enable consequential actions.
+- Full handoff: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-06_BUILD276.md`.
+- Keep branches isolated; no main merge, release signing, Dropbox OAuth secrets, paid provider activation or external-write tools without separate owner authorization.
