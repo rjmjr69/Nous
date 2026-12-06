@@ -3,6 +3,7 @@ package com.aetherai.app.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class OpenRouterEndpointCatalogTest {
@@ -41,6 +42,62 @@ class OpenRouterEndpointCatalogTest {
         ]}}""")
         OpenRouterEndpointCatalog.replace(model, endpoints, updatedAtMillis = 1_000L)
         assertTrue(OpenRouterEndpointCatalog.freeProviderTagsFor(model, now = 1_000L + OpenRouterEndpointCatalog.MAX_AGE_MILLIS + 1L).isEmpty())
+    }
+
+ 
+    @Test fun parsesProviderHealthMetricsWithoutChangingFreeRouteEligibility() {
+        val json = """{"data":{"endpoints":[
+            {
+                "tag":"healthy-free",
+                "provider_name":"Healthy Free",
+                "pricing":{"prompt":"0","completion":"0","request":"0","image":"0"},
+                "supported_parameters":["tools"],
+                "status":0,
+                "uptime_last_5m":100.0,
+                "uptime_last_30m":99.5,
+                "uptime_last_1d":99.8,
+                "latency_last_30m":{"p50":0.25,"p75":0.35,"p90":0.48,"p99":0.85},
+                "throughput_last_30m":{"p50":45.2,"p75":38.5,"p90":28.3,"p99":15.1}
+            }
+        ]}}"""
+        val endpoint = OpenRouterEndpointCatalog.parse(model, json).single()
+
+        assertEquals(0, endpoint.health.providerStatus)
+        assertEquals(100.0, endpoint.health.uptimeLast5m!!, 0.001)
+        assertEquals(99.5, endpoint.health.uptimeLast30m!!, 0.001)
+        assertEquals(99.8, endpoint.health.uptimeLast1d!!, 0.001)
+        assertEquals(0.25, endpoint.health.latencyP50!!, 0.001)
+        assertEquals(0.85, endpoint.health.latencyP99!!, 0.001)
+        assertEquals(45.2, endpoint.health.throughputP50!!, 0.001)
+        assertEquals(15.1, endpoint.health.throughputP99!!, 0.001)
+        assertTrue(endpoint.health.hasMetrics)
+
+        OpenRouterEndpointCatalog.replace(model, listOf(endpoint), updatedAtMillis = 1_000L)
+        assertEquals(listOf("healthy-free"), OpenRouterEndpointCatalog.freeProviderTagsFor(model, now = 1_001L))
+    }
+
+    @Test fun invalidHealthMetricsAreIgnoredWithoutChangingVerifiedPriceData() {
+        val json = """{"data":{"endpoints":[
+            {
+                "tag":"bad-health",
+                "pricing":{"prompt":"0","completion":"0","request":"0","image":"0"},
+                "status":-1,
+                "uptime_last_5m":101,
+                "uptime_last_30m":-1,
+                "latency_last_30m":{"p50":-0.1,"p90":"NaN"},
+                "throughput_last_30m":{"p50":-5}
+            }
+        ]}}"""
+        val endpoint = OpenRouterEndpointCatalog.parse(model, json).single()
+
+        assertNull(endpoint.health.providerStatus)
+        assertNull(endpoint.health.uptimeLast5m)
+        assertNull(endpoint.health.uptimeLast30m)
+        assertNull(endpoint.health.latencyP50)
+        assertNull(endpoint.health.latencyP90)
+        assertNull(endpoint.health.throughputP50)
+        assertFalse(endpoint.health.hasMetrics)
+        assertTrue(endpoint.isVerifiedFree())
     }
 
     @Test fun malformedProviderTagsAreRejected() {
