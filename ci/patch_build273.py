@@ -123,10 +123,11 @@ if reply_anchor in provider:
 elif 'if (id == "pollinations") {\n            PollinationsBillingGuard.requireAllowed' not in provider:
     raise SystemExit("Could not find OpenAI-compatible non-stream guard anchor.")
 
-image = image.replace(
-    "import android.util.Base64\\n",
-    "import android.util.Base64\\nimport org.json.JSONObject\\n", 1
-)
+if "import org.json.JSONObject" not in image:
+    package_anchor = "package com.aetherai.app.data\\n"
+    if package_anchor not in image:
+        raise SystemExit("Could not find ImageGeneratorService package declaration.")
+    image = image.replace(package_anchor, package_anchor + "\\nimport org.json.JSONObject\\n", 1)
 
 image = image.replace(
 """        referenceImageBase64: String? = null,
