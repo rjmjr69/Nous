@@ -159,6 +159,31 @@ class AgentTaskExecutorTest {
         assertTrue(events.any { it.type == AgentExecutionEventType.TASK_CANCELLED })
     }
 
+    @Test fun cancellationDuringResultVerificationIsReportedAndPropagated() = runBlocking {
+        val (registry, _, validator) = setup()
+        val plan = AgentTaskPlan(
+            "task-verifier-cancel",
+            "Read",
+            listOf(AgentTaskStep("one", "local.read", "Read", mapOf("id" to "1")))
+        )
+        val events = mutableListOf<AgentExecutionEvent>()
+        val job = launch {
+            AgentTaskExecutor(registry, validator).execute(
+                plan,
+                "owner",
+                AgentApprovalRequester { null },
+                AgentToolResultVerifier { _, _ ->
+                    delay(5_000)
+                    true
+                }
+            ) { events += it }
+        }
+        delay(50)
+        job.cancelAndJoin()
+        assertTrue(events.any { it.type == AgentExecutionEventType.TASK_CANCELLED })
+        assertFalse(events.any { it.type == AgentExecutionEventType.TASK_FAILED })
+    }
+
     @Test fun orchestratorValidatesUntrustedPlannerOutput() = runBlocking {
         val (registry, _, validator) = setup()
         val plan = AgentTaskPlan("task-7", "Read", listOf(AgentTaskStep("one", "local.read", "Read", mapOf("id" to "1"))))
