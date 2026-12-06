@@ -1,3 +1,15 @@
+# CURRENT HANDOFF ADDENDUM — December 6, 2026 — Dropbox recovery
+
+## Dropbox connection diagnosis and recovery
+- The original quick Dropbox link is the ChatGPT-connected Dropbox integration, not the GitHub Actions Dropbox developer OAuth flow.
+- Historical evidence: successful Build235 workflow #753 (run ID `47297757047`, commit `c13fa599a8fd2fb1053b14999cf3beb2d25ed77e`) has no Dropbox step in its workflow file. The later Build269 workflow has a separate OAuth refresh-token uploader.
+- The latter returns `HTTP 400 invalid_grant`; do not send the owner through the developer console for the existing connector.
+- The connected Dropbox integration is working. Build269 APK/source/diagnostics artifacts have been uploaded and independently verified in the existing folders. See the Dropbox status report for exact paths and sizes.
+- New CI correction branch: `fix/build270-dropbox-connector-backup`. It removes the unrelated GitHub Actions developer-token dependency and documents the post-build connector sync. No merge to main.
+- Future backup sequence: successful GitHub Actions artifacts → connected Dropbox upload → fresh folder listing verification → report completion. No secrets in chat.
+
+---
+
 # NOUS Development Handoff — December 6, 2026
 **Repository:** https://github.com/rjmjr69/Nous  
 **Purpose:** Continue work in a fresh chat with verified build state, GUI direction work, Dropbox diagnosis and strict branch safety.
