@@ -25,9 +25,9 @@ if root_zips:
 
 workflow_dir = repo_root / ".github" / "workflows"
 legacy_patterns = (
-    re.compile(r"NOUS-\\*\\.zip", re.IGNORECASE),
-    re.compile(r"patch_build(?:\\d+)?\\.py", re.IGNORECASE),
-    re.compile(r"unzip\\s+[^\\n]*NOUS-[^\\n]*\\.zip", re.IGNORECASE),
+    re.compile(r"NOUS-\*\.zip", re.IGNORECASE),
+    re.compile(r"patch_build(?:\d+)?\.py", re.IGNORECASE),
+    re.compile(r"unzip\s+[^\n]*NOUS-[^\n]*\.zip", re.IGNORECASE),
 )
 legacy_workflows = []
 if workflow_dir.is_dir():
