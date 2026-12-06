@@ -33,11 +33,11 @@ class OwnerLocalNoteStore(
 ) {
     companion object {
         private const val KEY = "encrypted_owner_local_notes_v1"
-        const val MAX_NOTES = 200
+        const val MAX_NOTES = 100
         const val MAX_TITLE_CHARS = 120
-        const val MAX_BODY_CHARS = 6_000
-        private const val MAX_PLAINTEXT_BYTES = 512 * 1024
-        private const val MAX_CIPHERTEXT_CHARS = 700 * 1024
+        const val MAX_BODY_CHARS = 700
+        private const val MAX_PLAINTEXT_BYTES = 128 * 1024
+        private const val MAX_CIPHERTEXT_CHARS = 200_000
 
         fun create(context: Context): OwnerLocalNoteStore {
             val app = context.applicationContext
@@ -122,7 +122,12 @@ class OwnerLocalNoteStore(
         val previous = preferences.getString(KEY, null)
         val encrypted = runCatching { cipher.encrypt(payload) }.getOrNull()
             ?.takeIf { it.isNotBlank() && it.length <= MAX_CIPHERTEXT_CHARS } ?: return false
-        if (!preferences.edit().putString(KEY, encrypted).commit()) return false
+        if (!preferences.edit().putString(KEY, encrypted).commit()) {
+            val rollback = preferences.edit()
+            if (previous == null) rollback.remove(KEY) else rollback.putString(KEY, previous)
+            rollback.commit()
+            return false
+        }
         val verified = readStrict()
         if (verified == notes) return true
         val rollback = preferences.edit()
