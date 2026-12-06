@@ -5,6 +5,7 @@ on:
     branches:
       - migration/build280-source-tree-ci
       - feature/build281-pollinations-quest-only-image-fallback
+      - security/openrouter-oauth-state-fail-closed
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
