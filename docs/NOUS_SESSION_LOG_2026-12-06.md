@@ -123,3 +123,15 @@ Both Build301 workflow events now passed on exact head `ab37d27251fac0909c582eaa
 - Both sets are debug APKs, not release-signed. Artifacts are present on GitHub Actions and have not been uploaded to Dropbox in this session.
 
 Official OpenRouter API reference for listing model endpoints explicitly documents Bearer authentication for `GET /api/v1/models/:author/:slug/endpoints`. Therefore the Build301 fix preserves the Authorization header but disables redirect following, rather than removing required authentication. Reference: https://openrouter.ai/docs/api/api-reference/endpoints/list-endpoints.
+
+
+## December 6, 2026 — Build302 OpenRouter endpoint health intelligence
+
+- Created Build302 PR #42: feature/build302-openrouter-endpoint-health-intelligence → Build301; version 1.10.289 / code 302; current head 4b3f30a7156a48d32413677baee5394ad4064262.
+- Added optional OpenRouter provider status, uptime (5m/30m/1d), latency p50/p75/p90/p99 and throughput p50/p75/p90/p99 to endpoint catalog parsing and cache persistence/restore.
+- Added defensive metric parsing and tests confirming health metadata does not alter verified-free endpoint eligibility.
+- Health is informational only; no route ranking, selection, fallback, price policy, permissions, paid calls, external writes or background behavior changed.
+- Exact-head push run #47714720766 pending and PR run #47714725780 queued after correction of Build302 push/PR workflow branch filters.
+- Official OpenRouter endpoint-list docs show the health fields and bearer authentication: https://openrouter.ai/docs/api/api-reference/endpoints/list-endpoints.
+- Build301 PR #41 fully passed push #47713572635 and PR #47713578141, each 596 Full + 596 Lite tests across 101 suites, Lint, debug APK assembly, source archive and diagnostics. Debug only; artifacts remain on GitHub Actions and are not Dropbox-backed or phone-tested.
+- Updated README, Start Here, master handoff, project map, Universal Assistant Roadmap, completion roadmap, provider research, Build302 status/master handoff/branch inventory/resume order, and Dropbox Project Control Center.
