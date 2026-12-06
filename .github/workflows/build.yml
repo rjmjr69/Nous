@@ -20,7 +20,6 @@ on:
       - feature/build299-work-center-activity-polish
       - feature/build300-openrouter-privacy-disclosure
       - feature/build301-openrouter-credential-redirect-hardening
-      - feature/build301-openrouter-credential-redirect-hardening
       - feature/build302-openrouter-endpoint-health-intelligence
     paths:
       - 'AetherAI/**'
@@ -37,6 +36,7 @@ on:
       - feature/build298-work-center-navigation
       - feature/build299-work-center-activity-polish
       - feature/build300-openrouter-privacy-disclosure
+      - feature/build301-openrouter-credential-redirect-hardening
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
