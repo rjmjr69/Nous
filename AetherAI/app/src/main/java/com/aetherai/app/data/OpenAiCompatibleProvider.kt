@@ -160,6 +160,7 @@ class OpenAiCompatibleProvider(
                 // Fastest is an explicit user preference for lowest time-to-first-token.
                 payload.put("provider", JSONObject().put("sort", providerSort))
             }
+            OpenRouterPrivacyRoutingPolicy.apply(payload, options.openRouterStrictPrivacy)
         }
 
         val effectiveUrl = if (id == "pollinations") {
