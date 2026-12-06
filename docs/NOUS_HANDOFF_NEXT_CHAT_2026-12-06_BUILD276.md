@@ -45,3 +45,21 @@ Existing Figma concept file key: `hTohsme2uru1kP5M3vDXxP`.
 - Dropbox backup uses the connected Dropbox integration, then a fresh listing and exact file-size verification.
 - Do not download executable code dynamically.
 - Do not release-sign, merge to main, or claim a feature is shipped based only on source patch validation.
+
+## Final status correction — latest CI runs
+- Build273 full CI passed run #1067 (ID `47596332425`), with Full/Lite APK artifacts, source archive and diagnostics. Follow-up import-hardening run #1075 is active after making the JSON import insertion tolerant of BOM/whitespace/package formatting; the earlier #1067 success remains the verified baseline.
+- Build274 initial full CI passed run #1066 (ID `47596313751`). A corrected dependency parser was committed; run #1073 (ID `47597597803`) is regenerating the comparison. The first report's version-conflict section was inaccurate because it treated requested versions as resolved and combined Full/Lite version differences.
+- Manual re-parse of the raw #1066 Gradle runtime graphs: Full 163 modules, Lite 162, 162 shared, one Full-only module (`com.google.ai.edge.litertlm:litertlm-android:0.19.1`), no Lite-only module, and three shared modules whose selected versions differ between flavors (Gson, Error Prone annotations, Kotlin reflect). No selected-version duplicates occur within either flavor.
+- Build274 APK Analyzer: Full 48,889,001 bytes; Lite 26,075,119 bytes; difference 22,813,882 bytes (~46.7%). Full-only `liblitertlm_jni.so` is 21.64 MiB; DEX is about 23 MiB in both flavors.
+- Build275 run #1070 (ID `47596668920`) has passed Build275 patcher/validator and is at Android Lint; full run not yet complete.
+- Build276 run #1071 (ID `47597434483`) has passed Build276 patcher/validator and is at Full/Lite APK build and unit tests; not yet complete.
+- Build273 run #1075 (ID `47597629500`) has passed Build273 patcher/validator and is at CodeQL; it is a follow-up hardening run.
+- Build274 run #1073 (ID `47597597803`) is at dependency graph capture.
+
+## Build277 preparation
+- Research doc: `docs/NOUS_BUILD277_OWNER_APPROVAL_REVIEW_RESEARCH_2026-12-06.md`.
+- Figma file key `hTohsme2uru1kP5M3vDXxP`; owner approval sample frame `10:55`, card `10:65`, rules `10:102`.
+- The current runtime remains read-only: `NousAgentToolRuntime.executeReadOnlyCall` only registers READ_ONLY tools and passes `AgentApprovalRequester { null }`. Do not change that in Build277.
+- Candidate Build277 adds a reusable owner-only approval review surface after Build275/276 are green. It must not register external-write, destructive, financial or paid-provider tools.
+- Approval card must show exact action, destination, data/provenance, risk/reversibility, cost/provider and expiry. One-time exact-action approve or cancel; timeout/logout/guest/process death fails closed. No approve-all, persistent grant or auto-confirm.
+- Existing Material3 Compose components are sufficient; no new runtime dependencies.
