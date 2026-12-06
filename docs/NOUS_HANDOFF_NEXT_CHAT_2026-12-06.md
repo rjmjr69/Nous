@@ -175,4 +175,6 @@ Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. S
 Run #1052 succeeded: Full/Lite 480 tests each, zero failures/errors/skips; CodeQL passed; Lint completed. Four artifacts verified in Dropbox. APK hashes Full `0e4fa57bebf290da809310cc02d9b8e8d03d2cf06571a6f2171ac7b629381e03`; Lite `f26639c27d91a455917580f96e6295b6af89ffefee04f21f2c9f598403584954`.
 ## Build272 latest CI
 Run #1061 passed Build272 patcher and validator; currently in environment setup before Full/Lite compile and tests.
+## Integration warning
+Main still reports Build241. The Build270 line is diverged from main (GitHub compare: 1,566 ahead / 76 behind). Build271 and Build272 are parallel feature branches, not cumulative. Do not merge directly. After Build272 passes, create a new Build273 integration branch from verified Build272, port Build271's code-only patch/tests, then audit main-only commits and seek owner approval before merge. See `docs/NOUS_BRANCH_INTEGRATION_PLAN_2026-12-06.md`.
 
