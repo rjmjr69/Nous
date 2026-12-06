@@ -10068,7 +10068,7 @@ private fun MessageBubble(
                 if (message.text.isNotBlank()) {
                     SelectionContainer {
                         if (message.fromUser) {
-                            val fs = LocalNousUi.current.fontScale * textScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
+                            val fs = LocalNousUi.current.fontScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
                         } else {
                             var responseTextScale by rememberSaveable(message.id) { mutableStateOf(1f) }
                             Box(
