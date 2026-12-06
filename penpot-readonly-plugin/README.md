@@ -13,7 +13,7 @@ It does not request global scope, content/library/comment write permissions, loc
 
 The plugin asks for a Penpot MCP key in a password field. The key is sent over WSS, held in JavaScript memory for reconnects, never written to local storage, and cleared on manual disconnect or policy rejection.
 
-The plugin also enforces a SHA-256 allowlist of the five fixed NOUS Build280 read templates, including the hierarchy tree. It rejects any other `execute_code` task before execution. If the NOUS templates change, update the hash allowlist in `ci/build_penpot_readonly_plugin.py` and rebuild.
+The plugin also enforces a SHA-256 allowlist of the five fixed NOUS Build280 read templates, including the hierarchy tree. It rejects any other `execute_code` task before execution. The build derives the hashes from the pinned `ci/fixtures/PenpotReadOnlyInspectionPolicy.kt` source fixture and verifies the four legacy Build264 hashes remain unchanged. If the app-authored templates change, refresh that fixture from the reviewed app source and rebuild.
 
 ## Build
 
