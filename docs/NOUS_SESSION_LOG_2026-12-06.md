@@ -82,3 +82,14 @@ Created/updated on branch `docs/2026-12-06-complete-project-handoff`:
 - Build295 metadata PR #40 is the latest replacement (v3) based on current main; exact-head PR run #47712827374 was in progress. PRs #38 and #35 are superseded.
 - Re-read GitHub README, Start Here, master handoff, project map, universal roadmap, session log, resume order, Build history, provider research and Work Center design/spec. Re-read Dropbox Project Control Center and Dropbox recovery handoff/status. The Dropbox Control Center still contained Build277-era priorities and must be refreshed.
 - Updated GitHub entry-point documents and created Build300 status/master handoff. Physical-device acceptance, actual image generation, actual provider attribution, owner account ZDR-only configuration and release signing remain unverified/owner-gated.
+
+## December 6, 2026 — Build301 OpenRouter credential redirect hardening (approximately 6:05 PM EST)
+
+- Created Build301 PR #41: `feature/build301-openrouter-credential-redirect-hardening` → Build300; version 1.10.288 / code 301; head `ab37d27251fac0909c582eaa6cc35709aa4fe341`.
+- Source audit found authenticated OpenRouter model catalog and per-model endpoint catalog clients still followed redirects by default. Both now disable HTTP and HTTPS redirects; key metadata/quota and chat-completion clients already had the restriction.
+- Added tests for the actual OkHttp client settings, Build301 changelog and push/PR workflow filters.
+- Build301 push #47713572635 and PR #47713578141 in progress at checkpoint.
+- Build300 exact-head PR #47713044919 and push #47713039431 passed. Diagnostics ZIP run #1683 independently parsed: Full 594/594 across 100 suites; Lite 594/594 across 100 suites; zero failures/errors/skips. Lint and APK assembly passed. Full SHA-256 `5b5574598731cd9fd49a990804472f2ce72f41ecec6c239f49bb577e050a9e15`; Lite SHA-256 `f23f5e5393b879f3801a8cdecde60a86e7c56f9313eac327df5504687e90d0a8`. Debug only.
+- Build295 metadata PR #40 exact-head run #47712827374 passed; PR remains draft/open pending review.
+- PR #7 comparison against main: 202 ahead / 34 behind, diverged, 325 changed files, mergeable=false. Keep unmerged and plan selective reconciliation only if required.
+- Dropbox Project Control Center updated to Build300 earlier in this session; latest Build301 update is pending the next Paper revision. Historical Dropbox Markdown recovery notes remain archival records.
