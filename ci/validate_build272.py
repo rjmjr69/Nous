@@ -6,6 +6,8 @@ runtime = (root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRuntime
 screen = (root / "app/src/main/java/com/aetherai/app/agent/AgentTasksScreen.kt").read_text()
 activity = (root / "app/src/main/java/com/aetherai/app/MainActivity.kt").read_text()
 gradle = (root / "app/build.gradle.kts").read_text()
+job_tests = (root / "app/src/test/java/com/aetherai/app/agent/AgentJobStoreTest.kt").read_text()
+worker = (root / "app/src/main/java/com/aetherai/app/agent/AgentJobStore.kt").read_text()
 
 required_runtime = [
     "fun listOwnerJobs(): List<AgentJobRecord>",
@@ -44,6 +46,12 @@ for item in required_activity:
 
 if "versionCode = 272" not in gradle or 'versionName = "1.10.226"' not in gradle:
     raise SystemExit("Build272 version stamp is incorrect.")
-if "AgentJobWakeWorker" not in (root / "app/src/main/java/com/aetherai/app/agent/AgentJobStore.kt").read_text():
+for test_name in ("queuedInboxItemCanBecomeReadyWithoutStartingExecution", "waitingInboxItemCanBecomeReadyWhenOwnerReturns"):
+    if test_name not in job_tests:
+        raise SystemExit("Build272 inbox lifecycle test missing: " + test_name)
+worker_body = worker.split("class AgentJobWakeWorker", 1)[1].split("object AgentJobScheduler", 1)[0]
+if any(token in worker_body for token in ("executeReadOnlyCall", "AgentTaskExecutor(", "OpenRouterChatToolLoopCoordinator")):
+    raise SystemExit("Build272 wake worker must never execute a model or tool.")
+if "AgentJobWakeWorker" not in worker:
     raise SystemExit("Build272 must preserve the existing review-only wake worker.")
 print("Build272 owner task inbox, encrypted job store, review-only worker, UI wiring and version stamp validated.")
