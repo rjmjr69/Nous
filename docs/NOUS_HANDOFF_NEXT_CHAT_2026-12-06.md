@@ -151,3 +151,8 @@ The owner wants NOUS to feel like a living, futuristic interface that adjusts to
 - Keep sequential tool execution as the default and retain Free Only/owner approval enforcement.
 - Research note: `docs/NOUS_OPENROUTER_TOOL_LOOP_RESEARCH_2026-12-06.md`. Candidate Build271 work is semantic duplicate-call loop detection and more visible route-decision telemetry.
 
+## Latest CI correction status
+- The Dropbox guard now detects any Actions secret name containing DROPBOX and self-tests its matcher. The first self-test accidentally matched its own literal sample; that false positive was corrected by assembling the sample from string fragments.
+- The corrected guard passed in run #1048 (run ID `47592434761`) and run #1047 (run ID `47592430833`). Run #1048 is now applying the Build270 source patches; the final Full/Lite compile and unit tests are still pending.
+- Build270 adds the task-wide-budget-during-approval regression in addition to approval timeout/no-side-effect, parent cancellation, and partial-progress state transition tests.
+
