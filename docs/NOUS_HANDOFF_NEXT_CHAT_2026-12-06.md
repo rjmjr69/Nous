@@ -144,3 +144,10 @@ The owner wants NOUS to feel like a living, futuristic interface that adjusts to
 - Local Gradle could not download Gradle 9.3.1 due restricted network; rely on GitHub Actions build/test results.
 - Do not merge to main or release-sign. Dropbox branch and Build270 feature branch remain isolated.
 
+## OpenRouter research update
+- Current OpenRouter official tool-calling and agent-loop guidance was compared against NOUS's implementation.
+- NOUS is aligned on per-model tool-support gating, waiting for complete streamed tool-call arguments, handling multi-call responses with per-call IDs, bounded loops, and app-owned execution.
+- Keep exact provider/model pinning during an active tool transcript. OpenRouter Auto Exacto can reorder provider endpoints for tool requests; NOUS intentionally avoids a mid-transcript provider switch.
+- Keep sequential tool execution as the default and retain Free Only/owner approval enforcement.
+- Research note: `docs/NOUS_OPENROUTER_TOOL_LOOP_RESEARCH_2026-12-06.md`. Candidate Build271 work is semantic duplicate-call loop detection and more visible route-decision telemetry.
+
