@@ -12,8 +12,8 @@ import java.nio.charset.StandardCharsets
 
 /** Owner-invoked public manifest check; it never uses OAuth credentials or a Penpot MCP key. */
 object PenpotBridgeManifestChecker {
-    const val PINNED_PLUGIN_COMMIT = "b743058ca4bb4d470ac3265687bac614a3337c37"
-    const val MANIFEST_URL = "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json"
+    const val PINNED_PLUGIN_COMMIT = "b3427385b1ac37bc61bc12049e3fa7c988482953"
+    const val MANIFEST_URL = "https://raw.githubusercontent.com/rjmjr69/Nous/b3427385b1ac37bc61bc12049e3fa7c988482953/penpot-readonly-plugin/dist/manifest.json"
     const val MAX_MANIFEST_BYTES = 64 * 1024
     const val CONNECT_TIMEOUT_MILLIS = 8_000
     const val READ_TIMEOUT_MILLIS = 8_000
