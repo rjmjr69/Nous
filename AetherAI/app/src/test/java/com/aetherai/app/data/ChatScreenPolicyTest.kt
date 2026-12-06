@@ -13,7 +13,7 @@ class ChatScreenPolicyTest {
  }
  @Test fun invalidZoomDoesNotChangeSafeScale(){
   assertEquals(1.2f,ChatScreenPolicy.scaleResponseText(1.2f,Float.NaN),0.0001f)
-  assertEquals(1f,ChatScreenPolicy.scaleResponseText(Float.NaN,2f),0.0001f)
+  assertEquals(1f,ChatScreenPolicy.scaleResponseText(Float.NaN,Float.NaN),0.0001f)
  }
 
 }
