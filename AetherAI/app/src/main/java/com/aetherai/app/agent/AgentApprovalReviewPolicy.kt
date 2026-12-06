@@ -23,8 +23,12 @@ object AgentApprovalReviewPolicy {
         if (request.risk == AgentActionRisk.FINANCIAL && request.estimatedCostMicros == null) {
             return blocked("Financial approval is blocked because its estimated cost is unknown.")
         }
-        val paid = request.estimatedCostMicros?.let { it > 0L } == true
-        if (paid && !request.paidUseAuthorized) return blocked("Paid use was not explicitly authorized for this action.")
+        val positiveCost = request.estimatedCostMicros?.let { it > 0L } == true
+        if (positiveCost && !request.paidUseAuthorized) return blocked("Paid use was not explicitly authorized for this action.")
+        if (request.paidUseAuthorized && request.estimatedCostMicros == null) {
+            return blocked("The paid action cost is unknown. A cost estimate is required before approval.")
+        }
+        val paid = request.paidUseAuthorized || positiveCost
         if (paid && !paidBudgetVerified) return blocked("A current paid-budget check is required before approval.")
         if (request.target.isBlank()) return blocked("The exact action target is missing.")
         if (request.risk in setOf(AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.FINANCIAL) && request.destination.isNullOrBlank()) {
