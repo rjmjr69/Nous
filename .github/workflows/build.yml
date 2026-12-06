@@ -80,8 +80,6 @@ jobs:
           gradle -p . \
             testFullDebugUnitTest \
             testLiteDebugUnitTest \
-            testFullReleaseUnitTest \
-            testLiteReleaseUnitTest \
             lintFullDebug \
             lintLiteDebug \
             lintFullRelease \
