@@ -26,6 +26,7 @@ for item in required_runtime:
 required_screen = [
     "Queue a request for later owner review.",
     "NOUS does not run a model or tools automatically.",
+    "it never sends automatically.",
     "Add to task inbox",
     "Review in chat",
     "onQueue: suspend (String) -> Boolean"
