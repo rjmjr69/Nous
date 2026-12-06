@@ -1,3 +1,21 @@
+## Current implementation checkpoint — 6 December 2026
+
+### Completed on feature branches
+- Build294: OpenRouter catalog/provider intelligence, request-level privacy filters, response-only zoom, encrypted owner-private notes, explicit-intent chat note tool, owner approval inbox.
+- Penpot: standalone read-only inspection bridge merged to main; Pages deployment is not enabled.
+- Build285 port: compact navigation, capability-aware Model Manager and Pollinations Quest-only image generation are being ported onto the hardened source tree in PR #22.
+
+### Immediate sequence
+1. Complete PR #10 exact-head CI, then merge into Build285.
+2. Complete PR #7 committed-source CI and reconcile security review.
+3. Complete PR #22 Full/Lite CI and merge the Build285 port into PR #7.
+4. Port Build286–294 features onto the committed-source integration branch; resolve MainActivity/provider/build/workflow overlaps manually.
+5. Run Full/Lite tests, Lint, debug APK builds, source archive and diagnostics from the final integration head.
+6. Owner phone acceptance; only then prepare a separate release/signing decision.
+
+### Privacy qualification
+OpenRouter request-level `zdr=true` and `data_collection=deny` do not override account-level Safety Retention settings. Self-serve accounts may still permit Safety Retention endpoints unless the owner configures ZDR-only / disables Safety Retention at account level or via a guardrail. NOUS cannot verify or change that setting and must not claim zero retention.
+
 
 ## Build294 integration merge — PR #20
 

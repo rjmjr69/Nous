@@ -1,3 +1,16 @@
+## Canonical branch map — 6 December 2026
+
+- `main`: docs checkpoint and Penpot read-only plugin are merged; Android source migration is still pending.
+- PR #7 `migration/build280-source-tree-ci`: committed-source/security line, current CI #1506 pending.
+- PR #22 `integration/build285-features-onto-build280-source-tree`: file-by-file Build285 navigation, Model Manager and Pollinations Quest-only port onto PR #7; current CI #1507 pending.
+- Build285 feature base: `feature/build285-integrated-navigation-model-manager`.
+- Build286–Build294 feature chain: PRs #20 → #18 → #17 → #14 → #12 are merged down through Build286; PR #10 is the final parent PR, CI #1510 pending.
+- Penpot read-only bridge: PR #15 hardening merged into PR #8; PR #8 merged to main. Pages remains disabled.
+
+Do not merge the Android feature line to main until PR #7 and PR #22 are validated and Build286–294 is ported onto the committed-source line.
+
+See [Build294 status](NOUS_STATUS_2026-12-06_BUILD294.md) and [master handoff](NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md).
+
 
 ## Build294 integration merge — PR #20
 

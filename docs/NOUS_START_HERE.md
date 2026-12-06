@@ -1,3 +1,11 @@
+## Start here — current checkpoint
+
+1. Read [Build294 status](NOUS_STATUS_2026-12-06_BUILD294.md).
+2. Read [Build294 master handoff](NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md).
+3. Use PR #7 for the committed Android source/security line and PR #22 for the Build285 feature port. Do not merge either until exact-head CI and review gates pass.
+4. The Build286–294 feature chain is merged down through Build286; PR #10 is the last parent PR awaiting CI.
+5. Do not use the old root ZIP as the source of truth. Do not perform production signing, release publication, paid-provider authorization or permissions expansion without explicit owner approval.
+
 # NOUS — Start Here
 
 > **Current canonical snapshot — December 6, 2026:** Build292 (1.10.279) is the latest documented completed milestone. Build293 (1.10.280) is now in development on draft PR #18; CI run #1438 is in progress, not yet passed. Build286–292 feature PRs are separate dependency branches, not one combined APK. See [current status](docs/NOUS_STATUS_2026-12-06_BUILD292.md) and [master handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD292.md).

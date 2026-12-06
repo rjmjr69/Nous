@@ -1,3 +1,11 @@
+## Current canonical handoff — 6 December 2026
+
+Use [NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md](NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md) as the current operational handoff and [NOUS_STATUS_2026-12-06_BUILD294.md](NOUS_STATUS_2026-12-06_BUILD294.md) as the current status source. Earlier handoffs remain historical.
+
+Current branch sequence: PR #20 → #18 → #17 → #14 → #12 merged through Build286; PR #10 awaits CI #1510. PR #7 source migration and PR #22 Build285 port remain draft and must be integrated before Android features are merged to main.
+
+OpenRouter request-level privacy filters are not a zero-retention guarantee unless account-level Safety Retention is also disabled by the owner.
+
 # NOUS Master Handoff
 
 > **Current canonical snapshot — December 6, 2026:** Build292 (1.10.279) is the latest documented completed milestone. Build293 (1.10.280) is now in development on draft PR #18; CI run #1438 is in progress, not yet passed. Build286–292 feature PRs are separate dependency branches, not one combined APK. See [current status](docs/NOUS_STATUS_2026-12-06_BUILD292.md) and [master handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD292.md).

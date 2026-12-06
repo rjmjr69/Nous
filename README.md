@@ -1,3 +1,5 @@
+> **Current checkpoint — 6 December 2026:** Penpot read-only bridge is merged to main. The Build294 Android feature stack is merged down through Build286; PR #10 is awaiting exact-head CI. PR #7 (committed-source migration) and PR #22 (Build285 feature port onto that source tree) remain draft integration gates. No Android feature stack is merged to main yet. See [Build294 status](docs/NOUS_STATUS_2026-12-06_BUILD294.md) and [master handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md).
+
 
 ## Build294 integration merge — PR #20
 

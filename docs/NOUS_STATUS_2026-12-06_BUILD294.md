@@ -1,54 +1,46 @@
-# NOUS Status — December 6, 2026 (Build294)
+# NOUS Status — 6 December 2026 — Build294 integration checkpoint
 
-## Current candidate
+**Canonical checkpoint:** Build294 feature stack is consolidated through the Build286 branch; Build285-to-Build280 source-tree integration is underway. No Android feature stack has been merged to `main` yet.
 
-**Build294 — 1.10.281 / versionCode 294**  
-Branch: `feature/build294-notes-openrouter-zoom-integration`  
-PR: https://github.com/rjmjr69/Nous/pull/20  
-Head: `8897bcd671173524acbff82090e3ccacf6f4c7af`
+## Main branch
+- Penpot read-only bridge PR #8 merged to `main` as `d6924af`; hardening PR #15 was first merged into its base branch as `43c4369`.
+- Penpot workflow run #43 passed on source revision `f996561`; the generated standalone bundle was committed by the guarded publication workflow. Pages upload/deploy was skipped because GitHub Pages is not enabled. No public deployment is claimed.
+- Documentation checkpoint PR #21 is merged.
+- Main still needs the Android committed-source migration and feature-line integration; do not treat the old root ZIP workflow as the final source build.
 
-### Exact-head validation
+## Android feature stack — merged down the branch chain
 
-**Push CI passed — run #1456**
+| PR | Result | Current lineage |
+|---|---|---|
+| #20 | Merged as `5810701` | Build293/294 branch |
+| #18 | Merged as `9d199e9` | Build292 branch |
+| #17 | Merged as `6798784` | Build290 / OpenRouter provider-intelligence branch |
+| #14 | Merged as `de653e8` | Build288 owner-approval-inbox branch |
+| #12 | Merged as `649be89` | Build286 owner-approval-review branch |
+| #10 | Open draft | Build286 head into Build285 base; exact-head run #1510 in progress |
 
-- Committed-source verification passed.
-- Full and Lite unit tests passed.
-- Android Lint passed.
-- Full and Lite debug APK assembly passed.
-- APK metadata, source archive, diagnostics and test/lint reports were generated.
-- GitHub Actions uploaded the source archive (about 2.1 MB), Full/Lite APK package (about 62.1 MB), and diagnostics (about 547 KB).
-- PR-triggered run #1457 also passed. PR #20 is squash-merged into the Build293 feature branch as `5810701`. Updated Build293 branch runs #1471 (push) and #1472 (PR) are now the merge gate for PR #18.
+The integrated Build294 feature set includes OpenRouter catalog/provider intelligence, request-level privacy filters, assistant-response-only zoom, encrypted owner-private notes, the explicit-intent local chat-note tool, and the owner approval inbox. Exact-head validation passed on the updated Build292 (#1473), Build290 (#1491), and Build288 (#1503) branches. PR #10's updated Build286 head is still under run #1510; do not merge it until that run succeeds.
 
-Build294 integrates:
-- Build293 OpenRouter strict-privacy request routing, Free Only safeguards, provider/model attribution and response-only pinch zoom.
-- Build289 encrypted app-private owner-note storage.
-- Build291 explicit-intent chat tool integration and owner approval.
-- Tasks/Work Center display of pending approvals and saved notes.
-- Original explicit user wording preserved in the trusted approval intent; the Tasks-screen direct note action uses a separate owner-initiated intent.
+## Committed-source migration and Build285 port
+- PR #7, `migration/build280-source-tree-ci`, remains draft. Latest head `fa057d6`; run #1506 is in progress. Source verification passed. The preceding runs #1490 and #1501 each exposed one issue in the positive trusted-intent control; both are fixed in the current head.
+- PR #22, `integration/build285-features-onto-build280-source-tree`, remains draft and targets PR #7's branch. It ports Build285 features file-by-file rather than merging the divergent Build285 branch wholesale.
+- PR #22 includes compact navigation, live OpenRouter model capability metadata, Pollinations device sign-in, server-attested Quest-only key validation, a live non-paid image-model catalog, actual model/request attribution, and image MIME validation.
+- PR #22 current exact-head run #1507 is in progress. The positive trusted-intent test fix was ported to the integration branch. Source verification is expected to run before Full/Lite tests, Lint and APK assembly.
+- Do not merge PR #7 or #22 to `main` until both exact-head CI and the remaining security review are complete.
 
-Phone acceptance remains outstanding: install, launch, pinch/zoom/double-tap reset, one-finger scroll, text selection, image preview, note approval and saved-note visibility.
+## Security and provider policy
+- Free Only remains the default. No automatic paid fallback, automatic credit purchase, or paid provider use without explicit owner authorization.
+- OpenRouter free-model limits are 20 requests/minute and 50/day on the free tier; failed attempts count. NOUS tracks daily reservations and a local RPM window. It uses exact `:free` model IDs, not the `openrouter/free` alias.
+- OpenRouter request-level privacy sends `provider.zdr=true` and `data_collection=deny`. **This does not override account-level Safety Retention settings.** OpenRouter documents that self-serve accounts may still permit Safety Retention endpoints unless the owner configures ZDR-only privacy / disables Safety Retention at account level or through a guardrail. NOUS does not change or verify those settings and must not claim a zero-retention guarantee.
+- Pollinations device flow uses `/api/device/code` and `/api/device/token`; `sk_` is the user-authorized secret key. An optional `pk_` is only an app/client identifier, not an API credential. The app verifies `questPollenOnly`, key budget and model permissions before generation; it never uses paid balance or buys credits.
+- Credential-bearing HTTP clients disable redirects to prevent token forwarding.
 
-## Source migration security checkpoint
+## GUI roadmap
+- Build285 compact navigation and Model Manager capability cards are in PR #22.
+- Build295 Signal Loom / Work Center design specification is on the docs branch and awaits owner approval before implementation. The proposed design is not yet an approved code target.
+- Physical Android acceptance remains outstanding for response-only zoom, owner approval inbox, private notes, compact navigation and Pollinations image generation.
 
-PR #7: https://github.com/rjmjr69/Nous/pull/7  
-Branch head: `36df907d7d1b9fc65bfd946ec47d69a367703d2b`
-
-New fixes on this branch:
-- Prevent backup restore from changing `owner_app_lock_enabled`.
-- Require synchronous durable commits for PIN registration and recovery rotation; do not return recovery codes after failed persistence.
-- Hide pending owner-trigger approval UI from guest mode and recheck live owner access in callbacks.
-- Disable redirects in MCP, Gemini diagnostics and Anthropic clients to protect bearer/API credentials.
-- Recheck owner access and selected Penpot session after tool discovery and immediately before dispatch.
-- The public page retrieval path uses a DNS-pinned public-read flow without WebView session cookies.
-
-Latest exact-head CI run #1467 is in progress. The previous run #1465/#1466 failed because MainActivity contained a duplicate Social Hub dialog state declaration; the duplicate was removed in commit `36df907`. Do not call the latest source migration validated until #1467 passes.
-
-Remaining review gates include the independent v4 AAD fixture, KDF-specific error assertion, production restore-report tests, trusted-intent positive controls, active-owner handler filtering, OAuth redirect negative tests, Penpot hierarchy negative fixtures, HTTPS connector validation, Free Only/BYOK controls and credential-token round-trip.
-
-## Merge posture
-
-- PR #9 docs synchronization: merged to main, squash commit `c66d236ac68924981f679d6ba1600b21e93ba74b`.
-- PR #20 Build294: ready for review; push CI passed, PR run pending.
-- PR #7 source migration: remains draft; exact-head CI and remaining security-review reconciliation are required.
-- PRs #10–#18 remain a stacked feature chain; do not merge out of dependency order.
-- No production signing, keystore mutation, paid-provider authorization or release publication occurred.
+## Release gates
+- No production signing, release publication, permissions expansion, or paid-provider authorization has been performed.
+- Debug APKs from earlier Build294 validation runs are not a release build.
+- Owner phone acceptance and final source-tree/feature integration are still required.
