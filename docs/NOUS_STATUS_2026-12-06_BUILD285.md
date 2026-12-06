@@ -108,3 +108,14 @@ Acceptance: display exact action/tool, target, destination, risk, cost and prove
 - PR #7 run #1271: https://github.com/rjmjr69/Nous/actions/runs/47618922772
 - PR #8: https://github.com/rjmjr69/Nous/pull/8
 - Penpot workflow #35: https://github.com/rjmjr69/Nous/actions/runs/47618281505
+
+
+## New integration finding — Build285 and PR #7 are divergent
+
+A direct GitHub compare found that Build285 and the source-migration PR #7 branch share merge base 6e0ad68f2647e3b845000881bbd83a118b26b7c6 but are diverged: Build285 is 42 commits ahead, while PR #7 is 164 commits ahead. This is not a safe blind-merge relationship.
+
+The migration branch contains later security/reliability corrections that were not present in Build285's source baseline, including process-wide job-store locking, checkpoint size retention, bounded result verification, OAuth callback compare-and-set, paid OpenRouter budget preflight, persistent monthly usage totals, stricter model pricing classification, cookie-free DNS-pinned public research and hardened backup restore.
+
+Build286 now selectively ports those corrections while retaining Build285 Signal Loom navigation, multimodal model metadata, Model Manager capability cards and image-generation work. See docs/NOUS_BUILD286_SECURITY_RECONCILIATION.md on the Build286 branch for the file/test inventory.
+
+Build286 CI run #1300 was still running against source commit 73b788c69343359da85fccad03e8f21bbdb1f327 at the last check. Do not report a pass until a successful run validates the final source head. PR #7 and PR #8 remain separate draft PRs and must not be merged without owner approval.
