@@ -123,7 +123,7 @@ class OpenAiCompatibleProvider(
             .put("temperature", 0.7)
             .put("stream", stream)
         if (id == "openrouter") {
-            if (OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options) && model.endsWith(":free", ignoreCase = true)) {
+            if (model.endsWith(":free", ignoreCase = true)) {
                 val quotaDecision = OpenRouterFreeQuotaManager.acquire(model, apiKey)
                 if (!quotaDecision.allowed) {
                     throw ProviderException(
@@ -426,6 +426,10 @@ internal fun mergeOpenRouterMetadata(old: ProviderResponseMetadata, next: Provid
     costCredits=next.costCredits.ifBlank{old.costCredits}
 )
 
+/** Use explicit route/model capability when present; provider-wide flags are only a legacy fallback. */
+internal fun routeSupportsImages(route: ProviderRoute, providerSupportsImages: Boolean): Boolean =
+    route.supportsImages ?: providerSupportsImages
+
 /** Routes requests across ordered routes while enforcing free-only, multimodal, streaming, and fallback preferences. */
 class QuotaAwareRouter(
     private val providers: Map<String, AiProvider>,
@@ -480,7 +484,8 @@ class QuotaAwareRouter(
                 continue
             }
 
-            if ((hasImages && !provider.supportsImages) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {
+            val routeImageCapability = routeSupportsImages(route, provider.supportsImages)
+            if ((hasImages && !routeImageCapability) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {
                 lastError = ProviderException(
                     providerId = provider.id,
                     model = route.model,
@@ -584,7 +589,8 @@ class QuotaAwareRouter(
                 continue
             }
 
-            if ((hasImages && !provider.supportsImages) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {
+            val routeImageCapability = routeSupportsImages(route, provider.supportsImages)
+            if ((hasImages && !routeImageCapability) || (hasNonImageDocs && provider.id != "gemini" && provider.id != "anthropic")) {
                 routeExecutionTrace.add("${provider.displayName}:${route.model} — skipped: unsupported attachment capability")
                 lastError = ProviderException(
                     providerId = provider.id,
