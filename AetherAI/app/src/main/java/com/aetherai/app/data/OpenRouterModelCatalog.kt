@@ -8,7 +8,20 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
-data class OpenRouterModelInfo(val id:String,val name:String,val tier:ModelBillingTier,val promptPrice:String,val completionPrice:String,val supportsImages:Boolean,val supportsTools:Boolean=false)
+data class OpenRouterModelInfo(
+ val id:String,
+ val name:String,
+ val tier:ModelBillingTier,
+ val promptPrice:String,
+ val completionPrice:String,
+ val supportsImages:Boolean,
+ val supportsTools:Boolean=false,
+ val inputModalities:Set<String> = setOf("text"),
+ val outputModalities:Set<String> = setOf("text"),
+ val contextLength:Int? = null,
+ val maxCompletionTokens:Int? = null,
+ val isFreeVariant:Boolean = id.endsWith(":free", ignoreCase = true)
+)
 object OpenRouterModelCatalog {
  const val CATALOG_URL="https://openrouter.ai/api/v1/models"
  const val USER_CATALOG_URL="https://openrouter.ai/api/v1/models/user"
@@ -35,11 +48,22 @@ object OpenRouterModelCatalog {
     if(v==null||v.signum()<0){tier=ModelBillingTier.UNKNOWN;break}
     if(v.signum()>0){tier=ModelBillingTier.PAID;break}
    }
-   val modalities=item.optJSONObject("architecture")?.optJSONArray("input_modalities")?:JSONArray()
-   val images=(0 until modalities.length()).any{modalities.optString(it).equals("image",true)}
+   val architecture=item.optJSONObject("architecture")?:JSONObject()
+   val modalities=architecture.optJSONArray("input_modalities")?:JSONArray()
+   val inputModalities=(0 until modalities.length()).map{modalities.optString(it).trim().lowercase()}.filter{it.matches(Regex("[a-z0-9_-]{1,32}"))}.toSet()
+   val output=architecture.optJSONArray("output_modalities")?:JSONArray()
+   val outputModalities=(0 until output.length()).map{output.optString(it).trim().lowercase()}.filter{it.matches(Regex("[a-z0-9_-]{1,32}"))}.toSet()
+   val images="image" in inputModalities
    val supported=item.optJSONArray("supported_parameters")?:JSONArray()
    val tools=(0 until supported.length()).any{supported.optString(it).equals("tools",true)}
-   out+=OpenRouterModelInfo(id,item.optString("name",id).ifBlank{id},tier,prompt,completion,images,tools)
+   val topProvider=item.optJSONObject("top_provider")?:JSONObject()
+   val contextLength=item.optInt("context_length",0).takeIf{it>0}
+   val maxCompletionTokens=topProvider.optInt("max_completion_tokens",0).takeIf{it>0}
+   out+=OpenRouterModelInfo(
+    id,item.optString("name",id).ifBlank{id},tier,prompt,completion,images,tools,
+    inputModalities.ifEmpty{setOf("text")},outputModalities.ifEmpty{setOf("text")},
+    contextLength,maxCompletionTokens
+   )
   }
   return out.distinctBy{it.id}
  }
@@ -59,12 +83,30 @@ object OpenRouterModelCatalog {
   val list=runCatching{val a=JSONArray(raw);(0 until a.length()).mapNotNull{i->
    val o=a.optJSONObject(i)?:return@mapNotNull null;val id=o.optString("id","").trim()
    val tier=runCatching{ModelBillingTier.valueOf(o.optString("tier","UNKNOWN"))}.getOrDefault(ModelBillingTier.UNKNOWN)
-   if(id.isBlank())null else OpenRouterModelInfo(id,o.optString("name",id),tier,o.optString("prompt",""),o.optString("completion",""),o.optBoolean("images",false),o.optBoolean("tools",false))
+   if(id.isBlank())null else {
+    val inputs=o.optJSONArray("inputModalities")?:JSONArray()
+    val outputs=o.optJSONArray("outputModalities")?:JSONArray()
+    val inputSet=(0 until inputs.length()).map{inputs.optString(it)}.toSet().ifEmpty{setOf("text")}
+    val outputSet=(0 until outputs.length()).map{outputs.optString(it)}.toSet().ifEmpty{setOf("text")}
+    OpenRouterModelInfo(
+     id,o.optString("name",id),tier,o.optString("prompt",""),o.optString("completion",""),
+     o.optBoolean("images",false),o.optBoolean("tools",false),inputSet,outputSet,
+     o.optInt("contextLength",0).takeIf{it>0},o.optInt("maxCompletionTokens",0).takeIf{it>0}
+    )
+   }
   }}.getOrNull()?:return
   replace(list,stamp)
  }
  fun persist(prefs:SharedPreferences,items:List<OpenRouterModelInfo>){
-  val a=JSONArray();items.forEach{o->a.put(JSONObject().put("id",o.id).put("name",o.name).put("tier",o.tier.name).put("prompt",o.promptPrice).put("completion",o.completionPrice).put("images",o.supportsImages).put("tools",o.supportsTools))}
+  val a=JSONArray();items.forEach{o->
+   val inputs=JSONArray().apply{o.inputModalities.sorted().forEach{put(it)}}
+   val outputs=JSONArray().apply{o.outputModalities.sorted().forEach{put(it)}}
+   a.put(JSONObject().put("id",o.id).put("name",o.name).put("tier",o.tier.name)
+    .put("prompt",o.promptPrice).put("completion",o.completionPrice)
+    .put("images",o.supportsImages).put("tools",o.supportsTools)
+    .put("inputModalities",inputs).put("outputModalities",outputs)
+    .put("contextLength",o.contextLength?:0).put("maxCompletionTokens",o.maxCompletionTokens?:0))
+  }
   val now=System.currentTimeMillis();prefs.edit().putString(PREF_CATALOG,a.toString()).putLong(PREF_UPDATED_AT,now).apply();replace(items,now)
  }
  fun isFresh(now:Long=System.currentTimeMillis())=verifiedAtMillis>0L&&now>=verifiedAtMillis&&now-verifiedAtMillis<=MAX_AGE_MILLIS
@@ -74,4 +116,9 @@ object OpenRouterModelCatalog {
  fun supportsTools(id:String,now:Long=System.currentTimeMillis())=isFresh(now)&&models[id.trim()]?.supportsTools==true
  /** Unknown/stale model metadata is not treated as image-capable. */
  fun supportsImages(id:String,now:Long=System.currentTimeMillis())=isFresh(now)&&models[id.trim()]?.supportsImages==true
+ fun inputModalitiesFor(id:String,now:Long=System.currentTimeMillis())=if(isFresh(now))models[id.trim()]?.inputModalities.orEmpty() else emptySet()
+ fun outputModalitiesFor(id:String,now:Long=System.currentTimeMillis())=if(isFresh(now))models[id.trim()]?.outputModalities.orEmpty() else emptySet()
+ fun contextLengthFor(id:String,now:Long=System.currentTimeMillis())=if(isFresh(now))models[id.trim()]?.contextLength else null
+ fun maxCompletionTokensFor(id:String,now:Long=System.currentTimeMillis())=if(isFresh(now))models[id.trim()]?.maxCompletionTokens else null
+ fun isFreeVariant(id:String,now:Long=System.currentTimeMillis())=isFresh(now)&&models[id.trim()]?.isFreeVariant==true
 }
