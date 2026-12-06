@@ -366,3 +366,10 @@ Build285 and PR #7 are diverged (42 commits ahead / 164 behind from their common
 - Build286 PR #10: owner approval review surface plus selective security parity with PR #7; latest CI run #1313 in progress. The UI has no live consequential-action callback because the current runtime is read-only.
 - Build287 PR #11: assistant-response-only pinch zoom; run #1315 pending. This corrects the previous global chat-list zoom behavior.
 - Both branches derive from Build285 through Build286; do not merge before exact-head CI, review and owner approval.
+
+
+## CI corrections after Build286 first pass
+
+- Build286 run #1313 caught a missing assertFalse import in the added routing test; corrected on the branch. Run #1319 is validating the corrected source head.
+- PR #7 Penpot hierarchy dispatch review thread is resolved after adding an explicit unreachable enum branch; run #1318 validates the new head.
+- Build287 response-only zoom run #1315 is pending.
