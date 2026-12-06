@@ -95,6 +95,32 @@ class ProviderAccountLinkerTest {
     }
 
     @Test
+    fun oauthStateValidationFailsClosedWhenExpectedStateIsBlank() {
+        val session = com.aetherai.app.data.PendingOAuthSession(
+            providerId = "openrouter",
+            codeVerifier = "test-verifier",
+            state = "",
+            redirectUri = ProviderAccountLinker.REDIRECT_URI,
+            clientId = "test-client"
+        )
+        assertFalse(ProviderAccountLinker.validateOAuthState("attacker-controlled", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState("", session))
+    }
+
+    @Test
+    fun oauthStateValidationTreatsStateAsOpaqueAndRequiresExactMatch() {
+        val session = com.aetherai.app.data.PendingOAuthSession(
+            providerId = "openrouter",
+            codeVerifier = "test-verifier",
+            state = " expected-state ",
+            redirectUri = ProviderAccountLinker.REDIRECT_URI,
+            clientId = "test-client"
+        )
+        assertTrue(ProviderAccountLinker.validateOAuthState(" expected-state ", session))
+        assertFalse(ProviderAccountLinker.validateOAuthState("expected-state", session))
+    }
+
+    @Test
     fun oauthStateValidationRejectsMismatchAndMissingState() {
         val session = com.aetherai.app.data.PendingOAuthSession(
             providerId = "openrouter",
