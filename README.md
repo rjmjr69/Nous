@@ -168,3 +168,15 @@ Exact-head CI after this change:
 ## Build287 gesture refinement
 
 Response zoom now consumes only two-finger pinch gestures. One-finger scrolling and text selection remain available inside assistant responses. Double-tap resets the response to 100%; the zoom state remains independent per assistant message. Latest exact-head validation run #1351 is pending.
+
+
+## Build288 validation — run #1349
+
+Build288 owner approval inbox foundation passed against source commit bec1923414743e01403042a5a0663f003ef293aa:
+- Full: 570 tests passed, zero failures/errors/skips.
+- Lite: 570 tests passed, zero failures/errors/skips.
+- Full/Lite Android Lint passed with 181 non-blocking warnings per variant.
+- Full/Lite debug APKs, source archive and diagnostics were produced.
+- Full APK SHA-256: 5b66b7b547f2a27fad4445d3f66a90b9e1248e939f7a311607f004037469f7e0.
+- Lite APK SHA-256: 69fc9abddb67caac9a0b332f834429b67b1c65b00965a574100f911062ae6b26.
+- This is the approval-inbox foundation only; no actual local or external action is wired. Build289 owns the first encrypted local-note action and Compose connection.
