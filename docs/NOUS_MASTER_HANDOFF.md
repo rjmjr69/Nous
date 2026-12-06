@@ -1027,3 +1027,10 @@ The December 6, 2026 incident was caused by conflating two separate authenticati
 
 Do not ask the owner to create a Dropbox app, hunt for team/OAuth settings, or paste tokens for this path. Do not reintroduce developer-app secrets into this workflow. Any future unattended Dropbox API integration requires separate owner-approved design, least-privilege authorization, secure secret storage, an end-to-end test, and a tested fallback. If Dropbox transfer fails, leave GitHub artifacts intact and report the backup as pending. See `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md`.
 
+## Build270 active feature track — bounded approval waits
+- Branch `feature/build270-agent-approval-timeout-recovery`, target 1.10.224 / versionCode 270.
+- Adds bounded owner approval waits, includes approval time in the task-wide budget, prevents external action after approval timeout, and ensures parent cancellation is not swallowed by timeout handling.
+- Tests and dedicated source validators are wired into CI. Run #1039 is the active validation run.
+- See `docs/NOUS_BUILD270_AGENT_APPROVAL_TIMEOUT.md`.
+- Dropbox recovery policy is permanent and documented at `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md`; do not regress to the separate developer-app OAuth uploader.
+
