@@ -218,3 +218,15 @@ All APKs listed here are CI-generated debug APKs. None is release-signed. Device
 - No Android feature line is merged to main yet. Final merge requires PR #7/#22 integration, a clean Full/Lite CI run, and phone acceptance.
 - OpenRouter privacy filters are request-level only; account-level Safety Retention must be configured separately by the owner for a zero-retention posture.
 
+
+
+## December 6, 2026 — Build295 mainline Work Center and Build299 GUI continuation
+
+- PR #32 merged the stateless Signal Loom Work Center component to `main`. Exact-head run #1618 passed Full and Lite unit tests (590/590 each, 101 suites each), Full/Lite Android Lint, debug APK assembly, metadata, source archive and diagnostics uploads. Physical-device acceptance remains open.
+- PR #36 merged a trusted-intent matching positive-control test; it does not change production authorization behavior.
+- Mainline app Gradle metadata still reports Build285 (1.10.251 / code 285). Replacement PR #38 targets Build295 metadata (1.10.282 / code 295); exact-head validation is pending. PR #35 is superseded and must not be merged.
+- Build297 Pollinations redirect hardening PR #29 passed exact-head push run #1648.
+- Build296 selective source-tree integration PR #31: PR run #1651 passed; push run #1650 was in progress at the 5:45 PM EST checkpoint.
+- Build298 Work Center navigation PR #34: push run #1656 in progress; GitHub reported `mergeable=false` at checkpoint.
+- Build299 Work Center activity polish PR #37: push run #1657 and PR run #1658 in progress on head `39f1e8faa4ed1a0f2bef4239ef1cf9a99f320a0a`.
+- Exact current heads, destinations, and remaining gates are maintained in [live status](NOUS_STATUS_2026-12-06_BUILD299.md) and [branch inventory](NOUS_BRANCH_INVENTORY_2026-12-06.md).
