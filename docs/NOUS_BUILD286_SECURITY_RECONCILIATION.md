@@ -56,7 +56,7 @@ The reconciliation intentionally retains Build285's:
 
 ## Validation state
 
-GitHub Actions run #1300 failed on two integration contract mismatches: AgentApprovalRequest did not carry the paidUseAuthorized bit from the immutable envelope, and the OpenRouter paid-spend guard was ported before its OpenRouterFreeQuotaManager API. Both were corrected; restore read-error checks were also completed. Latest run #1313 is in progress against commit caefb40ce6a9c9ce142abdf5baaab71cec3a5fd1. Do not call it passed until Full/Lite tests, Lint and APK assembly complete successfully.
+GitHub Actions run #1300 failed on two integration contract mismatches: AgentApprovalRequest did not carry the paidUseAuthorized bit from the immutable envelope, and the OpenRouter paid-spend guard was ported before its OpenRouterFreeQuotaManager API. Both were corrected; restore read-error checks were also completed. Run #1313 then reached test compilation and failed because the added route-capability assertions omitted the assertFalse import. The import is fixed. The Penpot hierarchy dispatch now has the explicit unreachable HIERARCHY_TREE branch requested by review. Latest run #1319 is in progress against commit 09f8930469af34a2e73edf9a2ccf07a243f12fe2. Do not call it passed until Full/Lite tests, Lint and APK assembly complete successfully.
 
 Further changes after this run require another latest-head run. Physical device testing and artifact verification remain separate gates.
 
