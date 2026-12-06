@@ -7,10 +7,10 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.assertDoesNotExist
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,8 +32,8 @@ class NousAdaptiveNavigationChromeTest {
                 NavigationRail(modifier = Modifier.testTag("nous-navigation-rail")) {}
             }
         }
-        composeRule.onNodeWithTag("nous-bottom-navigation").assertDoesNotExist()
-        composeRule.onNodeWithTag("nous-navigation-rail").assertExists()
+        assertTrue(composeRule.onAllNodesWithTag("nous-bottom-navigation").fetchSemanticsNodes().isEmpty())
+        assertFalse(composeRule.onAllNodesWithTag("nous-navigation-rail").fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -48,7 +48,7 @@ class NousAdaptiveNavigationChromeTest {
             }
         }
         composeRule.onNodeWithTag("nous-bottom-navigation").assertDoesNotExist()
-        composeRule.onNodeWithTag("nous-permanent-drawer").assertExists()
+        assertFalse(composeRule.onAllNodesWithTag("nous-permanent-drawer").fetchSemanticsNodes().isEmpty())
     }
 
     @Test
