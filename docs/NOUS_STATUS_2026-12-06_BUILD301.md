@@ -143,3 +143,16 @@ Physical-device acceptance, actual image generation, real provider/model attribu
 ## Resume rule
 
 Start with this file, confirm live GitHub heads and exact-head workflow conclusions, then read the Build301 master handoff, provider research, project map and Universal Assistant Roadmap. Historical Build280/294/299 status blocks are snapshots only.
+
+
+## Owner approval / private notes / response zoom branch stack
+
+These are older independent branches; do not confuse them with the Build296–301 GUI stack.
+
+| PR | Build / branch | Base | Exact-head push CI | GitHub state / compare |
+|---|---|---|---|---|
+| #16 | Build291 owner-approved private notes through chat tool loop — `feature/build291-chat-approved-local-note`, head `4f60dedc2f48438818e63bc7cb0a84f90f46c60d` | Build289 branch | #1381 passed | Draft/open; mergeable=true; 23 commits ahead, 0 behind its base |
+| #13 | Build289 owner-approved encrypted local note action — `feature/build289-owner-approved-local-note`, head `5fe8e441db6e19b20758e86083784ef9ec736c1f` | Build288 branch | #1364 passed | Draft/open; mergeable=false; 24 ahead / 1 behind |
+| #11 | Build287 response-only pinch zoom — `feature/build287-response-only-zoom`, head `14359c58520975159155817e57e1044da5fb5744` | Build286 branch | #1352 passed | Draft/open; mergeable=false; 20 ahead / 14 behind |
+
+All three are stacked on earlier owner-approval branches and their push CI runs passed on the listed heads, but no PR-event run was returned for these exact heads. Keep the response-only zoom requirement; do not replace it with whole-chat scaling. Preserve encrypted private-note storage, exact owner approval, guest isolation and one-use action grants. Reconcile each branch against current main/selected integration base before any merge; do not force-push.
