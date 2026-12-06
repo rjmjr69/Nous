@@ -50,6 +50,47 @@ class AgentTaskCheckpointStoreTest {
         assertEquals(20, ids.size)
         assertFalse(ids.contains("task-0"))
     }
+    @Test fun olderSubmittedCheckpointIsNotDroppedWhenHistoryIsFull() {
+        val checkpointStore = store()
+        repeat(20) { index ->
+            now += 1_000L
+            assertTrue(checkpointStore.save(item("newer-$index", AgentTaskCheckpointStatus.COMPLETED)))
+        }
+        val older = AgentTaskCheckpoint(
+            taskId = "older-submitted",
+            goal = "Keep this submitted checkpoint",
+            status = AgentTaskCheckpointStatus.COMPLETED,
+            createdAtMillis = 1_000L,
+            updatedAtMillis = 1_000L,
+            expiresAtMillis = 1_000L + 86_400_000L
+        )
+        assertTrue(checkpointStore.save(older))
+        val saved = checkpointStore.listAll()
+        assertEquals(20, saved.size)
+        assertTrue(saved.any { it.taskId == "older-submitted" })
+        assertFalse(saved.any { it.taskId == "newer-0" })
+    }
+
+    @Test fun largeCheckpointHistoryEvictsOldestUntilUtf8BudgetFits() {
+        val checkpointStore = store()
+        repeat(11) { index ->
+            now += 1_000L
+            val large = AgentTaskCheckpoint(
+                taskId = "large-$index",
+                goal = "界".repeat(4_000),
+                status = AgentTaskCheckpointStatus.COMPLETED,
+                createdAtMillis = now,
+                updatedAtMillis = now,
+                expiresAtMillis = now + 86_400_000L
+            )
+            assertTrue(checkpointStore.save(large))
+        }
+        val saved = checkpointStore.listAll()
+        assertTrue(saved.size < 11)
+        assertTrue(saved.any { it.taskId == "large-10" })
+        assertFalse(saved.any { it.taskId == "large-0" })
+    }
+
     @Test fun invalidExpiryIsRejected() {
         assertThrows(IllegalArgumentException::class.java) { store().save(item().copy(expiresAtMillis = now - 1L)) }
     }
