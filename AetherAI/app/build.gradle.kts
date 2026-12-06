@@ -11,8 +11,8 @@ android {
         applicationId = "com.aetherai.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 276
-        versionName = "1.10.230"
+        versionCode = 277
+        versionName = "1.10.231"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -111,7 +111,7 @@ dependencies {
     implementation("com.google.crypto.tink:tink-android:1.24.0")
     add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.19.1")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("androidx.compose.ui:ui-test")
