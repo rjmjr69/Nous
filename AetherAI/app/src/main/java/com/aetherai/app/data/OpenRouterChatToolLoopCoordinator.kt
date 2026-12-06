@@ -58,6 +58,7 @@ class OpenRouterChatToolLoopCoordinator(
 
         var rounds = 0
         var callsExecuted = 0
+        var localNoteActionExecuted = false
         var aggregateOutputChars = 0
         var lastProviderId = ""
         var lastEvent: StreamRouteEvent? = null
@@ -177,6 +178,11 @@ class OpenRouterChatToolLoopCoordinator(
             var stopAfterResults: String? = null
             for ((callIndex, call) in calls.withIndex()) {
                 usedCallIds += call.id
+                if (call.name == "nous.notes.create" && localNoteActionExecuted) {
+                    stopAfterResults = "Only one private note may be created per user request. NOUS stopped the additional note proposal."
+                    break
+                }
+                if (call.name == "nous.notes.create") localNoteActionExecuted = true
                 val result = when {
                     isGuestSession() ->
                         AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Agent tools are unavailable during guest sessions.")
