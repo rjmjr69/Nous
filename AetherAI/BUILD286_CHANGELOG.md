@@ -36,3 +36,10 @@ Ported/added tests cover agent job locking, checkpoints, bounded execution, tool
 ## Validation
 
 Build286 is not a release. Full/Lite CI must pass tests, lint and debug APK assembly on the final source head. Device installation, real provider account testing and owner approval flow acceptance remain separate gates.
+
+
+## OS backup hardening
+- Kept android:allowBackup=false.
+- Declared android:dataExtractionRules and android:fullBackupContent.
+- Replaced prior include rules for aether_settings.xml and AetherAI files with explicit exclusions for root, file, database, shared preferences, external and device-protected domains for both cloud backup and device transfer.
+- NOUS's own encrypted export/import remains the supported backup path.
