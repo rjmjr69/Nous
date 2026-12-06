@@ -191,3 +191,10 @@ The source-migration branch passed run #1332:
 - Full/Lite debug APKs, source archive and diagnostics artifacts were created.
 - Explicit Android backup exclusions are present; DataExtractionRules warning is absent.
 - The Penpot HIERARCHY_TREE review thread is resolved.
+
+
+## Latest Build287/Build288 checkpoint — December 6
+
+- Build287: the stale global zoom reference and test imports are corrected. Run #1338 found one incorrect test expectation for NaN current scale combined with valid zoom; the test now verifies the both-invalid fallback. Run #1343 is in progress.
+- Build288: the owner approval inbox now re-evaluates AgentApprovalReviewPolicy at grant issuance, requires a fresh positive paid-budget verification callback for paid actions, and fails closed if owner/guest state checks throw. Run #1342 is in progress.
+- Build288 remains an inbox foundation only. It does not yet execute a real local or external action; the next increment is the encrypted private-note action and Compose wiring.
