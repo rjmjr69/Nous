@@ -18,12 +18,18 @@ class SystemRestoreTransactionTest {
     @get:Rule val tmp = TemporaryFolder()
 
     @After fun cleanup() {
-        SecureKeyVault.clearSystemRestoreRollbackSnapshot(RuntimeEnvironment.getApplication())
-        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val context = RuntimeEnvironment.getApplication()
+        SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+        val journal = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.enc")
+        if (journal.isDirectory) journal.deleteRecursively() else journal.delete()
+        java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed").delete()
+        java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed.tmp").delete()
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
         prefs.edit().remove("build236_restore_rollback_test")
             .remove("build236_restore_rollback_test_set")
             .remove("build236_restore_crash_test")
-            .remove("build236_restore_commit_test").commit()
+            .remove("build236_restore_commit_test")
+            .remove("build236_restore_rollback_terminal_test").commit()
     }
 
     @Test fun rollbackRestoresExactPreferencesAndRemovesOnlyNewConversations() {
