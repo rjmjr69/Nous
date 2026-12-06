@@ -97,7 +97,7 @@ class NousAgentToolRuntime private constructor(
             AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Private note saved and verified in encrypted NOUS storage.", step.output)
         } else {
             AgentToolResult(
-                if (execution.status == AgentTaskStatus.BLOCKED) AgentToolResultStatus.NEEDS_APPROVAL else AgentToolResultStatus.FAILED,
+                if (execution.status == AgentTaskStatus.BLOCKED) AgentToolResultStatus.UNAVAILABLE else AgentToolResultStatus.FAILED,
                 execution.failureReason ?: step?.message ?: "The note was not saved."
             )
         }
@@ -279,8 +279,8 @@ class NousAgentToolRuntime private constructor(
         if (call.name != "nous.notes.create") {
             return executeReadOnlyCall(call, expectedOwnerSessionId, trustedUserIntent)
         }
-        if (trustedUserIntent.isBlank() || trustedUserIntent.length > 4_000) {
-            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The original user request is unavailable; note creation was blocked.")
+        if (!AgentLocalNoteIntentPolicy.isExplicitNoteRequest(trustedUserIntent)) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The current user request does not explicitly ask NOUS to create or remember a note.")
         }
         if (expectedOwnerSessionId.isBlank() || currentOwnerSessionId() != expectedOwnerSessionId ||
             guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) {
@@ -314,12 +314,16 @@ class NousAgentToolRuntime private constructor(
         return createOwnerApprovedLocalNote(title, body, trustedUserIntent)
     }
 
-    fun availableToolDefinitions(): List<ProviderToolDefinition> {
+    fun availableToolDefinitions(trustedUserIntent: String? = null): List<ProviderToolDefinition> {
         if (currentOwnerSessionId().isBlank()) return emptyList()
         if (guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) {
             return emptyList()
         }
-        return AgentToolSchemaBuilder.executableChatDefinitions(registry, currentOwnerSessionId())
+        return AgentToolSchemaBuilder.executableChatDefinitions(
+            registry,
+            currentOwnerSessionId(),
+            includeOwnerApprovedNote = AgentLocalNoteIntentPolicy.isExplicitNoteRequest(trustedUserIntent.orEmpty())
+        )
     }
 
     companion object {
