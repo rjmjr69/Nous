@@ -640,3 +640,18 @@ Run #1351 failed at Kotlin compilation because the detectTransformGestures impor
 - OpenRouter reasoning-detail accumulation tracks encoded size incrementally, preserves exact final-size validation and stops immediately when the reasoning stream becomes incomplete.
 - Removed the unused conflicting connector approval helper; the active approved-connector execution path remains unchanged.
 - Added regression tests for attachment preview privacy, bounded Penpot token enumeration and OpenRouter reasoning delta aggregation/oversize rejection. Latest exact-head CI run #1420 is pending.
+
+
+## Feature branch dependency map — verified December 6
+
+| PR | Build | Base branch | Integration note |
+|---|---|---|---|
+| #10 | 286 | Build285 integrated navigation/model-manager branch | Security/approval review base |
+| #11 | 287 | Build286 | Response-only zoom; sibling of Build288 |
+| #12 | 288 | Build286 | Owner approval inbox foundation |
+| #13 | 289 | Build288 | Encrypted private-note storage/action |
+| #14 | 290 | Build288 | OpenRouter provider intelligence; sibling of Build289 |
+| #16 | 291 | Build289 | Chat request → one owner-approved private note |
+| #17 | 292 | Build290 | Strict OpenRouter privacy routing |
+
+**Integration rule:** keep sibling branches separate while they are under review. Build289 and Build290 both descend from Build288; Build291 descends from Build289; Build292 descends from Build290. To produce a combined release, first integrate/rebase Build289 and Build290 onto one reviewed baseline, then rebase Build291 and Build292 onto that combined baseline and run full Full/Lite CI. Do not merge Build291 and Build292 as if they were a single linear stack. Build287 is an independent UI child of Build286. PR #15 is a follow-up to Penpot bridge PR #8. PR #7 remains a source-migration path to main, with its own review reconciliation.
