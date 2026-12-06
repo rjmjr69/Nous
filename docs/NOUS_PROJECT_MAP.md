@@ -354,3 +354,8 @@ See docs/NOUS_STATUS_2026-12-06_BUILD285.md for the authoritative milestone ledg
 - A queued task is not an execution request. Background wakeups may notify/update the inbox but may not autonomously invoke a model or execute tools.
 - Distinguish source implemented, compiled, unit-tested, CI-verified, artifact-verified, device-tested and released. Never collapse these into one status.
 - Treat WebView/native bridges as privileged boundaries: HTTPS-only, origin allowlists, narrow messages, no broad JavaScript interface exposed to arbitrary content, and explicit user approval for consequential native operations.
+
+
+## Build286 security reconciliation — December 6
+
+Build285 and PR #7 are diverged (42 commits ahead / 164 behind from their common merge base). A blind merge is prohibited. Build286 selectively ports source-migration hardening into the Build285 feature baseline and retains later UI/model capabilities. The exact inventory and acceptance gates are recorded in docs/NOUS_BUILD286_SECURITY_RECONCILIATION.md on the Build286 branch. Latest recorded validation run #1300 is still in progress; no pass is claimed.
