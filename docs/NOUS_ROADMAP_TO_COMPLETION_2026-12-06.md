@@ -1,3 +1,5 @@
+> **Live checkpoint — December 6, 2026, 5:55 PM EST:** Build300 privacy disclosure PR #39 is open and awaiting exact-head CI. PR #40 is the latest Build295 metadata alignment candidate; PR #31 source-tree integration CI passed both events. Current GUI chain #34/#37/#39 remains stacked; device acceptance and source-tree integration are separate gates. See [Build300 live status](NOUS_STATUS_2026-12-06_BUILD300.md) for exact runs and next actions.
+
 # NOUS Roadmap to Completion — December 6, 2026
 
 This roadmap is the delivery plan from the original Android AI assistant concept through the current Build294 source-tree integration and the remaining path to a dependable personal universal assistant.
