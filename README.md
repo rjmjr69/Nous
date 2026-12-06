@@ -2,9 +2,9 @@
 
 - **Build271:** CI passed (run #1052). Semantic duplicate tool-call loop protection.
 - **Build272:** CI passed (run #1061). Encrypted owner Task Inbox, wake-only worker, review-only recovery.
-- **Build273:** Full CI passed in run #1067 (1.10.227/code273). Pollinations Quest-only key verification protects paid balance. A follow-up regex/BOM-tolerant import hardening run #1075 is in progress.
+- **Build273:** Full CI passed in run #1067 (1.10.227/code273). Follow-up regex/BOM-tolerant import hardening run #1075 is now at Full/Lite build and tests.
 - **Build274:** Initial CI passed in run #1066. Corrected dependency-report parser is running in #1073. Full/Lite APKs: 48,889,001 bytes / 26,075,119 bytes; Lite saves 22,813,882 bytes (~46.7%). The 21.64 MiB LiteRT-LM JNI library accounts for nearly all of the size gap.
-- **Build275:** Approval-grant TTL clamp and validator passed; full CI run #1070 is at Android Lint.
+- **Build275:** Full CI passed in run #1070. The delayed-confirmation TTL clamp and both regression tests passed in Full and Lite.
 - **Build276:** New adaptive Signal Loom shell, route inspector and responsive navigation are implemented in the feature patch; patch and validator passed. Full/Lite build and tests are running in #1071.
 - **Build277 preparation:** Owner Approval Review UI research and Figma design proposal are ready; no consequential tool is enabled.
 
