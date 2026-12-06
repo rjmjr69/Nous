@@ -107,6 +107,28 @@ class AgentApprovalInboxControllerTest {
         assertTrue(inbox.pendingRequests.value.isEmpty())
     }
 
+
+    @Test fun ownerAndGuestStateReadFailuresFailClosed() = runBlocking {
+        val now = System.nanoTime() / 1_000_000L
+        val request = request(now = { now })
+        val ownerStateFailure = AgentApprovalInboxController(
+            AgentApprovalGrantManager({ true }) { now },
+            { throw IllegalStateException("owner state unavailable") },
+            { false },
+            { now }
+        )
+        val guestStateFailure = AgentApprovalInboxController(
+            AgentApprovalGrantManager({ true }) { now },
+            { true },
+            { throw IllegalStateException("guest state unavailable") },
+            { now }
+        )
+        assertNull(ownerStateFailure.requestApproval(request, "owner-A"))
+        assertNull(guestStateFailure.requestApproval(request, "owner-A"))
+        assertTrue(ownerStateFailure.pendingRequests.value.isEmpty())
+        assertTrue(guestStateFailure.pendingRequests.value.isEmpty())
+    }
+
     @Test fun ownerLogoutAndGuestActivationCancelPendingRequestsAndGrants() = runBlocking {
         val now = System.nanoTime() / 1_000_000L
         var ownerActive = true
