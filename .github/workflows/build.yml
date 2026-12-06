@@ -315,7 +315,7 @@ jobs:
           set -uo pipefail
           cd "${{ steps.archive.outputs.project_path }}"
           set +e
-          gradle testDebugUnitTest assembleDebug \
+          gradle testFullDebugUnitTest testLiteDebugUnitTest assembleFullDebug assembleLiteDebug \
             --no-daemon --console=plain --stacktrace \
             2>&1 | tee "$DIAGNOSTICS_DIR/gradle-build.log"
           result=${PIPESTATUS[0]}
@@ -332,13 +332,10 @@ jobs:
         if: success()
         shell: bash
         run: |
-          apk="${{ steps.archive.outputs.project_path }}/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$apk"
-          {
-            echo "APK: $apk"
-            sha256sum "$apk"
-            ls -lh "$apk"
-          } | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+          apk_dir="${{ steps.archive.outputs.project_path }}/app/build/outputs/apk"
+          test -d "$apk_dir"
+          find "$apk_dir" -type f -name '*.apk' -print -exec sha256sum {} \; -exec ls -lh {} \; | tee "$DIAGNOSTICS_DIR/apk-metadata.txt"
+          test "$(find "$apk_dir" -type f -name '*.apk' | wc -l)" -ge 2
 
       - name: Upload diagnostics and test reports
         if: always()
@@ -357,7 +354,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nous-debug-apk-run-${{ github.run_number }}
-          path: ${{ steps.archive.outputs.project_path }}/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.archive.outputs.project_path }}/app/build/outputs/apk/**/debug/*.apk
           if-no-files-found: error
           retention-days: 30
 
