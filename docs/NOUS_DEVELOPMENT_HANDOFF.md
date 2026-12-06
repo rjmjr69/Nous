@@ -1,3 +1,17 @@
+# Current handoff override — December 6, 2026
+The operating charter below remains valid; its older build labels and branch names are historical. Read the Dropbox Paper **NOUS Project Control Center — Must-Do, Must-Read & Progress Log** in `/NOUS` at the start of every new NOUS chat.
+- Integration/source-recovery branch: `chore/github-ci-foundation`; PR #6 to `main`, open and not merged.
+- PR #6 head `f74ea865c5d1f7a747ea11c5a7452db068d0d4ae`; two Actions checks passed. CodeRabbit PMD timed out after 180 seconds, so review remains incomplete and merge state is blocked.
+- Recovered Android Gradle source is committed at `AetherAI/` on the integration branch, not yet on `main`.
+- Active feature candidate: `feature/build277-adaptive-accessibility-router-security`.
+- Build276 run #1071 passed Full/Lite tests and APK assembly, Android Lint, and diagnostics upload. Debug artifacts only; not device-tested or release-signed.
+- Build277 run #1125 failed because Compose UI assertion symbols were missing from the unit-test classpath. Commit `a8d5f5ea` adds explicit `androidx.compose.ui:ui-test`; run #1129 is queued/pending. Run #1126 was still in progress at last check.
+- GitHub reports `main` protected at branch metadata level; the connected integration cannot read detailed protection settings (403).
+- `main` remains at `7c2ca600cb7b3951b3385cf1702e72367b5884ba` and still contains the legacy Build178 ZIP. Preserve it until a fresh committed-source build on main passes.
+- Latest status: [NOUS_STATUS_2026-12-06_BUILD277.md](NOUS_STATUS_2026-12-06_BUILD277.md); roadmap: [NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md); source repair: [NOUS_GITHUB_SOURCE_OF_TRUTH_REPAIR_2026-12-06.md](NOUS_GITHUB_SOURCE_OF_TRUTH_REPAIR_2026-12-06.md).
+
+---
+
 # NOUS — Development Handoff and Operating Charter
 
 **Repository:** https://github.com/rjmjr69/Nous  
@@ -119,3 +133,13 @@ Key consequences:
 - Context7 is now part of the persistent research protocol for version-sensitive library/API work; WorkManager scheduling delays define earliest eligibility, not exact execution time.
 
 The report distinguishes arXiv evidence, Scite metadata-only coverage, secondary discovery results and NOUS-specific hypotheses. Do not claim complete defense until relevant adversarial tests pass.
+
+
+## Mandatory GitHub repair handoff — December 6, 2026
+1. Read docs/NOUS_GITHUB_SOURCE_OF_TRUTH_REPAIR_2026-12-06.md and docs/NOUS_BRANCH_INVENTORY_2026-12-06.md before touching GitHub integration.
+2. Main's legacy ZIP build is disabled by removing push triggers in proposed PR #6 workflow. It retains pull_request validation and manual workflow_dispatch. Do not reintroduce push-on-docs/CI triggers.
+3. Build178 is preserved on archive/build178-snapshot-2026-12-06. Do not delete that branch.
+4. PR #6 removes root Build178 ZIP from migration branch and commits the recovered Build276 AetherAI source as normal files. Workflow requires AetherAI and runs Full/Lite tests, lint and APK assembly directly.
+5. Wait for latest PR #6 CI and review. Do not merge without owner approval. After approval, verify main direct-source build and only then call migration complete.
+6. ci/patch_compose_refactor.py was not found in inspected main, PR #6, or Build277 trees. Build276 run #1071 assembled successfully; do not create speculative patches.
+7. Continue Build277 UI/router/security and port useful Build278 changes only after canonical-source verification. Keep all CI/build claims tied to exact commit/run/artifact evidence.

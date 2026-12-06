@@ -1,0 +1,354 @@
+package com.aetherai.app.data
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.ByteArrayOutputStream
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+import java.util.concurrent.TimeUnit
+
+enum class ImageAspectPreset(
+    val id: String,
+    val label: String,
+    val width: Int,
+    val height: Int,
+    val openAiSize: String,
+    val imagenAspectRatio: String
+) {
+    SQUARE("1:1", "Square (1:1)", 1024, 1024, "1024x1024", "1:1"),
+    PORTRAIT("9:16", "Portrait (9:16)", 768, 1344, "1024x1792", "9:16"),
+    LANDSCAPE("16:9", "Landscape (16:9)", 1344, 768, "1792x1024", "16:9");
+
+    companion object {
+        fun fromId(id: String): ImageAspectPreset =
+            entries.firstOrNull { it.id.equals(id.trim(), ignoreCase = true) } ?: SQUARE
+    }
+}
+
+enum class ImageStylePreset(
+    val id: String,
+    val label: String,
+    val promptSuffix: String
+) {
+    NATURAL("natural", "Natural", ""),
+    PHOTOREAL("photoreal", "Photoreal", ", photorealistic, crisp natural lighting, 8k detail"),
+    DIGITAL_ART("digital_art", "Digital Art", ", vibrant digital illustration, clean composition, high detail"),
+    CINEMATIC("cinematic", "Cinematic", ", cinematic lighting, dramatic depth of field, film still"),
+    LOGO_ICON("logo", "Logo / Emblem", ", clean vector-style graphic emblem, crisp edges, centered composition");
+
+    companion object {
+        fun fromId(id: String): ImageStylePreset =
+            entries.firstOrNull { it.id.equals(id.trim(), ignoreCase = true) } ?: NATURAL
+    }
+}
+
+data class ParsedImageRequest(
+    val subject: String,
+    val aspect: ImageAspectPreset = ImageAspectPreset.SQUARE,
+    val style: ImageStylePreset = ImageStylePreset.NATURAL
+)
+
+data class GeneratedImageOutcome(
+    val attachment: ImageAttachment,
+    val engineLabel: String,
+    val caption: String,
+    val resolvedPrompt: String = ""
+)
+
+object ImageGeneratorService {
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(25, TimeUnit.SECONDS)
+        .readTimeout(90, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .build()
+
+    private val strictPrefixes = listOf(
+        "/imagine ",
+        "/image ",
+        "/draw ",
+        "image of ",
+        "picture of ",
+        "photo of ",
+        "illustration of ",
+        "wallpaper of "
+    )
+
+    private val politeLeadInRegex = Regex(
+        """^(?:hey\s+nous[,!\s]*|nous[,!\s]*|please\s+|can\s+you\s+|could\s+you\s+|would\s+you\s+|i\s+want\s+you\s+to\s+|i\s+want\s+|i['’]d\s+like\s+you\s+to\s+|i['’]d\s+like\s+)+""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val naturalImageIntentRegex = Regex(
+        """^(?:generate|create|make|draw|paint|render|illustrate|sketch|design|show|find|get|pull\s+up|look\s+up)(?:\s+me|\s+us|\s+for\s+me)?\s+(?:(?:a|an|some|the)\s+)?(?:(?:whimsical|realistic|photorealistic|cinematic|cute|cool|detailed|3d|2d|anime|cartoon|watercolor|digital|storybook|minimalist|vintage|modern)\s+)*(?:image|picture|pic|photo|photograph|illustration|drawing|painting|artwork|art|wallpaper|poster|logo|icon|emblem|avatar|sketch|render)(?:\s+(?:of|showing|depicting|with|about|for))?\s+(.+)$""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val directDrawRegex = Regex(
+        """^(?:draw|paint|sketch|illustrate)(?:\s+me)?\s+(.+)$""",
+        RegexOption.IGNORE_CASE
+    )
+
+    // Natural-language image requests need not contain the words image or picture.
+    private val bareSubjectImageIntentRegex = Regex(
+        """^(?:generate|create)(?:\s+me|\s+us|\s+for\s+me)?\s+(?:(?:a|an|the)\s+)?(.+)$""",
+        RegexOption.IGNORE_CASE
+    )
+    private val nonImageArtifactStarts = setOf(
+        "list", "table", "plan", "schedule", "summary", "report", "email", "letter",
+        "document", "code", "function", "app", "application", "website", "recipe",
+        "poem", "story", "outline", "checklist", "spreadsheet", "presentation"
+    )
+
+    fun extractImagePrompt(userText: String): String? {
+        val trimmed = userText.trim()
+        if (trimmed.length < 4) return null
+        val lower = trimmed.lowercase()
+
+        for (prefix in strictPrefixes) {
+            if (lower.startsWith(prefix)) {
+                val subject = cleanExtractedSubject(trimmed.substring(prefix.length))
+                if (subject.length >= 2) return subject
+            }
+        }
+
+        val withoutLeadIn = trimmed.replace(politeLeadInRegex, "").trim()
+        naturalImageIntentRegex.find(withoutLeadIn)?.let { match ->
+            val subject = cleanExtractedSubject(match.groupValues[1])
+            if (subject.length >= 2) return subject
+        }
+
+        directDrawRegex.find(withoutLeadIn)?.let { match ->
+            val subject = cleanExtractedSubject(match.groupValues[1])
+            val blocked = setOf("conclusion", "conclusions", "attention", "comparison", "comparisons", "line", "the line")
+            if (subject.length >= 2 && subject.lowercase() !in blocked) return subject
+        }
+
+        bareSubjectImageIntentRegex.find(withoutLeadIn)?.let { match ->
+            val subject = cleanExtractedSubject(match.groupValues[1])
+            val firstWord = subject.substringBefore(' ').lowercase().trim(',', ':', ';')
+            if (subject.length >= 2 && firstWord !in nonImageArtifactStarts) return subject
+        }
+
+        return null
+    }
+
+    private fun cleanExtractedSubject(raw: String): String =
+        raw.trim()
+            .removePrefix("of ")
+            .removePrefix("Of ")
+            .replace(Regex("""\s+(?:online|on\s+the\s+web|from\s+online|for\s+me|please)[.!?]*$""", RegexOption.IGNORE_CASE), "")
+            .trim()
+            .trimEnd('.', '!', '?')
+            .trim()
+
+    private val wordNumbers = mapOf(
+        "one" to 1, "two" to 2, "three" to 3, "four" to 4, "five" to 5,
+        "six" to 6, "seven" to 7, "eight" to 8, "nine" to 9, "ten" to 10
+    )
+
+    fun extractImageCount(userText: String): Int {
+        val cleaned = userText.trim().replace(politeLeadInRegex, "").trim()
+        val m = Regex(
+            """^(?:generate|create|make|draw|paint|render|illustrate|sketch|design|show|find|get|pull\s+up|look\s+up)(?:\s+me|\s+us|\s+for\s+me)?\s+(?:(\d+)|(one|two|three|four|five|six|seven|eight|nine|ten))\s+(?:[a-z0-9-]+\s+){0,3}(?:images?|pictures?|pics?|photos?|photographs?|illustrations?|drawings?|paintings?|artworks?|art|wallpapers?|posters?|logos?|icons?|emblems?|avatars?|sketches?|renders?)\b""",
+            RegexOption.IGNORE_CASE
+        ).find(cleaned)
+        if (m != null) {
+            val num = m.groupValues[1].toIntOrNull()
+                ?: wordNumbers[m.groupValues[2].lowercase()]
+                ?: 1
+            return num.coerceIn(1, 10)
+        }
+        return 1
+    }
+
+    fun parseImageRequest(
+        rawSubject: String,
+        defaultAspect: ImageAspectPreset = ImageAspectPreset.SQUARE,
+        defaultStyle: ImageStylePreset = ImageStylePreset.NATURAL
+    ): ParsedImageRequest {
+        var working = rawSubject.trim()
+        var aspect = defaultAspect
+        var style = defaultStyle
+
+        when {
+            Regex("""(--ar\s*16:9|16:9|landscape|widescreen)""", RegexOption.IGNORE_CASE).containsMatchIn(working) -> {
+                aspect = ImageAspectPreset.LANDSCAPE
+                working = working.replace(Regex("""(--ar\s*16:9|16:9|landscape|widescreen)""", RegexOption.IGNORE_CASE), " ")
+            }
+            Regex("""(--ar\s*9:16|9:16|portrait|vertical)""", RegexOption.IGNORE_CASE).containsMatchIn(working) -> {
+                aspect = ImageAspectPreset.PORTRAIT
+                working = working.replace(Regex("""(--ar\s*9:16|9:16|portrait|vertical)""", RegexOption.IGNORE_CASE), " ")
+            }
+            Regex("""(--ar\s*1:1|1:1|square)""", RegexOption.IGNORE_CASE).containsMatchIn(working) -> {
+                aspect = ImageAspectPreset.SQUARE
+                working = working.replace(Regex("""(--ar\s*1:1|1:1|square)""", RegexOption.IGNORE_CASE), " ")
+            }
+        }
+
+        when {
+            Regex("""(--style\s*photoreal|photorealistic|photoreal)""", RegexOption.IGNORE_CASE).containsMatchIn(working) -> {
+                style = ImageStylePreset.PHOTOREAL
+                working = working.replace(Regex("""--style\s*photoreal""", RegexOption.IGNORE_CASE), " ")
+            }
+            Regex("""(--style\s*cinematic|cinematic)""", RegexOption.IGNORE_CASE).containsMatchIn(working) -> {
+                style = ImageStylePreset.CINEMATIC
+                working = working.replace(Regex("""--style\s*cinematic""", RegexOption.IGNORE_CASE), " ")
+            }
+            Regex("""(--style\s*art|digital\s+art|illustration)""", RegexOption.IGNORE_CASE).containsMatchIn(working) -> {
+                style = ImageStylePreset.DIGITAL_ART
+                working = working.replace(Regex("""--style\s*art""", RegexOption.IGNORE_CASE), " ")
+            }
+            Regex("""(--style\s*logo|logo|emblem)""", RegexOption.IGNORE_CASE).containsMatchIn(working) -> {
+                style = ImageStylePreset.LOGO_ICON
+                working = working.replace(Regex("""--style\s*logo""", RegexOption.IGNORE_CASE), " ")
+            }
+        }
+
+        val cleanSubject = working.replace(Regex("""\s{2,}"""), " ").trim().ifBlank { rawSubject.trim() }
+        return ParsedImageRequest(subject = cleanSubject, aspect = aspect, style = style)
+    }
+
+    fun applyStylePrompt(subject: String, style: ImageStylePreset): String {
+        val clean = subject.trim()
+        if (style.promptSuffix.isBlank()) return clean
+        return "$clean${style.promptSuffix}"
+    }
+
+    private fun bytesToAttachment(rawBytes: ByteArray, label: String): ImageAttachment {
+        val bitmap = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size)
+            ?: throw IllegalStateException("The image service returned invalid image bytes.")
+        val maxPreview = 480
+        val scale = minOf(1f, maxPreview.toFloat() / maxOf(bitmap.width, bitmap.height).toFloat())
+        val previewBmp = if (scale < 1f) {
+            Bitmap.createScaledBitmap(
+                bitmap,
+                (bitmap.width * scale).toInt().coerceAtLeast(1),
+                (bitmap.height * scale).toInt().coerceAtLeast(1),
+                true
+            )
+        } else bitmap
+        val previewOut = ByteArrayOutputStream()
+        previewBmp.compress(Bitmap.CompressFormat.JPEG, 82, previewOut)
+        if (previewBmp !== bitmap) previewBmp.recycle()
+        bitmap.recycle()
+
+        return ImageAttachment(
+            dataBase64 = Base64.encodeToString(rawBytes, Base64.NO_WRAP),
+            mimeType = "image/jpeg",
+            previewBase64 = Base64.encodeToString(previewOut.toByteArray(), Base64.NO_WRAP),
+            label = label
+        )
+    }
+
+    suspend fun generateImage(
+        prompt: String,
+        preferredProviderId: String,
+        apiKeys: Map<String, String>,
+        aspectRatioId: String = ImageAspectPreset.SQUARE.id,
+        styleId: String = ImageStylePreset.NATURAL.id,
+        seedOverride: Int? = null,
+        referenceImageBase64: String? = null,
+        referenceImageMimeType: String = "image/jpeg"
+    ): GeneratedImageOutcome = withContext(Dispatchers.IO) {
+        val parsed = parseImageRequest(
+            rawSubject = prompt,
+            defaultAspect = ImageAspectPreset.fromId(aspectRatioId),
+            defaultStyle = ImageStylePreset.fromId(styleId)
+        )
+        val styledPrompt = applyStylePrompt(parsed.subject, parsed.style)
+        val errors = mutableListOf<String>()
+
+        val pollKey = apiKeys["pollinations"].orEmpty().trim()
+        if (pollKey.isBlank()) {
+            throw IllegalStateException(
+                "Pollinations is not connected. Open Settings and tap Connect Pollinations (sign in) to enable free image generation."
+            )
+        }
+
+        val encoded = URLEncoder.encode(styledPrompt, StandardCharsets.UTF_8.name())
+        val seed = seedOverride ?: ((System.currentTimeMillis() xor parsed.subject.hashCode().toLong()) and 0x7FFFFFFFL).toInt()
+        val w = parsed.aspect.width
+        val h = parsed.aspect.height
+        val metaSuffix = "${parsed.aspect.id} · ${parsed.style.label}"
+        val url = "https://gen.pollinations.ai/image/$encoded?model=flux&width=$w&height=$h&seed=$seed&nologo=true"
+        val request = Request.Builder()
+            .url(url)
+            .header("User-Agent", "NOUS-Android/1.10.134")
+            .header("Authorization", "Bearer $pollKey")
+            .get()
+            .build()
+
+        client.newCall(request).execute().use { response ->
+            val contentType = response.header("Content-Type").orEmpty().substringBefore(';').trim().lowercase()
+            if (!response.isSuccessful) {
+                val detail = response.body?.string()?.take(240).orEmpty()
+                val hint = when (response.code) {
+                    401, 403 -> "Pollinations authentication failed. Reconnect Pollinations in Settings and try again."
+                    429 -> "Pollinations free image-generation quota is temporarily exhausted. Try again later."
+                    else -> "Pollinations image generation failed (HTTP ${response.code})."
+                }
+                throw IllegalStateException(if (detail.isBlank()) hint else "$hint $detail")
+            }
+            if (!contentType.startsWith("image/")) {
+                val detail = response.body?.string()?.take(240).orEmpty()
+                throw IllegalStateException("Pollinations returned a non-image response${if (detail.isBlank()) "." else ": $detail"}")
+            }
+            val bytes = response.body?.bytes()?.takeIf { it.isNotEmpty() }
+                ?: throw IllegalStateException("Pollinations returned an empty image response.")
+            val attachment = bytesToAttachment(bytes, "Pollinations Flux: ${parsed.subject.take(36)}")
+            GeneratedImageOutcome(
+                attachment = attachment,
+                engineLabel = "Pollinations Flux",
+                caption = "Generated with Pollinations Flux for ${parsed.subject} ($metaSuffix · seed $seed)",
+                resolvedPrompt = parsed.subject
+            )
+        }
+
+    }
+
+    suspend fun generateImages(
+        prompt: String,
+        preferredProviderId: String,
+        apiKeys: Map<String, String>,
+        count: Int = 1,
+        aspectRatioId: String = ImageAspectPreset.SQUARE.id,
+        styleId: String = ImageStylePreset.NATURAL.id,
+        referenceImageBase64: String? = null,
+        referenceImageMimeType: String = "image/jpeg"
+    ): List<GeneratedImageOutcome> {
+        val safeCount = count.coerceIn(1, 10)
+        if (safeCount == 1) {
+            return listOf(
+                generateImage(
+                    prompt = prompt,
+                    preferredProviderId = preferredProviderId,
+                    apiKeys = apiKeys,
+                    aspectRatioId = aspectRatioId,
+                    styleId = styleId,
+                    referenceImageBase64 = referenceImageBase64,
+                    referenceImageMimeType = referenceImageMimeType
+                )
+            )
+        }
+        val baseSeed = ((System.currentTimeMillis() xor prompt.hashCode().toLong()) and 0x7FFFFFFFL).toInt()
+        val results = mutableListOf<GeneratedImageOutcome>()
+        for (i in 0 until safeCount) {
+            results += generateImage(
+                prompt = prompt,
+                preferredProviderId = preferredProviderId,
+                apiKeys = apiKeys,
+                aspectRatioId = aspectRatioId,
+                styleId = styleId,
+                seedOverride = (baseSeed + i * 7919) and 0x7FFFFFFF,
+                referenceImageBase64 = referenceImageBase64,
+                referenceImageMimeType = referenceImageMimeType
+            )
+        }
+        return results
+    }
+}

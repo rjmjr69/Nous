@@ -1,0 +1,108 @@
+package com.aetherai.app.data
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import java.util.concurrent.TimeUnit
+
+class NousHeartbeatWorker(
+    appContext: Context,
+    workerParams: WorkerParameters
+) : CoroutineWorker(appContext, workerParams) {
+
+    override suspend fun doWork(): Result {
+        val policy = NousDeepControlGuard.loadPolicy(applicationContext)
+        if (!policy.scheduledHeartbeatEnabled) {
+            return Result.success()
+        }
+        if (HeartbeatOwnerSessionPolicy.shouldSkip(
+                OwnerAccessController.isOwnerSessionActive(applicationContext)
+            )
+        ) {
+            NousDeepControlGuard.recordAudit(
+                applicationContext,
+                "HEARTBEAT_CRON",
+                "Scheduled check skipped because the owner session is inactive; private rules and notification previews were not read",
+                "SKIPPED"
+            )
+            return Result.success()
+        }
+        val rules = NousTriggerEngine.loadRules(applicationContext)
+            .filter { it.enabled && it.triggerType.equals("schedule", ignoreCase = true) }
+
+        if (rules.isEmpty()) {
+            NousDeepControlGuard.recordAudit(
+                applicationContext,
+                "HEARTBEAT_CRON",
+                "Scheduled check ran (no enabled schedule rules)",
+                "SKIPPED"
+            )
+            return Result.success()
+        }
+
+        val recentAlerts = TextNotificationListenerService.recentAlerts(5)
+        val alertDigest = if (recentAlerts.isEmpty()) {
+            "No unread captured notifications."
+        } else {
+            recentAlerts.joinToString(" | ") { "${it.sender}: ${it.message.take(60)}" }
+        }
+
+        for (rule in rules) {
+            val draft = buildString {
+                append(rule.promptOrReplyTemplate.ifBlank { "Scheduled NOUS check-in" })
+                append("\nContext: ")
+                append(alertDigest)
+            }
+            NousTriggerEngine.enqueuePendingAction(
+                context = applicationContext,
+                PendingTriggerAction(
+                    id = "sched_${rule.id}_${System.currentTimeMillis() / 60_000L}",
+                    ruleName = "Scheduled: ${rule.name}",
+                    summary = "Cron heartbeat triggered (${policy.heartbeatIntervalMinutes}m interval)",
+                    draftReply = draft
+                )
+            )
+            NousDeepControlGuard.recordAudit(
+                applicationContext,
+                "HEARTBEAT_CRON",
+                "Queued approval draft for rule '${rule.name}'",
+                "QUEUED_FOR_APPROVAL"
+            )
+        }
+        return Result.success()
+    }
+
+    companion object {
+        private const val UNIQUE_WORK_NAME = "nous_scheduled_heartbeat_v1"
+
+        fun syncSchedule(context: Context, policy: DeepControlPolicy) {
+            val wm = WorkManager.getInstance(context)
+            if (!policy.scheduledHeartbeatEnabled) {
+                wm.cancelUniqueWork(UNIQUE_WORK_NAME)
+                return
+            }
+            val interval = policy.heartbeatIntervalMinutes.coerceIn(15, 720).toLong()
+            val req = PeriodicWorkRequestBuilder<NousHeartbeatWorker>(interval, TimeUnit.MINUTES)
+                .build()
+            wm.enqueueUniquePeriodicWork(
+                UNIQUE_WORK_NAME,
+                ExistingPeriodicWorkPolicy.UPDATE,
+                req
+            )
+        }
+
+        fun runImmediateCheck(context: Context) {
+            val req = OneTimeWorkRequestBuilder<NousHeartbeatWorker>().build()
+            WorkManager.getInstance(context).enqueue(req)
+        }
+    }
+}
+
+
+internal object HeartbeatOwnerSessionPolicy {
+    fun shouldSkip(ownerSessionActive: Boolean): Boolean = !ownerSessionActive
+}

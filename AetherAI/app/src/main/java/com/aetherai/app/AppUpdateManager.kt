@@ -1,0 +1,377 @@
+package com.aetherai.app
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+
+data class UpdateCheckResult(
+    val currentVersionName: String,
+    val currentVersionCode: Int,
+    val remoteVersionName: String?,
+    val remoteVersionCode: Int?,
+    val downloadUrl: String,
+    val releaseNotes: String,
+    val isUpdateAvailable: Boolean,
+    val summaryMessage: String
+)
+
+object AppUpdateManager {
+    /** SHA-256 values published by the update source, keyed by download URL. */
+    private val publishedHashes = ConcurrentHashMap<String, String>()
+
+    private fun rememberHash(url: String, raw: String) {
+        val hex = raw.removePrefix("sha256:").trim().lowercase()
+        if (url.isNotBlank() && hex.length == 64 && hex.all { it in "0123456789abcdef" }) publishedHashes[url] = hex
+    }
+
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(false)
+        .build()
+
+    fun getCurrentVersionInfo(context: Context): Pair<String, Int> {
+        return runCatching {
+            val pInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(
+                    context.packageName,
+                    android.content.pm.PackageManager.PackageInfoFlags.of(0)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0)
+            }
+            val vName = pInfo.versionName ?: "1.10.31"
+            val vCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pInfo.longVersionCode.toInt()
+            } else {
+                @Suppress("DEPRECATION")
+                pInfo.versionCode
+            }
+            vName to vCode
+        }.getOrDefault("1.10.31" to 77)
+    }
+
+    fun getInstalledSigningSha256(context: Context): String {
+        return runCatching {
+            val pm = context.packageManager
+            val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val pInfo = pm.getPackageInfo(
+                    context.packageName,
+                    android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+                )
+                val signingInfo = pInfo.signingInfo
+                if (signingInfo != null) {
+                    if (signingInfo.hasMultipleSigners()) signingInfo.apkContentsSigners
+                    else signingInfo.signingCertificateHistory
+                } else emptyArray()
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_SIGNATURES).signatures
+                    ?: emptyArray()
+            }
+            val firstCert = signatures.firstOrNull()?.toByteArray() ?: return@runCatching "Unavailable"
+            val digest = MessageDigest.getInstance("SHA-256").digest(firstCert)
+            digest.joinToString(":") { "%02X".format(it) }
+        }.getOrDefault("Unavailable")
+    }
+
+    fun generateReleaseManifestJson(
+        versionName: String,
+        versionCode: Int,
+        apkUrl: String,
+        sha256Hex: String,
+        releaseNotes: String
+    ): String {
+        val obj = JSONObject()
+        obj.put("versionName", versionName.trim())
+        obj.put("versionCode", versionCode)
+        obj.put("apkUrl", apkUrl.trim())
+        if (sha256Hex.isNotBlank()) {
+            obj.put("sha256", sha256Hex.removePrefix("sha256:").trim().lowercase())
+        }
+        obj.put("notes", releaseNotes.trim())
+        return obj.toString(2)
+    }
+
+    fun parseManifestBody(
+        body: String,
+        sourceUrl: String,
+        curName: String,
+        curCode: Int
+    ): UpdateCheckResult {
+        val trimmedBody = body.trim()
+        val jsonObj = runCatching { JSONObject(trimmedBody) }.getOrNull()
+        if (jsonObj != null && jsonObj.has("assets") && jsonObj.has("tag_name")) {
+            val tagName = jsonObj.optString("tag_name", "").removePrefix("v").trim()
+            val notes = jsonObj.optString("body", "GitHub Release $tagName").trim()
+            val assets = jsonObj.optJSONArray("assets")
+            var apkDownloadUrl = ""
+            if (assets != null) {
+                for (i in 0 until assets.length()) {
+                    val asset = assets.optJSONObject(i) ?: continue
+                    val assetName = asset.optString("name", "")
+                    val browserUrl = asset.optString("browser_download_url", "")
+                    if (assetName.endsWith(".apk", ignoreCase = true) && browserUrl.isNotBlank()) {
+                        apkDownloadUrl = browserUrl
+                        rememberHash(browserUrl, asset.optString("digest", ""))
+                        if (assetName.contains("release", ignoreCase = true)) break
+                    }
+                }
+            }
+            require(apkDownloadUrl.isNotBlank()) {
+                "GitHub release '$tagName' has no .apk asset attached."
+            }
+            val available = tagName.isNotBlank() && tagName != curName
+            return UpdateCheckResult(
+                currentVersionName = curName,
+                currentVersionCode = curCode,
+                remoteVersionName = tagName.ifBlank { "GitHub Release" },
+                remoteVersionCode = null,
+                downloadUrl = apkDownloadUrl,
+                releaseNotes = notes,
+                isUpdateAvailable = available,
+                summaryMessage = if (available) {
+                    "GitHub Release $tagName found (installed: $curName / build $curCode)."
+                } else {
+                    "Installed version $curName ($curCode) matches GitHub release $tagName."
+                }
+            )
+        } else if (jsonObj != null && (jsonObj.has("versionCode") || jsonObj.has("apkUrl") || jsonObj.has("url") || jsonObj.has("versionName"))) {
+            val remoteCode = if (jsonObj.has("versionCode")) jsonObj.optInt("versionCode", -1) else null
+            val remoteName = jsonObj.optString("versionName", jsonObj.optString("version", "")).takeIf { it.isNotBlank() }
+            val apkUrl = jsonObj.optString("apkUrl", jsonObj.optString("url", sourceUrl)).ifBlank { sourceUrl }
+            val notes = jsonObj.optString("notes", jsonObj.optString("changelog", "Upgrade package from configured service.")).trim()
+            rememberHash(apkUrl, jsonObj.optString("sha256", ""))
+            val available = when {
+                remoteCode != null && remoteCode > 0 -> remoteCode > curCode
+                remoteName != null && remoteName != curName -> true
+                else -> true
+            }
+            val msg = if (available) {
+                "Upgrade available (${remoteName ?: "remote"} / code ${remoteCode ?: "?"}) over installed $curName ($curCode)."
+            } else {
+                "Installed version $curName ($curCode) matches ${remoteName ?: "remote"} (${remoteCode ?: curCode})."
+            }
+            return UpdateCheckResult(
+                currentVersionName = curName,
+                currentVersionCode = curCode,
+                remoteVersionName = remoteName,
+                remoteVersionCode = remoteCode,
+                downloadUrl = apkUrl,
+                releaseNotes = notes,
+                isUpdateAvailable = available,
+                summaryMessage = msg
+            )
+        } else {
+            require(!trimmedBody.startsWith("<!DOCTYPE", ignoreCase = true) && !trimmedBody.startsWith("<html", ignoreCase = true)) {
+                "URL returned an HTML webpage instead of a JSON manifest or direct .apk binary. Paste the direct .apk link or GitHub releases URL."
+            }
+            return UpdateCheckResult(
+                currentVersionName = curName,
+                currentVersionCode = curCode,
+                remoteVersionName = "Direct APK Endpoint",
+                remoteVersionCode = null,
+                downloadUrl = sourceUrl,
+                releaseNotes = "Direct APK download URL configured.",
+                isUpdateAvailable = true,
+                summaryMessage = "Direct upgrade APK endpoint ready to download and install over $curName ($curCode)."
+            )
+        }
+    }
+
+    fun canRequestPackageInstalls(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.packageManager.canRequestPackageInstalls()
+        } else {
+            true
+        }
+    }
+
+    fun openUnknownSourcesSettings(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${context.packageName}")
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+        }
+    }
+
+    private fun normalizeManifestOrGithubUrl(rawUrl: String): String {
+        val trimmed = rawUrl.trim()
+        val ghTagRegex = Regex("^https?://github\\.com/([^/]+)/([^/]+)/releases/tag/([^/?#]+)", RegexOption.IGNORE_CASE)
+        val tagMatch = ghTagRegex.find(trimmed)
+        if (tagMatch != null) {
+            val owner = tagMatch.groupValues[1]
+            val repo = tagMatch.groupValues[2].removeSuffix(".git")
+            val tag = tagMatch.groupValues[3]
+            return "https://api.github.com/repos/$owner/$repo/releases/tags/$tag"
+        }
+        val ghReleaseRegex = Regex("^https?://github\\.com/([^/]+)/([^/]+)/releases(?:/latest)?/?$", RegexOption.IGNORE_CASE)
+        val match = ghReleaseRegex.find(trimmed)
+        if (match != null) {
+            val owner = match.groupValues[1]
+            val repo = match.groupValues[2].removeSuffix(".git")
+            return "https://api.github.com/repos/$owner/$repo/releases/latest"
+        }
+        return trimmed
+    }
+
+    suspend fun checkUpgradeService(context: Context, serviceUrl: String): UpdateCheckResult =
+        withContext(Dispatchers.IO) {
+            val trimmed = normalizeManifestOrGithubUrl(serviceUrl)
+            require(trimmed.startsWith("https://", ignoreCase = true)) {
+                "Update links must start with https:// so the download cannot be tampered with."
+            }
+            val (curName, curCode) = getCurrentVersionInfo(context)
+            val request = Request.Builder()
+                .url(trimmed)
+                .header("Accept", "application/vnd.github+json, application/json, */*")
+                .header("User-Agent", "NOUS-Android/$curName")
+                .get()
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IOException("Upgrade service returned HTTP ${response.code}.")
+                }
+                val contentType = response.header("Content-Type").orEmpty()
+                if (contentType.contains("application/vnd.android.package-archive", ignoreCase = true) ||
+                    trimmed.endsWith(".apk", ignoreCase = true)
+                ) {
+                    return@use UpdateCheckResult(
+                        currentVersionName = curName,
+                        currentVersionCode = curCode,
+                        remoteVersionName = "Direct APK Endpoint",
+                        remoteVersionCode = null,
+                        downloadUrl = trimmed,
+                        releaseNotes = "Direct APK download URL configured.",
+                        isUpdateAvailable = true,
+                        summaryMessage = "Direct upgrade APK endpoint ready to download and install over $curName ($curCode)."
+                    )
+                }
+
+                val body = response.body?.string().orEmpty().trim()
+                parseManifestBody(body, trimmed, curName, curCode)
+            }
+        }
+
+    suspend fun downloadAndTriggerInstall(
+        context: Context,
+        apkUrl: String,
+        onProgress: (String) -> Unit = {}
+    ): File = withContext(Dispatchers.IO) {
+        val trimmed = apkUrl.trim()
+        require(trimmed.startsWith("https://", ignoreCase = true)) {
+            "Upgrade download URL must start with https://."
+        }
+        onProgress("Downloading upgrade APK…")
+        val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
+        val apkFile = File(updatesDir, "nous-upgrade.apk")
+        if (apkFile.exists()) apkFile.delete()
+
+        val request = Request.Builder()
+            .url(trimmed)
+            .header("Accept", "application/vnd.android.package-archive, application/octet-stream, */*")
+            .header("User-Agent", "NOUS-Android-Updater")
+            .get()
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                throw IOException("Failed to download APK (HTTP ${response.code}).")
+            }
+            val body = response.body ?: throw IOException("Upgrade server returned an empty download body.")
+            body.byteStream().use { input ->
+                FileOutputStream(apkFile).use { output ->
+                    val buf = ByteArray(8192)
+                    var read: Int
+                    while (input.read(buf).also { read = it } != -1) {
+                        output.write(buf, 0, read)
+                    }
+                    output.flush()
+                }
+            }
+        }
+        require(apkFile.exists() && apkFile.length() > 1024L) {
+            "Downloaded file is too small (${apkFile.length()} bytes) to be a valid Android APK."
+        }
+        val headerBytes = ByteArray(4)
+        FileInputStream(apkFile).use { it.read(headerBytes) }
+        val isZipApk = headerBytes[0] == 0x50.toByte() && headerBytes[1] == 0x4B.toByte() &&
+            headerBytes[2] == 0x03.toByte() && headerBytes[3] == 0x04.toByte()
+        require(isZipApk) {
+            "Downloaded file is not a valid APK binary (likely an HTML login/redirect page). Use a direct public .apk download URL."
+        }
+        val digest = MessageDigest.getInstance("SHA-256")
+        FileInputStream(apkFile).use { input ->
+            val buffer = ByteArray(8192)
+            var count: Int
+            while (input.read(buffer).also { count = it } != -1) digest.update(buffer, 0, count)
+        }
+        val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+        val expectedHash = publishedHashes[trimmed]
+        if (expectedHash != null && expectedHash != actualHash) {
+            apkFile.delete()
+            throw IOException("The downloaded APK does not match the published SHA-256 checksum, so it was deleted. Do not install it.")
+        }
+        val sizeKb = apkFile.length() / 1024
+        onProgress(
+            if (expectedHash != null) "SHA-256 verified ($sizeKb KB). Launching Android package installer…"
+            else "No SHA-256 published ($sizeKb KB); Android requires matching signing key. Launching installer…"
+        )
+        withContext(Dispatchers.Main) {
+            launchPackageInstaller(context, apkFile)
+        }
+        apkFile
+    }
+
+    fun launchPackageInstaller(context: Context, apkFile: File) {
+        val apkUri: Uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            apkFile
+        )
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(apkUri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
+        }
+        val resolvedTargets = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.queryIntentActivities(intent, android.content.pm.PackageManager.ResolveInfoFlags.of(0L))
+        } else {
+            @Suppress("DEPRECATION") context.packageManager.queryIntentActivities(intent, 0)
+        }
+        resolvedTargets.forEach { info ->
+            val pkg = info.activityInfo?.packageName
+            if (!pkg.isNullOrBlank()) {
+                context.grantUriPermission(pkg, apkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+        if (resolvedTargets.isNotEmpty()) {
+            context.startActivity(intent)
+        } else {
+            val browserIntent = Intent(Intent.ACTION_VIEW, apkUri).apply {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(browserIntent)
+        }
+    }
+}

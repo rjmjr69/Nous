@@ -1,0 +1,165 @@
+package com.aetherai.app
+
+import com.aetherai.app.data.ChatOptions
+import com.aetherai.app.data.ProviderRoute
+import com.aetherai.app.data.QuantumRouteOptimizer
+import com.aetherai.app.data.RouteTelemetry
+import com.aetherai.app.data.RouteSelectionMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class QuantumRouteOptimizerTest {
+
+    @Test
+    fun keepsPrimaryRouteFirstAndRanksFreeLinkedHealthyFallbackAheadOfUnkeyedPaid() {
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+            ProviderRoute("openai", "gpt-6-luna", isFreeTier = false),
+            ProviderRoute("groq", "llama-3.3-70b-versatile", isFreeTier = true),
+            ProviderRoute("openrouter", "openrouter/free", isFreeTier = true)
+        )
+        val telemetry = mapOf(
+            "gemini" to RouteTelemetry(recentLatencyMs = 750, recentErrors = 0, recentSuccesses = 4, isLinkedAccount = true, hasApiKey = true),
+            "openai" to RouteTelemetry(recentLatencyMs = 900, recentErrors = 0, recentSuccesses = 2, isLinkedAccount = false, hasApiKey = false),
+            "groq" to RouteTelemetry(recentLatencyMs = 380, recentErrors = 0, recentSuccesses = 6, isLinkedAccount = true, hasApiKey = true),
+            "openrouter" to RouteTelemetry(recentLatencyMs = 1400, recentErrors = 2, recentSuccesses = 3, isLinkedAccount = false, hasApiKey = true)
+        )
+        val scored = QuantumRouteOptimizer.optimizeRoutes(
+            routes = routes,
+            primaryProviderId = "gemini",
+            telemetryByProvider = telemetry,
+            options = ChatOptions(freeOnlyMode = true, automaticFallback = true, allowPaidApi = false)
+        )
+        assertEquals("gemini", scored.first().route.providerId)
+        assertEquals("groq", scored[1].route.providerId)
+        assertTrue(scored[1].hamiltonianCost < scored[2].hamiltonianCost)
+        assertTrue(scored[1].quantumBoltzmannWeight > 0.0)
+    }
+
+    @Test
+    fun penalizesNonVisionFallbackWhenImagePromptIsRequired() {
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+            ProviderRoute("cerebras", "gpt-oss-120b", isFreeTier = true),
+            ProviderRoute("openrouter", "nvidia/nemotron-3.5-super-vl:free", isFreeTier = true)
+        )
+        val telemetry = mapOf(
+            "gemini" to RouteTelemetry(hasApiKey = true, isLinkedAccount = true),
+            "cerebras" to RouteTelemetry(hasApiKey = true, isLinkedAccount = true, recentLatencyMs = 250),
+            "openrouter" to RouteTelemetry(hasApiKey = true, isLinkedAccount = true, recentLatencyMs = 900)
+        )
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
+            routes = routes,
+            primaryProviderId = "gemini",
+            telemetryByProvider = telemetry,
+            options = ChatOptions(freeOnlyMode = true, automaticFallback = true),
+            requiresImages = true
+        )
+        assertEquals("gemini", ordered[0].providerId)
+        assertEquals("openrouter", ordered[1].providerId)
+    }
+
+
+    @Test
+    fun fastestModePromotesLowestMeasuredLatencyInsteadOfKeepingSelectedPrimary() {
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+            ProviderRoute("groq", "llama-3.1-8b-instant", isFreeTier = true),
+            ProviderRoute("cerebras", "llama3.1-8b", isFreeTier = true)
+        )
+        val telemetry = mapOf(
+            "gemini" to RouteTelemetry(recentLatencyMs = 900, hasApiKey = true),
+            "groq" to RouteTelemetry(recentLatencyMs = 180, hasApiKey = true),
+            "cerebras" to RouteTelemetry(recentLatencyMs = 260, hasApiKey = true)
+        )
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
+            routes, "gemini", telemetry,
+            ChatOptions(freeOnlyMode = true),
+            selectionMode = RouteSelectionMode.FASTEST
+        )
+        assertEquals("groq", ordered.first().providerId)
+    }
+
+    @Test
+    fun reasoningModePromotesReasoningCapableFreeModel() {
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+            ProviderRoute("groq", "openai/gpt-oss-120b", isFreeTier = true),
+            ProviderRoute("cerebras", "llama3.1-8b", isFreeTier = true)
+        )
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
+            routes, "gemini",
+            options = ChatOptions(freeOnlyMode = true),
+            selectionMode = RouteSelectionMode.REASONING
+        )
+        assertEquals("groq", ordered.first().providerId)
+    }
+
+    @Test
+    fun freeOnlyModeExcludesPaidEvenWhenPaidAuthorizationIsPresent() {
+        val routes = listOf(
+            ProviderRoute("openai", "gpt-6.1-sol", isFreeTier = false),
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true)
+        )
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
+            routes, "openai",
+            options = ChatOptions(freeOnlyMode = true, allowPaidApi = true),
+            selectionMode = RouteSelectionMode.FREE_ONLY
+        )
+        assertEquals(listOf("gemini"), ordered.map { it.providerId })
+    }
+
+    @org.junit.Test
+    fun pinnedFallbackOrderOverridesHeuristicScore() {
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+            ProviderRoute("groq", "llama-3.3-70b-versatile", isFreeTier = true),
+            ProviderRoute("openrouter", "openrouter/auto", isFreeTier = true),
+            ProviderRoute("anthropic", "claude-sonnet-4-6", isFreeTier = false)
+        )
+        val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
+            routes = routes,
+            primaryProviderId = "gemini",
+            options = ChatOptions(freeOnlyMode = false, allowPaidApi = true),
+            pinnedFallbackOrder = listOf("openrouter", "groq")
+        )
+        org.junit.Assert.assertEquals(
+            listOf("gemini", "openrouter", "groq", "anthropic"),
+            ordered.map { it.providerId }
+        )
+    }
+    @Test
+    fun smartFallbackKeepsPollinationsBehindOpenRouterAcrossTelemetryChanges() {
+        val routes = listOf(
+            ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
+            ProviderRoute("pollinations", "openai", isFreeTier = true),
+            ProviderRoute("openrouter", "openrouter/free", isFreeTier = true)
+        )
+        val telemetrySnapshots = listOf(
+            mapOf(
+                "pollinations" to RouteTelemetry(recentLatencyMs = 120, recentSuccesses = 9, hasApiKey = true),
+                "openrouter" to RouteTelemetry(recentLatencyMs = 1800, recentErrors = 3, hasApiKey = true)
+            ),
+            mapOf(
+                "pollinations" to RouteTelemetry(recentLatencyMs = 2200, recentErrors = 4, hasApiKey = true),
+                "openrouter" to RouteTelemetry(recentLatencyMs = 300, recentSuccesses = 8, hasApiKey = true)
+            )
+        )
+        telemetrySnapshots.forEach { telemetry ->
+            val ordered = QuantumRouteOptimizer.buildOptimizedRouteList(
+                routes = routes,
+                primaryProviderId = "gemini",
+                telemetryByProvider = telemetry,
+                options = ChatOptions(freeOnlyMode = true, automaticFallback = true),
+                selectionMode = com.aetherai.app.data.RouteSelectionMode.SMART
+            )
+            assertEquals("gemini", ordered[0].providerId)
+            assertTrue(
+                ordered.indexOfFirst { it.providerId == "openrouter" } <
+                    ordered.indexOfFirst { it.providerId == "pollinations" }
+            )
+        }
+    }
+
+}

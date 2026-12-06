@@ -1,3 +1,19 @@
+# Live status — December 6, 2026
+**Current integration branch:** `chore/github-ci-foundation` (PR #6 open, not merged)
+**Current feature candidate:** `feature/build277-adaptive-accessibility-router-security`
+**Design track:** `design/build279-living-interface-prototype`
+**Repository safety:** GitHub branch metadata reports `main` protected; detailed protection settings are unreadable through the connected integration (403).
+**Source-of-truth repair:** Recovered Gradle project is committed at `AetherAI/` on the integration branch, not yet on `main`.
+**Build276:** run #1071 passed Full/Lite tests and APK assembly, Android Lint, and diagnostics upload. Debug APKs only; device/release acceptance remains separate.
+**Build277:** run #1125 failed because Compose UI test assertions were missing from the unit-test classpath. Commit `a8d5f5ea` adds explicit `androidx.compose.ui:ui-test`; run #1129 is queued/pending. Run #1126 was in progress at last check. Do not mark Build277 green yet.
+**PR #6:** latest head `f74ea865c5d1f7a747ea11c5a7452db068d0d4ae`; two Actions checks passed, but CodeRabbit PMD timed out after 180 seconds and the PR remains blocked/open.
+**Continuity:** Read the Dropbox Paper **NOUS Project Control Center — Must-Do, Must-Read & Progress Log** in `/NOUS` at every new NOUS chat.
+**Detailed current handoff:** [NOUS_STATUS_2026-12-06_BUILD277.md](NOUS_STATUS_2026-12-06_BUILD277.md).
+
+> Historical sections below retain the build state as it was recorded at the time. Do not treat their older "current" labels or branch names as live status.
+
+---
+
 # NOUS — Current Development Status
 **Updated:** December 4, 2026, 18:45 EST  
 **Active integration branch:** [Build241 — Secure OpenRouter Unified](https://github.com/rjmjr69/Nous/tree/feature/build241-secure-openrouter-unified)  
@@ -297,3 +313,15 @@ Current research reports:
 ## Build229 opened
 
 Branch feature/build229-intent-observation-boundary is now created from the verified Build227 baseline, target 1.10.183 / code 229. This is a design-only step; no runtime source changes or APK are claimed. The design and test plan are in that branch. Next: audit actual Build227 source, write failing tests, implement the intent lock and observation provenance boundary, then run full CI.
+
+
+## Repository engineering priority override — December 6, 2026
+**P0: GitHub source-of-truth migration.** Main currently builds only the old Build178 root ZIP. PR #6 is being changed to make main quiet on push, require committed AetherAI source for manual builds, preserve Build178 on archive/build178-snapshot-2026-12-06, and remove the root ZIP from the migration branch. This must pass latest-head PR CI and owner review before merge. Once merged, verify direct-source Full/Lite tests, lint and APK packaging from main.
+
+**P1: Build277 adaptive UI, router and owner-security.** Continue test/CI validation of adaptive navigation, model-specific OpenRouter image eligibility and active-owner tool execution gating.
+
+**P2: Port Build278 security work.** Build278's ZIP/patcher pipeline is not canonical and its last known CI had six test failures. Port individual reviewed changes onto AetherAI source and test them; do not merge the branch as-is.
+
+**P3: OpenRouter tool-loop PR #5.** Address CodeRabbit changes-requested findings before integration.
+
+**P4: GUI progression.** Convert Signal Loom desktop and phone designs into implementation-ready adaptive Compose components; phone navigation must use at least 48dp touch targets and proper selected semantics.
