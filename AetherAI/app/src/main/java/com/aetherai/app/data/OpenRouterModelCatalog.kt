@@ -72,4 +72,6 @@ object OpenRouterModelCatalog {
  fun verifiedFreeModels(now:Long=System.currentTimeMillis())=if(isFresh(now))models.values.filter{it.tier==ModelBillingTier.FREE}.sortedBy{it.id}else emptyList()
  fun allModels(now:Long=System.currentTimeMillis())=if(isFresh(now))models.values.sortedBy{it.id}else emptyList()
  fun supportsTools(id:String,now:Long=System.currentTimeMillis())=isFresh(now)&&models[id.trim()]?.supportsTools==true
+ /** Unknown/stale model metadata is not treated as image-capable. */
+ fun supportsImages(id:String,now:Long=System.currentTimeMillis())=isFresh(now)&&models[id.trim()]?.supportsImages==true
 }
