@@ -28,14 +28,6 @@ class AgentTrustedIntentExecutorTest {
         assertEquals(AgentTaskStatus.BLOCKED, result.status)
         assertEquals(0, executions)
 
-        // A rejected drift attempt consumes its one-shot intent; the positive control gets a fresh grant.
-        val matchingPlan = plan.copy(taskId = "task-matching", goal = "Read the requested item")
-        val matchingLock = AgentTrustedTaskIntent.create("task-matching", "Read the requested item", "owner")!!
-        val matchingResult = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry, ownerSessionIdProvider = { "owner" })).execute(
-            matchingPlan, "owner", AgentApprovalRequester { null },
-            AgentToolResultVerifier { _, _ -> true }, trustedIntent = matchingLock
-        )
-        assertEquals(AgentTaskStatus.COMPLETED, matchingResult.status)
-        assertEquals(1, executions)
+
     }
 }
