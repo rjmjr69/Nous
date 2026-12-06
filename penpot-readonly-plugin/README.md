@@ -44,12 +44,12 @@ GitHub Pages is optional. It is not enabled in this repository, but the pinned r
 - The key is held in JavaScript memory and cleared on disconnect; do not paste it into ChatGPT, GitHub issues or project documentation.
 - Penpot's WebSocket API requires the key in the connection URL query string. TLS protects it in transit, but query strings can be recorded by infrastructure logs. Use a dedicated read-only key, inspect access/logging controls, and revoke the key after testing if exposure is a concern.
 
-Copy the session ID shown by the plugin and select that exact session in NOUS. The five NOUS commands are:
-- `/penpot-overview`
-- `/penpot-layers`
-- `/penpot-tokens`
-- `/penpot-library`
-- `/penpot-hierarchy`
+Copy the session ID shown by the plugin and select that exact session in NOUS. The five NOUS MCP tool names are:
+- `nous_penpot_file_overview`
+- `nous_penpot_layer_inventory`
+- `nous_penpot_token_inventory`
+- `nous_penpot_library_inventory`
+- `nous_penpot_hierarchy_tree`
 
 ## Important
 
