@@ -108,6 +108,9 @@ object PenpotReadOnlyInspectionPolicy {
                     "Penpot token count is invalid."
                 }
             }
+            // HIERARCHY_TREE is returned by the bounded parser above; this branch
+            // exists only to keep the enum dispatch exhaustive.
+            Operation.HIERARCHY_TREE -> error("Hierarchy responses are parsed before the standard envelope.")
             Operation.LIBRARY_INVENTORY -> {
                 val libraries = result.optJSONArray("libraries")
                     ?: throw IllegalArgumentException("Penpot library list is missing.")
