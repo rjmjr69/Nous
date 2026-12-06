@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/penpot-readonly-bridge-clean
+      - main
     paths:
       - "ci/build_penpot_readonly_plugin.py"
       - "ci/validate_penpot_readonly_plugin.py"
