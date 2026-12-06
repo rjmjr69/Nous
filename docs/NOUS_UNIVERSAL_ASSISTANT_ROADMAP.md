@@ -1082,4 +1082,8 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Build272 recommendation: connect the existing encrypted `AgentJobStore` + WorkManager wake worker to the Tasks screen as an owner-controlled task inbox. The worker must remain a wake-up/review mechanism only; no background model/tool execution.
 - Build273: owner-facing exact-action approval UX with grant/envelope TTL coordination.
 - Build274: destination-aware idempotency and reconciliation before any side-effect tools become available.
+## December 6, 2026 — Build271 verified; Build272 in progress
+- Build271 (1.10.225 / code271) passed run #1052 end-to-end. Full/Lite each passed 480 tests across 87 suites, zero failures/errors/skips; CodeQL passed; Android Lint completed; all four artifacts verified in Dropbox.
+- Build271's semantic duplicate-call guard is limited to the current read-only OpenRouter tool loop. It stores ephemeral SHA-256 fingerprints only; it is not a general idempotency guarantee.
+- Build272 (1.10.226 / code272) connects the encrypted AgentJobStore and WorkManager wake-only worker to the Tasks screen. Queue, status, cancel/remove and Review in chat are implemented on `feature/build272-owner-task-inbox`; process-death recovery guard and no-auto-send copy are included. Final CI is pending.
 
