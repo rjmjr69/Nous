@@ -56,6 +56,8 @@ NOUS is a lightweight, owner-controlled Android personal assistant with a famili
 - Update README, project map, branch inventory, build history, status and handoff at each merge.
 - Preserve the archive branch; do not merge old Build178 ZIP snapshots.
 
+For current OpenRouter and Pollinations API behavior, use [provider privacy and Pollinations authentication research](NOUS_PROVIDER_PRIVACY_AND_POLLINATIONS_AUTH_RESEARCH_2026-12-06.md).
+
 ## Parallel workstreams after the source integration gates
 
 ### A. GUI / Signal Loom (highest visible product priority)

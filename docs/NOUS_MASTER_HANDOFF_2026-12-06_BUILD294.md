@@ -136,6 +136,8 @@ Build294 target behavior:
 - Response-only zoom is bounded (0.8x–2.4x), per assistant message, and double-tap resets only that response.
 - Strict privacy constrains eligible endpoints and fails closed; it is not a legal compliance guarantee.
 
+See also [provider privacy and Pollinations authentication research](NOUS_PROVIDER_PRIVACY_AND_POLLINATIONS_AUTH_RESEARCH_2026-12-06.md) for current official API requirements, ZDR caveats and the recommended future native-app PKCE migration.
+
 ## 4. Current architecture and product rules
 
 ### Provider policy
