@@ -1036,4 +1036,9 @@ Do not ask the owner to create a Dropbox app, hunt for team/OAuth settings, or p
 
 ## Build271 owner-approval UI prerequisite
 The chat runtime remains read-only and consequential tools fail closed. Before any write/destructive/financial tool is enabled, implement the owner approval surface defined in `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SPEC.md`. Coordinate approval-grant TTL with the remaining authorization-envelope lifetime (envelope default 180s; grant default 120s) and test delayed confirmations. Build270 only adds bounded waits; it does not authorize new tool categories.
+## Latest verified build — Build270
+Build270 1.10.224 / code270 passed GitHub Actions run #1048. Full and Lite each passed 478 tests / 87 suites with zero failures/errors/skips. CodeQL passed; Android Lint completed. Both debug APKs and supporting artifacts were uploaded and verified in Dropbox. See `BUILD270_TEST_REPORT.md`.
+
+## Active feature — Build271
+Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. It adds semantic duplicate tool-call loop detection without persisting raw arguments or changing permissions. CI verification is pending. Build271 owner approval UI remains a separate prerequisite before consequential tools are enabled.
 
