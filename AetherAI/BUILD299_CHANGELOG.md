@@ -29,3 +29,8 @@
 ## Integration sync note
 
 - Reconciled the Build298 base branch into this branch. The Work Center component, navigation baseline and CI branch filters are retained; Build299 presentation changes remain on top.
+
+
+## Base synchronization note
+
+- Integrated the latest Build298 navigation branch checkpoint and its CI/documentation sync before Build299 presentation polish validation.
