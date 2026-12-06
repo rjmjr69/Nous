@@ -1,3 +1,15 @@
+# CURRENT VERIFIED STATUS — December 6, 2026 — Dropbox backup restored
+
+- Build269 CI #1035 / run ID `47584118758` passed. App version 1.10.223 / versionCode 269. Full/Lite debug builds, unit tests, CodeQL and artifact packaging completed.
+- **Dropbox backup is working again through the existing connected Dropbox integration.** The owner does not need to create a Dropbox developer app or generate OAuth tokens for this path.
+- Root-cause distinction: successful Build235 CI run #753 had no Dropbox uploader in its workflow. The later-added GitHub Actions Dropbox uploader uses a separate developer-app OAuth refresh token and returns `invalid_grant`. This is not evidence that the original Dropbox connector is broken.
+- Four Build269 archives were uploaded via the existing connector and verified by fresh Dropbox folder listings. Exact paths and sizes are in `docs/NOUS_DROPBOX_BUILD_ARCHIVE_STATUS_2026-12-06.md`.
+- CI correction is isolated on `fix/build270-dropbox-connector-backup`: remove the separate token-based uploader from the workflow and record that the connected Dropbox integration performs post-build sync. Do not merge to main without owner approval.
+- Future workflow: build/test/package in GitHub Actions → download artifacts → upload through the connected Dropbox integration → fresh-list all destinations → only then report Dropbox backup complete.
+- Continue all other development workstreams independently. GUI remains pre-design only.
+
+---
+
 
 ## Latest milestone — December 6, 2026, evening
 
