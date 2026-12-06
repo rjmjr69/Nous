@@ -1041,4 +1041,6 @@ Build270 1.10.224 / code270 passed GitHub Actions run #1048. Full and Lite each 
 
 ## Active feature — Build271
 Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. It adds semantic duplicate tool-call loop detection without persisting raw arguments or changing permissions. CI verification is pending. Build271 owner approval UI remains a separate prerequisite before consequential tools are enabled.
+## Active Build273 — Pollinations billing safety
+Branch `feature/build273-pollinations-quest-only-guard`, target 1.10.227 / code273. Pollinations is prepaid; a normal key can use paid balance when Quest credits are insufficient. Build273 requires a valid server-confirmed Quest Pollen-only key for Free Only and for any request without explicit paid authorization. Direct image generation now receives owner cost settings. CI pending. User may need to reconnect Pollinations with Quest Pollen only enabled.
 
