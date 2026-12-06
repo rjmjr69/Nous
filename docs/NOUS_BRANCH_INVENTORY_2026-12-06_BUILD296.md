@@ -4,9 +4,9 @@
 
 | Branch | Role | Current disposition |
 |---|---|---|
-| main | Committed source-tree baseline after PR #7 | Foundation; app Gradle version observed as 1.10.231 / code 277 at handoff snapshot |
-| migration/build280-source-tree-ci | Source migration PR #7 branch | Closed/merged to main; recheck current head and run #1563 |
-| feature/openrouter-provider-intelligence | Build294 OpenRouter/provider intelligence line | Base of Build296; PR #14 integrated with PR #17 |
+| main | Committed source-tree baseline after PR #7 | Foundation plus Build285 (PR #22 merged); app version 1.10.251 / code 285 |
+| migration/build280-source-tree-ci | Source migration PR #7 branch | Closed/merged to main; run #1563 passed 533 Full + 533 Lite tests |
+| feature/openrouter-provider-intelligence | Build294 OpenRouter/provider intelligence line | Feature branch; base of Build296, PR #14 integrated with PR #17 |
 | feature/build296-welcome-workspace-dashboard | Build296 welcome/workspace GUI candidate | Active; version 1.10.283 / code 296; fresh CI pending |
 | feature/build292-openrouter-privacy-routing | Strict-privacy base | Build293 work integrated through PR #18 |
 | feature/build293-openrouter-privacy-response-zoom | Build293 integration | PR #18 merged into Build292 branch |
@@ -27,3 +27,9 @@
 - Do not replace whole MainActivity files from sibling branches.
 - Preserve Free Only, owner approval, strict privacy, guest isolation and no unapproved external writes.
 - Physical-device acceptance and release signing are separate owner gates.
+
+- PR #22 merged Build285 into main at `611c26f89749fdfde526d30b4d1428b1b8ee6b1f`.
+- PR #24 Build294 source-tree port and PR #25 Build295 Work Center are separate mainline candidates; validate and merge Build294 before Build295.
+- PR #28 Build296 GUI remains on the Build294 feature line until PR #24/25 are integrated.
+- PR #29 Build297 Pollinations redirect hardening follows Build296.
+- PR #30 adds trusted-intent matching positive control; CI pending.
