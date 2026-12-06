@@ -165,4 +165,8 @@ Run #1048 passed end-to-end. Full and Lite each passed 478 tests / 87 suites, ze
 
 ## Build271 active work
 Branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Adds ephemeral SHA-256 fingerprints of canonicalized tool name/arguments; duplicates with fresh IDs are blocked in the same batch or across rounds. No raw arguments are retained. Two regression tests added. Check latest CI before claiming success.
+## Build271 final status
+Run #1052 passed end-to-end. Full/Lite each passed 480 tests / 87 suites, zero failures/errors/skips; CodeQL passed; Lint completed. APK hashes: Full `0e4fa57bebf290da809310cc02d9b8e8d03d2cf06571a6f2171ac7b629381e03`; Lite `f26639c27d91a455917580f96e6295b6af89ffefee04f21f2c9f598403584954`. Four Build271 artifact destinations verified in Dropbox.
+## Build272 active status
+Owner-controlled task inbox, process recovery guard and no-auto-send behavior are implemented in the feature branch. CI run #1061 is authoritative; check it before claiming success.
 
