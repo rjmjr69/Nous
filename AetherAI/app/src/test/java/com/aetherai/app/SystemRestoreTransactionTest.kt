@@ -41,16 +41,23 @@ class SystemRestoreTransactionTest {
         val store = ConversationStore(tmp.root, { true }, TestConversationCipher())
         val existingId = store.newId()
         store.save(existingId, listOf(ChatMessage(text = "Existing owner conversation", fromUser = true)))
-        val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+        var snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
         prefs.edit().putString(marker, "mutated").putStringSet(setMarker, setOf("new")).commit()
         val addedId = store.newId()
+        snapshot = SecureKeyVault.recordRestoreConversationIntent(context, snapshot, addedId)
         store.save(addedId, listOf(ChatMessage(text = "New imported conversation", fromUser = true)))
+        // Simulate an unrelated chat autosaving while restore is in progress. It is not in the
+        // restore journal and must survive a rollback.
+        val concurrentId = store.newId()
+        store.save(concurrentId, listOf(ChatMessage(text = "Concurrent owner conversation", fromUser = true)))
         val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
         assertTrue("Rollback failures: $failures", failures.isEmpty())
         assertFalse(prefs.contains(marker))
         assertEquals(setOf("original", "preserve"), prefs.getStringSet(setMarker, emptySet()))
-        assertEquals(listOf(existingId), store.list().map { it.id })
+        assertEquals(setOf(existingId, concurrentId), store.list().map { it.id }.toSet())
         assertEquals("Existing owner conversation", store.load(existingId).single().text)
+        assertEquals("Concurrent owner conversation", store.load(concurrentId).single().text)
+        assertTrue(store.load(addedId).isEmpty())
     }
 
     @Test fun startupRecoveryRollsBackInterruptedRestore() {
@@ -59,11 +66,15 @@ class SystemRestoreTransactionTest {
         val marker = "build236_restore_crash_test"
         prefs.edit().remove(marker).commit()
         val store = ConversationStore(tmp.newFolder("crash-recovery"), { true }, TestConversationCipher())
-        SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+        var snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+        val importedId = store.newId()
+        snapshot = SecureKeyVault.recordRestoreConversationIntent(context, snapshot, importedId)
+        store.save(importedId, listOf(ChatMessage(text = "Interrupted imported chat", fromUser = true)))
         prefs.edit().putString(marker, "partially-restored").commit()
         val notice = SecureKeyVault.recoverPendingSystemRestore(context, store)
         assertTrue(notice?.contains("safely rolled back") == true)
         assertFalse(prefs.contains(marker))
+        assertTrue(store.load(importedId).isEmpty())
         assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
     }
 
