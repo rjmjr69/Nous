@@ -25,3 +25,8 @@ Fresh Full/Lite unit tests, Android Lint, debug APK assembly, metadata, source a
 - Full roadmap: `docs/NOUS_PROJECT_ROADMAP_2026-12-06.md`
 - GUI direction: `docs/NOUS_GUI_DIRECTION_BUILD296.md`
 - Branch inventory: `docs/NOUS_BRANCH_INVENTORY_2026-12-06_BUILD296.md`
+
+## Integration status
+- Main now includes Build285 (PR #22) at `611c26f89749fdfde526d30b4d1428b1b8ee6b1f`.
+- Build294 remains the parent feature baseline for this PR until its source-tree port (PR #24) merges.
+- Build296 exact-head validation must complete after the latest docs sync; do not treat a prior run as validation for a different head.
