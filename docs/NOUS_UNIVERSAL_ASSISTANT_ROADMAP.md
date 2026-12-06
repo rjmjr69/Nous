@@ -1076,4 +1076,10 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Regression tests cover duplicates in the same batch and across separate tool rounds. CI validation is pending.
 - This is a bounded reliability improvement, not a new permission. Existing read-only tool policy, exact provider/model pinning, owner session checks, Free Only and paid-use authorization remain unchanged.
 - Next: verify Build271 Full/Lite compilation and tests, then implement the Build271 owner approval surface and TTL coordination spec before enabling consequential tools.
+## December 6, 2026 — Build273 Pollinations billing safeguard
+- Research against Pollinations' live docs and repository source found that Pollinations is prepaid, not inherently free. FLUX.1 Schnell costs about $0.002/image and a normal key can fall back from Quest balance to paid balance.
+- Pollinations supports a key-level `questPollenOnly` restriction. Build273 adds a fail-closed check of `GET /account/key` before chat/image requests in Free Only or when paid use is not explicitly authorized.
+- Direct image generation now receives Free Only and Allow Paid API settings. It uses the canonical FLUX.1 Schnell model ID, corrected prompt path encoding, and clear 402 Quest-only errors.
+- Build273 branch `feature/build273-pollinations-quest-only-guard`, target 1.10.227 / code273. Source patch and validator wired; CI pending.
+- Owner reconnect action will be required if the existing Pollinations key is not Quest-only: enable **Quest Pollen only** on the Pollinations consent screen. No secret should be pasted into chat.
 
