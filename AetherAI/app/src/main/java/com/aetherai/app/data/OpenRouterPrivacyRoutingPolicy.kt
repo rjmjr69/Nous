@@ -6,9 +6,11 @@ import org.json.JSONObject
 /**
  * Optional, owner-controlled OpenRouter privacy constraints.
  *
- * When enabled, requests ask OpenRouter to select only Zero Data Retention endpoints and
- * providers that deny data collection. This is a routing request, not a legal compliance
- * guarantee; account-level privacy settings and provider terms still apply.
+ * When enabled, requests send zdr=true and data_collection=deny. The request-level
+ * ZDR flag follows the account/guardrail Safety Retention choice; it does not independently
+ * force ZDR-only account policy. ZDR applies to inference routing, not external tools, and
+ * OpenRouter documents limited CSAM/legal-preservation exceptions. This is not a compliance
+ * guarantee or proof that account-level settings have been configured.
  */
 object OpenRouterPrivacyRoutingPolicy {
     const val PREF_STRICT_PRIVACY = "openrouter_strict_provider_privacy"
