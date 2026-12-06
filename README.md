@@ -6,6 +6,9 @@
 - Build272 debug APKs: Full 48,905,385 bytes; Lite 26,091,499 bytes; Lite saves 22,813,886 bytes (~46.7%). Not optimized release size.
 - **Build273:** `feature/build273-pollinations-quest-only-guard`, target 1.10.227 / code273. Adds fail-closed Pollinations Quest-only key policy for Free Only and image-generation cost controls. Run #1064 is the current CI verification; earlier runs found and fixed patcher issues. Do not claim success until a green end-to-end run.
 - Build271, Build272 and Build273 are isolated feature branches based on Build270; they have not yet been combined. No merge to `main` is authorized.
+- **Build274:** `chore/build274-size-audit` adds non-blocking Full/Lite runtime dependency graph capture; run #1066 has completed the graph-capture step and final CI is pending.
+- **Build275:** `feature/build275-approval-ttl-coordination`, target 1.10.228 / code275, clamps approval grants to the remaining authorization-envelope lifetime; run #1068 is pending. No consequential tools are enabled.
+
 - **App-size policy:** [NOUS App Size and Modular Delivery](docs/NOUS_APP_SIZE_AND_MODULAR_DELIVERY_POLICY_2026-12-06.md). Prefer platform APIs, existing dependencies, remote provider services, R8/resource shrinking and optional Play Feature Delivery. Do not download arbitrary executable code.
 - **Next-chat handoff:** [Build273 Handoff](docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-06_BUILD273.md).
 - Dropbox backups must use the existing connected Dropbox integration, followed by fresh listing and exact size verification. CI artifact upload is not proof of Dropbox backup.
