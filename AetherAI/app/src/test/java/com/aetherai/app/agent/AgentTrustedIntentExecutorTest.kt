@@ -2,6 +2,7 @@ package com.aetherai.app.agent
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AgentTrustedIntentExecutorTest {
