@@ -225,7 +225,11 @@ object ImageGeneratorService {
 
     internal fun normalizedImageMimeType(contentType: String): String? {
         val mime = contentType.substringBefore(';').trim().lowercase()
-        return mime.takeIf { it == "image/jpeg" || it == "image/png" || it == "image/webp" }
+        return when (mime) {
+            "image/jpeg", "image/png", "image/webp" -> mime
+            "image/jpg", "image/pjpeg" -> "image/jpeg"
+            else -> null
+        }
     }
 
     private fun bytesToAttachment(rawBytes: ByteArray, label: String, mimeType: String): ImageAttachment {
