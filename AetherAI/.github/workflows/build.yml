@@ -1,0 +1,122 @@
+name: Build NOUS debug APK and optional signed release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  actions: write
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '9.3.1'
+      - name: Locate Android project
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f AetherAI/gradlew ] && [ -f AetherAI/app/build.gradle.kts ]; then
+            echo "dir=AetherAI" >> "$GITHUB_OUTPUT"
+          elif [ -f gradlew ] && [ -f app/build.gradle.kts ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          else
+            echo "Could not locate the NOUS Android project." >&2
+            exit 1
+          fi
+      - name: Run unit tests (does not require release signing)
+        env:
+          PROJ_DIR: ${{ steps.project.outputs.dir }}
+        run: "$PROJ_DIR/gradlew -p \"$PROJ_DIR\" test --no-daemon --stacktrace --console=plain"
+      - name: Build installable debug APK (does not require release signing)
+        env:
+          PROJ_DIR: ${{ steps.project.outputs.dir }}
+        run: "$PROJ_DIR/gradlew -p \"$PROJ_DIR\" assembleDebug --no-daemon --stacktrace --console=plain"
+      - name: Check release-signing secret availability
+        id: signing
+        shell: bash
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          present=0
+          missing=0
+          for value in "$SIGNING_KEYSTORE_BASE64" "$SIGNING_STORE_PASSWORD" "$SIGNING_KEY_ALIAS" "$SIGNING_KEY_PASSWORD"; do
+            if [ -n "$value" ]; then present=$((present + 1)); else missing=$((missing + 1)); fi
+          done
+          if [ "$present" -eq 0 ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing is not configured; debug build and tests remain successful."
+          elif [ "$missing" -ne 0 ]; then
+            echo "Release signing secrets are partially configured. Configure all four or none." >&2
+            exit 1
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Configure release signing
+        if: steps.signing.outputs.available == 'true'
+        shell: bash
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/nous-signing"
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nous-signing/release.keystore"
+          test -s "$RUNNER_TEMP/nous-signing/release.keystore"
+          echo "AETHER_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/release.keystore" >> "$GITHUB_ENV"
+          echo "AETHER_STORE_PASSWORD=$SIGNING_STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "AETHER_KEY_ALIAS=$SIGNING_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "AETHER_KEY_PASSWORD=$SIGNING_KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Build signed R8 release APK
+        if: steps.signing.outputs.available == 'true'
+        env:
+          PROJ_DIR: ${{ steps.project.outputs.dir }}
+        run: "$PROJ_DIR/gradlew -p \"$PROJ_DIR\" assembleRelease --no-daemon --stacktrace --console=plain"
+      - name: Generate SHA-256 release update manifest
+        if: steps.signing.outputs.available == 'true'
+        shell: bash
+        env:
+          PROJ_DIR: ${{ steps.project.outputs.dir }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$PROJ_DIR/app/build/outputs/manifest"
+          RELEASE_APK=$(find "$PROJ_DIR/app/build/outputs/apk/release" -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$RELEASE_APK"
+          APK_SHA256=$(sha256sum "$RELEASE_APK" | awk '{print $1}')
+          VER_NAME=$(grep 'versionName =' "$PROJ_DIR/app/build.gradle.kts" | sed -E 's/.*"([^"]+)".*/\1/')
+          VER_CODE=$(grep 'versionCode =' "$PROJ_DIR/app/build.gradle.kts" | sed -E 's/.*= ([0-9]+).*/\1/')
+          cat <<JSON > "$PROJ_DIR/app/build/outputs/manifest/nous-update.json"
+          {"versionName":"$VER_NAME","versionCode":$VER_CODE,"apkUrl":"https://github.com/${{ github.repository }}/releases/latest/download/$(basename "$RELEASE_APK")","sha256":"$APK_SHA256","notes":"Automated signed R8 release build $VER_CODE ($VER_NAME)"}
+          JSON
+      - uses: actions/upload-artifact@v5
+        with:
+          name: nous-debug-apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            AetherAI/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v5
+        if: steps.signing.outputs.available == 'true'
+        with:
+          name: nous-release-r8-apk-and-manifest
+          path: |
+            app/build/outputs/apk/release/*.apk
+            AetherAI/app/build/outputs/apk/release/*.apk
+            app/build/outputs/manifest/nous-update.json
+            AetherAI/app/build/outputs/manifest/nous-update.json
+          if-no-files-found: error

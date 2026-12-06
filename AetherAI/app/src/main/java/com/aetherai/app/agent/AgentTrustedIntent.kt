@@ -1,0 +1,179 @@
+package com.aetherai.app.agent
+
+import java.security.MessageDigest
+import java.util.Locale
+
+/**
+ * Host-created, process-scoped binding between the original user request and a task.
+ * Only a digest is exposed for diagnostics; originalIntent remains in memory for authorization.
+ */
+class AgentTrustedTaskIntent private constructor(
+    val taskId: String,
+    val intentSha256: String,
+    val ownerSessionSha256: String,
+    val createdAtMillis: Long,
+    internal val originalIntent: String
+) {
+    fun matches(candidateTaskId: String, proposedIntent: String, ownerSessionId: String): Boolean {
+        if (candidateTaskId != taskId || proposedIntent.isBlank() || ownerSessionId.isBlank()) return false
+        return constantTimeEquals(intentSha256, sha256(normalize(proposedIntent))) &&
+            constantTimeEquals(ownerSessionSha256, sha256(ownerSessionId))
+    }
+
+    companion object {
+        fun create(
+            taskId: String,
+            originalIntent: String,
+            ownerSessionId: String,
+            createdAtMillis: Long = System.currentTimeMillis()
+        ): AgentTrustedTaskIntent? {
+            if (taskId.isBlank() || taskId.length > 128 ||
+                originalIntent.isBlank() || originalIntent.length > 4_000 ||
+                ownerSessionId.isBlank() || ownerSessionId.length > 512 ||
+                createdAtMillis <= 0L
+            ) return null
+            val normalized = normalize(originalIntent)
+            if (normalized.isBlank()) return null
+            return AgentTrustedTaskIntent(
+                taskId = taskId,
+                intentSha256 = sha256(normalized),
+                ownerSessionSha256 = sha256(ownerSessionId),
+                createdAtMillis = createdAtMillis,
+                originalIntent = originalIntent
+            )
+        }
+
+        private fun normalize(value: String): String =
+            value.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ROOT)
+
+        private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
+            .digest(value.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+
+        private fun constantTimeEquals(left: String, right: String): Boolean =
+            MessageDigest.isEqual(left.toByteArray(Charsets.US_ASCII), right.toByteArray(Charsets.US_ASCII))
+    }
+}
+
+enum class AgentObservationSource {
+    USER_REQUEST, HOST_STATE, ACCESSIBILITY_NODE, SCREENSHOT_OCR, NOTIFICATION,
+    CLIPBOARD, WEB_CONTENT, MESSAGE_CONTENT, FILE_CONTENT, TOOL_OUTPUT, MODEL_SUMMARY, UNKNOWN
+}
+
+enum class AgentObservationTrust { USER_AUTHORED, HOST_VERIFIED, UNTRUSTED, UNKNOWN }
+enum class AgentObservationVisibility { VISIBLE, HIDDEN, UNKNOWN }
+
+/**
+ * Metadata-only record. Raw observed text is never retained here; only a content digest and lineage.
+ */
+data class AgentObservationEnvelope internal constructor(
+    val observationId: String,
+    val taskId: String,
+    val source: AgentObservationSource,
+    val sourcePackage: String?,
+    val surface: String,
+    val visibility: AgentObservationVisibility,
+    val sensitivity: AgentDataSensitivity,
+    val trust: AgentObservationTrust,
+    val capturedAtMillis: Long,
+    val contentSha256: String,
+    val parentObservationIds: List<String>
+) {
+    fun toProvenanceDescriptor(): AgentDataProvenanceDescriptor {
+        val origin = when (trust) {
+            AgentObservationTrust.USER_AUTHORED -> AgentDataOrigin.USER_DIRECT
+            AgentObservationTrust.HOST_VERIFIED -> AgentDataOrigin.APP_PRIVATE
+            AgentObservationTrust.UNTRUSTED -> AgentDataOrigin.EXTERNAL_CONTENT
+            AgentObservationTrust.UNKNOWN -> AgentDataOrigin.UNKNOWN
+        }
+        return AgentDataProvenanceDescriptor(observationId, origin, sensitivity)
+    }
+}
+
+/** In-memory task-scoped observation lineage. Derived model summaries cannot upgrade trust. */
+class AgentObservationLedger {
+    private val byTask = linkedMapOf<String, MutableMap<String, AgentObservationEnvelope>>()
+
+    @Synchronized
+    fun capture(
+        taskId: String,
+        observationId: String,
+        source: AgentObservationSource,
+        content: String,
+        sourcePackage: String? = null,
+        surface: String = "unknown",
+        visibility: AgentObservationVisibility = AgentObservationVisibility.UNKNOWN,
+        sensitivity: AgentDataSensitivity = AgentDataSensitivity.UNKNOWN,
+        capturedAtMillis: Long = System.currentTimeMillis(),
+        parentObservationIds: List<String> = emptyList()
+    ): AgentObservationEnvelope? {
+        if (taskId.isBlank() || taskId.length > 128 ||
+            !observationId.matches(Regex("[A-Za-z0-9_.:-]{1,128}")) ||
+            content.length > 100_000 || capturedAtMillis <= 0L ||
+            surface.isBlank() || surface.length > 128 ||
+            (sourcePackage != null && sourcePackage.length > 256) ||
+            parentObservationIds.size > 32 || parentObservationIds.distinct().size != parentObservationIds.size
+        ) return null
+        val records = byTask[taskId].orEmpty()
+        if (parentObservationIds.any { it !in records }) return null
+        var parentTrust: AgentObservationTrust? = null
+        for (parentId in parentObservationIds) {
+            val parent = records[parentId]?.trust ?: return null
+            parentTrust = parentTrust?.let { lessTrusted(it, parent) } ?: parent
+        }
+        val baseTrust = when (source) {
+            AgentObservationSource.USER_REQUEST -> AgentObservationTrust.USER_AUTHORED
+            AgentObservationSource.HOST_STATE -> AgentObservationTrust.HOST_VERIFIED
+            AgentObservationSource.UNKNOWN -> AgentObservationTrust.UNKNOWN
+            else -> AgentObservationTrust.UNTRUSTED
+        }
+        val trust = parentTrust?.let { lessTrusted(baseTrust, it) } ?: baseTrust
+        val envelope = AgentObservationEnvelope(
+            observationId, taskId, source, sourcePackage, surface, visibility, sensitivity, trust,
+            capturedAtMillis, sha256(content), parentObservationIds.toList()
+        )
+        val mutable = byTask.getOrPut(taskId) { linkedMapOf() }
+        if (observationId in mutable) return null
+        mutable[observationId] = envelope
+        while (mutable.size > 256) mutable.remove(mutable.keys.first())
+        return envelope
+    }
+
+    @Synchronized
+    fun deriveModelSummary(
+        taskId: String,
+        observationId: String,
+        summary: String,
+        parentObservationIds: List<String>,
+        capturedAtMillis: Long = System.currentTimeMillis()
+    ): AgentObservationEnvelope? {
+        if (parentObservationIds.isEmpty()) return null
+        return capture(
+            taskId = taskId,
+            observationId = observationId,
+            source = AgentObservationSource.MODEL_SUMMARY,
+            content = summary,
+            surface = "model-summary",
+            visibility = AgentObservationVisibility.UNKNOWN,
+            sensitivity = AgentDataSensitivity.UNKNOWN,
+            capturedAtMillis = capturedAtMillis,
+            parentObservationIds = parentObservationIds
+        )
+    }
+
+    @Synchronized fun get(taskId: String, observationId: String): AgentObservationEnvelope? =
+        byTask[taskId]?.get(observationId)
+
+    @Synchronized fun clear(taskId: String) { byTask.remove(taskId) }
+
+    private fun lessTrusted(left: AgentObservationTrust, right: AgentObservationTrust): AgentObservationTrust {
+        if (left == AgentObservationTrust.UNKNOWN || right == AgentObservationTrust.UNKNOWN) return AgentObservationTrust.UNKNOWN
+        if (left == AgentObservationTrust.UNTRUSTED || right == AgentObservationTrust.UNTRUSTED) return AgentObservationTrust.UNTRUSTED
+        if (left == AgentObservationTrust.USER_AUTHORED && right == AgentObservationTrust.USER_AUTHORED) return AgentObservationTrust.USER_AUTHORED
+        return AgentObservationTrust.HOST_VERIFIED
+    }
+
+    private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(value.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
+}

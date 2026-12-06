@@ -1,0 +1,305 @@
+package com.aetherai.app.agent
+
+import android.content.Context
+import com.aetherai.app.data.OwnerAccessController
+import com.aetherai.app.data.ProviderToolDefinition
+import com.aetherai.app.data.WebSearchHelper
+import com.aetherai.app.data.ProviderToolCall
+import com.aetherai.app.data.OpenRouterToolCalling
+import com.aetherai.app.data.OpenRouterToolTranscript
+import org.json.JSONObject
+
+/**
+ * App-owned composition root for the first read-only agent tools.
+ * Model output cannot register handlers, change availability or issue approval grants.
+ */
+class NousAgentToolRuntime private constructor(
+    private val guestSessionManager: GuestSessionManager,
+    private val ownerSessionIdProvider: () -> String,
+    val approvalGrantManager: AgentApprovalGrantManager,
+    val registry: AgentToolRegistry,
+    val planValidator: AgentTaskPlanValidator,
+    val taskExecutor: AgentTaskExecutor,
+    private val checkpointStore: AgentTaskCheckpointStore,
+    private val recoveryGuard: AgentTaskRecoveryGuard,
+    private val appContext: Context,
+    private val jobStore: AgentJobStore,
+    private val jobRecoveryGuard: AgentJobRecoveryGuard
+) {
+    fun currentOwnerSessionId(): String = ownerSessionIdProvider()
+
+
+    /** Recovery is owner-only, guest-isolated, process-scoped and review-only. */
+    fun recoverInterruptedTasks(): List<AgentTaskCheckpoint> {
+        if (!hasOwnerTaskAccess()) return emptyList()
+        return recoveryGuard.recoverOnce(checkpointStore)
+    }
+
+    /** Dismissal deletes only the recovery note; it never retries or resumes a task. */
+    fun dismissInterruptedTask(taskId: String): Boolean {
+        if (!hasOwnerTaskAccess() || taskId.isBlank() || taskId.length > 128) return false
+        if (checkpointStore.listInterruptedForReview().none { it.taskId == taskId }) return false
+        return checkpointStore.delete(taskId)
+    }
+
+    /** Owner-only history snapshot. Process recovery converts any stale active work to review-only first. */
+    fun listTaskHistory(): List<AgentTaskCheckpoint> {
+        if (!hasOwnerTaskAccess()) return emptyList()
+        recoveryGuard.recoverOnce(checkpointStore)
+        return checkpointStore.listAll().sortedByDescending { it.updatedAtMillis }
+    }
+
+    /** Removes only terminal or interrupted history entries; active work cannot be hidden or discarded. */
+    fun removeTaskHistoryEntry(taskId: String): Boolean {
+        if (!hasOwnerTaskAccess() || taskId.isBlank() || taskId.length > 128) return false
+        val item = checkpointStore.listAll().firstOrNull { it.taskId == taskId } ?: return false
+        val removable = item.status in setOf(
+            AgentTaskCheckpointStatus.COMPLETED, AgentTaskCheckpointStatus.PARTIALLY_COMPLETED,
+            AgentTaskCheckpointStatus.FAILED, AgentTaskCheckpointStatus.CANCELLED,
+            AgentTaskCheckpointStatus.INTERRUPTED_NEEDS_REVIEW
+        )
+        if (!removable) return false
+        return checkpointStore.delete(taskId)
+    }
+
+
+    /** Owner-only task inbox. WorkManager wakes the inbox; it never executes a model or tool. */
+    fun listOwnerJobs(): List<AgentJobRecord> {
+        if (!hasOwnerTaskAccess()) return emptyList()
+        jobRecoveryGuard.recoverOnce(jobStore)
+        val pending = jobStore.list().filter {
+            it.status in setOf(AgentJobStatus.QUEUED, AgentJobStatus.SCHEDULED, AgentJobStatus.WAITING_FOR_OWNER)
+        }
+        pending.forEach { job ->
+            jobStore.transition(
+                job.jobId, AgentJobStatus.READY_FOR_OWNER,
+                "Ready for explicit foreground owner review; no model or tool was executed."
+            )
+        }
+        return jobStore.list()
+    }
+
+    /** Creates an encrypted inbox record and schedules only a bounded wake-up for owner review. */
+    fun queueTaskForOwnerReview(goal: String): AgentJobRecord? {
+        if (!hasOwnerTaskAccess() || goal.isBlank() || goal.length > 4_000) return null
+        val job = jobStore.enqueue(goal)
+        return try {
+            AgentJobScheduler.enqueue(appContext, job.jobId)
+            listOwnerJobs().firstOrNull { it.jobId == job.jobId }
+        } catch (_: Exception) {
+            jobStore.transition(job.jobId, AgentJobStatus.FAILED, "The owner-review wake-up could not be scheduled.")
+            null
+        }
+    }
+
+    /** Cancellation affects only the queued review record; no model/tool execution is stopped or replayed. */
+    fun cancelOwnerJob(jobId: String): Boolean {
+        if (!hasOwnerTaskAccess() || jobId.isBlank() || jobId.length > 128) return false
+        val job = jobStore.get(jobId) ?: return false
+        if (job.status in setOf(
+                AgentJobStatus.COMPLETED, AgentJobStatus.PARTIALLY_COMPLETED,
+                AgentJobStatus.FAILED, AgentJobStatus.CANCELLED
+            )
+        ) return false
+        val changed = jobStore.transition(jobId, AgentJobStatus.CANCELLED, "Cancelled by the owner from the task inbox.")
+        if (changed) AgentJobScheduler.cancel(appContext, jobId)
+        return changed
+    }
+
+    /** Removes only terminal inbox records. */
+    fun removeOwnerJob(jobId: String): Boolean {
+        if (!hasOwnerTaskAccess() || jobId.isBlank() || jobId.length > 128) return false
+        return jobStore.deleteTerminal(jobId)
+    }
+
+    private fun hasOwnerTaskAccess(): Boolean =
+        currentOwnerSessionId().isNotBlank() &&
+            guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision == GuestDecision.NO_ACTIVE_SESSION
+
+
+    /** Executes a single untrusted provider proposal through the app-owned plan validator/executor. */
+    suspend fun executeReadOnlyCall(call: ProviderToolCall, expectedOwnerSessionId: String, trustedUserIntent: String): AgentToolResult {
+        if (trustedUserIntent.isBlank() || trustedUserIntent.length > 4_000)
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The original user intent is unavailable; tool execution was blocked.")
+        if (expectedOwnerSessionId.isBlank() || currentOwnerSessionId() != expectedOwnerSessionId)
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session changed before tool execution.")
+        if (guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION)
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Agent tools are unavailable during guest sessions.")
+        // Complete process-start recovery before a new task can be created in this process.
+        // Tink/Android Keystore and synchronous preference commits must stay off the UI thread.
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            recoveryGuard.recoverOnce(checkpointStore)
+        }
+        val spec = registry.find(call.name) ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Tool is not registered.")
+        if (spec.risk != AgentActionRisk.READ_ONLY || !registry.isExecutableForOwner(call.name, expectedOwnerSessionId))
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Only registered read-only tools are available in chat.")
+        if (call.argumentsJson.length > OpenRouterToolCalling.MAX_ARGUMENTS_CHARS)
+            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Tool arguments exceed the size limit.")
+        val json = runCatching { JSONObject(call.argumentsJson) }.getOrNull()
+            ?: return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Tool arguments must be a JSON object.")
+        val args = linkedMapOf<String, Any?>()
+        val keys = json.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            when (val value = json.opt(key)) {
+                is String, is Boolean, is Number -> args[key] = value
+                else -> return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "Nested argument values are not accepted.")
+            }
+        }
+        val errors = registry.validateArgumentsFor(call.name, args)
+        if (errors.isNotEmpty()) return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, errors.joinToString(" "))
+        val taskId = java.util.UUID.randomUUID().toString()
+        val intentLock = AgentTrustedTaskIntent.create(taskId, trustedUserIntent, expectedOwnerSessionId)
+            ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Could not bind the original user intent to this task.")
+        val plan = AgentTaskPlan(taskId, trustedUserIntent, listOf(
+            AgentTaskStep("tool-1", call.name, "Run the app-registered read-only handler.", args)
+        ))
+        val execution = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            taskExecutor.execute(
+                plan, expectedOwnerSessionId,
+                AgentApprovalRequester { null },
+                AgentToolResultVerifier { step, result ->
+                    if (result.status != AgentToolResultStatus.SUCCEEDED) false else when (step.toolName) {
+                        "nous.web_search" -> (result.output["sourceUrl"] as? String)?.startsWith("https://", true) == true &&
+                            !(result.output["summary"] as? String).isNullOrBlank()
+                        "nous.fetch_source_preview" -> (result.output["finalUrl"] as? String)?.startsWith("https://", true) == true &&
+                            !(result.output["excerpt"] as? String).isNullOrBlank() &&
+                            (result.output["contentSha256"] as? String)?.matches(Regex("[a-fA-F0-9]{64}")) == true
+                        else -> false
+                    }
+                },
+                trustedIntent = intentLock
+            )
+        }
+        if (currentOwnerSessionId() != expectedOwnerSessionId)
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session changed while the tool was running.")
+        val step = execution.stepResults.firstOrNull()
+        if (execution.status != AgentTaskStatus.COMPLETED || step == null || !step.verified)
+            return AgentToolResult(AgentToolResultStatus.FAILED, execution.failureReason ?: step?.message ?: "Tool result could not be verified.")
+        val encoded = runCatching { JSONObject(step.output).toString() }.getOrDefault("{}")
+        if (encoded.length > OpenRouterToolTranscript.MAX_RESULT_CHARS)
+            return AgentToolResult(AgentToolResultStatus.FAILED, "Tool result exceeded the safe output limit.")
+        return AgentToolResult(AgentToolResultStatus.SUCCEEDED, step.message, step.output)
+    }
+
+    /** Tools are not even advertised in guest mode or without a live owner session. */
+    fun availableToolDefinitions(): List<ProviderToolDefinition> {
+        if (currentOwnerSessionId().isBlank()) return emptyList()
+        if (guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) {
+            return emptyList()
+        }
+        return AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry, currentOwnerSessionId())
+    }
+
+    companion object {
+        private val processRecoveryGuard = AgentTaskRecoveryGuard()
+        private val processJobRecoveryGuard = AgentJobRecoveryGuard()
+
+        fun create(context: Context, guestSessionManager: GuestSessionManager): NousAgentToolRuntime {
+            val appContext = context.applicationContext
+            val ownerSessionId = { OwnerAccessController.currentOwnerSessionId(appContext) }
+            val approvals = AgentApprovalGrantManager(isOwnerSessionActive = { candidate -> ownerSessionId() == candidate })
+            val registry = AgentToolRegistry(
+                guestSessionManager = guestSessionManager,
+                approvalGrantManager = approvals,
+                isOwnerSessionActive = { candidate -> candidate.isNotBlank() && ownerSessionId() == candidate }
+            )
+
+            registry.register(
+                AgentToolSpec(
+                    name = "nous.web_search",
+                    description = "Search public web sources for a user-requested topic and return bounded excerpts and citations.",
+                    argumentTypes = mapOf("query" to AgentArgumentType.STRING),
+                    requiredArguments = setOf("query"),
+                    risk = AgentActionRisk.READ_ONLY,
+                    availability = AgentToolAvailability.AVAILABLE,
+                    capabilityTags = setOf("web", "research", "read_only"),
+                    cost = CapabilityCost.FREE
+                ),
+                AgentToolHandler { arguments ->
+                    val query = (arguments["query"] as? String).orEmpty().trim()
+                    val result = WebSearchHelper.lookupInstantContext(query)
+                    if (result == null) {
+                        AgentToolResult(AgentToolResultStatus.FAILED, "No public search result was available for that query.")
+                    } else {
+                        AgentToolResult(
+                            AgentToolResultStatus.SUCCEEDED,
+                            "Retrieved public search context. Retrieval is not independent fact verification.",
+                            mapOf(
+                                "query" to result.query.take(500),
+                                "title" to result.sourceTitle.take(300),
+                                "sourceUrl" to result.sourceUrl.take(2_000),
+                                "summary" to result.summary.take(6_000),
+                                "citations" to result.citations.take(8).map { citation ->
+                                    mapOf(
+                                        "index" to citation.index,
+                                        "title" to citation.title.take(300),
+                                        "url" to citation.url.take(2_000),
+                                        "domain" to citation.domain.take(300),
+                                        "snippet" to citation.snippet.take(500)
+                                    )
+                                }
+                            ),
+                            outputProvenance = mapOf(
+                                "title" to AgentDataProvenanceDescriptor("web-search", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC),
+                                "sourceUrl" to AgentDataProvenanceDescriptor("web-search", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC),
+                                "summary" to AgentDataProvenanceDescriptor("web-search", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC)
+                            )
+                        )
+                    }
+                }
+            )
+
+            registry.register(
+                AgentToolSpec(
+                    name = "nous.fetch_source_preview",
+                    description = "Fetch a bounded text-only preview from a public URL with private-network and redirect protections.",
+                    argumentTypes = mapOf("url" to AgentArgumentType.STRING),
+                    requiredArguments = setOf("url"),
+                    risk = AgentActionRisk.READ_ONLY,
+                    availability = AgentToolAvailability.AVAILABLE,
+                    capabilityTags = setOf("web", "research", "source_preview", "read_only"),
+                    cost = CapabilityCost.FREE
+                ),
+                AgentToolHandler { arguments ->
+                    val url = (arguments["url"] as? String).orEmpty().trim()
+                    val capture = ResearchSourceIntelligence.retrieve(url)
+                    if (capture == null) {
+                        AgentToolResult(
+                            AgentToolResultStatus.FAILED,
+                            "The URL could not be safely retrieved. It may be blocked, unsupported or unavailable."
+                        )
+                    } else {
+                        AgentToolResult(
+                            AgentToolResultStatus.SUCCEEDED,
+                            "Retrieved a bounded source preview. This records provenance and does not verify factual accuracy.",
+                            mapOf(
+                                "requestedUrl" to capture.requestedUrl,
+                                "finalUrl" to capture.finalUrl,
+                                "title" to capture.title,
+                                "excerpt" to capture.excerpt,
+                                "retrievedAtMillis" to capture.retrievedAtMillis,
+                                "contentSha256" to capture.contentSha256
+                            ),
+                            outputProvenance = mapOf(
+                                "requestedUrl" to AgentDataProvenanceDescriptor("source-preview", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC),
+                                "finalUrl" to AgentDataProvenanceDescriptor("source-preview", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC),
+                                "title" to AgentDataProvenanceDescriptor("source-preview", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC),
+                                "excerpt" to AgentDataProvenanceDescriptor("source-preview", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC)
+                            )
+                        )
+                    }
+                }
+            )
+
+            val validator = AgentTaskPlanValidator(registry, ownerSessionIdProvider = ownerSessionId)
+            val checkpointStore = AgentTaskCheckpointStore.create(appContext)
+            val checkpointRecorder = AgentTaskCheckpointRecorder(checkpointStore)
+            val executor = AgentTaskExecutor(registry, validator, checkpointRecorder = checkpointRecorder)
+            return NousAgentToolRuntime(
+                guestSessionManager, ownerSessionId, approvals, registry, validator, executor,
+                checkpointStore, processRecoveryGuard, appContext, AgentJobStore.create(appContext), processJobRecoveryGuard
+            )
+        }
+    }
+}

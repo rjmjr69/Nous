@@ -1,0 +1,147 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "com.aetherai.app"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "com.aetherai.app"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 276
+        versionName = "1.10.230"
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    flavorDimensions += "localRuntime"
+    productFlavors {
+        create("full") {
+            dimension = "localRuntime"
+        }
+        create("lite") {
+            dimension = "localRuntime"
+            applicationIdSuffix = ".lite"
+            versionNameSuffix = "-lite"
+        }
+    }
+    signingConfigs {
+        create("nousDevelopment") {
+            storeType = "PKCS12"
+            val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
+            if (!devStorePath.isNullOrBlank()) {
+                storeFile = file(devStorePath)
+                storePassword = System.getenv("NOUS_DEV_SIGNING_STORE_PASSWORD").orEmpty()
+                keyAlias = System.getenv("NOUS_DEV_SIGNING_KEY_ALIAS").orEmpty()
+                keyPassword = System.getenv("NOUS_DEV_SIGNING_KEY_PASSWORD").orEmpty()
+            }
+        }
+        create("release") {
+            val storePath = System.getenv("AETHER_KEYSTORE_PATH")
+            if (!storePath.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = System.getenv("AETHER_STORE_PASSWORD").orEmpty()
+                keyAlias = System.getenv("AETHER_KEY_ALIAS").orEmpty()
+                keyPassword = System.getenv("AETHER_KEY_PASSWORD").orEmpty()
+            }
+        }
+    }
+    buildTypes {
+        getByName("debug") {
+            val devStorePath = System.getenv("NOUS_DEV_KEYSTORE_PATH")
+            val releaseStorePath = System.getenv("AETHER_KEYSTORE_PATH")
+            if (!devStorePath.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("nousDevelopment")
+            } else if (!releaseStorePath.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            val storePath = System.getenv("AETHER_KEYSTORE_PATH")
+            if (!storePath.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            } else if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }) {
+                throw GradleException("Release builds require AETHER_KEYSTORE_PATH, AETHER_STORE_PASSWORD, AETHER_KEY_ALIAS, and AETHER_KEY_PASSWORD.")
+            }
+        }
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Robolectric downloads the instrumented Android SDK jar at test runtime.
+            // Use Google's Maven Central mirror to avoid central's observed HTTP 429s in CI.
+            it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
+            it.systemProperty("robolectric.dependency.repo.id", "google-maven-central")
+        }
+    }
+    buildFeatures { compose = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.activity:activity-compose:1.10.0")
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("io.ktor:ktor-client-okhttp:3.5.2")
+    implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
+    add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.19.1")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.json:json:20240303")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+}
+
+tasks.configureEach {
+    if (name == "assembleDebug") {
+        doLast {
+            val outDir = layout.buildDirectory.dir("outputs/apk/debug").get().asFile
+            val built = outDir.listFiles()?.firstOrNull { it.name.endsWith("-debug.apk") }
+            if (built != null && built.name != "app-debug.apk") {
+                built.copyTo(File(outDir, "app-debug.apk"), overwrite = true)
+            }
+        }
+    }
+    if (name == "assembleRelease") {
+        doLast {
+            val outDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
+            val built = outDir.listFiles()?.firstOrNull { it.name.endsWith("-release.apk") }
+            if (built != null && built.name != "app-release.apk") {
+                built.copyTo(File(outDir, "app-release.apk"), overwrite = true)
+            }
+        }
+    }
+}
+
+
+base.archivesName.set("NOUS-v${android.defaultConfig.versionName}")
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
