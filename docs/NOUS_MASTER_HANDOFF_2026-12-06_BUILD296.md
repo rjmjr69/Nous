@@ -4,7 +4,7 @@
 **Current GUI candidate:** [feature/build296-welcome-workspace-dashboard](https://github.com/rjmjr69/Nous/tree/feature/build296-welcome-workspace-dashboard)  
 **Build296 base:** Build294 / `feature/openrouter-provider-intelligence` at `6798784a68762caf798da8c28617e9c8f1bbcaa9`  
 **App version:** 1.10.283 / versionCode 296  
-**Current source-migration validation:** run #1563 (after trusted-intent positive-control correction); check live status before relying on it.  
+**Source-migration validation:** run #1563 passed on the migration branch; PR #22 subsequently merged Build285 to main. PR #30 now adds a separate trusted-intent matching positive-control test and is pending CI.  
 **GUI candidate validation:** pending until Build296 push/PR CI completes.
 
 > This is the restart document. Read this first after any extended pause. It deliberately distinguishes merged-to-main work, feature-branch integrations, unvalidated ports, and physical-device/release gates.
@@ -30,8 +30,8 @@ If any older note contradicts this handoff, first inspect current GitHub branch 
 
 ### Main/source migration
 - PR #7 (`migration/build280-source-tree-ci`) is now merged to `main`. This is the canonical committed Android source-tree/CI foundation. It removes the operational dependency on the stale Build178 root ZIP for the new source-tree workflow.
-- The main branch app Gradle version observed during this session is still versionCode 277 / versionName 1.10.231. The branch label “build280” is a migration label, not proof the main app version is Build280.
-- The source migration's recent CI failures were not production-source compiler failures. A trusted-intent test's *positive control* was blocked because its test-only read tool had default UNKNOWN cost. The test was corrected to explicitly declare `CapabilityCost.FREE`. Exact-head push run #1563 passed: Full 533/533 and Lite 533/533 tests (92 suites each), zero failures/errors/skips; Full/Lite Android Lint and Full/Lite debug APK assembly passed. Source archive and all diagnostics/APK artifacts uploaded. The source branch version is 1.10.231 / code 277 (migration branch label is not app version).
+- PR #22 (Build285 navigation, Model Manager and Quest-only image routing) merged to main at `611c26f89749fdfde526d30b4d1428b1b8ee6b1f`. Main is now versionName 1.10.251 / versionCode 285. The migration branch label “build280” is not the app version.
+- The source migration's recent failures were test-fixture issues, not production compiler failures. Exact-head push run #1563 passed: Full 533/533 and Lite 533/533 tests (92 suites each), zero failures/errors/skips; Full/Lite Android Lint and Full/Lite debug APK assembly passed. Source archive and all diagnostics/APK artifacts uploaded. The test fixture declares its read capability FREE. A separate matching-intent positive control is now in PR #30 and still needs CI.
 - Earlier failed run #1511 and the Build285 integration run #1515 each reported `plannerGoalDriftIsBlockedBeforeAnyToolRuns`. The XML report showed the new positive control expected COMPLETED but got BLOCKED. The security guard was not relaxed. The fixture was corrected to declare the intended zero-cost read capability.
 
 ### Feature integration line
