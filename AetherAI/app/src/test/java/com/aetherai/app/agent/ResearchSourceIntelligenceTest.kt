@@ -18,6 +18,12 @@ class ResearchSourceIntelligenceTest {
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("http://router.local/"))
     }
 
+    @Test fun fetchPolicyRejectsPublicHttpBeforeAnyConnection() {
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("http://example.com/public-page"))
+        assertTrue(ResearchSourceIntelligence.resolveSafeFetchTarget("https://example.com/public-page") == null ||
+            ResearchSourceIntelligence.isSafeFetchTarget("https://example.com/public-page"))
+    }
+
     @Test fun fetchPolicyRejectsCredentialsUnsupportedPortsAndNonWebSchemes() {
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://user:pass@example.com/"))
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://example.com:8443/"))
