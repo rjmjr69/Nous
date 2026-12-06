@@ -130,3 +130,10 @@ Adapt based on the actual app window, not a hard-coded device label. Window size
 6. Only then create a separate implementation plan and obtain explicit approval to code production UI.
 
 **Hard boundary:** This document does not authorize a Compose UI rewrite, navigation replacement, automatic layout learning, new permissions, or any production interface mutation.
+
+
+## Prototype checkpoint — December 6, 2026
+
+A prototype-only Figma milestone now exists in the NOUS design file: dark phone idle chat (node `16:422`) and dark expanded Work Center (node `16:464`). The file adds a separate `NOUS Signal Loom Dark Tokens` collection and reusable presence/navigation/shortcut components while preserving the existing Light-mode frames. The active-conversation phone state, landscape/foldable composition, approval review and adaptive layout editor remain unbuilt. This does not change the specification's implementation boundary: production Compose changes still require owner review and a separate implementation decision.
+
+Figma: https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP
