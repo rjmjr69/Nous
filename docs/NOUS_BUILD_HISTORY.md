@@ -480,3 +480,10 @@ A checkpoint is a recovery note, not a permission token. Process death always in
 - Owner-phone install, offline inference, data-isolation and long-run thermal/memory checks remain outstanding. See `docs/NOUS_BUILD242_STATUS.md`.
 - **Standalone bridge diagnostics workstream:** branch `feature/penpot-bridge-diagnostics`; plugin workflow #19 succeeded. Built and validated the new safe diagnostics panel, artifact `15955430541` (22,291 bytes). Pages deploy was skipped because the repository Pages site is not enabled/configured. No live Penpot connection acceptance yet.
 - **Build266 workflow #1001 failed a custom validator because explicit session verification did not check MCP `CallToolResult.isError`. The patcher was corrected. Workflow #1002 has passed patchers/validators and Full/Lite APK compilation plus unit tests; CodeQL is running, with Lint/artifact upload pending.
+## December 6, 2026 — Build270 verified; Build271 semantic loop guard started
+- Build270 branch `feature/build270-agent-approval-timeout-recovery`, version 1.10.224 / code270, passed GitHub Actions run #1048 end-to-end.
+- Full and Lite each passed 87 suites / 478 tests; zero failures, errors or skips. CodeQL passed and Android Lint completed with advisory findings.
+- Full debug APK 48,889,001 bytes, SHA-256 `79e0f03c901f5fcc5f7053f6a2504c121ec10edce3f8b1739d186017c4e322f7`. Lite debug APK 26,075,119 bytes, SHA-256 `a3e395306c84028498940cce38c334045af0d9ed4b221d85c3afaeb2c85cc814`.
+- All four Build270 artifact destinations and sizes were verified in Dropbox. Run: https://github.com/rjmjr69/Nous/actions/runs/47592434761.
+- Build271 branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Adds bounded semantic duplicate-call detection using canonicalized arguments and ephemeral SHA-256 fingerprints; regression tests cover same-batch and cross-round repeats. CI pending.
+
