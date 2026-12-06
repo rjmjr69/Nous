@@ -1,3 +1,5 @@
+> **Live checkpoint — December 6, 2026, approximately 6:25 PM EST:** Build302 PR #42 is validating OpenRouter endpoint health metadata. Build301 PR #41 passed both exact-head CI events; Build300/299/298/295 metadata passed; Build296 selective integration passed both events. PR #7 remains divergent and unmergeable. See [Build302 live status](NOUS_STATUS_2026-12-06_BUILD302.md).
+
 > **Live checkpoint — December 6, 2026, approximately 6:20 PM EST:** Build301 PR #41 passed exact-head push and PR CI (596 Full/Lite tests each, Lint and APK assembly). Build300/299/298/295 exact-head CI passed and Build296 selective integration passed both events. PR #7 remains divergent and unmergeable; no blind merge. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md).
 
 > **Live checkpoint — December 6, 2026, approximately 6:15 PM EST:** Build301 PR #41 pull-request CI passed 596 Full/Lite tests, Lint and APK assembly; its push run remains in progress. Build300/299/298/295 exact-head CI passed and Build296 selective integration passed both events. PR #7 remains divergent and unmergeable; no blind merge. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md).
