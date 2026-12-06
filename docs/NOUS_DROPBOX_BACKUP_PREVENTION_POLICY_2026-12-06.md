@@ -55,3 +55,7 @@ A change touching backup is not complete until:
 - upload verification is performed using fresh Dropbox listings;
 - the roadmap and handoff docs are updated;
 - the CI guard passes.
+
+## CI guard implementation note
+The workflow now rejects any GitHub Actions secret reference whose name contains `DROPBOX`. The matcher also has a built-in self-test using a representative `secrets.DROPBOX_APP_KEY` reference so a future regex edit cannot silently weaken the guard. The check is run before the build steps.
+
