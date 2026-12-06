@@ -143,7 +143,7 @@ def main():
         replace_once(
             main_ts,
             '    if (event.data.type === "mcp-mode") {\n        isIntegratedRemoteMcp = event.data.integratedRemoteMcp;\n    }\n',
-            "    // No mode-specific response handling is needed."
+            "    // No mode-specific response handling is needed.\\n"
         )
         replace_once(
             main_ts,
