@@ -190,3 +190,28 @@ Cost/privacy/security rules:
 - Do not ask the owner to repeat context already captured here. First inspect the current repository state and update this handoff.
 
 **Restart instruction:** Start with sections 1 and 5, verify the current GitHub heads/runs, then continue parallel workstreams. Update this document and its linked copies before ending each substantial work session.
+
+
+## 9. Additional parallel work started — Build297 Pollinations hardening
+
+- Branch: `feature/build297-pollinations-redirect-hardening`, based on Build296.
+- PR #29: https://github.com/rjmjr69/Nous/pull/29 (draft; exact-head CI pending).
+- Version: 1.10.284 / code 297.
+- Changes: disabled automatic HTTP/HTTPS redirect following for Pollinations device-code/token requests, secret-key policy inspection, image-model catalog and image-generation requests. This prevents a bearer credential from being automatically sent along a redirect chain. Unexpected 3xx responses fail through the existing error handling.
+- No provider scopes, Quest-only policy, account permissions, billing or paid-balance behavior changed.
+- Current Pollinations mobile authentication remains device flow. Official docs also support authorization-code + PKCE; implementing that path requires an app registration, published App Key and exact callback URI, so it is not silently invented or activated.
+- Current official sources reviewed:
+  - Pollinations API docs: https://gen.pollinations.ai/docs
+  - Pollinations Pay / BYOP guide: https://github.com/pollinations/pollinations/blob/main/BRING_YOUR_OWN_POLLEN.md
+  - OpenRouter provider routing: https://learn.openrouter.ai/courses/control-routing/provider-selection
+  - OpenRouter provider selection reference: https://openrouter.ai/docs/guides/routing/provider-selection
+
+## 10. Gmail workflow notification issue — current state
+
+- Inspection found an existing label: `NOUS/GitHub Actions/Failed Runs` (label ID `Label_39`).
+- No active Gmail filter was found for `notifications@github.com` or GitHub Actions failed-run subjects. That missing filter is why new failure notices were landing in the Inbox again.
+- Twelve recent GitHub failure notices were moved out of Inbox, marked read, and assigned to the existing Failed Runs label.
+- Verification search returned no matching GitHub notifications in Inbox immediately after the change.
+- The available connected Gmail actions can list filters and manipulate message labels, but do not expose filter creation. A permanent new-message rule still needs to be created in Gmail settings by the owner. Do not claim future mail is fixed until that filter exists.
+- Suggested Gmail filter: From `notifications@github.com`; Has the words `subject:(Run failed OR PR run failed) NOUS`; action: apply `NOUS/GitHub Actions/Failed Runs`, skip Inbox (archive), and mark as read. Review the match count before saving so unrelated GitHub notices are not captured.
+
