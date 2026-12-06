@@ -56,6 +56,6 @@ The build workflow is on the isolated branch `feature/penpot-bridge-diagnostics`
 
 The Build267 Android integration uses this immutable manifest URL, pinned to the verified bundle commit:
 
-`https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json`
+`https://raw.githubusercontent.com/rjmjr69/Nous/d9a4a14240d04978999e14e9dc76f4ead6410f46bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json`
 
 Penpot's plugin runtime fetches the manifest as JSON and the plugin code as text; the manifest's version-2 relative `plugin.js` and `icon.svg` paths resolve from the same raw-GitHub directory. The Build267 app checks the CORS response on the manifest and both assets before telling the owner installation is ready. No GitHub Pages configuration or PAT is required. Pages remains an optional alternative host.
