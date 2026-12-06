@@ -153,6 +153,52 @@ class OpenRouterChatToolLoopCoordinatorTest {
     }
 
     @Test
+    fun chatTurnCanExecuteAtMostOnePrivateNoteEvenIfModelRequestsTwo() = runBlocking {
+        val noteDefinition = ProviderToolDefinition(
+            name = "nous.notes.create",
+            description = "Create an encrypted private note after owner approval.",
+            parametersJson = """{"type":"object","properties":{"title":{"type":"string"},"body":{"type":"string"},"destination":{"type":"string"}},"required":["title","body","destination"],"additionalProperties":false}"""
+        )
+        val noteOptions = ChatOptions(toolDefinitions = listOf(noteDefinition))
+        val first = ProviderToolCall(
+            "call_note_first", "nous.notes.create",
+            """{"title":"First","body":"One","destination":"NOUS encrypted private notes"}"""
+        )
+        val second = ProviderToolCall(
+            "call_note_second", "nous.notes.create",
+            """{"title":"Second","body":"Two","destination":"NOUS encrypted private notes"}"""
+        )
+        var executed = 0
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { _, _, _ ->
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "openrouter", providerName = "OpenRouter",
+                        modelId = "free-tool-model", didFailOver = false,
+                        accumulatedText = "", isDone = true, toolCalls = listOf(first, second),
+                        reasoningDetailsJson = """[{"type":"reasoning.text","text":"two notes","signature":"sig-two-notes"}]"""
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "owner-session-1" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ ->
+                executed += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Saved.")
+            }
+        )
+        val result = coordinator.execute(
+            initialHistory = listOf(ChatMessage(text = "Please make a note of two items.", fromUser = true)),
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = toolRoutes,
+            initialOptions = noteOptions
+        )
+        assertEquals(1, executed)
+        assertEquals(1, result.toolCallsExecuted)
+        assertTrue(result.stopReason.orEmpty().contains("Only one private note"))
+    }
+
+    @Test
     fun ownerDenialStopsLocalNoteToolLoopWithoutRetrying() = runBlocking {
         val noteDefinition = ProviderToolDefinition(
             name = "nous.notes.create",
