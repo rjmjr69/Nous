@@ -2,9 +2,22 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main, feature/build226-openrouter-endpoint-routing, feature/build227-action-provenance-envelope, feature/build228-encrypted-research-workspace, feature/build229-intent-observation-boundary, feature/build230-adaptive-expressive-interface-design, feature/build231-encrypted-workspace-backup-portability, feature/build235-capability-aware-task-intake, feature/build233-portable-research-workspace-backup, feature/build234-capability-explorer, feature/build240-integrated-openrouter-backup-security, feature/build241-secure-openrouter-unified]
+    branches: ['**']
     paths:
       - '**.zip'
+      - 'ci/**'
+      - 'scripts/**'
+  pull_request:
+    branches: ['**']
+    paths:
+      - '**.zip'
+      - 'AetherAI/**'
+      - 'app/**'
+      - 'src/**'
+      - 'build.gradle*'
+      - 'settings.gradle*'
+      - 'gradle/**'
+      - 'gradle.properties'
       - 'ci/**'
       - 'scripts/**'
   workflow_dispatch:
@@ -36,7 +49,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Select and validate source ZIP
+      - name: Select committed source tree or validated legacy archive
         id: archive
         shell: bash
         env:
@@ -45,23 +58,40 @@ jobs:
           set -euo pipefail
           mkdir -p "$DIAGNOSTICS_DIR"
 
+          if [[ -f "AetherAI/settings.gradle" || -f "AetherAI/settings.gradle.kts" ]]; then
+            project_dir="$GITHUB_WORKSPACE/AetherAI"
+            echo "source_mode=committed-project" >> "$GITHUB_OUTPUT"
+            echo "project_path=$project_dir" >> "$GITHUB_OUTPUT"
+            echo "Committed AetherAI project tree selected." | tee "$DIAGNOSTICS_DIR/source-selection.txt"
+            exit 0
+          fi
+
+          if [[ -f "settings.gradle" || -f "settings.gradle.kts" ]]; then
+            project_dir="$GITHUB_WORKSPACE"
+            echo "source_mode=committed-project" >> "$GITHUB_OUTPUT"
+            echo "project_path=$project_dir" >> "$GITHUB_OUTPUT"
+            echo "Committed repository-root Gradle project selected." | tee "$DIAGNOSTICS_DIR/source-selection.txt"
+            exit 0
+          fi
+
           if [[ -n "$REQUESTED_ARCHIVE" ]]; then
             archive="$REQUESTED_ARCHIVE"
             [[ "$archive" != */* ]] || { echo "Only root-level ZIP files are accepted."; exit 1; }
             [[ -f "$archive" ]] || { echo "Archive not found: $archive"; exit 1; }
           else
-            mapfile -t archives < <(find . -maxdepth 1 -type f -iname 'NOUS-*.zip' -printf '%f\n' | sort)
+            mapfile -t archives < <(find . -maxdepth 1 -type f -iname 'NOUS-*.zip' -printf '%f\\n' | sort)
             if [[ "${#archives[@]}" -ne 1 ]]; then
               echo "Expected exactly one root-level NOUS-*.zip; found ${#archives[@]}."
-              printf '%s\n' "${archives[@]}"
+              printf '%s\\n' "${archives[@]}"
               exit 1
             fi
             archive="${archives[0]}"
           fi
 
           echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "source_mode=legacy-archive" >> "$GITHUB_OUTPUT"
           {
-            echo "Selected source archive: $archive"
+            echo "Selected legacy source archive: $archive"
             sha256sum "$archive"
           } | tee "$DIAGNOSTICS_DIR/archive-selection.txt"
 
