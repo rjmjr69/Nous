@@ -17,6 +17,14 @@ class McpSdkConnectorClientPolicyTest {
     }
 
     @Test
+    fun productionEndpointValidationRejectsHttpAndPinsBuiltInContext7() {
+        assertFalse(McpSdkConnectorPolicy.isAllowedEndpoint("http://mcp.example.com/mcp", "custom"))
+        assertTrue(McpSdkConnectorPolicy.isAllowedEndpoint("https://mcp.example.com/mcp", "custom"))
+        assertTrue(McpSdkConnectorPolicy.isAllowedEndpoint(McpSdkConnectorPolicy.CONTEXT7_ENDPOINT, "builtin_context7_mcp"))
+        assertFalse(McpSdkConnectorPolicy.isAllowedEndpoint("https://evil.example/mcp", "builtin_context7_mcp"))
+    }
+
+    @Test
     fun context7EndpointIsPinnedToOfficialHostAndPath() {
         assertTrue(McpSdkConnectorPolicy.isContext7Endpoint("https://mcp.context7.com/mcp"))
         assertFalse(McpSdkConnectorPolicy.isContext7Endpoint("https://mcp.context7.com.evil.example/mcp"))
