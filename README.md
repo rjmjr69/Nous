@@ -1,20 +1,15 @@
-## December 6, 2026 — Current verified project status (Build270 verified; Build271/272/273 in parallel)
+## December 6, 2026 — Current verified development status
 
-- Latest verified build: **NOUS 1.10.224 / code270**. Run #1048 passed: Full/Lite each 478 tests, zero failures/errors/skips; CodeQL passed; artifacts verified in Dropbox.
-- **Build271** 1.10.225 / code271 passed run #1052: Full/Lite each 480 tests, zero failures/errors/skips; CodeQL passed; all four artifacts verified in Dropbox.
-- **Build272** 1.10.226 / code272: owner-controlled encrypted Task Inbox and WorkManager wake-only worker; process-death recovery guard and no-auto-send behavior. CI is active.
-- **Build273** 1.10.227 / code273: Pollinations Quest-only billing guard, Free Only / paid-use wiring for chat and image generation, canonical FLUX.1 Schnell model, and explicit Quest-only setup guidance. CI pending.
-- Pollinations is prepaid; Free Only requires a server-confirmed `questPollenOnly=true` key. If the existing key lacks this restriction, reconnect and enable Quest Pollen only. No secret should be shared in chat.
-- Build271, Build272 and Build273 are isolated feature branches based on verified Build270. They are not cumulative. No merge to main is authorized.
-- Main still reports Build241 and is diverged from the feature line. See `docs/NOUS_BRANCH_INTEGRATION_PLAN_2026-12-06.md`.
+- **Build270:** verified baseline 1.10.224 / code270; Full/Lite 478 tests each, 87 suites, CodeQL and lint passed.
+- **Build271:** 1.10.225 / code271 passed [run #1052](https://github.com/rjmjr69/Nous/actions/runs/47594612314). Adds semantic duplicate tool-call loop protection.
+- **Build272:** 1.10.226 / code272 passed [run #1061](https://github.com/rjmjr69/Nous/actions/runs/47595247036). Adds encrypted owner Task Inbox, wake-only worker, process-death review and no-auto-send chat review.
+- Build272 debug APKs: Full 48,905,385 bytes; Lite 26,091,499 bytes; Lite saves 22,813,886 bytes (~46.7%). Not optimized release size.
+- **Build273:** `feature/build273-pollinations-quest-only-guard`, target 1.10.227 / code273. Adds fail-closed Pollinations Quest-only key policy for Free Only and image-generation cost controls. Run #1064 is the current CI verification; earlier runs found and fixed patcher issues. Do not claim success until a green end-to-end run.
+- Build271, Build272 and Build273 are isolated feature branches based on Build270; they have not yet been combined. No merge to `main` is authorized.
+- **App-size policy:** [NOUS App Size and Modular Delivery](docs/NOUS_APP_SIZE_AND_MODULAR_DELIVERY_POLICY_2026-12-06.md). Prefer platform APIs, existing dependencies, remote provider services, R8/resource shrinking and optional Play Feature Delivery. Do not download arbitrary executable code.
+- **Next-chat handoff:** [Build273 Handoff](docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-06_BUILD273.md).
+- Dropbox backups must use the existing connected Dropbox integration, followed by fresh listing and exact size verification. CI artifact upload is not proof of Dropbox backup.
 
-## Latest build evidence
-- Build270: `BUILD270_TEST_REPORT.md`
-- Build271: `BUILD271_CHANGELOG.md`, `BUILD271_TEST_REPORT.md`
-- Build272: `BUILD272_CHANGELOG.md`, `BUILD272_TEST_REPORT.md`
-- Build273: `BUILD273_CHANGELOG.md`, `BUILD273_TEST_REPORT.md`
-- Roadmap: `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`
-- Master handoff: `docs/NOUS_MASTER_HANDOFF.md`
 
 ---
 
