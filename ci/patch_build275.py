@@ -28,8 +28,10 @@ elif "val effectiveTtlMillis = minOf(ttlMillis, remainingEnvelopeMillis)" not in
 
 old_ttl = """        require(ttlMillis in 1_000L..DEFAULT_TTL_MILLIS) { "Approval lifetime must be between 1 second and 2 minutes." }
 """
-if old_ttl in manager:
-    manager = manager.replace(old_ttl, "", 1)
+first_ttl = manager.find(old_ttl)
+second_ttl = manager.find(old_ttl, first_ttl + len(old_ttl)) if first_ttl >= 0 else -1
+if second_ttl >= 0:
+    manager = manager[:second_ttl] + manager[second_ttl + len(old_ttl):]
 old_grant = "val grant = AgentApprovalGrant(UUID.randomUUID().toString(), request, ownerSessionId, clock() + ttlMillis)"
 new_grant = "val grant = AgentApprovalGrant(UUID.randomUUID().toString(), request, ownerSessionId, now + effectiveTtlMillis)"
 if old_grant in manager:
