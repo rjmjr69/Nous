@@ -242,3 +242,22 @@ Cost/privacy/security rules:
 - PR #30 was closed as superseded. The trusted-intent matching positive-control test is cleanly ported into PR #33 (`test/build294-trusted-intent-positive-control-mainline`), also based on current main. Run #1597 from the prior branch is not accepted as validation for PR #33; fresh exact-head CI is required.
 - PR #28 Build296 remains on the Build294 feature branch until PR #32 lands; then retarget it to main and revalidate.
 - PR #29 Build297 passed exact-head run #1586 on its current branch: 587 Full + 587 Lite tests, 99 suites each, zero failures/errors/skips; Full/Lite lint and debug APK assembly passed. It remains based on Build296 and should be retargeted after Build296 lands.
+
+
+## 13. Build298 Work Center navigation is now in development
+
+- Branch: `feature/build298-work-center-navigation`.
+- PR #34: https://github.com/rjmjr69/Nous/pull/34 (draft; run #1628 in progress).
+- Build298 adds Work Center to compact navigation overflow and large-screen destinations, wires live task/approval/note/provider state from the host, and fetches owner-only records only when the owner session is unlocked and guest mode is off.
+- Work Center remains read-only: cards navigate to existing screens; no task is executed and no approval is created by viewing the dashboard.
+- Navigation policy tests cover Work Center as a known overflow destination.
+- The Work Center's recent activity is sourced from actual encrypted job records, not fabricated events.
+- The branch is based on Build297; after PR #32/Build295 and PR #28/Build296/PR #29/Build297 converge, retarget this work to the resulting mainline and revalidate.
+
+## 14. Current open integration queue
+
+- PR #32 Build295 clean mainline Work Center component port: run #1618 in progress.
+- PR #33 trusted-intent matching positive-control test: run #1619 in progress.
+- PR #28 Build296 welcome dashboard: run #1625 in progress.
+- PR #34 Build298 Work Center navigation: run #1628 in progress.
+- PR #29 Build297 redirect hardening: earlier exact-head run #1586 passed 587 Full + 587 Lite tests, Lint and APK assembly; PR remains on Build296 feature branch and needs revalidation after base convergence.
