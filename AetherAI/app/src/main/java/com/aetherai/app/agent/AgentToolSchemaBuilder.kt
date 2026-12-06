@@ -45,12 +45,13 @@ object AgentToolSchemaBuilder {
      */
     fun executableChatDefinitions(
         registry: AgentToolRegistry,
-        ownerSessionId: String = ""
+        ownerSessionId: String = "",
+        includeOwnerApprovedNote: Boolean = false
     ): List<ProviderToolDefinition> = registry.listTools()
         .filter { spec ->
             registry.isExecutableForOwner(spec.name, ownerSessionId) &&
                 (spec.risk == AgentActionRisk.READ_ONLY ||
-                    (spec.name == "nous.notes.create" &&
+                    (includeOwnerApprovedNote && spec.name == "nous.notes.create" &&
                         spec.risk == AgentActionRisk.LOCAL_WRITE &&
                         spec.cost == CapabilityCost.FREE &&
                         spec.targetArgument == "title" &&
