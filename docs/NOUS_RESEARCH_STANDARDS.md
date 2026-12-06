@@ -223,3 +223,91 @@ Context7 was used to consult the Robolectric 4.18.1 and official Jetpack Compose
 - The flaky-test survey aggregates heterogeneous projects and testing frameworks; it does not establish that a specific NOUS test is flaky.
 - Before enabling dependency verification, review official Gradle plugin and library checksums/signatures and record the source of trust for each entry.
 - Before release signing, review the Android release-signing lifecycle, key custody/recovery and GitHub secret handling in a separate owner-approved release-readiness task.
+
+
+## 12. December 6, 2026 — source migration, release engineering and Pollinations policy
+
+### 12.1 Standards and peer-reviewed research reviewed
+
+1. **NIST SP 800-218, Secure Software Development Framework (SSDF).**  
+   https://csrc.nist.gov/pubs/sp/800/218/final  
+   Applied to NOUS as a lifecycle discipline: protect source, review changes, verify build outputs, track defects and preserve evidence. This is a secure-development framework, not a substitute for Android-specific testing.
+
+2. **NIST SP 800-204D, Strategies for the Integration of Software Supply Chain Security in DevSecOps CI/CD Pipelines.**  
+   https://csrc.nist.gov/pubs/sp/800/204/d/final  
+   Applied to the build pipeline: source identity, controlled dependencies, test gates, artifact integrity, provenance and release approval must be connected rather than treated as unrelated tasks.
+
+3. **SLSA v1.2 Build Track and Build Provenance.**  
+   https://slsa.dev/spec/v1.2/build-track-basics  
+   https://slsa.dev/spec/v1.2/build-requirements  
+   https://slsa.dev/spec/v1.2/build-provenance  
+   https://slsa.dev/spec/v1.2/distributing-provenance  
+   SLSA distinguishes provenance existence, hosted-build provenance and hardened build platforms. A ZIP plus SHA-256 is useful integrity evidence but is not, by itself, signed SLSA provenance. NOUS must not claim a SLSA level until the required provenance is generated and verified.
+
+4. **GitHub Actions secure-use guidance.**  
+   https://docs.github.com/en/actions/reference/security/secure-use  
+   Use least-privilege workflow permissions, audit action code and pin action references to full commit SHAs (or use a supported workflow dependency lockfile). Current NOUS workflows still use major-version tags; immutable pinning is a release-hardening task.
+
+5. **Gradle dependency verification.**  
+   https://docs.gradle.org/current/userguide/dependency_verification.html  
+   Generate checksum/signature verification metadata from trusted resolution, review it, and commit it. Do not blindly accept first-run hashes. Dependency locking and verification are complementary controls.
+
+6. **OWASP Mobile Application Security Verification Standard (MASVS) and MASTG.**  
+   https://mas.owasp.org/MASVS/  
+   https://mas.owasp.org/MASTG/  
+   Use MASVS control groups as the Android acceptance matrix: STORAGE, CRYPTO, AUTH, NETWORK, PLATFORM, CODE, RESILIENCE and PRIVACY. Use MASTG tests to turn requirements into reproducible device checks.
+
+7. **Android app signing.**  
+   https://developer.android.com/studio/publish/app-signing  
+   Android requires digitally signed APKs. Debug signing is not production signing. Keep the upload/signing key decision, keystore backup, certificate fingerprint and GitHub secret setup owner-controlled. Do not create or rotate a release key without explicit approval.
+
+8. **Peer-reviewed software supply-chain research.**  
+   Laurie Williams et al., “Research Directions in Software Supply Chain Security,” *ACM Transactions on Software Engineering and Methodology*, Volume 34, Issue 5, Article 146, published May 26, 2025.  
+   https://doi.org/10.1145/3714464  
+   This work synthesizes practitioner input and research across three major attack surfaces: dependencies, build infrastructure and people. NOUS applies that framing by separating source integrity, build provenance and human/owner approval rather than assuming a passing compiler is sufficient.
+
+9. **Peer-reviewed CI reliability research.**  
+   “An Empirical Study of Detected and Undetected Flaky Test Failures in Real-World CI Pipelines,” *IEEE Transactions on Software Engineering* (2026).  
+   https://doi.org/10.1109/TSE.2026.3729363  
+   Applied as a reminder to reproduce failures, isolate environment-dependent test behavior and preserve the first actionable failure. Do not hide flaky or failing tests by disabling assertions.
+
+10. **Java and Android method-size constraints.**  
+    Oracle JVM Specification, §4.7.3: https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html#jvms-4.7.3  
+    Android DEX format: https://source.android.com/docs/core/runtime/dex-format  
+    The JVM class-file `code_length` constraint and DEX code-item encoding are distinct. Keep Compose extraction changes measured against the actual compiler/runtime output; do not treat the JVM limit as a complete explanation of every DEX method issue.
+
+11. **Release rollout and rollback practice.**  
+    Google SRE Workbook, “Canarying Releases”: https://sre.google/workbook/canarying-releases/  
+    Apply staged acceptance: CI, artifact verification, owner device smoke test, limited release, monitoring and rollback. A successful CI run is not device acceptance.
+
+### 12.2 Pollinations official API research
+
+Official references reviewed:
+- OpenAPI schema: https://gen.pollinations.ai/openapi.json
+- Key status: `GET https://gen.pollinations.ai/account/key`
+- Official image catalog: https://gen.pollinations.ai/image/models?source=official
+- Device authorization: https://enter.pollinations.ai/device
+- Key portal: https://enter.pollinations.ai/keys
+
+The key-status response exposes `valid`, `type`, `expiresAt`, `expiresIn`, `permissions.models`, `permissions.account`, `pollenBudget` and `questPollenOnly`.
+
+**Policy conclusion:** the model catalog's `paid_only=false` is not sufficient to prove that a user's paid balance cannot be spent. NOUS requires the server-attested `questPollenOnly=true` flag on a valid secret key. Publishable `pk_` keys are not request credentials; user-authorized `sk_` keys are required. A key with paid-balance access is blocked before image generation.
+
+The official model catalog exposes canonical `name`, `aliases`, `paid_only`, `health.status` and `pricing.completionImageTokens` fields. The December 6, 2026 snapshot showed:
+- `black-forest-labs/flux.1-schnell`: healthy, `paid_only=false`, 0.002 Pollen/image.
+- `tongyi-mai/z-image-turbo`: healthy, `paid_only=false`, 0.004 Pollen/image.
+
+These are catalog values, not constants; the app reads live data. Pollen is a balance unit. Quest-only requests consume Quest Pollen but cannot consume paid balance. If Quest balance is insufficient, generation must fail closed.
+
+The image API's `x-model-used` response header is the authoritative actual-model attribution. Preserve supported response MIME types (JPEG, PNG, WebP) rather than relabeling bytes as JPEG. The API supports ordered model fallback; the app must still ensure every model in the chain is healthy, image-capable, permitted by the key and marked `paid_only=false`.
+
+### 12.3 Application to NOUS release gates
+
+- Main is a documentation/coordination branch; direct-source builds use the committed `AetherAI/` tree.
+- Preserve Build178 as a rollback snapshot, not as a build input.
+- Keep Build280 source ZIP, SHA-256, manifest, APKs, diagnostics and test reports together.
+- Add SBOM and signed provenance before production release; do not claim SLSA compliance prematurely.
+- Pin GitHub Actions to immutable SHAs and adopt Gradle dependency verification after reviewing the resolved metadata.
+- Run the MASVS/MASTG device acceptance matrix before production distribution.
+- Keep release signing, keystore recovery and backup owner-controlled.
+- Require explicit owner review for PR integration and production release.
