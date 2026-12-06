@@ -8313,7 +8313,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
                         Button(
                             onClick = {
-                                val rollbackStorageSnapshot = runCatching {
+                                var rollbackStorageSnapshot = runCatching {
                                     SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
                                 }.getOrElse {
                                     vaultStatusMsg = "Restore was not started because a secure rollback journal could not be prepared: " + (it.message ?: "secure storage unavailable")
@@ -8334,7 +8334,17 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val legacy = JSONObject(selectedRaw)
                                         if (!restoreConversationsSelected && !restoreTriggersSelected) throw IllegalArgumentException("Select conversations or triggers to restore from this legacy bundle.")
                                         restoreMutationStarted = true
-                                        val legacyChats = if (restoreConversationsSelected) SecureKeyVault.restoreAllConversations(store, legacy.optJSONArray("conversations")?.toString().orEmpty()) else 0
+                                        val legacyChatReport = if (restoreConversationsSelected) {
+                                            SecureKeyVault.restoreAllConversationsDetailed(
+                                                store,
+                                                legacy.optJSONArray("conversations")?.toString().orEmpty()
+                                            ) { importedId ->
+                                                rollbackStorageSnapshot = SecureKeyVault.recordRestoreConversationIntent(
+                                                    context, rollbackStorageSnapshot, importedId
+                                                )
+                                            }
+                                        } else SecureKeyVault.ConversationRestoreReport(0, 0, 0, 0, 0)
+                                        val legacyChats = legacyChatReport.imported
                                         val legacyWorkspace = JSONObject().put("triggerRules", legacy.optJSONArray("triggerRules") ?: JSONArray())
                                             .put("pendingTriggerActions", JSONArray())
                                         val legacyRules = SecureKeyVault.restoreWorkspaceData(context, legacyWorkspace.toString(), restoreTriggers = restoreTriggersSelected, restoreSettings = false, restoreAssistantData = false, restoreConnectorTokens = false).first
@@ -8448,8 +8458,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             }
                                         }
                                     }.commit().also { check(it) { "Restored settings could not be committed." } }
-                                    val chatReport = if (restoreConversationsSelected) SecureKeyVault.restoreAllConversationsDetailed(store, restored.conversationsJson) else
-                                        SecureKeyVault.ConversationRestoreReport(0, 0, 0, 0, 0)
+                                    val chatReport = if (restoreConversationsSelected) {
+                                        SecureKeyVault.restoreAllConversationsDetailed(store, restored.conversationsJson) { importedId ->
+                                            rollbackStorageSnapshot = SecureKeyVault.recordRestoreConversationIntent(
+                                                context, rollbackStorageSnapshot, importedId
+                                            )
+                                        }
+                                    } else SecureKeyVault.ConversationRestoreReport(0, 0, 0, 0, 0)
                                     val restoredChats = chatReport.imported
                                     val (restoredRules, restoredPending) = SecureKeyVault.restoreWorkspaceData(
                                         context, restored.workspaceDataJson,
