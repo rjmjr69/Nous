@@ -3642,6 +3642,7 @@ private fun NousApp(
     var showNavigationOverflow by remember { mutableStateOf(false) }
     var recoveredAgentTasks by remember { mutableStateOf<List<AgentTaskCheckpoint>>(emptyList()) }
     var recoveredAgentJobs by remember { mutableStateOf<List<com.aetherai.app.agent.AgentJobRecord>>(emptyList()) }
+    var recoveredOwnerNotes by remember { mutableStateOf<List<com.aetherai.app.agent.OwnerLocalNote>>(emptyList()) }
     var recoveredAgentTasksLoading by remember { mutableStateOf(false) }
     var recoveredAgentTasksError by remember { mutableStateOf<String?>(null) }
     val approvalRequestFlow = remember(agentToolRuntime) {
@@ -3662,6 +3663,9 @@ private fun NousApp(
                 recoveredAgentJobs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     agentToolRuntime?.listOwnerJobs().orEmpty()
                 }
+                recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                }
             } catch (_: Exception) {
                 recoveredAgentTasks = emptyList()
                 recoveredAgentJobs = emptyList()
@@ -3672,6 +3676,7 @@ private fun NousApp(
         } else if (guestMode || !ownerUnlocked) {
             recoveredAgentTasks = emptyList()
             recoveredAgentJobs = emptyList()
+            recoveredOwnerNotes = emptyList()
             recoveredAgentTasksError = null
             recoveredAgentTasksLoading = false
         }
@@ -6481,18 +6486,25 @@ private fun NousApp(
                         }
                     },
                     pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests else emptyList(),
+                    privateNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes else emptyList(),
                     ownerSessionActive = ownerUnlocked && !guestMode && !agentToolRuntime?.currentOwnerSessionId().isNullOrBlank(),
                     paidBudgetVerified = false,
                     onApproveApproval = { request -> agentToolRuntime?.approvePendingAction(request) },
                     onDenyApproval = { request -> agentToolRuntime?.denyPendingAction(request) },
                     onCreateLocalNote = { title, body ->
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                             agentToolRuntime?.createOwnerApprovedLocalNote(title, body)
                                 ?: com.aetherai.app.agent.AgentToolResult(
                                     com.aetherai.app.agent.AgentToolResultStatus.UNAVAILABLE,
                                     "Agent tools are unavailable in this session."
                                 )
                         }
+                        if (result.status == com.aetherai.app.agent.AgentToolResultStatus.SUCCEEDED) {
+                            recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                            }
+                        }
+                        result
                     }
                 )
                 "Tools" -> ToolsScreen(
