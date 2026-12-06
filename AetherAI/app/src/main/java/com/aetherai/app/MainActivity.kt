@@ -2,6 +2,7 @@ package com.aetherai.app
 
 import com.aetherai.app.data.OpenRouterEndpointCatalog
 import com.aetherai.app.data.OpenRouterByokConfirmation
+import com.aetherai.app.data.OpenRouterPrivacyRoutingPolicy
 
 import com.aetherai.app.data.NousSkillPackEngine
 import com.aetherai.app.agent.ResearchWorkspaceStore
@@ -1387,6 +1388,30 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     Text("BYOK safety confirmation", color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Text(
                         "I verified no BYOK key can apply to this NOUS API key, or that BYOK keys are restricted to exclude it. BYOK can bill an upstream provider separately. This is an owner attestation, not a remote check; it expires after 15 minutes. Re-confirm after any workspace BYOK change.",
+                        color = Muted, fontSize = 10.sp, lineHeight = 14.sp
+                    )
+                }
+            }
+
+            var strictPrivacy by remember(currentSpec.id) {
+                mutableStateOf(OpenRouterPrivacyRoutingPolicy.isEnabled(prefs))
+            }
+            Row(
+                Modifier.fillMaxWidth().background(Color(0xFF17243A), RoundedCornerShape(10.dp)).padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Switch(
+                    checked = strictPrivacy,
+                    onCheckedChange = { enabled ->
+                        OpenRouterPrivacyRoutingPolicy.setEnabled(prefs, enabled)
+                        strictPrivacy = OpenRouterPrivacyRoutingPolicy.isEnabled(prefs)
+                    }
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Strict provider privacy", color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Ask OpenRouter to use only Zero Data Retention endpoints and providers that deny data collection. This can make some models unavailable; requests fail rather than silently relaxing the privacy rules. Provider-side terms and account settings still apply.",
                         color = Muted, fontSize = 10.sp, lineHeight = 14.sp
                     )
                 }
@@ -3619,8 +3644,16 @@ private fun NousApp(
     var showNavigationOverflow by remember { mutableStateOf(false) }
     var recoveredAgentTasks by remember { mutableStateOf<List<AgentTaskCheckpoint>>(emptyList()) }
     var recoveredAgentJobs by remember { mutableStateOf<List<com.aetherai.app.agent.AgentJobRecord>>(emptyList()) }
+    var recoveredOwnerNotes by remember { mutableStateOf<List<com.aetherai.app.agent.OwnerLocalNote>>(emptyList()) }
     var recoveredAgentTasksLoading by remember { mutableStateOf(false) }
     var recoveredAgentTasksError by remember { mutableStateOf<String?>(null) }
+    val approvalRequestFlow = remember(agentToolRuntime) {
+        agentToolRuntime?.pendingApprovals ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList<com.aetherai.app.agent.AgentApprovalRequest>())
+    }
+    val pendingApprovalRequests by approvalRequestFlow.collectAsState()
+    LaunchedEffect(ownerUnlocked, guestMode, agentToolRuntime) {
+        if (!ownerUnlocked || guestMode) agentToolRuntime?.cancelPendingApprovals()
+    }
     LaunchedEffect(ownerUnlocked, guestMode, selectedTab, agentToolRuntime) {
         if (selectedTab == "Tasks" && ownerUnlocked && !guestMode) {
             recoveredAgentTasksLoading = true
@@ -3632,9 +3665,13 @@ private fun NousApp(
                 recoveredAgentJobs = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     agentToolRuntime?.listOwnerJobs().orEmpty()
                 }
+                recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                }
             } catch (_: Exception) {
                 recoveredAgentTasks = emptyList()
                 recoveredAgentJobs = emptyList()
+                recoveredOwnerNotes = emptyList()
                 recoveredAgentTasksError = "Secure task recovery is unavailable. No task was resumed. Check device security storage and try again."
             } finally {
                 recoveredAgentTasksLoading = false
@@ -3642,6 +3679,7 @@ private fun NousApp(
         } else if (guestMode || !ownerUnlocked) {
             recoveredAgentTasks = emptyList()
             recoveredAgentJobs = emptyList()
+            recoveredOwnerNotes = emptyList()
             recoveredAgentTasksError = null
             recoveredAgentTasksLoading = false
         }
@@ -4246,7 +4284,8 @@ private fun NousApp(
                     allowPaidApi = allowPaidApi && !guestMode,
                     openRouterBudgetCredits = openRouterUsageLedger.budgetCredits(),
                     openRouterMonthSpendCredits = openRouterUsageLedger.monthToDateSpendCredits(),
-                    openRouterByokDisabledConfirmed = OpenRouterByokConfirmation.isConfirmed(prefs, providerKeys["openrouter"].orEmpty())
+                    openRouterByokDisabledConfirmed = OpenRouterByokConfirmation.isConfirmed(prefs, providerKeys["openrouter"].orEmpty()),
+                    openRouterStrictPrivacy = OpenRouterPrivacyRoutingPolicy.isEnabled(prefs)
                 )
                 val hasImagesInPrompt = messages.takeLast(24).any { msg ->
                     msg.fromUser && msg.images.any { it.dataBase64.isNotBlank() && it.mimeType.startsWith("image/") }
@@ -4390,7 +4429,8 @@ private fun NousApp(
                     else -> "Smart"
                 }
                 val diagnosticRouteOrder = modeRoutes.joinToString(" → ") { "${it.providerId}:${it.model}" }
-                val availableAgentTools = if (!guestMode) agentToolRuntime?.availableToolDefinitions().orEmpty() else emptyList()
+                val latestUserQuery = messages.lastOrNull { it.fromUser }?.text.orEmpty().trim()
+                val availableAgentTools = if (!guestMode) agentToolRuntime?.availableToolDefinitions(latestUserQuery).orEmpty() else emptyList()
                 val toolCapableRoutes = modeRoutes.filter { it.providerId == "openrouter" && it.supportsTools }
                 val enableClientTools = availableAgentTools.isNotEmpty() && toolCapableRoutes.isNotEmpty()
                 val executionRoutes = if (enableClientTools) toolCapableRoutes else modeRoutes
@@ -4590,6 +4630,12 @@ private fun NousApp(
                         if (idx >= 0) messages[idx] = messages[idx].copy(text = progress)
                     }
                 )
+                if (!guestMode && com.aetherai.app.agent.AgentLocalNoteIntentPolicy.isExplicitNoteRequest(latestUserQuery) &&
+                    loopResult.toolCallsExecuted > 0) {
+                    recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                    }
+                }
                 if (loopResult.lastProviderId.isNotBlank()) {
                     lastAnsweredProviderId = loopResult.lastProviderId
                 }
@@ -6402,6 +6448,27 @@ private fun NousApp(
                                 recoveredAgentTasksError = "The task history entry could not be removed. It has not been deleted."
                             }
                         }
+                    },
+                    pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests else emptyList(),
+                    privateNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes else emptyList(),
+                    ownerSessionActive = ownerUnlocked && !guestMode && !agentToolRuntime?.currentOwnerSessionId().isNullOrBlank(),
+                    paidBudgetVerified = false,
+                    onApproveApproval = { request -> agentToolRuntime?.approvePendingAction(request) },
+                    onDenyApproval = { request -> agentToolRuntime?.denyPendingAction(request) },
+                    onCreateLocalNote = { title, body ->
+                        val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            agentToolRuntime?.createOwnerApprovedLocalNote(title, body)
+                                ?: com.aetherai.app.agent.AgentToolResult(
+                                    com.aetherai.app.agent.AgentToolResultStatus.UNAVAILABLE,
+                                    "Agent tools are unavailable in this session."
+                                )
+                        }
+                        if (result.status == com.aetherai.app.agent.AgentToolResultStatus.SUCCEEDED) {
+                            recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
+                            }
+                        }
+                        result
                     }
                 )
                 "Tools" -> ToolsScreen(
@@ -6500,6 +6567,7 @@ private fun NousApp(
                     routingMode = routingMode,
                     freeOnly = freeOnlyMode,
                     fallbackEnabled = automaticFallback,
+                    strictPrivacy = OpenRouterPrivacyRoutingPolicy.isEnabled(prefs),
                     ownerTaskCount = recoveredAgentJobs.size,
                     onCopyDiagnostics = {
                         copyText(
@@ -6509,7 +6577,8 @@ private fun NousApp(
                                 providerModels[selectedSpec.id].orEmpty().ifBlank { selectedSpec.defaultModel },
                                 routingMode,
                                 freeOnlyMode,
-                                automaticFallback
+                                automaticFallback,
+                                OpenRouterPrivacyRoutingPolicy.isEnabled(prefs)
                             )
                         )
                     },
@@ -10041,7 +10110,46 @@ private fun MessageBubble(
                         if (message.fromUser) {
                             val fs = LocalNousUi.current.fontScale * textScale; Text(message.text, color = LocalNousUi.current.textBody, fontSize = (15f * fs).sp, lineHeight = (22f * fs).sp)
                         } else {
-                            RichMessageText(text = message.text, textScale = textScale, onCopyCode = onCopyCode, onUseCode = onUseCode, onPreviewCode = onPreviewCode, onSaveCode = onSaveCode, onOpenImage = onOpenImage)
+                            var responseTextScale by rememberSaveable(message.id) { mutableStateOf(1f) }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .pointerInput(message.id) {
+                                        awaitEachGesture {
+                                            awaitFirstDown(requireUnconsumed = false)
+                                            do {
+                                                val event = awaitPointerEvent()
+                                                val pointers = event.changes.filter { it.pressed }.take(2)
+                                                if (pointers.size == 2) {
+                                                    val oldX = pointers[0].previousPosition.x - pointers[1].previousPosition.x
+                                                    val oldY = pointers[0].previousPosition.y - pointers[1].previousPosition.y
+                                                    val newX = pointers[0].position.x - pointers[1].position.x
+                                                    val newY = pointers[0].position.y - pointers[1].position.y
+                                                    val oldDistance = kotlin.math.sqrt(oldX * oldX + oldY * oldY)
+                                                    val newDistance = kotlin.math.sqrt(newX * newX + newY * newY)
+                                                    val zoom = if (oldDistance > 0f) newDistance / oldDistance else 1f
+                                                    if (zoom.isFinite() && zoom > 0f && zoom != 1f) {
+                                                        responseTextScale = com.aetherai.app.data.ChatScreenPolicy.scaleResponseText(responseTextScale, zoom)
+                                                    }
+                                                    event.changes.forEach { it.consume() }
+                                                }
+                                            } while (event.changes.any { it.pressed })
+                                        }
+                                    }
+                                    .pointerInput(message.id) {
+                                        detectTapGestures(onDoubleTap = { responseTextScale = 1f })
+                                    }
+                            ) {
+                                RichMessageText(
+                                    text = message.text,
+                                    textScale = textScale * responseTextScale,
+                                    onCopyCode = onCopyCode,
+                                    onUseCode = onUseCode,
+                                    onPreviewCode = onPreviewCode,
+                                    onSaveCode = onSaveCode,
+                                    onOpenImage = onOpenImage
+                                )
+                            }
                         }
                     }
                 }
@@ -11057,6 +11165,7 @@ private fun NousAdaptiveContextInspector(
     routingMode: String,
     freeOnly: Boolean,
     fallbackEnabled: Boolean,
+    strictPrivacy: Boolean,
     ownerTaskCount: Int,
     onCopyDiagnostics: () -> Unit,
     onOpenTasks: () -> Unit
@@ -11096,6 +11205,11 @@ private fun NousAdaptiveContextInspector(
                 Text("Routing: " + routeMode, color = ui.textPrimary, fontSize = 12.sp)
                 Text("Free Only: " + if (freeOnly) "ON" else "OFF", color = ui.textPrimary, fontSize = 12.sp)
                 Text("Automatic fallback: " + if (fallbackEnabled) "ON" else "OFF", color = ui.textPrimary, fontSize = 12.sp)
+                Text(
+                    "OpenRouter strict privacy: " + if (strictPrivacy) "ON (ZDR + data collection deny)" else "OFF",
+                    color = if (strictPrivacy) ui.accentColor else ui.textMuted,
+                    fontSize = 11.sp
+                )
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("ELIGIBLE ROUTE ORDER", color = ui.accentColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -11130,7 +11244,8 @@ private fun buildNousRouteDiagnostics(
     primaryModelId: String,
     routingMode: String,
     freeOnly: Boolean,
-    fallbackEnabled: Boolean
+    fallbackEnabled: Boolean,
+    strictPrivacy: Boolean
 ): String = buildString {
     appendLine("NOUS route diagnostics")
     appendLine("Requested provider: " + primaryProvider)
@@ -11143,5 +11258,6 @@ private fun buildNousRouteDiagnostics(
     appendLine("Fallback used: " + (message?.didFailOver ?: false))
     appendLine("Free Only: " + freeOnly)
     appendLine("Automatic fallback enabled: " + fallbackEnabled)
+    appendLine("OpenRouter strict privacy: " + if (strictPrivacy) "Enabled (ZDR + data collection deny requested)" else "Disabled (provider defaults)")
 }
 
