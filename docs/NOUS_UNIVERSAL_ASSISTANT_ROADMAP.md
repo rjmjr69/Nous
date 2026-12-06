@@ -476,3 +476,8 @@ Build286's run #1313 caught a test-only missing import; it is corrected and run 
 ## OS backup security correction
 
 Build286 now explicitly declares Android 12+ data extraction rules and legacy full-backup rules. Both cloud and device-to-device transfer exclude all app-private data domains, while android:allowBackup remains false. This replaces the previous XML rules that included settings and AetherAI files. NOUS's own encrypted export/import remains the supported backup path. See the Android Auto Backup documentation: https://developer.android.com/identity/data/autobackup
+
+
+## Proposed Build288 — first owner-approved local action
+
+After Build286 security reconciliation and Build287 response-only zoom pass validation, Build288 should connect the existing AgentTaskExecutor approval callback to an in-memory owner approval inbox and AgentApprovalGrantManager. Start with one app-authored LOCAL_WRITE tool that creates a note in the app's encrypted private workspace. No network, paid API, external connector, arbitrary file access or background execution is enabled. See docs/NOUS_BUILD288_OWNER_APPROVED_LOCAL_ACTION_SPEC.md for the execution sequence, security invariants, UI requirements and acceptance tests.
