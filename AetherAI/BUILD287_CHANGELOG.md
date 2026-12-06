@@ -15,3 +15,7 @@ Branch: feature/build287-response-only-zoom
 
 ## Validation
 Full/Lite tests, Android Lint and debug APK assembly are required on the final branch head. This is not a production release; phone gesture acceptance remains outstanding.
+
+
+## Inherited OS backup hardening
+- Build287 includes explicit Android 12+ data extraction rules and legacy backup rules that exclude all app-private state from cloud backup and device-to-device transfer. NOUS's encrypted export/import remains the supported backup path.
