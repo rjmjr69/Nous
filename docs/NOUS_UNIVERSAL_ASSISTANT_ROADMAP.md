@@ -1082,4 +1082,11 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Direct image generation now receives Free Only and Allow Paid API settings. It uses the canonical FLUX.1 Schnell model ID, corrected prompt path encoding, and clear 402 Quest-only errors.
 - Build273 branch `feature/build273-pollinations-quest-only-guard`, target 1.10.227 / code273. Source patch and validator wired; CI pending.
 - Owner reconnect action will be required if the existing Pollinations key is not Quest-only: enable **Quest Pollen only** on the Pollinations consent screen. No secret should be pasted into chat.
-
+## December 6, 2026 — Verified Build271/272 and Build273 cost-safety track
+- Build271 (1.10.225/code271) passed CI run #1052 end-to-end: semantic duplicate tool-call detection, Full/Lite builds and unit tests, CodeQL, Android Lint and APK artifacts.
+- Build272 (1.10.226/code272) passed CI run #1061 end-to-end: encrypted owner task inbox, wake-only WorkManager, explicit review-in-chat (never auto-send), cancellation/removal and process-death review recovery. Full/Lite builds, tests, CodeQL, lint and APK artifacts passed.
+- Build272 debug APK sizes: Full 48,905,385 bytes; Lite 26,091,499 bytes; Lite is 22,813,886 bytes (~46.7%) smaller. Debug APK comparison only, not a release download-size claim.
+- Build273 adds a Pollinations Quest-only key guard for Free Only and direct image-generation cost policy. Runs #1062/#1063 exposed patcher/validator issues; patcher fixes are committed. Run #1064 must be checked before claiming success.
+- Build271/272/273 are isolated branches based on Build270; they are not yet one integrated build. Plan a separate integration candidate after Build273 passes.
+- New policy: `docs/NOUS_APP_SIZE_AND_MODULAR_DELIVERY_POLICY_2026-12-06.md`. Prioritize OS APIs, existing dependencies, remote provider APIs, R8/resource shrinking, compressed assets, Full/Lite and optional Play Feature Delivery. Do not remotely download executable DEX/JAR/native code.
+- Next-chat handoff: `docs/NOUS_HANDOFF_NEXT_CHAT_2026-12-06_BUILD273.md`.
