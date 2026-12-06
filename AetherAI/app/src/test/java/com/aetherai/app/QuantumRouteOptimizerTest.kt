@@ -41,8 +41,8 @@ class ProviderRouteOptimizerTest {
     fun penalizesNonVisionFallbackWhenImagePromptIsRequired() {
         val routes = listOf(
             ProviderRoute("gemini", "gemini-3.5-flash", isFreeTier = true),
-            ProviderRoute("cerebras", "gpt-oss-120b", isFreeTier = true),
-            ProviderRoute("openrouter", "nvidia/nemotron-3.5-super-vl:free", isFreeTier = true)
+            ProviderRoute("cerebras", "gpt-oss-120b", isFreeTier = true, supportsImages = false),
+            ProviderRoute("openrouter", "nvidia/nemotron-3.5-super-vl:free", isFreeTier = true, supportsImages = true)
         )
         val telemetry = mapOf(
             "gemini" to RouteTelemetry(hasApiKey = true, isLinkedAccount = true),
@@ -189,6 +189,14 @@ class ProviderRouteOptimizerTest {
             requiresImages = true
         )
         assertEquals(listOf("vision-free"), ordered.map { it.model })
+    }
+
+    @Test
+    fun imageCapabilityIsModelSpecificRatherThanProviderWide() {
+        assertTrue(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("gemini", "gemini-3.5-flash"))
+        assertFalse(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("groq", "deepseek-r1-distill-llama-70b"))
+        assertTrue(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("groq", "meta-llama/llama-4-scout-17b-16e-instruct"))
+        assertFalse(com.aetherai.app.data.ProviderCatalog.supportsImagesForModel("cerebras", "gpt-oss-120b"))
     }
 
     @Test
