@@ -82,6 +82,23 @@ fun AgentTasksScreen(
                 )
             }
         }
+        if (pendingApprovals.isNotEmpty()) {
+            Text("Action approvals", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Review the exact action, destination, cost and data sources. Nothing runs until you explicitly approve a valid request.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            pendingApprovals.forEach { request ->
+                AgentApprovalReviewCard(
+                    request = request,
+                    ownerSessionActive = ownerSessionActive,
+                    paidBudgetVerified = paidBudgetVerified,
+                    onApprove = onApproveApproval?.let { callback -> { callback(request) } },
+                    onDeny = onDenyApproval?.let { callback -> { callback(request) } }
+                )
+            }
+        }
         Text("Task inbox", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(
             "Queue a request for later owner review. Background work only wakes this inbox; NOUS does not run a model or tools automatically. Review in chat only fills the composer; it never sends automatically.",
