@@ -30,3 +30,5 @@ Fresh Full/Lite unit tests, Android Lint, debug APK assembly, metadata, source a
 - Main now includes Build285 (PR #22) at `611c26f89749fdfde526d30b4d1428b1b8ee6b1f`.
 - Build294 remains the parent feature baseline for this PR until its source-tree port (PR #24) merges.
 - Build296 exact-head validation must complete after the latest docs sync; do not treat a prior run as validation for a different head.
+
+- Build294 has since merged to main as `2f214442ad809cf21ebbe9908b9b905ef9074943`; Build296 remains a separate feature-line candidate until the clean Build295 Work Center port is integrated and this PR is retargeted/revalidated.
