@@ -19,9 +19,9 @@
 |---:|---|---|---|---|
 | #7 | migration/build280-source-tree-ci | main | Committed Android source + direct-source CI | #1429 succeeded on current head; draft; remaining review reconciliation |
 | #9 | docs/2026-12-06-canonical-status-and-roadmap | main | Canonical docs synchronization | Documentation commits in progress; draft |
-| #10 | feature/build286-owner-approval-review-center | Build285 | Approval review + security reconciliation | #1345 was earlier validation; exact current-head result not returned in latest query |
-| #11 | feature/build287-response-only-zoom | Build286 | Assistant-response-only pinch zoom | Exact PR-event run not returned; phone acceptance outstanding |
-| #12 | feature/build288-owner-approval-inbox | Build286 | Bounded owner approval inbox | Run #1349 passed earlier head; review/device acceptance as documented |
+| #10 | feature/build286-owner-approval-review-center | Build285 | Approval review + security reconciliation | #1345 succeeded on exact current head |
+| #11 | feature/build287-response-only-zoom | Build286 | Assistant-response-only pinch zoom | #1352 succeeded on exact current head; phone acceptance outstanding |
+| #12 | feature/build288-owner-approval-inbox | Build286 | Bounded owner approval inbox | #1353 succeeded on exact current head; device acceptance outstanding |
 | #13 | feature/build289-owner-approved-local-note | Build288 | Encrypted local notes | #1364 passed exact PR head; 574 Full/Lite tests |
 | #14 | feature/openrouter-provider-intelligence | Build288 | OpenRouter adaptive routing/attribution | #1382 passed exact PR head |
 | #15 | feature/penpot-readonly-bridge-security-hardening | Penpot clean bridge | Read-only Penpot hardening | #43 passed; current branch head must be rechecked after generated bundle commit |
