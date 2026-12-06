@@ -31,7 +31,7 @@ class SystemRestoreTransactionTest {
         val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
         val marker = "build236_restore_rollback_test"
         val setMarker = "build236_restore_rollback_test_set"
-        prefs.edit().remove(marker).remove(setMarker).commit()
+        prefs.edit().remove(marker).putStringSet(setMarker, setOf("original", "preserve")).commit()
         val store = ConversationStore(tmp.root, { true }, TestConversationCipher())
         val existingId = store.newId()
         store.save(existingId, listOf(ChatMessage(text = "Existing owner conversation", fromUser = true)))
@@ -42,7 +42,7 @@ class SystemRestoreTransactionTest {
         val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
         assertTrue("Rollback failures: $failures", failures.isEmpty())
         assertFalse(prefs.contains(marker))
-        assertFalse(prefs.contains(setMarker))
+        assertEquals(setOf("original", "preserve"), prefs.getStringSet(setMarker, emptySet()))
         assertEquals(listOf(existingId), store.list().map { it.id })
         assertEquals("Existing owner conversation", store.load(existingId).single().text)
     }
@@ -59,6 +59,40 @@ class SystemRestoreTransactionTest {
         assertTrue(notice?.contains("safely rolled back") == true)
         assertFalse(prefs.contains(marker))
         assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+    }
+
+    @Test fun completedRollbackIsNotReplayedWhenJournalCleanupFails() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val markerKey = "build236_restore_rollback_terminal_test"
+        prefs.edit().putString(markerKey, "original").commit()
+        val store = ConversationStore(tmp.newFolder("rollback-terminal"), { true }, TestConversationCipher())
+        val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+        prefs.edit().putString(markerKey, "partially-restored").commit()
+
+        val journal = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.enc")
+        val terminal = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed")
+        assertTrue(journal.delete())
+        assertTrue(journal.mkdir())
+        val blocker = java.io.File(journal, "blocker")
+        blocker.writeText("keep journal undeletable")
+
+        val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
+        assertTrue(failures.contains("restore_journal_cleanup"))
+        assertTrue(terminal.exists())
+        assertEquals("original", prefs.getString(markerKey, null))
+
+        // A legitimate write after rollback must not be undone by startup recovery.
+        prefs.edit().putString(markerKey, "post-rollback-write").commit()
+        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+        assertEquals("post-rollback-write", prefs.getString(markerKey, null))
+        assertTrue(terminal.exists())
+
+        assertTrue(blocker.delete())
+        assertTrue(journal.delete())
+        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+        assertFalse(terminal.exists())
+        prefs.edit().remove(markerKey).commit()
     }
 
     @Test fun committedRestoreJournalIsCleanedWithoutRollingBackSuccessfulData() {
