@@ -185,3 +185,19 @@ See [NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md](NOUS_BUILD280_REVIEW_REC
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+## Current branch inventory — 6 December 2026
+
+| Workstream | Branch / PR | State |
+|---|---|---|
+| Penpot read-only bridge | PR #8 / `feature/penpot-readonly-bridge-clean` | Merged to main; Pages disabled |
+| Penpot hardening | PR #15 | Merged into PR #8 base |
+| Build294 stack | PRs #20, #18, #17, #14, #12 | Merged down through Build286 |
+| Owner review center | PR #10 / `feature/build286-owner-approval-review-center` | Open draft; CI #1510 pending |
+| Source migration | PR #7 / `migration/build280-source-tree-ci` | Open draft; CI #1506 pending |
+| Build285 source-tree port | PR #22 / `integration/build285-features-onto-build280-source-tree` | Open draft; CI #1507 pending |
+| Build285 feature base | `feature/build285-integrated-navigation-model-manager` | Parent of PR #10 |
+
+Build285 and Build280 are divergent histories. PR #22 is a file-by-file port, not a wholesale branch merge. The Build286–294 stack must be ported to the source-tree integration after PR #7/#22 pass.
+
