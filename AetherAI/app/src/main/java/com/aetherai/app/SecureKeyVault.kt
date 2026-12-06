@@ -1083,6 +1083,38 @@ object SecureKeyVault {
      * 2. If encrypted with the automatic device-portable vault key (or supplied passphrase), decrypts and restores immediately.
      * 3. If protected by a custom user passphrase, returns lockedBackupRawJson so the UI can immediately prompt for the passphrase.
      */
+    internal fun isSupportedBackupFormat(raw: String): Boolean {
+        if (raw.isBlank() || raw.length > MAX_BACKUP_JSON_CHARS) return false
+        val format = runCatching { JSONObject(raw).optString("format", "") }.getOrDefault("")
+        return format in setOf(
+            "aether_encrypted_vault_v1",
+            "nous_system_backup_v2",
+            "nous_system_backup_v3",
+            BACKUP_V4_FORMAT
+        )
+    }
+
+    /** Reads only a bounded candidate; oversized backups are skipped before allocating the full file. */
+    internal fun readBoundedBackupCandidate(
+        input: java.io.InputStream?,
+        maxBytes: Int = MAX_BACKUP_JSON_CHARS
+    ): String? {
+        if (input == null || maxBytes < 1) return null
+        return input.use { stream ->
+            val output = java.io.ByteArrayOutputStream(minOf(maxBytes, 8192))
+            val buffer = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val count = stream.read(buffer)
+                if (count < 0) break
+                total += count
+                if (total > maxBytes) return@use null
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray().toString(Charsets.UTF_8)
+        }
+    }
+
     fun tryAutoRestoreOnLaunch(
         context: Context,
         prefs: SharedPreferences,
@@ -1094,8 +1126,8 @@ object SecureKeyVault {
         val localVault = defaultLocalVaultFile(context)
         if (localVault.exists() && localVault.length() > 0L) {
             runCatching {
-                val txt = localVault.readText(Charsets.UTF_8)
-                if ((txt.contains("aether_encrypted_vault_v1") || txt.contains("nous_system_backup_v2") || txt.contains("nous_system_backup_v3"))) {
+                val txt = readBoundedBackupCandidate(localVault.inputStream())
+                if (txt != null && isSupportedBackupFormat(txt)) {
                     foundJson = txt
                     sourceName = "Local Vault (files/AetherAI/default_key_vault.enc.json)"
                 }
@@ -1105,8 +1137,8 @@ object SecureKeyVault {
         if (foundJson == null) {
         getSavedVaultDocumentUri(prefs)?.let { uri ->
             runCatching {
-                val txt = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-                if ((txt.contains("aether_encrypted_vault_v1") || txt.contains("nous_system_backup_v2") || txt.contains("nous_system_backup_v3"))) {
+                val txt = readBoundedBackupCandidate(context.contentResolver.openInputStream(uri))
+                if (txt != null && isSupportedBackupFormat(txt)) {
                     foundJson = txt
                     sourceName = "Linked Vault File"
                 }
@@ -1131,8 +1163,8 @@ object SecureKeyVault {
                     if (cursor.moveToFirst()) {
                         val id = cursor.getLong(0)
                         val uri = android.content.ContentUris.withAppendedId(collection, id)
-                        val txt = resolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-                        if ((txt.contains("aether_encrypted_vault_v1") || txt.contains("nous_system_backup_v2") || txt.contains("nous_system_backup_v3"))) {
+                        val txt = readBoundedBackupCandidate(resolver.openInputStream(uri))
+                        if (txt != null && isSupportedBackupFormat(txt)) {
                             foundJson = txt
                             sourceName = "Downloads/NOUS-KeyVault-Backup.json"
                         }
