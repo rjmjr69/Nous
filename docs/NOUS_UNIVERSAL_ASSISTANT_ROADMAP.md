@@ -478,9 +478,9 @@ Build286's run #1313 caught a test-only missing import; it is corrected and run 
 Build286 now explicitly declares Android 12+ data extraction rules and legacy full-backup rules. Both cloud and device-to-device transfer exclude all app-private data domains, while android:allowBackup remains false. This replaces the previous XML rules that included settings and AetherAI files. NOUS's own encrypted export/import remains the supported backup path. See the Android Auto Backup documentation: https://developer.android.com/identity/data/autobackup
 
 
-## Proposed Build288 — first owner-approved local action
+## Proposed Build289 — first owner-approved local action
 
-After Build286 security reconciliation and Build287 response-only zoom pass validation, Build288 should connect the existing AgentTaskExecutor approval callback to an in-memory owner approval inbox and AgentApprovalGrantManager. Start with one app-authored LOCAL_WRITE tool that creates a note in the app's encrypted private workspace. No network, paid API, external connector, arbitrary file access or background execution is enabled. See docs/NOUS_BUILD289_FIRST_OWNER_APPROVED_LOCAL_ACTION_SPEC.md for the execution sequence, security invariants, UI requirements and acceptance tests.
+After Build286 security reconciliation and Build287 response-only zoom pass validation, Build289 should connect the existing AgentTaskExecutor approval callback to an in-memory owner approval inbox and AgentApprovalGrantManager. Start with one app-authored LOCAL_WRITE tool that creates a note in the app's encrypted private workspace. No network, paid API, external connector, arbitrary file access or background execution is enabled. See docs/NOUS_BUILD289_FIRST_OWNER_APPROVED_LOCAL_ACTION_SPEC.md for the execution sequence, security invariants, UI requirements and acceptance tests.
 
 
 ## Build286 latest validation — run #1333
@@ -499,9 +499,9 @@ Build287 run #1338 reached unit tests and failed only because the test expected 
 
 ## Latest Build287/Build288 checkpoint — December 6
 
-- Build287: the stale global zoom reference and test imports are corrected. Run #1338 found one incorrect test expectation for NaN current scale combined with valid zoom; the test now verifies the both-invalid fallback. Run #1343 is in progress.
-- Build288: the owner approval inbox now re-evaluates AgentApprovalReviewPolicy at grant issuance, requires a fresh positive paid-budget verification callback for paid actions, and fails closed if owner/guest state checks throw. Run #1342 is in progress.
-- Build288 remains an inbox foundation only. It does not yet execute a real local or external action; the next increment is the encrypted private-note action and Compose wiring.
+- Build287: the stale global zoom reference and test imports are corrected. Run #1338 found one incorrect test expectation for NaN current scale combined with valid zoom; the test now verifies the both-invalid fallback. Run #1347 is in progress.
+- Build288: the owner approval inbox now re-evaluates AgentApprovalReviewPolicy at grant issuance, requires a fresh positive paid-budget verification callback for paid actions, and fails closed if owner/guest state checks throw. Run #1349 is in progress.
+- Build288 remains an inbox foundation only. Build289 will wire the encrypted private-note action and Compose approval UI.
 
 
 ## Paid-action approval hardening — December 6
