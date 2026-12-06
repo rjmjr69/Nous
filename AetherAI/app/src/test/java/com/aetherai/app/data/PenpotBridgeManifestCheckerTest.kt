@@ -52,7 +52,7 @@ class PenpotBridgeManifestCheckerTest {
     @Test
     fun pinsManifestAndAssetUrlsToPinnedRawGitHub() {
         assertTrue(PenpotBridgeManifestChecker.isAllowedManifestUrl(
-            "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json"
+            "https://raw.githubusercontent.com/rjmjr69/Nous/b3427385b1ac37bc61bc12049e3fa7c988482953/penpot-readonly-plugin/dist/manifest.json"
         ))
         assertFalse(PenpotBridgeManifestChecker.isAllowedManifestUrl(
             "http://rjmjr69.github.io/Nous/manifest.json"
@@ -61,10 +61,10 @@ class PenpotBridgeManifestCheckerTest {
             "https://evil.example/Nous/manifest.json"
         ))
         assertTrue(PenpotBridgeManifestChecker.isAllowedAssetUrl(
-            "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/plugin.js"
+            "https://raw.githubusercontent.com/rjmjr69/Nous/b3427385b1ac37bc61bc12049e3fa7c988482953/penpot-readonly-plugin/dist/plugin.js"
         ))
         assertFalse(PenpotBridgeManifestChecker.isAllowedAssetUrl(
-            "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/other.js"
+            "https://raw.githubusercontent.com/rjmjr69/Nous/b3427385b1ac37bc61bc12049e3fa7c988482953/penpot-readonly-plugin/dist/other.js"
         ))
     }
 
@@ -79,7 +79,7 @@ class PenpotBridgeManifestCheckerTest {
     @Test
     fun resolvesOnlyApprovedRelativeAssets() {
         assertEquals(
-            "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/plugin.js",
+            "https://raw.githubusercontent.com/rjmjr69/Nous/b3427385b1ac37bc61bc12049e3fa7c988482953/penpot-readonly-plugin/dist/plugin.js",
             PenpotBridgeManifestChecker.resolveAssetUrl(
                 PenpotBridgeManifestChecker.MANIFEST_URL,
                 "plugin.js"
