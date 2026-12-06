@@ -76,7 +76,7 @@ object PollinationsBillingGuard {
         } catch (error: Exception) {
             throw ProviderException(
                 providerId = "pollinations", model = model,
-                kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                kind = ProviderFailureKind.MODEL_OR_SERVICE_UNAVAILABLE,
                 message = "NOUS could not verify that the Pollinations key is Quest-only. The request was skipped to protect your paid balance.",
                 cause = error
             )
@@ -86,7 +86,7 @@ object PollinationsBillingGuard {
             if (!it.isSuccessful || !isQuestOnlyKeyInfo(body)) {
                 throw ProviderException(
                     providerId = "pollinations", model = model,
-                    kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                    kind = ProviderFailureKind.MISSING_OR_INVALID_KEY,
                     message = "Pollinations is a prepaid service. Free Only requires a verified Quest Pollen-only key. NOUS skipped this request; reconnect Pollinations and enable Quest Pollen only, or explicitly enable paid-provider use."
                 )
             }
