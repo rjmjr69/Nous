@@ -481,3 +481,17 @@ Build286 now explicitly declares Android 12+ data extraction rules and legacy fu
 ## Proposed Build288 — first owner-approved local action
 
 After Build286 security reconciliation and Build287 response-only zoom pass validation, Build288 should connect the existing AgentTaskExecutor approval callback to an in-memory owner approval inbox and AgentApprovalGrantManager. Start with one app-authored LOCAL_WRITE tool that creates a note in the app's encrypted private workspace. No network, paid API, external connector, arbitrary file access or background execution is enabled. See docs/NOUS_BUILD288_OWNER_APPROVED_LOCAL_ACTION_SPEC.md for the execution sequence, security invariants, UI requirements and acceptance tests.
+
+
+## Build286 latest validation — run #1333
+
+Build286 run #1333 passed against source commit 9623680f79401301fedd50101fd04468cffa28ed:
+- Full: 559 tests passed, 0 failures/errors/skips.
+- Lite: 559 tests passed, 0 failures/errors/skips.
+- Full/Lite Android Lint passed with 181 non-blocking warnings per variant.
+- Full/Lite debug APKs, source archive and diagnostics were produced.
+- The previous DataExtractionRules warning is gone after explicit Android 12+ cloud/device-transfer exclusions and legacy backup exclusions.
+- APK SHA-256: Full 40eb31c0409d94d68dc6f63dfa9fd5456a1a51909997038a91dea53e3e4e25cf; Lite fd5f4641af0ddc3d0cd19979d5aacceb54548174d58c9728b8eab44e287b7048.
+- These remain debug APKs; phone installation and production signing are outstanding.
+
+Build287 run #1334 failed on the stale user-message textScale reference. It has been corrected and run #1321 was superseded; the current run after backup-rule changes is #1334 and must be rechecked. Build288 owner approval inbox run #1337 is pending.
