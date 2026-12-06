@@ -1,40 +1,46 @@
-# NOUS Branch Inventory — December 6, 2026
+# NOUS Branch Inventory — December 6, 2026, 5:45 PM EST
 
-## Mainline delivery chain
+**Live status:** [NOUS_STATUS_2026-12-06_BUILD299.md](NOUS_STATUS_2026-12-06_BUILD299.md)
 
-| PR | Branch | Role | Current state |
+## Mainline merges
+
+| PR | Branch / scope | Destination | Evidence / remaining gate |
 |---|---|---|---|
-| #7 | `migration/build280-source-tree-ci` | Committed Android source and direct-source CI | Open; run #1531 pending |
-| #22 | `integration/build285-features-onto-build280-source-tree` | Signal Loom, navigation, Model Manager and Quest-only image route | Open; run #1533 in progress |
-| #24 | `integration/build294-onto-build285-source-tree` | Build294 approvals, encrypted notes, strict privacy and response zoom | Open; run #1534 in progress |
+| #32 | Build295 Signal Loom Work Center component | `main` | Merged; run #1618 passed 590/590 Full and Lite tests, 101 suites each, Lint, debug APKs and artifacts; phone acceptance remains |
+| #36 | Trusted-intent matching positive-control test | `main` | Merged; test-only, production authorization unchanged |
 
-## Merged feature branches (not all merged to main)
+## Active / current PRs
 
-| PR | Branch | Merged into |
-|---|---|---|
-| #8 | `feature/penpot-readonly-bridge-clean` | `main` |
-| #15 | `feature/penpot-readonly-bridge-security-hardening` | Penpot feature branch, later #8 |
-| #14 | `feature/openrouter-provider-intelligence` | `feature/build288-owner-approval-inbox` |
-| #17 | `feature/build292-openrouter-privacy-routing` | OpenRouter provider-intelligence branch |
-| #18 | `feature/build293-openrouter-privacy-response-zoom` | Build292 branch |
-| #20 | `feature/build294-notes-openrouter-zoom-integration` | Build293 branch |
-| #9 | `docs/2026-12-06-canonical-status-and-roadmap` | `main` |
+| PR | Branch | Base | Build / role | State |
+|---|---|---|---|---|
+| #38 | `release/build295-version-alignment-v2` | `main` | Build295 app version metadata 1.10.282 / code 295 | Draft/open; no exact-head run returned at inspection |
+| #37 | `feature/build299-work-center-activity-polish` | `feature/build298-work-center-navigation` | Build299 status labels, icons, attention states, timestamps | Draft/open; push #1657 and PR #1658 in progress |
+| #34 | `feature/build298-work-center-navigation` | `feature/build297-pollinations-redirect-hardening` | Build298 Work Center navigation and host-state wiring | Draft/open; push #1656 in progress; GitHub reports mergeable=false |
+| #31 | `feature/build296-work-center-and-welcome-mainline` | `integration/build294-onto-build285-source-tree` | Selective Build296 Welcome Workspace + Work Center integration | Draft/open; PR #1651 success; push #1650 in progress |
+| #29 | `feature/build297-pollinations-redirect-hardening` | `feature/build296-welcome-workspace-dashboard` | Build297 fail-closed Pollinations redirects | Draft/open; exact-head run #1648 success; phone image test remains |
+| #28 | `feature/build296-welcome-workspace-dashboard` | `feature/openrouter-provider-intelligence` | Initial Build296 Welcome Workspace | Draft/open; older alternative; do not merge as-is due whole-chat zoom conflict |
+| #35 | `release/build295-version-alignment` | stale `main` SHA | Superseded Build295 metadata alignment | Leave open until #38 validates; do not merge |
 
-| #25 | `feature/build295-signal-loom-work-center` | Adaptive Work Center GUI foundation | Open draft PR #25; run #1519 in progress; based on PR #22 |
+## Branch dependency sketch
 
-## Important independent work
+```text
+main
+  ├── PR #32 merged: Build295 Work Center component
+  ├── PR #36 merged: trusted-intent positive-control test
+  └── PR #38: Build295 version metadata alignment (pending)
 
-- `feature/build286-owner-approval-review-center`, `feature/build287-response-only-zoom`, `feature/build288-owner-approval-inbox`, `feature/build289-owner-approved-local-note`, `feature/build291-chat-approved-local-note`: feature lineage; integrated portions ported via #24. Avoid blindly merging siblings over the combined source.
-- `feature/build282-signal-loom-compose`, `feature/build283-openrouter-capability-intelligence`, `feature/build284-model-manager-capability-cards`, `feature/build285-integrated-navigation-model-manager`: integrated portions ported via #22.
-- `design/build279-living-interface-prototype`: design reference stream; review before Build295 GUI work.
-- `feature/build281-pollinations-quest-only-image-fallback`: image-generation source reference; portions ported via #22.
-- `feature/dropbox-build-archive`: archive automation research; no upload or release should be assumed.
-- `archive/build178-snapshot-2026-12-06`: historical archive only, never the current source of truth.
+Source-tree integration alternative:
+integration/build294-onto-build285-source-tree
+  └── PR #31: Build296 selective Work Center + Welcome Workspace port
 
-## Hygiene rules
+GUI feature chain:
+feature/openrouter-provider-intelligence
+  └── PR #28: Build296 Welcome Workspace (older whole-chat-zoom variant)
+       └── PR #29: Build297 Pollinations redirect hardening
+            └── PR #34: Build298 Work Center navigation (mergeable=false)
+                 └── PR #37: Build299 Work Center activity polish
+```
 
-- Do not merge a branch just because its PR is mergeable; require exact-head CI and review.
-- Keep feature dependencies explicit.
-- After a merge, re-run CI on the new destination head.
-- Close superseded sibling PRs only after verifying their functionality is represented in the integrated branch.
-- Do not delete historical branches or artifacts without owner approval.
+## Archived / independent workstreams
+
+Preserve the Build178 archive branch unchanged. Continue independent provider intelligence, agent/security, backup/restore, Penpot/MCP and GUI work where dependencies permit. See live status and project map for current heads; do not infer that every historical branch is active or integrated.
