@@ -76,3 +76,16 @@ Further changes after this run require another latest-head run. Physical device 
 - OpenRouter key limits: https://github.com/OpenRouterTeam/docs/blob/main/api_reference/limits.mdx
 - Android WebView security: https://developer.android.com/privacy-and-security/risks/insecure-webview-native-bridges
 - OWASP MASVS: https://mas.owasp.org/MASVS/03-Using_the_MASVS/
+
+
+## Android OS backup boundary hardening
+
+The Build285 source already declared android:allowBackup=false, but Android Lint still warned that the deprecated attribute does not fully express Android 12+ cloud and device-to-device transfer rules. The previous XML resources included aether_settings.xml and AetherAI files. Although allowBackup=false disabled cloud backup, Android documentation notes that some OEMs may still permit device-to-device transfer.
+
+Build286 now explicitly declares android:dataExtractionRules and android:fullBackupContent. Both modern cloud/device-transfer rules and legacy full-backup rules exclude all app-private domains (root, file, database, shared preferences, external and device-protected variants). NOUS's own encrypted export/import remains the supported backup path.
+
+References:
+- https://developer.android.com/identity/data/autobackup
+- https://developer.android.com/about/versions/12/behavior-changes-12#backup-restore
+
+The next Build286 CI run must confirm the DataExtractionRules warning is gone and that Full/Lite builds still pass.
