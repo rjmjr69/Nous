@@ -10,6 +10,7 @@ on:
       - feature/build286-owner-approval-review-center
       - feature/build288-owner-approval-inbox
       - feature/openrouter-provider-intelligence
+      - feature/build292-openrouter-privacy-routing
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
