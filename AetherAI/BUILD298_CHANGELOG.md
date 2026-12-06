@@ -19,3 +19,8 @@
 
 ## Validation
 Fresh Full/Lite tests, Android Lint, debug APKs, source archive, metadata and diagnostics are required. Phone acceptance must verify compact navigation overflow, owner/guest isolation, live state refresh, large-screen rail/drawer and keyboard transitions.
+
+
+## Integration sync note
+
+- Reconciled the latest Build297 base into this branch. The merged tree retains the Quest-only Pollinations redirect hardening and the Build295 Work Center component before navigation wiring.
