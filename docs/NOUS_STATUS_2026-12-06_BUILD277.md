@@ -42,3 +42,11 @@
 - Free-first/local-first. Never use paid providers automatically; explicit owner authorization is required.
 - Preserve experimental branches and integrate through PRs.
 - Distinguish implemented, compiled, unit-tested, CI-verified, device-tested and released.
+
+
+## Additional cross-branch findings — December 6
+- Build277 run #1126 failed in Full and Lite test compilation because `assertDoesNotExist` and `assertExists` were unresolved despite an explicit `ui-test` dependency. Commit `1321f87eadb7c0004f788c765f4156e53e9e7f4b` replaces these extension calls with `onAllNodesWithTag(...).fetchSemanticsNodes()` plus JUnit assertions. Run #1135 / ID `47601933483` is pending. Run #1129 / ID `47601617116` was still running on the earlier dependency-only commit. Latest Build277 CI is not yet green.
+- Build278 run #1080 / ID `47599314491` failed after 497 tests with six failures: five routing optimizer tests and one exact LOCAL_WRITE approval test. The assertions show missing credential telemetry causes free providers to be filtered out, image eligibility leaves too few candidates, and the approval test returns NEEDS_APPROVAL after the expected approval path. This is a behavior/contract failure, not a transient dependency issue.
+- Build278 CI selected the legacy Build178 ZIP, SHA-256 `30353de350eac987542bbadc7b8a688169e3b3466097e26894fcc7077e097077`, not recovered Build276 source. Build278 must be treated as a legacy patcher/test workstream until ported onto canonical `AetherAI/` source and retested; do not integrate its ZIP build as current app source.
+- Build279 Figma review: desktop frame `13:55` is a polished three-column Work Center composition. Phone frame `13:161` has a text-only bottom navigation with a 14dp-high frame; require 48dp minimum hit targets, icons and selected semantics before implementation acceptance. Figma review was read-only.
+- New-chat continuity record: Dropbox Paper `/NOUS/NOUS Project Control Center — Must-Do, Must-Read & Progress Log.paper`; read it first in every new NOUS chat and update at meaningful milestones.
