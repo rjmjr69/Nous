@@ -62,3 +62,12 @@
 - OpenRouter's official guidance confirms image input support is model-specific and exposed by architecture.input_modalities containing image: https://openrouter.ai/blog/tutorials/send-image-to-llm/.
 - PR #6 integration branch CI: run #1137 on commit 1ff5fd10 completed successfully; run #1136 was still in progress. CodeRabbit on the same head was in progress after its earlier PMD timeout. PR #6 remains open and unmerged.
 - Dropbox continuity: read /NOUS/NOUS Project Control Center — Must-Do, Must-Read & Progress Log.paper at the start of every new NOUS chat and update it after significant progress.
+
+
+## GitHub source-of-truth repair update — December 6
+- Inspected main .github/workflows/build.yml. It required exactly one root-level NOUS-*.zip, extracted it, and built the extracted AetherAI tree. It did not apply the newer feature branch patchers. Main's only root ZIP is the old Build178 archive (1,779,872 bytes, blob 9066d62e).
+- Created archive/build178-snapshot-2026-12-06 from original main commit 7c2ca600cb7b3951b3385cf1702e72367b5884ba. This preserves the Build178 snapshot. The ZIP was deleted from chore/github-ci-foundation after preservation; PR #6 will remove it from main on merge.
+- Updated PR #6 workflow to remove all push triggers, retain PR validation and manual workflow_dispatch, require committed AetherAI source, eliminate ZIP selection/extraction fallback, and run Full/Lite unit tests, Android Lint and Full/Lite APK assembly. Latest-head CI is required before merge.
+- Recovered Build276 source tree remains in PR #6 as reviewable normal files. Build276 run #1071 passed Full/Lite tests, lint and APK packaging. The direct-source PR workflow must reproduce that result.
+- Requested ci/patch_compose_refactor.py was not present in the main, PR #6, or Build277 trees inspected. Do not invent a patch. Build276's successful APK assembly is evidence that the recovered source does not currently exhibit the Build178 Compose method-size failure; direct-source CI is the final check.
+- No direct changes to protected main and no merge performed. PR #6 is open for owner review.
