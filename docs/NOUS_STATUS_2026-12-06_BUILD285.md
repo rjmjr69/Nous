@@ -166,3 +166,17 @@ Build286 now explicitly declares Android 12+ data extraction rules and legacy fu
 - Pending approvals are not persisted; process death cannot resume an action. Queue maximum is eight; wait maximum is two minutes.
 - This is the approval-inbox foundation only. It does not yet connect a real action, external connector or paid API. The next increment wires one app-authored LOCAL_WRITE encrypted-note action and Compose UI.
 - Latest CI run #1337 is pending against commit 5c395de96819db911c0b6f0310347a1a5e7fa1da.
+
+
+## Build286 latest validation — run #1333
+
+Build286 run #1333 passed against source commit 9623680f79401301fedd50101fd04468cffa28ed:
+- Full: 559 tests passed, 0 failures/errors/skips.
+- Lite: 559 tests passed, 0 failures/errors/skips.
+- Full/Lite Android Lint passed with 181 non-blocking warnings per variant.
+- Full/Lite debug APKs, source archive and diagnostics were produced.
+- The previous DataExtractionRules warning is gone after explicit Android 12+ cloud/device-transfer exclusions and legacy backup exclusions.
+- APK SHA-256: Full 40eb31c0409d94d68dc6f63dfa9fd5456a1a51909997038a91dea53e3e4e25cf; Lite fd5f4641af0ddc3d0cd19979d5aacceb54548174d58c9728b8eab44e287b7048.
+- These remain debug APKs; phone installation and production signing are outstanding.
+
+Build287 run #1334 failed on the stale user-message textScale reference. It has been corrected and run #1321 was superseded; the current run after backup-rule changes is #1334 and must be rechecked. Build288 owner approval inbox run #1337 is pending.
