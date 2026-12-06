@@ -100,11 +100,21 @@ object PollinationsImageModelCatalog {
                 val id = item.optString("name").ifBlank { item.optString("id") }.trim()
                 if (id.isBlank() || id == "null") continue
                 val aliases = item.optJSONArray("aliases").toStringSetOrEmpty()
-                val health = item.optJSONObject("health")?.optString("status").orEmpty()
+                val healthValue = item.opt("health")
+                val health = when (healthValue) {
+                    is JSONObject -> healthValue.optString("status").orEmpty()
+                    is String -> healthValue
+                    else -> item.optString("health_status").orEmpty()
+                }
+                val paidOnly = if (item.has("paid_only") && !item.isNull("paid_only")) {
+                    item.optBoolean("paid_only", true)
+                } else {
+                    item.optBoolean("paidOnly", true)
+                }
                 val model = PollinationsImageModelInfo(
                     id = id,
                     aliases = aliases,
-                    paidOnly = item.optBoolean("paid_only", true),
+                    paidOnly = paidOnly,
                     healthStatus = health
                 )
                 put(id, model)
