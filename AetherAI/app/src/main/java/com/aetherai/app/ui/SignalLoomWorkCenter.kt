@@ -266,10 +266,10 @@ private fun WorkCenterRouteCard(
             Text(snapshot.routeMode, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WorkCenterPolicyChip(if (snapshot.freeOnly) "FREE ONLY" else "FREE ONLY OFF")
-                WorkCenterPolicyChip(if (snapshot.strictPrivacy) "STRICT PRIVACY" else "STANDARD PRIVACY")
+                WorkCenterPolicyChip(if (snapshot.strictPrivacy) "ZDR REQUESTED" else "STANDARD PRIVACY")
             }
             Text(
-                "Route details are shown only when returned by the serving provider.",
+                if (snapshot.strictPrivacy) "OpenRouter account-level ZDR-only settings are not verified by NOUS; configure them in your account for stronger retention protection." else "Route details are shown only when returned by the serving provider.",
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
