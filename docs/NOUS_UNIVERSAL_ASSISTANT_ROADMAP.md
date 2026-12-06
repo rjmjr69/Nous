@@ -313,3 +313,15 @@ Current research reports:
 ## Build229 opened
 
 Branch feature/build229-intent-observation-boundary is now created from the verified Build227 baseline, target 1.10.183 / code 229. This is a design-only step; no runtime source changes or APK are claimed. The design and test plan are in that branch. Next: audit actual Build227 source, write failing tests, implement the intent lock and observation provenance boundary, then run full CI.
+
+
+## Repository engineering priority override — December 6, 2026
+**P0: GitHub source-of-truth migration.** Main currently builds only the old Build178 root ZIP. PR #6 is being changed to make main quiet on push, require committed AetherAI source for manual builds, preserve Build178 on archive/build178-snapshot-2026-12-06, and remove the root ZIP from the migration branch. This must pass latest-head PR CI and owner review before merge. Once merged, verify direct-source Full/Lite tests, lint and APK packaging from main.
+
+**P1: Build277 adaptive UI, router and owner-security.** Continue test/CI validation of adaptive navigation, model-specific OpenRouter image eligibility and active-owner tool execution gating.
+
+**P2: Port Build278 security work.** Build278's ZIP/patcher pipeline is not canonical and its last known CI had six test failures. Port individual reviewed changes onto AetherAI source and test them; do not merge the branch as-is.
+
+**P3: OpenRouter tool-loop PR #5.** Address CodeRabbit changes-requested findings before integration.
+
+**P4: GUI progression.** Convert Signal Loom desktop and phone designs into implementation-ready adaptive Compose components; phone navigation must use at least 48dp touch targets and proper selected semantics.
