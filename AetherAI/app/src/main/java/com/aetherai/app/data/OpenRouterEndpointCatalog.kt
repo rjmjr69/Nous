@@ -12,6 +12,28 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.TimeUnit
 
+data class OpenRouterEndpointHealth(
+    /** Raw provider status code from OpenRouter; NOUS does not infer undocumented enum meanings. */
+    val providerStatus: Int? = null,
+    val uptimeLast5m: Double? = null,
+    val uptimeLast30m: Double? = null,
+    val uptimeLast1d: Double? = null,
+    val latencyP50: Double? = null,
+    val latencyP75: Double? = null,
+    val latencyP90: Double? = null,
+    val latencyP99: Double? = null,
+    val throughputP50: Double? = null,
+    val throughputP75: Double? = null,
+    val throughputP90: Double? = null,
+    val throughputP99: Double? = null
+) {
+    val hasMetrics: Boolean
+        get() = providerStatus != null || uptimeLast5m != null || uptimeLast30m != null ||
+            uptimeLast1d != null || latencyP50 != null || latencyP75 != null ||
+            latencyP90 != null || latencyP99 != null || throughputP50 != null ||
+            throughputP75 != null || throughputP90 != null || throughputP99 != null
+}
+
 data class OpenRouterProviderEndpoint(
     val modelId: String,
     val providerTag: String,
@@ -20,7 +42,8 @@ data class OpenRouterProviderEndpoint(
     val supportsTools: Boolean,
     val contextLength: Int?,
     val maxCompletionTokens: Int?,
-    val quantization: String?
+    val quantization: String?,
+    val health: OpenRouterEndpointHealth = OpenRouterEndpointHealth()
 ) {
     fun isVerifiedFree(): Boolean {
         val required = setOf("prompt", "completion", "request", "image")
@@ -73,6 +96,8 @@ object OpenRouterEndpointCatalog {
             val supportsTools = (0 until parameters.length()).any {
                 parameters.optString(it).equals("tools", ignoreCase = true)
             }
+            val latency = item.optJSONObject("latency_last_30m") ?: JSONObject()
+            val throughput = item.optJSONObject("throughput_last_30m") ?: JSONObject()
             output += OpenRouterProviderEndpoint(
                 modelId = modelId,
                 providerTag = tag,
@@ -81,11 +106,31 @@ object OpenRouterEndpointCatalog {
                 supportsTools = supportsTools,
                 contextLength = item.optInt("context_length", -1).takeIf { it > 0 },
                 maxCompletionTokens = item.optInt("max_completion_tokens", -1).takeIf { it > 0 },
-                quantization = item.optString("quantization", "").takeIf { it.isNotBlank() && it != "null" }?.take(80)
+                quantization = item.optString("quantization", "").takeIf { it.isNotBlank() && it != "null" }?.take(80),
+                health = OpenRouterEndpointHealth(
+                    providerStatus = item.optInt("status", -1).takeIf { it >= 0 },
+                    uptimeLast5m = readPercent(item, "uptime_last_5m"),
+                    uptimeLast30m = readPercent(item, "uptime_last_30m"),
+                    uptimeLast1d = readPercent(item, "uptime_last_1d"),
+                    latencyP50 = readMetric(latency, "p50"),
+                    latencyP75 = readMetric(latency, "p75"),
+                    latencyP90 = readMetric(latency, "p90"),
+                    latencyP99 = readMetric(latency, "p99"),
+                    throughputP50 = readMetric(throughput, "p50"),
+                    throughputP75 = readMetric(throughput, "p75"),
+                    throughputP90 = readMetric(throughput, "p90"),
+                    throughputP99 = readMetric(throughput, "p99")
+                )
             )
         }
         return output.distinctBy { it.providerTag }
     }
+
+    private fun readPercent(item: JSONObject, key: String): Double? =
+        item.optDouble(key, Double.NaN).takeIf { it.isFinite() && it in 0.0..100.0 }
+
+    private fun readMetric(item: JSONObject, key: String): Double? =
+        item.optDouble(key, Double.NaN).takeIf { it.isFinite() && it >= 0.0 && it <= 1_000_000.0 }
 
     @Synchronized
     fun replace(modelId: String, endpoints: List<OpenRouterProviderEndpoint>, updatedAtMillis: Long = System.currentTimeMillis()) {
@@ -153,7 +198,21 @@ object OpenRouterEndpointCatalog {
                     .put("tools", endpoint.supportsTools)
                     .put("context", endpoint.contextLength ?: 0)
                     .put("maxCompletion", endpoint.maxCompletionTokens ?: 0)
-                    .put("quantization", endpoint.quantization ?: ""))
+                    .put("quantization", endpoint.quantization ?: "")
+                    .put("health", JSONObject().apply {
+                        endpoint.health.providerStatus?.let { put("status", it) }
+                        endpoint.health.uptimeLast5m?.let { put("uptime5m", it) }
+                        endpoint.health.uptimeLast30m?.let { put("uptime30m", it) }
+                        endpoint.health.uptimeLast1d?.let { put("uptime1d", it) }
+                        endpoint.health.latencyP50?.let { put("latencyP50", it) }
+                        endpoint.health.latencyP75?.let { put("latencyP75", it) }
+                        endpoint.health.latencyP90?.let { put("latencyP90", it) }
+                        endpoint.health.latencyP99?.let { put("latencyP99", it) }
+                        endpoint.health.throughputP50?.let { put("throughputP50", it) }
+                        endpoint.health.throughputP75?.let { put("throughputP75", it) }
+                        endpoint.health.throughputP90?.let { put("throughputP90", it) }
+                        endpoint.health.throughputP99?.let { put("throughputP99", it) }
+                    }))
             }
             root.put(JSONObject().put("model", modelId).put("updatedAt", cached.updatedAtMillis).put("endpoints", endpoints))
         }
@@ -180,12 +239,27 @@ object OpenRouterEndpointCatalog {
                     while (keys.hasNext()) { val key = keys.next(); prices[key] = pricesJson.optString(key, "") }
                     val tag = endpoint.optString("tag", "")
                     if (!tag.matches(Regex("[a-z0-9_-]{1,64}"))) continue
+                    val healthJson = endpoint.optJSONObject("health") ?: JSONObject()
                     endpoints += OpenRouterProviderEndpoint(
                         modelId, tag, endpoint.optString("name", tag), prices,
                         endpoint.optBoolean("tools", false),
                         endpoint.optInt("context", 0).takeIf { it > 0 },
                         endpoint.optInt("maxCompletion", 0).takeIf { it > 0 },
-                        endpoint.optString("quantization", "").takeIf { it.isNotBlank() }
+                        endpoint.optString("quantization", "").takeIf { it.isNotBlank() },
+                        OpenRouterEndpointHealth(
+                            providerStatus = healthJson.optInt("status", -1).takeIf { it >= 0 },
+                            uptimeLast5m = readPercent(healthJson, "uptime5m"),
+                            uptimeLast30m = readPercent(healthJson, "uptime30m"),
+                            uptimeLast1d = readPercent(healthJson, "uptime1d"),
+                            latencyP50 = readMetric(healthJson, "latencyP50"),
+                            latencyP75 = readMetric(healthJson, "latencyP75"),
+                            latencyP90 = readMetric(healthJson, "latencyP90"),
+                            latencyP99 = readMetric(healthJson, "latencyP99"),
+                            throughputP50 = readMetric(healthJson, "throughputP50"),
+                            throughputP75 = readMetric(healthJson, "throughputP75"),
+                            throughputP90 = readMetric(healthJson, "throughputP90"),
+                            throughputP99 = readMetric(healthJson, "throughputP99")
+                        )
                     )
                 }
                 restored[modelId] = Cached(updatedAt, endpoints)
