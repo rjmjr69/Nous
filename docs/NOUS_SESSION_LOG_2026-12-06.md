@@ -135,3 +135,15 @@ Official OpenRouter API reference for listing model endpoints explicitly documen
 - Official OpenRouter endpoint-list docs show the health fields and bearer authentication: https://openrouter.ai/docs/api/api-reference/endpoints/list-endpoints.
 - Build301 PR #41 fully passed push #47713572635 and PR #47713578141, each 596 Full + 596 Lite tests across 101 suites, Lint, debug APK assembly, source archive and diagnostics. Debug only; artifacts remain on GitHub Actions and are not Dropbox-backed or phone-tested.
 - Updated README, Start Here, master handoff, project map, Universal Assistant Roadmap, completion roadmap, provider research, Build302 status/master handoff/branch inventory/resume order, and Dropbox Project Control Center.
+
+
+## December 6, 2026 — Build303 Model Manager endpoint health UI
+
+- Created Build303 PR #43: feature/build303-openrouter-endpoint-health-ui → Build302; version 1.10.290 / code 303; exact head aa651b8cc60536d56ac2e042e5f936d1f4757d2d.
+- Model Manager now displays a provider health snapshot below the OpenRouter catalog summary: raw status code, 30-minute uptime, p50 latency and p50 throughput; up to four endpoint rows; explicit unavailable/stale messaging.
+- Added pure presentation helper and tests proving raw status codes are not interpreted and missing metrics are not labeled healthy.
+- Health remains informational; no routing order, Free Only, price, tool eligibility, fallback, permissions, network calls, background tasks, paid API use or external writes changed.
+- Build303 push #47715066618 and PR #47715079160 in progress.
+- Build302 endpoint health data PR #42 push #47714720766 and PR #47714725780 in progress.
+- Build301 PR #41 fully passed both exact-head CI events: 596 Full + 596 Lite tests across 101 suites each, Lint, debug APK assembly, source verification, metadata, source archive and diagnostics.
+- Updated README, Start Here, master handoff, project map, Universal Assistant Roadmap, completion roadmap, provider research and new Build303 status/master handoff/branch inventory/resume order. Dropbox Project Control Center refreshed through Build302; Build303 update pending next Paper revision.
