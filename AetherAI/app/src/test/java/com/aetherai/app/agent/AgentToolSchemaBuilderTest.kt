@@ -39,7 +39,7 @@ class AgentToolSchemaBuilderTest {
     @Test
     fun doesNotAdvertiseToolsWithoutTrustedHandlers() {
         val grants = AgentApprovalGrantManager({ false })
-        val registry = AgentToolRegistry(GuestSessionManager(), grants) { false }
+        val registry = AgentToolRegistry(GuestSessionManager(), grants) { it == "owner-1" }
         registry.register(
             AgentToolSpec(
                 name = "nous.unavailable",
@@ -85,7 +85,7 @@ class AgentToolSchemaBuilderTest {
 
         assertEquals(
             listOf("nous.read"),
-            AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry).map { it.name }
+            AgentToolSchemaBuilder.executableReadOnlyDefinitions(registry, "owner-1").map { it.name }
         )
     }
 
