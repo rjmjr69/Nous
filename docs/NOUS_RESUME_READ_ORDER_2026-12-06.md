@@ -1,36 +1,28 @@
-# NOUS Resume Read Order — December 6, 2026
+# NOUS Resume Read Order — December 6, 2026 (Build299)
 
-Use this index when returning after a break. It identifies the authoritative docs and where development should resume.
+Use this index after a break. Always begin with the live status file because branches and CI can advance faster than static handoffs.
 
 ## Read in this order
 
-1. [README](../README.md) — top-level current status and quick links.
-2. [Master handoff — Build294](NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md) — complete project history, exact branch/PR state, safety rules and resume instructions.
-3. [Roadmap to completion](NOUS_ROADMAP_TO_COMPLETION_2026-12-06.md) — remaining gates, parallel workstreams and definition of done.
-4. [Project map](NOUS_PROJECT_MAP.md) — branch topology and subsystem ownership.
-5. [Universal Assistant Roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md) — product capabilities and long-term direction.
-6. [Current status — Build294](NOUS_STATUS_2026-12-06_BUILD294.md) — exact validation and known failures.
-7. [Build history](NOUS_BUILD_HISTORY.md) — evidence by build and CI run.
-8. [Branch inventory](NOUS_BRANCH_INVENTORY_2026-12-06.md) — active and archived branches.
-9. [Build285 changelog](../AetherAI/BUILD285_CHANGELOG.md) and [Build294 changelog](../AetherAI/BUILD294_CHANGELOG.md) — code scope.
-10. [Build295 Signal Loom Work Center design](NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_DESIGN.md) — current GUI workstream and acceptance criteria.
-11. PR #7, #22 and #24 — active source-tree delivery chain.
-12. PR #25 — Build295 GUI implementation and tests.
+1. [README](../README.md) — current quick links.
+2. [Live status — Build299](NOUS_STATUS_2026-12-06_BUILD299.md) — exact PR heads, workflow runs, merges and next gates.
+3. [Master handoff — Build299](NOUS_MASTER_HANDOFF_2026-12-06_BUILD299.md) — product invariants, workstreams and resume checklist.
+4. [Roadmap to completion](NOUS_ROADMAP_TO_COMPLETION_2026-12-06.md) — product gates and definition of done; read its live checkpoint first.
+5. [Project map](NOUS_PROJECT_MAP.md) — architecture and branch topology; read its live checkpoint first.
+6. [Universal Assistant Roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md) — long-term capabilities and safety requirements.
+7. [Branch inventory](NOUS_BRANCH_INVENTORY_2026-12-06.md) — current PR/branch relationships.
+8. [Build history](NOUS_BUILD_HISTORY.md) — validation evidence and artifacts.
+9. [Build299 changelog](../AetherAI/BUILD299_CHANGELOG.md) on `feature/build299-work-center-activity-polish`.
+10. [Build295 Work Center design](NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_DESIGN.md) — approved scope versus exploratory notes.
+11. PRs #31, #29, #34, #37 and #38 — inspect exact current diffs and CI.
 
-11. [Provider privacy and Pollinations authentication research](NOUS_PROVIDER_PRIVACY_AND_POLLINATIONS_AUTH_RESEARCH_2026-12-06.md) — current OpenRouter ZDR, Free Only and Quest-only image auth requirements.
+## Resume rules
 
-## Exact resume point
-
-- Check push run #1517 for fix commit `e2b32125a5426e35853a6a6e40a03920ac0572ec`.
-- If green, sync and validate PR #22, then PR #24.
-- Do not merge a stale PR head.
-- Keep GUI, provider, agent/security, backup and Penpot tasks moving independently when they do not depend on a pending merge.
-- Phone acceptance, paid-provider use, permissions expansion, signing-key decisions and release publication require owner involvement.
-
-## Do not repeat
-
-- Do not return to root-level ZIP selection or the Build178 snapshot as a build source.
-- Do not assume feature PR merges imply mainline integration.
-- Do not claim a CI run passed without checking its exact head and final conclusion.
-- Do not claim a debug APK is release-signed.
-- Do not silently authorize paid APIs, external writes or broad Android permissions.
+- Confirm each branch's exact current head and final workflow conclusion before claiming success.
+- PR #34 currently reports `mergeable=false`; reconcile before integration.
+- PR #37 push/PR runs #1657/#1658 were in progress at the live checkpoint.
+- PR #31 PR run #1651 passed; push #1650 was in progress.
+- PR #38 is the replacement for stale PR #35; do not merge #35.
+- Do not confuse merged Work Center component PR #32 with complete navigation wiring or phone acceptance.
+- Do not return to the root-level ZIP / Build178 snapshot as a build source.
+- Paid-provider use, external writes, new permissions, phone acceptance, signing and release publication remain owner gates.
