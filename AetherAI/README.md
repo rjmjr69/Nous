@@ -79,7 +79,7 @@ A native Android AI chat workspace built with Kotlin and Jetpack Compose.
 
 ## Build
 
-Open this directory in Android Studio (Jellyfish or newer) and allow Gradle sync. Use **Build → Build Bundle(s) / APK(s) → Build APK(s)** to create a debug APK.
+Open this directory in Android Studio Panda 3 (2025.3.3 Patch 1) or newer and allow Gradle sync. Use **Build → Build Bundle(s) / APK(s) → Build APK(s)** to create a debug APK.
 
 The project requires Android SDK 35 and JDK 17. The source archive does not include an APK; compile and test on a device/emulator in Android Studio.
 
