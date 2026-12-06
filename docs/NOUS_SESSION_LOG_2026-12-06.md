@@ -57,3 +57,16 @@ Created/updated on branch `docs/2026-12-06-complete-project-handoff`:
 5. Continue GUI Build295 on a separate branch with a screenshot-reviewable Work Center/Signal Loom milestone.
 6. Continue agent/security, OpenRouter/provider, image generation, backup/restore and Penpot work independently where safe.
 7. Mainline merge, phone acceptance and release preparation remain separate gates.
+
+## Additional work after the first checkpoint
+
+- Created Build295 branch `feature/build295-signal-loom-work-center` from the Build285 integration head.
+- Added `SignalLoomWorkCenter.kt`: stateless Compose surface, host-supplied snapshot, responsive compact/wide layout based on local available width, active task/approval/note metrics, actual provider/model route, Free Only/strict-privacy chips, quick access and honest empty states.
+- Added policy tests for 393 dp, 599 dp and 600 dp breakpoints.
+- Added `AetherAI/BUILD295_CHANGELOG.md` and `docs/NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_DESIGN.md`.
+- Bumped Build295 to version 1.10.282 / code 295; enabled workflow push and PR base triggers.
+- Opened draft PR #25: https://github.com/rjmjr69/Nous/pull/25 (base is the Build285 integration branch). The Work Center is intentionally not yet wired into MainActivity; next integration step is a narrow route hook after validation.
+- Researched current Android adaptive UI guidance. Android recommends sizing decisions based on the app/component's available window rather than physical display, using adaptive layouts and preserving hoisted state. Build295 follows local component width and stateless host-supplied data.
+- Rechecked run #1517's JUnit XML. The failing assertion was the added positive control expecting a matching tool plan to complete, not the negative drift-block assertion. The extra positive control was removed from PR #7/#22/#24.
+- Reverted the unnecessary state-machine PLANNING->BLOCKED addition. The existing executor mismatch path transitions through VALIDATING, which already allows BLOCKED.
+- Current exact-head CI: #1531 for PR #7 pending, #1533 for PR #22 in progress, #1534 for PR #24 in progress, #1519 for Build295 in progress. No final pass claimed.
