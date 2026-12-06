@@ -1,3 +1,17 @@
+## December 6, 2026 — Dropbox connection recovery and verified Build269 archive
+
+- Investigation compared the successful Build235 workflow run #753 (run ID `47297757047`) with the later Build269 workflow. The Build235 workflow file at commit `c13fa599a8fd2fb1053b14999cf3beb2d25ed77e` contains no Dropbox uploader. The developer-app OAuth uploader was added later in the workflow history; it is a separate integration from the connected Dropbox account used by ChatGPT.
+- The original quick-link experience is the connected Dropbox integration. It remains authenticated as the owner's personal Dropbox account; direct folder listing and file uploads work.
+- Build269 artifacts have now been uploaded through that existing connector and independently verified in Dropbox:
+  - APK bundle: `/NOUS/Builds/APK/NOUS-Build269-APK-artifacts.zip` (61,817,297 bytes)
+  - source artifact: `/NOUS/Builds/Source-Archives/NOUS-Build269-source-artifact.zip` (1,903,931 bytes)
+  - diagnostics: `/NOUS/Builds/Diagnostics/NOUS-Build269-diagnostics.zip` (634,032 bytes)
+  - source archive: `/NOUS/Builds/Source/NOUS-Build269-source-archive.zip` (1,716,521 bytes)
+- The later GitHub Actions OAuth refresh path still returns `HTTP 400 invalid_grant`; it is not needed for the restored connected-connector sync. New isolated branch `fix/build270-dropbox-connector-backup` removes that separate credential dependency from CI and documents the post-build connected-Dropbox handoff. GitHub Actions artifacts remain canonical until Dropbox upload verification completes.
+- No owner OAuth reauthorization or developer-console changes are required for the working ChatGPT-connected Dropbox path.
+
+---
+
 ## December 6, 2026 — Living Interface research and Dropbox diagnosis milestone
 
 - Build269 rerun workflow #1035 / run ID `47584118758` completed successfully. APK artifact `15960220155`, source `15959842516`, diagnostics `15958979561`, archive `15959542740`; expiry Jan 4, 2027.
