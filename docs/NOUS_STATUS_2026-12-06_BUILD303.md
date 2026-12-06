@@ -5,7 +5,7 @@ Current frontier: Build303 — OpenRouter endpoint health in Model Manager
 Version: 1.10.290 / versionCode 303  
 PR #43: https://github.com/rjmjr69/Nous/pull/43  
 Branch: feature/build303-openrouter-endpoint-health-ui  
-Exact head: aa651b8cc60536d56ac2e042e5f936d1f4757d2d  
+Exact head: c7c9f1d28e2f352bf66a0fefd69092410e9936f1  
 Base: Build302 branch, head 4b3f30a7156a48d32413677baee5394ad4064262  
 Checkpoint: December 6, 2026, approximately 6:30 PM EST.
 
@@ -21,8 +21,8 @@ Build303 surfaces OpenRouter endpoint health in the existing Model Manager:
 A pure presentation helper and tests verify that the UI reports raw status codes without interpreting them and never describes missing metrics as healthy. Health remains informational; it does not change route order, provider selection, Free Only, pricing, tool eligibility or fallback.
 
 PR #43 is draft/open and mergeable=true. Exact-head CI:
-- push #47715066618 — in progress;
-- PR #47715079160 — in progress.
+- push #47715399345 — in progress;
+- PR #47715405341 — in progress.
 
 Build302 PR #42 is also running:
 - push #47714720766 — in progress;
@@ -59,7 +59,7 @@ PR #47711370504 and push #47711364709 passed. Draft/open; integration base must 
 
 | PR | Build / branch | Base | Exact-head CI | State |
 |---|---|---|---|---|
-| #43 | Build303 Model Manager health UI — feature/build303-openrouter-endpoint-health-ui | Build302 | push #47715066618 and PR #47715079160 in progress; head aa651b8cc60536d56ac2e042e5f936d1f4757d2d | Draft/open; validate GUI and tests |
+| #43 | Build303 Model Manager health UI — feature/build303-openrouter-endpoint-health-ui | Build302 | push #47715399345 and PR #47715405341 in progress; head aa651b8cc60536d56ac2e042e5f936d1f4757d2d | Draft/open; validate GUI and tests |
 | #42 | Build302 endpoint health metadata — feature/build302-openrouter-endpoint-health-intelligence | Build301 | push #47714720766 and PR #47714725780 in progress; head 4b3f30a7156a48d32413677baee5394ad4064262 | Draft/open; validate parsing/cache compatibility |
 | #41 | Build301 OpenRouter catalog redirect hardening | Build300 | push #47713572635 and PR #47713578141 passed | Draft/open |
 | #40 | Build295 metadata — release/build295-version-alignment-v3 | main | PR #47712827374 passed | Draft/open |
