@@ -15,6 +15,7 @@ on:
       - feature/build294-notes-openrouter-zoom-integration
       - feature/build295-welcome-workspace-dashboard
       - feature/build296-welcome-workspace-dashboard
+      - feature/build297-pollinations-redirect-hardening
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
