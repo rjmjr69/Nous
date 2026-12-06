@@ -68,14 +68,25 @@ class AgentTaskCheckpointStore(
     @Synchronized
     fun save(checkpoint: AgentTaskCheckpoint): Boolean {
         val now = clock()
-        val existing = readStored().firstOrNull { it.taskId == checkpoint.taskId }
+        val current = readStored()
+        val existing = current.firstOrNull { it.taskId == checkpoint.taskId && it.expiresAtMillis > now }
         val normalized = if (existing == null) checkpoint else checkpoint.copy(
             createdAtMillis = existing.createdAtMillis,
             expiresAtMillis = existing.expiresAtMillis
         )
         validate(normalized)
-        val retained = readStored().filter { it.expiresAtMillis > now && it.taskId != normalized.taskId }
-        val next = (retained + normalized).sortedByDescending { it.updatedAtMillis }.take(MAX_TASKS)
+        val retained = current.filter { it.expiresAtMillis > now && it.taskId != normalized.taskId }
+            .sortedByDescending { it.updatedAtMillis }
+            .take(MAX_TASKS - 1)
+        val next = (retained + normalized).sortedByDescending { it.updatedAtMillis }.toMutableList()
+        // Preserve the checkpoint being saved while evicting the oldest history until the
+        // UTF-8 encrypted-store payload fits the persisted plaintext budget.
+        while (next.size > 1 && encodePayload(next).toByteArray(Charsets.UTF_8).size > MAX_PLAINTEXT_BYTES) {
+            val oldest = next.filterNot { it.taskId == normalized.taskId }.minByOrNull { it.updatedAtMillis }
+                ?: break
+            next.removeAll { it.taskId == oldest.taskId }
+        }
+        if (encodePayload(next).toByteArray(Charsets.UTF_8).size > MAX_PLAINTEXT_BYTES) return false
         return writeStored(next)
     }
 
@@ -162,22 +173,24 @@ class AgentTaskCheckpointStore(
         }
     }
 
+    private fun encodePayload(items: List<AgentTaskCheckpoint>): String = JSONArray().apply {
+        items.forEach { item ->
+            put(JSONObject().apply {
+                put("taskId", item.taskId)
+                put("goal", item.goal)
+                put("status", item.status.name)
+                put("createdAtMillis", item.createdAtMillis)
+                put("updatedAtMillis", item.updatedAtMillis)
+                put("expiresAtMillis", item.expiresAtMillis)
+                put("progressSummary", item.progressSummary.take(MAX_SUMMARY_CHARS))
+                put("completedStepIds", JSONArray(item.completedStepIds.take(MAX_STEPS)))
+            })
+        }
+    }.toString()
+
     private fun writeStored(items: List<AgentTaskCheckpoint>): Boolean {
         require(items.size <= MAX_TASKS)
-        val payload = JSONArray().apply {
-            items.forEach { item ->
-                put(JSONObject().apply {
-                    put("taskId", item.taskId)
-                    put("goal", item.goal)
-                    put("status", item.status.name)
-                    put("createdAtMillis", item.createdAtMillis)
-                    put("updatedAtMillis", item.updatedAtMillis)
-                    put("expiresAtMillis", item.expiresAtMillis)
-                    put("progressSummary", item.progressSummary.take(MAX_SUMMARY_CHARS))
-                    put("completedStepIds", JSONArray(item.completedStepIds.take(MAX_STEPS)))
-                })
-            }
-        }.toString()
+        val payload = encodePayload(items)
         require(payload.toByteArray(Charsets.UTF_8).size <= MAX_PLAINTEXT_BYTES) {
             "Task checkpoint store exceeds its size limit."
         }

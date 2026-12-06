@@ -41,6 +41,7 @@ object McpOAuthSecurity {
     }
 
     /** One in-memory authorization; every callback attempt consumes it, even on failure. */
+    /** A stale or forged callback cannot consume the owner's current authorization attempt. */
     class PendingAuthorizationStore {
         private val pending = java.util.concurrent.atomic.AtomicReference<PkceRequest?>(null)
 
@@ -53,22 +54,27 @@ object McpOAuthSecurity {
         }
 
         fun consume(callbackUrl: String): PendingFlowResult {
-            val request = pending.getAndSet(null)
+            val request = pending.get()
                 ?: return PendingFlowResult.Rejected("No pending OAuth authorization exists.")
             return when (val callback = validateCallback(
                 callbackUrl = callbackUrl,
                 expectedRedirectUri = request.redirectUri,
                 expectedState = request.state
             )) {
-                is CallbackResult.Success -> PendingFlowResult.Accepted(
-                    ValidatedAuthorization(
-                        code = callback.code,
-                        codeVerifier = request.codeVerifier,
-                        redirectUri = request.redirectUri,
-                        resource = request.resource,
-                        issuer = request.issuer
+                is CallbackResult.Success -> {
+                    if (!pending.compareAndSet(request, null)) {
+                        return PendingFlowResult.Rejected("The pending OAuth authorization changed before the callback was accepted.")
+                    }
+                    PendingFlowResult.Accepted(
+                        ValidatedAuthorization(
+                            code = callback.code,
+                            codeVerifier = request.codeVerifier,
+                            redirectUri = request.redirectUri,
+                            resource = request.resource,
+                            issuer = request.issuer
+                        )
                     )
-                )
+                }
                 is CallbackResult.Failure -> PendingFlowResult.Rejected(callback.error)
             }
         }

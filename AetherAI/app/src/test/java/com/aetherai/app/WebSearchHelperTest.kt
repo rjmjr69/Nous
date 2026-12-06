@@ -16,6 +16,11 @@ class WebSearchHelperTest {
         assertEquals("https://old.reddit.com/r/android/", WebSearchHelper.rewriteSocialUrlForPublicRead("https://www.reddit.com/r/android/"))
     }
 
+    @Test fun publicPageFetchRejectsPrivateNetworkDestinations() = kotlinx.coroutines.runBlocking {
+        assertNull(WebSearchHelper.fetchUrlContent("http://127.0.0.1/admin"))
+        assertNull(WebSearchHelper.fetchUrlContent("http://192.168.1.10/"))
+    }
+
     @Test fun formatsCitationsAndDomainFiltersForResearchQueries() {
         val lookup = com.aetherai.app.data.WebLookupResult(
             query = "Android 15 edge to edge site:developer.android.com cite sources",

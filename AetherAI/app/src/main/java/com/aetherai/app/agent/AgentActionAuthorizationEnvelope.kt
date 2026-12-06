@@ -43,6 +43,7 @@ class AgentActionAuthorizationEnvelope internal constructor(
     val risk: AgentActionRisk,
     val argumentsSha256: String,
     val target: String,
+    val approvalPreview: String,
     val destination: String?,
     val provenance: List<AgentDataProvenance>,
     val provenanceSha256: String,
@@ -71,9 +72,15 @@ class AgentActionAuthorizationEnvelopeFactory(
         if (taskId.isBlank() || taskId.length > 128 || stepId.isBlank() || stepId.length > 128) return null
         if (intent.isBlank() || intent.length > 4_000 || provenance.size > 32) return null
         if (spec.risk != AgentActionRisk.READ_ONLY && spec.targetArgument.isNullOrBlank()) return null
-        val target = spec.targetArgument?.let { arguments[it] as? String } ?: spec.name
+        val target = if (spec.targetArgument == null) spec.name else
+            (arguments[spec.targetArgument] as? String)?.takeIf { it.isNotBlank() } ?: return null
         if (target.isBlank() || target.length > 512) return null
-        val destination = spec.destinationArgument?.let { arguments[it] as? String }
+        val approvalPreview = spec.approvalPreviewArguments.mapNotNull { key ->
+            (arguments[key] as? String)?.takeIf { it.isNotBlank() }?.let { "$key:\\n${it.take(700)}" }
+        }.joinToString("\n\n").take(1_600)
+        val destination = if (spec.destinationArgument == null) null else
+            (arguments[spec.destinationArgument] as? String)?.takeIf { it.isNotBlank() } ?: return null
+        if (destination != null && destination.length > 512) return null
         if (spec.risk == AgentActionRisk.EXTERNAL_WRITE || spec.risk == AgentActionRisk.FINANCIAL) {
             if (destination.isNullOrBlank() || destination.length > 512) return null
         }
@@ -93,13 +100,13 @@ class AgentActionAuthorizationEnvelopeFactory(
         val expiresAt = createdAt + ttlMillis
         val canonical = listOf(
             taskId, stepId, intentHash, spec.name, spec.risk.name, argumentsHash, target,
-            destination.orEmpty(), provenanceHash, estimatedCost?.toString().orEmpty(),
+            approvalPreview, destination.orEmpty(), provenanceHash, estimatedCost?.toString().orEmpty(),
             paidUseAuthorized.toString()
         ).joinToString("|") { "${it.length}:$it" }
         val envelopeHash = sha256(canonical)
         return AgentActionAuthorizationEnvelope(
             taskId, stepId, intentHash, spec.name, spec.risk, argumentsHash, target,
-            destination, sortedProvenance, provenanceHash, estimatedCost, paidUseAuthorized,
+            approvalPreview, destination, sortedProvenance, provenanceHash, estimatedCost, paidUseAuthorized,
             envelopeHash, createdAt, expiresAt
         )
     }

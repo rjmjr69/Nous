@@ -28,7 +28,8 @@ data class AgentToolSpec(
     val requiredPermissions: Set<String> = emptySet(),
     val stringArgumentAllowlist: Map<String, Set<String>> = emptyMap(),
     val numericArgumentRanges: Map<String, ClosedFloatingPointRange<Double>> = emptyMap(),
-    val argumentMaxLengths: Map<String, Int> = emptyMap()
+    val argumentMaxLengths: Map<String, Int> = emptyMap(),
+    val approvalPreviewArguments: List<String> = emptyList()
 ) {
     init {
         require(name.matches(Regex("[a-z][a-z0-9_.-]{1,63}"))) { "Tool names must be stable lowercase identifiers." }
@@ -40,6 +41,9 @@ data class AgentToolSpec(
         }
         require(destinationArgument == null || (destinationArgument in argumentTypes && destinationArgument in requiredArguments)) {
             "A destination argument must be declared and required."
+        }
+        require(risk != AgentActionRisk.READ_ONLY || destinationArgument == null) {
+            "Read-only tools must validate public destinations inside their handler; approval grants are reserved for consequential actions."
         }
         require(estimatedCostMicros == null || estimatedCostMicros >= 0L) { "Estimated action cost cannot be negative." }
         require(stringArgumentAllowlist.keys.all { argumentTypes[it] == AgentArgumentType.STRING }) { "String allowlists must target declared string arguments." }
@@ -151,13 +155,15 @@ class AgentToolRegistry(
     fun resolveCapability(requirement: CapabilityRequirement): CapabilityResolution =
         CapabilityGapAnalyzer().analyze(requirement, capabilityCatalog())
 
-    fun resolveToolCapability(spec: AgentToolSpec, ownerSessionId: String? = null): CapabilityResolution =
-        resolveCapability(CapabilityRequirement(
+    fun resolveToolCapability(spec: AgentToolSpec, ownerSessionId: String? = null): CapabilityResolution {
+        val exactDescriptor = capabilityCatalog().filter { it.id == spec.name }
+        return CapabilityGapAnalyzer().analyze(CapabilityRequirement(
             id = "tool.${spec.name}",
             goal = spec.description,
             tags = spec.capabilityTags.ifEmpty { setOf("tool") },
             paidUseAuthorized = ownerSessionId?.takeIf { it.isNotBlank() }?.let(isPaidUseAuthorized) ?: false
-        ))
+        ), exactDescriptor)
+    }
 
     fun validateArgumentsFor(name: String, arguments: Map<String, Any?>): List<String> {
         val spec = find(name) ?: return listOf("Tool '$name' is not registered.")
@@ -222,7 +228,7 @@ class AgentToolRegistry(
         taskId: String, stepId: String, toolName: String, risk: AgentActionRisk
     ) = AgentApprovalRequest(
         taskId, stepId, toolName, argumentsSha256, risk, envelopeSha256, intentSha256,
-        target, destination, provenance, estimatedCostMicros, createdAtMillis, expiresAtMillis
+        target, destination, provenance, estimatedCostMicros, createdAtMillis, expiresAtMillis, paidUseAuthorized, approvalPreview
     )
 
     suspend fun execute(

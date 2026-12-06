@@ -7,6 +7,12 @@ on:
       - feature/build281-pollinations-quest-only-image-fallback
       - feature/build282-signal-loom-compose
       - feature/build285-integrated-navigation-model-manager
+      - feature/build286-owner-approval-review-center
+      - feature/build288-owner-approval-inbox
+      - feature/openrouter-provider-intelligence
+      - feature/build292-openrouter-privacy-routing
+      - feature/build293-openrouter-privacy-response-zoom
+      - feature/build294-notes-openrouter-zoom-integration
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
@@ -14,6 +20,8 @@ on:
   pull_request:
     branches:
       - main
+      - feature/build292-openrouter-privacy-routing
+      - feature/build293-openrouter-privacy-response-zoom
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'

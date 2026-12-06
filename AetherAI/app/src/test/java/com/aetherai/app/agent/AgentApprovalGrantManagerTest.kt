@@ -19,7 +19,19 @@ class AgentApprovalGrantManagerTest {
         )!!
         return AgentApprovalRequest(task, step, tool, envelope.argumentsSha256, risk, envelope.envelopeSha256,
             envelope.intentSha256, envelope.target, envelope.destination, envelope.provenance,
-            envelope.estimatedCostMicros, envelope.createdAtMillis, envelope.expiresAtMillis)
+            envelope.estimatedCostMicros, envelope.createdAtMillis, envelope.expiresAtMillis, envelope.paidUseAuthorized)
+    }
+
+
+    @Test fun revokeGrantRemovesOnlyTheUnclaimedGrant() {
+        val manager = AgentApprovalGrantManager({ it == "owner" }) { 10_000L }
+        val request = request("task", "step", "files.delete", mapOf("file" to "note.txt"),
+            AgentActionRisk.LOCAL_WRITE, { 10_000L }, "file")
+        val first = manager.issueAfterOwnerConfirmation(request, "owner")
+        val second = manager.issueAfterOwnerConfirmation(request.copy(stepId = "step-2"), "owner")
+        manager.revokeGrant(first)
+        assertFalse(manager.consume(first, request, "owner"))
+        assertTrue(manager.consume(second, request.copy(stepId = "step-2"), "owner"))
     }
 
     @Test fun grantExpiresAndCannotBeReplayed() {
@@ -34,13 +46,42 @@ class AgentApprovalGrantManagerTest {
         assertFalse(manager.consume(second, request, "owner"))
     }
 
+
+    @Test fun grantDeadlineNeverOutlivesTheAuthorizationEnvelope() {
+        var now = 1_000L
+        val request = request("task", "step", "gmail.send", mapOf("to" to "a@example.com"),
+            AgentActionRisk.EXTERNAL_WRITE, { now }, "to", "to")
+        val manager = AgentApprovalGrantManager({ now = 170_000L; true }) { now }
+        val grant = manager.issueAfterOwnerConfirmation(request, "owner")
+        assertEquals(request.expiresAtMillis, grant.expiresAtMillis)
+    }
+
+    @Test fun grantIsRejectedWhenLessThanMinimumEnvelopeLifetimeRemains() {
+        var now = 1_000L
+        val request = request("task", "step", "gmail.send", mapOf("to" to "a@example.com"),
+            AgentActionRisk.EXTERNAL_WRITE, { now }, "to", "to")
+        val manager = AgentApprovalGrantManager({ now = request.expiresAtMillis - 500L; true }) { now }
+        assertThrows(IllegalArgumentException::class.java) { manager.issueAfterOwnerConfirmation(request, "owner") }
+    }
+
     @Test fun grantIsBoundToOwnerSessionAndExactRiskAndTool() {
         val manager = AgentApprovalGrantManager({ it == "owner-A" }) { 10_000L }
         val request = request("task", "step", "files.delete", mapOf("file" to "report.pdf"), AgentActionRisk.DESTRUCTIVE, { 10_000L }, "file")
         val grant = manager.issueAfterOwnerConfirmation(request, "owner-A")
         assertFalse(manager.consume(grant, request.copy(toolName = "files.share"), "owner-A"))
+        val changedArgumentsGrant = manager.issueAfterOwnerConfirmation(request, "owner-A")
+        assertFalse(manager.consume(changedArgumentsGrant, request.copy(argumentsSha256 = "f".repeat(64)), "owner-A"))
         val second = manager.issueAfterOwnerConfirmation(request, "owner-A")
         assertFalse(manager.consume(second, request, "owner-B"))
+    }
+
+    @Test fun revokedOwnerSessionCannotConsumeGrant() {
+        var activeOwner = "owner-A"
+        val manager = AgentApprovalGrantManager({ it == activeOwner }) { 10_000L }
+        val request = request("task", "step", "files.delete", mapOf("file" to "report.pdf"), AgentActionRisk.DESTRUCTIVE, { 10_000L }, "file")
+        val grant = manager.issueAfterOwnerConfirmation(request, "owner-A")
+        activeOwner = "owner-B"
+        assertFalse(manager.consume(grant, request, "owner-A"))
     }
 
     @Test fun cannotIssueForReadOnlyOrInactiveOwner() {

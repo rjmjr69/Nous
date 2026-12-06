@@ -72,8 +72,25 @@ class AgentTaskExecutorTest {
             AgentTaskStep("two", "local.read", "Read", mapOf("id" to "2"), listOf("one"))
         ))
         val result = AgentTaskExecutor(registry, validator, elapsedClock = { elapsed }, maxTaskDurationMillis = 1_000L).execute(plan, "owner", AgentApprovalRequester { null }, AgentToolResultVerifier { _, r -> r.status == AgentToolResultStatus.SUCCEEDED })
-        assertEquals(AgentTaskStatus.PARTIALLY_COMPLETED, result.status)
-        assertEquals(1, result.stepResults.count { it.verified })
+        assertEquals(AgentTaskStatus.FAILED, result.status)
+        assertFalse(result.stepResults.any { it.verified })
+        assertTrue(result.failureReason.orEmpty().contains("before result verification"))
+    }
+
+    @Test fun resultVerificationIsBoundedByStepTimeout() = runBlocking {
+        val (registry, _, validator) = setup()
+        val plan = AgentTaskPlan("task-verification-timeout", "Read", listOf(
+            AgentTaskStep("one", "local.read", "Read", mapOf("id" to "1"))
+        ))
+        val result = AgentTaskExecutor(
+            registry, validator, stepTimeoutMillis = 100L, maxTaskDurationMillis = 2_000L
+        ).execute(
+            plan, "owner", AgentApprovalRequester { null },
+            AgentToolResultVerifier { _, _ -> delay(5_000); true }
+        )
+        assertEquals(AgentTaskStatus.FAILED, result.status)
+        assertFalse(result.stepResults.any { it.verified })
+        assertTrue(result.failureReason.orEmpty().contains("verification"))
     }
 
     @Test fun unverifiedToolResultCannotCompleteTask() = runBlocking {

@@ -23,6 +23,30 @@ import org.json.JSONObject
  * plaintext entries out of SharedPreferences on first read.
  */
 object SecureKeyVault {
+    private val RESTORABLE_BACKUP_PREFERENCE_FILES = setOf(
+        "aether_settings",
+        "nous_skill_packs_v1",
+        "nous_deep_control_guard_v1",
+        "nous_assistant_persona",
+        "nous_persistent_memory",
+        "nous_triggers_v1"
+    )
+    private val BLOCKED_BACKUP_PREFERENCE_KEYS = setOf(
+        "provider_keys_json", "gemini_key", "openai_key",
+        "linked_provider_accounts_json", "encrypted_provider_keys_b64",
+        "encrypted_linked_accounts_b64", "persistent_vault_backup_uri", "chat_history"
+    )
+
+    internal fun isRestorableBackupPreferenceFile(fileName: String): Boolean =
+        fileName in RESTORABLE_BACKUP_PREFERENCE_FILES
+
+    internal fun isRestorableBackupPreferenceKey(key: String): Boolean {
+        val clean = key.trim()
+        if (clean.isBlank() || clean.length > 256 || clean in BLOCKED_BACKUP_PREFERENCE_KEYS) return false
+        val lower = clean.lowercase()
+        return listOf("token", "secret", "password", "credential", "api_key", "apikey", "private_key")
+            .none { lower.contains(it) }
+    }
     private const val KEYSET_NAME = "aether_api_keys_keyset"
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
     private const val MASTER_KEY_URI = "android-keystore://aether_master_key_v1"
@@ -320,6 +344,7 @@ object SecureKeyVault {
             prefFiles.keys().forEach { fileName ->
                 // Never restore another device's Keystore-bound Research Workspace ciphertext.
                 // New backups carry a portable snapshot separately and re-encrypt it locally.
+                if (!isRestorableBackupPreferenceFile(fileName)) return@forEach
                 if (fileName == "nous_research_workspace") return@forEach
                 val allowed = if (fileName == "aether_settings") restoreSettings else restoreAssistantData
                 if (!allowed) return@forEach
@@ -336,6 +361,7 @@ object SecureKeyVault {
                 }
                 val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
                 values.keys().forEach { key ->
+                    if (!isRestorableBackupPreferenceKey(key)) return@forEach
                     when (val value = values.opt(key)) {
                         is Boolean -> editor.putBoolean(key, value)
                         is Int -> editor.putInt(key, value)
@@ -733,9 +759,13 @@ object SecureKeyVault {
                 if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
             }
         }
+        val existingConversations = store.list()
+        check(store.lastReadError == null) {
+            "Cannot begin system restore because conversation history could not be read safely: ${store.lastReadError}"
+        }
         val snapshot = SystemRestoreRollbackSnapshot(
             preferenceFiles = snapshots,
-            conversationIds = store.list().map { it.id }.toSet()
+            conversationIds = existingConversations.map { it.id }.toSet()
         )
         val encrypted = encryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encodeRestoreRollbackSnapshot(snapshot))
         val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_FILENAME.tmp")
@@ -747,17 +777,24 @@ object SecureKeyVault {
         return snapshot
     }
 
-    fun markSystemRestoreCommitted(context: Context): Boolean = runCatching {
+    private fun markSystemRestoreTerminal(context: Context, state: String): Boolean = runCatching {
+        require(state in setOf("COMMITTED", "ROLLED_BACK"))
         check(restoreJournalFile(context).exists()) { "Restore journal is missing." }
         val marker = restoreJournalCommitFile(context)
         val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_COMMIT_FILENAME.tmp")
         java.io.FileOutputStream(temporary).use { stream ->
-            stream.write("COMMITTED".toByteArray(Charsets.UTF_8))
+            stream.write(state.toByteArray(Charsets.UTF_8))
             stream.fd.sync()
         }
-        check(temporary.renameTo(marker)) { "Could not atomically commit the restore journal." }
+        check(temporary.renameTo(marker)) { "Could not atomically persist the restore terminal marker." }
         true
     }.getOrDefault(false)
+
+    fun markSystemRestoreCommitted(context: Context): Boolean =
+        markSystemRestoreTerminal(context, "COMMITTED")
+
+    private fun markSystemRestoreRolledBack(context: Context): Boolean =
+        markSystemRestoreTerminal(context, "ROLLED_BACK")
 
     fun clearSystemRestoreRollbackSnapshot(context: Context): Boolean {
         val journal = restoreJournalFile(context)
@@ -773,7 +810,8 @@ object SecureKeyVault {
     fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
-        if (marker.exists() && runCatching { marker.readText() == "COMMITTED" }.getOrDefault(false)) {
+        val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
+        if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
             clearSystemRestoreRollbackSnapshot(context)
             return null
         }
@@ -814,12 +852,26 @@ object SecureKeyVault {
             }.onFailure { failures += fileName }
         }
         runCatching {
-            val addedIds = store.list().map { it.id }.filterNot { it in snapshot.conversationIds }.toSet()
+            val current = store.list()
+            check(store.lastReadError == null) {
+                "Conversation history could not be read safely during rollback: ${store.lastReadError}"
+            }
+            val addedIds = current.map { it.id }.filterNot { it in snapshot.conversationIds }.toSet()
             addedIds.forEach { store.delete(it) }
-            check(store.list().none { it.id in addedIds }) { "New conversations could not be removed during restore rollback." }
+            val remaining = store.list()
+            check(store.lastReadError == null) {
+                "Conversation history could not be verified after rollback: ${store.lastReadError}"
+            }
+            check(remaining.none { it.id in addedIds }) {
+                "New conversations could not be removed during restore rollback."
+            }
         }.onFailure { failures += "conversation_history" }
-        if (failures.isEmpty() && !clearSystemRestoreRollbackSnapshot(context)) {
-            failures += "restore_journal_cleanup"
+        if (failures.isEmpty()) {
+            if (!markSystemRestoreRolledBack(context)) {
+                failures += "restore_terminal_marker"
+            } else if (!clearSystemRestoreRollbackSnapshot(context)) {
+                failures += "restore_journal_cleanup"
+            }
         }
         return failures
     }
@@ -910,9 +962,17 @@ object SecureKeyVault {
             val id = if (com.aetherai.app.data.NousSecurityHardening.isValidConversationId(importedId)) importedId else store.newId()
             val title = obj.optString("title", "Restored Chat").take(60).ifBlank { "Restored Chat" }
             try {
-                if (store.load(id).isNotEmpty()) { duplicates++; continue }
+                val existing = store.load(id)
+                check(store.lastReadError == null) {
+                    store.lastReadError ?: "Conversation history could not be read safely during restore."
+                }
+                if (existing.isNotEmpty()) { duplicates++; continue }
                 store.save(id, msgs)
-                if (store.load(id).isNotEmpty()) {
+                val persisted = store.load(id)
+                check(store.lastReadError == null) {
+                    store.lastReadError ?: "Restored conversation could not be read back safely."
+                }
+                if (persisted.isNotEmpty()) {
                     store.rename(id, title)
                     imported++
                 } else failed++

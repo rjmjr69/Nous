@@ -149,5 +149,33 @@ class OpenRouterFreeQuotaManagerTest {
         assertEquals("account", OpenRouterFreeQuotaManager.accountQuotaScope(403, null))
         assertEquals("account", OpenRouterFreeQuotaManager.accountQuotaScope(0, JSONObject("""{"error_type":"rate_limit_exceeded"}""")))
         assertEquals("model", OpenRouterFreeQuotaManager.accountQuotaScope(503, null))
+    }    @Test fun paidSpendParserRequiresAuthoritativeSpendAndBudgetFields() {
+        val parsed = OpenRouterFreeQuotaManager.parsePaidSpendStatus(
+            """{"data":{"usage_monthly":12.5,"limit_remaining":7.5,"effective_budget":{"remaining_usd":3.0}}}""",
+            1234L
+        )!!
+        assertEquals(12.5, parsed.usageMonthlyCredits, 0.0001)
+        assertEquals(7.5, parsed.limitRemainingCredits!!, 0.0001)
+        assertEquals(3.0, parsed.effectiveBudgetRemainingCredits!!, 0.0001)
+        assertTrue(parsed.hasEffectiveBudget)
+        assertEquals(1234L, parsed.updatedAtMillis)
     }
+
+    @Test fun paidSpendParserAllowsExplicitUnlimitedLimitsAndNoBudget() {
+        val parsed = OpenRouterFreeQuotaManager.parsePaidSpendStatus(
+            """{"data":{"usage_monthly":0.0,"limit_remaining":null,"effective_budget":null}}"""
+        )!!
+        assertNull(parsed.limitRemainingCredits)
+        assertNull(parsed.effectiveBudgetRemainingCredits)
+        assertFalse(parsed.hasEffectiveBudget)
+    }
+
+    @Test fun paidSpendParserFailsClosedOnMissingOrInvalidFields() {
+        assertNull(OpenRouterFreeQuotaManager.parsePaidSpendStatus("""{"data":{"usage_monthly":1}}"""))
+        assertNull(OpenRouterFreeQuotaManager.parsePaidSpendStatus("""{"data":{"usage_monthly":-1,"limit_remaining":2,"effective_budget":null}}"""))
+        assertNull(OpenRouterFreeQuotaManager.parsePaidSpendStatus("""{"data":{"usage_monthly":1,"limit_remaining":-2,"effective_budget":null}}"""))
+        assertNull(OpenRouterFreeQuotaManager.parsePaidSpendStatus("""{"data":{"usage_monthly":1,"limit_remaining":2,"effective_budget":{"remaining_usd":-1}}}"""))
+    }
+
+
 }

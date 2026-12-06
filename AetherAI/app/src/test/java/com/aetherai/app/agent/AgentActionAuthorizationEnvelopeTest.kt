@@ -32,6 +32,19 @@ class AgentActionAuthorizationEnvelopeTest {
         assertNotEquals(first.envelopeSha256, changedProvenance.envelopeSha256)
     }
 
+    @Test fun declaredTargetAndDestinationMustBePresentStrings() {
+        val factory = AgentActionAuthorizationEnvelopeFactory(clock = { 10_000L })
+        val arguments = mapOf("to" to 123, "body" to "hello")
+        assertNull(factory.create("task", "step", "Send", spec(), arguments, emptyList(), false))
+
+        val readOnly = AgentToolSpec(
+            name = "web.search", description = "Search public sources.",
+            risk = AgentActionRisk.READ_ONLY, availability = AgentToolAvailability.AVAILABLE
+        )
+        val readOnlyEnvelope = factory.create("task", "step", "Search", readOnly, emptyMap(), emptyList(), false)
+        assertEquals("web.search", readOnlyEnvelope?.target)
+    }
+
     @Test fun externalWriteRequiresApprovalAndCannotRunWithoutOwnerOrDuringGuestSession() {
         val factory = AgentActionAuthorizationEnvelopeFactory(clock = { 10_000L })
         val envelope = factory.create("task-1", "step-1", "Send this email", spec(),
