@@ -20,7 +20,7 @@ It does not create, edit, delete, move, rename or publish Penpot objects. The pl
 3. Choose **Add plugin by URL**.
 4. Paste this pinned manifest URL:
 
-   `https://raw.githubusercontent.com/rjmjr69/Nous/b3427385b1ac37bc61bc12049e3fa7c988482953/penpot-readonly-plugin/dist/manifest.json`
+   `https://raw.githubusercontent.com/rjmjr69/Nous/743f56289283a3e0dadabc788e14465c44936512/penpot-readonly-plugin/dist/manifest.json`
 
 5. Install and launch **NOUS Penpot Read-Only Bridge**.
 
