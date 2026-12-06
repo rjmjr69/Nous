@@ -1,3 +1,5 @@
+> **Live checkpoint — December 6, 2026, approximately 6:50 PM EST:** Build303 (602 Full/Lite tests each) and Build302 (598 Full/Lite each) passed both exact-head events; Build301 also passed both. Clean mainline integration PR #44 is validating against current main. Continue agent/security, Pollinations, backup/restore and Penpot work independently.
+
 > **Live checkpoint — December 6, 2026, approximately 6:45 PM EST:** Clean mainline integration PR #44 is validating the selective Build296–303 Work Center/OpenRouter port against current main. PR run #47716339061 is in progress. Feature-stack Build301/302 exact-head CI passed both events. Continue agent/security, Pollinations, backup/restore and Penpot work independently.
 
 > **Live checkpoint — December 6, 2026, approximately 6:40 PM EST:** Build303 Model Manager endpoint health UI plus cache persistence/legacy restore tests (PR #43) is in CI. Build302 endpoint health data passed both exact-head CI events (598 Full/Lite tests each, Lint and APK assembly); Build301 credential redirect hardening passed both events. Continue agent/security, GUI, backup and Penpot work independently.
