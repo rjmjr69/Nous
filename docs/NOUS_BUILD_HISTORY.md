@@ -492,4 +492,7 @@ A checkpoint is a recovery note, not a permission token. Process death always in
 - WorkManager remains a wake-only mechanism; no background model or tool execution is added.
 - Adds two store lifecycle regression tests verifying ready-for-owner transitions do not increment execution attempts.
 - CI validation and Full/Lite build pending.
+## December 6, 2026 — Build271 verified; Build272 CI active
+- Build271 1.10.225 / code271 passed run #1052: Full/Lite 480 tests each, zero failures/errors/skips; CodeQL passed; Lint completed; all four Dropbox artifacts verified.
+- Build272 1.10.226 / code272: task inbox patcher and validator passed in run #1061; Full/Lite compile/tests pending.
 
