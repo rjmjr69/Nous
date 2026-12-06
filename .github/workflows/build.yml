@@ -104,7 +104,7 @@ jobs:
             find source -maxdepth 3 -type d | sort
             exit 1
           fi
-          echo "project_path=$GITHUB_WORKSPACE/source/$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "project_path=${{ steps.archive.outputs.project_path }}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -122,7 +122,7 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          cd "${{ steps.archive.outputs.project_path }}"
 
           {
             echo "## Java"
@@ -154,7 +154,7 @@ jobs:
         shell: bash
         continue-on-error: true
         run: |
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          cd "${{ steps.archive.outputs.project_path }}"
           gradle :app:dependencyInsight \
             --dependency kotlin-stdlib \
             --configuration debugCompileClasspath \
@@ -165,7 +165,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          cd "${{ steps.archive.outputs.project_path }}"
 
           python3 - <<'PY'
           from pathlib import Path
@@ -198,7 +198,7 @@ jobs:
         shell: bash
         continue-on-error: true
         run: |
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          cd "${{ steps.archive.outputs.project_path }}"
           gradle buildEnvironment --no-daemon --console=plain \
             > "$DIAGNOSTICS_DIR/build-environment-after-patch.txt" 2>&1 || true
 
@@ -206,7 +206,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          cd "${{ steps.archive.outputs.project_path }}"
           mkdir -p "$DIAGNOSTICS_DIR/source-snippets"
 
           python3 - <<'PY'
@@ -258,7 +258,7 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          cd "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+          cd "${{ steps.archive.outputs.project_path }}"
           set +e
           gradle testDebugUnitTest assembleDebug \
             --no-daemon --console=plain --stacktrace \
@@ -277,7 +277,7 @@ jobs:
         if: success()
         shell: bash
         run: |
-          apk="$GITHUB_WORKSPACE/source/$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+          apk="${{ steps.archive.outputs.project_path }}/app/build/outputs/apk/debug/app-debug.apk"
           test -f "$apk"
           {
             echo "APK: $apk"
