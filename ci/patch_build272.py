@@ -137,7 +137,7 @@ form_anchor = """        when {
             loading -> Text("Loading task history…", style = MaterialTheme.typography.bodyMedium)"""
 form = """        Text("Task inbox", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(
-            "Queue a request for later owner review. Background work only wakes this inbox; NOUS does not run a model or tools automatically.",
+            "Queue a request for later owner review. Background work only wakes this inbox; NOUS does not run a model or tools automatically. Review in chat only fills the composer; it never sends automatically.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
