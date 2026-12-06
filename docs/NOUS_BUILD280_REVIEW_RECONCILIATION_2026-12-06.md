@@ -11,11 +11,12 @@
 - Source verification rejects root-level NOUS ZIP inputs and legacy ZIP/patcher workflow references.
 - Android Studio compatibility guidance updated for API 37 / AGP 9.1.1.
 - Windows and Unix Gradle bootstrap scripts read the pinned distribution and verify the official SHA-256 before extraction. The 9.3.1 binary distribution checksum is pinned in gradle-wrapper.properties.
+- Attachment previews default to empty; Penpot token enumeration stops at its cap; OpenRouter reasoning accumulation is incremental and stops on incomplete data; removed the unused connector approval helper.
 
 ## Validation
 
 - Run #1411 passed on source head `a7329afd0fd1059e71beff62f1ed60a508b2cb03`: Full/Lite unit tests, Android Lint, debug APK assembly, source archive and diagnostics succeeded.
-- Wrapper bootstrap/checksum follow-up current source head `ecf323bb8b48301c12b2ac738371cbb6ca2a1339` is being revalidated by run #1418.
+- Wrapper bootstrap/checksum follow-up current source head `ecf323bb8b48301c12b2ac738371cbb6ca2a1339` was queued in run #1418. The additional attachment/privacy, Penpot token-cap and OpenRouter reasoning-size fixes are being validated in latest exact-head run #1420.
 
 ## Remaining CodeRabbit findings to reconcile
 
@@ -27,13 +28,13 @@ These are test-quality or performance findings, not automatically accepted as de
 4. Authorization-envelope tests should assert concrete target/destination fields and isolate provenance-only policy behavior.
 5. Trusted-intent drift tests should use a valid free tool plan and include a matching-intent control.
 6. Tool schema tests should use an active owner ID and distinguish registered handlers from missing handlers.
-7. Penpot token inventory should stop iterating names once the output cap is reached.
-8. OpenRouter reasoning-detail accumulation should track encoded size incrementally instead of serializing the full prefix for every delta.
+7. **Fixed:** Penpot token inventory now iterates only the prefix that fits the 30-token output budget; regression test asserts the bound.
+8. **Fixed:** OpenRouter reasoning-detail accumulation tracks encoded size incrementally, keeps the exact final serialized-size check, and stops processing once incomplete; regression tests cover aggregation and oversized deltas.
 9. MCP OAuth tests should isolate HTTP redirect rejection from authorization-endpoint query rejection.
 10. Penpot hierarchy negative fixtures should start from valid payloads and mutate only the tested property.
 11. Free-only route tests should provide credentials for paid routes and enable the BYOK-disabled confirmation when testing endpoint allowlist rejection.
-12. Attachment preview data should default to empty rather than copying the full Base64 payload.
-13. Remove or consolidate the unused conflicting connector approval helper.
+12. **Fixed:** attachment preview data now defaults to empty; explicit thumbnail values remain supported and a privacy regression test covers the default.
+13. **Fixed:** removed the unused conflicting connector approval helper; the active UI uses the single reviewed approved-connector execution path.
 14. Skill-pack HTTPS tests should call the production connector validation path with HTTP and HTTPS controls.
 15. Provider-account serialization tests should round-trip distinct nonblank access and refresh tokens.
 
