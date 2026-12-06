@@ -18,10 +18,10 @@ LEGACY_BUILD264_HASHES = {
 }
 
 
-def load_read_only_template_hashes(root: Path) -> set[str]:
+def load_read_only_templates(root: Path) -> dict[str, str]:
     source_path = root / "ci" / "fixtures" / "PenpotReadOnlyInspectionPolicy.kt"
     source = source_path.read_text(encoding="utf-8")
-    hashes: set[str] = set()
+    templates: dict[str, str] = {}
     for name in TEMPLATE_NAMES:
         pattern = re.compile(
             rf"private const val {re.escape(name)}\s*=\s*\"\"\"(.*?)\"\"\"",
@@ -33,8 +33,13 @@ def load_read_only_template_hashes(root: Path) -> set[str]:
         code = matches[0]
         if "${" in code:
             raise SystemExit(f"{name} contains Kotlin interpolation; hash extraction must be reviewed.")
-        hashes.add(sha256(code.encode("utf-8")).hexdigest())
+        templates[name] = code
+    return templates
 
+
+def load_read_only_template_hashes(root: Path) -> set[str]:
+    templates = load_read_only_templates(root)
+    hashes = {sha256(code.encode("utf-8")).hexdigest() for code in templates.values()}
     if not LEGACY_BUILD264_HASHES.issubset(hashes):
         missing = sorted(LEGACY_BUILD264_HASHES - hashes)
         raise SystemExit(
