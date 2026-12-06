@@ -173,30 +173,36 @@ object OpenRouterFreeQuotaManager {
         runCatching {
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@withContext null
-                val data = JSONObject(response.body?.string().orEmpty()).optJSONObject("data")
-                    ?: return@withContext null
-                val monthlyUsage = data.optDouble("usage_monthly", Double.NaN)
-                    .takeIf { it.isFinite() && it >= 0.0 } ?: return@withContext null
-                if (!data.has("limit_remaining")) return@withContext null
-                val limitRemaining = if (data.isNull("limit_remaining")) null else
-                    data.optDouble("limit_remaining", Double.NaN).takeIf { it.isFinite() && it >= 0.0 }
-                        ?: return@withContext null
-                val hasBudget = data.has("effective_budget") && !data.isNull("effective_budget")
-                val budgetRemaining = if (!hasBudget) null else {
-                    val budget = data.optJSONObject("effective_budget") ?: return@withContext null
-                    budget.optDouble("remaining_usd", Double.NaN)
-                        .takeIf { it.isFinite() && it >= 0.0 } ?: return@withContext null
-                }
-                OpenRouterPaidSpendStatus(
-                    usageMonthlyCredits = monthlyUsage,
-                    limitRemainingCredits = limitRemaining,
-                    effectiveBudgetRemainingCredits = budgetRemaining,
-                    hasEffectiveBudget = hasBudget,
-                    updatedAtMillis = nowMillis
-                )
+                parsePaidSpendStatus(response.body?.string().orEmpty(), nowMillis)
             }
         }.getOrNull()
     }
+
+    fun parsePaidSpendStatus(
+        json: String,
+        nowMillis: Long = System.currentTimeMillis()
+    ): OpenRouterPaidSpendStatus? = runCatching {
+        val data = JSONObject(json).optJSONObject("data") ?: return null
+        val monthlyUsage = data.optDouble("usage_monthly", Double.NaN)
+            .takeIf { it.isFinite() && it >= 0.0 } ?: return null
+        if (!data.has("limit_remaining") || !data.has("effective_budget")) return null
+        val limitRemaining = if (data.isNull("limit_remaining")) null else
+            data.optDouble("limit_remaining", Double.NaN).takeIf { it.isFinite() && it >= 0.0 }
+                ?: return null
+        val hasBudget = !data.isNull("effective_budget")
+        val budgetRemaining = if (!hasBudget) null else {
+            val budget = data.optJSONObject("effective_budget") ?: return null
+            budget.optDouble("remaining_usd", Double.NaN)
+                .takeIf { it.isFinite() && it >= 0.0 } ?: return null
+        }
+        OpenRouterPaidSpendStatus(
+            usageMonthlyCredits = monthlyUsage,
+            limitRemainingCredits = limitRemaining,
+            effectiveBudgetRemainingCredits = budgetRemaining,
+            hasEffectiveBudget = hasBudget,
+            updatedAtMillis = nowMillis
+        )
+    }.getOrNull()
 
     fun parseSnapshot(json: String, nowMillis: Long = System.currentTimeMillis()): OpenRouterFreeQuotaSnapshot? =
         runCatching {
