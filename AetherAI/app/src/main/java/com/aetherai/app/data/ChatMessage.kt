@@ -4,7 +4,7 @@ data class ImageAttachment(
     val dataBase64: String,
     val mimeType: String,
     /** Small local preview retained in chat history; the full payload is intentionally not persisted. */
-    val previewBase64: String = dataBase64,
+    val previewBase64: String = "",
     /** File name for documents; empty for photos. */
     val label: String = ""
 )
