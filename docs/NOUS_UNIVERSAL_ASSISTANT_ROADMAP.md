@@ -1076,4 +1076,10 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Regression tests cover duplicates within one response batch and across separate tool rounds. Full CI is pending.
 - No tool permission is added; read-only execution, owner session, provider/model pinning, Free Only and paid-use authorization remain unchanged.
 - Next priorities: finish Build271 validation; implement the owner approval surface and TTL coordination spec; then pursue a local-first task inbox with safe background scheduling.
+## Agent execution research and next product feature sequence
+- See `docs/NOUS_AGENT_EXECUTION_RELIABILITY_RESEARCH_2026-12-06.md` for OpenRouter, OpenAI agent-loop, idempotency, WorkManager and Android adaptive guidance.
+- Build271's semantic duplicate fingerprint is a bounded read-only loop heuristic only, not a general idempotency key or RFC8785 canonicalization implementation.
+- Build272 recommendation: connect the existing encrypted `AgentJobStore` + WorkManager wake worker to the Tasks screen as an owner-controlled task inbox. The worker must remain a wake-up/review mechanism only; no background model/tool execution.
+- Build273: owner-facing exact-action approval UX with grant/envelope TTL coordination.
+- Build274: destination-aware idempotency and reconciliation before any side-effect tools become available.
 
