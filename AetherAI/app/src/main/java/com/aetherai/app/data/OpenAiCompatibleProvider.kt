@@ -137,6 +137,7 @@ class OpenAiCompatibleProvider(
                 }
             }
             OpenRouterToolCalling.addToolConfiguration(payload, options)
+            val providerSort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(options)
             if (OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(options)) {
                 if (!options.openRouterByokDisabledConfirmed) {
                     throw ProviderException(
@@ -145,12 +146,19 @@ class OpenAiCompatibleProvider(
                     )
                 }
                 val tags = if (options.toolDefinitions.isNotEmpty()) options.openRouterToolProviders else options.openRouterAllowedProviders
-                val providerConfig = OpenRouterProviderRoutingPolicy.buildProviderConfig(tags, requireParameters = options.toolDefinitions.isNotEmpty())
-                    ?: throw ProviderException(
-                        providerId = id, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
-                        message = "No verified zero-priced OpenRouter endpoint is available for this model; the request was skipped."
-                    )
+                val providerConfig = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+                    tags,
+                    requireParameters = options.toolDefinitions.isNotEmpty(),
+                    sort = providerSort
+                ) ?: throw ProviderException(
+                    providerId = id, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
+                    message = "No verified zero-priced OpenRouter endpoint is available for this model; the request was skipped."
+                )
                 payload.put("provider", providerConfig)
+            } else if (providerSort != null) {
+                // Smart mode leaves provider selection to OpenRouter's adaptive router.
+                // Fastest is an explicit user preference for lowest time-to-first-token.
+                payload.put("provider", JSONObject().put("sort", providerSort))
             }
         }
 
