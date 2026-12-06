@@ -19,4 +19,22 @@ class SignalLoomWorkCenterPolicyTest {
         assertEquals(2, SignalLoomWorkCenterPolicy.columnsForWidth(600))
         assertEquals(2, SignalLoomWorkCenterPolicy.columnsForWidth(840))
     }
+
+    @Test fun activityStatusesAreReadableAndOwnerReviewStatesStandOut() {
+        assertEquals("In progress", SignalLoomWorkCenterPolicy.activityStatusLabel("RUNNING"))
+        assertEquals("Waiting for your approval", SignalLoomWorkCenterPolicy.activityStatusLabel("WAITING_FOR_OWNER"))
+        assertEquals("Needs review", SignalLoomWorkCenterPolicy.activityStatusLabel("NEEDS_REVIEW"))
+        assertEquals("Completed", SignalLoomWorkCenterPolicy.activityStatusLabel("COMPLETED"))
+        assertEquals("In progress", SignalLoomWorkCenterPolicy.activityStatusLabel("running"))
+        assertEquals("Custom state", SignalLoomWorkCenterPolicy.activityStatusLabel("CUSTOM_STATE"))
+        assertEquals("Status unavailable", SignalLoomWorkCenterPolicy.activityStatusLabel(""))
+    }
+
+    @Test fun onlyAttentionStatesUseReviewEmphasis() {
+        assertEquals(true, SignalLoomWorkCenterPolicy.isAttentionStatus("NEEDS_REVIEW"))
+        assertEquals(true, SignalLoomWorkCenterPolicy.isAttentionStatus("WAITING_FOR_OWNER"))
+        assertEquals(true, SignalLoomWorkCenterPolicy.isAttentionStatus("FAILED"))
+        assertEquals(false, SignalLoomWorkCenterPolicy.isAttentionStatus("RUNNING"))
+        assertEquals(false, SignalLoomWorkCenterPolicy.isAttentionStatus("COMPLETED"))
+    }
 }
