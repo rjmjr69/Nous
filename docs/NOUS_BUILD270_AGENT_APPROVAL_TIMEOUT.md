@@ -42,3 +42,12 @@ Timeout handling also needed to distinguish an internal timeout from cancellatio
 2. Review diagnostics and test report; address any failures on this branch only.
 3. Archive the new build artifacts through the connected Dropbox workflow and independently verify exact paths/sizes.
 4. Keep the Dropbox recovery branch and Build270 feature branch isolated; do not merge to main without owner approval.
+
+## Additional review finding — partial progress while awaiting approval
+A deeper state-machine review found that an approval wait after one or more verified steps could return a partial result while the state machine did not permit the `AWAITING_APPROVAL → PARTIALLY_COMPLETED` transition. That could prevent the encrypted checkpoint recorder from persisting the correct terminal state. Build270 now permits this exact transition and adds a focused state-machine regression test. No broader transition permissions were added.
+
+## CI run history
+- Run #1039 (run ID `47592074483`) passed the first Build270 patch and validator stages, but it predates the final state-machine correction.
+- Run #1040 was superseded/cancelled when the patch was refined.
+- Run #1041 (latest run ID `47592148850`) validates the final patch and regression test, followed by the full build/test pipeline.
+
