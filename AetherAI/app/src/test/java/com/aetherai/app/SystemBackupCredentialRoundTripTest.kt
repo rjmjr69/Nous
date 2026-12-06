@@ -130,6 +130,15 @@ class SystemBackupCredentialRoundTripTest {
         }
     }
 
+
+    @Test fun v4ExportSizeGuardReservesGcmAuthenticationTagBytes() {
+        // 49,000,000 base64 chars represent at most 36,750,000 ciphertext bytes.
+        // AES-GCM adds a 16-byte tag, so plaintext must stop at 36,749,984 bytes.
+        assertTrue(SecureKeyVault.isBackupPlaintextWithinCipherLimit(36_749_984L))
+        assertFalse(SecureKeyVault.isBackupPlaintextWithinCipherLimit(36_749_985L))
+        assertFalse(SecureKeyVault.isBackupPlaintextWithinCipherLimit(-1L))
+    }
+
     private fun createLegacyBackupFixture(format: String, version: Int, passphrase: String): String {
         val salt = ByteArray(16) { it.toByte() }
         val iv = ByteArray(12) { (it + 1).toByte() }
