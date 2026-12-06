@@ -70,11 +70,34 @@ android {
             val storePath = System.getenv("AETHER_KEYSTORE_PATH")
             if (!storePath.isNullOrBlank()) {
                 signingConfig = signingConfigs.getByName("release")
-            } else if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }) {
-                throw GradleException("Release builds require AETHER_KEYSTORE_PATH, AETHER_STORE_PASSWORD, AETHER_KEY_ALIAS, and AETHER_KEY_PASSWORD.")
             }
         }
     }
+    // Unsigned tests and lint must remain runnable without a release keystore.
+    // Enforce credentials only when Gradle actually executes signed release APK packaging.
+    tasks.configureEach {
+        if (name == "packageFullRelease" || name == "packageLiteRelease") {
+            doFirst {
+                val required = mapOf(
+                    "AETHER_KEYSTORE_PATH" to System.getenv("AETHER_KEYSTORE_PATH"),
+                    "AETHER_STORE_PASSWORD" to System.getenv("AETHER_STORE_PASSWORD"),
+                    "AETHER_KEY_ALIAS" to System.getenv("AETHER_KEY_ALIAS"),
+                    "AETHER_KEY_PASSWORD" to System.getenv("AETHER_KEY_PASSWORD")
+                )
+                val missing = required.filterValues { it.isNullOrBlank() }.keys
+                if (missing.isNotEmpty()) {
+                    throw GradleException(
+                        "Signed release packaging requires: " + missing.joinToString(", ")
+                    )
+                }
+                val path = required.getValue("AETHER_KEYSTORE_PATH")!!
+                if (!file(path).isFile) {
+                    throw GradleException("AETHER_KEYSTORE_PATH does not point to an existing keystore file.")
+                }
+            }
+        }
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
