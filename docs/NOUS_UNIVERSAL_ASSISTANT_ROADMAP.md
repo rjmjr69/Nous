@@ -1,10 +1,13 @@
 # Live status — December 6, 2026
-**Current integration branch:** `chore/github-ci-foundation` (PR #6 open, draft; not merged)  
-**Current feature candidate:** `feature/build277-adaptive-accessibility-router-security`  
-**Design track:** `design/build279-living-interface-prototype`  
-**Repository safety:** GitHub reports `main` protected. The connected integration cannot read individual branch-rule settings; protection is confirmed at branch metadata level only.  
-**Source-of-truth repair:** The recovered Gradle Android project is committed under `AetherAI/` on the integration branch. It is not yet on `main`.  
-**Current validation:** Build277 run #1114 (run ID `47600446689`, commit `1c1bd336114a8270ba3086731809076f7185e64a`) reached unit tests and debug APK assembly after all source-selection and environment preparation steps succeeded. Final CI outcome and APK evidence remain pending. Earlier failures on obsolete commits stopped at a one-time recovery step because the source tree already existed; they were not compiler failures.  
+**Current integration branch:** `chore/github-ci-foundation` (PR #6 open, not merged)
+**Current feature candidate:** `feature/build277-adaptive-accessibility-router-security`
+**Design track:** `design/build279-living-interface-prototype`
+**Repository safety:** GitHub branch metadata reports `main` protected; detailed protection settings are unreadable through the connected integration (403).
+**Source-of-truth repair:** Recovered Gradle project is committed at `AetherAI/` on the integration branch, not yet on `main`.
+**Build276:** run #1071 passed Full/Lite tests and APK assembly, Android Lint, and diagnostics upload. Debug APKs only; device/release acceptance remains separate.
+**Build277:** run #1125 failed because Compose UI test assertions were missing from the unit-test classpath. Commit `a8d5f5ea` adds explicit `androidx.compose.ui:ui-test`; run #1129 is queued/pending. Run #1126 was in progress at last check. Do not mark Build277 green yet.
+**PR #6:** latest head `f74ea865c5d1f7a747ea11c5a7452db068d0d4ae`; two Actions checks passed, but CodeRabbit PMD timed out after 180 seconds and the PR remains blocked/open.
+**Continuity:** Read the Dropbox Paper **NOUS Project Control Center — Must-Do, Must-Read & Progress Log** in `/NOUS` at every new NOUS chat.
 **Detailed current handoff:** [NOUS_STATUS_2026-12-06_BUILD277.md](NOUS_STATUS_2026-12-06_BUILD277.md).
 
 > Historical sections below retain the build state as it was recorded at the time. Do not treat their older "current" labels or branch names as live status.
