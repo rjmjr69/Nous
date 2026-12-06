@@ -1039,6 +1039,15 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 modifier = Modifier.background(Color(0xFF1B253E)).heightIn(max = 340.dp)
             ) {
                 mergedPresets.forEach { preset ->
+                    val presetInput = if (currentSpec.id == "openrouter") OpenRouterModelCatalog.inputModalitiesFor(preset.id) else emptySet()
+                    val presetOutput = if (currentSpec.id == "openrouter") OpenRouterModelCatalog.outputModalitiesFor(preset.id) else emptySet()
+                    val presetCapabilities = if (currentSpec.id == "openrouter" && OpenRouterModelCatalog.isFresh()) {
+                        com.aetherai.app.data.OpenRouterModelCapabilityFormatter.labels(
+                            presetInput, presetOutput, OpenRouterModelCatalog.supportsTools(preset.id),
+                            OpenRouterModelCatalog.contextLengthFor(preset.id),
+                            OpenRouterModelCatalog.maxCompletionTokensFor(preset.id)
+                        )
+                    } else emptyList()
                     DropdownMenuItem(
                         text = {
                             Column(Modifier.padding(vertical = 2.dp)) {
@@ -1049,6 +1058,9 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                     fontWeight = if (preset.id == currentModel) FontWeight.SemiBold else FontWeight.Normal
                                 )
                                 Text(preset.id, color = Muted, fontSize = 12.sp)
+                                if (presetCapabilities.isNotEmpty()) {
+                                    Text(presetCapabilities.joinToString(" · "), color = Cyan, fontSize = 10.sp, maxLines = 1)
+                                }
                             }
                         },
                         onClick = {
@@ -1077,6 +1089,60 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Custom Model ID") }
             )
+        }
+
+        if (currentSpec.id == "openrouter") {
+            val capabilityFresh = OpenRouterModelCatalog.isFresh()
+            val inputModalities = OpenRouterModelCatalog.inputModalitiesFor(currentModel)
+            val outputModalities = OpenRouterModelCatalog.outputModalitiesFor(currentModel)
+            val contextLength = OpenRouterModelCatalog.contextLengthFor(currentModel)
+            val maxCompletion = OpenRouterModelCatalog.maxCompletionTokensFor(currentModel)
+            val capabilityLabels = com.aetherai.app.data.OpenRouterModelCapabilityFormatter.labels(
+                inputModalities = inputModalities,
+                outputModalities = outputModalities,
+                supportsTools = OpenRouterModelCatalog.supportsTools(currentModel),
+                contextLength = contextLength,
+                maxCompletionTokens = maxCompletion
+            )
+            Column(
+                Modifier.fillMaxWidth().background(Color(0xFF14243A), RoundedCornerShape(12.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Model capabilities", color = OnInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (capabilityFresh) "Catalog verified" else "Refresh required",
+                        color = if (capabilityFresh) Color(0xFF7DD3A7) else Color(0xFFFFC66D),
+                        fontSize = 10.sp
+                    )
+                }
+                if (!capabilityFresh || inputModalities.isEmpty()) {
+                    Text(
+                        "Capability metadata is unavailable or stale. Refresh the live catalog before relying on vision, audio, video, tool or context-limit claims.",
+                        color = Muted, fontSize = 11.sp, lineHeight = 15.sp
+                    )
+                } else {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        capabilityLabels.forEach { label ->
+                            Text(
+                                label,
+                                modifier = Modifier.background(Color(0xFF203653), RoundedCornerShape(50)).padding(horizontal = 9.dp, vertical = 5.dp),
+                                color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                    Text("Input: " + inputModalities.sorted().joinToString(" · ") +
+                        "    Output: " + outputModalities.sorted().joinToString(" · "),
+                        color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+                }
+            }
         }
 
         if (currentSpec.isCustomEndpoint) {
