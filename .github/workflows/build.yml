@@ -7,7 +7,7 @@ name: NOUS Android CI
 
 on:
   push:
-    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator, feature/build216-free-only-security-hardening, feature/build217-integrated-from-build216, feature/build218-strict-openrouter-tool-batches, feature/build219-combined-openrouter-notification-hardening, feature/build220-restore-navigation-ux, feature/build221-durable-task-checkpoints, feature/build222-agent-task-runtime-recovery, feature/build223-agent-task-orchestration, feature/build224-durable-agent-jobs, feature/build225-agent-job-store-integrity, feature/build227-action-provenance-envelope, feature/build229-intent-observation-boundary, feature/build231-encrypted-workspace-backup-portability, feature/build236-integrated-security-backup-capability, feature/build241-secure-openrouter-unified, feature/build242-secure-full-lite-local-runtime, feature/build243-agent-activity-state-contract, feature/build244-openrouter-limit-source-intelligence, feature/build245-openrouter-reset-header-resilience, feature/build250-provider-response-health-telemetry, feature/build251-provider-diagnostic-secret-redaction, feature/build252-openrouter-error-body-parser, feature/build253-agent-job-store-corruption-guard, feature/build255-encrypted-owner-memory-conversations, feature/build257-generic-mcp-sdk-client, feature/build258-mcp-oauth-security-foundation, feature/build259-mcp-oauth-coordinator-foundation, feature/build260-penpot-session-registry, feature/build261-mcp-oauth-metadata-discovery, feature/build262-penpot-oauth-pkce-vault, feature/build263-penpot-session-selection, feature/build264-penpot-readonly-inspection, feature/build265-penpot-key-handoff, feature/build266-penpot-connection-health, feature/build267-penpot-install-readiness, feature/build268-penpot-readonly-inspection, feature/build269-penpot-hierarchy-inspection, fix/dropbox-oauth-diagnostics, fix/build270-dropbox-connector-backup, feature/build270-agent-approval-timeout-recovery, feature/build272-owner-task-inbox, feature/build276-adaptive-signal-loom]
+    branches: [main, chatgpt-write-access-test, feature/guest-agent-foundation, feature/build206-capability-manager, feature/build207-research-workspace, feature/build208-research-source-intelligence, feature/build209-openrouter-tool-calling, feature/build210-backup-restore-reliability, feature/build211-restore-keys-pin-autounlock, feature/build212-credential-restore-roundtrip, feature/build213-trusted-tool-runtime, feature/build214-openrouter-chat-tool-loop, feature/build215-tool-loop-coordinator, feature/build216-free-only-security-hardening, feature/build217-integrated-from-build216, feature/build218-strict-openrouter-tool-batches, feature/build219-combined-openrouter-notification-hardening, feature/build220-restore-navigation-ux, feature/build221-durable-task-checkpoints, feature/build222-agent-task-runtime-recovery, feature/build223-agent-task-orchestration, feature/build224-durable-agent-jobs, feature/build225-agent-job-store-integrity, feature/build227-action-provenance-envelope, feature/build229-intent-observation-boundary, feature/build231-encrypted-workspace-backup-portability, feature/build236-integrated-security-backup-capability, feature/build241-secure-openrouter-unified, feature/build242-secure-full-lite-local-runtime, feature/build243-agent-activity-state-contract, feature/build244-openrouter-limit-source-intelligence, feature/build245-openrouter-reset-header-resilience, feature/build250-provider-response-health-telemetry, feature/build251-provider-diagnostic-secret-redaction, feature/build252-openrouter-error-body-parser, feature/build253-agent-job-store-corruption-guard, feature/build255-encrypted-owner-memory-conversations, feature/build257-generic-mcp-sdk-client, feature/build258-mcp-oauth-security-foundation, feature/build259-mcp-oauth-coordinator-foundation, feature/build260-penpot-session-registry, feature/build261-mcp-oauth-metadata-discovery, feature/build262-penpot-oauth-pkce-vault, feature/build263-penpot-session-selection, feature/build264-penpot-readonly-inspection, feature/build265-penpot-key-handoff, feature/build266-penpot-connection-health, feature/build267-penpot-install-readiness, feature/build268-penpot-readonly-inspection, feature/build269-penpot-hierarchy-inspection, fix/dropbox-oauth-diagnostics, fix/build270-dropbox-connector-backup, feature/build270-agent-approval-timeout-recovery, feature/build272-owner-task-inbox, feature/build276-adaptive-signal-loom, security/build278-route-and-tool-registry-hardening]
     paths:
       - '**.zip'
       - 'ci/**'
@@ -1149,6 +1149,20 @@ jobs:
           set -euo pipefail
           python3 -m py_compile ci/validate_build276.py
           python3 ci/validate_build276.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Apply Build278 route and agent safety hardening
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/patch_build278.py
+          python3 ci/patch_build278.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
+
+      - name: Validate Build278 route and agent safety hardening
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile ci/validate_build278.py
+          python3 ci/validate_build278.py "$GITHUB_WORKSPACE/source/$PROJECT_DIR"
 
       - name: Initialize CodeQL for Kotlin and Android
         uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
