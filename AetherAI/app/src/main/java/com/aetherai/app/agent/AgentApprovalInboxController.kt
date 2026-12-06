@@ -37,6 +37,12 @@ class AgentApprovalInboxController(
     private val mutablePendingRequests = MutableStateFlow<List<AgentApprovalRequest>>(emptyList())
     val pendingRequests: StateFlow<List<AgentApprovalRequest>> = mutablePendingRequests.asStateFlow()
 
+    private fun ownerIsActive(ownerSessionId: String): Boolean =
+        runCatching { isOwnerSessionActive(ownerSessionId) }.getOrDefault(false)
+
+    private fun guestIsActive(): Boolean =
+        runCatching { isGuestSessionActive() }.getOrDefault(true)
+
     init {
         require(maxPendingRequests in 1..DEFAULT_MAX_PENDING) { "Pending approval queue must be between 1 and 8." }
         require(approvalTimeoutMillis in 1L..MAX_APPROVAL_TIMEOUT_MILLIS) { "Approval wait must be at most 2 minutes." }
@@ -51,7 +57,7 @@ class AgentApprovalInboxController(
         ownerSessionId: String
     ): AgentApprovalGrant? {
         val now = clock()
-        if (ownerSessionId.isBlank() || !isOwnerSessionActive(ownerSessionId) || isGuestSessionActive()) return null
+        if (ownerSessionId.isBlank() || !ownerIsActive(ownerSessionId) || guestIsActive()) return null
         if (request.createdAtMillis > now || request.expiresAtMillis <= now) return null
 
         val entry = Pending(request, ownerSessionId, CompletableDeferred())
@@ -78,7 +84,7 @@ class AgentApprovalInboxController(
     /** Called only by the authenticated owner's explicit Approve control. */
     fun approve(request: AgentApprovalRequest, ownerSessionId: String): Boolean {
         val entry = takePending(request, ownerSessionId) ?: return false
-        val grant = if (isOwnerSessionActive(ownerSessionId) && !isGuestSessionActive()) {
+        val grant = if (ownerIsActive(ownerSessionId) && !guestIsActive()) {
             runCatching { grantManager.issueAfterOwnerConfirmation(entry.request, ownerSessionId) }.getOrNull()
         } else null
         if (grant == null) {
@@ -129,7 +135,15 @@ class AgentApprovalInboxController(
     }
 
     private fun takePending(request: AgentApprovalRequest, ownerSessionId: String): Pending? {
-        if (ownerSessionId.isBlank() || !isOwnerSessionActive(ownerSessionId) || isGuestSessionActive()) return null
+        if (ownerSessionId.isBlank()) return null
+        if (guestIsActive()) {
+            cancelAll()
+            return null
+        }
+        if (!ownerIsActive(ownerSessionId)) {
+            cancelOwnerSession(ownerSessionId)
+            return null
+        }
         return synchronized(lock) {
             pruneExpiredLocked(clock())
             val index = pending.indexOfFirst {
@@ -149,8 +163,8 @@ class AgentApprovalInboxController(
     private fun pruneExpiredLocked(now: Long) {
         val expired = pending.filter {
             now >= it.request.expiresAtMillis ||
-                !isOwnerSessionActive(it.ownerSessionId) ||
-                isGuestSessionActive()
+                !ownerIsActive(it.ownerSessionId) ||
+                guestIsActive()
         }
         pending.removeAll(expired.toSet())
         expired.forEach { it.completion.complete(null) }
