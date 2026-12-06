@@ -7,19 +7,25 @@
 
 **Build294 — 1.10.281 / versionCode 294** is the latest feature integration candidate. It combines OpenRouter strict privacy and Free Only policy, assistant-response-only zoom, encrypted owner-private notes, exact owner-approved chat note writes and Work Center/Tasks approval/note surfaces.
 
-Build294 is not yet in mainline Android source. Its current delivery route is PR #24 on top of PR #22 and PR #7.
+Build294 is not yet in mainline Android source. Its current delivery route is PR #24 on top of PR #22 and PR #7. Build295 has also started as an independent GUI workstream in PR #25, based on PR #22.
 
 ## Active delivery chain
 
-| PR | Branch | State | Validation |
+| PR | Branch | State | Latest push CI |
 |---|---|---|---|
-| #7 | `migration/build280-source-tree-ci` | Open draft, mergeable | PR run #1511 failed one trusted-intent state test; fix commit `e2b32125a5426e35853a6a6e40a03920ac0572ec`, push run #1517 in progress |
-| #22 | `integration/build285-features-onto-build280-source-tree` | Open draft, mergeable | PR run #1515 failed same inherited state test; must sync with #7 fix |
-| #24 | `integration/build294-onto-build285-source-tree` | Open draft, mergeable | No exact-head PR run returned; sync with #22 and run CI |
+| #7 | `migration/build280-source-tree-ci` | Open draft, mergeable; head `de31c677a63b65e6affede07db4719a59d842b37` | Run #1531 pending |
+| #22 | `integration/build285-features-onto-build280-source-tree` | Open draft, mergeable; head `87b9028aa6daee621abbd63f8e64ce79ce059ab3` | Run #1533 in progress |
+| #24 | `integration/build294-onto-build285-source-tree` | Open draft, mergeable; head `587835dbc8ba1220188d9177c749496c593e3dd1` | Run #1534 in progress |
+| #25 | `feature/build295-signal-loom-work-center` | Open draft; head `5071ce0d19cbb069f61bf01abf7552daec0f5997` | Run #1519 in progress |
 
-### Root cause and fix
+### CI investigation and test correction
 
-Both #1511 and #1515 failed at `:app:testFullDebugUnitTest`, specifically `AgentTrustedIntentExecutorTest.plannerGoalDriftIsBlockedBeforeAnyToolRuns`. Source verification and toolchain setup passed. The executor transitions from `PLANNING` to `BLOCKED` when trusted task intent mismatches, but the state machine did not allow that transition. Added `BLOCKED` to the allowed transitions from `PLANNING` in commit `e2b32125a5426e35853a6a6e40a03920ac0572ec`. Run #1517 is the required validation gate; no pass claimed yet.
+- PR run #1511 and PR run #1515 both failed one Full unit test: `AgentTrustedIntentExecutorTest.plannerGoalDriftIsBlockedBeforeAnyToolRuns`.
+- Investigation of run #1517's uploaded JUnit XML showed the failing assertion was the added positive control expecting a matching plan to complete; actual result was BLOCKED. That positive control was an additional test enhancement introduced during this session, not an existing product regression.
+- The original negative test already checks the security property that a planner goal drift is blocked and no tool executes. The extra positive control used a test tool/capability fixture that did not satisfy the validator's executable capability conditions.
+- A proposed state-machine change allowing `PLANNING -> BLOCKED` was unnecessary: the executor's mismatch branch transitions `DRAFT -> PLANNING -> VALIDATING -> BLOCKED`, and `VALIDATING -> BLOCKED` was already permitted. That change has been reverted.
+- The extra positive control has been removed from PR #7, #22 and #24 branches. Current exact-head push validations are #1531, #1533 and #1534. Build295 UI validation is #1519.
+- Run #1517 therefore does not validate the code; it failed because of the extra positive-control test. Do not claim any of the current runs have passed until their exact-head conclusion is success.
 
 ## Merged feature work (destinations matter)
 
