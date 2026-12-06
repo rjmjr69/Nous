@@ -20,7 +20,8 @@ class AgentApprovalReviewPolicyTest {
         argumentsSha256 = "a".repeat(64), risk = risk,
         authorizationEnvelopeSha256 = "b".repeat(64), intentSha256 = "c".repeat(64),
         target = target, destination = destination, provenance = provenance,
-        estimatedCostMicros = cost, createdAtMillis = created, expiresAtMillis = expires
+        estimatedCostMicros = cost, createdAtMillis = created, expiresAtMillis = expires,
+        paidUseAuthorized = paidAuthorized
     )
 
     @Test fun validOwnerReviewCanApproveFreeExternalAction() {
