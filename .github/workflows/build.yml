@@ -85,6 +85,7 @@ jobs:
             lintFullDebug \
             lintLiteDebug \
             lintFullRelease \
+            lintLiteRelease \
             assembleFullDebug \
             assembleLiteDebug \
             --no-daemon --console=plain --stacktrace \
