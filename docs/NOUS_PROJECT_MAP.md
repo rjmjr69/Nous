@@ -332,3 +332,25 @@ Both integrated feature builds completed Full/Lite tests, Lint and debug APK ass
 - Full APK `NOUS-v1.10.231-full-debug.apk`: 48,955,468 bytes, SHA-256 `8f49dfbac84527420a4f5440d4acb6b20cfdf043e7e04095f0843c84e9bddc5c`; Lite: 26,141,582 bytes, SHA-256 `9ba861b29e370327a5fcfc6c708466c4f5290b07917cd2a10da4cb0a29069767`. Inner source archive 2,133,995 bytes; SHA-256 `7a27e8242cfa75160da47987351eff8e0032f28ce0cb04d61f0fd437ac915443`, matching its embedded checksum. This migrated source manifest is Build277 / versionName `1.10.231`.
 - Additional review fixes in this validated head: process-wide AgentJobStore transaction locking with concurrent-instance regression; checkpoint retention now preserves the submitted checkpoint and evicts history to fit the UTF-8 payload limit; task deadline is enforced before result verification; approval grant expiry is capped at its authorization envelope; declared action targets/destinations must be valid strings; blocked tools cannot resolve through ready siblings; read-only tools cannot declare approval-gated destinations; scheduler failures preserve saved inbox requests and do not block cancellation; public source preview requires HTTPS.
 - Next: reconcile main's documentation commits into PR #7, obtain a fresh CodeRabbit review on the exact merged head, run CI again, inspect remaining findings. PR #7 is not merged.
+
+
+## Canonical status delta — December 6, 2026
+
+This section supersedes earlier status statements in this map that describe Build277/Build280 as the newest integrated candidate or show PR #7 run #1190/#1191/#1270 as pending. Historical records remain intentionally preserved below.
+
+- **Current integrated Android candidate:** Build285 / NOUS 1.10.251, versionCode 285, branch feature/build285-integrated-navigation-model-manager, commit cb3e5e91cf02b35d91bea0a067af2f13474baa7f.
+- **Build285 CI run #1248:** Full 525 and Lite 525 tests passed (1,050 total); Lint and Full/Lite debug APK assembly passed. Physical-device acceptance is not established.
+- **PR #7:** migration/build280-source-tree-ci, current head 6ac6bcd5aff428684a83d7c9c2db93f93b719474; latest-head CI run #1271 passed. PR remains draft/open/unmerged. Fresh review and explicit owner approval remain mandatory.
+- **PR #8:** feature/penpot-readonly-bridge-clean, head 9a3072622d90a4f2804995fd5a96c8975cd4641a; draft/open. Penpot workflow #35 passed. Browser CORS, owner workspace connection and phone installation remain unverified.
+- **Dropbox:** Existing connected Dropbox integration is functional. Build269 artifacts are verified. The Build284/285 artifact ZIPs are not yet archived in Dropbox; archive each artifact class and verify exact filename/size after upload.
+- **Main:** documentation/coordination only. Do not treat it as the Android build source until PR #7 is explicitly approved and integrated.
+
+See docs/NOUS_STATUS_2026-12-06_BUILD285.md for the authoritative milestone ledger, research notes, risks and next actions.
+
+## Active architecture and product invariants
+
+- Free-first/local-first by default. No paid provider, paid model, or paid image balance may be selected automatically. Paid use requires explicit owner authorization and a separate verified budget gate.
+- Models produce untrusted proposals. App-owned policy validates tools, arguments, owner session, grants, exact targets/destinations, provenance, expiry and result verification.
+- A queued task is not an execution request. Background wakeups may notify/update the inbox but may not autonomously invoke a model or execute tools.
+- Distinguish source implemented, compiled, unit-tested, CI-verified, artifact-verified, device-tested and released. Never collapse these into one status.
+- Treat WebView/native bridges as privileged boundaries: HTTPS-only, origin allowlists, narrow messages, no broad JavaScript interface exposed to arbitrary content, and explicit user approval for consequential native operations.
