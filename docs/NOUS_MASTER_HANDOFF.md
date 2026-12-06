@@ -397,3 +397,11 @@ Use docs/NOUS_STATUS_2026-12-06_BUILD285.md as the single current engineering sn
 
 
 OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-12-06.md](docs/NOUS_OPENROUTER_RESEARCH_2026-12-06.md) for live key metadata, free-tier quotas, dynamic alias/provider routing, paid spend guards, model capability metadata and release test requirements.
+
+
+## Latest CI and review update — December 6
+
+- Build286 run #1313 failed only at unit-test compilation on a missing assertFalse import in the new route-capability test. Import corrected; run #1319 is now validating source commit 09f8930469af34a2e73edf9a2ccf07a243f12fe2.
+- PR #7's explicit Penpot hierarchy dispatch review finding has been addressed and the thread resolved; run #1318 is validating the updated PR branch.
+- Build287 response-only zoom CI run #1315 is pending.
+- Preserve the rule: no candidate is called green until its exact source head completes Full/Lite tests, Lint and APK assembly.
