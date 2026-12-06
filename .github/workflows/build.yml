@@ -6,6 +6,7 @@ on:
       - migration/build280-source-tree-ci
       - feature/build281-pollinations-quest-only-image-fallback
       - feature/build282-signal-loom-compose
+      - feature/build285-integrated-navigation-model-manager
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
