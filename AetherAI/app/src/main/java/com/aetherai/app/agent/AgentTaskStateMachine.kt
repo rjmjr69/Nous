@@ -24,7 +24,7 @@ class AgentTaskStateMachine(
     companion object {
         private val transitions = mapOf(
             AgentTaskStatus.DRAFT to setOf(AgentTaskStatus.PLANNING, AgentTaskStatus.CANCELLED),
-            AgentTaskStatus.PLANNING to setOf(AgentTaskStatus.VALIDATING, AgentTaskStatus.NEEDS_USER_INPUT, AgentTaskStatus.BLOCKED, AgentTaskStatus.FAILED, AgentTaskStatus.CANCELLED),
+            AgentTaskStatus.PLANNING to setOf(AgentTaskStatus.VALIDATING, AgentTaskStatus.NEEDS_USER_INPUT, AgentTaskStatus.FAILED, AgentTaskStatus.CANCELLED),
             AgentTaskStatus.VALIDATING to setOf(AgentTaskStatus.AWAITING_APPROVAL, AgentTaskStatus.READY, AgentTaskStatus.BLOCKED, AgentTaskStatus.FAILED, AgentTaskStatus.CANCELLED),
             AgentTaskStatus.AWAITING_APPROVAL to setOf(AgentTaskStatus.READY, AgentTaskStatus.RUNNING, AgentTaskStatus.BLOCKED, AgentTaskStatus.PARTIALLY_COMPLETED, AgentTaskStatus.CANCELLED, AgentTaskStatus.NEEDS_USER_INPUT),
             AgentTaskStatus.READY to setOf(AgentTaskStatus.RUNNING, AgentTaskStatus.AWAITING_APPROVAL, AgentTaskStatus.CANCELLED, AgentTaskStatus.BLOCKED),
