@@ -26,6 +26,29 @@ class OpenRouterModelCatalogTest {
   assertFalse(OpenRouterModelCatalog.supportsImages("vision-free",stale))
   OpenRouterModelCatalog.replace(emptyList())
  }
+ @Test fun catalogExposesFreshInputOutputModalitiesAndContextLimits(){
+  val models=OpenRouterModelCatalog.parseCatalog("""{"data":[
+   {"id":"vision-audio:free","pricing":{"prompt":"0","completion":"0"},"architecture":{"input_modalities":["text","image","audio","video"],"output_modalities":["text","audio"]},"context_length":131072,"top_provider":{"max_completion_tokens":8192}},
+   {"id":"text-only","pricing":{"prompt":"0","completion":"0"},"architecture":{"input_modalities":["text"],"output_modalities":["text"]},"context_length":32768}
+  ]}""")
+  OpenRouterModelCatalog.replace(models,5000L)
+  assertEquals(setOf("text","image","audio","video"),OpenRouterModelCatalog.inputModalitiesFor("vision-audio:free",5001L))
+  assertEquals(setOf("text","audio"),OpenRouterModelCatalog.outputModalitiesFor("vision-audio:free",5001L))
+  assertEquals(131072,OpenRouterModelCatalog.contextLengthFor("vision-audio:free",5001L))
+  assertEquals(8192,OpenRouterModelCatalog.maxCompletionTokensFor("vision-audio:free",5001L))
+  assertTrue(OpenRouterModelCatalog.isFreeVariant("vision-audio:free",5001L))
+  assertFalse(OpenRouterModelCatalog.isFreeVariant("text-only",5001L))
+  assertTrue(OpenRouterModelCatalog.inputModalitiesFor("text-only",5001L).contains("text"))
+  OpenRouterModelCatalog.replace(emptyList())
+ }
+ @Test fun capabilityMetadataIsUnavailableWhenCatalogIsStale(){
+  val models=OpenRouterModelCatalog.parseCatalog("""{"data":[{"id":"capable","pricing":{"prompt":"0","completion":"0"},"architecture":{"input_modalities":["text","image"]},"context_length":8192}]}""")
+  OpenRouterModelCatalog.replace(models,1000L)
+  val stale=1000L+OpenRouterModelCatalog.MAX_AGE_MILLIS+1L
+  assertTrue(OpenRouterModelCatalog.inputModalitiesFor("capable",stale).isEmpty())
+  assertNull(OpenRouterModelCatalog.contextLengthFor("capable",stale))
+  OpenRouterModelCatalog.replace(emptyList())
+ }
  @Test fun stalePricingIsNotFree(){
   OpenRouterModelCatalog.replace(listOf(OpenRouterModelInfo("m","M",ModelBillingTier.FREE,"0","0",false)),1000L)
   assertEquals(ModelBillingTier.FREE,OpenRouterModelCatalog.tierFor("m",1001L))
