@@ -191,6 +191,24 @@ internal object AgentJobSchedulingPolicy {
 }
 
 /** Wakes a job for explicit foreground review; it never executes tools or model-generated plans. */
+data class AgentJobWakeDecision(val status: AgentJobStatus, val summary: String)
+
+object AgentJobWakePolicy {
+    /** A background wake can only request foreground owner review; it never starts execution. */
+    fun forOwnerSession(ownerSessionActive: Boolean): AgentJobWakeDecision =
+        if (ownerSessionActive) {
+            AgentJobWakeDecision(
+                AgentJobStatus.READY_FOR_OWNER,
+                "Ready for explicit foreground owner review; no model or tool was executed."
+            )
+        } else {
+            AgentJobWakeDecision(
+                AgentJobStatus.WAITING_FOR_OWNER,
+                "Wake skipped because owner session is inactive. Reopen NOUS to review."
+            )
+        }
+}
+
 class AgentJobWakeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val id = inputData.getString(INPUT_JOB_ID)?.takeIf { it.isNotBlank() } ?: return Result.failure()
@@ -202,11 +220,8 @@ class AgentJobWakeWorker(context: Context, params: WorkerParameters) : Coroutine
             return Result.failure(workDataOf("agent_job_store_state" to "unreadable_preserved"))
         } ?: return Result.success()
         if (job.status !in setOf(AgentJobStatus.QUEUED, AgentJobStatus.SCHEDULED)) return Result.success()
-        val active = OwnerAccessController.isOwnerSessionActive(applicationContext)
-        val status = if (active) AgentJobStatus.READY_FOR_OWNER else AgentJobStatus.WAITING_FOR_OWNER
-        val summary = if (active) "Ready for explicit foreground owner review; no tool was executed."
-            else "Wake skipped because owner session is inactive. Reopen NOUS to review."
-        return if (store.transition(id, status, summary)) Result.success() else Result.retry()
+        val decision = AgentJobWakePolicy.forOwnerSession(OwnerAccessController.isOwnerSessionActive(applicationContext))
+        return if (store.transition(id, decision.status, decision.summary)) Result.success() else Result.retry()
     }
     companion object { const val INPUT_JOB_ID = "agent_job_id" }
 }
