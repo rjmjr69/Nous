@@ -50,7 +50,23 @@ class AgentToolSchemaBuilderTest {
             )
         )
 
-        assertTrue(AgentToolSchemaBuilder.executableDefinitions(registry).isEmpty())
+        assertTrue(AgentToolSchemaBuilder.executableDefinitions(registry, "owner-1").isEmpty())
+
+        registry.register(
+            AgentToolSpec(
+                name = "nous.read",
+                description = "Wired read-only handler.",
+                argumentTypes = mapOf("query" to AgentArgumentType.STRING),
+                requiredArguments = setOf("query"),
+                risk = AgentActionRisk.READ_ONLY,
+                availability = AgentToolAvailability.AVAILABLE
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "ok") }
+        )
+        assertEquals(
+            listOf("nous.read"),
+            AgentToolSchemaBuilder.executableDefinitions(registry, "owner-1").map { it.name }
+        )
     }
 
 
