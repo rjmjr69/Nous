@@ -119,3 +119,74 @@ References:
 - Do not enable a paid fallback when Quest-only or Free Only fails.
 - Do not use a developer-owned secret key embedded in the APK.
 - Do not claim that request-level ZDR alone is a complete retention guarantee.
+
+
+## Live documentation review addendum — December 6, 2026, 5:50 PM EST
+
+This addendum records a fresh review of the current official provider documentation. It supersedes any older wording below where the two differ.
+
+### OpenRouter ZDR: current three-tier model and exceptions
+
+The current OpenRouter ZDR documentation defines three endpoint data-policy tiers:
+
+1. **ZDR:** no routine storage of prompts/responses after processing, subject to the documented CSAM screening and legal-preservation exception.
+2. **Safety Retention:** OpenRouter or a provider may retain prompts and responses from any request, whether or not a request was flagged, solely to detect, investigate and prevent abuse; this tier is not used for model training.
+3. **Retention and Training:** data may be stored and used for training under the provider's policy.
+
+Important implementation consequences:
+
+- `provider.zdr=true` follows the account and guardrail choice. It can still route through Safety Retention endpoints if the owner allows them.
+- Self-serve accounts default to allowing Safety Retention unless the owner explicitly chooses **ZDR only**. Enterprise accounts default to ZDR only.
+- Safety Retention controls are separate for Google and All Other model groups. A strict configuration must exclude Safety Retention for both relevant groups, not just set the request flag.
+- `data_collection=deny` and `zdr=true` are complementary controls, not synonyms. The former filters data-collection/training policies; the latter applies endpoint retention eligibility. Neither should be described as an account-level setting.
+- ZDR applies to provider inference routing. It does not automatically cover plugins, web search, external tools, tool backends or other services that receive user content.
+- OpenRouter documents in-flight CSAM screening for ZDR traffic; content flagged as potential CSAM may be retained for human review, reporting and legal preservation. Do not describe ZDR as an absolute no-retention guarantee.
+
+**NOUS product language:** retain the concise `ZDR REQUESTED` indicator. Explain that NOUS sends both `zdr=true` and `data_collection=deny`, but cannot verify the account/guardrail Safety Retention choices. Explicitly distinguish model inference from external tools and avoid a blanket privacy guarantee. If a future policy requires ZDR-only account settings and they cannot be verified, disclose the limitation rather than claiming compliance.
+
+### Pollinations: current app-key and user-key semantics
+
+The current official Pollinations documentation confirms:
+
+- `pk_` is a publishable App Key/client identifier. It is optional for user sign-in and may provide app attribution/name; it is not a generation credential. Sending it as an API request key returns HTTP 401.
+- `sk_` is the user-authorized secret key used for generation requests.
+- Device authorization remains documented and supported. Authorization Code + PKCE is the current documented flow for web applications; the existing NOUS Android device flow remains supported and should not be replaced until a native redirect URI, state, PKCE and callback validation are fully tested.
+- Key restrictions can include model categories or explicit model IDs, expiry and a budget. Pollinations warns that the final charge can exceed the pre-request estimate/budget check. Treat this as an estimate/preflight constraint, not an absolute spend ceiling.
+- The Quest-only server attestation remains the critical paid-balance boundary. A healthy model with `paid_only=false` does not, by itself, prove the user's key cannot spend from paid balance.
+
+**NOUS product and security consequences:**
+
+- Continue to accept only a user-authorized `sk_` for image generation; never use `pk_` as a bearer credential.
+- Keep `questPollenOnly=true` mandatory before generation and fail closed when it is false, missing, stale or unverifiable.
+- Continue restricting the live catalog to healthy, non-paid-only models and matching canonical IDs/aliases.
+- Do not claim a configured budget is a guaranteed maximum final charge. The Quest-only attestation and user's balance policy remain separate controls.
+- No automatic purchase, top-up, paid-balance fallback or key-policy broadening is permitted.
+
+### Current source-code cross-check
+
+The current Build299 feature line still:
+- sends `zdr=true` and `data_collection=deny` through `OpenRouterPrivacyRoutingPolicy`;
+- preserves pre-existing provider allowlists, price ceilings, fallback policy and sort preferences;
+- parses Pollinations image model IDs from `name` (or `id` fallback), aliases, `paid_only`, health and image pricing;
+- requests `https://gen.pollinations.ai/image/models?source=official` without following redirects;
+- blocks unknown, unhealthy and paid-only models; and
+- requires the server-attested Quest-only key policy before generation.
+
+The model parser does not depend on the legacy `brand` field. If future UI needs a publisher label, parse the current `publisher` field separately; do not use publisher identity as a substitute for the actual inference provider.
+
+### Official references reviewed
+
+- OpenRouter ZDR policy and exceptions: https://openrouter.ai/docs/guides/features/zdr
+- OpenRouter provider selection fields: https://openrouter.ai/docs/guides/routing/provider-selection
+- OpenRouter ZDR endpoint catalog: https://openrouter.ai/api/v1/endpoints/zdr
+- Pollinations API and authentication: https://gen.pollinations.ai/docs
+- Pollinations API schema: https://gen.pollinations.ai/docs?format=json
+- OAuth 2.0 for Native Apps (RFC 8252): https://oauth.net/2/native-apps/
+
+### Follow-up engineering items
+
+- [ ] Add a concise Work Center disclosure that ZDR is requested, account-level Safety Retention is unverified, and external tools have separate retention policies.
+- [ ] Preserve the distinction between request-level ZDR, account/guardrail ZDR-only and data-collection denial in settings and diagnostics.
+- [ ] Verify whether the current OpenRouter account has ZDR-only selected for both Google and All Other model groups; this is an owner account setting, not something NOUS can infer.
+- [ ] Keep Pollinations Quest-only attestation mandatory and explain that a key budget is an estimate/preflight limit, not a guaranteed final-charge ceiling.
+- [ ] Retest device-flow denial, expiry, revocation, redirects and Quest-only false on a physical Android device.
