@@ -54,9 +54,12 @@ jobs:
           workflow = Path(".github/workflows/build.yml").read_text()
           # This workflow uses the already-connected Dropbox integration after CI.
           # Reject any attempt to bind Dropbox developer-app credentials as Actions secrets.
-          if re.search(r"secrets[.][A-Z0-9_]*DROPBOX", workflow, re.IGNORECASE):
+          forbidden_secret = re.compile(r"secrets[.][A-Z0-9_]*DROPBOX[A-Z0-9_]*", re.IGNORECASE)
+          if not forbidden_secret.search("secrets.DROPBOX_APP_KEY"):
+              raise SystemExit("Dropbox secret guard self-test failed; refusing to continue.")
+          if forbidden_secret.search(workflow):
               raise SystemExit("Dropbox developer-app secrets must not be added to this connector-based workflow.")
-          print("Dropbox authentication boundary verified: no developer-app secret dependency.")
+          print("Dropbox authentication boundary verified; secret-pattern self-test passed.")
           PY
 
       - name: Publish NOUS Android CI pending status
