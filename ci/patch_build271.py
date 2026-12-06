@@ -80,10 +80,10 @@ addition = anchor + """
             }
             usedCallFingerprints += callFingerprints
 """
-if anchor in source:
+if "The provider repeated a semantically identical tool call." not in source:
+    if anchor not in source:
+        raise SystemExit("Could not find duplicate-ID validation anchor; refusing to patch.")
     source = source.replace(anchor, addition, 1)
-elif "The provider repeated a semantically identical tool call." not in source:
-    raise SystemExit("Could not find duplicate-ID validation anchor; refusing to patch.")
 
 same_batch_test = '''
     @Test
