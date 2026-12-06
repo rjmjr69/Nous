@@ -108,6 +108,22 @@ class AgentApprovalInboxControllerTest {
     }
 
 
+
+    @Test fun paidActionCannotReceiveGrantWithoutFreshBudgetVerification() = runBlocking {
+        val now = System.nanoTime() / 1_000_000L
+        val manager = AgentApprovalGrantManager({ true }) { now }
+        val inbox = AgentApprovalInboxController(manager, { true }, { false }, { now })
+        val paidRequest = request(now = { now }).copy(
+            estimatedCostMicros = 1L,
+            paidUseAuthorized = true
+        )
+        val waiting = async { inbox.requestApproval(paidRequest, "owner-A") }
+        withTimeout(1_000) { inbox.pendingRequests.first { it.isNotEmpty() } }
+        assertFalse(inbox.approve(paidRequest, "owner-A"))
+        assertNull(waiting.await())
+        assertEquals(0, manager.pendingCount())
+    }
+
     @Test fun ownerAndGuestStateReadFailuresFailClosed() = runBlocking {
         val now = System.nanoTime() / 1_000_000L
         val request = request(now = { now })
