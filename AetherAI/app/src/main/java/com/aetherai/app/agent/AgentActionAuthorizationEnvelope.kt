@@ -70,6 +70,7 @@ class AgentActionAuthorizationEnvelopeFactory(
     ): AgentActionAuthorizationEnvelope? {
         if (taskId.isBlank() || taskId.length > 128 || stepId.isBlank() || stepId.length > 128) return null
         if (intent.isBlank() || intent.length > 4_000 || provenance.size > 32) return null
+        if (spec.risk != AgentActionRisk.READ_ONLY && spec.targetArgument.isNullOrBlank()) return null
         val target = spec.targetArgument?.let { arguments[it] as? String } ?: spec.name
         if (target.isBlank() || target.length > 512) return null
         val destination = spec.destinationArgument?.let { arguments[it] as? String }
@@ -131,7 +132,7 @@ class AgentActionAuthorizationPolicy(
             it.origin == AgentDataOrigin.UNKNOWN || it.origin == AgentDataOrigin.MODEL_GENERATED ||
                 it.sensitivity in setOf(AgentDataSensitivity.SENSITIVE, AgentDataSensitivity.SECRET, AgentDataSensitivity.UNKNOWN)
         }
-        if (envelope.risk in setOf(AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.DESTRUCTIVE, AgentActionRisk.FINANCIAL) || provenanceNeedsReview) {
+        if (envelope.risk in setOf(AgentActionRisk.LOCAL_WRITE, AgentActionRisk.EXTERNAL_WRITE, AgentActionRisk.DESTRUCTIVE, AgentActionRisk.FINANCIAL) || provenanceNeedsReview) {
             return AgentActionAuthorizationDecision.REQUIRE_OWNER_APPROVAL
         }
         return AgentActionAuthorizationDecision.ALLOW
