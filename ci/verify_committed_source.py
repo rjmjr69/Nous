@@ -18,6 +18,27 @@ missing = [str(path) for path in required if not path.is_file()]
 if missing:
     raise SystemExit("Committed source tree is incomplete:\n" + "\n".join(missing))
 
+repo_root = root.parent
+root_zips = sorted(path.name for path in repo_root.glob("NOUS-*.zip") if path.is_file())
+if root_zips:
+    raise SystemExit("Legacy root-level NOUS ZIP build inputs are forbidden: " + ", ".join(root_zips))
+
+workflow_dir = repo_root / ".github" / "workflows"
+legacy_patterns = (
+    re.compile(r"NOUS-\\*\\.zip", re.IGNORECASE),
+    re.compile(r"patch_build(?:\\d+)?\\.py", re.IGNORECASE),
+    re.compile(r"unzip\\s+[^\\n]*NOUS-[^\\n]*\\.zip", re.IGNORECASE),
+)
+legacy_workflows = []
+if workflow_dir.is_dir():
+    workflow_paths = sorted(workflow_dir.glob("*.yml")) + sorted(workflow_dir.glob("*.yaml"))
+    for workflow_path in workflow_paths:
+        workflow_text = workflow_path.read_text(errors="replace")
+        if any(pattern.search(workflow_text) for pattern in legacy_patterns):
+            legacy_workflows.append(workflow_path.relative_to(repo_root).as_posix())
+if legacy_workflows:
+    raise SystemExit("Legacy ZIP/patcher workflow logic is forbidden: " + ", ".join(legacy_workflows))
+
 app_gradle = (root / "app/build.gradle.kts").read_text()
 root_gradle = (root / "build.gradle.kts").read_text()
 wrapper = (root / "gradle/wrapper/gradle-wrapper.properties").read_text()
@@ -69,4 +90,5 @@ print(f"Version: {version_name.group(1)} / Build {version_code.group(1)}")
 print("Full/Lite flavors: present")
 print("Compose ChatTabContent extraction: present")
 print("OpenRouter limit_source classification and regression tests: present")
+print("Legacy root ZIP inputs and ZIP/patcher workflows: absent")
 print("AGP 9.1.1 / Compose plugin 2.4.21 / Gradle 9.3.1: pinned")
