@@ -7,12 +7,14 @@
 - Approval callback timeout returns a blocked task.
 - External write handler is not called after approval timeout.
 - Parent cancellation during approval propagates and emits task-cancelled.
+- Approval wait time is deducted from the overall task budget; an otherwise approved action is still blocked if the task budget expired before execution.
 - Awaiting approval may transition to partial completion after earlier verified work.
 
 ## CI
 - Run #1039 (run ID `47592074483`) passed the first Build270 patch and validator stages; it predates the final state-machine correction.
 - Run #1040 was superseded/cancelled during refinement.
-- Run #1041 (run ID `47592148850`) is the authoritative validation run for the final source patch. Its final conclusion and APK/test results must be recorded after completion.
+- Run #1041 (run ID `47592148850`) completed its full patch/build/test pipeline before the final task-budget regression was added; it is not the final verification.
+- Run #1044 (latest run ID `47592323381`) is the authoritative validation run for the final source patch, including all four regression scenarios. Record its final conclusion and APK/test results after completion.
 
 ## Local validation limitation
 A local Gradle test attempt could not download Gradle 9.3.1 because this execution environment cannot resolve `services.gradle.org`. This is not an application test failure; GitHub Actions is the authoritative build/test environment.
