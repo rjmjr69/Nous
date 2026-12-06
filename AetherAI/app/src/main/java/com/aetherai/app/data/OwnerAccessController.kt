@@ -48,11 +48,18 @@ object OwnerAccessController {
         val recoverySalt = ByteArray(32).also(random::nextBytes)
         val pinHash = calculate(key, pinSalt, pin) ?: return null
         val recoveryHash = calculate(key, recoverySalt, recovery) ?: return null
-        prefs(context).edit()
+        val p = prefs(context)
+        val saved = p.edit()
             .putString(PIN_SALT, encode(pinSalt)).putString(PIN_HASH, encode(pinHash))
             .putInt(PIN_LENGTH, pin.length)
             .putString(RECOVERY_SALT, encode(recoverySalt)).putString(RECOVERY_HASH, encode(recoveryHash))
-            .putInt(FAILURES, 0).remove(LOCKED_UNTIL).apply()
+            .putInt(FAILURES, 0).remove(LOCKED_UNTIL).commit()
+        if (!saved) {
+            // Do not leave an in-memory registration that was never durably committed.
+            p.edit().remove(PIN_SALT).remove(PIN_HASH).remove(PIN_LENGTH)
+                .remove(RECOVERY_SALT).remove(RECOVERY_HASH).remove(FAILURES).remove(LOCKED_UNTIL).commit()
+            return null
+        }
         return recovery
     }
 
@@ -92,10 +99,30 @@ object OwnerAccessController {
         val recoverySalt = ByteArray(32).also(random::nextBytes)
         val pinHash = calculate(key, pinSalt, newPin) ?: return null
         val recoveryHash = calculate(key, recoverySalt, nextRecovery) ?: return null
-        p.edit().putString(PIN_SALT, encode(pinSalt)).putString(PIN_HASH, encode(pinHash))
+        val previousPinSalt = p.getString(PIN_SALT, null)
+        val previousPinHash = p.getString(PIN_HASH, null)
+        val previousPinLength = p.getInt(PIN_LENGTH, 0)
+        val previousRecoverySalt = p.getString(RECOVERY_SALT, null)
+        val previousRecoveryHash = p.getString(RECOVERY_HASH, null)
+        val previousFailures = p.getInt(FAILURES, 0)
+        val previousLockedUntil = p.getLong(LOCKED_UNTIL, 0L)
+        val saved = p.edit().putString(PIN_SALT, encode(pinSalt)).putString(PIN_HASH, encode(pinHash))
             .putString(RECOVERY_SALT, encode(recoverySalt)).putString(RECOVERY_HASH, encode(recoveryHash))
             .putInt(PIN_LENGTH, newPin.length)
-            .putInt(FAILURES, 0).remove(LOCKED_UNTIL).apply()
+            .putInt(FAILURES, 0).remove(LOCKED_UNTIL).commit()
+        if (!saved) {
+            // Restore the previous credential set in memory/disk when rotation was not durable.
+            val rollback = p.edit()
+            if (previousPinSalt == null) rollback.remove(PIN_SALT) else rollback.putString(PIN_SALT, previousPinSalt)
+            if (previousPinHash == null) rollback.remove(PIN_HASH) else rollback.putString(PIN_HASH, previousPinHash)
+            if (previousRecoverySalt == null) rollback.remove(RECOVERY_SALT) else rollback.putString(RECOVERY_SALT, previousRecoverySalt)
+            if (previousRecoveryHash == null) rollback.remove(RECOVERY_HASH) else rollback.putString(RECOVERY_HASH, previousRecoveryHash)
+            if (previousPinLength in 6..12) rollback.putInt(PIN_LENGTH, previousPinLength) else rollback.remove(PIN_LENGTH)
+            rollback.putInt(FAILURES, previousFailures)
+            if (previousLockedUntil > 0L) rollback.putLong(LOCKED_UNTIL, previousLockedUntil) else rollback.remove(LOCKED_UNTIL)
+            rollback.commit()
+            return null
+        }
         return nextRecovery
     }
 
