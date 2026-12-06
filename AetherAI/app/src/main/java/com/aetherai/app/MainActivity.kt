@@ -9979,30 +9979,123 @@ private fun WelcomeScreen(
     onOpenAttachments: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier.fillMaxWidth().fillMaxHeight(),
-        contentAlignment = Alignment.Center
+    val ui = LocalNousUi.current
+    Column(
+        modifier = modifier.fillMaxWidth().fillMaxHeight()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        NousLogoMark(size = 62.dp)
+        Spacer(Modifier.height(14.dp))
+        Text(
+            "How can I help?",
+            color = ui.textPrimary,
+            fontSize = 29.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+        Text(
+            "Your personal AI workspace",
+            color = ui.textMuted,
+            fontSize = 14.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+        Spacer(Modifier.height(16.dp))
+        Surface(
+            color = ui.highlightColor,
+            shape = RoundedCornerShape(50),
+            border = BorderStroke(1.dp, ui.borderColor)
         ) {
-            NousLogoMark(size = 58.dp)
-            Text(
-                "How can I help?",
-                color = OnInk,
-                fontSize = 29.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            Row(
+                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Box(Modifier.size(7.dp).background(Color(0xFF43D9A3), CircleShape))
+                Text("FREE-FIRST  ·  OWNER CONTROLLED", color = ui.textPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+            }
+        }
+        Spacer(Modifier.height(22.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            WelcomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Research",
+                subtitle = "Find and compare",
+                icon = Icons.Default.Search,
+                tint = Color(0xFF38C9F5),
+                onClick = { onPrompt("Research this for me, compare reliable sources, and summarize the findings with citations: ") }
             )
-            Text(
-                "Your personal AI assistant",
-                color = Muted,
-                fontSize = 14.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            WelcomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Plan",
+                subtitle = "Turn ideas into steps",
+                icon = Icons.Default.Assignment,
+                tint = Color(0xFF63A8FF),
+                onClick = { onPrompt("Help me make a practical step-by-step plan for: ") }
             )
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            WelcomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Create",
+                subtitle = "Draft and build",
+                icon = Icons.Default.Palette,
+                tint = Color(0xFFAD83FF),
+                onClick = { onPrompt("Help me create: ") }
+            )
+            WelcomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Tools",
+                subtitle = if (toolsExpanded) "Hide quick tools" else "Explore capabilities",
+                icon = Icons.Default.Build,
+                tint = Color(0xFF36D8C6),
+                onClick = onOpenTools
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            "Start with a prompt, attach a file, or choose a workspace action.",
+            color = ui.textMuted,
+            fontSize = 12.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            lineHeight = 17.sp
+        )
+    }
+}
+
+@Composable
+private fun WelcomeActionCard(
+    modifier: Modifier = Modifier,
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    onClick: () -> Unit
+) {
+    val ui = LocalNousUi.current
+    Surface(
+        modifier = modifier.heightIn(min = 88.dp).clickable(onClick = onClick),
+        color = ui.panelColor,
+        shape = RoundedCornerShape(17.dp),
+        border = BorderStroke(1.dp, ui.borderColor)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(color = tint.copy(alpha = 0.13f), shape = RoundedCornerShape(11.dp)) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.padding(9.dp).size(20.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = ui.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = ui.textMuted, fontSize = 10.sp, lineHeight = 13.sp)
+            }
         }
     }
 }
