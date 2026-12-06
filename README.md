@@ -1,3 +1,7 @@
+> **December 6, 2026 — current development:** Build296 is the GUI welcome-dashboard candidate; Build297 is the parallel Pollinations credential-redirect hardening candidate. Both require exact-head CI and device acceptance.  
+> **Restart documents:** [Master Handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD296.md) · [Full Roadmap](docs/NOUS_PROJECT_ROADMAP_2026-12-06.md) · [GUI Direction](docs/NOUS_GUI_DIRECTION_BUILD296.md) · [Branch Inventory](docs/NOUS_BRANCH_INVENTORY_2026-12-06_BUILD296.md).  
+> **Current PRs:** [Build296 GUI #28](https://github.com/rjmjr69/Nous/pull/28) · [Build297 Pollinations security #29](https://github.com/rjmjr69/Nous/pull/29). Source migration PR #7 is merged to main; feature-branch merges are not automatically mainline merges.  
+> 
 > **Current canonical status — December 6, 2026 (Build296 in progress)**  
 > The active GUI candidate is [Build296](https://github.com/rjmjr69/Nous/tree/feature/build296-welcome-workspace-dashboard), based on Build294's OpenRouter/privacy/approved-notes feature line. It adds Research, Plan, Create and Tools welcome actions plus a Free-first / Owner-controlled cue. These cards only prefill the composer or open existing tools; they do not execute actions. Exact-head CI and phone acceptance are pending.  
 > **Restart first:** [Master Handoff Build296](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD296.md) → [Start Here](docs/NOUS_START_HERE.md) → [Full Project Roadmap](docs/NOUS_PROJECT_ROADMAP_2026-12-06.md) → [GUI Direction](docs/NOUS_GUI_DIRECTION_BUILD296.md).  
