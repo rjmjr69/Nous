@@ -26,9 +26,9 @@ activity = (root / "app/src/main/java/com/aetherai/app/MainActivity.kt").read_te
 manager = (root / "app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt").read_text()
 tests = (root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaManagerTest.kt").read_text()
 
-version_code = re.search(r"versionCode\\s*=\\s*(\\d+)", app_gradle)
-version_name = re.search(r'versionName\\s*=\\s*"([^"]+)"', app_gradle)
-application_id = re.search(r'applicationId\\s*=\\s*"([^"]+)"', app_gradle)
+version_code = re.search(r"versionCode\s*=\s*(\d+)", app_gradle)
+version_name = re.search(r'versionName\s*=\s*"([^"]+)"', app_gradle)
+application_id = re.search(r'applicationId\s*=\s*"([^"]+)"', app_gradle)
 if not version_code or not version_name or not application_id:
     raise SystemExit("Could not establish Android application identity from app/build.gradle.kts.")
 if application_id.group(1) != "com.aetherai.app":
