@@ -1,3 +1,5 @@
+> **Live checkpoint — December 6, 2026, 5:55 PM EST:** Roadmap implementation has reached Build300 privacy disclosure (PR #39). Build300 exact-head PR/push CI #47713044919/#47713039431 is in progress. Build299 #47713019584, Build298 #47712991348 and Build295 metadata #47712827374 are in progress; Build296 selective integration PR #31 passed both events. See [Build300 status](NOUS_STATUS_2026-12-06_BUILD300.md) before following older gates below.
+
 > **Live checkpoint — December 6, 2026, 5:45 PM EST:** The roadmap has advanced through Build299. PR #32 merged the Build295 Work Center component to `main`; PR #36 merged a test-only trusted-intent positive control. Mainline app version metadata still needs PR #38. Build297 PR #29 passed run #1648; Build298 PR #34 is unmergeable at current inspection; Build299 PR #37 has push/PR runs #1657/#1658 in progress. Build296 selective integration PR #31 has PR run #1651 passed and push #1650 pending. Read [live status](NOUS_STATUS_2026-12-06_BUILD299.md) before following older gate descriptions below; those sections are historical and must not override live GitHub state.
 
 
