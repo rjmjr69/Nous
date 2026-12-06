@@ -52,6 +52,13 @@ PR links:
 - Current exact-head runs: PR #7 #1531 pending; PR #22 #1533 in progress; PR #24 #1534 in progress; Build295 PR #25 #1519 in progress.
 - Run #1517 failed on the extra test assertion; do not cite it as a product-code failure or a passing fix. No current CI pass is claimed.
 
+## Build295 GUI workstream opened
+
+PR #25: https://github.com/rjmjr69/Nous/pull/25  
+Branch: `feature/build295-signal-loom-work-center`  
+Head: `5071ce0d19cbb069f61bf01abf7552daec0f5997`  
+CI run #1519 was in progress at checkpoint. The branch adds a reusable stateless Compose Work Center with host-supplied task/approval/note/provider state, local-width adaptive layout, quick actions, owner-control states and honest empty states. It is intentionally not yet wired into MainActivity. See `docs/NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_DESIGN.md` and `AetherAI/BUILD295_CHANGELOG.md`.
+
 ## 3. Project journey — from the beginning to today
 
 ### Stage A — Initial Aether AI / NOUS concept
