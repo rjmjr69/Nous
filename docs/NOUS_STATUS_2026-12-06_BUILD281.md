@@ -62,6 +62,8 @@ The source archive is included in the next post-sync run. After it passes, uploa
 
 ## GUI and design tools
 
+Owner approval review UI planning branch `feature/build277-owner-approval-review-ui` currently contains a plan only; source-based Build282 implementation has not started.
+
 Build279 Figma prototype:
 - Dark phone idle chat, node `16:422`.
 - Dark expanded Work Center, node `16:464`.
