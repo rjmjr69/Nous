@@ -38,3 +38,7 @@
 - PR #32 is the clean Build295 Work Center port onto Build294 main; fresh CI pending.
 - PR #33 is the clean trusted-intent matching positive-control test on current main; fresh CI pending.
 - PR #28 Build296 and PR #29 Build297 remain on the feature line; retarget only after the mainline Work Center integration is complete.
+
+- `feature/build298-work-center-navigation`: Build298 adaptive Work Center navigation/live host-state integration; PR #34, run #1628 in progress.
+- `integration/build295-work-center-mainline`: clean Build295 Work Center component port to Build294 main; PR #32, run #1618 in progress.
+- `test/build294-trusted-intent-positive-control-mainline`: PR #33, run #1619 in progress.
