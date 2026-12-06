@@ -48,7 +48,7 @@ object ResearchSourceIntelligence {
         val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return null
         val scheme = uri.scheme?.lowercase()
         val host = uri.host?.removePrefix("[")?.removeSuffix("]")?.lowercase()?.trimEnd('.') ?: return null
-        if (scheme !in setOf("http", "https") || uri.userInfo != null) return null
+        if (scheme != "https" || uri.userInfo != null) return null
         if (uri.port != -1 && uri.port !in setOf(80, 443)) return null
         if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return null
         val addresses = runCatching { InetAddress.getAllByName(host).toList() }.getOrNull() ?: return null
