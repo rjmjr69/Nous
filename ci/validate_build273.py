@@ -22,6 +22,8 @@ for token in (
 
 if provider.count("PollinationsBillingGuard.requireAllowed") < 2:
     raise SystemExit("Build273 must guard both streaming and non-streaming Pollinations chat.")
+if "import org.json.JSONObject" not in image:
+    raise SystemExit("Build273 image error parser JSONObject import missing.")
 if "PollinationsBillingGuard.requireAllowed(" not in image:
     raise SystemExit("Build273 direct image-generation billing guard is missing.")
 if "freeOnlyMode: Boolean = true" not in image or "allowPaidApi: Boolean = false" not in image:
