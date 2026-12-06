@@ -4485,7 +4485,8 @@ private fun NousApp(
                     else -> "Smart"
                 }
                 val diagnosticRouteOrder = modeRoutes.joinToString(" → ") { "${it.providerId}:${it.model}" }
-                val availableAgentTools = if (!guestMode) agentToolRuntime?.availableToolDefinitions().orEmpty() else emptyList()
+                val latestUserQuery = messages.lastOrNull { it.fromUser }?.text.orEmpty().trim()
+                val availableAgentTools = if (!guestMode) agentToolRuntime?.availableToolDefinitions(latestUserQuery).orEmpty() else emptyList()
                 val toolCapableRoutes = modeRoutes.filter { it.providerId == "openrouter" && it.supportsTools }
                 val enableClientTools = availableAgentTools.isNotEmpty() && toolCapableRoutes.isNotEmpty()
                 val executionRoutes = if (enableClientTools) toolCapableRoutes else modeRoutes
@@ -4504,7 +4505,6 @@ private fun NousApp(
                     geminiCooldowns = geminiCooldownStore
                 )
                 val activePrimarySpec = ProviderCatalog.byId(selectedProvider)
-                val latestUserQuery = messages.lastOrNull { it.fromUser }?.text.orEmpty().trim()
                 val recentLocationContextNeeded = !guestMode && messages.takeLast(4).any { it.fromUser && DeviceCapabilities.needsLocationContext(it.text) }
                 if (latestUserQuery.isNotBlank() && recentLocationContextNeeded && !DeviceCapabilities.hasLocationPermission(context)) {
                     locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
