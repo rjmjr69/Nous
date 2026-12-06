@@ -324,6 +324,17 @@ write(policy_path, policy)
 
 # Route regression tests.
 route_test_path, route_tests = read("app/src/test/java/com/aetherai/app/QuantumRouteOptimizerTest.kt")
+for required_import in (
+    "import com.aetherai.app.data.ModelBillingTier",
+    "import com.aetherai.app.data.OpenRouterModelCatalog",
+    "import com.aetherai.app.data.OpenRouterModelInfo",
+):
+    if required_import not in route_tests:
+        route_tests = route_tests.replace(
+            "import com.aetherai.app.data.RouteSelectionMode",
+            required_import + "\\nimport com.aetherai.app.data.RouteSelectionMode",
+            1,
+        )
 
 # Existing Build276 route tests predate the hard credential gate. Model real API-key
 # availability explicitly; do not weaken the production eligibility check.
