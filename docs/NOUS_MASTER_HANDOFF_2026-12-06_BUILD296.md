@@ -31,7 +31,7 @@ If any older note contradicts this handoff, first inspect current GitHub branch 
 ### Main/source migration
 - PR #7 (`migration/build280-source-tree-ci`) is now merged to `main`. This is the canonical committed Android source-tree/CI foundation. It removes the operational dependency on the stale Build178 root ZIP for the new source-tree workflow.
 - The main branch app Gradle version observed during this session is still versionCode 277 / versionName 1.10.231. The branch label “build280” is a migration label, not proof the main app version is Build280.
-- The source migration's recent CI failures were not production-source compiler failures. A trusted-intent test's *positive control* was blocked because its test-only read tool had default UNKNOWN cost. The test was corrected to explicitly declare `CapabilityCost.FREE`; the latest observed push run is #1563 and must be rechecked.
+- The source migration's recent CI failures were not production-source compiler failures. A trusted-intent test's *positive control* was blocked because its test-only read tool had default UNKNOWN cost. The test was corrected to explicitly declare `CapabilityCost.FREE`. Exact-head push run #1563 passed: Full 533/533 and Lite 533/533 tests (92 suites each), zero failures/errors/skips; Full/Lite Android Lint and Full/Lite debug APK assembly passed. Source archive and all diagnostics/APK artifacts uploaded. The source branch version is 1.10.231 / code 277 (migration branch label is not app version).
 - Earlier failed run #1511 and the Build285 integration run #1515 each reported `plannerGoalDriftIsBlockedBeforeAnyToolRuns`. The XML report showed the new positive control expected COMPLETED but got BLOCKED. The security guard was not relaxed. The fixture was corrected to declare the intended zero-cost read capability.
 
 ### Feature integration line
@@ -107,7 +107,7 @@ Cost/privacy/security rules:
 
 ## 5. Current blocker / next immediate action
 
-1. Check source migration run #1563 on commit `4a18236325782a3eb0b0c571a9d51a0385fd420c`. If failed, inspect the diagnostics ZIP and XML before changing anything.
+1. Record source migration run #1563 as passed on commit `4a18236325782a3eb0b0c571a9d51a0385fd420c`; its test fixture correction is validated. Do not merge the old migration branch wholesale because it is diverged from main after the squash merge.
 2. Check Build296 branch head and push CI after the latest GUI, version, changelog and workflow commits. Run Full/Lite tests, Lint and APK assembly.
 3. Create/update draft PR for Build296 against `feature/openrouter-provider-intelligence`, not main.
 4. Inspect Build296 GUI in code for touch targets, text scale, contrast, TalkBack semantics, keyboard-open behavior and compact-height overflow.
@@ -215,3 +215,10 @@ Cost/privacy/security rules:
 - The available connected Gmail actions can list filters and manipulate message labels, but do not expose filter creation. A permanent new-message rule still needs to be created in Gmail settings by the owner. Do not claim future mail is fixed until that filter exists.
 - Suggested Gmail filter: From `notifications@github.com`; Has the words `subject:(Run failed OR PR run failed) NOUS`; action: apply `NOUS/GitHub Actions/Failed Runs`, skip Inbox (archive), and mark as read. Review the match count before saving so unrelated GitHub notices are not captured.
 
+
+### Run #1563 artifacts (debug only)
+- Full APK SHA-256: `eafcd99b69dfaca50ade911bd77229e9cf9512f3d7403f30c5659b7deb04dc95`
+- Lite APK SHA-256: `6e86bf84ab6a995f11c9bc6ad620fc3c6692136557a53123551f16fc00ed5994`
+- Source archive ZIP SHA-256: `0e2d6cb4abf6c8a980e6d0a0b9d164dffab9e77f1972b643da5fb01b2577ac16`
+- APK names: `NOUS-v1.10.231-full-debug.apk` and `NOUS-v1.10.231-lite-debug.apk`
+- Artifacts: [Run #1563](https://github.com/rjmjr69/Nous/actions/runs/47702601719)
