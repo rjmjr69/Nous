@@ -132,3 +132,10 @@ GitHub returned 100 branches on page 1; page 2 returned no additional branches. 
 3. Inspect latest workflow runs and artifacts; classify each branch as green, failing, pending, stale, or no workflow.
 4. Port useful patcher-only work onto canonical `AetherAI/` source; retire patcher mirrors only after no workflow depends on them.
 5. Merge only reviewed, tested, dependency-correct PRs. No mass deletion or blind merge.
+
+
+## Repository source-of-truth repair — latest
+- PR #6 now proposes no push trigger, PR-only source validation, manual workflow_dispatch, and direct committed-source build. It removes archive fallback.
+- Build178 ZIP preserved on branch archive/build178-snapshot-2026-12-06 at original main SHA 7c2ca600. The ZIP was deleted from the PR #6 branch; merge will remove it from main.
+- PR #6 remains open/unmerged. Review latest workflow and CI before owner-approved merge.
+- The requested ci/patch_compose_refactor.py was not found in main, PR #6, or Build277 trees. Build276 run #1071 passed APK assembly; require the new direct-source CI run before migration acceptance.
