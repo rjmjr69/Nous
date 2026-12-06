@@ -16,10 +16,10 @@ class AgentApprovalInboxController(
     private val grantManager: AgentApprovalGrantManager,
     private val isOwnerSessionActive: (String) -> Boolean,
     private val isGuestSessionActive: () -> Boolean,
-    private val isPaidBudgetVerified: () -> Boolean = { false },
     private val clock: () -> Long = { System.nanoTime() / 1_000_000L },
     private val maxPendingRequests: Int = DEFAULT_MAX_PENDING,
-    private val approvalTimeoutMillis: Long = DEFAULT_APPROVAL_TIMEOUT_MILLIS
+    private val approvalTimeoutMillis: Long = DEFAULT_APPROVAL_TIMEOUT_MILLIS,
+    private val isPaidBudgetVerified: () -> Boolean = { false }
 ) {
     companion object {
         const val DEFAULT_MAX_PENDING = 8
