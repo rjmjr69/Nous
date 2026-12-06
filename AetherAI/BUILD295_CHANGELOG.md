@@ -1,21 +1,29 @@
-# Build295 — Welcome Workspace Dashboard
+# Build295 — Signal Loom Work Center foundation
 
-**Version:** 1.10.282 / versionCode 295  
-**Base:** Build294 provider-intelligence branch
+Target: versionCode 295 / versionName 1.10.282 (prototype branch; not yet integrated into the release candidate).
 
-## User-facing changes
-- Replaces the empty chat's text-only welcome with a compact workspace landing panel.
-- Adds four direct actions: Research, Plan, Create and Tools.
-- Research/Plan/Create seed useful prompts into the existing composer; they do not run tasks automatically.
-- Adds a visible FREE-FIRST / OWNER CONTROLLED status cue.
-- Keeps the welcome panel governed by the existing empty-idle-chat policy; it disappears once a conversation starts.
-- Uses the existing adaptive theme colors, responsive column width, and scroll behavior.
+## Added
+- New stateless, reusable `SignalLoomWorkCenter` Compose surface.
+- Host-supplied snapshot for active tasks, pending owner approvals, encrypted private notes, actual provider/model attribution, routing mode, Free Only and strict-privacy state, and recent activity.
+- Adaptive local-width layout: compact one-column composition below 600 dp; two-column overview/route composition at 600 dp and above.
+- Quick-access actions for New Chat, Tasks, Research and Model Manager.
+- Owner-control section highlights pending approvals and provides a clear review action; empty state explains that approval-gated work waits for the owner.
+- Private-note count and recent activity use only host-supplied data; no invented or fabricated status.
+- Accessibility semantics on the approval summary and quick-access cards.
 
-## Preserved behavior and safety
-- Existing chat composer, attachment, voice and tool handlers remain the action owners.
-- Quick actions only prepare prompts; they do not send messages, execute tools, grant permissions, or authorize paid provider use.
-- No guest privilege changes, external writes, background execution, or new Android permissions.
-- Build294 strict-privacy/provider routing and response-only pinch zoom remain in the base.
+## Scope and integration
+- This is a reviewable UI foundation, not yet wired into the existing MainActivity tab navigation.
+- It is based on the Build285 integration branch and intentionally does not alter the large MainActivity file.
+- Integration into the Tasks/Work Center navigation requires a separate, small host wiring change after CI review.
 
 ## Validation
-Fresh Full/Lite unit tests, Android Lint, debug APK assembly, metadata, source archive and diagnostics are required for this candidate. Physical-device review is still required for compact phone layout, accessibility, touch targets, and welcome-state transitions.
+- Source branch synchronized with the validated Build285/mainline base after PR #22's Penpot preservation update.
+- Unit tests cover compact/wide width breakpoints at 393, 599 and 600+ dp.
+- Full/Lite CI, Android Lint and APK assembly pending.
+- Physical phone and split-screen acceptance pending.
+
+## Design research
+- Uses local component width rather than physical device width so split-screen and supporting panes can adapt independently.
+- Keeps data state hoisted and passes a complete snapshot into a stateless composable.
+- Reference: Android Developers, Adaptive do's and don'ts: https://developer.android.com/develop/adaptive-apps/guides/adaptive-dos-and-donts?hl=en
+- Reference: Android Developers, Support different display sizes: https://developer.android.com/develop/adaptive-apps/guides/support-different-display-sizes?authuser=0
