@@ -110,8 +110,8 @@ class AgentToolRegistry(
         val registration = registrations[name] ?: return false
         val spec = registration.spec
         if (spec.availability != AgentToolAvailability.AVAILABLE || registration.handler == null) return false
-        if (spec.capabilityRequirements.isEmpty()) return true
         if (ownerSessionId.isBlank() || !isOwnerSessionActive(ownerSessionId)) return false
+        if (spec.capabilityRequirements.isEmpty()) return true
         return AgentCapabilityPolicy.evaluate(spec.capabilityRequirements) { scope ->
             hasCapabilityGrant(ownerSessionId, scope)
         }.decision == AgentCapabilityDecision.GRANTED
