@@ -19,3 +19,9 @@
 
 ## Validation
 Fresh Full/Lite unit tests, Android Lint, debug APK assembly, metadata, source archive and diagnostics are required. Physical-device review is still required for compact phone layout, accessibility, touch targets, and welcome-state transitions.
+
+## Project documentation
+- Canonical restart: `docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD296.md`
+- Full roadmap: `docs/NOUS_PROJECT_ROADMAP_2026-12-06.md`
+- GUI direction: `docs/NOUS_GUI_DIRECTION_BUILD296.md`
+- Branch inventory: `docs/NOUS_BRANCH_INVENTORY_2026-12-06_BUILD296.md`
