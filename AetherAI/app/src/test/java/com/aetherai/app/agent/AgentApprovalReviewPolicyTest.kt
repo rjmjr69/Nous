@@ -75,6 +75,16 @@ class AgentApprovalReviewPolicyTest {
         assertFalse(result.canApprove)
     }
 
+    @Test fun missingTargetFailsClosed() {
+        val result = AgentApprovalReviewPolicy.evaluate(request(target = " "), now, true, true)
+        assertFalse(result.canApprove); assertTrue(result.blockReason!!.contains("target"))
+    }
+
+    @Test fun negativeCostFailsClosed() {
+        val result = AgentApprovalReviewPolicy.evaluate(request(cost = -1L), now, true, true)
+        assertFalse(result.canApprove); assertTrue(result.blockReason!!.contains("cost is invalid"))
+    }
+
     @Test fun requestFromFutureFailsClosed() {
         val result = AgentApprovalReviewPolicy.evaluate(request(created = now + 1L), now, true, true)
         assertFalse(result.canApprove); assertTrue(result.blockReason!!.contains("not yet valid"))
