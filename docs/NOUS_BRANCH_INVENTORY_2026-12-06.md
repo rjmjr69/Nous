@@ -124,3 +124,11 @@ Existing Dropbox archives for Builds269–271 remain the last previously verifie
 
 ## Build280 source-migration review reconciliation
 See [NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md](NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md) for the fixes now implemented, the remaining CodeRabbit findings, current CI heads and explicit merge gate.
+
+
+## Additional PR #7 review fixes — December 6
+- Attachment previews now default to empty, preventing accidental persistence of full Base64 image payloads when a producer omits the thumbnail.
+- Penpot token inventory enumerates only the remaining prefix that fits the 30-token output cap.
+- OpenRouter reasoning-detail accumulation tracks encoded size incrementally, preserves exact final-size validation and stops immediately when the reasoning stream becomes incomplete.
+- Removed the unused conflicting connector approval helper; the active approved-connector execution path remains unchanged.
+- Added regression tests for attachment preview privacy, bounded Penpot token enumeration and OpenRouter reasoning delta aggregation/oversize rejection. Latest exact-head CI run #1420 is pending.
