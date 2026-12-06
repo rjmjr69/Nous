@@ -1,6 +1,7 @@
 package com.aetherai.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -108,9 +109,75 @@ class SystemBackupCredentialRoundTripTest {
         val backup = SecureKeyVault.exportEncryptedVaultBackup(passphrase, emptyMap(), "{}", emptyMap())
         for (iterations in listOf(309999, 600001)) {
             val altered = org.json.JSONObject(backup).put("kdfIterations", iterations)
-            assertThrows(IllegalArgumentException::class.java) {
+            val failure = assertThrows(IllegalArgumentException::class.java) {
                 SecureKeyVault.importEncryptedVaultBackup(altered.toString(), passphrase)
             }
+            assertEquals("Backup key-derivation work factor is outside the supported range.", failure.message)
+        }
+    }
+
+    @Test fun v4ImportsAnIndependentlyConstructedAuthenticatedFixture() {
+        val passphrase = "independent fixture passphrase"
+        val iterations = 310000
+        val salt = ByteArray(16) { (it + 3).toByte() }
+        val iv = ByteArray(12) { (it + 17).toByte() }
+        val saltB64 = java.util.Base64.getEncoder().encodeToString(salt)
+        val ivB64 = java.util.Base64.getEncoder().encodeToString(iv)
+        val payload = org.json.JSONObject().apply {
+            put("keys", org.json.JSONObject().put("fixture-provider", "fixture-secret"))
+            put("linkedAccountsJson", "{}")
+            put("settings", org.json.JSONObject())
+            put("conversationsJson", "[]")
+            put("workspaceDataJson", "{}")
+            put("backupManifest", org.json.JSONObject().put("formatVersion", 4))
+        }.toString().toByteArray(Charsets.UTF_8)
+        val passwordChars = passphrase.toCharArray()
+        val keySpec = javax.crypto.spec.PBEKeySpec(passwordChars, salt, iterations, 256)
+        val keyBytes = try {
+            javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                .generateSecret(keySpec).encoded
+        } finally {
+            keySpec.clearPassword()
+            passwordChars.fill('\u0000')
+        }
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        try {
+            cipher.init(
+                javax.crypto.Cipher.ENCRYPT_MODE,
+                javax.crypto.spec.SecretKeySpec(keyBytes, "AES"),
+                javax.crypto.spec.GCMParameterSpec(128, iv)
+            )
+            val aad = listOf(
+                "product=NOUS",
+                "format=nous_system_backup_v4",
+                "schemaVersion=4",
+                "backupType=FULL_SYSTEM_BACKUP",
+                "kdf=PBKDF2-HMAC-SHA256",
+                "kdfIterations=$iterations",
+                "cipher=AES-256-GCM",
+                "purpose=nous-system-backup-v4",
+                "saltB64=$saltB64",
+                "ivB64=$ivB64"
+            ).joinToString("\\n").toByteArray(Charsets.UTF_8)
+            cipher.updateAAD(aad)
+            val encrypted = cipher.doFinal(payload)
+            val fixture = org.json.JSONObject().apply {
+                put("format", "nous_system_backup_v4")
+                put("schemaVersion", 4)
+                put("backupType", "FULL_SYSTEM_BACKUP")
+                put("kdf", "PBKDF2-HMAC-SHA256")
+                put("kdfIterations", iterations)
+                put("cipher", "AES-256-GCM")
+                put("purpose", "nous-system-backup-v4")
+                put("saltB64", saltB64)
+                put("ivB64", ivB64)
+                put("cipherB64", java.util.Base64.getEncoder().encodeToString(encrypted))
+            }.toString()
+            val restored = SecureKeyVault.importEncryptedVaultBackup(fixture, passphrase)
+            assertEquals("fixture-secret", restored.keys["fixture-provider"])
+            assertEquals(4, restored.formatVersion)
+        } finally {
+            keyBytes.fill(0)
         }
     }
 
