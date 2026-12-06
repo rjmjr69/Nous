@@ -1,0 +1,360 @@
+package com.aetherai.app.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
+
+/**
+ * Host-owned, stateless snapshot for the Signal Loom Work Center.
+ * Counts and route labels must come from app state; this screen never invents activity.
+ */
+data class SignalLoomWorkCenterSnapshot(
+    val activeTasks: Int = 0,
+    val pendingApprovals: Int = 0,
+    val savedNotes: Int = 0,
+    val actualProvider: String = "Not reported yet",
+    val actualModel: String = "Not reported yet",
+    val routeMode: String = "Awaiting first response",
+    val freeOnly: Boolean = true,
+    val strictPrivacy: Boolean = false,
+    val recentActivity: List<SignalLoomActivityItem> = emptyList()
+)
+
+data class SignalLoomActivityItem(
+    val id: String,
+    val title: String,
+    val detail: String,
+    val status: String
+)
+
+enum class SignalLoomWorkCenterLayout { COMPACT, WIDE }
+
+object SignalLoomWorkCenterPolicy {
+    const val WIDE_LAYOUT_MIN_WIDTH_DP = 600
+
+    fun layoutForWidth(widthDp: Int): SignalLoomWorkCenterLayout =
+        if (widthDp >= WIDE_LAYOUT_MIN_WIDTH_DP) SignalLoomWorkCenterLayout.WIDE
+        else SignalLoomWorkCenterLayout.COMPACT
+
+    fun columnsForWidth(widthDp: Int): Int =
+        if (layoutForWidth(widthDp) == SignalLoomWorkCenterLayout.WIDE) 2 else 1
+}
+
+/**
+ * Build295 visual foundation. Callbacks are explicit and data is state-hoisted by the host.
+ * Width is measured locally so this component behaves correctly inside split-screen/panes.
+ */
+@Composable
+fun SignalLoomWorkCenter(
+    snapshot: SignalLoomWorkCenterSnapshot,
+    onNewChat: () -> Unit,
+    onOpenTasks: () -> Unit,
+    onOpenResearch: () -> Unit,
+    onOpenModels: () -> Unit,
+    onOpenApprovals: () -> Unit,
+    onOpenNotes: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val wide = SignalLoomWorkCenterPolicy.layoutForWidth(maxWidth.value.toInt()) ==
+            SignalLoomWorkCenterLayout.WIDE
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
+                horizontal = if (wide) 28.dp else 16.dp,
+                vertical = 20.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    "SIGNAL LOOM  /  WORKSPACE",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "Your work, in one place",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = colors.onBackground,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "A clear view of tasks, approvals, research and the model serving your conversations.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
+            }
+
+            if (wide) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    WorkCenterOverviewCard(snapshot, Modifier.weight(1f))
+                    WorkCenterRouteCard(snapshot, Modifier.weight(1f))
+                }
+            } else {
+                WorkCenterOverviewCard(snapshot, Modifier.fillMaxWidth())
+                WorkCenterRouteCard(snapshot, Modifier.fillMaxWidth())
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeading("QUICK ACCESS", "Jump straight into a workspace")
+                if (wide) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        WorkCenterAction("New chat", "Start a conversation", onNewChat, Modifier.weight(1f))
+                        WorkCenterAction("Tasks", "See active work", onOpenTasks, Modifier.weight(1f))
+                        WorkCenterAction("Research", "Open your workspace", onOpenResearch, Modifier.weight(1f))
+                        WorkCenterAction("Models", "Inspect capabilities", onOpenModels, Modifier.weight(1f))
+                    }
+                } else {
+                    WorkCenterAction("New chat", "Start a conversation", onNewChat, Modifier.fillMaxWidth())
+                    WorkCenterAction("Tasks", "See active work", onOpenTasks, Modifier.fillMaxWidth())
+                    WorkCenterAction("Research", "Open your workspace", onOpenResearch, Modifier.fillMaxWidth())
+                    WorkCenterAction("Models", "Inspect capabilities", onOpenModels, Modifier.fillMaxWidth())
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeading("OWNER CONTROL", "Review before anything consequential happens")
+                if (snapshot.pendingApprovals > 0) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().semantics {
+                            contentDescription = "${snapshot.pendingApprovals} owner approvals waiting for review"
+                        },
+                        colors = CardDefaults.cardColors(containerColor = colors.errorContainer)
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                "${snapshot.pendingApprovals} approval${if (snapshot.pendingApprovals == 1) "" else "s"} waiting",
+                                color = colors.onErrorContainer,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Review the exact action and its details before NOUS proceeds.",
+                                color = colors.onErrorContainer,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Button(onClick = onOpenApprovals) { Text("Review approvals") }
+                        }
+                    }
+                } else {
+                    WorkCenterQuietState(
+                        title = "No pending approvals",
+                        detail = "Actions that require your permission will appear here for review.",
+                        actionLabel = "Open approval center",
+                        onAction = onOpenApprovals
+                    )
+                }
+                if (snapshot.savedNotes > 0) {
+                    WorkCenterQuietState(
+                        title = "${snapshot.savedNotes} private note${if (snapshot.savedNotes == 1) "" else "s"}",
+                        detail = "Stored in the encrypted owner-only notes area.",
+                        actionLabel = "Open private notes",
+                        onAction = onOpenNotes
+                    )
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeading("RECENT ACTIVITY", "Only activity supplied by the host is shown")
+                if (snapshot.recentActivity.isEmpty()) {
+                    WorkCenterQuietState(
+                        title = "Your workspace is ready",
+                        detail = "Completed research, task checkpoints and saved work will appear here when available.",
+                        actionLabel = "Start a chat",
+                        onAction = onNewChat
+                    )
+                } else {
+                    snapshot.recentActivity.take(6).forEach { item ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer)
+                        ) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(item.title, color = colors.onSurface, fontWeight = FontWeight.SemiBold)
+                                Text(item.detail, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                Text(item.status, color = colors.primary, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+private fun WorkCenterOverviewCard(
+    snapshot: SignalLoomWorkCenterSnapshot,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
+        border = BorderStroke(1.dp, colors.outlineVariant)
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("TODAY AT A GLANCE", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text("Your workspace pulse", color = colors.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                WorkCenterMetric("Active tasks", snapshot.activeTasks.coerceAtLeast(0).toString(), Modifier.weight(1f))
+                WorkCenterMetric("Approvals", snapshot.pendingApprovals.coerceAtLeast(0).toString(), Modifier.weight(1f))
+                WorkCenterMetric("Private notes", snapshot.savedNotes.coerceAtLeast(0).toString(), Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun WorkCenterRouteCard(
+    snapshot: SignalLoomWorkCenterSnapshot,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
+        border = BorderStroke(1.dp, colors.outlineVariant)
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("LIVE MODEL ROUTE", color = colors.primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text(
+                snapshot.actualProvider,
+                color = colors.onSurface,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                snapshot.actualModel,
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(snapshot.routeMode, color = colors.onSurface, style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                WorkCenterPolicyChip(if (snapshot.freeOnly) "FREE ONLY" else "FREE ONLY OFF")
+                WorkCenterPolicyChip(if (snapshot.strictPrivacy) "ZDR REQUESTED" else "STANDARD PRIVACY")
+            }
+            Text(
+                if (snapshot.strictPrivacy) "OpenRouter account-level ZDR-only settings are not verified by NOUS; configure them in your account for stronger retention protection." else "Route details are shown only when returned by the serving provider.",
+                color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall
+            )
+        }
+    }
+}
+
+@Composable
+private fun WorkCenterMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier,
+        color = colors.surface,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, colors.outlineVariant)
+    ) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(value, color = colors.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(label, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 2)
+        }
+    }
+}
+
+@Composable
+private fun WorkCenterAction(
+    title: String,
+    detail: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        modifier = modifier.clickable(onClick = onClick).semantics {
+            role = Role.Button
+            contentDescription = "$title. $detail"
+        },
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
+        border = BorderStroke(1.dp, colors.outlineVariant)
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, color = colors.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(detail, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun WorkCenterQuietState(
+    title: String,
+    detail: String,
+    actionLabel: String,
+    onAction: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
+        border = BorderStroke(1.dp, colors.outlineVariant)
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, color = colors.onSurface, fontWeight = FontWeight.SemiBold)
+            Text(detail, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = onAction) { Text(actionLabel) }
+        }
+    }
+}
+
+@Composable
+private fun WorkCenterPolicyChip(label: String) {
+    val colors = MaterialTheme.colorScheme
+    Surface(color = colors.secondaryContainer, shape = RoundedCornerShape(999.dp)) {
+        Text(
+            label,
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+            color = colors.onSecondaryContainer,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+private fun SectionHeading(kicker: String, title: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(kicker, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+        Text(title, color = MaterialTheme.colorScheme.onBackground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
