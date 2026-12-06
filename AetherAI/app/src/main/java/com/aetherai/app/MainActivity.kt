@@ -5331,7 +5331,6 @@ private fun NousApp(
                 }
             }
         }
-        var showSocialHubDialog by remember { mutableStateOf(false) }
         var selectedSocialPlatform by remember { mutableStateOf(SocialHubHelper.platforms.first()) }
         var socialBrowserUrl by remember { mutableStateOf(SocialHubHelper.platforms.first().loginUrl) }
         var socialPostDraft by remember { mutableStateOf("") }
