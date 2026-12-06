@@ -345,7 +345,7 @@ class NousAgentToolRuntime private constructor(
             registry.register(
                 AgentToolSpec(
                     name = "nous.notes.create",
-                    description = "Create one encrypted note in the owner's private NOUS workspace after exact-action approval.",
+                    description = "Create one encrypted private note after owner approval. destination must be exactly NOUS encrypted private notes.",
                     argumentTypes = mapOf("title" to AgentArgumentType.STRING, "body" to AgentArgumentType.STRING, "destination" to AgentArgumentType.STRING),
                     requiredArguments = setOf("title", "body", "destination"),
                     risk = AgentActionRisk.LOCAL_WRITE,
