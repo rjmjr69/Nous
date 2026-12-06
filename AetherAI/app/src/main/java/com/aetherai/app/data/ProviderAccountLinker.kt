@@ -101,6 +101,8 @@ object ProviderAccountLinker {
     private val httpClient = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
         .build()
 
     val catalog: Map<String, ProviderAuthMetadata> = mapOf(
@@ -268,8 +270,7 @@ object ProviderAccountLinker {
 
     fun validateOAuthState(returnedState: String?, expectedSession: PendingOAuthSession?): Boolean {
         val session = expectedSession ?: return false
-        if (session.state.isBlank()) return true
-        if (returnedState.isNullOrBlank()) return false
+        if (session.state.isBlank() || returnedState.isNullOrBlank()) return false
         return returnedState.trim() == session.state.trim()
     }
 
