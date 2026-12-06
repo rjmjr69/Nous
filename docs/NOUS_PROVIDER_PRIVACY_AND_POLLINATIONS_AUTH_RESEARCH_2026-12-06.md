@@ -218,3 +218,20 @@ Both Build301 workflow events now passed on exact head `ab37d27251fac0909c582eaa
 - Both sets are debug APKs, not release-signed. Artifacts are present on GitHub Actions and have not been uploaded to Dropbox in this session.
 
 Official OpenRouter API reference for listing model endpoints explicitly documents Bearer authentication for `GET /api/v1/models/:author/:slug/endpoints`. Therefore the Build301 fix preserves the Authorization header but disables redirect following, rather than removing required authentication. Reference: https://openrouter.ai/docs/api/api-reference/endpoints/list-endpoints.
+
+
+## Build302 — OpenRouter endpoint health telemetry research (December 6, 2026)
+
+The official OpenRouter model endpoint-list API response documents provider-level fields including:
+- provider status;
+- uptime windows (5 minutes, 30 minutes and 1 day);
+- latency percentiles (p50/p75/p90/p99) for a recent window;
+- throughput percentiles (p50/p75/p90/p99) for a recent window;
+- provider name, pricing, supported parameters, context and completion limits.
+
+Build302 parses and persists those optional fields in OpenRouterEndpointCatalog. It validates uptime as 0–100 and latency/throughput as finite, non-negative values within a defensive upper bound. Old persisted endpoint entries without a health object restore with an empty health snapshot.
+
+**Important:** OpenRouter's sample response documents numeric status codes but does not define their enum semantics in the endpoint reference. NOUS retains the raw code and does not label it as healthy/degraded/offline. Health telemetry is informational only in Build302; it does not affect route order, eligibility, Free Only, price verification, tool support or fallback. Any future ranking policy requires a separate evidence-based design, calibration and tests.
+
+Official reference: https://openrouter.ai/docs/api/api-reference/endpoints/list-endpoints  
+Build302 implementation: PR #42, branch feature/build302-openrouter-endpoint-health-intelligence. Exact-head push #47714720766 pending and PR #47714725780 queued at the 6:25 PM EST checkpoint.
