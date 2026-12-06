@@ -1,0 +1,73 @@
+# NOUS Branch and PR Inventory
+
+**Updated:** December 6, 2026  
+**Repository:** https://github.com/rjmjr69/Nous
+
+This is the active engineering inventory, not a complete list of every historical branch. Older build-number branches and patcher snapshots remain available in GitHub history.
+
+## Source-of-truth and integration branches
+
+| Branch | Role | Latest evidence | Next gate |
+|---|---|---|---|
+| `main` | Documentation/coordination | Manual-only workflow; no root ZIP; no Android source tree | Keep docs current; do not run APK build here |
+| `migration/build280-source-tree-ci` | Committed Android source and direct Gradle build | Baseline #1178 passed; main sync complete; source archive step added; #1190/#1191 pending | Verify post-sync Full/Lite, source ZIP, manifest and hashes |
+| `chore/github-ci-foundation` | Earlier source migration attempt | Older head; PR #6 unmergeable | Superseded; do not merge |
+| `archive/build178-snapshot-2026-12-06` | Rollback snapshot | Build178 ZIP preserved outside main | Keep immutable |
+
+## Active Android feature branches
+
+| Branch | Scope | Latest evidence | Next gate |
+|---|---|---|---|
+| `feature/build277-adaptive-accessibility-router-security` | Routing, owner-session security, adaptive navigation | CI #1176 passed | Device rendering/accessibility acceptance |
+| `security/build278-route-and-tool-registry-hardening` | Route eligibility, tool registry and approval boundaries | CI failure isolated to literal escaped newline in generated test imports; patcher corrected; #1193 running | Confirm imports compile; review security tests |
+| `feature/build281-pollinations-quest-only-image-fallback` | Pollinations key policy, live model catalog, image fallback and MIME handling | Code and tests added; ProviderAccountLinker test updated; #1194 queued | CI green; owner device positive/negative image tests |
+| `design/build279-living-interface-prototype` | Signal Loom Figma GUI | Dark idle phone and expanded Work Center screens exist | Active-conversation phone screen; Compose implementation plan |
+| `feature/build277-owner-approval-review-ui` | Owner approval review UI planning | Documentation-only implementation plan; no Android code or CI yet | Port approved design into a source-based Build282 branch |
+
+## Design-tool and publishing branches
+
+| Branch | Scope | Latest evidence | Next gate |
+|---|---|---|---|
+| `feature/penpot-readonly-plugin` | Standalone Penpot read-only plugin | CI #14 passed; generated bundle at commit `d9a4a14240d04978999e14e9dc76f4ead6410f46` | Install by pinned raw manifest URL; verify owner workspace and WSS read |
+| `feature/penpot-bridge-diagnostics` | Penpot bridge connection/transport diagnostics | CI #19 passed; manifest URL corrected to current bundle | Re-run diagnostics after actual workspace install |
+| `feature/penpot-least-privilege-bridge` | Earlier bridge prototype | No current CI evidence | Historical/reference branch; current plugin branch supersedes |
+| `feature/dropbox-build-archive` | Dropbox refresh-token uploader | CI #1022 passed; workflow requires GitHub Dropbox app/refresh-token secrets for automatic upload | Verify secrets and an actual end-to-end Actions upload; connector upload is already working |
+
+## Current pull requests
+
+| PR | Head → base | State | Decision |
+|---|---|---|---|
+| [#7 — Build280 committed source](https://github.com/rjmjr69/Nous/pull/7) | `migration/build280-source-tree-ci` → `main` | Draft; branch synchronized and mergeable | Current review PR; owner approval required; not merged |
+| [#6 — earlier source recovery](https://github.com/rjmjr69/Nous/pull/6) | `chore/github-ci-foundation` → `main` | Open; unmergeable | Superseded; do not merge |
+
+## Latest relevant CI
+
+- Build280 baseline: [run #1178](https://github.com/rjmjr69/Nous/actions/runs/47607210509) — passed Full/Lite tests, Lint and APK assembly.
+- Build280 post-sync/source archive: runs #1190/#1191 — pending/in progress at last check.
+- Build277: [run #1176](https://github.com/rjmjr69/Nous/actions/runs/47607698745) — passed.
+- Build278: run #1193 — patcher import correction being validated.
+- Build281: run #1194 — Quest-only metadata test correction being validated.
+- Penpot plugin: run #14 — passed.
+- Penpot bridge diagnostics: run #19 — passed.
+- Dropbox build archive: run #1022 — passed its branch workflow checks; automatic Dropbox upload still needs a real secret-backed end-to-end test.
+
+## Artifact and Dropbox state
+
+Build280 run #1178 artifacts were downloaded from GitHub and uploaded to the connected Dropbox account:
+- `/NOUS/Builds/APK/NOUS-Build280-Full-Lite-APKs-run1178.zip`
+- `/NOUS/Builds/Diagnostics/NOUS-Build280-diagnostics-run1178.zip`
+
+The source archive and SHA-256 manifest are now produced by the updated direct-source workflow. Upload those after the next passing run, then independently list the Dropbox destination and verify names, byte sizes and hashes.
+
+Existing Dropbox archives for Builds269–271 remain the last previously verified source/APK/diagnostics sets.
+
+## Integration rules
+
+1. Main remains a coordination branch until owner-approved source migration.
+2. Build280 is the source-tree candidate; do not reintroduce root ZIP selection.
+3. Keep Build277, Build278 and Build281 isolated until each branch's tests and diff are reviewed.
+4. Keep design and Penpot tooling separate from production Compose code until approved.
+5. One writer per branch; never overwrite or force-push another branch's work.
+6. Do not merge PR #6 or #7 automatically.
+7. CI success is not device acceptance.
+8. Release signing and keystore changes require explicit owner authorization.
