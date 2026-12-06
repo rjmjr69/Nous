@@ -434,7 +434,16 @@ private suspend fun enforceOpenRouterPaidSpendBudget(
     model: String,
     options: ChatOptions
 ) {
-    if (!providerId.equals("openrouter", ignoreCase = true) || model.endsWith(":free", ignoreCase = true)) return
+    if (!providerId.equals("openrouter", ignoreCase = true)) return
+    if (model.endsWith(":free", ignoreCase = true)) return
+    when (OpenRouterModelCatalog.tierFor(model)) {
+        ModelBillingTier.FREE -> return
+        ModelBillingTier.PAID -> Unit
+        ModelBillingTier.UNKNOWN -> throw ProviderException(
+            providerId = providerId, model = model, kind = ProviderFailureKind.QUOTA_OR_RATE_LIMIT,
+            message = "OpenRouter model pricing is not verified; the request was blocked before dispatch."
+        )
+    }
     if (options.freeOnlyMode || !options.allowPaidApi) {
         throw ProviderException(
             providerId = providerId, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
