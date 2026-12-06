@@ -24,9 +24,81 @@ class NousAgentToolRuntime private constructor(
     private val recoveryGuard: AgentTaskRecoveryGuard,
     private val appContext: Context,
     private val jobStore: AgentJobStore,
-    private val jobRecoveryGuard: AgentJobRecoveryGuard
+    private val jobRecoveryGuard: AgentJobRecoveryGuard,
+    val approvalInboxController: AgentApprovalInboxController,
+    private val localNoteStore: OwnerLocalNoteStore
 ) {
     fun currentOwnerSessionId(): String = ownerSessionIdProvider()
+
+    val pendingApprovals: kotlinx.coroutines.flow.StateFlow<List<AgentApprovalRequest>>
+        get() = approvalInboxController.pendingRequests
+
+    fun approvePendingAction(request: AgentApprovalRequest): Boolean {
+        val owner = currentOwnerSessionId()
+        if (!hasOwnerTaskAccess() || owner.isBlank()) return false
+        return approvalInboxController.approve(request, owner)
+    }
+
+    fun denyPendingAction(request: AgentApprovalRequest): Boolean {
+        val owner = currentOwnerSessionId()
+        if (!hasOwnerTaskAccess() || owner.isBlank()) return false
+        return approvalInboxController.deny(request, owner)
+    }
+
+    fun cancelPendingApprovals() = approvalInboxController.cancelAll()
+
+    /** One app-authored local write. The executor pauses until this exact request is approved. */
+    suspend fun createOwnerApprovedLocalNote(title: String, body: String): AgentToolResult {
+        val owner = currentOwnerSessionId()
+        if (!hasOwnerTaskAccess() || owner.isBlank()) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "An unlocked owner session is required.")
+        }
+        if (title.isBlank() || title.length > OwnerLocalNoteStore.MAX_TITLE_CHARS ||
+            body.isBlank() || body.length > OwnerLocalNoteStore.MAX_BODY_CHARS) {
+            return AgentToolResult(AgentToolResultStatus.INVALID_ARGUMENTS, "A title and note body are required within the displayed length limits.")
+        }
+        val taskId = java.util.UUID.randomUUID().toString()
+        val intent = "Create a private NOUS note titled: \${title.trim().take(OwnerLocalNoteStore.MAX_TITLE_CHARS)}"
+        val trustedIntent = AgentTrustedTaskIntent.create(taskId, intent, owner)
+            ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Could not bind this note request to the active owner session.")
+        val arguments = mapOf("title" to title.trim(), "body" to body.trim())
+        val plan = AgentTaskPlan(taskId, intent, listOf(
+            AgentTaskStep("create-note", "nous.notes.create", "Create one encrypted private note after owner approval.", arguments)
+        ))
+        val execution = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            taskExecutor.execute(
+                plan = plan,
+                ownerSessionId = owner,
+                approvalRequester = AgentApprovalRequester { request ->
+                    approvalInboxController.requestApproval(request, owner)
+                },
+                resultVerifier = AgentToolResultVerifier { step, result ->
+                    if (step.toolName != "nous.notes.create" || result.status != AgentToolResultStatus.SUCCEEDED) {
+                        false
+                    } else {
+                        val noteId = result.output["noteId"] as? String ?: return@AgentToolResultVerifier false
+                        val expectedHash = result.output["contentSha256"] as? String ?: return@AgentToolResultVerifier false
+                        val stored = localNoteStore.findById(noteId)
+                        stored != null && stored.title == arguments["title"] &&
+                            stored.body == arguments["body"] && stored.contentSha256 == expectedHash
+                    }
+                },
+                trustedIntent = trustedIntent
+            )
+        }
+        if (currentOwnerSessionId() != owner) {
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session changed before note verification completed.")
+        }
+        val step = execution.stepResults.firstOrNull()
+        return if (execution.status == AgentTaskStatus.COMPLETED && step?.verified == true) {
+            AgentToolResult(AgentToolResultStatus.SUCCEEDED, "Private note saved and verified in encrypted NOUS storage.", step.output)
+        } else {
+            AgentToolResult(
+                if (execution.status == AgentTaskStatus.BLOCKED) AgentToolResultStatus.NEEDS_APPROVAL else AgentToolResultStatus.FAILED,
+                execution.failureReason ?: step?.message ?: "The note was not saved."
+            )
+        }
+    }
 
 
     /** Recovery is owner-only, guest-isolated, process-scoped and review-only. */
@@ -216,6 +288,48 @@ class NousAgentToolRuntime private constructor(
                 isOwnerSessionActive = { candidate -> candidate.isNotBlank() && ownerSessionId() == candidate }
             )
 
+
+            val noteStore = OwnerLocalNoteStore.create(appContext)
+            registry.register(
+                AgentToolSpec(
+                    name = "nous.notes.create",
+                    description = "Create one encrypted note in the owner's private NOUS workspace after exact-action approval.",
+                    argumentTypes = mapOf("title" to AgentArgumentType.STRING, "body" to AgentArgumentType.STRING),
+                    requiredArguments = setOf("title", "body"),
+                    risk = AgentActionRisk.LOCAL_WRITE,
+                    availability = AgentToolAvailability.AVAILABLE,
+                    capabilityTags = setOf("notes", "local_storage", "owner_approval"),
+                    targetArgument = "title",
+                    cost = CapabilityCost.FREE,
+                    argumentMaxLengths = mapOf("title" to OwnerLocalNoteStore.MAX_TITLE_CHARS, "body" to OwnerLocalNoteStore.MAX_BODY_CHARS),
+                    approvalPreviewArguments = listOf("title", "body")
+                ),
+                AgentToolHandler { arguments ->
+                    val activeOwner = ownerSessionId()
+                    if (activeOwner.isBlank() || guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) {
+                        AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The owner session is not active.")
+                    } else {
+                        val note = noteStore.create(
+                            arguments["title"] as? String ?: "",
+                            arguments["body"] as? String ?: ""
+                        )
+                        if (note == null) {
+                            AgentToolResult(AgentToolResultStatus.FAILED, "The encrypted note could not be saved or verified.")
+                        } else {
+                            AgentToolResult(
+                                AgentToolResultStatus.SUCCEEDED,
+                                "Encrypted private note saved.",
+                                mapOf("noteId" to note.id, "title" to note.title, "contentSha256" to note.contentSha256),
+                                outputProvenance = mapOf(
+                                    "noteId" to AgentDataProvenanceDescriptor("owner-private-notes", AgentDataOrigin.APP_PRIVATE, AgentDataSensitivity.PERSONAL),
+                                    "title" to AgentDataProvenanceDescriptor("owner-private-notes", AgentDataOrigin.APP_PRIVATE, AgentDataSensitivity.PERSONAL)
+                                )
+                            )
+                        }
+                    }
+                }
+            )
+
             registry.register(
                 AgentToolSpec(
                     name = "nous.web_search",
@@ -303,13 +417,22 @@ class NousAgentToolRuntime private constructor(
                 }
             )
 
+            val approvalInbox = AgentApprovalInboxController(
+                grantManager = approvals,
+                isOwnerSessionActive = { candidate -> candidate.isNotBlank() && ownerSessionId() == candidate },
+                isGuestSessionActive = {
+                    guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION
+                },
+                isPaidBudgetVerified = { false }
+            )
             val validator = AgentTaskPlanValidator(registry, ownerSessionIdProvider = ownerSessionId)
             val checkpointStore = AgentTaskCheckpointStore.create(appContext)
             val checkpointRecorder = AgentTaskCheckpointRecorder(checkpointStore)
             val executor = AgentTaskExecutor(registry, validator, checkpointRecorder = checkpointRecorder)
             return NousAgentToolRuntime(
                 guestSessionManager, ownerSessionId, approvals, registry, validator, executor,
-                checkpointStore, processRecoveryGuard, appContext, AgentJobStore.create(appContext), processJobRecoveryGuard
+                checkpointStore, processRecoveryGuard, appContext, AgentJobStore.create(appContext), processJobRecoveryGuard,
+                approvalInbox, noteStore
             )
         }
     }
