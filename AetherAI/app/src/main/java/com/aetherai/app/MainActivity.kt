@@ -4157,17 +4157,19 @@ private fun NousApp(
                             isFreeTier = ProviderCatalog.isModelFreeTier(primarySpec.id, primaryModel),
                             supportsWebSearch = primarySpec.supportsWebSearch,
                             supportsTools = primarySpec.id == "openrouter" && OpenRouterModelCatalog.supportsTools(primaryModel),
+                            supportsImages = if (primarySpec.id == "openrouter") OpenRouterModelCatalog.supportsImages(primaryModel) else primarySpec.supportsImages,
                             openRouterAllowedProviders = if (primarySpec.id == "openrouter") OpenRouterEndpointCatalog.freeProviderTagsFor(primaryModel) else emptyList(),
                             openRouterToolProviders = if (primarySpec.id == "openrouter") OpenRouterEndpointCatalog.freeProviderTagsFor(primaryModel, requireTools = true) else emptyList()
                         )
                     )
-                    if (primarySpec.id == "gemini" && primaryModel != "gemini-3.5-flash-lite") add(ProviderRoute("gemini", "gemini-3.5-flash-lite", ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite"), true))
+                    if (primarySpec.id == "gemini" && primaryModel != "gemini-3.5-flash-lite") add(ProviderRoute("gemini", "gemini-3.5-flash-lite", ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite"), true, supportsImages = true))
                     if (primarySpec.id == "openrouter") OpenRouterModelCatalog.verifiedFreeModels().filterNot { it.id == primaryModel }.take(4).forEach { model ->
                         val tags = OpenRouterEndpointCatalog.freeProviderTagsFor(model.id)
                         if (tags.isNotEmpty()) add(ProviderRoute(
                             "openrouter", model.id, true, true, OpenRouterModelCatalog.supportsTools(model.id),
                             openRouterAllowedProviders = tags,
-                            openRouterToolProviders = OpenRouterEndpointCatalog.freeProviderTagsFor(model.id, requireTools = true)
+                            openRouterToolProviders = OpenRouterEndpointCatalog.freeProviderTagsFor(model.id, requireTools = true),
+                            supportsImages = model.supportsImages
                         ))
                     }
                     val hasValidCustomUrl = customEndpointUrl.isNotBlank() &&
@@ -4195,14 +4197,16 @@ private fun NousApp(
                             spec.id, modelId, isFree, spec.supportsWebSearch,
                             spec.id == "openrouter" && OpenRouterModelCatalog.supportsTools(modelId),
                             openRouterAllowedProviders = if (spec.id == "openrouter") OpenRouterEndpointCatalog.freeProviderTagsFor(modelId) else emptyList(),
-                            openRouterToolProviders = if (spec.id == "openrouter") OpenRouterEndpointCatalog.freeProviderTagsFor(modelId, requireTools = true) else emptyList()
+                            openRouterToolProviders = if (spec.id == "openrouter") OpenRouterEndpointCatalog.freeProviderTagsFor(modelId, requireTools = true) else emptyList(),
+                            supportsImages = if (spec.id == "openrouter") OpenRouterModelCatalog.supportsImages(modelId) else spec.supportsImages
                         ))
                         if (spec.id == "openrouter") OpenRouterModelCatalog.verifiedFreeModels().filterNot { it.id == modelId }.take(4).forEach { model ->
                             val tags = OpenRouterEndpointCatalog.freeProviderTagsFor(model.id)
                             if (tags.isNotEmpty()) add(ProviderRoute(
                                 "openrouter", model.id, true, true, OpenRouterModelCatalog.supportsTools(model.id),
                                 openRouterAllowedProviders = tags,
-                                openRouterToolProviders = OpenRouterEndpointCatalog.freeProviderTagsFor(model.id, requireTools = true)
+                                openRouterToolProviders = OpenRouterEndpointCatalog.freeProviderTagsFor(model.id, requireTools = true),
+                                supportsImages = model.supportsImages
                             ))
                         }
                     }
