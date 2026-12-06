@@ -24,13 +24,25 @@ The `Penpot Read-Only Bridge` GitHub Actions workflow:
 4. Validates the output bundle.
 5. Commits `dist/` to this branch and attempts a first-party GitHub Pages deployment. If Pages is not enabled yet, the build still succeeds and deployment is skipped; enable Pages in repository settings and trigger another build.
 
-## Install after CI succeeds
+## Install now — raw GitHub manifest (Pages not required)
 
-After the repository owner enables GitHub Pages with **Settings → Pages → Build and deployment → Source: GitHub Actions**, the plugin workflow publishes the bundle at:
+The tested standalone bundle is pinned to commit `d9a4a14240d04978999e14e9dc76f4ead6410f46`. Its manifest, `plugin.js` and `icon.svg` are present at that commit.
 
-`https://rjmjr69.github.io/Nous/manifest.json`
+Manifest URL:
 
-In Penpot, open a design file, open the Plugins panel/Plugin Manager, choose the option to add a plugin by URL, and paste the manifest URL above. Penpot's official plugin guide describes this manifest-URL installation flow: https://help.penpot.app/plugins/getting-started/. Then launch the installed NOUS bridge, paste your own Penpot MCP key into its password field, and connect. Do not paste the key into ChatGPT or a public issue.
+`https://raw.githubusercontent.com/rjmjr69/Nous/d9a4a14240d04978999e14e9dc76f4ead6410f46/penpot-readonly-plugin/dist/manifest.json`
+
+In Penpot, open a design file, open the Plugins panel/Plugin Manager, choose **Add plugin by URL**, and paste the manifest URL. Penpot's official plugin guide describes the manifest-URL installation flow: https://help.penpot.app/plugins/getting-started/.
+
+GitHub Pages is optional. It is not enabled in this repository, but the pinned raw-GitHub manifest route is available without enabling it.
+
+## Connection model — no OAuth or offline permission
+
+- This standalone bridge does **not** use an OAuth client or team-level OAuth application.
+- It is **not an offline plugin**; it connects to the Penpot-hosted MCP WebSocket endpoint and requires network access.
+- Launch the installed plugin, paste your own least-privilege Penpot MCP key into its password field, and connect.
+- The key is held in JavaScript memory and cleared on disconnect; do not paste it into ChatGPT, GitHub issues or project documentation.
+- Penpot's WebSocket API requires the key in the connection URL query string. TLS protects it in transit, but query strings can be recorded by infrastructure logs. Use a dedicated read-only key, inspect access/logging controls, and revoke the key after testing if exposure is a concern.
 
 Copy the session ID shown by the plugin and select that exact session in NOUS. The four NOUS commands are:
 - `/penpot-overview`
