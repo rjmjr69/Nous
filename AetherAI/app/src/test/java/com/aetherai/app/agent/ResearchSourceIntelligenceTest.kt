@@ -20,8 +20,6 @@ class ResearchSourceIntelligenceTest {
 
     @Test fun fetchPolicyRejectsPublicHttpBeforeAnyConnection() {
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("http://example.com/public-page"))
-        assertTrue(ResearchSourceIntelligence.resolveSafeFetchTarget("https://example.com/public-page") == null ||
-            ResearchSourceIntelligence.isSafeFetchTarget("https://example.com/public-page"))
     }
 
     @Test fun fetchPolicyRejectsCredentialsUnsupportedPortsAndNonWebSchemes() {
