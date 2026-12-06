@@ -119,3 +119,22 @@ The migration branch contains later security/reliability corrections that were n
 Build286 now selectively ports those corrections while retaining Build285 Signal Loom navigation, multimodal model metadata, Model Manager capability cards and image-generation work. See docs/NOUS_BUILD286_SECURITY_RECONCILIATION.md on the Build286 branch for the file/test inventory.
 
 Build286 CI run #1300 was still running against source commit 73b788c69343359da85fccad03e8f21bbdb1f327 at the last check. Do not report a pass until a successful run validates the final source head. PR #7 and PR #8 remain separate draft PRs and must not be merged without owner approval.
+
+
+## Build286 / Build287 active development — December 6
+
+### Build286 — selective security reconciliation + owner approval review
+
+- Branch: feature/build286-owner-approval-review-center; draft PR #10 against Build285.
+- Build286 adds fail-closed owner review presentation, carries paid-use authorization in the immutable approval request, and selectively ports security fixes from PR #7 while preserving Build285 GUI/model capabilities.
+- Run #1300 failed on missing paidUseAuthorized request propagation and a missing paid-spend status API. Those integration mismatches were corrected; backup restore read-error checks were also ported.
+- Latest run #1313 is in progress against commit caefb40ce6a9c9ce142abdf5baaab71cec3a5fd1. No pass is claimed until it finishes.
+
+### Build287 — response-only pinch zoom
+
+- Branch: feature/build287-response-only-zoom; draft PR #11 based on Build286.
+- Removes pinch zoom from the whole chat LazyColumn and applies independent zoom to assistant response text only. User messages, images, composer, controls and navigation remain unchanged. Double-tap resets a response to 100%; scale is bounded to 80–240%.
+- Run #1315 is pending against commit ddc7adfe8fde59cb5e34644063f9925c4861f584.
+- Phone gesture acceptance remains outstanding.
+
+Build285 remains the last integrated candidate with fully successful recorded CI. Build286 and Build287 are still development branches, not accepted releases.
