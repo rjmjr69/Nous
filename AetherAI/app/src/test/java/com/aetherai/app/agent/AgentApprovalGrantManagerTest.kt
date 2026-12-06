@@ -34,6 +34,24 @@ class AgentApprovalGrantManagerTest {
         assertFalse(manager.consume(second, request, "owner"))
     }
 
+
+    @Test fun grantDeadlineNeverOutlivesTheAuthorizationEnvelope() {
+        var now = 1_000L
+        val request = request("task", "step", "gmail.send", mapOf("to" to "a@example.com"),
+            AgentActionRisk.EXTERNAL_WRITE, { now }, "to", "to")
+        val manager = AgentApprovalGrantManager({ now = 170_000L; true }) { now }
+        val grant = manager.issueAfterOwnerConfirmation(request, "owner")
+        assertEquals(request.expiresAtMillis, grant.expiresAtMillis)
+    }
+
+    @Test fun grantIsRejectedWhenLessThanMinimumEnvelopeLifetimeRemains() {
+        var now = 1_000L
+        val request = request("task", "step", "gmail.send", mapOf("to" to "a@example.com"),
+            AgentActionRisk.EXTERNAL_WRITE, { now }, "to", "to")
+        val manager = AgentApprovalGrantManager({ now = request.expiresAtMillis - 500L; true }) { now }
+        assertThrows(IllegalArgumentException::class.java) { manager.issueAfterOwnerConfirmation(request, "owner") }
+    }
+
     @Test fun grantIsBoundToOwnerSessionAndExactRiskAndTool() {
         val manager = AgentApprovalGrantManager({ it == "owner-A" }) { 10_000L }
         val request = request("task", "step", "files.delete", mapOf("file" to "report.pdf"), AgentActionRisk.DESTRUCTIVE, { 10_000L }, "file")
