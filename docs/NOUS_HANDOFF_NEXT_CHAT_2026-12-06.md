@@ -92,3 +92,10 @@ Preserve established requirements:
 
 ## Exact next-chat opening instruction
 “Read this handoff and the referenced Build269, Penpot, Dropbox and GUI concept documents. Continue on isolated branches. First repair Dropbox OAuth diagnostics without exposing secrets; verify Build269 backup files only after listing them in Dropbox. Finish and share the three-direction GUI concept board. Keep all GUI work pre-design until I approve. Continue parallel research and development, update roadmap/handoffs, and report only meaningful milestones.”
+
+## Dropbox root cause confirmed — owner action now required
+- Workflow #1035 completed Android build/test successfully but returned `HTTP 400 invalid_grant: refresh token is invalid or revoked` from Dropbox OAuth.
+- This proves the stored `DROPBOX_REFRESH_TOKEN` must be reauthorized; this is not a path/size issue.
+- Owner must complete a fresh Dropbox OAuth code flow with `token_access_type=offline`, then replace only the GitHub Actions secret `DROPBOX_REFRESH_TOKEN` (keep app key/secret only if same app registration).
+- Never send the authorization code, refresh token, app secret or access token in chat. Official guide: https://docs.dropboxapi.com/dropbox-api/docs/oauth
+- After update, rerun the workflow and verify actual files in all three Dropbox folders.
