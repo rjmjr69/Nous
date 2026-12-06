@@ -5270,14 +5270,18 @@ private fun NousApp(
                         }
                         TextButton(
                             onClick = {
-                                draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
-                                val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                NousTriggerEngine.savePendingActions(context, remaining)
-                                pendingTriggerActions = remaining
+                                if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
+                                    error = "Unlock owner mode before editing this pending action."
+                                } else {
+                                    draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
+                                    val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
+                                    NousTriggerEngine.savePendingActions(context, remaining)
+                                    pendingTriggerActions = remaining
+                                }
                             },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
-                            Text("Edit", color = Violet, fontSize = 11.sp)
+                            Text("Edit", color = Violet, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                         TextButton(
                             onClick = {
