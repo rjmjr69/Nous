@@ -1049,4 +1049,6 @@ Run #1052 passed Full/Lite 480 tests each, CodeQL and Lint. Four artifacts indep
 
 ## Build272 CI
 Run #1061 has passed the Build272 source patcher and dedicated validator. Full/Lite build and unit tests are pending.
+## Branch integration warning
+Main still identifies Build241. GitHub reports main and the Build270 feature line as diverged (1,566 ahead / 76 behind). Build271 and Build272 are isolated branches; neither is integrated into main. After Build272 passes, create a cumulative Build273 integration branch from verified Build272 and port only Build271's source patch/tests. Audit main-only commits separately. No direct merge or release without owner approval. Full plan: `docs/NOUS_BRANCH_INTEGRATION_PLAN_2026-12-06.md`.
 
