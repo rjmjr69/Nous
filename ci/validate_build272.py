@@ -15,7 +15,9 @@ required_runtime = [
     "AgentJobScheduler.enqueue(appContext, job.jobId)",
     "fun cancelOwnerJob(jobId: String): Boolean",
     "fun removeOwnerJob(jobId: String): Boolean",
-    "AgentJobStore.create(appContext)"
+    "AgentJobStore.create(appContext)",
+    "jobRecoveryGuard.recoverOnce(jobStore)",
+    "processJobRecoveryGuard"
 ]
 for item in required_runtime:
     if item not in runtime:
@@ -46,12 +48,14 @@ for item in required_activity:
 
 if "versionCode = 272" not in gradle or 'versionName = "1.10.226"' not in gradle:
     raise SystemExit("Build272 version stamp is incorrect.")
-for test_name in ("queuedInboxItemCanBecomeReadyWithoutStartingExecution", "waitingInboxItemCanBecomeReadyWhenOwnerReturns"):
+for test_name in ("queuedInboxItemCanBecomeReadyWithoutStartingExecution", "waitingInboxItemCanBecomeReadyWhenOwnerReturns", "processRecoveryGuardRunsOnceAndRequiresReview"):
     if test_name not in job_tests:
         raise SystemExit("Build272 inbox lifecycle test missing: " + test_name)
 worker_body = worker.split("class AgentJobWakeWorker", 1)[1].split("object AgentJobScheduler", 1)[0]
 if any(token in worker_body for token in ("executeReadOnlyCall", "AgentTaskExecutor(", "OpenRouterChatToolLoopCoordinator")):
     raise SystemExit("Build272 wake worker must never execute a model or tool.")
+if "class AgentJobRecoveryGuard" not in worker:
+    raise SystemExit("Build272 process-death recovery guard is missing.")
 if "AgentJobWakeWorker" not in worker:
     raise SystemExit("Build272 must preserve the existing review-only wake worker.")
 print("Build272 owner task inbox, encrypted job store, review-only worker, UI wiring and version stamp validated.")
