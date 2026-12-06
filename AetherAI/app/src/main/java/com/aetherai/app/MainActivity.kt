@@ -5261,7 +5261,6 @@ private fun NousApp(
                                             error = err.message ?: "Screen action failed."
                                         }
                                     }
-                                    }
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                             ) {
