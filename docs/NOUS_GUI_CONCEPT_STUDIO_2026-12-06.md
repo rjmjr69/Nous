@@ -116,3 +116,14 @@ The interface should feel alive because it responds intelligently to the owner's
 - Keep the inference engine local-first and deterministic where possible. Avoid background tracking and remote profiling.
 
 This is a pre-design architecture proposal only. No production UI or personalization code is authorized yet.
+
+
+## Signal Loom prototype milestone — December 6, 2026
+
+The first dark-theme prototype screens have been added to the existing Figma file for owner review:
+- Phone idle chat, 390×844, node `16:422`.
+- Expanded Work Center, 1440×960, node `16:464`.
+
+The screens use a dedicated dark token collection, reusable navigation/presence/shortcut components, a restrained graphite/cyan/lime palette, and Google Sans Flex. The phone idle screen keeps the greeting in the empty state. The Work Center exposes task progress, evidence, owner controls and Free Only status. The active-conversation state remains a follow-up, and route metadata is deliberately labeled as not reported rather than inventing a provider/model. These Figma edits do not authorize production Compose changes.
+
+[Figma prototype](https://www.figma.com/design/hTohsme2uru1kP5M3vDXxP)
