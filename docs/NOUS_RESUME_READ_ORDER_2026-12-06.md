@@ -17,6 +17,8 @@ Use this index when returning after a break. It identifies the authoritative doc
 11. PR #7, #22 and #24 — active source-tree delivery chain.
 12. PR #25 — Build295 GUI implementation and tests.
 
+11. [Provider privacy and Pollinations authentication research](NOUS_PROVIDER_PRIVACY_AND_POLLINATIONS_AUTH_RESEARCH_2026-12-06.md) — current OpenRouter ZDR, Free Only and Quest-only image auth requirements.
+
 ## Exact resume point
 
 - Check push run #1517 for fix commit `e2b32125a5426e35853a6a6e40a03920ac0572ec`.
