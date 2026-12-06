@@ -1104,3 +1104,9 @@ Build271 approval-surface design brief: `docs/NOUS_BUILD271_OWNER_APPROVAL_UX_SP
 - Build277 candidate: reusable owner approval review surface. It remains read-only/fail-closed until Build275 and Build276 pass and exact owner-session/grant/expiry/replay protections are fully tested. No external-write, destructive, financial or paid-provider tool is authorized.
 - App-size report: Build274 debug Full 48,889,001 bytes; Lite 26,075,119 bytes; 22,813,882 bytes (~46.7%) saved. The Full-only `liblitertlm_jni.so` is 21.64 MiB. Corrected graph parsing is in run #1073.
 - These are separate feature branches, not an integrated release candidate. Main remains untouched; no merges or release signing authorized.
+
+## December 6, 2026 — Build275 CI completion
+- Build275 run #1070 (ID `47596668920`) completed successfully: Full/Lite APK builds, unit tests, CodeQL, Android Lint and artifact packaging passed.
+- Both Full and Lite `AgentApprovalGrantManagerTest` suites passed 6/6 tests, including delayed owner confirmation clamping to envelope expiry and rejection with less than one second remaining.
+- Build275 does not enable consequential tools or implement an approval UI. It fixes grant lifetime correctness only.
+- Build273 run #1075, Build274 corrected report run #1073 and Build276 adaptive UI run #1071 are currently in Full/Lite build/test stages.
