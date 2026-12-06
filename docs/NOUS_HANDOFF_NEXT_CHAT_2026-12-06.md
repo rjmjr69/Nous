@@ -156,3 +156,8 @@ The owner wants NOUS to feel like a living, futuristic interface that adjusts to
 - The corrected guard passed in run #1048 (run ID `47592434761`) and run #1047 (run ID `47592430833`). Run #1048 is now applying the Build270 source patches; the final Full/Lite compile and unit tests are still pending.
 - Build270 adds the task-wide-budget-during-approval regression in addition to approval timeout/no-side-effect, parent cancellation, and partial-progress state transition tests.
 
+## Build271 owner-approval prerequisite
+- Current chat runtime is intentionally read-only; `NousAgentToolRuntime.executeReadOnlyCall` supplies a null approval requester, so consequential tools fail closed. Do not interpret Build270 timeout support as authorization to enable external writes.
+- Before adding a write/destructive/financial tool, implement an owner-facing approval UI showing exact action/target/destination/risk/provenance/cost and confirm/cancel, bound to a one-time grant and active owner session.
+- Fix grant/envelope TTL coordination: envelope default is 180 seconds, grant default is 120 seconds, and grant creation rejects a TTL greater than remaining envelope lifetime. A delayed confirmation may fail; clamp grant TTL to remaining envelope lifetime and test delayed approval before enabling consequential tools.
+
