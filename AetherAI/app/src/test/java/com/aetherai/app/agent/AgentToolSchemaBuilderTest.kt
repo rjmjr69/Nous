@@ -57,7 +57,7 @@ class AgentToolSchemaBuilderTest {
     @Test
     fun chatAdvertisementIncludesOnlyExecutableReadOnlyTools() {
         val grants = AgentApprovalGrantManager({ false })
-        val registry = AgentToolRegistry(GuestSessionManager(), grants) { false }
+        val registry = AgentToolRegistry(GuestSessionManager(), grants) { true }
         registry.register(
             AgentToolSpec(
                 name = "nous.read",
