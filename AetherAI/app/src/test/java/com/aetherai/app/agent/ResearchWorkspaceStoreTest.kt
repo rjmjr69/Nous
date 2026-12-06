@@ -212,7 +212,44 @@ class ResearchWorkspaceStoreTest {
         assertEquals(original, ResearchWorkspaceStore(preferences, stableCipher).load())
     }
 
+
 }
+
+class OwnerLocalNoteStoreTest {
+    @Test fun storesOnlyEncryptedNoteContentAndVerifiesReadBack() {
+        val preferences = MemorySharedPreferences()
+        val cipher = TestResearchWorkspaceCipher()
+        val store = OwnerLocalNoteStore(preferences, cipher) { 1234L }
+        val note = store.create("Private title", "Sensitive note body")
+        assertNotNull(note)
+        assertEquals("Private title", note!!.title)
+        assertEquals("Sensitive note body", note.body)
+        assertEquals(note, OwnerLocalNoteStore(preferences, cipher).findById(note.id))
+        val encrypted = preferences.getString("encrypted_owner_local_notes_v1", null)
+        assertTrue(encrypted!!.startsWith("test.v1:"))
+        assertFalse(encrypted.contains("Sensitive note body"))
+        assertEquals(1, store.list().size)
+    }
+
+    @Test fun invalidAndOversizedNotesAreRejectedWithoutChangingStoredData() {
+        val preferences = MemorySharedPreferences()
+        val cipher = TestResearchWorkspaceCipher()
+        val store = OwnerLocalNoteStore(preferences, cipher)
+        val note = store.create("Keep", "Existing note")!!
+        assertEquals(null, store.create("", "No title"))
+        assertEquals(null, store.create("Oversized", "x".repeat(OwnerLocalNoteStore.MAX_BODY_CHARS + 1)))
+        assertEquals(listOf(note), store.list())
+    }
+
+    @Test fun corruptEncryptedStoreFailsClosedAndIsNotOverwritten() {
+        val preferences = MemorySharedPreferences()
+        preferences.edit().putString("encrypted_owner_local_notes_v1", "corrupt").commit()
+        val store = OwnerLocalNoteStore(preferences, TestResearchWorkspaceCipher())
+        assertEquals(null, store.create("Do not overwrite", "Corrupt data"))
+        assertEquals("corrupt", preferences.getString("encrypted_owner_local_notes_v1", null))
+        assertTrue(store.list().isEmpty())
+    }
+
 
 private class TestResearchWorkspaceCipher(private val failEncrypt: Boolean = false, private val prefix: String = "test.v1:") : AgentTaskCheckpointCipher {
     override fun encrypt(plaintext: String): String {
