@@ -18,7 +18,6 @@ on:
       - feature/build297-pollinations-redirect-hardening
       - feature/build298-work-center-navigation
       - feature/build299-work-center-activity-polish
-      - feature/build299-work-center-activity-polish
       - feature/build300-openrouter-privacy-disclosure
     paths:
       - 'AetherAI/**'
