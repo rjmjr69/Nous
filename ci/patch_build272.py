@@ -6,8 +6,9 @@ runtime_path = root / "app/src/main/java/com/aetherai/app/agent/NousAgentToolRun
 screen_path = root / "app/src/main/java/com/aetherai/app/agent/AgentTasksScreen.kt"
 activity_path = root / "app/src/main/java/com/aetherai/app/MainActivity.kt"
 gradle_path = root / "app/build.gradle.kts"
+job_store_path = root / "app/src/main/java/com/aetherai/app/agent/AgentJobStore.kt"
 job_tests_path = root / "app/src/test/java/com/aetherai/app/agent/AgentJobStoreTest.kt"
-runtime, screen, activity, gradle, job_tests = runtime_path.read_text(), screen_path.read_text(), activity_path.read_text(), gradle_path.read_text(), job_tests_path.read_text()
+runtime, screen, activity, gradle, job_store, job_tests = runtime_path.read_text(), screen_path.read_text(), activity_path.read_text(), gradle_path.read_text(), job_store_path.read_text(), job_tests_path.read_text()
 
 if "versionCode = 270" in gradle and 'versionName = "1.10.224"' in gradle:
     gradle = gradle.replace("versionCode = 270", "versionCode = 272", 1)
@@ -21,7 +22,8 @@ old_ctor = """    private val checkpointStore: AgentTaskCheckpointStore,
 new_ctor = """    private val checkpointStore: AgentTaskCheckpointStore,
     private val recoveryGuard: AgentTaskRecoveryGuard,
     private val appContext: Context,
-    private val jobStore: AgentJobStore
+    private val jobStore: AgentJobStore,
+    private val jobRecoveryGuard: AgentJobRecoveryGuard
 ) {"""
 if old_ctor in runtime:
     runtime = runtime.replace(old_ctor, new_ctor, 1)
@@ -32,6 +34,7 @@ runtime_methods = """
     /** Owner-only task inbox. WorkManager wakes the inbox; it never executes a model or tool. */
     fun listOwnerJobs(): List<AgentJobRecord> {
         if (!hasOwnerTaskAccess()) return emptyList()
+        jobRecoveryGuard.recoverOnce(jobStore)
         val pending = jobStore.list().filter {
             it.status in setOf(AgentJobStatus.QUEUED, AgentJobStatus.SCHEDULED, AgentJobStatus.WAITING_FOR_OWNER)
         }
@@ -85,7 +88,7 @@ if "fun listOwnerJobs(): List<AgentJobRecord>" not in runtime:
 
 old_create = """                checkpointStore, processRecoveryGuard
             )"""
-new_create = """                checkpointStore, processRecoveryGuard, appContext, AgentJobStore.create(appContext)
+new_create = """                checkpointStore, processRecoveryGuard, appContext, AgentJobStore.create(appContext), processJobRecoveryGuard
             )"""
 if old_create in runtime:
     runtime = runtime.replace(old_create, new_create, 1)
@@ -314,14 +317,26 @@ job_test_source = """
     }
 """
 job_test_anchor = "    @Test fun processDeathRequiresReviewAndNeverReplays()"
+if "processRecoveryGuardRunsOnceAndRequiresReview" not in job_tests:
+    if job_test_anchor not in job_tests:
+        raise SystemExit("Could not find AgentJobStore recovery test insertion anchor.")
+    job_tests = job_tests.replace(job_test_anchor, "    @Test fun processRecoveryGuardRunsOnceAndRequiresReview() {\n        val job = store().enqueue(\"Recover this request\")\n        assertTrue(store().transition(job.jobId, AgentJobStatus.READY_FOR_OWNER, \"ready\"))\n        val guard = AgentJobRecoveryGuard()\n        assertEquals(AgentJobStatus.NEEDS_REVIEW, guard.recoverOnce(store()).single().status)\n        assertTrue(store().transition(job.jobId, AgentJobStatus.QUEUED, \"owner requested fresh review\"))\n        assertEquals(AgentJobStatus.QUEUED, guard.recoverOnce(store()).single().status)\n    }\n\n" + job_test_anchor, 1)
+
 if "queuedInboxItemCanBecomeReadyWithoutStartingExecution" not in job_tests:
     if job_test_anchor not in job_tests:
         raise SystemExit("Could not find AgentJobStore test insertion anchor.")
     job_tests = job_tests.replace(job_test_anchor, job_test_source + "\n" + job_test_anchor, 1)
 
+job_guard_anchor = "object AgentJobScheduler {"
+if "class AgentJobRecoveryGuard" not in job_store:
+    if job_guard_anchor not in job_store:
+        raise SystemExit("Could not find AgentJobScheduler insertion anchor.")
+    job_store = job_store.replace(job_guard_anchor, "class AgentJobRecoveryGuard {\n    private var recovered = false\n\n    @Synchronized\n    fun recoverOnce(store: AgentJobStore): List<AgentJobRecord> {\n        if (!recovered) {\n            store.recoverAfterProcessDeath()\n            recovered = true\n        }\n        return store.list()\n    }\n}\n\n" + job_guard_anchor, 1)
+
 runtime_path.write_text(runtime)
 screen_path.write_text(screen)
 activity_path.write_text(activity)
 gradle_path.write_text(gradle)
+job_store_path.write_text(job_store)
 job_tests_path.write_text(job_tests)
 print("Build272 owner-controlled encrypted task inbox integration applied.")
