@@ -32,3 +32,8 @@ Fresh Full/Lite unit tests, Android Lint, debug APK assembly, metadata, source a
 - Build296 exact-head validation must complete after the latest docs sync; do not treat a prior run as validation for a different head.
 
 - Build294 has since merged to main as `2f214442ad809cf21ebbe9908b9b905ef9074943`; Build296 remains a separate feature-line candidate until the clean Build295 Work Center port is integrated and this PR is retargeted/revalidated.
+
+## Integration progress
+- Build294 is on main. Build295 Work Center component is being ported cleanly in PR #32; Build296 remains based on the Build294 feature line until PR #32 and this candidate converge.
+- Build298 Work Center navigation is under development in PR #34 and is based on the Build297 branch.
+- Exact-head CI for this final changelog/documentation snapshot is required; earlier run #1595 was cancelled after subsequent documentation commits.
