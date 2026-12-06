@@ -86,6 +86,13 @@ class PollinationsKeyPolicyTest {
     }
 
     @Test
+    fun readOnlyAccountScopeIsWarnedButNotNeededForImageGeneration() {
+        val value = policy(account = """["usage"]""")
+        assertNull(value.freeOnlyBlockReason(listOf(PollinationsImageModelCatalog.PRIMARY_MODEL)))
+        assertTrue(value.leastPrivilegeNotice()!!.contains("account scopes"))
+    }
+
+    @Test
     fun unrestrictedModelScopeIsReportedAsLeastPrivilegeNotice() {
         val value = policy(models = "null")
         assertNotNull(value.leastPrivilegeNotice())
