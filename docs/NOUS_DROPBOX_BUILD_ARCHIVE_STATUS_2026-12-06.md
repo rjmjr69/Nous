@@ -97,3 +97,6 @@ This incident is now a permanent roadmap and CI rule, not a one-off workaround.
 
 See `docs/NOUS_DROPBOX_BACKUP_PREVENTION_POLICY_2026-12-06.md` for the full permanent policy.
 
+## CI prevention guard
+The connector-based workflow now rejects any Actions secret reference containing `DROPBOX`. Its matcher self-test constructs a representative secret reference from fragments so the test does not match the workflow's own source text. The corrected guard passed in run #1047 (run ID `47592430833`). The original guard self-test's false positive was corrected; it did not affect the working connected Dropbox integration.
+
