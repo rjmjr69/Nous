@@ -44,7 +44,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 concurrency:
@@ -64,45 +64,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
-      - name: Recover verified Build276 source tree when explicitly requested
-        if: ${{ inputs.recover_build276_source == true || (github.event_name == 'push' && hashFiles('ci/RECOVER_BUILD276_SOURCE.txt') != '') }}
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: '47597434483'
-          SOURCE_ARTIFACT: 'NOUS-v1.10.230-Build276-source-run-1071'
-        run: |
-          set -euo pipefail
-          if [[ -e AetherAI ]]; then
-            echo "AetherAI/ already exists; refusing to overwrite it."
-            exit 1
-          fi
-          mkdir -p "$RUNNER_TEMP/nous-source-artifact"
-          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-            --name "$SOURCE_ARTIFACT" --dir "$RUNNER_TEMP/nous-source-artifact"
-          mapfile -t inner_zips < <(find "$RUNNER_TEMP/nous-source-artifact" -maxdepth 2 -type f -name 'NOUS-v1.10.230-Build276.zip')
-          if [[ "${#inner_zips[@]}" -ne 1 ]]; then
-            echo "Expected exactly one verified Build276 source ZIP; found ${#inner_zips[@]}."
-            find "$RUNNER_TEMP/nous-source-artifact" -maxdepth 3 -type f -print
-            exit 1
-          fi
-          unzip -t "${inner_zips[0]}"
-          unzip -q "${inner_zips[0]}" -d .
-          test -f AetherAI/settings.gradle.kts
-          test -f AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt
-          test -f AetherAI/gradlew
-          git status --short
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          find AetherAI -type d \( -name .kotlin -o -name .gradle -o -name build \) -prune -exec rm -rf {} +
-          find AetherAI -type f \( -name 'local.properties' -o -name '*.jks' -o -name '*.keystore' -o -name '*.p12' \) -delete
-          git add AetherAI
-          git rm -f ci/RECOVER_BUILD276_SOURCE.txt
-          git commit -m "Recover verified Build276 Android source tree"
-          git fetch origin "$GITHUB_REF_NAME"
-          git rebase "origin/$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
 
       - name: Select committed source tree or validated legacy archive
         id: archive
