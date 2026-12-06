@@ -124,3 +124,19 @@ These are older independent branches; do not confuse them with the Build296–30
 | #11 | Build287 response-only pinch zoom — `feature/build287-response-only-zoom`, head `14359c58520975159155817e57e1044da5fb5744` | Build286 branch | #1352 passed | Draft/open; mergeable=false; 20 ahead / 14 behind |
 
 All three are stacked on earlier owner-approval branches and their push CI runs passed on the listed heads, but no PR-event run was returned for these exact heads. Keep the response-only zoom requirement; do not replace it with whole-chat scaling. Preserve encrypted private-note storage, exact owner approval, guest isolation and one-use action grants. Reconcile each branch against current main/selected integration base before any merge; do not force-push.
+
+
+## Build301 PR-event validation milestone — December 6, 2026, approximately 6:15 PM EST
+
+Build301 exact-head pull-request run #47713578141 (run #1688) **passed**:
+- Full unit tests: 596/596 across 101 suites; zero failures/errors.
+- Lite unit tests: 596/596 across 101 suites; zero failures/errors.
+- Full/Lite Android Lint passed.
+- Full/Lite debug APK assembly passed.
+- APK metadata, source archive, diagnostics, test/lint reports and artifact uploads passed.
+- Source verification reports versionName 1.10.288 / versionCode 301 and 138 source files.
+- Full debug APK SHA-256: `514b781d0e18cd3515cab4a024e2c238b57558be308328ecd47cb41de9d450aa`.
+- Lite debug APK SHA-256: `0db085b72f9855c68f1dfba76fb79ed43c100ef3e8d52de592ac0e6e745af4db`.
+- Debug builds only; not release-signed.
+
+Build301 push run #47713572635 was still in progress at this checkpoint. Do not mark the complete Build301 workflow matrix green until that push run also succeeds.
