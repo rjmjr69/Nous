@@ -5,7 +5,7 @@
 - **Build273:** Full CI passed in run #1067 (1.10.227/code273). Follow-up regex/BOM-tolerant import hardening run #1075 is now at Full/Lite build and tests.
 - **Build274:** Initial CI passed in run #1066. Corrected dependency-report parser is running in #1073. Full/Lite APKs: 48,889,001 bytes / 26,075,119 bytes; Lite saves 22,813,882 bytes (~46.7%). The 21.64 MiB LiteRT-LM JNI library accounts for nearly all of the size gap.
 - **Build275:** Full CI passed in run #1070. The delayed-confirmation TTL clamp and both regression tests passed in Full and Lite.
-- **Build276:** New adaptive Signal Loom shell, route inspector and responsive navigation are implemented in the feature patch; patch and validator passed. Full/Lite build and tests are running in #1071.
+- **Build276:** Adaptive Signal Loom patch/validator and Full/Lite Android build/unit tests passed in run #1071; CodeQL is running.
 - **Build277 preparation:** Owner Approval Review UI research and Figma design proposal are ready; no consequential tool is enabled.
 
 **GUI:** Figma concept file key `hTohsme2uru1kP5M3vDXxP`. Expanded workspace frame `9:48`; sample approval screen frame `10:55` (card `10:65`). These are editable design proposals, not production screenshots.
