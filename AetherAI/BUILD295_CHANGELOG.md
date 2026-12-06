@@ -27,3 +27,6 @@ Target: versionCode 295 / versionName 1.10.282 (prototype branch; not yet integr
 - Keeps data state hoisted and passes a complete snapshot into a stateless composable.
 - Reference: Android Developers, Adaptive do's and don'ts: https://developer.android.com/develop/adaptive-apps/guides/adaptive-dos-and-donts?hl=en
 - Reference: Android Developers, Support different display sizes: https://developer.android.com/develop/adaptive-apps/guides/support-different-display-sizes?authuser=0
+
+## Version alignment
+The mainline Gradle version is now aligned to this milestone: versionName `1.10.282`, versionCode `295`. Earlier feature-branch validation used the same version, while the mainline baseline still carried the Build285 version; this follow-up corrects that metadata without changing runtime behavior.
