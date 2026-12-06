@@ -27,5 +27,13 @@ class AgentTrustedIntentExecutorTest {
         )
         assertEquals(AgentTaskStatus.BLOCKED, result.status)
         assertEquals(0, executions)
+
+        val matchingPlan = plan.copy(goal = "Read the requested item")
+        val matchingResult = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+            matchingPlan, "owner", AgentApprovalRequester { null },
+            AgentToolResultVerifier { _, _ -> true }, trustedIntent = lock
+        )
+        assertEquals(AgentTaskStatus.COMPLETED, matchingResult.status)
+        assertEquals(1, executions)
     }
 }
