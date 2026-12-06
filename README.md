@@ -120,3 +120,11 @@ The read-only plugin and bridge diagnostics have passing CI runs. The plugin use
 - **Release:** debug artifacts only. Physical-device acceptance and production signing remain outstanding; signing stays owner-controlled.
 
 See [canonical current status](docs/NOUS_STATUS_2026-12-06_BUILD285.md), [project map](docs/NOUS_PROJECT_MAP.md), [roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md), and [master handoff](docs/NOUS_MASTER_HANDOFF.md).
+
+
+## Active development branches — December 6, 2026
+
+- **Build286:** draft PR #10, owner approval review surface plus selective security reconciliation from PR #7. Latest CI run #1313 is in progress.
+- **Build287:** draft PR #11, assistant-response-only pinch zoom, independent scale per response. Latest CI run #1315 is pending.
+- Build285 remains the last integrated candidate with a fully verified successful CI run. Do not treat Build286/287 as passed until their latest-head CI completes.
+- See the canonical status and master handoff for the branch ancestry warning and integration controls.
