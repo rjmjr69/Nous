@@ -1,19 +1,18 @@
 # NOUS GitHub Source-of-Truth Repair — December 6, 2026
 
-## Verified repository state
-
+## Verified repository state — current correction
 Repository: `rjmjr69/Nous`
 Default branch: `main`
 Observed main head: `7c2ca600cb7b3951b3385cf1702e72367b5884ba`
 Authenticated GitHub account: `rjmjr69`
-Reported repository permissions: Admin, Maintain, Push, Pull.
 Visibility: Public.
-Main branch protection: disabled.
-Required status checks on main: none.
 
-The root of `main` currently contains the legacy `NOUS-v1.10.132-Build178.zip`, README, `ci/`, `docs/`, and `.github/`. It does not contain a committed Android Gradle project tree. The existing Android workflow therefore extracts an archive and applies recorded patchers before building. This is a fragile legacy compatibility mechanism, not an acceptable long-term source-of-truth arrangement.
-
-The main README and master handoff identify Build241 as the active integration line and contain older status snapshots. The Build276 feature branch contains later Build255–279 workstream documentation. Main documentation must be reconciled against the actual branch evidence before it is represented as current.
+GitHub branch metadata reports `main` as protected. The connected integration cannot read the detailed branch-protection endpoint (403), so required checks, review requirements and bypass settings are not independently confirmed. Do not repeat the older claim below that main is unprotected; that was superseded by the current branch metadata.
+The root of `main` still contains `NOUS-v1.10.132-Build178.zip` and does not contain the recovered Android Gradle project tree.
+PR #6 (`chore/github-ci-foundation` → `main`) is open, not merged. It contains the recovered `AetherAI/` source tree and workflow source-selection changes. Its latest observed head is `f74ea865c5d1f7a747ea11c5a7452db068d0d4ae`; both GitHub Actions checks on that head passed. CodeRabbit PMD timed out after 180 seconds, so review is incomplete and PR merge state remains blocked.
+Build276 run #1071 completed successfully, including Full/Lite tests and APK assembly, Android Lint and diagnostics upload. Debug APKs only; no physical-device acceptance or release signing.
+Build277 run #1125 failed because Compose UI assertion APIs were missing from the unit-test classpath. Build277 commit `a8d5f5eaae577b84e699ed9273f30b9b8b75b61b` adds explicit `androidx.compose.ui:ui-test`; run #1129 is pending. Run #1126 on the previous commit was still in progress at last check.
+The Dropbox continuity record is `/NOUS/NOUS Project Control Center — Must-Do, Must-Read & Progress Log.paper`. It is the new-chat must-read and ongoing task list; GitHub remains authoritative for source and CI facts.
 
 ## Confirmed CI configuration defects
 
