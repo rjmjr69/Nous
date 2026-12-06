@@ -1,6 +1,14 @@
+
+## Build293 exact-head validation — run #1438
+
+- PR #18 (`feature/build293-openrouter-privacy-response-zoom`) passed all workflow jobs on head `1e60cc443d8810b7e5da5b40a57e787ec602ca0f`.
+- Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, APK metadata, committed source archive, diagnostics/reports and artifact uploads all succeeded.
+- Build293 combines Build292 OpenRouter strict-privacy routing with assistant-response-only pinch zoom (0.8x–2.4x, double-tap reset per response). This is CI validation only; phone gesture acceptance and a real OpenRouter request remain open.
+- PR #18 remains draft/unmerged pending review and device acceptance. Build289/291 encrypted note work remains a sibling branch and is not in this APK.
+
 # NOUS Branch and PR Inventory
 
-> **Current canonical snapshot — December 6, 2026:** Build292 (1.10.279) is the latest documented completed milestone. Build293 (1.10.280) is now in development on draft PR #18; CI run #1438 is in progress, not yet passed. Build286–292 feature PRs are separate dependency branches, not one combined APK. See [current status](docs/NOUS_STATUS_2026-12-06_BUILD292.md) and [master handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD292.md).
+> **Canonical checkpoint — December 6, 2026:** Build293 (1.10.280 / versionCode 293) now passes exact-head GitHub Actions run #1438: source verification, Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, APK metadata, source archive, diagnostics and artifact uploads. Phone acceptance and live OpenRouter request verification remain outstanding. PR #18 is still draft and unmerged. Feature branches remain stacked/sibling dependencies, not one combined APK. See [Build293 status](docs/NOUS_STATUS_2026-12-06_BUILD293.md) and [continuation handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD293.md).
 
 
 **Updated:** December 6, 2026  
