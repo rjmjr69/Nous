@@ -486,4 +486,10 @@ A checkpoint is a recovery note, not a permission token. Process death always in
 - Full debug APK 48,889,001 bytes, SHA-256 `79e0f03c901f5fcc5f7053f6a2504c121ec10edce3f8b1739d186017c4e322f7`. Lite debug APK 26,075,119 bytes, SHA-256 `a3e395306c84028498940cce38c334045af0d9ed4b221d85c3afaeb2c85cc814`.
 - All four Build270 artifact destinations and sizes were verified in Dropbox. Run: https://github.com/rjmjr69/Nous/actions/runs/47592434761.
 - Build271 branch `feature/build271-semantic-tool-loop-guard`, target 1.10.225 / code271. Adds bounded semantic duplicate-call detection using canonicalized arguments and ephemeral SHA-256 fingerprints; regression tests cover same-batch and cross-round repeats. CI pending.
+## December 6, 2026 — Build272 owner-controlled task inbox started
+- Branch `feature/build272-owner-task-inbox`, target NOUS 1.10.226 / code272, based on verified Build270.
+- Connects existing encrypted AgentJobStore and WorkManager wake worker to the Tasks screen. Adds owner-only queue, status, cancel/remove, and Review in chat.
+- WorkManager remains a wake-only mechanism; no background model or tool execution is added.
+- Adds two store lifecycle regression tests verifying ready-for-owner transitions do not increment execution attempts.
+- CI validation and Full/Lite build pending.
 
