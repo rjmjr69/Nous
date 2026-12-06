@@ -101,3 +101,12 @@ User works primarily from Android phone and expects parallel workstreams, detail
 - Two regression tests cover delayed clamping and near-expiry rejection.
 - Runtime remains read-only/fail-closed. No approval UI or consequential tool is enabled.
 - CI run #1068 / ID 47596522360 is in progress; recheck before claiming validation.
+## APK size investigation — concrete findings
+Build272 diagnostics artifact `15964517575` was downloaded and its APK Analyzer reports inspected:
+- Full debug 48,905,385 bytes. DEX 23.10 MiB (49.6%); native libraries 21.65 MiB (46.5%); resources 1.77 MiB; assets 0.05 MiB.
+- Lite debug 26,091,499 bytes. DEX 23.00 MiB (92.5%); resources 1.77 MiB; assets 0.05 MiB; native libraries 0.01 MiB.
+- The Full-only `liblitertlm_jni.so` is 21.64 MiB and explains almost all the Full/Lite size delta. Lite correctly excludes it.
+- Both variants retain about 23 MiB of compressed DEX. Further savings need R8/dependency/DEX analysis, not just image compression.
+- Existing release build configuration already enables `isMinifyEnabled=true` and `isShrinkResources=true`; debug artifacts do not show how much release shrinking saves. Build274 dependency graph capture and a separate unsigned optimized-release/AAB measurement are the next steps. Do not use production signing for size experiments.
+- Detailed policy: `docs/NOUS_APP_SIZE_AND_MODULAR_DELIVERY_POLICY_2026-12-06.md`.
+
