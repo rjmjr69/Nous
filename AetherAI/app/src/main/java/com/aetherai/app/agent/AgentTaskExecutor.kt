@@ -187,6 +187,12 @@ class AgentTaskExecutor(
                 }
                 results += AgentStepExecutionResult(step.id, step.toolName, result.status, verified, result.message, result.output)
                 if (!verified) return fail(step.id, "The result of '${step.toolName}' could not be independently verified.")
+                checkpointRecorder?.record(
+                    plan.taskId,
+                    trustedIntent?.originalIntent ?: plan.goal,
+                    state.status(),
+                    results.filter { it.verified }.map { it.stepId }
+                )
                 val observationProvenance = result.outputProvenance.mapNotNull { (field, descriptor) ->
                     if (descriptor.origin != AgentDataOrigin.EXTERNAL_CONTENT) return@mapNotNull null
                     val content = result.output[field] as? String ?: return@mapNotNull null
