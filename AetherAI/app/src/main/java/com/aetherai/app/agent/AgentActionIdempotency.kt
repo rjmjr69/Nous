@@ -72,9 +72,17 @@ object AgentActionIdempotencyPolicy {
         require(requestedKey.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))) { "Idempotency keys must be UUIDs." }
         require(requestedFingerprintSha256.matches(Regex("[0-9a-f]{64}"))) { "Request fingerprints must be SHA-256 hex." }
         if (existing == null) return AgentActionIdempotencyDecision.RESERVE_NEW_ACTION
-        if (existing.idempotencyKey != requestedKey ||
-            existing.requestFingerprintSha256 != requestedFingerprintSha256) {
+        if (existing.requestFingerprintSha256 != requestedFingerprintSha256) {
             return AgentActionIdempotencyDecision.REJECT_KEY_REUSE
+        }
+        if (existing.idempotencyKey != requestedKey) {
+            return when (existing.state) {
+                AgentActionDispatchState.PREPARED,
+                AgentActionDispatchState.DISPATCH_STARTED -> AgentActionIdempotencyDecision.BLOCK_DUPLICATE_IN_FLIGHT
+                AgentActionDispatchState.CONFIRMED_SUCCEEDED -> AgentActionIdempotencyDecision.DO_NOT_DISPATCH_ALREADY_SUCCEEDED
+                AgentActionDispatchState.CONFIRMED_NOT_APPLIED -> AgentActionIdempotencyDecision.RESERVE_NEW_ACTION
+                AgentActionDispatchState.OUTCOME_UNKNOWN -> AgentActionIdempotencyDecision.REQUIRE_OWNER_REVIEW
+            }
         }
         return when (existing.state) {
             AgentActionDispatchState.PREPARED -> AgentActionIdempotencyDecision.DISPATCH_ONCE
@@ -118,4 +126,5 @@ interface AgentActionIdempotencyJournal {
         updatedAtMillis: Long
     ): Boolean
     suspend fun find(idempotencyKey: String): AgentActionIdempotencyRecord?
+    suspend fun findLatestForStep(taskId: String, stepId: String): AgentActionIdempotencyRecord?
 }
