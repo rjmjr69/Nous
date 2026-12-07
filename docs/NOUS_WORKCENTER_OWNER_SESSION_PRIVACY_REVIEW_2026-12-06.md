@@ -1,0 +1,41 @@
+# Work Center owner-session privacy review — December 6, 2026
+
+## Finding
+
+The Work Center screen receives a host-owned snapshot containing task counts, pending approval counts, private-note counts, provider/model attribution, route mode and recent task titles/summaries. MainActivity clears cached owner state in a LaunchedEffect when owner lock or guest mode changes. Guest navigation is blocked by navigateToTab, and the effect clears state, but the screen's render input was not independently gated.
+
+This creates an avoidable transition window in which previously cached owner information could remain present in the Work Center composition while asynchronous cleanup is pending. The correct boundary is synchronous and data-oriented: do not pass owner-scoped data to the screen unless the owner is unlocked and guest mode is false.
+
+## Build304 correction
+
+SignalLoomWorkCenterPolicy.forOwnerSession(snapshot, ownerUnlocked, guestMode) now returns the original snapshot only when ownerUnlocked && !guestMode; otherwise it returns a default empty SignalLoomWorkCenterSnapshot. MainActivity applies this policy at the call site. The helper is pure and independently testable.
+
+The guard hides every field in the snapshot, not just notes and approval counts. That includes recent activity content and actual provider/model attribution. This is intentional: a Work Center frame displayed during a session transition should not reveal owner-specific work or the last route used by a private conversation.
+
+## Defense in depth
+
+- Navigation policy blocks guest navigation to tabs other than Chat.
+- Existing LaunchedEffect cancels pending approvals and clears cached task/job/note lists on lock or guest activation.
+- Build304 adds the synchronous rendering-boundary policy.
+- Task execution and approval authority remain in the existing trusted app-owned runtime; the snapshot helper grants no execution capability.
+- The model cannot grant itself approval or change owner/guest session state.
+
+## Regression tests
+
+- Guest mode with owner unlocked returns an empty snapshot.
+- Owner locked with guest mode false returns an empty snapshot.
+- Unlocked, non-guest owner retains the complete snapshot.
+
+## Remaining device acceptance
+
+Test with the Work Center already selected while locking the owner, switching to guest mode, and returning to the owner session. Populate recent activity, approvals and private notes before transition. Verify that no previous values flash, remain in accessibility focus, or return before owner authentication completes.
+
+## Related official guidance
+
+- Android adaptive layouts should respond to available app-window size, including split-screen and resized windows: https://developer.android.com/develop/adaptive-apps/guides/support-different-display-sizes
+- Android recommends window-size-aware layout decisions and avoiding stretched controls on wide windows: https://developer.android.com/develop/adaptive-apps/guides/adaptive-dos-and-donts
+- Compose accessibility semantics and headings: https://developer.android.com/develop/ui/compose/accessibility/semantics
+
+## Status
+
+PR #52 (Build304) is draft and stacked on PR #46. Push run #1779 and PR run #1780 are in progress. No merge, release signing or physical-device acceptance is claimed.
