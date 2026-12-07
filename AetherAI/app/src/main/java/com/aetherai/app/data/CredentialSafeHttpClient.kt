@@ -1,7 +1,6 @@
 package com.aetherai.app.data
 
 import okhttp3.OkHttpClient
-import java.util.concurrent.TimeUnit
 
 /**
  * Builds clients for requests carrying credentials or sensitive account metadata.
@@ -17,6 +16,4 @@ internal object CredentialSafeHttpClient {
             .followSslRedirects(false)
             .build()
     }
-
-    fun standardConnectTimeout(): Long = TimeUnit.SECONDS.toMillis(15)
 }
