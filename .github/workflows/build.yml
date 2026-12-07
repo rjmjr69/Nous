@@ -3,10 +3,12 @@ name: NOUS Android CI — committed source
 on:
   push:
     branches:
+      - integration/build303-selective-mainline-port-v2
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree
       - integration/build295-work-center-mainline
+      - integration/build303-mainline-port-v3
       - feature/build281-pollinations-quest-only-image-fallback
       - feature/build282-signal-loom-compose
       - feature/build285-integrated-navigation-model-manager
@@ -17,6 +19,7 @@ on:
   pull_request:
     branches:
       - main
+      - integration/build303-selective-mainline-port-v2
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
     paths:
