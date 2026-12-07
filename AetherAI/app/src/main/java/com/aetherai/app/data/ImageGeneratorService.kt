@@ -259,6 +259,23 @@ object ImageGeneratorService {
         )
     }
 
+    internal fun imageHttpErrorMessage(
+        statusCode: Int,
+        requestId: String?,
+        modelUsed: String?,
+        body: String
+    ): String {
+        val detail = body.take(480)
+        val hint = pollinationsErrorHint(statusCode, detail)
+        return listOf(
+            hint,
+            "HTTP $statusCode",
+            detail,
+            requestId?.trim()?.takeIf { it.isNotEmpty() }?.let { "Request ID: $it" },
+            modelUsed?.trim()?.takeIf { it.isNotEmpty() }?.let { "Model: $it" }
+        ).filterNotNull().filter { it.isNotBlank() }.joinToString(" ")
+    }
+
     private fun pollinationsErrorHint(httpCode: Int, body: String): String {
         val code = runCatching {
             org.json.JSONObject(body).optJSONObject("error")?.optString("code").orEmpty()
@@ -331,12 +348,14 @@ object ImageGeneratorService {
 
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                val detail = response.body?.string()?.take(480).orEmpty()
-                val hint = pollinationsErrorHint(response.code, detail)
-                val requestId = response.header("x-request-id").orEmpty()
+                val detail = response.body?.string().orEmpty()
                 throw IllegalStateException(
-                    listOf(hint, detail, requestId.takeIf { it.isNotBlank() }?.let { "Request ID: $it" })
-                        .filterNotNull().filter { it.isNotBlank() }.joinToString(" ")
+                    imageHttpErrorMessage(
+                        statusCode = response.code,
+                        requestId = response.header("x-request-id"),
+                        modelUsed = response.header("x-model-used"),
+                        body = detail
+                    )
                 )
             }
             val contentType = response.header("Content-Type").orEmpty()
