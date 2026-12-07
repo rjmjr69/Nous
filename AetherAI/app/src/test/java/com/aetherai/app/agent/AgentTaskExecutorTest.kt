@@ -40,6 +40,149 @@ class AgentTaskExecutorTest {
         assertTrue(result.events.any { it.type == AgentExecutionEventType.APPROVAL_REQUIRED })
     }
 
+    @Test fun consequentialDispatchIsJournaledBeforeHandlerAndConfirmedAfterVerification() = runBlocking {
+        var now = 10_000L
+        var handlerCalls = 0
+        val journal = InMemoryAgentActionIdempotencyJournal()
+        val approvals = AgentApprovalGrantManager({ it == "owner" }) { now }
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            approvals,
+            envelopeFactory = AgentActionAuthorizationEnvelopeFactory(clock = { now }),
+            authorizationPolicy = AgentActionAuthorizationPolicy { now },
+            idempotencyJournal = journal,
+            idempotencyClock = { now }
+        ) { it == "owner" }
+        registry.register(
+            AgentToolSpec(
+                "mail.send", "Send one message.",
+                mapOf("to" to AgentArgumentType.STRING),
+                setOf("to"),
+                AgentActionRisk.EXTERNAL_WRITE,
+                AgentToolAvailability.AVAILABLE,
+                targetArgument = "to",
+                destinationArgument = "to",
+                cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler {
+                handlerCalls += 1
+                assertEquals(AgentActionDispatchState.DISPATCH_STARTED, journal.findLatestForStep("task-journal", "send")?.state)
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "sent")
+            }
+        )
+        val plan = AgentTaskPlan("task-journal", "Send one message", listOf(
+            AgentTaskStep("send", "mail.send", "Send", mapOf("to" to "owner@example.com"))
+        ))
+        val result = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+            plan,
+            "owner",
+            AgentApprovalRequester { request -> approvals.issueAfterOwnerConfirmation(request, "owner") },
+            AgentToolResultVerifier { _, toolResult ->
+                assertEquals(AgentActionDispatchState.DISPATCH_STARTED, journal.findLatestForStep("task-journal", "send")?.state)
+                toolResult.status == AgentToolResultStatus.SUCCEEDED
+            }
+        )
+        assertEquals(AgentTaskStatus.COMPLETED, result.status)
+        assertEquals(1, handlerCalls)
+        assertEquals(
+            AgentActionDispatchState.CONFIRMED_SUCCEEDED,
+            journal.findLatestForStep("task-journal", "send")?.state
+        )
+    }
+
+    @Test fun failedIndependentVerificationLeavesOutcomeUnknownAndBlocksReplay() = runBlocking {
+        var now = 20_000L
+        var handlerCalls = 0
+        val journal = InMemoryAgentActionIdempotencyJournal()
+        val approvals = AgentApprovalGrantManager({ it == "owner" }) { now }
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            approvals,
+            envelopeFactory = AgentActionAuthorizationEnvelopeFactory(clock = { now }),
+            authorizationPolicy = AgentActionAuthorizationPolicy { now },
+            idempotencyJournal = journal,
+            idempotencyClock = { now }
+        ) { it == "owner" }
+        registry.register(
+            AgentToolSpec(
+                "mail.send", "Send one message.",
+                mapOf("to" to AgentArgumentType.STRING),
+                setOf("to"),
+                AgentActionRisk.EXTERNAL_WRITE,
+                AgentToolAvailability.AVAILABLE,
+                targetArgument = "to",
+                destinationArgument = "to",
+                cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler {
+                handlerCalls += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "sent")
+            }
+        )
+        val plan = AgentTaskPlan("task-unknown", "Send one message", listOf(
+            AgentTaskStep("send", "mail.send", "Send", mapOf("to" to "owner@example.com"))
+        ))
+        val failed = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+            plan,
+            "owner",
+            AgentApprovalRequester { request -> approvals.issueAfterOwnerConfirmation(request, "owner") },
+            AgentToolResultVerifier { _, _ -> false }
+        )
+        assertEquals(AgentTaskStatus.FAILED, failed.status)
+        assertEquals(AgentActionDispatchState.OUTCOME_UNKNOWN, journal.findLatestForStep("task-unknown", "send")?.state)
+
+        val request = registry.createApprovalRequest(
+            "mail.send", mapOf("to" to "owner@example.com"), "task-unknown", "send", "owner", "Send one message"
+        )!!
+        val freshGrant = approvals.issueAfterOwnerConfirmation(request, "owner")
+        val replay = registry.execute("mail.send", mapOf("to" to "owner@example.com"), "owner", "task-unknown", "send", freshGrant, "Send one message")
+        assertEquals(AgentToolResultStatus.UNAVAILABLE, replay.status)
+        assertEquals(1, handlerCalls)
+        assertEquals(AgentActionDispatchState.OUTCOME_UNKNOWN, journal.findLatestForStep("task-unknown", "send")?.state)
+    }
+
+    @Test fun concurrentApprovedDispatchesForOneStepInvokeHandlerOnlyOnce() = runBlocking {
+        var now = 30_000L
+        var handlerCalls = 0
+        val journal = InMemoryAgentActionIdempotencyJournal()
+        val approvals = AgentApprovalGrantManager({ it == "owner" }) { now }
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            approvals,
+            envelopeFactory = AgentActionAuthorizationEnvelopeFactory(clock = { now }),
+            authorizationPolicy = AgentActionAuthorizationPolicy { now },
+            idempotencyJournal = journal,
+            idempotencyClock = { now }
+        ) { it == "owner" }
+        registry.register(
+            AgentToolSpec(
+                "mail.send", "Send one message.",
+                mapOf("to" to AgentArgumentType.STRING),
+                setOf("to"),
+                AgentActionRisk.EXTERNAL_WRITE,
+                AgentToolAvailability.AVAILABLE,
+                targetArgument = "to",
+                destinationArgument = "to",
+                cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler {
+                handlerCalls += 1
+                delay(25)
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "sent")
+            }
+        )
+        val args = mapOf("to" to "owner@example.com")
+        val request = registry.createApprovalRequest("mail.send", args, "task-race", "send", "owner", "Send")!!
+        val grantA = approvals.issueAfterOwnerConfirmation(request, "owner")
+        val grantB = approvals.issueAfterOwnerConfirmation(request, "owner")
+        val outcomes = listOf(
+            kotlinx.coroutines.async { registry.execute("mail.send", args, "owner", "task-race", "send", grantA, "Send") },
+            kotlinx.coroutines.async { registry.execute("mail.send", args, "owner", "task-race", "send", grantB, "Send") }
+        ).map { it.await() }
+        assertEquals(1, outcomes.count { it.status == AgentToolResultStatus.SUCCEEDED })
+        assertEquals(1, handlerCalls)
+    }
+
     @Test fun deniedApprovalBlocksBeforeExternalHandler() = runBlocking {
         var sent = false
         val approval = AgentApprovalGrantManager({ it == "owner" })
