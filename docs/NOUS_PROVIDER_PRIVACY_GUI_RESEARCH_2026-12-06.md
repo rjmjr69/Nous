@@ -17,6 +17,25 @@ NOUS implications:
 - Record requested model, response model, provider identity only when actually returned, usage/cost, request/generation ID where available, selected routing mode and actual fallback provider. Missing attribution remains “Not reported,” never guessed.
 - Tool support is capability-gated from current catalog metadata. `require_parameters` helps filter endpoints but does not replace NOUS-side tool protocol validation.
 
+## 2A. OpenRouter selected-provider attribution (new API documentation finding)
+
+The current Chat Completions reference documents the `X-OpenRouter-Metadata: enabled` request header. This opts in to an `openrouter_metadata` response object. Its example includes `endpoints.available[]` with `provider` and `selected`, along with requested model, strategy, attempt and region.
+
+Source: https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion
+
+NOUS implications:
+- Send the opt-in header only for OpenRouter requests.
+- Parse only the endpoint explicitly marked `selected=true`; do not infer the serving provider from the requested provider, model ID or catalog order.
+- Prefer selected endpoint provider over any legacy top-level provider field.
+- Treat the top-level response `model` as actual model metadata; use selected endpoint model only if the response model is absent.
+- Preserve response ID, token usage and reported cost.
+- If metadata is absent, display “Not reported,” not a guessed provider.
+- Merge metadata that arrives in terminal streaming/usage chunks.
+- Bound metadata arrays and field lengths.
+- This is observability only; it must not alter provider selection or Free Only policy.
+
+PR #49 implements the metadata opt-in and selected endpoint parsing with regression tests. Exact-head CI must pass before the feature is considered validated.
+
 ## 2. OpenRouter privacy
 
 Official documentation distinguishes:
