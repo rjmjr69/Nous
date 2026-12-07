@@ -11,8 +11,8 @@ android {
         applicationId = "com.aetherai.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 304
-        versionName = "1.10.291"
+        versionCode = 305
+        versionName = "1.10.292"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
