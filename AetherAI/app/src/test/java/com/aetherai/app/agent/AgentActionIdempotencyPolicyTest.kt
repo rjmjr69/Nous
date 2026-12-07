@@ -63,6 +63,33 @@ class AgentActionIdempotencyPolicyTest {
         )
     }
 
+    @Test fun newKeyIsAllowedOnlyAfterConfirmedNonApplication() {
+        assertEquals(
+            AgentActionIdempotencyDecision.RESERVE_NEW_ACTION,
+            AgentActionIdempotencyPolicy.evaluate(
+                record(AgentActionDispatchState.CONFIRMED_NOT_APPLIED),
+                "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                fingerprint
+            )
+        )
+        assertEquals(
+            AgentActionIdempotencyDecision.DO_NOT_DISPATCH_ALREADY_SUCCEEDED,
+            AgentActionIdempotencyPolicy.evaluate(
+                record(AgentActionDispatchState.CONFIRMED_SUCCEEDED),
+                "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                fingerprint
+            )
+        )
+        assertEquals(
+            AgentActionIdempotencyDecision.REQUIRE_OWNER_REVIEW,
+            AgentActionIdempotencyPolicy.evaluate(
+                record(AgentActionDispatchState.OUTCOME_UNKNOWN),
+                "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                fingerprint
+            )
+        )
+    }
+
     @Test fun sameKeyCannotBeReusedWithDifferentFingerprint() {
         assertEquals(
             AgentActionIdempotencyDecision.REJECT_KEY_REUSE,
