@@ -1,3 +1,7 @@
+> **LIVE STATUS REFRESH — December 6, 2026:** Main head `cd8c5cbef80cf54dd0a249710c083f1c7d581856`; main app metadata remains Build285 / 1.10.251 / code285. Build303 exact-head push #47715399345 and PR #47715405341 passed (602 Full/Lite tests each, 103 suites each, Lint and debug APKs). Build302 push #47714720766 and PR #47714725780 passed (598 Full/Lite each, 101 suites each, Lint and APKs). Build301 both events passed (596 Full/Lite each). PR #44 exact head `81fad346e25406e98d1397c1bc9ef406b5ec5ee1` passed PR run #47716339061, but branch is now 24 ahead / 31 behind current main; stale, draft/open, not merge-ready. Reconcile and rerun exact-head CI. No merge, release signing or phone acceptance claimed. Current active draft PR list and product invariants are recorded in the README live checkpoint.
+
+---
+
 # NOUS Session Log — December 6, 2026
 
 ## Session objective
