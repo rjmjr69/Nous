@@ -221,16 +221,19 @@ class AgentToolRegistry(
     /** Called only after AgentTaskExecutor independently verifies a successful tool result. */
     suspend fun confirmVerifiedAction(taskId: String, stepId: String, toolName: String): Boolean {
         if (find(toolName)?.requiresApproval != true) return true
-        val key = synchronized(this) { pendingActionKeys.remove(StepKey(taskId, stepId)) } ?: return false
+        val stepKey = StepKey(taskId, stepId)
+        val key = synchronized(this) { pendingActionKeys[stepKey] } ?: return false
         val journal = idempotencyJournal ?: return false
         val record = journal.find(key) ?: return false
         if (record.toolName != toolName || record.state != AgentActionDispatchState.DISPATCH_STARTED) return false
-        return journal.transition(
+        val confirmed = journal.transition(
             key,
             AgentActionDispatchState.DISPATCH_STARTED,
             AgentActionDispatchState.CONFIRMED_SUCCEEDED,
             maxOf(idempotencyClock(), record.updatedAtMillis)
         )
+        if (confirmed) synchronized(this) { pendingActionKeys.remove(stepKey, key) }
+        return confirmed
     }
 
     /** An invoked action whose result was not verified is never made automatically retryable. */
