@@ -17,7 +17,7 @@
 - Jetpack DataStore 1.3.0 encrypted transactional journal adapter using NOUS SecureKeyVault purpose-scoped Android-Keystore-backed AEAD.
 - Atomic durable reserve, compare-and-set transition, lookup by key and latest attempt by task/step.
 - Bounded 128-record journal, noBackupFilesDir placement, bounded retention for PREPARED/terminal records; unresolved DISPATCH_STARTED and OUTCOME_UNKNOWN records are never silently pruned.
-- Tests cover policy decisions, fingerprint binding, concurrent reservation, durable reopen after DISPATCH_STARTED, terminal transition rejection, fail-closed behavior and latest-attempt lookup.
+- 10 policy tests and 7 journal/storage tests cover policy decisions, fingerprint binding, concurrent reservation, durable reopen after DISPATCH_STARTED, terminal transition rejection, fail-closed behavior and latest-attempt lookup.
 - Research/spec: NOUS_AGENT_ACTION_IDEMPOTENCY_SPEC_2026-12-06.md.
 
 ## Not yet implemented
