@@ -1,10 +1,12 @@
 package com.aetherai.app
 
+import com.aetherai.app.data.applyOpenRouterResponseMetadataHeader
 import com.aetherai.app.data.mergeOpenRouterMetadata
 import com.aetherai.app.data.parseOpenRouterResponseMetadata
 import org.json.JSONObject
 import okhttp3.Request
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
