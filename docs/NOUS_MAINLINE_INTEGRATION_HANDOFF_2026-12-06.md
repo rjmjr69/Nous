@@ -1,3 +1,7 @@
+> **LIVE STATUS — December 6, 2026:** Main remains Build285. PR #46 v3 exact-head push #47728421558 and PR #47728426389 both passed Full/Lite tests, Lint, debug APKs, metadata, source archive and diagnostics. PR #47 Fastest routing (#47728063425), PR #49 selected-provider attribution (#47728781818) and PR #50 credential-safe HTTP (#47728996265) passed their PR workflows. PR #48 updates 19 GitHub docs. PR #44 stale, #45 included in #46, #29 unsafe and superseded by #50. Three current Dropbox Paper docs were updated and re-read. All PRs remain draft/open; no merge, signing or phone acceptance claimed.
+
+---
+
 > **LIVE STATE — December 6, 2026:** Main remains Build285. PR #46 v3 is the preferred integration candidate (27 ahead / 0 behind, head `451c5864c60984330c3cf6781daaeeef58032ddc`); exact-head push #47728421558 and PR #47728426389 both passed all workflow steps and produced Full/Lite APK, source archive and diagnostics artifacts. PR #47 Fastest routing PR run #47728063425 passed. PR #49 selected-provider attribution head `1911e50dea06c11bcfad9dc1cf53f8b592eb6dc7`, run #47728781818 in progress. PR #50 credential-safe redirect policy head `c191c48bd65872d08e5d3d46328506b7f33bae6c`, run #47728996265 in progress. PR #48 synchronizes 19 GitHub project documents. PR #44 stale, #45 included in #46, #29 unsafe and superseded by #50. Dropbox current Paper docs revision 5. Build303/302 exact-head CI passed both events. No merges, signing or phone acceptance claimed.
 
 ---
