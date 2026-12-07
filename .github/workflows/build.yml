@@ -21,6 +21,7 @@ on:
       - main
       - integration/build303-selective-mainline-port-v2
       - migration/build280-source-tree-ci
+      - integration/build303-mainline-port-v3
       - integration/build285-features-onto-build280-source-tree
     paths:
       - 'AetherAI/**'
