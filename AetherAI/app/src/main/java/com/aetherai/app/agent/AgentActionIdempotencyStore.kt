@@ -199,6 +199,9 @@ class DataStoreAgentActionIdempotencyJournal(
     override suspend fun find(idempotencyKey: String): AgentActionIdempotencyRecord? =
         dataStore.data.first().records.firstOrNull { it.idempotencyKey == idempotencyKey }
 
+    override suspend fun findLatestForStep(taskId: String, stepId: String): AgentActionIdempotencyRecord? =
+        dataStore.data.first().records.lastOrNull { it.taskId == taskId && it.stepId == stepId }
+
     companion object {
         private const val MAX_RECORDS = 128
         private const val PREPARED_RETENTION_MILLIS = 7L * 24L * 60L * 60L * 1_000L
