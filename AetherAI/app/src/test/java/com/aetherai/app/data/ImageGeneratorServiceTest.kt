@@ -49,12 +49,13 @@ class ImageGeneratorServiceTest {
         val message = ImageGeneratorService.imageHttpErrorMessage(
             statusCode = 403,
             requestId = "req-safe-123",
-            modelUsed = null,
+            modelUsed = "black-forest-labs/flux.1-schnell",
             body = """{"error":{"code":"FORBIDDEN","message":"model not allowed"}}"""
         )
 
         assertTrue(message.contains("HTTP 403"))
         assertTrue(message.contains("req-safe-123"))
+        assertTrue(message.contains("black-forest-labs/flux.1-schnell"))
         assertTrue(message.contains("FORBIDDEN"))
         assertFalse(message.contains("Authorization"))
         assertFalse(message.contains("sk_"))
