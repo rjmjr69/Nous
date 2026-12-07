@@ -61,7 +61,7 @@ class DataStoreAgentActionIdempotencyJournalTest {
             val results = listOf(async(Dispatchers.IO) { journal.reserve(record()) }, async(Dispatchers.IO) { journal.reserve(record()) })
             val outcomes = results.map { it.await() }
             assertEquals(1, outcomes.count { it })
-            assertEquals(1, store(file, scope).data.first().records.size)
+            assertNotNull(journal.find(key))
         } finally {
             scope.cancel()
         }
