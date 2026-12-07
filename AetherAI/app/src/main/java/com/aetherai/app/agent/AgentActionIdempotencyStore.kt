@@ -180,9 +180,7 @@ class DataStoreAgentActionIdempotencyJournal(
         nextState: AgentActionDispatchState,
         updatedAtMillis: Long
     ): Boolean {
-        require(AgentActionIdempotencyPolicy.canTransition(expectedState, nextState)) {
-            "The requested action-journal transition is not allowed."
-        }
+        if (!AgentActionIdempotencyPolicy.canTransition(expectedState, nextState)) return false
         var changed = false
         dataStore.updateData { current ->
             val index = current.records.indexOfFirst { it.idempotencyKey == idempotencyKey }
