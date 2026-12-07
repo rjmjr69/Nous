@@ -90,6 +90,28 @@ class DataStoreAgentActionIdempotencyJournalTest {
         }
     }
 
+    @Test fun latestAttemptLookupTracksNewKeyAfterConfirmedNonApplication() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-attempts").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            assertTrue(journal.reserve(record()))
+            assertTrue(journal.transition(key, AgentActionDispatchState.PREPARED, AgentActionDispatchState.CONFIRMED_NOT_APPLIED, 2_000L))
+            val nextKey = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+            val next = record().copy(
+                idempotencyKey = nextKey,
+                state = AgentActionDispatchState.PREPARED,
+                createdAtMillis = 3_000L,
+                updatedAtMillis = 3_000L
+            )
+            assertEquals(key, journal.findLatestForStep("task-1", "step-1")?.idempotencyKey)
+            assertTrue(journal.reserve(next))
+            assertEquals(nextKey, journal.findLatestForStep("task-1", "step-1")?.idempotencyKey)
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test fun terminalSuccessCannotBeTransitionedBackToDispatch() = runBlocking {
         val file = Files.createTempDirectory("nous-idempotency-terminal").resolve("journal.json").toFile()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
