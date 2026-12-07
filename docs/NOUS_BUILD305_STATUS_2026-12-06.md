@@ -33,7 +33,7 @@
 
 - Initial push run #1915: 624 tests, one failure. The failing test found that an invalid terminal-state transition threw IllegalArgumentException rather than returning false. Corrected in 4e502a1170a826da3f848ea535a0f57cc285bab3.
 - PR run #1916 was cancelled after later source commits; not counted as a pass.
-- Fresh exact-head push run #1921 is queued; Full/Lite tests, Lint and APK assembly pending.
+- Fresh exact-head push run #1921 is in progress; Full/Lite tests, Lint and APK assembly pending. PR run #1922 was cancelled after later branch updates and is not counted as a pass.
 - Combined Build304 PR #52 passed exact-head push #1861 and PR #1862.
 - PR #50 latest diagnostics/security head passed PR #1874.
 - Main remains Build285. All candidate PRs remain draft/unmerged; no release signing or distribution.
