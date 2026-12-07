@@ -339,3 +339,8 @@ Exact-head push CI #1915 and PR CI #1916 are in progress. The journal remains no
 
 
 Build305 current regression coverage: 10 policy tests and 7 encrypted journal/storage tests. Latest code-bearing commit 75dbc50e816c630655f3c8554a3d51fb4ff49907 is validating in push #1915 and PR #1916; later branch commits are documentation-only.
+
+
+## Build305 CI correction — invalid transition contract
+
+Initial exact-head push run #1915 completed 624 tests with one failure. The failing case was a disallowed terminal-state transition: the journal implementation threw IllegalArgumentException even though the Boolean journal contract and test require a non-mutating false result. Corrected in commit 4e502a1170a826da3f848ea535a0f57cc285bab3; invalid transitions now return false without touching persisted state. Fresh exact-head push #1921 and PR #1922 are in progress. The previous PR run #1916 was cancelled and is not counted as a pass.
