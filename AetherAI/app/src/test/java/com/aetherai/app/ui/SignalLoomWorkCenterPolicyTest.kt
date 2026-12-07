@@ -19,24 +19,42 @@ class SignalLoomWorkCenterPolicyTest {
         assertEquals(2, SignalLoomWorkCenterPolicy.columnsForWidth(600))
         assertEquals(2, SignalLoomWorkCenterPolicy.columnsForWidth(840))
     }
-    @Test fun activityStatusesAreHumanReadable() {
+
+    @Test fun activityStatusesAreReadableAndOwnerReviewStatesStandOut() {
         assertEquals("In progress", SignalLoomWorkCenterPolicy.activityStatusLabel("RUNNING"))
         assertEquals("Waiting for your approval", SignalLoomWorkCenterPolicy.activityStatusLabel("WAITING_FOR_OWNER"))
+        assertEquals("Needs review", SignalLoomWorkCenterPolicy.activityStatusLabel("NEEDS_REVIEW"))
         assertEquals("Completed", SignalLoomWorkCenterPolicy.activityStatusLabel("COMPLETED"))
+        assertEquals("In progress", SignalLoomWorkCenterPolicy.activityStatusLabel("running"))
+        assertEquals("Custom state", SignalLoomWorkCenterPolicy.activityStatusLabel("CUSTOM_STATE"))
         assertEquals("Status unavailable", SignalLoomWorkCenterPolicy.activityStatusLabel(""))
     }
 
-    @Test fun ownerAttentionStatusesAreIdentifiedWithoutChangingExecutionPolicy() {
-        assertEquals(true, SignalLoomWorkCenterPolicy.isAttentionStatus("FAILED"))
+    @Test fun onlyAttentionStatesUseReviewEmphasis() {
         assertEquals(true, SignalLoomWorkCenterPolicy.isAttentionStatus("NEEDS_REVIEW"))
         assertEquals(true, SignalLoomWorkCenterPolicy.isAttentionStatus("WAITING_FOR_OWNER"))
+        assertEquals(true, SignalLoomWorkCenterPolicy.isAttentionStatus("FAILED"))
         assertEquals(false, SignalLoomWorkCenterPolicy.isAttentionStatus("RUNNING"))
         assertEquals(false, SignalLoomWorkCenterPolicy.isAttentionStatus("COMPLETED"))
     }
 
+    @Test fun strictPrivacyDisclosureDoesNotOverstateRetentionGuarantees() {
+        val disclosure = SignalLoomWorkCenterPolicy.privacyDisclosure(strictPrivacy = true)
+        assertEquals(true, disclosure.contains("ZDR"))
+        assertEquals(true, disclosure.contains("data collection"))
+        assertEquals(true, disclosure.contains("Safety Retention"))
+        assertEquals(true, disclosure.contains("not external tools"))
+        assertEquals(true, disclosure.contains("legal-preservation exceptions"))
+    }
+
+    @Test fun standardPrivacyDisclosureDoesNotClaimStrictPrivacy() {
+        assertEquals(
+            "Route details are shown only when returned by the serving provider.",
+            SignalLoomWorkCenterPolicy.privacyDisclosure(strictPrivacy = false)
+        )
+    }
     @Test fun statusPresentationIsCaseInsensitive() {
         assertEquals("In progress", SignalLoomWorkCenterPolicy.activityStatusLabel("running"))
         assertEquals(true, SignalLoomWorkCenterPolicy.isAttentionStatus("needs_review"))
     }
-
 }
