@@ -1,3 +1,7 @@
+> **OPENROUTER RESEARCH UPDATE — December 6, 2026:** PR #47 wires the existing Fastest -> latency sort into Free Only provider configuration (PR CI passed). PR #49 adds the documented X-OpenRouter-Metadata: enabled opt-in and parses the explicitly selected endpoint provider from openrouter_metadata.endpoints.available, with streaming merge and “Not reported” for missing values (CI pending at last check). PR #50 centralizes no-redirect credential-safe HTTP clients for Pollinations (CI in progress). Request-level ZDR does not guarantee account-level ZDR-only; Safety Retention and external tools must remain separately disclosed. Free Only must validate current model AND endpoint pricing, provider allowlists, BYOK exclusion and no-fallback behavior. See provider/privacy/GUI research and current handoff.
+
+---
+
 
 
 ## December 6, 2026 — official free-tier and privacy recheck
