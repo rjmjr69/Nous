@@ -256,3 +256,27 @@ Sources:
 - https://github.com/pollinations/pollinations/blob/main/enter.pollinations.ai/POLLEN_FAQ.md
 - https://skmtc.dev/pollinations/apis/pollinations-api/docs/account/key/get
 
+
+
+## OpenRouter routing precedence correction — December 6, 2026
+
+A fresh review of OpenRouter's November 2026 provider-routing documentation exposed an important precedence issue in the first Fastest implementation: the request was sending both `provider.order` and `provider.sort`. OpenRouter documents that explicit `order` bypasses its adaptive routing; this can shadow the intended latency sort, and it also prevents Smart mode from using the adaptive default router.
+
+PR #47 has been corrected:
+- Always retain `provider.only` as the host-generated allowlist.
+- Retain zero-valued `max_price` for prompt, completion, request and image as a second hard billing guard.
+- Do not send `order` in Smart or Fastest mode.
+- Smart leaves `sort` unset so OpenRouter's adaptive router can select among the allowlisted free providers.
+- Fastest sends `sort:"latency"` so the lowest time-to-first-token preference is applied.
+- Keep `allow_fallbacks:true` so OpenRouter can fail over within the `only` allowlist; unlisted providers remain ineligible and the zero-price cap remains hard.
+- Keep `require_parameters:true` for tool calls.
+
+Regression tests now assert that neither Smart nor Fastest emits `order`, both retain the allowlist and allowlist-constrained failover, and Fastest alone sends `sort:"latency"`.
+
+Current PR #47 head: 08dad6762df5a1cca85be49ff0385a28a809c04b. Prior run #1725 passed before this correction; exact-head PR run #1885 is in progress.
+
+Official sources:
+- https://learn.openrouter.ai/courses/control-routing/provider-selection (updated November 17, 2026)
+- https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/
+- https://openrouter.ai/blog/insights/reliability-failover/
+
