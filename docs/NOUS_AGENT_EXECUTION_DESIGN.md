@@ -300,3 +300,21 @@ The next agent-execution increment must capture the original user request in hos
 All environmental observations are untrusted by default: accessibility text/metadata, screenshots and OCR, notifications, clipboard, web/app content, files and tool outputs. Provenance must be retained through summaries and transformations. Unknown sources remain untrusted. Sensitive password/OTP fields and credential-bearing accessibility events must not be logged or sent to cloud models.
 
 When UI automation is added, screenshot capture must be immutable and bound to a hash plus window/package identity; stale observations invalidate pending actions. Use typed Android APIs and narrow host operations. Arbitrary adb shell, Runtime.exec, ProcessBuilder and general command execution must not become model-facing production tools. See the December 4 research report and Build229 design branch for the detailed requirements and tests.
+
+
+## Build305 — action idempotency contract foundation (December 6, 2026)
+
+Draft PR #54: https://github.com/rjmjr69/Nous/pull/54  
+Branch: security/build305-agent-action-idempotency-contract  
+Base: combined Build304 PR #52 head 6f99fbe6f4f51a60aec7228a58025d062ca3a9a0  
+Current head at initial implementation: 47d5b53a9f0d1ea1d45fa29db775c2506335cbc4
+
+The first roadmap slice defines a metadata-only idempotency record with a canonical host-generated UUID and a SHA-256 fingerprint bound to both the validated argument digest and the complete app-owned authorization-envelope digest. It adds explicit PREPARED, DISPATCH_STARTED, CONFIRMED_SUCCEEDED, CONFIRMED_NOT_APPLIED and OUTCOME_UNKNOWN states; duplicate dispatch is blocked, confirmed success is never replayed, uncertain outcomes require owner review, and key reuse with a different fingerprint is rejected. The journal interface requires durable atomic compare-and-set semantics.
+
+**Scope limitation:** this is a domain contract and policy only. It is not wired into AgentToolRegistry dispatch and has no production journal implementation. It does not yet provide crash-safe at-most-once execution. No automatic retry, resume, or new external-write capability is enabled. Recovery remains owner-review-only.
+
+**Persistence research:** Android documents ACID guarantees and serialized atomic read-modify-write operations for DataStore, while SharedPreferences lacks transactional semantics and has durability caveats. The next slice must select encrypted transactional persistence (Room vs DataStore based on measured data shape), implement reserve/transition/find atomically, and add process-death and concurrent-reservation tests before registry integration. A client-supplied HTTP Idempotency-Key is useful only when the receiving API explicitly supports it; it cannot independently guarantee server-side deduplication.
+
+**Exact-head CI:** PR #54 has been opened as draft. Its exact-head Full/Lite workflow has not yet been observed; do not claim validation until the workflow result is checked. Build304 PR #52 passed exact-head push #1861 and PR #1862. PR #50 latest head passed PR #1874.
+
+Research: [Android DataStore API](https://developer.android.com/reference/androidx/datastore/core/DataStore), [Android SharedPreferences API](https://developer.android.com/reference/android/content/SharedPreferences), [IETF Idempotency-Key Internet-Draft -09](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09).
