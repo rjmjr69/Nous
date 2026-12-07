@@ -68,6 +68,24 @@ class DataStoreAgentActionIdempotencyJournalTest {
         }
     }
 
+    @Test fun concurrentDifferentKeysForSameStepHaveExactlyOneWinner() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-step-race").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            val first = record()
+            val second = record().copy(idempotencyKey = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+            val results = listOf(
+                async(Dispatchers.IO) { journal.reserve(first) },
+                async(Dispatchers.IO) { journal.reserve(second) }
+            ).map { it.await() }
+            assertEquals("Only one UUID may reserve the same task/step", 1, results.count { it })
+            assertNotNull(journal.findLatestForStep("task-1", "step-1"))
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test fun dispatchStartedSurvivesStoreRecreationAndRequiresReview() = runBlocking {
         val file = Files.createTempDirectory("nous-idempotency-restart").resolve("journal.json").toFile()
         val firstScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
