@@ -6,26 +6,6 @@
 
 ---
 
-> **Live checkpoint — December 6, 2026, approximately 6:50 PM EST:** Build303 and Build302 feature-stack CI passed both events; Build301 passed both. Clean mainline integration PR #44 is now in CI (#47716339061). Do not merge divergent historical branches wholesale. See [mainline integration status](NOUS_MAINLINE_INTEGRATION_STATUS_2026-12-06.md).
-
-> **Live checkpoint — December 6, 2026, approximately 6:45 PM EST:** PR #44 is the clean main-based integration candidate for Build296–303 features; PR CI #47716339061 is in progress. Do not merge divergent historical feature branches wholesale. Read [mainline integration status](NOUS_MAINLINE_INTEGRATION_STATUS_2026-12-06.md) and [handoff](NOUS_MAINLINE_INTEGRATION_HANDOFF_2026-12-06.md).
-
-> **Live checkpoint — December 6, 2026, approximately 6:35 PM EST:** Build303 PR #43 is validating current head `c7c9f1d28e2f352bf66a0fefd69092410e9936f1`; Build302 PR-event CI passed, push event active; Build301 both events passed. Build300/299/298/295 metadata and Build296 selective integration passed. PR #7 remains divergent and unmergeable. See [Build303 live status](NOUS_STATUS_2026-12-06_BUILD303.md).
-
-> **Live checkpoint — December 6, 2026, approximately 6:30 PM EST:** Build303 PR #43 adds Model Manager endpoint health display; Build302 PR #42 captures endpoint health. Both are in CI. Build301 PR #41 passed both exact-head CI events; Build300/299/298/295 metadata passed; Build296 selective integration passed both events. PR #7 remains divergent and unmergeable. See [Build303 live status](NOUS_STATUS_2026-12-06_BUILD303.md).
-
-> **Live checkpoint — December 6, 2026, approximately 6:25 PM EST:** Build302 PR #42 is validating OpenRouter endpoint health metadata. Build301 PR #41 passed both exact-head CI events; Build300/299/298/295 metadata passed; Build296 selective integration passed both events. PR #7 remains divergent and unmergeable. See [Build302 live status](NOUS_STATUS_2026-12-06_BUILD302.md).
-
-> **Live checkpoint — December 6, 2026, approximately 6:20 PM EST:** Build301 PR #41 passed exact-head push and PR CI (596 Full/Lite tests each, Lint and APK assembly). Build300/299/298/295 exact-head CI passed and Build296 selective integration passed both events. PR #7 remains divergent and unmergeable; no blind merge. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md).
-
-> **Live checkpoint — December 6, 2026, approximately 6:15 PM EST:** Build301 PR #41 pull-request CI passed 596 Full/Lite tests, Lint and APK assembly; its push run remains in progress. Build300/299/298/295 exact-head CI passed and Build296 selective integration passed both events. PR #7 remains divergent and unmergeable; no blind merge. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md).
-
-> **Live checkpoint — December 6, 2026, approximately 6:10 PM EST:** Build301 PR #41 is validating credential redirect hardening. Build300/299/298/295 exact-head CI passed, and Build296 selective integration passed both events. PR #7 remains divergent and unmergeable; no blind merge. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md) for current gates.
-
-> **Live checkpoint — December 6, 2026, 6:05 PM EST:** Build301 PR #41 is validating OpenRouter authenticated catalog redirect hardening. Build300 and Build295 metadata exact-head CI passed. Build296 integration PR #31 passed both CI events. Source migration PR #7 remains divergent and unmergeable; no blind merge. See [Build301 live status](NOUS_STATUS_2026-12-06_BUILD301.md) for current gates.
-
-> **Live checkpoint — December 6, 2026, 5:55 PM EST:** Build300 privacy disclosure PR #39 is open and awaiting exact-head CI. PR #40 is the latest Build295 metadata alignment candidate; PR #31 source-tree integration CI passed both events. Current GUI chain #34/#37/#39 remains stacked; device acceptance and source-tree integration are separate gates. See [Build300 live status](NOUS_STATUS_2026-12-06_BUILD300.md) for exact runs and next actions.
-
 # NOUS Roadmap to Completion — December 6, 2026
 
 This roadmap is the delivery plan from the original Android AI assistant concept through the current Build294 source-tree integration and the remaining path to a dependable personal universal assistant.
