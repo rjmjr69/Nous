@@ -1,3 +1,19 @@
+## Live pull-request register — December 6, 2026, 9:24 PM EST
+
+| PR | Branch → base | Head / compare | Exact-head CI | Status |
+|---|---|---|---|---|
+| [#46](https://github.com/rjmjr69/Nous/pull/46) | integration/build303-mainline-port-v3 → main | cd281ce; 29 ahead / 0 behind; 25 files | PR #1776 passed | Draft; integration candidate |
+| [#47](https://github.com/rjmjr69/Nous/pull/47) | fix/openrouter-fastest-routing-policy → main | ec54ea0 | PR #1725 passed | Draft |
+| [#48](https://github.com/rjmjr69/Nous/pull/48) | docs/2026-12-06-live-sync-build303-pr44-research → main | e740000; 287 ahead / 0 behind; 24 files | Prior head #1773 passed; later commits docs-only | Draft; squash merge recommended |
+| [#49](https://github.com/rjmjr69/Nous/pull/49) | feature/openrouter-selected-provider-attribution → main | 1911e50 | PR #1731 passed | Draft |
+| [#50](https://github.com/rjmjr69/Nous/pull/50) | security/credential-safe-http-client-policy → main | 838fd66; 12 ahead / 0 behind; 8 files | PR #1813 in progress | Draft; HTTP redirect and prompt-path tests |
+| [#52](https://github.com/rjmjr69/Nous/pull/52) | security/build304-workcenter-owner-session-redaction-v2 → PR #46 branch | 2312f50; 6 ahead / 0 behind; 6 files | Push #1779 and PR #1780 passed | Draft; Build304 |
+| [#53](https://github.com/rjmjr69/Nous/pull/53) | security/agent-verified-step-progress-checkpoint → PR #46 branch | 534e2cd; 3 ahead / 0 behind; 3 files | Push #1828 and PR #1829 in progress; test-only #1821 failed as expected | Draft; implementation awaiting final CI |
+
+**Closed/superseded:** PR #51 is closed; do not merge. PR #44 v2 is stale, PR #45 is included in #46, and PR #29 is unsafe/replaced by #50. All active PRs remain draft/open; no merge or release signing is authorized.
+
+---
+
 > **Agent checkpoint implementation — December 6, 2026, 9:24 PM EST:** PR #53 now includes the implementation after its test-first regression exposed the gap. Exact head `534e2cdb1995fbe2f345d11779b980c1e0b7bc1a` records verified step IDs immediately after independent verification and before the next step dispatch. Test-only run #1821 failed as expected (604 Full tests, one failure); final-head push #1828 and PR #1829 are in progress. Do not mark fixed until both pass. Recovery remains review-only; durable idempotency remains required before external writes or autonomous retries.
 > PR #52 Build304 passed #1779/#1780; PR #46 passed #1776. PR #50 current head has HTTP redirect and image path-encoding tests; PR run #1813 is in progress. Main remains Build285; no merge or release signing.
 
