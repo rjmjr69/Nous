@@ -1,3 +1,7 @@
+> **CURRENT PROJECT STATE — December 6, 2026:** Main remains Build285 / versionCode 285. Build303 feature CI passed both exact-head events (602 Full/Lite tests each, 103 suites per variant); Build302 passed both (598 each, 101 suites); Build301 passed both (596 each). PR #46 is the preferred refreshed Build303 integration candidate (27 ahead / 0 behind at last compare); its PR event passed, while push event is still running. PR #47 Fastest routing fix passed PR CI. PR #49 selected-provider metadata and PR #50 credential-safe redirect policy are in CI. PR #44 is stale and superseded; PR #45 GUI-only work is included in #46; PR #29 is unsafe and superseded by #50. PR #48 synchronizes the current docs. No merge, release signing or physical-phone acceptance is claimed.
+
+---
+
 # NOUS — Project checkpoint
 
 Checkpoint date: 2026-11-29
