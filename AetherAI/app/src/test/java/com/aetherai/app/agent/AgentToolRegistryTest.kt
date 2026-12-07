@@ -188,7 +188,8 @@ class AgentToolRegistryTest {
         val registry = AgentToolRegistry(
             GuestSessionManager(), grants,
             envelopeFactory = AgentActionAuthorizationEnvelopeFactory(clock = { now }),
-            authorizationPolicy = AgentActionAuthorizationPolicy { now }
+            authorizationPolicy = AgentActionAuthorizationPolicy { now },
+            idempotencyJournal = InMemoryAgentActionIdempotencyJournal()
         ) { it == "owner-1" }
         registry.register(
             AgentToolSpec(
