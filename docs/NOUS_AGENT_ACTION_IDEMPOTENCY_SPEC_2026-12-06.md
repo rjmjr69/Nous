@@ -43,3 +43,12 @@ Do not use SharedPreferences for this journal. Android's current guidance docume
 
 - Unit tests cover reservation, one-time dispatch policy, concurrent duplicate blocking, confirmed success, unknown outcome, confirmed non-application, key/fingerprint mismatch, terminal transitions and fingerprint binding.
 - Next implementation slice: choose encrypted transactional persistence, implement atomic reserve/transition/find, add crash-point and concurrent-reservation tests, then integrate with the registry. Do not enable external writes or retries until that slice passes exact-head Full/Lite CI and owner review.
+
+
+## Build305 persistence implementation update — encrypted transactional journal
+
+The next implementation slice now uses Jetpack DataStore 1.3.0 with a custom serializer encrypted through NOUS's existing Android-Keystore-backed SecureKeyVault. The journal file is placed under noBackupFilesDir. DataStore updateData provides serialized atomic read-modify-write semantics; the journal caps entries at 128 and fails closed when unresolved records fill capacity. PREPARED and terminal records have bounded retention; DISPATCH_STARTED and OUTCOME_UNKNOWN are never silently pruned.
+
+The implementation persists metadata only (UUID, hashes, task/step/tool identifiers, state and timestamps). It contains no raw arguments, outputs, credentials, approval grants or owner-session IDs. The production store interface now implements reserve, compare-and-set transition and lookup. Registry dispatch integration remains a separate next gate: dispatch must durably move PREPARED to DISPATCH_STARTED before the handler can create a side effect.
+
+Research refresh: AndroidX DataStore 1.3.0 became stable on 21 October 2026. Android documents ACID guarantees and atomic serialized updateData. The 1.3.0 release also includes datastore-tink AeadSerializer, although this branch reuses NOUS's existing SecureKeyVault purpose-scoped AEAD rather than introducing another keyset. https://developer.android.com/jetpack/androidx/releases/datastore ; https://developer.android.com/reference/androidx/datastore/core/DataStore
