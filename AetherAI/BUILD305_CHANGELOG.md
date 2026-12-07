@@ -2,24 +2,24 @@
 
 **Version:** 1.10.292  
 **Version code:** 305  
-**Base:** Build304 mainline integration
+**Merged:** December 7, 2026
 
 ## Engineering changes
 
-- Adds metadata-only action identity with a canonical host-generated UUID.
-- Binds request identity to the validated argument digest and complete app-owned authorization-envelope digest.
-- Defines explicit PREPARED, DISPATCH_STARTED, CONFIRMED_SUCCEEDED, CONFIRMED_NOT_APPLIED and OUTCOME_UNKNOWN states.
-- Adds duplicate/in-flight blocking, confirmed-success replay prevention, key/fingerprint mismatch rejection, owner-review handling for unknown outcomes and new-key policy after confirmed non-application.
-- Adds an encrypted DataStore 1.3.0 journal using NOUS SecureKeyVault purpose-scoped Android-Keystore-backed AEAD.
-- Supports durable atomic reservation, compare-and-set transition, lookup by key and latest task/step attempt.
-- Bounds storage to 128 metadata records under noBackupFilesDir; unresolved DISPATCH_STARTED and OUTCOME_UNKNOWN records are never silently pruned.
+- Metadata-only action identity with canonical host-generated UUID.
+- SHA-256 fingerprint binds validated argument digest and complete app-owned authorization-envelope digest.
+- Explicit PREPARED, DISPATCH_STARTED, CONFIRMED_SUCCEEDED, CONFIRMED_NOT_APPLIED and OUTCOME_UNKNOWN lifecycle.
+- Duplicate/in-flight blocking, confirmed-success replay prevention, key/fingerprint mismatch rejection, owner-review handling for unknown outcomes and new-key policy after confirmed non-application.
+- Encrypted Jetpack DataStore 1.3.0 journal using NOUS SecureKeyVault purpose-scoped Android-Keystore-backed AEAD.
+- Durable atomic reserve, compare-and-set transition, lookup by key and latest attempt by task/step.
+- Bounded 128-record journal under noBackupFilesDir; unresolved DISPATCH_STARTED and OUTCOME_UNKNOWN records are never silently pruned.
 
 ## Tests and validation
 
-- 10 idempotency policy tests and 7 encrypted journal/storage tests.
-- The corrected pre-bump source head passed exact-head PR CI #1927, including Full/Lite tests, Android Lint and Full/Lite debug APK assembly.
-- Build305 version metadata and documentation reconciliation are new changes; fresh exact-head CI is required.
+- 10 policy tests and 7 journal/storage tests.
+- VersionCode-305 exact-head PR CI #1938 passed Full/Lite tests, Android Lint, Full/Lite debug APK assembly, metadata, source archive, diagnostics and artifact uploads.
+- Merged in PR #54 with merge commit 3a0ebf814a9b633072a39132e47e5adbdfaa4eda.
 
 ## Security boundary
 
-The journal is not yet wired into AgentToolRegistry dispatch. Build305 does not yet guarantee at-most-once side effects. No automatic retry, auto-resume, new external-write capability, release signing or distribution is enabled. Registry integration and process-death tests are the next engineering gate; physical-device acceptance remains outstanding.
+The journal foundation is now in main. Build305 alone did not wire it into AgentToolRegistry dispatch; Build306 PR #55 adds that enforcement separately. No automatic retry, auto-resume or new external-write capability is enabled. No release signing or distribution is included.
