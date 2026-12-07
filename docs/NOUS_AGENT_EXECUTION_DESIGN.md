@@ -336,3 +336,6 @@ Research: [DataStore 1.3.0 release notes](https://developer.android.com/jetpack/
 The journal API now supports lookup of the latest record for a task/step, allowing the future dispatcher to find the existing attempt instead of silently generating a fresh key after restart. Policy distinguishes a confirmed-not-applied attempt from a successful, in-flight or unknown attempt: a new key is eligible only after confirmed non-application; confirmed success remains non-dispatchable; in-flight/unknown states remain blocked or owner-review-only; a changed request fingerprint is rejected. This prevents a new key from bypassing an existing unresolved record.
 
 Exact-head push CI #1915 and PR CI #1916 are in progress. The journal remains not yet wired to AgentToolRegistry; no at-most-once side-effect guarantee is claimed until the dispatch boundary is integrated and crash-tested.
+
+
+Build305 current regression coverage: 10 policy tests and 7 encrypted journal/storage tests. Latest code-bearing commit 75dbc50e816c630655f3c8554a3d51fb4ff49907 is validating in push #1915 and PR #1916; later branch commits are documentation-only.
