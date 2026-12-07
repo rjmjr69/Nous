@@ -43,7 +43,7 @@
 
 ## Validation
 
-- Fresh versionCode-306 Full/Lite tests, Android Lint and debug APK assembly are required; not yet run.
+- Initial push #1951 and PR #1952 failed at Kotlin test compilation because the concurrency test called async without an explicit coroutineScope. Corrected in commit 4b9ef813a857f82d60941af5f926b86060719c03. Fresh exact-head Full/Lite tests, Android Lint and debug APK assembly are pending; earlier failed runs are not counted as passes.
 - Build305 base PR #54 is still under exact-head CI #1938; do not merge this branch before Build305 validation and integration.
 - Build306 must remain draft until exact-head CI passes and the full diff is reviewed.
 
