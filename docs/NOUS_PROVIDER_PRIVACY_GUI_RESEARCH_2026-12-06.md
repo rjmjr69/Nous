@@ -224,4 +224,4 @@ Official sources:
 
 A source audit found that ImageGeneratorService used Java URLEncoder for the prompt path segment. URLEncoder is form/query encoding: it represents spaces as '+'. In a URL path segment, '+' is a literal plus rather than the standard percent-encoded space. PR #50 now uses a dedicated path-segment encoder that emits %20 and preserves correct escaping for literal plus and slash characters. Regression tests cover both cases.
 
-This is a request-construction correction; it is not yet proven to be the cause of the earlier image placeholder report. Exact-head PR run #1813 is in progress. The actual user-key generation flow remains unverified until physical-device testing.
+This is a request-construction correction; it is not yet proven to be the cause of the earlier image placeholder report. Exact-head PR run #1813 passed. The actual user-key generation flow remains unverified until physical-device testing.
