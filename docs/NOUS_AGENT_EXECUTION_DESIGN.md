@@ -347,3 +347,12 @@ Initial exact-head push run #1915 completed 624 tests with one failure. The fail
 
 
 PR CI status correction: push run #1921 is the active exact-head validation. PR run #1922 was cancelled after subsequent branch updates; it is not a pass. The earlier PR run #1916 was also cancelled. No PR CI success is claimed yet.
+
+
+## Build305 persistence implementation — current state (December 7, 2026)
+
+The initial design note below predates the persistence implementation. Build305 now includes an encrypted Jetpack DataStore 1.3.0 journal using NOUS SecureKeyVault purpose-scoped AEAD. It implements durable atomic reservation, compare-and-set transitions, lookup by key and latest task/step attempt, bounded retention and fail-closed handling. Ten policy tests and seven journal/storage tests cover the contract.
+
+The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
+
+AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
