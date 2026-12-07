@@ -154,6 +154,16 @@ class DataStoreAgentActionIdempotencyJournal(
         var reserved = false
         dataStore.updateData { current ->
             if (current.records.any { it.idempotencyKey == record.idempotencyKey }) return@updateData current
+            val latestForStep = current.records.lastOrNull {
+                it.taskId == record.taskId && it.stepId == record.stepId
+            }
+            if (latestForStep != null) {
+                if (latestForStep.state != AgentActionDispatchState.CONFIRMED_NOT_APPLIED ||
+                    latestForStep.requestFingerprintSha256 != record.requestFingerprintSha256 ||
+                    latestForStep.toolName != record.toolName) {
+                    return@updateData current
+                }
+            }
             val now = clock()
             val retained = current.records.filterNot { old ->
                 when (old.state) {
