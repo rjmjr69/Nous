@@ -1,25 +1,33 @@
-# NOUS agent action idempotency contract — December 6, 2026
+# NOUS agent action idempotency — Build305 implementation specification
 
 ## Purpose
 
-Prevent a consequential local or external write from being repeated after retries, duplicate dispatch, cancellation, timeout, process death, or an uncertain network response. This is a prerequisite for external writes and autonomous retries; it does not authorize either capability.
+Prevent consequential local or external writes from being repeated after retries, duplicate dispatch, cancellation, timeout, process death or an uncertain network response. This is a prerequisite for safer future external writes and autonomous retries; it does not authorize either capability.
 
-## Implemented in this branch
+## Implemented in Build305
 
-- A metadata-only idempotency record keyed by a host-generated UUID.
-- SHA-256 request fingerprint bound to both the validated argument digest and the complete app-owned authorization-envelope digest.
-- Explicit dispatch lifecycle: PREPARED → DISPATCH_STARTED → CONFIRMED_SUCCEEDED / CONFIRMED_NOT_APPLIED / OUTCOME_UNKNOWN.
-- Duplicate dispatch is blocked while in flight; confirmed success is never dispatched again; an unknown outcome requires owner review; confirmed non-application requires a new key.
+- Metadata-only action record keyed by a host-generated UUID.
+- SHA-256 fingerprint binds the validated argument digest to the complete app-owned authorization-envelope digest.
+- Explicit lifecycle: PREPARED → DISPATCH_STARTED → CONFIRMED_SUCCEEDED / CONFIRMED_NOT_APPLIED / OUTCOME_UNKNOWN.
+- Duplicate dispatch is blocked while in flight; confirmed success is never replayed; unknown outcomes require owner review; confirmed non-application requires a new key and fresh approval.
 - Terminal states cannot transition back to dispatch.
-- A persistence interface specifies atomic compare-and-set and durable-before-return semantics.
+- Encrypted transactional journal implemented with Jetpack DataStore 1.3.0 and NOUS SecureKeyVault purpose-scoped Android-Keystore-backed AEAD.
+- Durable atomic reserve, compare-and-set transition, lookup by idempotency key and latest attempt by task/step.
+- Bounded 128-record journal in noBackupFilesDir. PREPARED and terminal records have bounded retention; DISPATCH_STARTED and OUTCOME_UNKNOWN records are never silently pruned.
+- Serialization stores only UUID, digests, task/step/tool identifiers, state and timestamps. It does not store raw arguments, outputs, credentials, approval grants or owner-session IDs.
 
-## Safety boundary
+## Explicit non-claim / integration gate
 
-This is the domain contract and policy layer only. It is not yet wired into AgentToolRegistry dispatch and has no production journal implementation. Therefore it does not yet provide crash-safe at-most-once execution. Existing agent execution remains owner-approved and review-only on recovery; no automatic replay or external-write expansion is enabled.
+The policy and encrypted journal are implemented and tested, but they are **not yet wired into AgentToolRegistry dispatch**. Consequently, Build305 does not yet guarantee crash-safe at-most-once side effects. No automatic retry, auto-resume or new external-write capability is enabled.
 
-A future journal must be durable, encrypted at rest, atomically compare-and-set state, and persist DISPATCH_STARTED before the handler can produce a side effect. If the process stops after DISPATCH_STARTED, recovery must classify the result as OUTCOME_UNKNOWN unless an authoritative server-side idempotency response or lookup proves otherwise. It must never infer failure from a timeout.
-
-Do not use SharedPreferences for this journal. Android's current guidance documents that SharedPreferences lacks transactional semantics and can expose state before durable disk persistence. Evaluate Room for a bounded indexed journal or DataStore for a small whole-record store, with encryption and crash-injection tests. A remote Idempotency-Key header is useful only when the receiving API explicitly documents support; a client-generated header alone does not make a server operation idempotent.
+The next integration must:
+1. Resolve the latest attempt by task and step before allocating another key.
+2. Revalidate current owner/guest session and require fresh exact-action authorization.
+3. Atomically reserve PREPARED and durably transition to DISPATCH_STARTED before invoking a consequential handler.
+4. Treat cancellation, timeout, process death or uncertain network response after DISPATCH_STARTED as OUTCOME_UNKNOWN unless authoritative evidence proves the action was not applied.
+5. Never infer non-application from timeout alone; no automatic retry or replay.
+6. Record CONFIRMED_SUCCEEDED only after independent host-side result verification.
+7. Add registry-boundary duplicate concurrency tests and crash injection at each durable transition.
 
 ## State policy
 
@@ -27,28 +35,31 @@ Do not use SharedPreferences for this journal. Android's current guidance docume
 | --- | --- | --- |
 | No record | New request | Atomically reserve PREPARED |
 | PREPARED | Same request | Persist DISPATCH_STARTED, then dispatch once |
-| DISPATCH_STARTED | Duplicate/concurrent request | Block duplicate; classify as uncertain |
+| DISPATCH_STARTED | Duplicate/concurrent request | Block duplicate; unresolved result is uncertain |
 | CONFIRMED_SUCCEEDED | Duplicate request | Do not dispatch again; present prior confirmed status |
 | CONFIRMED_NOT_APPLIED | New attempt | Require a new key and fresh owner approval |
 | OUTCOME_UNKNOWN | Retry request | Require owner review; no automatic retry |
 | Any record | Different fingerprint | Reject key reuse |
 
+## Storage and encryption design
+
+- Jetpack DataStore 1.3.0 whole-snapshot storage, suitable for this small bounded journal.
+- updateData serializes atomic read-modify-write operations and completes after durable persistence.
+- Custom serializer encrypts/decrypts through the existing NOUS SecureKeyVault purpose agent_action_journal_v1.
+- The journal file lives under noBackupFilesDir; corrupt/unreadable ciphertext fails closed rather than silently returning an empty journal.
+- Capacity is 128 records. When unresolved records occupy capacity, new reservations fail closed rather than deleting evidence.
+- Future migration to Room should be considered only if record volume/query requirements grow materially.
+
 ## Research basis
 
-- Android DataStore API: ACID guarantees and atomic, serialized read-modify-write via updateData. DataStore is intended for small state; Room is recommended for larger/relational datasets. https://developer.android.com/reference/androidx/datastore/core/DataStore
-- Android SharedPreferences API: documents lack of transactional semantics and durability caveats; recommends DataStore or Room for new storage. https://developer.android.com/reference/android/content/SharedPreferences
-- IETF HTTPAPI Internet-Draft, Idempotency-Key header (-09, 21 Nov 2026): key must not be reused with a different payload; fingerprinting is an optional request-identity mechanism; duplicate concurrent requests and completed retries need distinct handling. This remains an Internet-Draft, not a final RFC. https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09
+- Android DataStore 1.3.0 stable release notes (21 October 2026): https://developer.android.com/jetpack/androidx/releases/datastore
+- DataStore updateData: ACID guarantees, serialized atomic read-modify-write and durable completion: https://developer.android.com/reference/androidx/datastore/core/DataStore
+- DataStore 1.3.0 introduces DataStore.Builder as the modern alternative to DataStoreFactory; Android recommends an application-scoped CoroutineContext with a Job: https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
+- IETF HTTPAPI Idempotency-Key Internet-Draft -09: key reuse with a different payload must be rejected; server-side support is necessary for remote deduplication. This is an Internet-Draft, not a final RFC: https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09
 
-## Validation and next work
+## Validation
 
-- Unit tests cover reservation, one-time dispatch policy, concurrent duplicate blocking, confirmed success, unknown outcome, confirmed non-application, key/fingerprint mismatch, terminal transitions and fingerprint binding.
-- Next implementation slice: choose encrypted transactional persistence, implement atomic reserve/transition/find, add crash-point and concurrent-reservation tests, then integrate with the registry. Do not enable external writes or retries until that slice passes exact-head Full/Lite CI and owner review.
-
-
-## Build305 persistence implementation update — encrypted transactional journal
-
-The next implementation slice now uses Jetpack DataStore 1.3.0 with a custom serializer encrypted through NOUS's existing Android-Keystore-backed SecureKeyVault. The journal file is placed under noBackupFilesDir. DataStore updateData provides serialized atomic read-modify-write semantics; the journal caps entries at 128 and fails closed when unresolved records fill capacity. PREPARED and terminal records have bounded retention; DISPATCH_STARTED and OUTCOME_UNKNOWN are never silently pruned.
-
-The implementation persists metadata only (UUID, hashes, task/step/tool identifiers, state and timestamps). It contains no raw arguments, outputs, credentials, approval grants or owner-session IDs. The production store interface now implements reserve, compare-and-set transition and lookup. Registry dispatch integration remains a separate next gate: dispatch must durably move PREPARED to DISPATCH_STARTED before the handler can create a side effect.
-
-Research refresh: AndroidX DataStore 1.3.0 became stable on 21 October 2026. Android documents ACID guarantees and atomic serialized updateData. The 1.3.0 release also includes datastore-tink AeadSerializer, although this branch reuses NOUS's existing SecureKeyVault purpose-scoped AEAD rather than introducing another keyset. https://developer.android.com/jetpack/androidx/releases/datastore ; https://developer.android.com/reference/androidx/datastore/core/DataStore
+- 10 policy tests and 7 journal/storage tests.
+- The corrected Build305 code-bearing source head passed exact-head PR CI #1927 (Full/Lite tests, Android Lint, Full/Lite debug APK assembly, source archive, diagnostics and artifacts).
+- The Build305 version bump and documentation reconciliation are new commits and require fresh exact-head CI.
+- Registry dispatch integration and physical-device acceptance remain pending.
