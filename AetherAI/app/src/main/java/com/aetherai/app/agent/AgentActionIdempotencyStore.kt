@@ -48,7 +48,7 @@ class AgentActionJournalSerializer(
 
     override suspend fun readFrom(input: InputStream): AgentActionJournalSnapshot {
         val encrypted = readBounded(input, MAX_CIPHERTEXT_BYTES)
-        if (encrypted.isEmpty()) return defaultValue
+        if (encrypted.isEmpty()) throw IOException("The encrypted agent action journal is empty.")
         return try {
             decode(cipher.decrypt(encrypted.toString(Charsets.UTF_8)))
         } catch (error: Exception) {
