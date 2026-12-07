@@ -1,16 +1,10 @@
-> **LIVE STATUS — December 6, 2026:** Main remains Build285. PR #46 v3 exact-head push #47728421558 and PR #47728426389 both passed Full/Lite tests, Lint, debug APKs, metadata, source archive and diagnostics. PR #47 Fastest routing (#47728063425), PR #49 selected-provider attribution (#47728781818) and PR #50 credential-safe HTTP (#47728996265) passed their PR workflows. PR #48 updates 19 GitHub docs. PR #44 stale, #45 included in #46, #29 unsafe and superseded by #50. Three current Dropbox Paper docs were updated and re-read. All PRs remain draft/open; no merge, signing or phone acceptance claimed.
+> **Current NOUS checkpoint — December 6, 2026:** Main remains Build285 / versionCode 285; Build303 and Build302 feature heads passed both exact-head push/PR CI (602 and 598 Full/Lite tests per variant respectively), and Build301 passed both (596 each). PR #46 v3 is 27 ahead / 0 behind current main; both push #47728421558 and PR #47728426389 passed tests, Lint, debug APKs, metadata, source archive and diagnostics. It includes the Build296–303 selected port plus Work Center and welcome accessibility improvements.
+> **Independent hardening:** PR #47 Fastest-to-latency routing, PR #49 OpenRouter selected-provider metadata, and PR #50 credential-safe no-redirect clients all passed their exact-head PR workflows and uploaded debug/source/diagnostic artifacts. PR #48 synchronizes 19 project documents. All remain draft/open; no merge or release approval is implied.
+> **Superseded branches:** PR #44 v2 is 24 ahead / 31 behind and replaced by #46. PR #45 GUI-only work is included in #46. PR #29 is unsafe because a later followRedirects(true) overrides its false setting; PR #50 replaces it.
+> **Other gates:** Mainline agent cancellation, owner approvals, encrypted checkpoints and review-only recovery are present; WorkManager is not autonomous execution. Pollinations physical-phone image generation remains unverified. Three current Dropbox Paper docs have been created, populated and re-read; legacy Markdown recovery copies remain unmodified because Paper reports they are unavailable for editing.
+> **Invariants:** Free Only default, no automatic paid provider/fallback, exact-action owner approval, owner/guest isolation, no model self-authorization, no unapproved permissions/background execution, truthful provider/model/cost attribution, accurate ZDR caveat, endpoint health informational, response-only zoom.
 
 ---
-
-> **LIVE STATE — December 6, 2026:** Main remains Build285. PR #46 v3 is the preferred integration candidate (27 ahead / 0 behind, head `451c5864c60984330c3cf6781daaeeef58032ddc`); exact-head push #47728421558 and PR #47728426389 both passed all workflow steps and produced Full/Lite APK, source archive and diagnostics artifacts. PR #47 Fastest routing PR run #47728063425 passed. PR #49 selected-provider attribution head `1911e50dea06c11bcfad9dc1cf53f8b592eb6dc7`, run #47728781818 in progress. PR #50 credential-safe redirect policy head `c191c48bd65872d08e5d3d46328506b7f33bae6c`, run #47728996265 in progress. PR #48 synchronizes 19 GitHub project documents. PR #44 stale, #45 included in #46, #29 unsafe and superseded by #50. Dropbox current Paper docs revision 5. Build303/302 exact-head CI passed both events. No merges, signing or phone acceptance claimed.
-
----
-
-> **OPENROUTER RESEARCH UPDATE — December 6, 2026:** PR #47 wires the existing Fastest -> latency sort into Free Only provider configuration (PR CI passed). PR #49 adds the documented X-OpenRouter-Metadata: enabled opt-in and parses the explicitly selected endpoint provider from openrouter_metadata.endpoints.available, with streaming merge and “Not reported” for missing values (CI pending at last check). PR #50 centralizes no-redirect credential-safe HTTP clients for Pollinations (CI in progress). Request-level ZDR does not guarantee account-level ZDR-only; Safety Retention and external tools must remain separately disclosed. Free Only must validate current model AND endpoint pricing, provider allowlists, BYOK exclusion and no-fallback behavior. See provider/privacy/GUI research and current handoff.
-
----
-
-
 
 ## December 6, 2026 — official free-tier and privacy recheck
 
