@@ -308,3 +308,22 @@ The next agent-execution increment must capture the original user request in hos
 All environmental observations are untrusted by default: accessibility text/metadata, screenshots and OCR, notifications, clipboard, web/app content, files and tool outputs. Provenance must be retained through summaries and transformations. Unknown sources remain untrusted. Sensitive password/OTP fields and credential-bearing accessibility events must not be logged or sent to cloud models.
 
 When UI automation is added, screenshot capture must be immutable and bound to a hash plus window/package identity; stale observations invalidate pending actions. Use typed Android APIs and narrow host operations. Arbitrary adb shell, Runtime.exec, ProcessBuilder and general command execution must not become model-facing production tools. See the December 4 research report and Build229 design branch for the detailed requirements and tests.
+
+
+
+## December 6, 2026 — current execution safety state and verified-step checkpoint review
+
+The production runtime remains bounded and foreground-only. It validates untrusted planner output against app-owned tool definitions, binds the original user intent to the task and owner session, requires exact-action owner approval for consequential actions, consumes process-local single-use grants, verifies results independently, propagates cancellation and records provenance for external observations.
+
+The current production action surface is deliberately narrow: read-only tools plus one app-authored local write for encrypted private-note creation. Pending approvals are process-local and are cancelled on owner logout or guest activation. Checkpoints are encrypted metadata only; they do not contain grants, credentials, session IDs, tool arguments or outputs. Process recovery is review-only; no tool or model is automatically resumed. WorkManager is a bounded inbox wake-up, not an execution service.
+
+### Newly identified progress-recording gap
+
+The executor records checkpoints on state transitions. After a step is independently verified, it currently appends the step to its in-memory result list but does not explicitly record the updated verified-step IDs before moving on to the next step. If the process stops while a later step is running, the encrypted recovery record can omit a step that already completed. Recovery will not auto-replay it, but the owner may see incomplete progress.
+
+PR #53 adds a test-first regression: the second tool handler checks that the first verified step is already present in the encrypted checkpoint. The test is on branch security/agent-verified-step-progress-checkpoint, stacked on PR #46. Push run #1821 is in progress. Do not mark the gap fixed until the final implementation and exact-head Full/Lite CI pass.
+
+Intended correction: record the current status and distinct verified step IDs immediately after each successful independent verification and before dispatching the next step. If checkpoint persistence fails after a side effect, stop and report partial progress. Continue to persist metadata only; never persist tool arguments, outputs, approval grants, tokens or owner-session IDs.
+
+Before adding external writes or autonomous retries, implement durable execution intent/idempotency and explicit owner review for uncertain side-effect outcomes. An interrupted external action must never be automatically replayed. See docs/NOUS_AGENT_PROGRESS_CHECKPOINT_REVIEW_2026-12-06.md.
+
