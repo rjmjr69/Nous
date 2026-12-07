@@ -38,4 +38,4 @@ Test with the Work Center already selected while locking the owner, switching to
 
 ## Status
 
-PR #52 (Build304) is draft and stacked on PR #46. PR run #1780 passed; push run #1779 remains in progress. No merge, release signing or physical-device acceptance is claimed.
+PR #52 (Build304) is draft and stacked on PR #46. PR run #1780 and push run #1779 both passed on the exact head. No merge, release signing or physical-device acceptance is claimed.
