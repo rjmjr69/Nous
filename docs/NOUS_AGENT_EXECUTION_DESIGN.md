@@ -1,3 +1,8 @@
+> **Final CI checkpoint — December 6, 2026, 9:36 PM EST:** PR #53 final head `534e2cdb1995fbe2f345d11779b980c1e0b7bc1a` passed both push #1828 and PR #1829. The verified-step checkpoint regression now passes; Full/Lite tests, Android Lint, Full/Lite debug APK assembly, metadata, source archive, diagnostics and artifacts succeeded. It is Build303 (1.10.290 / code303), stacked on PR #46—not Build304.
+> PR #52 Build304 passed both #1779/#1780; PR #50 passed PR #1813; PR #46 passed #1776. Main remains Build285; no feature merge or release signing. All active PRs remain draft.
+
+---
+
 > **Agent checkpoint implementation — December 6, 2026, 9:24 PM EST:** PR #53 now includes the implementation after its test-first regression exposed the gap. Exact head `534e2cdb1995fbe2f345d11779b980c1e0b7bc1a` records verified step IDs immediately after independent verification and before the next step dispatch. Test-only run #1821 failed as expected (604 Full tests, one failure); final-head push #1828 and PR #1829 are in progress. Do not mark fixed until both pass. Recovery remains review-only; durable idempotency remains required before external writes or autonomous retries.
 > PR #52 Build304 passed #1779/#1780; PR #46 passed #1776. PR #50 current head has HTTP redirect and image path-encoding tests; PR run #1813 passed. Main remains Build285; no merge or release signing.
 
@@ -326,7 +331,7 @@ The current production action surface is deliberately narrow: read-only tools pl
 
 The executor records checkpoints on state transitions. After a step is independently verified, it currently appends the step to its in-memory result list but does not explicitly record the updated verified-step IDs before moving on to the next step. If the process stops while a later step is running, the encrypted recovery record can omit a step that already completed. Recovery will not auto-replay it, but the owner may see incomplete progress.
 
-PR #53 adds a test-first regression: the second tool handler checks that the first verified step is already present in the encrypted checkpoint. The test is on branch security/agent-verified-step-progress-checkpoint, stacked on PR #46. Test-only push run #1821 failed as expected (604 Full tests, one failure at the new regression). The implementation now records verified step IDs immediately after each independently verified step and before the next step dispatch. Final-head push run #1828 and PR run #1829 are in progress; do not mark fixed until both pass.
+PR #53 adds a test-first regression: the second tool handler checks that the first verified step is already present in the encrypted checkpoint. The test is on branch security/agent-verified-step-progress-checkpoint, stacked on PR #46. Test-only push run #1821 failed as expected (604 Full tests, one failure at the new regression). The implementation now records verified step IDs immediately after each independently verified step and before the next step dispatch. Final-head push run #1828 and PR run #1829 both passed. The verified-step checkpoint regression is validated on the exact final head.
 
 Intended correction: record the current status and distinct verified step IDs immediately after each successful independent verification and before dispatching the next step. If checkpoint persistence fails after a side effect, stop and report partial progress. Continue to persist metadata only; never persist tool arguments, outputs, approval grants, tokens or owner-session IDs.
 
