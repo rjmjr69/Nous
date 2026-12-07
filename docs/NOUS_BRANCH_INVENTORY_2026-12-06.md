@@ -6,6 +6,23 @@
 
 ---
 
+## Current branch and pull-request inventory — December 6, 2026
+
+GitHub branch discovery returned 151 branch refs across paginated results. This includes historical build branches; branch existence does not imply active development.
+
+| PR | Branch / workstream | Current disposition |
+|---|---|---|
+| #46 | integration/build303-mainline-port-v3 | Preferred current integration; 28 ahead / 0 behind main; both exact-head push and PR CI passed; draft |
+| #47 | fix/openrouter-fastest-routing-policy | Free Only Fastest -> latency sort; PR CI passed; draft |
+| #48 | docs/2026-12-06-live-sync-build303-pr44-research | 19-document handoff/roadmap/research sync; draft |
+| #49 | feature/openrouter-selected-provider-attribution | OpenRouter selected-endpoint metadata; PR CI passed; draft |
+| #50 | security/credential-safe-http-client-policy | Credential-safe no-redirect clients; PR CI passed; draft |
+| #44 | integration/build303-mainline-port-v2 | Superseded; 24 ahead / 31 behind; do not merge |
+| #45 | feature/signal-loom-accessibility-responsive-polish | GUI precursor included in #46; avoid duplicate merge |
+| #29 | feature/build297-pollinations-redirect-hardening | Unsafe as-is: followRedirects(true) overrides false; replaced by #50 |
+
+Other open historical feature-stack PRs (#43, #42, #41, #40, #39, #37, #34, #31, #28, #16, #13 and #11) remain separate from the current main-based integration. Verify their exact heads and base relationships before any merge; do not merge the divergent stack wholesale. PRs #38 and #35 are superseded metadata alternatives.
+
 # Historical Branch Inventory snapshot — December 6, 2026, 5:45 PM EST
 
 **Live status:** [NOUS_STATUS_2026-12-06_BUILD299.md](NOUS_STATUS_2026-12-06_BUILD299.md)
