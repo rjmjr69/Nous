@@ -1,3 +1,13 @@
+> **NOUS mainline checkpoint — December 7, 2026:** Merged PRs #46 (Build303 integration), #47 (OpenRouter Fastest routing), #49 (actual provider attribution), #50 (credential-safe Pollinations HTTP), #52 (Build304 owner privacy/verified-step checkpoint) and #54 (Build305 encrypted idempotency journal). Main is version 1.10.292 / code 305. Draft PR #55 adds Build306 registry-level dispatch enforcement at version 1.10.293 / code 306. Initial CI #1951/#1952 found a Kotlin async scope compile issue; corrected in 4b9ef813a857f82d60941af5f926b86060719c03. Fresh exact-head push #1953 and PR #1954 are running. Docs PR #48 prior exact-head CI #1950 passed; this final status refresh requires new CI. No at-most-once remote guarantee, automatic retries, release signing, distribution or physical-device acceptance is claimed.
+
+> **Current NOUS checkpoint — December 6, 2026:** Main remains Build285 / versionCode 285; Build303 and Build302 feature heads passed both exact-head push/PR CI (602 and 598 Full/Lite tests per variant respectively), and Build301 passed both (596 each). PR #46 v3 is 28 ahead / 0 behind current main; both push #47728421558 and PR #47728426389 passed tests, Lint, debug APKs, metadata, source archive and diagnostics. It includes the Build296–303 selected port plus Work Center and welcome accessibility improvements.
+> **Independent hardening:** PR #47 Fastest-to-latency routing, PR #49 OpenRouter selected-provider metadata, and PR #50 credential-safe no-redirect clients all passed their exact-head PR workflows and uploaded debug/source/diagnostic artifacts. PR #48 synchronizes 19 project documents. All remain draft/open; no merge or release approval is implied.
+> **Superseded branches:** PR #44 v2 is 24 ahead / 31 behind and replaced by #46. PR #45 GUI-only work is included in #46. PR #29 is unsafe because a later followRedirects(true) overrides its false setting; PR #50 replaces it.
+> **Other gates:** Mainline agent cancellation, owner approvals, encrypted checkpoints and review-only recovery are present; WorkManager is not autonomous execution. Pollinations physical-phone image generation remains unverified. Three current Dropbox Paper docs have been created, populated and re-read; legacy Markdown recovery copies remain unmodified because Paper reports they are unavailable for editing.
+> **Invariants:** Free Only default, no automatic paid provider/fallback, exact-action owner approval, owner/guest isolation, no model self-authorization, no unapproved permissions/background execution, truthful provider/model/cost attribution, accurate ZDR caveat, endpoint health informational, response-only zoom.
+
+---
+
 # NOUS — Project checkpoint
 
 Checkpoint date: 2026-11-29
