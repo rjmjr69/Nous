@@ -50,6 +50,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.*
@@ -9999,6 +10001,7 @@ private fun WelcomeScreen(
         Spacer(Modifier.height(14.dp))
         Text(
             "How can I help?",
+            modifier = Modifier.semantics { heading() },
             color = ui.textPrimary,
             fontSize = 29.sp,
             lineHeight = 36.sp,
@@ -10087,7 +10090,13 @@ private fun WelcomeActionCard(
 ) {
     val ui = LocalNousUi.current
     Surface(
-        modifier = modifier.heightIn(min = 88.dp).clickable(onClick = onClick),
+        modifier = modifier
+            .heightIn(min = 88.dp)
+            .clickable(
+                onClickLabel = "Start $title",
+                role = Role.Button,
+                onClick = onClick
+            ),
         color = ui.panelColor,
         shape = RoundedCornerShape(17.dp),
         border = BorderStroke(1.dp, ui.borderColor)
