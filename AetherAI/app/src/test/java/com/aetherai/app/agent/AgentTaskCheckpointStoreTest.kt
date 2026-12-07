@@ -156,6 +156,38 @@ class AgentTaskCheckpointStoreTest {
         assertEquals(listOf("read-1"), saved.completedStepIds)
         assertFalse(saved.progressSummary.contains("private"))
     }
+
+    @Test fun verifiedStepIsCheckpointedBeforeTheNextStepStarts() = kotlinx.coroutines.runBlocking {
+        val checkpointStore = store()
+        val approval = AgentApprovalGrantManager({ it == "owner" })
+        val registry = AgentToolRegistry(GuestSessionManager(), approval) { it == "owner" }
+        var completedStepsSeenBySecondHandler: List<String>? = null
+        registry.register(
+            AgentToolSpec("local.read", "Read a test item.", mapOf("id" to AgentArgumentType.STRING), setOf("id"), availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE),
+            AgentToolHandler { arguments ->
+                if (arguments["id"] == "two") {
+                    completedStepsSeenBySecondHandler = checkpointStore.listAll().singleOrNull()?.completedStepIds
+                }
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "read complete")
+            }
+        )
+        val recorder = AgentTaskCheckpointRecorder(checkpointStore, clock = { now })
+        val executor = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry), clock = { now }, checkpointRecorder = recorder)
+        val plan = AgentTaskPlan("task-progress", "Read two items", listOf(
+            AgentTaskStep("step-1", "local.read", "Read first", mapOf("id" to "one")),
+            AgentTaskStep("step-2", "local.read", "Read second", mapOf("id" to "two"), listOf("step-1"))
+        ))
+
+        val result = executor.execute(
+            plan, "owner", AgentApprovalRequester { null },
+            AgentToolResultVerifier { _, toolResult -> toolResult.status == AgentToolResultStatus.SUCCEEDED }
+        )
+
+        assertEquals(AgentTaskStatus.COMPLETED, result.status)
+        assertEquals(listOf("step-1"), completedStepsSeenBySecondHandler)
+        assertEquals(listOf("step-1", "step-2"), checkpointStore.listAll().single().completedStepIds)
+    }
+
 }
 
 private class MemoryPreferences : SharedPreferences {
