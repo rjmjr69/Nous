@@ -1,4 +1,14 @@
+> **Mainline checkpoint — December 7, 2026:** PR #46, #47, #49, #50, #52 and #54 are merged to main; current main is Build305, version 1.10.292 / code 305. Draft PR #55 is Build306 at version 1.10.293 / code 306. Its initial test compilation issue was corrected in 4b9ef813a857f82d60941af5f926b86060719c03; fresh push #1953 and PR #1954 are running. PR #48's previous exact-head CI #1950 passed, but this last documentation update needs a fresh run.
 
+> **Mainline integration — December 7, 2026:** PR #46, #47, #49, #50 and #52 are merged. Build305 PR #54 targets main at version 1.10.292 / code 305; exact-head PR CI #1938 is in progress. See [Build305 status](NOUS_BUILD305_STATUS_2026-12-07.md). Registry dispatch integration and device acceptance remain outstanding.
+
+> **Current NOUS checkpoint — December 6, 2026:** Main remains Build285 / versionCode 285; Build303 and Build302 feature heads passed both exact-head push/PR CI (602 and 598 Full/Lite tests per variant respectively), and Build301 passed both (596 each). PR #46 v3 is 28 ahead / 0 behind current main; both push #47728421558 and PR #47728426389 passed tests, Lint, debug APKs, metadata, source archive and diagnostics. It includes the Build296–303 selected port plus Work Center and welcome accessibility improvements.
+> **Independent hardening:** PR #47 Fastest-to-latency routing, PR #49 OpenRouter selected-provider metadata, and PR #50 credential-safe no-redirect clients all passed their exact-head PR workflows and uploaded debug/source/diagnostic artifacts. PR #48 synchronizes 19 project documents. All remain draft/open; no merge or release approval is implied.
+> **Superseded branches:** PR #44 v2 is 24 ahead / 31 behind and replaced by #46. PR #45 GUI-only work is included in #46. PR #29 is unsafe because a later followRedirects(true) overrides its false setting; PR #50 replaces it.
+> **Other gates:** Mainline agent cancellation, owner approvals, encrypted checkpoints and review-only recovery are present; WorkManager is not autonomous execution. Pollinations physical-phone image generation remains unverified. Three current Dropbox Paper docs have been created, populated and re-read; legacy Markdown recovery copies remain unmodified because Paper reports they are unavailable for editing.
+> **Invariants:** Free Only default, no automatic paid provider/fallback, exact-action owner approval, owner/guest isolation, no model self-authorization, no unapproved permissions/background execution, truthful provider/model/cost attribution, accurate ZDR caveat, endpoint health informational, response-only zoom.
+
+---
 
 ## December 6, 2026 — official free-tier and privacy recheck
 
