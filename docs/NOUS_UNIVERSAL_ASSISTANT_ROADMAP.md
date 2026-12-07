@@ -6,6 +6,8 @@
 
 ---
 
+## Historical Build294–295 implementation snapshot (superseded by the current checkpoint above)
+
 ## Current implementation checkpoint — 6 December 2026
 
 ### Completed on feature branches
