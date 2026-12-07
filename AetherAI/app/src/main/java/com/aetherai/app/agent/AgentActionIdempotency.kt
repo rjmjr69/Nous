@@ -110,11 +110,11 @@ object AgentActionIdempotencyPolicy {
 }
 
 /**
- * Persistence contract for a future durable journal implementation.
+ * Persistence contract for the encrypted DataStore journal and test implementations.
  *
  * Implementations must provide atomic compare-and-set semantics and durable completion
- * before returning. A caller must persist DISPATCH_STARTED before invoking a side-effecting
- * handler. If the process dies after that point, recovery must treat the outcome as unknown
+ * before returning. The registry persists DISPATCH_STARTED before invoking a side-effecting
+ * handler. If the process dies after that point, recovery treats the outcome as unknown
  * unless an authoritative remote lookup or server-side idempotency contract resolves it.
  */
 interface AgentActionIdempotencyJournal {
