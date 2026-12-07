@@ -34,7 +34,7 @@ NOUS implications:
 - Bound metadata arrays and field lengths.
 - This is observability only; it must not alter provider selection or Free Only policy.
 
-PR #49 implements the metadata opt-in and selected endpoint parsing with regression tests. Exact-head CI must pass before the feature is considered validated.
+PR #49 implements the metadata opt-in and selected endpoint parsing with regression tests. Exact-head PR CI #47728781818 passed Full/Lite tests, Lint, APK assembly, metadata, source archive and diagnostics.
 
 ## 2. OpenRouter privacy
 
@@ -82,7 +82,7 @@ Required acceptance:
 
 ## Credential-bearing HTTP redirect policy audit
 
-A source audit found that redirect restrictions were scattered across Pollinations device auth, key policy, model catalog and image generation clients. One older branch (PR #29) added followRedirects(false) and later called followRedirects(true) in the same ImageGeneratorService builder, so the final setting re-enabled redirects. The main-based PR #50 centralizes client creation and applies followRedirects(false) and followSslRedirects(false) after caller timeout configuration. This prevents future builder calls from accidentally overriding the security setting.
+A source audit found that redirect restrictions were scattered across Pollinations device auth, key policy, model catalog and image generation clients. One older branch (PR #29) added followRedirects(false) and later called followRedirects(true) in the same ImageGeneratorService builder, so the final setting re-enabled redirects. The main-based PR #50 centralizes client creation and applies followRedirects(false) and followSslRedirects(false) after caller timeout configuration. This prevents future builder calls from accidentally overriding the security setting. Exact-head PR CI #47728996265 passed Full/Lite tests, Lint, APK assembly, metadata, source archive and diagnostics.
 
 Covered clients:
 - Pollinations device-code/token flow.
@@ -92,7 +92,7 @@ Covered clients:
 
 Tests prove the resulting OkHttp client rejects HTTP and HTTPS redirects even when the caller attempts to enable them. Unexpected 3xx responses therefore remain failures instead of automatically forwarding authorization headers.
 
-PR #29 is marked “do not merge as-is”; PR #50 is the replacement candidate. Exact-head CI is required before claiming validation.
+PR #29 is marked “do not merge as-is”; PR #50 is the replacement. Exact-head PR CI #47728996265 passed.
 
 ## 5. Jetpack Compose GUI and accessibility
 
