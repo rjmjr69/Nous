@@ -80,6 +80,20 @@ Required acceptance:
 - Verify actual image bytes and MIME type on a physical phone; placeholder or HTTP 200 alone is not success.
 - Record the actual returned model from authoritative response metadata.
 
+## Credential-bearing HTTP redirect policy audit
+
+A source audit found that redirect restrictions were scattered across Pollinations device auth, key policy, model catalog and image generation clients. One older branch (PR #29) added followRedirects(false) and later called followRedirects(true) in the same ImageGeneratorService builder, so the final setting re-enabled redirects. The main-based PR #50 centralizes client creation and applies followRedirects(false) and followSslRedirects(false) after caller timeout configuration. This prevents future builder calls from accidentally overriding the security setting.
+
+Covered clients:
+- Pollinations device-code/token flow.
+- Secret-key policy inspection.
+- Live image-model catalog.
+- Image generation requests carrying the Pollinations secret key.
+
+Tests prove the resulting OkHttp client rejects HTTP and HTTPS redirects even when the caller attempts to enable them. Unexpected 3xx responses therefore remain failures instead of automatically forwarding authorization headers.
+
+PR #29 is marked “do not merge as-is”; PR #50 is the replacement candidate. Exact-head CI is required before claiming validation.
+
 ## 5. Jetpack Compose GUI and accessibility
 
 Official Android guidance recommends:
