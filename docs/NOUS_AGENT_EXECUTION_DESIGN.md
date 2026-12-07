@@ -8,7 +8,7 @@
 
 # NOUS Trusted Agent Execution Engine — Design Specification
 
-**Status:** Design baseline; staged implementation is progressing through Build222 runtime wiring and recovery review UI.  
+**Status:** Historical design baseline from Build222. Current implementation and remaining work are summarized in the live checkpoint above.  
 **Prepared:** 2026-12-02 04:46 America/New_York (UTC-05:00).  
 **Prepared by:** ChatGPT AI project assistant.  
 **Owner direction:** NOUS should become a full personal assistant while remaining free-first, owner-controlled, lightweight and honest.
