@@ -189,3 +189,32 @@ Sources:
 - https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes
 - https://developer.android.com/develop/ui/compose/build-adaptive-apps
 
+
+
+
+## 8. Pollinations Pay and image generation — official API contract refresh
+
+The current Pollinations API docs confirm the device flow used by NOUS:
+- POST /api/device/code can accept an optional App Key (pk_) as client_id; the device flow remains supported without one.
+- POST /api/device/token returns an access_token beginning with sk_ after user approval.
+- A pk_ App Key identifies the app and is not an API credential. Sending pk_ as the bearer credential returns 401.
+- GET /account/key returns server-attested key type, expiry, model permissions, remaining key budget and questPollenOnly. This endpoint is suitable for preflight without spending a generation request.
+- GET /image/{prompt} is a documented image-generation endpoint. It accepts a comma-separated model list of up to four compatible models; the x-model-used response header identifies the model that actually generated the image.
+- The API documents JPEG, PNG or SVG responses depending on model. NOUS intentionally accepts JPEG/PNG/WebP raster output and rejects SVG/HTML rather than passing unsupported vector or error payloads into the bitmap decoder.
+
+Current NOUS source alignment:
+- PollinationsDeviceAuth requests the documented device code and token endpoints, extracts the returned sk_ key, and does not attempt to use a pk_ App Key as a bearer token.
+- PollinationsKeyPolicyClient checks /account/key; PollinationsKeyPolicy requires a valid secret key, server-attested questPollenOnly=true, an allowed image model, non-expired key and non-exhausted key budget before generation.
+- PollinationsImageModelCatalog uses the official image catalog, requires healthy and non-paid models, and currently allows a conservative two-model chain: black-forest-labs/flux.1-schnell then tongyi-mai/z-image-turbo.
+- ImageGeneratorService uses Authorization: Bearer, the documented GET /image/{prompt} route, reads Content-Type, x-model-used and x-request-id, and rejects empty/unsupported output. Failures surface as errors; the synthetic placeholder-card fallback was removed in earlier work.
+
+Remaining diagnostic gap:
+- A user-authorized sk_ key does not by itself prove that it is Quest-only or permitted for the selected models. If questPollenOnly is false, NOUS blocks before the image request; this is the intended Free Only safeguard, not a reason to silently retry with paid balance.
+- Real image generation still needs a phone test using the actual connected key and server responses. Do not request, copy, log or expose the user's secret key in GitHub, Dropbox, logs or chat.
+- If the preflight succeeds but generation fails, capture only the HTTP status, sanitized error code/message, x-request-id, content type, and x-model-used. Never capture the Authorization header or full credential.
+
+Official sources:
+- https://gen.pollinations.ai/docs (device flow, image endpoint, key types, model lists and image response behavior)
+- https://gen.pollinations.ai/openapi.json (GET /account/key schema, including questPollenOnly, key type, model permissions and budget)
+- https://github.com/pollinations/pollinations/blob/main/BRING_YOUR_OWN_POLLEN.md (Pollinations Pay user authorization model)
+- https://github.com/pollinations/pollinations/blob/main/enter.pollinations.ai/POLLEN_FAQ.md (Quest-only balance behavior)
