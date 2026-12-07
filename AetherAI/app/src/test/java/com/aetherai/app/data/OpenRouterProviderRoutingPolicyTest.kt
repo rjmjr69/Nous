@@ -48,4 +48,32 @@ class OpenRouterProviderRoutingPolicyTest {
         assertTrue(OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(ChatOptions(freeOnlyMode = false, allowPaidApi = false)))
         assertFalse(OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(ChatOptions(freeOnlyMode = false, allowPaidApi = true)))
     }
+    @Test fun fastestRoutingModeRequestsLatencySortWhileSmartKeepsDefault() {
+        assertEquals("latency", OpenRouterProviderRoutingPolicy.sortForRoutingMode(
+            ChatOptions(routingModeLabel = "Fastest")
+        ))
+        assertEquals("latency", OpenRouterProviderRoutingPolicy.sortForRoutingMode(
+            ChatOptions(routingModeLabel = "fastest")
+        ))
+        assertNull(OpenRouterProviderRoutingPolicy.sortForRoutingMode(
+            ChatOptions(routingModeLabel = "Smart")
+        ))
+    }
+
+    @Test fun providerConfigIncludesOnlyValidatedRoutingSort() {
+        val fastest = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+            listOf("free-a"),
+            requireParameters = false,
+            sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(ChatOptions(routingModeLabel = "Fastest"))
+        )!!
+        assertEquals("latency", fastest.getString("sort"))
+
+        val smart = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+            listOf("free-a"),
+            requireParameters = false,
+            sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(ChatOptions(routingModeLabel = "Smart"))
+        )!!
+        assertFalse(smart.has("sort"))
+    }
+
 }
