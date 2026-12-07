@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayOutputStream
 import java.net.URLEncoder
@@ -65,12 +64,10 @@ data class GeneratedImageOutcome(
 )
 
 object ImageGeneratorService {
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(25, TimeUnit.SECONDS)
-        .readTimeout(90, TimeUnit.SECONDS)
-        .followRedirects(false)
-        .followSslRedirects(false)
-        .build()
+    private val client = CredentialSafeHttpClient.build {
+        connectTimeout(25, TimeUnit.SECONDS)
+        readTimeout(90, TimeUnit.SECONDS)
+    }
 
     private val strictPrefixes = listOf(
         "/imagine ",
