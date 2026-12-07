@@ -3,6 +3,7 @@ package com.aetherai.app
 import com.aetherai.app.data.mergeOpenRouterMetadata
 import com.aetherai.app.data.parseOpenRouterResponseMetadata
 import org.json.JSONObject
+import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -113,6 +114,20 @@ class OpenRouterResponseMetadataTest {
         assertEquals("vendor/model", merged.actualModel)
         assertEquals("gen-stream", merged.requestId)
         assertEquals(5L, merged.totalTokens)
+    }
+
+    @Test fun metadataOptInHeaderIsAppliedOnlyToOpenRouter() {
+        val openRouter = Request.Builder()
+            .url("https://openrouter.ai/api/v1/chat/completions")
+            .also { applyOpenRouterResponseMetadataHeader(it, "openrouter") }
+            .build()
+        assertEquals("enabled", openRouter.header("X-OpenRouter-Metadata"))
+
+        val otherProvider = Request.Builder()
+            .url("https://example.com/v1/chat/completions")
+            .also { applyOpenRouterResponseMetadataHeader(it, "groq") }
+            .build()
+        assertNull(otherProvider.header("X-OpenRouter-Metadata"))
     }
 
 }
