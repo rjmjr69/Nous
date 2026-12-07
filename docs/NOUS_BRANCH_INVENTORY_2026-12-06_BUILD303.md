@@ -1,3 +1,5 @@
+> **NOUS mainline checkpoint — December 7, 2026:** Merged to main: #46 Build303 integration, #47 OpenRouter Fastest routing, #49 actual serving-provider attribution, #50 credential-safe Pollinations HTTP, #52 Build304 owner-session privacy and verified-step checkpoints. Build305 PR #54 now targets main at version 1.10.292 / code 305; encrypted DataStore idempotency journal is implemented, registry dispatch integration remains pending. Exact-head PR CI #1938 is running. Keep automatic retries, external-write expansion, release signing and distribution disabled until the corresponding safety gates pass.
+
 > **Combined validation checkpoint — December 6, 2026, 9:48 PM EST:** PR #52 combined Build304 head `6f99fbe6f4f51a60aec7228a58025d062ca3a9a0` includes Work Center owner-session privacy plus verified-step agent checkpoint hardening. Push #1861 and PR #1862 are in progress; earlier #1779/#1780 validated the Work Center-only head. Standalone PR #53 passed #1828/#1829; its code is ported into #52 and #53 will close as included after #52 passes.
 > PR #50 safe image-error diagnostics latest head `4853a56ac5d9a6fc51a4b0340864291767dfbe87` is under PR CI #1874; prior #1813 passed redirect and prompt-path tests only. PR #47 routing precedence correction head `08dad6762df5a1cca85be49ff0385a28a809c04b` is under PR CI #1885; prior #1725 passed before the correction. PR #46 #1776 and PR #49 #1731 passed. Main remains Build285; no merge or release signing.
 
@@ -44,7 +46,6 @@
 
 ---
 
-> **Live checkpoint — December 6, 2026, 9:04 PM EST (December 7, 2026, 02:04 UTC):** Main remains Build285 / versionCode 285 at `cd8c5cbef80cf54dd0a249710c083f1c7d581856`. No feature integration has been merged to main.
 > **PR #46 current head:** `cd281ce1923e9dec46abe01514592a742b4f985b`. This follow-up adds the pull-request workflow filter needed to validate stacked Build304 work; exact-head PR run #1776 passed on the exact current head. Earlier source head `451c5864c60984330c3cf6781daaeeef58032ddc` passed push/PR runs #1726/#1727, but those runs do not validate the updated head.
 > **Build304 / PR #52:** cleanly stacked on the latest PR #46 head; version 1.10.291 / versionCode 304. It adds a synchronous Work Center owner-session snapshot gate and tests for guest, locked-owner and unlocked-owner behavior. PR run #1780 and push run #1779 both passed on the exact head. PR #51 is closed/superseded; its run #1774 was cancelled during branch replacement.
 > **Independent hardening:** PR #47 Fastest routing run #1725, PR #49 selected-provider attribution run #1731 and PR #50 credential-safe HTTP client run #1732 passed their exact-head PR workflows. PR #48 docs workflow #1773 passed its prior head; this follow-up is documentation-only and does not claim a new Android build.
@@ -54,7 +55,6 @@
 
 ---
 
-> **Live checkpoint — December 6, 2026, 9:04 PM EST (December 7, 2026, 02:04 UTC):** Main remains Build285 / versionCode 285 at `cd8c5cbef80cf54dd0a249710c083f1c7d581856`. No feature integration has been merged to main.
 > **PR #46 current head:** `cd281ce1923e9dec46abe01514592a742b4f985b`. This follow-up adds the pull-request workflow filter needed to validate stacked Build304 work; exact-head PR run #1776 passed on the exact current head. Earlier source head `451c5864c60984330c3cf6781daaeeef58032ddc` passed push/PR runs #1726/#1727, but those runs do not validate the updated head.
 > **Build304 / PR #52:** cleanly stacked on the latest PR #46 head; version 1.10.291 / versionCode 304. It adds a synchronous Work Center owner-session snapshot gate and tests for guest, locked-owner and unlocked-owner behavior. PR run #1780 and push run #1779 both passed on the exact head. PR #51 is closed/superseded; its run #1774 was cancelled during branch replacement.
 > **Independent hardening:** PR #47 Fastest routing run #1725, PR #49 selected-provider attribution run #1731 and PR #50 credential-safe HTTP client run #1732 passed their exact-head PR workflows. PR #48 docs workflow #1773 passed its prior head; this follow-up is documentation-only and does not claim a new Android build.
