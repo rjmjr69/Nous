@@ -24,6 +24,8 @@ import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import java.io.ByteArrayOutputStream
+import java.text.DateFormat
+import java.util.Date
 import java.io.File
 import androidx.core.content.FileProvider
 import androidx.compose.ui.graphics.asImageBitmap
@@ -160,7 +162,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private val NOUS_NAVIGATION_TABS = listOf("Chat", "Research", "Explore", "History", "Tasks", "Tools")
+private val NOUS_NAVIGATION_TABS = listOf("Chat", "Research", "Explore", "History", "Tasks", "Tools", "Work Center")
 
 private val Ink: Color
     @Composable get() = LocalNousUi.current.bgColor
@@ -1367,6 +1369,28 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
             val status = if (OpenRouterModelCatalog.isFresh()) "Verified pricing is current." else "Pricing stale or missing; Free Only blocks OpenRouter until refreshed."
             Text(catalog.size.toString() + " catalog entries · " + free + " verified free · " + paid + " paid. " + status,
                 color = if (OpenRouterModelCatalog.isFresh()) Muted else Color(0xFFFFC66D), fontSize = 11.sp, lineHeight = 15.sp)
+
+            val endpointSnapshot = OpenRouterEndpointCatalog.endpointsFor(currentModel)
+            val healthRows = endpointSnapshot.filter { it.health.hasMetrics }.take(4)
+            Text(
+                when {
+                    endpointSnapshot.isEmpty() -> "Provider health snapshot unavailable or stale; route eligibility is unchanged."
+                    healthRows.isEmpty() -> "OpenRouter returned no health telemetry for this model's provider endpoints."
+                    else -> "Provider health snapshot · ${healthRows.size} endpoints with telemetry"
+                },
+                color = Muted,
+                fontSize = 11.sp,
+                lineHeight = 15.sp
+            )
+            healthRows.forEach { endpoint ->
+                Text(
+                    com.aetherai.app.ui.OpenRouterEndpointHealthPresentation.row(endpoint),
+                    color = Muted,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp
+                )
+            }
+
 
             var byokConfirmed by remember(currentSpec.id, currentKey) {
                 mutableStateOf(OpenRouterByokConfirmation.isConfirmed(prefs, currentKey))
@@ -3655,7 +3679,7 @@ private fun NousApp(
         if (!ownerUnlocked || guestMode) agentToolRuntime?.cancelPendingApprovals()
     }
     LaunchedEffect(ownerUnlocked, guestMode, selectedTab, agentToolRuntime) {
-        if (selectedTab == "Tasks" && ownerUnlocked && !guestMode) {
+        if (selectedTab in setOf("Tasks", "Work Center") && ownerUnlocked && !guestMode) {
             recoveredAgentTasksLoading = true
             recoveredAgentTasksError = null
             try {
@@ -6526,6 +6550,45 @@ private fun NousApp(
                     onReportError = { msg -> error = msg }
                 )
                 "Explore" -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
+                "Work Center" -> {
+                    val latestAssistant = messages.lastOrNull { !it.fromUser }
+                    val activeStatuses = setOf(
+                        com.aetherai.app.agent.AgentJobStatus.QUEUED,
+                        com.aetherai.app.agent.AgentJobStatus.SCHEDULED,
+                        com.aetherai.app.agent.AgentJobStatus.WAITING_FOR_OWNER,
+                        com.aetherai.app.agent.AgentJobStatus.READY_FOR_OWNER,
+                        com.aetherai.app.agent.AgentJobStatus.RUNNING,
+                        com.aetherai.app.agent.AgentJobStatus.PAUSED,
+                        com.aetherai.app.agent.AgentJobStatus.NEEDS_REVIEW
+                    )
+                    com.aetherai.app.ui.SignalLoomWorkCenter(
+                        snapshot = com.aetherai.app.ui.SignalLoomWorkCenterSnapshot(
+                            activeTasks = recoveredAgentJobs.count { it.status in activeStatuses },
+                            pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests.size else 0,
+                            savedNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes.size else 0,
+                            actualProvider = latestAssistant?.actualProviderName?.takeIf { it.isNotBlank() } ?: "Not reported yet",
+                            actualModel = latestAssistant?.actualModelId?.takeIf { it.isNotBlank() } ?: "Not reported yet",
+                            routeMode = latestAssistant?.routingModeLabel?.takeIf { it.isNotBlank() } ?: "Awaiting first response",
+                            freeOnly = freeOnlyMode,
+                            strictPrivacy = com.aetherai.app.data.OpenRouterPrivacyRoutingPolicy.isEnabled(prefs),
+                            recentActivity = recoveredAgentJobs.sortedByDescending { it.updatedAt }.take(6).map { job ->
+                                com.aetherai.app.ui.SignalLoomActivityItem(
+                                    id = job.jobId,
+                                    title = job.goal,
+                                    detail = job.summary,
+                                    status = job.status.name,
+                                    updatedAtLabel = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(job.updatedAt))
+                                )
+                            }
+                        ),
+                        onNewChat = { navigateToTab("Chat"); openChat(null) },
+                        onOpenTasks = { navigateToTab("Tasks") },
+                        onOpenResearch = { navigateToTab("Research") },
+                        onOpenModels = { showSettings = true },
+                        onOpenApprovals = { navigateToTab("Tasks") },
+                        onOpenNotes = { navigateToTab("Tasks") }
+                    )
+                }
                 "Research" -> ResearchWorkspaceScreen(
                     store = remember(context) { ResearchWorkspaceStore.create(context) },
                     onInsertPrompt = { prompt -> navigateToTab("Chat"); draft = prompt }
@@ -9924,30 +9987,123 @@ private fun WelcomeScreen(
     onOpenAttachments: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier.fillMaxWidth().fillMaxHeight(),
-        contentAlignment = Alignment.Center
+    val ui = LocalNousUi.current
+    Column(
+        modifier = modifier.fillMaxWidth().fillMaxHeight()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        NousLogoMark(size = 62.dp)
+        Spacer(Modifier.height(14.dp))
+        Text(
+            "How can I help?",
+            color = ui.textPrimary,
+            fontSize = 29.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+        Text(
+            "Your personal AI workspace",
+            color = ui.textMuted,
+            fontSize = 14.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+        Spacer(Modifier.height(16.dp))
+        Surface(
+            color = ui.highlightColor,
+            shape = RoundedCornerShape(50),
+            border = BorderStroke(1.dp, ui.borderColor)
         ) {
-            NousLogoMark(size = 58.dp)
-            Text(
-                "How can I help?",
-                color = OnInk,
-                fontSize = 29.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            Row(
+                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Box(Modifier.size(7.dp).background(Color(0xFF43D9A3), CircleShape))
+                Text("FREE-FIRST  ·  OWNER CONTROLLED", color = ui.textPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+            }
+        }
+        Spacer(Modifier.height(22.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            WelcomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Research",
+                subtitle = "Find and compare",
+                icon = Icons.Default.Search,
+                tint = Color(0xFF38C9F5),
+                onClick = { onPrompt("Research this for me, compare reliable sources, and summarize the findings with citations: ") }
             )
-            Text(
-                "Your personal AI assistant",
-                color = Muted,
-                fontSize = 14.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            WelcomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Plan",
+                subtitle = "Turn ideas into steps",
+                icon = Icons.Default.Assignment,
+                tint = Color(0xFF63A8FF),
+                onClick = { onPrompt("Help me make a practical step-by-step plan for: ") }
             )
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            WelcomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Create",
+                subtitle = "Draft and build",
+                icon = Icons.Default.Palette,
+                tint = Color(0xFFAD83FF),
+                onClick = { onPrompt("Help me create: ") }
+            )
+            WelcomeActionCard(
+                modifier = Modifier.weight(1f),
+                title = "Tools",
+                subtitle = if (toolsExpanded) "Hide quick tools" else "Explore capabilities",
+                icon = Icons.Default.Build,
+                tint = Color(0xFF36D8C6),
+                onClick = onOpenTools
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            "Start with a prompt, attach a file, or choose a workspace action.",
+            color = ui.textMuted,
+            fontSize = 12.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            lineHeight = 17.sp
+        )
+    }
+}
+
+@Composable
+private fun WelcomeActionCard(
+    modifier: Modifier = Modifier,
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    onClick: () -> Unit
+) {
+    val ui = LocalNousUi.current
+    Surface(
+        modifier = modifier.heightIn(min = 88.dp).clickable(onClick = onClick),
+        color = ui.panelColor,
+        shape = RoundedCornerShape(17.dp),
+        border = BorderStroke(1.dp, ui.borderColor)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(color = tint.copy(alpha = 0.13f), shape = RoundedCornerShape(11.dp)) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.padding(9.dp).size(20.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, color = ui.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = ui.textMuted, fontSize = 10.sp, lineHeight = 13.sp)
+            }
         }
     }
 }
@@ -11149,6 +11305,7 @@ private fun NousAdaptiveTabIcon(tab: String, tint: Color) {
     when (tab) {
         "Chat" -> NousCustomIcon(type = NousIconType.CHAT, tint = tint, size = 21.dp)
         "Explore" -> NousCustomIcon(type = NousIconType.EXPLORE, tint = tint, size = 21.dp)
+        "Work Center" -> Icon(Icons.Default.Dashboard, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
         "History" -> NousCustomIcon(type = NousIconType.HISTORY, tint = tint, size = 21.dp)
         "Research" -> Icon(Icons.Default.Search, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
         "Tasks" -> Icon(Icons.Default.Assignment, contentDescription = null, tint = tint, modifier = Modifier.size(21.dp))
