@@ -1,0 +1,136 @@
+package com.aetherai.app.agent
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.DataStoreFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.nio.file.Files
+
+class DataStoreAgentActionIdempotencyJournalTest {
+    private val key = "8e03978e-40d5-43e8-bc93-6894a57f9324"
+    private val fingerprint = "a".repeat(64)
+
+    private fun record(state: AgentActionDispatchState = AgentActionDispatchState.PREPARED, updated: Long = 1_000L) =
+        AgentActionIdempotencyRecord(key, fingerprint, "task-1", "step-1", "notes.save", state, 1_000L, updated)
+
+    private class TestCipher : AgentActionJournalCipher {
+        override fun encrypt(plaintext: String): String = "sealed:$plaintext"
+        override fun decrypt(ciphertext: String): String {
+            require(ciphertext.startsWith("sealed:"))
+            return ciphertext.removePrefix("sealed:")
+        }
+    }
+
+    private fun store(file: File, scope: CoroutineScope): DataStore<AgentActionJournalSnapshot> =
+        DataStoreFactory.create(
+            serializer = AgentActionJournalSerializer(TestCipher()),
+            scope = scope,
+            produceFile = { file }
+        )
+
+    @Test fun reserveIsDurableAndDuplicateKeyCannotReserveTwice() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope)) { 2_000L }
+            assertTrue(journal.reserve(record()))
+            assertFalse(journal.reserve(record()))
+            assertEquals(AgentActionDispatchState.PREPARED, journal.find(key)?.state)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun concurrentReservationsForSameKeyHaveExactlyOneWinner() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-concurrent").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            val results = listOf(async(Dispatchers.IO) { journal.reserve(record()) }, async(Dispatchers.IO) { journal.reserve(record()) })
+            assertEquals(1, results.count { it.await() })
+            assertEquals(1, store(file, scope).data.first().records.size)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun dispatchStartedSurvivesStoreRecreationAndRequiresReview() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-restart").resolve("journal.json").toFile()
+        val firstScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val secondScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val first = DataStoreAgentActionIdempotencyJournal(store(file, firstScope))
+            assertTrue(first.reserve(record()))
+            assertTrue(first.transition(key, AgentActionDispatchState.PREPARED, AgentActionDispatchState.DISPATCH_STARTED, 2_000L))
+            firstScope.cancel()
+
+            val reopened = DataStoreAgentActionIdempotencyJournal(store(file, secondScope))
+            val persisted = reopened.find(key)
+            assertEquals(AgentActionDispatchState.DISPATCH_STARTED, persisted?.state)
+            assertEquals(
+                AgentActionIdempotencyDecision.BLOCK_DUPLICATE_IN_FLIGHT,
+                AgentActionIdempotencyPolicy.evaluate(persisted, key, fingerprint)
+            )
+        } finally {
+            firstScope.cancel()
+            secondScope.cancel()
+        }
+    }
+
+    @Test fun terminalSuccessCannotBeTransitionedBackToDispatch() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-terminal").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            assertTrue(journal.reserve(record()))
+            assertTrue(journal.transition(key, AgentActionDispatchState.PREPARED, AgentActionDispatchState.DISPATCH_STARTED, 2_000L))
+            assertTrue(journal.transition(key, AgentActionDispatchState.DISPATCH_STARTED, AgentActionDispatchState.CONFIRMED_SUCCEEDED, 3_000L))
+            assertFalse(journal.transition(key, AgentActionDispatchState.CONFIRMED_SUCCEEDED, AgentActionDispatchState.DISPATCH_STARTED, 4_000L))
+            assertEquals(AgentActionDispatchState.CONFIRMED_SUCCEEDED, journal.find(key)?.state)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun failedTransitionAndMissingKeyDoNotMutateJournal() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-fail").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            assertFalse(journal.transition(key, AgentActionDispatchState.PREPARED, AgentActionDispatchState.DISPATCH_STARTED, 2_000L))
+            assertTrue(journal.reserve(record()))
+            assertFalse(journal.transition(key, AgentActionDispatchState.DISPATCH_STARTED, AgentActionDispatchState.CONFIRMED_SUCCEEDED, 3_000L))
+            assertNull(journal.find("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"))
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun serializerRoundTripsMetadataWithoutSensitiveFields() = runBlocking {
+        val serializer = AgentActionJournalSerializer(TestCipher())
+        val file = Files.createTempDirectory("nous-idempotency-serializer").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            assertTrue(journal.reserve(record()))
+            val persistedText = file.readText()
+            assertTrue(persistedText.startsWith("sealed:"))
+            assertFalse(persistedText.contains("private note body"))
+            assertNotNull(journal.find(key))
+        } finally {
+            scope.cancel()
+        }
+    }
+}
