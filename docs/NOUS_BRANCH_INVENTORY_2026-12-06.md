@@ -6,7 +6,7 @@
 
 ---
 
-# NOUS Branch Inventory — December 6, 2026, 5:45 PM EST
+# Historical Branch Inventory snapshot — December 6, 2026, 5:45 PM EST
 
 **Live status:** [NOUS_STATUS_2026-12-06_BUILD299.md](NOUS_STATUS_2026-12-06_BUILD299.md)
 
