@@ -1,6 +1,41 @@
+> **NOUS mainline checkpoint — December 7, 2026:** Build303 integration #46, OpenRouter routing #47, provider attribution #49, Pollinations HTTP security #50, Build304 owner privacy #52 and Build305 encrypted action journal #54 are merged. Main version 1.10.292 / code 305. Build306 PR #55 targets main at version 1.10.293 / code 306. Initial CI #1951/#1952 found a scope-less async test compile issue, fixed in commit 4b9ef813a857f82d60941af5f926b86060719c03; fresh push #1953 and PR #1954 are running. PR #48 prior CI #1950 passed; this documentation refresh requires fresh CI. No automatic retry or at-most-once remote guarantee is claimed.
+
+> **Combined validation checkpoint — December 6, 2026, 9:48 PM EST:** PR #52 combined Build304 head `6f99fbe6f4f51a60aec7228a58025d062ca3a9a0` includes Work Center owner-session privacy plus verified-step agent checkpoint hardening. Push #1861 and PR #1862 are in progress; earlier #1779/#1780 validated the Work Center-only head. Standalone PR #53 passed #1828/#1829; its code is ported into #52 and #53 will close as included after #52 passes.
+> PR #50 safe image-error diagnostics latest head `4853a56ac5d9a6fc51a4b0340864291767dfbe87` is under PR CI #1874; prior #1813 passed redirect and prompt-path tests only. PR #47 routing precedence correction head `08dad6762df5a1cca85be49ff0385a28a809c04b` is under PR CI #1885; prior #1725 passed before the correction. PR #46 #1776 and PR #49 #1731 passed. Main remains Build285; no merge or release signing.
+
+---
+
+> **Combined validation checkpoint — December 6, 2026, 9:44 PM EST:** PR #52 combined Build304 head `6f99fbe6f4f51a60aec7228a58025d062ca3a9a0` includes Work Center owner-session privacy plus verified-step agent checkpoint hardening. Push #1861 and PR #1862 are in progress; previous #1779/#1780 validated the Work Center-only head and are not final combined validation. Standalone PR #53 passed #1828/#1829; its code is ported into #52 and #53 will close as included after #52 passes.
+> PR #50 added safe image-error diagnostics; latest head `4853a56ac5d9a6fc51a4b0340864291767dfbe87` is under PR CI #1874. Earlier #1813 passed redirect and prompt-path tests but does not validate the new diagnostic test. PR #46 #1776, PR #47 #1725 and PR #49 #1731 passed. Main remains Build285; no merge or release signing.
+
+---
+
+> **Combined Build304 validation — December 6, 2026, 9:42 PM EST:** PR #52 now includes both Work Center owner-session privacy and PR #53's verified-step checkpoint fix. Combined head `6f99fbe6f4f51a60aec7228a58025d062ca3a9a0`, 8 ahead / 0 behind PR #46, Build 1.10.291 / code304. Exact-head push run #1861 is in progress. Earlier #1779/#1780 validated the Work Center-only head, not this combined head. Standalone PR #53 passed #1828/#1829; it remains open until the combined Build304 run passes, then it can be closed as included in #52.
+> PR #46 current head passed #1776; PR #50 current head passed #1813; PR #47 #1725 and PR #49 #1731 passed. Main remains Build285; no feature merge or release signing.
+
+---
+
+> **Final CI checkpoint — December 6, 2026, 9:36 PM EST:** PR #53 final head `534e2cdb1995fbe2f345d11779b980c1e0b7bc1a` passed both push #1828 and PR #1829. The verified-step checkpoint regression now passes; Full/Lite tests, Android Lint, Full/Lite debug APK assembly, metadata, source archive, diagnostics and artifacts succeeded. It is Build303 (1.10.290 / code303), stacked on PR #46—not Build304.
+> PR #52 Build304 passed both #1779/#1780; PR #50 passed PR #1813; PR #46 passed #1776. Main remains Build285; no feature merge or release signing. All active PRs remain draft.
+
+---
+
+> **Agent checkpoint implementation — December 6, 2026, 9:24 PM EST:** PR #53 now includes the implementation after its test-first regression exposed the gap. Exact head `534e2cdb1995fbe2f345d11779b980c1e0b7bc1a` records verified step IDs immediately after independent verification and before the next step dispatch. Test-only run #1821 failed as expected (604 Full tests, one failure); final-head push #1828 and PR #1829 are in progress. Do not mark fixed until both pass. Recovery remains review-only; durable idempotency remains required before external writes or autonomous retries.
+> PR #52 Build304 passed #1779/#1780; PR #46 passed #1776. PR #50 current head has HTTP redirect and image path-encoding tests; PR run #1813 passed. Main remains Build285; no merge or release signing.
+
+---
+
+> **Current NOUS checkpoint — December 6, 2026:** Main remains Build285 / versionCode 285; Build303 and Build302 feature heads passed both exact-head push/PR CI (602 and 598 Full/Lite tests per variant respectively), and Build301 passed both (596 each). PR #46 v3 is 28 ahead / 0 behind current main; both push #47728421558 and PR #47728426389 passed tests, Lint, debug APKs, metadata, source archive and diagnostics. It includes the Build296–303 selected port plus Work Center and welcome accessibility improvements.
+> **Independent hardening:** PR #47 Fastest-to-latency routing, PR #49 OpenRouter selected-provider metadata, and PR #50 credential-safe no-redirect clients all passed their exact-head PR workflows and uploaded debug/source/diagnostic artifacts. PR #48 synchronizes 19 project documents. All remain draft/open; no merge or release approval is implied.
+> **Superseded branches:** PR #44 v2 is 24 ahead / 31 behind and replaced by #46. PR #45 GUI-only work is included in #46. PR #29 is unsafe because a later followRedirects(true) overrides its false setting; PR #50 replaces it.
+> **Other gates:** Mainline agent cancellation, owner approvals, encrypted checkpoints and review-only recovery are present; WorkManager is not autonomous execution. Pollinations physical-phone image generation remains unverified. Three current Dropbox Paper docs have been created, populated and re-read; legacy Markdown recovery copies remain unmodified because Paper reports they are unavailable for editing.
+> **Invariants:** Free Only default, no automatic paid provider/fallback, exact-action owner approval, owner/guest isolation, no model self-authorization, no unapproved permissions/background execution, truthful provider/model/cost attribution, accurate ZDR caveat, endpoint health informational, response-only zoom.
+
+---
+
 # NOUS Trusted Agent Execution Engine — Design Specification
 
-**Status:** Design baseline; staged implementation is progressing through Build222 runtime wiring and recovery review UI.  
+**Status:** Historical design baseline from Build222. Current implementation and remaining work are summarized in the live checkpoint above.  
 **Prepared:** 2026-12-02 04:46 America/New_York (UTC-05:00).  
 **Prepared by:** ChatGPT AI project assistant.  
 **Owner direction:** NOUS should become a full personal assistant while remaining free-first, owner-controlled, lightweight and honest.
@@ -302,57 +337,20 @@ All environmental observations are untrusted by default: accessibility text/meta
 When UI automation is added, screenshot capture must be immutable and bound to a hash plus window/package identity; stale observations invalidate pending actions. Use typed Android APIs and narrow host operations. Arbitrary adb shell, Runtime.exec, ProcessBuilder and general command execution must not become model-facing production tools. See the December 4 research report and Build229 design branch for the detailed requirements and tests.
 
 
-## Build305 — action idempotency contract foundation (December 6, 2026)
 
-Draft PR #54: https://github.com/rjmjr69/Nous/pull/54  
-Branch: security/build305-agent-action-idempotency-contract  
-Base: combined Build304 PR #52 head 6f99fbe6f4f51a60aec7228a58025d062ca3a9a0  
-Current head at initial implementation: 47d5b53a9f0d1ea1d45fa29db775c2506335cbc4
+## December 6, 2026 — current execution safety state and verified-step checkpoint review
 
-The first roadmap slice defines a metadata-only idempotency record with a canonical host-generated UUID and a SHA-256 fingerprint bound to both the validated argument digest and the complete app-owned authorization-envelope digest. It adds explicit PREPARED, DISPATCH_STARTED, CONFIRMED_SUCCEEDED, CONFIRMED_NOT_APPLIED and OUTCOME_UNKNOWN states; duplicate dispatch is blocked, confirmed success is never replayed, uncertain outcomes require owner review, and key reuse with a different fingerprint is rejected. The journal interface requires durable atomic compare-and-set semantics.
+The production runtime remains bounded and foreground-only. It validates untrusted planner output against app-owned tool definitions, binds the original user intent to the task and owner session, requires exact-action owner approval for consequential actions, consumes process-local single-use grants, verifies results independently, propagates cancellation and records provenance for external observations.
 
-**Scope limitation:** this is a domain contract and policy only. It is not wired into AgentToolRegistry dispatch and has no production journal implementation. It does not yet provide crash-safe at-most-once execution. No automatic retry, resume, or new external-write capability is enabled. Recovery remains owner-review-only.
+The current production action surface is deliberately narrow: read-only tools plus one app-authored local write for encrypted private-note creation. Pending approvals are process-local and are cancelled on owner logout or guest activation. Checkpoints are encrypted metadata only; they do not contain grants, credentials, session IDs, tool arguments or outputs. Process recovery is review-only; no tool or model is automatically resumed. WorkManager is a bounded inbox wake-up, not an execution service.
 
-**Persistence research:** Android documents ACID guarantees and serialized atomic read-modify-write operations for DataStore, while SharedPreferences lacks transactional semantics and has durability caveats. The next slice must select encrypted transactional persistence (Room vs DataStore based on measured data shape), implement reserve/transition/find atomically, and add process-death and concurrent-reservation tests before registry integration. A client-supplied HTTP Idempotency-Key is useful only when the receiving API explicitly supports it; it cannot independently guarantee server-side deduplication.
+### Newly identified progress-recording gap
 
-**Exact-head CI:** PR #54 has been opened as draft. Its exact-head Full/Lite workflow has not yet been observed; do not claim validation until the workflow result is checked. Build304 PR #52 passed exact-head push #1861 and PR #1862. PR #50 latest head passed PR #1874.
+The executor records checkpoints on state transitions. After a step is independently verified, it currently appends the step to its in-memory result list but does not explicitly record the updated verified-step IDs before moving on to the next step. If the process stops while a later step is running, the encrypted recovery record can omit a step that already completed. Recovery will not auto-replay it, but the owner may see incomplete progress.
 
-Research: [Android DataStore API](https://developer.android.com/reference/androidx/datastore/core/DataStore), [Android SharedPreferences API](https://developer.android.com/reference/android/content/SharedPreferences), [IETF Idempotency-Key Internet-Draft -09](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09).
+PR #53 adds a test-first regression: the second tool handler checks that the first verified step is already present in the encrypted checkpoint. The test is on branch security/agent-verified-step-progress-checkpoint, stacked on PR #46. Test-only push run #1821 failed as expected (604 Full tests, one failure at the new regression). The implementation now records verified step IDs immediately after each independently verified step and before the next step dispatch. Final-head push run #1828 and PR run #1829 both passed. The verified-step checkpoint regression is validated on the exact final head.
 
+Intended correction: record the current status and distinct verified step IDs immediately after each successful independent verification and before dispatching the next step. If checkpoint persistence fails after a side effect, stop and report partial progress. Continue to persist metadata only; never persist tool arguments, outputs, approval grants, tokens or owner-session IDs.
 
-## Build305 persistence milestone — encrypted transactional journal
+Before adding external writes or autonomous retries, implement durable execution intent/idempotency and explicit owner review for uncertain side-effect outcomes. An interrupted external action must never be automatically replayed. See docs/NOUS_AGENT_PROGRESS_CHECKPOINT_REVIEW_2026-12-06.md.
 
-The idempotency journal now has a production storage adapter in the Build305 draft branch. It uses Jetpack DataStore 1.3.0 for serialized atomic updateData operations and the existing NOUS SecureKeyVault for purpose-scoped Android-Keystore-backed authenticated encryption. The journal is stored under noBackupFilesDir and caps the record set at 128. PREPARED and terminal records have bounded retention; DISPATCH_STARTED and OUTCOME_UNKNOWN are not silently pruned. It persists only UUIDs, digests, task/step/tool identifiers, states and timestamps.
-
-The adapter implements durable reserve, compare-and-set state transition and lookup. Tests cover concurrent reservations, reopening after DISPATCH_STARTED, terminal-state immutability and serializer metadata-only behavior. Exact-head CI is pending on Build305 push run #1904.
-
-**Still not enabled:** AgentToolRegistry dispatch is not yet connected to the journal. The next change must durably transition PREPARED → DISPATCH_STARTED before invoking a side-effecting handler and treat cancellation/process death after that point as OUTCOME_UNKNOWN unless authoritative evidence resolves it. No automatic retry, auto-resume or external-write expansion is allowed until this integration and crash-point tests pass.
-
-Research: [DataStore 1.3.0 release notes](https://developer.android.com/jetpack/androidx/releases/datastore), [DataStore atomic updateData API](https://developer.android.com/reference/androidx/datastore/core/DataStore), [SecureKeyVault implementation](../AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt).
-
-
-## Build305 — retry identity and latest-attempt lookup
-
-The journal API now supports lookup of the latest record for a task/step, allowing the future dispatcher to find the existing attempt instead of silently generating a fresh key after restart. Policy distinguishes a confirmed-not-applied attempt from a successful, in-flight or unknown attempt: a new key is eligible only after confirmed non-application; confirmed success remains non-dispatchable; in-flight/unknown states remain blocked or owner-review-only; a changed request fingerprint is rejected. This prevents a new key from bypassing an existing unresolved record.
-
-Exact-head push CI #1915 and PR CI #1916 are in progress. The journal remains not yet wired to AgentToolRegistry; no at-most-once side-effect guarantee is claimed until the dispatch boundary is integrated and crash-tested.
-
-
-Build305 current regression coverage: 10 policy tests and 7 encrypted journal/storage tests. Latest code-bearing commit 75dbc50e816c630655f3c8554a3d51fb4ff49907 is validating in push #1915 and PR #1916; later branch commits are documentation-only.
-
-
-## Build305 CI correction — invalid transition contract
-
-Initial exact-head push run #1915 completed 624 tests with one failure. The failing case was a disallowed terminal-state transition: the journal implementation threw IllegalArgumentException even though the Boolean journal contract and test require a non-mutating false result. Corrected in commit 4e502a1170a826da3f848ea535a0f57cc285bab3; invalid transitions now return false without touching persisted state. Fresh exact-head push #1921 and PR #1922 are in progress. The previous PR run #1916 was cancelled and is not counted as a pass.
-
-
-PR CI status correction: push run #1921 is the active exact-head validation. PR run #1922 was cancelled after subsequent branch updates; it is not a pass. The earlier PR run #1916 was also cancelled. No PR CI success is claimed yet.
-
-
-## Build305 persistence implementation — current state (December 7, 2026)
-
-The initial design note below predates the persistence implementation. Build305 now includes an encrypted Jetpack DataStore 1.3.0 journal using NOUS SecureKeyVault purpose-scoped AEAD. It implements durable atomic reservation, compare-and-set transitions, lookup by key and latest task/step attempt, bounded retention and fail-closed handling. Ten policy tests and seven journal/storage tests cover the contract.
-
-The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
-
-AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
