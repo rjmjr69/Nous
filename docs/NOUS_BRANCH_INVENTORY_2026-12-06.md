@@ -1,3 +1,11 @@
+> **AUTHORITATIVE LIVE CHECKPOINT — December 6, 2026:** Current `main` = `cd8c5cbef80cf54dd0a249710c083f1c7d581856`; main Gradle version remains Build285 / 1.10.251 / code 285. Build303 exact head `c7c9f1d28e2f352bf66a0fefd69092410e9936f1` passed push #47715399345 and PR #47715405341 (602 Full/Lite tests each, 103 suites each, Lint, debug APKs). Build302 exact head `4b3f30a7156a48d32413677baee5394ad4064262` passed push #47714720766 and PR #47714725780 (598 Full/Lite each, 101 suites each, Lint, debug APKs). Build301 passed both events (596 Full/Lite each).
+>
+> **PR #44 is stale against current main:** branch head `81fad346e25406e98d1397c1bc9ef406b5ec5ee1`, PR run #47716339061 passed all 16 steps, but current compare is 24 ahead / **31 behind**. The prior 0-behind figure was only at branch creation. PR #44 remains draft/open; reconcile the 31-commit delta and rerun exact-head CI before merge. No force-push or wholesale merge. Main is still Build285; PR #44 has not merged; debug artifacts are not release-signed or phone-accepted.
+>
+> Open drafts at inspection: #44, #43, #42, #41, #40, #39, #37, #34, #31, #29, #28 (older whole-chat zoom variant; don't merge as-is), #16, #13, #11. #38/#35 superseded. Verify live state. Keep Free Only, owner approvals, guest isolation, no self-authorization, real provider attribution, ZDR caveat, response-only zoom and no unapproved external writes/permissions/background work.
+
+---
+
 # NOUS Branch Inventory — December 6, 2026, 5:45 PM EST
 
 **Live status:** [NOUS_STATUS_2026-12-06_BUILD299.md](NOUS_STATUS_2026-12-06_BUILD299.md)
