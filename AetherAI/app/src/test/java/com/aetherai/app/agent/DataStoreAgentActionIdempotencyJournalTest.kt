@@ -1,7 +1,7 @@
 package com.aetherai.app.agent
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.FileStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,12 +33,13 @@ class DataStoreAgentActionIdempotencyJournalTest {
         }
     }
 
-    private fun store(file: File, scope: CoroutineScope): DataStore<AgentActionJournalSnapshot> =
-        DataStoreFactory.create(
+    private fun store(file: File, scope: CoroutineScope): DataStore<AgentActionJournalSnapshot> {
+        val storage = FileStorage(
             serializer = AgentActionJournalSerializer(TestCipher()),
-            scope = scope,
             produceFile = { file }
         )
+        return DataStore.Builder(storage, scope.coroutineContext).build()
+    }
 
     @Test fun reserveIsDurableAndDuplicateKeyCannotReserveTwice() = runBlocking {
         val file = Files.createTempDirectory("nous-idempotency").resolve("journal.json").toFile()
