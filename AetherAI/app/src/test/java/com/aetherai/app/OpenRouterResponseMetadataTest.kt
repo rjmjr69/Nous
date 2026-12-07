@@ -36,4 +36,83 @@ class OpenRouterResponseMetadataTest {
         assertEquals(16L, merged.totalTokens)
         assertTrue(merged.costCredits == "0")
     }
+    @Test fun selectedEndpointMetadataIsPreferredOverLegacyProviderField() {
+        val response = JSONObject("""{
+            "id":"gen-selected-1",
+            "model":"google/gemma-4-31b-it:free",
+            "provider":"Legacy Provider",
+            "openrouter_metadata":{
+                "requested":"openrouter/free",
+                "endpoints":{
+                    "available":[
+                        {"model":"google/gemma-4-31b-it:free","provider":"Provider A","selected":false},
+                        {"model":"google/gemma-4-31b-it:free","provider":"Provider B","selected":true}
+                    ]
+                }
+            },
+            "usage":{"prompt_tokens":4,"completion_tokens":8,"total_tokens":12,"cost":0}
+        }""")
+        val metadata = parseOpenRouterResponseMetadata(response, "openrouter/free")
+        assertEquals("google/gemma-4-31b-it:free", metadata.actualModel)
+        assertEquals("Provider B", metadata.actualProvider)
+        assertEquals("gen-selected-1", metadata.requestId)
+    }
+
+    @Test fun selectedEndpointModelCanFillMissingTopLevelModel() {
+        val response = JSONObject("""{
+            "id":"gen-selected-2",
+            "openrouter_metadata":{
+                "endpoints":{"available":[
+                    {"model":"vendor/served-model","provider":"Serving Provider","selected":true}
+                ]}
+            }
+        }""")
+        val metadata = parseOpenRouterResponseMetadata(response, "openrouter/requested-model")
+        assertEquals("vendor/served-model", metadata.actualModel)
+        assertEquals("Serving Provider", metadata.actualProvider)
+    }
+
+    @Test fun legacyProviderIsUsedOnlyWhenSelectedEndpointIsUnavailable() {
+        val response = JSONObject("""{
+            "provider":"Legacy Provider",
+            "openrouter_metadata":{
+                "endpoints":{"available":[
+                    {"model":"vendor/model","provider":"Unselected Provider","selected":false}
+                ]}
+            }
+        }""")
+        val metadata = parseOpenRouterResponseMetadata(response, "vendor/requested")
+        assertEquals("Legacy Provider", metadata.actualProvider)
+    }
+
+    @Test fun missingProviderMetadataRemainsUnknown() {
+        val metadata = parseOpenRouterResponseMetadata(
+            JSONObject("""{"id":"gen-unknown","model":"vendor/model"}"""),
+            "vendor/requested"
+        )
+        assertEquals("", metadata.actualProvider)
+        assertEquals("vendor/model", metadata.actualModel)
+    }
+
+    @Test fun streamingMergeAcceptsSelectedProviderFromTerminalMetadataChunk() {
+        val first = parseOpenRouterResponseMetadata(
+            JSONObject("""{"id":"gen-stream","model":"vendor/model"}"""),
+            "openrouter/free"
+        )
+        val terminal = parseOpenRouterResponseMetadata(
+            JSONObject("""{
+                "openrouter_metadata":{"endpoints":{"available":[
+                    {"model":"vendor/model","provider":"Selected Streaming Provider","selected":true}
+                ]}},
+                "usage":{"prompt_tokens":2,"completion_tokens":3,"total_tokens":5,"cost":0}
+            }"""),
+            "openrouter/free"
+        )
+        val merged = mergeOpenRouterMetadata(first, terminal)
+        assertEquals("Selected Streaming Provider", merged.actualProvider)
+        assertEquals("vendor/model", merged.actualModel)
+        assertEquals("gen-stream", merged.requestId)
+        assertEquals(5L, merged.totalTokens)
+    }
+
 }
