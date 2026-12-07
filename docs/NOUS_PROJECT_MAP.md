@@ -6,6 +6,8 @@
 
 ---
 
+## Historical branch-map snapshot (superseded by the current checkpoint above)
+
 ## Canonical branch map — 6 December 2026
 
 - `main`: docs checkpoint and Penpot read-only plugin are merged; Android source migration is still pending.
