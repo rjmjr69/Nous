@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayOutputStream
 import java.net.URLEncoder
@@ -65,12 +64,10 @@ data class GeneratedImageOutcome(
 )
 
 object ImageGeneratorService {
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(25, TimeUnit.SECONDS)
-        .readTimeout(90, TimeUnit.SECONDS)
-        .followRedirects(false)
-        .followSslRedirects(false)
-        .build()
+    private val client = CredentialSafeHttpClient.build {
+        connectTimeout(25, TimeUnit.SECONDS)
+        readTimeout(90, TimeUnit.SECONDS)
+    }
 
     private val strictPrefixes = listOf(
         "/imagine ",
@@ -224,6 +221,9 @@ object ImageGeneratorService {
         return "$clean${style.promptSuffix}"
     }
 
+    internal fun encodeImagePromptPathSegment(prompt: String): String =
+        URLEncoder.encode(prompt, StandardCharsets.UTF_8.name()).replace("+", "%20")
+
     internal fun normalizedImageMimeType(contentType: String): String? {
         val mime = contentType.substringBefore(';').trim().lowercase()
         return when (mime) {
@@ -257,6 +257,23 @@ object ImageGeneratorService {
             previewBase64 = Base64.encodeToString(previewOut.toByteArray(), Base64.NO_WRAP),
             label = label
         )
+    }
+
+    internal fun imageHttpErrorMessage(
+        statusCode: Int,
+        requestId: String?,
+        modelUsed: String?,
+        body: String
+    ): String {
+        val detail = body.take(480)
+        val hint = pollinationsErrorHint(statusCode, detail)
+        return listOf(
+            hint,
+            "HTTP $statusCode",
+            detail,
+            requestId?.trim()?.takeIf { it.isNotEmpty() }?.let { "Request ID: $it" },
+            modelUsed?.trim()?.takeIf { it.isNotEmpty() }?.let { "Model: $it" }
+        ).filterNotNull().filter { it.isNotBlank() }.joinToString(" ")
     }
 
     private fun pollinationsErrorHint(httpCode: Int, body: String): String {
@@ -315,7 +332,7 @@ object ImageGeneratorService {
         }
         keyPolicy.freeOnlyBlockReason(modelChain)?.let { throw IllegalStateException(it) }
 
-        val encoded = URLEncoder.encode(styledPrompt, StandardCharsets.UTF_8.name())
+        val encoded = encodeImagePromptPathSegment(styledPrompt)
         val seed = seedOverride ?: ((System.currentTimeMillis() xor parsed.subject.hashCode().toLong()) and 0x7FFFFFFFL).toInt()
         val w = parsed.aspect.width
         val h = parsed.aspect.height
@@ -331,12 +348,14 @@ object ImageGeneratorService {
 
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                val detail = response.body?.string()?.take(480).orEmpty()
-                val hint = pollinationsErrorHint(response.code, detail)
-                val requestId = response.header("x-request-id").orEmpty()
+                val detail = response.body?.string().orEmpty()
                 throw IllegalStateException(
-                    listOf(hint, detail, requestId.takeIf { it.isNotBlank() }?.let { "Request ID: $it" })
-                        .filterNotNull().filter { it.isNotBlank() }.joinToString(" ")
+                    imageHttpErrorMessage(
+                        statusCode = response.code,
+                        requestId = response.header("x-request-id"),
+                        modelUsed = response.header("x-model-used"),
+                        body = detail
+                    )
                 )
             }
             val contentType = response.header("Content-Type").orEmpty()

@@ -7,7 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
@@ -34,12 +33,10 @@ object PollinationsDeviceAuth {
     private const val APPROVAL_PREFIX = "https://enter.pollinations.ai/"
 
     private val jsonType = "application/json; charset=utf-8".toMediaType()
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .followRedirects(false)
-        .followSslRedirects(false)
-        .build()
+    private val http = CredentialSafeHttpClient.build {
+        connectTimeout(20, TimeUnit.SECONDS)
+        readTimeout(30, TimeUnit.SECONDS)
+    }
 
     data class DeviceCode(
         val deviceCode: String,

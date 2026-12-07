@@ -1,6 +1,8 @@
 package com.aetherai.app.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -28,6 +30,35 @@ class ImageGeneratorServiceTest {
         assertEquals("image/webp", ImageGeneratorService.normalizedImageMimeType("image/webp"))
         assertNull(ImageGeneratorService.normalizedImageMimeType("image/svg+xml"))
         assertNull(ImageGeneratorService.normalizedImageMimeType("text/html"))
+    }
+
+
+    @Test fun encodesImagePromptAsAPathSegmentRatherThanFormData() {
+        assertEquals(
+            "a%20horse%20on%20a%20cow",
+            ImageGeneratorService.encodeImagePromptPathSegment("a horse on a cow")
+        )
+        assertEquals(
+            "red%20truck%2Bblue%2Fgarage",
+            ImageGeneratorService.encodeImagePromptPathSegment("red truck+blue/garage")
+        )
+    }
+
+
+    @Test fun includesRequestIdAndActualModelInHttpFailureDiagnostics() {
+        val message = ImageGeneratorService.imageHttpErrorMessage(
+            statusCode = 403,
+            requestId = "req-safe-123",
+            modelUsed = "black-forest-labs/flux.1-schnell",
+            body = """{"error":{"code":"FORBIDDEN","message":"model not allowed"}}"""
+        )
+
+        assertTrue(message.contains("HTTP 403"))
+        assertTrue(message.contains("req-safe-123"))
+        assertTrue(message.contains("black-forest-labs/flux.1-schnell"))
+        assertTrue(message.contains("FORBIDDEN"))
+        assertFalse(message.contains("Authorization"))
+        assertFalse(message.contains("sk_"))
     }
 
 }
