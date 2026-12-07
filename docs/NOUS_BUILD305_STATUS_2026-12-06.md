@@ -1,57 +1,57 @@
-# NOUS Build305 status — December 6, 2026
+# NOUS Build305 status — December 7, 2026
 
-## Current candidate
+## Candidate and mainline position
 
 - PR: https://github.com/rjmjr69/Nous/pull/54
 - Branch: security/build305-agent-action-idempotency-contract
-- Base: PR #52 combined Build304 candidate, initial base head 6f99fbe6f4f51a60aec7228a58025d062ca3a9a0
-- Latest source correction commit: 4e502a1170a826da3f848ea535a0f57cc285bab3
-- Version/build metadata remains inherited from Build304; no Build305 APK is claimed until exact-head CI completes.
+- Build version: 1.10.292 / versionCode 305
+- Mainline now includes merged PR #46 (Build303 integration), #47 (OpenRouter Fastest routing), #49 (actual OpenRouter provider attribution), #50 (credential-safe Pollinations HTTP) and #52 (Build304 owner-session privacy + verified-step checkpoints).
+- PR #52 merge commit: 9b8a8a626ed796d7e24759a86007b785734a3099.
+- Build305 must be retargeted to main and freshly validated against the integrated tree.
 
 ## Implemented
 
-- Metadata-only action idempotency record with canonical UUID.
-- SHA-256 fingerprint binds validated argument digest and complete authorization-envelope digest.
-- Explicit PREPARED, DISPATCH_STARTED, CONFIRMED_SUCCEEDED, CONFIRMED_NOT_APPLIED and OUTCOME_UNKNOWN states.
+- Metadata-only action idempotency record with canonical host-generated UUID.
+- SHA-256 fingerprint binds validated argument digest and complete app-owned authorization-envelope digest.
+- Explicit PREPARED, DISPATCH_STARTED, CONFIRMED_SUCCEEDED, CONFIRMED_NOT_APPLIED and OUTCOME_UNKNOWN lifecycle.
 - Policy for reservation, one-time dispatch, concurrent duplicate blocking, confirmed-success replay prevention, unknown-outcome owner review, new-key retry after confirmed non-application and key/fingerprint mismatch.
-- Jetpack DataStore 1.3.0 encrypted transactional journal adapter using NOUS SecureKeyVault purpose-scoped Android-Keystore-backed AEAD.
+- Encrypted Jetpack DataStore 1.3.0 journal using NOUS SecureKeyVault purpose-scoped Android-Keystore-backed AEAD.
 - Atomic durable reserve, compare-and-set transition, lookup by key and latest attempt by task/step.
-- Bounded 128-record journal, noBackupFilesDir placement, bounded retention for PREPARED/terminal records; unresolved DISPATCH_STARTED and OUTCOME_UNKNOWN records are never silently pruned.
-- 10 policy tests and 7 journal/storage tests cover state decisions, fingerprint binding, concurrent reservation, durable reopen after DISPATCH_STARTED, terminal transition rejection, fail-closed behavior and latest-attempt lookup.
-- Research/spec: NOUS_AGENT_ACTION_IDEMPOTENCY_SPEC_2026-12-06.md.
+- Bounded 128-record journal under noBackupFilesDir; unresolved DISPATCH_STARTED and OUTCOME_UNKNOWN records are never silently pruned.
+- Ten policy tests and seven journal/storage tests.
+- Corrected spec and agent execution design now distinguish the implemented journal from the still-missing dispatch integration.
 
-## Not yet implemented
+## Not yet implemented — explicit gate
 
 - AgentToolRegistry / AgentTaskExecutor dispatch integration.
 - Durable PREPARED → DISPATCH_STARTED boundary before handler invocation.
-- Crash-point instrumentation proving cancellation/process death after dispatch-started becomes OUTCOME_UNKNOWN.
-- At-most-once side-effect guarantee; do not claim this yet.
+- Registry-level duplicate/concurrency tests and process-death crash injection.
+- Crash-safe at-most-once side-effect guarantee.
 - Automatic retries, automatic resume or new external-write capability.
 - Physical-device acceptance.
 
+The journal foundation does not itself guarantee at-most-once external side effects. No consequential handler is allowed to rely on this journal until the dispatch boundary is integrated and tested.
+
 ## Validation
 
-- Initial push run #1915: 624 tests, one failure. The failing test found that an invalid terminal-state transition threw IllegalArgumentException rather than returning false. Corrected in 4e502a1170a826da3f848ea535a0f57cc285bab3.
-- PR run #1916 was cancelled after later source commits; not counted as a pass.
-- Fresh exact-head push run #1921 is in progress; Full/Lite tests, Lint and APK assembly pending. PR run #1922 was cancelled after later branch updates and is not counted as a pass.
-- Combined Build304 PR #52 passed exact-head push #1861 and PR #1862.
-- PR #50 latest diagnostics/security head passed PR #1874.
-- Main remains Build285. All candidate PRs remain draft/unmerged; no release signing or distribution.
+- Pre-version-bump code head 5c0c6267c4de1241b7b6d02dc9ce945fd996a40a passed exact-head PR CI #1927: Full/Lite tests, Android Lint, Full/Lite debug APK assembly, metadata, source archive, diagnostics and artifact uploads.
+- The Build305 version bump to 1.10.292 / code 305 and documentation reconciliation are newer changes; fresh exact-head push and PR CI are required.
+- PR #52 Build304 passed exact-head push #1895 and PR #1896 before merge.
+- PR #46, #47, #49 and #50 each passed their exact-head validation before merge.
+- No release signing or distribution.
 
 ## Next engineering steps
 
-1. Confirm exact-head Full/Lite CI on commit 4e502a1170a826da3f848ea535a0f57cc285bab3.
-2. Integrate the journal into AgentToolRegistry with host-generated action keys bound to task and step identity.
-3. Consult latest task/step attempt before creating a new record; only permit a new key after authoritative CONFIRMED_NOT_APPLIED and fresh owner approval.
-4. Require successful atomic reservation and persisted DISPATCH_STARTED before invoking any consequential handler.
-5. Treat timeouts, cancellation and process death after dispatch-started as OUTCOME_UNKNOWN unless an authoritative lookup proves the action did not apply.
-6. Recheck owner/guest session and fresh exact-action approval immediately before dispatch; grants are never reused for a new attempt.
-7. Add process-death tests at each transition and a concurrent duplicate-dispatch test at the registry boundary.
-8. Keep all unresolved outcomes owner-review-only; no automatic retry or resume.
+1. Retarget PR #54 to main now that PR #52 is merged; inspect changed-file diff to ensure only Build305 files remain.
+2. Run fresh Full/Lite tests, Android Lint and debug APK assembly on versionCode 305.
+3. Migrate the DataStore 1.3.0 implementation from DataStoreFactory to the recommended DataStore.Builder API with an application-scoped CoroutineContext containing a Job; add builder-backed persistence tests.
+4. Integrate the journal into AgentToolRegistry, persist DISPATCH_STARTED before side effects, recheck fresh owner authorization, and resolve the latest task/step attempt before creating another.
+5. Add process-death and concurrent-dispatch tests; classify uncertain outcomes as OUTCOME_UNKNOWN and require owner review.
+6. Keep PR draft until all exact-head CI passes; do not authorize release signing or distribution.
 
 ## Research
 
-- DataStore 1.3.0 release notes: https://developer.android.com/jetpack/androidx/releases/datastore
-- DataStore atomic updateData: https://developer.android.com/reference/androidx/datastore/core/DataStore
-- SharedPreferences limitations: https://developer.android.com/reference/android/content/SharedPreferences
+- Android DataStore 1.3.0 stable release notes: https://developer.android.com/jetpack/androidx/releases/datastore
+- DataStore updateData ACID and durable atomic semantics: https://developer.android.com/reference/androidx/datastore/core/DataStore
+- DataStore.Builder 1.3.0 API: https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
 - IETF Idempotency-Key Internet-Draft -09: https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09
