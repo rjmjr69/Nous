@@ -221,6 +221,9 @@ object ImageGeneratorService {
         return "$clean${style.promptSuffix}"
     }
 
+    internal fun encodeImagePromptPathSegment(prompt: String): String =
+        URLEncoder.encode(prompt, StandardCharsets.UTF_8.name()).replace("+", "%20")
+
     internal fun normalizedImageMimeType(contentType: String): String? {
         val mime = contentType.substringBefore(';').trim().lowercase()
         return when (mime) {
@@ -312,7 +315,7 @@ object ImageGeneratorService {
         }
         keyPolicy.freeOnlyBlockReason(modelChain)?.let { throw IllegalStateException(it) }
 
-        val encoded = URLEncoder.encode(styledPrompt, StandardCharsets.UTF_8.name())
+        val encoded = encodeImagePromptPathSegment(styledPrompt)
         val seed = seedOverride ?: ((System.currentTimeMillis() xor parsed.subject.hashCode().toLong()) and 0x7FFFFFFFL).toInt()
         val w = parsed.aspect.width
         val h = parsed.aspect.height
