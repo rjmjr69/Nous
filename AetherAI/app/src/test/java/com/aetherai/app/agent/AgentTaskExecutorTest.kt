@@ -10,7 +10,7 @@ import org.junit.Test
 class AgentTaskExecutorTest {
     private fun setup(): Triple<AgentToolRegistry, AgentApprovalGrantManager, AgentTaskPlanValidator> {
         val approval = AgentApprovalGrantManager({ it == "owner" })
-        val registry = AgentToolRegistry(GuestSessionManager(), approval) { it == "owner" }
+        val registry = AgentToolRegistry(GuestSessionManager(), approval, idempotencyJournal = InMemoryAgentActionIdempotencyJournal()) { it == "owner" }
         registry.register(AgentToolSpec("local.read", "Read an item.", mapOf("id" to AgentArgumentType.STRING), setOf("id"), availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE), AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "read ${it["id"]}") })
         registry.register(AgentToolSpec("gmail.send", "Send a message.", mapOf("to" to AgentArgumentType.STRING), setOf("to"), AgentActionRisk.EXTERNAL_WRITE, AgentToolAvailability.AVAILABLE, targetArgument = "to", destinationArgument = "to", cost = CapabilityCost.FREE), AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "sent") })
         return Triple(registry, approval, AgentTaskPlanValidator(registry))
