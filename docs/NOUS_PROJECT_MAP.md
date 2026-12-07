@@ -708,3 +708,15 @@ See [NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md](NOUS_BUILD280_REVIEW_REC
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+## Merge sequencing and overlap review
+
+- **PR #46 first** establishes the Build303 integration base. It has passed current-head PR CI #1776 and is 29 ahead / 0 behind main.
+- **PR #52 and PR #53 are stacked on PR #46**, not on main. Their Work Center/Build304 and agent-checkpoint changes are otherwise independent. Both currently also change `.github/workflows/build.yml` for their own push filters. If one is integrated before the other, synchronize the remaining branch's workflow file so both branch filters are preserved, then rerun its exact-head PR CI. Do not merge either directly to main before PR #46.
+- **PR #47 and PR #49 both modify `OpenAiCompatibleProvider.kt`**. Their goals are complementary (latency sort vs actual selected-provider metadata), but merge/rebase them sequentially and rerun CI on the second after the first is integrated. Preserve both changes; do not overwrite one with the other.
+- **PR #50** is an independent Pollinations HTTP security/request-construction branch based on main. It does not overlap PR #46's current file set; exact-head PR run #1813 passed.
+- **PR #48** is documentation-only and should be squash-merged if approved; it has many incremental documentation commits but 24 changed files and is 0 behind main.
+- **Do not merge:** PR #44 v2 is stale, PR #45 GUI precursor is included in #46, PR #29 is unsafe/replaced by #50, and PR #51 is closed/superseded.
+
+No active PR is authorized to merge by this sequencing note. Keep all active PRs draft until the owner explicitly approves integration.
