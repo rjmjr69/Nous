@@ -1,5 +1,6 @@
 package com.aetherai.app.agent
 
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -176,7 +177,7 @@ class AgentTaskExecutorTest {
         val grantA = approvals.issueAfterOwnerConfirmation(request, "owner")
         val grantB = approvals.issueAfterOwnerConfirmation(request, "owner")
         val outcomes = listOf(
-            kotlinx.coroutines.async { registry.execute("mail.send", args, "owner", "task-race", "send", grantA, "Send") },
+            async { registry.execute("mail.send", args, "owner", "task-race", "send", grantA, "Send") },
             kotlinx.coroutines.async { registry.execute("mail.send", args, "owner", "task-race", "send", grantB, "Send") }
         ).map { it.await() }
         assertEquals(1, outcomes.count { it.status == AgentToolResultStatus.SUCCEEDED })
