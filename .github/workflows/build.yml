@@ -9,6 +9,7 @@ on:
       - integration/build294-onto-build285-source-tree
       - integration/build295-work-center-mainline
       - integration/build303-mainline-port-v3
+      - security/agent-verified-step-progress-checkpoint
       - feature/build281-pollinations-quest-only-image-fallback
       - feature/build282-signal-loom-compose
       - feature/build285-integrated-navigation-model-manager
