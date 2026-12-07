@@ -5,6 +5,7 @@ on:
     branches:
       - integration/build303-selective-mainline-port-v2
       - security/build304-workcenter-owner-session-redaction-v2
+      - security/build305-agent-action-idempotency-contract
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree

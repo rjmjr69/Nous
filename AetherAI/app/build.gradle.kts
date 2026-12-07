@@ -11,8 +11,8 @@ android {
         applicationId = "com.aetherai.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 304
-        versionName = "1.10.291"
+        versionCode = 305
+        versionName = "1.10.292"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -131,6 +131,7 @@ dependencies {
     implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
+    implementation("androidx.datastore:datastore-core:1.3.0")
     implementation("com.google.crypto.tink:tink-android:1.24.0")
     add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.19.1")
     testImplementation("junit:junit:4.13.2")

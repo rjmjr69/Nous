@@ -300,3 +300,59 @@ The next agent-execution increment must capture the original user request in hos
 All environmental observations are untrusted by default: accessibility text/metadata, screenshots and OCR, notifications, clipboard, web/app content, files and tool outputs. Provenance must be retained through summaries and transformations. Unknown sources remain untrusted. Sensitive password/OTP fields and credential-bearing accessibility events must not be logged or sent to cloud models.
 
 When UI automation is added, screenshot capture must be immutable and bound to a hash plus window/package identity; stale observations invalidate pending actions. Use typed Android APIs and narrow host operations. Arbitrary adb shell, Runtime.exec, ProcessBuilder and general command execution must not become model-facing production tools. See the December 4 research report and Build229 design branch for the detailed requirements and tests.
+
+
+## Build305 — action idempotency contract foundation (December 6, 2026)
+
+Draft PR #54: https://github.com/rjmjr69/Nous/pull/54  
+Branch: security/build305-agent-action-idempotency-contract  
+Base: combined Build304 PR #52 head 6f99fbe6f4f51a60aec7228a58025d062ca3a9a0  
+Current head at initial implementation: 47d5b53a9f0d1ea1d45fa29db775c2506335cbc4
+
+The first roadmap slice defines a metadata-only idempotency record with a canonical host-generated UUID and a SHA-256 fingerprint bound to both the validated argument digest and the complete app-owned authorization-envelope digest. It adds explicit PREPARED, DISPATCH_STARTED, CONFIRMED_SUCCEEDED, CONFIRMED_NOT_APPLIED and OUTCOME_UNKNOWN states; duplicate dispatch is blocked, confirmed success is never replayed, uncertain outcomes require owner review, and key reuse with a different fingerprint is rejected. The journal interface requires durable atomic compare-and-set semantics.
+
+**Scope limitation:** this is a domain contract and policy only. It is not wired into AgentToolRegistry dispatch and has no production journal implementation. It does not yet provide crash-safe at-most-once execution. No automatic retry, resume, or new external-write capability is enabled. Recovery remains owner-review-only.
+
+**Persistence research:** Android documents ACID guarantees and serialized atomic read-modify-write operations for DataStore, while SharedPreferences lacks transactional semantics and has durability caveats. The next slice must select encrypted transactional persistence (Room vs DataStore based on measured data shape), implement reserve/transition/find atomically, and add process-death and concurrent-reservation tests before registry integration. A client-supplied HTTP Idempotency-Key is useful only when the receiving API explicitly supports it; it cannot independently guarantee server-side deduplication.
+
+**Exact-head CI:** PR #54 has been opened as draft. Its exact-head Full/Lite workflow has not yet been observed; do not claim validation until the workflow result is checked. Build304 PR #52 passed exact-head push #1861 and PR #1862. PR #50 latest head passed PR #1874.
+
+Research: [Android DataStore API](https://developer.android.com/reference/androidx/datastore/core/DataStore), [Android SharedPreferences API](https://developer.android.com/reference/android/content/SharedPreferences), [IETF Idempotency-Key Internet-Draft -09](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09).
+
+
+## Build305 persistence milestone — encrypted transactional journal
+
+The idempotency journal now has a production storage adapter in the Build305 draft branch. It uses Jetpack DataStore 1.3.0 for serialized atomic updateData operations and the existing NOUS SecureKeyVault for purpose-scoped Android-Keystore-backed authenticated encryption. The journal is stored under noBackupFilesDir and caps the record set at 128. PREPARED and terminal records have bounded retention; DISPATCH_STARTED and OUTCOME_UNKNOWN are not silently pruned. It persists only UUIDs, digests, task/step/tool identifiers, states and timestamps.
+
+The adapter implements durable reserve, compare-and-set state transition and lookup. Tests cover concurrent reservations, reopening after DISPATCH_STARTED, terminal-state immutability and serializer metadata-only behavior. Exact-head CI is pending on Build305 push run #1904.
+
+**Still not enabled:** AgentToolRegistry dispatch is not yet connected to the journal. The next change must durably transition PREPARED → DISPATCH_STARTED before invoking a side-effecting handler and treat cancellation/process death after that point as OUTCOME_UNKNOWN unless authoritative evidence resolves it. No automatic retry, auto-resume or external-write expansion is allowed until this integration and crash-point tests pass.
+
+Research: [DataStore 1.3.0 release notes](https://developer.android.com/jetpack/androidx/releases/datastore), [DataStore atomic updateData API](https://developer.android.com/reference/androidx/datastore/core/DataStore), [SecureKeyVault implementation](../AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt).
+
+
+## Build305 — retry identity and latest-attempt lookup
+
+The journal API now supports lookup of the latest record for a task/step, allowing the future dispatcher to find the existing attempt instead of silently generating a fresh key after restart. Policy distinguishes a confirmed-not-applied attempt from a successful, in-flight or unknown attempt: a new key is eligible only after confirmed non-application; confirmed success remains non-dispatchable; in-flight/unknown states remain blocked or owner-review-only; a changed request fingerprint is rejected. This prevents a new key from bypassing an existing unresolved record.
+
+Exact-head push CI #1915 and PR CI #1916 are in progress. The journal remains not yet wired to AgentToolRegistry; no at-most-once side-effect guarantee is claimed until the dispatch boundary is integrated and crash-tested.
+
+
+Build305 current regression coverage: 10 policy tests and 7 encrypted journal/storage tests. Latest code-bearing commit 75dbc50e816c630655f3c8554a3d51fb4ff49907 is validating in push #1915 and PR #1916; later branch commits are documentation-only.
+
+
+## Build305 CI correction — invalid transition contract
+
+Initial exact-head push run #1915 completed 624 tests with one failure. The failing case was a disallowed terminal-state transition: the journal implementation threw IllegalArgumentException even though the Boolean journal contract and test require a non-mutating false result. Corrected in commit 4e502a1170a826da3f848ea535a0f57cc285bab3; invalid transitions now return false without touching persisted state. Fresh exact-head push #1921 and PR #1922 are in progress. The previous PR run #1916 was cancelled and is not counted as a pass.
+
+
+PR CI status correction: push run #1921 is the active exact-head validation. PR run #1922 was cancelled after subsequent branch updates; it is not a pass. The earlier PR run #1916 was also cancelled. No PR CI success is claimed yet.
+
+
+## Build305 persistence implementation — current state (December 7, 2026)
+
+The initial design note below predates the persistence implementation. Build305 now includes an encrypted Jetpack DataStore 1.3.0 journal using NOUS SecureKeyVault purpose-scoped AEAD. It implements durable atomic reservation, compare-and-set transitions, lookup by key and latest task/step attempt, bounded retention and fail-closed handling. Ten policy tests and seven journal/storage tests cover the contract.
+
+The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
+
+AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
