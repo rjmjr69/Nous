@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
@@ -16,6 +17,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -24,10 +31,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,13 +88,18 @@ object SignalLoomWorkCenterPolicy {
         "COMPLETED" -> "Completed"
         "FAILED" -> "Failed"
         "CANCELLED" -> "Cancelled"
-        else -> status.replace('_', ' ').lowercase()
-            .replaceFirstChar { it.uppercase() }
-            .ifBlank { "Status unavailable" }
+        else -> status.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }.ifBlank { "Status unavailable" }
     }
 
     fun isAttentionStatus(status: String): Boolean =
         status.uppercase() in setOf("FAILED", "NEEDS_REVIEW", "WAITING_FOR_OWNER", "READY_FOR_OWNER")
+
+    fun privacyDisclosure(strictPrivacy: Boolean): String =
+        if (!strictPrivacy) {
+            "Route details are shown only when returned by the serving provider."
+        } else {
+            "NOUS requests ZDR and denies data collection. Account-level ZDR-only settings are not verified; Safety Retention may remain available. ZDR covers inference routing, not external tools, and OpenRouter documents narrow CSAM and legal-preservation exceptions."
+        }
 }
 
 /**
@@ -224,7 +236,7 @@ fun SignalLoomWorkCenter(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer)
                         ) {
-                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Text(item.title, color = colors.onSurface, fontWeight = FontWeight.SemiBold)
                                 Text(item.detail, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 Row(
@@ -248,7 +260,8 @@ fun SignalLoomWorkCenter(
                                         Text(
                                             "Updated $timestamp",
                                             color = colors.onSurfaceVariant,
-                                            style = MaterialTheme.typography.labelSmall
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontSize = 11.sp
                                         )
                                     }
                                 }
@@ -319,7 +332,7 @@ private fun WorkCenterRouteCard(
                 WorkCenterPolicyChip(if (snapshot.strictPrivacy) "ZDR REQUESTED" else "STANDARD PRIVACY")
             }
             Text(
-                if (snapshot.strictPrivacy) "OpenRouter account-level ZDR-only settings are not verified by NOUS; configure them in your account for stronger retention protection." else "Route details are shown only when returned by the serving provider.",
+                SignalLoomWorkCenterPolicy.privacyDisclosure(snapshot.strictPrivacy),
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall
             )
@@ -365,9 +378,32 @@ private fun WorkCenterAction(
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
         border = BorderStroke(1.dp, colors.outlineVariant)
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, color = colors.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Text(detail, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        Row(
+            Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            val icon = when (title) {
+                "New chat" -> Icons.Default.Chat
+                "Tasks" -> Icons.Default.List
+                "Research" -> Icons.Default.Search
+                else -> Icons.Default.Settings
+            }
+            Surface(
+                color = colors.primaryContainer,
+                shape = RoundedCornerShape(11.dp)
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = colors.onPrimaryContainer,
+                    modifier = Modifier.padding(9.dp)
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = colors.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(detail, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
@@ -420,3 +456,5 @@ private fun SectionHeading(kicker: String, title: String) {
         )
     }
 }
+
+
