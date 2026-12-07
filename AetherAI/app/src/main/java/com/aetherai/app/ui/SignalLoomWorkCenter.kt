@@ -77,6 +77,14 @@ object SignalLoomWorkCenterPolicy {
     fun columnsForWidth(widthDp: Int): Int =
         if (layoutForWidth(widthDp) == SignalLoomWorkCenterLayout.WIDE) 2 else 1
 
+    /** Hides every owner-scoped field unless the active session is the unlocked owner. */
+    fun forOwnerSession(
+        snapshot: SignalLoomWorkCenterSnapshot,
+        ownerUnlocked: Boolean,
+        guestMode: Boolean
+    ): SignalLoomWorkCenterSnapshot =
+        if (ownerUnlocked && !guestMode) snapshot else SignalLoomWorkCenterSnapshot()
+
     fun activityStatusLabel(status: String): String = when (status.uppercase()) {
         "QUEUED" -> "Queued"
         "SCHEDULED" -> "Scheduled"

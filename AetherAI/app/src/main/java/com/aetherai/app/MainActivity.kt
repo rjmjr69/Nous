@@ -6564,7 +6564,8 @@ private fun NousApp(
                         com.aetherai.app.agent.AgentJobStatus.NEEDS_REVIEW
                     )
                     com.aetherai.app.ui.SignalLoomWorkCenter(
-                        snapshot = com.aetherai.app.ui.SignalLoomWorkCenterSnapshot(
+                        snapshot = com.aetherai.app.ui.SignalLoomWorkCenterPolicy.forOwnerSession(
+                            com.aetherai.app.ui.SignalLoomWorkCenterSnapshot(
                             activeTasks = recoveredAgentJobs.count { it.status in activeStatuses },
                             pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests.size else 0,
                             savedNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes.size else 0,
@@ -6582,7 +6583,7 @@ private fun NousApp(
                                     updatedAtLabel = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(job.updatedAt))
                                 )
                             }
-                        ),
+                        ), ownerUnlocked = ownerUnlocked, guestMode = guestMode),
                         onNewChat = { navigateToTab("Chat"); openChat(null) },
                         onOpenTasks = { navigateToTab("Tasks") },
                         onOpenResearch = { navigateToTab("Research") },
