@@ -57,4 +57,48 @@ class SignalLoomWorkCenterPolicyTest {
         assertEquals("In progress", SignalLoomWorkCenterPolicy.activityStatusLabel("running"))
         assertEquals(true, SignalLoomWorkCenterPolicy.isAttentionStatus("needs_review"))
     }
+
+    @Test fun guestSessionCannotSeeOwnerWorkCenterSnapshot() {
+        val ownerData = SignalLoomWorkCenterSnapshot(
+            activeTasks = 3,
+            pendingApprovals = 2,
+            savedNotes = 4,
+            actualProvider = "Private Provider",
+            actualModel = "private/model-id",
+            routeMode = "Fastest",
+            recentActivity = listOf(
+                SignalLoomActivityItem("private-id", "Private task title", "Private task detail", "RUNNING")
+            )
+        )
+        val visible = SignalLoomWorkCenterPolicy.forOwnerSession(ownerData, ownerUnlocked = true, guestMode = true)
+        assertEquals(SignalLoomWorkCenterSnapshot(), visible)
+    }
+
+    @Test fun lockedOwnerSessionCannotSeeCachedWorkCenterSnapshot() {
+        val ownerData = SignalLoomWorkCenterSnapshot(
+            activeTasks = 1,
+            pendingApprovals = 1,
+            savedNotes = 1,
+            actualProvider = "Private Provider",
+            actualModel = "private/model-id",
+            routeMode = "Fastest",
+            recentActivity = listOf(
+                SignalLoomActivityItem("private-id", "Private task title", "Private task detail", "RUNNING")
+            )
+        )
+        val visible = SignalLoomWorkCenterPolicy.forOwnerSession(ownerData, ownerUnlocked = false, guestMode = false)
+        assertEquals(SignalLoomWorkCenterSnapshot(), visible)
+    }
+
+    @Test fun unlockedNonGuestOwnerRetainsWorkCenterSnapshot() {
+        val ownerData = SignalLoomWorkCenterSnapshot(
+            activeTasks = 1,
+            pendingApprovals = 2,
+            savedNotes = 3,
+            actualProvider = "Provider",
+            actualModel = "vendor/model",
+            routeMode = "Fastest"
+        )
+        assertEquals(ownerData, SignalLoomWorkCenterPolicy.forOwnerSession(ownerData, ownerUnlocked = true, guestMode = false))
+    }
 }
