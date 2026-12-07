@@ -175,6 +175,10 @@ class OpenAiCompatibleProvider(
         if (apiKey.isNotBlank()) {
             requestBuilder.header("Authorization", "Bearer $apiKey")
         }
+        if (id == "openrouter") {
+            // OpenRouter's opt-in response metadata identifies the actual selected provider endpoint.
+            requestBuilder.header("X-OpenRouter-Metadata", "enabled")
+        }
         if (stream) {
             requestBuilder.header("Accept", "text/event-stream")
         }
@@ -409,16 +413,37 @@ class OpenAiCompatibleProvider(
 }
 
 internal fun parseOpenRouterResponseMetadata(obj: JSONObject, requestedModel: String): ProviderResponseMetadata {
-    val usage=obj.optJSONObject("usage") ?: JSONObject()
-    val cost=if(usage.has("cost")&&!usage.isNull("cost")) usage.opt("cost").toString() else ""
+    val usage = obj.optJSONObject("usage") ?: JSONObject()
+    val routing = obj.optJSONObject("openrouter_metadata") ?: JSONObject()
+    val endpointRows = routing.optJSONObject("endpoints")?.optJSONArray("available") ?: JSONArray()
+    var selectedProvider = ""
+    var selectedModel = ""
+    for (index in 0 until minOf(endpointRows.length(), 64)) {
+        val endpoint = endpointRows.optJSONObject(index) ?: continue
+        if (!endpoint.optBoolean("selected", false)) continue
+        selectedProvider = endpoint.optString("provider", "")
+            .takeIf { it.isNotBlank() && it != "null" }
+            ?.take(160).orEmpty()
+        selectedModel = endpoint.optString("model", "")
+            .takeIf { it.isNotBlank() && it != "null" }
+            ?.take(192).orEmpty()
+        if (selectedProvider.isNotBlank() || selectedModel.isNotBlank()) break
+    }
+    val responseModel = obj.optString("model", "")
+        .takeIf { it.isNotBlank() && it != "null" }
+        ?.take(192).orEmpty()
+    val legacyProvider = obj.optString("provider", "")
+        .takeIf { it.isNotBlank() && it != "null" }
+        ?.take(160).orEmpty()
+    val cost = if (usage.has("cost") && !usage.isNull("cost")) usage.opt("cost").toString() else ""
     return ProviderResponseMetadata(
-        actualModel=obj.optString("model", "").takeIf { it.isNotBlank() && it!="null" }.orEmpty(),
-        actualProvider=obj.optString("provider", "").takeIf { it.isNotBlank() && it!="null" }.orEmpty(),
-        requestId=obj.optString("id", "").takeIf { it.isNotBlank() && it!="null" }.orEmpty(),
-        promptTokens=usage.optLong("prompt_tokens").takeIf { usage.has("prompt_tokens") && !usage.isNull("prompt_tokens") },
-        completionTokens=usage.optLong("completion_tokens").takeIf { usage.has("completion_tokens") && !usage.isNull("completion_tokens") },
-        totalTokens=usage.optLong("total_tokens").takeIf { usage.has("total_tokens") && !usage.isNull("total_tokens") },
-        costCredits=cost
+        actualModel = responseModel.ifBlank { selectedModel },
+        actualProvider = selectedProvider.ifBlank { legacyProvider },
+        requestId = obj.optString("id", "").takeIf { it.isNotBlank() && it != "null" }?.take(192).orEmpty(),
+        promptTokens = usage.optLong("prompt_tokens").takeIf { usage.has("prompt_tokens") && !usage.isNull("prompt_tokens") },
+        completionTokens = usage.optLong("completion_tokens").takeIf { usage.has("completion_tokens") && !usage.isNull("completion_tokens") },
+        totalTokens = usage.optLong("total_tokens").takeIf { usage.has("total_tokens") && !usage.isNull("total_tokens") },
+        costCredits = cost
     )
 }
 internal fun mergeOpenRouterMetadata(old: ProviderResponseMetadata, next: ProviderResponseMetadata)=ProviderResponseMetadata(
