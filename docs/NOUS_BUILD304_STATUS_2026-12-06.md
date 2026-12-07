@@ -1,0 +1,46 @@
+# Build304 — live status and continuation handoff
+
+**Date:** December 6, 2026, 9:04 PM EST  
+**Repository:** https://github.com/rjmjr69/Nous  
+**PR:** https://github.com/rjmjr69/Nous/pull/52  
+**Branch:** security/build304-workcenter-owner-session-redaction-v2  
+**Base:** integration/build303-mainline-port-v3 at cd281ce1923e9dec46abe01514592a742b4f985b  
+**Version:** 1.10.291 / versionCode 304  
+**Current head:** 2312f506de0438b5de5442f3a1aca5e9f4a91e35
+
+## Security finding
+
+The Work Center host clears cached task/job/note state in a LaunchedEffect after owner lock or guest activation. The navigation gate prevents normal guest navigation, but an asynchronous cleanup effect is not a sufficient privacy boundary for a screen that renders owner task titles, summaries, approvals, notes and recent activity.
+
+## Implemented
+
+- Added pure SignalLoomWorkCenterPolicy.forOwnerSession(snapshot, ownerUnlocked, guestMode).
+- The policy returns an empty default snapshot unless ownerUnlocked is true and guestMode is false.
+- Applied the policy synchronously around the snapshot passed into SignalLoomWorkCenter.
+- The guard hides active task counts, pending approvals, private-note counts, recent activity titles/details, provider/model attribution and routing mode.
+- An unlocked non-guest owner retains the complete snapshot.
+- Added tests for guest mode, locked owner mode and normal owner visibility.
+- Updated Android version metadata to 1.10.291 / versionCode 304.
+- Added AetherAI/BUILD304_CHANGELOG.md.
+- Added the integration-base workflow trigger so the stacked PR can be validated.
+
+## Exact CI status
+
+- PR #46 current head cd281ce1923e9dec46abe01514592a742b4f985b: PR workflow #1776 is in progress. Its previous source head 451c5864c60984330c3cf6781daaeeef58032ddc passed #1726/#1727, but those runs do not validate the workflow-trigger follow-up.
+- PR #52 current head 2312f506de0438b5de5442f3a1aca5e9f4a91e35: push run #1779 and PR run #1780 are in progress.
+- Earlier PR #51 was closed as superseded after its branch diverged from the updated PR #46 base. Its run #1774 was cancelled. Do not merge #51.
+- PR #47 run #1725, PR #49 run #1731, PR #50 run #1732 passed their exact-head PR workflows.
+- PR #48 documentation branch run #1773 passed its prior head; the current follow-up changes are documentation-only.
+
+## Required next verification
+
+1. Wait for both PR #52 runs and PR #46 run #1776; inspect Full/Lite tests, lint, APK assembly, metadata, source archive and diagnostics.
+2. Review the final PR #52 diff against the latest PR #46 base; do not accept a branch that is behind or has conflicts.
+3. On a physical phone, keep Work Center open, lock the owner session, activate guest mode, and confirm all owner-scoped values disappear immediately.
+4. Re-enter the owner session and confirm owner data appears only after the owner is authenticated.
+5. Repeat with pending approvals, private notes and recent activity populated; inspect TalkBack announcements and compact layout.
+6. Do not treat CI as device acceptance.
+
+## Scope and safeguards
+
+No new permissions, provider requests, paid API use, external writes or background execution. Existing guest navigation restrictions and state clearing remain defense in depth. This PR is stacked on PR #46 and does not change main until the owner reviews and approves the integration. No release signing or merge authorization is implied.
