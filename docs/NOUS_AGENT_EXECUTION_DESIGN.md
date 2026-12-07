@@ -329,3 +329,10 @@ The adapter implements durable reserve, compare-and-set state transition and loo
 **Still not enabled:** AgentToolRegistry dispatch is not yet connected to the journal. The next change must durably transition PREPARED → DISPATCH_STARTED before invoking a side-effecting handler and treat cancellation/process death after that point as OUTCOME_UNKNOWN unless authoritative evidence resolves it. No automatic retry, auto-resume or external-write expansion is allowed until this integration and crash-point tests pass.
 
 Research: [DataStore 1.3.0 release notes](https://developer.android.com/jetpack/androidx/releases/datastore), [DataStore atomic updateData API](https://developer.android.com/reference/androidx/datastore/core/DataStore), [SecureKeyVault implementation](../AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt).
+
+
+## Build305 — retry identity and latest-attempt lookup
+
+The journal API now supports lookup of the latest record for a task/step, allowing the future dispatcher to find the existing attempt instead of silently generating a fresh key after restart. Policy distinguishes a confirmed-not-applied attempt from a successful, in-flight or unknown attempt: a new key is eligible only after confirmed non-application; confirmed success remains non-dispatchable; in-flight/unknown states remain blocked or owner-review-only; a changed request fingerprint is rejected. This prevents a new key from bypassing an existing unresolved record.
+
+Exact-head push CI #1915 and PR CI #1916 are in progress. The journal remains not yet wired to AgentToolRegistry; no at-most-once side-effect guarantee is claimed until the dispatch boundary is integrated and crash-tested.
