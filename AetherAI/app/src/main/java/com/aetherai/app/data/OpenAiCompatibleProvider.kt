@@ -175,10 +175,7 @@ class OpenAiCompatibleProvider(
         if (apiKey.isNotBlank()) {
             requestBuilder.header("Authorization", "Bearer $apiKey")
         }
-        if (id == "openrouter") {
-            // OpenRouter's opt-in response metadata identifies the actual selected provider endpoint.
-            requestBuilder.header("X-OpenRouter-Metadata", "enabled")
-        }
+        applyOpenRouterResponseMetadataHeader(requestBuilder, id)
         if (stream) {
             requestBuilder.header("Accept", "text/event-stream")
         }
@@ -409,6 +406,13 @@ class OpenAiCompatibleProvider(
                 ProviderFailureKind.MISSING_OR_INVALID_KEY
             else -> ProviderFailureKind.NETWORK_OR_OTHER
         }
+    }
+}
+
+internal fun applyOpenRouterResponseMetadataHeader(builder: Request.Builder, providerId: String) {
+    if (providerId.equals("openrouter", ignoreCase = true)) {
+        // Opt in to OpenRouter's authoritative selected-endpoint response metadata.
+        builder.header("X-OpenRouter-Metadata", "enabled")
     }
 }
 
