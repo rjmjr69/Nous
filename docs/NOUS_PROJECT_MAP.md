@@ -17,8 +17,8 @@
 | [#48](https://github.com/rjmjr69/Nous/pull/48) | docs/2026-12-06-live-sync-build303-pr44-research → main | 24 files; 0 behind; documentation-only | Prior head #1773 passed; later commits docs-only | Draft; squash merge recommended |
 | [#49](https://github.com/rjmjr69/Nous/pull/49) | feature/openrouter-selected-provider-attribution → main | 1911e50 | PR #1731 passed | Draft |
 | [#50](https://github.com/rjmjr69/Nous/pull/50) | security/credential-safe-http-client-policy → main | 838fd66; 12 ahead / 0 behind; 8 files | PR #1813 passed | Draft; HTTP redirect and prompt-path tests |
-| [#52](https://github.com/rjmjr69/Nous/pull/52) | security/build304-workcenter-owner-session-redaction-v2 → PR #46 branch | 2312f50; 6 ahead / 0 behind; 6 files | Push #1779 and PR #1780 passed | Draft; Build304 |
-| [#53](https://github.com/rjmjr69/Nous/pull/53) | security/agent-verified-step-progress-checkpoint → PR #46 branch | 534e2cd; 3 ahead / 0 behind; 3 files | Push #1828 and PR #1829 passed; test-only #1821 failed as expected | Draft; verified-step checkpoint fix validated |
+| [#52](https://github.com/rjmjr69/Nous/pull/52) | security/build304-workcenter-owner-session-redaction-v2 → PR #46 branch | 6f99fbe; 8 ahead / 0 behind; 8 files | Combined head push #1861 in progress; prior #1779/#1780 were Work Center-only | Draft; combined Build304 candidate |
+| [#53](https://github.com/rjmjr69/Nous/pull/53) | security/agent-verified-step-progress-checkpoint → PR #46 branch | 534e2cd; 3 ahead / 0 behind; 3 files | Push #1828 and PR #1829 passed; test-only #1821 failed as expected | Draft; standalone fix ported into #52; close after combined CI |
 
 **Closed/superseded:** PR #51 is closed; do not merge. PR #44 v2, PR #45 and PR #29 are closed/superseded; #44/#45 are replaced by #46 and #29 by #50. PR #51 is closed/superseded by #52. All active PRs remain draft/open; no merge or release signing is authorized.
 
