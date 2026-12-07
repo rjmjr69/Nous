@@ -1,0 +1,111 @@
+# NOUS Provider, Privacy, GUI and Integration Research — December 6, 2026
+
+## 1. OpenRouter provider routing
+
+Official routing documentation describes a request-level `provider` object for Chat Completions, Responses and Messages. Documented controls include `order`, `allow_fallbacks`, `only`, `ignore`, `sort` (price/throughput/latency), `max_price`, `require_parameters`, `data_collection` and `zdr`.
+
+Sources:
+- https://github.com/OpenRouterTeam/docs/blob/main/guides/routing/provider-selection.mdx
+- https://openrouter.ai/blog/insights/model-routing/
+
+NOUS implications:
+- The app's Free Only policy remains authoritative; never infer free eligibility from a model name or stale cached catalog.
+- Verify current model AND endpoint pricing before each request. Reject unknown/malformed prices in Free Only mode.
+- Use explicit provider constraints only when the owner selected/authorized them. Never silently widen an allowlist or enable fallbacks.
+- Use request-level price ceilings as defense in depth where supported, not as a replacement for local price verification.
+- Keep endpoint health informational until a separately reviewed routing policy has freshness limits, hysteresis and regression tests.
+- Record requested model, response model, provider identity only when actually returned, usage/cost, request/generation ID where available, selected routing mode and actual fallback provider. Missing attribution remains “Not reported,” never guessed.
+- Tool support is capability-gated from current catalog metadata. `require_parameters` helps filter endpoints but does not replace NOUS-side tool protocol validation.
+
+## 2. OpenRouter privacy
+
+Official documentation distinguishes:
+- `data_collection: "deny"`: filters providers that may collect user data non-transiently.
+- `zdr: true`: requests ZDR-eligible endpoints, but Safety Retention endpoints may still qualify unless the account is configured ZDR-only or an applicable guardrail excludes them.
+- External tools are not necessarily covered by inference ZDR routing.
+- Request metadata such as token counts and latency may still be retained even where prompt/response content is not.
+
+Sources:
+- https://github.com/OpenRouterTeam/docs/blob/main/guides/routing/provider-selection.mdx
+- https://github.com/OpenRouterTeam/docs/blob/main/guides/privacy/data-collection.mdx
+- https://openrouter.ai/privacy (updated December 2, 2026)
+
+NOUS implications:
+- UI wording must say “ZDR requested,” not “zero retention guaranteed.”
+- Distinguish inference routing from external tool execution and provider-side data handling.
+- Do not claim NOUS can inspect or change account-level privacy settings.
+- Keep privacy controls visible before sensitive content is sent.
+
+## 3. Credential and catalog security
+
+Build301 adds redirect rejection for authenticated OpenRouter model/endpoint catalog clients. Maintain fail-closed behavior:
+- Never forward Bearer credentials across redirects.
+- Treat unexpected 3xx as errors.
+- Validate model IDs and endpoint slugs before constructing requests.
+- Bound response sizes and collection counts.
+- Treat catalog text and raw status values as untrusted data.
+- Never infer “healthy” from an undocumented status code.
+
+## 4. Pollinations image generation
+
+Revalidate the current official docs before modifying authentication:
+- https://docs.pollinations.ai/
+- https://gen.pollinations.ai/
+
+Required acceptance:
+- Confirm owner-authorized key type and scope; distinguish public App Key/client ID from secret API credential.
+- Confirm Quest-only restriction and budget from server policy, not a local guess.
+- Use live image-model catalog metadata and exclude paid-only models.
+- Fail closed if key policy, price, balance, model eligibility, response bytes or content type are unavailable.
+- Disable redirects for all credential-bearing auth/catalog/generation requests.
+- Verify actual image bytes and MIME type on a physical phone; placeholder or HTTP 200 alone is not success.
+- Record the actual returned model from authoritative response metadata.
+
+## 5. Jetpack Compose GUI and accessibility
+
+Official Android guidance recommends:
+- At least 48dp interactive touch targets.
+- Meaningful semantics and click labels for custom controls.
+- Heading semantics for section navigation.
+- Polite live-region announcements for meaningful asynchronous updates; avoid frequent/noisy announcements.
+- Window-size-aware adaptive layouts based on the app window, not device model or physical screen assumptions.
+- Multi-pane layouts only when available width supports them; avoid stretching phone-style controls across large windows.
+- Reflow scalable content rather than forcing horizontal panning.
+
+Sources:
+- https://developer.android.com/develop/ui/compose/accessibility/semantics
+- https://developer.android.com/develop/ui/compose/accessibility/api-defaults
+- https://developer.android.com/develop/adaptive-apps/guides/adaptive-dos-and-donts
+- https://developer.android.com/develop/ui/compose/accessibility/scalable-content
+
+NOUS GUI implications:
+- Keep chat-first behavior; hide Welcome Workspace after the first conversation message.
+- Keep assistant-response-only pinch zoom; do not scale the entire chat list or composer.
+- Preserve compact 320/360/393dp behavior and split-screen.
+- Add semantic headings, descriptive action labels, minimum touch bounds, keyboard focus and TalkBack tests.
+- Work Center remains owner-only/read-only; counts, statuses, timestamps, provider and model must come from host state.
+- “Not reported yet” is preferable to fabricated route metadata.
+
+## Verified repository state
+
+- Current main: `cd8c5cbef80cf54dd0a249710c083f1c7d581856`.
+- Main Gradle metadata: 1.10.251 / versionCode 285.
+- Build303 feature head: `c7c9f1d28e2f352bf66a0fefd69092410e9936f1`; push #47715399345 and PR #47715405341 passed; 602 Full/Lite tests each, 103 suites, Lint and APK assembly.
+- Build302 feature head: `4b3f30a7156a48d32413677baee5394ad4064262`; push #47714720766 and PR #47714725780 passed; 598 Full/Lite tests each, 101 suites, Lint and APK assembly.
+- PR #44 head: `81fad346e25406e98d1397c1bc9ef406b5ec5ee1`; PR run #47716339061 passed. Current comparison: 24 commits ahead / 31 behind main. It must be reconciled and revalidated before merge.
+- PR #44 has 24 changed files, including selected MainActivity, Work Center, OpenRouter endpoint health/cache, privacy disclosure, redirect policy and regression tests.
+- No physical-device acceptance or release signing is claimed.
+
+## Development priorities
+
+1. Reconcile PR #44 with current main and rerun exact-head Full/Lite, Lint, APK, metadata and source artifact workflow.
+2. Develop a fresh main-based GUI accessibility/responsive branch, not dependent on stale PR #44.
+3. Continue OpenRouter actual provider attribution, free-price enforcement, model capability catalog and request diagnostics.
+4. Continue agent recovery, provenance, cancellation, owner approval and guest isolation.
+5. Reproduce Pollinations image generation end-to-end on phone.
+6. Verify encrypted backup/restore round-trip and Dropbox archive recovery.
+7. Continue Penpot/MCP least-privilege and session diagnostics.
+
+## Owner gates
+
+Do not merge integration branches, use paid providers, enable paid fallbacks, add permissions, enable external writes/background execution, configure signing secrets or publish a release without explicit owner authorization.
