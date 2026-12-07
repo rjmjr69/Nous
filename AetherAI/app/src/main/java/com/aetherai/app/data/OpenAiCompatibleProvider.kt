@@ -145,7 +145,11 @@ class OpenAiCompatibleProvider(
                     )
                 }
                 val tags = if (options.toolDefinitions.isNotEmpty()) options.openRouterToolProviders else options.openRouterAllowedProviders
-                val providerConfig = OpenRouterProviderRoutingPolicy.buildProviderConfig(tags, requireParameters = options.toolDefinitions.isNotEmpty())
+                val providerConfig = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+                    tags,
+                    requireParameters = options.toolDefinitions.isNotEmpty(),
+                    sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(options)
+                )
                     ?: throw ProviderException(
                         providerId = id, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
                         message = "No verified zero-priced OpenRouter endpoint is available for this model; the request was skipped."
