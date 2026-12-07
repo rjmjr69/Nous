@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | [#46](https://github.com/rjmjr69/Nous/pull/46) | integration/build303-mainline-port-v3 → main | cd281ce; 29 ahead / 0 behind; 25 files | PR #1776 passed | Draft; integration candidate |
 | [#47](https://github.com/rjmjr69/Nous/pull/47) | fix/openrouter-fastest-routing-policy → main | ec54ea0 | PR #1725 passed | Draft |
-| [#48](https://github.com/rjmjr69/Nous/pull/48) | docs/2026-12-06-live-sync-build303-pr44-research → main | a303bf7; 305 ahead / 0 behind; 24 files | Prior head #1773 passed; later commits docs-only | Draft; squash merge recommended |
+| [#48](https://github.com/rjmjr69/Nous/pull/48) | docs/2026-12-06-live-sync-build303-pr44-research → main | 24 files; 0 behind; documentation-only | Prior head #1773 passed; later commits docs-only | Draft; squash merge recommended |
 | [#49](https://github.com/rjmjr69/Nous/pull/49) | feature/openrouter-selected-provider-attribution → main | 1911e50 | PR #1731 passed | Draft |
 | [#50](https://github.com/rjmjr69/Nous/pull/50) | security/credential-safe-http-client-policy → main | 838fd66; 12 ahead / 0 behind; 8 files | PR #1813 passed | Draft; HTTP redirect and prompt-path tests |
 | [#52](https://github.com/rjmjr69/Nous/pull/52) | security/build304-workcenter-owner-session-redaction-v2 → PR #46 branch | 2312f50; 6 ahead / 0 behind; 6 files | Push #1779 and PR #1780 passed | Draft; Build304 |
