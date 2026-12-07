@@ -1,3 +1,7 @@
+> **AGENT EXECUTION STATUS — December 6, 2026:** The implementation has progressed well beyond the original Build222 design baseline. Current main already includes app-owned tool registry/plan validation, exact-action single-use approval grants, owner/guest isolation, bounded task/step/approval/result-verification waits, coroutine cancellation propagation, independent result verification, partial-completion reporting, encrypted owner checkpoints and review-only interrupted-task recovery. WorkManager is only a bounded owner-review wake-up; it does not run models or execute tools autonomously in the background. The next phase is provenance continuity, idempotency contracts, process-death fault injection, approval invalidation tests and owner-facing recovery UX. Do not weaken the no-self-authorization, exact-argument approval, guest isolation or Free Only gates. See current Master Handoff and Universal Assistant Roadmap for integration status.
+
+---
+
 # NOUS Trusted Agent Execution Engine — Design Specification
 
 **Status:** Design baseline; staged implementation is progressing through Build222 runtime wiring and recovery review UI.  
