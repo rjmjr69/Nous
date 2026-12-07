@@ -6,6 +6,8 @@
 
 ---
 
+## Historical milestone records (retained for traceability; current status is in the checkpoint above)
+
 ## Build294 integration merge — PR #20
 
 - PR #20 passed both exact-head runs #1456 and #1457 and was squash-merged into `feature/build293-openrouter-privacy-response-zoom` as commit `5810701d0489b672f3732744f770b34e733ee64d`.
