@@ -318,3 +318,14 @@ The first roadmap slice defines a metadata-only idempotency record with a canoni
 **Exact-head CI:** PR #54 has been opened as draft. Its exact-head Full/Lite workflow has not yet been observed; do not claim validation until the workflow result is checked. Build304 PR #52 passed exact-head push #1861 and PR #1862. PR #50 latest head passed PR #1874.
 
 Research: [Android DataStore API](https://developer.android.com/reference/androidx/datastore/core/DataStore), [Android SharedPreferences API](https://developer.android.com/reference/android/content/SharedPreferences), [IETF Idempotency-Key Internet-Draft -09](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header-09).
+
+
+## Build305 persistence milestone — encrypted transactional journal
+
+The idempotency journal now has a production storage adapter in the Build305 draft branch. It uses Jetpack DataStore 1.3.0 for serialized atomic updateData operations and the existing NOUS SecureKeyVault for purpose-scoped Android-Keystore-backed authenticated encryption. The journal is stored under noBackupFilesDir and caps the record set at 128. PREPARED and terminal records have bounded retention; DISPATCH_STARTED and OUTCOME_UNKNOWN are not silently pruned. It persists only UUIDs, digests, task/step/tool identifiers, states and timestamps.
+
+The adapter implements durable reserve, compare-and-set state transition and lookup. Tests cover concurrent reservations, reopening after DISPATCH_STARTED, terminal-state immutability and serializer metadata-only behavior. Exact-head CI is pending on Build305 push run #1904.
+
+**Still not enabled:** AgentToolRegistry dispatch is not yet connected to the journal. The next change must durably transition PREPARED → DISPATCH_STARTED before invoking a side-effecting handler and treat cancellation/process death after that point as OUTCOME_UNKNOWN unless authoritative evidence resolves it. No automatic retry, auto-resume or external-write expansion is allowed until this integration and crash-point tests pass.
+
+Research: [DataStore 1.3.0 release notes](https://developer.android.com/jetpack/androidx/releases/datastore), [DataStore atomic updateData API](https://developer.android.com/reference/androidx/datastore/core/DataStore), [SecureKeyVault implementation](../AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt).
