@@ -2,7 +2,6 @@ package com.aetherai.app.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -83,13 +82,11 @@ data class PollinationsKeyPolicy(
 }
 
 object PollinationsKeyPolicyClient {
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(12, TimeUnit.SECONDS)
-        .callTimeout(18, TimeUnit.SECONDS)
-        .followRedirects(false)
-        .followSslRedirects(false)
-        .build()
+    private val client = CredentialSafeHttpClient.build {
+        connectTimeout(12, TimeUnit.SECONDS)
+        readTimeout(12, TimeUnit.SECONDS)
+        callTimeout(18, TimeUnit.SECONDS)
+    }
 
     suspend fun inspect(secretKey: String): PollinationsKeyPolicy = withContext(Dispatchers.IO) {
         if (!secretKey.startsWith("sk_") || secretKey.any(Char::isWhitespace)) {
