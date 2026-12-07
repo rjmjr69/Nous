@@ -6494,7 +6494,8 @@ private fun NousApp(
                             }
                         }
                         result
-                    }
+                    },
+                    onOpenWorkCenter = { navigateToTab("Work Center") }
                 )
                 "Tools" -> ToolsScreen(
                     flashlightEnabled = flashlightEnabled,
