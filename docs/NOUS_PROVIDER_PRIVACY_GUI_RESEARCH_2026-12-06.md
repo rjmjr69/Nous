@@ -230,3 +230,19 @@ Official sources:
 A source audit found that ImageGeneratorService used Java URLEncoder for the prompt path segment. URLEncoder is form/query encoding: it represents spaces as '+'. In a URL path segment, '+' is a literal plus rather than the standard percent-encoded space. PR #50 now uses a dedicated path-segment encoder that emits %20 and preserves correct escaping for literal plus and slash characters. Regression tests cover both cases.
 
 This is a request-construction correction; it is not yet proven to be the cause of the earlier image placeholder report. Exact-head PR run #1813 passed. The actual user-key generation flow remains unverified until physical-device testing.
+
+
+### Pollinations fallback and spend-safety details (official docs review)
+
+The current Pollinations docs state that a model list can contain up to four models of the same category, tried in order. The response's `x-model-used` header identifies the model that actually generated the image. Earlier failed attempts are free; only the last model tried can be charged. A Quest-only key can spend only Quest balance, and the key's remaining budget must also cover the request estimate.
+
+NOUS currently uses a deliberately narrow two-model chain, and checks the user-authorized key's allowed models, `paid_only` flag, health status and server-attested `questPollenOnly` flag before requesting an image. This avoids automatically broadening to unknown or paid models, but it is less resilient than the API's four-model limit. A future dynamic chain should only add catalog entries whose raster output formats, supported parameters, health and user-key permissions are explicitly verified; do not simply append every model in the catalog.
+
+The current docs also confirm that `GET /account/key` returns the key's validity, type, expiry, permissions, remaining pollen budget and `questPollenOnly` flag. It is a key-preflight endpoint; NOUS does not need broad `account:usage` or `account:keys` scopes to validate the key.
+
+Sources:
+- https://gen.pollinations.ai/docs?format=json
+- https://github.com/pollinations/pollinations/blob/main/BRING_YOUR_OWN_POLLEN.md
+- https://github.com/pollinations/pollinations/blob/main/enter.pollinations.ai/POLLEN_FAQ.md
+- https://skmtc.dev/pollinations/apis/pollinations-api/docs/account/key/get
+
