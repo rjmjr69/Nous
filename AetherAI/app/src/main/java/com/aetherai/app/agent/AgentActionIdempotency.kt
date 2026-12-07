@@ -41,7 +41,7 @@ data class AgentActionIdempotencyRecord(
     val updatedAtMillis: Long
 ) {
     init {
-        require(idempotencyKey.matches(Regex("[0-9a-fA-F-]{36}"))) { "Idempotency keys must be UUIDs." }
+        require(idempotencyKey.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))) { "Idempotency keys must be UUIDs." }
         require(requestFingerprintSha256.matches(Regex("[0-9a-f]{64}"))) { "Request fingerprints must be SHA-256 hex." }
         require(taskId.isNotBlank() && taskId.length <= 128)
         require(stepId.isNotBlank() && stepId.length <= 128)
@@ -69,7 +69,7 @@ object AgentActionIdempotencyPolicy {
         requestedKey: String,
         requestedFingerprintSha256: String
     ): AgentActionIdempotencyDecision {
-        require(requestedKey.matches(Regex("[0-9a-fA-F-]{36}"))) { "Idempotency keys must be UUIDs." }
+        require(requestedKey.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"))) { "Idempotency keys must be UUIDs." }
         require(requestedFingerprintSha256.matches(Regex("[0-9a-f]{64}"))) { "Request fingerprints must be SHA-256 hex." }
         if (existing == null) return AgentActionIdempotencyDecision.RESERVE_NEW_ACTION
         if (existing.idempotencyKey != requestedKey ||
