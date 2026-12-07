@@ -1,5 +1,6 @@
 package com.aetherai.app.data
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,11 +52,11 @@ class CredentialSafeHttpClientTest {
                     requests += "$requestLine|$authorization"
                     val firstRequest = requests.size == 1
                     val status = if (firstRequest) "302 Found" else "200 OK"
-                    val location = if (firstRequest) "Location: /credential-target\\r\\n" else ""
-                    val response = "HTTP/1.1 $status\\r\\n" +
+                    val location = if (firstRequest) "Location: /credential-target\r\n" else ""
+                    val response = "HTTP/1.1 $status\r\n" +
                         location +
-                        "Content-Length: 0\\r\\n" +
-                        "Connection: close\\r\\n\\r\\n"
+                        "Content-Length: 0\r\n" +
+                        "Connection: close\r\n\r\n"
                     accepted.getOutputStream().write(response.toByteArray(Charsets.UTF_8))
                     accepted.getOutputStream().flush()
                 }
