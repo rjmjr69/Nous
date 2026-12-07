@@ -30,4 +30,16 @@ class ImageGeneratorServiceTest {
         assertNull(ImageGeneratorService.normalizedImageMimeType("text/html"))
     }
 
+
+    @Test fun encodesImagePromptAsAPathSegmentRatherThanFormData() {
+        assertEquals(
+            "a%20horse%20on%20a%20cow",
+            ImageGeneratorService.encodeImagePromptPathSegment("a horse on a cow")
+        )
+        assertEquals(
+            "red%20truck%2Bblue%2Fgarage",
+            ImageGeneratorService.encodeImagePromptPathSegment("red truck+blue/garage")
+        )
+    }
+
 }
