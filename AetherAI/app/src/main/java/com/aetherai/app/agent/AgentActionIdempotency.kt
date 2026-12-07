@@ -3,10 +3,10 @@ package com.aetherai.app.agent
 /**
  * Durable, metadata-only contract for consequential agent actions.
  *
- * This is deliberately a domain contract, not a persistence implementation. A production
- * journal must atomically persist each transition before the corresponding side effect.
- * Do not back it with SharedPreferences: its documented durability/transaction guarantees
- * are insufficient for a crash-safe at-most-once dispatch boundary.
+ * This file defines the domain contract and policy. The encrypted DataStore journal is
+ * implemented separately in AgentActionIdempotencyStore.kt. Neither is wired into the
+ * consequential AgentToolRegistry dispatch boundary yet; therefore at-most-once side-effect
+ * execution is not claimed. Do not replace the transactional journal with SharedPreferences.
  */
 enum class AgentActionDispatchState {
     PREPARED,
