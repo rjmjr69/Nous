@@ -23,3 +23,11 @@
 - Regression tests cover guest mode, locked owner mode and normal owner visibility.
 - Full/Lite unit tests, Android Lint and debug APK assembly must pass on the exact PR head.
 - Physical-device transition testing remains a separate acceptance gate.
+
+
+## Mainline integration checkpoint — December 7, 2026
+
+- Build303 foundation PR #46 has been merged into main with merge commit dfc5d9a9acd580d76d9123947c10e03a6af3185f.
+- OpenRouter Fastest routing PR #47, selected-provider attribution PR #49 and credential-safe Pollinations HTTP PR #50 have also merged into main.
+- Build304 PR #52 has been retargeted from the merged integration branch to main. The exact source head remains e3a55ba39a89750e010404d3e8e6e4d74567c46b; its previous exact-head Full/Lite tests, lint and APK CI passed, but a fresh validation against the updated mainline is required before merge.
+- Physical owner/guest transition acceptance remains an owner-device gate.
