@@ -10,7 +10,7 @@
 | [#52](https://github.com/rjmjr69/Nous/pull/52) | security/build304-workcenter-owner-session-redaction-v2 → PR #46 branch | 2312f50; 6 ahead / 0 behind; 6 files | Push #1779 and PR #1780 passed | Draft; Build304 |
 | [#53](https://github.com/rjmjr69/Nous/pull/53) | security/agent-verified-step-progress-checkpoint → PR #46 branch | 534e2cd; 3 ahead / 0 behind; 3 files | Push #1828 and PR #1829 in progress; test-only #1821 failed as expected | Draft; implementation awaiting final CI |
 
-**Closed/superseded:** PR #51 is closed; do not merge. PR #44 v2 is stale, PR #45 is included in #46, and PR #29 is unsafe/replaced by #50. All active PRs remain draft/open; no merge or release signing is authorized.
+**Closed/superseded:** PR #51 is closed; do not merge. PR #44 v2, PR #45 and PR #29 are closed/superseded; #44/#45 are replaced by #46 and #29 by #50. PR #51 is closed/superseded by #52. All active PRs remain draft/open; no merge or release signing is authorized.
 
 ---
 
