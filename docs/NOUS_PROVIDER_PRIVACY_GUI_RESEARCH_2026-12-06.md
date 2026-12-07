@@ -152,3 +152,40 @@ NOUS GUI implications:
 ## Owner gates
 
 Do not merge integration branches, use paid providers, enable paid fallbacks, add permissions, enable external writes/background execution, configure signing secrets or publish a release without explicit owner authorization.
+
+
+## 6. OpenRouter routing behavior — refreshed official documentation review (December 6, 2026)
+
+The current OpenRouter routing guide says explicit provider.sort values override the default router selection rule. latency sorts by lowest time to first token; throughput sorts by tokens per second; price sorts by effective price. This is a preference/order policy, not a latency SLA or a guarantee that the first provider will always answer.
+
+OpenRouter's newer routing design also documents conversation affinity: only the first request in a conversation is algorithmically selected, and subsequent requests are pinned to the original provider to preserve prompt-cache warmth. If that provider becomes unavailable, OpenRouter may fail over to another provider; a failed attempt can also retry with the next ranked provider.
+
+NOUS implications:
+- Build304/PR #47's sort=latency wiring means low time-to-first-token preference, not measured end-to-end response time or guaranteed fastest completion.
+- Keep actual serving-provider attribution separate from requested provider/model and planned route order. PR #49's selected endpoint metadata is necessary because conversation affinity and fallback can make the actual provider differ from the initial selection.
+- Preserve allowlists, verified-zero-price checks, explicit no-fallback settings and require_parameters. Never let a soft latency preference widen the eligible provider set.
+- If a conversation changes providers after a provider outage, report the provider actually returned for that response; do not infer it from the first turn.
+- The provider sort should be described in UI as a preference (for example, “Prioritize lower time to first token”), not as a hard guarantee.
+
+Sources:
+- https://learn.openrouter.ai/courses/control-routing/provider-selection (last updated November 17, 2026)
+- https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/
+
+## 7. Android adaptive layout review — current guidance
+
+Current Android guidance emphasizes the app window, not the physical device model, as the basis for responsive behavior. Window dimensions can change in split-screen, foldable posture changes, desktop windowing and orientation changes. Android recommends window size classes and identifies currentWindowAdaptiveInfoV2() as the current Compose Material 3 Adaptive entry point, replacing the deprecated currentWindowAdaptiveInfo().
+
+The current Work Center component uses BoxWithConstraints and a 600dp local-width breakpoint to switch from one to two columns. This local measurement is useful inside resizable panes and split-screen because it responds to the component's actual available width. It should not be mistaken for a complete app-wide window-size policy; navigation and multi-pane decisions should continue to be based on the app window size.
+
+NOUS implications:
+- Keep the Work Center local-width layout test at 599/600dp; add compact phone coverage at 320dp and 360dp when extending GUI tests.
+- Test 393dp phone width, 599/600dp transition, expanded windows, split-screen, landscape and large font scaling.
+- Evaluate the Compose Material 3 Adaptive APIs before broad navigation refactoring; do not add dependencies or replace navigation solely for API fashion.
+- Preserve semantic headings, accessible action labels, keyboard/mouse focus and at least 48dp touch targets.
+- Avoid stretching long text or action controls across wide windows; use supplemental panes only where available width supports them.
+
+Sources:
+- https://developer.android.com/develop/adaptive-apps/guides/adaptive-dos-and-donts
+- https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes
+- https://developer.android.com/develop/ui/compose/build-adaptive-apps
+
