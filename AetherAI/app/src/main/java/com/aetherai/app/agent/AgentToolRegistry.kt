@@ -218,6 +218,10 @@ class AgentToolRegistry(
 
     fun clearTaskProvenance(taskId: String) { provenanceLedger.clear(taskId) }
 
+    /** Metadata-only unresolved actions; the runtime applies the owner/guest access boundary. */
+    suspend fun listActionsRequiringOwnerReview(): List<AgentActionOutcomeReviewItem> =
+        idempotencyJournal?.listUnresolvedForOwnerReview().orEmpty()
+
     /** Called only after AgentTaskExecutor independently verifies a successful tool result. */
     suspend fun confirmVerifiedAction(taskId: String, stepId: String, toolName: String): Boolean {
         if (find(toolName)?.requiresApproval != true) return true
