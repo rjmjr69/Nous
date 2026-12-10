@@ -174,10 +174,12 @@ class AgentProvenanceLedger {
             records.getOrPut(hash) { linkedSetOf() } +=
                 AgentDataProvenance(descriptor.sourceId, descriptor.origin, descriptor.sensitivity, hash)
         }
-        while (records.size > MAX_VALUE_HASHES) records.remove(records.keys.first())
-        if (records.values.sumOf { it.size } > MAX_PROVENANCE_DESCRIPTORS) {
-            // Overflow is fail-closed for the entire task lifetime. Clearing the map alone
-            // is insufficient because a later observation could otherwise repopulate it.
+        val valueHashOverflow = records.size > MAX_VALUE_HASHES
+        val descriptorOverflow = records.values.sumOf { it.size } > MAX_PROVENANCE_DESCRIPTORS
+        if (valueHashOverflow || descriptorOverflow) {
+            // Either bound overflowing is fail-closed for the entire task lifetime.
+            // Clearing the map alone is insufficient because later observations could
+            // otherwise repopulate it and silently restore trust.
             records.clear()
             overflowedTasks += taskId
         }
