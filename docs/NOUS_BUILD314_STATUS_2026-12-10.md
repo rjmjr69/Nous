@@ -13,6 +13,9 @@ Source inspection confirmed:
 - `OpenRouterPrivacyRoutingPolicy.apply` correctly merges `zdr=true` and `data_collection=deny` into an existing provider object.
 - But `OpenAiCompatibleProvider.buildRequest` assembled the OpenRouter payload and did not call the apply helper. Thus the UI and diagnostics could show strict privacy enabled without the request carrying those filters.
 
+## Additional integration finding
+The Build311 base is 35 commits behind and 89 ahead of main. Its OpenRouter provider config still used provider.order and disabled fallbacks, while main had already moved to provider.only with adaptive Smart, explicit Fastest latency sort and fallback only inside the verified allowlist. The first Build314 test caught the missing latency sort. Build314 now ports the current mainline routing policy and tests Smart/Fastest behavior.
+
 ## Implemented
 - Apply the privacy policy to the actual OpenRouter payload after existing routing configuration is assembled.
 - Preserve Free Only allowlists, zero-price caps, allowed-provider fallbacks and Fastest latency sort.
