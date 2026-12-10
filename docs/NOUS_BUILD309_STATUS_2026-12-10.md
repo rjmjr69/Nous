@@ -14,6 +14,7 @@
 - Per-task bounds: 128 value hashes, 256 provenance descriptors; overflow clears that task's provenance so future resolution becomes UNKNOWN.
 - AgentTaskExecutor captures verified provenance for USER_DIRECT, APP_PRIVATE, CONNECTED_SERVICE, EXTERNAL_CONTENT, TOOL_OUTPUT, MODEL_GENERATED and UNKNOWN sources.
 - Both original source descriptor and host-generated observation reference are recorded.
+- Observation references are deterministic hashes of step/field identity, not raw field names.
 - Model summary inherits most restrictive parent sensitivity and visibility.
 - Summary origin is MODEL_GENERATED; UNKNOWN ancestry remains UNKNOWN.
 - Added bounded transitive parent-first lineage resolution, max depth 32; missing parents fail closed.
