@@ -79,4 +79,35 @@ class OpenAiCompatibleProviderRequestPolicyTest {
         )
         assertFalse(payload.has("provider"))
     }
+    @Test
+    fun selectedEndpointMetadataHeaderIsSentOnlyToOpenRouter() {
+        val openRouter = OpenAiCompatibleProvider(
+            id = "openrouter",
+            displayName = "OpenRouter",
+            chatCompletionsUrl = "https://openrouter.ai/api/v1/chat/completions",
+            requiresApiKey = false
+        ).buildRequest(
+            history = listOf(ChatMessage(text = "metadata test", fromUser = true)),
+            apiKey = "test-key",
+            model = "vendor/model",
+            options = ChatOptions(freeOnlyMode = false, allowPaidApi = true),
+            stream = false
+        )
+        assertEquals("enabled", openRouter.header("X-OpenRouter-Metadata"))
+
+        val otherProvider = OpenAiCompatibleProvider(
+            id = "groq",
+            displayName = "Groq",
+            chatCompletionsUrl = "https://api.groq.com/openai/v1/chat/completions",
+            requiresApiKey = false
+        ).buildRequest(
+            history = listOf(ChatMessage(text = "metadata test", fromUser = true)),
+            apiKey = "test-key",
+            model = "vendor/model",
+            options = ChatOptions(freeOnlyMode = false, allowPaidApi = true),
+            stream = false
+        )
+        assertNull(otherProvider.header("X-OpenRouter-Metadata"))
+    }
+
 }
