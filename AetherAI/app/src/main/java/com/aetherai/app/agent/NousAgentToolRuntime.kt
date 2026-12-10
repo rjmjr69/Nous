@@ -118,6 +118,12 @@ class NousAgentToolRuntime private constructor(
     }
 
     /** Owner-only history snapshot. Process recovery converts any stale active work to review-only first. */
+    /** Owner-only, guest-isolated projection of uncertain consequential actions. */
+    suspend fun listOwnerActionOutcomesRequiringReview(): List<AgentActionOutcomeReviewItem> {
+        if (!hasOwnerTaskAccess()) return emptyList()
+        return registry.listActionsRequiringOwnerReview()
+    }
+
     fun listTaskHistory(): List<AgentTaskCheckpoint> {
         if (!hasOwnerTaskAccess()) return emptyList()
         recoveryGuard.recoverOnce(checkpointStore)
