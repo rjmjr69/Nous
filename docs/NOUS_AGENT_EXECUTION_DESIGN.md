@@ -365,3 +365,8 @@ Review of the Build309 implementation found a fail-closed gap: the descriptor ov
 Regression coverage triggers the 256-descriptor limit, records a later PUBLIC value, verifies it remains UNKNOWN, then clears the task and verifies a new task lifecycle can classify fresh observations. This closes the gap between the implementation and the Build309 documented invariant.
 
 No raw content is persisted and no external-write scope is added. Exact-head CI is pending.
+
+
+## Build313 — Tasks screen reachability on compact displays
+
+AgentTasksScreen previously placed its approvals, notes, task inbox and recent activity in a non-scrollable outer Column. Build313 adds an outer verticalScroll container and bounds the nested recent-activity LazyColumn to 420dp; the queued-request LazyColumn remains bounded to 220dp. Compose UI tests verify scrolling to recent activity and preserve the Work Center shortcut. Android's Lazy lists guidance warns against unbounded same-axis nested LazyColumn containers, so the inner lists retain explicit height bounds. Research: https://developer.android.com/develop/ui/compose/lists and https://developer.android.com/develop/ui/compose/touch-input/scroll/nested-scroll-modifiers.
