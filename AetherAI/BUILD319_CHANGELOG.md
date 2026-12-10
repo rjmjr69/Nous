@@ -31,6 +31,10 @@ Sources:
 - https://genai.owasp.org/llm2026/llm012026-prompt-injection/
 - https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html
 
+- Port Build310 crash-boundary tests: cancellation during handler execution, cancellation during independent verification, and DataStore/registry recreation after handler return but before verification; unresolved dispatch remains owner-review-only and replay is rejected.
+- Latch both provenance bounds (more than 128 value hashes OR more than 256 descriptors) UNKNOWN until task cleanup.
+- Latch observation lineage after the 257th record; clear observations and reject further capture, lookup, summary derivation and lineage resolution until task cleanup.
+
 ## Regression coverage
 
 - External, connected-service, tool-output and model-generated provenance require acknowledgement.
