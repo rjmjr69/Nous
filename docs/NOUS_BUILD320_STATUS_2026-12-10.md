@@ -33,7 +33,7 @@ References:
 
 ## Validation
 
-- Build319 exact-head PR CI #2156 is currently the parent-stack validation gate.
+- Build319 exact-head push CI #2168 is currently the parent-stack validation gate; PR CI #2169 was cancelled and is not counted as a pass.
 - Build320 exact-head Full/Lite tests, Android Lint, Full/Lite APK assembly and artifact upload are pending.
 - Physical-device and live OpenRouter request acceptance remains outstanding.
 - No Build320 APK or green validation is claimed yet.
