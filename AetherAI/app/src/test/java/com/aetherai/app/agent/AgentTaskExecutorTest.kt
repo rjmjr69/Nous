@@ -174,6 +174,17 @@ class AgentTaskExecutorTest {
         val sharedSources = provenance.filter { it.valueSha256 == sharedHash }
         assertTrue(sharedSources.any { it.sensitivity == AgentDataSensitivity.SECRET })
         assertTrue(sharedSources.size >= 6)
+        assertTrue(provenance.any {
+            it.origin == AgentDataOrigin.MODEL_GENERATED && it.sensitivity == AgentDataSensitivity.SECRET
+        })
+        val exactReview = AgentApprovalReviewPolicy.evaluate(
+            captured!!,
+            captured!!.createdAtMillis,
+            ownerSessionActive = true,
+            paidBudgetVerified = false,
+            provenanceAcknowledged = true
+        )
+        assertFalse("Acknowledgement cannot downgrade a secret parent inherited by the summary.", exactReview.canApprove)
     }
 
     @Test fun failedIndependentVerificationLeavesOutcomeUnknownAndBlocksReplay() = runBlocking {
