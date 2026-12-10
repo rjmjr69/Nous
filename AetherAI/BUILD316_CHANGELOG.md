@@ -24,7 +24,7 @@ Port the validated Build306 action-journal dispatch enforcement onto current mai
 
 ## Validation
 
-Exact-head PR CI #2075 is in progress on the clean-mainline head. Checkout, Java 21, Gradle 9.3.1 and source verification passed; Full/Lite tests, Lint and APK assembly are running. Build306 PR #55 passed #1958/#1959, but those runs do not validate this port. No APK or green validation is claimed.
+Exact-head PR CI #2075 passed Full/Lite tests, Android Lint and Full/Lite debug APK assembly. Full APK 48 MB SHA-256 fb20ea919cea0c3ace310086ae5f3b1d6cc31ad43def16e2c88d520dea0e1602; Lite APK 26 MB SHA-256 95ce66b0de4e513b23b1925f67876536b89b188ec330044f4ed243dd47f4ab59. Artifacts: https://github.com/rjmjr69/Nous/actions/runs/48640077775. Physical-device acceptance remains owner-gated.
 
 ## Scope
 
