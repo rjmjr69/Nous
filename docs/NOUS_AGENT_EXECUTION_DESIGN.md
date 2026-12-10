@@ -374,3 +374,6 @@ Build319 closes the runtime wiring gap for summary lineage: the executor records
 
 
 Build319 also carries the Build310 crash-boundary regression suite: cancellation during consequential handler execution, cancellation during independent verification, and DataStore/registry recreation after handler return but before verification. These must leave unresolved outcomes and reject replay. Provenance overflow is latched for either bound (>128 value hashes or >256 descriptors); observation-lineage overflow is latched after 256 observations. Both latches clear only at explicit task cleanup, and later records cannot repopulate a partial trust history. Tests cover the 129th value hash, 257th observation and subsequent writes after overflow.
+
+
+Build319 review-summary correction: the owner-facing `personalOrSensitiveCount` includes PERSONAL, SENSITIVE and SECRET provenance. SECRET remains an absolute approval block; this correction makes the summary count accurate rather than weakening the policy.
