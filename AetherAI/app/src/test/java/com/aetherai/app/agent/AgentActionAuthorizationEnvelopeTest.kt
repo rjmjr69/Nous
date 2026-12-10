@@ -161,8 +161,15 @@ class AgentActionAuthorizationEnvelopeTest {
         assertEquals(AgentDataOrigin.UNKNOWN, resolved.single().origin)
         assertEquals(AgentDataSensitivity.UNKNOWN, resolved.single().sensitivity)
         ledger.clear("task-overflow")
+        ledger.recordVerifiedOutputs(
+            "task-overflow",
+            mapOf("body" to later),
+            mapOf("body" to AgentDataProvenanceDescriptor(
+                "fresh-task-source", AgentDataOrigin.USER_DIRECT, AgentDataSensitivity.PUBLIC
+            ))
+        )
         assertEquals(
-            AgentDataOrigin.UNKNOWN,
+            AgentDataOrigin.USER_DIRECT,
             ledger.resolveArguments("task-overflow", mapOf("body" to later)).single().origin
         )
     }
