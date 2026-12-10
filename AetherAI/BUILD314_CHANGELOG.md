@@ -23,7 +23,7 @@ OpenRouter's October 28, 2026 routing update says explicit `provider.sort` overr
 - https://openrouter.ai/docs/guides/routing/provider-selection
 
 ## Validation
-Previous runs #2044/#2045/#2049 were cancelled after subsequent source commits. Fresh exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly are required; no pass is claimed.
+Exact-head PR CI #2072 passed Full/Lite tests, Android Lint and Full/Lite debug APK assembly. Full APK 48 MB SHA-256 c645fce2549f4dd82bf425cb735768820b95676b7cdb6e8c1d0caa7a11fafb76; Lite APK 26 MB SHA-256 736b5f10cdb6ffb0c5c86cb3c0beae4c90327db847ef4c09fdb5de2da7be4489. Artifacts: https://github.com/rjmjr69/Nous/actions/runs/48639283428. Earlier cancelled runs are not counted. Physical-device acceptance remains owner-gated.
 
 
 ## Provider attribution preservation
