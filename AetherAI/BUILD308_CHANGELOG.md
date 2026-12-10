@@ -8,7 +8,9 @@
 
 - Exposes a metadata-only list of consequential actions whose state is DISPATCH_STARTED or OUTCOME_UNKNOWN.
 - Adds an owner-only runtime projection; the runtime returns no entries when the owner session is unavailable or guest mode is active.
-- Displays unresolved outcomes in the Tasks screen, including tool, short task reference, step, state and last-updated time.
+- Displays unresolved outcomes in the Tasks screen with tool, short task reference, state and last-updated time; internal step identifiers are not rendered.
+- Adds an owner-control warning and direct Tasks link in the Signal Loom Work Center when unresolved outcomes exist.
+- Makes the Tasks screen vertically scrollable so the review panel remains reachable on phone-sized displays.
 - Explains that the destination/service must be checked manually before taking further action.
 
 ## Safety and privacy
@@ -22,6 +24,7 @@
 ## Regression coverage
 
 - DataStore query returns only DISPATCH_STARTED and OUTCOME_UNKNOWN records, newest first.
+- Work Center policy tests verify unresolved counts are removed for locked and guest sessions.
 - Confirmed success, confirmed non-application and PREPARED records are excluded.
 - Agent executor test verifies a failed independent result verification surfaces the corresponding unknown outcome.
 
