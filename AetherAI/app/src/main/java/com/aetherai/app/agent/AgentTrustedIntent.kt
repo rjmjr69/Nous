@@ -185,6 +185,11 @@ class AgentObservationLedger {
         return if (visit(observationId, 0)) ordered else null
     }
 
+    /** Returns only bounded metadata identifiers in deterministic capture order. */
+    @Synchronized
+    fun observationIdsForTask(taskId: String): List<String> =
+        byTask[taskId]?.values?.sortedBy { it.capturedAtMillis }?.map { it.observationId }.orEmpty()
+
     @Synchronized fun get(taskId: String, observationId: String): AgentObservationEnvelope? =
         byTask[taskId]?.get(observationId)
 
