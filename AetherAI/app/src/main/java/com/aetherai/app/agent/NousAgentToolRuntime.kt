@@ -117,6 +117,12 @@ class NousAgentToolRuntime private constructor(
         return checkpointStore.delete(taskId)
     }
 
+    /** Owner-only, guest-isolated projection of uncertain consequential actions. */
+    suspend fun listOwnerActionOutcomesRequiringReview(): List<AgentActionOutcomeReviewItem> {
+        if (!hasOwnerTaskAccess()) return emptyList()
+        return registry.listActionsRequiringOwnerReview()
+    }
+
     /** Owner-only history snapshot. Process recovery converts any stale active work to review-only first. */
     fun listTaskHistory(): List<AgentTaskCheckpoint> {
         if (!hasOwnerTaskAccess()) return emptyList()
