@@ -1,6 +1,7 @@
 package com.aetherai.app.agent
 
 import kotlinx.coroutines.async
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -418,4 +419,117 @@ class AgentTaskExecutorTest {
         val result = orchestrator.execute("Read", "owner", AgentApprovalRequester { null }, AgentToolResultVerifier { _, r -> r.status == AgentToolResultStatus.SUCCEEDED })
         assertEquals(AgentTaskStatus.COMPLETED, result.status)
     }
+
+    private fun journaledMailRegistry(
+        journal: AgentActionIdempotencyJournal,
+        handler: AgentToolHandler
+    ): Pair<AgentToolRegistry, AgentApprovalGrantManager> {
+        val approvals = AgentApprovalGrantManager({ it == "owner" })
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            approvals,
+            idempotencyJournal = journal
+        ) { it == "owner" }
+        registry.register(
+            AgentToolSpec(
+                "mail.send", "Send one message.",
+                mapOf("to" to AgentArgumentType.STRING),
+                setOf("to"),
+                AgentActionRisk.EXTERNAL_WRITE,
+                AgentToolAvailability.AVAILABLE,
+                targetArgument = "to",
+                destinationArgument = "to",
+                cost = CapabilityCost.FREE
+            ),
+            handler
+        )
+        return registry to approvals
+    }
+
+    @Test fun cancellationDuringConsequentialHandlerMarksOutcomeUnknownAndBlocksReplay() = runBlocking {
+        val journal = InMemoryAgentActionIdempotencyJournal()
+        val enteredHandler = CompletableDeferred<Unit>()
+        val neverComplete = CompletableDeferred<AgentToolResult>()
+        var handlerCalls = 0
+        val (registry, approvals) = journaledMailRegistry(journal, AgentToolHandler {
+            handlerCalls += 1
+            enteredHandler.complete(Unit)
+            neverComplete.await()
+        })
+        val args = mapOf("to" to "owner@example.com")
+        val plan = AgentTaskPlan("task-cancel-handler", "Send one message", listOf(
+            AgentTaskStep("send", "mail.send", "Send", args)
+        ))
+        val events = mutableListOf<AgentExecutionEvent>()
+        val job = launch {
+            AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+                plan,
+                "owner",
+                AgentApprovalRequester { request -> approvals.issueAfterOwnerConfirmation(request, "owner") },
+                AgentToolResultVerifier { _, _ -> true }
+            ) { events += it }
+        }
+
+        enteredHandler.await()
+        assertEquals(
+            AgentActionDispatchState.DISPATCH_STARTED,
+            journal.findLatestForStep("task-cancel-handler", "send")?.state
+        )
+        job.cancelAndJoin()
+
+        assertEquals(AgentActionDispatchState.OUTCOME_UNKNOWN, journal.findLatestForStep("task-cancel-handler", "send")?.state)
+        assertTrue(events.any { it.type == AgentExecutionEventType.TASK_CANCELLED })
+        val freshRequest = registry.createApprovalRequest(
+            "mail.send", args, "task-cancel-handler", "send", "owner", "Send one message"
+        )!!
+        val freshGrant = approvals.issueAfterOwnerConfirmation(freshRequest, "owner")
+        val replay = registry.execute("mail.send", args, "owner", "task-cancel-handler", "send", freshGrant, "Send one message")
+        assertEquals(AgentToolResultStatus.UNAVAILABLE, replay.status)
+        assertEquals(1, handlerCalls)
+    }
+
+    @Test fun cancellationDuringIndependentVerificationMarksOutcomeUnknownAndBlocksReplay() = runBlocking {
+        val journal = InMemoryAgentActionIdempotencyJournal()
+        val enteredVerifier = CompletableDeferred<Unit>()
+        val neverVerify = CompletableDeferred<Boolean>()
+        var handlerCalls = 0
+        val (registry, approvals) = journaledMailRegistry(journal, AgentToolHandler {
+            handlerCalls += 1
+            AgentToolResult(AgentToolResultStatus.SUCCEEDED, "submitted")
+        })
+        val args = mapOf("to" to "owner@example.com")
+        val plan = AgentTaskPlan("task-cancel-verifier", "Send one message", listOf(
+            AgentTaskStep("send", "mail.send", "Send", args)
+        ))
+        val events = mutableListOf<AgentExecutionEvent>()
+        val job = launch {
+            AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+                plan,
+                "owner",
+                AgentApprovalRequester { request -> approvals.issueAfterOwnerConfirmation(request, "owner") },
+                AgentToolResultVerifier { _, _ ->
+                    enteredVerifier.complete(Unit)
+                    neverVerify.await()
+                }
+            ) { events += it }
+        }
+
+        enteredVerifier.await()
+        assertEquals(
+            AgentActionDispatchState.DISPATCH_STARTED,
+            journal.findLatestForStep("task-cancel-verifier", "send")?.state
+        )
+        job.cancelAndJoin()
+
+        assertEquals(AgentActionDispatchState.OUTCOME_UNKNOWN, journal.findLatestForStep("task-cancel-verifier", "send")?.state)
+        assertTrue(events.any { it.type == AgentExecutionEventType.TASK_CANCELLED })
+        val freshRequest = registry.createApprovalRequest(
+            "mail.send", args, "task-cancel-verifier", "send", "owner", "Send one message"
+        )!!
+        val freshGrant = approvals.issueAfterOwnerConfirmation(freshRequest, "owner")
+        val replay = registry.execute("mail.send", args, "owner", "task-cancel-verifier", "send", freshGrant, "Send one message")
+        assertEquals(AgentToolResultStatus.UNAVAILABLE, replay.status)
+        assertEquals(1, handlerCalls)
+    }
+
 }
