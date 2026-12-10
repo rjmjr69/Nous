@@ -758,3 +758,17 @@ Run #1351 failed at Kotlin compilation because the detectTransformGestures impor
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+## December 10 — Build319 provenance integrity and owner acknowledgement
+
+Build319 is a clean-mainline candidate based on Build318's validated dispatch enforcement, Tasks shortcut and owner outcome review. It ports the provenance lineage work from the Build309/311/312 security stream and the explicit owner acknowledgement from Build315, selectively rather than importing the stale stacked branches wholesale.
+
+- Preserve multiple provenance descriptors for the same value hash, including conflicting sensitivity/origin labels.
+- Fail closed for the task lifetime after provenance descriptor/value-hash overflow or observation-lineage overflow.
+- Preserve original source and host observation lineage separately through verified tool handoffs.
+- Carry restrictive sensitivity/visibility into model summaries and resolve bounded parent-first lineage.
+- Require explicit acknowledgement for external, connected-service, tool-output, model-generated, personal and sensitive provenance; bind the acknowledgement to the exact authorization-envelope digest and recheck it at grant issuance.
+- Keep UNKNOWN and SECRET absolute blocks; no acknowledgement bypass.
+
+Branch: `security/build319-owner-provenance-ack-on-build318`, version 1.10.306 / code319. Exact-head Full/Lite tests, Android Lint and Full/Lite APK assembly are pending. Physical-device acceptance remains separate.
