@@ -9,7 +9,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AgentApprovalInboxControllerTest {
-    private fun request(task: String = "task", now: () -> Long): AgentApprovalRequest {
+    private fun request(
+        task: String = "task",
+        now: () -> Long,
+        provenance: List<AgentDataProvenance> = emptyList()
+    ): AgentApprovalRequest {
         val arguments = mapOf("title" to "Owner note", "body" to "Remember this")
         val spec = AgentToolSpec(
             "nous.notes.create", "Create an encrypted local note.",
@@ -19,7 +23,7 @@ class AgentApprovalInboxControllerTest {
             approvalPreviewArguments = listOf("title", "body")
         )
         val envelope = AgentActionAuthorizationEnvelopeFactory(now).create(
-            task, "step-1", "Create a private note", spec, arguments, emptyList(), false
+            task, "step-1", "Create a private note", spec, arguments, provenance, false
         )!!
         return AgentApprovalRequest(
             task, "step-1", spec.name, envelope.argumentsSha256, envelope.risk,
@@ -179,4 +183,30 @@ class AgentApprovalInboxControllerTest {
         assertNull(second.await())
         assertTrue(inbox.pendingRequests.value.isEmpty())
     }
+
+    @Test fun externalProvenanceRequiresTheExactEnvelopeDigestAtGrantBoundary() = runBlocking {
+        val now = System.nanoTime() / 1_000_000L
+        val manager = AgentApprovalGrantManager({ it == "owner-A" }) { now }
+        val inbox = AgentApprovalInboxController(manager, { it == "owner-A" }, { false }, { now })
+        val source = AgentDataProvenance(
+            "web-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC, "f".repeat(64)
+        )
+        val external = request(now = { now }, provenance = listOf(source))
+
+        val firstWait = async { inbox.requestApproval(external, "owner-A") }
+        withTimeout(1_000) { inbox.pendingRequests.first { it.isNotEmpty() } }
+        assertFalse(inbox.approve(external, "owner-A", acknowledgedEnvelopeSha256 = "e".repeat(64)))
+        assertNull(firstWait.await())
+        assertEquals(0, manager.pendingCount())
+
+        val secondWait = async { inbox.requestApproval(external, "owner-A") }
+        withTimeout(1_000) { inbox.pendingRequests.first { it.isNotEmpty() } }
+        assertTrue(inbox.approve(
+            external, "owner-A", acknowledgedEnvelopeSha256 = external.authorizationEnvelopeSha256
+        ))
+        val grant = secondWait.await()
+        assertNotNull(grant)
+        assertTrue(manager.consume(grant, external, "owner-A"))
+    }
+
 }
