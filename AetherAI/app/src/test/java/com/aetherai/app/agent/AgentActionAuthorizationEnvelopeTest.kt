@@ -36,6 +36,59 @@ class AgentActionAuthorizationEnvelopeTest {
         assertNotEquals(first.envelopeSha256, changedProvenance.envelopeSha256)
     }
 
+    @Test fun identicalValuesRetainEverySourceAndMostRestrictiveSensitivityRegardlessOfOrder() {
+        val value = "shared customer content"
+        val publicSource = AgentDataProvenanceDescriptor(
+            "public-web-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+        )
+        val secretSource = AgentDataProvenanceDescriptor(
+            "private-record-source", AgentDataOrigin.APP_PRIVATE, AgentDataSensitivity.SECRET
+        )
+        fun ledger(reverse: Boolean): List<AgentDataProvenance> {
+            val provenanceLedger = AgentProvenanceLedger()
+            val entries = listOf(publicSource, secretSource).let { if (reverse) it.reversed() else it }
+            entries.forEachIndexed { index, descriptor ->
+                val field = "value$index"
+                provenanceLedger.recordVerifiedOutputs(
+                    "task-1", mapOf(field to value), mapOf(field to descriptor)
+                )
+            }
+            return provenanceLedger.resolveArguments("task-1", mapOf("body" to value))
+        }
+
+        val forward = ledger(reverse = false)
+        val reverse = ledger(reverse = true)
+        assertEquals(forward, reverse)
+        assertEquals(setOf("public-web-source", "private-record-source"), forward.map { it.sourceId }.toSet())
+        assertTrue(forward.any { it.sensitivity == AgentDataSensitivity.SECRET })
+
+        val envelope = AgentActionAuthorizationEnvelopeFactory(clock = { 10_000L }).create(
+            "task-1", "step-1", "Send content", spec(),
+            mapOf("to" to "alice@example.com", "body" to value), forward, false
+        )!!
+        assertEquals(2, envelope.provenance.size)
+        assertTrue(envelope.provenance.any { it.sensitivity == AgentDataSensitivity.SECRET })
+    }
+
+    @Test fun provenanceDescriptorOverflowFailsClosedToUnknown() {
+        val ledger = AgentProvenanceLedger()
+        val value = "bounded shared value"
+        repeat(257) { index ->
+            val field = "value"
+            ledger.recordVerifiedOutputs(
+                "task-1",
+                mapOf(field to value),
+                mapOf(field to AgentDataProvenanceDescriptor(
+                    "source-$index", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+                ))
+            )
+        }
+        val resolved = ledger.resolveArguments("task-1", mapOf("body" to value))
+        assertEquals(1, resolved.size)
+        assertEquals(AgentDataOrigin.UNKNOWN, resolved.single().origin)
+        assertEquals(AgentDataSensitivity.UNKNOWN, resolved.single().sensitivity)
+    }
+
     @Test fun declaredTargetAndDestinationMustBePresentStrings() {
         val factory = AgentActionAuthorizationEnvelopeFactory(clock = { 10_000L })
         val arguments = mapOf("to" to 123, "body" to "hello")
