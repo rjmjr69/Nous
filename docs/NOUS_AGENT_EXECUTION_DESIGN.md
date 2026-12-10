@@ -356,3 +356,21 @@ The initial design note below predates the persistence implementation. Build305 
 The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
 
 AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
+
+
+## Build310 — crash-boundary and process-restart validation
+
+Build310 adds three regression paths around the Build306 dispatch journal:
+
+1. Cancellation while a consequential handler is suspended. The test requires durable DISPATCH_STARTED before handler entry, OUTCOME_UNKNOWN after cancellation, and replay refusal even with a newly issued exact-action approval.
+2. Cancellation while independent result verification is suspended after the handler returns success. The journal must remain DISPATCH_STARTED until verification; cancellation must change it to OUTCOME_UNKNOWN and prevent replay.
+3. Process-restart simulation using a real DataStore file and a newly constructed journal/registry. The first runtime returns from the handler but stops before verification/confirmation. The recreated runtime must read the persisted DISPATCH_STARTED state, expose the item to owner review and reject replay.
+
+The restart test intentionally simulates process recreation through a second DataStore instance; it is not an instrumented OS process-kill test. Android documents that cached processes can be killed at any time and Activity.onDestroy is not guaranteed, which is why durable state must precede consequential handler entry. DataStore updateData provides atomic serialized read-modify-write and completes only after persistence.
+
+Research:
+- https://developer.android.com/guide/components/activities/process-lifecycle
+- https://developer.android.com/topic/libraries/architecture/saving-states
+- https://developer.android.com/reference/kotlin/androidx/datastore/core/DataStore.html
+
+Exact-head Build310 CI is pending. No automatic retry, replay, resume, paid-use behavior or new external-write capability is introduced.
