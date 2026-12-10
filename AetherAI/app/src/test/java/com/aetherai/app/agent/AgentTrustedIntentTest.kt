@@ -54,4 +54,81 @@ class AgentTrustedIntentTest {
         assertNotNull(ledger.capture("task", "web", AgentObservationSource.WEB_CONTENT, "x", capturedAtMillis = 10L))
         assertNull(ledger.capture("task", "web", AgentObservationSource.WEB_CONTENT, "y", capturedAtMillis = 11L))
     }
+
+    @Test fun modelSummaryInheritsMostRestrictiveSensitivityVisibilityAndSourceOrigin() {
+        val ledger = AgentObservationLedger()
+        val public = ledger.capture(
+            "task-summary", "public-parent", AgentObservationSource.USER_REQUEST, "public",
+            visibility = AgentObservationVisibility.VISIBLE,
+            sensitivity = AgentDataSensitivity.PUBLIC, capturedAtMillis = 10L
+        )!!
+        val secret = ledger.capture(
+            "task-summary", "secret-parent", AgentObservationSource.MESSAGE_CONTENT, "private",
+            visibility = AgentObservationVisibility.HIDDEN,
+            sensitivity = AgentDataSensitivity.SECRET, capturedAtMillis = 11L
+        )!!
+        val summary = ledger.deriveModelSummary(
+            "task-summary", "summary", "combined summary",
+            listOf(public.observationId, secret.observationId), 12L
+        )!!
+        assertEquals(AgentDataSensitivity.SECRET, summary.sensitivity)
+        assertEquals(AgentObservationVisibility.HIDDEN, summary.visibility)
+        assertEquals(AgentObservationTrust.UNTRUSTED, summary.trust)
+        assertEquals(AgentDataOrigin.MODEL_GENERATED, summary.toProvenanceDescriptor().origin)
+        val lineage = ledger.resolveLineage("task-summary", "summary")!!
+        assertEquals(listOf("public-parent", "secret-parent", "summary"), lineage.map { it.observationId })
+    }
+
+    @Test fun connectedServiceAndToolObservationsKeepTheirOrigin() {
+        val ledger = AgentObservationLedger()
+        val connected = ledger.capture(
+            "task-origin", "connected", AgentObservationSource.MESSAGE_CONTENT, "message", capturedAtMillis = 10L
+        )!!
+        val tool = ledger.capture(
+            "task-origin", "tool", AgentObservationSource.TOOL_OUTPUT, "tool result", capturedAtMillis = 11L
+        )!!
+        assertEquals(AgentDataOrigin.CONNECTED_SERVICE, connected.toProvenanceDescriptor().origin)
+        assertEquals(AgentDataOrigin.TOOL_OUTPUT, tool.toProvenanceDescriptor().origin)
+    }
+
+    @Test fun observationOverflowFailsClosedUntilTaskCleanup() {
+        val ledger = AgentObservationLedger()
+        repeat(256) { index ->
+            assertNotNull(
+                ledger.capture(
+                    "task-overflow", "observation-$index", AgentObservationSource.USER_REQUEST,
+                    "owner-authored observation $index", capturedAtMillis = 1_000L + index
+                )
+            )
+        }
+        assertNotNull(ledger.get("task-overflow", "observation-0"))
+        assertNull(
+            ledger.capture(
+                "task-overflow", "observation-overflow", AgentObservationSource.HOST_STATE,
+                "host state after overflow", capturedAtMillis = 2_000L
+            )
+        )
+        assertNull(ledger.get("task-overflow", "observation-255"))
+        assertNull(ledger.resolveLineage("task-overflow", "observation-255"))
+        assertNull(
+            ledger.capture(
+                "task-overflow", "later-owner-request", AgentObservationSource.USER_REQUEST,
+                "later owner request", capturedAtMillis = 2_001L
+            )
+        )
+        assertNull(
+            ledger.deriveModelSummary(
+                "task-overflow", "summary-after-overflow", "summary",
+                listOf("observation-255"), 2_002L
+            )
+        )
+        ledger.clear("task-overflow")
+        val afterCleanup = ledger.capture(
+            "task-overflow", "fresh-observation", AgentObservationSource.USER_REQUEST,
+            "fresh task observation", capturedAtMillis = 2_003L
+        )
+        assertEquals(AgentObservationTrust.USER_AUTHORED, afterCleanup?.trust)
+        assertNotNull(ledger.resolveLineage("task-overflow", "fresh-observation"))
+    }
+
 }
