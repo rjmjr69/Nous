@@ -35,6 +35,7 @@ on:
       - feature/build308-owner-action-outcome-review
       - feature/build309-provenance-carrying-summaries
       - security/build311-provenance-overflow-latch
+      - security/build314-openrouter-strict-privacy-request-wiring
       - migration/build280-source-tree-ci
       - integration/build303-mainline-port-v3
       - integration/build285-features-onto-build280-source-tree
