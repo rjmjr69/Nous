@@ -371,3 +371,6 @@ Build319 also brings forward the validated Build309 provenance-integrity correct
 
 
 Build319 closes the runtime wiring gap for summary lineage: the executor records the original user request as a metadata-only USER_REQUEST observation, then binds each MODEL_GENERATED output to the task's prior observation IDs. The summary inherits the most restrictive sensitivity/visibility and trust; missing or more than 32 parents fails closed to UNKNOWN. Regression coverage verifies a summary derived after a SECRET source remains SECRET and cannot be approved even when the owner acknowledges provenance. The task-scoped observation ledger is cleared in the executor's finally block.
+
+
+Build319 also carries the Build310 crash-boundary regression suite: cancellation during consequential handler execution, cancellation during independent verification, and DataStore/registry recreation after handler return but before verification. These must leave unresolved outcomes and reject replay. Provenance overflow is latched for either bound (>128 value hashes or >256 descriptors); observation-lineage overflow is latched after 256 observations. Both latches clear only at explicit task cleanup, and later records cannot repopulate a partial trust history. Tests cover the 129th value hash, 257th observation and subsequent writes after overflow.
