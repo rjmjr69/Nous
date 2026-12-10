@@ -356,3 +356,12 @@ The initial design note below predates the persistence implementation. Build305 
 The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
 
 AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
+
+
+## Build315 — owner acknowledgement of external/derived provenance (December 10, 2026)
+
+Build315 adds a second, explicit review step when a consequential action's immutable provenance contains external content, connected-service data, tool output, model-generated content, unknown origin, personal data or sensitive data. The approval card summarizes source classes and displays an acknowledgement checkbox bound to the exact authorization-envelope digest; changed actions reset the checkbox. The bit is passed through the Tasks UI, MainActivity and runtime into AgentApprovalInboxController, which re-evaluates AgentApprovalReviewPolicy immediately before grant issuance. Direct controller calls without acknowledgement fail closed. Existing UNKNOWN/SECRET blocks remain non-overridable; USER_DIRECT + PUBLIC does not require extra acknowledgement. No raw source content is persisted and no capability is expanded.
+
+Research: OWASP LLM01:2026 treats retrieved content, tool output, persistent memory, intermediate summaries and multimodal input as indirect prompt-injection surfaces, and notes that labels alone do not enforce trust boundaries. Build315 adds human review as defense in depth, not a detector or guarantee. https://genai.owasp.org/llm2026/llm012026-prompt-injection/ and https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html
+
+Exact-head Full/Lite CI is pending; no merge, signing or physical-device acceptance is claimed.
