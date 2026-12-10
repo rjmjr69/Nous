@@ -49,6 +49,7 @@ data class SignalLoomWorkCenterSnapshot(
     val activeTasks: Int = 0,
     val pendingApprovals: Int = 0,
     val savedNotes: Int = 0,
+    val unresolvedActionOutcomes: Int = 0,
     val actualProvider: String = "Not reported yet",
     val actualModel: String = "Not reported yet",
     val routeMode: String = "Awaiting first response",
@@ -189,6 +190,29 @@ fun SignalLoomWorkCenter(
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeading("OWNER CONTROL", "Review before anything consequential happens")
+                if (snapshot.unresolvedActionOutcomes > 0) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().semantics {
+                            contentDescription = "${snapshot.unresolvedActionOutcomes} consequential action outcomes require owner review"
+                        },
+                        colors = CardDefaults.cardColors(containerColor = colors.errorContainer)
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                "${snapshot.unresolvedActionOutcomes} action outcome${if (snapshot.unresolvedActionOutcomes == 1) "" else "s"} need review",
+                                color = colors.onErrorContainer,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "A consequential action may have reached its destination. Check the service manually before taking further action; NOUS will not retry it automatically.",
+                                color = colors.onErrorContainer,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Button(onClick = onOpenTasks) { Text("Review action outcomes") }
+                        }
+                    }
+                }
                 if (snapshot.pendingApprovals > 0) {
                     Card(
                         modifier = Modifier.fillMaxWidth().semantics {
