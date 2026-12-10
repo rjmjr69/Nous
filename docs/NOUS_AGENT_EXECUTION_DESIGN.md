@@ -356,3 +356,14 @@ The initial design note below predates the persistence implementation. Build305 
 The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
 
 AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
+
+
+## Build319 — provenance integrity and explicit owner acknowledgement
+
+Build319 ports provenance integrity and owner review onto the clean-mainline Build318 candidate. Provenance is a security input to the authorization envelope, so identical values must retain all distinct source descriptors; a later PUBLIC descriptor must not overwrite SECRET/SENSITIVE or a different origin. Descriptor/value-hash overflow and observation-lineage overflow are task-lifetime fail-closed conditions: clear the affected task map, latch overflow, resolve future values as UNKNOWN or reject lineage operations, and clear only during explicit task cleanup.
+
+Verified tool handoffs retain original output descriptors and separate host-generated observation references. Connected-service, tool-output and model-summary observations retain their distinct origins. Model summaries inherit the most restrictive parent sensitivity and visibility, and bounded lineage resolves parent-first with depth 32. Missing ancestry fails closed.
+
+Owner approval now includes a metadata-only provenance summary. External content, connected services, tool outputs, model-generated sources, personal data and sensitive data require an explicit acknowledgement. The Compose acknowledgement is keyed to the exact authorization-envelope SHA-256 and passes that digest through Tasks → MainActivity → runtime → approval inbox. The approval controller rechecks the digest before issuing the existing single-use grant. UNKNOWN origin, UNKNOWN sensitivity and SECRET remain absolute blocks; acknowledgement cannot override them. USER_DIRECT + PUBLIC remains frictionless.
+
+This is defense in depth, not a prompt-injection detector or guarantee. No raw source text is persisted, and no new tool, permission, provider, paid behavior, background execution, retry, auto-resume or external-write scope is introduced. Build319 exact-head CI and physical-device acceptance remain pending.
