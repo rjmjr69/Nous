@@ -31,6 +31,7 @@ on:
       - security/build305-agent-action-idempotency-contract
       - feature/build307-agent-tasks-workcenter-shortcut
       - feature/build308-owner-action-outcome-review
+      - feature/build309-provenance-carrying-summaries
       - migration/build280-source-tree-ci
       - integration/build303-mainline-port-v3
       - integration/build285-features-onto-build280-source-tree
