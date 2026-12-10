@@ -156,6 +156,8 @@ class AgentActionAuthorizationPolicy(
 /** In-memory, task-scoped provenance. It is never persisted and is cleared when execution ends. */
 class AgentProvenanceLedger {
     private val byTask = linkedMapOf<String, MutableMap<String, LinkedHashSet<AgentDataProvenance>>>()
+    // Once descriptor overflow occurs, the task remains unclassified until explicit task cleanup.
+    private val overflowedTasks = linkedSetOf<String>()
 
     @Synchronized
     fun recordVerifiedOutputs(
@@ -163,7 +165,7 @@ class AgentProvenanceLedger {
         output: Map<String, Any?>,
         descriptors: Map<String, AgentDataProvenanceDescriptor>
     ) {
-        if (taskId.isBlank() || taskId.length > 128) return
+        if (taskId.isBlank() || taskId.length > 128 || taskId in overflowedTasks) return
         val records = byTask.getOrPut(taskId) { linkedMapOf() }
         output.forEach { (field, value) ->
             val descriptor = descriptors[field] ?: return@forEach
@@ -173,14 +175,22 @@ class AgentProvenanceLedger {
         }
         while (records.size > MAX_VALUE_HASHES) records.remove(records.keys.first())
         if (records.values.sumOf { it.size } > MAX_PROVENANCE_DESCRIPTORS) {
-            // Overflow is fail-closed: discard task provenance so subsequent resolution becomes UNKNOWN.
+            // Overflow is fail-closed for the remainder of this task. Do not let later
+            // low-sensitivity observations repopulate a ledger whose earlier labels were lost.
             records.clear()
+            overflowedTasks += taskId
         }
     }
 
     @Synchronized
     fun resolveArguments(taskId: String, arguments: Map<String, Any?>): List<AgentDataProvenance> {
         val records = byTask[taskId].orEmpty()
+        if (taskId in overflowedTasks) {
+            return arguments.values.mapNotNull { value ->
+                val hash = hashValueOrNull(value) ?: return@mapNotNull null
+                AgentDataProvenance("unclassified:$hash", AgentDataOrigin.UNKNOWN, AgentDataSensitivity.UNKNOWN, hash)
+            }.distinct().sortedBy { it.valueSha256 }
+        }
         return arguments.values.flatMap { value ->
             val hash = hashValueOrNull(value) ?: return@flatMap emptyList()
             records[hash]?.toList() ?: listOf(
@@ -194,8 +204,14 @@ class AgentProvenanceLedger {
         )
     }
 
-    @Synchronized fun clear(taskId: String) { byTask.remove(taskId) }
-    @Synchronized fun clearAll() { byTask.clear() }
+    @Synchronized fun clear(taskId: String) {
+        byTask.remove(taskId)
+        overflowedTasks.remove(taskId)
+    }
+    @Synchronized fun clearAll() {
+        byTask.clear()
+        overflowedTasks.clear()
+    }
 
     companion object {
         private const val MAX_VALUE_HASHES = 128
