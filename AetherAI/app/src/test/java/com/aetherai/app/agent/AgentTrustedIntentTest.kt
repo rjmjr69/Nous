@@ -37,7 +37,39 @@ class AgentTrustedIntentTest {
             listOf("web-1"), capturedAtMillis = 11L)!!
         assertEquals(AgentObservationTrust.UNTRUSTED, summary.trust)
         assertEquals(listOf("web-1"), summary.parentObservationIds)
-        assertEquals(AgentDataOrigin.EXTERNAL_CONTENT, summary.toProvenanceDescriptor().origin)
+        assertEquals(AgentDataOrigin.MODEL_GENERATED, summary.toProvenanceDescriptor().origin)
+    }
+
+    @Test fun modelSummaryInheritsMostRestrictiveSensitivityVisibilityAndTransitiveLineage() {
+        val ledger = AgentObservationLedger()
+        ledger.capture(
+            "task", "web-1", AgentObservationSource.WEB_CONTENT, "public page",
+            visibility = AgentObservationVisibility.VISIBLE,
+            sensitivity = AgentDataSensitivity.PUBLIC,
+            capturedAtMillis = 10L
+        )!!
+        ledger.capture(
+            "task", "file-1", AgentObservationSource.FILE_CONTENT, "private document",
+            visibility = AgentObservationVisibility.HIDDEN,
+            sensitivity = AgentDataSensitivity.SECRET,
+            capturedAtMillis = 11L
+        )!!
+        val summary = ledger.deriveModelSummary(
+            "task", "summary-1", "combined model summary", listOf("web-1", "file-1"), 12L
+        )!!
+        assertEquals(AgentObservationTrust.UNTRUSTED, summary.trust)
+        assertEquals(AgentDataSensitivity.SECRET, summary.sensitivity)
+        assertEquals(AgentObservationVisibility.HIDDEN, summary.visibility)
+        assertEquals(AgentDataOrigin.MODEL_GENERATED, summary.toProvenanceDescriptor().origin)
+        assertEquals(AgentDataSensitivity.SECRET, summary.toProvenanceDescriptor().sensitivity)
+
+        val secondSummary = ledger.deriveModelSummary(
+            "task", "summary-2", "shorter summary", listOf("summary-1"), 13L
+        )!!
+        val lineage = ledger.resolveLineage("task", "summary-2")!!
+        assertEquals(listOf("web-1", "file-1", "summary-1", "summary-2"), lineage.map { it.observationId })
+        assertEquals(AgentDataSensitivity.SECRET, secondSummary.sensitivity)
+        assertEquals(AgentObservationVisibility.HIDDEN, secondSummary.visibility)
     }
 
     @Test fun unknownObservationRemainsUnknownThroughSummary() {
