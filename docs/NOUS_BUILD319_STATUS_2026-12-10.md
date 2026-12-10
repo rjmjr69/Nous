@@ -23,6 +23,10 @@
 
 ## Source and tests
 
+- Ported Build310 cancellation and DataStore-reopen tests: cancellation during handler, cancellation during independent verification, and a recreated DataStore/registry after handler return but before verification. Each case must leave DISPATCH_STARTED/OUTCOME_UNKNOWN unresolved and reject a fresh replay.
+- Both provenance bounds are latched: more than 128 distinct value hashes OR more than 256 descriptors clears and marks the task UNKNOWN until explicit cleanup.
+- Observation lineage is now also latched after 256 observations. The 257th clears the map and marks the task overflowed; later capture, lookup, summary derivation, parent lookup and lineage resolution fail closed until cleanup.
+
 - Also selectively ported Build309's multi-source provenance integrity and summary lineage: identical values retain every source descriptor; envelope hashing includes all descriptors; model summaries inherit the most restrictive parent sensitivity and visibility; transitive lineage is parent-first and bounded to depth 32.
 - Hardened descriptor overflow beyond the original Build309 implementation: overflow now latches the task as UNKNOWN until explicit task cleanup. A later low-sensitivity source cannot repopulate a ledger after prior descriptors were discarded.
 - Added regression coverage for overflow followed by later observations, public/secret identical content, end-to-end tool handoff provenance, restrictive summary inheritance and missing lineage.
