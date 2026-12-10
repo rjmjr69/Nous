@@ -1,0 +1,25 @@
+# Build314 — OpenRouter strict privacy request wiring
+
+**Version:** 1.10.301  
+**Version code:** 314  
+**Branch:** security/build314-openrouter-strict-privacy-request-wiring
+
+## Finding
+The Settings screen persisted the owner-controlled Strict provider privacy switch and MainActivity passed it into ChatOptions, but OpenAiCompatibleProvider did not apply OpenRouterPrivacyRoutingPolicy to the actual request payload. The UI/diagnostics could therefore report the switch as enabled without sending its request-level filters.
+
+## Change
+- Apply `zdr: true` and `data_collection: "deny"` to OpenRouter request payloads when `ChatOptions.openRouterStrictPrivacy` is enabled.
+- Apply after provider routing configuration is assembled so privacy filters merge with existing `only` allowlists, zero-price caps, `allow_fallbacks`, and explicit latency sort rather than replacing them.
+- Keep strict privacy opt-in; disabled mode leaves standard provider defaults unchanged.
+- Expose request builder as module-internal for focused payload-level tests.
+- Add integration tests for Smart/standard strict privacy, Free Only + Fastest merge, and disabled mode.
+- No account-level ZDR guarantee is inferred. Request-level ZDR can still permit Safety Retention depending on account/workspace settings; data-collection denial is complementary, not equivalent.
+
+## Research
+OpenRouter's October 28, 2026 routing update says explicit `provider.sort` overrides its default adaptive router, while `provider.only` narrows candidates for the adaptive router. It also notes warm prompt-cache conversations may remain pinned to their initial provider. NOUS keeps Smart unset, Fastest explicit latency sort, Free Only allowlists and owner-controlled privacy filters.
+- https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/
+- https://learn.openrouter.ai/courses/control-routing/provider-selection
+- https://openrouter.ai/docs/guides/routing/provider-selection
+
+## Validation
+Pending exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly.
