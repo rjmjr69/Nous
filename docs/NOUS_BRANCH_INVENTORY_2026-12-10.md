@@ -12,7 +12,8 @@
 - PR #60 Build310: cancellation and DataStore restart tests; push #2014 / PR #2015 passed.
 - PR #61 Build311: provenance overflow latch; PR #2011 passed.
 - PR #62 Build312: observation-lineage overflow latch; PR #2019 running.
-- PR #63 Build313: Tasks screen compact-display scrolling; PR #2023 running.
+- PR #63 Build313: Tasks screen compact-display scrolling; #2023 test harness failure corrected with RobolectricTestRunner/SDK35; PR #2030 running.
+- PR #64 Build314: strict OpenRouter privacy request wiring; PR #2035 running.
 - PR #56 documentation sync: prior #1960 passed; latest docs refresh requires validation.
 
 ## Sibling topology
