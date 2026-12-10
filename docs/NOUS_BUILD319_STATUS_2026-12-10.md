@@ -23,6 +23,10 @@
 
 ## Source and tests
 
+- Also selectively ported Build309's multi-source provenance integrity and summary lineage: identical values retain every source descriptor; envelope hashing includes all descriptors; model summaries inherit the most restrictive parent sensitivity and visibility; transitive lineage is parent-first and bounded to depth 32.
+- Hardened descriptor overflow beyond the original Build309 implementation: overflow now latches the task as UNKNOWN until explicit task cleanup. A later low-sensitivity source cannot repopulate a ledger after prior descriptors were discarded.
+- Added regression coverage for overflow followed by later observations, public/secret identical content, end-to-end tool handoff provenance, restrictive summary inheritance and missing lineage.
+
 - Ported AgentApprovalInboxController, AgentApprovalReviewCard, AgentApprovalReviewPolicy, AgentApprovalInboxControllerTest and AgentApprovalReviewPolicyTest from Build315 PR #65.
 - Integrated the two-argument acknowledgement callback through AgentTasksScreen, MainActivity and NousAgentToolRuntime without overwriting Build316–318 changes.
 - Build metadata incremented to 1.10.306 / code319.
