@@ -11,10 +11,10 @@ Build309 correctly cleared a task's provenance map when descriptor count exceede
 ## Implemented
 
 - Added a task-scoped overflow latch.
-- After descriptor overflow, later observations for that task are ignored.
+- After either the 128-value-hash or 256-descriptor bound is exceeded, later observations for that task are ignored.
 - All subsequent resolvable values for that task return UNKNOWN origin and UNKNOWN sensitivity.
 - The latch is removed only by clear(taskId) or clearAll(), matching task cleanup.
-- Added regression coverage that forces overflow, records a later PUBLIC value, verifies it still resolves UNKNOWN, then clears the task and verifies a fresh task lifecycle can record PUBLIC provenance normally.
+- Added regression coverage for both descriptor overflow and value-hash overflow, including a later PUBLIC observation that must remain UNKNOWN until task cleanup.
 
 ## Scope and safety
 
