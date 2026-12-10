@@ -83,7 +83,7 @@ class AgentApprovalInboxController(
     }
 
     /** Called only by the authenticated owner's explicit Approve control. */
-    fun approve(request: AgentApprovalRequest, ownerSessionId: String): Boolean {
+    fun approve(request: AgentApprovalRequest, ownerSessionId: String, acknowledgedEnvelopeSha256: String? = null): Boolean {
         val entry = takePending(request, ownerSessionId) ?: return false
         val ownerActive = ownerIsActive(ownerSessionId)
         val guestActive = guestIsActive()
@@ -92,7 +92,8 @@ class AgentApprovalInboxController(
             entry.request,
             nowElapsedMillis = clock(),
             ownerSessionActive = ownerActive && !guestActive,
-            paidBudgetVerified = budgetVerified
+            paidBudgetVerified = budgetVerified,
+            acknowledgedEnvelopeSha256 = acknowledgedEnvelopeSha256
         )
         val grant = if (review.canApprove) {
             runCatching { grantManager.issueAfterOwnerConfirmation(entry.request, ownerSessionId) }.getOrNull()
