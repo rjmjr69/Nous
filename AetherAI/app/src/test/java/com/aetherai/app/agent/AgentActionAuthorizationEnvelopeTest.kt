@@ -104,4 +104,93 @@ class AgentActionAuthorizationEnvelopeTest {
         ledger.clear("task-1")
         assertTrue(ledger.resolveArguments("task-1", mapOf("body" to "secret text")).any { it.origin == AgentDataOrigin.UNKNOWN })
     }
+
+    @Test fun identicalValuesRetainEverySourceAndSensitivityRegardlessOfOrder() {
+        val value = "shared customer content"
+        val publicSource = AgentDataProvenanceDescriptor(
+            "public-web-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+        )
+        val secretSource = AgentDataProvenanceDescriptor(
+            "private-record-source", AgentDataOrigin.APP_PRIVATE, AgentDataSensitivity.SECRET
+        )
+        fun ledger(reverse: Boolean): List<AgentDataProvenance> {
+            val provenanceLedger = AgentProvenanceLedger()
+            val entries = listOf(publicSource, secretSource).let { if (reverse) it.reversed() else it }
+            entries.forEachIndexed { index, descriptor ->
+                val field = "value$index"
+                provenanceLedger.recordVerifiedOutputs(
+                    "task-1", mapOf(field to value), mapOf(field to descriptor)
+                )
+            }
+            return provenanceLedger.resolveArguments("task-1", mapOf("body" to value))
+        }
+        val forward = ledger(false)
+        val reverse = ledger(true)
+        assertEquals(forward, reverse)
+        assertEquals(setOf("public-web-source", "private-record-source"), forward.map { it.sourceId }.toSet())
+        assertTrue(forward.any { it.sensitivity == AgentDataSensitivity.SECRET })
+        val envelope = AgentActionAuthorizationEnvelopeFactory(clock = { 10_000L }).create(
+            "task-1", "step-1", "Send content", spec(),
+            mapOf("to" to "alice@example.com", "body" to value), forward, false
+        )!!
+        assertEquals(2, envelope.provenance.size)
+        assertTrue(envelope.provenance.any { it.sensitivity == AgentDataSensitivity.SECRET })
+    }
+
+    @Test fun provenanceDescriptorOverflowLatchesTaskUnknownUntilClear() {
+        val ledger = AgentProvenanceLedger()
+        val value = "bounded shared value"
+        repeat(257) { index ->
+            ledger.recordVerifiedOutputs(
+                "task-overflow",
+                mapOf("body" to value),
+                mapOf("body" to AgentDataProvenanceDescriptor(
+                    "source-$index", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+                ))
+            )
+        }
+        val later = "later value"
+        ledger.recordVerifiedOutputs(
+            "task-overflow",
+            mapOf("body" to later),
+            mapOf("body" to AgentDataProvenanceDescriptor(
+                "later-public", AgentDataOrigin.USER_DIRECT, AgentDataSensitivity.PUBLIC
+            ))
+        )
+        val resolved = ledger.resolveArguments("task-overflow", mapOf("body" to later))
+        assertEquals(AgentDataOrigin.UNKNOWN, resolved.single().origin)
+        assertEquals(AgentDataSensitivity.UNKNOWN, resolved.single().sensitivity)
+        ledger.clear("task-overflow")
+        assertEquals(
+            AgentDataOrigin.UNKNOWN,
+            ledger.resolveArguments("task-overflow", mapOf("body" to later)).single().origin
+        )
+    }
+
+    @Test fun valueHashOverflowAlsoLatchesTaskUntilClear() {
+        val ledger = AgentProvenanceLedger()
+        repeat(129) { index ->
+            val value = "unique-$index"
+            ledger.recordVerifiedOutputs(
+                "task-hash-overflow",
+                mapOf("body" to value),
+                mapOf("body" to AgentDataProvenanceDescriptor(
+                    "source-$index", AgentDataOrigin.USER_DIRECT, AgentDataSensitivity.PUBLIC
+                ))
+            )
+        }
+        val later = "later-value"
+        ledger.recordVerifiedOutputs(
+            "task-hash-overflow",
+            mapOf("body" to later),
+            mapOf("body" to AgentDataProvenanceDescriptor(
+                "later", AgentDataOrigin.USER_DIRECT, AgentDataSensitivity.PUBLIC
+            ))
+        )
+        assertEquals(
+            AgentDataOrigin.UNKNOWN,
+            ledger.resolveArguments("task-hash-overflow", mapOf("body" to later)).single().origin
+        )
+    }
+
 }
