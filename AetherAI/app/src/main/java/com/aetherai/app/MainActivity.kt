@@ -6485,7 +6485,9 @@ private fun NousApp(
                     actionOutcomeReviews = if (ownerUnlocked && !guestMode) recoveredActionOutcomeReviews else emptyList(),
                     ownerSessionActive = ownerUnlocked && !guestMode && !agentToolRuntime?.currentOwnerSessionId().isNullOrBlank(),
                     paidBudgetVerified = false,
-                    onApproveApproval = { request -> agentToolRuntime?.approvePendingAction(request) },
+                    onApproveApproval = { request, acknowledgedEnvelopeSha256 ->
+                        agentToolRuntime?.approvePendingAction(request, acknowledgedEnvelopeSha256)
+                    },
                     onDenyApproval = { request -> agentToolRuntime?.denyPendingAction(request) },
                     onCreateLocalNote = { title, body ->
                         val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
