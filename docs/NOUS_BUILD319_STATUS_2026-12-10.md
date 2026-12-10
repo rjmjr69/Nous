@@ -17,7 +17,7 @@
 - Approve stays disabled until required acknowledgement is checked.
 - Acknowledgement flows from AgentTasksScreen to MainActivity, runtime and AgentApprovalInboxController.
 - Controller rechecks the boolean at the grant boundary before issuing the existing exact-action single-use grant.
-- UNKNOWN origin, UNKNOWN sensitivity and SECRET sensitivity remain absolute blocks.
+- UNKNOWN origin, UNKNOWN sensitivity and SECRET sensitivity remain absolute blocks. The owner-facing personal/sensitive count now includes SECRET sources too.
 - USER_DIRECT + PUBLIC does not require extra acknowledgement.
 - No raw source content is persisted or included in diagnostics.
 
