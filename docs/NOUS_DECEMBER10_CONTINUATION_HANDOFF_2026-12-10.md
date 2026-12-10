@@ -18,8 +18,8 @@ Main remains Build305 / 1.10.292 / code 305. PRs #46, #47, #49, #50, #52 and #54
 
 ## Active
 - Build312 PR #62 passed exact-head PR CI #2019: Full/Lite 637/637, zero failures/errors/skips; Lint and both debug APKs passed. Lite SHA-256 5ebdc3ad94d6c565d6d795df35319b70beeeaf92d62b714fba9fa067b439d69a; Full SHA-256 d93c3bee9b146eedf56e991eb99d2210838fb009cdef3562071a04789ddaa272.
-- Build313 PR #63: #2023 exposed a Compose test harness issue (Build.FINGERPRINT null under plain JUnit); fixed with RobolectricTestRunner + SDK35; follow-up #2030 running.
-- Build314 PR #64: strict privacy preference was passed to ChatOptions but not applied to actual OpenRouter request; now wired, preserving Free Only/price/sort constraints; PR #2035 running.
+- Build313 PR #63: #2023 exposed a Compose test harness issue (Build.FINGERPRINT null under plain JUnit); fixed with RobolectricTestRunner + SDK35; follow-up #2030 passed: Full/Lite 638/638, Lint and both APKs passed.
+- Build314 PR #64: strict privacy preference was passed to ChatOptions but not applied to actual OpenRouter request; now wired, preserving Free Only/price/sort constraints; initial #2035 failed on missing Fastest latency sort; corrected by porting current mainline adaptive routing policy and wiring privacy; fresh PR #2045 running.
 - Build312 #62: AgentObservationLedger overflow latch at observation 257; PR CI #2019 running.
 - Build313 #63: Tasks screen mobile scrolling and bounded nested LazyColumn lists; PR CI #2023 running.
 - Build306–309 remain open draft candidates already validated; physical-device acceptance is outstanding.
