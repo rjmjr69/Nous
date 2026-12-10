@@ -176,6 +176,22 @@ class AgentApprovalReviewPolicyTest {
         assertTrue(result.blockReason!!.contains("unclassified"))
     }
 
+    @Test fun identicalValueWithPublicAndSecretSourcesRetainsSecretBlock() {
+        val sharedHash = "7".repeat(64)
+        val sources = listOf(
+            AgentDataProvenance("public-web", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC, sharedHash),
+            AgentDataProvenance("private-record", AgentDataOrigin.APP_PRIVATE, AgentDataSensitivity.SECRET, sharedHash)
+        )
+        val summary = AgentApprovalProvenancePolicy.summarize(sources)
+        assertEquals(2, summary.sourceCount)
+        assertEquals(2, summary.personalOrSensitiveCount + sources.count { it.sensitivity == AgentDataSensitivity.PUBLIC })
+        val result = AgentApprovalReviewPolicy.evaluate(
+            request(provenance = sources), now, true, false, provenanceAcknowledged = true
+        )
+        assertFalse(result.canApprove)
+        assertTrue(result.blockReason!!.contains("unclassified or secret"))
+    }
+
     @Test fun directPublicUserContentDoesNotAddAnUnnecessaryAcknowledgementStep() {
         val direct = AgentDataProvenance(
             "user-request", AgentDataOrigin.USER_DIRECT, AgentDataSensitivity.PUBLIC, "5".repeat(64)
