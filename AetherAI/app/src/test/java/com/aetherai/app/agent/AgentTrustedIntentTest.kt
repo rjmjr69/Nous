@@ -91,6 +91,63 @@ class AgentTrustedIntentTest {
         assertEquals(null, ledger.resolveLineage("task", "missing-observation"))
     }
 
+    @Test fun observationLineageOverflowFailsClosedUntilTaskCleanup() {
+        val ledger = AgentObservationLedger()
+        repeat(256) { index ->
+            assertNotNull(
+                ledger.capture(
+                    "task-overflow",
+                    "observation-$index",
+                    AgentObservationSource.USER_REQUEST,
+                    "owner-authored observation $index",
+                    capturedAtMillis = 1_000L + index
+                )
+            )
+        }
+        assertNotNull(ledger.get("task-overflow", "observation-0"))
+        assertNull(
+            ledger.capture(
+                "task-overflow",
+                "observation-overflow",
+                AgentObservationSource.HOST_STATE,
+                "host state after overflow",
+                capturedAtMillis = 2_000L
+            )
+        )
+        assertNull(ledger.get("task-overflow", "observation-255"))
+        assertNull(ledger.resolveLineage("task-overflow", "observation-255"))
+        assertTrue(ledger.observationIdsForTask("task-overflow").isEmpty())
+        assertNull(
+            ledger.capture(
+                "task-overflow",
+                "later-owner-request",
+                AgentObservationSource.USER_REQUEST,
+                "later owner request",
+                capturedAtMillis = 2_001L
+            )
+        )
+        assertNull(
+            ledger.deriveModelSummary(
+                "task-overflow",
+                "summary-after-overflow",
+                "summary",
+                listOf("observation-255"),
+                2_002L
+            )
+        )
+
+        ledger.clear("task-overflow")
+        val afterCleanup = ledger.capture(
+            "task-overflow",
+            "fresh-observation",
+            AgentObservationSource.USER_REQUEST,
+            "fresh task observation",
+            capturedAtMillis = 2_003L
+        )
+        assertEquals(AgentObservationTrust.USER_AUTHORED, afterCleanup?.trust)
+        assertNotNull(ledger.resolveLineage("task-overflow", "fresh-observation"))
+    }
+
     @Test fun unknownParentsAndDuplicateObservationIdsAreRejected() {
         val ledger = AgentObservationLedger()
         assertNull(ledger.deriveModelSummary("task", "summary", "x", listOf("missing"), 10L))
