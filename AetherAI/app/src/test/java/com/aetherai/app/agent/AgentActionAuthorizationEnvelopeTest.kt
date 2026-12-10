@@ -83,6 +83,15 @@ class AgentActionAuthorizationEnvelopeTest {
                 ))
             )
         }
+        // A later lower-sensitivity observation must not repopulate a task whose
+        // provenance history was discarded after descriptor overflow.
+        ledger.recordVerifiedOutputs(
+            "task-1",
+            mapOf("body" to value),
+            mapOf("body" to AgentDataProvenanceDescriptor(
+                "later-public-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+            ))
+        )
         val resolved = ledger.resolveArguments("task-1", mapOf("body" to value))
         assertEquals(1, resolved.size)
         assertEquals(AgentDataOrigin.UNKNOWN, resolved.single().origin)
