@@ -1,11 +1,14 @@
 name: NOUS Android CI — committed source
 
+# Build306: validates durable agent-action dispatch enforcement and crash-safety tests.
+
 on:
   push:
     branches:
       - integration/build303-selective-mainline-port-v2
       - security/build304-workcenter-owner-session-redaction-v2
       - security/build305-agent-action-idempotency-contract
+      - security/build306-agent-dispatch-idempotency-enforcement
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree
@@ -22,9 +25,9 @@ on:
     branches:
       - main
       - integration/build303-selective-mainline-port-v2
+      - security/build305-agent-action-idempotency-contract
       - migration/build280-source-tree-ci
       - integration/build303-mainline-port-v3
-      - security/build304-workcenter-owner-session-redaction-v2
       - integration/build285-features-onto-build280-source-tree
     paths:
       - 'AetherAI/**'
