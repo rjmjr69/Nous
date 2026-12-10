@@ -1,0 +1,38 @@
+# NOUS Build314 status — December 10, 2026
+
+## Candidate
+- Branch: `security/build314-openrouter-strict-privacy-request-wiring`
+- Base: Build311 candidate branch `security/build311-provenance-overflow-latch`
+- Version: 1.10.301 / versionCode 314.
+- Purpose: ensure the persisted owner-controlled Strict provider privacy switch reaches actual OpenRouter HTTP request payloads.
+
+## Finding
+Source inspection confirmed:
+- MainActivity reads `OpenRouterPrivacyRoutingPolicy.isEnabled(prefs)` and passes it into `ChatOptions.openRouterStrictPrivacy`.
+- Settings screen persists the switch through `OpenRouterPrivacyRoutingPolicy.setEnabled`.
+- `OpenRouterPrivacyRoutingPolicy.apply` correctly merges `zdr=true` and `data_collection=deny` into an existing provider object.
+- But `OpenAiCompatibleProvider.buildRequest` assembled the OpenRouter payload and did not call the apply helper. Thus the UI and diagnostics could show strict privacy enabled without the request carrying those filters.
+
+## Implemented
+- Apply the privacy policy to the actual OpenRouter payload after existing routing configuration is assembled.
+- Preserve Free Only allowlists, zero-price caps, allowed-provider fallbacks and Fastest latency sort.
+- Keep strict privacy opt-in; disabled mode adds no provider privacy object to standard requests.
+- Make request builder module-internal for payload-level regression testing.
+- Add tests for strict Smart mode, strict Free Only + Fastest mode and disabled mode.
+- Version 1.10.301 / code 314.
+- Add Build314 to push and PR workflow filters.
+
+## Research
+OpenRouter's Oct 28, 2026 router update: explicit sort overrides default adaptive routing; `only` restricts candidate providers while allowing adaptive selection; warm-cache conversations may remain pinned to their initial provider. Strict request-level ZDR and data-collection denial remain distinct from account-level privacy configuration.
+- https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/
+- https://learn.openrouter.ai/courses/control-routing/provider-selection
+- https://openrouter.ai/docs/guides/routing/provider-selection
+
+## Validation
+- Pending exact-head push/PR CI. No Build314 APK is claimed until Full/Lite tests, Android Lint and debug assembly pass.
+- Build310 push #2014 and PR #2015 passed; Build311 PR #2011 passed.
+- Build312 PR #2019 and Build313 PR #2023 status are being tracked separately.
+- No merge, release signing, distribution or physical-device acceptance is claimed.
+
+## Safety
+This sends the already owner-enabled request flags. It does not enable the switch by default, change account settings, prove ZDR-only, guarantee legal compliance, change paid authorization or expand tools.
