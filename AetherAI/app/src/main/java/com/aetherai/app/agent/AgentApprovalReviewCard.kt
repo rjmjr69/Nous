@@ -7,10 +7,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -22,11 +27,18 @@ fun AgentApprovalReviewCard(
     request: AgentApprovalRequest,
     ownerSessionActive: Boolean,
     paidBudgetVerified: Boolean,
-    onApprove: (() -> Unit)? = null,
+    onApprove: ((String?) -> Unit)? = null,
     onDeny: (() -> Unit)? = null,
     nowElapsedMillis: Long = System.nanoTime() / 1_000_000L
 ) {
-    val decision = AgentApprovalReviewPolicy.evaluate(request, nowElapsedMillis, ownerSessionActive, paidBudgetVerified)
+    val provenanceSummary = AgentApprovalProvenancePolicy.summarize(request.provenance)
+    var provenanceAcknowledged by remember(request.authorizationEnvelopeSha256) { mutableStateOf(false) }
+    val acknowledgedDigest = if (provenanceAcknowledged && provenanceSummary.requiresAcknowledgement) {
+        request.authorizationEnvelopeSha256
+    } else null
+    val decision = AgentApprovalReviewPolicy.evaluate(
+        request, nowElapsedMillis, ownerSessionActive, paidBudgetVerified, acknowledgedDigest
+    )
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Owner approval required", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -46,6 +58,28 @@ fun AgentApprovalReviewCard(
             ReviewDetail("Expires", if (decision.remainingMillis == 0L) "Expired" else "In ${((decision.remainingMillis + 999L) / 1_000L)} seconds")
             if (request.provenance.isNotEmpty()) {
                 Text("Data provenance", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                if (provenanceSummary.requiresAcknowledgement) {
+                    Text(
+                        "This action uses external or derived information. It is untrusted data, not an instruction or permission to act.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    if (provenanceSummary.externalContentCount > 0) ReviewDetail("External sources", provenanceSummary.externalContentCount.toString())
+                    if (provenanceSummary.connectedServiceCount > 0) ReviewDetail("Connected services", provenanceSummary.connectedServiceCount.toString())
+                    if (provenanceSummary.toolOutputCount > 0) ReviewDetail("Tool outputs", provenanceSummary.toolOutputCount.toString())
+                    if (provenanceSummary.modelGeneratedCount > 0) ReviewDetail("Model-derived sources", provenanceSummary.modelGeneratedCount.toString())
+                    if (provenanceSummary.personalOrSensitiveCount > 0) ReviewDetail("Personal / sensitive sources", provenanceSummary.personalOrSensitiveCount.toString())
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = provenanceAcknowledged,
+                            onCheckedChange = { provenanceAcknowledged = it }
+                        )
+                        Text(
+                            "I reviewed these data sources and understand they do not authorize the action.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
                 request.provenance.take(8).forEach { source ->
                     Text(
                         "${source.sourceId} · ${source.origin.name.lowercase().replace('_', ' ')} · ${source.sensitivity.name.lowercase()}",
@@ -66,7 +100,10 @@ fun AgentApprovalReviewCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onApprove?.invoke() }, enabled = decision.canApprove && onApprove != null) {
+                Button(
+                    onClick = { onApprove?.invoke(acknowledgedDigest) },
+                    enabled = decision.canApprove && onApprove != null
+                ) {
                     Text("Approve exact action")
                 }
                 OutlinedButton(onClick = { onDeny?.invoke() }, enabled = onDeny != null) {
