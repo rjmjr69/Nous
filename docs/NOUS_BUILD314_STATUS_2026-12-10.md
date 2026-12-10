@@ -39,3 +39,7 @@ OpenRouter's Oct 28, 2026 router update: explicit sort overrides default adaptiv
 
 ## Safety
 This sends the already owner-enabled request flags. It does not enable the switch by default, change account settings, prove ZDR-only, guarantee legal compliance, change paid authorization or expand tools.
+
+
+## Additional mainline preservation — provider attribution
+The Build311 base lacked mainline PR #49's OpenRouter response metadata header and selected-endpoint parser. Build314 restores the OpenRouter-only `X-OpenRouter-Metadata: enabled` header, selected provider/model extraction from `openrouter_metadata.endpoints.available[]`, legacy fallback, and streaming metadata merge. Tests verify selected endpoint precedence and actual request header scope. This is part of the 35-commit mainline drift audit; the branch is still not fully synchronized with main.
