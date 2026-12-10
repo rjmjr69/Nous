@@ -70,6 +70,25 @@ class AgentActionAuthorizationEnvelopeTest {
         assertTrue(envelope.provenance.any { it.sensitivity == AgentDataSensitivity.SECRET })
     }
 
+    @Test fun provenanceDescriptorOverflowFailsClosedToUnknown() {
+        val ledger = AgentProvenanceLedger()
+        val value = "bounded shared value"
+        repeat(257) { index ->
+            val field = "value"
+            ledger.recordVerifiedOutputs(
+                "task-1",
+                mapOf(field to value),
+                mapOf(field to AgentDataProvenanceDescriptor(
+                    "source-$index", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+                ))
+            )
+        }
+        val resolved = ledger.resolveArguments("task-1", mapOf("body" to value))
+        assertEquals(1, resolved.size)
+        assertEquals(AgentDataOrigin.UNKNOWN, resolved.single().origin)
+        assertEquals(AgentDataSensitivity.UNKNOWN, resolved.single().sensitivity)
+    }
+
     @Test fun declaredTargetAndDestinationMustBePresentStrings() {
         val factory = AgentActionAuthorizationEnvelopeFactory(clock = { 10_000L })
         val arguments = mapOf("to" to 123, "body" to "hello")
