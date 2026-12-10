@@ -1,64 +1,53 @@
 # NOUS current status — December 10, 2026
 
-## Mainline
+## Mainline truth
+- Main remains Build305 / version 1.10.292 / versionCode 305.
+- Merged: PR #46 Build303 integration and Work Center; #47 OpenRouter Free Only Fastest routing; #49 actual OpenRouter serving-provider attribution; #50 credential-safe Pollinations HTTP; #52 Build304 owner-session privacy and verified-step checkpoints; #54 Build305 encrypted DataStore idempotency journal.
+- No Build306–313 feature PR has been merged.
+- No release signing, distribution or physical-device acceptance is claimed.
 
-- Main: Build305 / version 1.10.292 / versionCode 305.
-- Merged: PR #46 Build303 mainline + Work Center; #47 OpenRouter Fastest routing; #49 actual provider attribution; #50 credential-safe Pollinations HTTP; #52 Build304 owner-session privacy and verified-step checkpoints; #54 Build305 encrypted idempotency contract/journal.
-- No Build306–309 feature PR has been merged.
-
-## Active feature branches
+## Active feature candidates
 
 | Build | PR | Version / code | Latest validation |
 |---|---|---|---|
-| Build306 — durable agent dispatch enforcement | [#55](https://github.com/rjmjr69/Nous/pull/55) | 1.10.293 / 306 | Push #1958 and PR #1959 passed |
-| Build307 — Tasks → Work Center shortcut | [#57](https://github.com/rjmjr69/Nous/pull/57) | 1.10.294 / 307 | Push #1961 and PR #1962 passed |
-| Build308 — owner action-outcome review | [#58](https://github.com/rjmjr69/Nous/pull/58) | 1.10.295 / 308 | Push #1978 passed; PR #1979 running |
-| Build309 — provenance integrity and summary lineage | [#59](https://github.com/rjmjr69/Nous/pull/59) | 1.10.296 / 309 | Push #1982 and PR #1983 running |
-| Documentation sync | [#56](https://github.com/rjmjr69/Nous/pull/56) | docs-only | PR #1960 passed; this refresh requires revalidation |
+| Build306 — dispatch idempotency enforcement | [#55](https://github.com/rjmjr69/Nous/pull/55) | 1.10.293 / 306 | Push #1958 and PR #1959 passed |
+| Build307 — Tasks Work Center shortcut | [#57](https://github.com/rjmjr69/Nous/pull/57) | 1.10.294 / 307 | Push #1961 and PR #1962 passed |
+| Build308 — owner action-outcome review | [#58](https://github.com/rjmjr69/Nous/pull/58) | 1.10.295 / 308 | Push #1978 and PR #1979 passed |
+| Build309 — provenance and summary lineage | [#59](https://github.com/rjmjr69/Nous/pull/59) | 1.10.296 / 309 | Push #1993 and PR #1994 passed |
+| Build310 — cancellation/restart crash tests | [#60](https://github.com/rjmjr69/Nous/pull/60) | 1.10.297 / 310 | Push #2014 and PR #2015 passed |
+| Build311 — provenance overflow latch | [#61](https://github.com/rjmjr69/Nous/pull/61) | 1.10.298 / 311 | PR #2011 passed |
+| Build312 — observation-lineage overflow latch | [#62](https://github.com/rjmjr69/Nous/pull/62) | 1.10.299 / 312 | PR #2019 in progress |
+| Build313 — Tasks screen compact-display scrolling | [#63](https://github.com/rjmjr69/Nous/pull/63) | 1.10.300 / 313 | PR #2023 in progress |
+| Documentation synchronization | [#56](https://github.com/rjmjr69/Nous/pull/56) | docs-only | Prior #1960 passed; current refresh requires fresh review/validation |
 
-All feature PRs remain draft/open. PR #59 is a full-stack validation candidate and includes the Build306–308 base changes plus Build309.
+All listed PRs are draft/open. Exact-head CI success means source tests, lint, debug packaging and artifact stages passed; it does not mean physical-device acceptance or release readiness.
 
-## Build306
+## Build309–Build311 security work
+- Build309 preserves all distinct source/sensitivity descriptors for the same value, includes all descriptors in the authorization envelope, propagates strictest sensitivity/visibility to summaries, and adds bounded transitive lineage.
+- Build310 tests cancellation while a consequential handler is suspended, cancellation during independent verification, and restart through a new DataStore/registry against the same journal file. This is a restart simulation, not an instrumented OS process-kill test.
+- Build311 latches provenance overflow task-wide for either >128 distinct value hashes or >256 descriptors. Later values remain UNKNOWN until task cleanup.
 
-- Encrypted DataStore journal is integrated at AgentToolRegistry dispatch.
-- Persists DISPATCH_STARTED before consequential handler entry.
-- Rechecks owner session, guest mode, capability and paid-use authorization immediately before dispatch.
-- CONFIRMED_SUCCEEDED only after independent host-side verification.
-- Cancellation, failed verification and uncertain remote outcomes remain OUTCOME_UNKNOWN; no automatic replay.
-- Exact-head Full/Lite tests, Lint and debug APK CI passed.
+## Build312 security work
+- AgentObservationLedger previously evicted its oldest entry when a task exceeded 256 observations.
+- Build312 clears the task's lineage map and latches overflow on observation 257.
+- Later capture, summary derivation, lookup and lineage resolution remain blocked until clear(taskId).
+- This metadata lineage layer does not grant authorization. The separate AgentProvenanceLedger remains independently bounded.
 
-## Build308
+## Build313 GUI work
+- AgentTasksScreen's outer Column was not scrollable, so approvals, notes, inbox and recent activity could become unreachable on small phone screens.
+- Build313 adds an outer vertical scroll container and bounds nested recent-activity and queued-request LazyColumn lists at 420dp and 220dp.
+- Compose UI regression tests verify recent activity can be scrolled into view and the Work Center shortcut remains available.
 
-- Owner-only review queue surfaces DISPATCH_STARTED / OUTCOME_UNKNOWN in Tasks and Signal Loom Work Center.
-- The UI exposes only tool, short task reference, state and timestamp.
-- No retry, dismiss, replay, resume or state-clearing control.
-- Locked/guest sessions do not see the private count.
-- Push #1978 passed Full/Lite tests, Lint, debug APK assembly and artifact upload. PR #1979 is still running.
+## Branch topology — integration warning
+- Build310 and Build311 are siblings based on Build309.
+- Build312 and Build313 are siblings based on Build311.
+- Do not merge sibling PRs independently. Select an integration order, rebase/stack the second candidate, reconcile version metadata, and rerun exact-head CI.
+- Main is not modified by these feature branches.
 
-## Build309
-
-- Fixes last-write-wins provenance downgrade for identical content hashes.
-- Preserves every distinct source descriptor in the ledger and authorization envelope.
-- Bounded per-task provenance: 128 value hashes / 256 descriptors; overflow clears provenance so future resolution becomes UNKNOWN.
-- Captures verified provenance across user, app-private, connected-service, external, tool-output, model-generated and unknown origins.
-- Model summaries inherit strictest parent sensitivity and visibility; model summaries remain MODEL_GENERATED, unknown ancestry remains UNKNOWN.
-- Adds parent-first transitive lineage resolution, maximum depth 32; missing parents fail closed.
-- Exact-head push #1982 and PR #1983 are running.
-
-## Research and next milestones
-
-1. Complete Build308 and Build309 exact-head CI; review test and Lint reports.
-2. Extend process-death/cancellation tests across every dispatch boundary.
-3. Verify provenance survives multi-step handoffs without persisting raw source content.
-4. Owner phone acceptance: locked/guest transitions, review queue visibility, TalkBack, 320–600dp layouts.
-5. Pollinations Quest-only image generation physical-device acceptance.
-6. Research cache-aware OpenRouter Fastest routing: explicit provider.sort bypasses the default adaptive router; default routing pins follow-up requests to the original provider while prompt cache is warm. Evaluate preferred_max_latency without relaxing Free Only allowlists, zero-price caps, strict privacy or no-fallback.
-7. Keep all PRs draft; no merge, release signing or distribution until owner authorization.
-
-## Non-negotiable boundaries
-
-- Free-first; paid services never auto-enabled.
-- Owner-only approval for consequential operations.
-- No model self-authorization, arbitrary shell or broad permissions.
-- No automatic retry or resume after uncertain side effects.
-- Debug APKs are not signed release APKs.
+## Immediate next work
+1. Inspect PR #2019 and #2023 exact-head CI results and logs.
+2. Correct any failures without stalling the other workstream.
+3. Reconcile Build310/311 and Build312/313 deliberately; preserve all tests and source changes.
+4. Continue OpenRouter privacy/routing and provider-attribution research.
+5. Continue GUI refinement and plan physical-phone owner/guest/lock, TalkBack, scrolling and Pollinations image acceptance.
+6. Keep all PRs draft until reviewed; no merge, signing, distribution, automatic retry or replay without explicit authorization.
