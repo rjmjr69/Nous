@@ -163,6 +163,19 @@ class AgentApprovalReviewPolicyTest {
         ).canApprove)
     }
 
+    @Test fun unknownOriginIsBlockedEvenWhenSensitivityIsPublicAndAcknowledged() {
+        val unknownOrigin = AgentDataProvenance(
+            "unclassified-source", AgentDataOrigin.UNKNOWN, AgentDataSensitivity.PUBLIC, "6".repeat(64)
+        )
+        val summary = AgentApprovalProvenancePolicy.summarize(listOf(unknownOrigin))
+        assertTrue(summary.requiresAcknowledgement)
+        val result = AgentApprovalReviewPolicy.evaluate(
+            request(provenance = listOf(unknownOrigin)), now, true, false, provenanceAcknowledged = true
+        )
+        assertFalse(result.canApprove)
+        assertTrue(result.blockReason!!.contains("unclassified"))
+    }
+
     @Test fun directPublicUserContentDoesNotAddAnUnnecessaryAcknowledgementStep() {
         val direct = AgentDataProvenance(
             "user-request", AgentDataOrigin.USER_DIRECT, AgentDataSensitivity.PUBLIC, "5".repeat(64)
