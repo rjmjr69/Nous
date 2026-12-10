@@ -83,7 +83,7 @@ class AgentApprovalInboxController(
     }
 
     /** Called only by the authenticated owner's explicit Approve control. */
-    fun approve(request: AgentApprovalRequest, ownerSessionId: String): Boolean {
+    fun approve(request: AgentApprovalRequest, ownerSessionId: String, provenanceAcknowledged: Boolean = false): Boolean {
         val entry = takePending(request, ownerSessionId) ?: return false
         val ownerActive = ownerIsActive(ownerSessionId)
         val guestActive = guestIsActive()
