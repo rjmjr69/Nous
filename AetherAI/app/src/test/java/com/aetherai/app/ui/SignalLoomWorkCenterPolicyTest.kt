@@ -63,6 +63,7 @@ class SignalLoomWorkCenterPolicyTest {
             activeTasks = 3,
             pendingApprovals = 2,
             savedNotes = 4,
+            unresolvedActionOutcomes = 2,
             actualProvider = "Private Provider",
             actualModel = "private/model-id",
             routeMode = "Fastest",
@@ -79,6 +80,7 @@ class SignalLoomWorkCenterPolicyTest {
             activeTasks = 1,
             pendingApprovals = 1,
             savedNotes = 1,
+            unresolvedActionOutcomes = 3,
             actualProvider = "Private Provider",
             actualModel = "private/model-id",
             routeMode = "Fastest",
@@ -95,6 +97,7 @@ class SignalLoomWorkCenterPolicyTest {
             activeTasks = 1,
             pendingApprovals = 2,
             savedNotes = 3,
+            unresolvedActionOutcomes = 2,
             actualProvider = "Provider",
             actualModel = "vendor/model",
             routeMode = "Fastest"
