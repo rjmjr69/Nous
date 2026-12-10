@@ -22,6 +22,7 @@ The Build311 base is 35 commits behind and 89 ahead of main. Its OpenRouter prov
 - Keep strict privacy opt-in; disabled mode adds no provider privacy object to standard requests.
 - Make request builder module-internal for payload-level regression testing.
 - Add tests for strict Smart mode, strict Free Only + Fastest mode and disabled mode.
+- Add non-OpenRouter regression: enabling the OpenRouter strict-privacy option does not inject OpenRouter provider fields or metadata headers into another provider's request.
 - Version 1.10.301 / code 314.
 - Add Build314 to push and PR workflow filters.
 
@@ -32,7 +33,8 @@ OpenRouter's Oct 28, 2026 router update: explicit sort overrides default adaptiv
 - https://openrouter.ai/docs/guides/routing/provider-selection
 
 ## Validation
-- Pending exact-head push/PR CI. No Build314 APK is claimed until Full/Lite tests, Android Lint and debug assembly pass.
+- Earlier exact-head runs #2044, #2045 and #2049 were cancelled after subsequent source commits; none validates the latest source.
+- A new non-OpenRouter privacy-scope regression was added in commit 6f822766390d74a13dcc2a6a8f60e1b44464ecc5. Fresh exact-head push/PR CI is required; no Build314 APK is claimed until Full/Lite tests, Android Lint and debug assembly pass.
 - Build310 push #2014 and PR #2015 passed; Build311 PR #2011 passed.
 - Build312 PR #2019 and Build313 PR #2023 status are being tracked separately.
 - No merge, release signing, distribution or physical-device acceptance is claimed.
