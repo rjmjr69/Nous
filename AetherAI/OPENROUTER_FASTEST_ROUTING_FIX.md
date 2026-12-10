@@ -16,3 +16,10 @@
 
 ## Safety
 No new provider, paid route, fallback, permission, external write or background task is introduced. This is a request-policy fidelity fix only.
+
+
+## December 10, 2026 — Build310 superseding correction
+
+The original Build47 implementation used `provider.sort: "latency"` for Fastest. OpenRouter's current documentation states that explicit `sort` bypasses its default adaptive router, while default routing pins follow-up conversation requests to the same provider while the prompt cache is warm. Build310 replaces explicit sorting with `preferred_max_latency` percentile preferences (p50 2s, p90 5s). These are soft preferences, not hard limits; endpoints outside the thresholds remain eligible. The verified `only` allowlist and zero-price `max_price` caps remain the hard free-only constraints, and fallback remains limited to that allowlist.
+
+See `docs/NOUS_BUILD310_OPENROUTER_ROUTING_RESEARCH_2026-12-10.md`. This is a refinement of Fastest behavior, not a relaxation of Free Only or privacy controls.
