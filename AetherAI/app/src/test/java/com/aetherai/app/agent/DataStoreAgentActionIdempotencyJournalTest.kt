@@ -1,7 +1,7 @@
 package com.aetherai.app.agent
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.FileStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,12 +33,13 @@ class DataStoreAgentActionIdempotencyJournalTest {
         }
     }
 
-    private fun store(file: File, scope: CoroutineScope): DataStore<AgentActionJournalSnapshot> =
-        DataStoreFactory.create(
+    private fun store(file: File, scope: CoroutineScope): DataStore<AgentActionJournalSnapshot> {
+        val storage = FileStorage(
             serializer = AgentActionJournalSerializer(TestCipher()),
-            scope = scope,
             produceFile = { file }
         )
+        return DataStore.Builder(storage, scope.coroutineContext).build()
+    }
 
     @Test fun reserveIsDurableAndDuplicateKeyCannotReserveTwice() = runBlocking {
         val file = Files.createTempDirectory("nous-idempotency").resolve("journal.json").toFile()
@@ -62,6 +63,24 @@ class DataStoreAgentActionIdempotencyJournalTest {
             val outcomes = results.map { it.await() }
             assertEquals(1, outcomes.count { it })
             assertNotNull(journal.find(key))
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun concurrentDifferentKeysForSameStepHaveExactlyOneWinner() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-step-race").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            val first = record()
+            val second = record().copy(idempotencyKey = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+            val results = listOf(
+                async(Dispatchers.IO) { journal.reserve(first) },
+                async(Dispatchers.IO) { journal.reserve(second) }
+            ).map { it.await() }
+            assertEquals("Only one UUID may reserve the same task/step", 1, results.count { it })
+            assertNotNull(journal.findLatestForStep("task-1", "step-1"))
         } finally {
             scope.cancel()
         }
