@@ -83,7 +83,7 @@ fun AgentTasksScreen(
                     request = request,
                     ownerSessionActive = ownerSessionActive,
                     paidBudgetVerified = paidBudgetVerified,
-                    onApprove = onApproveApproval?.let { callback -> { callback(request) } },
+                    onApprove = onApproveApproval?.let { callback -> { acknowledged -> callback(request, acknowledged) } },
                     onDeny = onDenyApproval?.let { callback -> { callback(request) } }
                 )
             }
