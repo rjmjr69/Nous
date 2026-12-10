@@ -92,6 +92,88 @@ class AgentTaskExecutorTest {
         )
     }
 
+    @Test fun verifiedToolHandoffRetainsOriginalAndObservationProvenanceForIdenticalValues() = runBlocking {
+        val shared = "the same customer content"
+        val approvals = AgentApprovalGrantManager({ it == "owner" })
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            approvals,
+            idempotencyJournal = InMemoryAgentActionIdempotencyJournal()
+        ) { it == "owner" }
+        fun sourceSpec(name: String) = AgentToolSpec(
+            name, "Read a source item.", mapOf("query" to AgentArgumentType.STRING),
+            setOf("query"), availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE
+        )
+        registry.register(
+            sourceSpec("source.public"),
+            AgentToolHandler {
+                AgentToolResult(
+                    AgentToolResultStatus.SUCCEEDED, "public source read", mapOf("body" to shared),
+                    mapOf("body" to AgentDataProvenanceDescriptor(
+                        "public-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+                    ))
+                )
+            }
+        )
+        registry.register(
+            sourceSpec("source.private"),
+            AgentToolHandler {
+                AgentToolResult(
+                    AgentToolResultStatus.SUCCEEDED, "private source read", mapOf("body" to shared),
+                    mapOf("body" to AgentDataProvenanceDescriptor(
+                        "private-source", AgentDataOrigin.APP_PRIVATE, AgentDataSensitivity.SECRET
+                    ))
+                )
+            }
+        )
+        registry.register(
+            sourceSpec("source.model"),
+            AgentToolHandler {
+                AgentToolResult(
+                    AgentToolResultStatus.SUCCEEDED, "model summary read", mapOf("body" to shared),
+                    mapOf("body" to AgentDataProvenanceDescriptor(
+                        "model-summary-source", AgentDataOrigin.MODEL_GENERATED, AgentDataSensitivity.PERSONAL
+                    ))
+                )
+            }
+        )
+        registry.register(
+            AgentToolSpec(
+                "mail.send", "Send a message.",
+                mapOf("to" to AgentArgumentType.STRING, "body" to AgentArgumentType.STRING),
+                setOf("to", "body"), AgentActionRisk.EXTERNAL_WRITE, AgentToolAvailability.AVAILABLE,
+                targetArgument = "to", destinationArgument = "to", cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler { AgentToolResult(AgentToolResultStatus.SUCCEEDED, "sent") }
+        )
+
+        var captured: AgentApprovalRequest? = null
+        val plan = AgentTaskPlan("task-provenance", "Send reviewed customer content", listOf(
+            AgentTaskStep("public", "source.public", "Read public source", mapOf("query" to "public")),
+            AgentTaskStep("private", "source.private", "Read private source", mapOf("query" to "private"), listOf("public")),
+            AgentTaskStep("model", "source.model", "Read model summary", mapOf("query" to "summary"), listOf("private")),
+            AgentTaskStep("send", "mail.send", "Send content", mapOf("to" to "owner@example.com", "body" to shared), listOf("model"))
+        ))
+        val result = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+            plan,
+            "owner",
+            AgentApprovalRequester { request ->
+                captured = request
+                approvals.issueAfterOwnerConfirmation(request, "owner")
+            },
+            AgentToolResultVerifier { _, toolResult -> toolResult.status == AgentToolResultStatus.SUCCEEDED }
+        )
+
+        assertEquals(AgentTaskStatus.COMPLETED, result.status)
+        val provenance = captured?.provenance.orEmpty()
+        assertTrue(provenance.any { it.sourceId == "public-source" && it.origin == AgentDataOrigin.EXTERNAL_CONTENT })
+        assertTrue(provenance.any { it.sourceId == "private-source" && it.origin == AgentDataOrigin.APP_PRIVATE && it.sensitivity == AgentDataSensitivity.SECRET })
+        assertTrue(provenance.any { it.sourceId == "model-summary-source" && it.origin == AgentDataOrigin.MODEL_GENERATED })
+        assertTrue(provenance.any { it.origin == AgentDataOrigin.MODEL_GENERATED && it.sourceId.startsWith("tool:") })
+        assertTrue(provenance.any { it.sensitivity == AgentDataSensitivity.SECRET })
+        assertTrue(provenance.map { it.valueSha256 }.distinct().size == 1)
+    }
+
     @Test fun failedIndependentVerificationLeavesOutcomeUnknownAndBlocksReplay() = runBlocking {
         var now = 20_000L
         var handlerCalls = 0
