@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,6 +44,7 @@ fun AgentTasksScreen(
     onUseGoal: (String) -> Unit = {},
     pendingApprovals: List<AgentApprovalRequest> = emptyList(),
     privateNotes: List<OwnerLocalNote> = emptyList(),
+    actionOutcomeReviews: List<AgentActionOutcomeReviewItem> = emptyList(),
     ownerSessionActive: Boolean = false,
     paidBudgetVerified: Boolean = false,
     onApproveApproval: ((AgentApprovalRequest) -> Unit)? = null,
@@ -58,7 +61,7 @@ fun AgentTasksScreen(
     var noteBusy by remember { mutableStateOf(false) }
     var noteFeedback by remember { mutableStateOf<String?>(null) }
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (onOpenWorkCenter != null) {
@@ -75,6 +78,45 @@ fun AgentTasksScreen(
         errorMessage?.let { message ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                 Text(message, Modifier.padding(14.dp), color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        if (actionOutcomeReviews.isNotEmpty()) {
+            Text("Action outcomes requiring review", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                "NOUS could not confirm whether one or more consequential actions completed. Check the destination or service manually before deciding what to do next. NOUS will not retry these actions automatically.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(actionOutcomeReviews, key = { "${it.taskId}:${it.stepId}" }) { item ->
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        )
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(item.toolName, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                            Text("Task reference: ${item.taskId.take(8)}", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                if (item.state == AgentActionDispatchState.DISPATCH_STARTED) {
+                                    "Dispatch started — completion has not been confirmed."
+                                } else {
+                                    "Outcome unknown — owner review required."
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Text(
+                                "Updated ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(item.updatedAtMillis))}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
             }
         }
         if (pendingApprovals.isNotEmpty()) {
