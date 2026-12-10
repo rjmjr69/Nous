@@ -132,6 +132,10 @@ class AgentTaskExecutorTest {
         )
         assertEquals(AgentTaskStatus.FAILED, failed.status)
         assertEquals(AgentActionDispatchState.OUTCOME_UNKNOWN, journal.findLatestForStep("task-unknown", "send")?.state)
+        val ownerReview = registry.listActionsRequiringOwnerReview()
+        assertEquals(1, ownerReview.size)
+        assertEquals("task-unknown", ownerReview.single().taskId)
+        assertEquals(AgentActionDispatchState.OUTCOME_UNKNOWN, ownerReview.single().state)
 
         val request = registry.createApprovalRequest(
             "mail.send", mapOf("to" to "owner@example.com"), "task-unknown", "send", "owner", "Send one message"
