@@ -758,3 +758,12 @@ Run #1351 failed at Kotlin compilation because the detectTransformGestures impor
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+## Build315 — owner acknowledgement for external and derived provenance (December 10, 2026)
+
+New clean-mainline feature branch: security/build315-owner-provenance-acknowledgement. Version 1.10.302 / code 315. The approval UI already showed provenance labels, but it did not require a separate acknowledgement that external and model-derived material is untrusted data rather than an instruction or permission. Build315 adds a metadata-only provenance summary and a checkbox bound to the exact authorization-envelope digest. External content, connected-service data, tool outputs, model-generated content, unknown origin, personal and sensitive data require acknowledgement. The checkbox resets when the immutable action changes, and the app-owned approval controller independently rechecks the bit before issuing the existing single-use grant. UNKNOWN/SECRET remain blocked regardless of acknowledgement; USER_DIRECT + PUBLIC remains frictionless. No raw source data is persisted and no capabilities are expanded.
+
+OWASP LLM01:2026 describes retrieved content, tool output, persistent memory, intermediate summaries and multimodal input as prompt-injection surfaces; labeling alone does not create a trust boundary. This feature adds human review as defense in depth, not a detector or guarantee. Research: https://genai.owasp.org/llm2026/llm012026-prompt-injection/ and https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html.
+
+Validation pending exact-head Full/Lite CI, Android Lint and Full/Lite debug APK assembly. Draft PR is intended for a future reviewed merge to main; no merge, signing or physical-device acceptance claimed.
