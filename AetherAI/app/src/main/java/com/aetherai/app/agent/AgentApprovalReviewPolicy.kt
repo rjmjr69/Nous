@@ -25,8 +25,11 @@ object AgentApprovalProvenancePolicy {
         val toolOutput = sources.count { it.origin == AgentDataOrigin.TOOL_OUTPUT }
         val model = sources.count { it.origin == AgentDataOrigin.MODEL_GENERATED }
         val personal = sources.count {
-            it.sensitivity == AgentDataSensitivity.PERSONAL ||
-                it.sensitivity == AgentDataSensitivity.SENSITIVE
+            it.sensitivity in setOf(
+                AgentDataSensitivity.PERSONAL,
+                AgentDataSensitivity.SENSITIVE,
+                AgentDataSensitivity.SECRET
+            )
         }
         val requiresAcknowledgement = sources.any {
             it.origin in setOf(
