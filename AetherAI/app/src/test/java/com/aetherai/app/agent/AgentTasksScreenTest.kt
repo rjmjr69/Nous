@@ -13,6 +13,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
+// The Compose UI test rule needs an Android runtime; Robolectric supplies it in JVM CI.
 class AgentTasksScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
