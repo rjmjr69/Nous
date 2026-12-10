@@ -13,10 +13,10 @@ Build309's descriptor overflow path cleared the task provenance map but did not 
 
 ## Implemented
 
-- Added a task-scoped `overflowedTasks` latch.
-- Once 256 descriptors are exceeded, the task's provenance is cleared and all subsequent observations are ignored.
+- Added a task-scoped `overflowedTasks` latch for both overflow boundaries.
+- Once either 128 distinct value hashes or 256 descriptors are exceeded, the task's provenance is cleared and all subsequent observations are ignored.
 - All resolvable argument values for that task continue to resolve as UNKNOWN/UNKNOWN until `clear(taskId)` or `clearAll()`.
-- Added a regression test: trigger overflow with 257 sources for one value; record a later PUBLIC value; assert it remains UNKNOWN; clear the task; assert new observations can then be classified normally.
+- Added regression tests for descriptor overflow and value-hash overflow; both prove that later PUBLIC observations remain UNKNOWN until task cleanup.
 - Bumped version to 1.10.298 / code 311.
 - Added the branch to committed-source CI push and PR base filters.
 - Added `AetherAI/BUILD311_CHANGELOG.md`.
