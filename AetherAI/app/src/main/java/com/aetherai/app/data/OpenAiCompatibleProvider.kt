@@ -32,7 +32,7 @@ class OpenAiCompatibleProvider(
         .followSslRedirects(false)
         .build()
 
-    private fun buildRequest(
+    internal fun buildRequest(
         history: List<ChatMessage>,
         apiKey: String,
         model: String,
@@ -152,6 +152,12 @@ class OpenAiCompatibleProvider(
                     )
                 payload.put("provider", providerConfig)
             }
+        }
+
+        // Apply the owner-controlled privacy filters after routing config is assembled so
+        // they merge with, rather than replace, Free Only allowlists, caps and latency sort.
+        if (id == "openrouter") {
+            OpenRouterPrivacyRoutingPolicy.apply(payload, options.openRouterStrictPrivacy)
         }
 
         val effectiveUrl = if (id == "pollinations") {
