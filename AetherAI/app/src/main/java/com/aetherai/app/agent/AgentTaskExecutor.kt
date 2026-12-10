@@ -216,15 +216,22 @@ class AgentTaskExecutor(
                     results.filter { it.verified }.map { it.stepId }
                 )
                 val observationProvenance = result.outputProvenance.mapNotNull { (field, descriptor) ->
-                    if (descriptor.origin != AgentDataOrigin.EXTERNAL_CONTENT) return@mapNotNull null
                     val content = result.output[field] as? String ?: return@mapNotNull null
-                    val source = when (descriptor.sourceId) {
-                        "web-search", "source-preview" -> AgentObservationSource.WEB_CONTENT
-                        else -> AgentObservationSource.TOOL_OUTPUT
+                    val source = when (descriptor.origin) {
+                        AgentDataOrigin.USER_DIRECT -> AgentObservationSource.USER_REQUEST
+                        AgentDataOrigin.APP_PRIVATE -> AgentObservationSource.HOST_STATE
+                        AgentDataOrigin.CONNECTED_SERVICE -> AgentObservationSource.MESSAGE_CONTENT
+                        AgentDataOrigin.EXTERNAL_CONTENT -> when (descriptor.sourceId) {
+                            "web-search", "source-preview" -> AgentObservationSource.WEB_CONTENT
+                            else -> AgentObservationSource.TOOL_OUTPUT
+                        }
+                        AgentDataOrigin.TOOL_OUTPUT -> AgentObservationSource.TOOL_OUTPUT
+                        AgentDataOrigin.MODEL_GENERATED -> AgentObservationSource.MODEL_SUMMARY
+                        AgentDataOrigin.UNKNOWN -> AgentObservationSource.UNKNOWN
                     }
                     val observation = observationLedger.capture(
                         taskId = plan.taskId,
-                        observationId = "${step.id}:${field.take(64)}",
+                        observationId = "tool:${AgentProvenanceLedger.hashValue("${step.id}:$field").take(48)}",
                         source = source,
                         content = content,
                         sourcePackage = descriptor.sourceId,
@@ -234,9 +241,9 @@ class AgentTaskExecutor(
                     ) ?: return@mapNotNull null
                     field to observation.toProvenanceDescriptor()
                 }.toMap()
-                registry.recordVerifiedOutputProvenance(
-                    plan.taskId, result.output, result.outputProvenance + observationProvenance
-                )
+                // Keep original source provenance and host observation lineage as separate records.
+                registry.recordVerifiedOutputProvenance(plan.taskId, result.output, result.outputProvenance)
+                registry.recordVerifiedOutputProvenance(plan.taskId, result.output, observationProvenance)
                 emit(AgentExecutionEventType.STEP_VERIFIED, step.id, "${step.toolName} completed and was verified.")
             }
 
