@@ -5,7 +5,7 @@
 - Branch: feature/build308-owner-action-outcome-review
 - Base: Build307 PR #57 head 75b62eff9c5c1d73bf74ceac0e7d9e245523ec8e.
 - Version: 1.10.295 / versionCode 308.
-- New PR will be opened after initial source and exact-head CI review.
+- Draft PR #58: https://github.com/rjmjr69/Nous/pull/58 (stacked on Build307 PR #57).
 
 ## Implemented
 
@@ -16,7 +16,9 @@
 - AgentToolRegistry exposes unresolved entries to the runtime.
 - NousAgentToolRuntime gates the query behind an active owner session and rejects guest mode.
 - MainActivity loads the projection only for owner-visible Tasks / Work Center and clears it on owner lock or guest activation.
-- AgentTasksScreen shows a bounded review panel with tool, short task reference, step, status and update time.
+- AgentTasksScreen shows a bounded review panel with tool, short task reference, status and update time; raw step identifiers are not rendered.
+- Signal Loom Work Center shows an owner-control warning and opens Tasks when unresolved action outcomes exist.
+- Tasks screen is vertically scrollable to keep expanded review content reachable on phones.
 
 ## Safety boundary
 
