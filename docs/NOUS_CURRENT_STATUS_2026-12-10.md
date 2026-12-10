@@ -17,30 +17,46 @@
 | Build311 — provenance overflow latch | [#61](https://github.com/rjmjr69/Nous/pull/61) | 1.10.298 / 311 | PR #2011 passed |
 | Build312 — observation-lineage overflow latch | [#62](https://github.com/rjmjr69/Nous/pull/62) | 1.10.299 / 312 | PR #2019 passed: Full/Lite 637 each; Lint/APKs/artifacts passed |
 | Build313 — Tasks screen compact-display scrolling | [#63](https://github.com/rjmjr69/Nous/pull/63) | 1.10.300 / 313 | PR #2030 passed: Full/Lite 638 each; Lint/APKs/artifacts passed |
-| Build314 — OpenRouter strict privacy request wiring | [#64](https://github.com/rjmjr69/Nous/pull/64) | 1.10.301 / 314 | First #2035 failed a routing-sort test; corrected routing integration; PR #2045 running |
-| Documentation synchronization | [#56](https://github.com/rjmjr69/Nous/pull/56) | docs-only | Updated for Builds306–314; draft |
+| Build314 — OpenRouter strict privacy/routing/attribution | [#64](https://github.com/rjmjr69/Nous/pull/64) | 1.10.301 / 314 | #2035 failed missing sort; #2044/#2045/#2049 cancelled; fresh PR #2061 running |
 
-## Build312 and Build313 artifact checks
-Build312:
-- Lite SHA-256 `5ebdc3ad94d6c565d6d795df35319b70beeeaf92d62b714fba9fa067b439d69a` (26 MB).
-- Full SHA-256 `d93c3bee9b146eedf56e991eb99d2210838fb009cdef3562071a04789ddaa272` (48 MB).
-- Run https://github.com/rjmjr69/Nous/actions/runs/48631766503.
-Build313:
-- Lite SHA-256 `9f3f8f826ec391c19484776beb5448f7485bf8c2daa69bc938656d6eaf4eeed5` (26 MB).
-- Full SHA-256 `93473ccbbd31b7b4de478917660ee9962ebc2fda2cb5900f0562df919bed7fea` (48 MB).
-- Run https://github.com/rjmjr69/Nous/actions/runs/48633028376.
+## Build312 and Build313 artifacts
+Build312 Full/Lite 637 tests each, zero failures/errors/skips; Lint and APK assembly passed.
+- Lite SHA-256: 5ebdc3ad94d6c565d6d795df35319b70beeeaf92d62b714fba9fa067b439d69a (26 MB).
+- Full SHA-256: d93c3bee9b146eedf56e991eb99d2210838fb009cdef3562071a04789ddaa272 (48 MB).
+- Run: https://github.com/rjmjr69/Nous/actions/runs/48631766503.
 
-## Build314 integration finding
-MainActivity persists and passes strict privacy into ChatOptions, but the request builder omitted the helper call. Build314 wires ZDR and data-collection-denial filters to actual OpenRouter payloads. Its first test also revealed the Build311 base was 35 commits behind and 89 ahead of main and retained an old provider.order/allow_fallbacks=false policy. Build314 now selectively ports main's adaptive-compatible policy: provider.only, no order, allow_fallbacks only inside allowlist, zero-price caps, Smart unset sort and Fastest latency sort. PR #2035 was cancelled after newer source commits; fresh exact-head PR #2045 is running.
+Build313 Full/Lite 638 tests each, zero failures/errors/skips; Lint and APK assembly passed.
+- Lite SHA-256: 9f3f8f826ec391c19484776beb5448f7485bf8c2daa69bc938656d6eaf4eeed5 (26 MB).
+- Full SHA-256: 93473ccbbd31b7b4de478917660ee9962ebc2fda2cb5900f0562df919bed7fea (48 MB).
+- Run: https://github.com/rjmjr69/Nous/actions/runs/48633028376.
 
-## Integration topology
+## Mainline drift audit — critical integration constraint
+Comparisons against main show every Build306–314 feature branch is 35 commits behind main and diverged:
+- Build306: 22 ahead / 35 behind.
+- Build307: 28 ahead / 35 behind.
+- Build308: 51 ahead / 35 behind.
+- Build309: 71 ahead / 35 behind.
+- Build310: 84 ahead / 35 behind.
+- Build311: 89 ahead / 35 behind.
+- Build312: 103 ahead / 35 behind.
+- Build313: 107 ahead / 35 behind.
+- Build314: 114 ahead / 35 behind.
+
+The 35 mainline-only commits touch 16 files, including OpenAiCompatibleProvider, OpenRouterProviderRoutingPolicy, OpenRouter response-metadata tests, CredentialSafeHttpClient, ImageGeneratorService, Pollinations device auth, model catalog and key policy. Build314 has selectively ported current OpenRouter routing, privacy request wiring and selected-endpoint attribution. It has not ported all 35 mainline commits. A full integration must rebase/port deliberately, preserve PR #50 security/image work and PR #49 attribution, reconcile version metadata, then rerun exact-head Full/Lite CI.
+
+## Build314 corrections
+- Owner-enabled Strict provider privacy reached ChatOptions but was not applied to actual OpenRouter request JSON. Build314 wires ZDR and data_collection denial after routing config assembly.
+- The first Build314 test exposed stale provider.order policy and missing Fastest latency sort; current mainline-compatible provider.only, Smart adaptive, Fastest latency, allowlisted fallback and zero-price caps are now ported.
+- The same audit found missing PR #49 selected endpoint attribution; Build314 restores X-OpenRouter-Metadata: enabled, selected endpoint provider/model parsing, legacy fallback, streaming merge and request-header tests.
+- Fresh exact-head PR CI #2061 is running. Earlier cancelled runs are not passes.
+
+## Branch topology
 - Build310 and Build311 are siblings based on Build309.
 - Build312, Build313 and Build314 are siblings based on Build311.
-- The Build311 stack is 35 commits behind / 89 ahead of main; do not merge or rebase blindly. Reconcile feature deltas deliberately and rerun exact-head CI.
-- No feature merge, release signing, distribution or physical-device acceptance.
+- Do not merge siblings independently or rebase blindly. Main is not modified by these branches.
 
-## Next
-1. Inspect #2045 and confirm the actual request-payload tests pass.
-2. Continue all independent branches and avoid blocking GUI work on provider/security work.
-3. Plan a deliberate mainline integration with version reconciliation and full CI.
-4. Continue phone acceptance: owner/guest/lock transitions, Tasks scrolling, TalkBack, Work Center, Pollinations Quest-only image generation.
+## Immediate next work
+1. Inspect #2061 exact-head test, lint and APK results.
+2. Continue independent GUI/security/provider branches while validation runs.
+3. Prepare a deliberate integration branch plan for the 35-commit mainline drift; preserve #50 and #49 changes.
+4. Keep all PRs draft until reviewed; no merge, signing, distribution, automatic retry or replay without explicit authorization.
