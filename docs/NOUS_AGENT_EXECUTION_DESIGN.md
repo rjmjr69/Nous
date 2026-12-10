@@ -365,3 +365,8 @@ Review of the Build309 implementation found a fail-closed gap: the descriptor ov
 Regression coverage triggers the 256-descriptor limit, records a later PUBLIC value, verifies it remains UNKNOWN, then clears the task and verifies a new task lifecycle can classify fresh observations. This closes the gap between the implementation and the Build309 documented invariant.
 
 No raw content is persisted and no external-write scope is added. Exact-head CI is pending.
+
+
+## Build314 — strict OpenRouter privacy request wiring
+
+A source audit found the owner-controlled Strict provider privacy preference was persisted in Settings and copied into ChatOptions, and OpenRouterPrivacyRoutingPolicy.apply correctly merged `zdr=true` and `data_collection=deny`, but the OpenAiCompatibleProvider request builder did not invoke the helper. Build314 applies it after the provider routing object is assembled, preserving existing allowlists, price caps, fallbacks and latency sort. Disabled remains the default. This is request-level filtering only; it does not prove account-level ZDR-only or override Safety Retention. OpenRouter routing research: explicit `provider.sort` bypasses the adaptive router, while `provider.only` filters candidates for adaptive selection; warm-cache conversations may remain pinned to their original provider. Sources: https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/ ; https://learn.openrouter.ai/courses/control-routing/provider-selection.
