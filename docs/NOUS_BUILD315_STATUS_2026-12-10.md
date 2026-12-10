@@ -39,7 +39,7 @@ Sources:
 
 ## Validation
 
-Pending exact-head push/PR CI: Full/Lite unit tests, Android Lint, debug APK assembly, metadata, source archive and artifacts. No merge, signing, distribution or physical-device acceptance is claimed.
+Exact-head PR CI #2068 passed on head fa4c6d210da2b1c13205d2f30b3c1315f93e4ff9: Full/Lite tests, Android Lint, Full/Lite debug APK assembly, metadata, source archive, diagnostics and artifact uploads passed. Full APK 48 MB SHA-256 c516e637dab35d32970f373790fd1d0f7ecfff7edb6b5644009f7fba248b2c47; Lite APK 26 MB SHA-256 6dbb1f7469d2bb686260dc3a456a46ac1aba371742b43cfc97f51c680b3e158c. Artifacts: https://github.com/rjmjr69/Nous/actions/runs/48638716682. CI only; physical-device acceptance remains owner-gated. No merge or release signing.
 
 ## Integration note
 
