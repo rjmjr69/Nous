@@ -1,16 +1,30 @@
 # NOUS build milestones — December 10, 2026
 
-Main remains Build305 / 1.10.292 / code 305. Merged PRs #46, #47, #49, #50, #52 and #54. No Build306–314 candidate is merged.
+Main remains Build305 / 1.10.292 / code 305. Merged PRs: #46, #47, #49, #50, #52 and #54. No Build306–314 candidate is merged.
 
-- **Build306 / PR #55:** registry dispatch idempotency enforcement; push #1958 / PR #1959 passed.
-- **Build307 / PR #57:** Tasks Work Center shortcut; push #1961 / PR #1962 passed.
-- **Build308 / PR #58:** owner-only outcome review queue; push #1978 / PR #1979 passed.
-- **Build309 / PR #59:** provenance preservation and summary lineage; push #1993 / PR #1994 passed.
-- **Build310 / PR #60:** cancellation and DataStore restart tests; push #2014 / PR #2015 passed. Restart test uses a new DataStore and registry against the same file, not an instrumented Android process kill.
-- **Build311 / PR #61:** provenance overflow latch; PR #2011 passed.
-- **Build312 / PR #62:** observation-lineage overflow latch; PR #2019 passed. Full/Lite 637 each, zero failures/errors/skips; Lint, APK assembly, source archive, diagnostics and artifacts passed.
-- **Build313 / PR #63:** Tasks screen compact-display scrolling; PR #2030 passed. Full/Lite 638 each, zero failures/errors/skips; Lint, APK assembly, source archive, diagnostics and artifacts passed. First #2023 test harness failure was fixed with RobolectricTestRunner + SDK35.
-- **Build314 / PR #64:** strict provider privacy request wiring and restoration of current OpenRouter adaptive routing policy. Initial #2035 failed because the Build311 branch omitted Fastest latency sort; source correction now under exact-head PR CI #2045.
+- Build306 #55: registry dispatch idempotency enforcement; #1958/#1959 passed.
+- Build307 #57: Tasks Work Center shortcut; #1961/#1962 passed.
+- Build308 #58: owner-only outcome review queue; #1978/#1979 passed.
+- Build309 #59: provenance preservation and summary lineage; #1993/#1994 passed.
+- Build310 #60: cancellation and DataStore restart tests; #2014/#2015 passed. Restart test uses a new DataStore/registry against the same file, not an instrumented OS process kill.
+- Build311 #61: provenance overflow latch; #2011 passed.
+- Build312 #62: observation-lineage overflow latch; #2019 passed. Full/Lite 637 each; Lint, APKs and artifacts passed.
+- Build313 #63: Tasks screen compact-display scrolling; #2030 passed. Full/Lite 638 each; Lint, APKs and artifacts passed. Initial #2023 harness issue fixed with RobolectricTestRunner/SDK35.
+- Build314 #64: strict privacy request wiring, mainline-compatible Smart/Fastest routing and selected endpoint attribution. #2035 failed missing sort; #2044/#2045/#2049 cancelled after updates; #2061 running.
 
-## Integration topology
-Build310 and Build311 are siblings on Build309. Build312, Build313 and Build314 are siblings on Build311. Build311 base is 35 commits behind and 89 ahead of main. Integrate deliberately; no sibling merges or blind rebase. No release signing, distribution or physical-device acceptance.
+## Critical integration drift
+Every Build306–314 feature branch is 35 commits behind main:
+- #55 Build306: 22 ahead / 35 behind.
+- #57 Build307: 28 ahead / 35 behind.
+- #58 Build308: 51 ahead / 35 behind.
+- #59 Build309: 71 ahead / 35 behind.
+- #60 Build310: 84 ahead / 35 behind.
+- #61 Build311: 89 ahead / 35 behind.
+- #62 Build312: 103 ahead / 35 behind.
+- #63 Build313: 107 ahead / 35 behind.
+- #64 Build314: 114 ahead / 35 behind.
+
+Mainline-only commits affect 16 files, including OpenRouter routing/metadata and Pollinations/credential-safe HTTP. Build314 selectively restores current OpenRouter routing, privacy and serving-provider attribution, but is not a full rebase. The integration phase must port/reconcile all relevant mainline changes, preserve PR #50 and #49, update version metadata and rerun CI.
+
+## Sibling topology
+Build310/311 are siblings on Build309. Build312/313/314 are siblings on Build311. Do not merge siblings independently. No release signing, distribution or physical-device acceptance.
