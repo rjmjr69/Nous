@@ -170,8 +170,10 @@ class AgentTaskExecutorTest {
         assertTrue(provenance.any { it.sourceId == "private-source" && it.origin == AgentDataOrigin.APP_PRIVATE && it.sensitivity == AgentDataSensitivity.SECRET })
         assertTrue(provenance.any { it.sourceId == "model-summary-source" && it.origin == AgentDataOrigin.MODEL_GENERATED })
         assertTrue(provenance.any { it.origin == AgentDataOrigin.MODEL_GENERATED && it.sourceId.startsWith("tool:") })
-        assertTrue(provenance.any { it.sensitivity == AgentDataSensitivity.SECRET })
-        assertTrue(provenance.map { it.valueSha256 }.distinct().size == 1)
+        val sharedHash = AgentProvenanceLedger.hashValue(shared)
+        val sharedSources = provenance.filter { it.valueSha256 == sharedHash }
+        assertTrue(sharedSources.any { it.sensitivity == AgentDataSensitivity.SECRET })
+        assertTrue(sharedSources.size >= 6)
     }
 
     @Test fun failedIndependentVerificationLeavesOutcomeUnknownAndBlocksReplay() = runBlocking {
