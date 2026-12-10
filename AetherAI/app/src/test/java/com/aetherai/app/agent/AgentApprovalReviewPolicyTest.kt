@@ -110,4 +110,68 @@ class AgentApprovalReviewPolicyTest {
         val result = AgentApprovalReviewPolicy.evaluate(request(created = now + 1L), now, true, true)
         assertFalse(result.canApprove); assertTrue(result.blockReason!!.contains("not yet valid"))
     }
+    @Test fun externalAndDerivedProvenanceRequiresExplicitOwnerAcknowledgement() {
+        val external = AgentDataProvenance(
+            "web-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC, "d".repeat(64)
+        )
+        val noAcknowledgement = AgentApprovalReviewPolicy.evaluate(
+            request(provenance = listOf(external)), now, true, false
+        )
+        assertFalse(noAcknowledgement.canApprove)
+        assertTrue(noAcknowledgement.blockReason!!.contains("acknowledge"))
+
+        val acknowledged = AgentApprovalReviewPolicy.evaluate(
+            request(provenance = listOf(external)), now, true, false, provenanceAcknowledged = true
+        )
+        assertTrue(acknowledged.canApprove)
+    }
+
+    @Test fun connectedServiceToolAndModelSourcesRequireAcknowledgement() {
+        val sources = listOf(
+            AgentDataProvenance("connector", AgentDataOrigin.CONNECTED_SERVICE, AgentDataSensitivity.PUBLIC, "1".repeat(64)),
+            AgentDataProvenance("tool", AgentDataOrigin.TOOL_OUTPUT, AgentDataSensitivity.PUBLIC, "2".repeat(64)),
+            AgentDataProvenance("summary", AgentDataOrigin.MODEL_GENERATED, AgentDataSensitivity.PUBLIC, "3".repeat(64))
+        )
+        val summary = AgentApprovalProvenancePolicy.summarize(sources)
+        assertEquals(3, summary.sourceCount)
+        assertEquals(1, summary.connectedServiceCount)
+        assertEquals(1, summary.toolOutputCount)
+        assertEquals(1, summary.modelGeneratedCount)
+        assertTrue(summary.requiresAcknowledgement)
+        assertFalse(AgentApprovalReviewPolicy.evaluate(
+            request(provenance = sources), now, true, false
+        ).canApprove)
+        assertTrue(AgentApprovalReviewPolicy.evaluate(
+            request(provenance = sources), now, true, false, provenanceAcknowledged = true
+        ).canApprove)
+    }
+
+    @Test fun personalOrSensitiveProvenanceRequiresAcknowledgementButSecretStillBlocks() {
+        val personal = AgentDataProvenance(
+            "private-note", AgentDataOrigin.APP_PRIVATE, AgentDataSensitivity.PERSONAL, "4".repeat(64)
+        )
+        assertFalse(AgentApprovalReviewPolicy.evaluate(
+            request(provenance = listOf(personal)), now, true, false
+        ).canApprove)
+        assertTrue(AgentApprovalReviewPolicy.evaluate(
+            request(provenance = listOf(personal)), now, true, false, provenanceAcknowledged = true
+        ).canApprove)
+
+        val secret = personal.copy(sensitivity = AgentDataSensitivity.SECRET)
+        assertFalse(AgentApprovalReviewPolicy.evaluate(
+            request(provenance = listOf(secret)), now, true, false, provenanceAcknowledged = true
+        ).canApprove)
+    }
+
+    @Test fun directPublicUserContentDoesNotAddAnUnnecessaryAcknowledgementStep() {
+        val direct = AgentDataProvenance(
+            "user-request", AgentDataOrigin.USER_DIRECT, AgentDataSensitivity.PUBLIC, "5".repeat(64)
+        )
+        val summary = AgentApprovalProvenancePolicy.summarize(listOf(direct))
+        assertFalse(summary.requiresAcknowledgement)
+        assertTrue(AgentApprovalReviewPolicy.evaluate(
+            request(provenance = listOf(direct)), now, true, false
+        ).canApprove)
+    }
+
 }
