@@ -231,7 +231,7 @@ class AgentTaskExecutor(
                     }
                     val observation = observationLedger.capture(
                         taskId = plan.taskId,
-                        observationId = "${step.id}:${field.take(64)}",
+                        observationId = "tool:${AgentProvenanceLedger.hashValue("${step.id}:$field").take(48)}",
                         source = source,
                         content = content,
                         sourcePackage = descriptor.sourceId,
