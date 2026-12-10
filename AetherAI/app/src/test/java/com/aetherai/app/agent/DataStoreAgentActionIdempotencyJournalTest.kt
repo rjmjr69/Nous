@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.FileStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -95,6 +96,7 @@ class DataStoreAgentActionIdempotencyJournalTest {
             assertTrue(first.reserve(record()))
             assertTrue(first.transition(key, AgentActionDispatchState.PREPARED, AgentActionDispatchState.DISPATCH_STARTED, 2_000L))
             firstScope.cancel()
+            firstScope.coroutineContext[Job]?.join()
 
             val reopened = DataStoreAgentActionIdempotencyJournal(store(file, secondScope))
             val persisted = reopened.find(key)
@@ -257,7 +259,9 @@ class DataStoreAgentActionIdempotencyJournalTest {
 
             // Simulate abrupt process loss after the handler returned but before the
             // executor's independent verifier could persist CONFIRMED_SUCCEEDED.
+            // Wait for DataStore's scope to finish releasing its file lock before reopening.
             firstScope.cancel()
+            firstScope.coroutineContext[Job]?.join()
             val reopened = DataStoreAgentActionIdempotencyJournal(store(file, secondScope))
             val secondApprovals = AgentApprovalGrantManager({ it == "owner" })
             val secondRegistry = AgentToolRegistry(
@@ -296,6 +300,8 @@ class DataStoreAgentActionIdempotencyJournalTest {
         } finally {
             firstScope.cancel()
             secondScope.cancel()
+            firstScope.coroutineContext[Job]?.join()
+            secondScope.coroutineContext[Job]?.join()
         }
     }
 
