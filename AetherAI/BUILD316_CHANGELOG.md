@@ -24,7 +24,7 @@ Port the validated Build306 action-journal dispatch enforcement onto current mai
 
 ## Validation
 
-Fresh exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly are pending. Build306 PR #55 passed exact-head #1958/#1959, but those runs do not validate this clean-mainline port. No APK, merge, release signing, distribution or device acceptance is claimed.
+Exact-head PR CI #2075 passed Full/Lite tests, Android Lint and Full/Lite debug APK assembly. Full APK 48 MB SHA-256 fb20ea919cea0c3ace310086ae5f3b1d6cc31ad43def16e2c88d520dea0e1602; Lite APK 26 MB SHA-256 95ce66b0de4e513b23b1925f67876536b89b188ec330044f4ed243dd47f4ab59. Artifacts: https://github.com/rjmjr69/Nous/actions/runs/48640077775. Physical-device acceptance remains owner-gated.
 
 ## Scope
 
