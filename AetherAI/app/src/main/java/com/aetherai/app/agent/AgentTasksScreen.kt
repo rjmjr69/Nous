@@ -97,7 +97,7 @@ fun AgentTasksScreen(
                     ) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(item.toolName, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-                            Text("Task reference: ${item.taskId.take(8)} · Step: ${item.stepId}", style = MaterialTheme.typography.bodySmall)
+                            Text("Task reference: ${item.taskId.take(8)}", style = MaterialTheme.typography.bodySmall)
                             Text(
                                 if (item.state == AgentActionDispatchState.DISPATCH_STARTED) {
                                     "Dispatch started — completion has not been confirmed."
