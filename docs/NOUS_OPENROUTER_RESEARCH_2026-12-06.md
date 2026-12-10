@@ -198,3 +198,12 @@ Build292 adds an owner-controlled, opt-in strict privacy switch that merges `zdr
 
 ### Build292 diagnostics validation complete
 - Exact PR #17 head 433f3144f2d28b8e38f8496a74e92c6cd5f48d1a passed run #1410. Strict-privacy state is visible in Live Context and Copy Diagnostics beside actual provider/model, route mode, eligible route order, Free Only and fallback state. Full/Lite tests, Lint, APK assembly, source archive and diagnostics passed.
+
+
+## December 10, 2026 — Build320 strict privacy request wiring
+
+Build320 applies the existing owner-controlled OpenRouter strict privacy option to the actual serialized request body after routing config assembly. When enabled, it sets `provider.zdr=true` and `provider.data_collection=deny` while preserving the `only` allowlist, zero-price `max_price`, `require_parameters` and Fastest `sort=latency`. Disabled mode leaves provider defaults untouched. Other OpenAI-compatible providers receive no OpenRouter privacy fields or metadata header.
+
+Important semantics confirmed against current official docs: request-level `zdr=true` restricts inference to ZDR endpoints but may still permit Safety Retention endpoints according to the account/guardrail setting. To exclude Safety Retention, the account privacy setting or guardrail must be configured as ZDR only. `data_collection=deny` excludes providers that may collect data. ZDR does not filter third-party tools/plugins. These request fields do not alter account-wide settings or provide a compliance guarantee.
+
+Sources: https://openrouter.ai/docs/guides/routing/provider-selection ; https://openrouter.ai/docs/guides/features/zdr ; https://github.com/OpenRouterTeam/docs/blob/main/guides/routing/provider-selection.mdx
