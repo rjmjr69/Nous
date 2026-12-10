@@ -46,7 +46,8 @@ fun AgentTasksScreen(
     paidBudgetVerified: Boolean = false,
     onApproveApproval: ((AgentApprovalRequest) -> Unit)? = null,
     onDenyApproval: ((AgentApprovalRequest) -> Unit)? = null,
-    onCreateLocalNote: suspend (String, String) -> AgentToolResult = { _, _ -> AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Local notes are unavailable.") }
+    onCreateLocalNote: suspend (String, String) -> AgentToolResult = { _, _ -> AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Local notes are unavailable.") },
+    onOpenWorkCenter: (() -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
     var newGoal by remember { mutableStateOf("") }
@@ -60,6 +61,11 @@ fun AgentTasksScreen(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (onOpenWorkCenter != null) {
+            OutlinedButton(onClick = onOpenWorkCenter, modifier = Modifier.fillMaxWidth()) {
+                Text("Work Center overview")
+            }
+        }
         Text("Tasks", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(
             "Recent agent activity and interrupted work. Interrupted tasks require your review; NOUS never resumes work or reuses an old approval automatically.",
