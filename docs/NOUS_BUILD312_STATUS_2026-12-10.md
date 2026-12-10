@@ -23,7 +23,7 @@ Build309/311's AgentObservationLedger capped each task at 256 observations by si
 The observation ledger is a metadata lineage layer; it is not an authorization source. The separate AgentProvenanceLedger continues to preserve direct verified source descriptors and has its own independent bounds. The new latch prevents incomplete observation ancestry from being treated as a complete lineage. It does not claim to solve prompt injection; deterministic registry authorization remains mandatory.
 
 ## Validation
-- Pending exact-head push and PR CI. No Build312 APK is claimed until both required workflow stages complete.
+- Exact-head PR CI #2019 passed. Full/Lite tests, Android Lint, Full/Lite debug APK assembly, source archive, diagnostics and artifact uploads completed successfully. No physical-device acceptance is claimed.
 - Build309 exact-head push #1993 and PR #1994 passed.
 - Build310 exact-head push #2014 and PR #2015 passed.
 - Build311 exact-head PR #2011 passed.
