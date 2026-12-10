@@ -44,7 +44,7 @@ fun AgentTasksScreen(
     privateNotes: List<OwnerLocalNote> = emptyList(),
     ownerSessionActive: Boolean = false,
     paidBudgetVerified: Boolean = false,
-    onApproveApproval: ((AgentApprovalRequest) -> Unit)? = null,
+    onApproveApproval: ((AgentApprovalRequest, Boolean) -> Unit)? = null,
     onDenyApproval: ((AgentApprovalRequest) -> Unit)? = null,
     onCreateLocalNote: suspend (String, String) -> AgentToolResult = { _, _ -> AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Local notes are unavailable.") }
 ) {
