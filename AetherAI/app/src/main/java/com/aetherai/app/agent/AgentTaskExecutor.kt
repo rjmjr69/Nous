@@ -79,6 +79,7 @@ class AgentTaskExecutor(
         val events = mutableListOf<AgentExecutionEvent>()
         val results = mutableListOf<AgentStepExecutionResult>()
         val startedAt = elapsedClock()
+        var activeStepForOutcome: AgentTaskStep? = null
 
         suspend fun emit(type: AgentExecutionEventType, stepId: String? = null, message: String) {
             val event = AgentExecutionEvent(plan.taskId, stepId, type, message.take(500), clock())
@@ -128,6 +129,7 @@ class AgentTaskExecutor(
             move(AgentTaskStatus.RUNNING, "Executing validated steps.")
 
             for (step in plan.steps) {
+                activeStepForOutcome = step
                 val remainingTaskMillis = maxTaskDurationMillis - (elapsedClock() - startedAt)
                 if (remainingTaskMillis <= 0L) return fail(step.id, "Task exceeded its time budget.")
                 emit(AgentExecutionEventType.STEP_STARTED, step.id, "Starting ${step.toolName}.")
@@ -159,15 +161,21 @@ class AgentTaskExecutor(
                     }
                 } catch (timeout: TimeoutCancellationException) {
                     currentCoroutineContext().ensureActive()
+                    registry.markActionOutcomeUnknown(plan.taskId, step.id, step.toolName)
+                    activeStepForOutcome = null
                     return fail(step.id, "Tool '${step.toolName}' exceeded its execution time limit.")
                 }
                 if (result.status != AgentToolResultStatus.SUCCEEDED) {
+                    registry.markActionOutcomeUnknown(plan.taskId, step.id, step.toolName)
+                    activeStepForOutcome = null
                     val reason = result.message.ifBlank { "Tool '${step.toolName}' did not succeed." }
                     if (result.status == AgentToolResultStatus.NEEDS_APPROVAL || result.status == AgentToolResultStatus.UNAVAILABLE) return block(step.id, reason)
                     return fail(step.id, reason)
                 }
                 val remainingBeforeVerification = maxTaskDurationMillis - (elapsedClock() - startedAt)
                 if (remainingBeforeVerification <= 0L) {
+                    registry.markActionOutcomeUnknown(plan.taskId, step.id, step.toolName)
+                    activeStepForOutcome = null
                     return fail(step.id, "Task time budget expired before result verification; the result was not accepted.")
                 }
                 val verified = try {
@@ -176,6 +184,8 @@ class AgentTaskExecutor(
                     }
                 } catch (timeout: TimeoutCancellationException) {
                     currentCoroutineContext().ensureActive()
+                    registry.markActionOutcomeUnknown(plan.taskId, step.id, step.toolName)
+                    activeStepForOutcome = null
                     return fail(step.id, "Result verification for '${step.toolName}' exceeded its time limit.")
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -183,10 +193,22 @@ class AgentTaskExecutor(
                     false
                 }
                 if (maxTaskDurationMillis - (elapsedClock() - startedAt) <= 0L) {
+                    registry.markActionOutcomeUnknown(plan.taskId, step.id, step.toolName)
+                    activeStepForOutcome = null
                     return fail(step.id, "Task time budget expired during result verification; the result was not accepted.")
                 }
                 results += AgentStepExecutionResult(step.id, step.toolName, result.status, verified, result.message, result.output)
-                if (!verified) return fail(step.id, "The result of '${step.toolName}' could not be independently verified.")
+                if (!verified) {
+                    registry.markActionOutcomeUnknown(plan.taskId, step.id, step.toolName)
+                    activeStepForOutcome = null
+                    return fail(step.id, "The result of '${step.toolName}' could not be independently verified.")
+                }
+                if (!registry.confirmVerifiedAction(plan.taskId, step.id, step.toolName)) {
+                    registry.markActionOutcomeUnknown(plan.taskId, step.id, step.toolName)
+                    activeStepForOutcome = null
+                    return fail(step.id, "The action journal could not confirm the independently verified result.")
+                }
+                activeStepForOutcome = null
                 checkpointRecorder?.record(
                     plan.taskId,
                     trustedIntent?.originalIntent ?: plan.goal,
@@ -223,6 +245,7 @@ class AgentTaskExecutor(
             emit(AgentExecutionEventType.TASK_COMPLETED, message = "Task completed and verified.")
             return finish(AgentTaskStatus.COMPLETED)
         } catch (cancelled: CancellationException) {
+            activeStepForOutcome?.let { registry.markActionOutcomeUnknown(plan.taskId, it.id, it.toolName) }
             try {
                 if (state.status() !in setOf(AgentTaskStatus.COMPLETED, AgentTaskStatus.FAILED, AgentTaskStatus.CANCELLED, AgentTaskStatus.BLOCKED, AgentTaskStatus.PARTIALLY_COMPLETED)) {
                     move(AgentTaskStatus.CANCELLED, "Task cancelled.")
@@ -231,6 +254,7 @@ class AgentTaskExecutor(
             } catch (_: IllegalArgumentException) { }
             throw cancelled
         } catch (error: Exception) {
+            activeStepForOutcome?.let { registry.markActionOutcomeUnknown(plan.taskId, it.id, it.toolName) }
             val reason = error.message ?: "Unexpected task execution error."
             val target = if (results.any { it.verified }) AgentTaskStatus.PARTIALLY_COMPLETED else AgentTaskStatus.FAILED
             try { move(target, reason) } catch (_: IllegalArgumentException) { }
