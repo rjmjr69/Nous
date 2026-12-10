@@ -17,6 +17,7 @@ Model summaries retained parent IDs and conservative trust, but did not inherit 
 - Ledger bounds remain explicit: at most 128 value hashes and 256 descriptors per task. Descriptor overflow clears that task's provenance; unresolved values then resolve as UNKNOWN.
 - AgentTaskExecutor captures verified output provenance across USER_DIRECT, APP_PRIVATE, CONNECTED_SERVICE, EXTERNAL_CONTENT, TOOL_OUTPUT, MODEL_GENERATED and UNKNOWN origins.
 - Original source descriptors and host observation references are both recorded, preserving source and observation lineage.
+- Host observation identifiers are deterministic hashes of step/field identity; raw field names are not copied into provenance references.
 - Model summaries inherit the most restrictive parent sensitivity and visibility.
 - Model-generated summaries remain MODEL_GENERATED; unknown ancestry remains UNKNOWN.
 - Added bounded parent-first transitive lineage resolution (maximum depth 32); missing ancestors fail closed.
