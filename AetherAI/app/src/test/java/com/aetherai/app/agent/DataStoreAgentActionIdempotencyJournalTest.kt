@@ -131,6 +131,43 @@ class DataStoreAgentActionIdempotencyJournalTest {
         }
     }
 
+    @Test fun ownerReviewProjectionIncludesOnlyUnresolvedDispatchesInNewestFirstOrder() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-owner-review").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            suspend fun add(task: String, step: String, actionKey: String, finalState: AgentActionDispatchState?) {
+                val item = record().copy(
+                    idempotencyKey = actionKey,
+                    taskId = task,
+                    stepId = step,
+                    createdAtMillis = 1_000L,
+                    updatedAtMillis = 1_000L
+                )
+                assertTrue(journal.reserve(item))
+                if (finalState != null) {
+                    assertTrue(journal.transition(actionKey, AgentActionDispatchState.PREPARED, AgentActionDispatchState.DISPATCH_STARTED, 2_000L))
+                    if (finalState != AgentActionDispatchState.DISPATCH_STARTED) {
+                        assertTrue(journal.transition(actionKey, AgentActionDispatchState.DISPATCH_STARTED, finalState, 3_000L))
+                    }
+                }
+            }
+            add("task-dispatch", "send", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", AgentActionDispatchState.DISPATCH_STARTED)
+            add("task-unknown", "upload", "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", AgentActionDispatchState.OUTCOME_UNKNOWN)
+            add("task-success", "save", "cccccccc-cccc-cccc-cccc-cccccccccccc", AgentActionDispatchState.CONFIRMED_SUCCEEDED)
+            add("task-not-applied", "delete", "dddddddd-dddd-dddd-dddd-dddddddddddd", AgentActionDispatchState.CONFIRMED_NOT_APPLIED)
+            add("task-prepared", "prepare", "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee", null)
+
+            val review = journal.listUnresolvedForOwnerReview()
+            assertEquals(listOf("task-unknown", "task-dispatch"), review.map { it.taskId })
+            assertEquals(AgentActionDispatchState.OUTCOME_UNKNOWN, review.first().state)
+            assertEquals(AgentActionDispatchState.DISPATCH_STARTED, review.last().state)
+            assertEquals("upload", review.first().stepId)
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test fun terminalSuccessCannotBeTransitionedBackToDispatch() = runBlocking {
         val file = Files.createTempDirectory("nous-idempotency-terminal").resolve("journal.json").toFile()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
