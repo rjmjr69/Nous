@@ -758,3 +758,12 @@ Run #1351 failed at Kotlin compilation because the detectTransformGestures impor
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+## December 10 — Build309 validated; Build310 underway
+
+- Build309 provenance integrity and summary lineage passed exact-head push #1993 and PR #1994. Full/Lite tests, lint, debug APK assembly and all artifacts passed.
+- Build310 implements the next agent-execution roadmap gate: cancellation during handler execution, cancellation during independent verification, and DataStore-backed restart simulation after handler completion but before verification.
+- The tests assert that fresh approval cannot bypass an unresolved action and that no handler is invoked twice.
+- Build310 is version 1.10.297 / code 310 on `feature/build310-agent-crash-recovery-tests`, based on Build309 exact head. Exact-head CI pending.
+- Android's process-lifecycle guidance notes that app processes may be killed without Activity.onDestroy; durable journal transitions therefore remain the source of truth. No test claims to forcibly kill a physical Android process.
