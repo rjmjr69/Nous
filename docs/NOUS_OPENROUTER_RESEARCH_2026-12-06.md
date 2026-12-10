@@ -210,3 +210,6 @@ Sources:
 - https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/ (October 28, 2026)
 - https://learn.openrouter.ai/courses/control-routing/provider-selection (updated November 17, 2026)
 - https://openrouter.ai/docs/guides/routing/provider-selection
+
+
+Build314 cross-branch source audit: the Build311 stacked base was 35 commits behind and 89 ahead of main. Its OpenRouter request builder still used `provider.order` and `allow_fallbacks=false`, while main had the newer adaptive-compatible policy: `provider.only`, no `order`, allowlisted fallback, zero-price caps, and Fastest's explicit latency sort. Build314 selectively ports this provider policy alongside the strict privacy request wiring. A full branch integration still requires deliberate rebase/stack and exact-head CI; this selective correction is not a claim that the branch is synchronized with main.
