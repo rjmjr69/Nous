@@ -17,10 +17,11 @@ The observation summary path retained parent IDs but set summary sensitivity and
 2. Keep hard bounds: 128 distinct value hashes and 256 descriptors per task. If descriptor count overflows, clear that task's provenance; subsequent lookup returns UNKNOWN. Never silently retain a lower-sensitivity label.
 3. Keep all descriptors in the authorization envelope and in its canonical hash.
 4. Capture verified output provenance for all origin classes, not only EXTERNAL_CONTENT. Record both the original source descriptor and a host-generated observation descriptor.
-5. Map connected-service messages to CONNECTED_SERVICE, tool outputs to TOOL_OUTPUT, model summaries to MODEL_GENERATED, and unknown sources to UNKNOWN.
-6. Inherit the most restrictive parent sensitivity (UNKNOWN > SECRET > SENSITIVE > PERSONAL > PUBLIC) and visibility (HIDDEN > UNKNOWN > VISIBLE).
-7. Model-generated summaries remain MODEL_GENERATED unless any parent is UNKNOWN, in which case UNKNOWN wins.
-8. Add bounded parent-first transitive lineage resolution with maximum depth 32. Missing parents return no lineage.
+5. Host observation identifiers are deterministic hashes of step/field identity; raw field names are not copied into provenance references.
+6. Map connected-service messages to CONNECTED_SERVICE, tool outputs to TOOL_OUTPUT, model summaries to MODEL_GENERATED, and unknown sources to UNKNOWN.
+7. Inherit the most restrictive parent sensitivity (UNKNOWN > SECRET > SENSITIVE > PERSONAL > PUBLIC) and visibility (HIDDEN > UNKNOWN > VISIBLE).
+8. Model-generated summaries remain MODEL_GENERATED unless any parent is UNKNOWN, in which case UNKNOWN wins.
+9. Add bounded parent-first transitive lineage resolution with maximum depth 32. Missing parents return no lineage.
 
 ## Security interpretation
 
