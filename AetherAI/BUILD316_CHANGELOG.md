@@ -24,7 +24,7 @@ Port the validated Build306 action-journal dispatch enforcement onto current mai
 
 ## Validation
 
-Fresh exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly are pending. Build306 PR #55 passed exact-head #1958/#1959, but those runs do not validate this clean-mainline port. No APK, merge, release signing, distribution or device acceptance is claimed.
+Exact-head PR CI #2075 is in progress on the clean-mainline head. Checkout, Java 21, Gradle 9.3.1 and source verification passed; Full/Lite tests, Lint and APK assembly are running. Build306 PR #55 passed #1958/#1959, but those runs do not validate this port. No APK or green validation is claimed.
 
 ## Scope
 
