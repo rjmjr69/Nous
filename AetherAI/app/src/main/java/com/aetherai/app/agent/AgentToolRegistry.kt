@@ -1,6 +1,9 @@
 package com.aetherai.app.agent
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import java.util.UUID
 
 enum class AgentActionRisk { READ_ONLY, LOCAL_WRITE, EXTERNAL_WRITE, DESTRUCTIVE, FINANCIAL }
 enum class AgentToolAvailability { AVAILABLE, NEEDS_CONNECTION, NEEDS_PERMISSION, NEEDS_IMPLEMENTATION, BLOCKED }
@@ -85,10 +88,14 @@ class AgentToolRegistry(
     private val authorizationPolicy: AgentActionAuthorizationPolicy = AgentActionAuthorizationPolicy(),
     private val isPaidUseAuthorized: (String) -> Boolean = { false },
     private val hasCapabilityGrant: (String, String) -> Boolean = { _, _ -> false },
+    private val idempotencyJournal: AgentActionIdempotencyJournal? = null,
+    private val idempotencyClock: () -> Long = { System.currentTimeMillis() },
     private val isOwnerSessionActive: (String) -> Boolean
 ) {
     private data class Registration(val spec: AgentToolSpec, val handler: AgentToolHandler?)
+    private data class StepKey(val taskId: String, val stepId: String)
     private val registrations = linkedMapOf<String, Registration>()
+    private val pendingActionKeys = mutableMapOf<StepKey, String>()
 
     @Synchronized
     fun register(spec: AgentToolSpec, handler: AgentToolHandler? = null) {
@@ -211,6 +218,161 @@ class AgentToolRegistry(
 
     fun clearTaskProvenance(taskId: String) { provenanceLedger.clear(taskId) }
 
+    /** Called only after AgentTaskExecutor independently verifies a successful tool result. */
+    suspend fun confirmVerifiedAction(taskId: String, stepId: String, toolName: String): Boolean {
+        if (find(toolName)?.requiresApproval != true) return true
+        val stepKey = StepKey(taskId, stepId)
+        val key = synchronized(this) { pendingActionKeys[stepKey] } ?: return false
+        val journal = idempotencyJournal ?: return false
+        val record = journal.find(key) ?: return false
+        if (record.toolName != toolName || record.state != AgentActionDispatchState.DISPATCH_STARTED) return false
+        val confirmed = journal.transition(
+            key,
+            AgentActionDispatchState.DISPATCH_STARTED,
+            AgentActionDispatchState.CONFIRMED_SUCCEEDED,
+            maxOf(idempotencyClock(), record.updatedAtMillis)
+        )
+        if (confirmed) synchronized(this) { pendingActionKeys.remove(stepKey, key) }
+        return confirmed
+    }
+
+    /** An invoked action whose result was not verified is never made automatically retryable. */
+    suspend fun markActionOutcomeUnknown(taskId: String, stepId: String, toolName: String) {
+        if (find(toolName)?.requiresApproval != true) return
+        val key = synchronized(this) { pendingActionKeys.remove(StepKey(taskId, stepId)) } ?: return
+        val journal = idempotencyJournal ?: return
+        try {
+            withContext(NonCancellable) {
+                val record = journal.find(key) ?: return@withContext
+                if (record.state == AgentActionDispatchState.DISPATCH_STARTED) {
+                    journal.transition(
+                        key,
+                        AgentActionDispatchState.DISPATCH_STARTED,
+                        AgentActionDispatchState.OUTCOME_UNKNOWN,
+                        maxOf(idempotencyClock(), record.updatedAtMillis)
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            // DISPATCH_STARTED remains durable and therefore continues to block replay.
+        }
+    }
+
+    private suspend fun markNotApplied(key: String, taskId: String, stepId: String) {
+        val journal = idempotencyJournal ?: return
+        try {
+            withContext(NonCancellable) {
+                val record = journal.find(key) ?: return@withContext
+                if (record.state == AgentActionDispatchState.DISPATCH_STARTED) {
+                    journal.transition(
+                        key,
+                        AgentActionDispatchState.DISPATCH_STARTED,
+                        AgentActionDispatchState.CONFIRMED_NOT_APPLIED,
+                        maxOf(idempotencyClock(), record.updatedAtMillis)
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            // If this write fails, DISPATCH_STARTED remains and blocks all future dispatch.
+        } finally {
+            synchronized(this) { pendingActionKeys.remove(StepKey(taskId, stepId), key) }
+        }
+    }
+
+    private suspend fun markUnknown(key: String, taskId: String, stepId: String) {
+        val journal = idempotencyJournal ?: return
+        try {
+            withContext(NonCancellable) {
+                val record = journal.find(key) ?: return@withContext
+                if (record.state == AgentActionDispatchState.DISPATCH_STARTED) {
+                    journal.transition(
+                        key,
+                        AgentActionDispatchState.DISPATCH_STARTED,
+                        AgentActionDispatchState.OUTCOME_UNKNOWN,
+                        maxOf(idempotencyClock(), record.updatedAtMillis)
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            // If this write fails, DISPATCH_STARTED remains and blocks all future dispatch.
+        } finally {
+            synchronized(this) { pendingActionKeys.remove(StepKey(taskId, stepId), key) }
+        }
+    }
+
+    private suspend fun prepareIdempotentDispatch(
+        spec: AgentToolSpec,
+        envelope: AgentActionAuthorizationEnvelope,
+        taskId: String,
+        stepId: String
+    ): Pair<String?, String?> {
+        val journal = idempotencyJournal
+            ?: return null to "The durable action journal is unavailable; this consequential action was not dispatched."
+        val fingerprint = AgentActionIdempotencyPolicy.fingerprint(
+            envelope.argumentsSha256,
+            envelope.envelopeSha256
+        )
+        val previous = journal.findLatestForStep(taskId, stepId)
+        if (previous != null) {
+            if (previous.toolName != spec.name || previous.requestFingerprintSha256 != fingerprint) {
+                return null to "This task step already has a different action identity; owner review is required."
+            }
+            when (previous.state) {
+                AgentActionDispatchState.PREPARED -> {
+                    val marked = journal.transition(
+                        previous.idempotencyKey,
+                        AgentActionDispatchState.PREPARED,
+                        AgentActionDispatchState.CONFIRMED_NOT_APPLIED,
+                        maxOf(idempotencyClock(), previous.updatedAtMillis)
+                    )
+                    if (!marked) return null to "The prior action changed concurrently; no duplicate was dispatched."
+                }
+                AgentActionDispatchState.DISPATCH_STARTED ->
+                    return null to "A prior attempt may have been dispatched; its outcome requires owner review."
+                AgentActionDispatchState.CONFIRMED_SUCCEEDED ->
+                    return null to "This exact task step is already confirmed complete and will not be repeated."
+                AgentActionDispatchState.CONFIRMED_NOT_APPLIED -> Unit
+                AgentActionDispatchState.OUTCOME_UNKNOWN ->
+                    return null to "The prior action outcome is unknown; owner review is required before another attempt."
+            }
+        }
+
+        val now = maxOf(1L, idempotencyClock())
+        val key = UUID.randomUUID().toString()
+        val record = AgentActionIdempotencyRecord(
+            idempotencyKey = key,
+            requestFingerprintSha256 = fingerprint,
+            taskId = taskId,
+            stepId = stepId,
+            toolName = spec.name,
+            state = AgentActionDispatchState.PREPARED,
+            createdAtMillis = now,
+            updatedAtMillis = now
+        )
+        if (!journal.reserve(record)) {
+            return null to "The action journal could not reserve this task step; no action was dispatched."
+        }
+        val dispatchStarted = journal.transition(
+            key,
+            AgentActionDispatchState.PREPARED,
+            AgentActionDispatchState.DISPATCH_STARTED,
+            maxOf(now, idempotencyClock())
+        )
+        if (!dispatchStarted) {
+            withContext(NonCancellable) {
+                journal.transition(
+                    key,
+                    AgentActionDispatchState.PREPARED,
+                    AgentActionDispatchState.CONFIRMED_NOT_APPLIED,
+                    maxOf(now, idempotencyClock())
+                )
+            }
+            return null to "The action journal could not durably authorize dispatch; no action was dispatched."
+        }
+        synchronized(this) { pendingActionKeys[StepKey(taskId, stepId)] = key }
+        return key to null
+    }
+
     private fun createEnvelope(
         spec: AgentToolSpec,
         arguments: Map<String, Any?>,
@@ -312,14 +474,50 @@ class AgentToolRegistry(
             !isPaidUseAuthorized(ownerSessionId)) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Paid or unpriced tool use is no longer authorized.")
         }
+        val actionKey = if (spec.requiresApproval) {
+            val prepared = try {
+                prepareIdempotentDispatch(spec, envelope, taskId, stepId)
+            } catch (_: Exception) {
+                return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The durable action journal could not be read or updated; no action was dispatched.")
+            }
+            if (prepared.second != null) {
+                return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, prepared.second!!)
+            }
+            prepared.first ?: return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The durable action journal did not authorize dispatch.")
+        } else {
+            null
+        }
+
+        // Recheck the owner and guest boundary after DISPATCH_STARTED is durable and immediately before handler entry.
+        val finalOwnerActive = isOwnerSessionActive(ownerSessionId)
+        val finalGuestInactive = guestSessionManager.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision == GuestDecision.NO_ACTIVE_SESSION
+        val finalRegistration = synchronized(this) { registrations[name] }
+        val finalPermissions = AgentCapabilityPolicy.evaluate(latestRegistration.spec.capabilityRequirements) { scope ->
+            hasCapabilityGrant(ownerSessionId, scope)
+        }.decision == AgentCapabilityDecision.GRANTED
+        val finalPaidAuthorization = latestRegistration.spec.cost !in setOf(CapabilityCost.PAID, CapabilityCost.UNKNOWN) ||
+            isPaidUseAuthorized(ownerSessionId)
+        if (!finalOwnerActive || !finalGuestInactive || finalRegistration !== registration ||
+            finalRegistration.handler == null || finalRegistration.spec.availability != AgentToolAvailability.AVAILABLE ||
+            !finalPermissions || !finalPaidAuthorization) {
+            if (actionKey != null) markNotApplied(actionKey, taskId, stepId)
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session, guest state, tool availability or permissions changed before dispatch; no action was executed.")
+        }
+
         return try {
             // Handlers MUST revalidate live Android/account permissions immediately at the side-effect boundary.
-            latestRegistration.handler.execute(arguments)
+            val result = latestRegistration.handler.execute(arguments)
+            if (actionKey != null && result.status != AgentToolResultStatus.SUCCEEDED) {
+                markUnknown(actionKey, taskId, stepId)
+            }
+            result
         } catch (_: CancellationException) {
+            if (actionKey != null) markUnknown(actionKey, taskId, stepId)
             // Preserve cancellation semantics without leaking exception text from a handler.
-            throw CancellationException("Tool execution cancelled.")
+            throw CancellationException("Tool execution cancelled; action outcome requires review.")
         } catch (_: Exception) {
-            AgentToolResult(AgentToolResultStatus.FAILED, "Tool execution failed. Internal error details were withheld.")
+            if (actionKey != null) markUnknown(actionKey, taskId, stepId)
+            AgentToolResult(AgentToolResultStatus.FAILED, "Tool execution failed. The action outcome may require owner review.")
         }
     }
 
