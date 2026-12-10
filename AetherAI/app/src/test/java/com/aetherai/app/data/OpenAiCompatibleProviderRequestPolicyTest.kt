@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+// Exercise the serialized request body so policy wiring cannot pass only at helper level.
 class OpenAiCompatibleProviderRequestPolicyTest {
     private fun requestPayload(options: ChatOptions): JSONObject {
         val provider = OpenAiCompatibleProvider(
