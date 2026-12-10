@@ -92,7 +92,8 @@ class AgentApprovalInboxController(
             entry.request,
             nowElapsedMillis = clock(),
             ownerSessionActive = ownerActive && !guestActive,
-            paidBudgetVerified = budgetVerified
+            paidBudgetVerified = budgetVerified,
+            provenanceAcknowledged = provenanceAcknowledged
         )
         val grant = if (review.canApprove) {
             runCatching { grantManager.issueAfterOwnerConfirmation(entry.request, ownerSessionId) }.getOrNull()
