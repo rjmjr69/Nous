@@ -2,7 +2,7 @@
 
 **Version:** 1.10.305  
 **Version code:** 318  
-**Base:** Build307 Tasks / Work Center navigation
+**Base:** main / Build305 commit 3a0ebf814a9b633072a39132e47e5adbdfaa4eda; cumulative clean-mainline port of Build306–308
 
 ## Feature
 
