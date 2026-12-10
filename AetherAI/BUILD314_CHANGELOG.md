@@ -23,3 +23,8 @@ OpenRouter's October 28, 2026 routing update says explicit `provider.sort` overr
 
 ## Validation
 Pending exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly.
+
+
+## Provider attribution preservation
+
+The Build311 base also lacked mainline PR #49's OpenRouter metadata opt-in and selected endpoint parsing. Build314 restores the OpenRouter-only `X-OpenRouter-Metadata: enabled` request header and selected endpoint provider/model parsing from `openrouter_metadata.endpoints.available[]`, preferring `selected=true` and falling back to legacy top-level metadata. Tests cover selected provider/model, fallback, unknown provider, streaming metadata merge and actual request header scope.
