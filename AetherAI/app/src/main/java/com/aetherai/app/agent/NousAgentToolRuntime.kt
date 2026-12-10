@@ -33,10 +33,10 @@ class NousAgentToolRuntime private constructor(
     val pendingApprovals: kotlinx.coroutines.flow.StateFlow<List<AgentApprovalRequest>>
         get() = approvalInboxController.pendingRequests
 
-    fun approvePendingAction(request: AgentApprovalRequest): Boolean {
+    fun approvePendingAction(request: AgentApprovalRequest, acknowledgedEnvelopeSha256: String? = null): Boolean {
         val owner = currentOwnerSessionId()
         if (!hasOwnerTaskAccess() || owner.isBlank()) return false
-        return approvalInboxController.approve(request, owner)
+        return approvalInboxController.approve(request, owner, acknowledgedEnvelopeSha256)
     }
 
     fun denyPendingAction(request: AgentApprovalRequest): Boolean {
