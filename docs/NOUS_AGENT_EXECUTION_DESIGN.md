@@ -365,3 +365,8 @@ Review of the Build309 implementation found a fail-closed gap: the descriptor ov
 Regression coverage triggers the 256-descriptor limit, records a later PUBLIC value, verifies it remains UNKNOWN, then clears the task and verifies a new task lifecycle can classify fresh observations. This closes the gap between the implementation and the Build309 documented invariant.
 
 No raw content is persisted and no external-write scope is added. Exact-head CI is pending.
+
+
+## Build312 — observation-lineage overflow
+
+AgentObservationLedger previously retained a maximum of 256 observations per task by evicting the oldest entry. Missing parents already caused lineage resolution and derived-summary creation to fail closed, but the task could continue capturing observations after the lineage history had become incomplete. Build312 replaces silent eviction with a task-scoped overflow latch. On observation 257, the task's observation map is cleared and the latch is set; later capture, summary derivation, lookup and lineage resolution return no result until `clear(taskId)` removes both map and latch. This is distinct from AgentProvenanceLedger's independent 128-value-hash / 256-descriptor bounds. Neither ledger grants authorization; exact owner approval and deterministic execution-time policy remain required.
