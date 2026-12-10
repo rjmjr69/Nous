@@ -1,0 +1,22 @@
+# NOUS branch inventory — December 10, 2026
+
+## Main
+- main: Build305 / version 1.10.292 / code 305.
+- Merged PRs: #46, #47, #49, #50, #52, #54.
+
+## Active feature candidates
+- PR #55 Build306: dispatch idempotency enforcement; push #1958 / PR #1959 passed.
+- PR #57 Build307: Tasks Work Center shortcut; push #1961 / PR #1962 passed.
+- PR #58 Build308: owner action-outcome review queue; push #1978 / PR #1979 passed.
+- PR #59 Build309: provenance and summary lineage; push #1993 / PR #1994 passed.
+- PR #60 Build310: cancellation and DataStore restart tests; push #2014 / PR #2015 passed.
+- PR #61 Build311: provenance overflow latch; PR #2011 passed.
+- PR #62 Build312: observation-lineage overflow latch; PR #2019 running.
+- PR #63 Build313: Tasks screen compact-display scrolling; PR #2023 running.
+- PR #56 documentation sync: prior #1960 passed; latest docs refresh requires validation.
+
+## Sibling topology
+- Build310 and Build311 are siblings based on Build309.
+- Build312 and Build313 are siblings based on Build311.
+- Do not merge sibling PRs independently. Choose an integration order, rebase/stack the second candidate, reconcile versionCode/versionName, and rerun exact-head push and PR CI.
+- No feature merge, release signing, distribution or device acceptance is authorized.
