@@ -125,6 +125,19 @@ class AgentTaskExecutor(
             val validation = validator.validate(plan)
             if (!validation.valid) return block(null, validation.errors.joinToString(" "))
             emit(AgentExecutionEventType.PLAN_VALIDATED, message = "Plan passed app-owned validation.")
+            // The original request is the first host-recorded parent for any derived summary.
+            // It is metadata-only and never becomes an instruction or authorization source.
+            observationLedger.capture(
+                taskId = plan.taskId,
+                observationId = "user:request",
+                source = AgentObservationSource.USER_REQUEST,
+                content = trustedIntent?.originalIntent ?: plan.goal,
+                sourcePackage = "nous",
+                surface = "task-goal",
+                visibility = AgentObservationVisibility.VISIBLE,
+                sensitivity = AgentDataSensitivity.PERSONAL,
+                capturedAtMillis = clock()
+            )
             move(AgentTaskStatus.READY, "Plan validated.")
             move(AgentTaskStatus.RUNNING, "Executing validated steps.")
 
@@ -216,30 +229,61 @@ class AgentTaskExecutor(
                     results.filter { it.verified }.map { it.stepId }
                 )
                 val observationProvenance = result.outputProvenance.mapNotNull { (field, descriptor) ->
-                    val content = result.output[field] as? String ?: return@mapNotNull null
-                    val source = when (descriptor.origin) {
-                        AgentDataOrigin.USER_DIRECT -> AgentObservationSource.USER_REQUEST
-                        AgentDataOrigin.APP_PRIVATE -> AgentObservationSource.HOST_STATE
-                        AgentDataOrigin.CONNECTED_SERVICE -> AgentObservationSource.MESSAGE_CONTENT
-                        AgentDataOrigin.EXTERNAL_CONTENT -> when (descriptor.sourceId) {
-                            "web-search", "source-preview" -> AgentObservationSource.WEB_CONTENT
-                            else -> AgentObservationSource.TOOL_OUTPUT
-                        }
-                        AgentDataOrigin.TOOL_OUTPUT -> AgentObservationSource.TOOL_OUTPUT
-                        AgentDataOrigin.MODEL_GENERATED -> AgentObservationSource.MODEL_SUMMARY
-                        AgentDataOrigin.UNKNOWN -> AgentObservationSource.UNKNOWN
+                    val rawValue = result.output[field]
+                    val content = when (rawValue) {
+                        is String -> rawValue
+                        is Boolean, is Number -> rawValue.toString()
+                        else -> return@mapNotNull field to AgentDataProvenanceDescriptor(
+                            "unclassified:nonprimitive-output", AgentDataOrigin.UNKNOWN, AgentDataSensitivity.UNKNOWN
+                        )
                     }
-                    val observation = observationLedger.capture(
-                        taskId = plan.taskId,
-                        observationId = "tool:${AgentProvenanceLedger.hashValue("${step.id}:$field").take(48)}",
-                        source = source,
-                        content = content,
-                        sourcePackage = descriptor.sourceId,
-                        surface = "tool:${step.toolName}",
-                        sensitivity = descriptor.sensitivity,
-                        capturedAtMillis = clock()
-                    ) ?: return@mapNotNull null
-                    field to observation.toProvenanceDescriptor()
+                    val observationId = "tool:${AgentProvenanceLedger.hashValue("${step.id}:$field").take(48)}"
+                    val observation = if (descriptor.origin == AgentDataOrigin.MODEL_GENERATED) {
+                        // A model summary inherits every prior observation in this task. If the
+                        // lineage is too large or incomplete, classify the summary UNKNOWN.
+                        val parents = observationLedger.observationIdsForTask(plan.taskId)
+                        if (parents.isEmpty() || parents.size > 32) null
+                        else observationLedger.deriveModelSummary(
+                            taskId = plan.taskId,
+                            observationId = observationId,
+                            summary = content,
+                            parentObservationIds = parents,
+                            capturedAtMillis = clock()
+                        )
+                    } else {
+                        val source = when (descriptor.origin) {
+                            AgentDataOrigin.USER_DIRECT -> AgentObservationSource.USER_REQUEST
+                            AgentDataOrigin.APP_PRIVATE -> AgentObservationSource.HOST_STATE
+                            AgentDataOrigin.CONNECTED_SERVICE -> AgentObservationSource.MESSAGE_CONTENT
+                            AgentDataOrigin.EXTERNAL_CONTENT -> when (descriptor.sourceId) {
+                                "web-search", "source-preview" -> AgentObservationSource.WEB_CONTENT
+                                else -> AgentObservationSource.TOOL_OUTPUT
+                            }
+                            AgentDataOrigin.TOOL_OUTPUT -> AgentObservationSource.TOOL_OUTPUT
+                            AgentDataOrigin.MODEL_GENERATED -> AgentObservationSource.MODEL_SUMMARY
+                            AgentDataOrigin.UNKNOWN -> AgentObservationSource.UNKNOWN
+                        }
+                        observationLedger.capture(
+                            taskId = plan.taskId,
+                            observationId = observationId,
+                            source = source,
+                            content = content,
+                            sourcePackage = descriptor.sourceId,
+                            surface = "tool:${step.toolName}",
+                            visibility = if (descriptor.sensitivity == AgentDataSensitivity.SECRET) {
+                                AgentObservationVisibility.HIDDEN
+                            } else AgentObservationVisibility.VISIBLE,
+                            sensitivity = descriptor.sensitivity,
+                            capturedAtMillis = clock()
+                        )
+                    }
+                    if (observation == null) {
+                        field to AgentDataProvenanceDescriptor(
+                            "unclassified:summary-lineage", AgentDataOrigin.UNKNOWN, AgentDataSensitivity.UNKNOWN
+                        )
+                    } else {
+                        field to observation.toProvenanceDescriptor()
+                    }
                 }.toMap()
                 // Keep both the original source descriptor and the host observation reference.
                 // The provenance ledger preserves all descriptors for identical value hashes.
