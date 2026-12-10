@@ -356,3 +356,12 @@ The initial design note below predates the persistence implementation. Build305 
 The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
 
 AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
+
+
+## Build311 — task-lifetime provenance overflow latch
+
+Review of the Build309 implementation found a fail-closed gap: the descriptor overflow path cleared the task map, but did not remember that the task had overflowed. A later verified observation could repopulate the map and become trusted again within the same task. Build311 adds a task-scoped overflow latch. After overflow, new observations are ignored and all resolvable values remain UNKNOWN/UNKNOWN until explicit task cleanup via clear(taskId) or clearAll().
+
+Regression coverage triggers the 256-descriptor limit, records a later PUBLIC value, verifies it remains UNKNOWN, then clears the task and verifies a new task lifecycle can classify fresh observations. This closes the gap between the implementation and the Build309 documented invariant.
+
+No raw content is persisted and no external-write scope is added. Exact-head CI is pending.
