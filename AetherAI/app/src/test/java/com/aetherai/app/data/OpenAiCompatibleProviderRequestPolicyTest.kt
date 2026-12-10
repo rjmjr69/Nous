@@ -1,0 +1,81 @@
+package com.aetherai.app.data
+
+import okio.Buffer
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class OpenAiCompatibleProviderRequestPolicyTest {
+    private fun requestPayload(options: ChatOptions): JSONObject {
+        val provider = OpenAiCompatibleProvider(
+            id = "openrouter",
+            displayName = "OpenRouter",
+            chatCompletionsUrl = "https://openrouter.ai/api/v1/chat/completions",
+            requiresApiKey = false
+        )
+        val request = provider.buildRequest(
+            history = listOf(ChatMessage(text = "Privacy request test", fromUser = true)),
+            apiKey = "test-key",
+            model = "vendor/model",
+            options = options,
+            stream = false
+        )
+        val body = Buffer()
+        request.body!!.writeTo(body)
+        return JSONObject(body.readUtf8())
+    }
+
+    @Test
+    fun strictPrivacyOptionReachesActualSmartModeRequest() {
+        val payload = requestPayload(
+            ChatOptions(
+                freeOnlyMode = false,
+                allowPaidApi = true,
+                openRouterStrictPrivacy = true
+            )
+        )
+        val provider = payload.getJSONObject("provider")
+        assertTrue(provider.getBoolean("zdr"))
+        assertEquals("deny", provider.getString("data_collection"))
+    }
+
+    @Test
+    fun strictPrivacyMergesWithFreeOnlyAllowlistZeroPriceCapsAndFastestSort() {
+        val payload = requestPayload(
+            ChatOptions(
+                freeOnlyMode = true,
+                allowPaidApi = false,
+                openRouterByokDisabledConfirmed = true,
+                openRouterAllowedProviders = listOf("free-a", "free-b"),
+                routingModeLabel = "Fastest",
+                openRouterStrictPrivacy = true
+            )
+        )
+        val provider = payload.getJSONObject("provider")
+        assertTrue(provider.getBoolean("zdr"))
+        assertEquals("deny", provider.getString("data_collection"))
+        assertEquals(2, provider.getJSONArray("only").length())
+        assertEquals("free-a", provider.getJSONArray("only").getString(0))
+        assertEquals("free-b", provider.getJSONArray("only").getString(1))
+        assertEquals("latency", provider.getString("sort"))
+        assertTrue(provider.getBoolean("allow_fallbacks"))
+        assertEquals(0.0, provider.getJSONObject("max_price").getDouble("prompt"), 0.0)
+        assertEquals(0.0, provider.getJSONObject("max_price").getDouble("completion"), 0.0)
+        assertEquals(0.0, provider.getJSONObject("max_price").getDouble("request"), 0.0)
+        assertEquals(0.0, provider.getJSONObject("max_price").getDouble("image"), 0.0)
+    }
+
+    @Test
+    fun disabledStrictPrivacyLeavesStandardRequestProviderDefaultsUntouched() {
+        val payload = requestPayload(
+            ChatOptions(
+                freeOnlyMode = false,
+                allowPaidApi = true,
+                openRouterStrictPrivacy = false
+            )
+        )
+        assertFalse(payload.has("provider"))
+    }
+}
