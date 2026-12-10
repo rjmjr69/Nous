@@ -26,10 +26,12 @@ object OpenRouterProviderRoutingPolicy {
             .distinct()
             .take(64)
         if (tags.isEmpty()) return null
+        // "only" is the hard allowlist. Avoid "order" so Smart uses OpenRouter's
+        // adaptive router and Fastest's explicit sort is not shadowed by a fixed order.
+        // Fallback remains enabled only within the allowlist; max_price is a second hard cap.
         val config = JSONObject()
-            .put("order", JSONArray(tags))
             .put("only", JSONArray(tags))
-            .put("allow_fallbacks", false)
+            .put("allow_fallbacks", true)
             .put("max_price", JSONObject()
                 .put("prompt", 0.0)
                 .put("completion", 0.0)
