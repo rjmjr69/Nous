@@ -11,7 +11,6 @@ on:
       - security/build306-agent-dispatch-idempotency-enforcement
       - security/build315-owner-provenance-acknowledgement
       - integration/build316-mainline-agent-dispatch-port
-      - integration/build318-mainline-owner-outcome-review
       - integration/build317-mainline-tasks-workcenter-port
       - integration/build317-mainline-tasks-workcenter-port-v2
       - integration/build318-mainline-owner-outcome-review
@@ -32,6 +31,7 @@ on:
     branches:
       - main
       - integration/build316-mainline-agent-dispatch-port
+      - integration/build318-mainline-owner-outcome-review
       - integration/build303-selective-mainline-port-v2
       - security/build305-agent-action-idempotency-contract
       - migration/build280-source-tree-ci
