@@ -3,10 +3,10 @@ package com.aetherai.app.agent
 /**
  * Durable, metadata-only contract for consequential agent actions.
  *
- * This file defines the domain contract and policy. The encrypted DataStore journal is
- * implemented separately in AgentActionIdempotencyStore.kt. Neither is wired into the
- * consequential AgentToolRegistry dispatch boundary yet; therefore at-most-once side-effect
- * execution is not claimed. Do not replace the transactional journal with SharedPreferences.
+ * This file defines the domain contract and policy. The encrypted DataStore journal and
+ * AgentToolRegistry dispatch boundary enforce durable dispatch state. This prevents local
+ * duplicate dispatch for a task step, but remote APIs without server-side idempotency can still
+ * have ambiguous outcomes. Do not replace the transactional journal with SharedPreferences.
  */
 enum class AgentActionDispatchState {
     PREPARED,
@@ -109,6 +109,23 @@ object AgentActionIdempotencyPolicy {
     }
 }
 
+/** Safe, metadata-only projection for the unlocked owner's action-outcome review queue. */
+data class AgentActionOutcomeReviewItem(
+    val taskId: String,
+    val stepId: String,
+    val toolName: String,
+    val state: AgentActionDispatchState,
+    val updatedAtMillis: Long
+) {
+    init {
+        require(taskId.isNotBlank() && taskId.length <= 128)
+        require(stepId.isNotBlank() && stepId.length <= 128)
+        require(toolName.matches(Regex("[a-z][a-z0-9_.-]{1,63}")))
+        require(state in setOf(AgentActionDispatchState.DISPATCH_STARTED, AgentActionDispatchState.OUTCOME_UNKNOWN))
+        require(updatedAtMillis > 0L)
+    }
+}
+
 /**
  * Persistence contract for the encrypted DataStore journal and test implementations.
  *
@@ -127,4 +144,5 @@ interface AgentActionIdempotencyJournal {
     ): Boolean
     suspend fun find(idempotencyKey: String): AgentActionIdempotencyRecord?
     suspend fun findLatestForStep(taskId: String, stepId: String): AgentActionIdempotencyRecord?
+    suspend fun listUnresolvedForOwnerReview(): List<AgentActionOutcomeReviewItem>
 }
