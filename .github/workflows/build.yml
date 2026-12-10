@@ -12,6 +12,7 @@ on:
       - security/build315-owner-provenance-acknowledgement
       - integration/build316-mainline-agent-dispatch-port
       - integration/build317-mainline-tasks-workcenter-port
+      - integration/build317-mainline-tasks-workcenter-port-v2
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree
