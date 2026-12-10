@@ -80,6 +80,17 @@ class AgentTrustedIntentTest {
         assertEquals(AgentDataOrigin.UNKNOWN, summary.toProvenanceDescriptor().origin)
     }
 
+    @Test fun connectedServiceObservationsKeepTheirOriginAndMissingLineageFailsClosed() {
+        val ledger = AgentObservationLedger()
+        val message = ledger.capture(
+            "task", "message-1", AgentObservationSource.MESSAGE_CONTENT, "message body",
+            sourcePackage = "connected-mail", sensitivity = AgentDataSensitivity.PERSONAL,
+            capturedAtMillis = 10L
+        )!!
+        assertEquals(AgentDataOrigin.CONNECTED_SERVICE, message.toProvenanceDescriptor().origin)
+        assertEquals(null, ledger.resolveLineage("task", "missing-observation"))
+    }
+
     @Test fun unknownParentsAndDuplicateObservationIdsAreRejected() {
         val ledger = AgentObservationLedger()
         assertNull(ledger.deriveModelSummary("task", "summary", "x", listOf("missing"), 10L))
