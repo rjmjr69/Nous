@@ -33,8 +33,10 @@ OpenRouter's Oct 28, 2026 router update: explicit sort overrides default adaptiv
 - https://openrouter.ai/docs/guides/routing/provider-selection
 
 ## Validation
-- Earlier exact-head runs #2044, #2045 and #2049 were cancelled after subsequent source commits; none validates the latest source.
-- A new non-OpenRouter privacy-scope regression was added in commit 6f822766390d74a13dcc2a6a8f60e1b44464ecc5. Fresh exact-head push/PR CI is required; no Build314 APK is claimed until Full/Lite tests, Android Lint and debug assembly pass.
+- Exact-head PR CI #2072 passed on code-bearing head 7dc8a6f63b39b0ef9c6c034c127db895fdff91d1: Full/Lite tests, Android Lint, Full/Lite debug APK assembly, metadata, source archive, diagnostics and artifacts passed.
+- Full APK 48 MB SHA-256 c645fce2549f4dd82bf425cb735768820b95676b7cdb6e8c1d0caa7a11fafb76; Lite APK 26 MB SHA-256 736b5f10cdb6ffb0c5c86cb3c0beae4c90327db847ef4c09fdb5de2da7be4489.
+- Artifacts: https://github.com/rjmjr69/Nous/actions/runs/48639283428. Later branch commits are documentation-only; physical-device acceptance remains outstanding.
+- Earlier runs #2044/#2045/#2049 and push #2069 were cancelled after later commits and are not counted as passes.
 - Build310 push #2014 and PR #2015 passed; Build311 PR #2011 passed.
 - Build312 PR #2019 and Build313 PR #2023 status are being tracked separately.
 - No merge, release signing, distribution or physical-device acceptance is claimed.
