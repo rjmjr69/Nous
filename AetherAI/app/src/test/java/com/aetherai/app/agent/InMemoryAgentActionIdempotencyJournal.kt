@@ -40,4 +40,10 @@ class InMemoryAgentActionIdempotencyJournal : AgentActionIdempotencyJournal {
     override suspend fun findLatestForStep(taskId: String, stepId: String): AgentActionIdempotencyRecord? = synchronized(lock) {
         records.lastOrNull { it.taskId == taskId && it.stepId == stepId }
     }
+
+    override suspend fun listUnresolvedForOwnerReview(): List<AgentActionOutcomeReviewItem> = synchronized(lock) {
+        records.filter { it.state in setOf(AgentActionDispatchState.DISPATCH_STARTED, AgentActionDispatchState.OUTCOME_UNKNOWN) }
+            .sortedByDescending { it.updatedAtMillis }
+            .map { AgentActionOutcomeReviewItem(it.taskId, it.stepId, it.toolName, it.state, it.updatedAtMillis) }
+    }
 }
