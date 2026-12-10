@@ -3,9 +3,9 @@
 ## Candidate
 
 - Branch: integration/build318-mainline-owner-outcome-review
-- Base: Build317 PR #68 v2 / branch integration/build317-mainline-tasks-workcenter-port-v2, head cd6555401b087b81d80a849421aa46e632a1ec3e.
+- Base: main / Build305 commit 3a0ebf814a9b633072a39132e47e5adbdfaa4eda. Cumulative clean-mainline port of Build306, Build307 and Build308.
 - Version: 1.10.305 / versionCode 318.
-- Integration candidate for PR #69; stacked on Build317 PR #68.
+- Draft PR #69 will target main as a cumulative integration candidate.
 
 ## Implemented
 
@@ -38,6 +38,6 @@
 - Build306 PR #55 latest head c7bc40647733e9de470c22ec7932cd15a2dde793 passed exact-head push #1958 and PR #1959.
 - Documentation PR #56 exact-head PR CI #1960 passed.
 - Build307 PR #57 latest head 75b62eff9c5c1d73bf74ceac0e7d9e245523ec8e passed exact-head push #1961 and PR #1962.
-- Original Build308 PR #58 passed exact-head push #1978 and PR #1979. This clean-mainline Build318 port requires its own exact-head CI after Build317 PR #68 passes.
+- Original Build306 PR #55 passed #1958/#1959, Build307 PR #57 passed #1961/#1962, and Build308 PR #58 passed #1978/#1979. The cumulative clean-mainline Build318 stack requires its own exact-head PR CI. Build316 #66 and Build317 #68 individually passed #2075 and #2106.
 - Physical-device owner/guest transition acceptance remains outstanding.
 - No merge, release signing or distribution authorized by this work.
