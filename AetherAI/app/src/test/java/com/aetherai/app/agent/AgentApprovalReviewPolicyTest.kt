@@ -110,4 +110,61 @@ class AgentApprovalReviewPolicyTest {
         val result = AgentApprovalReviewPolicy.evaluate(request(created = now + 1L), now, true, true)
         assertFalse(result.canApprove); assertTrue(result.blockReason!!.contains("not yet valid"))
     }
+
+    @Test fun externalAndDerivedSourcesRequireExactEnvelopeAcknowledgement() {
+        val sources = listOf(
+            AgentDataProvenance("web", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC, "1".repeat(64)),
+            AgentDataProvenance("connector", AgentDataOrigin.CONNECTED_SERVICE, AgentDataSensitivity.PUBLIC, "2".repeat(64)),
+            AgentDataProvenance("tool", AgentDataOrigin.TOOL_OUTPUT, AgentDataSensitivity.PUBLIC, "3".repeat(64)),
+            AgentDataProvenance("summary", AgentDataOrigin.MODEL_GENERATED, AgentDataSensitivity.PUBLIC, "4".repeat(64))
+        )
+        val summary = AgentApprovalProvenancePolicy.summarize(sources)
+        assertEquals(4, summary.sourceCount)
+        assertEquals(1, summary.externalContentCount)
+        assertEquals(1, summary.connectedServiceCount)
+        assertEquals(1, summary.toolOutputCount)
+        assertEquals(1, summary.modelGeneratedCount)
+        assertTrue(summary.requiresAcknowledgement)
+
+        val req = request(provenance = sources)
+        assertFalse(AgentApprovalReviewPolicy.evaluate(req, now, true, false).canApprove)
+        assertFalse(AgentApprovalReviewPolicy.evaluate(
+            req, now, true, false, acknowledgedEnvelopeSha256 = "c".repeat(64)
+        ).canApprove)
+        assertTrue(AgentApprovalReviewPolicy.evaluate(
+            req, now, true, false, acknowledgedEnvelopeSha256 = req.authorizationEnvelopeSha256
+        ).canApprove)
+    }
+
+    @Test fun personalAndSensitiveSourcesRequireAcknowledgementButSecretAndUnknownRemainBlocked() {
+        val personal = AgentDataProvenance(
+            "private-note", AgentDataOrigin.APP_PRIVATE, AgentDataSensitivity.PERSONAL, "5".repeat(64)
+        )
+        val req = request(provenance = listOf(personal))
+        assertFalse(AgentApprovalReviewPolicy.evaluate(req, now, true, false).canApprove)
+        assertTrue(AgentApprovalReviewPolicy.evaluate(
+            req, now, true, false, acknowledgedEnvelopeSha256 = req.authorizationEnvelopeSha256
+        ).canApprove)
+
+        val secret = request(provenance = listOf(personal.copy(sensitivity = AgentDataSensitivity.SECRET)))
+        assertFalse(AgentApprovalReviewPolicy.evaluate(
+            secret, now, true, false, acknowledgedEnvelopeSha256 = secret.authorizationEnvelopeSha256
+        ).canApprove)
+        val unknown = request(provenance = listOf(
+            personal.copy(origin = AgentDataOrigin.UNKNOWN, sensitivity = AgentDataSensitivity.UNKNOWN)
+        ))
+        assertFalse(AgentApprovalReviewPolicy.evaluate(
+            unknown, now, true, false, acknowledgedEnvelopeSha256 = unknown.authorizationEnvelopeSha256
+        ).canApprove)
+    }
+
+    @Test fun directPublicUserContentDoesNotRequireAdditionalAcknowledgement() {
+        val direct = AgentDataProvenance(
+            "user-request", AgentDataOrigin.USER_DIRECT, AgentDataSensitivity.PUBLIC, "6".repeat(64)
+        )
+        val req = request(provenance = listOf(direct))
+        assertFalse(AgentApprovalProvenancePolicy.summarize(req.provenance).requiresAcknowledgement)
+        assertTrue(AgentApprovalReviewPolicy.evaluate(req, now, true, false).canApprove)
+    }
+
 }
