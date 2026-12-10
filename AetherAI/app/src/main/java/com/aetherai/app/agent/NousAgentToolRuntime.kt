@@ -334,9 +334,11 @@ class NousAgentToolRuntime private constructor(
             val appContext = context.applicationContext
             val ownerSessionId = { OwnerAccessController.currentOwnerSessionId(appContext) }
             val approvals = AgentApprovalGrantManager(isOwnerSessionActive = { candidate -> ownerSessionId() == candidate })
+            val actionJournal = AgentActionIdempotencyJournalProvider.get(appContext)
             val registry = AgentToolRegistry(
                 guestSessionManager = guestSessionManager,
                 approvalGrantManager = approvals,
+                idempotencyJournal = actionJournal,
                 isOwnerSessionActive = { candidate -> candidate.isNotBlank() && ownerSessionId() == candidate }
             )
 
