@@ -1,0 +1,54 @@
+# NOUS Build319 status — December 10, 2026
+
+## Candidate
+
+- Branch: `security/build319-owner-provenance-acknowledgement`
+- Base: Build318 / PR #69 code-bearing head `c1209607d2300983ea8e61a3caefe0301086ca76`
+- Version: 1.10.306 / versionCode 319
+- Intended PR: draft, stacked on PR #69
+- Main remains Build305 / 1.10.292 / code305.
+
+## Implemented
+
+- Selectively ported Build315 owner provenance acknowledgement onto the cumulative Build318 source.
+- Metadata-only provenance counts for external content, connected services, tool output, model-generated content and personal/sensitive sources.
+- Explicit acknowledgement required for external/connected/tool/model/unknown-origin and personal/sensitive provenance.
+- Compose acknowledgement state is keyed to the exact authorization-envelope SHA-256 and resets when the immutable action changes.
+- Approve stays disabled until required acknowledgement is checked.
+- Acknowledgement flows from AgentTasksScreen to MainActivity, runtime and AgentApprovalInboxController.
+- Controller rechecks the boolean at the grant boundary before issuing the existing exact-action single-use grant.
+- UNKNOWN origin, UNKNOWN sensitivity and SECRET sensitivity remain absolute blocks.
+- USER_DIRECT + PUBLIC does not require extra acknowledgement.
+- No raw source content is persisted or included in diagnostics.
+
+## Source and tests
+
+- Ported AgentApprovalInboxController, AgentApprovalReviewCard, AgentApprovalReviewPolicy, AgentApprovalInboxControllerTest and AgentApprovalReviewPolicyTest from Build315 PR #65.
+- Integrated the two-argument acknowledgement callback through AgentTasksScreen, MainActivity and NousAgentToolRuntime without overwriting Build316–318 changes.
+- Build metadata incremented to 1.10.306 / code319.
+- CI workflow now includes the Build319 push branch and the Build318 target branch for stacked PR validation.
+
+## Research
+
+OWASP LLM01:2026 identifies indirect prompt injection through retrieved content, tool output, persistent memory, intermediate summaries and multimodal input. It recommends architectural controls: deterministic authorization outside the model, least privilege, exact-action human approval and treating downstream model output as untrusted. Acknowledgement is a human-review layer, not a detector or guarantee.
+
+- https://genai.owasp.org/llm2026/llm012026-prompt-injection/
+- https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html
+
+## Validation status
+
+- Build315 source predecessor passed exact-head PR CI #2068.
+- Build318 cumulative base passed exact-head PR CI #2116.
+- Build319 exact-head Full/Lite tests, Android Lint, Full/Lite APK assembly, metadata, source archive and diagnostics are pending.
+- Physical-device tests for checkbox behavior, envelope changes, owner lock/guest transitions and grant denial are pending.
+- No Build319 APK, green result, merge or release is claimed yet.
+
+## Next steps
+
+1. Review the Build319 diff for callback and policy integration correctness.
+2. Run exact-head CI; fix any failures and rerun after every source correction.
+3. Add focused Compose/Robolectric coverage for acknowledgement reset when the authorization envelope changes, if supported by the current test harness.
+4. Verify unknown/secret provenance cannot be acknowledged through any direct controller call.
+5. Verify owner lock and guest activation clear pending approval requests and revoke grants.
+6. Reconcile Build319 into the cumulative Build318 candidate only after both feature and combined validation.
+7. Keep PRs draft; no merge, signing, distribution or device acceptance without the relevant owner gate.
