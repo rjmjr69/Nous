@@ -12,6 +12,7 @@ on:
       - feature/build307-agent-tasks-workcenter-shortcut
       - feature/build308-owner-action-outcome-review
       - feature/build309-provenance-carrying-summaries
+      - security/build311-provenance-overflow-latch
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree
