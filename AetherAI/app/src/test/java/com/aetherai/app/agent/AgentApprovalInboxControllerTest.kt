@@ -179,4 +179,28 @@ class AgentApprovalInboxControllerTest {
         assertNull(second.await())
         assertTrue(inbox.pendingRequests.value.isEmpty())
     }
+    @Test fun externalProvenanceCannotReceiveGrantUntilOwnerAcknowledgesIt() = runBlocking {
+        val now = System.nanoTime() / 1_000_000L
+        val manager = AgentApprovalGrantManager({ true }) { now }
+        val inbox = AgentApprovalInboxController(manager, { true }, { false }, { now })
+        val external = request(now = { now }).copy(
+            provenance = listOf(
+                AgentDataProvenance("web-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC, "f".repeat(64))
+            )
+        )
+
+        val firstWait = async { inbox.requestApproval(external, "owner-A") }
+        withTimeout(1_000) { inbox.pendingRequests.first { it.isNotEmpty() } }
+        assertFalse(inbox.approve(external, "owner-A"))
+        assertNull(firstWait.await())
+        assertEquals(0, manager.pendingCount())
+
+        val secondWait = async { inbox.requestApproval(external, "owner-A") }
+        withTimeout(1_000) { inbox.pendingRequests.first { it.isNotEmpty() } }
+        assertTrue(inbox.approve(external, "owner-A", provenanceAcknowledged = true))
+        val grant = secondWait.await()
+        assertNotNull(grant)
+        assertTrue(manager.consume(grant, external, "owner-A"))
+    }
+
 }
