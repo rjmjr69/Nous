@@ -13,6 +13,7 @@ The Settings screen persisted the owner-controlled Strict provider privacy switc
 - Keep strict privacy opt-in; disabled mode leaves standard provider defaults unchanged.
 - Expose request builder as module-internal for focused payload-level tests.
 - Add integration tests for Smart/standard strict privacy, Free Only + Fastest merge, and disabled mode.
+- Verify a strict OpenRouter privacy preference does not inject provider fields or OpenRouter metadata headers into non-OpenRouter provider requests.
 - No account-level ZDR guarantee is inferred. Request-level ZDR can still permit Safety Retention depending on account/workspace settings; data-collection denial is complementary, not equivalent.
 
 ## Research
@@ -22,7 +23,7 @@ OpenRouter's October 28, 2026 routing update says explicit `provider.sort` overr
 - https://openrouter.ai/docs/guides/routing/provider-selection
 
 ## Validation
-Pending exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly.
+Previous runs #2044/#2045/#2049 were cancelled after subsequent source commits. Fresh exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly are required; no pass is claimed.
 
 
 ## Provider attribution preservation
