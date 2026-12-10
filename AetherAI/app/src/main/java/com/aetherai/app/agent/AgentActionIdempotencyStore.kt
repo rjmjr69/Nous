@@ -207,6 +207,22 @@ class DataStoreAgentActionIdempotencyJournal(
     override suspend fun findLatestForStep(taskId: String, stepId: String): AgentActionIdempotencyRecord? =
         dataStore.data.first().records.lastOrNull { it.taskId == taskId && it.stepId == stepId }
 
+    override suspend fun listUnresolvedForOwnerReview(): List<AgentActionOutcomeReviewItem> =
+        dataStore.data.first().records
+            .asSequence()
+            .filter { it.state in setOf(AgentActionDispatchState.DISPATCH_STARTED, AgentActionDispatchState.OUTCOME_UNKNOWN) }
+            .sortedByDescending { it.updatedAtMillis }
+            .map { record ->
+                AgentActionOutcomeReviewItem(
+                    taskId = record.taskId,
+                    stepId = record.stepId,
+                    toolName = record.toolName,
+                    state = record.state,
+                    updatedAtMillis = record.updatedAtMillis
+                )
+            }
+            .toList()
+
     companion object {
         private const val MAX_RECORDS = 128
         private const val PREPARED_RETENTION_MILLIS = 7L * 24L * 60L * 60L * 1_000L
