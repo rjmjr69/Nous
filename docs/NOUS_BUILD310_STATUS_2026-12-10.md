@@ -5,7 +5,7 @@
 - Branch: `feature/build310-agent-crash-recovery-tests`
 - Base: Build309 exact-head source `5c350606484044cdaf8698128b8a95e57e0c7a9b`
 - Version: 1.10.297 / versionCode 310.
-- PR will be opened after source review and exact-head CI.
+- Draft PR #60: https://github.com/rjmjr69/Nous/pull/60.
 
 ## Implemented in source
 
@@ -30,6 +30,6 @@ References:
 
 - Build309 exact-head push CI #1993 passed all workflow steps.
 - Build309 exact-head PR CI #1994 passed all workflow steps.
-- Build310 exact-head Full/Lite tests, Android Lint and APK assembly are pending.
+- Build310 exact-head push CI #1999 and PR CI #2000 are in progress. Earlier push #1998 was cancelled after newer branch commits and is not counted.
 - This candidate simulates process recreation through a new DataStore instance and registry; it does not claim an instrumented Android process-kill test.
 - No merge, release signing or distribution.
