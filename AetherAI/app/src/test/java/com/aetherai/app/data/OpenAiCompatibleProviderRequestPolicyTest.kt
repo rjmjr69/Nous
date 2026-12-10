@@ -111,4 +111,30 @@ class OpenAiCompatibleProviderRequestPolicyTest {
         assertNull(otherProvider.header("X-OpenRouter-Metadata"))
     }
 
+    @Test
+    fun strictPrivacyDoesNotInjectOpenRouterProviderFieldsIntoOtherProviders() {
+        val provider = OpenAiCompatibleProvider(
+            id = "groq",
+            displayName = "Groq",
+            chatCompletionsUrl = "https://api.groq.com/openai/v1/chat/completions",
+            requiresApiKey = false
+        )
+        val request = provider.buildRequest(
+            history = listOf(ChatMessage(text = "privacy scope test", fromUser = true)),
+            apiKey = "test-key",
+            model = "vendor/model",
+            options = ChatOptions(
+                freeOnlyMode = false,
+                allowPaidApi = true,
+                openRouterStrictPrivacy = true
+            ),
+            stream = false
+        )
+        val body = Buffer()
+        request.body!!.writeTo(body)
+        val payload = JSONObject(body.readUtf8())
+        assertFalse(payload.has("provider"))
+        assertNull(request.header("X-OpenRouter-Metadata"))
+    }
+
 }
