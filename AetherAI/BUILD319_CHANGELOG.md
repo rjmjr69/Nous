@@ -10,6 +10,9 @@ Carry the validated Build315 provenance-acknowledgement safeguard into the cumul
 
 ## Implemented
 
+- Also ports the validated Build309 provenance-integrity/summary-lineage correction: preserve every distinct origin/sensitivity descriptor for identical value hashes, deterministic envelope hashing, source and host-observation lineage, and parent-first summary lineage with inherited restrictive sensitivity/visibility.
+- Adds bounded provenance limits (128 value hashes / 256 descriptors per task). A descriptor overflow latches the task into UNKNOWN until explicit task cleanup; later low-sensitivity observations cannot repopulate the discarded trust history. This strengthens the original Build309 overflow behavior, whose clear-only implementation did not latch the overflow state.
+
 - Metadata-only provenance summary counts for external content, connected services, tool outputs, model-generated sources and personal/sensitive sources.
 - Explicit owner acknowledgement required for external content, connected-service data, tool output, model-generated content, unknown origin, personal data or sensitive data.
 - Compose checkbox is keyed to the exact immutable authorization-envelope SHA-256 and resets when the action envelope changes.
