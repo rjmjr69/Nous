@@ -89,6 +89,72 @@ class AgentActionAuthorizationEnvelopeTest {
         assertEquals(AgentDataSensitivity.UNKNOWN, resolved.single().sensitivity)
     }
 
+    @Test fun provenanceOverflowRemainsUnknownAfterLaterVerifiedObservationsUntilTaskCleanup() {
+        val ledger = AgentProvenanceLedger()
+        val shared = "bounded shared value"
+        repeat(257) { index ->
+            ledger.recordVerifiedOutputs(
+                "task-overflow",
+                mapOf("value" to shared),
+                mapOf("value" to AgentDataProvenanceDescriptor(
+                    "source-$index", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+                ))
+            )
+        }
+        val initial = ledger.resolveArguments("task-overflow", mapOf("body" to shared))
+        assertEquals(AgentDataOrigin.UNKNOWN, initial.single().origin)
+
+        val laterValue = "later content observed after overflow"
+        ledger.recordVerifiedOutputs(
+            "task-overflow",
+            mapOf("later" to laterValue),
+            mapOf("later" to AgentDataProvenanceDescriptor(
+                "later-public-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+            ))
+        )
+        val afterLaterObservation = ledger.resolveArguments("task-overflow", mapOf("body" to laterValue))
+        assertEquals(1, afterLaterObservation.size)
+        assertEquals(AgentDataOrigin.UNKNOWN, afterLaterObservation.single().origin)
+        assertEquals(AgentDataSensitivity.UNKNOWN, afterLaterObservation.single().sensitivity)
+
+        ledger.clear("task-overflow")
+        ledger.recordVerifiedOutputs(
+            "task-overflow",
+            mapOf("later" to laterValue),
+            mapOf("later" to AgentDataProvenanceDescriptor(
+                "later-public-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+            ))
+        )
+        val afterTaskCleanup = ledger.resolveArguments("task-overflow", mapOf("body" to laterValue))
+        assertEquals(AgentDataOrigin.EXTERNAL_CONTENT, afterTaskCleanup.single().origin)
+        assertEquals(AgentDataSensitivity.PUBLIC, afterTaskCleanup.single().sensitivity)
+    }
+
+    @Test fun valueHashOverflowAlsoLatchesUnknownUntilTaskCleanup() {
+        val ledger = AgentProvenanceLedger()
+        repeat(129) { index ->
+            val value = "value-$index"
+            ledger.recordVerifiedOutputs(
+                "task-hash-overflow",
+                mapOf("field" to value),
+                mapOf("field" to AgentDataProvenanceDescriptor(
+                    "source-$index", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+                ))
+            )
+        }
+        val laterValue = "later value after value-hash overflow"
+        ledger.recordVerifiedOutputs(
+            "task-hash-overflow",
+            mapOf("field" to laterValue),
+            mapOf("field" to AgentDataProvenanceDescriptor(
+                "later-public-source", AgentDataOrigin.EXTERNAL_CONTENT, AgentDataSensitivity.PUBLIC
+            ))
+        )
+        val resolved = ledger.resolveArguments("task-hash-overflow", mapOf("body" to laterValue))
+        assertEquals(AgentDataOrigin.UNKNOWN, resolved.single().origin)
+        assertEquals(AgentDataSensitivity.UNKNOWN, resolved.single().sensitivity)
+    }
+
     @Test fun declaredTargetAndDestinationMustBePresentStrings() {
         val factory = AgentActionAuthorizationEnvelopeFactory(clock = { 10_000L })
         val arguments = mapOf("to" to 123, "body" to "hello")

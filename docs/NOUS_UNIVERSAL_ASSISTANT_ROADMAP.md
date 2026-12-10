@@ -758,3 +758,10 @@ Run #1351 failed at Kotlin compilation because the detectTransformGestures impor
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+## December 10 — Build311 provenance overflow remediation
+
+A security review of Build309 found that clearing the provenance map on descriptor overflow was not sufficient: later observations could repopulate the map and restore trust within the same task. Build311 adds a task-lifetime overflow latch. After overflow, new observations are ignored and values resolve UNKNOWN until task cleanup. Regression coverage verifies both the persistent fail-closed state and reset after explicit cleanup.
+
+Build311 is version 1.10.298 / code 311 on `security/build311-provenance-overflow-latch`, stacked as a sibling on the validated Build309 base. Exact-head CI pending.
