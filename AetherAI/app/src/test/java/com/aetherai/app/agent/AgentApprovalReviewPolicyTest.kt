@@ -184,7 +184,7 @@ class AgentApprovalReviewPolicyTest {
         )
         val summary = AgentApprovalProvenancePolicy.summarize(sources)
         assertEquals(2, summary.sourceCount)
-        assertEquals(2, summary.personalOrSensitiveCount + sources.count { it.sensitivity == AgentDataSensitivity.PUBLIC })
+        assertEquals(1, summary.personalOrSensitiveCount)
         val result = AgentApprovalReviewPolicy.evaluate(
             request(provenance = sources), now, true, false, provenanceAcknowledged = true
         )
