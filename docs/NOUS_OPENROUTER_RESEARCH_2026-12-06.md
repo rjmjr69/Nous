@@ -198,3 +198,15 @@ Build292 adds an owner-controlled, opt-in strict privacy switch that merges `zdr
 
 ### Build292 diagnostics validation complete
 - Exact PR #17 head 433f3144f2d28b8e38f8496a74e92c6cd5f48d1a passed run #1410. Strict-privacy state is visible in Live Context and Copy Diagnostics beside actual provider/model, route mode, eligible route order, Free Only and fallback state. Full/Lite tests, Lint, APK assembly, source archive and diagnostics passed.
+
+
+## December 10, 2026 — provider router refresh and request-policy audit
+
+OpenRouter's October 28, 2026 routing-engine update replaces the prior default price-first selection with an adaptive algorithm that weighs effective price, latency, throughput, reliability and tool-call quality. Explicit `provider.sort` overrides the new adaptive router; `provider.only` and `provider.ignore` restrict candidates while leaving the adaptive selection behavior active. OpenRouter also reports that warm prompt-cache conversations may stay pinned to their initial provider, with failover if that provider becomes unavailable. NOUS maps Smart to no explicit sort, Fastest to `sort=latency`, and Free Only to a verified `only` allowlist plus zero-price caps. Avoid adding `order` unless deterministic provider pinning is specifically required.
+
+Source audit found the Strict provider privacy switch was stored and passed into `ChatOptions.openRouterStrictPrivacy`, but the request builder omitted the call to `OpenRouterPrivacyRoutingPolicy.apply`. Build314 wires `zdr=true` and `data_collection=deny` into the actual OpenRouter payload after routing config assembly. The option remains off by default; when enabled it must preserve allowlists, price caps, fallbacks and sort. Request-level ZDR follows account/workspace Safety Retention settings and is not proof of ZDR-only. Data-collection denial is complementary, not interchangeable.
+
+Sources:
+- https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/ (October 28, 2026)
+- https://learn.openrouter.ai/courses/control-routing/provider-selection (updated November 17, 2026)
+- https://openrouter.ai/docs/guides/routing/provider-selection
