@@ -14,7 +14,6 @@ on:
       - integration/build318-mainline-owner-outcome-review
       - integration/build317-mainline-tasks-workcenter-port
       - integration/build317-mainline-tasks-workcenter-port-v2
-      - integration/build318-mainline-owner-outcome-review
       - security/build319-owner-provenance-acknowledgement
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
@@ -30,6 +29,7 @@ on:
       - '.github/workflows/build.yml'
   pull_request:
     branches:
+      - integration/build318-mainline-owner-outcome-review
       - main
       - integration/build316-mainline-agent-dispatch-port
       - integration/build303-selective-mainline-port-v2
