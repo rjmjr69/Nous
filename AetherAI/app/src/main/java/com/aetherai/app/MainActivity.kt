@@ -6478,7 +6478,9 @@ private fun NousApp(
                     privateNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes else emptyList(),
                     ownerSessionActive = ownerUnlocked && !guestMode && !agentToolRuntime?.currentOwnerSessionId().isNullOrBlank(),
                     paidBudgetVerified = false,
-                    onApproveApproval = { request -> agentToolRuntime?.approvePendingAction(request) },
+                    onApproveApproval = { request, provenanceAcknowledged ->
+                        agentToolRuntime?.approvePendingAction(request, provenanceAcknowledged)
+                    },
                     onDenyApproval = { request -> agentToolRuntime?.denyPendingAction(request) },
                     onCreateLocalNote = { title, body ->
                         val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
