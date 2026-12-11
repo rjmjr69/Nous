@@ -38,3 +38,10 @@ Presentation priority only. No new actions, navigation destinations, permissions
   https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes
 - Compose BoxWithConstraints exposes parent measurement constraints to select responsive layouts:
   https://developer.android.com/develop/ui/compose/layouts/basics
+
+
+## December 11 validation correction
+
+Initial exact-head PR CI #2345 completed 651 Full tests and found three assertion failures. Two new tests compared `boundsInRoot` for scrollable children that may be outside the viewport; clipping made the coordinate comparison unreliable. An inherited accessibility test expected all three Work Center metrics to be simultaneously displayed, but compact-height owner priority moves the metrics lower. The implementation retains a scrollable column; each metric remains reachable.
+
+Corrections: centralized `shouldPrioritizeOwnerControl(heightDp, unresolvedActionOutcomes, pendingApprovals)`; added policy tests for 479/480dp and attention/no-attention cases; changed section-order tests to inspect the semantics tree; changed accessibility tests to scroll to each metric before asserting visibility. Latest exact-head push #2350 and PR #2351 are in progress. #2345 is not a pass. No Build329 green result or APK is claimed.
