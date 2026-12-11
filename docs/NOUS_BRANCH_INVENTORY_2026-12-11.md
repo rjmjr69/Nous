@@ -48,6 +48,13 @@ Build328 treats empty existing bytes, ciphertext/decryption failure, malformed p
 - #57 Build307 Tasks shortcut; #58 Build308 owner outcome queue; #59 Build309 provenance summaries; #60 Build310 restart/cancellation tests; #61 Build311 provenance overflow; #62 Build312 lineage overflow; #63 Build313 Tasks scrolling; #64 Build314 privacy request wiring; #65 Build315 provenance acknowledgement; #66 Build316 clean-mainline dispatch port; #68 Build317 shortcut port.
 - These are traceable history/intermediate branches represented in later cumulative candidates. Do not merge independently or close blindly; compare unique diffs and ancestry first.
 
+## Backup/restore candidate
+| PR | Build | Branch | Base | Status |
+|---:|---:|---|---|---|
+| #84 | 331 | `security/build331-authenticated-backup-manifest-consistency` | #83 | Push #2375 in progress; PR #2376 pending |
+
+Build331 checks that the authenticated V4 payload manifest identifies NOUS and FULL_SYSTEM_BACKUP consistently with the authenticated envelope; V2/V3 imports remain unchanged. See `NOUS_BUILD331_STATUS_2026-12-11.md`.
+
 ## Documentation and integration
 - #56 `docs/2026-12-07-mainline-docs-sync` is documentation-only, based directly on main. This continuation updates it through Build330 and the December 11 CI state.
 - Keep all feature PRs draft/open. No feature merge, release signing, distribution or physical-device acceptance is authorized.
