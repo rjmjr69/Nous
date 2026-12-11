@@ -69,7 +69,7 @@ start_probe() {
     sleep 1
   done
   if [[ -z "$probe_pid" ]]; then
-    echo "Foreground launcher accepted the request but the isolated probe process did not start." >&2
+    echo "Foreground launcher accepted the request but the app process did not start." >&2
     capture_diagnostics
     return 1
   fi
@@ -124,7 +124,7 @@ for attempt in $(seq 1 30); do
   sleep 1
 done
 if adb shell pidof "$PKG" >/dev/null 2>&1; then
-  echo "The isolated app process survived force-stop." >&2
+  echo "The app process survived force-stop." >&2
   exit 1
 fi
 
