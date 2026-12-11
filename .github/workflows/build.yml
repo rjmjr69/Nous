@@ -22,6 +22,7 @@ on:
   pull_request:
     branches:
       - main
+      - feature/build330-penpot-pin-consistency
       - integration/build303-selective-mainline-port-v2
       - migration/build280-source-tree-ci
       - integration/build303-mainline-port-v3
