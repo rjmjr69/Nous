@@ -44,3 +44,15 @@ feature/openrouter-provider-intelligence
 ## Archived / independent workstreams
 
 Preserve the Build178 archive branch unchanged. Continue independent provider intelligence, agent/security, backup/restore, Penpot/MCP and GUI work where dependencies permit. See live status and project map for current heads; do not infer that every historical branch is active or integrated.
+
+
+## Live branch inventory — December 11, 2026 (11:53 AM ET)
+
+| PR | Feature | Branch | Status |
+|---|---|---|---|
+| #101 | Build337 Work Center responsive test matrix | test/build337-workcenter-responsive-mainline | PR CI #2536 running |
+| #102 | Build321 process-death/no-replay proof, latest-main v2 | security/build321-current-main-clean-v2 | Host #100 and Android PR #2541 running |
+| #98 | Build335 adaptive GUI/provider safeguards | integration/build335-current-main-clean | Merged as 0b9f6026fe0300f50852de99b8063d077eb2c98b; push #2530 + PR #2531 passed |
+| #100 | Build336 encrypted journal corruption fail-closed | security/build336-journal-integrity-clean-main | Merged as 191e3bed5e4ea8b4322a5f0234522d5dea46d9f7; PR #2529 passed |
+
+Superseded and closed: PR #74, #81, #83, #84, #89, #92, #96, #99 v1. Do not merge stale branches with old ancestry. Main is Build335 / 1.10.322 / code335.
