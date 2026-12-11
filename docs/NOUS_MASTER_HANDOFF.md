@@ -18,7 +18,7 @@ Main is Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4e
 - Build318 #69: PR #2116 passed.
 - Build319 #70: PR #2171 passed.
 - Build320 #72: code-bearing PR #2173 passed.
-- Build321 #74: host #67 and Android PR #2361 in progress. No actual process-death pass; host #61 was false-positive and invalid.
+- Build321 #74: host #67 cancelled, corrected push #72 in progress; Android PR #2361 passed Full/Lite/Lint/APK. No actual process-death pass; host #61 was false-positive and invalid.
 - Build322 #75: push #2226 / PR #2227 passed.
 - Build323 #76: push #2234 / PR #2235 passed.
 - Build324 #77: PR #2254 passed.
