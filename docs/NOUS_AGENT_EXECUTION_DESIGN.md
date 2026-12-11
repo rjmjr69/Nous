@@ -364,3 +364,8 @@ The owner-review warning remains a labeled card with a separate explicit review 
 \n\n## Build327 — Work Center adaptive configuration regression\n\nBuild327 adds Compose/Robolectric tests using a scoped `LocalDensity` override and `requiredSize` viewport to exercise the actual Signal Loom Work Center across 320/360/393/599/600/839/840/1,200dp window widths, 1.0x/1.3x/1.5x/2.0x font scales and short landscape-like windows. Tests verify all quick-access actions remain within viewport bounds and owner outcome review/recent activity remain reachable by scrolling. This is test hardening only; no runtime permissions, actions or owner policies change. Official guidance: https://developer.android.com/develop/ui/compose/testing/common-patterns and https://developer.android.com/develop/ui/compose/accessibility/scalable-content.\n
 
 > **Build327 CI correction:** Push CI #2298 found a missing Compose `Modifier` import after the DeviceConfigurationOverride API mismatch was corrected. Added in `ea40af9e12df42dfdc7b73574e1c6c2e3e6c21df`; prior run #2298 is not a pass and fresh exact-head validation is pending.
+
+
+## Work Center compact-height priority (Build329)
+
+On app windows below 480dp high, if unresolved consequential outcomes or pending owner approvals exist, the Work Center renders the existing Owner Control section immediately after its heading. Otherwise, it retains the original section order. This changes presentation priority only; owner-session redaction, exact approval and the existing Tasks/Approvals callbacks remain unchanged. Policy and Compose tests cover the 479/480dp boundary, urgent-first ordering and a no-attention negative control. See `docs/NOUS_BUILD329_GUI_RESEARCH_2026-12-11.md`.
