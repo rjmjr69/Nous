@@ -38,3 +38,8 @@ Build310's restart tests recreated DataStore and registry objects against the sa
 - Android activity state changes and process death: https://developer.android.com/guide/components/activities/state-changes
 - UiAutomation shell execution: https://developer.android.com/reference/android/app/UiAutomation
 - Android Test Orchestrator: https://developer.android.com/training/testing/instrumented-tests/androidx-test-libraries/runner
+
+
+## Build328 follow-up
+
+Build328 adds explicit DataStore CorruptionException classification for unreadable encrypted action journal data and tests that tampered ciphertext is not replaced with an empty journal. See `docs/NOUS_BUILD328_STATUS_2026-12-11.md`.
