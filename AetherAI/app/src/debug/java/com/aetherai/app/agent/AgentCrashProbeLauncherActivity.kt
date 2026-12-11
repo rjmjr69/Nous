@@ -7,8 +7,8 @@ import java.io.File
 
 /**
  * Debug-only foreground bridge. The host starts this visible activity with adb;
- * the activity starts the isolated probe service while its UID is foreground.
- * It is absent from release manifests and grants no production capability.
+ * it remains visible while the same-process probe service completes so Android does
+ * not treat the service as an abandoned background component. It is absent from release.
  */
 class AgentCrashProbeLauncherActivity : Activity() {
     private var dispatched = false
@@ -46,7 +46,8 @@ class AgentCrashProbeLauncherActivity : Activity() {
                         .writeText("$status\n")
                 }
             }
-            finish()
+            // Keep this Activity visible until the host force-stops the app. That keeps
+            // the debug-only service in a foreground app process for the whole probe.
         }
     }
 }
