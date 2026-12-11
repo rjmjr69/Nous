@@ -29,7 +29,7 @@
 - PR #84 is stacked on Build330 PR #83; branch `security/build331-authenticated-backup-manifest-consistency`, version 1.10.318 / code331.
 - V4 import now verifies encrypted manifest product=NOUS and backupType=FULL_SYSTEM_BACKUP in addition to schema version, while preserving V2/V3 import.
 - Adds independently authenticated fixtures for valid and mismatched manifest metadata.
-- PR #2376 passed Full/Lite, Lint, APK assembly and artifacts; push #2375 remains in progress; Build330 base refresh #2378 passed. No push-CI pass claimed.
+- Push #2375 and PR #2376 both passed Full/Lite, Lint, APK assembly and artifacts; Build330 base refresh #2378 passed. Debug APK validation only.
 
 ## Critical Build321 process-death gate
 The host-controlled emulator test must prove all of the following:
