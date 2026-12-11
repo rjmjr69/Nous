@@ -356,3 +356,8 @@ The initial design note below predates the persistence implementation. Build305 
 The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
 
 AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
+
+
+## Build324 — Work Center accessibility semantics
+
+The owner-review warning remains a labeled card with a separate explicit review button. Build324 marks the primary Work Center title and section headings semantically, exposes each quick-access card as one labeled button (not several text/icon focus stops), and groups each metric's label/value into one announcement. Compose/Robolectric tests assert heading semantics, action click behavior, 48dp minimum target size and owner-review action reachability. These automated checks complement but do not replace physical TalkBack and large-font acceptance.
