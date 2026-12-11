@@ -14,7 +14,7 @@
 | 318 | #69 | Clean-mainline agent dispatch, Tasks shortcut and owner outcome review | PR #2116 passed |
 | 319 | #70 | Owner acknowledgement for external/derived provenance | PR #2171 passed |
 | 320 | #72 | OpenRouter strict privacy on actual requests | Code-bearing PR #2173 passed |
-| 321 | #74 | Actual Android process-death replay test | Android PR #2361 in progress; host #67 in progress; no process-death pass |
+| 321 | #74 | Actual Android process-death replay test | Android PR #2361 in progress; host push #65 is in progress on prior harness head and host PR #67 is in progress on current head; no process-death pass |
 | 322 | #75 | Tasks history compact-phone scrolling | Push #2226 / PR #2227 passed |
 | 323 | #76 | Adaptive Work Center breakpoints | Push #2234 / PR #2235 passed |
 | 324 | #77 | Work Center accessibility semantics | PR #2254 passed |
@@ -22,8 +22,8 @@
 | 326 | #79 | Pollinations sk_ credential redaction | PR #2264 passed |
 | 327 | #80 | Work Center responsive configuration regression tests | Push #2328 / PR #2329 passed |
 | 328 | #81 | Encrypted journal corruption fail-closed | Push #2332 / PR #2333 passed |
-| 329 | #82 | Compact-height owner-attention priority | Push #2355 / PR #2356 passed on corrected current head |
-| 330 | #83 | Penpot manifest pin consistency and OAuth setup clarity | PR #2359 in progress; no green CI claimed |
+| 329 | #82 | Compact-height owner-attention priority | Push #2355 / PR #2356 passed on code head; docs-only refresh PR #2370 is queued |
+| 330 | #83 | Penpot manifest pin consistency and OAuth setup clarity | PR #2359 passed on current head; push #2358 remains in progress on an earlier code-bearing commit |
 
 ## Critical Build321 process-death gate
 The host-controlled emulator test must prove all of the following:
