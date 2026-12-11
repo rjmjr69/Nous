@@ -435,3 +435,12 @@ Both Build303 workflow events passed on exact head `c7c9f1d28e2f352bf66a0fefd690
 ## Mainline integration PR #44 validation
 
 Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e25406e98d1397c1bc9ef406b5ec5ee1`, 24 commits ahead / 0 behind at creation, 24 changed files. PR run #47716339061 / #1698 remains in progress. Feature-stack CI does not validate this integration result.
+
+
+## December 10, 2026 — Build319 through Build321
+
+- Build319 PR #70: owner provenance acknowledgement, multi-source descriptor preservation, bounded provenance/observation lineage with task-lifetime overflow latches, summary lineage inheritance, and crash/cancellation/reopen tests. Exact-head PR CI #2171 passed. Draft/unmerged.
+- Build320 PR #72: owner-enabled OpenRouter strict privacy is applied to actual serialized requests using `provider.zdr=true` and `data_collection=deny`, while preserving Free Only allowlists, zero-price caps and Fastest sort. Code-bearing head `46c679d91c72721f31a9bae97a6daf6532476ec5` passed exact-head PR CI #2173. Two subsequent commits were documentation-only; latest PR run #2175 was cancelled. Draft/unmerged.
+- Build321 PR #74: actual Android app process-death recovery test using a debug-only isolated service, SecureKeyVault-encrypted DataStore journal and AndroidX instrumentation. Exact-head regular PR CI #2185 and emulator process-death workflow #3 are in progress; push #2184 and emulator workflow #2 are also in progress. No green result or APK claimed.
+- Duplicate Build319 PR #73 was closed without merge; canonical Build319 remains PR #70.
+- Main remains Build305 / 1.10.292 / code305. No merge, signing, distribution or device acceptance.
