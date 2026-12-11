@@ -18,7 +18,7 @@ Main is Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4e
 - #69 Build318 — clean-mainline dispatch, Tasks shortcut and owner outcome review; PR #2116 passed.
 - #70 Build319 — external/derived provenance acknowledgement; PR #2171 passed.
 - #72 Build320 — strict privacy on actual OpenRouter requests; code PR #2173 passed.
-- #74 Build321 — host-controlled Android process-death no-replay proof; host #67 and Android PR #2361 in progress. No pass claimed.
+- #74 Build321 — host-controlled Android process-death no-replay proof; host push #65 (prior head), host PR #67 and Android PR #2361 are in progress. No pass claimed.
 - #81 Build328 — DataStore journal corruption fail-closed; push #2332 / PR #2333 passed.
 
 ## GUI
@@ -26,14 +26,14 @@ Main is Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4e
 - #76 Build323 — adaptive Work Center breakpoints; #2234/#2235 passed.
 - #77 Build324 — accessibility semantics; #2254 passed.
 - #80 Build327 — width/font/compact-window regression tests; #2328/#2329 passed.
-- #82 Build329 — compact-height owner-attention priority; #2355/#2356 passed.
+- #82 Build329 — compact-height owner-attention priority; #2355/#2356 passed; documentation-only refresh PR #2370 is queued.
 
 ## Providers
 - #78 Build325 — cache-aware OpenRouter Fastest; #2278/#2279/#2291 passed.
 - #79 Build326 — Pollinations sk_ redaction; #2264 passed.
 
 ## Penpot
-- #83 Build330 — manifest pin consistency and OAuth-first setup clarity; PR #2359 in progress.
+- #83 Build330 — manifest pin consistency and OAuth-first setup clarity; PR #2359 passed; push #2358 remains in progress on earlier code commit.
 - Main already contains OAuth/PKCE, encrypted token store, explicit tab selection, five bounded read-only commands and raw model execute_code blocking.
 - Owner-device OAuth/tab/read/write-denial/revoke acceptance remains outstanding.
 
