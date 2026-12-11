@@ -4,20 +4,26 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SignalLoomWorkCenterPolicyTest {
-    @Test fun compactPhoneUsesSingleColumn() {
+    @Test fun compactPhoneAndNarrowSplitScreenUseSingleColumn() {
         assertEquals(SignalLoomWorkCenterLayout.COMPACT, SignalLoomWorkCenterPolicy.layoutForWidth(393))
-        assertEquals(1, SignalLoomWorkCenterPolicy.columnsForWidth(393))
-    }
-
-    @Test fun splitScreenAndNarrowWindowsStayCompact() {
         assertEquals(SignalLoomWorkCenterLayout.COMPACT, SignalLoomWorkCenterPolicy.layoutForWidth(599))
+        assertEquals(1, SignalLoomWorkCenterPolicy.columnsForWidth(393))
         assertEquals(1, SignalLoomWorkCenterPolicy.columnsForWidth(599))
     }
 
-    @Test fun wideWindowUsesTwoColumns() {
-        assertEquals(SignalLoomWorkCenterLayout.WIDE, SignalLoomWorkCenterPolicy.layoutForWidth(600))
+    @Test fun mediumWindowUsesTwoColumnsAtOfficialBreakpoints() {
+        assertEquals(SignalLoomWorkCenterLayout.MEDIUM, SignalLoomWorkCenterPolicy.layoutForWidth(600))
+        assertEquals(SignalLoomWorkCenterLayout.MEDIUM, SignalLoomWorkCenterPolicy.layoutForWidth(839))
         assertEquals(2, SignalLoomWorkCenterPolicy.columnsForWidth(600))
-        assertEquals(2, SignalLoomWorkCenterPolicy.columnsForWidth(840))
+        assertEquals(2, SignalLoomWorkCenterPolicy.columnsForWidth(839))
+    }
+
+    @Test fun expandedWindowUsesFourQuickAccessColumnsAndBoundedContent() {
+        assertEquals(SignalLoomWorkCenterLayout.EXPANDED, SignalLoomWorkCenterPolicy.layoutForWidth(840))
+        assertEquals(SignalLoomWorkCenterLayout.EXPANDED, SignalLoomWorkCenterPolicy.layoutForWidth(1_200))
+        assertEquals(4, SignalLoomWorkCenterPolicy.columnsForWidth(840))
+        assertEquals(4, SignalLoomWorkCenterPolicy.columnsForWidth(1_200))
+        assertEquals(1_440, SignalLoomWorkCenterPolicy.MAX_CONTENT_WIDTH_DP)
     }
 
     @Test fun activityStatusesAreReadableAndOwnerReviewStatesStandOut() {
