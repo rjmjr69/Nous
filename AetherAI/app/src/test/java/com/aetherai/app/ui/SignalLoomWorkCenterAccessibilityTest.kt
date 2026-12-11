@@ -100,9 +100,15 @@ class SignalLoomWorkCenterAccessibilityTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Active tasks: 2").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Approvals: 1").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Private notes: 3").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Active tasks: 2")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Approvals: 1")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Private notes: 3")
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
