@@ -22,7 +22,8 @@ NOUS is a native Android assistant combining a ChatGPT-style conversation interf
 | [#80](https://github.com/rjmjr69/Nous/pull/80) | 327 | Work Center responsive configuration tests | Push #2328 / PR #2329 passed |
 | [#81](https://github.com/rjmjr69/Nous/pull/81) | 328 | Encrypted journal corruption fail-closed | Push #2332 / PR #2333 passed |
 | [#82](https://github.com/rjmjr69/Nous/pull/82) | 329 | Compact-height owner-attention priority | Push #2355 / PR #2356 passed; docs-only refresh PR #2370 is queued |
-| [#83](https://github.com/rjmjr69/Nous/pull/83) | 330 | Penpot manifest pin consistency and OAuth setup clarity | PR #2359 passed on current head; push #2358 is still running on an earlier code commit |
+| [#83](https://github.com/rjmjr69/Nous/pull/83) | 330 | Penpot manifest pin consistency and OAuth setup clarity | PR #2359 passed; push #2358 remains in progress on earlier code commit |
+| [#84](https://github.com/rjmjr69/Nous/pull/84) | 331 | Authenticated backup manifest identity consistency | Push #2375 in progress; PR #2376 pending |
 
 Standalone Build306 PR #55 passed #1958/#1959 but is superseded by the cumulative clean-mainline chain beginning at #69. Do not merge it separately.
 
@@ -57,6 +58,7 @@ Build321 host run #61 was a false positive: the first handler result file was ab
 - [Continuation handoff — December 11](docs/NOUS_DECEMBER11_CONTINUATION_HANDOFF_2026-12-11.md)
 - [Build321 process-death harness](docs/NOUS_BUILD321_PROCESS_DEATH_HARNESS_2026-12-11.md)
 - [Build328–330 status](docs/NOUS_BUILD328_329_330_STATUS_2026-12-11.md)
+- [Build331 status](docs/NOUS_BUILD331_STATUS_2026-12-11.md)
 - [Project Map](docs/NOUS_PROJECT_MAP.md)
 - [Universal Assistant Roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
 - [Agent Execution Design](docs/NOUS_AGENT_EXECUTION_DESIGN.md)
