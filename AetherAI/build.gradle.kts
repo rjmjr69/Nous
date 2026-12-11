@@ -1,4 +1,14 @@
+import org.cyclonedx.gradle.CyclonedxDirectTask
+
 plugins {
     id("com.android.application") version "9.1.1" apply false
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
+    id("org.cyclonedx.bom") version "3.6.1"
+}
+
+allprojects {
+    tasks.withType<CyclonedxDirectTask>().configureEach {
+        // Never publish an SBOM that silently omits an unresolved dependency.
+        failOnUnresolvedDependencies = true
+    }
 }
