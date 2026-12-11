@@ -36,7 +36,13 @@ Main is Build305 / 1.10.292 / code305. PR #54 is merged. No Build306–330 featu
 - Build326 #79 passed #2264. Pollinations `sk_` credentials are redacted; provider-controlled error bodies and headers are sanitized and bounded; public `pk_` app IDs remain visible.
 - Real Quest-only image generation remains owner-device acceptance. Never request or expose `sk_` and never spend paid balance.
 
-## Priority 6 — provenance and strict privacy
+## Priority 6 — backup/restore integrity
+- Build331 PR #84 hardens the authenticated V4 manifest by requiring product=NOUS and backupType=FULL_SYSTEM_BACKUP, consistent with the authenticated envelope.
+- V2/V3 import compatibility is unchanged. Tests construct valid AES-GCM fixtures with mismatched internal manifest metadata, ensuring the new checks are reached after successful decryption.
+- Push #2375 is in progress and PR #2376 pending. Preserve user-owned backup content; never export device-bound Keystore keys or owner-lock state.
+- Android Auto Backup excludes `noBackupFilesDir`; keep restore journals device-local and use the explicit passphrase-protected V4 user export for portability.
+
+## Priority 7 — provenance and strict privacy
 - Keep Build319 #70 external/derived provenance acknowledgement in the cumulative chain.
 - Keep Build320 #72 strict privacy flags applied to actual OpenRouter requests.
 - Do not claim account-level zero retention unless account Safety Retention settings are verified; request flags alone are not proof of account-wide ZDR.
