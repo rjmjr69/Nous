@@ -390,3 +390,12 @@ Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e2
 - Exact-head CI #2403 passed Full/Lite tests, Lint, Full/Lite debug APK assembly, source archive, diagnostics and reports.
 - Main backup before first integration: `archive/main-pre-integration-2026-12-11` at `3a0ebf814a9b633072a39132e47e5adbdfaa4eda`.
 - Next gates: Build321 actual process-death no-replay test and Build325/326 provider integration PR #86.
+
+
+## December 11, 2026 — Build335 and Build336 merged; Build337 and Build321 v2 active
+
+- Build336 PR #100 merged as 191e3bed5e4ea8b4322a5f0234522d5dea46d9f7. PR CI #2529 passed Full/Lite tests, lint, APK assembly, CycloneDX SBOM/evidence and uploads. Journal corruption is now fail-closed with DataStore CorruptionException and no empty-snapshot handler.
+- Build335 PR #98 merged as 0b9f6026fe0300f50852de99b8063d077eb2c98b. Push #2530 on exact branch head and PR #2531 on merge ref both passed Full/Lite tests, lint, APK assembly and evidence uploads. Main version is 1.10.322 / code335.
+- Build337 PR #101 ports the Work Center responsive configuration matrix to current main; PR CI #2536 in progress.
+- Build321 PR #102 is a fresh current-main v2 port. Host #100 and Android PR #2541 in progress. Superseded PR #99 host #95 failed before assertions because the debug service required DUMP permission from its own app UID; v2 makes the internal service non-exported and removes that requirement.
+- Main CI #2533 running after Build335 merge; earlier #2532 cancelled and is not a pass.
