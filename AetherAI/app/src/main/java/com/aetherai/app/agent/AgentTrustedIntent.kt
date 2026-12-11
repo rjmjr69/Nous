@@ -80,11 +80,14 @@ data class AgentObservationEnvelope internal constructor(
     val parentObservationIds: List<String>
 ) {
     fun toProvenanceDescriptor(): AgentDataProvenanceDescriptor {
-        val origin = when (trust) {
-            AgentObservationTrust.USER_AUTHORED -> AgentDataOrigin.USER_DIRECT
-            AgentObservationTrust.HOST_VERIFIED -> AgentDataOrigin.APP_PRIVATE
-            AgentObservationTrust.UNTRUSTED -> AgentDataOrigin.EXTERNAL_CONTENT
-            AgentObservationTrust.UNKNOWN -> AgentDataOrigin.UNKNOWN
+        val origin = when {
+            trust == AgentObservationTrust.UNKNOWN -> AgentDataOrigin.UNKNOWN
+            source == AgentObservationSource.MODEL_SUMMARY -> AgentDataOrigin.MODEL_GENERATED
+            source == AgentObservationSource.MESSAGE_CONTENT -> AgentDataOrigin.CONNECTED_SERVICE
+            source == AgentObservationSource.TOOL_OUTPUT -> AgentDataOrigin.TOOL_OUTPUT
+            trust == AgentObservationTrust.USER_AUTHORED -> AgentDataOrigin.USER_DIRECT
+            trust == AgentObservationTrust.HOST_VERIFIED -> AgentDataOrigin.APP_PRIVATE
+            else -> AgentDataOrigin.EXTERNAL_CONTENT
         }
         return AgentDataProvenanceDescriptor(observationId, origin, sensitivity)
     }
@@ -93,6 +96,8 @@ data class AgentObservationEnvelope internal constructor(
 /** In-memory task-scoped observation lineage. Derived model summaries cannot upgrade trust. */
 class AgentObservationLedger {
     private val byTask = linkedMapOf<String, MutableMap<String, AgentObservationEnvelope>>()
+    // Once ancestry is incomplete, later observations cannot silently restore trust.
+    private val overflowedTasks = linkedSetOf<String>()
 
     @Synchronized
     fun capture(
@@ -107,7 +112,7 @@ class AgentObservationLedger {
         capturedAtMillis: Long = System.currentTimeMillis(),
         parentObservationIds: List<String> = emptyList()
     ): AgentObservationEnvelope? {
-        if (taskId.isBlank() || taskId.length > 128 ||
+        if (taskId.isBlank() || taskId.length > 128 || taskId in overflowedTasks ||
             !observationId.matches(Regex("[A-Za-z0-9_.:-]{1,128}")) ||
             content.length > 100_000 || capturedAtMillis <= 0L ||
             surface.isBlank() || surface.length > 128 ||
@@ -135,7 +140,12 @@ class AgentObservationLedger {
         val mutable = byTask.getOrPut(taskId) { linkedMapOf() }
         if (observationId in mutable) return null
         mutable[observationId] = envelope
-        while (mutable.size > 256) mutable.remove(mutable.keys.first())
+        if (mutable.size > MAX_OBSERVATIONS_PER_TASK) {
+            mutable.clear()
+            byTask.remove(taskId)
+            overflowedTasks += taskId
+            return null
+        }
         return envelope
     }
 
@@ -147,24 +157,78 @@ class AgentObservationLedger {
         parentObservationIds: List<String>,
         capturedAtMillis: Long = System.currentTimeMillis()
     ): AgentObservationEnvelope? {
-        if (parentObservationIds.isEmpty()) return null
+        if (parentObservationIds.isEmpty() || taskId in overflowedTasks) return null
+        val records = byTask[taskId] ?: return null
+        val parents = parentObservationIds.map { records[it] ?: return null }
         return capture(
             taskId = taskId,
             observationId = observationId,
             source = AgentObservationSource.MODEL_SUMMARY,
             content = summary,
             surface = "model-summary",
-            visibility = AgentObservationVisibility.UNKNOWN,
-            sensitivity = AgentDataSensitivity.UNKNOWN,
+            visibility = mostRestrictiveVisibility(parents.map { it.visibility }),
+            sensitivity = mostRestrictiveSensitivity(parents.map { it.sensitivity }),
             capturedAtMillis = capturedAtMillis,
             parentObservationIds = parentObservationIds
         )
     }
 
-    @Synchronized fun get(taskId: String, observationId: String): AgentObservationEnvelope? =
-        byTask[taskId]?.get(observationId)
+    /** Resolves the bounded parent-first lineage for an observation; missing ancestors fail closed. */
+    @Synchronized
+    fun resolveLineage(taskId: String, observationId: String): List<AgentObservationEnvelope>? {
+        if (taskId in overflowedTasks) return null
+        val records = byTask[taskId] ?: return null
+        val visited = linkedSetOf<String>()
+        val ordered = mutableListOf<AgentObservationEnvelope>()
+        fun visit(id: String, depth: Int): Boolean {
+            if (depth > MAX_LINEAGE_DEPTH) return false
+            val record = records[id] ?: return false
+            if (!visited.add(id)) return true
+            for (parentId in record.parentObservationIds) {
+                if (!visit(parentId, depth + 1)) return false
+            }
+            ordered += record
+            return true
+        }
+        return if (visit(observationId, 0)) ordered else null
+    }
 
-    @Synchronized fun clear(taskId: String) { byTask.remove(taskId) }
+    /** Returns only bounded metadata identifiers in deterministic capture order. */
+    @Synchronized
+    fun observationIdsForTask(taskId: String): List<String> =
+        if (taskId in overflowedTasks) emptyList()
+        else byTask[taskId]?.values?.sortedBy { it.capturedAtMillis }?.map { it.observationId }.orEmpty()
+
+    @Synchronized fun get(taskId: String, observationId: String): AgentObservationEnvelope? =
+        if (taskId in overflowedTasks) null else byTask[taskId]?.get(observationId)
+
+    @Synchronized fun clear(taskId: String) {
+        byTask.remove(taskId)
+        overflowedTasks.remove(taskId)
+    }
+
+    private fun mostRestrictiveSensitivity(values: List<AgentDataSensitivity>): AgentDataSensitivity =
+        values.maxByOrNull { sensitivityRank(it) } ?: AgentDataSensitivity.UNKNOWN
+
+    private fun sensitivityRank(value: AgentDataSensitivity): Int = when (value) {
+        AgentDataSensitivity.PUBLIC -> 0
+        AgentDataSensitivity.PERSONAL -> 1
+        AgentDataSensitivity.SENSITIVE -> 2
+        AgentDataSensitivity.SECRET -> 3
+        AgentDataSensitivity.UNKNOWN -> 4
+    }
+
+    private fun mostRestrictiveVisibility(values: List<AgentObservationVisibility>): AgentObservationVisibility =
+        when {
+            values.any { it == AgentObservationVisibility.HIDDEN } -> AgentObservationVisibility.HIDDEN
+            values.any { it == AgentObservationVisibility.UNKNOWN } -> AgentObservationVisibility.UNKNOWN
+            else -> AgentObservationVisibility.VISIBLE
+        }
+
+    companion object {
+        private const val MAX_LINEAGE_DEPTH = 32
+        private const val MAX_OBSERVATIONS_PER_TASK = 256
+    }
 
     private fun lessTrusted(left: AgentObservationTrust, right: AgentObservationTrust): AgentObservationTrust {
         if (left == AgentObservationTrust.UNKNOWN || right == AgentObservationTrust.UNKNOWN) return AgentObservationTrust.UNKNOWN

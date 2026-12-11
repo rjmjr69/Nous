@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.FileStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -212,4 +213,95 @@ class DataStoreAgentActionIdempotencyJournalTest {
             scope.cancel()
         }
     }
+
+    @Test fun processRestartAfterHandlerReturnButBeforeVerificationBlocksReplay() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-process-restart").resolve("journal.json").toFile()
+        val firstScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val secondScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val args = mapOf("path" to "notes/restart.txt", "content" to "owner approved note")
+        var handlerCalls = 0
+        try {
+            val firstJournal = DataStoreAgentActionIdempotencyJournal(store(file, firstScope))
+            val firstApprovals = AgentApprovalGrantManager({ it == "owner" })
+            val firstRegistry = AgentToolRegistry(
+                GuestSessionManager(),
+                firstApprovals,
+                idempotencyJournal = firstJournal
+            ) { it == "owner" }
+            firstRegistry.register(
+                AgentToolSpec(
+                    "notes.save", "Save a private note.",
+                    mapOf("path" to AgentArgumentType.STRING, "content" to AgentArgumentType.STRING),
+                    setOf("path", "content"),
+                    AgentActionRisk.LOCAL_WRITE,
+                    AgentToolAvailability.AVAILABLE,
+                    targetArgument = "path",
+                    cost = CapabilityCost.FREE
+                ),
+                AgentToolHandler {
+                    handlerCalls += 1
+                    AgentToolResult(AgentToolResultStatus.SUCCEEDED, "saved")
+                }
+            )
+            val firstRequest = firstRegistry.createApprovalRequest(
+                "notes.save", args, "task-process-restart", "save", "owner", "Save this note"
+            )!!
+            val firstGrant = firstApprovals.issueAfterOwnerConfirmation(firstRequest, "owner")
+            val firstResult = firstRegistry.execute(
+                "notes.save", args, "owner", "task-process-restart", "save", firstGrant, "Save this note"
+            )
+            assertEquals(AgentToolResultStatus.SUCCEEDED, firstResult.status)
+            assertEquals(
+                AgentActionDispatchState.DISPATCH_STARTED,
+                firstJournal.findLatestForStep("task-process-restart", "save")?.state
+            )
+
+            // Simulate abrupt process loss after the handler returned but before the
+            // executor's independent verifier could persist CONFIRMED_SUCCEEDED.
+            // Wait for DataStore's scope to finish releasing its file lock before reopening.
+            firstScope.cancel()
+            firstScope.coroutineContext[Job]?.join()
+            val reopened = DataStoreAgentActionIdempotencyJournal(store(file, secondScope))
+            val secondApprovals = AgentApprovalGrantManager({ it == "owner" })
+            val secondRegistry = AgentToolRegistry(
+                GuestSessionManager(),
+                secondApprovals,
+                idempotencyJournal = reopened
+            ) { it == "owner" }
+            secondRegistry.register(
+                AgentToolSpec(
+                    "notes.save", "Save a private note.",
+                    mapOf("path" to AgentArgumentType.STRING, "content" to AgentArgumentType.STRING),
+                    setOf("path", "content"),
+                    AgentActionRisk.LOCAL_WRITE,
+                    AgentToolAvailability.AVAILABLE,
+                    targetArgument = "path",
+                    cost = CapabilityCost.FREE
+                ),
+                AgentToolHandler {
+                    handlerCalls += 1
+                    AgentToolResult(AgentToolResultStatus.SUCCEEDED, "saved again")
+                }
+            )
+            val secondRequest = secondRegistry.createApprovalRequest(
+                "notes.save", args, "task-process-restart", "save", "owner", "Save this note"
+            )!!
+            val secondGrant = secondApprovals.issueAfterOwnerConfirmation(secondRequest, "owner")
+            val replay = secondRegistry.execute(
+                "notes.save", args, "owner", "task-process-restart", "save", secondGrant, "Save this note"
+            )
+
+            assertEquals(AgentToolResultStatus.UNAVAILABLE, replay.status)
+            assertEquals(1, handlerCalls)
+            val unresolved = secondRegistry.listActionsRequiringOwnerReview()
+            assertEquals(1, unresolved.size)
+            assertEquals(AgentActionDispatchState.DISPATCH_STARTED, unresolved.single().state)
+        } finally {
+            firstScope.cancel()
+            secondScope.cancel()
+            firstScope.coroutineContext[Job]?.join()
+            secondScope.coroutineContext[Job]?.join()
+        }
+    }
+
 }

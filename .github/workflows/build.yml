@@ -11,9 +11,11 @@ on:
       - security/build306-agent-dispatch-idempotency-enforcement
       - security/build315-owner-provenance-acknowledgement
       - integration/build316-mainline-agent-dispatch-port
+      - integration/build318-mainline-owner-outcome-review
       - integration/build317-mainline-tasks-workcenter-port
       - integration/build317-mainline-tasks-workcenter-port-v2
-      - integration/build318-mainline-owner-outcome-review
+      - security/build319-owner-provenance-acknowledgement
+      - privacy/build320-openrouter-strict-request-policy-v3
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree
@@ -28,6 +30,8 @@ on:
       - '.github/workflows/build.yml'
   pull_request:
     branches:
+      - security/build319-owner-provenance-acknowledgement
+      - integration/build318-mainline-owner-outcome-review
       - main
       - integration/build316-mainline-agent-dispatch-port
       - integration/build303-selective-mainline-port-v2
