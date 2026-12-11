@@ -17,4 +17,4 @@ Version: 1.10.313 / versionCode 326
 No key rotation, credential change, new network call, permission, provider, paid behavior or generation behavior. The change is limited to diagnostics redaction.
 
 ## Validation
-Pending exact-head Full/Lite tests, Android Lint, debug APK assembly, source archive and PR CI. No release or device acceptance claimed.
+Exact-head PR CI #2264 passed Full/Lite tests, Android Lint, debug APK assembly and source archive. Real Quest-only image generation remains a separate device acceptance gate. No release claimed.
