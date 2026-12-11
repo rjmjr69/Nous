@@ -10,6 +10,7 @@ from create_supply_chain_evidence import (
     parse_build_metadata,
     select_variant_apks,
     sha256_file,
+    release_attestation_policy,
     validate_cyclonedx,
 )
 
@@ -69,6 +70,11 @@ class SupplyChainEvidenceTests(unittest.TestCase):
             extra.write_bytes(b"duplicate")
             with self.assertRaisesRegex(ValueError, "Expected exactly one full"):
                 select_variant_apks(root)
+
+    def test_debug_artifact_attestation_is_deferred_until_release(self):
+        policy = release_attestation_policy()
+        self.assertEqual("DEFERRED_UNTIL_RELEASE", policy["status"])
+        self.assertIn("signed production release artifacts", policy["reason"])
 
     def test_sha256_file_is_stable(self):
         with tempfile.TemporaryDirectory() as directory:
