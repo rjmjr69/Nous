@@ -32,6 +32,7 @@ on:
       - '.github/workflows/build.yml'
   pull_request:
     branches:
+      - security/build332-cyclonedx-sbom-provenance
       - security/build319-owner-provenance-acknowledgement
       - integration/build318-mainline-owner-outcome-review
       - main
