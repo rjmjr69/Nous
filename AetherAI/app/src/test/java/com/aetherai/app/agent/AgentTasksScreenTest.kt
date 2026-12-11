@@ -169,8 +169,11 @@ class AgentTasksScreenTest {
             .assertHasClickAction()
             .performClick()
         composeRule.onNodeWithText("Approve exact action")
+            .performScrollTo()
             .assertExists()
+            .assertIsDisplayed()
             .assertIsEnabled()
+            .assertHasClickAction()
             .performClick()
         composeRule.runOnIdle { assertEquals(true, acknowledged) }
     }
