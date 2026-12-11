@@ -21,3 +21,7 @@
 
 # Keep NOUS data models
 -keep class com.aetherai.app.data.** { *; }
+
+# Build341: collect R8 evidence before narrowing any broad keep rules.
+-printusage
+-printseeds
