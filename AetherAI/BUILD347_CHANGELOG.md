@@ -1,5 +1,16 @@
-# Build347 — Full-only LiteRT-LM 0.20.2 update
+# Build347 — LiteRT-LM release and Maven publication verification
 
-Updates only the Full flavor's LiteRT-LM Android runtime from 0.19.1 to 0.20.2. The upstream v0.20.2 release is dated December 9, 2026 and follows v0.20.1, which added MedGemma 2 support and NPU executor metadata/default behavior. The runtime stays Full-only; Lite must remain free of LiteRT-LM artifacts and model weights.
+**Date:** December 11, 2026  
+**Status:** Dependency upgrade blocked by Maven publication lag; current dependency retained.
 
-Validation: Full/Lite unit tests and lint; inspect resolved dependency graph to prove Lite excludes LiteRT-LM; Full APK native library and DEX diff; model preflight; CPU/GPU/NPU backend selection; model load/unload memory; token throughput, first-token latency, cancellation, thermal throttling and fallback. Do not merge without physical ARM64 device testing and model compatibility evidence.
+## Finding
+- Upstream LiteRT-LM GitHub source tag v0.20.2 was released December 9, 2026.
+- The Android Gradle coordinate com.google.ai.edge.litertlm:litertlm-android:0.20.2 is not yet resolvable from the configured Google Maven repository. Exact-head CI failed at dependency resolution with ModuleVersionNotFoundException.
+- Upstream Kotlin Android integration docs direct consumers to Google Maven and the litertlm-android artifact; they distinguish Android AAR releases from GitHub source/CLI releases.
+- The currently resolvable latest Android Maven artifact is 0.19.1. Therefore the production dependency remains 0.19.1; do not use dynamic latest.release in a reproducible build.
+
+## Change
+No dependency version change. This branch preserves 0.19.1 and documents the publication mismatch so it is not retried as a blind upgrade.
+
+## Next check
+Revisit when Google Maven publishes 0.20.2. Then test Full-only dependency resolution, Kotlin metadata, native ARM64 libraries, model compatibility, CPU/GPU/NPU execution, memory, thermals and Lite exclusion.
