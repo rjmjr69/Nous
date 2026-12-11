@@ -159,6 +159,7 @@ class AgentTasksScreenTest {
 
         composeRule.onNodeWithTag("provenance-acknowledgement-toggle")
             .assertExists()
+            .assertHasClickAction()
             .performClick()
         composeRule.onNodeWithText("Approve exact action")
             .assertExists()
