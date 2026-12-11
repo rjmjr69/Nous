@@ -79,6 +79,7 @@ enum class NousAttentionReason {
     LOW_BATTERY,
     THERMAL_PRESSURE,
     COST_BUDGET_EXCEEDED,
+    LOW_PRIORITY_OR_CONFIDENCE,
     NETWORK_DEFERRED,
     NO_AUTHORIZED_SIGNAL,
     ALL_SIGNALS_EXPIRED,
@@ -118,7 +119,13 @@ object NousAdaptiveAttentionPlanner {
             return waitForEvent(NousAttentionReason.NO_AUTHORIZED_SIGNAL)
         }
 
-        val live = authorized.filter { it.expiresAtMillis == null || it.expiresAtMillis > context.nowMillis }
+        val live = authorized
+            .filter { it.id.isNotBlank() && (it.expiresAtMillis == null || it.expiresAtMillis > context.nowMillis) }
+            .map { it.copy(
+                priority = it.priority.coerceIn(0, 100),
+                confidence = it.confidence.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f,
+                estimatedCostUnits = it.estimatedCostUnits.coerceAtLeast(0)
+            ) }
         if (live.isEmpty()) {
             return waitForEvent(NousAttentionReason.ALL_SIGNALS_EXPIRED)
         }
@@ -223,7 +230,11 @@ object NousAdaptiveAttentionPlanner {
             )
         }
 
-        return defer(candidate, context, if (lowBattery) NousAttentionReason.LOW_BATTERY else NousAttentionReason.COST_BUDGET_EXCEEDED)
+        return if (candidate.deadlineAtMillis != null) {
+            defer(candidate, context, if (lowBattery) NousAttentionReason.LOW_BATTERY else NousAttentionReason.LOW_PRIORITY_OR_CONFIDENCE)
+        } else {
+            waitForEvent(NousAttentionReason.LOW_PRIORITY_OR_CONFIDENCE)
+        }
     }
 
     private fun effectivePriority(signal: NousAttentionSignal, context: NousAttentionContext): Int {
