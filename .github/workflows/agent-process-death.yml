@@ -3,7 +3,7 @@ name: NOUS Android agent process-death recovery test
 on:
   push:
     branches:
-      - security/build321-current-main-clean
+      - security/build321-current-main-clean-v2
     paths:
       - 'AetherAI/**'
       - '.github/workflows/agent-process-death.yml'
