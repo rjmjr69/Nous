@@ -141,7 +141,7 @@ class NousAdaptiveAttentionPlannerTest {
     @Test fun budgetCanAllowLocalPreparationButNotNetworkOrSideEffects() {
         val local = NousAdaptiveAttentionPlanner.decide(
             listOf(signal(cost = 5, priority = 30)),
-            NousAttentionContext(nowMillis = now, availableCostUnits = 2)
+            NousAttentionContext(nowMillis = now, availableCostUnits = 2, localPreparationCostUnits = 5)
         )
         assertEquals(NousAttentionDecisionKind.PREPARE_LOCALLY, local.kind)
 
