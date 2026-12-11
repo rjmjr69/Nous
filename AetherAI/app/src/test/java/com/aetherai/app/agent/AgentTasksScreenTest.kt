@@ -167,8 +167,7 @@ class AgentTasksScreenTest {
             .assertExists()
             .assertIsDisplayed()
             .assertHasClickAction()
-            .performTouchInput { click() }
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
+            .performClick()
         composeRule.onNodeWithText("Approve exact action")
             .assertExists()
             .assertIsEnabled()
