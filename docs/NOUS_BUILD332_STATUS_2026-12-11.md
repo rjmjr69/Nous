@@ -28,7 +28,7 @@ Implements the M8 release-engineering and software-supply-chain evidence items i
    - records SHA-256 and byte size for each APK, SBOM and source archive;
    - writes a separate `SHA256SUMS` file;
    - explicitly labels artifacts `DEBUG_TEST_ONLY` and records that release signing is false.
-5. Four Python unit tests cover build metadata parsing, non-empty CycloneDX validation, exact Full/Lite artifact selection and SHA-256 calculation.
+5. Five Python unit tests cover build metadata parsing, non-empty CycloneDX validation, exact Full/Lite artifact selection and SHA-256 calculation.
 6. CI uploads a 90-day `nous-supply-chain-evidence` artifact alongside existing source, APK and diagnostics artifacts.
 7. All actions used in the build workflow are pinned to immutable commit SHAs: checkout v5, setup-java v5, Gradle setup-gradle v4.4.3 and upload-artifact v4.
 8. Signed artifact attestations are deliberately deferred until a production release workflow produces the signed release artifacts.
