@@ -265,14 +265,16 @@ object ImageGeneratorService {
         modelUsed: String?,
         body: String
     ): String {
-        val detail = body.take(480)
+        val detail = ProviderDiagnosticRedactor.sanitize(body, maxChars = 480)
+        val safeRequestId = requestId?.let { ProviderDiagnosticRedactor.sanitize(it, maxChars = 128) }
+        val safeModelUsed = modelUsed?.let { ProviderDiagnosticRedactor.sanitize(it, maxChars = 128) }
         val hint = pollinationsErrorHint(statusCode, detail)
         return listOf(
             hint,
             "HTTP $statusCode",
             detail,
-            requestId?.trim()?.takeIf { it.isNotEmpty() }?.let { "Request ID: $it" },
-            modelUsed?.trim()?.takeIf { it.isNotEmpty() }?.let { "Model: $it" }
+            safeRequestId?.trim()?.takeIf { it.isNotEmpty() }?.let { "Request ID: $it" },
+            safeModelUsed?.trim()?.takeIf { it.isNotEmpty() }?.let { "Model: $it" }
         ).filterNotNull().filter { it.isNotBlank() }.joinToString(" ")
     }
 
