@@ -1,3 +1,18 @@
+
+
+## December 11, 2026 — Build305–Build330 reconciliation
+
+Main remains Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4eda`; PR #54 merged. Build305 push #1921 and later exact-head PR #1938 passed. No Build306–330 feature candidate is merged.
+
+- Build306 #55 push #1958 / PR #1959 passed; standalone candidate superseded by cumulative #69.
+- Build318 #69 PR #2116 passed; Build319 #70 PR #2171 passed; Build320 #72 code-bearing PR #2173 passed.
+- Build321 #74 host #67 and Android PR #2361 in progress; no process-death pass. Host #61 was invalid because the first handler result was missing and a tee pipeline masked failure.
+- Build322 #75 #2226/#2227 passed; Build323 #76 #2234/#2235 passed; Build324 #77 #2254 passed.
+- Build325 #78 #2278/#2279/#2291 passed; Build326 #79 #2264 passed.
+- Build327 #80 #2328/#2329 passed; Build328 #81 #2332/#2333 passed; Build329 #82 corrected head #2355/#2356 passed.
+- Build330 #83 PR #2359 in progress.
+
+Topology: #69 → #70 → #72 → #74; GUI #75/#76 siblings from #69, #77 → #80 → #82; provider #78/#79 siblings from #72; #81 stacked on #74; #83 based on main; #56 documentation-only. All later feature PRs remain draft/open. No signing, distribution or physical-device acceptance claimed.
 > **Current NOUS checkpoint — December 10, 2026:** Main remains Build305 / 1.10.292 / code 305; merged PRs #46, #47, #49, #50, #52 and #54. Build306 #55 passed #1958/#1959; Build307 #57 passed #1961/#1962; Build308 #58 passed #1978/#1979; Build309 #59 passed #1993/#1994; Build310 #60 passed #2014/#2015; Build311 #61 passed #2011; Build312 #62 passed #2019 (Full/Lite 637 each); Build313 #63 passed #2030 (Full/Lite 638 each). Build314 #64 corrects strict privacy request wiring and restores current mainline OpenRouter adaptive Smart/Fastest routing after finding Build311 was 35 commits behind and 89 ahead of main; fresh PR CI #2045 is running. Build312/313/314 are siblings on Build311; Build310/311 are siblings on Build309. Reconcile deliberately. All feature PRs remain draft/open; no merge, signing, distribution or device acceptance is claimed.
 
 > **Current NOUS checkpoint — December 10, 2026:** Main remains Build305 / 1.10.292 / code 305; merged PRs #46, #47, #49, #50, #52 and #54. Build306 PR #55 passed #1958/#1959; Build307 PR #57 passed #1961/#1962; Build308 PR #58 passed #1978/#1979; Build309 PR #59 passed #1993/#1994; Build310 PR #60 passed #2014/#2015; Build311 PR #61 passed #2011. Build312 PR #62 passed #2019: Full/Lite 637 tests each, zero failures/errors/skips, lint/APKs/artifacts passed. Build313 PR #63's first #2023 run exposed a Compose test harness issue (Build.FINGERPRINT null under plain JUnit); fixed with RobolectricTestRunner/SDK35; follow-up #2030 running. Build314 PR #64 wires owner-enabled ZDR/data-collection filters into actual OpenRouter request payloads while preserving allowlists/price caps/sort; PR #2035 running. Build312/313/314 are siblings on Build311; Build310/311 are siblings on Build309. Reconcile deliberately before integration. All feature PRs remain draft/open; no merge, signing, distribution or device acceptance is claimed.
