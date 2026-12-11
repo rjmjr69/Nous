@@ -30,7 +30,7 @@ The Tasks screen uses an outer vertically scrollable Column so all owner control
 
 - Initial push CI #2218 completed 645 Full tests and found one failure in the test's attempt to target an uncomposed LazyColumn item. This was a test-query issue, not a Kotlin compilation or app-source failure.
 - The regression now scrolls the outer container to the list and invokes the LazyColumn's `performScrollToIndex(14)` semantics action before asserting the fifteenth task is displayed.
-- Fresh exact-head push CI #2226 is in progress and PR CI #2227 is pending. Full/Lite tests, Android Lint, debug APK assembly and artifacts remain pending.
+- Fresh exact-head push CI #2226 is in progress. PR CI #2227 was initially cancelled after documentation-only branch updates, then restarted by rerunning the cancelled job; it is now in progress. Full/Lite tests, Android Lint, debug APK assembly and artifacts remain pending.
 - PR63 previously validated the same general phone-scroll fix on a different Build311-based stack (#2030); Build322 is a clean-mainline port against Build318 and adds a deeper 15-item nested-scroll regression.
 - No Build322 green result or APK is claimed until its own exact-head CI completes.
 
