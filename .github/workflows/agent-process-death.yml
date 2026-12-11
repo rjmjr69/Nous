@@ -55,11 +55,12 @@ jobs:
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
-          api-level: 31
-          target: default
-          arch: x86_64
+          api-level: 30
+          target: aosp_atd
+          arch: x86
+          channel: canary
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 2048 -cores 2 -skin 320x480 -dpi-device 160 -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -no-audio -no-boot-anim -memory 1536 -cores 2 -no-skin -camera-back none -camera-front none
           disable-animations: true
           script: |
             set -euo pipefail
