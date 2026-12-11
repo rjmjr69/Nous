@@ -230,7 +230,7 @@ class SystemBackupCredentialRoundTripTest {
                 .generateSecret(keySpec).encoded
         } finally {
             keySpec.clearPassword()
-            passwordChars.fill('\\u0000')
+            passwordChars.fill('\u0000')
         }
         val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
         try {
