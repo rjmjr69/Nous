@@ -363,3 +363,24 @@ The verified Build286–Build292 dependency graph and safe integration sequence 
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+## Latest verified integration checkpoint — December 11, 2026 (11:53 AM ET)
+
+**Main:** Build335 · version 1.10.322 · versionCode 335 · commit `0b9f6026fe0300f50852de99b8063d077eb2c98b`.
+
+### Merged
+- Build332 PR #90, Build333 PR #93 and Build334 PR #97 are merged.
+- Build336 PR #100 merged as `191e3bed5e4ea8b4322a5f0234522d5dea46d9f7`; exact PR CI #2529 passed Full/Lite tests, Android Lint, Full/Lite APK assembly, SBOM/evidence and artifact uploads.
+- Build335 PR #98 merged as `0b9f6026fe0300f50852de99b8063d077eb2c98b`; exact branch-head push #2530 and PR merge-ref #2531 both passed Full/Lite tests, lint, APK assembly and evidence uploads. Owner provenance acknowledgement remains mandatory.
+
+### Active
+- Build337 PR #101: clean current-main Work Center responsive test matrix (320–1,200dp widths; 1.0x–2.0x font scales; compact landscape windows). PR CI #2536 running.
+- Build321 PR #102: fresh latest-main process-death/no-replay harness. Current head `41f8d9618e7e275471a4d752fea30b1e0be110a9`. Host run #100 and Android PR CI #2541 running.
+- Host run #95 on superseded PR #99 v1 failed before assertions: x86_64 APK installed, but internal service required signature permission DUMP and remained pending. V2 makes the internal service private (`exported=false`) while keeping the adb launcher DUMP-protected. No no-replay pass is claimed.
+- Main CI #2533 is running after Build335 merge; earlier #2532 was cancelled and is not a pass.
+
+### Next
+- Finish Build321 v2 host proof and Build337 responsive CI independently.
+- Build338: evaluate Pollinations native BYOP Authorization Code + PKCE while retaining the current device flow and mandatory Quest-only key attestation.
+- Preserve Free Only, zero-price caps, strict privacy, no paid fallback, owner-only authorization and debug-only signing boundaries.
