@@ -71,11 +71,11 @@ jobs:
             fi
           script: |
             set -euo pipefail
-            cd AetherAI
-            gradle installFullDebug --no-daemon --console=plain --stacktrace
-            cd ..
-            mkdir -p AetherAI/app/build/reports
-            bash scripts/test-agent-process-death.sh com.aetherai.app | tee AetherAI/app/build/reports/agent-process-death-host.log
+            test -f "$GITHUB_WORKSPACE/AetherAI/settings.gradle.kts"
+            test -f "$GITHUB_WORKSPACE/scripts/test-agent-process-death.sh"
+            gradle -p "$GITHUB_WORKSPACE/AetherAI" installFullDebug --no-daemon --console=plain --stacktrace
+            mkdir -p "$GITHUB_WORKSPACE/AetherAI/app/build/reports"
+            bash "$GITHUB_WORKSPACE/scripts/test-agent-process-death.sh" com.aetherai.app | tee "$GITHUB_WORKSPACE/AetherAI/app/build/reports/agent-process-death-host.log"
 
       - name: Upload host process-death test report
         if: always()
