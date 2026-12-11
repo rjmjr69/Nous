@@ -68,7 +68,12 @@ jobs:
             test -f "$GITHUB_WORKSPACE/scripts/test-agent-process-death.sh"
             gradle -p "$GITHUB_WORKSPACE/AetherAI" installFullDebug --no-daemon --console=plain --stacktrace
             mkdir -p "$GITHUB_WORKSPACE/AetherAI/app/build/reports"
-            bash "$GITHUB_WORKSPACE/scripts/test-agent-process-death.sh" com.aetherai.app | tee "$GITHUB_WORKSPACE/AetherAI/app/build/reports/agent-process-death-host.log"
+            log_file="$GITHUB_WORKSPACE/AetherAI/app/build/reports/agent-process-death-host.log"
+            if ! bash "$GITHUB_WORKSPACE/scripts/test-agent-process-death.sh" com.aetherai.app > "$log_file" 2>&1; then
+              cat "$log_file"
+              exit 1
+            fi
+            cat "$log_file"
 
       - name: Upload host process-death test report
         if: always()
