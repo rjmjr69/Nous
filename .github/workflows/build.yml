@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - main
+      - security/build336-journal-integrity-clean-main
       - security/build332-cyclonedx-sbom-provenance
       - integration/build333-clean-mainline-20261211
       - security/build334-clean-mainline-port-v2

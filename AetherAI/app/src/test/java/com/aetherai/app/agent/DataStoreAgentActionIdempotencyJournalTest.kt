@@ -1,5 +1,6 @@
 package com.aetherai.app.agent
 
+import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.FileStorage
 import kotlinx.coroutines.CoroutineScope
@@ -10,12 +11,14 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.nio.file.Files
 
@@ -302,6 +305,73 @@ class DataStoreAgentActionIdempotencyJournalTest {
             firstScope.coroutineContext[Job]?.join()
             secondScope.coroutineContext[Job]?.join()
         }
+    }
+
+
+    @Test fun tamperedCiphertextFailsClosedWithoutReplacingJournal() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-tamper").resolve("journal.json").toFile()
+        val writeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, writeScope))
+            assertTrue(journal.reserve(record()))
+        } finally {
+            writeScope.cancel()
+            writeScope.coroutineContext[Job]?.join()
+        }
+
+        val tampered = file.readBytes().also { bytes ->
+            assertTrue(String(bytes, Charsets.UTF_8).startsWith("sealed:"))
+            bytes[0] = 'x'.code.toByte()
+        }
+        file.writeBytes(tampered)
+        val bytesBeforeRead = file.readBytes()
+        val readScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val failure = runCatching { store(file, readScope).data.first() }.exceptionOrNull()
+            assertCorruptionFailure(failure)
+            assertArrayEquals(
+                "A failed integrity check must not replace the journal with an empty default.",
+                bytesBeforeRead,
+                file.readBytes()
+            )
+        } finally {
+            readScope.cancel()
+            readScope.coroutineContext[Job]?.join()
+        }
+    }
+
+    @Test fun malformedDecryptedPayloadIsClassifiedAsCorruption() = runBlocking {
+        val serializer = AgentActionJournalSerializer(TestCipher())
+        val encrypted = "sealed:not-json".toByteArray(Charsets.UTF_8)
+        val failure = runCatching {
+            serializer.readFrom(ByteArrayInputStream(encrypted))
+        }.exceptionOrNull()
+        assertCorruptionFailure(failure)
+    }
+
+    @Test fun unsupportedJournalSchemaIsClassifiedAsCorruption() = runBlocking {
+        val serializer = AgentActionJournalSerializer(TestCipher())
+        val encrypted = "sealed:{\"schema\":999,\"records\":[]}".toByteArray(Charsets.UTF_8)
+        val failure = runCatching {
+            serializer.readFrom(ByteArrayInputStream(encrypted))
+        }.exceptionOrNull()
+        assertCorruptionFailure(failure)
+    }
+
+    @Test fun emptyExistingJournalIsNotSilentlyAcceptedAsAnEmptySnapshot() = runBlocking {
+        val serializer = AgentActionJournalSerializer(TestCipher())
+        val failure = runCatching {
+            serializer.readFrom(ByteArrayInputStream(ByteArray(0)))
+        }.exceptionOrNull()
+        assertCorruptionFailure(failure)
+    }
+
+    private fun assertCorruptionFailure(error: Throwable?) {
+        val actual = error ?: throw AssertionError("Expected the encrypted journal read to fail closed.")
+        assertTrue(
+            "Expected CorruptionException in the failure chain, got ${actual.javaClass.name}.",
+            generateSequence(actual) { it.cause }.any { it is CorruptionException }
+        )
     }
 
 }

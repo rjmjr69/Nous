@@ -1,6 +1,7 @@
 package com.aetherai.app.agent
 
 import android.content.Context
+import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.FileStorage
 import androidx.datastore.core.Serializer
@@ -45,11 +46,15 @@ class AgentActionJournalSerializer(
 
     override suspend fun readFrom(input: InputStream): AgentActionJournalSnapshot {
         val encrypted = readBounded(input, MAX_CIPHERTEXT_BYTES)
-        if (encrypted.isEmpty()) throw IOException("The encrypted agent action journal is empty.")
+        if (encrypted.isEmpty()) {
+            throw CorruptionException("The encrypted agent action journal is empty.")
+        }
         return try {
             decode(cipher.decrypt(encrypted.toString(Charsets.UTF_8)))
         } catch (error: Exception) {
-            throw IOException("The encrypted agent action journal could not be read.", error)
+            // Never turn an unreadable encrypted journal into defaultValue: that could erase
+            // an unresolved DISPATCH_STARTED record and make an external side effect replayable.
+            throw CorruptionException("The encrypted agent action journal could not be read.", error)
         }
     }
 
@@ -127,7 +132,7 @@ class AgentActionJournalSerializer(
             val count = input.read(buffer)
             if (count < 0) break
             total += count
-            if (total > limit) throw IOException("The encrypted agent action journal exceeded its read limit.")
+            if (total > limit) throw CorruptionException("The encrypted agent action journal exceeded its read limit.")
             output.write(buffer, 0, count)
         }
         return output.toByteArray()
