@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PKG="${1:-com.aetherai.app}"
+COMPONENT="$PKG/.agent.AgentCrashProbeService"
+RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
+NO_BACKUP="no_backup"
+FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
+REPLAY_FILE="agent_process_death_probe_${RUN_ID}_replay.result"
+CLEANUP_FILE="agent_process_death_probe_${RUN_ID}_cleanup.result"
+
+cleanup_host() {
+  set +e
+  adb shell am force-stop "$PKG" >/dev/null 2>&1
+  adb shell run-as "$PKG" /system/bin/sh -c "rm -f $NO_BACKUP/agent_process_death_probe_${RUN_ID}*" >/dev/null 2>&1
+}
+trap cleanup_host EXIT
+
+start_probe() {
+  local action="$1"
+  adb shell run-as "$PKG" /system/bin/am startservice \
+    -n "$COMPONENT" \
+    --es probe_action "$action" \
+    --es run_id "$RUN_ID"
+}
+
+wait_for_result() {
+  local file="$1"
+  local attempt
+  for attempt in $(seq 1 60); do
+    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
+      adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "Timed out waiting for $file" >&2
+  return 1
+}
+
+assert_line() {
+  local result="$1"
+  local expected="$2"
+  if ! grep -qx "$expected" <<<"$result"; then
+    echo "Expected '$expected' in result:" >&2
+    echo "$result" >&2
+    return 1
+  fi
+}
+
+echo "[1/5] Starting first app process and consequential handler."
+start_probe first
+first_result="$(wait_for_result "$FIRST_FILE")"
+echo "$first_result"
+assert_line "$first_result" "status=SUCCEEDED"
+assert_line "$first_result" "state=DISPATCH_STARTED"
+assert_line "$first_result" "handler_count=1"
+assert_line "$first_result" "review_count=1"
+
+echo "[2/5] Force-stopping the complete app package from the host."
+adb shell am force-stop "$PKG"
+for attempt in $(seq 1 30); do
+  if ! adb shell pidof "$PKG:agent_crash_probe" >/dev/null 2>&1; then
+    break
+  fi
+  sleep 1
+done
+if adb shell pidof "$PKG:agent_crash_probe" >/dev/null 2>&1; then
+  echo "The isolated crash-probe process survived force-stop." >&2
+  exit 1
+fi
+
+echo "[3/5] Starting a fresh app process and attempting the same task/step."
+start_probe replay
+replay_result="$(wait_for_result "$REPLAY_FILE")"
+echo "$replay_result"
+assert_line "$replay_result" "status=UNAVAILABLE"
+assert_line "$replay_result" "state=DISPATCH_STARTED"
+assert_line "$replay_result" "handler_count=1"
+assert_line "$replay_result" "review_count=1"
+assert_line "$replay_result" "replay=true"
+
+echo "[4/5] Cleaning only the isolated per-run journal and counter."
+start_probe cleanup
+cleanup_result="$(wait_for_result "$CLEANUP_FILE")"
+echo "$cleanup_result"
+assert_line "$cleanup_result" "status=CLEANED"
+
+echo "[5/5] Process-death replay protection verified."
