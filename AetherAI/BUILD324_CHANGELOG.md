@@ -12,4 +12,4 @@ Version: 1.10.311 / versionCode 324
 Accessibility and test coverage only. No navigation destinations, permissions, provider behavior, network calls, agent execution, owner authorization, background work, or paid behavior changed.
 
 ## Validation
-Pending exact-head Full/Lite unit tests, Android Lint, debug APK assembly, source archive and PR CI. Physical TalkBack, font scaling, keyboard and split-screen acceptance remains a separate owner-device test.
+Exact-head PR CI #2254 passed Full/Lite tests, Android Lint, debug APK assembly and source archive. Physical TalkBack, font scaling, keyboard and split-screen acceptance remains separate. Physical TalkBack, font scaling, keyboard and split-screen acceptance remains a separate owner-device test.
