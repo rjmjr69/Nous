@@ -1,3 +1,26 @@
+
+## Build321 host harness correction — December 11, 2026
+
+### Evidence from failed host run #45
+- The Gradle project path correction worked: `gradle -p "$GITHUB_WORKSPACE/AetherAI" installFullDebug` completed with BUILD SUCCESSFUL and installed the Full debug APK.
+- The emulator action's `pre-emulator-launch-script` is parsed into individual newline-delimited commands and invokes each as a separate `sh -c`. A multi-line `if/then/fi` block therefore failed with `Syntax error: end of file unexpected (expecting "fi")`. The diagnostic pre-launch block was removed. The action-step environment still supplies `ANDROID_I_WANT_MY_TCG=yes`; the same run log showed it in the action environment and the emulator launched with `-accel off`.
+- The host script then reached the first probe but Android rejected `am startservice` with `Error: app is in background uid null`. This is an Android background-service-start restriction, not a Gradle or registry assertion failure.
+
+### Fixes committed
+- `7e43a21b38df72d24a0c998044ff2a077431b6b5`: remove the multi-line pre-launch shell block that the action executes line-by-line.
+- `c8a72a2c94331be96ad005ffc4b73e38b2047851`: bring `MainActivity` to the foreground with `adb shell am start -W -n "$PKG/.MainActivity"` before each shell-triggered probe service start. The host runner remains external and still force-stops the entire package between first dispatch and replay.
+- `9aa46739c033a31e60143fa33af74139f891f7b7`: include `scripts/test-agent-process-death.sh` in both push and pull-request workflow path filters so harness-only fixes trigger validation.
+
+### Fresh validation
+- Exact-head host push workflow #53 is running.
+- Exact-head host PR workflow #54 is running.
+- Exact-head regular Android PR CI #2317 is running.
+- No process-death pass is claimed until the host test proves a different process PID after restart, persisted `DISPATCH_STARTED`, `handler_count=1`, and owner-review count remains one.
+
+### Research
+- Android background-service execution limits: https://developer.android.com/develop/background-work/services
+- Android foreground-service background-start restrictions: https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start
+- Emulator runner `main.ts` parses the pre-launch script and invokes each parsed command separately with `sh -c`: https://github.com/ReactiveCircus/android-emulator-runner/blob/main/src/main.ts
 > **Build321 checkpoint — December 10, 2026:** Exact-head Android CI #2220 passed on code head `6f50a468b6ac6e512662668db947bbfeb12c5032`. The separate host emulator workflow #30 failed before test execution: emulator 37.3.10.0 launched with `-accel off` but did not receive `ANDROID_I_WANT_MY_TCG=yes`. Corrected in commit `c940ff8569b184428dfea7f7dc3a4dfa7ed1d2a4` by moving the opt-in to the emulator action's explicit step-level environment and adding a pre-launch assertion. Fresh host push workflow #38 and PR workflow #39 are in progress; Android PR CI #2250 is also in progress. No process-death replay-prevention pass is claimed yet.
 
 > **Current NOUS checkpoint — December 10, 2026:** Main remains Build305 / 1.10.292 / code305. Build319 PR #70 passed exact-head PR CI #2171; Build320 PR #72 code-bearing head passed #2173. Build321 PR #74 latest code head `6f50a468b6ac6e512662668db947bbfeb12c5032` passed exact-head Android CI #2220: Full/Lite tests, Lint, debug APK assembly, source archive and diagnostics all succeeded. Full debug APK 48 MB SHA-256 `e5e5ca11296c3fae672fb4c8ca69b8f7c5425f901a2213fa266fc40a8e574b74`; Lite 26 MB SHA-256 `420932d6e73d5de83631dd94f554c8e2d72bf578f743698fb9072bc19be60438`. Host emulator workflow #30 failed before test execution because the hosted runner lacked KVM; the workflow now sets `ANDROID_I_WANT_MY_TCG=yes` to permit TCG fallback in commit `35d0402f4a6f35cf7c23fc8325193eef8fc0a2d6`. Fresh emulator run pending. No process-death pass or physical-device acceptance is claimed.
