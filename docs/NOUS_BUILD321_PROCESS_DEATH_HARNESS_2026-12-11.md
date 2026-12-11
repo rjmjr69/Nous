@@ -25,7 +25,8 @@ Build321 must prove durable no-replay behavior across an actual Android OS proce
 - The workflow was moved to API35 x86_64 with the emulator ARM64 ABI-translation path, leaving production ABI filters unchanged.
 - Host #61 looked green at job level but is **not valid**: the first handler result file was missing, PID/replay assertions were not reached, and a tee pipeline masked the child process failure.
 - Corrections added diagnostic capture, a longer bounded wait and explicit nonzero propagation. Current PR head: `1a662420f018fdfd12a51fd0dfbfe47dac34f16d`.
-- Current host PR workflow #67 and regular Android PR CI #2361 are in progress. No process-death pass is claimed.
+- Host push #65 failed before the app test during Full APK installation. The emulator had repeated ADB daemon connection failures, then Android StorageManagerService threw a platform NullPointerException because PackageManagerInternal.freeStorage was null. No probe result, handler count, force-stop, PID change or replay assertion ran. This is an emulator/install failure, not an agent-journal test result.
+- Current-head host PR workflow #67 remains in progress. Regular Android PR CI #2361 passed Full/Lite tests, Android Lint and APK assembly; this does not replace the process-death proof. No process-death pass is claimed.
 
 ## Research
 - Android process lifecycle: https://developer.android.com/guide/components/activities/process-lifecycle
