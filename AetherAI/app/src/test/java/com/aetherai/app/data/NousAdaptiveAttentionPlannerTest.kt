@@ -73,6 +73,42 @@ class NousAdaptiveAttentionPlannerTest {
         assertEquals("owner", result.selectedSignalId)
     }
 
+    @Test fun explicitOwnerRequestPreemptsHigherScoredDeadlineSignal() {
+        val result = NousAdaptiveAttentionPlanner.decide(
+            listOf(
+                signal(
+                    id = "deadline",
+                    priority = 100,
+                    deadline = now + 1_000L,
+                    confidence = 1f
+                ),
+                signal(
+                    id = "owner",
+                    kind = NousAttentionSignalKind.OWNER_REQUEST,
+                    priority = 0,
+                    confidence = 0.1f
+                )
+            ),
+            NousAttentionContext(nowMillis = now)
+        )
+        assertEquals(NousAttentionDecisionKind.EXECUTE_NOW, result.kind)
+        assertEquals("owner", result.selectedSignalId)
+        assertEquals(NousAttentionReason.OWNER_REQUEST, result.reason)
+    }
+
+    @Test fun approvalGateStillPrecedesUrgentExecutionForOwnerRequests() {
+        val result = NousAdaptiveAttentionPlanner.decide(
+            listOf(signal(
+                kind = NousAttentionSignalKind.OWNER_REQUEST,
+                consequential = true,
+                approved = false
+            )),
+            NousAttentionContext(nowMillis = now)
+        )
+        assertEquals(NousAttentionDecisionKind.REQUEST_OWNER_APPROVAL, result.kind)
+        assertEquals(NousAttentionReason.NEEDS_OWNER_APPROVAL, result.reason)
+    }
+
     @Test fun consequentialActionAlwaysRequestsOwnerApproval() {
         val result = NousAdaptiveAttentionPlanner.decide(
             listOf(signal(consequential = true)),
