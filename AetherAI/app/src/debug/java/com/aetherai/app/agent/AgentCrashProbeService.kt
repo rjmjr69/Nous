@@ -46,7 +46,7 @@ class AgentCrashProbeService : Service() {
                 it == ACTION_FIRST_DISPATCH || it == ACTION_REPLAY_AFTER_RESTART || it == ACTION_CLEANUP
             } ?: "invalid"
             writeResult(runId, resultAction, result)
-            if (action == ACTION_CLEANUP) stopSelf(startId)
+            stopSelf(startId)
         }
         return START_NOT_STICKY
     }
