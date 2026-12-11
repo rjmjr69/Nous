@@ -18,7 +18,7 @@ trap cleanup_host EXIT
 
 start_probe() {
   local action="$1"
-  adb shell run-as "$PKG" /system/bin/am startservice \
+  adb shell am startservice \
     -n "$COMPONENT" \
     --es probe_action "$action" \
     --es run_id "$RUN_ID"
