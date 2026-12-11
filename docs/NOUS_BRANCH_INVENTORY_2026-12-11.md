@@ -39,7 +39,7 @@ Build325 uses soft `preferred_max_latency.p90=3.0`, emits no explicit sort/order
 | PR | Build | Branch | Base | Status |
 |---:|---:|---|---|---|
 | #81 | 328 | `security/build328-agent-journal-corruption-fail-closed` | #74 | Push #2332 / PR #2333 passed |
-| #83 | 330 | `feature/build330-penpot-pin-consistency` | main | PR #2359 in progress |
+| #83 | 330 | `feature/build330-penpot-pin-consistency` | main | PR #2359 passed on current head; push #2358 remains in progress on earlier code commit |
 
 Build328 treats empty existing bytes, ciphertext/decryption failure, malformed payload, unsupported schema and oversized journal as CorruptionException. It retains corrupted bytes and does not replace the journal with an empty snapshot. Build330 aligns the native manifest URL pin and readiness checker and clarifies OAuth-first setup.
 
