@@ -27,8 +27,8 @@ def parse_build_metadata(app_build_file: Path, root_build_file: Path, wrapper_pr
 
     code = re.search(r"versionCode\s*=\s*(\d+)", app_text)
     name = re.search(r'versionName\s*=\s*"([^"]+)"', app_text)
-    agp = re.search(r'id\\("com\.android\.application"\\)\s+version\s+"([^"]+)"', root_text)
-    kotlin = re.search(r'id\\("org\.jetbrains\.kotlin\.plugin\.compose"\\)\s+version\s+"([^"]+)"', root_text)
+    agp = re.search(r'id\("com\.android\.application"\)\s+version\s+"([^"]+)"', root_text)
+    kotlin = re.search(r'id\("org\.jetbrains\.kotlin\.plugin\.compose"\)\s+version\s+"([^"]+)"', root_text)
     gradle = re.search(r"distributionUrl=.*?/gradle-([^/]+?)-(?:bin|all)\.zip", wrapper_text)
 
     if not all((code, name, agp, kotlin, gradle)):
