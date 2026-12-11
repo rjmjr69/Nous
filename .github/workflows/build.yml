@@ -5,6 +5,8 @@ name: NOUS Android CI — committed source
 on:
   push:
     branches:
+      - main
+      - security/build332-cyclonedx-sbom-provenance
       - integration/build303-selective-mainline-port-v2
       - security/build304-workcenter-owner-session-redaction-v2
       - security/build305-agent-action-idempotency-contract
@@ -26,7 +28,7 @@ on:
       - feature/build285-integrated-navigation-model-manager
     paths:
       - 'AetherAI/**'
-      - 'ci/verify_committed_source.py'
+      - 'ci/**'
       - '.github/workflows/build.yml'
   pull_request:
     branches:
@@ -44,6 +46,12 @@ on:
       - 'ci/verify_committed_source.py'
       - '.github/workflows/build.yml'
   workflow_dispatch:
+    inputs:
+      attest_debug_artifacts:
+        description: "Generate signed provenance attestations for Full/Lite debug test APKs (not release signing)."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -63,16 +71,16 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Set up Java 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Gradle 9.3.1
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
           gradle-version: '9.3.1'
 
@@ -114,6 +122,7 @@ jobs:
             lintLiteRelease \
             assembleFullDebug \
             assembleLiteDebug \
+            cyclonedxBom \
             --no-daemon --console=plain --stacktrace \
             2>&1 | tee ../diagnostics/gradle-build.log
           result=${PIPESTATUS[0]}
@@ -123,7 +132,7 @@ jobs:
             echo "Build failed with exit code $result" | tee ../diagnostics/build-result.txt
             exit "$result"
           fi
-          echo "Full/Lite tests, lint and APK assembly passed." | tee ../diagnostics/build-result.txt
+          echo "Full/Lite tests, lint, APK assembly and CycloneDX SBOM generation passed." | tee ../diagnostics/build-result.txt
 
       - name: Record APK metadata
         if: success()
@@ -156,12 +165,41 @@ jobs:
 
       - name: Upload committed source archive
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nous-source-archive-run-${{ github.run_number }}
           path: source-archive/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Create CycloneDX SBOM and supply-chain evidence package
+        if: success()
+        run: |
+          set -euo pipefail
+          python3 ci/test_supply_chain_evidence.py
+          python3 ci/create_supply_chain_evidence.py \
+            --app-build-file AetherAI/app/build.gradle.kts \
+            --root-build-file AetherAI/build.gradle.kts \
+            --wrapper-properties AetherAI/gradle/wrapper/gradle-wrapper.properties \
+            --sbom AetherAI/build/reports/cyclonedx/bom.json \
+            --apk-root AetherAI/app/build/outputs/apk \
+            --source-archive "source-archive/NOUS-source-run-${GITHUB_RUN_NUMBER}.zip" \
+            --repository "$GITHUB_REPOSITORY" \
+            --branch "$GITHUB_REF_NAME" \
+            --commit "$GITHUB_SHA" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-number "$GITHUB_RUN_NUMBER" \
+            --event "$GITHUB_EVENT_NAME" \
+            --output supply-chain
+
+      - name: Upload supply-chain evidence
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nous-supply-chain-evidence-run-${{ github.run_number }}
+          path: supply-chain/
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Upload diagnostics, test reports and lint reports
         if: always()
@@ -170,6 +208,8 @@ jobs:
           name: nous-source-build-diagnostics-run-${{ github.run_number }}
           path: |
             diagnostics/
+            supply-chain/
+            AetherAI/build/reports/cyclonedx/
             source-verification.txt
             AetherAI/app/build/reports/tests/
             AetherAI/app/build/test-results/
@@ -195,6 +235,8 @@ jobs:
             echo "- Source: committed AetherAI/ Gradle project"
             echo "- Legacy root ZIP selection: removed"
             echo "- Compose/Kotlin source patching during CI: removed"
+            echo "- CycloneDX SBOM: AetherAI/build/reports/cyclonedx/bom.json"
+            echo "- Supply-chain evidence: nous-supply-chain-evidence-run-$GITHUB_RUN_NUMBER"
             echo "- Commit: $GITHUB_SHA"
             echo "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo
@@ -206,3 +248,30 @@ jobs:
               echo "See diagnostics and test/lint reports in Artifacts."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  attest-debug-artifacts:
+    if: github.event_name == 'workflow_dispatch' && inputs.attest_debug_artifacts == true
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download validated supply-chain evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: nous-supply-chain-evidence-run-${{ github.run_number }}
+          path: evidence
+
+      - name: Attest Full debug APK with CycloneDX SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: evidence/apks/nous-full-debug.apk
+          sbom-path: evidence/cyclonedx-bom.json
+
+      - name: Attest Lite debug APK with CycloneDX SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: evidence/apks/nous-lite-debug.apk
+          sbom-path: evidence/cyclonedx-bom.json
