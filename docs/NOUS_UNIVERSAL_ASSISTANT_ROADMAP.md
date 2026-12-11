@@ -1,3 +1,26 @@
+
+## Build321 host harness correction — December 11, 2026
+
+### Evidence from failed host run #45
+- The Gradle project path correction worked: `gradle -p "$GITHUB_WORKSPACE/AetherAI" installFullDebug` completed with BUILD SUCCESSFUL and installed the Full debug APK.
+- The emulator action's `pre-emulator-launch-script` is parsed into individual newline-delimited commands and invokes each as a separate `sh -c`. A multi-line `if/then/fi` block therefore failed with `Syntax error: end of file unexpected (expecting "fi")`. The diagnostic pre-launch block was removed. The action-step environment still supplies `ANDROID_I_WANT_MY_TCG=yes`; the same run log showed it in the action environment and the emulator launched with `-accel off`.
+- The host script then reached the first probe but Android rejected `am startservice` with `Error: app is in background uid null`. This is an Android background-service-start restriction, not a Gradle or registry assertion failure.
+
+### Fixes committed
+- `7e43a21b38df72d24a0c998044ff2a077431b6b5`: remove the multi-line pre-launch shell block that the action executes line-by-line.
+- `c8a72a2c94331be96ad005ffc4b73e38b2047851`: bring `MainActivity` to the foreground with `adb shell am start -W -n "$PKG/.MainActivity"` before each shell-triggered probe service start. The host runner remains external and still force-stops the entire package between first dispatch and replay.
+- `9aa46739c033a31e60143fa33af74139f891f7b7`: include `scripts/test-agent-process-death.sh` in both push and pull-request workflow path filters so harness-only fixes trigger validation.
+
+### Fresh validation
+- Exact-head host push workflow #53 is running.
+- Exact-head host PR workflow #54 is running.
+- Exact-head regular Android PR CI #2317 is running.
+- No process-death pass is claimed until the host test proves a different process PID after restart, persisted `DISPATCH_STARTED`, `handler_count=1`, and owner-review count remains one.
+
+### Research
+- Android background-service execution limits: https://developer.android.com/develop/background-work/services
+- Android foreground-service background-start restrictions: https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start
+- Emulator runner `main.ts` parses the pre-launch script and invokes each parsed command separately with `sh -c`: https://github.com/ReactiveCircus/android-emulator-runner/blob/main/src/main.ts
 > **Current NOUS checkpoint — December 10, 2026:** Main remains Build305 / 1.10.292 / code305. Build319 PR #70 passed #2171; Build320 PR #72 code-bearing head passed #2173. Build321 PR #74 latest code head `6f50a468b6ac6e512662668db947bbfeb12c5032` passed exact-head Android CI #2220: Full/Lite tests, Lint, debug APK assembly, source archive and diagnostics succeeded. Full debug APK 48 MB SHA-256 `e5e5ca11296c3fae672fb4c8ca69b8f7c5425f901a2213fa266fc40a8e574b74`; Lite 26 MB SHA-256 `420932d6e73d5de83631dd94f554c8e2d72bf578f743698fb9072bc19be60438`. Host emulator workflow #30 failed before test execution because the hosted runner lacked KVM; the workflow now sets `ANDROID_I_WANT_MY_TCG=yes` to permit TCG software emulation in commit `35d0402f4a6f35cf7c23fc8325193eef8fc0a2d6`. Fresh emulator run pending. No process-death pass or physical-device acceptance is claimed.
 
 > **Build319 — owner provenance acknowledgement port — December 10, 2026:** New branch `security/build319-owner-provenance-acknowledgement` is based on Build318 PR #69's clean-mainline candidate (code head `c1209607d2300983ea8e61a3caefe0301086ca76`), not stale Build315 ancestry. It ports the validated Build315 policy/UI/controller: external, connected-service, tool, model-generated, unknown-origin and personal/sensitive provenance require an exact-envelope-bound owner acknowledgement before the existing single-use grant; UNKNOWN/SECRET remain blocked; USER_DIRECT + PUBLIC remains frictionless. Version 1.10.306 / code319. Build315 predecessor passed #2068; Build318 base passed #2116. Build319 exact-head Full/Lite, Lint and APK validation is pending. No merge, signing, distribution or device acceptance.
