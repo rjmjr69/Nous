@@ -1,3 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="com.aetherai.app.permission.BIND_AGENT_CRASH_PROBE" />
-</manifest>
