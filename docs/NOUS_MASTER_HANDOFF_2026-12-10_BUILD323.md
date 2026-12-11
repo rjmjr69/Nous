@@ -9,7 +9,7 @@
 - Build320 PR #72 code-bearing head passed exact-head PR CI #2173; later docs-only run #2175 was cancelled.
 - Build321 PR #74's latest PID-before/after force-stop code head `6f50a468b6ac6e512662668db947bbfeb12c5032` is under fresh regular and host emulator validation.
 - Build322 PR #75: first 15-item scroll test failed because it tried to scroll directly to an uncomposed LazyColumn child. The test now targets the LazyColumn and uses `performScrollToIndex(14)`. Fresh push #2226 is in progress; PR #2227 was cancelled after branch updates and is not counted.
-- Build323 branch `ui/build323-workcenter-adaptive-breakpoints` is based on PR #69's validated code head. It adds compact/medium/expanded Work Center layout breakpoints at 600dp/840dp, four quick-access columns for expanded windows, and a 1,440dp content max width. Version 1.10.310 / code323. Initial push #2232 exposed an alignment type mismatch and duplicate section wrapper; corrected in `1eb5bc03219c7f6c61738bad841446d53c6dffce`. Fresh push #2234 is in progress and PR #2235 is pending.
+- Build323 branch `ui/build323-workcenter-adaptive-breakpoints` is based on PR #69's validated code head. It adds compact/medium/expanded Work Center layout breakpoints at 600dp/840dp, four quick-access columns for expanded windows, and a 1,440dp content max width. Version 1.10.310 / code323. Initial push #2232 exposed an alignment type mismatch and duplicate section wrapper; corrected in `1eb5bc03219c7f6c61738bad841446d53c6dffce`. Fresh push #2234 is in progress; PR CI #2235 was cancelled after documentation-only branch updates and is not a pass.
 
 ## User constraints
 
