@@ -144,10 +144,16 @@ if [[ -z "$SECOND_PID" || "$SECOND_PID" == "$FIRST_PID" ]]; then
 fi
 echo "Restarted app process PID: $SECOND_PID"
 
-echo "[4/5] Cleaning only the isolated per-run journal and counter."
-start_probe cleanup
-cleanup_result="$(wait_for_result "$CLEANUP_FILE")"
-echo "$cleanup_result"
-assert_line "$cleanup_result" "status=CLEANED"
+echo "[4/5] Stopping the probe process and cleaning only this isolated host-test run."
+adb shell am force-stop "$PKG"
+adb shell run-as "$PKG" /system/bin/sh -c "rm -f $NO_BACKUP/agent_process_death_probe_${RUN_ID}*" 
+if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$FIRST_FILE" >/dev/null 2>&1; then
+  echo "The isolated first-result file was not removed." >&2
+  exit 1
+fi
+if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$REPLAY_FILE" >/dev/null 2>&1; then
+  echo "The isolated replay-result file was not removed." >&2
+  exit 1
+fi
 
 echo "[5/5] Process-death replay protection verified."
