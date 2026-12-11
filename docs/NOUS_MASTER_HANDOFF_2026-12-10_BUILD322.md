@@ -7,8 +7,8 @@
 - Build318 clean-mainline integration candidate is PR #69, branch `integration/build318-mainline-owner-outcome-review`, code head `c1209607d2300983ea8e61a3caefe0301086ca76`, exact-head PR CI #2116 passed.
 - Build319 PR #70 adds owner acknowledgement for external/derived provenance and passed #2171.
 - Build320 PR #72 applies the owner-enabled strict privacy settings to actual OpenRouter requests; code-bearing head passed #2173. Its later docs-only PR run #2175 was cancelled.
-- Build321 PR #74 adds a debug-only host-controlled Android process-death test using the real encrypted DataStore journal. Regular CI #2185 and emulator workflow #3 were pending in the latest docs checkpoint; verify live status before claiming a result.
-- Build322 branch `ui/build322-task-history-compact-scroll` is based on PR #69's validated Build318 code head. It bounds the nested recent-activity LazyColumn to 420dp and adds Compose/Robolectric compact-screen tests for 15 task items and outer scrolling. Version 1.10.309 / code322. Its CI is pending.
+- Build321 PR #74 adds a debug-only host-controlled Android process-death test using the real encrypted DataStore journal. Latest code head `6f50a468b6ac6e512662668db947bbfeb12c5032` adds PID-before/after force-stop assertions; exact-head PR CI #2220 and emulator workflow #30 are in progress. Earlier runs #2215/#2216 and #28/#29 are superseded.
+- Build322 draft PR #75, branch `ui/build322-task-history-compact-scroll`, is based on PR #69's validated Build318 code head `c1209607d2300983ea8e61a3caefe0301086ca76`. It bounds the nested recent-activity LazyColumn to 420dp and adds Compose/Robolectric compact-screen tests for 15 task items and outer scrolling. Version 1.10.309 / code322. Exact-head push #2218 and PR #2219 are in progress.
 
 ## User constraints
 
