@@ -110,4 +110,18 @@ class SignalLoomWorkCenterPolicyTest {
         )
         assertEquals(ownerData, SignalLoomWorkCenterPolicy.forOwnerSession(ownerData, ownerUnlocked = true, guestMode = false))
     }
+
+    @Test fun compactHeightUsesAvailableWindowHeightBelow480Dp() {
+        assertEquals(true, SignalLoomWorkCenterPolicy.isCompactHeight(320))
+        assertEquals(true, SignalLoomWorkCenterPolicy.isCompactHeight(479))
+        assertEquals(false, SignalLoomWorkCenterPolicy.isCompactHeight(480))
+        assertEquals(false, SignalLoomWorkCenterPolicy.isCompactHeight(900))
+    }
+
+    @Test fun compactHeightPrioritizesOnlyWhenOwnerAttentionIsPending() {
+        assertEquals(true, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(320, 1, 0))
+        assertEquals(true, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(479, 0, 1))
+        assertEquals(false, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(479, 0, 0))
+        assertEquals(false, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(480, 1, 1))
+    }
 }
