@@ -46,7 +46,7 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Run actual Android process-death instrumentation test
+      - name: Run host-controlled Android process-death test
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -62,11 +62,11 @@ jobs:
             mkdir -p AetherAI/app/build/reports
             bash scripts/test-agent-process-death.sh com.aetherai.app | tee AetherAI/app/build/reports/agent-process-death-host.log
 
-      - name: Upload instrumentation reports
+      - name: Upload host process-death test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NOUS-Build321-process-death-instrumentation
+          name: NOUS-Build321-process-death-host-test
           path: |
             AetherAI/app/build/reports/agent-process-death-host.log
           if-no-files-found: warn
