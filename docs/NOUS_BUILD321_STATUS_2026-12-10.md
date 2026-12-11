@@ -43,3 +43,6 @@
 - Android instrumentation runs in the target app process: https://source.android.com/docs/core/tests/development/instrumentation
 - Android UiAutomation: https://developer.android.com/reference/android/app/UiAutomation
 - Android Test APK/target app separation: https://developer.android.com/studio/test/advanced-test-setup
+
+
+> **Build321 host-test update — December 10, 2026:** Host push #41 and PR #42 reached the emulator but failed before probe execution because Gradle resolved the repository root instead of `AetherAI/`. Corrected in commit `0ecd1cebd20b982764dfa654984c5c36c578c3d0` using explicit `gradle -p "$GITHUB_WORKSPACE/AetherAI"` and absolute workspace paths. Fresh host CI is pending. Regular Android PR CI #2280 passed, but no actual process-death pass is claimed.
