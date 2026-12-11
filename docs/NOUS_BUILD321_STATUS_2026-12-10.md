@@ -3,24 +3,27 @@
 ## Candidate
 - PR: https://github.com/rjmjr69/Nous/pull/74
 - Branch: `security/build321-android-process-death-recovery-test`
-- Base: Build320 PR #72 at `9dbfc225bc5033c4ceaa80666420d6cfa6e838ce`.
-- Version: 1.10.308 / code321.
+- Base: Build320 PR #72 / `privacy/build320-openrouter-strict-request-policy-v3`
+- Version: 1.10.308 / code321
+- Current workflow correction: `c940ff8569b184428dfea7f7dc3a4dfa7ed1d2a4`
 
-## Implemented
-- Debug-only `AgentCrashProbeService` in separate `:agent_crash_probe` process, protected by system `android.permission.DUMP`.
-- Host-controlled emulator script starts service via adb shell, reads metadata-only result files through run-as, force-stops package externally and verifies process exit.
-- Fresh service process reopens same SecureKeyVault/Tink-encrypted DataStore file and attempts the same task/step.
-- Replay must be rejected before handler entry; DISPATCH_STARTED remains in owner review; durable side-effect counter remains one.
-- Test files are UUID-scoped and cleaned after run. Service and permission are debug-only; no AndroidX instrumentation test APK/dependencies or release component.
+## Purpose
+Prove that a real Android OS process death after a consequential handler has returned but before independent verification does not replay the side effect when a fresh app process starts.
+
+## Implementation
+- Debug-only isolated `:agent_crash_probe` service in a separate app process.
+- Exported only in debug manifest and protected by Android system `android.permission.DUMP`.
+- Per-test UUID-scoped journal and side-effect counter under `noBackupFilesDir`.
+- Uses production DataStore serializer and SecureKeyVault/Tink Android Keystore AEAD.
+- Host-controlled adb script starts probe, reads metadata-only result via `run-as`, force-stops the package externally, starts a fresh process and verifies the same task/step is blocked before handler replay.
+- Expected state remains `DISPATCH_STARTED` for owner review and durable side-effect count remains one.
 
 ## Validation
-- Latest exact-head regular PR CI #2210 and emulator PR workflow #27 are in progress on commit `67e1c6e5d05be040b23a7777f97b2ea8d2c46727`.
-- Push CI #2209 and emulator push workflow #26 are also in progress.
-- Earlier instrumentation attempts were cancelled and are not counted.
-- Build319 #70 passed PR CI #2171; Build320 #72 code-bearing head passed #2173.
-- Main remains Build305; no merge, signing, distribution or device acceptance.
+- Exact-head Android CI #2220 passed Full/Lite tests, Android Lint, debug APK assembly, source archive, diagnostics and artifacts.
+- Host emulator workflow #30 failed before app execution. The runner lacked readable/writable `/dev/kvm`, selected `-accel off`, and Android Emulator 37.3.10.0 rejected software CPU emulation because `ANDROID_I_WANT_MY_TCG=yes` was not present in the emulator action process environment.
+- Corrected by moving the TCG opt-in to the emulator action step's explicit `env` and adding a pre-launch assertion. Fix commit: `c940ff8569b184428dfea7f7dc3a4dfa7ed1d2a4`.
+- Host push workflow #38 is in progress. Host PR workflow #39 and Android PR workflow #2250 were cancelled after subsequent docs-only updates; no process-death pass is claimed.
+- If #38 passes, rerun the host PR workflow against the current PR head and verify it exercises the same code-bearing workflow commit.
 
-## Research
-- https://developer.android.com/guide/components/activities/process-lifecycle
-- https://source.android.com/docs/core/tests/development/instrumentation
-- https://developer.android.com/studio/command-line/adb
+## Safety
+No release service, new app permission, new production tool, network call, automatic retry or resume. Physical-device acceptance remains separate. Draft only; no merge, signing or distribution.
