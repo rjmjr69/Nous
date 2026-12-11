@@ -39,7 +39,7 @@ Main is Build305 / 1.10.292 / code305. PR #54 is merged. No Build306–330 featu
 ## Priority 6 — backup/restore integrity
 - Build331 PR #84 hardens the authenticated V4 manifest by requiring product=NOUS and backupType=FULL_SYSTEM_BACKUP, consistent with the authenticated envelope.
 - V2/V3 import compatibility is unchanged. Tests construct valid AES-GCM fixtures with mismatched internal manifest metadata, ensuring the new checks are reached after successful decryption.
-- Push #2375 is in progress and PR #2376 pending. Preserve user-owned backup content; never export device-bound Keystore keys or owner-lock state.
+- Push #2375 and PR #2376 are both in progress; Build330 base refresh #2378 is in progress. Preserve user-owned backup content; never export device-bound Keystore keys or owner-lock state.
 - Android Auto Backup excludes `noBackupFilesDir`; keep restore journals device-local and use the explicit passphrase-protected V4 user export for portability.
 
 ## Priority 7 — provenance and strict privacy
