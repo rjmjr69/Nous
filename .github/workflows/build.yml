@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - security/build332-cyclonedx-sbom-provenance
+      - integration/build333-penpot-backup-mainline-port
       - integration/build303-selective-mainline-port-v2
       - security/build304-workcenter-owner-session-redaction-v2
       - security/build305-agent-action-idempotency-contract
@@ -35,6 +36,7 @@ on:
       - security/build319-owner-provenance-acknowledgement
       - integration/build318-mainline-owner-outcome-review
       - main
+      - security/build332-cyclonedx-sbom-provenance
       - integration/build316-mainline-agent-dispatch-port
       - integration/build303-selective-mainline-port-v2
       - security/build305-agent-action-idempotency-contract
