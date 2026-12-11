@@ -32,3 +32,8 @@ No new tool, provider, permission, network access, paid behavior, background exe
 - CorruptionHandler default rethrow behavior: https://developer.android.com/reference/kotlin/androidx/datastore/core/CorruptionHandler
 - CorruptionException API: https://developer.android.com/reference/androidx/datastore/core/CorruptionException
 - DataStore Serializer source contract: https://android.googlesource.com/platform/frameworks/support/+/41416c01637437db951686423b8ceac0a462b82e/datastore/datastore-core/src/main/java/androidx/datastore/core/Serializer.kt
+
+
+## Exact-head validation — December 11, 2026
+
+Push #2324 and PR #2325 both passed. Full/Lite each completed 668 tests with zero failures; Android Lint and both debug APK builds passed. Artifacts: https://github.com/rjmjr69/Nous/actions/runs/48719742348. Full SHA-256: `2d1fd426cbfb812e11ff796caf063a6cef51b9b5dfb2a58767f42c19ca34bab6`; Lite SHA-256: `06e00364e7f3e5b9d73a7d886cbe70569d6b2d934724c6bbb22ac8e7e5a4a1a1`. Debug only; not release-signed.
