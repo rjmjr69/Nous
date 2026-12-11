@@ -20,5 +20,8 @@ Main remains Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbd
 - Build328 #81: push #2332 and PR #2333 passed.
 - Continue the #69 → #70 → #72 → #74 agent/security chain; GUI #75/#76 → #77 → #80 → #82; provider #78/#79; #81 journal integrity; #83 Penpot.
 
+## New work — Build331
+PR #84 adds authenticated V4 backup manifest identity checks. Push #2375 is in progress; PR #2376 pending. Read `NOUS_BUILD331_STATUS_2026-12-11.md` before changing this branch.
+
 ## Owner constraints
 Free-first; paid providers never automatic; exact fresh owner approval; no model self-authorization; unknown side effects owner-review-only; no automatic retry/resume; no secret exposure; Full/Lite parity; no feature merge, release signing or distribution without explicit owner authorization.
