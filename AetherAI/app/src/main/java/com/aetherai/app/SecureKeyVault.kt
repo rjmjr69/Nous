@@ -548,6 +548,170 @@ object SecureKeyVault {
         val formatVersion: Int = 1
     )
 
+    /**
+     * Metadata-only summary of a decrypted backup. It never exposes credential values,
+     * connector tokens, preference values, conversation text or workspace content.
+     */
+    data class BackupPreflightReport(
+        val formatVersion: Int,
+        val credentialCount: Int,
+        val linkedAccountCount: Int,
+        val settingCount: Int,
+        val conversationCount: Int,
+        val malformedConversationCount: Int,
+        val triggerRuleCount: Int,
+        val pendingActionCount: Int,
+        val connectorCount: Int,
+        val preferenceFileCount: Int,
+        val preferenceValueCount: Int,
+        val researchWorkspaceRecordCount: Int,
+        val errors: List<String>,
+        val warnings: List<String>
+    ) {
+        val isValid: Boolean get() = errors.isEmpty()
+    }
+
+    private const val MAX_BACKUP_CONVERSATIONS = 500
+
+    /**
+     * Validate decrypted V4 payload structure before any restore transaction can mutate
+     * owner data. Counts are safe to show in a restore preview; secret values are omitted.
+     */
+    fun preflightRestoredVaultData(restored: RestoredVaultData): BackupPreflightReport {
+        val errors = mutableListOf<String>()
+        val warnings = mutableListOf<String>()
+        fun objectValue(raw: String, field: String): JSONObject? {
+            if (raw.isBlank()) return JSONObject()
+            return runCatching { JSONObject(raw) }.getOrElse {
+                errors += "Backup $field is not a valid JSON object."
+                null
+            }
+        }
+        val linkedAccounts = objectValue(restored.linkedAccountsJson, "linked-account data")
+        val conversations = if (restored.conversationsJson.isBlank()) JSONArray() else runCatching {
+            JSONArray(restored.conversationsJson)
+        }.getOrElse {
+            errors += "Backup conversation history is not a valid JSON array."
+            JSONArray()
+        }
+        if (conversations.length() > MAX_BACKUP_CONVERSATIONS) {
+            errors += "Backup contains more than the supported 500 conversations."
+        }
+        var validConversations = 0
+        var malformedConversations = 0
+        for (index in 0 until conversations.length()) {
+            val item = conversations.optJSONObject(index)
+            val messages = item?.optJSONArray("messages")
+            if (item == null || messages == null || messages.length() == 0) {
+                malformedConversations++
+            } else {
+                validConversations++
+            }
+        }
+        if (malformedConversations > 0) {
+            warnings += "$malformedConversations conversation record(s) are malformed and will be skipped."
+        }
+
+        val workspace = objectValue(restored.workspaceDataJson, "workspace data")
+        var triggerRules = 0
+        var pendingActions = 0
+        var connectors = 0
+        var preferenceFiles = 0
+        var preferenceValues = 0
+        var researchRecords = 0
+        if (workspace != null) {
+            if (workspace.has("triggerRules")) {
+                val rules = workspace.optJSONArray("triggerRules")
+                if (rules == null) errors += "Backup trigger rules must be a JSON array."
+                else {
+                    triggerRules = rules.length()
+                    if ((0 until rules.length()).any { rules.optJSONObject(it) == null }) {
+                        errors += "Backup trigger rules contain a malformed record."
+                    }
+                }
+            }
+            if (workspace.has("pendingTriggerActions")) {
+                val actions = workspace.optJSONArray("pendingTriggerActions")
+                if (actions == null) errors += "Backup pending trigger actions must be a JSON array."
+                else {
+                    pendingActions = actions.length()
+                    if ((0 until actions.length()).any { actions.optJSONObject(it) == null }) {
+                        errors += "Backup pending trigger actions contain a malformed record."
+                    }
+                }
+            }
+            if (workspace.has("connectorTokens")) {
+                val tokenObject = workspace.optJSONObject("connectorTokens")
+                if (tokenObject == null) errors += "Backup connector data must be a JSON object."
+                else {
+                    connectors = tokenObject.length()
+                    val keys = tokenObject.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        if (tokenObject.opt(key) !is String) {
+                            errors += "Backup connector data contains an invalid credential entry."
+                            break
+                        }
+                    }
+                }
+            }
+            if (workspace.has("preferenceFiles")) {
+                val files = workspace.optJSONObject("preferenceFiles")
+                if (files == null) errors += "Backup preference data must be a JSON object."
+                else {
+                    val names = files.keys()
+                    while (names.hasNext()) {
+                        val name = names.next()
+                        val values = files.optJSONObject(name)
+                        if (values == null) {
+                            errors += "Backup preference file entry is malformed."
+                            break
+                        }
+                        preferenceFiles++
+                        preferenceValues += values.length()
+                        if (!isRestorableBackupPreferenceFile(name)) {
+                            warnings += "One unsupported preference file will be ignored."
+                        }
+                    }
+                }
+            }
+            if (workspace.has("researchWorkspaceSnapshot")) {
+                val snapshotRaw = workspace.opt("researchWorkspaceSnapshot")
+                if (snapshotRaw !is String) {
+                    errors += "Backup Research Workspace snapshot must be text."
+                } else if (snapshotRaw.isNotBlank()) {
+                    val snapshot = runCatching { JSONObject(snapshotRaw) }.getOrElse {
+                        errors += "Backup Research Workspace snapshot is malformed."
+                        null
+                    }
+                    if (snapshot != null) {
+                        listOf("projects", "tasks", "evidence").forEach { field ->
+                            val array = snapshot.optJSONArray(field)
+                            if (array != null) researchRecords += array.length()
+                            else if (snapshot.has(field)) errors += "Backup Research Workspace $field must be an array."
+                        }
+                    }
+                }
+            }
+        }
+        return BackupPreflightReport(
+            formatVersion = restored.formatVersion,
+            credentialCount = restored.keys.size,
+            linkedAccountCount = linkedAccounts?.length() ?: 0,
+            settingCount = restored.settings.size,
+            conversationCount = validConversations,
+            malformedConversationCount = malformedConversations,
+            triggerRuleCount = triggerRules,
+            pendingActionCount = pendingActions,
+            connectorCount = connectors,
+            preferenceFileCount = preferenceFiles,
+            preferenceValueCount = preferenceValues,
+            researchWorkspaceRecordCount = researchRecords,
+            errors = errors.distinct(),
+            warnings = warnings.distinct()
+        )
+    }
+
 
     fun importEncryptedVaultBackup(rawJson: String, passphrase: String): RestoredVaultData {
         require(rawJson.isNotBlank() && rawJson.length <= MAX_BACKUP_JSON_CHARS) {
@@ -636,6 +800,21 @@ object SecureKeyVault {
             require(manifest.optString("backupType") == BACKUP_V4_TYPE) {
                 "Backup manifest type does not match the authenticated backup type."
             }
+            require(payload.optJSONObject("keys") != null) {
+                "Authenticated backup credentials must be a JSON object."
+            }
+            require(payload.optJSONObject("settings") != null) {
+                "Authenticated backup settings must be a JSON object."
+            }
+            require(payload.opt("linkedAccountsJson") is String) {
+                "Authenticated linked-account data must be text."
+            }
+            require(!payload.has("conversationsJson") || payload.opt("conversationsJson") is String) {
+                "Authenticated conversation history must be text."
+            }
+            require(!payload.has("workspaceData") || payload.opt("workspaceData") is JSONObject) {
+                "Authenticated workspace data must be a JSON object."
+            }
         }
         val keysObj = payload.optJSONObject("keys") ?: JSONObject()
         val restoredKeys = buildMap {
@@ -648,7 +827,7 @@ object SecureKeyVault {
         val restoredSettings = buildMap<String, Any?> {
             settingsObj.keys().forEach { k -> put(k, settingsObj.opt(k)) }
         }
-        return RestoredVaultData(
+        val restored = RestoredVaultData(
             keys = restoredKeys,
             linkedAccountsJson = payload.optString("linkedAccountsJson", "{}"),
             settings = restoredSettings,
@@ -657,6 +836,13 @@ object SecureKeyVault {
             backupManifestJson = payload.optJSONObject("backupManifest")?.toString().orEmpty().ifBlank { "{}" },
             formatVersion = payload.optJSONObject("backupManifest")?.optInt("formatVersion", 1) ?: 1
         )
+        if (isV4) {
+            val preflight = preflightRestoredVaultData(restored)
+            require(preflight.isValid) {
+                preflight.errors.firstOrNull() ?: "Authenticated backup contents are invalid."
+            }
+        }
+        return restored
     }
 
 
