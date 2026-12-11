@@ -15,6 +15,9 @@ class NousAppFunctionExposurePolicyTest {
     ) = AgentToolSpec(
         name = name,
         description = "Test tool $name",
+        argumentTypes = if (risk == AgentActionRisk.READ_ONLY) emptyMap() else mapOf("target" to AgentArgumentType.STRING),
+        requiredArguments = if (risk == AgentActionRisk.READ_ONLY) emptySet() else setOf("target"),
+        targetArgument = if (risk == AgentActionRisk.READ_ONLY) null else "target",
         risk = risk,
         availability = availability,
         cost = cost,
@@ -26,11 +29,12 @@ class NousAppFunctionExposurePolicyTest {
     private fun expose(
         tools: List<AgentToolSpec>,
         allowlist: Set<String> = setOf("nous.status.read"),
+        executable: Set<String> = tools.map { it.name }.toSet(),
         sdk: Int = 36,
         owner: Boolean = true,
         guest: Boolean = false,
         enabled: Boolean = true
-    ) = NousAppFunctionExposurePolicy.eligibleTools(tools, allowlist, sdk, owner, guest, enabled)
+    ) = NousAppFunctionExposurePolicy.eligibleTools(tools, allowlist, executable, sdk, owner, guest, enabled)
 
     @Test fun exposesOnlyExplicitlyAllowlistedFreeReadOnlyImplementedTools() {
         val safe = tool("nous.status.read")
@@ -38,13 +42,20 @@ class NousAppFunctionExposurePolicyTest {
         val paid = tool("nous.status.paid", estimatedCostMicros = 1L, cost = CapabilityCost.PAID)
         val unknownCost = tool("nous.status.unknown", cost = CapabilityCost.UNKNOWN, estimatedCostMicros = null)
         val unavailable = tool("nous.status.pending", availability = AgentToolAvailability.NEEDS_CONNECTION)
+        val unregistered = tool("nous.status.unregistered")
 
         assertEquals(
             listOf(safe),
-            expose(listOf(safe, write, paid, unknownCost, unavailable), allowlist = setOf(
-                "nous.status.read", "nous.notes.create", "nous.status.paid",
-                "nous.status.unknown", "nous.status.pending"
-            ))
+            expose(listOf(safe, write, paid, unknownCost, unavailable, unregistered),
+                allowlist = setOf(
+                    "nous.status.read", "nous.notes.create", "nous.status.paid",
+                    "nous.status.unknown", "nous.status.pending", "nous.status.unregistered"
+                ),
+                executable = setOf(
+                    "nous.status.read", "nous.notes.create", "nous.status.paid",
+                    "nous.status.unknown", "nous.status.pending"
+                )
+            )
         )
     }
 
@@ -59,6 +70,7 @@ class NousAppFunctionExposurePolicyTest {
         val safe = tool("nous.status.read")
         assertEquals(emptyList<AgentToolSpec>(), expose(listOf(safe), enabled = false))
         assertEquals(emptyList<AgentToolSpec>(), expose(listOf(safe), allowlist = emptySet()))
+        assertEquals(emptyList<AgentToolSpec>(), expose(listOf(safe), executable = emptySet()))
     }
 
     @Test fun toolsNeedingPermissionsOrConnectionsAreNotExposed() {
