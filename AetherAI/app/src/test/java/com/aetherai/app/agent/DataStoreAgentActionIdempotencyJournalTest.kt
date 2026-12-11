@@ -351,7 +351,7 @@ class DataStoreAgentActionIdempotencyJournalTest {
 
     @Test fun unsupportedJournalSchemaIsClassifiedAsCorruption() = runBlocking {
         val serializer = AgentActionJournalSerializer(TestCipher())
-        val encrypted = "sealed:{\\"schema\\":999,\\"records\\":[]}".toByteArray(Charsets.UTF_8)
+        val encrypted = "sealed:{\"schema\":999,\"records\":[]}".toByteArray(Charsets.UTF_8)
         val failure = runCatching {
             serializer.readFrom(ByteArrayInputStream(encrypted))
         }.exceptionOrNull()
