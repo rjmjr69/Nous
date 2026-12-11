@@ -207,3 +207,14 @@ Build320 applies the existing owner-controlled OpenRouter strict privacy option 
 Request-level `zdr=true` restricts inference to ZDR endpoints but may still permit Safety Retention endpoints according to account/guardrail settings. To exclude Safety Retention, the account privacy setting or guardrail must be configured as ZDR only. `data_collection=deny` excludes providers that may collect data. ZDR does not filter third-party tools/plugins. These request fields do not alter account-wide settings or provide a compliance guarantee.
 
 Sources: https://openrouter.ai/docs/guides/routing/provider-selection ; https://openrouter.ai/docs/guides/features/zdr ; https://github.com/OpenRouterTeam/docs/blob/main/guides/routing/provider-selection.mdx
+
+
+## December 10, 2026 — adaptive routing and warm-cache affinity
+
+OpenRouter's updated routing documentation says explicit `provider.sort` or `provider.order` bypasses its adaptive routing. The default router considers effective price, TTFT/latency, throughput, reliability, rate limits and tool-call quality; follow-up requests stay with the original provider while the prompt cache is warm. `provider.only` narrows the candidate set without replacing adaptive routing when multiple providers remain. `preferred_max_latency` is a soft preference: endpoints meeting the percentile threshold are preferred and slower endpoints are deprioritized, not excluded. Build325 uses `preferred_max_latency.p90=3.0` for Fastest while preserving the Free Only hard allowlist and zero-price caps. This is a preference, not an SLA or hard timeout.
+
+Official references:
+- https://openrouter.ai/docs/guides/routing/provider-selection
+- https://openrouter.ai/blog/announcements/how-we-rebuilt-provider-routing/
+- https://openrouter.ai/blog/tutorials/prompt-caching-sticky-routing/
+- https://openrouter.ai/blog/insights/reliability-failover/
