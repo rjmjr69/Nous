@@ -1,51 +1,50 @@
-# NOUS Project Map — December 10, 2026
+# NOUS Project Map — December 11, 2026
 
-## 1. Product architecture
+## Product architecture
+NOUS is a native Kotlin/Jetpack Compose Android assistant with a ChatGPT-like conversation interface and an owner-controlled task execution engine.
 
-NOUS is a native Android application built with Kotlin and Jetpack Compose. Its core subsystems are:
+- **Conversation/UI:** Chat surface, adaptive navigation, Signal Loom Work Center, Tasks screen, provider/model settings, image generation and diagnostics.
+- **Provider layer:** Gemini, OpenRouter and compatible providers; catalogs, capability/price metadata, streaming/tool calls, quota-aware routing and actual provider attribution.
+- **Privacy/routing:** Free Only provider allowlists, zero-price caps, explicit paid authorization, OpenRouter strict request privacy and safe diagnostics.
+- **Agent execution:** Host-owned plans, exact-action approval, idempotency journal, pre-dispatch policy checks, independent result verification, provenance and owner review for unknown outcomes.
+- **Secure storage:** SecureKeyVault, Android Keystore-backed AEAD, encrypted DataStore checkpoints/journal and owner/guest data isolation.
+- **Integrations:** Penpot remote MCP OAuth/PKCE, encrypted token storage, explicit tab-session verification/selection and five bounded read-only inspection operations are on main.
+- **Image generation:** Pollinations device authorization, Quest-only key policy, live model catalog, MIME/output validation and credential-safe diagnostics.
 
-- **Conversation/UI:** Chat surface, adaptive navigation, Work Center, Tasks screen, model/provider settings, image generation and diagnostics.
-- **Provider layer:** Gemini, OpenRouter and other compatible providers; model catalogs; capability and price metadata; streaming/tool calls; quota-aware routing.
-- **Privacy/routing:** Free Only hard provider allowlists, zero-price caps, explicit paid authorization, request-level OpenRouter privacy constraints and truthful provider/model attribution.
-- **Agent execution:** Host-owned task plans, exact-action approval, bounded waits, idempotency journal, execution provenance, independent result verification and owner review for unknown outcomes.
-- **Secure storage:** SecureKeyVault, Android Keystore-backed encryption, encrypted DataStore checkpoints and owner/guest data isolation.
-- **Integrations:** Penpot remote MCP OAuth, encrypted token storage, explicit tab-session verification/selection and bounded host-authored read-only inspection are already present in main. Remaining work is owner-device connection acceptance, not a wholesale port of the historical branches.
-- **Image generation:** Pollinations device authorization, Quest-only key policy, live model catalog, image request validation and credential-safe diagnostics.
+## Mainline truth
+Main is Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4eda`. PR #54 merged. Build305 push #1921 and later exact-head PR #1938 passed. No Build306–330 feature PR is merged.
 
-## 2. Mainline truth
+## Agent/security
+- #69 Build318 — clean-mainline dispatch, Tasks shortcut and owner outcome review; PR #2116 passed.
+- #70 Build319 — external/derived provenance acknowledgement; PR #2171 passed.
+- #72 Build320 — strict privacy on actual OpenRouter requests; code PR #2173 passed.
+- #74 Build321 — host-controlled Android process-death no-replay proof; host #67 and Android PR #2361 in progress. No pass claimed.
+- #81 Build328 — DataStore journal corruption fail-closed; push #2332 / PR #2333 passed.
 
-Main remains Build305 / 1.10.292 / code305. Merged PRs #46, #47, #49, #50, #52 and #54. Build305 provides the encrypted metadata-only action journal but does not itself complete registry-level dispatch enforcement. No Build306–326 candidate has been merged.
+## GUI
+- #75 Build322 — compact-phone Tasks history; #2226/#2227 passed.
+- #76 Build323 — adaptive Work Center breakpoints; #2234/#2235 passed.
+- #77 Build324 — accessibility semantics; #2254 passed.
+- #80 Build327 — width/font/compact-window regression tests; #2328/#2329 passed.
+- #82 Build329 — compact-height owner-attention priority; #2355/#2356 passed.
 
-## 3. Active branch topology
+## Providers
+- #78 Build325 — cache-aware OpenRouter Fastest; #2278/#2279/#2291 passed.
+- #79 Build326 — Pollinations sk_ redaction; #2264 passed.
 
-### Agent/security chain
-- PR #69 / Build318 — clean-mainline agent dispatch, Tasks shortcut and owner outcome review; exact-head PR CI #2116 passed.
-- PR #70 / Build319 — owner acknowledgement for external and derived provenance; exact-head PR CI #2171 passed.
-- PR #72 / Build320 — strict privacy applied to actual OpenRouter requests; code-bearing exact-head PR CI #2173 passed.
-- PR #74 / Build321 — host-controlled Android process-death test. Android CI #2220 passed; host workflow #30 failed before app execution due missing TCG opt-in. Fix commit c940ff8569b184428dfea7f7dc3a4dfa7ed1d2a4; host push #38 in progress.
+## Penpot
+- #83 Build330 — manifest pin consistency and OAuth-first setup clarity; PR #2359 in progress.
+- Main already contains OAuth/PKCE, encrypted token store, explicit tab selection, five bounded read-only commands and raw model execute_code blocking.
+- Owner-device OAuth/tab/read/write-denial/revoke acceptance remains outstanding.
 
-### GUI/accessibility
-- PR #75 / Build322 — Tasks history scroll on compact phones; code head push #2226 and PR #2227 passed.
-- PR #76 / Build323 — compact/medium/expanded Work Center layouts; code head push #2234 and PR #2235 passed.
-- PR #77 / Build324 — semantic headings, merged quick-action nodes, grouped metric announcements and Compose/Robolectric tests; exact-head PR CI #2254 passed.
+## Integration topology
+- Agent/security: #69 → #70 → #72 → #74.
+- GUI: #75/#76 siblings from #69; #77 → #80 → #82.
+- Providers: #78/#79 siblings from #72.
+- Journal corruption: #81 stacked on #74.
+- Penpot: #83 based on main.
+- Docs: #56 documentation-only, based on main.
+- Earlier #55–68 are historical/intermediate; do not merge blindly.
 
-### Provider/security follow-ups
-- PR #78 / Build325 — Free Only Fastest uses soft preferred_max_latency p90=3.0 rather than explicit sort=latency; push #2260 pending and PR #2261 in progress.
-- PR #79 / Build326 — Pollinations sk_ secret redaction and error/header sanitization; PR #2264 in progress.
-
-## 4. Important implementation boundaries
-
-- Build305 journal is encrypted and metadata-only; registry integration and actual process-death proof are separate candidate work.
-- Build321 host test is not green yet. The first failure happened before app execution; the TCG environment fix is being validated.
-- Build325's latency preference is soft, not a timeout or SLA. The Free Only allowlist and zero-price caps remain hard.
-- Build326 redacts Pollinations sk_ secrets; public pk_ app identifiers are not secrets.
-- Penpot code is already on main. Historical branches #256–269 and plugin/bridge branches are superseded development streams; do not merge them. Follow the OAuth-first setup guide and complete the real owner connection/tab-selection test.
-- Pollinations real Quest-only generation and physical device behavior remain unverified.
-
-## 5. Branch integration rules
-
-Preserve #69 → #70 → #72 → #74. Treat #75 and #76 as sibling GUI branches; #77 is stacked on #76. Treat #78 and #79 as independent siblings on #72. Earlier #55–68 branches are feature history/intermediate ports represented in later cumulative branches; do not merge them independently or blindly.
-
-## 6. Delivery state
-
-All feature PRs remain draft/open. Main remains Build305. No merge, signing, distribution or device acceptance is authorized.
+## Safety boundaries
+Build305 journal alone is not proof of remote at-most-once effects. Build321 process-death proof remains pending. WorkManager is not an autonomous agent runner. Unknown external outcomes remain owner-review-only. Paid providers are never activated automatically. No secret logging, release signing, distribution or feature merge without owner authorization.
