@@ -387,3 +387,8 @@ The probe service and signature permission are debug-only; they are absent from 
 
 
 Build321 instrumentation APK manifest now explicitly requests the debug service's signature-level binding permission. Latest exact-head code commit is 9fc6bbd82702a204f2ec5dfa295bd68c7f16b14e. Regular push CI #2189 and PR CI #2190 are queued; emulator process-death push workflow #4 and PR workflow #5 are in progress. Earlier test-manifest-less runs are superseded and not counted.
+
+
+### Build321 harness architecture correction
+
+Android instrumentation executes inside the target app process; force-stopping that package can kill the test runner as well. Build321 therefore uses a host-controlled emulator harness instead. The GitHub Actions host starts the debug-only `:agent_crash_probe` service through adb shell (protected by the system DUMP permission), reads metadata-only result files through `run-as`, force-stops the app package externally, verifies the isolated service process exited, then starts a fresh service process and reads the replay result. The service itself is non-exported in release (debug-only manifest entry), and no instrumentation test APK or AndroidX test dependency remains. This keeps the orchestrator alive across the process-death boundary and makes the test exercise a real OS force-stop/restart.
