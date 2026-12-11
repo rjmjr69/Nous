@@ -26,7 +26,7 @@ Build321 must prove durable no-replay behavior across an actual Android OS proce
 - Host #61 looked green at job level but is **not valid**: the first handler result file was missing, PID/replay assertions were not reached, and a tee pipeline masked the child process failure.
 - Corrections added diagnostic capture, a longer bounded wait and explicit nonzero propagation. Current PR head: `1a662420f018fdfd12a51fd0dfbfe47dac34f16d`.
 - Host push #65 failed before the app test during Full APK installation. The emulator had repeated ADB daemon connection failures, then Android StorageManagerService threw a platform NullPointerException because PackageManagerInternal.freeStorage was null. No probe result, handler count, force-stop, PID change or replay assertion ran. This is an emulator/install failure, not an agent-journal test result.
-- Host PR #67 was cancelled when newer host push #72 started. Host push #72 is in progress on current head `339fede90280f9656e3ebe61a7b15b6911ac563e`.
+- Host PR #67 was cancelled when newer host push #72 started. On current head `339fede90280f9656e3ebe61a7b15b6911ac563e`, host push #72 and host PR #73 are in progress, as is regular Android PR CI #2393. Earlier Android PR #2361 passed on the preceding head.
 - The workflow now runs a bounded `pm install-create` readiness probe before Gradle installs the APK, parses and immediately abandons the empty session, and fails with captured output/logcat if the install-session path is not ready. This checks the actual PackageInstaller session path rather than merely waiting for the package-manager Binder service.
 - Regular Android PR CI #2361 passed Full/Lite tests, Android Lint and APK assembly; this does not replace the process-death proof. No process-death pass is claimed.
 
