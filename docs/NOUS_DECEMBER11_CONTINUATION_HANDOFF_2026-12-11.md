@@ -29,7 +29,7 @@ Main remains Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbd
 - Build330 #83 PR #2359 passed on current head; push #2358 remains in progress on earlier code commit.
 
 ## Build331 started
-PR #84 is a new backup/restore security candidate stacked on Build330 #83. It validates the authenticated V4 payload manifest's product and backup type, preserving V2/V3 import compatibility. Push #2375 is in progress and PR #2376 pending; do not claim validation until both complete.
+PR #84 is a new backup/restore security candidate stacked on Build330 #83. It validates the authenticated V4 payload manifest's product and backup type, preserving V2/V3 import compatibility. Push #2375 and PR #2376 are both in progress; Build330 base refresh #2378 is in progress. Do not claim validation until both Build331 workflows complete.
 
 ## Immediate next steps
 1. Inspect Build321 host workflow #67 logs and report. Require a successful first action, force-stop, different restarted PID, persisted DISPATCH_STARTED owner-review state, and durable side-effect count exactly one. Diagnose without weakening the assertion or changing production ABI filters.
