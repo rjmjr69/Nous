@@ -246,3 +246,10 @@ The presentation helper deliberately renders status as a numeric code rather tha
 PR #43: https://github.com/rjmjr69/Nous/pull/43  
 Exact head: aa651b8cc60536d56ac2e042e5f936d1f4757d2d  
 Push #47715066618 and PR #47715079160 were in progress at the 6:30 PM EST checkpoint.
+
+
+## December 10, 2026 — Pollinations sk_ diagnostic redaction
+
+Pollinations device authorization distinguishes public `pk_` app identifiers from secret `sk_` access tokens. The shared diagnostic redactor previously recognized `sk-` provider keys but not the underscore prefix. Build326 adds `sk_` recognition and sanitizes provider-controlled Pollinations image error bodies plus request-ID/model headers before display. Tests ensure an echoed `sk_` token is redacted while a public `pk_` identifier remains visible. No key rotation or sharing is part of this change.
+
+Official references: https://gen.pollinations.ai/docs and https://gen.pollinations.ai/openapi.json.
