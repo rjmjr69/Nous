@@ -1,6 +1,7 @@
 name: NOUS Android CI — committed source
 
 # Shared committed-source CI for current NOUS feature and integration branches.
+# Build329 is a stacked child of Build327; the base branch also lists itself as a PR target.
 
 on:
   push:
