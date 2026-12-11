@@ -15,8 +15,7 @@ Build324 is a GUI accessibility follow-up based on Build323 PR #76.
 - Compose/Robolectric coverage for headings, action callbacks, 48dp minimum targets, metrics and owner-review action reachability.
 
 ## Next
-1. Run exact-head CI and fix any compile/test failures.
-2. Inspect test semantics tree if merged content descriptions or click roles do not match expectations.
-3. Add large-font/keyboard/compact-window tests where supported by the existing Compose harness.
-4. Keep physical TalkBack and device layout acceptance explicitly pending.
-5. Keep PR draft and do not merge into main.
+1. Exact-head PR CI #2254 passed Full/Lite tests, Lint, debug APK assembly and source archive.
+2. Review artifact reports and preserve exact code-head validation record.
+3. Perform physical TalkBack, large-font/keyboard/compact-window and split-screen acceptance when the owner device is available.
+4. Keep PR #77 draft and do not merge into main.
