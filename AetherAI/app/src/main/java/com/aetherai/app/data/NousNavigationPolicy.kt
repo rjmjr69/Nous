@@ -1,13 +1,12 @@
 package com.aetherai.app.data
 
 /**
- * Compact navigation keeps four high-frequency destinations visible.
- * Secondary destinations remain one tap away in the overflow menu.
- * This is presentation policy only; all destinations remain available.
+ * Keep the primary experience deliberately quiet.
+ * High-frequency destinations stay visible; specialist workspaces live behind More.
  */
 object NousNavigationPolicy {
-    val primaryTabs = listOf("Chat", "Tasks", "Research", "Tools")
-    val overflowTabs = listOf("Explore", "History", "Work Center")
+    val primaryTabs = listOf("Chat", "Tasks")
+    val overflowTabs = listOf("Research", "Explore", "History", "Tools", "Work Center")
     val allTabs = primaryTabs + overflowTabs
 
     fun isOverflowSelected(selectedTab: String): Boolean = selectedTab in overflowTabs
