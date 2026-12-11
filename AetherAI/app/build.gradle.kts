@@ -133,7 +133,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.datastore:datastore-core:1.3.0")
     implementation("com.google.crypto.tink:tink-android:1.24.0")
-    add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.20.2")
+    add("fullImplementation", "com.google.ai.edge.litertlm:litertlm-android:0.19.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
