@@ -25,6 +25,12 @@
 | 329 | #82 | Compact-height owner-attention priority | Push #2355 / PR #2356 passed on code head; docs-only refresh PR #2370 is queued |
 | 330 | #83 | Penpot manifest pin consistency and OAuth setup clarity | PR #2359 passed on current head; push #2358 remains in progress on an earlier code-bearing commit |
 
+## Build331 — authenticated backup manifest consistency
+- PR #84 is stacked on Build330 PR #83; branch `security/build331-authenticated-backup-manifest-consistency`, version 1.10.318 / code331.
+- V4 import now verifies encrypted manifest product=NOUS and backupType=FULL_SYSTEM_BACKUP in addition to schema version, while preserving V2/V3 import.
+- Adds independently authenticated fixtures for valid and mismatched manifest metadata.
+- Push CI #2375 is in progress; PR CI #2376 is pending; no green Build331 CI claimed.
+
 ## Critical Build321 process-death gate
 The host-controlled emulator test must prove all of the following:
 1. First isolated app process durably writes DISPATCH_STARTED and invokes the fake handler once.
