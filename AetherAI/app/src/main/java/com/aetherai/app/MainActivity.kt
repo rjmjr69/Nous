@@ -7625,7 +7625,7 @@ private fun NousApp(
                         }
                     }
                     Text(
-                        "Install the NOUS Penpot Read-Only Bridge from the copied manifest URL. First-time setup requires GitHub Pages enabled for the NOUS repository (Settings → Pages → Source: GitHub Actions). Paste the copied MCP key into its password field, connect, and keep the plugin UI and Penpot tab open.",
+                        "Optional standalone bridge: install from the copied pinned raw-GitHub manifest URL. If the readiness check reports AVAILABLE, the manifest and assets have browser CORS access; GitHub Pages is not required. If it reports CORS_BLOCKED, stop and update the approved static-host pin before installing. Paste the MCP key only into this read-only plugin, then keep its UI and Penpot tab open.",
                         color = Muted,
                         fontSize = 10.sp
                     )
