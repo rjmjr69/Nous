@@ -10123,6 +10123,12 @@ private fun MessageBubble(
         Surface(color = if (message.fromUser) LocalNousUi.current.userBubbleColor else Color.Transparent,
             shape = RoundedCornerShape(if(message.fromUser) 20.dp else 12.dp), modifier = bubbleMod) {
             Column(Modifier.padding(horizontal=if(message.fromUser) 15.dp else 7.dp,vertical=if(message.fromUser) 12.dp else 8.dp)) {
+                var diagnosticsExpanded by remember(message.id) { mutableStateOf(false) }
+                val hasRouteDiagnostics = !message.fromUser && (
+                    message.providerName.isNotBlank() || message.modelId.isNotBlank() ||
+                        message.routingModeLabel.isNotBlank() || message.routeExecutionTrace.isNotBlank() ||
+                        message.fallbackReason.isNotBlank()
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -10134,53 +10140,69 @@ private fun MessageBubble(
                             color=if(message.fromUser) LocalNousUi.current.userBubbleHeaderColor else Cyan,
                             fontSize=11.sp,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
                     }
-                    if (!message.fromUser && (message.providerName.isNotBlank() || message.modelId.isNotBlank())) {
-                        val badgeLabel = buildString {
-                            if (message.didFailOver) append("Fallback → ")
-                            if (message.providerName.isNotBlank()) append(message.providerName)
-                            if (message.modelId.isNotBlank()) {
-                                if (isNotEmpty()) append(" · ")
-                                append(message.modelId)
-                            }
-                        }
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    if (message.didFailOver) NousPalette.DeepPurple else NousPalette.VoidBlack,
-                                    RoundedCornerShape(999.dp)
+
+                }
+                if (hasRouteDiagnostics) {
+                    Text(
+                        text = if (diagnosticsExpanded) "Hide response details" else "Response details",
+                        color = Muted,
+                        fontSize = 10.sp,
+                        modifier = Modifier.clickable { diagnosticsExpanded = !diagnosticsExpanded }
+                            .padding(top = 3.dp, bottom = 2.dp)
+                    )
+                    if (diagnosticsExpanded) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            if (message.providerName.isNotBlank() || message.modelId.isNotBlank()) {
+                                Text(
+                                    "Provider: ${message.providerName.ifBlank { "not reported" }} · Model: ${message.modelId.ifBlank { "not reported" }}",
+                                    color = Muted, fontSize = 10.sp
                                 )
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
+                            }
+                            if (message.routingModeLabel.isNotBlank()) {
+                                Text(
+                                    "Route: ${message.routingModeLabel} · ${message.eligibleRouteCount} eligible · ${if (message.didFailOver) "fallback used" else "first route succeeded"}",
+                                    color = Muted, fontSize = 10.sp
+                                )
+                            }
+                            if (message.plannedRouteOrder.isNotBlank()) {
+                                Text("Planned order: ${message.plannedRouteOrder}", color = Muted.copy(alpha = 0.82f), fontSize = 10.sp, maxLines = 2)
+                            }
+                            if (message.modelId.isNotBlank() && message.providerName.contains("OpenRouter", true)) {
+                                Text(
+                                    "Requested: ${message.modelId} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { "not reported" }}",
+                                    color = Cyan, fontSize = 10.sp, lineHeight = 14.sp
+                                )
+                                val usage = listOfNotNull(
+                                    message.promptTokens?.let { "in $it" },
+                                    message.completionTokens?.let { "out $it" },
+                                    message.totalTokens?.let { "total $it" }
+                                ).joinToString(" · ")
+                                if (usage.isNotBlank() || message.costCredits.isNotBlank()) {
+                                    Text(
+                                        "Usage: ${usage.ifBlank { "tokens unavailable" }}${if (message.costCredits.isNotBlank()) " · Cost ${message.costCredits} credits" else " · cost not reported"}",
+                                        color = Muted, fontSize = 10.sp
+                                    )
+                                }
+                            }
+                            if (message.routeExecutionTrace.isNotBlank()) {
+                                Text(
+                                    "Actual attempts:\n${message.routeExecutionTrace}",
+                                    color = if (message.didFailOver) Color(0xFFFFC078) else Muted,
+                                    fontSize = 10.sp, lineHeight = 14.sp, maxLines = 7
+                                )
+                            }
+                            if (message.fallbackReason.isNotBlank()) {
+                                Text(
+                                    "Fallback reason: ${message.fallbackReason}",
+                                    color = Color(0xFFFFC078), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 3
+                                )
+                            }
                             Text(
-                                text = badgeLabel,
-                                color = if (message.didFailOver) NousPalette.PearlSilver else NousPalette.SoftLavender,
-                                fontSize = 10.sp,
-                                maxLines = 1
+                                "Copy diagnostics",
+                                color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clickable { onCopyDiagnostics() }.padding(top = 2.dp)
                             )
                         }
-                    }
-                }
-                if (!message.fromUser && message.routingModeLabel.isNotBlank()) {
-                    Text(
-                        text = "Route: ${message.routingModeLabel} · ${message.eligibleRouteCount} routes eligible · ${if (message.didFailOver) "fallback used" else "first route succeeded"}",
-                        color = Muted,
-                        fontSize = 10.sp
-                    )
-                    if (message.plannedRouteOrder.isNotBlank()) {
-                        Text("Planned order: ${message.plannedRouteOrder}", color = Muted.copy(alpha = 0.82f), fontSize = 10.sp, maxLines = 2)
-                    }
-                    if (message.modelId.isNotBlank() && message.providerName.contains("OpenRouter", true)) {
-                        Text("Requested: ${message.modelId} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { "not reported" }}", color = Cyan, fontSize = 10.sp, lineHeight = 14.sp)
-                        val usage = listOfNotNull(message.promptTokens?.let { "in $it" }, message.completionTokens?.let { "out $it" }, message.totalTokens?.let { "total $it" }).joinToString(" · ")
-                        if (usage.isNotBlank() || message.costCredits.isNotBlank()) Text("Usage: ${usage.ifBlank { "tokens unavailable" }}${if(message.costCredits.isNotBlank()) " · Cost ${message.costCredits} credits" else " · cost not reported"}", color = Muted, fontSize = 10.sp)
-                    }
-                    if (message.routeExecutionTrace.isNotBlank()) {
-                        Text("Actual attempts:\n${message.routeExecutionTrace}", color = if (message.didFailOver) Color(0xFFFFC078) else Muted, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 7)
-                        Text("Copy diagnostics",color=Cyan,fontSize=11.sp,fontWeight=FontWeight.SemiBold,
-                            modifier=Modifier.clickable{onCopyDiagnostics()}.padding(top=3.dp))
-                    }
-                    if (message.fallbackReason.isNotBlank()) {
-                        Text("Fallback reason: ${message.fallbackReason}", color = Color(0xFFFFC078), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 3)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
