@@ -10,7 +10,7 @@ Main remains Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbd
 - Build322 #75 #2226/#2227 passed; Build323 #76 #2234/#2235 passed; Build324 #77 #2254 passed.
 - Build325 #78 #2278/#2279/#2291 passed; Build326 #79 #2264 passed.
 - Build327 #80 #2328/#2329 passed; Build328 #81 #2332/#2333 passed; Build329 #82 corrected head #2355/#2356 passed.
-- Build330 #83 PR #2359 in progress.
+- Build330 #83 exact-head PR #2359 passed; push #2358 remains in progress on earlier code commit.
 
 Topology: #69 → #70 → #72 → #74; GUI #75/#76 siblings from #69, #77 → #80 → #82; provider #78/#79 siblings from #72; #81 stacked on #74; #83 based on main; #56 documentation-only. All later feature PRs remain draft/open. No signing, distribution or physical-device acceptance claimed.
 > **Current NOUS checkpoint — December 10, 2026:** Main remains Build305 / 1.10.292 / code 305; merged PRs #46, #47, #49, #50, #52 and #54. Build306 #55 passed #1958/#1959; Build307 #57 passed #1961/#1962; Build308 #58 passed #1978/#1979; Build309 #59 passed #1993/#1994; Build310 #60 passed #2014/#2015; Build311 #61 passed #2011; Build312 #62 passed #2019 (Full/Lite 637 each); Build313 #63 passed #2030 (Full/Lite 638 each). Build314 #64 corrects strict privacy request wiring and restores current mainline OpenRouter adaptive Smart/Fastest routing after finding Build311 was 35 commits behind and 89 ahead of main; fresh PR CI #2045 is running. Build312/313/314 are siblings on Build311; Build310/311 are siblings on Build309. Reconcile deliberately. All feature PRs remain draft/open; no merge, signing, distribution or device acceptance is claimed.
