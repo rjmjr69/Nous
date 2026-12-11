@@ -13,7 +13,7 @@ class NousCapabilityAuthorizationPolicyTest {
         osGranted: Boolean = true,
         grant: OwnerCapabilityGrant? = OwnerCapabilityGrant(OwnerCapabilityGrantMode.ALLOW_PERSISTENT),
         taskId: String = "task-a",
-        capability: NousCapabilityId = NousCapabilityId.CAMERA_CAPTURE
+        capability: NousCapabilityId = NousCapabilityId.LOCATION_COARSE
     ) = CapabilityAuthorizationInput(capability, osGranted, grant, taskId, now)
 
     @Test fun registryHasUniqueTypedEntriesAndRationales() {
@@ -78,6 +78,35 @@ class NousCapabilityAuthorizationPolicyTest {
         )
         assertFalse(consumed.allowed)
         assertEquals(CapabilityDenialReason.OWNER_ONE_TIME_GRANT_ALREADY_CONSUMED, consumed.denialReason)
+    }
+
+    @Test fun sensitivePersistentGrantStillRequiresPerActionOwnerApproval() {
+        val grant = OwnerCapabilityGrant(OwnerCapabilityGrantMode.ALLOW_PERSISTENT)
+        val blocked = NousCapabilityAuthorizationPolicy.evaluate(
+            input(grant = grant, capability = NousCapabilityId.CAMERA_CAPTURE)
+        )
+        assertFalse(blocked.allowed)
+        assertEquals(CapabilityDenialReason.OWNER_ACTION_APPROVAL_REQUIRED, blocked.denialReason)
+
+        val approved = NousCapabilityAuthorizationPolicy.evaluate(
+            input(
+                grant = grant,
+                capability = NousCapabilityId.CAMERA_CAPTURE
+            ).copy(ownerApprovedForAction = true)
+        )
+        assertTrue(approved.allowed)
+    }
+
+    @Test fun taskBoundOneTimeGrantIsItsOwnSingleActionApproval() {
+        val grant = OwnerCapabilityGrant(
+            OwnerCapabilityGrantMode.ALLOW_ONCE,
+            boundTaskId = "task-a"
+        )
+        val decision = NousCapabilityAuthorizationPolicy.evaluate(
+            input(grant = grant, capability = NousCapabilityId.CAMERA_CAPTURE)
+        )
+        assertTrue(decision.allowed)
+        assertTrue(decision.requiresAtomicOneTimeConsumption)
     }
 
     @Test fun normalPermissionDoesNotPretendToBeRuntimePrompt() {

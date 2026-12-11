@@ -203,7 +203,8 @@ data class CapabilityAuthorizationInput(
     val androidAccessGranted: Boolean,
     val ownerGrant: OwnerCapabilityGrant?,
     val taskId: String,
-    val nowMillis: Long
+    val nowMillis: Long,
+    val ownerApprovedForAction: Boolean = false
 )
 
 enum class CapabilityDenialReason {
@@ -216,7 +217,8 @@ enum class CapabilityDenialReason {
     OWNER_GRANT_EXPIRED,
     OWNER_GRANT_BOUND_TO_DIFFERENT_TASK,
     OWNER_ONE_TIME_GRANT_ALREADY_CONSUMED,
-    OWNER_ONE_TIME_GRANT_NOT_BOUND_TO_TASK
+    OWNER_ONE_TIME_GRANT_NOT_BOUND_TO_TASK,
+    OWNER_ACTION_APPROVAL_REQUIRED
 }
 
 data class CapabilityAuthorizationDecision(
@@ -244,39 +246,52 @@ object NousCapabilityAuthorizationPolicy {
         val grant = input.ownerGrant
             ?: return denied(CapabilityDenialReason.OWNER_POLICY_DEFAULT_DENY)
 
-        return when (grant.mode) {
+        when (grant.mode) {
             OwnerCapabilityGrantMode.DENY ->
-                denied(CapabilityDenialReason.OWNER_DENIED)
-
+                return denied(CapabilityDenialReason.OWNER_DENIED)
             OwnerCapabilityGrantMode.DENY_UNTIL ->
-                if (input.nowMillis < grant.expiresAtMillis) {
+                return if (input.nowMillis < grant.expiresAtMillis) {
                     denied(CapabilityDenialReason.OWNER_TEMPORARY_DENIAL_ACTIVE)
                 } else {
                     denied(CapabilityDenialReason.OWNER_TEMPORARY_DENIAL_EXPIRED_DEFAULT_DENY)
                 }
-
-            OwnerCapabilityGrantMode.ALLOW_ONCE -> when {
-                grant.oneTimeConsumed ->
-                    denied(CapabilityDenialReason.OWNER_ONE_TIME_GRANT_ALREADY_CONSUMED)
-                grant.boundTaskId.isNullOrBlank() ->
-                    denied(CapabilityDenialReason.OWNER_ONE_TIME_GRANT_NOT_BOUND_TO_TASK)
-                grant.boundTaskId != input.taskId ->
-                    denied(CapabilityDenialReason.OWNER_GRANT_BOUND_TO_DIFFERENT_TASK)
-                else -> CapabilityAuthorizationDecision(
-                    allowed = true,
-                    requiresAtomicOneTimeConsumption = true
-                )
-            }
-
             OwnerCapabilityGrantMode.ALLOW_UNTIL ->
-                if (input.nowMillis < grant.expiresAtMillis) {
-                    CapabilityAuthorizationDecision(allowed = true)
-                } else {
-                    denied(CapabilityDenialReason.OWNER_GRANT_EXPIRED)
+                if (input.nowMillis >= grant.expiresAtMillis) {
+                    return denied(CapabilityDenialReason.OWNER_GRANT_EXPIRED)
                 }
+            else -> Unit
+        }
 
-            OwnerCapabilityGrantMode.ALLOW_PERSISTENT ->
-                CapabilityAuthorizationDecision(allowed = true)
+        val validOneTimeTaskGrant = if (grant.mode == OwnerCapabilityGrantMode.ALLOW_ONCE) {
+            when {
+                grant.oneTimeConsumed ->
+                    return denied(CapabilityDenialReason.OWNER_ONE_TIME_GRANT_ALREADY_CONSUMED)
+                grant.boundTaskId.isNullOrBlank() ->
+                    return denied(CapabilityDenialReason.OWNER_ONE_TIME_GRANT_NOT_BOUND_TO_TASK)
+                grant.boundTaskId != input.taskId ->
+                    return denied(CapabilityDenialReason.OWNER_GRANT_BOUND_TO_DIFFERENT_TASK)
+                else -> true
+            }
+        } else false
+
+        if (descriptor.requiresPerActionApproval &&
+            !input.ownerApprovedForAction &&
+            !validOneTimeTaskGrant
+        ) {
+            return denied(CapabilityDenialReason.OWNER_ACTION_APPROVAL_REQUIRED)
+        }
+
+        return when (grant.mode) {
+            OwnerCapabilityGrantMode.DENY,
+            OwnerCapabilityGrantMode.DENY_UNTIL -> error("Denials are handled above.")
+
+            OwnerCapabilityGrantMode.ALLOW_ONCE -> CapabilityAuthorizationDecision(
+                allowed = true,
+                requiresAtomicOneTimeConsumption = true
+            )
+
+            OwnerCapabilityGrantMode.ALLOW_UNTIL,
+            OwnerCapabilityGrantMode.ALLOW_PERSISTENT -> CapabilityAuthorizationDecision(allowed = true)
         }
     }
 
