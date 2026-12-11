@@ -24,7 +24,7 @@ Android's official Auto Backup documentation states that `noBackupFilesDir` is e
 - No new dependency, permission, backup category, credential export or restore side effect.
 
 ## Validation
-- Exact-head push CI #2375 and PR CI #2376 both passed Full/Lite tests, Android Lint, Full/Lite debug APK assembly, source archive, diagnostics and report uploads. Build330 base refresh #2378 passed. Debug APK artifacts only; no device acceptance.
+- Exact-head push CI #2375 and PR CI #2376 both passed Full/Lite tests, Android Lint, Full/Lite debug APK assembly, source archive, diagnostics and report uploads. Build330 base refresh #2378 passed. Debug APK artifacts: [PR CI #2376](https://github.com/rjmjr69/Nous/actions/runs/48752519314). Full ~48 MB SHA-256 `21de884123eb8663665f44f123bf744619b77896d96131cebf8e52e4b75ab96c`; Lite ~26 MB SHA-256 `47d4b0cd65bb22818a3e6c10c431938a9afa7008127dc42d233379e543617a9e`. Unsigned debug packages only; no device acceptance.
 - Exact-head PR CI #2376 passed.
 - Build330 parent workflow #2378 passed after adding Build330 as an allowed stacked PR base.
 - No Build331 green CI, APK or device acceptance is claimed.
