@@ -28,9 +28,11 @@ Main is Build305 / 1.10.292 / code305. Merged PRs #46, #47, #49, #50, #52 and #5
 - Owner-device tests still needed: TalkBack, 48dp targets, large font, keyboard resize, compact/medium/expanded layouts, split-screen, orientation and owner/guest transitions.
 - Preserve chat-first interaction, visible navigation and adaptive Work Center; avoid template-like UI.
 
-### 5. Continue Penpot read-only MCP
-- Historical Penpot branches are extremely diverged from main. Do not merge them.
-- Inspect the latest working hierarchy-inspection and read-only bridge code, then selectively port the smallest complete, least-privilege capability to a clean branch.
+### 5. Complete Penpot read-only MCP acceptance
+- The official remote MCP OAuth flow, encrypted token storage, explicit session verification/selection, five bounded read-only operations and raw model execute_code block are already present in main.
+- The setup guide was corrected to use built-in OAuth first; the standalone plugin/key path is an optional fallback only.
+- Complete owner-device OAuth consent, design-tab connect, session verification, explicit selection, five read-only inspections, attempted-write rejection and revoke/local-token removal checks.
+- Do not revive or merge historical #256–269 branches; they are superseded development streams.
 - No broad write scope, arbitrary remote execution or persistent credential logging.
 
 ## Parallel branch topology
