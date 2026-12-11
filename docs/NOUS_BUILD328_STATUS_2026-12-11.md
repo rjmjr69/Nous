@@ -23,7 +23,7 @@ An unreadable action journal may contain DISPATCH_STARTED or OUTCOME_UNKNOWN rec
 
 ## Validation
 
-- Exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly pending.
+- Exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly pending. Workflow push/PR filters now include Build328 and its Build321 PR base.
 - Build321 host process-death test remains separate and is not claimed green. Latest host push #53 was running on the earlier code head; host PR #54 and Android PR #2317 were cancelled after documentation-only updates. A fresh Build321 host test is still needed after the MainActivity foreground correction.
 - No APK or Build328 green result is claimed yet.
 
