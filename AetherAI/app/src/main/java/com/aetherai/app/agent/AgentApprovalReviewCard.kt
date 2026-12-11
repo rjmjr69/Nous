@@ -11,12 +11,15 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.Locale
@@ -66,10 +69,19 @@ fun AgentApprovalReviewCard(
                     if (provenanceSummary.toolOutputCount > 0) ReviewDetail("Tool outputs", provenanceSummary.toolOutputCount.toString())
                     if (provenanceSummary.modelGeneratedCount > 0) ReviewDetail("Model-derived sources", provenanceSummary.modelGeneratedCount.toString())
                     if (provenanceSummary.personalOrSensitiveCount > 0) ReviewDetail("Personal / sensitive sources", provenanceSummary.personalOrSensitiveCount.toString())
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier
+                            .toggleable(
+                                value = provenanceAcknowledged,
+                                role = Role.Checkbox,
+                                onValueChange = { provenanceAcknowledged = it }
+                            )
+                            .testTag("provenance-acknowledgement-toggle"),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
                         Checkbox(
                             checked = provenanceAcknowledged,
-                            onCheckedChange = { provenanceAcknowledged = it }
+                            onCheckedChange = null
                         )
                         Text(
                             "I reviewed these data sources and understand they do not authorize the action.",
