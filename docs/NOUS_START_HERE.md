@@ -1,15 +1,17 @@
 # CURRENT CHECKPOINT — December 11, 2026
 
-> This checkpoint supersedes earlier status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
+> This checkpoint supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
 
-- **Mainline:** Build332, version 1.10.319 / versionCode 332. Build332 PR #90 merged to main as `c69fdb28ff70451dd46c4e5a8ee036174e65dc05`.
-- **Build332 supply-chain evidence:** PR CI #2474 passed on PR head `501229e6257063fbab128109731c794d520b3266`. Generated CycloneDX 1.6 with 232 components; Full/Lite debug APKs and SHA256 manifest verified. Evidence scan found no obvious secrets or runner-local paths. Debug artifacts remain unsigned and unattested.
-- **PR #89 / Build326 GUI-provider integration:** PR CI #2470 failed at the provenance acknowledgement Compose test. A new accessible row-level toggle correction was committed as `28ca01648903aee412166517e7240c124ee24f55`; exact-head PR CI #2475 is running. Do not merge until this exact head passes.
-- **PR #74 / Build321 process-death proof:** regular Android CI #2469 passed Full/Lite tests, Lint and APK assembly. Host push #87 remains in progress; no actual force-stop/restart/no-replay pass is claimed. Require different process IDs, same encrypted journal, replay rejection before handler invocation and final side-effect count exactly one.
-- **Build333 clean integration:** branch `integration/build333-clean-mainline-20261211` was created from current main after PR #90 merged. It selectively ports Penpot manifest-pin consistency and authenticated V4 backup-manifest identity, with tests and a CI branch filter. Fresh CI is pending. The older PR #91 branch is 11 commits behind current main and diverged; do not merge it. Use the new clean branch and open a replacement PR after docs are refreshed.
-- **PR #92 / backup payload preflight:** exact-head CI #2463 passed on `28a8042660f3e8166ee92503013f80b4d5e9eebe`, but its branch is 134 commits behind main. Do not merge directly; selectively port onto the clean mainline after Build333.
-- **Original PRs #83/#84:** validated on their original branches but stale; retain as source references until the clean Build333 port passes, then close as superseded.
-- **Owner directives:** continue research, coding and documentation across independent branches; do not stop because one branch is blocked. The user has authorized merging completed, validated branches. Preserve exact-head CI, security gates and dependency order. No release signing/distribution, paid-provider activation, permission expansion or owner-approval bypass is authorized.
+- **Mainline:** Build332, version 1.10.319 / versionCode 332. PR #90 merged as `c69fdb28ff70451dd46c4e5a8ee036174e65dc05`.
+- **Build332 supply-chain evidence:** exact-head PR CI #2474 passed on head `501229e6257063fbab128109731c794d520b3266`. CycloneDX 1.6 contains 232 components; Full/Lite debug APK checksums verified; evidence scan found no obvious secrets or runner-local paths. Debug APKs remain unsigned and unattested.
+- **Build333:** clean main-based PR #93 ports Penpot pin consistency and authenticated V4 manifest identity. Exact-head PR CI #2485 is running after adding stacked-CI support. Do not merge until it passes.
+- **Build334:** clean stacked PR #95 ports authenticated backup payload preflight onto Build333; exact-head PR CI #2488 is running. Do not merge until it passes.
+- **Build335:** clean stacked branch `integration/build335-gui-provider-clean-port` ports Builds322–326 GUI/provider features onto Build334. Fresh CI pending. It replaces stale PR #89 ancestry (55 commits behind current main).
+- **PR #89:** exact-head CI #2470 and #2475 failed the provenance acknowledgement Compose test. Latest attempted fix commit `42b74f8697bd2688c37f114bd857562a66112439` has not yet produced a confirmed new CI run. Build335 includes the parent-row toggle/test-tag implementation and requires fresh validation.
+- **PR #74 / Build321:** regular Android CI #2469 passed. Host run #87 failed because a transient absent PID caused the polling shell to exit under `set -e`; a robust `pidof || true` polling correction is committed as `8cdea275209f7da5772ee4afcd9f4482a9857b3d`. Host run #89 is in progress; no process-death/no-replay pass is claimed.
+- **PR #92:** old backup-preflight branch exact-head CI #2463 passed, but its ancestry is 134 commits behind main. Its changes are selectively ported into PR #95; do not merge #92 directly.
+- **Superseded PRs:** #91 and #94 were closed after clean replacements #93 and #95 were created. Original PRs #83/#84 remain historical validation sources, not merge candidates.
+- **Owner direction:** continue independent research, coding and documentation when one workstream is blocked. The user authorizes merging completed, validated branches in dependency order. Preserve exact-head CI and security gates. No release signing/distribution, paid-provider activation, permission expansion or owner-approval bypass.
 
 ## Start here — current checkpoint
 
