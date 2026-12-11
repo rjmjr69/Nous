@@ -625,8 +625,16 @@ object SecureKeyVault {
 
         val payload = JSONObject(String(plainBytes, Charsets.UTF_8))
         if (isV4) {
-            require(payload.optJSONObject("backupManifest")?.optInt("formatVersion", -1) == BACKUP_V4_SCHEMA) {
+            val manifest = payload.optJSONObject("backupManifest")
+                ?: throw IllegalArgumentException("Authenticated backup manifest is missing.")
+            require(manifest.optInt("formatVersion", -1) == BACKUP_V4_SCHEMA) {
                 "Backup manifest version does not match the authenticated envelope."
+            }
+            require(manifest.optString("product") == "NOUS") {
+                "Backup manifest product does not match NOUS."
+            }
+            require(manifest.optString("backupType") == BACKUP_V4_TYPE) {
+                "Backup manifest type does not match the authenticated backup type."
             }
         }
         val keysObj = payload.optJSONObject("keys") ?: JSONObject()
