@@ -1,0 +1,32 @@
+# NOUS master handoff — December 11, 2026 (Build329)
+
+## Current mainline and feature state
+
+Build305 is merged to main. The current parallel feature stack has advanced through Build328. Do not assume every open PR is merge-ready or that a feature branch is integrated merely because its tests pass.
+
+Recent validated branches:
+- Build327 Work Center configuration tests: PR #80 exact-head push #2328 and PR #2329 passed, 648 Full/Lite tests each, Android Lint and Full/Lite debug APK builds.
+- Build328 encrypted journal corruption handling: PR #81 exact-head push #2332 and PR #2333 passed, 668 Full/Lite tests each, Android Lint and Full/Lite debug APK builds.
+- Build321 process-death harness remains a separate acceptance gate; its latest host attempt failed before probe execution because the API30 x86 emulator could not install the arm64-v8a-only APK. Workflow now tests API35 x86_64 with ARM64 ABI translation, pending new exact-head host and Android CI.
+
+## Build329 GUI feature
+
+Branch: `ui/build329-compact-height-owner-attention-priority`.
+Base: Build327 PR #80, exact head `00e68cfa88eff4d8f58744c9d7277df4cfe39f70`.
+Version: 1.10.316 / code329.
+
+On app windows shorter than 480dp, if there are unresolved consequential outcomes or pending approvals, the existing Owner Control section moves directly below the Work Center heading. With no pending attention or at heights >=480dp, the original order remains. No duplicate warning, new action or new permission is introduced.
+
+Tests cover the 480dp policy boundary, urgent review ordering and a negative control preserving normal ordering. Build329 CI is pending; do not claim a green build until exact-head push and PR events complete.
+
+## Independent workstreams to continue
+
+1. Agent execution: finish Build321 actual OS process-death host test; review Build328 corruption behavior and registry integration. Keep unknown outcomes owner-review-only.
+2. GUI: Build329 compact-height priority; retain Build327 responsive width/font coverage and Build324 accessibility semantics. Device acceptance remains separate.
+3. Provider: Build325 cache-aware Fastest, Build326 Pollinations secret redaction, Build320 actual OpenRouter strict-privacy request wiring. Validate current PR heads and merge ancestry deliberately.
+4. Integration: Build318 is the clean-mainline agent dispatch / Tasks / owner-outcome review candidate. Build322/323/324/327 are GUI stack branches; sibling branches need deliberate sequencing, not independent merges against their common base.
+5. Documentation: keep README, Project Map, Universal Assistant Roadmap, Agent Execution Design and Dropbox Paper handoffs synchronized with verified CI only.
+
+## Safety and release boundary
+
+All feature PRs remain draft unless explicitly changed. No merge, release signing, distribution, paid-provider authorization, new external-write capability or automatic retry is implied. Owner phone acceptance remains required for real device behavior.
