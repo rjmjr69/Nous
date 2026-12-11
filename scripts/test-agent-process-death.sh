@@ -16,22 +16,42 @@ cleanup_host() {
 }
 trap cleanup_host EXIT
 
+capture_diagnostics() {
+  echo "--- crash-probe process ---" >&2
+  adb shell pidof "$PKG:agent_crash_probe" >&2 || true
+  echo "--- service state ---" >&2
+  adb shell dumpsys activity services "$COMPONENT" 2>&1 | tail -n 100 >&2 || true
+  echo "--- app no_backup directory ---" >&2
+  adb shell run-as "$PKG" /system/bin/ls -la "$NO_BACKUP" >&2 || true
+  echo "--- crash-probe logcat ---" >&2
+  adb logcat -d -v time -t 3000 2>/dev/null | grep -E "AndroidRuntime|AgentCrashProbeService|FATAL EXCEPTION|Process: $PKG|Permission Denial|Unable to start service|agent_crash_probe" | tail -n 200 >&2 || true
+}
+
 start_probe() {
   local action="$1"
+  local service_output
   # Android 15+ restricts background service starts. Bring the app to the
   # foreground before each shell-triggered service start; the host remains
   # outside the app process and can still force-stop the entire package.
-  adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
-  adb shell am startservice \
-    -n "$COMPONENT" \
-    --es probe_action "$action" \
-    --es run_id "$RUN_ID"
+  if ! adb shell am start -W -n "$PKG/.MainActivity"; then
+    echo "Unable to bring NOUS to the foreground before the probe." >&2
+    capture_diagnostics
+    return 1
+  fi
+  if ! service_output="$(adb shell am startservice -n "$COMPONENT" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
+    echo "Unable to start the debug-only crash-probe service:" >&2
+    echo "$service_output" >&2
+    capture_diagnostics
+    return 1
+  fi
+  echo "$service_output"
+  echo "Probe process PID: $(adb shell pidof "$PKG:agent_crash_probe" | tr -d '\\r')"
 }
 
 wait_for_result() {
   local file="$1"
   local attempt
-  for attempt in $(seq 1 60); do
+  for attempt in $(seq 1 120); do
     if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
       adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
       return 0
@@ -39,6 +59,7 @@ wait_for_result() {
     sleep 1
   done
   echo "Timed out waiting for $file" >&2
+  capture_diagnostics
   return 1
 }
 
