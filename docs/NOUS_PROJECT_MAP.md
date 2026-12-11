@@ -46,5 +46,10 @@ Main is Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4e
 - Docs: #56 documentation-only, based on main.
 - Earlier #55–68 are historical/intermediate; do not merge blindly.
 
+## Backup/restore
+- Main Build305 includes authenticated V4 encrypted system backup, legacy V2/V3 import, destination-key re-encryption, preference allowlists, secret exclusions from preference import, and transactional rollback journal.
+- Build331 PR #84 adds consistency checks for authenticated V4 manifest product/type metadata. Push #2375 in progress; PR #2376 pending.
+- Restore transaction journals remain in `noBackupFilesDir`; they are device-local recovery state, not portable backup content.
+
 ## Safety boundaries
 Build305 journal alone is not proof of remote at-most-once effects. Build321 process-death proof remains pending. WorkManager is not an autonomous agent runner. Unknown external outcomes remain owner-review-only. Paid providers are never activated automatically. No secret logging, release signing, distribution or feature merge without owner authorization.
