@@ -17,6 +17,8 @@ on:
       - ui/build323-workcenter-adaptive-breakpoints
       - ui/build324-workcenter-accessibility-semantics
       - ui/build327-workcenter-config-regression
+      - ui/build327-workcenter-config-regression
+      - ui/build329-compact-height-owner-attention-priority
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree
