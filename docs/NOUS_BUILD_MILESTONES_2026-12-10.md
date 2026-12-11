@@ -21,3 +21,10 @@
 
 ## Delivery boundary
 All Build306–326 candidates remain draft/open. Main stays Build305. No feature merge, signing or distribution is authorized.
+
+
+## Penpot mainline integration
+- Main Build305 contains Penpot remote MCP OAuth/PKCE, encrypted token storage, explicit tab-session verification/selection, bounded file/page, layer, hierarchy, token and library inspection, and host-side blocking of model-supplied raw execute_code.
+- December 10 documentation correction makes built-in OAuth the preferred path; standalone plugin/key flow is optional fallback only.
+- Remaining gate: owner-device OAuth consent, real design tab connection, explicit session selection, five read-only commands, write/raw-code rejection and token removal/revocation.
+- Historical branches #256–269 are superseded; do not merge.
