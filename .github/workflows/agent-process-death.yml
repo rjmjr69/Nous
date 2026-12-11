@@ -17,6 +17,7 @@ on:
       - 'AetherAI/**'
       - '.github/workflows/agent-process-death.yml'
       - 'scripts/test-agent-process-death.sh'
+      - 'scripts/run-agent-process-death-ci.sh'
   workflow_dispatch:
 
 permissions:
