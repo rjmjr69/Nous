@@ -69,3 +69,8 @@
 - Android background-service execution limits: https://developer.android.com/develop/background-work/services
 - Android foreground-service background-start restrictions: https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start
 - Emulator runner `main.ts` parses the pre-launch script and invokes each parsed command separately with `sh -c`: https://github.com/ReactiveCircus/android-emulator-runner/blob/main/src/main.ts
+
+
+## December 11 — API35 x86_64 ARM64 translation attempt
+
+The latest API30 x86 AOSP ATD host run reached `:app:installFullDebug` and failed before the probe because the emulator ABI was x86 while NOUS packages arm64-v8a only. No app-side recovery assertion ran. The host workflow now uses API35 x86_64 Google APIs with the ARM64 ABI translation route reported by the emulator-runner project, while preserving production ABI filters. GitHub ARM64 hosted runners were considered but current hosted ARM64 runner images do not expose nested KVM. Workflow commit `52acfe57d600e354c5f13de1a26c613b8faa9f42`; host push #61 and PR #62 plus regular Android PR CI #2335 are in progress. No process-death pass is claimed.
