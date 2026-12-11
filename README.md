@@ -1,60 +1,65 @@
 # NOUS — Universal Android Assistant
 
-NOUS is a native Android assistant combining a ChatGPT-style conversation interface with owner-controlled task execution, provider routing, local device capabilities, and a modular integration layer.
+NOUS is a native Android assistant combining a ChatGPT-style conversation interface with owner-controlled task execution, provider routing, local device capabilities and modular integrations.
 
-## Current verified checkpoint — December 10, 2026
+## Current verified checkpoint — December 11, 2026
 
-**Main:** Build305 / version 1.10.292 / versionCode 305. Merged PRs: #46, #47, #49, #50, #52 and #54. No Build306–326 candidate is merged.
+**Main:** Build305 / version 1.10.292 / versionCode 305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4eda`. PR #54 is merged. Build305 exact-head push #1921 and later PR #1938 passed Full/Lite tests, Android Lint and Full/Lite debug APK assembly. No Build306–330 feature PR is merged.
 
-### Active candidates
+### Active feature candidates
 
 | PR | Build | Workstream | Validation |
 |---:|---:|---|---|
-| [#69](https://github.com/rjmjr69/Nous/pull/69) | 318 | Clean-mainline agent dispatch, Tasks shortcut and owner outcome review | PR CI #2116 passed |
-| [#70](https://github.com/rjmjr69/Nous/pull/70) | 319 | Owner acknowledgement for external/derived provenance | PR CI #2171 passed |
-| [#72](https://github.com/rjmjr69/Nous/pull/72) | 320 | OpenRouter strict privacy request wiring | Code-bearing PR CI #2173 passed |
-| [#74](https://github.com/rjmjr69/Nous/pull/74) | 321 | Actual Android process-death replay test | Android CI #2220 passed; host emulator fix in c940ff; host push #38 in progress |
-| [#75](https://github.com/rjmjr69/Nous/pull/75) | 322 | Compact-phone Tasks history scrolling | Push #2226 / PR #2227 passed on code head |
-| [#76](https://github.com/rjmjr69/Nous/pull/76) | 323 | Adaptive Work Center breakpoints | Push #2234 / PR #2235 passed on code head |
-| [#77](https://github.com/rjmjr69/Nous/pull/77) | 324 | Work Center accessibility semantics | PR CI #2254 passed Full/Lite, Lint and APK assembly |
-| [#78](https://github.com/rjmjr69/Nous/pull/78) | 325 | Cache-aware OpenRouter Fastest routing | Push #2260 pending; PR #2261 in progress |
-| [#79](https://github.com/rjmjr69/Nous/pull/79) | 326 | Pollinations sk_ credential redaction | PR #2264 in progress |
+| [#69](https://github.com/rjmjr69/Nous/pull/69) | 318 | Agent dispatch, Tasks shortcut and owner outcome review | PR #2116 passed |
+| [#70](https://github.com/rjmjr69/Nous/pull/70) | 319 | Owner acknowledgement for external/derived provenance | PR #2171 passed |
+| [#72](https://github.com/rjmjr69/Nous/pull/72) | 320 | OpenRouter strict privacy on actual requests | Code-bearing PR #2173 passed |
+| [#74](https://github.com/rjmjr69/Nous/pull/74) | 321 | Actual Android process-death no-replay test | Host #67 and Android PR #2361 in progress; no process-death pass |
+| [#75](https://github.com/rjmjr69/Nous/pull/75) | 322 | Tasks history compact-phone scrolling | Push #2226 / PR #2227 passed |
+| [#76](https://github.com/rjmjr69/Nous/pull/76) | 323 | Adaptive Work Center breakpoints | Push #2234 / PR #2235 passed |
+| [#77](https://github.com/rjmjr69/Nous/pull/77) | 324 | Work Center accessibility semantics | PR #2254 passed |
+| [#78](https://github.com/rjmjr69/Nous/pull/78) | 325 | OpenRouter cache-aware Fastest routing | Push #2278 / PR #2279 / rerun #2291 passed |
+| [#79](https://github.com/rjmjr69/Nous/pull/79) | 326 | Pollinations sk_ credential redaction | PR #2264 passed |
+| [#80](https://github.com/rjmjr69/Nous/pull/80) | 327 | Work Center responsive configuration tests | Push #2328 / PR #2329 passed |
+| [#81](https://github.com/rjmjr69/Nous/pull/81) | 328 | Encrypted journal corruption fail-closed | Push #2332 / PR #2333 passed |
+| [#82](https://github.com/rjmjr69/Nous/pull/82) | 329 | Compact-height owner-attention priority | Push #2355 / PR #2356 passed |
+| [#83](https://github.com/rjmjr69/Nous/pull/83) | 330 | Penpot manifest pin consistency and OAuth setup clarity | PR #2359 in progress |
 
-Build321's host emulator workflow #30 failed before app execution because the Android Emulator 37 TCG opt-in was missing from the action process. The correction in commit c940ff8569b184428dfea7f7dc3a4dfa7ed1d2a4 moves the opt-in to the emulator action's step environment and asserts it before launch. No process-death replay-prevention pass is claimed yet.
+Standalone Build306 PR #55 passed #1958/#1959 but is superseded by the cumulative clean-mainline chain beginning at #69. Do not merge it separately.
 
-Build325 replaces explicit OpenRouter sort=latency with a soft preferred_max_latency p90 preference, preserving adaptive routing and warm-cache affinity while retaining the Free Only hard allowlist and zero-price caps.
+### Critical pending proof
 
-Build326 closes a diagnostics gap for Pollinations sk_ secret tokens; it sanitizes provider-controlled error bodies and response headers. No secret key was requested or exposed.
+Build321 host run #61 was a false positive: the first handler result file was absent, no PID/replay assertion ran, and a tee pipeline masked the child failure. Current Build321 PR #74 head is `1a662420f018fdfd12a51fd0dfbfe47dac34f16d`; host #67 and Android PR #2361 are in progress. A valid pass must prove a different PID after force-stop, persistent DISPATCH_STARTED/owner-review state and exactly one handler side effect.
 
-## Non-negotiable product and security constraints
+### Branch topology
 
-- Free-first: free/open-source/local capabilities first; paid providers never activate automatically.
-- Owner-controlled access: exact owner approval for consequential actions; guest mode never sees owner-private data.
-- No model self-authorization. Unknown external side-effect outcomes stay owner-review-only.
-- No automatic retry or resume of uncertain external writes.
-- No release signing or distribution without explicit owner approval and keystore handling.
-- Keep APK size, storage, battery, network and API usage lean; preserve Full/Lite parity.
-- Keep all feature PRs draft/open; do not merge into main without explicit authorization.
+- Agent/security: #69 → #70 → #72 → #74.
+- GUI: #75 and #76 are siblings from #69; #77 → #80 → #82.
+- Provider: #78 and #79 are siblings from #72.
+- Journal corruption: #81 is stacked on #74.
+- Penpot: #83 is a separate main-based candidate.
+- Docs: #56 is documentation-only and based directly on main.
+- Older #55–68 are historical feature development and intermediate ports; compare ancestry and unique diffs before cleanup or integration.
 
-## Canonical project documents
+### Product and security constraints
 
-- [Current status](docs/NOUS_CURRENT_STATUS_2026-12-10.md)
-- [Branch inventory](docs/NOUS_BRANCH_INVENTORY_2026-12-10.md)
-- [Continuation handoff](docs/NOUS_DECEMBER10_CONTINUATION_HANDOFF_2026-12-10.md)
-- [Build milestones](docs/NOUS_BUILD_MILESTONES_2026-12-10.md)
+- Free-first: local/free/open-source capabilities first; paid providers never activate automatically.
+- Owner-controlled access: exact fresh approval for consequential actions; guest mode never sees owner-private data.
+- No model self-authorization.
+- Unknown external side-effect outcomes stay owner-review-only; no automatic retry or resume.
+- Never request or expose Pollinations `sk_` credentials.
+- Preserve Full/Lite parity and minimize APK size, storage, battery, bandwidth and API usage.
+- No release signing/distribution or feature merge without explicit owner authorization.
+
+## Canonical documents
+
+- [Current status — December 11](docs/NOUS_CURRENT_STATUS_2026-12-11.md)
+- [Branch inventory — December 11](docs/NOUS_BRANCH_INVENTORY_2026-12-11.md)
+- [Continuation handoff — December 11](docs/NOUS_DECEMBER11_CONTINUATION_HANDOFF_2026-12-11.md)
+- [Build321 process-death harness](docs/NOUS_BUILD321_PROCESS_DEATH_HARNESS_2026-12-11.md)
+- [Build328–330 status](docs/NOUS_BUILD328_329_330_STATUS_2026-12-11.md)
 - [Project Map](docs/NOUS_PROJECT_MAP.md)
 - [Universal Assistant Roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
 - [Agent Execution Design](docs/NOUS_AGENT_EXECUTION_DESIGN.md)
-- [OpenRouter cache-aware routing research](docs/NOUS_OPENROUTER_CACHE_AWARE_ROUTING_RESEARCH_2026-12-10.md)
-- [Pollinations credential-redaction research](docs/NOUS_POLLINATIONS_CREDENTIAL_REDACTION_RESEARCH_2026-12-10.md)
-- [Penpot OAuth-first setup guide](docs/NOUS_PENPOT_SETUP_GUIDE.md)
-- [Penpot integration status](docs/NOUS_PENPOT_STATUS_2026-12-10.md)
+- [Penpot OAuth-first setup](docs/NOUS_PENPOT_SETUP_GUIDE.md)
 
-## Integration topology
-
-- Agent/security: #69 → #70 → #72 → #74.
-- GUI: #75 and #76 are siblings based on #69; #77 is stacked on #76.
-- Routing and Pollinations: #78 and #79 are siblings based on #72.
-- Earlier #55–68 branches contain feature development and intermediate ports represented in the later cumulative candidates. Compare ancestry and unique diffs before any integration.
-
-**Delivery status:** All active feature PRs are draft/open. Main remains Build305. No feature merge, release signing, distribution or physical-device acceptance is authorized.
+**Delivery state:** Main remains Build305. All later feature candidates remain draft/open. No release signing, distribution or physical-device acceptance is claimed.
