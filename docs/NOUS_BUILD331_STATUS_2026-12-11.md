@@ -24,8 +24,8 @@ Android's official Auto Backup documentation states that `noBackupFilesDir` is e
 - No new dependency, permission, backup category, credential export or restore side effect.
 
 ## Validation
-- Exact-head push CI #2375 is in progress.
-- Exact-head PR CI #2376 is pending.
+- Exact-head push CI #2375 and PR CI #2376 are both in progress; Build330 base refresh #2378 is also in progress.
+- Exact-head PR CI #2376 is in progress.
 - Build330 parent workflow #2378 is in progress after adding Build330 as an allowed stacked PR base.
 - No Build331 green CI, APK or device acceptance is claimed.
 
