@@ -30,3 +30,8 @@ Tests cover the 480dp policy boundary, urgent review ordering and a negative con
 ## Safety and release boundary
 
 All feature PRs remain draft unless explicitly changed. No merge, release signing, distribution, paid-provider authorization, new external-write capability or automatic retry is implied. Owner phone acceptance remains required for real device behavior.
+
+
+## Build329 validation correction — December 11
+
+Initial PR CI #2345 ran 651 Full tests and found three assertion failures: two coordinate-order assertions on clipped scroll content and one accessibility test expecting all metrics simultaneously visible. Corrected by using a centralized priority policy, semantics-tree order checks, and scroll-to-each-metric accessibility assertions. Fresh exact-head push #2350 and PR #2351 are in progress. Do not count #2345 as a pass.
