@@ -7,7 +7,8 @@
 ## Scope
 
 - Adds a pure Kotlin exposure policy for a future optional Android AppFunctions adapter.
-- Requires Android 16/API 36+, explicit owner-unlocked non-guest session, explicit feature enablement, and a named allowlist.
+- Requires Android 16/API 36+ at runtime, explicit owner-unlocked non-guest session, explicit feature enablement, a named allowlist, and a separate executable-tool name set derived from AgentToolRegistry entries with a non-null handler and AVAILABLE state.
+- The Android integration guide currently requires compileSdk 37+ and Android Gradle Plugin 9.1.0+; current main uses compileSdk 37 and AGP 9.1.1, so the platform toolchain baseline is already met.
 - Exposes only implemented, zero-cost, read-only tools with no capability requirements, Android permission requirements, or external connections.
 - Filters local writes, external writes, destructive/financial actions, paid/unknown-cost tools and unavailable tools.
 - Keeps AgentToolRegistry and its existing owner/session/approval checks as the execution authority.
@@ -19,6 +20,7 @@ Android documents AppFunctions as an Android-native tool-discovery and execution
 
 Official references:
 - https://developer.android.com/ai/appfunctions
+- https://developer.android.com/ai/appfunctions/add-appfunctions
 - https://developer.android.com/jetpack/androidx/releases/appfunctions
 
 ## Required next gates
