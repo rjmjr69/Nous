@@ -336,3 +336,14 @@ Both integrated feature builds completed Full/Lite tests, Lint and debug APK ass
 - Full APK `NOUS-v1.10.231-full-debug.apk`: 48,955,468 bytes, SHA-256 `8f49dfbac84527420a4f5440d4acb6b20cfdf043e7e04095f0843c84e9bddc5c`; Lite: 26,141,582 bytes, SHA-256 `9ba861b29e370327a5fcfc6c708466c4f5290b07917cd2a10da4cb0a29069767`. Inner source archive 2,133,995 bytes; SHA-256 `7a27e8242cfa75160da47987351eff8e0032f28ce0cb04d61f0fd437ac915443`, matching its embedded checksum. This migrated source manifest is Build277 / versionName `1.10.231`.
 - Additional review fixes in this validated head: process-wide AgentJobStore transaction locking with concurrent-instance regression; checkpoint retention now preserves the submitted checkpoint and evicts history to fit the UTF-8 payload limit; task deadline is enforced before result verification; approval grant expiry is capped at its authorization envelope; declared action targets/destinations must be valid strings; blocked tools cannot resolve through ready siblings; read-only tools cannot declare approval-gated destinations; scheduler failures preserve saved inbox requests and do not block cancellation; public source preview requires HTTPS.
 - Next: reconcile main's documentation commits into PR #7, obtain a fresh CodeRabbit review on the exact merged head, run CI again, inspect remaining findings. PR #7 is not merged.
+
+
+## December 11 current continuation checkpoint
+
+Main is Build335 / version 1.10.322 / versionCode 335 at 0b9f6026fe0300f50852de99b8063d077eb2c98b. Build332 PR #90, Build333 PR #93, Build334 PR #97, Build336 PR #100 and Build335 PR #98 are merged. Build337 PR #101 and Build321 v2 PR #102 remain active.
+
+The owner explicitly directs continued work across independent branches and authorizes merging completed branches after exact-head validation. Preserve no-paid-fallback, Free Only, strict privacy, owner acknowledgement, no release signing/distribution and no permission expansion.
+
+PR #101 is the clean current-main Work Center responsive matrix (PR CI #2536 running). PR #102 is the clean latest-main Build321 process-death harness (host #100 and Android PR #2541 running). The earlier PR #99 host #95 failure was a debug-manifest permission mismatch before assertions; v2 makes the internal service private while retaining the DUMP-protected adb launcher. No process-death/no-replay pass is claimed.
+
+Next independent feature: Build338 Pollinations native BYOP OAuth/PKCE research, retaining the current device flow and Quest-only attestation until a tested replacement is ready.
