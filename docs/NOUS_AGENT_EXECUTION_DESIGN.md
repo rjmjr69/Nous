@@ -400,3 +400,6 @@ Build321 PR #74 adds a debug-only DUMP-protected service in a separate process a
 
 
 Build321 emulator infrastructure finding: host workflow #30 failed before launching the app because the GitHub runner lacked KVM; the emulator required hardware acceleration and rejected software CPU emulation. This is not a product test failure. The workflow now sets `ANDROID_I_WANT_MY_TCG=yes` to permit the emulator's TCG fallback (commit `35d0402f4a6f35cf7c23fc8325193eef8fc0a2d6`). Fresh host-run validation is pending; do not claim process-death recovery until the host report verifies PID change, encrypted journal reopen, replay rejection and exactly one side effect.
+
+
+> **Build321 host-test update — December 10, 2026:** Host push #41 and PR #42 reached the emulator but failed before probe execution because Gradle resolved the repository root instead of `AetherAI/`. Corrected in commit `0ecd1cebd20b982764dfa654984c5c36c578c3d0` using explicit `gradle -p "$GITHUB_WORKSPACE/AetherAI"` and absolute workspace paths. Fresh host CI is pending. Regular Android PR CI #2280 passed, but no actual process-death pass is claimed.
