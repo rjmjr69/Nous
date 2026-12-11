@@ -1,8 +1,8 @@
 # NOUS Build321 — current-main process-death recovery proof
 
 **Date:** December 11, 2026  
-**Branch:** `security/build321-current-main-clean`  
-**Base:** current main  
+**Branch:** `security/build321-current-main-clean-v2`  
+**Base:** current main after Build335 and Build336 merges  
 **Status:** Clean source port committed; fresh host proof pending.
 
 ## Why the previous run failed
@@ -25,3 +25,8 @@ A host-test-only Gradle property `nousHostEmulator=true` adds x86_64 to the debu
 ## Security boundary
 
 The launcher/service are in the debug source set and debug manifest only. The probe uses an isolated package process and unique per-run files. It does not add production tools, permissions, release components, or release signing. No success is claimed until the fresh CI run proves the entire sequence.
+
+
+## Integration refresh — December 11, 2026
+
+The first clean PR #99 branch was created from Build334 main. After Build335 and Build336 merged, GitHub reports that branch as 39 commits behind current main. To avoid stale ancestry, this v2 branch is a fresh port based on the latest main commit and contains only the debug probe, host scripts, workflow, and host-only ABI override. The original host run #95 remains on v1; its result must not be used as validation for v2. Fresh Android and host process-death CI are required on PR #102.
