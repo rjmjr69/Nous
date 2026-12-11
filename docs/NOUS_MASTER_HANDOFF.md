@@ -34,7 +34,7 @@ Main is Build305 / 1.10.292 / code305. Merged PRs #46, #47, #49, #50, #52 and #5
 1. Finish Build321 host process-death test and rerun the PR host workflow against the current head if required.
 2. Complete Build325 push/PR CI; verify zero-price caps, provider allowlist, strict privacy and absence of sort/order.
 3. Complete Build326 PR CI; ensure no sk_ token leaks from body or headers.
-4. Continue Penpot read-only integration from a clean mainline port; do not revive the 1,400+ commit-diverged historical branches blindly.
+4. Complete the Penpot OAuth-first owner-device acceptance using docs/NOUS_PENPOT_SETUP_GUIDE.md; the read-only MCP code is already on main. Do not revive historical #256–269 branches.
 5. Keep GUI device acceptance outstanding until TalkBack, large fonts, keyboard, compact widths and split-screen are tested.
 6. Continue Pollinations real Quest-only image testing only with owner device access; never use paid balance.
 
