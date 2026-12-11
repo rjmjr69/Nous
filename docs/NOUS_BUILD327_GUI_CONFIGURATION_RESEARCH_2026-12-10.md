@@ -6,7 +6,7 @@ Date: December 10, 2026
 
 ### Compose test configuration overrides
 
-Android's Compose testing guide documents `DeviceConfigurationOverride` as a test-only mechanism for simulating device configurations locally. It exposes `ForcedSize` for available layout dimensions and `FontScale` for system text scale. Multiple overrides can be combined. This supports repeatable tests without adding a runtime dependency or requiring a separate physical device for each configuration.
+Android's Compose testing guide documents `DeviceConfigurationOverride` as a test-only mechanism in newer Compose versions. The repository is pinned to Compose BOM 2024.12.01, where the `ForcedSize` and `FontScale` helpers used by current docs are not available. To avoid changing a broad dependency baseline just for tests, Build327 uses `Modifier.requiredSize` for the viewport and a scoped `LocalDensity` override for font scale. This exercises the Work Center's existing BoxWithConstraints and text-layout inputs using APIs already available in the pinned Compose version.
 
 Source: https://developer.android.com/develop/ui/compose/testing/common-patterns
 
