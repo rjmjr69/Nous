@@ -771,3 +771,6 @@ Run #1351 failed at Kotlin compilation because the detectTransformGestures impor
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+> **Build327 CI correction:** Push CI #2298 found a missing Compose `Modifier` import after the DeviceConfigurationOverride API mismatch was corrected. Added in `ea40af9e12df42dfdc7b73574e1c6c2e3e6c21df`; prior run #2298 is not a pass and fresh exact-head validation is pending.
