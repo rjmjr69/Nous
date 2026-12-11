@@ -1,3 +1,8 @@
+> **Build327 continuation checkpoint — December 10, 2026, 9:45 PM EST:** New branch `ui/build327-workcenter-config-regression` is stacked on Build324 PR #77. It adds actual Compose/Robolectric Work Center configuration coverage using DeviceConfigurationOverride: widths 320/360/393/599/600/839/840/1,200dp, font scales 1.0x/1.3x/1.5x/2.0x and compact-height windows. Tests verify quick-access actions stay inside the viewport and owner-review/recent-activity controls remain reachable. Version 1.10.314 / code327. Exact-head Full/Lite, Lint and APK validation pending. Main remains Build305; no merge, signing or device acceptance.
+\n\n## Build327 — Work Center responsive configuration regression
+
+Build323 and Build324 provide adaptive layout and accessibility semantics. Build327 adds rendered-surface configuration tests across phone widths, breakpoints, large fonts and compact-height windows. The goal is to catch clipping or unreachable controls before owner-device acceptance. Exact-head Full/Lite CI is pending.
+
 > **Build324 checkpoint — December 10, 2026:** New branch `ui/build324-workcenter-accessibility-semantics`, based on Build323 Work Center branch PR #76. Version 1.10.311 / code324. Improves screen-reader semantics for the primary heading, merged quick-access actions and label/value metrics. Adds Compose/Robolectric coverage for headings, all four action callbacks, 48dp targets, metric announcements and unresolved-outcome review. Exact-head PR CI #2254 passed Full/Lite tests, Android Lint, debug APK assembly and source archive. Physical TalkBack, large-font, keyboard and split-screen acceptance remains pending. Draft-only; no merge, signing or distribution.
 
 ### Build324 — Work Center accessibility semantics
