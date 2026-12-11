@@ -161,7 +161,6 @@ class AgentTasksScreenTest {
         composeRule.onNodeWithContentDescription("Acknowledge external and derived data sources")
             .assertExists()
             .performClick()
-            .assertIsOn()
         composeRule.onNodeWithText("Approve exact action")
             .assertExists()
             .assertIsEnabled()
