@@ -284,7 +284,7 @@ fun AgentTasksScreen(
                 }
             }
             tasks.isNotEmpty() -> LazyColumn(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).testTag("agent-task-history-list"),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(tasks, key = { it.taskId }) { task ->
