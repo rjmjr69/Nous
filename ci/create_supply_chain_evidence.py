@@ -74,6 +74,16 @@ def select_variant_apks(apk_root: Path) -> dict[str, Path]:
     return selected
 
 
+def release_attestation_policy() -> dict[str, str]:
+    return {
+        "status": "DEFERRED_UNTIL_RELEASE",
+        "reason": (
+            "Only signed production release artifacts should receive GitHub artifact attestations; "
+            "frequent automated debug/test builds remain unattested."
+        ),
+    }
+
+
 def file_record(path: Path, display_path: str) -> dict[str, Any]:
     return {
         "path": display_path,
@@ -151,6 +161,7 @@ def create_evidence(
             "releaseSigned": False,
             "note": "Full/Lite debug test APKs only; no production signing or release authorization.",
         },
+        "attestationPolicy": release_attestation_policy(),
     }
     evidence_path = output / "build-evidence.json"
     evidence_path.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
