@@ -246,6 +246,22 @@ object NousCapabilityAuthorizationPolicy {
         val grant = input.ownerGrant
             ?: return denied(CapabilityDenialReason.OWNER_POLICY_DEFAULT_DENY)
 
+        when (grant.mode) {
+            OwnerCapabilityGrantMode.DENY ->
+                return denied(CapabilityDenialReason.OWNER_DENIED)
+            OwnerCapabilityGrantMode.DENY_UNTIL ->
+                return if (input.nowMillis < grant.expiresAtMillis) {
+                    denied(CapabilityDenialReason.OWNER_TEMPORARY_DENIAL_ACTIVE)
+                } else {
+                    denied(CapabilityDenialReason.OWNER_TEMPORARY_DENIAL_EXPIRED_DEFAULT_DENY)
+                }
+            OwnerCapabilityGrantMode.ALLOW_UNTIL ->
+                if (input.nowMillis >= grant.expiresAtMillis) {
+                    return denied(CapabilityDenialReason.OWNER_GRANT_EXPIRED)
+                }
+            else -> Unit
+        }
+
         val validOneTimeTaskGrant = if (grant.mode == OwnerCapabilityGrantMode.ALLOW_ONCE) {
             when {
                 grant.oneTimeConsumed ->
@@ -266,30 +282,16 @@ object NousCapabilityAuthorizationPolicy {
         }
 
         return when (grant.mode) {
-            OwnerCapabilityGrantMode.DENY ->
-                denied(CapabilityDenialReason.OWNER_DENIED)
-
-            OwnerCapabilityGrantMode.DENY_UNTIL ->
-                if (input.nowMillis < grant.expiresAtMillis) {
-                    denied(CapabilityDenialReason.OWNER_TEMPORARY_DENIAL_ACTIVE)
-                } else {
-                    denied(CapabilityDenialReason.OWNER_TEMPORARY_DENIAL_EXPIRED_DEFAULT_DENY)
-                }
+            OwnerCapabilityGrantMode.DENY,
+            OwnerCapabilityGrantMode.DENY_UNTIL -> error("Denials are handled above.")
 
             OwnerCapabilityGrantMode.ALLOW_ONCE -> CapabilityAuthorizationDecision(
                 allowed = true,
                 requiresAtomicOneTimeConsumption = true
             )
 
-            OwnerCapabilityGrantMode.ALLOW_UNTIL ->
-                if (input.nowMillis < grant.expiresAtMillis) {
-                    CapabilityAuthorizationDecision(allowed = true)
-                } else {
-                    denied(CapabilityDenialReason.OWNER_GRANT_EXPIRED)
-                }
-
-            OwnerCapabilityGrantMode.ALLOW_PERSISTENT ->
-                CapabilityAuthorizationDecision(allowed = true)
+            OwnerCapabilityGrantMode.ALLOW_UNTIL,
+            OwnerCapabilityGrantMode.ALLOW_PERSISTENT -> CapabilityAuthorizationDecision(allowed = true)
         }
     }
 
