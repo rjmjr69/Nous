@@ -1,3 +1,5 @@
+> **Build333 clean-mainline integration — December 11, 2026:** New branch `integration/build333-penpot-backup-mainline-port`, stacked on Build332 PR #90. It selectively ports the already validated Build330 Penpot manifest-pin correction and Build331 authenticated V4 backup-manifest identity checks onto the current clean mainline candidate, instead of merging the original branches that are 134 commits behind main and reported unmergeable. Version 1.10.320 / code333. Fresh clean-port CI is pending. PR #90 must merge first; Build333 is not a direct-to-main merge until its base is integrated.
+>
 > **Current project checkpoint — December 11, 2026:** Main is Build320 at `5ad698af7092ecaab6fe261c3fffc1a58661d20f`. New Build332 branch `security/build332-cyclonedx-sbom-provenance` is based on Build320 and adds CycloneDX Gradle SBOM generation, fail-closed unresolved dependency handling, SHA-256 Full/Lite APK + SBOM + source-archive evidence, immutable GitHub Action pins, and optional manually dispatched artifact attestations. Version 1.10.319 / code332. Draft PR #90 is being prepared; exact-head CI is pending. No production signing or release distribution is changed.
 >
 > **Integration queue:** PR #89 Builds322–326 remains the cumulative GUI/provider integration candidate. Its original CI #2418 failed one Compose callback test; a scroll-to-visible and enabled-state assertion correction is now committed as `fff9dbf4f14caf71097cfb9896f3c7b2a086fce8`; fresh exact-head PR CI #2419 is in progress. PR #86's provider changes passed #2409 and are already included in #89; do not merge them separately. PR #74 Build321's regular Android CI passed an earlier head, but its host-controlled process-death workflow #80 failed before obtaining the probe PID; no process-death/no-replay proof is claimed. PR #82 Build329 passed exact-head push #2355 and PR #2356; its docs-only refresh #2370 passed, but it is stacked on Build327 and needs a clean mainline port after its parent. PR #83 Build330 and PR #84 Build331 each passed their original exact-head CI, but both are 134 commits behind main and currently unmergeable; port their small source changes onto a fresh mainline branch rather than merging stale histories.
@@ -231,6 +233,10 @@ Required before any production release:
 - Decide production signing-key reuse/recovery; configure GitHub secrets only with owner authorization.
 - Archive source, APK, diagnostics, test results and checksums in Dropbox.
 - Do not equate CI success with device acceptance.
+
+## M6 — Backup, restore and owner data protection
+
+**Build333 port:** V4 authenticated backup import now checks that the decrypted manifest identity (schema version, product and backup type) matches the already-authenticated envelope. Negative tests use valid AES-GCM authentication to ensure contradictory product/type metadata is rejected. Legacy V2/V3 import remains compatible. Clean mainline CI pending.
 
 ## M8 — Release engineering and supply-chain evidence
 
