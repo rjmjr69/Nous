@@ -75,7 +75,7 @@ class SupplyChainEvidenceTests(unittest.TestCase):
             path = Path(directory) / "artifact.bin"
             path.write_bytes(b"NOUS")
             self.assertEqual(
-                "b2b7b6c7d3a3f2b4f5d2f4a4e1b5a3f3",
+                "99c9bba2bb221e8584cbc29622bf9ea0",
                 sha256_file(path)[:32],
             )
 
