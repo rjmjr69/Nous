@@ -234,7 +234,7 @@ Required before any production release:
 
 ## M8 — Release engineering and supply-chain evidence
 
-**Build332 implementation started:** CycloneDX 3.6.1 is applied at the AetherAI root; CI generates an aggregate dependency SBOM with unresolved-dependency failure, a metadata-only checksum evidence package, and immutable action pins. Optional GitHub artifact attestations are manual-dispatch only and off by default. Build332 exact-head validation is pending; this is not a release attestation or signing milestone.
+**Build332 implementation started:** CycloneDX 3.6.1 is applied at the AetherAI root; CI generates an aggregate dependency SBOM with unresolved-dependency failure, a metadata-only checksum evidence package, and immutable action pins. GitHub artifact attestations are deferred until a production release workflow creates signed release artifacts; frequent automated debug/test builds remain unattested. Build332 exact-head validation is pending; this is not a release attestation or signing milestone.
 
 Before production release:
 - Generate an SBOM for the Android dependency graph.
