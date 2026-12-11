@@ -2,12 +2,7 @@ package com.aetherai.app.agent
 
 import android.app.Service
 import android.content.Intent
-import android.os.Bundle
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
-import android.os.Message
-import android.os.Messenger
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.FileStorage
 import kotlinx.coroutines.CoroutineScope
@@ -20,8 +15,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * Debug-only, isolated process used by instrumentation tests to prove the journal survives
- * an actual force-stop of the app package. It is not present in release APKs.
+ * Debug-only private process probe. A host-side emulator script starts it with run-as,
+ * force-stops the package externally, then starts a new process to verify durable replay
+ * prevention. It is never included in release manifests/APKs.
  */
 class AgentCrashProbeService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -29,35 +25,30 @@ class AgentCrashProbeService : Service() {
     private var journal: DataStoreAgentActionIdempotencyJournal? = null
     private var activeRunId: String? = null
 
-    private val messenger by lazy {
-        Messenger(Handler(Looper.getMainLooper()) { incoming ->
-            val runId = incoming.data.getString(KEY_RUN_ID).orEmpty()
-            val replyTo = incoming.replyTo
-            serviceScope.launch {
-                val response = runCatching {
-                    when (incoming.what) {
-                        ACTION_FIRST_DISPATCH -> executeProbe(runId, replay = false)
-                        ACTION_REPLAY_AFTER_RESTART -> executeProbe(runId, replay = true)
-                        ACTION_CLEANUP -> cleanup(runId)
-                        else -> error("Unknown crash-probe action.")
-                    }
-                }.getOrElse { error ->
-                    Bundle().apply {
-                        putString("error", error.javaClass.simpleName)
-                    }
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val runId = intent?.getStringExtra(KEY_RUN_ID).orEmpty()
+        val action = intent?.getStringExtra(KEY_ACTION).orEmpty()
+        serviceScope.launch {
+            val result = runCatching {
+                require(runId.matches(Regex("[0-9a-fA-F-]{36}")))
+                when (action) {
+                    ACTION_FIRST_DISPATCH -> executeProbe(runId, replay = false)
+                    ACTION_REPLAY_AFTER_RESTART -> executeProbe(runId, replay = true)
+                    ACTION_CLEANUP -> cleanup(runId)
+                    else -> error("Unknown process-death probe action.")
                 }
-                runCatching {
-                    replyTo?.send(Message.obtain(null, incoming.what).apply { data = response })
-                }
+            }.getOrElse { error ->
+                mapOf("status" to "ERROR", "error" to error.javaClass.simpleName)
             }
-            true
-        })
+            writeResult(runId, action.ifBlank { "invalid" }, result)
+            if (action == ACTION_CLEANUP) stopSelf(startId)
+        }
+        return START_NOT_STICKY
     }
 
-    override fun onBind(intent: Intent?): IBinder = messenger.binder
-
-    private suspend fun executeProbe(runId: String, replay: Boolean): Bundle {
-        require(runId.matches(Regex("[0-9a-fA-F-]{36}")))
+    private suspend fun executeProbe(runId: String, replay: Boolean): Map<String, String> {
         val actionJournal = journalFor(runId)
         val approvals = AgentApprovalGrantManager({ it == OWNER })
         val registry = AgentToolRegistry(
@@ -105,13 +96,13 @@ class AgentCrashProbeService : Service() {
         )
         val latest = actionJournal.findLatestForStep(TASK_ID, STEP_ID)
         val review = registry.listActionsRequiringOwnerReview()
-        return Bundle().apply {
-            putString("status", result.status.name)
-            putString("state", latest?.state?.name.orEmpty())
-            putInt("handler_count", readSideEffectCount(runId))
-            putInt("review_count", review.size)
-            putBoolean("replay", replay)
-        }
+        return mapOf(
+            "status" to result.status.name,
+            "state" to latest?.state?.name.orEmpty(),
+            "handler_count" to readSideEffectCount(runId).toString(),
+            "review_count" to review.size.toString(),
+            "replay" to replay.toString()
+        )
     }
 
     private fun journalFor(runId: String): DataStoreAgentActionIdempotencyJournal {
@@ -120,10 +111,9 @@ class AgentCrashProbeService : Service() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         journalScope = scope
         activeRunId = runId
-        val file = journalFile(runId)
         val storage = FileStorage(
             serializer = AgentActionJournalSerializer(SecureAgentActionJournalCipher(applicationContext)),
-            produceFile = { file }
+            produceFile = { journalFile(runId) }
         )
         val store: DataStore<AgentActionJournalSnapshot> =
             DataStore.Builder(storage, scope.coroutineContext).build()
@@ -140,7 +130,7 @@ class AgentCrashProbeService : Service() {
     private fun readSideEffectCount(runId: String): Int =
         counterFile(runId).takeIf { it.isFile }?.readText()?.toIntOrNull() ?: 0
 
-    private suspend fun cleanup(runId: String): Bundle {
+    private suspend fun cleanup(runId: String): Map<String, String> {
         require(activeRunId == runId)
         journalScope?.coroutineContext?.get(Job)?.cancelAndJoin()
         journalScope = null
@@ -148,7 +138,12 @@ class AgentCrashProbeService : Service() {
         activeRunId = null
         journalFile(runId).delete()
         counterFile(runId).delete()
-        return Bundle().apply { putBoolean("cleaned", true) }
+        return mapOf("status" to "CLEANED")
+    }
+
+    private fun writeResult(runId: String, action: String, values: Map<String, String>) {
+        if (!runId.matches(Regex("[0-9a-fA-F-]{36}"))) return
+        resultFile(runId, action).writeText(values.entries.joinToString("\n") { "${it.key}=${it.value}" } + "\n")
     }
 
     private fun journalFile(runId: String) =
@@ -157,6 +152,9 @@ class AgentCrashProbeService : Service() {
     private fun counterFile(runId: String) =
         File(noBackupFilesDir, "agent_process_death_probe_$runId.count")
 
+    private fun resultFile(runId: String, action: String) =
+        File(noBackupFilesDir, "agent_process_death_probe_${runId}_$action.result")
+
     override fun onDestroy() {
         journalScope?.cancel()
         serviceScope.cancel()
@@ -164,9 +162,10 @@ class AgentCrashProbeService : Service() {
     }
 
     companion object {
-        const val ACTION_FIRST_DISPATCH = 1
-        const val ACTION_REPLAY_AFTER_RESTART = 2
-        const val ACTION_CLEANUP = 3
+        const val ACTION_FIRST_DISPATCH = "first"
+        const val ACTION_REPLAY_AFTER_RESTART = "replay"
+        const val ACTION_CLEANUP = "cleanup"
+        const val KEY_ACTION = "probe_action"
         const val KEY_RUN_ID = "run_id"
         private const val OWNER = "instrumentation-owner"
         private const val TASK_ID = "task-process-death-probe"
