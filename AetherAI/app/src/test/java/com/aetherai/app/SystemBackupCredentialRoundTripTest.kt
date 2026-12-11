@@ -116,68 +116,42 @@ class SystemBackupCredentialRoundTripTest {
     }
 
     @Test fun v4ImportsAnIndependentlyConstructedAuthenticatedFixture() {
+        val fixture = createAuthenticatedV4Fixture(
+            passphrase = "independent fixture passphrase",
+            manifestProduct = "NOUS",
+            manifestBackupType = "FULL_SYSTEM_BACKUP"
+        )
+        val restored = SecureKeyVault.importEncryptedVaultBackup(
+            fixture, "independent fixture passphrase"
+        )
+        assertEquals("fixture-secret", restored.keys["fixture-provider"])
+        assertEquals(4, restored.formatVersion)
+    }
+
+    @Test fun v4RejectsAuthenticatedManifestForDifferentProduct() {
         val passphrase = "independent fixture passphrase"
-        val iterations = 310000
-        val salt = ByteArray(16) { (it + 3).toByte() }
-        val iv = ByteArray(12) { (it + 17).toByte() }
-        val saltB64 = java.util.Base64.getEncoder().encodeToString(salt)
-        val ivB64 = java.util.Base64.getEncoder().encodeToString(iv)
-        val payload = org.json.JSONObject().apply {
-            put("keys", org.json.JSONObject().put("fixture-provider", "fixture-secret"))
-            put("linkedAccountsJson", "{}")
-            put("settings", org.json.JSONObject())
-            put("conversationsJson", "[]")
-            put("workspaceDataJson", "{}")
-            put("backupManifest", org.json.JSONObject().put("formatVersion", 4))
-        }.toString().toByteArray(Charsets.UTF_8)
-        val passwordChars = passphrase.toCharArray()
-        val keySpec = javax.crypto.spec.PBEKeySpec(passwordChars, salt, iterations, 256)
-        val keyBytes = try {
-            javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                .generateSecret(keySpec).encoded
-        } finally {
-            keySpec.clearPassword()
-            passwordChars.fill('\u0000')
+        val fixture = createAuthenticatedV4Fixture(
+            passphrase = passphrase,
+            manifestProduct = "OTHER_APP",
+            manifestBackupType = "FULL_SYSTEM_BACKUP"
+        )
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.importEncryptedVaultBackup(fixture, passphrase)
         }
-        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
-        try {
-            cipher.init(
-                javax.crypto.Cipher.ENCRYPT_MODE,
-                javax.crypto.spec.SecretKeySpec(keyBytes, "AES"),
-                javax.crypto.spec.GCMParameterSpec(128, iv)
-            )
-            val aad = listOf(
-                "product=NOUS",
-                "format=nous_system_backup_v4",
-                "schemaVersion=4",
-                "backupType=FULL_SYSTEM_BACKUP",
-                "kdf=PBKDF2-HMAC-SHA256",
-                "kdfIterations=$iterations",
-                "cipher=AES-256-GCM",
-                "purpose=nous-system-backup-v4",
-                "saltB64=$saltB64",
-                "ivB64=$ivB64"
-            ).joinToString("\\n").toByteArray(Charsets.UTF_8)
-            cipher.updateAAD(aad)
-            val encrypted = cipher.doFinal(payload)
-            val fixture = org.json.JSONObject().apply {
-                put("format", "nous_system_backup_v4")
-                put("schemaVersion", 4)
-                put("backupType", "FULL_SYSTEM_BACKUP")
-                put("kdf", "PBKDF2-HMAC-SHA256")
-                put("kdfIterations", iterations)
-                put("cipher", "AES-256-GCM")
-                put("purpose", "nous-system-backup-v4")
-                put("saltB64", saltB64)
-                put("ivB64", ivB64)
-                put("cipherB64", java.util.Base64.getEncoder().encodeToString(encrypted))
-            }.toString()
-            val restored = SecureKeyVault.importEncryptedVaultBackup(fixture, passphrase)
-            assertEquals("fixture-secret", restored.keys["fixture-provider"])
-            assertEquals(4, restored.formatVersion)
-        } finally {
-            keyBytes.fill(0)
+        assertEquals("Backup manifest product does not match NOUS.", failure.message)
+    }
+
+    @Test fun v4RejectsAuthenticatedManifestWithMismatchedBackupType() {
+        val passphrase = "independent fixture passphrase"
+        val fixture = createAuthenticatedV4Fixture(
+            passphrase = passphrase,
+            manifestProduct = "NOUS",
+            manifestBackupType = "PARTIAL_EXPORT"
+        )
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.importEncryptedVaultBackup(fixture, passphrase)
         }
+        assertEquals("Backup manifest type does not match the authenticated backup type.", failure.message)
     }
 
     @Test fun newExportsRequireTwentyCharacterPassphrase() {
@@ -225,6 +199,75 @@ class SystemBackupCredentialRoundTripTest {
         )
         assertEquals("12345", accepted)
         assertEquals(null, rejected)
+    }
+
+    private fun createAuthenticatedV4Fixture(
+        passphrase: String,
+        manifestProduct: String,
+        manifestBackupType: String
+    ): String {
+        val iterations = 310000
+        val salt = ByteArray(16) { (it + 3).toByte() }
+        val iv = ByteArray(12) { (it + 17).toByte() }
+        val saltB64 = java.util.Base64.getEncoder().encodeToString(salt)
+        val ivB64 = java.util.Base64.getEncoder().encodeToString(iv)
+        val payload = org.json.JSONObject().apply {
+            put("keys", org.json.JSONObject().put("fixture-provider", "fixture-secret"))
+            put("linkedAccountsJson", "{}")
+            put("settings", org.json.JSONObject())
+            put("conversationsJson", "[]")
+            put("workspaceDataJson", "{}")
+            put("backupManifest", org.json.JSONObject().apply {
+                put("product", manifestProduct)
+                put("backupType", manifestBackupType)
+                put("formatVersion", 4)
+            })
+        }.toString().toByteArray(Charsets.UTF_8)
+        val passwordChars = passphrase.toCharArray()
+        val keySpec = javax.crypto.spec.PBEKeySpec(passwordChars, salt, iterations, 256)
+        val keyBytes = try {
+            javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                .generateSecret(keySpec).encoded
+        } finally {
+            keySpec.clearPassword()
+            passwordChars.fill('\\u0000')
+        }
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        try {
+            cipher.init(
+                javax.crypto.Cipher.ENCRYPT_MODE,
+                javax.crypto.spec.SecretKeySpec(keyBytes, "AES"),
+                javax.crypto.spec.GCMParameterSpec(128, iv)
+            )
+            val aad = listOf(
+                "product=NOUS",
+                "format=nous_system_backup_v4",
+                "schemaVersion=4",
+                "backupType=FULL_SYSTEM_BACKUP",
+                "kdf=PBKDF2-HMAC-SHA256",
+                "kdfIterations=$iterations",
+                "cipher=AES-256-GCM",
+                "purpose=nous-system-backup-v4",
+                "saltB64=$saltB64",
+                "ivB64=$ivB64"
+            ).joinToString("\\n").toByteArray(Charsets.UTF_8)
+            cipher.updateAAD(aad)
+            val encrypted = cipher.doFinal(payload)
+            return org.json.JSONObject().apply {
+                put("format", "nous_system_backup_v4")
+                put("schemaVersion", 4)
+                put("backupType", "FULL_SYSTEM_BACKUP")
+                put("kdf", "PBKDF2-HMAC-SHA256")
+                put("kdfIterations", iterations)
+                put("cipher", "AES-256-GCM")
+                put("purpose", "nous-system-backup-v4")
+                put("saltB64", saltB64)
+                put("ivB64", ivB64)
+                put("cipherB64", java.util.Base64.getEncoder().encodeToString(encrypted))
+            }.toString()
+        } finally {
+            keyBytes.fill(0)
+        }
     }
 
     private fun createLegacyBackupFixture(format: String, version: Int, passphrase: String): String {
