@@ -42,7 +42,10 @@ class AgentCrashProbeService : Service() {
             }.getOrElse { error ->
                 mapOf("status" to "ERROR", "error" to error.javaClass.simpleName)
             }
-            writeResult(runId, action.ifBlank { "invalid" }, result)
+            val resultAction = action.takeIf {
+                it == ACTION_FIRST_DISPATCH || it == ACTION_REPLAY_AFTER_RESTART || it == ACTION_CLEANUP
+            } ?: "invalid"
+            writeResult(runId, resultAction, result)
             if (action == ACTION_CLEANUP) stopSelf(startId)
         }
         return START_NOT_STICKY
@@ -142,7 +145,7 @@ class AgentCrashProbeService : Service() {
     }
 
     private fun writeResult(runId: String, action: String, values: Map<String, String>) {
-        if (!runId.matches(Regex("[0-9a-fA-F-]{36}"))) return
+        if (!runId.matches(Regex("[0-9a-fA-F-]{36}")) || !action.matches(Regex("[a-z]{1,16}"))) return
         resultFile(runId, action).writeText(values.entries.joinToString("\n") { "${it.key}=${it.value}" } + "\n")
     }
 
