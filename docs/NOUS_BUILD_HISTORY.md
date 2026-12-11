@@ -444,3 +444,8 @@ Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e2
 - Build321 PR #74: actual Android app process-death recovery test using a debug-only isolated service, SecureKeyVault-encrypted DataStore journal and AndroidX instrumentation. Exact-head regular PR CI #2185 and emulator process-death workflow #3 are in progress; push #2184 and emulator workflow #2 are also in progress. No green result or APK claimed.
 - Duplicate Build319 PR #73 was closed without merge; canonical Build319 remains PR #70.
 - Main remains Build305 / 1.10.292 / code305. No merge, signing, distribution or device acceptance.
+
+
+## Build321 — host-controlled Android process-death verification
+
+PR #74 / `security/build321-android-process-death-recovery-test`, version 1.10.308 / code321, is based on Build320 PR #72. The first instrumentation approach was discarded because Android instrumentation runs in the target app process and would be killed by force-stop. The final harness is host-controlled: GitHub Actions starts a debug-only DUMP-protected service through adb shell, reads metadata-only results via run-as, force-stops the app package externally, verifies the isolated process exits, starts a fresh process and confirms the encrypted DataStore journal blocks replay while preserving DISPATCH_STARTED in owner review and a side-effect counter of one. Latest exact-head regular PR CI #2210 and emulator PR workflow #27 are in progress; push #2209 and emulator workflow #26 are also in progress. Earlier instrumentation attempts were cancelled. Main remains Build305; no merge, signing, distribution or device acceptance.
