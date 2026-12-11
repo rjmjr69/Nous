@@ -51,7 +51,7 @@ Build328 treats empty existing bytes, ciphertext/decryption failure, malformed p
 ## Backup/restore candidate
 | PR | Build | Branch | Base | Status |
 |---:|---:|---|---|---|
-| #84 | 331 | `security/build331-authenticated-backup-manifest-consistency` | #83 | Push #2375 in progress; PR #2376 pending |
+| #84 | 331 | `security/build331-authenticated-backup-manifest-consistency` | #83 | Push #2375 and PR #2376 both in progress; base refresh #2378 in progress |
 
 Build331 checks that the authenticated V4 payload manifest identifies NOUS and FULL_SYSTEM_BACKUP consistently with the authenticated envelope; V2/V3 imports remain unchanged. See `NOUS_BUILD331_STATUS_2026-12-11.md`.
 
