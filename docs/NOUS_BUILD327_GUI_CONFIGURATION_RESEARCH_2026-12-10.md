@@ -32,3 +32,6 @@ Source: https://developer.android.com/develop/ui/compose/accessibility/scalable-
 ## Limits
 
 Robolectric/Compose tests do not replace physical TalkBack, keyboard navigation, split-screen on the owner's device, foldable hinge occlusion or actual OEM font rendering. These remain owner-device acceptance items.
+
+
+> **Build327 CI correction:** Push CI #2298 found a missing Compose `Modifier` import after the DeviceConfigurationOverride API mismatch was corrected. Added in `ea40af9e12df42dfdc7b73574e1c6c2e3e6c21df`; prior run #2298 is not a pass and fresh exact-head validation is pending.
