@@ -197,6 +197,32 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
         composeRule.onNodeWithText("Review action outcomes").assertIsDisplayed()
     }
 
+    @Test
+    fun compactHeightWithoutOwnerAttentionKeepsNormalWorkspaceOrder() {
+        composeRule.setContent {
+            Box(Modifier.requiredSize(360.dp, 400.dp)) {
+                MaterialTheme {
+                    SignalLoomWorkCenter(
+                        snapshot = SignalLoomWorkCenterSnapshot(activeTasks = 1),
+                        onNewChat = {},
+                        onOpenTasks = {},
+                        onOpenResearch = {},
+                        onOpenModels = {},
+                        onOpenApprovals = {},
+                        onOpenNotes = {},
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+        }
+
+        val quickAccess = composeRule.onNodeWithText("QUICK ACCESS")
+            .fetchSemanticsNode().boundsInRoot
+        val ownerControl = composeRule.onNodeWithText("OWNER CONTROL")
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue("Without pending owner attention, normal section order is preserved", quickAccess.top < ownerControl.top)
+    }
+
     private fun assertInsideViewport(bounds: Rect, viewport: Rect, label: String) {
         assertTrue("$label has no measurable width", bounds.width > 0f)
         assertTrue("$label has no measurable height", bounds.height > 0f)
