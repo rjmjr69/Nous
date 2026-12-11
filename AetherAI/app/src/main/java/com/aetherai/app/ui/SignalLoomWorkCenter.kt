@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,6 +32,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -66,17 +68,25 @@ data class SignalLoomActivityItem(
     val updatedAtLabel: String? = null
 )
 
-enum class SignalLoomWorkCenterLayout { COMPACT, WIDE }
+enum class SignalLoomWorkCenterLayout { COMPACT, MEDIUM, EXPANDED }
 
 object SignalLoomWorkCenterPolicy {
-    const val WIDE_LAYOUT_MIN_WIDTH_DP = 600
+    const val MEDIUM_LAYOUT_MIN_WIDTH_DP = 600
+    const val EXPANDED_LAYOUT_MIN_WIDTH_DP = 840
+    const val MAX_CONTENT_WIDTH_DP = 1_440
 
-    fun layoutForWidth(widthDp: Int): SignalLoomWorkCenterLayout =
-        if (widthDp >= WIDE_LAYOUT_MIN_WIDTH_DP) SignalLoomWorkCenterLayout.WIDE
-        else SignalLoomWorkCenterLayout.COMPACT
+    fun layoutForWidth(widthDp: Int): SignalLoomWorkCenterLayout = when {
+        widthDp >= EXPANDED_LAYOUT_MIN_WIDTH_DP -> SignalLoomWorkCenterLayout.EXPANDED
+        widthDp >= MEDIUM_LAYOUT_MIN_WIDTH_DP -> SignalLoomWorkCenterLayout.MEDIUM
+        else -> SignalLoomWorkCenterLayout.COMPACT
+    }
 
-    fun columnsForWidth(widthDp: Int): Int =
-        if (layoutForWidth(widthDp) == SignalLoomWorkCenterLayout.WIDE) 2 else 1
+    /** Number of quick-access columns; based on the app window, not the physical device. */
+    fun columnsForWidth(widthDp: Int): Int = when (layoutForWidth(widthDp)) {
+        SignalLoomWorkCenterLayout.COMPACT -> 1
+        SignalLoomWorkCenterLayout.MEDIUM -> 2
+        SignalLoomWorkCenterLayout.EXPANDED -> 4
+    }
 
     /** Hides every owner-scoped field unless the active session is the unlocked owner. */
     fun forOwnerSession(
@@ -128,13 +138,22 @@ fun SignalLoomWorkCenter(
 ) {
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val wide = SignalLoomWorkCenterPolicy.layoutForWidth(maxWidth.value.toInt()) ==
-            SignalLoomWorkCenterLayout.WIDE
+        val layout = SignalLoomWorkCenterPolicy.layoutForWidth(maxWidth.value.toInt())
+        val compact = layout == SignalLoomWorkCenterLayout.COMPACT
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
-                horizontal = if (wide) 28.dp else 16.dp,
-                vertical = 20.dp
-            ),
+            modifier = Modifier
+                .widthIn(max = SignalLoomWorkCenterPolicy.MAX_CONTENT_WIDTH_DP.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    horizontal = when (layout) {
+                        SignalLoomWorkCenterLayout.COMPACT -> 16.dp
+                        SignalLoomWorkCenterLayout.MEDIUM -> 24.dp
+                        SignalLoomWorkCenterLayout.EXPANDED -> 32.dp
+                    },
+                    vertical = 20.dp
+                )
+                .align(Alignment.TopCenter),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -146,6 +165,7 @@ fun SignalLoomWorkCenter(
                 )
                 Text(
                     "Your work, in one place",
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                     color = colors.onBackground,
                     fontWeight = FontWeight.Bold
@@ -157,7 +177,7 @@ fun SignalLoomWorkCenter(
                 )
             }
 
-            if (wide) {
+            if (!compact) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     WorkCenterOverviewCard(snapshot, Modifier.weight(1f))
                     WorkCenterRouteCard(snapshot, Modifier.weight(1f))
@@ -169,22 +189,33 @@ fun SignalLoomWorkCenter(
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeading("QUICK ACCESS", "Jump straight into a workspace")
-                if (wide) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                when (layout) {
+                    SignalLoomWorkCenterLayout.COMPACT -> {
+                        WorkCenterAction("New chat", "Start a conversation", onNewChat, Modifier.fillMaxWidth())
+                        WorkCenterAction("Tasks", "See active work", onOpenTasks, Modifier.fillMaxWidth())
+                        WorkCenterAction("Research", "Open your workspace", onOpenResearch, Modifier.fillMaxWidth())
+                        WorkCenterAction("Models", "Inspect capabilities", onOpenModels, Modifier.fillMaxWidth())
+                    }
+                    SignalLoomWorkCenterLayout.MEDIUM -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                WorkCenterAction("New chat", "Start a conversation", onNewChat, Modifier.weight(1f))
+                                WorkCenterAction("Tasks", "See active work", onOpenTasks, Modifier.weight(1f))
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                WorkCenterAction("Research", "Open your workspace", onOpenResearch, Modifier.weight(1f))
+                                WorkCenterAction("Models", "Inspect capabilities", onOpenModels, Modifier.weight(1f))
+                            }
+                        }
+                    }
+                    SignalLoomWorkCenterLayout.EXPANDED -> {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             WorkCenterAction("New chat", "Start a conversation", onNewChat, Modifier.weight(1f))
                             WorkCenterAction("Tasks", "See active work", onOpenTasks, Modifier.weight(1f))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             WorkCenterAction("Research", "Open your workspace", onOpenResearch, Modifier.weight(1f))
                             WorkCenterAction("Models", "Inspect capabilities", onOpenModels, Modifier.weight(1f))
                         }
                     }
-                } else {
-                    WorkCenterAction("New chat", "Start a conversation", onNewChat, Modifier.fillMaxWidth())
-                    WorkCenterAction("Tasks", "See active work", onOpenTasks, Modifier.fillMaxWidth())
-                    WorkCenterAction("Research", "Open your workspace", onOpenResearch, Modifier.fillMaxWidth())
-                    WorkCenterAction("Models", "Inspect capabilities", onOpenModels, Modifier.fillMaxWidth())
                 }
             }
 
@@ -376,7 +407,9 @@ private fun WorkCenterRouteCard(
 private fun WorkCenterMetric(label: String, value: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) {
+            contentDescription = "$label: $value"
+        },
         color = colors.surface,
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, colors.outlineVariant)
@@ -404,7 +437,7 @@ private fun WorkCenterAction(
                 role = Role.Button,
                 onClick = onClick
             )
-            .semantics {
+            .semantics(mergeDescendants = true) {
                 contentDescription = "$title. $detail"
             },
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
