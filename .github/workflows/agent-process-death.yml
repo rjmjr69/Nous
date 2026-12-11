@@ -66,6 +66,34 @@ jobs:
             set -euo pipefail
             test -f "$GITHUB_WORKSPACE/AetherAI/settings.gradle.kts"
             test -f "$GITHUB_WORKSPACE/scripts/test-agent-process-death.sh"
+
+            # Android 15 can register the package-manager Binder service before
+            # StorageManager is fully wired into system_server. A direct APK install
+            # in that gap can crash PackageInstallerService with a null storage
+            # dependency. pm install-create exercises the same install-session path
+            # without writing an APK; wait for it to succeed, then abandon the
+            # empty session before Gradle performs the real debug install.
+            storage_ready=false
+            last_install_session_output=""
+            for attempt in $(seq 1 60); do
+              if last_install_session_output="$(adb shell pm install-create 2>&1)" && [[ "$last_install_session_output" == *Success* ]]; then
+                session_id="$(printf '%s' "$last_install_session_output" | grep -oE '\\[[0-9]+\\]' | tr -d '[]' | head -n 1)"
+                if [[ -n "$session_id" ]]; then
+                  adb shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
+                fi
+                storage_ready=true
+                break
+              fi
+              sleep 2
+            done
+            if [[ "$storage_ready" != true ]]; then
+              echo "Android package installer/storage services did not become ready for install-session creation." >&2
+              echo "Last pm install-create output: ${last_install_session_output:-<none>}" >&2
+              adb logcat -d -v time -t 3000 2>/dev/null | tail -n 300 >&2 || true
+              exit 1
+            fi
+            echo "Android package installer and storage services are ready."
+
             gradle -p "$GITHUB_WORKSPACE/AetherAI" installFullDebug --no-daemon --console=plain --stacktrace
             mkdir -p "$GITHUB_WORKSPACE/AetherAI/app/build/reports"
             log_file="$GITHUB_WORKSPACE/AetherAI/app/build/reports/agent-process-death-host.log"
