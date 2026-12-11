@@ -78,6 +78,13 @@ object SignalLoomWorkCenterPolicy {
 
     fun isCompactHeight(heightDp: Int): Boolean = heightDp < COMPACT_HEIGHT_MAX_DP
 
+    fun shouldPrioritizeOwnerControl(
+        heightDp: Int,
+        unresolvedActionOutcomes: Int,
+        pendingApprovals: Int
+    ): Boolean = isCompactHeight(heightDp) &&
+        (unresolvedActionOutcomes > 0 || pendingApprovals > 0)
+
     fun layoutForWidth(widthDp: Int): SignalLoomWorkCenterLayout = when {
         widthDp >= EXPANDED_LAYOUT_MIN_WIDTH_DP -> SignalLoomWorkCenterLayout.EXPANDED
         widthDp >= MEDIUM_LAYOUT_MIN_WIDTH_DP -> SignalLoomWorkCenterLayout.MEDIUM
@@ -143,8 +150,11 @@ fun SignalLoomWorkCenter(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val layout = SignalLoomWorkCenterPolicy.layoutForWidth(maxWidth.value.toInt())
         val compact = layout == SignalLoomWorkCenterLayout.COMPACT
-        val compactHeight = SignalLoomWorkCenterPolicy.isCompactHeight(maxHeight.value.toInt())
-        val attentionRequired = snapshot.unresolvedActionOutcomes > 0 || snapshot.pendingApprovals > 0
+        val prioritizeOwnerControl = SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(
+            heightDp = maxHeight.value.toInt(),
+            unresolvedActionOutcomes = snapshot.unresolvedActionOutcomes,
+            pendingApprovals = snapshot.pendingApprovals
+        )
         Column(
             modifier = Modifier
                 .widthIn(max = SignalLoomWorkCenterPolicy.MAX_CONTENT_WIDTH_DP.dp)
@@ -182,7 +192,7 @@ fun SignalLoomWorkCenter(
                 )
             }
 
-            if (compactHeight && attentionRequired) {
+            if (prioritizeOwnerControl) {
                 WorkCenterOwnerControlSection(
                     snapshot = snapshot,
                     onOpenTasks = onOpenTasks,
@@ -233,7 +243,7 @@ fun SignalLoomWorkCenter(
                 }
             }
 
-            if (!compactHeight || !attentionRequired) {
+            if (!prioritizeOwnerControl) {
                 WorkCenterOwnerControlSection(
                     snapshot = snapshot,
                     onOpenTasks = onOpenTasks,
