@@ -70,7 +70,7 @@ fun AgentApprovalReviewCard(
                     if (provenanceSummary.personalOrSensitiveCount > 0) ReviewDetail("Personal / sensitive sources", provenanceSummary.personalOrSensitiveCount.toString())
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Checkbox(
-                            modifier = Modifier.semantics {
+                            modifier = Modifier.semantics(mergeDescendants = true) {
                                 contentDescription = "Acknowledge external and derived data sources"
                             },
                             checked = provenanceAcknowledged,
