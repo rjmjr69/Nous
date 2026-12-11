@@ -9,7 +9,7 @@ NOUS is a native Android application built with Kotlin and Jetpack Compose. Its 
 - **Privacy/routing:** Free Only hard provider allowlists, zero-price caps, explicit paid authorization, request-level OpenRouter privacy constraints and truthful provider/model attribution.
 - **Agent execution:** Host-owned task plans, exact-action approval, bounded waits, idempotency journal, execution provenance, independent result verification and owner review for unknown outcomes.
 - **Secure storage:** SecureKeyVault, Android Keystore-backed encryption, encrypted DataStore checkpoints and owner/guest data isolation.
-- **Integrations:** Penpot read-only MCP foundation and other capability connectors behind owner authorization.
+- **Integrations:** Penpot remote MCP OAuth, encrypted token storage, explicit tab-session verification/selection and bounded host-authored read-only inspection are already present in main. Remaining work is owner-device connection acceptance, not a wholesale port of the historical branches.
 - **Image generation:** Pollinations device authorization, Quest-only key policy, live model catalog, image request validation and credential-safe diagnostics.
 
 ## 2. Mainline truth
@@ -39,7 +39,7 @@ Main remains Build305 / 1.10.292 / code305. Merged PRs #46, #47, #49, #50, #52 a
 - Build321 host test is not green yet. The first failure happened before app execution; the TCG environment fix is being validated.
 - Build325's latency preference is soft, not a timeout or SLA. The Free Only allowlist and zero-price caps remain hard.
 - Build326 redacts Pollinations sk_ secrets; public pk_ app identifiers are not secrets.
-- Penpot work remains read-only and least-privilege; historical Penpot branches are highly diverged and must be ported onto a clean base before integration.
+- Penpot code is already on main. Historical branches #256–269 and plugin/bridge branches are superseded development streams; do not merge them. Follow the OAuth-first setup guide and complete the real owner connection/tab-selection test.
 - Pollinations real Quest-only generation and physical device behavior remain unverified.
 
 ## 5. Branch integration rules
