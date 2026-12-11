@@ -4,7 +4,7 @@
 **Branch:** `security/build332-cyclonedx-sbom-provenance`  
 **Base:** main / Build320, commit `5ad698af7092ecaab6fe261c3fffc1a58661d20f`  
 **Version:** 1.10.319 / versionCode 332  
-**Disposition:** Draft integration candidate; exact-head CI pending.
+**Disposition:** Draft PR #90 open; exact-head CI pending.
 
 ## Roadmap alignment
 
@@ -52,7 +52,7 @@ Pending exact-head GitHub Actions run after branch completion:
 - Python evidence-generator tests
 - Artifact packaging and checksum manifest validation
 
-No Build332 APK, SBOM or attestation is claimed until CI artifacts are produced and inspected.
+Current PR: https://github.com/rjmjr69/Nous/pull/90. Latest branch head: c93de7a59323f2d71e04f3c6c3774dc30c64f0e5. Exact-head push #2435 and PR #2436 are pending; earlier #2429/#2430 ran on the preceding code/documentation head. No Build332 APK, SBOM or attestation is claimed until CI artifacts are produced and inspected.
 
 ## Research references
 
@@ -69,4 +69,4 @@ No Build332 APK, SBOM or attestation is claimed until CI artifacts are produced 
 2. Inspect the generated CycloneDX BOM and verify it contains the Full/Lite app dependency graph without unresolved components.
 3. Verify the evidence manifest and SHA256SUMS against the uploaded APKs and source archive.
 4. Run the optional manual attestation only after a successful build and inspect the GitHub attestation record.
-5. Review PR #332 candidate and merge only after exact-head CI passes and source review is complete.
+5. Review PR #90 candidate and merge only after exact-head CI passes and source review is complete.
