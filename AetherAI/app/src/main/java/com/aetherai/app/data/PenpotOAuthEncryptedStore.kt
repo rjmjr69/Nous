@@ -16,7 +16,7 @@ object PenpotOAuthClientMetadata {
     const val RESOURCE = "https://design.penpot.app/mcp/stream"
     const val ISSUER = "https://design.penpot.app/api/mcp/oauth"
     const val RESOURCE_METADATA_URL = "https://design.penpot.app/api/mcp/oauth/resource"
-    const val PLUGIN_MANIFEST_URL = "https://raw.githubusercontent.com/rjmjr69/Nous/b743058ca4bb4d470ac3265687bac614a3337c37/penpot-readonly-plugin/dist/manifest.json"
+    const val PLUGIN_MANIFEST_URL = PenpotBridgeManifestChecker.MANIFEST_URL
 }
 
 data class PendingPenpotOAuth(
