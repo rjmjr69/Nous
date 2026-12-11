@@ -50,6 +50,19 @@ class PenpotBridgeManifestCheckerTest {
     }
 
     @Test
+    fun appCopyUrlMatchesTheReadinessCheckerBundlePin() {
+        assertEquals(
+            PenpotBridgeManifestChecker.MANIFEST_URL,
+            PenpotOAuthClientMetadata.PLUGIN_MANIFEST_URL
+        )
+        assertTrue(
+            PenpotBridgeManifestChecker.isAllowedManifestUrl(
+                PenpotOAuthClientMetadata.PLUGIN_MANIFEST_URL
+            )
+        )
+    }
+
+    @Test
     fun pinsManifestAndAssetUrlsToPinnedRawGitHub() {
         assertTrue(PenpotBridgeManifestChecker.isAllowedManifestUrl(
             "https://raw.githubusercontent.com/rjmjr69/Nous/743f56289283a3e0dadabc788e14465c44936512/penpot-readonly-plugin/dist/manifest.json"
