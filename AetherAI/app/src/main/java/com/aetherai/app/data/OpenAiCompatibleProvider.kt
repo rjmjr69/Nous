@@ -148,7 +148,8 @@ class OpenAiCompatibleProvider(
                 val providerConfig = OpenRouterProviderRoutingPolicy.buildProviderConfig(
                     tags,
                     requireParameters = options.toolDefinitions.isNotEmpty(),
-                    sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(options)
+                    preferredMaxLatencyP90Seconds =
+                        OpenRouterProviderRoutingPolicy.preferredMaxLatencyP90SecondsForRoutingMode(options)
                 )
                     ?: throw ProviderException(
                         providerId = id, model = model, kind = ProviderFailureKind.UNSUPPORTED_CAPABILITY,
