@@ -29,6 +29,17 @@ class ProviderDiagnosticRedactorTest {
         assertTrue(safe.contains("https://example.invalid/path"))
     }
 
+    @Test fun redactsPollinationsSecretKeyPrefixWithoutRedactingPublicAppKey() {
+        val pollinationsSecret = "sk_abcdefghijklmnopqrstuvwxyz1234567890"
+        val publicAppKey = "pk_abcdefghijklmnopqrstuvwxyz1234567890"
+        val safe = ProviderDiagnosticRedactor.sanitize(
+            "provider error echoed $pollinationsSecret; app identifier $publicAppKey"
+        )
+        assertFalse(safe.contains(pollinationsSecret))
+        assertTrue(safe.contains("[REDACTED]"))
+        assertTrue(safe.contains(publicAppKey))
+    }
+
     @Test fun preservesUsefulProviderFailureContextAndBoundsLength() {
         val safe = ProviderDiagnosticRedactor.sanitize("HTTP 429 QUOTA_OR_RATE_LIMIT: retry after 60 seconds", 24)
         assertTrue(safe.startsWith("HTTP 429"))
