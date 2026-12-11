@@ -48,7 +48,7 @@ An AVAILABLE result verifies installation assets only; it does not prove that a 
 ## If the check fails
 
 - **NOT_PUBLISHED / ASSET_MISSING:** verify the pinned commit and bundle files.
-- **CORS_BLOCKED:** the raw host is not permitting Penpot browser requests. GitHub Pages is prepared in the workflow but is not enabled in repository settings. Enable Pages using GitHub Settings → Pages → Build and deployment → GitHub Actions, then rerun the publishing workflow; alternatively use a trusted static host that supplies `Access-Control-Allow-Origin: *`.
+- **CORS_BLOCKED:** the raw host is not permitting Penpot browser requests. GitHub Pages is not required for the pinned raw-GitHub manifest. Stop and review the pinned commit, manifest and asset URLs; use only an explicitly reviewed and pinned static host that supplies `Access-Control-Allow-Origin: *`.
 - **NETWORK_ERROR:** check connectivity and retry.
 - **INVALID_MANIFEST:** do not install; report the result so the pinned manifest can be reviewed.
 
