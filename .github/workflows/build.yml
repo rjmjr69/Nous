@@ -1,6 +1,6 @@
 name: NOUS Android CI — committed source
 
-# Shared committed-source CI for active NOUS security, routing, GUI and integration branches.
+# Shared committed-source CI for current NOUS feature and integration branches.
 
 on:
   push:
@@ -11,15 +11,12 @@ on:
       - security/build306-agent-dispatch-idempotency-enforcement
       - security/build315-owner-provenance-acknowledgement
       - integration/build316-mainline-agent-dispatch-port
-      - integration/build318-mainline-owner-outcome-review
       - integration/build317-mainline-tasks-workcenter-port
       - integration/build317-mainline-tasks-workcenter-port-v2
-      - security/build319-owner-provenance-acknowledgement
-      - privacy/build320-openrouter-strict-request-policy-v3
-      - feature/build325-openrouter-cache-aware-fastest
-      - security/build326-pollinations-secret-redaction
-      - integration/build326-provider-mainline-port
-      - security/build326-pollinations-secret-redaction
+      - integration/build318-mainline-owner-outcome-review
+      - ui/build323-workcenter-adaptive-breakpoints
+      - ui/build322-task-history-compact-scroll
+      - ui/build324-workcenter-accessibility-semantics
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree
@@ -34,11 +31,9 @@ on:
       - '.github/workflows/build.yml'
   pull_request:
     branches:
-      - security/build319-owner-provenance-acknowledgement
-      - privacy/build320-openrouter-strict-request-policy-v3
-      - integration/build320-mainline-privacy-port
-      - integration/build318-mainline-owner-outcome-review
       - main
+      - integration/build318-mainline-owner-outcome-review
+      - ui/build323-workcenter-adaptive-breakpoints
       - integration/build316-mainline-agent-dispatch-port
       - integration/build303-selective-mainline-port-v2
       - security/build305-agent-action-idempotency-contract

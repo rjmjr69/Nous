@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -47,7 +48,7 @@ fun AgentTasksScreen(
     actionOutcomeReviews: List<AgentActionOutcomeReviewItem> = emptyList(),
     ownerSessionActive: Boolean = false,
     paidBudgetVerified: Boolean = false,
-    onApproveApproval: ((AgentApprovalRequest, Boolean) -> Unit)? = null,
+    onApproveApproval: ((AgentApprovalRequest) -> Unit)? = null,
     onDenyApproval: ((AgentApprovalRequest) -> Unit)? = null,
     onCreateLocalNote: suspend (String, String) -> AgentToolResult = { _, _ -> AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Local notes are unavailable.") },
     onOpenWorkCenter: (() -> Unit)? = null
@@ -131,7 +132,7 @@ fun AgentTasksScreen(
                     request = request,
                     ownerSessionActive = ownerSessionActive,
                     paidBudgetVerified = paidBudgetVerified,
-                    onApprove = onApproveApproval?.let { callback -> { acknowledged -> callback(request, acknowledged) } },
+                    onApprove = onApproveApproval?.let { callback -> { callback(request) } },
                     onDeny = onDenyApproval?.let { callback -> { callback(request) } }
                 )
             }
@@ -283,7 +284,10 @@ fun AgentTasksScreen(
                     Text("Tasks executed by NOUS will appear here with their status and verified progress. History is retained for up to seven days.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            tasks.isNotEmpty() -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            tasks.isNotEmpty() -> LazyColumn(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).testTag("agent-task-history-list"),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 items(tasks, key = { it.taskId }) { task ->
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
