@@ -19,6 +19,10 @@ android {
             if (providers.gradleProperty("nousHostEmulator").orNull == "true") {
                 abiFilters += listOf("x86_64")
             }
+            // Host-only emulator test override; release and ordinary debug builds stay ARM64-only.
+            if (providers.gradleProperty("nousHostEmulator").orNull == "true") {
+                abiFilters += listOf("x86_64")
+            }
         }
     }
 
