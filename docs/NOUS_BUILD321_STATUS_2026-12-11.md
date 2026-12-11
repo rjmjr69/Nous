@@ -30,3 +30,8 @@ The launcher/service are in the debug source set and debug manifest only. The pr
 ## Integration refresh — December 11, 2026
 
 The first clean PR #99 branch was created from Build334 main. After Build335 and Build336 merged, GitHub reports that branch as 39 commits behind current main. To avoid stale ancestry, this v2 branch is a fresh port based on the latest main commit and contains only the debug probe, host scripts, workflow, and host-only ABI override. The original host run #95 remains on v1; its result must not be used as validation for v2. Fresh Android and host process-death CI are required on PR #102.
+
+
+## Host run #95 diagnosis and correction — December 11, 2026
+
+Host run #95 proved the ABI override works: Gradle built and installed the x86_64-compatible Full debug APK successfully. The first probe then timed out before writing its first result. `dumpsys activity services` showed the debug service declared with `android:permission=android.permission.DUMP`; the exported launcher is entered by the adb shell (which holds DUMP), but the app's own UID does not hold that signature permission when it starts its own service. The service remained pending and `onStartCommand` never ran. Corrected the debug manifest: retain the exported launcher gated by DUMP, but make the probe service `android:exported=false` and remove the DUMP permission requirement from that internal service. This is a stricter package-private boundary and does not add a production component or permission. Fresh v2 host run must prove the service starts and complete all replay assertions.
