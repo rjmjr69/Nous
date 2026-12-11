@@ -4,7 +4,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,9 +64,10 @@ class AgentTasksScreenTest {
         composeRule.onNodeWithText("Recent agent activity")
             .performScrollTo()
             .assertIsDisplayed()
-        composeRule.onNodeWithText("Compact task 15")
+        composeRule.onNodeWithTag("agent-task-history-list")
             .performScrollTo()
-            .assertIsDisplayed()
+            .performScrollToIndex(14)
+        composeRule.onNodeWithText("Compact task 15").assertIsDisplayed()
     }
 
     @Test
