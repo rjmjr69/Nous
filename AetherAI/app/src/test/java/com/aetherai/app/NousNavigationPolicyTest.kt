@@ -27,4 +27,10 @@ class NousNavigationPolicyTest {
         assertFalse(NousNavigationPolicy.isKnownDestination("Settings"))
         assertFalse(NousNavigationPolicy.isKnownDestination("Unknown"))
     }
+
+    @Test fun primaryAndOverflowDestinationsAreDisjointAndComplete() {
+        assertEquals(NousNavigationPolicy.allTabs.size, NousNavigationPolicy.allTabs.toSet().size)
+        assertEquals(7, NousNavigationPolicy.allTabs.size)
+        assertEquals(listOf("Chat", "Tasks"), NousNavigationPolicy.allTabs.take(2))
+    }
 }
