@@ -377,3 +377,5 @@ Build293 carries Build292's OpenRouter strict-privacy routing into a candidate t
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
 \n\n> **Build327 test harness correction:** The pinned Compose BOM 2024.12.01 does not include the newer DeviceConfigurationOverride helpers. Replaced with a dependency-free Compose `requiredSize`/`LocalDensity` harness in `7af6ecf9d5fadae0cf91221d43700021d8006898`; exact-head push CI #2298 is running.
+
+> **Build327 CI correction:** Push CI #2298 found a missing Compose `Modifier` import after the DeviceConfigurationOverride API mismatch was corrected. Added in `ea40af9e12df42dfdc7b73574e1c6c2e3e6c21df`; prior run #2298 is not a pass and fresh exact-head validation is pending.
