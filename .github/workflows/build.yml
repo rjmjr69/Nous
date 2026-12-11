@@ -43,7 +43,7 @@ on:
       - integration/build285-features-onto-build280-source-tree
     paths:
       - 'AetherAI/**'
-      - 'ci/verify_committed_source.py'
+      - 'ci/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
     inputs:
@@ -203,7 +203,7 @@ jobs:
 
       - name: Upload diagnostics, test reports and lint reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nous-source-build-diagnostics-run-${{ github.run_number }}
           path: |
@@ -219,7 +219,7 @@ jobs:
 
       - name: Upload Full/Lite debug APKs
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nous-source-build-full-lite-apks-run-${{ github.run_number }}
           path: AetherAI/app/build/outputs/apk/**/debug/*.apk
@@ -242,7 +242,7 @@ jobs:
             echo
             if [[ "${{ steps.build.outputs.exit_code }}" == "0" ]]; then
               echo "## Result: SUCCESS"
-              echo "Full/Lite unit tests, Android Lint and APK assembly passed."
+              echo "Full/Lite unit tests, Android Lint, APK assembly and CycloneDX SBOM generation passed."
             else
               echo "## Result: FAILED"
               echo "See diagnostics and test/lint reports in Artifacts."
