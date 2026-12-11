@@ -57,7 +57,10 @@ jobs:
           script: |
             set -euo pipefail
             cd AetherAI
-            gradle connectedFullDebugAndroidTest --no-daemon --console=plain --stacktrace
+            gradle installFullDebug --no-daemon --console=plain --stacktrace
+            cd ..
+            mkdir -p AetherAI/app/build/reports
+            bash scripts/test-agent-process-death.sh com.aetherai.app | tee AetherAI/app/build/reports/agent-process-death-host.log
 
       - name: Upload instrumentation reports
         if: always()
@@ -65,7 +68,6 @@ jobs:
         with:
           name: NOUS-Build321-process-death-instrumentation
           path: |
-            AetherAI/app/build/reports/androidTests/connected/**
-            AetherAI/app/build/outputs/androidTest-results/connected/**
+            AetherAI/app/build/reports/agent-process-death-host.log
           if-no-files-found: warn
           retention-days: 30
