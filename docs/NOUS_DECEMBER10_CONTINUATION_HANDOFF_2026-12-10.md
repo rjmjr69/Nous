@@ -38,3 +38,8 @@ Build310 and Build311 are sibling branches on Build309. Build312 and Build313 ar
 4. Continue OpenRouter privacy/provider routing review and GUI refinement.
 5. Plan physical phone acceptance: owner lock/guest transitions, Tasks scrolling, Work Center, TalkBack, keyboard, orientation, Pollinations Quest-only image generation.
 6. Keep PRs draft. No merge, signing, distribution, automatic retry or replay without explicit authorization.
+
+
+## Latest continuation — Build321 process-death validation
+
+Canonical Build319 is PR #70 (passed exact-head PR CI #2171). Build320 is PR #72; its code-bearing head passed exact-head PR CI #2173 and the two later commits were docs-only; latest PR run #2175 was cancelled. Build321 is PR #74, branch `security/build321-android-process-death-recovery-test`, based on Build320 head `9dbfc225bc5033c4ceaa80666420d6cfa6e838ce`, version 1.10.308 / code321. It adds a debug-only isolated crash-probe service and AndroidX instrumentation that force-stops the actual app package after handler return/before independent verification, restarts a fresh process, reopens the encrypted DataStore journal and verifies replay is blocked with one side effect. Exact-head regular PR CI #2185 and emulator workflow #3 are running; push #2184 and emulator workflow #2 are running. Do not claim green until both workflow types pass. The test is an OS force-stop test, not full low-memory/OEM behavior. Physical-device acceptance remains separate. PR #73 is closed as duplicate; no code merged. Main remains Build305; no merge, signing or distribution.
