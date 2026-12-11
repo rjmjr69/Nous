@@ -160,6 +160,43 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
             .assertIsDisplayed()
     }
 
+    @Test
+    fun compactHeightPrioritizesUnresolvedOwnerReviewBeforeWorkspaceMetrics() {
+        composeRule.setContent {
+            Box(
+                Modifier.requiredSize(360.dp, 400.dp).testTag("compact-height-viewport")
+            ) {
+                MaterialTheme {
+                    SignalLoomWorkCenter(
+                        snapshot = SignalLoomWorkCenterSnapshot(
+                            activeTasks = 2,
+                            pendingApprovals = 1,
+                            unresolvedActionOutcomes = 1
+                        ),
+                        onNewChat = {},
+                        onOpenTasks = {},
+                        onOpenResearch = {},
+                        onOpenModels = {},
+                        onOpenApprovals = {},
+                        onOpenNotes = {},
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+        }
+
+        val review = composeRule.onNodeWithText("Review action outcomes")
+            .fetchSemanticsNode().boundsInRoot
+        val overview = composeRule.onNodeWithText("TODAY AT A GLANCE")
+            .fetchSemanticsNode().boundsInRoot
+        val quickAccess = composeRule.onNodeWithText("QUICK ACCESS")
+            .fetchSemanticsNode().boundsInRoot
+
+        assertTrue("Owner review must precede overview on compact-height windows", review.top < overview.top)
+        assertTrue("Overview must precede quick access", overview.top < quickAccess.top)
+        composeRule.onNodeWithText("Review action outcomes").assertIsDisplayed()
+    }
+
     private fun assertInsideViewport(bounds: Rect, viewport: Rect, label: String) {
         assertTrue("$label has no measurable width", bounds.width > 0f)
         assertTrue("$label has no measurable height", bounds.height > 0f)
