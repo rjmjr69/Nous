@@ -18,7 +18,7 @@ Main is Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4e
 - #69 Build318 — clean-mainline dispatch, Tasks shortcut and owner outcome review; PR #2116 passed.
 - #70 Build319 — external/derived provenance acknowledgement; PR #2171 passed.
 - #72 Build320 — strict privacy on actual OpenRouter requests; code PR #2173 passed.
-- #74 Build321 — host-controlled Android process-death no-replay proof; host push #65 (prior head), host PR #67 and Android PR #2361 are in progress. No pass claimed.
+- #74 Build321 — host-controlled Android process-death no-replay proof; host push #65 failed before app test during APK installation (emulator StorageManagerService/PackageManagerInternal NPE); host PR #67 remains in progress; Android PR #2361 passed Full/Lite, Lint and APK assembly. No pass claimed.
 - #81 Build328 — DataStore journal corruption fail-closed; push #2332 / PR #2333 passed.
 
 ## GUI
