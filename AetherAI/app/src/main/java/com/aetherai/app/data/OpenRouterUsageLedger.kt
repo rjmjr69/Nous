@@ -21,7 +21,7 @@ object OpenRouterBudgetPolicy {
     fun shouldBlockPaid(monthSpendCredits: Double, budgetCredits: Double, freeOnly: Boolean, paidAuthorized: Boolean): Boolean {
         if (freeOnly || !paidAuthorized) return true
         if (!budgetCredits.isFinite() || budgetCredits <= 0.0) return true
-        return !monthSpendCredits.isFinite() || monthSpendCredits >= budgetCredits
+        return !monthSpendCredits.isFinite() || monthSpendCredits < 0.0 || monthSpendCredits >= budgetCredits
     }
     fun warningPercent(monthSpendCredits: Double, budgetCredits: Double): Int {
         if (!monthSpendCredits.isFinite() || !budgetCredits.isFinite() || budgetCredits <= 0.0) return 0
