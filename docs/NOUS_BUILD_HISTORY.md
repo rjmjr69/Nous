@@ -368,3 +368,12 @@ Both Build303 workflow events passed on exact head `c7c9f1d28e2f352bf66a0fefd690
 ## Mainline integration PR #44 validation
 
 Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e25406e98d1397c1bc9ef406b5ec5ee1`, 24 commits ahead / 0 behind at creation, 24 changed files. PR run #47716339061 / #1698 remains in progress. Feature-stack CI does not validate this integration result.
+
+
+## December 11, 2026 — Build318–320 merged
+
+- PR #69 / Build318 merged as part of the current mainline integration; exact-head CI #2116 passed.
+- PR #85 / Builds319–320 merged to main as `dc98a7a182404c6881b7bb6b65135041c8b17fd0` using a merge commit to preserve feature ancestry.
+- Exact-head CI #2403 passed Full/Lite tests, Lint, Full/Lite debug APK assembly, source archive, diagnostics and reports.
+- Main backup before first integration: `archive/main-pre-integration-2026-12-11` at `3a0ebf814a9b633072a39132e47e5adbdfaa4eda`.
+- Next gates: Build321 actual process-death no-replay test and Build325/326 provider integration PR #86.

@@ -1,3 +1,5 @@
+> **Authoritative mainline checkpoint — December 11, 2026:** Main is Build320 at `dc98a7a182404c6881b7bb6b65135041c8b17fd0`. Pre-integration backup: `archive/main-pre-integration-2026-12-11` → `3a0ebf814a9b633072a39132e47e5adbdfaa4eda`. PR #69 Build318 and PR #85 Builds319–320 are merged; PR #85 exact-head CI #2403 passed Full/Lite, Lint, debug APK assembly and artifact uploads. Cumulative PR #89 / Builds322–326 is at head `eb68c5d97d916f5867dd0b39542671f1c57f7f36`; CI #2413 exposed a callback-signature mismatch, corrected with a Boolean-preserving adapter and Compose regression test; fresh CI #2414 is in progress. Provider-only PR #86 CI #2409 passed and is included in #89. Build321 PR #74 Android CI #2407 passed; host push #79 and PR #80 remain in progress. No process-death pass, signing, distribution or device acceptance is claimed.
+
 # NOUS 1.10.132 — Build 178 (security and reliability hardening)
 
 - Free-only routing now trusts only explicitly catalogued free models (plus OpenRouter model IDs explicitly ending in `:free`); unknown providers, unknown model IDs, and custom endpoints are blocked in Free-Only mode.

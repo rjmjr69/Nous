@@ -382,3 +382,8 @@ Build319 review-summary correction: the owner-facing `personalOrSensitiveCount` 
 ## December 11 mainline status
 
 Build318 is now merged to main through PR #69. The encrypted DataStore action journal is wired into AgentToolRegistry; consequential dispatch persists DISPATCH_STARTED before handler entry, rechecks owner/guest/permissions, blocks unresolved replay and records CONFIRMED_SUCCEEDED only after independent verification. The owner Tasks view exposes a metadata-only review queue for DISPATCH_STARTED/OUTCOME_UNKNOWN. Build319 adds immutable-envelope-bound provenance acknowledgement; UNKNOWN origin/sensitivity and SECRET remain blocked. Build321 process-death proof remains separate and pending; do not claim crash-proof behavior until host force-stop/new-PID/no-replay test passes.
+
+
+## December 11, 2026 — merged implementation status
+
+Build318 is in main: the encrypted DataStore action journal is wired into AgentToolRegistry. Consequential dispatch persists DISPATCH_STARTED before handler entry, rechecks owner/guest/permission state, blocks unresolved replay and records CONFIRMED_SUCCEEDED only after independent verification. The owner Tasks view exposes a metadata-only review queue for DISPATCH_STARTED/OUTCOME_UNKNOWN. Build319 adds immutable authorization-envelope-bound provenance acknowledgement; UNKNOWN origin/sensitivity and SECRET remain hard blocks. Build321 process-death proof remains pending; do not claim crash-proof behavior until the host force-stop/new-PID/no-replay test passes.
