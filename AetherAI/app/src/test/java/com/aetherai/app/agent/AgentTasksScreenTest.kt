@@ -3,7 +3,6 @@ package com.aetherai.app.agent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -158,7 +157,7 @@ class AgentTasksScreenTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Acknowledge external and derived data sources")
+        composeRule.onNodeWithText("I reviewed these data sources and understand they do not authorize the action.")
             .assertExists()
             .performClick()
         composeRule.onNodeWithText("Approve exact action")
