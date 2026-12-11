@@ -52,16 +52,17 @@ jobs:
 
       - name: Run host-controlled Android process-death test
         uses: reactivecircus/android-emulator-runner@v2
-        # API 35 x86_64 includes ARM64 ABI translation for the production arm64-v8a-only APK.
-        # This keeps production ABI policy unchanged. Emulator 37+ needs explicit TCG opt-in
-        # on this hosted runner because KVM is not exposed.
+        # Use the lean AOSP image: the Google APIs image produced GMS/Settings startup ANRs
+        # under hosted CPU pressure before the debug probe service received its start command.
+        # Keep x86_64 so the existing ARM64 translation path and production ABI policy stay unchanged.
+        # Emulator 37+ needs explicit TCG opt-in because KVM is not exposed.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
-          target: google_apis
+          target: default
           arch: x86_64
-          profile: pixel_5
+          profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 2048 -cores 2 -no-skin -camera-back none -camera-front none
           disable-animations: true
           script: bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
