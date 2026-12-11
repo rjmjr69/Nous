@@ -5,7 +5,7 @@
 - Base: Build320 PR #72 / `privacy/build320-openrouter-strict-request-policy-v3`
 - Base head: `9dbfc225bc5033c4ceaa80666420d6cfa6e838ce`
 - Version: 1.10.312 / versionCode 325
-- PR: to be opened after source and workflow changes are committed.
+- PR: https://github.com/rjmjr69/Nous/pull/78 (draft/open).
 
 ## Implementation
 - Replaces explicit `provider.sort: "latency"` in Free Only Fastest with `preferred_max_latency: {"p90": 3.0}`.
@@ -16,7 +16,7 @@
 - Research: `docs/NOUS_OPENROUTER_CACHE_AWARE_ROUTING_RESEARCH_2026-12-10.md`.
 
 ## Validation
-- Initial push #2260 and PR #2261 each ran 665 tests and found one stale request-policy assertion expecting explicit sort=latency. Corrected in commit 65b103e25274802fce162e32a84a915514dbeac8 to assert preferred_max_latency.p90=3.0 and no sort/order. Fresh push #2278 is in progress; fresh PR CI #2279 is pending. Earlier failed runs are not counted as passes.
+- Initial push #2260 and PR #2261 each ran 665 tests and found one stale request-policy assertion expecting explicit sort=latency. Corrected in commit 65b103e25274802fce162e32a84a915514dbeac8 to assert preferred_max_latency.p90=3.0 and no sort/order. Exact-head push #2278 and PR #2279 both PASSED on that code-bearing commit. A later exact-head PR rerun #2291 also passed. The two commits after the original code-bearing commit only update this status document; no provider source or tests changed. Earlier failed runs are not counted as passes.
 - No live latency/cache-affinity measurement is claimed.
 
 ## Safety
