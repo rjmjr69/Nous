@@ -392,3 +392,8 @@ Build321 instrumentation APK manifest now explicitly requests the debug service'
 ### Build321 harness architecture correction
 
 Android instrumentation executes inside the target app process; force-stopping that package can kill the test runner as well. Build321 therefore uses a host-controlled emulator harness instead. The GitHub Actions host starts the debug-only `:agent_crash_probe` service through adb shell (protected by the system DUMP permission), reads metadata-only result files through `run-as`, force-stops the app package externally, verifies the isolated service process exited, then starts a fresh service process and reads the replay result. The service itself is non-exported in release (debug-only manifest entry), and no instrumentation test APK or AndroidX test dependency remains. This keeps the orchestrator alive across the process-death boundary and makes the test exercise a real OS force-stop/restart.
+
+
+## Build321 — actual Android process-death validation
+
+Build321 PR #74 adds a debug-only DUMP-protected service in a separate process and a host-controlled emulator shell harness. The latest code head `6f50a468b6ac6e512662668db947bbfeb12c5032` passed exact-head Android CI #2220 (Full/Lite tests, Lint, debug APKs and artifacts). Full APK SHA-256 `e5e5ca11296c3fae672fb4c8ca69b8f7c5425f901a2213fa266fc40a8e574b74`; Lite APK SHA-256 `420932d6e73d5de83631dd94f554c8e2d72bf578f743698fb9072bc19be60438`. The separate host-controlled emulator PR workflow #30 remains in progress; do not claim process-death replay prevention until its host report proves PID change, durable journal reopen and a single side effect.
