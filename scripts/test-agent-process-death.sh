@@ -21,10 +21,12 @@ capture_diagnostics() {
   adb shell pidof "$PKG:agent_crash_probe" >&2 || true
   echo "--- service state ---" >&2
   adb shell dumpsys activity services "$COMPONENT" 2>&1 | tail -n 100 >&2 || true
+  echo "--- resumed activity state ---" >&2
+  adb shell dumpsys activity activities 2>&1 | grep -E "mResumedActivity|topResumedActivity|ResumedActivity" | tail -n 30 >&2 || true
   echo "--- app no_backup directory ---" >&2
   adb shell run-as "$PKG" /system/bin/ls -la "$NO_BACKUP" >&2 || true
   echo "--- crash-probe logcat ---" >&2
-  adb logcat -d -v time -t 3000 2>/dev/null | grep -E "AndroidRuntime|AgentCrashProbeService|FATAL EXCEPTION|Process: $PKG|Permission Denial|Unable to start service|agent_crash_probe" | tail -n 200 >&2 || true
+  adb logcat -d -v time -t 5000 2>/dev/null | grep -E "AndroidRuntime|ActivityTaskManager|ActivityManager|MainActivity|AgentCrashProbeService|FATAL EXCEPTION|Process: $PKG|Permission Denial|Unable to start service|agent_crash_probe" | tail -n 300 >&2 || true
 }
 
 start_probe() {
@@ -33,11 +35,30 @@ start_probe() {
   # Android 15+ restricts background service starts. Bring the app to the
   # foreground before each shell-triggered service start; the host remains
   # outside the app process and can still force-stop the entire package.
-  if ! adb shell am start -W -n "$PKG/.MainActivity"; then
-    echo "Unable to bring NOUS to the foreground before the probe." >&2
+  local activity_output
+  if ! activity_output="$(adb shell am start -n "$PKG/.MainActivity" 2>&1)"; then
+    echo "Unable to request NOUS MainActivity launch: $activity_output" >&2
     capture_diagnostics
     return 1
   fi
+  echo "$activity_output"
+  local activity_ready=false
+  local attempt
+  for attempt in $(seq 1 90); do
+    local resumed_state
+    resumed_state="$(adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity|ResumedActivity" || true)"
+    if grep -Fq "$PKG/.MainActivity" <<<"$resumed_state"; then
+      activity_ready=true
+      break
+    fi
+    sleep 1
+  done
+  if [[ "$activity_ready" != true ]]; then
+    echo "MainActivity did not become the resumed foreground activity within 90 seconds." >&2
+    capture_diagnostics
+    return 1
+  fi
+  echo "MainActivity is resumed; starting the host-controlled probe."
   if ! service_output="$(adb shell am startservice -n "$COMPONENT" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
     echo "Unable to start the debug-only crash-probe service:" >&2
     echo "$service_output" >&2
