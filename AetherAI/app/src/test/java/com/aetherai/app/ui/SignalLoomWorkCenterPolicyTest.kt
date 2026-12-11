@@ -124,4 +124,16 @@ class SignalLoomWorkCenterPolicyTest {
         assertEquals(false, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(479, 0, 0))
         assertEquals(false, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(480, 1, 1))
     }
+
+    @Test fun savedNotesAloneDoNotInterruptCompactHeightWorkspaceOrder() {
+        val savedNotesOnly = SignalLoomWorkCenterSnapshot(savedNotes = 3)
+        assertEquals(
+            false,
+            SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(
+                heightDp = 400,
+                unresolvedActionOutcomes = savedNotesOnly.unresolvedActionOutcomes,
+                pendingApprovals = savedNotesOnly.pendingApprovals
+            )
+        )
+    }
 }
