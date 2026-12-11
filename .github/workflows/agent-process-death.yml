@@ -80,9 +80,10 @@ jobs:
                 session_id="$(printf '%s' "$last_install_session_output" | grep -oE '\\[[0-9]+\\]' | tr -d '[]' | head -n 1)"
                 if [[ -n "$session_id" ]]; then
                   adb shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
+                  storage_ready=true
+                  break
                 fi
-                storage_ready=true
-                break
+                last_install_session_output="Success response did not include a parseable session ID: $last_install_session_output"
               fi
               sleep 2
             done
