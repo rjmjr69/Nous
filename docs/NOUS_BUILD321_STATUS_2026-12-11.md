@@ -24,7 +24,7 @@ A host-test-only Gradle property `nousHostEmulator=true` adds x86_64 to the debu
 
 ## Security boundary
 
-The launcher/service are in the debug source set and debug manifest only. The probe uses an isolated package process and unique per-run files. It does not add production tools, permissions, release components, or release signing. No success is claimed until the fresh CI run proves the entire sequence.
+The launcher/service are in the debug source set and debug manifest only. The probe runs in the app's main process and uses unique per-run files. The host force-stop kills the package; a subsequent launch must use a different PID. It does not add production tools, permissions, release components, or release signing. No success is claimed until the fresh CI run proves the entire sequence.
 
 
 ## Integration refresh — December 11, 2026
