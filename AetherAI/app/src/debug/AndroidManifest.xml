@@ -3,6 +3,7 @@
         <service
             android:name=".agent.AgentCrashProbeService"
             android:process=":agent_crash_probe"
-            android:exported="false" />
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 </manifest>
