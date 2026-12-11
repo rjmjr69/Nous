@@ -11,6 +11,13 @@ class SignalLoomWorkCenterPolicyTest {
         assertEquals(false, SignalLoomWorkCenterPolicy.isCompactHeight(900))
     }
 
+    @Test fun compactHeightPrioritizesOnlyWhenOwnerAttentionIsPending() {
+        assertEquals(true, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(320, 1, 0))
+        assertEquals(true, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(479, 0, 1))
+        assertEquals(false, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(479, 0, 0))
+        assertEquals(false, SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(480, 1, 1))
+    }
+
     @Test fun compactPhoneAndNarrowSplitScreenUseSingleColumn() {
         assertEquals(SignalLoomWorkCenterLayout.COMPACT, SignalLoomWorkCenterPolicy.layoutForWidth(393))
         assertEquals(SignalLoomWorkCenterLayout.COMPACT, SignalLoomWorkCenterPolicy.layoutForWidth(599))
