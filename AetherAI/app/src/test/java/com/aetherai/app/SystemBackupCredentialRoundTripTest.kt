@@ -128,6 +128,114 @@ class SystemBackupCredentialRoundTripTest {
         assertEquals(4, restored.formatVersion)
     }
 
+    @Test fun v4PreflightSummarizesRestorableCategoriesWithoutExposingSecrets() {
+        val passphrase = "independent fixture passphrase"
+        val workspace = org.json.JSONObject().apply {
+            put("triggerRules", org.json.JSONArray().put(org.json.JSONObject().put("id", "rule-1")))
+            put("pendingTriggerActions", org.json.JSONArray().put(org.json.JSONObject().put("id", "pending-1")))
+            put("connectorTokens", org.json.JSONObject().put("github", "connector-secret-value"))
+            put("preferenceFiles", org.json.JSONObject().put(
+                "aether_settings", org.json.JSONObject().put("theme_mode", "dark")
+            ))
+            put("researchWorkspaceSnapshot", org.json.JSONObject().apply {
+                put("projects", org.json.JSONArray().put(org.json.JSONObject()))
+                put("tasks", org.json.JSONArray().put(org.json.JSONObject()))
+                put("evidence", org.json.JSONArray())
+            }.toString())
+        }
+        val conversations = org.json.JSONArray()
+            .put(org.json.JSONObject().put("id", "conversation-1").put("messages", org.json.JSONArray().put(org.json.JSONObject())))
+            .put(org.json.JSONObject().put("id", "conversation-2").put("messages", org.json.JSONArray()))
+        val fixture = createAuthenticatedV4Fixture(
+            passphrase = passphrase,
+            manifestProduct = "NOUS",
+            manifestBackupType = "FULL_SYSTEM_BACKUP",
+            linkedAccountsJson = """{"github":{"token":"linked-secret-value"}}""",
+            conversationsJson = conversations.toString(),
+            workspaceDataValue = workspace
+        )
+        val restored = SecureKeyVault.importEncryptedVaultBackup(fixture, passphrase)
+        val report = SecureKeyVault.preflightRestoredVaultData(restored)
+
+        assertTrue(report.isValid)
+        assertEquals(4, report.formatVersion)
+        assertEquals(1, report.credentialCount)
+        assertEquals(1, report.linkedAccountCount)
+        assertEquals(0, report.settingCount)
+        assertEquals(1, report.conversationCount)
+        assertEquals(1, report.malformedConversationCount)
+        assertEquals(1, report.triggerRuleCount)
+        assertEquals(1, report.pendingActionCount)
+        assertEquals(1, report.connectorCount)
+        assertEquals(1, report.preferenceFileCount)
+        assertEquals(1, report.preferenceValueCount)
+        assertEquals(2, report.researchWorkspaceRecordCount)
+        assertFalse(report.toString().contains("fixture-secret"))
+        assertFalse(report.toString().contains("connector-secret-value"))
+        assertFalse(report.toString().contains("linked-secret-value"))
+    }
+
+    @Test fun v4RejectsMalformedConversationJsonDuringPreflight() {
+        val passphrase = "independent fixture passphrase"
+        val fixture = createAuthenticatedV4Fixture(
+            passphrase = passphrase,
+            manifestProduct = "NOUS",
+            manifestBackupType = "FULL_SYSTEM_BACKUP",
+            conversationsJson = "not-json"
+        )
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.importEncryptedVaultBackup(fixture, passphrase)
+        }
+        assertEquals("Backup conversation history is not a valid JSON array.", failure.message)
+    }
+
+    @Test fun v4RejectsWorkspaceDataWithWrongTopLevelType() {
+        val passphrase = "independent fixture passphrase"
+        val fixture = createAuthenticatedV4Fixture(
+            passphrase = passphrase,
+            manifestProduct = "NOUS",
+            manifestBackupType = "FULL_SYSTEM_BACKUP",
+            workspaceDataValue = "not-an-object"
+        )
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.importEncryptedVaultBackup(fixture, passphrase)
+        }
+        assertEquals("Authenticated workspace data must be a JSON object.", failure.message)
+    }
+
+    @Test fun v4RejectsMalformedNestedRestoreCategoriesBeforeMutation() {
+        val passphrase = "independent fixture passphrase"
+        val workspace = org.json.JSONObject().put("connectorTokens", org.json.JSONArray())
+        val fixture = createAuthenticatedV4Fixture(
+            passphrase = passphrase,
+            manifestProduct = "NOUS",
+            manifestBackupType = "FULL_SYSTEM_BACKUP",
+            workspaceDataValue = workspace
+        )
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.importEncryptedVaultBackup(fixture, passphrase)
+        }
+        assertEquals("Backup connector data must be a JSON object.", failure.message)
+    }
+
+    @Test fun v4PreflightRejectsMoreThanFiveHundredConversations() {
+        val passphrase = "independent fixture passphrase"
+        val conversations = org.json.JSONArray()
+        repeat(501) {
+            conversations.put(org.json.JSONObject().put("messages", org.json.JSONArray().put(org.json.JSONObject())))
+        }
+        val fixture = createAuthenticatedV4Fixture(
+            passphrase = passphrase,
+            manifestProduct = "NOUS",
+            manifestBackupType = "FULL_SYSTEM_BACKUP",
+            conversationsJson = conversations.toString()
+        )
+        val failure = assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.importEncryptedVaultBackup(fixture, passphrase)
+        }
+        assertEquals("Backup contains more than the supported 500 conversations.", failure.message)
+    }
+
     @Test fun v4RejectsAuthenticatedManifestForDifferentProduct() {
         val passphrase = "independent fixture passphrase"
         val fixture = createAuthenticatedV4Fixture(
@@ -204,7 +312,10 @@ class SystemBackupCredentialRoundTripTest {
     private fun createAuthenticatedV4Fixture(
         passphrase: String,
         manifestProduct: String,
-        manifestBackupType: String
+        manifestBackupType: String,
+        linkedAccountsJson: String = "{}",
+        conversationsJson: String = "[]",
+        workspaceDataValue: Any = org.json.JSONObject()
     ): String {
         val iterations = 310000
         val salt = ByteArray(16) { (it + 3).toByte() }
@@ -213,10 +324,10 @@ class SystemBackupCredentialRoundTripTest {
         val ivB64 = java.util.Base64.getEncoder().encodeToString(iv)
         val payload = org.json.JSONObject().apply {
             put("keys", org.json.JSONObject().put("fixture-provider", "fixture-secret"))
-            put("linkedAccountsJson", "{}")
+            put("linkedAccountsJson", linkedAccountsJson)
             put("settings", org.json.JSONObject())
-            put("conversationsJson", "[]")
-            put("workspaceDataJson", "{}")
+            put("conversationsJson", conversationsJson)
+            put("workspaceData", workspaceDataValue)
             put("backupManifest", org.json.JSONObject().apply {
                 put("product", manifestProduct)
                 put("backupType", manifestBackupType)
