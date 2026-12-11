@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -217,9 +218,10 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
 
         val quickAccessTop = composeRule.onNodeWithText("QUICK ACCESS")
             .getUnclippedBoundsInRoot().top
-        val ownerControlTop = composeRule.onNodeWithText("OWNER CONTROL")
+        val recentActivityTop = composeRule.onNodeWithText("RECENT ACTIVITY")
             .getUnclippedBoundsInRoot().top
-        assertTrue("Without pending owner attention, normal section order is preserved", quickAccessTop < ownerControlTop)
+        assertTrue("Without pending owner attention, normal section order is preserved", quickAccessTop < recentActivityTop)
+        composeRule.onNodeWithText("OWNER CONTROL").assertDoesNotExist()
     }
 
     private fun assertInsideViewport(bounds: Rect, viewport: Rect, label: String) {
