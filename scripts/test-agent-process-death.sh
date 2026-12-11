@@ -13,7 +13,7 @@ LAUNCH_FILE="agent_process_death_probe_${RUN_ID}_launch.result"
 cleanup_host() {
   set +e
   adb shell am force-stop "$PKG" >/dev/null 2>&1
-  adb shell run-as "$PKG" /system/bin/sh -c "rm -f $NO_BACKUP/agent_process_death_probe_${RUN_ID}*" >/dev/null 2>&1
+  adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1
 }
 trap cleanup_host EXIT
 
@@ -146,7 +146,7 @@ echo "Restarted app process PID: $SECOND_PID"
 
 echo "[4/5] Stopping the probe process and cleaning only this isolated host-test run."
 adb shell am force-stop "$PKG"
-adb shell run-as "$PKG" /system/bin/sh -c "rm -f $NO_BACKUP/agent_process_death_probe_${RUN_ID}*" 
+adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" 
 if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$FIRST_FILE" >/dev/null 2>&1; then
   echo "The isolated first-result file was not removed." >&2
   exit 1
