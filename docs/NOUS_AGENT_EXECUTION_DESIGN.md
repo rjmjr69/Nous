@@ -377,3 +377,10 @@ Build319 also carries the Build310 crash-boundary regression suite: cancellation
 
 
 Build319 review-summary correction: the owner-facing `personalOrSensitiveCount` includes PERSONAL, SENSITIVE and SECRET provenance. SECRET remains an absolute approval block; this correction makes the summary count accurate rather than weakening the policy.
+
+
+## Build321 — actual Android process-death verification
+
+Build310's DataStore/registry recreation test verifies durable reopening but is not an OS process-death test. Android's process lifecycle documentation states that the system may kill an app process and does not guarantee `onDestroy()` will run. Build321 adds an emulator-backed instrumentation path: a debug-only signature-protected service in its own app process writes DISPATCH_STARTED to a test-isolated journal encrypted with the real NOUS SecureKeyVault/Tink Android-Keystore AEAD, invokes a fake local-write handler once, and returns before independent verification. The instrumentation test then uses UiAutomation to force-stop the app package, waits for the binder death, rebinds to a newly created service process, and attempts the same task/step again. The new process must reopen the same encrypted DataStore file, reject the replay, keep DISPATCH_STARTED in the owner-review projection and show the durable side-effect counter remains one.
+
+The probe service and signature permission are debug-only; they are absent from release APKs. The journal and counter use a per-test UUID and are deleted after the test. This is a deterministic OS force-stop test, not a claim to reproduce all low-memory kill timing or OEM lifecycle behavior. Emulator CI and physical-device acceptance are separate gates.
