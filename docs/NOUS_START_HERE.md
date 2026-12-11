@@ -15,7 +15,7 @@ Main remains Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbd
 
 ## Immediate work
 - Build321 #74: host push #65 (prior head), host PR #67 and Android PR #2361 are in progress. Host #61 is invalid (no first result, no PID/replay assertion, tee masked failure). No process-death pass claimed.
-- Build330 #83: PR CI #2359 passed on current head; push #2358 is still running on an earlier code commit.
+- Build330 #83: Push #2358 and PR #2359 passed; Build330 base refresh #2378 passed.
 - Build329 #82: corrected exact-head push #2355 and PR #2356 passed.
 - Build328 #81: push #2332 and PR #2333 passed.
 - Continue the #69 → #70 → #72 → #74 agent/security chain; GUI #75/#76 → #77 → #80 → #82; provider #78/#79; #81 journal integrity; #83 Penpot.
