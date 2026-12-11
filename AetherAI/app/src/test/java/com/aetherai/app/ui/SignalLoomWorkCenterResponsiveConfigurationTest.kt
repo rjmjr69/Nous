@@ -14,7 +14,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Density
@@ -186,16 +186,15 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
             }
         }
 
-        val semanticsTree = composeRule.onRoot(useUnmergedTree = true).printToString()
-        val reviewIndex = semanticsTree.indexOf("Review action outcomes")
-        val overviewIndex = semanticsTree.indexOf("TODAY AT A GLANCE")
-        val quickAccessIndex = semanticsTree.indexOf("QUICK ACCESS")
+        val reviewTop = composeRule.onNodeWithText("Review action outcomes")
+            .getUnclippedBoundsInRoot().top
+        val overviewTop = composeRule.onNodeWithText("TODAY AT A GLANCE")
+            .getUnclippedBoundsInRoot().top
+        val quickAccessTop = composeRule.onNodeWithText("QUICK ACCESS")
+            .getUnclippedBoundsInRoot().top
 
-        assertTrue("Review action must exist in the compact-height semantics tree", reviewIndex >= 0)
-        assertTrue("Overview must exist in the compact-height semantics tree", overviewIndex >= 0)
-        assertTrue("Quick access must exist in the compact-height semantics tree", quickAccessIndex >= 0)
-        assertTrue("Owner review must precede overview", reviewIndex < overviewIndex)
-        assertTrue("Overview must precede quick access", overviewIndex < quickAccessIndex)
+        assertTrue("Owner review must precede overview", reviewTop < overviewTop)
+        assertTrue("Overview must precede quick access", overviewTop < quickAccessTop)
         composeRule.onNodeWithText("Review action outcomes")
             .performScrollTo()
             .assertIsDisplayed()
@@ -220,12 +219,11 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
             }
         }
 
-        val semanticsTree = composeRule.onRoot(useUnmergedTree = true).printToString()
-        val quickAccessIndex = semanticsTree.indexOf("QUICK ACCESS")
-        val ownerControlIndex = semanticsTree.indexOf("OWNER CONTROL")
-        assertTrue("Quick access must exist in the normal semantics tree", quickAccessIndex >= 0)
-        assertTrue("Owner control must exist in the normal semantics tree", ownerControlIndex >= 0)
-        assertTrue("Without pending owner attention, normal section order is preserved", quickAccessIndex < ownerControlIndex)
+        val quickAccessTop = composeRule.onNodeWithText("QUICK ACCESS")
+            .getUnclippedBoundsInRoot().top
+        val ownerControlTop = composeRule.onNodeWithText("OWNER CONTROL")
+            .getUnclippedBoundsInRoot().top
+        assertTrue("Without pending owner attention, normal section order is preserved", quickAccessTop < ownerControlTop)
     }
 
     private fun assertInsideViewport(bounds: Rect, viewport: Rect, label: String) {
