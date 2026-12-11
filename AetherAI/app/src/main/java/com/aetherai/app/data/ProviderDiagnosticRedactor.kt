@@ -12,7 +12,7 @@ object ProviderDiagnosticRedactor {
     private val querySecret = Regex(
         """(?i)([?&](?:key|token|api_key|access_token|refresh_token)=)[^&#\s]+"""
     )
-    private val providerKey = Regex("""\b(?:sk-[A-Za-z0-9_-]{12,}|AIza[0-9A-Za-z_-]{20,})\b""")
+    private val providerKey = Regex("""\b(?:sk[-_][A-Za-z0-9_-]{12,}|AIza[0-9A-Za-z_-]{20,})\b""")
 
     fun sanitize(input: String, maxChars: Int = 420): String {
         val normalized = input.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ')
