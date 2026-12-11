@@ -1,9 +1,8 @@
 package com.aetherai.app.agent
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasRole
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -114,7 +113,7 @@ class AgentTasksScreenTest {
                 "f".repeat(64)
             )
         )
-        val envelope = AgentActionAuthorizationEnvelopeFactory(now).create(
+        val envelope = AgentActionAuthorizationEnvelopeFactory({ now }).create(
             "task-approval",
             "step-approval",
             "Create a private note",
@@ -158,7 +157,7 @@ class AgentTasksScreenTest {
             }
         }
 
-        composeRule.onNode(hasRole(Role.Checkbox)).performClick()
+        composeRule.onNodeWithContentDescription("Acknowledge external and derived data sources").performClick()
         composeRule.onNodeWithText("Approve exact action").performClick()
         composeRule.runOnIdle { assertEquals(true, acknowledged) }
     }
