@@ -368,3 +368,8 @@ Intended correction: record the current status and distinct verified step IDs im
 
 Before adding external writes or autonomous retries, implement durable execution intent/idempotency and explicit owner review for uncertain side-effect outcomes. An interrupted external action must never be automatically replayed. See docs/NOUS_AGENT_PROGRESS_CHECKPOINT_REVIEW_2026-12-06.md.
 
+
+
+## Build321 — actual Android process-death recovery test
+
+Build321 adds an emulator-backed test that force-stops the real application package after the consequential handler returns but before independent verification. The debug-only probe service runs in a separate app process, uses the real SecureKeyVault/Tink Android-Keystore AEAD and DataStore serializer, and stores a per-test journal file plus a durable side-effect counter. The instrumentation runner waits for binder death, rebinds to a fresh service process, reopens the same encrypted journal and attempts the same task/step. Expected outcome: dispatch is rejected before handler entry, the original DISPATCH_STARTED record remains in the owner-review projection, and the side-effect counter remains one. The test service and signature permission are debug-only and absent from release APKs. Emulator CI is separate from regular Full/Lite unit tests and physical-device acceptance.
