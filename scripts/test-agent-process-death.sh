@@ -18,6 +18,10 @@ trap cleanup_host EXIT
 
 start_probe() {
   local action="$1"
+  # Android 15+ restricts background service starts. Bring the app to the
+  # foreground before each shell-triggered service start; the host remains
+  # outside the app process and can still force-stop the entire package.
+  adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
   adb shell am startservice \
     -n "$COMPONENT" \
     --es probe_action "$action" \
