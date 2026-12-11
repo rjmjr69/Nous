@@ -8,7 +8,7 @@ Strengthens the Android GUI and Signal Loom workstream by validating the actual 
 
 ## Added
 
-- Compose/Robolectric configuration tests using the supported DeviceConfigurationOverride test API.
+- Compose/Robolectric configuration tests using a scoped LocalDensity font-scale override and requiredSize window harness; this avoids upgrading the pinned Compose BOM.
 - Dynamic window-resize coverage at 320, 360, 393, 599, 600, 839, 840 and 1,200dp.
 - Assertions that all four quick-access actions remain measurable and inside the viewport after scrolling.
 - Large-font coverage at 1.0x, 1.3x, 1.5x and 2.0x.
@@ -23,3 +23,7 @@ Test-only UI hardening. No new navigation, data access, permissions, provider be
 ## Validation
 
 Pending exact-head Full/Lite tests, Android Lint and Full/Lite debug APK assembly. Physical TalkBack and device resize acceptance remain separate.
+
+
+## Validation correction
+The first exact-head run found DeviceConfigurationOverride.ForcedSize/FontScale unavailable in the pinned Compose BOM. The test harness now uses existing Compose primitives only.
