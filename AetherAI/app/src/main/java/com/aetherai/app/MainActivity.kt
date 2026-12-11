@@ -10034,88 +10034,27 @@ private fun WelcomeScreen(
     Column(
         modifier = modifier.fillMaxWidth().fillMaxHeight()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+            .padding(horizontal = 24.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        NousLogoMark(size = 62.dp)
-        Spacer(Modifier.height(14.dp))
+        NousLogoMark(size = 54.dp)
+        Spacer(Modifier.height(18.dp))
         Text(
             "How can I help?",
             modifier = Modifier.semantics { heading() },
             color = ui.textPrimary,
-            fontSize = 29.sp,
-            lineHeight = 36.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.SemiBold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
+        Spacer(Modifier.height(8.dp))
         Text(
-            "Your personal AI workspace",
+            "Your assistant is ready.",
             color = ui.textMuted,
             fontSize = 14.sp,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.padding(top = 4.dp)
-        )
-        Spacer(Modifier.height(16.dp))
-        Surface(
-            color = ui.highlightColor,
-            shape = RoundedCornerShape(50),
-            border = BorderStroke(1.dp, ui.borderColor)
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                Box(Modifier.size(7.dp).background(Color(0xFF43D9A3), CircleShape))
-                Text("FREE-FIRST  ·  OWNER CONTROLLED", color = ui.textPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
-            }
-        }
-        Spacer(Modifier.height(22.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            WelcomeActionCard(
-                modifier = Modifier.weight(1f),
-                title = "Research",
-                subtitle = "Find and compare",
-                icon = Icons.Default.Search,
-                tint = Color(0xFF38C9F5),
-                onClick = { onPrompt("Research this for me, compare reliable sources, and summarize the findings with citations: ") }
-            )
-            WelcomeActionCard(
-                modifier = Modifier.weight(1f),
-                title = "Plan",
-                subtitle = "Turn ideas into steps",
-                icon = Icons.Default.Assignment,
-                tint = Color(0xFF63A8FF),
-                onClick = { onPrompt("Help me make a practical step-by-step plan for: ") }
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            WelcomeActionCard(
-                modifier = Modifier.weight(1f),
-                title = "Create",
-                subtitle = "Draft and build",
-                icon = Icons.Default.Palette,
-                tint = Color(0xFFAD83FF),
-                onClick = { onPrompt("Help me create: ") }
-            )
-            WelcomeActionCard(
-                modifier = Modifier.weight(1f),
-                title = "Tools",
-                subtitle = if (toolsExpanded) "Hide quick tools" else "Explore capabilities",
-                icon = Icons.Default.Build,
-                tint = Color(0xFF36D8C6),
-                onClick = onOpenTools
-            )
-        }
-        Spacer(Modifier.height(18.dp))
-        Text(
-            "Start with a prompt, attach a file, or choose a workspace action.",
-            color = ui.textMuted,
-            fontSize = 12.sp,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            lineHeight = 17.sp
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
 }
@@ -11278,10 +11217,14 @@ private fun NousAdaptiveNavigation(
     onSettings: () -> Unit
 ) {
     val ui = LocalNousUi.current
-    val tabs = NOUS_NAVIGATION_TABS
+    val tabs = com.aetherai.app.data.NousNavigationPolicy.primaryTabs
+    val overflowTabs = com.aetherai.app.data.NousNavigationPolicy.overflowTabs
+    var overflowExpanded by remember { mutableStateOf(false) }
+    val overflowSelected = com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)
+
     if (layout == com.aetherai.app.data.NousNavigationLayout.RAIL) {
         NavigationRail(
-            modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxHeight(),
             containerColor = ui.barColor,
             contentColor = ui.textPrimary
         ) {
@@ -11301,32 +11244,73 @@ private fun NousAdaptiveNavigation(
                     )
                 )
             }
+            NavigationRailItem(
+                selected = overflowSelected,
+                onClick = { overflowExpanded = true },
+                icon = {
+                    Box {
+                        Icon(
+                            Icons.Default.MoreHoriz,
+                            contentDescription = "More destinations",
+                            tint = if (overflowSelected) ui.accentColor else ui.textMuted,
+                            modifier = Modifier.size(21.dp)
+                        )
+                        DropdownMenu(
+                            expanded = overflowExpanded,
+                            onDismissRequest = { overflowExpanded = false }
+                        ) {
+                            overflowTabs.forEach { tab ->
+                                DropdownMenuItem(
+                                    text = { Text(tab) },
+                                    leadingIcon = { NousAdaptiveTabIcon(tab, ui.textMuted) },
+                                    onClick = { overflowExpanded = false; onNavigate(tab) }
+                                )
+                            }
+                        }
+                    }
+                },
+                label = { Text("More", fontSize = 10.sp) },
+                alwaysShowLabel = false,
+                colors = NavigationRailItemDefaults.colors(
+                    selectedIconColor = ui.accentColor,
+                    selectedTextColor = ui.accentColor,
+                    indicatorColor = ui.highlightColor,
+                    unselectedIconColor = ui.textMuted,
+                    unselectedTextColor = ui.textMuted
+                )
+            )
         }
     } else if (layout == com.aetherai.app.data.NousNavigationLayout.DRAWER) {
         Surface(
-            modifier = Modifier.width(224.dp).fillMaxHeight(),
+            modifier = Modifier.width(188.dp).fillMaxHeight(),
             color = ui.barColor
         ) {
             Column(
-                modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 10.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(Modifier.padding(start = 10.dp, bottom = 18.dp)) {
-                    Text("NOUS", color = ui.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    Text("SIGNAL LOOM", color = ui.textMuted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.1.sp)
-                }
-                Text("WORKSPACE", color = ui.textMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp, top = 4.dp))
+                Text(
+                    "NOUS",
+                    color = ui.textPrimary,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.sp,
+                    modifier = Modifier.padding(start = 10.dp, bottom = 12.dp)
+                )
                 tabs.forEach { tab ->
                     val selected = selectedTab == tab
                     Surface(
                         color = if (selected) ui.highlightColor else Color.Transparent,
                         shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, role = Role.Tab, onClick = { onNavigate(tab) })
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
+                            .selectable(selected = selected, role = Role.Tab, onClick = { onNavigate(tab) })
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(11.dp)
                         ) {
                             NousAdaptiveTabIcon(tab, if (selected) ui.accentColor else ui.textMuted)
                             Text(
@@ -11338,12 +11322,40 @@ private fun NousAdaptiveNavigation(
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                Box {
+                    Surface(
+                        color = if (overflowSelected) ui.highlightColor else Color.Transparent,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp)
+                            .clickable { overflowExpanded = true }
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(11.dp)
+                        ) {
+                            Icon(Icons.Default.MoreHoriz, contentDescription = null,
+                                tint = if (overflowSelected) ui.accentColor else ui.textMuted)
+                            Text("More", color = if (overflowSelected) ui.textPrimary else ui.textMuted,
+                                fontSize = 13.sp, fontWeight = if (overflowSelected) FontWeight.SemiBold else FontWeight.Normal)
+                        }
+                    }
+                    DropdownMenu(expanded = overflowExpanded, onDismissRequest = { overflowExpanded = false }) {
+                        overflowTabs.forEach { tab ->
+                            DropdownMenuItem(
+                                text = { Text(tab) },
+                                leadingIcon = { NousAdaptiveTabIcon(tab, ui.textMuted) },
+                                onClick = { overflowExpanded = false; onNavigate(tab) }
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
                 HorizontalDivider(color = ui.borderColor)
                 TextButton(onClick = onSettings, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.Tune, contentDescription = null, tint = ui.textMuted)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Preferences", color = ui.textPrimary)
+                    Spacer(Modifier.width(7.dp))
+                    Text("Settings", color = ui.textPrimary)
                 }
             }
         }
