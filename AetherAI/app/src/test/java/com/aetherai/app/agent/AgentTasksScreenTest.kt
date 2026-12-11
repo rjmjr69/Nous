@@ -157,7 +157,7 @@ class AgentTasksScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("I reviewed these data sources and understand they do not authorize the action.")
+        composeRule.onNodeWithTag("provenance-acknowledgement-toggle")
             .assertExists()
             .performClick()
         composeRule.onNodeWithText("Approve exact action")
