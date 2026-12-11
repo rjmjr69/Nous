@@ -25,11 +25,11 @@ def parse_build_metadata(app_build_file: Path, root_build_file: Path, wrapper_pr
     root_text = root_build_file.read_text(encoding="utf-8")
     wrapper_text = wrapper_properties.read_text(encoding="utf-8")
 
-    code = re.search(r"versionCode\\s*=\\s*(\\d+)", app_text)
-    name = re.search(r'versionName\\s*=\\s*"([^"]+)"', app_text)
-    agp = re.search(r'id\\("com\\.android\\.application"\\)\\s+version\\s+"([^"]+)"', root_text)
-    kotlin = re.search(r'id\\("org\\.jetbrains\\.kotlin\\.plugin\\.compose"\\)\\s+version\\s+"([^"]+)"', root_text)
-    gradle = re.search(r"distributionUrl=.*?/gradle-([^/]+?)-(?:bin|all)\\.zip", wrapper_text)
+    code = re.search(r"versionCode\s*=\s*(\d+)", app_text)
+    name = re.search(r'versionName\s*=\s*"([^"]+)"', app_text)
+    agp = re.search(r'id\\("com\.android\.application"\\)\s+version\s+"([^"]+)"', root_text)
+    kotlin = re.search(r'id\\("org\.jetbrains\.kotlin\.plugin\.compose"\\)\s+version\s+"([^"]+)"', root_text)
+    gradle = re.search(r"distributionUrl=.*?/gradle-([^/]+?)-(?:bin|all)\.zip", wrapper_text)
 
     if not all((code, name, agp, kotlin, gradle)):
         raise ValueError("Could not read complete Android/Gradle build identity.")
@@ -153,10 +153,10 @@ def create_evidence(
         },
     }
     evidence_path = output / "build-evidence.json"
-    evidence_path.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    evidence_path.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     checksummed = [sbom_output, copied_apks["full"], copied_apks["lite"], evidence_path]
-    sums = "".join(f"{sha256_file(p)}  {p.relative_to(output).as_posix()}\\n" for p in sorted(checksummed))
+    sums = "".join(f"{sha256_file(p)}  {p.relative_to(output).as_posix()}\n" for p in sorted(checksummed))
     (output / "SHA256SUMS").write_text(sums, encoding="utf-8")
     return evidence
 
