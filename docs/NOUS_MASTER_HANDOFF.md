@@ -655,3 +655,8 @@ See [NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md](NOUS_BUILD280_REVIEW_REC
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+## Build338 — Pollinations native OAuth / BYOP research (December 11, 2026)
+
+See docs/NOUS_BUILD338_POLLINATIONS_NATIVE_OAUTH_DESIGN_2026-12-11.md. Do not replace the current device flow until a native system-browser + PKCE implementation passes redirect/state/token and owner-device acceptance. Pollinations discovery supports authorization code + PKCE S256, but exact Android redirect URI support must be verified. NOUS must continue requiring a valid user-authorized sk_ and server-attested questPollenOnly=true. The current public Account docs do not list questPollenOnly in the GET /account/key schema; confirm this contract with Pollinations before implementation and fail closed if unavailable. Never treat a consent budget as a hard cap; the provider states final charges can exceed it. No account-admin scopes, developer earnings, paid fallback, top-up or automatic spend.
