@@ -356,3 +356,8 @@ The initial design note below predates the persistence implementation. Build305 
 The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
 
 AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
+
+
+## Build330 Penpot pin consistency
+
+The native app's copied standalone-plugin manifest URL now aliases the readiness checker's single pinned raw-GitHub URL. A regression test prevents drift. The copied link previously pointed at an older compiled plugin bundle with four execution-template hashes while the current app exposes five read-only operations. Setup guidance distinguishes native OAuth from the optional standalone manual-key plugin. See `docs/NOUS_BUILD330_PENPOT_RESEARCH_2026-12-11.md`.
