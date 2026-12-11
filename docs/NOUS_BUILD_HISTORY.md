@@ -1,5 +1,9 @@
 
 
+## December 11, 2026 — Build331 authenticated backup manifest candidate
+
+Build331 PR #84 is stacked on Build330 PR #83 and raises version to 1.10.318 / code331. V4 import now checks that the encrypted payload manifest's product and backup type match NOUS and FULL_SYSTEM_BACKUP, in addition to schema version and the existing AES-GCM authenticated envelope. Legacy V2/V3 imports remain unchanged. Independent AES-GCM fixtures cover valid and mismatched manifest metadata. Push #2375 is in progress; PR #2376 pending. No green CI or APK claimed.
+
 ## December 11, 2026 — Build305–Build330 reconciliation
 
 Main remains Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4eda`; PR #54 merged. Build305 push #1921 and later exact-head PR #1938 passed. No Build306–330 feature candidate is merged.
