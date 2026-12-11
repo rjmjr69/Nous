@@ -4,7 +4,7 @@
 **Branch:** `integration/build333-penpot-backup-mainline-port`  
 **Base:** Build332 candidate branch `security/build332-cyclonedx-sbom-provenance`  
 **Version:** 1.10.320 / versionCode 333  
-**Disposition:** Draft PR #91 stacked on PR #90; exact-head CI trigger reconciliation pending.
+**Disposition:** Draft PR #91 stacked on PR #90; fresh exact-head CI will run after #90 merges and #91 is retargeted to main.
 
 ## Why this port exists
 
@@ -32,13 +32,13 @@ Original feature validation: Build331 push #2375 and PR #2376 passed on the orig
 
 ## Included Build332 supply-chain base
 
-Build333 is stacked on Build332 PR #90, which adds the CycloneDX SBOM, metadata-only build evidence, checksum manifest, pinned workflow actions and optional manual artifact attestations. Build332's exact-head push and PR validation are in progress; see PR #90 for the current run IDs. Signed attestations are deferred until production release artifacts exist; debug/test APKs remain unattested. Signed attestations are deferred until a production release pipeline creates signed release artifacts; debug/test APKs remain unattested. Build333 PR #91: https://github.com/rjmjr69/Nous/pull/91. Its branch was synchronized with Build332 base commit c93de7a59323f2d71e04f3c6c3774dc30c64f0e5 using merge commit be61f4b9a76b31fdd63183ee7b3cffef588452da (19 commits ahead, 0 behind). The initial PR event has not yet appeared in the workflow query; a fresh event is being prompted. Build333 cannot be merged until PR #90 is integrated.
+Build333 is stacked on Build332 PR #90, which adds the CycloneDX SBOM, metadata-only build evidence, checksum manifest and immutable action pins. Signed attestations are deferred until a production release pipeline creates signed release artifacts; debug/test APKs remain unattested. Build333 PR #91: https://github.com/rjmjr69/Nous/pull/91. Its branch is synchronized with latest Build332 base commit c8caf6fc57023030562cfdc075b4a79f41a5e1b8 using merge commit 13bc6337bc0055057b42f774986464246722d72b (38 commits ahead, 0 behind). The PR is intentionally stacked; it will be retargeted to main and freshly validated after PR #90 merges.
 
 ## Current validation
 
 - Build330 original branch: #2358/#2359 passed.
 - Build331 original branch: #2375/#2376 passed.
-- Build332 base: exact-head push #2429 and PR #2430 in progress.
+- Build332 base: current exact-head push and PR validation are in progress; see PR #90 for live run status.
 - Build333 clean port: fresh validation pending after PR creation.
 - No new Build333 APK or clean-port pass is claimed.
 
