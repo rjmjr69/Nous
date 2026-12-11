@@ -32,7 +32,7 @@
 - Full debug APK: `NOUS-v1.10.308-full-debug.apk`, 48 MB, SHA-256 `e5e5ca11296c3fae672fb4c8ca69b8f7c5425f901a2213fa266fc40a8e574b74`.
 - Lite debug APK: `NOUS-v1.10.308-lite-debug.apk`, 26 MB, SHA-256 `420932d6e73d5de83631dd94f554c8e2d72bf578f743698fb9072bc19be60438`.
 - Artifacts: https://github.com/rjmjr69/Nous/actions/runs/48680125944
-- Host-controlled emulator PR workflow #30 remains in progress. It must prove the first probe PID is alive, force-stop removes it, restart uses a different PID, the encrypted journal blocks replay, and side-effect count remains one. Earlier emulator run #29 and instrumentation attempts were superseded/cancelled and are not counted as passes.
+- Host-controlled emulator PR workflow #30 failed before the app test started because the GitHub-hosted runner did not expose KVM and the emulator refused software CPU emulation. This is an infrastructure failure, not an application assertion failure. Added job-level `ANDROID_I_WANT_MY_TCG=yes` to permit the emulator's TCG software fallback in commit `35d0402f4a6f35cf7c23fc8325193eef8fc0a2d6`. A fresh emulator workflow is pending; it must prove the first probe PID is alive, force-stop removes it, restart uses a different PID, the encrypted journal blocks replay, and side-effect count remains one. No process-death pass is claimed.
 - Build319 PR #70 exact-head PR CI #2171 passed.
 - Build320 PR #72 code-bearing head passed exact-head PR CI #2173; later commits were docs-only.
 - Main remains Build305 / 1.10.292 / code305. No merge, signing, distribution or physical-device acceptance.
