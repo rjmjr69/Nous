@@ -48,12 +48,6 @@ on:
       - 'ci/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
-    inputs:
-      attest_debug_artifacts:
-        description: "Generate signed provenance attestations for Full/Lite debug test APKs (not release signing)."
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -251,29 +245,3 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-  attest-debug-artifacts:
-    if: github.event_name == 'workflow_dispatch' && inputs.attest_debug_artifacts == true
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-      attestations: write
-    steps:
-      - name: Download validated supply-chain evidence
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: nous-supply-chain-evidence-run-${{ github.run_number }}
-          path: evidence
-
-      - name: Attest Full debug APK with CycloneDX SBOM
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
-        with:
-          subject-path: evidence/apks/nous-full-debug.apk
-          sbom-path: evidence/cyclonedx-bom.json
-
-      - name: Attest Lite debug APK with CycloneDX SBOM
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
-        with:
-          subject-path: evidence/apks/nous-lite-debug.apk
-          sbom-path: evidence/cyclonedx-bom.json
