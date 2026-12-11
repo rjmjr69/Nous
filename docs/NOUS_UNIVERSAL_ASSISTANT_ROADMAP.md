@@ -7,7 +7,7 @@ Main is Build305 / 1.10.292 / code305. PR #54 is merged. No Build306–330 featu
 - Build305 supplies encrypted metadata-only action identity and journal persistence.
 - Build306 dispatch enforcement passed as standalone PR #55 and is represented in cumulative clean-mainline #69.
 - Build318 #69, Build319 #70 and Build320 #72 have passed code-bearing exact-head validation.
-- Build321 #74 remains the critical proof gate. Current host push #65 failed before app test during APK installation (emulator StorageManagerService/PackageManagerInternal NPE); host PR #67 remains in progress; Android PR #2361 passed Full/Lite, Lint and APK assembly. Host #61 is invalid because the first handler result file was absent and tee masked the child script failure.
+- Build321 #74 remains the critical proof gate. Current host push #65 failed before app test during APK installation (emulator StorageManagerService/PackageManagerInternal NPE); host PR #67 was cancelled; corrected host push #72 is in progress with install-session readiness probe; Android PR #2361 passed Full/Lite, Lint and APK assembly. Host #61 is invalid because the first handler result file was absent and tee masked the child script failure.
 - Require a real force-stop/restart, different PID, persisted DISPATCH_STARTED owner-review state, replay blocked before handler entry and durable side-effect count exactly one.
 - Keep unknown outcomes owner-review-only; no automatic retry/resume. A remote service without server-side idempotency can still have ambiguous outcomes.
 
@@ -20,13 +20,13 @@ Main is Build305 / 1.10.292 / code305. PR #54 is merged. No Build306–330 featu
 - Build322 #75 and Build323 #76 passed code-bearing validation.
 - Build324 #77 passed semantic accessibility tests.
 - Build327 #80 passed responsive configuration tests across widths, compact-height windows and font scales.
-- Build329 #82 passed corrected push #2355 / PR #2356; documentation-only refresh PR #2370 is queued. On windows under 480dp, pending approvals or unresolved consequential outcomes move the existing Owner Control section directly under the Work Center heading; normal order remains when no attention is pending.
+- Build329 #82 passed corrected push #2355 / PR #2356; documentation-only refresh PR #2370 passed. On windows under 480dp, pending approvals or unresolved consequential outcomes move the existing Owner Control section directly under the Work Center heading; normal order remains when no attention is pending.
 - Physical TalkBack, 48dp target, large font, landscape, keyboard-open, split-screen, resize and owner/guest acceptance remain open.
 
 ## Priority 4 — finish Penpot OAuth-first read-only acceptance
 - Main already contains remote MCP OAuth/PKCE, encrypted token storage, owner gating, explicit tab verification/selection, five bounded read-only operations and raw model execute_code blocking.
 - Build330 #83 aligns the copied plugin manifest URL with the readiness checker, removes incorrect GitHub Pages prerequisite language and clarifies OAuth-first native setup versus optional standalone plugin/manual-key fallback.
-- PR #2359 passed on current head; push #2358 remains in progress on an earlier code-bearing commit.
+- PR #2359 passed on current head; push #2358 and PR #2359 passed on Build330; stacked-base refresh #2378 passed.
 - Owner-device checks: OAuth consent/callback/browser return, explicit tab connect/selection, overview/layers/hierarchy/tokens/library reads, attempted-write rejection, Penpot revoke and NOUS local-token removal.
 - No OAuth scope expansion, broad write permission, automatic tab selection or persistent credential logging.
 
@@ -39,7 +39,7 @@ Main is Build305 / 1.10.292 / code305. PR #54 is merged. No Build306–330 featu
 ## Priority 6 — backup/restore integrity
 - Build331 PR #84 hardens the authenticated V4 manifest by requiring product=NOUS and backupType=FULL_SYSTEM_BACKUP, consistent with the authenticated envelope.
 - V2/V3 import compatibility is unchanged. Tests construct valid AES-GCM fixtures with mismatched internal manifest metadata, ensuring the new checks are reached after successful decryption.
-- Push #2375 and PR #2376 are both in progress; Build330 base refresh #2378 is in progress. Preserve user-owned backup content; never export device-bound Keystore keys or owner-lock state.
+- PR #2376 passed; push #2375 remains in progress; Build330 base refresh #2378 passed. Preserve user-owned backup content; never export device-bound Keystore keys or owner-lock state.
 - Android Auto Backup excludes `noBackupFilesDir`; keep restore journals device-local and use the explicit passphrase-protected V4 user export for portability.
 
 ## Priority 7 — provenance and strict privacy
