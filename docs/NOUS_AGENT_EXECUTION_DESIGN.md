@@ -361,3 +361,8 @@ AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder
 ## Build330 Penpot pin consistency
 
 The native app's copied standalone-plugin manifest URL now aliases the readiness checker's single pinned raw-GitHub URL. A regression test prevents drift. The copied link previously pointed at an older compiled plugin bundle with four execution-template hashes while the current app exposes five read-only operations. Setup guidance distinguishes native OAuth from the optional standalone manual-key plugin. See `docs/NOUS_BUILD330_PENPOT_RESEARCH_2026-12-11.md`.
+
+
+## Build332 — backup restore preflight
+
+Build332 adds a read-only V4 payload preflight at the decrypt/import boundary. The metadata-only report counts backup categories without exposing credentials, connector tokens, preference values, conversation text or workspace contents. Malformed authenticated nested structures are rejected before the restore UI can begin the rollback transaction. The 500-conversation limit matches the existing rollback journal's maximum imported-conversation tracking capacity. V2/V3 compatibility remains unchanged. See `docs/NOUS_BUILD332_STATUS_2026-12-11.md` and `docs/NOUS_BACKUP_PREFLIGHT_RESEARCH_2026-12-11.md`.
