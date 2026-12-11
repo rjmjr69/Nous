@@ -35,6 +35,7 @@ on:
       - integration/build318-mainline-owner-outcome-review
       - ui/build323-workcenter-adaptive-breakpoints
       - ui/build324-workcenter-accessibility-semantics
+      - ui/build327-workcenter-config-regression
       - integration/build316-mainline-agent-dispatch-port
       - integration/build303-selective-mainline-port-v2
       - security/build305-agent-action-idempotency-contract
