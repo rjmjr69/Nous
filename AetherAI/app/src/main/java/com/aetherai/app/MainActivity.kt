@@ -10405,29 +10405,42 @@ private fun Composer(
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (allowAttachments) Box {
-                    IconButton(onClick = { attachMenuExpanded = true }, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                        Icon(Icons.Default.AttachFile, contentDescription = "Attach photos or files", tint = OnInk, modifier = Modifier.size(20.dp))
-                    }
-                    DropdownMenu(expanded = attachMenuExpanded, onDismissRequest = { attachMenuExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Photos and images") },
-                            leadingIcon = { Icon(Icons.Default.Image, null) },
-                            onClick = { attachMenuExpanded = false; onPickImages() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Files and documents") },
-                            leadingIcon = { Icon(Icons.Default.Description, null) },
-                            onClick = { attachMenuExpanded = false; onPickFiles() }
+                if (allowAttachments || allowTools) Box {
+                    IconButton(
+                        onClick = { attachMenuExpanded = true },
+                        enabled = enabled,
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        NousVectorIcon(
+                            icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
+                            tint = if (toolsExpanded) Cyan else OnInk,
+                            size = 20.dp
                         )
                     }
-                }
-                if (allowTools) IconButton(onClick = onOpenTools, enabled = enabled, modifier = Modifier.size(38.dp)) {
-                    NousVectorIcon(
-                        icon = if (toolsExpanded) NousExtraIcon.CLEAR else NousExtraIcon.ADD,
-                        tint = if (toolsExpanded) Cyan else OnInk,
-                        size = 20.dp
-                    )
+                    DropdownMenu(
+                        expanded = attachMenuExpanded,
+                        onDismissRequest = { attachMenuExpanded = false }
+                    ) {
+                        if (allowAttachments) {
+                            DropdownMenuItem(
+                                text = { Text("Photos and images") },
+                                leadingIcon = { Icon(Icons.Default.Image, null) },
+                                onClick = { attachMenuExpanded = false; onPickImages() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Files and documents") },
+                                leadingIcon = { Icon(Icons.Default.Description, null) },
+                                onClick = { attachMenuExpanded = false; onPickFiles() }
+                            )
+                        }
+                        if (allowTools) {
+                            DropdownMenuItem(
+                                text = { Text(if (toolsExpanded) "Hide phone tools" else "Phone tools") },
+                                leadingIcon = { Icon(Icons.Default.Build, null) },
+                                onClick = { attachMenuExpanded = false; onOpenTools() }
+                            )
+                        }
+                    }
                 }
                 BasicTextField(
                     value = value,
