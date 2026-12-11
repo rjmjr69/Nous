@@ -369,3 +369,6 @@ The owner-review warning remains a labeled card with a separate explicit review 
 ## Work Center compact-height priority (Build329)
 
 On app windows below 480dp high, if unresolved consequential outcomes or pending owner approvals exist, the Work Center renders the existing Owner Control section immediately after its heading. Otherwise, it retains the original section order. This changes presentation priority only; owner-session redaction, exact approval and the existing Tasks/Approvals callbacks remain unchanged. Policy and Compose tests cover the 479/480dp boundary, urgent-first ordering and a no-attention negative control. See `docs/NOUS_BUILD329_GUI_RESEARCH_2026-12-11.md`.
+
+
+Build329 test correction (December 11): compact-height owner priority can move workspace metrics below the initial viewport. Accessibility tests must scroll to each metric before checking its semantic label/value. Visual section order is verified through the semantics tree, not clipped bounds for off-screen scroll children. Fresh exact-head push #2350 and PR #2351 are in progress.
