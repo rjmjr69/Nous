@@ -7,7 +7,7 @@ Main is Build305 / 1.10.292 / code305. PR #54 is merged. No Build306–330 featu
 - Build305 supplies encrypted metadata-only action identity and journal persistence.
 - Build306 dispatch enforcement passed as standalone PR #55 and is represented in cumulative clean-mainline #69.
 - Build318 #69, Build319 #70 and Build320 #72 have passed code-bearing exact-head validation.
-- Build321 #74 remains the critical proof gate. Current host push #65 failed before app test during APK installation (emulator StorageManagerService/PackageManagerInternal NPE); host PR #67 was cancelled; corrected host push #72 is in progress with install-session readiness probe; Android PR #2361 passed Full/Lite, Lint and APK assembly. Host #61 is invalid because the first handler result file was absent and tee masked the child script failure.
+- Build321 #74 remains the critical proof gate. Current host push #65 failed before app test during APK installation (emulator StorageManagerService/PackageManagerInternal NPE); host PR #67 was cancelled; corrected host push #72, host PR #73 and current-head Android PR #2393 are in progress with install-session readiness probe; prior Android PR #2361 passed on preceding head. Host #61 is invalid because the first handler result file was absent and tee masked the child script failure.
 - Require a real force-stop/restart, different PID, persisted DISPATCH_STARTED owner-review state, replay blocked before handler entry and durable side-effect count exactly one.
 - Keep unknown outcomes owner-review-only; no automatic retry/resume. A remote service without server-side idempotency can still have ambiguous outcomes.
 
