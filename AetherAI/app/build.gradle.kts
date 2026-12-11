@@ -15,6 +15,10 @@ android {
         versionName = "1.10.321"
         ndk {
             abiFilters += listOf("arm64-v8a")
+            // Host-only emulator test override; release and ordinary debug builds stay ARM64-only.
+            if (providers.gradleProperty("nousHostEmulator").orNull == "true") {
+                abiFilters += listOf("x86_64")
+            }
         }
     }
 
