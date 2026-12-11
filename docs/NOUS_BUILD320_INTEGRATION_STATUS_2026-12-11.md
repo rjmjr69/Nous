@@ -1,33 +1,23 @@
-# NOUS Build320 mainline integration — December 11, 2026
+# NOUS Build320 status — December 11, 2026
 
-## Mainline and backup
-- Pre-integration main backup: archive/main-pre-integration-2026-12-11
-- Backup target: 3a0ebf814a9b633072a39132e47e5adbdfaa4eda
-- Build318 main commit after PR #69: d4078d1c4e0ed1a1fff30b157fc644cc43d51670
+## Mainline result
+- PR #85 merged to main.
+- Merge commit: dc98a7a182404c6881b7bb6b65135041c8b17fd0.
+- Build version: 1.10.307 / versionCode 320.
+- Backup before first integration: archive/main-pre-integration-2026-12-11 → 3a0ebf814a9b633072a39132e47e5adbdfaa4eda.
 
-## Integration candidate
-- PR: https://github.com/rjmjr69/Nous/pull/85
-- Branch: integration/build320-mainline-privacy-port
-- Code-bearing commit: 3d68a6abf24ecf89d6118f372d651aae4189b7ce
-- Documentation-only follow-up commits: 838a1f58344c2f0b031942eb7f6ce8f0955de764, 73ea2e63ca49b8ea696c7ffdb8aaf3edaf537fed, b19d6d757974bd3998cc1fabeb658721d2936cc5, 2faa2fa5b58d0e0277b49f3e40cb60c6d6a9e9c2
-- Version: 1.10.307 / versionCode 320
-
-## Included
-- Build318: durable agent dispatch enforcement, Tasks → Work Center shortcut, owner-only unresolved outcome review.
-- Build319: exact authorization-envelope-bound provenance acknowledgement; UNKNOWN origin/sensitivity and SECRET remain hard blocks.
-- Build320: owner-enabled OpenRouter request body includes zdr=true and data_collection=deny after routing config assembly, preserving allowlists, zero-price caps, require_parameters and latency preference.
-- Integration commit has current main as first parent and validated cumulative Build320 candidate as second parent. The resulting tree hash matches the candidate tree; Build318 source content is preserved.
+## Integrated
+- Build318: durable dispatch enforcement, Tasks shortcut and owner-only outcome review.
+- Build319: exact authorization-envelope-bound provenance acknowledgement; UNKNOWN and SECRET remain blocked.
+- Build320: actual OpenRouter request payload applies owner-controlled zdr=true and data_collection=deny after routing configuration assembly.
 
 ## Validation
-- Build318 exact-head PR CI #2116 passed Full/Lite tests, Android Lint, Full/Lite APK assembly and artifact uploads.
-- Build319 exact-head PR CI #2171 passed.
-- Build320 code-bearing exact-head PR CI #2173 passed; subsequent documentation-only run #2175 was cancelled and is not counted as a pass.
-- Fresh clean-mainline code-bearing PR CI #2400 is in progress on 3d68a6abf24ecf89d6118f372d651aae4189b7ce. The follow-up commits listed above are documentation-only. No merge until exact-head code CI succeeds.
+- PR #85 exact-head CI #2403 passed Full/Lite tests, Android Lint, Full/Lite APK assembly, source archive, diagnostics and report uploads.
+- Artifacts: https://github.com/rjmjr69/Nous/actions/runs/48755251436
+- Source archive artifact digest: sha256:6b56ff4480eb97ff03f8c2bf6d5dd0b7f4078bbbdc55451c316f6337e5480958
+- Full/Lite debug APK artifact: 62,820,009 bytes compressed artifact bundle; individual APK sizes and hashes are in the uploaded metadata artifact.
 
-## Parallel branches
-- Build321 process-death host test: host push #72 and host PR #73 in progress; standard Android PR #2393 passed. No process-death pass claimed.
-- Build322–329 GUI/provider/security branches remain sequenced for mainline integration.
-- Build330/331 Penpot and authenticated backup-manifest branches passed exact-head CI #2358/#2359, #2375/#2376 and Build330 refresh #2378; integration follows Builds321–329.
-
-## Safety and release
-No new paid route, permission, external-write capability, automatic retry, auto-resume, release signing or distribution. Device acceptance remains owner-gated.
+## Next
+- PR #74 Build321 host force-stop/restart/no-replay proof: push #79 and PR #80 in progress; Android PR #2407 in progress.
+- PR #86 Build325/326 integration: exact-head PR CI #2409 in progress.
+- Then integrate GUI, journal-integrity and Penpot branches in numerical build order.
