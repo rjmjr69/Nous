@@ -11,7 +11,8 @@ class NousAppFunctionExposurePolicyTest {
         cost: CapabilityCost = CapabilityCost.FREE,
         estimatedCostMicros: Long? = 0L,
         requiredPermissions: Set<String> = emptySet(),
-        requiredConnections: Set<String> = emptySet()
+        requiredConnections: Set<String> = emptySet(),
+        capabilityRequirements: List<AgentCapabilityRequirement> = emptyList()
     ) = AgentToolSpec(
         name = name,
         description = "Test tool $name",
@@ -23,7 +24,8 @@ class NousAppFunctionExposurePolicyTest {
         cost = cost,
         estimatedCostMicros = estimatedCostMicros,
         requiredPermissions = requiredPermissions,
-        requiredConnections = requiredConnections
+        requiredConnections = requiredConnections,
+        capabilityRequirements = capabilityRequirements
     )
 
     private fun expose(
@@ -78,6 +80,20 @@ class NousAppFunctionExposurePolicyTest {
         val connection = tool("nous.status.read", requiredConnections = setOf("gmail"))
         assertEquals(emptyList<AgentToolSpec>(), expose(listOf(permission)))
         assertEquals(emptyList<AgentToolSpec>(), expose(listOf(connection)))
+    }
+
+    @Test fun toolsNeedingOwnerCapabilityGrantsAreNotExposed() {
+        val protectedTool = tool(
+            "nous.status.read",
+            capabilityRequirements = listOf(
+                AgentCapabilityRequirement(
+                    scope = "files.read_selected",
+                    rationale = "Read only a file explicitly selected by the owner.",
+                    dataSensitivity = AgentDataSensitivity.PERSONAL
+                )
+            )
+        )
+        assertEquals(emptyList<AgentToolSpec>(), expose(listOf(protectedTool)))
     }
 
     @Test fun duplicateRegistrationsCannotCreateDuplicateExposedFunctions() {
