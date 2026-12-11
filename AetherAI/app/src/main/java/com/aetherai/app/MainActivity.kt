@@ -167,8 +167,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private val NOUS_NAVIGATION_TABS = listOf("Chat", "Research", "Explore", "History", "Tasks", "Tools", "Work Center")
-
 private val Ink: Color
     @Composable get() = LocalNousUi.current.bgColor
 private val Panel: Color
