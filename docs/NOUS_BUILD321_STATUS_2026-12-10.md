@@ -74,3 +74,10 @@
 ## December 11 — API35 x86_64 ARM64 translation attempt
 
 The latest API30 x86 AOSP ATD host run reached `:app:installFullDebug` and failed before the probe because the emulator ABI was x86 while NOUS packages arm64-v8a only. No app-side recovery assertion ran. The host workflow now uses API35 x86_64 Google APIs with the ARM64 ABI translation route reported by the emulator-runner project, while preserving production ABI filters. GitHub ARM64 hosted runners were considered but current hosted ARM64 runner images do not expose nested KVM. Workflow commit `52acfe57d600e354c5f13de1a26c613b8faa9f42`; host push #61 and PR #62 plus regular Android PR CI #2335 are in progress. No process-death pass is claimed.
+
+
+## December 11 — host run #61 false-positive correction
+
+Run #61's host job concluded success, but the uploaded artifact contains only the initial service-start line. Full logs show `Timed out waiting for ..._first.result`. The script returned nonzero, but the pipeline through `tee` masked the failure. Therefore #61 is not a valid process-death pass. The emulator installed the arm64-v8a APK and reached the service-start command, but no result file was created.
+
+Corrected: script commit `d3fef5ead545f8bdd7ad22e6f0a3c58a7dec5904` adds bounded service/process/no_backup/logcat diagnostics and 120 polls; workflow commit `0d6158839ce78f2b72320c71288910d0632851bf` removes the masking pipeline and propagates failures. Fresh exact-head host push/PR and Android PR validation are pending. No PID-change, durable replay-block or no-second-side-effect result is claimed yet.
