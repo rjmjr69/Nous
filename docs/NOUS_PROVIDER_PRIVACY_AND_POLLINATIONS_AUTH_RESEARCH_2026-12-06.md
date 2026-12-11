@@ -246,3 +246,10 @@ The presentation helper deliberately renders status as a numeric code rather tha
 PR #43: https://github.com/rjmjr69/Nous/pull/43  
 Exact head: aa651b8cc60536d56ac2e042e5f936d1f4757d2d  
 Push #47715066618 and PR #47715079160 were in progress at the 6:30 PM EST checkpoint.
+
+
+## December 11, 2026 — Pollinations native OAuth research update
+
+See NOUS_BUILD338_POLLINATIONS_NATIVE_OAUTH_DESIGN_2026-12-11.md. Official discovery advertises authorization-code and device-code grants, PKCE S256 and no token-endpoint client secret. Pollinations recommends Authorization Code + PKCE for new web integrations and device flow for CLI/headless clients. For Android, RFC 8252 supports the system-browser + PKCE pattern, but native redirect URI support must be verified before implementation.
+
+Critical unresolved contract: current NOUS Build281 policy expects questPollenOnly from GET /account/key; the current public Account docs describe validity/type/permissions but do not document that field. Verify it with the provider before relying on it. If absent or unverifiable, fail closed. A user budget is not a hard cap because the provider docs state the final charge can exceed the budget. Do not substitute budget, paid_only=false or consent UI for Quest-only attestation.
