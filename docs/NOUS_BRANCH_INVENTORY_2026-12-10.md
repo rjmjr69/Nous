@@ -45,6 +45,11 @@ These contain the initial feature development and intermediate ports:
 
 The cumulative #69/#70/#72 chain ports or supersedes much of this work. Keep the older PRs for traceability until the owner approves cleanup; do not merge them independently. Compare unique diffs and commit ancestry before any rebase, close or merge.
 
+## Penpot integration already in main
+- Main Build305 contains remote MCP OAuth/PKCE, encrypted token storage, explicit tab-session verification/selection, bounded read-only inspection operations and raw model execute_code blocking.
+- Historical branches: #256–269, penpot-cimd-hosting/v2/v3, penpot-readonly-plugin, penpot-bridge-diagnostics, penpot-least-privilege-bridge and penpot-readonly-bridge-clean/security-hardening.
+- These are superseded development streams, not active PRs to merge. Remaining Penpot work is owner-device acceptance; see docs/NOUS_PENPOT_SETUP_GUIDE.md.
+
 ## Documentation
 - #56 is the documentation-only synchronization PR based on main.
 - This branch contains the current status, roadmap, branch inventory, handoffs, build milestones and research notes. It does not contain app source changes.
