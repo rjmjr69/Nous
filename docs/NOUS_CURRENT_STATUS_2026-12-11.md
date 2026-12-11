@@ -14,7 +14,7 @@
 | 318 | #69 | Clean-mainline agent dispatch, Tasks shortcut and owner outcome review | PR #2116 passed |
 | 319 | #70 | Owner acknowledgement for external/derived provenance | PR #2171 passed |
 | 320 | #72 | OpenRouter strict privacy on actual requests | Code-bearing PR #2173 passed |
-| 321 | #74 | Actual Android process-death replay test | Android PR #2361 in progress; host push #65 is in progress on prior harness head and host PR #67 is in progress on current head; no process-death pass |
+| 321 | #74 | Actual Android process-death replay test | Android PR #2361 passed Full/Lite/Lint/APK; host push #65 failed before the app test during APK install; host PR #67 was cancelled; corrected host push #72 is in progress with `pm install-create` readiness preflight; no process-death pass |
 | 322 | #75 | Tasks history compact-phone scrolling | Push #2226 / PR #2227 passed |
 | 323 | #76 | Adaptive Work Center breakpoints | Push #2234 / PR #2235 passed |
 | 324 | #77 | Work Center accessibility semantics | PR #2254 passed |
@@ -22,14 +22,14 @@
 | 326 | #79 | Pollinations sk_ credential redaction | PR #2264 passed |
 | 327 | #80 | Work Center responsive configuration regression tests | Push #2328 / PR #2329 passed |
 | 328 | #81 | Encrypted journal corruption fail-closed | Push #2332 / PR #2333 passed |
-| 329 | #82 | Compact-height owner-attention priority | Push #2355 / PR #2356 passed on code head; docs-only refresh PR #2370 is queued |
-| 330 | #83 | Penpot manifest pin consistency and OAuth setup clarity | PR #2359 passed on current head; push #2358 remains in progress on an earlier code-bearing commit |
+| 329 | #82 | Compact-height owner-attention priority | Push #2355 / PR #2356 and docs-only refresh PR #2370 passed |
+| 330 | #83 | Penpot manifest pin consistency and OAuth setup clarity | Push #2358 and PR #2359 passed on Build330; stacked-base refresh #2378 passed |
 
 ## Build331 — authenticated backup manifest consistency
 - PR #84 is stacked on Build330 PR #83; branch `security/build331-authenticated-backup-manifest-consistency`, version 1.10.318 / code331.
 - V4 import now verifies encrypted manifest product=NOUS and backupType=FULL_SYSTEM_BACKUP in addition to schema version, while preserving V2/V3 import.
 - Adds independently authenticated fixtures for valid and mismatched manifest metadata.
-- Push #2375 and PR #2376 are both in progress; Build330 base refresh #2378 is in progress. No green Build331 CI claimed.
+- PR #2376 passed Full/Lite, Lint, APK assembly and artifacts; push #2375 remains in progress; Build330 base refresh #2378 passed. No push-CI pass claimed.
 
 ## Critical Build321 process-death gate
 The host-controlled emulator test must prove all of the following:
