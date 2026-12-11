@@ -428,3 +428,8 @@ Build321 emulator infrastructure finding: host workflow #30 failed before launch
 - Android background-service execution limits: https://developer.android.com/develop/background-work/services
 - Android foreground-service background-start restrictions: https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start
 - Emulator runner `main.ts` parses the pre-launch script and invokes each parsed command separately with `sh -c`: https://github.com/ReactiveCircus/android-emulator-runner/blob/main/src/main.ts
+
+
+## Build321 host test correction — December 11
+
+Host run #61 is not a valid pass: the script timed out waiting for the first handler-result file, and the `tee` pipeline masked the child script's nonzero exit. The API35 x86_64 emulator installed the arm64-only APK and reached the debug service start command, but the first result file was not produced. The workflow now captures service state, PID, no_backup contents and filtered logcat on timeout, and exits nonzero on script failure. Commits: `d3fef5ead545f8bdd7ad22e6f0a3c58a7dec5904`, `0d6158839ce78f2b72320c71288910d0632851bf`. No process-death pass is claimed.
