@@ -10,11 +10,11 @@ Build310's restart tests recreated DataStore and registry objects against the sa
 
 ## Implemented
 
-- AndroidX instrumentation runner and test dependencies.
+- Host-side emulator orchestration; no AndroidX instrumentation dependencies.
 - Debug-only `:agent_crash_probe` service protected by a signature-level permission; absent from release manifests/APKs.
 - Isolated test journal file encrypted by the real NOUS SecureKeyVault / Tink Android-Keystore AEAD and DataStore serializer.
 - First service process creates an exact owner-approved local-write request, persists DISPATCH_STARTED, executes a fake handler that increments a durable counter, and returns before independent verification.
-- Instrumentation uses UiAutomation shell execution to force-stop the app package and waits for the service process binder to die.
+- A host-side shell script starts the debug service through adb, reads its result with `run-as`, force-stops the app package from the shell UID, confirms the isolated process has exited, and starts a fresh service process.
 - A fresh service process reopens the same encrypted DataStore file with a newly initialized Keystore AEAD.
 - The second exact-action attempt is rejected before the handler runs; DISPATCH_STARTED remains visible in the owner-review projection; the durable side-effect counter remains exactly one.
 - Test cleanup removes only the isolated per-test journal and counter files.
@@ -29,7 +29,7 @@ Build310's restart tests recreated DataStore and registry objects against the sa
 ## Validation
 
 - Regular Full/Lite unit tests, Android Lint and debug APK assembly: pending.
-- Emulator-backed `connectedFullDebugAndroidTest`: pending.
+- Emulator-backed Host-controlled emulator workflow: pending; installs FullDebug then runs `scripts/test-agent-process-death.sh`.
 - Build320 code-bearing head passed exact-head PR CI #2173; later changes to that branch were documentation-only. Build320 remains draft/unmerged.
 
 ## Research
