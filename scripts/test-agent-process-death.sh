@@ -56,6 +56,12 @@ assert_line "$first_result" "status=SUCCEEDED"
 assert_line "$first_result" "state=DISPATCH_STARTED"
 assert_line "$first_result" "handler_count=1"
 assert_line "$first_result" "review_count=1"
+FIRST_PID="$(adb shell pidof "$PKG:agent_crash_probe" | tr -d '\\r')"
+if [[ -z "$FIRST_PID" ]]; then
+  echo "The first crash-probe process exited before the host force-stop." >&2
+  exit 1
+fi
+echo "First app process PID: $FIRST_PID"
 
 echo "[2/5] Force-stopping the complete app package from the host."
 adb shell am force-stop "$PKG"
@@ -79,6 +85,12 @@ assert_line "$replay_result" "state=DISPATCH_STARTED"
 assert_line "$replay_result" "handler_count=1"
 assert_line "$replay_result" "review_count=1"
 assert_line "$replay_result" "replay=true"
+SECOND_PID="$(adb shell pidof "$PKG:agent_crash_probe" | tr -d '\\r')"
+if [[ -z "$SECOND_PID" || "$SECOND_PID" == "$FIRST_PID" ]]; then
+  echo "The replay probe did not run in a newly created app process." >&2
+  exit 1
+fi
+echo "Restarted app process PID: $SECOND_PID"
 
 echo "[4/5] Cleaning only the isolated per-run journal and counter."
 start_probe cleanup
