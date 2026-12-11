@@ -48,7 +48,7 @@ fun AgentTasksScreen(
     actionOutcomeReviews: List<AgentActionOutcomeReviewItem> = emptyList(),
     ownerSessionActive: Boolean = false,
     paidBudgetVerified: Boolean = false,
-    onApproveApproval: ((AgentApprovalRequest) -> Unit)? = null,
+    onApproveApproval: ((AgentApprovalRequest, Boolean) -> Unit)? = null,
     onDenyApproval: ((AgentApprovalRequest) -> Unit)? = null,
     onCreateLocalNote: suspend (String, String) -> AgentToolResult = { _, _ -> AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Local notes are unavailable.") },
     onOpenWorkCenter: (() -> Unit)? = null
@@ -132,7 +132,7 @@ fun AgentTasksScreen(
                     request = request,
                     ownerSessionActive = ownerSessionActive,
                     paidBudgetVerified = paidBudgetVerified,
-                    onApprove = onApproveApproval?.let { callback -> { callback(request) } },
+                    onApprove = onApproveApproval?.let { callback -> { provenanceAcknowledged -> callback(request, provenanceAcknowledged) } },
                     onDeny = onDenyApproval?.let { callback -> { callback(request) } }
                 )
             }
