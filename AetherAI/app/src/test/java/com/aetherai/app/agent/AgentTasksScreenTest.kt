@@ -159,10 +159,11 @@ class AgentTasksScreenTest {
         }
 
         composeRule.onNodeWithContentDescription("Acknowledge external and derived data sources")
-            .performScrollTo()
+            .assertExists()
             .performClick()
+            .assertIsOn()
         composeRule.onNodeWithText("Approve exact action")
-            .performScrollTo()
+            .assertExists()
             .assertIsEnabled()
             .performClick()
         composeRule.runOnIdle { assertEquals(true, acknowledged) }
