@@ -765,3 +765,14 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - Finish Build321 v2 host proof and Build337 responsive CI independently.
 - Build338: evaluate Pollinations native BYOP Authorization Code + PKCE while retaining the current device flow and mandatory Quest-only key attestation.
 - Preserve Free Only, zero-price caps, strict privacy, no paid fallback, owner-only authorization and debug-only signing boundaries.
+
+
+## Build338 — Pollinations native OAuth / BYOP design gate (December 11, 2026)
+
+Research note: docs/NOUS_BUILD338_POLLINATIONS_NATIVE_OAUTH_DESIGN_2026-12-11.md.
+
+Official Pollinations OAuth discovery advertises authorization-code and device-code grants, PKCE S256 and token endpoint client authentication method none. The provider recommends Authorization Code + PKCE for new web integrations and device flow for CLI/headless clients. Evaluate Android system-browser + PKCE under RFC 8252, but verify a supported native redirect URI before coding.
+
+Hard unresolved contract: NOUS currently requires questPollenOnly=true from GET /account/key. The current public Account documentation describes validity/type/permissions but does not list questPollenOnly in the response schema. Re-verify the live provider contract; if absent/unverifiable, fail closed. Do not replace it with model paid_only=false, a user budget or consent-screen text. Provider budget is not a hard cap because final charges can exceed the budget.
+
+No account:keys or account:machines scopes. No developer earnings, paid fallback, top-up, unlimited budget or automatic spend. Keep the existing device flow until native redirect, PKCE, token expiry/revocation, encrypted storage and Quest-only acceptance tests pass.
