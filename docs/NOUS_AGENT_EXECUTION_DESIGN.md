@@ -377,3 +377,8 @@ Build319 also carries the Build310 crash-boundary regression suite: cancellation
 
 
 Build319 review-summary correction: the owner-facing `personalOrSensitiveCount` includes PERSONAL, SENSITIVE and SECRET provenance. SECRET remains an absolute approval block; this correction makes the summary count accurate rather than weakening the policy.
+
+
+## December 11 mainline status
+
+Build318 is now merged to main through PR #69. The encrypted DataStore action journal is wired into AgentToolRegistry; consequential dispatch persists DISPATCH_STARTED before handler entry, rechecks owner/guest/permissions, blocks unresolved replay and records CONFIRMED_SUCCEEDED only after independent verification. The owner Tasks view exposes a metadata-only review queue for DISPATCH_STARTED/OUTCOME_UNKNOWN. Build319 adds immutable-envelope-bound provenance acknowledgement; UNKNOWN origin/sensitivity and SECRET remain blocked. Build321 process-death proof remains separate and pending; do not claim crash-proof behavior until host force-stop/new-PID/no-replay test passes.
