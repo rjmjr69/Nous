@@ -14,7 +14,7 @@
 - Tests cover Pollinations secret leakage through free-text errors, error JSON, request-ID headers and model headers.
 
 ## Validation
-- Exact-head Full/Lite tests, Android Lint, debug APK assembly, source archive and PR CI pending.
+- Exact-head PR CI #2264 PASSED on code head `8c40cc5384a1008267bdea6bb0f560ab8c065919`: Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, committed-source archive, metadata, diagnostics and report uploads succeeded in 8m 45s.
 - Real image generation, Quest-only key status and cost validation remain physical-device acceptance items.
 
 ## Safety
