@@ -1,6 +1,8 @@
 package com.aetherai.app.data
 
 import android.content.Context
+import android.util.Log
+import androidx.work.WorkManager
 
 /**
  * Reconciles NOUS's persisted background policy with Android's durable scheduler.
@@ -11,12 +13,25 @@ import android.content.Context
  */
 object NousBackgroundLifecycleCoordinator {
 
+    private const val TAG = "NousBackground"
+
     /**
      * Idempotently bring the scheduled heartbeat into line with the latest owner policy.
      * Call on process startup and whenever the persisted deep-control policy changes.
+     *
+     * WorkManager may be unavailable in isolated test/application contexts where its
+     * AndroidX Startup initializer is intentionally not installed. In that case NOUS
+     * remains usable and the next process/policy reconciliation can retry scheduling.
      */
-    fun reconcile(context: Context, policy: DeepControlPolicy = NousDeepControlGuard.loadPolicy(context)) {
+    fun reconcile(context: Context, policy: DeepControlPolicy = NousDeepControlGuard.loadPolicy(context)): Boolean {
         val appContext = context.applicationContext
-        NousHeartbeatWorker.syncSchedule(appContext, policy)
+        return try {
+            WorkManager.getInstance(appContext)
+            NousHeartbeatWorker.syncSchedule(appContext, policy)
+            true
+        } catch (error: IllegalStateException) {
+            Log.w(TAG, "Background scheduler is not initialized; reconciliation deferred.")
+            false
+        }
     }
 }
