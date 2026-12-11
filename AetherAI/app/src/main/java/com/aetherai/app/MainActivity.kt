@@ -148,6 +148,8 @@ import com.aetherai.app.data.NousTriggerEngine
 import com.aetherai.app.data.PendingTriggerAction
 import com.aetherai.app.data.TextNotificationListenerService
 import com.aetherai.app.data.NousDeepControlGuard
+import com.aetherai.app.data.NousAssistantRoleController
+import com.aetherai.app.data.NousAssistantRoleStatus
 import com.aetherai.app.data.DeepControlPolicy
 import com.aetherai.app.data.NousAccessibilityControlService
 import com.aetherai.app.data.NousMediaControlHelper
@@ -282,6 +284,12 @@ class MainActivity : ComponentActivity() {
                 if (uris.isNotEmpty()) {
                     incomingSharedUrisState.value = uris
                 }
+            }
+            Intent.ACTION_ASSIST -> {
+                // ACTION_ASSIST can be invoked by other apps too; treat it as a user entry
+                // point, not as proof that any supplied screen/app context is trustworthy.
+                incomingSharedTextState.value =
+                    "I opened NOUS using Android's assistant shortcut. Help me with what I was doing. Ask before using additional app context or taking actions."
             }
         }
     }
@@ -7262,25 +7270,46 @@ private fun NousApp(
 
                     // 4. Default Digital Assistant Role (`ACTION_ASSIST`)
                     Text("4. Default Digital Assistant Role", color = Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    val assistantRoleStatus = NousAssistantRoleController.status(context)
                     Text(
-                        text = "NOUS registers Android ASSIST intent support. Set NOUS as your default assistant in Android Settings to launch via power-button / corner gesture.",
+                        text = when (assistantRoleStatus) {
+                            NousAssistantRoleStatus.SELECTED -> "Android assistant role: NOUS is selected."
+                            NousAssistantRoleStatus.AVAILABLE_NOT_SELECTED -> "Android assistant role: available; owner selection required."
+                            NousAssistantRoleStatus.ROLE_UNAVAILABLE -> "Android assistant role is unavailable on this device."
+                            NousAssistantRoleStatus.UNSUPPORTED_ANDROID_VERSION -> "Android assistant role request requires Android 10 or newer."
+                        },
+                        color = if (assistantRoleStatus == NousAssistantRoleStatus.SELECTED) Cyan else Muted,
+                        fontSize = 11.sp
+                    )
+                    Text(
+                        text = "Use the Android assistant shortcut (power button / corner gesture where supported). This lightweight mode does not run an always-on microphone or hotword listener; voice capture starts only when you explicitly use voice.",
                         color = Muted,
                         fontSize = 11.sp
                     )
                     OutlinedButton(
                         onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            }.onFailure {
-                                DeviceCapabilities.openSystemSettings(context, android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+                            val roleIntent = NousAssistantRoleController.createOwnerRequestIntent(context)
+                            if (roleIntent != null) {
+                                context.startActivity(roleIntent)
+                            } else {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }.onFailure {
+                                    DeviceCapabilities.openSystemSettings(context, android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Open Default Digital Assistant Settings", color = Cyan, fontSize = 11.sp)
+                        Text(
+                            if (assistantRoleStatus == NousAssistantRoleStatus.SELECTED)
+                                "Manage Default Assistant" else "Set NOUS as Default Assistant",
+                            color = Cyan,
+                            fontSize = 11.sp
+                        )
                     }
 
                     // 5. Recent Security Audit Log
