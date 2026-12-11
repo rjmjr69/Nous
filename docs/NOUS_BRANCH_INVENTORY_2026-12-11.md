@@ -1,14 +1,16 @@
 # CURRENT CHECKPOINT — December 11, 2026
 
-> This checkpoint supersedes earlier status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
+> This checkpoint supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
 
-- **Mainline:** Build332, version 1.10.319 / versionCode 332. Build332 PR #90 merged to main as `c69fdb28ff70451dd46c4e5a8ee036174e65dc05`.
-- **Supply-chain evidence:** PR CI #2474 passed on head `501229e6257063fbab128109731c794d520b3266`; CycloneDX 1.6 contains 232 components. Full/Lite debug APK checksums verified; evidence scan found no obvious secrets or runner-local paths. Debug APKs remain unsigned and unattested.
-- **PR #89 / Build326:** CI #2470 failed the provenance acknowledgement Compose test. Accessible row-toggle fix committed as `28ca01648903aee412166517e7240c124ee24f55`; exact-head PR CI #2475 is running. Do not merge until it passes.
-- **PR #74 / Build321:** regular Android CI #2469 passed. Host push #87 is in progress; no real force-stop/restart/no-replay pass is claimed. Require distinct PIDs, same encrypted journal, replay rejection before handler and final side-effect count one.
-- **Build333 clean port:** branch `integration/build333-clean-mainline-20261211` is based on current main after #90 merged. It selectively ports Penpot pin consistency and authenticated V4 backup-manifest identity. Fresh validation pending. Old PR #91 is 11 commits behind/diverged; do not merge that branch.
-- **PR #92 / Build332 backup preflight:** exact-head CI #2463 passed on `28a8042660f3e8166ee92503013f80b4d5e9eebe`; branch is 134 commits behind main. Selectively port after Build333; do not merge directly.
-- **Owner direction:** continue independent branches when blocked elsewhere. User has authorized merging completed, validated branches. Preserve exact-head CI and security gates. No release signing/distribution, paid-provider activation, permission expansion or owner-approval bypass.
+- **Mainline:** Build334, version 1.10.321 / versionCode 334. Build332 PR #90, Build333 PR #93 and Build334 PR #97 are merged. Latest main merge commit: `534470ebc6f253c9699d3583b7a9c34a3493cb03`.
+- **Build332 supply-chain evidence:** exact-head PR CI #2474 passed; CycloneDX 1.6 contained 232 components. Full/Lite debug APK checksums verified; evidence scan found no obvious secrets or runner-local paths. Debug APKs remain unsigned and unattested.
+- **Build333 Penpot/backup identity:** exact-head PR CI #2485 passed Full/Lite tests, Lint, Full/Lite APK assembly, source archive, SBOM/evidence and artifact uploads. Merged.
+- **Build334 backup preflight:** clean current-main PR #97 exact-head CI #2503 passed on head `7d6388bc852e4cd1ec86ec6d36b845428367ff5d`; Full/Lite tests, Lint, APK assembly, source archive, SBOM/evidence and artifacts passed. SBOM 232 components; checksums verified; no obvious secrets/runner paths. Merged to main.
+- **Build335 GUI/provider integration:** clean current-main PR #98, branch `integration/build335-current-main-clean`, latest source head `8104d2c4ee2cb2c62a5cc6c5d5dbd3a2346ddbb9`. Exact-head PR CI #2515 is pending. It includes adaptive Work Center, bounded Tasks history, owner provenance Checkbox, OpenRouter Fastest cache-aware routing and Pollinations secret/error redaction.
+- **Build335 test history:** old PR #89 was 55 commits behind and closed; #2470/#2475 failed the acknowledgement test. Earlier clean stack #96 was closed; #2496/#2499 failed the acknowledgement UI test, and #2508 failed compilation because a testTag import was missing. Current clean-main branch includes the import and an explicit click-action assertion; do not claim success until #2515 passes.
+- **Build321 process-death proof:** host run #89 failed because the Google APIs emulator had GMS/Settings ANRs under hosted CPU pressure before the probe service received its start command. Switched to a lean AOSP API 35 x86_64 image and Pixel 2 profile. Host push #91 and PR #92 are running; no force-stop/restart/no-replay pass is claimed.
+- **Superseded branches:** PR #91, #94, #95, #96 and #89 were closed as superseded. PR #92 remains historical validation only; its preflight is now merged through #97.
+- **Owner direction:** continue independent research, coding and documentation when one workstream is blocked. The user authorizes merging completed, validated branches in dependency order. Preserve exact-head CI and security gates. No release signing/distribution, paid-provider activation, permission expansion or owner-approval bypass.
 
 ## Main and backup
 - Main: Build320, dc98a7a182404c6881b7bb6b65135041c8b17fd0.
