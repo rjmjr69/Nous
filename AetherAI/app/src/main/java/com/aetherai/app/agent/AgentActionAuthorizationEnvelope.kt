@@ -87,8 +87,15 @@ class AgentActionAuthorizationEnvelopeFactory(
         val estimatedCost = spec.estimatedCostMicros
         if (spec.risk == AgentActionRisk.FINANCIAL && estimatedCost == null) return null
         if (estimatedCost != null && estimatedCost < 0L) return null
-        val sortedProvenance = provenance.distinctBy { it.valueSha256 }
-            .sortedWith(compareBy<AgentDataProvenance> { it.sourceId }.thenBy { it.valueSha256 })
+        // A single value may have several origins/sensitivity labels. Keep every distinct
+        // descriptor so an innocuous duplicate cannot overwrite a more restrictive source.
+        val sortedProvenance = provenance.distinct()
+            .sortedWith(
+                compareBy<AgentDataProvenance> { it.sourceId }
+                    .thenBy { it.valueSha256 }
+                    .thenBy { it.origin.name }
+                    .thenBy { it.sensitivity.name }
+            )
         val intentHash = sha256(intent.trim())
         val argumentsHash = runCatching { AgentApprovalGrantManager.hashArguments(arguments) }.getOrNull() ?: return null
         val provenanceCanonical = sortedProvenance.joinToString("|") {
@@ -148,7 +155,9 @@ class AgentActionAuthorizationPolicy(
 
 /** In-memory, task-scoped provenance. It is never persisted and is cleared when execution ends. */
 class AgentProvenanceLedger {
-    private val byTask = linkedMapOf<String, MutableMap<String, AgentDataProvenance>>()
+    private val byTask = linkedMapOf<String, MutableMap<String, LinkedHashSet<AgentDataProvenance>>>()
+    // Once descriptor overflow occurs, the task remains unclassified until explicit task cleanup.
+    private val overflowedTasks = linkedSetOf<String>()
 
     @Synchronized
     fun recordVerifiedOutputs(
@@ -156,29 +165,60 @@ class AgentProvenanceLedger {
         output: Map<String, Any?>,
         descriptors: Map<String, AgentDataProvenanceDescriptor>
     ) {
-        if (taskId.isBlank() || taskId.length > 128) return
+        if (taskId.isBlank() || taskId.length > 128 || taskId in overflowedTasks) return
         val records = byTask.getOrPut(taskId) { linkedMapOf() }
         output.forEach { (field, value) ->
             val descriptor = descriptors[field] ?: return@forEach
             val hash = hashValueOrNull(value) ?: return@forEach
-            records[hash] = AgentDataProvenance(descriptor.sourceId, descriptor.origin, descriptor.sensitivity, hash)
+            records.getOrPut(hash) { linkedSetOf() } +=
+                AgentDataProvenance(descriptor.sourceId, descriptor.origin, descriptor.sensitivity, hash)
         }
-        while (records.size > 128) records.remove(records.keys.first())
+        val valueHashOverflow = records.size > MAX_VALUE_HASHES
+        val descriptorOverflow = records.values.sumOf { it.size } > MAX_PROVENANCE_DESCRIPTORS
+        if (valueHashOverflow || descriptorOverflow) {
+            // Either bound overflowing is fail-closed for the remainder of this task.
+            // Clearing the map alone is insufficient because later observations could
+            // otherwise repopulate it and silently restore trust.
+            records.clear()
+            overflowedTasks += taskId
+        }
     }
 
     @Synchronized
     fun resolveArguments(taskId: String, arguments: Map<String, Any?>): List<AgentDataProvenance> {
         val records = byTask[taskId].orEmpty()
-        return arguments.values.mapNotNull { value ->
-            val hash = hashValueOrNull(value) ?: return@mapNotNull null
-            records[hash] ?: AgentDataProvenance("unclassified:$hash", AgentDataOrigin.UNKNOWN, AgentDataSensitivity.UNKNOWN, hash)
-        }.distinctBy { it.valueSha256 }.sortedBy { it.valueSha256 }
+        if (taskId in overflowedTasks) {
+            return arguments.values.mapNotNull { value ->
+                val hash = hashValueOrNull(value) ?: return@mapNotNull null
+                AgentDataProvenance("unclassified:$hash", AgentDataOrigin.UNKNOWN, AgentDataSensitivity.UNKNOWN, hash)
+            }.distinct().sortedBy { it.valueSha256 }
+        }
+        return arguments.values.flatMap { value ->
+            val hash = hashValueOrNull(value) ?: return@flatMap emptyList()
+            records[hash]?.toList() ?: listOf(
+                AgentDataProvenance("unclassified:$hash", AgentDataOrigin.UNKNOWN, AgentDataSensitivity.UNKNOWN, hash)
+            )
+        }.distinct().sortedWith(
+            compareBy<AgentDataProvenance> { it.sourceId }
+                .thenBy { it.valueSha256 }
+                .thenBy { it.origin.name }
+                .thenBy { it.sensitivity.name }
+        )
     }
 
-    @Synchronized fun clear(taskId: String) { byTask.remove(taskId) }
-    @Synchronized fun clearAll() { byTask.clear() }
+    @Synchronized fun clear(taskId: String) {
+        byTask.remove(taskId)
+        overflowedTasks.remove(taskId)
+    }
+    @Synchronized fun clearAll() {
+        byTask.clear()
+        overflowedTasks.clear()
+    }
 
     companion object {
+        private const val MAX_VALUE_HASHES = 128
+        private const val MAX_PROVENANCE_DESCRIPTORS = 256
+
         fun hashValue(value: Any?): String = hashValueOrNull(value)
             ?: throw IllegalArgumentException("Provenance values must be primitive and bounded.")
 
