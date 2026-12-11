@@ -29,8 +29,7 @@
 
 ## Validation
 
-- Exact-head regular push/PR CI pending.
-- Emulator-backed process-death workflow pending: `connectedFullDebugAndroidTest` on API 35 Google APIs image.
+- Latest exact-head validation on commit `9fc6bbd82702a204f2ec5dfa295bd68c7f16b14e`: regular push CI #2189 is queued and PR CI #2190 is queued; emulator process-death push workflow #4 and PR workflow #5 are in progress. Earlier head 5d0d64ad13c8a1b36ebee318fb15c930aa2242fa has PR CI #2185 and push #2184 still running, but those are superseded and do not validate the latest test manifest. Earlier emulator runs #2/#3 were cancelled after the manifest update. No Build321 green result or APK claimed.
 - Build319 PR #70 exact-head PR CI #2171 passed.
 - Build320 PR #72 code-bearing head exact-head PR CI #2173 passed; later docs-only changes made PR run #2175 cancel. No Build320 merge.
 - Main remains Build305 / 1.10.292 / code305. No merge, signing, distribution or physical-device acceptance.
