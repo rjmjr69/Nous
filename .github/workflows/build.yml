@@ -8,6 +8,7 @@ on:
       - integration/build303-selective-mainline-port-v2
       - security/build304-workcenter-owner-session-redaction-v2
       - security/build305-agent-action-idempotency-contract
+      - security/build321-android-process-death-recovery-test
       - security/build306-agent-dispatch-idempotency-enforcement
       - security/build315-owner-provenance-acknowledgement
       - integration/build316-mainline-agent-dispatch-port
@@ -17,6 +18,7 @@ on:
       - security/build319-owner-provenance-acknowledgement
       - privacy/build320-openrouter-strict-request-policy-v3
       - security/build321-android-process-death-recovery-test
+      - security/build328-agent-journal-corruption-fail-closed
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree
