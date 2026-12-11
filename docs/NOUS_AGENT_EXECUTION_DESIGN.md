@@ -397,3 +397,6 @@ Android instrumentation executes inside the target app process; force-stopping t
 ## Build321 — actual Android process-death validation
 
 Build321 PR #74 adds a debug-only DUMP-protected service in a separate process and a host-controlled emulator shell harness. The latest code head `6f50a468b6ac6e512662668db947bbfeb12c5032` passed exact-head Android CI #2220 (Full/Lite tests, Lint, debug APKs and artifacts). Full APK SHA-256 `e5e5ca11296c3fae672fb4c8ca69b8f7c5425f901a2213fa266fc40a8e574b74`; Lite APK SHA-256 `420932d6e73d5de83631dd94f554c8e2d72bf578f743698fb9072bc19be60438`. The separate host-controlled emulator PR workflow #30 remains in progress; do not claim process-death replay prevention until its host report proves PID change, durable journal reopen and a single side effect.
+
+
+Build321 emulator infrastructure finding: host workflow #30 failed before launching the app because the GitHub runner lacked KVM; the emulator required hardware acceleration and rejected software CPU emulation. This is not a product test failure. The workflow now sets `ANDROID_I_WANT_MY_TCG=yes` to permit the emulator's TCG fallback (commit `35d0402f4a6f35cf7c23fc8325193eef8fc0a2d6`). Fresh host-run validation is pending; do not claim process-death recovery until the host report verifies PID change, encrypted journal reopen, replay rejection and exactly one side effect.
