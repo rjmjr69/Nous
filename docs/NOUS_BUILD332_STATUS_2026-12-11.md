@@ -6,7 +6,7 @@
 **Base:** main / Build320, commit `5ad698af7092ecaab6fe261c3fffc1a58661d20f`  
 **Latest branch head:** `49e9498767d801c354190ca643ecc2e179a66f2e`  
 **Version:** 1.10.319 / versionCode 332  
-**Disposition:** Draft; exact-head push #2447 and PR #2449 are in progress.
+**Disposition:** Draft; exact-head push and PR validation are in progress on the current code-bearing and documentation heads.
 
 ## Roadmap alignment
 
@@ -43,10 +43,10 @@ Implements the M8 release-engineering and software-supply-chain evidence items:
 
 ## Validation
 
-- Exact-head push CI #2447: in progress.
-- Exact-head PR CI #2449: in progress.
+- Exact-head push validation for the latest code-bearing commit is in progress.
+- Exact-head PR validation is running on the current branch head; the final report must confirm this latest head.
 - Both are validating Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, CycloneDX generation, evidence packaging, Python tests and artifact upload.
-- Earlier runs #2435/#2438 and #2441/#2445 were superseded/cancelled after subsequent source or workflow changes; they are not counted as passes.
+- Earlier runs were superseded/cancelled after subsequent source or workflow changes; they are not counted as passes.
 - No Build332 APK or SBOM is claimed until the current exact-head runs complete and the evidence artifact is inspected.
 
 ## Research references
