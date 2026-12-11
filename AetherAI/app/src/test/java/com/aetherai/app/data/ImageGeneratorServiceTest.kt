@@ -45,6 +45,20 @@ class ImageGeneratorServiceTest {
     }
 
 
+    @Test fun sanitizesPollinationsSecretFromProviderErrorBodyAndHeaders() {
+        val pollinationsSecret = "sk_abcdefghijklmnopqrstuvwxyz1234567890"
+        val message = ImageGeneratorService.imageHttpErrorMessage(
+            statusCode = 403,
+            requestId = "req-safe-123-$pollinationsSecret",
+            modelUsed = "black-forest-labs/flux.1-schnell-$pollinationsSecret",
+            body = """{"error":{"code":"FORBIDDEN","message":"bad key $pollinationsSecret"}}"""
+        )
+        assertTrue(message.contains("FORBIDDEN"))
+        assertTrue(message.contains("req-safe-123"))
+        assertFalse(message.contains(pollinationsSecret))
+        assertTrue(message.contains("[REDACTED]"))
+    }
+
     @Test fun includesRequestIdAndActualModelInHttpFailureDiagnostics() {
         val message = ImageGeneratorService.imageHttpErrorMessage(
             statusCode = 403,

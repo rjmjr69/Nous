@@ -46,11 +46,25 @@ class OpenRouterPrivacyRoutingPolicyTest {
     }
 
     @Test
-    fun strictPrivacyPreservesExplicitLatencyPreference() {
-        val payload = JSONObject("""{"provider":{"sort":"latency"}}""")
+    fun strictPrivacyMergesWithCacheAwareFastestFreeOnlyConfig() {
+        val providerConfig = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+            allowedTags = listOf("free-a"),
+            requireParameters = false,
+            preferredMaxLatencyP90Seconds =
+                OpenRouterProviderRoutingPolicy.FASTEST_PREFERRED_MAX_LATENCY_P90_SECONDS
+        )!!
+        val payload = JSONObject().put("provider", providerConfig)
+
         OpenRouterPrivacyRoutingPolicy.apply(payload, enabled = true)
+
         val provider = payload.getJSONObject("provider")
-        assertEquals("latency", provider.getString("sort"))
+        assertEquals("free-a", provider.getJSONArray("only").getString(0))
+        assertTrue(provider.getBoolean("allow_fallbacks"))
+        assertEquals(3.0, provider.getJSONObject("preferred_max_latency").getDouble("p90"), 0.0)
+        assertFalse(provider.has("sort"))
+        assertFalse(provider.has("order"))
+        assertEquals(0.0, provider.getJSONObject("max_price").getDouble("prompt"), 0.0)
+        assertEquals(0.0, provider.getJSONObject("max_price").getDouble("completion"), 0.0)
         assertTrue(provider.getBoolean("zdr"))
         assertEquals("deny", provider.getString("data_collection"))
     }

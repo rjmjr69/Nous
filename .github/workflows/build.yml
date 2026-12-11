@@ -11,6 +11,7 @@ on:
       - integration/build333-clean-mainline-20261211
       - security/build334-clean-mainline-port-v2
       - security/build334-clean-mainline-port-v3
+      - integration/build335-current-main-clean
       - integration/build303-selective-mainline-port-v2
       - security/build304-workcenter-owner-session-redaction-v2
       - security/build305-agent-action-idempotency-contract
