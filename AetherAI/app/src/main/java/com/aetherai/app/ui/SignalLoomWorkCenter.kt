@@ -165,6 +165,7 @@ fun SignalLoomWorkCenter(
                 )
                 Text(
                     "Your work, in one place",
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                     color = colors.onBackground,
                     fontWeight = FontWeight.Bold
@@ -406,7 +407,9 @@ private fun WorkCenterRouteCard(
 private fun WorkCenterMetric(label: String, value: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) {
+            contentDescription = "$label: $value"
+        },
         color = colors.surface,
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, colors.outlineVariant)
@@ -434,7 +437,7 @@ private fun WorkCenterAction(
                 role = Role.Button,
                 onClick = onClick
             )
-            .semantics {
+            .semantics(mergeDescendants = true) {
                 contentDescription = "$title. $detail"
             },
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
