@@ -8,6 +8,8 @@ plugins {
 
 allprojects {
     tasks.withType<CyclonedxDirectTask>().configureEach {
+        // Include every app compile/runtime classpath (including test variants).
+        includeConfigs = listOf("(?i).*compileclasspath", "(?i).*runtimeclasspath")
         // Never publish an SBOM that silently omits an unresolved dependency.
         failOnUnresolvedDependencies = true
     }
