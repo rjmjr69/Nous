@@ -16,7 +16,7 @@
 - Research: `docs/NOUS_OPENROUTER_CACHE_AWARE_ROUTING_RESEARCH_2026-12-10.md`.
 
 ## Validation
-- Exact-head Full/Lite tests, Android Lint, debug APK assembly, source archive and PR CI pending.
+- Initial push #2260 and PR #2261 each ran 665 tests and found one stale request-policy assertion expecting explicit sort=latency. Corrected in commit 65b103e25274802fce162e32a84a915514dbeac8 to assert preferred_max_latency.p90=3.0 and no sort/order. Fresh push #2278 is in progress; fresh PR validation pending. Earlier failed runs are not counted as passes.
 - No live latency/cache-affinity measurement is claimed.
 
 ## Safety
