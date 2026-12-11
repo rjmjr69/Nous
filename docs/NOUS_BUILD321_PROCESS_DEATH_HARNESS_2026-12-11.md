@@ -39,3 +39,14 @@ Build321 must prove durable no-replay behavior across an actual Android OS proce
 
 ## Safety
 Never weaken the counter/PID assertions to make CI green. Never claim a pass based only on the workflow conclusion; inspect the uploaded host report and job log. A passing emulator harness remains distinct from OEM/physical-device acceptance.
+
+
+## Install readiness research — December 11
+
+Android's PackageInstaller creates install sessions before APK bytes are staged; sessions can be explicitly abandoned. The CI preflight exercises this same system path with `pm install-create` and immediately abandons the empty session. This is a stronger readiness check than only waiting for the package-manager Binder to respond, because Android system_server can expose package service before storage/install dependencies are ready.
+
+- Android PackageInstaller API: https://developer.android.com/reference/android/content/pm/PackageInstaller
+- Android PackageInstaller.Session lifecycle: https://developer.android.com/reference/android/content/pm/PackageInstaller.Session
+- Related CI report describing the same Android emulator storage-service race and `pm install-create` readiness technique: https://gitlab.futo.org/futo-notes/futo-notes/-/blob/android-fs-picker/scripts/ci-android-emulator.sh?ref_type=heads
+
+The preflight is test-harness-only. It does not change production code, production ABI filters or the no-replay assertions.
