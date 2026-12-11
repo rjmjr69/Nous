@@ -1,3 +1,6 @@
+> **Build328 checkpoint — December 11, 2026:** New draft branch `security/build328-agent-journal-corruption-fail-closed`, stacked on Build321 PR #74. Version 1.10.315 / versionCode 328. The encrypted agent-action journal now classifies tampered ciphertext, malformed plaintext, unsupported schema, empty persisted bytes and oversized journal data as `CorruptionException`; transient stream I/O remains `IOException`. DataStore's default rethrow corruption handler is retained; no ReplaceFileCorruptionHandler or empty-journal recovery is configured. Four regression tests cover tampering, byte preservation, malformed payload, unsupported schema and empty input. Exact-head Full/Lite, Lint and APK validation pending. No merge, signing or distribution.
+
+Research: Android documents that DataStore does not automatically recover corrupted files by default; a configured ReplaceFileCorruptionHandler would write a replacement default. The action journal must not use that behavior because it could erase unresolved DISPATCH_STARTED records. Sources: https://developer.android.com/topic/libraries/architecture/datastore and https://developer.android.com/reference/kotlin/androidx/datastore/core/CorruptionHandler.
 
 ## Build321 host harness correction — December 11, 2026
 
