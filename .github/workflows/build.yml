@@ -99,6 +99,7 @@ jobs:
           test -f AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt
           test -f AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt
           python3 ci/verify_committed_source.py AetherAI
+          python3 ci/test_apk_size_audit.py
           {
             echo "## Source identity"
             grep -E 'versionCode|versionName|applicationId' AetherAI/app/build.gradle.kts
@@ -124,6 +125,8 @@ jobs:
             lintLiteDebug \
             lintFullRelease \
             lintLiteRelease \
+            minifyFullReleaseWithR8 \
+            minifyLiteReleaseWithR8 \
             assembleFullDebug \
             assembleLiteDebug \
             cyclonedxBom \
@@ -136,7 +139,7 @@ jobs:
             echo "Build failed with exit code $result" | tee ../diagnostics/build-result.txt
             exit "$result"
           fi
-          echo "Full/Lite tests, lint, APK assembly and CycloneDX SBOM generation passed." | tee ../diagnostics/build-result.txt
+          echo "Full/Lite tests, lint, R8 release minification, APK assembly, APK size budgets and CycloneDX SBOM generation passed." | tee ../diagnostics/build-result.txt
 
       - name: Record APK metadata
         if: success()
@@ -148,6 +151,11 @@ jobs:
             -exec sha256sum {} \; -exec ls -lh {} \; \
             | tee diagnostics/apk-metadata.txt
           test "$(find "$apk_dir" -type f -name '*.apk' | wc -l)" -ge 2
+          lite_apk="$(find "$apk_dir/lite/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          full_apk="$(find "$apk_dir/full/debug" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$lite_apk" && test -n "$full_apk"
+          python3 ci/analyze_apk_size.py --apk "$lite_apk" --max-bytes 29360128 --output diagnostics/lite-apk-size.json
+          python3 ci/analyze_apk_size.py --apk "$full_apk" --max-bytes 57671680 --output diagnostics/full-apk-size.json
 
       - name: Create committed source archive and manifest
         if: success()
@@ -213,6 +221,7 @@ jobs:
           path: |
             diagnostics/
             supply-chain/
+            AetherAI/app/build/outputs/mapping/
             AetherAI/build/reports/cyclonedx/
             source-verification.txt
             AetherAI/app/build/reports/tests/
