@@ -675,3 +675,6 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 \n\n> **Build327 validation correction:** The first test attempt used DeviceConfigurationOverride APIs not present in the pinned Compose BOM. Replaced with a requiredSize/LocalDensity test harness in `7af6ecf9d5fadae0cf91221d43700021d8006898`; push CI #2298 is running.
 
 > **Build327 CI correction:** Push CI #2298 found a missing Compose `Modifier` import after the DeviceConfigurationOverride API mismatch was corrected. Added in `ea40af9e12df42dfdc7b73574e1c6c2e3e6c21df`; prior run #2298 is not a pass and fresh exact-head validation is pending.
+
+
+> **Build329 validated — December 11:** Exact-head push #2355 and PR #2356 passed Full/Lite tests, Android Lint and Full/Lite debug APK assembly on `57fba4117502e8c36fb360af6fa2ae6a86ba2a53`. Draft PR #82 remains unmerged; physical-device accessibility acceptance remains outstanding.
