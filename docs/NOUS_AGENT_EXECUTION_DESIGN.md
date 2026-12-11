@@ -1,50 +1,53 @@
-# NOUS Agent Execution and Security Design — Current State December 10, 2026
+# NOUS Agent Execution and Security Design — Current State December 11, 2026
 
-## Purpose
-NOUS may plan and perform owner-authorized tasks, but the model is never the authority for granting access. The host app owns policy, identity, approval, action identity, persistence, dispatch and verification.
+## Authority model
+The model may propose plans and tool arguments; the Android host owns identity, permissions, exact-action approval, action identity, persistence, dispatch, cancellation, verification, provenance and recovery. Model output cannot authorize itself.
 
 ## Current mainline
-Build305 / 1.10.292 / code305 is main. PR #54 added the encrypted metadata-only action idempotency journal. Registry-level dispatch enforcement remains in draft candidates #69–#74.
+Build305 / 1.10.292 / code305 is main. PR #54 added the encrypted metadata-only idempotency journal. PR #54 is merged. Build306 dispatch enforcement and later cumulative work are candidates, not mainline.
 
-## Required execution lifecycle
-1. Parse a user request into a bounded task plan.
-2. Resolve each requested capability to a registered host tool.
-3. Validate arguments and task/step identity.
-4. Re-check owner/guest session and exact-action approval.
-5. Create or find the durable action attempt; do not mint a new key while an earlier attempt is unresolved.
-6. Persist DISPATCH_STARTED before invoking a consequential handler.
-7. Execute within bounded time/step limits and propagate cancellation.
-8. Independently verify the result where possible.
-9. Record confirmed success or confirmed non-application; otherwise mark OUTCOME_UNKNOWN and require owner review.
-10. Preserve provenance and show truthful status to the owner.
+## Required consequential-action lifecycle
+1. Parse the request into a bounded task/step plan.
+2. Resolve a registered host capability.
+3. Validate arguments and bind them to task/step identity.
+4. Re-check owner session, guest mode, capability grants and exact fresh approval.
+5. Find the latest task/step attempt; never mint a new key while an earlier attempt is unresolved.
+6. Atomically reserve the action and persist DISPATCH_STARTED before handler entry.
+7. Execute with bounded waits and cancellation propagation.
+8. Independently verify the result using host-owned evidence.
+9. Record CONFIRMED_SUCCEEDED only after verification; record CONFIRMED_NOT_APPLIED only when the handler could not have run or authoritative evidence proves non-application.
+10. Otherwise persist OUTCOME_UNKNOWN and require owner review.
+11. Preserve provenance and display truthful status.
 
-## Idempotency journal
-Build305 provides encrypted DataStore persistence using SecureKeyVault Android-Keystore-backed AEAD. Records are metadata-only and bind a host UUID to a SHA-256 fingerprint of validated arguments and the complete app-owned authorization envelope. States: PREPARED, DISPATCH_STARTED, CONFIRMED_SUCCEEDED, CONFIRMED_NOT_APPLIED and OUTCOME_UNKNOWN. Atomic reserve and compare-and-set transitions prevent duplicate reservations and invalid transitions. Unknown/in-flight records are never silently pruned.
+## Idempotency journal and dispatch enforcement
+Build305 provides encrypted DataStore persistence with SecureKeyVault Android-Keystore-backed AEAD. Metadata-only records bind a host UUID to a SHA-256 fingerprint of validated arguments and the complete app-owned authorization envelope. States: PREPARED, DISPATCH_STARTED, CONFIRMED_SUCCEEDED, CONFIRMED_NOT_APPLIED and OUTCOME_UNKNOWN.
 
-The journal alone is not a remote at-most-once guarantee. The receiving service must support an idempotency key or authoritative lookup. Without that, a timeout or process death after dispatch-started is ambiguous and remains owner-review-only.
+Build306 PR #55 passed push #1958 and PR #1959. Its dispatch enforcement is superseded by the cumulative clean-mainline integration candidate #69; do not merge #55 independently. #69 Build318 passed PR #2116 and includes dispatch enforcement, Tasks shortcut and owner outcome review. #70 Build319 passed #2171 and adds provenance acknowledgement. #72 Build320 passed code-bearing PR #2173 and applies strict privacy to actual OpenRouter requests.
 
-## Provenance and owner review
-Build319/320 candidates preserve external/derived provenance and require owner acknowledgement where source lineage is incomplete. Unknown results must not be converted into success by model inference. Guests do not receive owner-private task notes, approvals, provider attribution or private history.
+## Journal integrity
+Build328 PR #81 passed push #2332 and PR #2333. Empty persisted bytes, decryption failure, malformed plaintext, unsupported schema and oversized journal data are classified as DataStore CorruptionException. The default rethrow behavior is retained; corrupted bytes are not replaced with an empty snapshot. This preserves unresolved DISPATCH_STARTED/OUTCOME_UNKNOWN evidence.
 
 ## Process-death proof
-Build321 uses a host-controlled adb harness and a debug-only isolated service. Android CI #2220 passed. Host workflow #30 failed before app execution because Android Emulator 37 did not receive ANDROID_I_WANT_MY_TCG=yes after selecting -accel off. Fix c940ff8569b184428dfea7f7dc3a4dfa7ed1d2a4 sets the variable on the emulator action step and asserts it before launch. Host push #38 is in progress. No process-death pass is claimed yet.
+Build321 PR #74 uses a host-controlled adb harness and a debug-only isolated service. The latest host workflow #67 and Android PR CI #2361 are in progress on head `1a662420f018fdfd12a51fd0dfbfe47dac34f16d`. Host #61 is invalid: no first handler result, no PID/replay assertion, tee masked the child failure. A pass requires force-stop, a different restarted PID, same encrypted journal reopened, replay blocked before handler entry, and durable handler count exactly one. Do not claim success from job conclusion alone; inspect the complete host report and logs.
+
+## Provenance and privacy
+Build319 #70 requires owner acknowledgement for external/derived provenance. Build320 #72 applies `zdr=true` and `data_collection=deny` to actual OpenRouter requests when strict privacy is enabled. Account-level retention settings remain a separate owner configuration requirement; request flags do not prove account-wide zero retention.
 
 ## Automation boundary
-WorkManager may wake or surface bounded owner-review work. It is not an autonomous agent runner and must not silently execute consequential actions. No automatic retry/resume for unknown side effects.
+WorkManager may wake or surface bounded owner-review work. It is not an autonomous agent runner. No automatic retry/resume for unknown side effects. A remote endpoint without server-side idempotency or authoritative lookup can still produce an ambiguous result.
 
-## Current branches
-- #69 Build318 integration and dispatch candidate.
-- #70 Build319 owner provenance acknowledgement.
-- #72 Build320 strict privacy request wiring.
-- #74 Build321 actual process-death proof.
-- #78 Build325 OpenRouter cache-aware routing.
-- #79 Build326 Pollinations diagnostics redaction.
+## Current candidates
+- #69 Build318 — cumulative clean-mainline dispatch, Tasks and owner outcome review; passed #2116.
+- #70 Build319 — provenance acknowledgement; passed #2171.
+- #72 Build320 — strict OpenRouter request privacy; passed #2173.
+- #74 Build321 — actual process-death test; host #67 and Android PR #2361 in progress.
+- #81 Build328 — journal corruption fail-closed; passed #2332/#2333.
 
 ## Security rules
-- Owner-only actions require exact, fresh host-issued approval.
+- Exact fresh host-issued approval for consequential owner actions.
 - No model self-authorization.
 - No guest access to owner-private data.
-- No credentials, raw action arguments, outputs or grants in journal records.
-- Unknown side effects stay OUTCOME_UNKNOWN until authoritative evidence or owner resolution.
+- No credentials, raw arguments, outputs, approval grants or owner-session IDs in journal records.
+- Unknown side effects remain OUTCOME_UNKNOWN until authoritative evidence or owner resolution.
 - No automatic retry or resume.
 - No paid provider fallback without explicit owner authorization.
