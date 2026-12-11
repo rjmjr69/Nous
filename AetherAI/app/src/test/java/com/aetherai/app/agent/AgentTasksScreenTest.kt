@@ -1,12 +1,16 @@
 package com.aetherai.app.agent
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasRole
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,5 +91,75 @@ class AgentTasksScreenTest {
         composeRule.onNodeWithText("Recent agent activity")
             .performScrollTo()
             .assertIsDisplayed()
+    }
+    @Test
+    fun provenanceAcknowledgementIsForwardedThroughTasksApprovalCallback() {
+        val now = System.nanoTime() / 1_000_000L
+        val arguments = mapOf("title" to "Owner note", "body" to "Remember this")
+        val spec = AgentToolSpec(
+            "nous.notes.create",
+            "Create an encrypted local note.",
+            arguments.mapValues { AgentArgumentType.STRING },
+            arguments.keys,
+            AgentActionRisk.LOCAL_WRITE,
+            AgentToolAvailability.AVAILABLE,
+            targetArgument = "title",
+            approvalPreviewArguments = listOf("title", "body")
+        )
+        val provenance = listOf(
+            AgentDataProvenance(
+                "web-source",
+                AgentDataOrigin.EXTERNAL_CONTENT,
+                AgentDataSensitivity.PUBLIC,
+                "f".repeat(64)
+            )
+        )
+        val envelope = AgentActionAuthorizationEnvelopeFactory(now).create(
+            "task-approval",
+            "step-approval",
+            "Create a private note",
+            spec,
+            arguments,
+            provenance,
+            false
+        )!!
+        val request = AgentApprovalRequest(
+            "task-approval",
+            "step-approval",
+            spec.name,
+            envelope.argumentsSha256,
+            envelope.risk,
+            envelope.envelopeSha256,
+            envelope.intentSha256,
+            envelope.target,
+            envelope.destination,
+            envelope.provenance,
+            envelope.estimatedCostMicros,
+            envelope.createdAtMillis,
+            envelope.expiresAtMillis,
+            envelope.paidUseAuthorized,
+            envelope.approvalPreview
+        )
+        var acknowledged: Boolean? = null
+
+        composeRule.setContent {
+            MaterialTheme {
+                AgentTasksScreen(
+                    tasks = emptyList(),
+                    loading = false,
+                    onDismiss = {},
+                    pendingApprovals = listOf(request),
+                    ownerSessionActive = true,
+                    paidBudgetVerified = false,
+                    onApproveApproval = { _, provenanceAcknowledged ->
+                        acknowledged = provenanceAcknowledged
+                    }
+                )
+            }
+        }
+
+        composeRule.onNode(hasRole(Role.Checkbox)).performClick()
+        composeRule.onNodeWithText("Approve exact action").performClick()
+        composeRule.runOnIdle { assertEquals(true, acknowledged) }
     }
 }
