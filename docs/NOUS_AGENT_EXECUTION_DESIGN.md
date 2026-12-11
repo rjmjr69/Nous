@@ -356,3 +356,8 @@ The initial design note below predates the persistence implementation. Build305 
 The journal remains **not wired into AgentToolRegistry dispatch**. It therefore does not yet guarantee at-most-once side effects. The next implementation must persist DISPATCH_STARTED before any consequential handler runs, recheck owner/guest session and fresh exact-action approval, and classify uncertain interruption as OUTCOME_UNKNOWN. No automatic retry, auto-resume or new external-write capability is enabled.
 
 AndroidX DataStore 1.3.0 is stable. Android recommends the new DataStore.Builder API over DataStoreFactory, with an application-scoped CoroutineContext containing a Job. The current implementation still uses DataStoreFactory; migrating to Builder is a follow-up modernization item, not a blocker to the existing passing test evidence. Sources: https://developer.android.com/jetpack/androidx/releases/datastore and https://developer.android.com/reference/androidx/datastore/core/DataStore.Builder
+
+
+## Build322 — phone-sized Tasks screen reachability
+
+The Tasks screen keeps approvals, private notes, queued requests, action-outcome review and recent activity inside an outer vertical scroll container. Every nested vertical LazyColumn must have a finite height. The recent-activity list is now bounded to 420dp, matching the existing bounded queued-request and action-outcome lists. Compose/Robolectric regression tests exercise outer scrolling to Recent agent activity, nested scrolling to a later history record, and the Work Center shortcut at the top. This is presentation-only and does not change authorization, task execution, journal state or recovery.
