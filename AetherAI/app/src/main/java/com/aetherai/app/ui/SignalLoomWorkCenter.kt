@@ -74,6 +74,9 @@ object SignalLoomWorkCenterPolicy {
     const val MEDIUM_LAYOUT_MIN_WIDTH_DP = 600
     const val EXPANDED_LAYOUT_MIN_WIDTH_DP = 840
     const val MAX_CONTENT_WIDTH_DP = 1_440
+    const val COMPACT_HEIGHT_MAX_DP = 480
+
+    fun isCompactHeight(heightDp: Int): Boolean = heightDp < COMPACT_HEIGHT_MAX_DP
 
     fun layoutForWidth(widthDp: Int): SignalLoomWorkCenterLayout = when {
         widthDp >= EXPANDED_LAYOUT_MIN_WIDTH_DP -> SignalLoomWorkCenterLayout.EXPANDED
@@ -140,6 +143,8 @@ fun SignalLoomWorkCenter(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val layout = SignalLoomWorkCenterPolicy.layoutForWidth(maxWidth.value.toInt())
         val compact = layout == SignalLoomWorkCenterLayout.COMPACT
+        val compactHeight = SignalLoomWorkCenterPolicy.isCompactHeight(maxHeight.value.toInt())
+        val attentionRequired = snapshot.unresolvedActionOutcomes > 0 || snapshot.pendingApprovals > 0
         Column(
             modifier = Modifier
                 .widthIn(max = SignalLoomWorkCenterPolicy.MAX_CONTENT_WIDTH_DP.dp)
@@ -174,6 +179,15 @@ fun SignalLoomWorkCenter(
                     "A clear view of tasks, approvals, research and the model serving your conversations.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant
+                )
+            }
+
+            if (compactHeight && attentionRequired) {
+                WorkCenterOwnerControlSection(
+                    snapshot = snapshot,
+                    onOpenTasks = onOpenTasks,
+                    onOpenApprovals = onOpenApprovals,
+                    onOpenNotes = onOpenNotes
                 )
             }
 
@@ -219,69 +233,13 @@ fun SignalLoomWorkCenter(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeading("OWNER CONTROL", "Review before anything consequential happens")
-                if (snapshot.unresolvedActionOutcomes > 0) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth().semantics {
-                            contentDescription = "${snapshot.unresolvedActionOutcomes} consequential action outcomes require owner review"
-                        },
-                        colors = CardDefaults.cardColors(containerColor = colors.errorContainer)
-                    ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                "${snapshot.unresolvedActionOutcomes} action outcome${if (snapshot.unresolvedActionOutcomes == 1) "" else "s"} need review",
-                                color = colors.onErrorContainer,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                "A consequential action may have reached its destination. Check the service manually before taking further action; NOUS will not retry it automatically.",
-                                color = colors.onErrorContainer,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Button(onClick = onOpenTasks) { Text("Review action outcomes") }
-                        }
-                    }
-                }
-                if (snapshot.pendingApprovals > 0) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth().semantics {
-                            contentDescription = "${snapshot.pendingApprovals} owner approvals waiting for review"
-                        },
-                        colors = CardDefaults.cardColors(containerColor = colors.errorContainer)
-                    ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                "${snapshot.pendingApprovals} approval${if (snapshot.pendingApprovals == 1) "" else "s"} waiting",
-                                color = colors.onErrorContainer,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                "Review the exact action and its details before NOUS proceeds.",
-                                color = colors.onErrorContainer,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Button(onClick = onOpenApprovals) { Text("Review approvals") }
-                        }
-                    }
-                } else {
-                    WorkCenterQuietState(
-                        title = "No pending approvals",
-                        detail = "Actions that require your permission will appear here for review.",
-                        actionLabel = "Open approval center",
-                        onAction = onOpenApprovals
-                    )
-                }
-                if (snapshot.savedNotes > 0) {
-                    WorkCenterQuietState(
-                        title = "${snapshot.savedNotes} private note${if (snapshot.savedNotes == 1) "" else "s"}",
-                        detail = "Stored in the encrypted owner-only notes area.",
-                        actionLabel = "Open private notes",
-                        onAction = onOpenNotes
-                    )
-                }
+            if (!compactHeight || !attentionRequired) {
+                WorkCenterOwnerControlSection(
+                    snapshot = snapshot,
+                    onOpenTasks = onOpenTasks,
+                    onOpenApprovals = onOpenApprovals,
+                    onOpenNotes = onOpenNotes
+                )
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -334,6 +292,79 @@ fun SignalLoomWorkCenter(
                 }
             }
             Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+private fun WorkCenterOwnerControlSection(
+    snapshot: SignalLoomWorkCenterSnapshot,
+    onOpenTasks: () -> Unit,
+    onOpenApprovals: () -> Unit,
+    onOpenNotes: () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionHeading("OWNER CONTROL", "Review before anything consequential happens")
+        if (snapshot.unresolvedActionOutcomes > 0) {
+            Card(
+                modifier = Modifier.fillMaxWidth().semantics {
+                    contentDescription = "${snapshot.unresolvedActionOutcomes} consequential action outcomes require owner review"
+                },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "${snapshot.unresolvedActionOutcomes} action outcome${if (snapshot.unresolvedActionOutcomes == 1) "" else "s"} need review",
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "A consequential action may have reached its destination. Check the service manually before taking further action; NOUS will not retry it automatically.",
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Button(onClick = onOpenTasks) { Text("Review action outcomes") }
+                }
+            }
+        }
+        if (snapshot.pendingApprovals > 0) {
+            Card(
+                modifier = Modifier.fillMaxWidth().semantics {
+                    contentDescription = "${snapshot.pendingApprovals} owner approvals waiting for review"
+                },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "${snapshot.pendingApprovals} approval${if (snapshot.pendingApprovals == 1) "" else "s"} waiting",
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "Review the exact action and its details before NOUS proceeds.",
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Button(onClick = onOpenApprovals) { Text("Review approvals") }
+                }
+            }
+        } else if (snapshot.unresolvedActionOutcomes == 0) {
+            WorkCenterQuietState(
+                title = "No pending approvals",
+                detail = "Actions that require your permission will appear here for review.",
+                actionLabel = "Open approval center",
+                onAction = onOpenApprovals
+            )
+        }
+        if (snapshot.savedNotes > 0) {
+            WorkCenterQuietState(
+                title = "${snapshot.savedNotes} private note${if (snapshot.savedNotes == 1) "" else "s"}",
+                detail = "Stored in the encrypted owner-only notes area.",
+                actionLabel = "Open private notes",
+                onAction = onOpenNotes
+            )
         }
     }
 }
