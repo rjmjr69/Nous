@@ -15,9 +15,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * Debug-only private process probe. A host-side emulator script starts it through adb shell,
- * force-stops the package externally, then starts a new process to verify durable replay
- * prevention. It is never included in release manifests/APKs.
+ * Debug-only probe service running in the app's main process. A host-side emulator script
+ * starts it through adb, force-stops the complete package, then starts a new app process to
+ * verify durable replay prevention. It is never included in release manifests/APKs.
  */
 class AgentCrashProbeService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
