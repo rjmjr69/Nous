@@ -4,7 +4,7 @@
 **Branch:** `security/build332-cyclonedx-sbom-provenance`  
 **Base:** main / Build320, commit `5ad698af7092ecaab6fe261c3fffc1a58661d20f`  
 **Version:** 1.10.319 / versionCode 332  
-**Disposition:** Draft integration candidate; exact-head CI pending.
+**Disposition:** Draft PR #90 open; exact-head CI pending.
 
 ## Roadmap alignment
 
@@ -28,19 +28,19 @@ Implements the M8 release-engineering and software-supply-chain evidence items i
    - records SHA-256 and byte size for each APK, SBOM and source archive;
    - writes a separate `SHA256SUMS` file;
    - explicitly labels artifacts `DEBUG_TEST_ONLY` and records that release signing is false.
-5. Four Python unit tests cover build metadata parsing, non-empty CycloneDX validation, exact Full/Lite artifact selection and SHA-256 calculation.
+5. Five Python unit tests cover build metadata parsing, non-empty CycloneDX validation, exact Full/Lite artifact selection and SHA-256 calculation.
 6. CI uploads a 90-day `nous-supply-chain-evidence` artifact alongside existing source, APK and diagnostics artifacts.
-7. All actions in the workflow are pinned to immutable commit SHAs: checkout v5, setup-java v5, Gradle setup-gradle v4.4.3, upload-artifact v4, download-artifact v4 and attest v4.
-8. A separate attestation job is disabled by default. It runs only when the workflow is manually dispatched with `attest_debug_artifacts=true`, and its permissions are limited to that job. It creates provenance + CycloneDX SBOM attestations for the Full and Lite debug APKs.
+7. All actions used in the build workflow are pinned to immutable commit SHAs: checkout v5, setup-java v5, Gradle setup-gradle v4.4.3 and upload-artifact v4.
+8. Signed artifact attestations are deliberately deferred until a production release workflow produces the signed release artifacts.
 
 ## Security and scope
 
 - No secrets, credentials, local paths, owner data or signing-key material are included in the evidence manifest.
 - SBOM generation is fail-closed for unresolved dependencies.
-- Debug APK attestations are opt-in and manual; ordinary push/PR builds do not attest every test artifact.
-- The optional GitHub attestation is provenance evidence, not an APK signature, release authorization, vulnerability guarantee or device-acceptance result.
+- No debug/test APK attestation is generated. GitHub advises against signing frequent builds used only for automated testing.
+- A future release pipeline may attest signed release APKs and their SBOM; provenance attestation is not an APK signature, vulnerability guarantee or device-acceptance result.
 - Production signing keys, release signing and distribution are unchanged and remain owner-controlled.
-- GitHub documents artifact attestations as available to Free-plan public repositories; this repository is public. Private/internal repositories on Free/Pro/Team require a different plan.
+- GitHub documents artifact attestations as available to Free-plan public repositories, but recommends reserving attestations for released software rather than frequent automated test builds. The release-attestation stage is intentionally deferred.
 
 ## Validation
 
@@ -52,7 +52,7 @@ Pending exact-head GitHub Actions run after branch completion:
 - Python evidence-generator tests
 - Artifact packaging and checksum manifest validation
 
-No Build332 APK, SBOM or attestation is claimed until CI artifacts are produced and inspected.
+Current PR: https://github.com/rjmjr69/Nous/pull/90. Latest branch head: c93de7a59323f2d71e04f3c6c3774dc30c64f0e5. Exact-head push #2435 and PR #2436 are pending; earlier #2429/#2430 ran on the preceding code/documentation head. No Build332 APK, SBOM or attestation is claimed until CI artifacts are produced and inspected.
 
 ## Research references
 
@@ -69,4 +69,4 @@ No Build332 APK, SBOM or attestation is claimed until CI artifacts are produced 
 2. Inspect the generated CycloneDX BOM and verify it contains the Full/Lite app dependency graph without unresolved components.
 3. Verify the evidence manifest and SHA256SUMS against the uploaded APKs and source archive.
 4. Run the optional manual attestation only after a successful build and inspect the GitHub attestation record.
-5. Review PR #332 candidate and merge only after exact-head CI passes and source review is complete.
+5. Review PR #90 candidate and merge only after exact-head CI passes and source review is complete.
