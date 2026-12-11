@@ -26,12 +26,12 @@ The mainline includes the previously validated Build303/304 integrations and the
 
 ### Build328 — encrypted journal corruption fail-closed
 
-- PR to be opened from branch security/build328-agent-journal-corruption-fail-closed, stacked on Build321 PR #74.
+- Draft PR #81 is open: https://github.com/rjmjr69/Nous/pull/81. Branch security/build328-agent-journal-corruption-fail-closed is stacked on Build321 PR #74. Exact-head push #2324 and PR #2325 passed; 668 Full and 668 Lite tests, Lint and Full/Lite debug APK assembly passed.
 - Version 1.10.315 / versionCode 328.
 - Serializer now reports tampered ciphertext, malformed decrypted content, unsupported schema, empty persisted bytes and oversized journal data as CorruptionException. Transient input stream read errors remain IOException.
 - Keeps DataStore's default rethrow corruption behavior; no ReplaceFileCorruptionHandler or replacement with an empty journal.
 - Regression tests cover tampered ciphertext through DataStore, preservation of original bytes after failed read, malformed payload, unsupported schema and empty input.
-- Exact-head Full/Lite tests, Android Lint and APK assembly are pending. Do not claim a Build328 green result or APK until CI completes.
+- Exact-head push #2324 and PR #2325 passed: 668 Full and 668 Lite tests, Android Lint and Full/Lite debug APK assembly passed. Full/Lite debug artifacts and SHA-256 metadata are recorded in docs/NOUS_BUILD328_STATUS_2026-12-11.md.
 
 ### Parallel branches already underway
 
