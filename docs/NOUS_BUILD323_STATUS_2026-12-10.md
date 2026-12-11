@@ -31,7 +31,9 @@ Android's official guidance defines compact width below 600dp, medium 600–839d
 
 ## Validation
 
-Exact-head Full/Lite tests, Android Lint, debug APK assembly and artifact uploads are pending.
+- Initial push CI #2232 found a Kotlin compile error: BoxScope alignment requires `Alignment`, not `Alignment.Horizontal`, and a duplicate Column wrapper caused cascading scope/brace errors.
+- Corrected using `Alignment.TopCenter` and balanced the section nesting in commit `1eb5bc03219c7f6c61738bad841446d53c6dffce`.
+- Fresh exact-head push CI #2234 is in progress and PR CI #2235 is pending. Full/Lite tests, Android Lint, debug APK assembly and artifacts are pending.
 
 ## Scope
 
