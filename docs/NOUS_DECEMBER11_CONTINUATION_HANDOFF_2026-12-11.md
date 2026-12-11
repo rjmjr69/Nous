@@ -25,8 +25,8 @@ Main remains Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbd
 - Build326 #79 PR #2264 passed.
 - Build327 #80 push #2328 / PR #2329 passed.
 - Build328 #81 push #2332 / PR #2333 passed.
-- Build329 #82 push #2355 / PR #2356 passed on corrected head.
-- Build330 #83 PR #2359 in progress.
+- Build329 #82 push #2355 / PR #2356 passed on code head; docs-only refresh PR #2370 queued.
+- Build330 #83 PR #2359 passed on current head; push #2358 remains in progress on earlier code commit.
 
 ## Immediate next steps
 1. Inspect Build321 host workflow #67 logs and report. Require a successful first action, force-stop, different restarted PID, persisted DISPATCH_STARTED owner-review state, and durable side-effect count exactly one. Diagnose without weakening the assertion or changing production ABI filters.
