@@ -379,3 +379,6 @@ The verified Build286–Build292 dependency graph and safe integration sequence 
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+> **Build321 host-test update — December 10, 2026:** Host push #41 and PR #42 reached the emulator but failed before probe execution because Gradle resolved the repository root instead of `AetherAI/`. Corrected in commit `0ecd1cebd20b982764dfa654984c5c36c578c3d0` using explicit `gradle -p "$GITHUB_WORKSPACE/AetherAI"` and absolute workspace paths. Fresh host CI is pending. Regular Android PR CI #2280 passed, but no actual process-death pass is claimed.
