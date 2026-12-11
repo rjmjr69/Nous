@@ -153,7 +153,7 @@ fun SignalLoomWorkCenter(
                     },
                     vertical = 20.dp
                 )
-                .align(Alignment.CenterHorizontally),
+                .align(Alignment.TopCenter),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -218,7 +218,6 @@ fun SignalLoomWorkCenter(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeading("OWNER CONTROL", "Review before anything consequential happens")
                 if (snapshot.unresolvedActionOutcomes > 0) {
