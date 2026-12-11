@@ -53,7 +53,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         # Use the lean AOSP image: the Google APIs image produced GMS/Settings startup ANRs
         # under hosted CPU pressure before the debug probe service received its start command.
-        # Keep x86_64 so the existing ARM64 translation path and production ABI policy stay unchanged.
+        # The host-only Gradle property adds x86_64 to debug APKs; normal/release builds remain ARM64-only.
         # Emulator 37+ needs explicit TCG opt-in because KVM is not exposed.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
