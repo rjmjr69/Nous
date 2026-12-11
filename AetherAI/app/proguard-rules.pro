@@ -17,7 +17,7 @@
 
 # Google Tink Crypto
 -dontwarn com.google.crypto.tink.**
--keep class com.google.crypto.tink.** { *; }
+# Tink 1.24.0 supplies consumer rules for its generated protobuf messages. Keep only those narrow dependency rules; do not pin every Tink class.
 
 # Keep NOUS data models
 -keep class com.aetherai.app.data.** { *; }
