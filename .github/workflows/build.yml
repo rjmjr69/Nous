@@ -8,7 +8,6 @@ on:
       - integration/build303-selective-mainline-port-v2
       - security/build304-workcenter-owner-session-redaction-v2
       - security/build305-agent-action-idempotency-contract
-      - security/build321-android-process-death-recovery-test
       - security/build306-agent-dispatch-idempotency-enforcement
       - security/build315-owner-provenance-acknowledgement
       - integration/build316-mainline-agent-dispatch-port
@@ -40,6 +39,7 @@ on:
       - integration/build316-mainline-agent-dispatch-port
       - integration/build303-selective-mainline-port-v2
       - security/build305-agent-action-idempotency-contract
+      - security/build321-android-process-death-recovery-test
       - migration/build280-source-tree-ci
       - integration/build303-mainline-port-v3
       - integration/build285-features-onto-build280-source-tree
