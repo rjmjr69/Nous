@@ -15,7 +15,7 @@ Build323 established compact/medium/expanded layout breakpoints; Build324 added 
 ## Implemented
 
 - New `SignalLoomWorkCenterResponsiveConfigurationTest`.
-- Uses Compose `DeviceConfigurationOverride.ForcedSize` and `FontScale`.
+- Uses a Compose `requiredSize` viewport and scoped `LocalDensity` override to simulate window width/height and font scale without a dependency upgrade.
 - Exercises 320, 360, 393, 599, 600, 839, 840 and 1,200dp widths in one running composition, verifying resize recomposition and quick-access bounds.
 - Exercises 1.0x, 1.3x, 1.5x and 2.0x font scales in compact layout.
 - Exercises short landscape-like 360x400dp and 320x320dp windows.
