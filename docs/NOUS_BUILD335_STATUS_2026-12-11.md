@@ -4,7 +4,7 @@
 **Branch:** `integration/build335-gui-provider-clean-port`  
 **Base:** Build334 clean backup preflight branch `security/build334-clean-mainline-port-v2`  
 **Version:** 1.10.322 / versionCode 335  
-**Status:** Selective source/test port committed; exact-head CI pending.
+**Status:** Selective source/test port committed; draft PR #96 opened against the clean Build334 branch; exact-head CI pending.
 
 ## Why this port exists
 
