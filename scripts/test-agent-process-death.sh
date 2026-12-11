@@ -8,6 +8,7 @@ NO_BACKUP="no_backup"
 FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
 REPLAY_FILE="agent_process_death_probe_${RUN_ID}_replay.result"
 CLEANUP_FILE="agent_process_death_probe_${RUN_ID}_cleanup.result"
+LAUNCH_FILE="agent_process_death_probe_${RUN_ID}_launch.result"
 
 cleanup_host() {
   set +e
@@ -29,46 +30,51 @@ capture_diagnostics() {
   adb logcat -d -v time -t 5000 2>/dev/null | grep -E "AndroidRuntime|ActivityTaskManager|ActivityManager|MainActivity|AgentCrashProbeService|FATAL EXCEPTION|Process: $PKG|Permission Denial|Unable to start service|agent_crash_probe" | tail -n 300 >&2 || true
 }
 
+wait_for_launcher() {
+  local attempt
+  for attempt in $(seq 1 30); do
+    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1; then
+      local launch_result
+      launch_result="$(adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$LAUNCH_FILE")"
+      echo "$launch_result"
+      if ! grep -qx "status=STARTED" <<<"$launch_result"; then
+        echo "The foreground launcher could not start the probe service." >&2
+        capture_diagnostics
+        return 1
+      fi
+      return 0
+    fi
+    sleep 1
+  done
+  echo "Timed out waiting for the foreground probe launcher result." >&2
+  capture_diagnostics
+  return 1
+}
+
 start_probe() {
   local action="$1"
-  local service_output
-  # Android 15+ restricts background service starts. Bring the app to the
-  # foreground before each shell-triggered service start; the host remains
-  # outside the app process and can still force-stop the entire package.
   local activity_output
-  if ! activity_output="$(adb shell am start -n "$PKG/.MainActivity" 2>&1)"; then
-    echo "Unable to request NOUS MainActivity launch: $activity_output" >&2
+  if ! activity_output="$(adb shell am start -n "$PKG/.agent.AgentCrashProbeLauncherActivity" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
+    echo "Unable to launch the debug-only foreground probe bridge: $activity_output" >&2
     capture_diagnostics
     return 1
   fi
   echo "$activity_output"
-  local activity_ready=false
+  wait_for_launcher
   local attempt
-  for attempt in $(seq 1 90); do
-    local resumed_state
-    resumed_state="$(adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity|ResumedActivity" || true)"
-    if grep -Fq "$PKG/.MainActivity" <<<"$resumed_state"; then
-      activity_ready=true
-      break
-    fi
+  local probe_pid=""
+  for attempt in $(seq 1 30); do
+    probe_pid="$(adb shell pidof "$PKG:agent_crash_probe" | tr -d '\\r')"
+    if [[ -n "$probe_pid" ]]; then break; fi
     sleep 1
   done
-  if [[ "$activity_ready" != true ]]; then
-    echo "MainActivity did not become the resumed foreground activity within 90 seconds." >&2
+  if [[ -z "$probe_pid" ]]; then
+    echo "Foreground launcher accepted the request but the isolated probe process did not start." >&2
     capture_diagnostics
     return 1
   fi
-  echo "MainActivity is resumed; starting the host-controlled probe."
-  if ! service_output="$(adb shell am startservice -n "$COMPONENT" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
-    echo "Unable to start the debug-only crash-probe service:" >&2
-    echo "$service_output" >&2
-    capture_diagnostics
-    return 1
-  fi
-  echo "$service_output"
-  echo "Probe process PID: $(adb shell pidof "$PKG:agent_crash_probe" | tr -d '\\r')"
+  echo "Probe process PID: $probe_pid"
 }
-
 wait_for_result() {
   local file="$1"
   local attempt
