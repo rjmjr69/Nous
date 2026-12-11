@@ -31,3 +31,12 @@ The old setup guide incorrectly described the bridge as non-OAuth-only and led w
 - https://github.com/penpot/penpot-mcp
 - https://doc.plugins.penpot.app/interfaces/Penpot
 - https://help.penpot.app/plugins/getting-started/
+
+
+## December 11, 2026 — Build330 pin consistency update
+
+Build330 PR #83 (`feature/build330-penpot-pin-consistency`) aligns `PenpotOAuthClientMetadata.PLUGIN_MANIFEST_URL` with the single URL pinned by `PenpotBridgeManifestChecker.MANIFEST_URL`. This prevents the native copy button from advertising an older compiled plugin bundle whose execution-template hash set differs from the readiness checker's current five-operation bundle. It adds a URL-equality/strict allowlist regression test, removes inaccurate GitHub Pages prerequisite wording, and clarifies native OAuth-first setup versus optional standalone manual-key plugin fallback.
+
+PR CI #2359 is in progress; no green CI or APK is claimed. No OAuth scope expansion, write capability, automatic tab selection or key exposure. Owner-device acceptance remains required: OAuth callback/browser return, explicit tab connection/selection, five read-only inspections, attempted-write rejection, Penpot revoke and NOUS local-token removal.
+
+Official references: https://help.penpot.app/mcp/ ; https://help.penpot.app/technical-guide/configuration/ ; https://help.penpot.app/plugins/create-a-plugin/ .
