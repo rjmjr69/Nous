@@ -47,6 +47,8 @@ Build326 closes a diagnostics gap for Pollinations sk_ secret tokens; it sanitiz
 - [Agent Execution Design](docs/NOUS_AGENT_EXECUTION_DESIGN.md)
 - [OpenRouter cache-aware routing research](docs/NOUS_OPENROUTER_CACHE_AWARE_ROUTING_RESEARCH_2026-12-10.md)
 - [Pollinations credential-redaction research](docs/NOUS_POLLINATIONS_CREDENTIAL_REDACTION_RESEARCH_2026-12-10.md)
+- [Penpot OAuth-first setup guide](docs/NOUS_PENPOT_SETUP_GUIDE.md)
+- [Penpot integration status](docs/NOUS_PENPOT_STATUS_2026-12-10.md)
 
 ## Integration topology
 
