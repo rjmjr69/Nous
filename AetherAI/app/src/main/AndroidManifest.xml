@@ -52,6 +52,7 @@
         <package android:name="com.joplinapp.joplin" />
     </queries>
     <application
+        android:name=".NousApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
