@@ -5,7 +5,7 @@
 - Base: Build323 adaptive Work Center PR #76 / `ui/build323-workcenter-adaptive-breakpoints`
 - Base head: `f65a5c50e42e60b60de1779588685cff5b23314b`
 - Version: 1.10.311 / versionCode 324
-- PR: to be opened after source and workflow changes are committed.
+- PR: https://github.com/rjmjr69/Nous/pull/77 (draft; based on PR #76).
 
 ## Implementation
 - Primary Work Center title is exposed as a semantic heading.
@@ -15,7 +15,7 @@
 - Existing responsive breakpoints, owner-only redaction, action destinations and Work Center state remain unchanged.
 
 ## Validation
-- Pending exact-head Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, source archive and PR CI.
+- Exact-head PR CI #2254 PASSED on head `7e04906c9a966eab7ca858361c5c61d742a0c8fc`: Full/Lite unit tests, Android Lint, Full/Lite debug APK assembly, committed-source archive, metadata, diagnostics and reports. Build succeeded in 7m 40s.
 - Physical TalkBack, large-font, keyboard-open, compact/medium/expanded resize and split-screen testing still requires device acceptance.
 
 ## Scope and safety
