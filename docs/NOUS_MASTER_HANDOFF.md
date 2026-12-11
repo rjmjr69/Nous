@@ -38,6 +38,9 @@ Main is Build305 / 1.10.292 / code305 at `3a0ebf814a9b633072a39132e47e5adbdfaa4e
 - Docs: #56 based on main, documentation-only.
 - Older #55–68 are historical/intermediate and must not be merged blindly.
 
+## Build331 backup/restore security candidate
+PR #84 is stacked on Build330 #83. It verifies V4 payload manifest identity (NOUS product and FULL_SYSTEM_BACKUP type) against the authenticated envelope while preserving V2/V3 imports. Push #2375 is in progress; PR #2376 pending.
+
 ## Immediate work order
 1. Finish #74 host process-death proof. Inspect full report and logs; require first handler count 1, force-stop, different PID, same encrypted journal reopened, replay rejected before handler, and count still exactly 1.
 2. Finish #83 PR CI #2359 and review the manifest pin/allowlist regression tests.
