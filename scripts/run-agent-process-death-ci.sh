@@ -11,7 +11,7 @@ storage_ready=false
 last_install_session_output=""
 for attempt in $(seq 1 60); do
   if last_install_session_output="$(adb shell pm install-create 2>&1)" && [[ "$last_install_session_output" == *Success* ]]; then
-    session_id="$(printf '%s' "$last_install_session_output" | grep -oE '\\[[0-9]+\\]' | tr -d '[]' | head -n 1)"
+    session_id="${last_install_session_output#*[}"; session_id="${session_id%%]*}"
     if [[ -n "$session_id" ]]; then
       adb shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
       storage_ready=true
