@@ -7,6 +7,7 @@ on:
     paths:
       - 'AetherAI/**'
       - '.github/workflows/agent-process-death.yml'
+      - 'scripts/test-agent-process-death.sh'
   pull_request:
     branches:
       - privacy/build320-openrouter-strict-request-policy-v3
@@ -14,6 +15,7 @@ on:
     paths:
       - 'AetherAI/**'
       - '.github/workflows/agent-process-death.yml'
+      - 'scripts/test-agent-process-death.sh'
   workflow_dispatch:
 
 permissions:
