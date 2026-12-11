@@ -1,3 +1,5 @@
+> **Build321 live checkpoint — December 11, 2026:** The host-controlled process-death test now reaches Gradle installation but fails because the API30 x86 emulator cannot install NOUS's arm64-v8a-only APK. This is an emulator ABI mismatch, not an agent/journal assertion failure. Workflow commit `52acfe57d600e354c5f13de1a26c613b8faa9f42` switches the host harness to API35 x86_64 Google APIs with the ARM64 ABI-translation path, preserving the app's arm64-only ABI policy. Host push #61, host PR #62 and regular Android PR #2335 are in progress. No process-death pass is claimed until the host report proves a distinct restarted process, unresolved journal state and side-effect count exactly one.
+
 # NOUS Trusted Agent Execution Engine — Design Specification
 
 **Status:** Design baseline; staged implementation is progressing through Build222 runtime wiring and recovery review UI.  
