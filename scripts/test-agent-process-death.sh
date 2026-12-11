@@ -18,8 +18,8 @@ cleanup_host() {
 trap cleanup_host EXIT
 
 capture_diagnostics() {
-  echo "--- crash-probe process ---" >&2
-  adb shell pidof "$PKG:agent_crash_probe" >&2 || true
+  echo "--- app process ---" >&2
+  adb shell pidof "$PKG" >&2 || true
   echo "--- service state ---" >&2
   adb shell dumpsys activity services "$COMPONENT" 2>&1 | tail -n 100 >&2 || true
   echo "--- resumed activity state ---" >&2
@@ -64,7 +64,7 @@ start_probe() {
   local attempt
   local probe_pid=""
   for attempt in $(seq 1 30); do
-    probe_pid="$(adb shell pidof "$PKG:agent_crash_probe" 2>/dev/null | tr -d '\\r' || true)"
+    probe_pid="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
     if [[ -n "$probe_pid" ]]; then break; fi
     sleep 1
   done
@@ -108,9 +108,9 @@ assert_line "$first_result" "status=SUCCEEDED"
 assert_line "$first_result" "state=DISPATCH_STARTED"
 assert_line "$first_result" "handler_count=1"
 assert_line "$first_result" "review_count=1"
-FIRST_PID="$(adb shell pidof "$PKG:agent_crash_probe" 2>/dev/null | tr -d '\\r' || true)"
+FIRST_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
 if [[ -z "$FIRST_PID" ]]; then
-  echo "The first crash-probe process exited before the host force-stop." >&2
+  echo "The first app process exited before the host force-stop." >&2
   exit 1
 fi
 echo "First app process PID: $FIRST_PID"
@@ -118,13 +118,13 @@ echo "First app process PID: $FIRST_PID"
 echo "[2/5] Force-stopping the complete app package from the host."
 adb shell am force-stop "$PKG"
 for attempt in $(seq 1 30); do
-  if ! adb shell pidof "$PKG:agent_crash_probe" >/dev/null 2>&1; then
+  if ! adb shell pidof "$PKG" >/dev/null 2>&1; then
     break
   fi
   sleep 1
 done
-if adb shell pidof "$PKG:agent_crash_probe" >/dev/null 2>&1; then
-  echo "The isolated crash-probe process survived force-stop." >&2
+if adb shell pidof "$PKG" >/dev/null 2>&1; then
+  echo "The isolated app process survived force-stop." >&2
   exit 1
 fi
 
@@ -137,7 +137,7 @@ assert_line "$replay_result" "state=DISPATCH_STARTED"
 assert_line "$replay_result" "handler_count=1"
 assert_line "$replay_result" "review_count=1"
 assert_line "$replay_result" "replay=true"
-SECOND_PID="$(adb shell pidof "$PKG:agent_crash_probe" 2>/dev/null | tr -d '\\r' || true)"
+SECOND_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
 if [[ -z "$SECOND_PID" || "$SECOND_PID" == "$FIRST_PID" ]]; then
   echo "The replay probe did not run in a newly created app process." >&2
   exit 1
