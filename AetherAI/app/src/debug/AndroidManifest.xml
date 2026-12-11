@@ -9,7 +9,6 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
             android:name=".agent.AgentCrashProbeService"
-            android:process=":agent_crash_probe"
             android:exported="false" />
     </application>
 </manifest>
