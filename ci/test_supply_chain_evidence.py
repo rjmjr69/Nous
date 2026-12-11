@@ -21,14 +21,14 @@ class SupplyChainEvidenceTests(unittest.TestCase):
             app = root / "app.gradle.kts"
             project = root / "build.gradle.kts"
             wrapper = root / "gradle-wrapper.properties"
-            app.write_text('versionCode = 332\\nversionName = "1.10.319"\\n', encoding="utf-8")
+            app.write_text('versionCode = 332\nversionName = "1.10.319"\n', encoding="utf-8")
             project.write_text(
-                'id("com.android.application") version "9.1.1"\\n'
-                'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"\\n',
+                'id("com.android.application") version "9.1.1"\n'
+                'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21"\n',
                 encoding="utf-8",
             )
             wrapper.write_text(
-                "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.3.1-bin.zip\\n",
+                "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.3.1-bin.zip\n",
                 encoding="utf-8",
             )
             metadata = parse_build_metadata(app, project, wrapper)
