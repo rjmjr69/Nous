@@ -2,7 +2,7 @@
 
 ## Candidate
 
-- PR: pending creation after source and docs commits.
+- PR: https://github.com/rjmjr69/Nous/pull/75
 - Branch: `ui/build322-task-history-compact-scroll`
 - Base: Build318 clean-mainline integration candidate PR #69, code head `c1209607d2300983ea8e61a3caefe0301086ca76`.
 - Version: 1.10.309 / versionCode 322.
@@ -22,9 +22,13 @@ The Tasks screen uses an outer vertically scrollable Column so all owner control
 - Added the Build318 integration branch to the workflow PR-base filter, ensuring this stacked candidate receives CI.
 - Added Build322 changelog and updated README, Project Map, Universal Assistant Roadmap and Agent Execution Design.
 
+## Research
+
+- Android Compose guidance explicitly warns that an unbounded LazyColumn nested inside a same-direction vertically scrollable Column throws an IllegalStateException; a fixed-height nested child is supported: https://developer.android.com/develop/ui/compose/lists
+
 ## Validation
 
-- Exact-head Full/Lite tests, Android Lint, debug APK assembly and artifacts are pending.
+- Exact-head push CI #2218 and PR CI #2219 are in progress. Full/Lite tests, Android Lint, debug APK assembly and artifacts are pending.
 - PR63 previously validated the same general phone-scroll fix on a different Build311-based stack (#2030); Build322 is a clean-mainline port against Build318 and adds a deeper 15-item nested-scroll regression.
 - No Build322 green result or APK is claimed until its own exact-head CI completes.
 
