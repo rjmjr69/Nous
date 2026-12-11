@@ -38,7 +38,9 @@
 - Android AppFunctions are available on Android 16+; this project already compiles SDK 37 and uses AGP 9.1.1.
 - AppFunctions provide a system-discoverable on-device tool interface, analogous to an Android-native MCP surface. It complements—not replaces—the NOUS internal agent, capability registry, approval broker, MCP client and default-assistant role.
 - Prototype only safe, non-destructive functions already exposed in NOUS UI: status, task-state inspection, preparing drafts and searches within explicitly selected content. Do not expose arbitrary shell, broad file access, unrestricted messaging or unapproved side effects.
-- The Jetpack library is stable, but Connected Apps / Gemini system discovery remains preview-gated. Keep optional.
+- The Jetpack artifact 1.0.0 is stable, but the Android platform AppFunctions experience is still marked experimental and Connected Apps / Gemini system discovery remains preview-gated. Keep optional.
+- AppFunction code runs on the UI thread by default; long-running work must be suspendable and move blocking work to an appropriate dispatcher.
+- New functions should be disabled by default and enabled only after owner/session policy is verified. Disable them on lock, guest mode, owner-session expiry or emergency disarm. AppFunctions are a discovery/transport surface, not an authorization bypass.
 
 ### A2UI
 - AndroidX A2UI Compose renderer is 1.0.0-alpha03 (Dec 2, 2026).
