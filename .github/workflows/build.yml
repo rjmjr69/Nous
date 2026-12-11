@@ -14,6 +14,7 @@ on:
       - feature/build281-pollinations-quest-only-image-fallback
       - feature/build282-signal-loom-compose
       - feature/build285-integrated-navigation-model-manager
+      - feature/build330-penpot-pin-consistency
     paths:
       - 'AetherAI/**'
       - 'ci/verify_committed_source.py'
