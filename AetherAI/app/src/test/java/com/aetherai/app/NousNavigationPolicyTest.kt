@@ -5,18 +5,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NousNavigationPolicyTest {
-    @Test fun compactNavigationHasFourPrimaryDestinations() {
-        assertEquals(listOf("Chat", "Tasks", "Research", "Tools"), NousNavigationPolicy.primaryTabs)
+    @Test fun compactNavigationKeepsOnlyTheTwoCoreDestinationsVisible() {
+        assertEquals(listOf("Chat", "Tasks"), NousNavigationPolicy.primaryTabs)
     }
 
     @Test fun secondaryDestinationsRemainReachable() {
-        assertEquals(listOf("Explore", "History", "Work Center"), NousNavigationPolicy.overflowTabs)
-        assertTrue(NousNavigationPolicy.isKnownDestination("Explore"))
-        assertTrue(NousNavigationPolicy.isKnownDestination("History"))
-        assertTrue(NousNavigationPolicy.isKnownDestination("Work Center"))
+        assertEquals(listOf("Research", "Explore", "History", "Tools", "Work Center"), NousNavigationPolicy.overflowTabs)
+        NousNavigationPolicy.overflowTabs.forEach { assertTrue(NousNavigationPolicy.isKnownDestination(it)) }
     }
 
     @Test fun overflowIsSelectedForSecondaryDestinations() {
+        assertTrue(NousNavigationPolicy.isOverflowSelected("Research"))
         assertTrue(NousNavigationPolicy.isOverflowSelected("Explore"))
         assertTrue(NousNavigationPolicy.isOverflowSelected("History"))
         assertTrue(NousNavigationPolicy.isOverflowSelected("Work Center"))
