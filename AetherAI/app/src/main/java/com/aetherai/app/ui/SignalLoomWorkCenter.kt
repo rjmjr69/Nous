@@ -140,7 +140,6 @@ fun SignalLoomWorkCenter(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val layout = SignalLoomWorkCenterPolicy.layoutForWidth(maxWidth.value.toInt())
         val compact = layout == SignalLoomWorkCenterLayout.COMPACT
-        val expanded = layout == SignalLoomWorkCenterLayout.EXPANDED
         Column(
             modifier = Modifier
                 .widthIn(max = SignalLoomWorkCenterPolicy.MAX_CONTENT_WIDTH_DP.dp)
