@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission
+        android:name="com.aetherai.app.permission.BIND_AGENT_CRASH_PROBE"
+        android:protectionLevel="signature" />
+    <application>
+        <service
+            android:name=".agent.AgentCrashProbeService"
+            android:process=":agent_crash_probe"
+            android:exported="true"
+            android:permission="com.aetherai.app.permission.BIND_AGENT_CRASH_PROBE" />
+    </application>
+</manifest>
