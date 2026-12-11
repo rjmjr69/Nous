@@ -4,7 +4,7 @@
 **Branch:** `integration/build333-penpot-backup-mainline-port`  
 **Base:** Build332 candidate branch `security/build332-cyclonedx-sbom-provenance`  
 **Version:** 1.10.320 / versionCode 333  
-**Disposition:** Draft stacked integration; fresh exact-head CI pending.
+**Disposition:** Draft PR #91 stacked on PR #90; exact-head CI trigger reconciliation pending.
 
 ## Why this port exists
 
@@ -32,7 +32,7 @@ Original feature validation: Build331 push #2375 and PR #2376 passed on the orig
 
 ## Included Build332 supply-chain base
 
-Build333 is stacked on Build332 PR #90, which adds the CycloneDX SBOM, metadata-only build evidence, checksum manifest, pinned workflow actions and optional manual artifact attestations. Build332's exact-head push #2429 and PR #2430 are pending. Build333 PR validation must use the Build332 base and cannot be merged until PR #90 is integrated.
+Build333 is stacked on Build332 PR #90, which adds the CycloneDX SBOM, metadata-only build evidence, checksum manifest, pinned workflow actions and optional manual artifact attestations. Build332's exact-head push #2429 and PR #2430 are pending. Build333 PR #91: https://github.com/rjmjr69/Nous/pull/91. Its branch was synchronized with Build332 base commit c93de7a59323f2d71e04f3c6c3774dc30c64f0e5 using merge commit be61f4b9a76b31fdd63183ee7b3cffef588452da (19 commits ahead, 0 behind). The initial PR event has not yet appeared in the workflow query; a fresh event is being prompted. Build333 cannot be merged until PR #90 is integrated.
 
 ## Current validation
 
