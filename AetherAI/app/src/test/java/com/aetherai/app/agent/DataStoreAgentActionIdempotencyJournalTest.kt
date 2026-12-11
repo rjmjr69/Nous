@@ -1,7 +1,7 @@
 package com.aetherai.app.agent
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.FileStorage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,12 +33,13 @@ class DataStoreAgentActionIdempotencyJournalTest {
         }
     }
 
-    private fun store(file: File, scope: CoroutineScope): DataStore<AgentActionJournalSnapshot> =
-        DataStoreFactory.create(
+    private fun store(file: File, scope: CoroutineScope): DataStore<AgentActionJournalSnapshot> {
+        val storage = FileStorage(
             serializer = AgentActionJournalSerializer(TestCipher()),
-            scope = scope,
             produceFile = { file }
         )
+        return DataStore.Builder(storage, scope.coroutineContext).build()
+    }
 
     @Test fun reserveIsDurableAndDuplicateKeyCannotReserveTwice() = runBlocking {
         val file = Files.createTempDirectory("nous-idempotency").resolve("journal.json").toFile()
@@ -62,6 +63,24 @@ class DataStoreAgentActionIdempotencyJournalTest {
             val outcomes = results.map { it.await() }
             assertEquals(1, outcomes.count { it })
             assertNotNull(journal.find(key))
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun concurrentDifferentKeysForSameStepHaveExactlyOneWinner() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-step-race").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            val first = record()
+            val second = record().copy(idempotencyKey = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+            val results = listOf(
+                async(Dispatchers.IO) { journal.reserve(first) },
+                async(Dispatchers.IO) { journal.reserve(second) }
+            ).map { it.await() }
+            assertEquals("Only one UUID may reserve the same task/step", 1, results.count { it })
+            assertNotNull(journal.findLatestForStep("task-1", "step-1"))
         } finally {
             scope.cancel()
         }
@@ -107,6 +126,43 @@ class DataStoreAgentActionIdempotencyJournalTest {
             assertEquals(key, journal.findLatestForStep("task-1", "step-1")?.idempotencyKey)
             assertTrue(journal.reserve(next))
             assertEquals(nextKey, journal.findLatestForStep("task-1", "step-1")?.idempotencyKey)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test fun ownerReviewProjectionIncludesOnlyUnresolvedDispatchesInNewestFirstOrder() = runBlocking {
+        val file = Files.createTempDirectory("nous-idempotency-owner-review").resolve("journal.json").toFile()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val journal = DataStoreAgentActionIdempotencyJournal(store(file, scope))
+            suspend fun add(task: String, step: String, actionKey: String, finalState: AgentActionDispatchState?) {
+                val item = record().copy(
+                    idempotencyKey = actionKey,
+                    taskId = task,
+                    stepId = step,
+                    createdAtMillis = 1_000L,
+                    updatedAtMillis = 1_000L
+                )
+                assertTrue(journal.reserve(item))
+                if (finalState != null) {
+                    assertTrue(journal.transition(actionKey, AgentActionDispatchState.PREPARED, AgentActionDispatchState.DISPATCH_STARTED, 2_000L))
+                    if (finalState != AgentActionDispatchState.DISPATCH_STARTED) {
+                        assertTrue(journal.transition(actionKey, AgentActionDispatchState.DISPATCH_STARTED, finalState, 3_000L))
+                    }
+                }
+            }
+            add("task-dispatch", "send", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", AgentActionDispatchState.DISPATCH_STARTED)
+            add("task-unknown", "upload", "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", AgentActionDispatchState.OUTCOME_UNKNOWN)
+            add("task-success", "save", "cccccccc-cccc-cccc-cccc-cccccccccccc", AgentActionDispatchState.CONFIRMED_SUCCEEDED)
+            add("task-not-applied", "delete", "dddddddd-dddd-dddd-dddd-dddddddddddd", AgentActionDispatchState.CONFIRMED_NOT_APPLIED)
+            add("task-prepared", "prepare", "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee", null)
+
+            val review = journal.listUnresolvedForOwnerReview()
+            assertEquals(listOf("task-unknown", "task-dispatch"), review.map { it.taskId })
+            assertEquals(AgentActionDispatchState.OUTCOME_UNKNOWN, review.first().state)
+            assertEquals(AgentActionDispatchState.DISPATCH_STARTED, review.last().state)
+            assertEquals("upload", review.first().stepId)
         } finally {
             scope.cancel()
         }

@@ -117,6 +117,12 @@ class NousAgentToolRuntime private constructor(
         return checkpointStore.delete(taskId)
     }
 
+    /** Owner-only, guest-isolated projection of uncertain consequential actions. */
+    suspend fun listOwnerActionOutcomesRequiringReview(): List<AgentActionOutcomeReviewItem> {
+        if (!hasOwnerTaskAccess()) return emptyList()
+        return registry.listActionsRequiringOwnerReview()
+    }
+
     /** Owner-only history snapshot. Process recovery converts any stale active work to review-only first. */
     fun listTaskHistory(): List<AgentTaskCheckpoint> {
         if (!hasOwnerTaskAccess()) return emptyList()
@@ -334,9 +340,11 @@ class NousAgentToolRuntime private constructor(
             val appContext = context.applicationContext
             val ownerSessionId = { OwnerAccessController.currentOwnerSessionId(appContext) }
             val approvals = AgentApprovalGrantManager(isOwnerSessionActive = { candidate -> ownerSessionId() == candidate })
+            val actionJournal = AgentActionIdempotencyJournalProvider.get(appContext)
             val registry = AgentToolRegistry(
                 guestSessionManager = guestSessionManager,
                 approvalGrantManager = approvals,
+                idempotencyJournal = actionJournal,
                 isOwnerSessionActive = { candidate -> candidate.isNotBlank() && ownerSessionId() == candidate }
             )
 

@@ -2,16 +2,13 @@ package com.aetherai.app.agent
 
 import android.content.Context
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.FileStorage
 import androidx.datastore.core.Serializer
 import com.aetherai.app.SecureKeyVault
-import kotlinx.coroutines.CoroutineScope
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -157,6 +154,16 @@ class DataStoreAgentActionIdempotencyJournal(
         var reserved = false
         dataStore.updateData { current ->
             if (current.records.any { it.idempotencyKey == record.idempotencyKey }) return@updateData current
+            val latestForStep = current.records.lastOrNull {
+                it.taskId == record.taskId && it.stepId == record.stepId
+            }
+            if (latestForStep != null) {
+                if (latestForStep.state != AgentActionDispatchState.CONFIRMED_NOT_APPLIED ||
+                    latestForStep.requestFingerprintSha256 != record.requestFingerprintSha256 ||
+                    latestForStep.toolName != record.toolName) {
+                    return@updateData current
+                }
+            }
             val now = clock()
             val retained = current.records.filterNot { old ->
                 when (old.state) {
@@ -200,6 +207,22 @@ class DataStoreAgentActionIdempotencyJournal(
     override suspend fun findLatestForStep(taskId: String, stepId: String): AgentActionIdempotencyRecord? =
         dataStore.data.first().records.lastOrNull { it.taskId == taskId && it.stepId == stepId }
 
+    override suspend fun listUnresolvedForOwnerReview(): List<AgentActionOutcomeReviewItem> =
+        dataStore.data.first().records
+            .asSequence()
+            .filter { it.state in setOf(AgentActionDispatchState.DISPATCH_STARTED, AgentActionDispatchState.OUTCOME_UNKNOWN) }
+            .sortedByDescending { it.updatedAtMillis }
+            .map { record ->
+                AgentActionOutcomeReviewItem(
+                    taskId = record.taskId,
+                    stepId = record.stepId,
+                    toolName = record.toolName,
+                    state = record.state,
+                    updatedAtMillis = record.updatedAtMillis
+                )
+            }
+            .toList()
+
     companion object {
         private const val MAX_RECORDS = 128
         private const val PREPARED_RETENTION_MILLIS = 7L * 24L * 60L * 60L * 1_000L
@@ -210,23 +233,23 @@ class DataStoreAgentActionIdempotencyJournal(
 /** One application-scoped DataStore instance per process/file. */
 object AgentActionIdempotencyJournalProvider {
     @Volatile private var instance: DataStoreAgentActionIdempotencyJournal? = null
-    private val lock = Mutex()
+    private val lock = Any()
+    private val applicationCoroutineContext: CoroutineContext = Dispatchers.IO + SupervisorJob()
 
-    suspend fun get(context: Context): DataStoreAgentActionIdempotencyJournal {
+    fun get(context: Context): DataStoreAgentActionIdempotencyJournal {
         instance?.let { return it }
-        return lock.withLock {
+        return synchronized(lock) {
             instance ?: create(context.applicationContext).also { instance = it }
         }
     }
 
     private fun create(context: Context): DataStoreAgentActionIdempotencyJournal {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val file = File(context.noBackupFilesDir, "agent_action_journal_v1.json")
-        val store = DataStoreFactory.create(
+        val storage = FileStorage(
             serializer = AgentActionJournalSerializer(SecureAgentActionJournalCipher(context)),
-            scope = scope,
             produceFile = { file }
         )
+        val store = DataStore.Builder(storage, applicationCoroutineContext).build()
         return DataStoreAgentActionIdempotencyJournal(store)
     }
 }

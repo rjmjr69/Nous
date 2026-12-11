@@ -3671,6 +3671,7 @@ private fun NousApp(
     var recoveredAgentTasks by remember { mutableStateOf<List<AgentTaskCheckpoint>>(emptyList()) }
     var recoveredAgentJobs by remember { mutableStateOf<List<com.aetherai.app.agent.AgentJobRecord>>(emptyList()) }
     var recoveredOwnerNotes by remember { mutableStateOf<List<com.aetherai.app.agent.OwnerLocalNote>>(emptyList()) }
+    var recoveredActionOutcomeReviews by remember { mutableStateOf<List<com.aetherai.app.agent.AgentActionOutcomeReviewItem>>(emptyList()) }
     var recoveredAgentTasksLoading by remember { mutableStateOf(false) }
     var recoveredAgentTasksError by remember { mutableStateOf<String?>(null) }
     val approvalRequestFlow = remember(agentToolRuntime) {
@@ -3694,10 +3695,14 @@ private fun NousApp(
                 recoveredOwnerNotes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     agentToolRuntime?.listOwnerPrivateNotes().orEmpty()
                 }
+                recoveredActionOutcomeReviews = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    agentToolRuntime?.listOwnerActionOutcomesRequiringReview().orEmpty()
+                }
             } catch (_: Exception) {
                 recoveredAgentTasks = emptyList()
                 recoveredAgentJobs = emptyList()
                 recoveredOwnerNotes = emptyList()
+                recoveredActionOutcomeReviews = emptyList()
                 recoveredAgentTasksError = "Secure task recovery is unavailable. No task was resumed. Check device security storage and try again."
             } finally {
                 recoveredAgentTasksLoading = false
@@ -3706,6 +3711,7 @@ private fun NousApp(
             recoveredAgentTasks = emptyList()
             recoveredAgentJobs = emptyList()
             recoveredOwnerNotes = emptyList()
+            recoveredActionOutcomeReviews = emptyList()
             recoveredAgentTasksError = null
             recoveredAgentTasksLoading = false
         }
@@ -6476,6 +6482,7 @@ private fun NousApp(
                     },
                     pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests else emptyList(),
                     privateNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes else emptyList(),
+                    actionOutcomeReviews = if (ownerUnlocked && !guestMode) recoveredActionOutcomeReviews else emptyList(),
                     ownerSessionActive = ownerUnlocked && !guestMode && !agentToolRuntime?.currentOwnerSessionId().isNullOrBlank(),
                     paidBudgetVerified = false,
                     onApproveApproval = { request -> agentToolRuntime?.approvePendingAction(request) },
@@ -6494,7 +6501,8 @@ private fun NousApp(
                             }
                         }
                         result
-                    }
+                    },
+                    onOpenWorkCenter = { navigateToTab("Work Center") }
                 )
                 "Tools" -> ToolsScreen(
                     flashlightEnabled = flashlightEnabled,
@@ -6569,6 +6577,7 @@ private fun NousApp(
                             activeTasks = recoveredAgentJobs.count { it.status in activeStatuses },
                             pendingApprovals = if (ownerUnlocked && !guestMode) pendingApprovalRequests.size else 0,
                             savedNotes = if (ownerUnlocked && !guestMode) recoveredOwnerNotes.size else 0,
+                            unresolvedActionOutcomes = if (ownerUnlocked && !guestMode) recoveredActionOutcomeReviews.size else 0,
                             actualProvider = latestAssistant?.actualProviderName?.takeIf { it.isNotBlank() } ?: "Not reported yet",
                             actualModel = latestAssistant?.actualModelId?.takeIf { it.isNotBlank() } ?: "Not reported yet",
                             routeMode = latestAssistant?.routingModeLabel?.takeIf { it.isNotBlank() } ?: "Awaiting first response",
