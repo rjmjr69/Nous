@@ -165,6 +165,8 @@ class NousAdaptiveAttentionPlannerTest {
             listOf(signal(priority = 20, confidence = 0.3f)),
             NousAttentionContext(nowMillis = now)
         )
+        assertEquals(NousAttentionDecisionKind.WAIT_FOR_AUTHORIZED_EVENT, noDeadline.kind)
+        assertEquals(NousAttentionReason.LOW_PRIORITY_OR_CONFIDENCE, noDeadline.reason)
         assertNull(noDeadline.nextEvaluationAtMillis)
     }
 }
