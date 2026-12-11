@@ -44,7 +44,7 @@ class OpenAiCompatibleProviderRequestPolicyTest {
     }
 
     @Test
-    fun strictPrivacyMergesWithFreeOnlyAllowlistZeroPriceCapsAndFastestSort() {
+    fun strictPrivacyMergesWithFreeOnlyAllowlistZeroPriceCapsAndSoftFastestPreference() {
         val payload = requestPayload(
             ChatOptions(
                 freeOnlyMode = true,
@@ -61,7 +61,9 @@ class OpenAiCompatibleProviderRequestPolicyTest {
         assertEquals(2, provider.getJSONArray("only").length())
         assertEquals("free-a", provider.getJSONArray("only").getString(0))
         assertEquals("free-b", provider.getJSONArray("only").getString(1))
-        assertEquals("latency", provider.getString("sort"))
+        assertEquals(3.0, provider.getJSONObject("preferred_max_latency").getDouble("p90"), 0.0)
+        assertFalse(provider.has("sort"))
+        assertFalse(provider.has("order"))
         assertTrue(provider.getBoolean("allow_fallbacks"))
         assertEquals(0.0, provider.getJSONObject("max_price").getDouble("prompt"), 0.0)
         assertEquals(0.0, provider.getJSONObject("max_price").getDouble("completion"), 0.0)
