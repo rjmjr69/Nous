@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -158,6 +159,67 @@ class SignalLoomWorkCenterResponsiveConfigurationTest {
         composeRule.onNodeWithContentDescription(actions[0])
             .performScrollTo()
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun compactHeightPrioritizesUnresolvedOwnerReviewBeforeWorkspaceMetrics() {
+        composeRule.setContent {
+            Box(Modifier.requiredSize(360.dp, 400.dp).testTag("compact-height-viewport")) {
+                MaterialTheme {
+                    SignalLoomWorkCenter(
+                        snapshot = SignalLoomWorkCenterSnapshot(
+                            activeTasks = 2,
+                            pendingApprovals = 1,
+                            unresolvedActionOutcomes = 1
+                        ),
+                        onNewChat = {},
+                        onOpenTasks = {},
+                        onOpenResearch = {},
+                        onOpenModels = {},
+                        onOpenApprovals = {},
+                        onOpenNotes = {},
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+        }
+
+        val reviewTop = composeRule.onNodeWithText("Review action outcomes")
+            .getUnclippedBoundsInRoot().top
+        val overviewTop = composeRule.onNodeWithText("TODAY AT A GLANCE")
+            .getUnclippedBoundsInRoot().top
+        val quickAccessTop = composeRule.onNodeWithText("QUICK ACCESS")
+            .getUnclippedBoundsInRoot().top
+
+        assertTrue("Owner review must precede overview", reviewTop < overviewTop)
+        assertTrue("Overview must precede quick access", overviewTop < quickAccessTop)
+        composeRule.onNodeWithText("Review action outcomes").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun compactHeightWithoutOwnerAttentionKeepsNormalWorkspaceOrder() {
+        composeRule.setContent {
+            Box(Modifier.requiredSize(360.dp, 400.dp)) {
+                MaterialTheme {
+                    SignalLoomWorkCenter(
+                        snapshot = SignalLoomWorkCenterSnapshot(activeTasks = 1),
+                        onNewChat = {},
+                        onOpenTasks = {},
+                        onOpenResearch = {},
+                        onOpenModels = {},
+                        onOpenApprovals = {},
+                        onOpenNotes = {},
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+        }
+
+        val quickAccessTop = composeRule.onNodeWithText("QUICK ACCESS")
+            .getUnclippedBoundsInRoot().top
+        val ownerControlTop = composeRule.onNodeWithText("OWNER CONTROL")
+            .getUnclippedBoundsInRoot().top
+        assertTrue("Without pending owner attention, normal section order is preserved", quickAccessTop < ownerControlTop)
     }
 
     private fun assertInsideViewport(bounds: Rect, viewport: Rect, label: String) {
