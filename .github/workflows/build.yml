@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - security/build331-authenticated-backup-manifest-consistency
+      - security/build332-backup-payload-preflight
       - integration/build303-selective-mainline-port-v2
       - security/build304-workcenter-owner-session-redaction-v2
       - security/build305-agent-action-idempotency-contract
@@ -24,6 +25,7 @@ on:
     branches:
       - main
       - feature/build330-penpot-pin-consistency
+      - security/build331-authenticated-backup-manifest-consistency
       - integration/build303-selective-mainline-port-v2
       - migration/build280-source-tree-ci
       - integration/build303-mainline-port-v3
