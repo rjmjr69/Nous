@@ -1,6 +1,6 @@
 name: NOUS Android CI — committed source
 
-# Build306: validates durable agent-action dispatch enforcement and crash-safety tests.
+# Shared committed-source CI for active NOUS security, routing, GUI and integration branches.
 
 on:
   push:
@@ -16,6 +16,7 @@ on:
       - integration/build317-mainline-tasks-workcenter-port-v2
       - security/build319-owner-provenance-acknowledgement
       - privacy/build320-openrouter-strict-request-policy-v3
+      - security/build326-pollinations-secret-redaction
       - migration/build280-source-tree-ci
       - integration/build285-features-onto-build280-source-tree
       - integration/build294-onto-build285-source-tree
@@ -31,6 +32,7 @@ on:
   pull_request:
     branches:
       - security/build319-owner-provenance-acknowledgement
+      - privacy/build320-openrouter-strict-request-policy-v3
       - integration/build318-mainline-owner-outcome-review
       - main
       - integration/build316-mainline-agent-dispatch-port
