@@ -35,7 +35,7 @@ Main remains Build305 / 1.10.292 / code305. PR #54 is merged. No Build306–326 
 2. Complete Build325 #2260/#2261; verify allowlist, zero-price caps and privacy flags.
 3. Complete Build326 #2264; inspect failure paths and secret redaction.
 4. Keep GUI work focused on real accessibility acceptance after Build324's automated pass.
-5. Continue Penpot read-only MCP and Pollinations Quest-only image work on clean current bases, not the stale diverged historical branches.
+5. Complete Penpot OAuth-first owner-device acceptance; main already contains the read-only remote MCP client, encrypted OAuth token store, explicit session selection and five bounded inspection operations. Historical #256–269 branches are superseded. Continue Pollinations Quest-only image acceptance only on the owner device.
 6. Update this handoff, project map, roadmap, branch inventory and Dropbox Paper after every meaningful milestone.
 
 ## Non-negotiable boundaries
