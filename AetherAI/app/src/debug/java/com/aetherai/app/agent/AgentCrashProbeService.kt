@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * Debug-only private process probe. A host-side emulator script starts it with run-as,
+ * Debug-only private process probe. A host-side emulator script starts it through adb shell,
  * force-stops the package externally, then starts a new process to verify durable replay
  * prevention. It is never included in release manifests/APKs.
  */
