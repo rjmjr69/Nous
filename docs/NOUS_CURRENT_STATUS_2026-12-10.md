@@ -48,4 +48,8 @@ Build326 closes a credential-redaction gap: Pollinations secret tokens use `sk_`
 3. Complete Build326 #2264; ensure no `sk_` token leaks through any diagnostic path.
 4. Continue GUI work after Build324 CI pass: physical accessibility and layout acceptance, not another speculative redesign.
 5. Keep Pollinations real image generation as a device acceptance item; never spend paid balance or ask the owner to share the `sk_` token.
-6. Reconcile the older #55–68 branch family with #69/#70/#72 without blind merges.
+6. Complete Penpot OAuth-first owner-device acceptance. The remote MCP client, encrypted token store, explicit tab selection and five read-only operations are already in main; historical #256–269 branches are superseded.
+7. Reconcile the older #55–68 branch family with #69/#70/#72 without blind merges.
+
+## Penpot integration
+Main Build305 already includes official remote MCP OAuth/PKCE, encrypted bearer-token storage, explicit tab-session verification and owner selection, bounded file/layer/hierarchy/token/library inspection, and host-side raw model execute_code blocking. The December 10 setup guide now documents OAuth-first setup. Remaining work is a real owner-device connection and read-only inspection acceptance; see docs/NOUS_PENPOT_SETUP_GUIDE.md and docs/NOUS_PENPOT_STATUS_2026-12-10.md. Historical Penpot branches #256–269 are superseded and should not be merged.
