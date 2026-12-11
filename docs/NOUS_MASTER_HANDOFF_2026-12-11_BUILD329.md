@@ -35,3 +35,30 @@ All feature PRs remain draft unless explicitly changed. No merge, release signin
 ## Build329 validation correction — December 11
 
 Initial PR CI #2345 ran 651 Full tests and found three assertion failures: two coordinate-order assertions on clipped scroll content and one accessibility test expecting all metrics simultaneously visible. Corrected by using a centralized priority policy, `getUnclippedBoundsInRoot()` layout-order checks, and scroll-to-each-metric accessibility assertions. Fresh exact-head push #2350 and PR #2351 are in progress. Do not count #2345 as a pass.
+
+
+## Parallel branch dependency map — December 11, 2026
+
+These PRs are deliberately stacked. Do not merge siblings independently against their common parent, and do not merge a child before its parent integration is resolved.
+
+```text
+main (Build305)
+├─ PR #69 Build318 agent dispatch / Tasks / owner outcome review
+│  ├─ PR #75 Build322 Tasks compact-scroll (sibling of #76)
+│  └─ PR #76 Build323 Work Center adaptive breakpoints
+│     └─ PR #77 Build324 Work Center accessibility semantics
+│        └─ PR #80 Build327 Work Center configuration regression tests
+│           └─ PR #82 Build329 compact-height owner-attention priority
+└─ PR #83 Build330 Penpot pin consistency (independent mainline branch)
+
+PR #69 → PR #70 Build319 owner provenance acknowledgement
+  └─ PR #72 Build320 OpenRouter strict request privacy
+     ├─ PR #74 Build321 process-death recovery test
+     │  └─ PR #81 Build328 encrypted journal corruption handling
+     ├─ PR #78 Build325 OpenRouter cache-aware Fastest
+     └─ PR #79 Build326 Pollinations secret redaction
+```
+
+Validated code-bearing heads: PR #69 (#2116); #70 (#2171); #72 (#2173); #75 (#2226/#2227 and later #2244); #76 (#2234/#2235 and later #2245); #77 (#2254); #78 (#2278/#2279 and #2291); #79 (#2264); #80 (#2328/#2329); #81 (#2332/#2333); #82 (#2355/#2356). These are CI results, not merge approvals.
+
+Current active validation: PR #74 host push #65 / host PR #67 / Android PR #2361; PR #82 docs-only refresh #2363/#2364; PR #83 Build330 push #2358 / PR #2359. Build321 host run #61 is explicitly excluded because the child script timed out and a pipeline masked its failure.
