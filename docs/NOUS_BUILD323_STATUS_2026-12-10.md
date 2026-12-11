@@ -2,7 +2,7 @@
 
 ## Candidate
 
-- PR: pending creation after source and docs commits.
+- PR: https://github.com/rjmjr69/Nous/pull/76
 - Branch: `ui/build323-workcenter-adaptive-breakpoints`
 - Base: Build318 clean-mainline integration candidate PR #69, code head `c1209607d2300983ea8e61a3caefe0301086ca76`.
 - Version: 1.10.310 / versionCode 323.
