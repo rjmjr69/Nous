@@ -4,6 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SignalLoomWorkCenterPolicyTest {
+    @Test fun compactHeightUsesAvailableWindowHeightBelow480Dp() {
+        assertEquals(true, SignalLoomWorkCenterPolicy.isCompactHeight(320))
+        assertEquals(true, SignalLoomWorkCenterPolicy.isCompactHeight(479))
+        assertEquals(false, SignalLoomWorkCenterPolicy.isCompactHeight(480))
+        assertEquals(false, SignalLoomWorkCenterPolicy.isCompactHeight(900))
+    }
+
     @Test fun compactPhoneAndNarrowSplitScreenUseSingleColumn() {
         assertEquals(SignalLoomWorkCenterLayout.COMPACT, SignalLoomWorkCenterPolicy.layoutForWidth(393))
         assertEquals(SignalLoomWorkCenterLayout.COMPACT, SignalLoomWorkCenterPolicy.layoutForWidth(599))
