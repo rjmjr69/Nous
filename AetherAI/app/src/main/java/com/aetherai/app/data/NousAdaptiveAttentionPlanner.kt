@@ -56,6 +56,7 @@ data class NousAttentionContext(
     val screenInteractive: Boolean = false,
     val ownerQuietHours: Boolean = false,
     val availableCostUnits: Int = 8,
+    val localPreparationCostUnits: Int = 2,
     val activeSessionCostUnits: Int = 16
 )
 
@@ -183,7 +184,7 @@ object NousAdaptiveAttentionPlanner {
 
         if (candidate.estimatedCostUnits > budget) {
             if (candidate.mayPrepareLocally && !candidate.requiresNetwork &&
-                !candidate.consequential && candidate.estimatedCostUnits <= context.availableCostUnits
+                !candidate.consequential && candidate.estimatedCostUnits <= context.localPreparationCostUnits
             ) {
                 return NousAttentionDecision(
                     NousAttentionDecisionKind.PREPARE_LOCALLY,
