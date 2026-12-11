@@ -1,0 +1,33 @@
+# NOUS Build322 status — December 10, 2026
+
+## Candidate
+
+- PR: pending creation after source and docs commits.
+- Branch: `ui/build322-task-history-compact-scroll`
+- Base: Build318 clean-mainline integration candidate PR #69, code head `c1209607d2300983ea8e61a3caefe0301086ca76`.
+- Version: 1.10.309 / versionCode 322.
+
+## Problem
+
+The Tasks screen uses an outer vertically scrollable Column so all owner controls and activity remain reachable on compact phones. Recent agent activity is rendered in a nested LazyColumn with no maximum height. Compose warns against an unbounded same-axis lazy list nested inside a vertically scrolling container. The queued-request and action-outcome lists already have finite height bounds; recent activity was the remaining unbounded list.
+
+## Implemented
+
+- Bound the recent-activity LazyColumn to a maximum height of 420dp.
+- Preserved the outer screen scroll and all owner controls.
+- Added Compose/Robolectric regression tests:
+  - reach Recent agent activity below the owner controls;
+  - scroll the bounded history list to the fifteenth task;
+  - retain the Work Center shortcut at the top.
+- Added the Build318 integration branch to the workflow PR-base filter, ensuring this stacked candidate receives CI.
+- Added Build322 changelog and updated README, Project Map, Universal Assistant Roadmap and Agent Execution Design.
+
+## Validation
+
+- Exact-head Full/Lite tests, Android Lint, debug APK assembly and artifacts are pending.
+- PR63 previously validated the same general phone-scroll fix on a different Build311-based stack (#2030); Build322 is a clean-mainline port against Build318 and adds a deeper 15-item nested-scroll regression.
+- No Build322 green result or APK is claimed until its own exact-head CI completes.
+
+## Scope and safety
+
+Presentation and reachability only. No new tool, permission, provider, network request, paid behavior, execution policy, retry or background task behavior. No merge, signing, distribution or physical-device acceptance.
