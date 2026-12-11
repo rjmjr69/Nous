@@ -9,3 +9,7 @@
 - Improve OpenRouter Fastest routing with cache-aware soft latency preference while retaining Free Only, strict privacy, zero-price caps and no paid fallback.
 - Redact Pollinations `sk_` credentials and sanitize provider-controlled error bodies/headers.
 - No new paid provider, permission, agent capability, automatic fallback, release signing or distribution.
+
+## Validation tracking
+
+- Current clean-mainline validation is tracked by PR #98 exact-head CI. Do not use historical PR #89/#96 runs as a pass for this Build335 source tree.
