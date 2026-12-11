@@ -21,8 +21,8 @@ NOUS is a native Android assistant combining a ChatGPT-style conversation interf
 | [#79](https://github.com/rjmjr69/Nous/pull/79) | 326 | Pollinations sk_ credential redaction | PR #2264 passed |
 | [#80](https://github.com/rjmjr69/Nous/pull/80) | 327 | Work Center responsive configuration tests | Push #2328 / PR #2329 passed |
 | [#81](https://github.com/rjmjr69/Nous/pull/81) | 328 | Encrypted journal corruption fail-closed | Push #2332 / PR #2333 passed |
-| [#82](https://github.com/rjmjr69/Nous/pull/82) | 329 | Compact-height owner-attention priority | Push #2355 / PR #2356 passed |
-| [#83](https://github.com/rjmjr69/Nous/pull/83) | 330 | Penpot manifest pin consistency and OAuth setup clarity | PR #2359 in progress |
+| [#82](https://github.com/rjmjr69/Nous/pull/82) | 329 | Compact-height owner-attention priority | Push #2355 / PR #2356 passed; docs-only refresh PR #2370 is queued |
+| [#83](https://github.com/rjmjr69/Nous/pull/83) | 330 | Penpot manifest pin consistency and OAuth setup clarity | PR #2359 passed on current head; push #2358 is still running on an earlier code commit |
 
 Standalone Build306 PR #55 passed #1958/#1959 but is superseded by the cumulative clean-mainline chain beginning at #69. Do not merge it separately.
 
