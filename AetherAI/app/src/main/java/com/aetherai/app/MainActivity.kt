@@ -10145,8 +10145,8 @@ private fun MessageBubble(
                         text = if (diagnosticsExpanded) "Hide response details" else "Response details",
                         color = Muted,
                         fontSize = 10.sp,
-                        modifier = Modifier.clickable { diagnosticsExpanded = !diagnosticsExpanded }
-                            .padding(top = 3.dp, bottom = 2.dp)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .clickable(role = Role.Button) { diagnosticsExpanded = !diagnosticsExpanded }
                     )
                     if (diagnosticsExpanded) {
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
