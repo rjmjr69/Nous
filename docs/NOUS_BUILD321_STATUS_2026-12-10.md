@@ -28,9 +28,11 @@
 
 ## Validation
 
-Latest host-orchestrated exact-head code is pending validation; the emulator workflow will install FullDebug, invoke the debug-only DUMP-protected probe from adb shell, force-stop the app package externally, restart the service, and assert the persisted journal blocks replay.
-
-- Latest exact-head regular and host-controlled emulator workflows are pending after the architecture correction. Earlier in-process instrumentation runs were superseded/cancelled and are not counted as passes.
+- Exact-head Android CI #2220 passed on code head `6f50a468b6ac6e512662668db947bbfeb12c5032`: Full/Lite unit tests, Android Lint, debug APK assembly, source archive, diagnostics and artifacts all completed successfully.
+- Full debug APK: `NOUS-v1.10.308-full-debug.apk`, 48 MB, SHA-256 `e5e5ca11296c3fae672fb4c8ca69b8f7c5425f901a2213fa266fc40a8e574b74`.
+- Lite debug APK: `NOUS-v1.10.308-lite-debug.apk`, 26 MB, SHA-256 `420932d6e73d5de83631dd94f554c8e2d72bf578f743698fb9072bc19be60438`.
+- Artifacts: https://github.com/rjmjr69/Nous/actions/runs/48680125944
+- Host-controlled emulator PR workflow #30 remains in progress. It must prove the first probe PID is alive, force-stop removes it, restart uses a different PID, the encrypted journal blocks replay, and side-effect count remains one. Earlier emulator run #29 and instrumentation attempts were superseded/cancelled and are not counted as passes.
 - Build319 PR #70 exact-head PR CI #2171 passed.
 - Build320 PR #72 code-bearing head passed exact-head PR CI #2173; later commits were docs-only.
 - Main remains Build305 / 1.10.292 / code305. No merge, signing, distribution or physical-device acceptance.
