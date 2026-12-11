@@ -17,6 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.Locale
@@ -68,6 +70,9 @@ fun AgentApprovalReviewCard(
                     if (provenanceSummary.personalOrSensitiveCount > 0) ReviewDetail("Personal / sensitive sources", provenanceSummary.personalOrSensitiveCount.toString())
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Checkbox(
+                            modifier = Modifier.semantics {
+                                contentDescription = "Acknowledge external and derived data sources"
+                            },
                             checked = provenanceAcknowledged,
                             onCheckedChange = { provenanceAcknowledged = it }
                         )
