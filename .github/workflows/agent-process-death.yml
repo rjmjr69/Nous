@@ -28,6 +28,9 @@ jobs:
     name: Force-stop app process and verify no replay
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Some hosted Linux runners lack nested KVM; permit the emulator's TCG software fallback.
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     defaults:
       run:
         shell: bash
