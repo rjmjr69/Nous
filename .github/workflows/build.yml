@@ -32,7 +32,6 @@ on:
       - feature/build282-signal-loom-compose
       - feature/build285-integrated-navigation-model-manager
       - feature/build337a-background-lifecycle-coordinator
-      - feature/build339-adaptive-attention-planner
     paths:
       - 'AetherAI/**'
       - 'ci/**'
