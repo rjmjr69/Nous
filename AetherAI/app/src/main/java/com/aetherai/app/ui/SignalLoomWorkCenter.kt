@@ -150,6 +150,7 @@ fun SignalLoomWorkCenter(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val layout = SignalLoomWorkCenterPolicy.layoutForWidth(maxWidth.value.toInt())
         val compact = layout == SignalLoomWorkCenterLayout.COMPACT
+        val hasOwnerContent = snapshot.unresolvedActionOutcomes > 0 || snapshot.pendingApprovals > 0 || snapshot.savedNotes > 0
         val prioritizeOwnerControl = SignalLoomWorkCenterPolicy.shouldPrioritizeOwnerControl(
             heightDp = maxHeight.value.toInt(),
             unresolvedActionOutcomes = snapshot.unresolvedActionOutcomes,
@@ -192,7 +193,7 @@ fun SignalLoomWorkCenter(
                 )
             }
 
-            if (prioritizeOwnerControl) {
+            if (hasOwnerContent && prioritizeOwnerControl) {
                 WorkCenterOwnerControlSection(
                     snapshot = snapshot,
                     onOpenTasks = onOpenTasks,
@@ -243,7 +244,7 @@ fun SignalLoomWorkCenter(
                 }
             }
 
-            if (!prioritizeOwnerControl) {
+            if (hasOwnerContent && !prioritizeOwnerControl) {
                 WorkCenterOwnerControlSection(
                     snapshot = snapshot,
                     onOpenTasks = onOpenTasks,
