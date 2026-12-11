@@ -13,7 +13,7 @@ The encrypted journal serializer already failed closed on decryption and parse e
 - Classifies empty persisted journal data, ciphertext/decryption failure, malformed decrypted payload, unsupported schema and oversized journal bytes as CorruptionException.
 - Leaves ordinary stream I/O failures as IOException rather than misclassifying transient read errors.
 - Preserves fail-closed behavior: no ReplaceFileCorruptionHandler, automatic reset, retry, replay or journal deletion.
-- Adds tests for tampered ciphertext through DataStore, unchanged encrypted bytes after read failure, malformed payload, unsupported schema and empty existing stream.
+- Adds four regression tests: tampered ciphertext through DataStore with original-byte preservation, malformed payload, unsupported schema and empty existing stream. Tests require CorruptionException in the failure chain.
 - Keeps the journal metadata-only and encrypted with existing SecureKeyVault/Tink AEAD.
 
 ## Validation
