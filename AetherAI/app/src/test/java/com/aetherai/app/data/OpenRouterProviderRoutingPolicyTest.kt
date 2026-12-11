@@ -48,38 +48,75 @@ class OpenRouterProviderRoutingPolicyTest {
         assertTrue(OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(ChatOptions(freeOnlyMode = false, allowPaidApi = false)))
         assertFalse(OpenRouterProviderRoutingPolicy.isFreeOnlyEnforced(ChatOptions(freeOnlyMode = false, allowPaidApi = true)))
     }
-    @Test fun fastestRoutingModeRequestsLatencySortWhileSmartKeepsDefault() {
-        assertEquals("latency", OpenRouterProviderRoutingPolicy.sortForRoutingMode(
-            ChatOptions(routingModeLabel = "Fastest")
-        ))
-        assertEquals("latency", OpenRouterProviderRoutingPolicy.sortForRoutingMode(
-            ChatOptions(routingModeLabel = "fastest")
-        ))
-        assertNull(OpenRouterProviderRoutingPolicy.sortForRoutingMode(
-            ChatOptions(routingModeLabel = "Smart")
-        ))
+    @Test fun fastestUsesSoftLatencyPreferenceWithoutOverridingAdaptiveRouter() {
+        assertEquals(
+            3.0,
+            OpenRouterProviderRoutingPolicy.preferredMaxLatencyP90SecondsForRoutingMode(
+                ChatOptions(routingModeLabel = "Fastest")
+            )!!,
+            0.0
+        )
+        assertEquals(
+            3.0,
+            OpenRouterProviderRoutingPolicy.preferredMaxLatencyP90SecondsForRoutingMode(
+                ChatOptions(routingModeLabel = "fastest")
+            )!!,
+            0.0
+        )
+        assertNull(
+            OpenRouterProviderRoutingPolicy.preferredMaxLatencyP90SecondsForRoutingMode(
+                ChatOptions(routingModeLabel = "Smart")
+            )
+        )
     }
 
-    @Test fun providerConfigIncludesOnlyValidatedRoutingSort() {
+    @Test fun fastestProviderConfigPreservesAllowlistZeroPriceCapAndAdaptiveRouting() {
         val fastest = OpenRouterProviderRoutingPolicy.buildProviderConfig(
-            listOf("free-a"),
+            listOf("free-a", "free-b"),
             requireParameters = false,
-            sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(ChatOptions(routingModeLabel = "Fastest"))
+            preferredMaxLatencyP90Seconds =
+                OpenRouterProviderRoutingPolicy.preferredMaxLatencyP90SecondsForRoutingMode(
+                    ChatOptions(routingModeLabel = "Fastest")
+                )
         )!!
-        assertEquals("latency", fastest.getString("sort"))
+        assertEquals(2, fastest.getJSONArray("only").length())
+        assertEquals("free-a", fastest.getJSONArray("only").getString(0))
+        assertEquals("free-b", fastest.getJSONArray("only").getString(1))
+        assertEquals(3.0, fastest.getJSONObject("preferred_max_latency").getDouble("p90"), 0.0)
+        assertFalse(fastest.has("sort"))
         assertFalse(fastest.has("order"))
         assertTrue(fastest.getBoolean("allow_fallbacks"))
-        assertEquals("free-a", fastest.getJSONArray("only").getString(0))
+        assertEquals(0.0, fastest.getJSONObject("max_price").getDouble("prompt"), 0.0)
+        assertEquals(0.0, fastest.getJSONObject("max_price").getDouble("completion"), 0.0)
+        assertEquals(0.0, fastest.getJSONObject("max_price").getDouble("request"), 0.0)
+        assertEquals(0.0, fastest.getJSONObject("max_price").getDouble("image"), 0.0)
 
         val smart = OpenRouterProviderRoutingPolicy.buildProviderConfig(
             listOf("free-a"),
             requireParameters = false,
-            sort = OpenRouterProviderRoutingPolicy.sortForRoutingMode(ChatOptions(routingModeLabel = "Smart"))
+            preferredMaxLatencyP90Seconds =
+                OpenRouterProviderRoutingPolicy.preferredMaxLatencyP90SecondsForRoutingMode(
+                    ChatOptions(routingModeLabel = "Smart")
+                )
         )!!
+        assertFalse(smart.has("preferred_max_latency"))
         assertFalse(smart.has("sort"))
         assertFalse(smart.has("order"))
         assertTrue(smart.getBoolean("allow_fallbacks"))
-        assertEquals("free-a", smart.getJSONArray("only").getString(0))
+    }
+
+    @Test fun invalidLatencyPreferenceDoesNotAlterOrBreakFreeOnlyConfig() {
+        val invalid = listOf(Double.NaN, Double.POSITIVE_INFINITY, -1.0, 61.0)
+        invalid.forEach { value ->
+            val config = OpenRouterProviderRoutingPolicy.buildProviderConfig(
+                listOf("free-a"),
+                requireParameters = false,
+                preferredMaxLatencyP90Seconds = value
+            )!!
+            assertFalse(config.has("preferred_max_latency"))
+            assertFalse(config.has("sort"))
+            assertEquals(0.0, config.getJSONObject("max_price").getDouble("prompt"), 0.0)
+        }
     }
 
 }
