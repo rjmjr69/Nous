@@ -59,6 +59,14 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test
+    fun backupExportIsBlockedWhileCredentialVaultRecoveryIsIncomplete() {
+        assertThrows(IllegalStateException::class.java) {
+            SecureKeyVault.requireBackupExportAllowed(credentialVaultHealthy = false)
+        }
+        SecureKeyVault.requireBackupExportAllowed(credentialVaultHealthy = true)
+    }
+
+    @Test
     fun emptyBackupCannotReplaceAnUnreadableCredentialDomain() {
         assertThrows(IllegalArgumentException::class.java) {
             SecureKeyVault.requireNonEmptyRecoveryDomains(
