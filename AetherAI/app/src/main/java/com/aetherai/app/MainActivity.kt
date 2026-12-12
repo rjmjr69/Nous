@@ -950,10 +950,11 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                     val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
                                     val generation = bridge.beginAvailabilityRequest(context, enabled)
                                     if (generation == null) {
-                                        if (!enabled) appFunctionsEnabled = false
-                                        else android.widget.Toast.makeText(
+                                        appFunctionsEnabled = false
+                                        android.widget.Toast.makeText(
                                             context,
-                                            "NOUS could not safely save the Connected assistants setting. It remains off.",
+                                            if (enabled) "NOUS could not safely save the Connected assistants setting. It remains off."
+                                            else "NOUS blocked Connected assistants for this session, but could not persist the opt-out. Check device storage before restarting.",
                                             android.widget.Toast.LENGTH_LONG
                                         ).show()
                                         return@launch
@@ -3417,15 +3418,12 @@ private fun NousApp(
             val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
             val generation = bridge.beginAvailabilityRequest(context, shouldExpose)
             if (generation == null) {
-                if (!shouldExpose) appFunctionsEnabledState.value = false
-                else {
-                    appFunctionsEnabledState.value = false
-                    android.widget.Toast.makeText(
-                        context,
-                        "Connected assistants remain disabled because NOUS could not save the setting.",
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
-                }
+                appFunctionsEnabledState.value = false
+                android.widget.Toast.makeText(
+                    context,
+                    "Connected assistants remain blocked because NOUS could not safely save the setting.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
                 return@LaunchedEffect
             }
             val applied = bridge.applyFunctionAvailability(context, shouldExpose, generation)
