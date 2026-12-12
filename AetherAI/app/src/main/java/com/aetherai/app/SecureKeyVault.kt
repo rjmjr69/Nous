@@ -1197,12 +1197,10 @@ object SecureKeyVault {
             val encrypted = journal.readText()
             val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
             val snapshot = decodeRestoreRollbackSnapshot(raw)
+            // rollbackSystemRestore owns the terminal marker and journal cleanup. Do not
+            // write a second marker after it has safely finalized and removed the journal.
             val failures = rollbackSystemRestore(context, store, snapshot)
             if (failures.isEmpty()) {
-                check(markSystemRestoreRolledBack(context)) {
-                    "The previous data was restored, but the durable rollback marker could not be written."
-                }
-                clearSystemRestoreRollbackSnapshot(context)
                 "An interrupted system restore was safely rolled back to the previous data."
             } else {
                 "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
