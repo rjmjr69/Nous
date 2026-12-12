@@ -30,7 +30,7 @@
 
 ### PR #153 / Build376 minimal current-main GUI
 
-- Ported the idle welcome screen and primary/More navigation policy to current main without wholesale merging the stale Build357 branch. Exact-head CI #2709 passed; CodeRabbit approved; physical ARM64 acceptance required.
+- Ported the idle welcome screen and primary/More navigation policy to current main without wholesale merging the stale Build357 branch. Exact-head CI #2709 passed; CodeRabbit approved; Full/Lite debug ZIP SHA-256 `54f5665ea0126c7db490405c7239055e56a8037c684e0b40b537d9cf77df3006` verified for owner testing but not uploaded to Dropbox; physical ARM64 acceptance required.
 
 PR #152 / Build375 documentation refresh
 
@@ -39,7 +39,7 @@ Documentation-only synchronization of the current README, handoff, roadmap, proj
 ### Active pull requests and validation
 
 - **#151 / Build369 mainline sync:** exact-head Android CI #2708 passed and process-death run #182 is in progress; CodeRabbit approved the latest workflow head. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe after slow boot; host test script did not run). Workflow now skips the action's early animation-settings call, extends boot allowance and creates the report file before emulator startup.
-- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2721 is in progress; CodeRabbit re-review is in progress. Latest fixes validate backup-only credential counts before merging local state and block backup export while aggregate credential recovery or system-restore rollback is incomplete. Added regression coverage.
+- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2721 is in progress; CodeRabbit re-review is pending after the cold-start rollback finding was fixed. Latest fixes validate backup-only credential counts before merging local state and block backup export while aggregate credential recovery or system-restore rollback is incomplete. Added regression coverage.
 - **#149 / Build373 credential recovery integrity:** exact-head Full/Lite CI #2694 passed. This remains unmerged; Build374 adds follow-up corrections from independent review.
 - **#148 / Build372 Activity/Core refresh:** exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - **#146 / Build370 fail-closed vault:** CI #2681 passed; independent review identified additional recovery-integrity work now addressed by #149/#150.
