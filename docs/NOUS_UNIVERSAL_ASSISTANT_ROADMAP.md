@@ -1,6 +1,6 @@
 # CURRENT CHECKPOINT — December 12, 2026 (Build364 GitHub cleanup)
 
-This verified checkpoint supersedes older pending-run statements below. Current main is `ebb813487bf3cc402b46d33a82598857d324b6bf`; Build363 remains the latest application/integration milestone, version 1.10.321 / versionCode 334. Build364 is documentation-only.
+This verified checkpoint supersedes older pending-run statements below. Current main is `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`; Build363 remains the latest application/integration milestone, version 1.10.321 / versionCode 334. Build364 is documentation-only.
 
 ## GitHub cleanup findings
 - 252 branches were discovered across three paginated branch-search results. The repository contains long-lived feature, security, integration, dependency, docs, research, test, archive and release branches. A name alone is not evidence that a branch is safe to delete.
