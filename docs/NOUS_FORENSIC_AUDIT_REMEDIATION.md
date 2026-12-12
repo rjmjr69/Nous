@@ -116,3 +116,7 @@ The encrypted OAuth transaction journal is capped at 512 KiB on both write and r
 ### System-restore rollback health gate
 
 The follow-up also consumes `SystemRestoreRecoveryResult` instead of discarding the old nullable notice. An incomplete or unreadable restore rollback journal now blocks legacy migration and conversation-list loading, Settings/App Factory credential writes, OAuth activation, backup export and starting another restore. The owner can use Settings → Retry to attempt recovery; successful recovery refreshes credential snapshots, while an incomplete rollback keeps the write barrier and hides potentially inconsistent conversation state. The rollback-failure path is recorded separately from ordinary credential-read failures.
+
+### Integration sequencing
+
+PR #163 is a draft stacked on the exact PR #156 source head. Its temporary base is `main` solely to force combined exact-head Android validation while #156 is still open; it must not be merged before #156. After #156 is merged and main contains the P0 write barrier/update-integrity fixes, re-evaluate the diff, update the base to main if needed, and require a fresh exact-head run.
