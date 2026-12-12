@@ -63,6 +63,7 @@ internal object NousAppFunctionRuntimeBridge {
     @Volatile private var guestSessions: GuestSessionManager? = null
     private val availabilityMutex = Mutex()
     @Volatile private var availabilityGeneration = 0L
+    @Volatile private var forceDisabledUntilEnableCommit = false
 
     @Synchronized
     fun install(value: NousAgentToolRuntime, guestSessionManager: GuestSessionManager) {
@@ -78,16 +79,19 @@ internal object NousAppFunctionRuntimeBridge {
         return NousAgentToolRuntime.create(context.applicationContext, guest).also { runtime = it }
     }
 
-    fun isEnabled(context: Context): Boolean =
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    fun isEnabled(context: Context): Boolean {
+        if (forceDisabledUntilEnableCommit) return false
+        return context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(PREF_ENABLED, false)
+    }
 
     @Synchronized
     fun beginAvailabilityRequest(context: Context, enabled: Boolean): Long? {
         val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // Revocation is durable before any suspending platform work or mutex wait.
-        if (!enabled && !preferences.edit().putBoolean(PREF_ENABLED, false).commit()) return null
+        // Fail closed in memory immediately; only a fully completed enable may lift this guard.
         availabilityGeneration += 1L
+        forceDisabledUntilEnableCommit = true
+        if (!enabled && !preferences.edit().putBoolean(PREF_ENABLED, false).commit()) return null
         return availabilityGeneration
     }
 
@@ -113,7 +117,7 @@ internal object NousAppFunctionRuntimeBridge {
                 manager.setAppFunctionEnabled(functionId, state)
             }
             if (!isCurrentAvailabilityRequest(generation)) return@withLock false
-            if (enabled && !preferences.edit().putBoolean(PREF_ENABLED, true).commit()) {
+            if (enabled && !persistEnableIfCurrent(preferences, generation)) {
                 if (isCurrentAvailabilityRequest(generation)) {
                     preferences.edit().putBoolean(PREF_ENABLED, false).commit()
                     disableAllFunctions(manager)
@@ -126,10 +130,25 @@ internal object NousAppFunctionRuntimeBridge {
         } catch (_: Exception) {
             if (enabled && isCurrentAvailabilityRequest(generation)) {
                 preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                forceDisabledUntilEnableCommit = true
                 disableAllFunctions(manager)
             }
             false
         }
+    }
+
+    @Synchronized
+    private fun persistEnableIfCurrent(
+        preferences: android.content.SharedPreferences,
+        generation: Long
+    ): Boolean {
+        if (availabilityGeneration != generation) return false
+        val committed = preferences.edit().putBoolean(PREF_ENABLED, true).commit()
+        if (committed && availabilityGeneration == generation) {
+            forceDisabledUntilEnableCommit = false
+            return true
+        }
+        return false
     }
 
     private suspend fun disableAllFunctions(manager: AppFunctionManager) {
