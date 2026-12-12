@@ -21,6 +21,14 @@ class OpenRouterBudgetPolicyTest {
     @Test fun paidCanProceedBelowConfiguredBudget() {
         assertFalse(OpenRouterBudgetPolicy.shouldBlockPaid(4.5, 10.0, false, true))
     }
+    @Test fun invalidSpendAndBudgetNumbersFailClosed() {
+        assertTrue(OpenRouterBudgetPolicy.shouldBlockPaid(-0.01, 10.0, false, true))
+        assertTrue(OpenRouterBudgetPolicy.shouldBlockPaid(Double.NaN, 10.0, false, true))
+        assertTrue(OpenRouterBudgetPolicy.shouldBlockPaid(Double.POSITIVE_INFINITY, 10.0, false, true))
+        assertTrue(OpenRouterBudgetPolicy.shouldBlockPaid(1.0, Double.NaN, false, true))
+        assertTrue(OpenRouterBudgetPolicy.shouldBlockPaid(1.0, Double.POSITIVE_INFINITY, false, true))
+    }
+
     @Test fun warningPercentUsesActualSpend() {
         assertEquals(75, OpenRouterBudgetPolicy.warningPercent(7.5, 10.0))
         assertEquals(0, OpenRouterBudgetPolicy.warningPercent(1.0, 0.0))
