@@ -73,7 +73,8 @@ class AgentTaskExecutor(
         approvalRequester: AgentApprovalRequester,
         resultVerifier: AgentToolResultVerifier,
         trustedIntent: AgentTrustedTaskIntent? = null,
-        onEvent: suspend (AgentExecutionEvent) -> Unit = {}
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {},
+        dispatchAuthorization: () -> Boolean = { true }
     ): AgentTaskExecutionResult {
         val state = AgentTaskStateMachine(plan.taskId, clock)
         val events = mutableListOf<AgentExecutionEvent>()
@@ -167,6 +168,11 @@ class AgentTaskExecutor(
                 val remainingAfterApprovalMillis = maxTaskDurationMillis - (elapsedClock() - startedAt)
                 if (remainingAfterApprovalMillis <= 0L) {
                     return block(step.id, "Task time budget expired while waiting for owner approval; no action was executed.")
+                }
+                // Revalidate revocable caller consent at the last app-owned point before dispatch.
+                // This is independent of owner-session and per-tool authorization.
+                if (!dispatchAuthorization()) {
+                    return block(step.id, "The caller's current authorization was revoked before tool dispatch.")
                 }
                 val result = try {
                     withTimeout(minOf(stepTimeoutMillis, remainingAfterApprovalMillis)) {
