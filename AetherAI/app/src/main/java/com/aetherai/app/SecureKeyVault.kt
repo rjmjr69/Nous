@@ -3,6 +3,9 @@ package com.aetherai.app
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
+import android.util.AtomicFile
+import java.io.File
+import java.io.FileOutputStream
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.SecretKeyFactory
@@ -23,6 +26,16 @@ import org.json.JSONObject
  * plaintext entries out of SharedPreferences on first read.
  */
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
+
+internal data class ProviderKeysReadSnapshot(
+    val keys: MutableMap<String, String>,
+    val failure: SecureVaultReadException? = null
+)
+
+internal data class LinkedAccountsReadSnapshot(
+    val json: String,
+    val failure: SecureVaultReadException? = null
+)
 
 object SecureKeyVault {
     private const val KEYSET_NAME = "aether_api_keys_keyset"
@@ -60,6 +73,19 @@ object SecureKeyVault {
     private const val ENCRYPTED_ACCOUNTS_BLOB = "encrypted_linked_accounts_b64"
     private const val LEGACY_ACCOUNTS_JSON = "linked_provider_accounts_json"
     private const val ACCOUNTS_ASSOCIATED_DATA = "com.aetherai.app.linked_accounts.v1"
+    private const val OPENROUTER_OAUTH_TRANSACTION_FILE = "nous_openrouter_oauth_transaction_v1.enc"
+    private const val OPENROUTER_OAUTH_TRANSACTION_AAD = "com.aetherai.app.openrouter_oauth_transaction.v1"
+    private const val OPENROUTER_OAUTH_TRANSACTION_VERSION = 1
+    private const val OPENROUTER_OAUTH_TRANSACTION_PREPARED = "PREPARED"
+    private const val OPENROUTER_OAUTH_TRANSACTION_COMMITTED = "COMMITTED"
+
+    private data class OpenRouterOAuthTransaction(
+        val state: String,
+        val previousKeysBlob: String,
+        val previousAccountsBlob: String,
+        val newKeysBlob: String,
+        val newAccountsBlob: String
+    )
 
     @Volatile
     private var cachedAead: Aead? = null
@@ -97,18 +123,41 @@ object SecureKeyVault {
         throw SecureVaultReadException("Saved provider credentials could not be authenticated or decoded. The original encrypted data was preserved.", error)
     }
 
+    internal fun validateLinkedAccountsJson(rawJson: String): String {
+        val root = JSONObject(rawJson)
+        root.keys().forEach { providerKey ->
+            val record = root.optJSONObject(providerKey)
+                ?: throw IllegalArgumentException("Linked account '$providerKey' is not a JSON object.")
+            val providerId = record.optString("providerId", "").trim()
+            require(providerId.isNotBlank()) { "Linked account '$providerKey' is missing its providerId." }
+            require(providerId.equals(providerKey, ignoreCase = true)) {
+                "Linked account '$providerKey' has a mismatched providerId."
+            }
+            listOf("accountLabel", "identityBadge", "authMethod", "accessToken", "refreshToken").forEach { field ->
+                if (record.has(field)) require(record.isNull(field) || record.get(field) is String) {
+                    "Linked account '$providerKey' has an invalid $field field."
+                }
+            }
+            if (record.has("linkedAtMillis")) require(record.get("linkedAtMillis") is Number) {
+                "Linked account '$providerKey' has an invalid linkedAtMillis field."
+            }
+        }
+        return rawJson
+    }
+
     internal fun decodeLinkedAccountsBlob(aead: Aead, encryptedBlob: String): String = try {
         val cipherBytes = Base64.decode(encryptedBlob, Base64.NO_WRAP)
         val plainBytes = aead.decrypt(cipherBytes, ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        String(plainBytes, Charsets.UTF_8).also { JSONObject(it) }
+        validateLinkedAccountsJson(String(plainBytes, Charsets.UTF_8))
     } catch (error: Exception) {
         throw SecureVaultReadException("Saved linked provider accounts could not be authenticated or decoded. The original encrypted data was preserved.", error)
     }
-
     internal fun mergeLinkedAccountsJson(encryptedJson: String, legacyJson: String): String {
         val mergedObject = if (encryptedJson.isBlank() || encryptedJson == "{}") JSONObject() else JSONObject(encryptedJson)
         val legacyObject = JSONObject(legacyJson)
-        legacyObject.keys().forEach { key -> if (!mergedObject.has(key)) mergedObject.put(key, legacyObject.get(key)) }
+        legacyObject.keys().forEach { key ->
+            if (!mergedObject.has(key)) mergedObject.put(key, legacyObject.get(key))
+        }
         return mergedObject.toString()
     }
 
@@ -134,7 +183,7 @@ object SecureKeyVault {
         val bytes = plaintext.toByteArray(Charsets.UTF_8)
         val maxBytes = localDataPlaintextLimit(purpose)
         require(bytes.size <= maxBytes) { "Local data exceeds the encrypted storage limit." }
-        val aead = getOrInitAead(context) ?: throw IllegalStateException("Secure storage is unavailable.")
+        val aead = getOrInitAead(context)
         val aad = "com.aetherai.app.local_data.v1:$purpose".toByteArray(Charsets.UTF_8)
         return Base64.encodeToString(aead.encrypt(bytes, aad), Base64.NO_WRAP)
     }
@@ -144,7 +193,7 @@ object SecureKeyVault {
         require(purpose.matches(Regex("[a-z0-9_.-]{1,80}"))) { "Invalid local-data purpose." }
         val maxCiphertextChars = localDataCiphertextLimit(purpose)
         require(ciphertextB64.length <= maxCiphertextChars) { "Encrypted local data exceeds the storage limit." }
-        val aead = getOrInitAead(context) ?: throw IllegalStateException("Secure storage is unavailable.")
+        val aead = getOrInitAead(context)
         val aad = "com.aetherai.app.local_data.v1:$purpose".toByteArray(Charsets.UTF_8)
         val plaintext = aead.decrypt(Base64.decode(ciphertextB64, Base64.NO_WRAP), aad)
         val maxBytes = localDataPlaintextLimit(purpose)
@@ -152,36 +201,266 @@ object SecureKeyVault {
         return String(plaintext, Charsets.UTF_8)
     }
 
-    fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
+    internal fun mergeProviderKeysWithLegacy(
+        encryptedKeys: MutableMap<String, String>,
+        legacyJson: String,
+        legacyGemini: String,
+        legacyOpenAi: String
+    ): MutableMap<String, String> {
+        if (legacyJson.isNotBlank()) {
+            val obj = try {
+                JSONObject(legacyJson)
+            } catch (error: Exception) {
+                throw SecureVaultReadException("Legacy provider credentials could not be decoded. The original values were preserved.", error)
+            }
+            obj.keys().forEach { key ->
+                val raw = obj.get(key)
+                if (raw !is String) {
+                    throw SecureVaultReadException("Legacy provider credential '$key' is not a string. The original values were preserved.")
+                }
+                val value = raw.trim()
+                if (value.isNotBlank() && encryptedKeys[key].isNullOrBlank()) encryptedKeys[key] = value
+            }
+        }
+        if (legacyGemini.isNotBlank() && encryptedKeys["gemini"].isNullOrBlank()) encryptedKeys["gemini"] = legacyGemini
+        if (legacyOpenAi.isNotBlank() && encryptedKeys["openai"].isNullOrBlank()) encryptedKeys["openai"] = legacyOpenAi
+        return encryptedKeys
+    }
+
+    private fun openRouterOAuthTransactionFile(context: Context): AtomicFile =
+        AtomicFile(File(context.noBackupFilesDir, OPENROUTER_OAUTH_TRANSACTION_FILE))
+
+    internal fun hasPendingOpenRouterOAuthTransaction(context: Context): Boolean {
+        val base = File(context.noBackupFilesDir, OPENROUTER_OAUTH_TRANSACTION_FILE)
+        return base.exists() || File(base.path + ".new").exists() || File(base.path + ".bak").exists()
+    }
+
+    private fun writeOpenRouterOAuthTransaction(
+        context: Context,
+        aead: Aead,
+        transaction: OpenRouterOAuthTransaction
+    ) {
+        val payload = JSONObject()
+            .put("version", OPENROUTER_OAUTH_TRANSACTION_VERSION)
+            .put("state", transaction.state)
+            .put("previousKeysBlob", transaction.previousKeysBlob)
+            .put("previousAccountsBlob", transaction.previousAccountsBlob)
+            .put("newKeysBlob", transaction.newKeysBlob)
+            .put("newAccountsBlob", transaction.newAccountsBlob)
+            .toString()
+        val encrypted = aead.encrypt(
+            payload.toByteArray(Charsets.UTF_8),
+            OPENROUTER_OAUTH_TRANSACTION_AAD.toByteArray(Charsets.UTF_8)
+        )
+        val atomic = openRouterOAuthTransactionFile(context)
+        var stream: FileOutputStream? = null
+        try {
+            val output = atomic.startWrite()
+            stream = output
+            output.write(encrypted)
+            atomic.finishWrite(output)
+            stream = null
+        } catch (error: Exception) {
+            stream?.let { runCatching { atomic.failWrite(it) } }
+            throw SecureVaultReadException(
+                "OpenRouter OAuth transaction recovery could not be journaled. Credential values were not changed.",
+                error
+            )
+        }
+    }
+
+    private fun readOpenRouterOAuthTransaction(
+        context: Context,
+        aead: Aead
+    ): OpenRouterOAuthTransaction? {
+        val atomic = openRouterOAuthTransactionFile(context)
+        val base = atomic.baseFile
+        if (!base.exists() &&
+            !File(base.path + ".bak").exists() &&
+            !File(base.path + ".new").exists()
+        ) {
+            return null
+        }
+        if (!base.exists() && File(base.path + ".new").exists() && !File(base.path + ".bak").exists()) {
+            throw SecureVaultReadException("An incomplete OpenRouter OAuth transaction journal was found. Credential loading is blocked.")
+        }
+        val encrypted = try {
+            // AtomicFile restores a prior backup when a process dies during replacement.
+            atomic.readFully()
+        } catch (error: Exception) {
+            throw SecureVaultReadException("The OpenRouter OAuth transaction journal could not be read. Credential loading is blocked.", error)
+        }
+        val json = try {
+            JSONObject(
+                String(
+                    aead.decrypt(encrypted, OPENROUTER_OAUTH_TRANSACTION_AAD.toByteArray(Charsets.UTF_8)),
+                    Charsets.UTF_8
+                )
+            )
+        } catch (error: Exception) {
+            throw SecureVaultReadException("The OpenRouter OAuth transaction journal could not be authenticated. Credential loading is blocked.", error)
+        }
+        if (json.optInt("version", -1) != OPENROUTER_OAUTH_TRANSACTION_VERSION) {
+            throw SecureVaultReadException("The OpenRouter OAuth transaction journal version is unsupported. Credential loading is blocked.")
+        }
+        val state = json.optString("state", "")
+        if (state != OPENROUTER_OAUTH_TRANSACTION_PREPARED && state != OPENROUTER_OAUTH_TRANSACTION_COMMITTED) {
+            throw SecureVaultReadException("The OpenRouter OAuth transaction journal state is invalid. Credential loading is blocked.")
+        }
+        return OpenRouterOAuthTransaction(
+            state = state,
+            previousKeysBlob = json.optString("previousKeysBlob", ""),
+            previousAccountsBlob = json.optString("previousAccountsBlob", ""),
+            newKeysBlob = json.optString("newKeysBlob", ""),
+            newAccountsBlob = json.optString("newAccountsBlob", "")
+        )
+    }
+
+    private fun verifyStoredCredentialBlobs(
+        aead: Aead,
+        keysBlob: String,
+        accountsBlob: String
+    ) {
+        if (keysBlob.isNotBlank()) decodeProviderKeysBlob(aead, keysBlob)
+        if (accountsBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, accountsBlob)
+    }
+
+    private fun restorePreviousOpenRouterOAuthCredentialPair(
+        prefs: SharedPreferences,
+        aead: Aead,
+        transaction: OpenRouterOAuthTransaction
+    ) {
+        val editor = prefs.edit()
+        if (transaction.previousKeysBlob.isBlank()) editor.remove(ENCRYPTED_KEYS_BLOB)
+        else editor.putString(ENCRYPTED_KEYS_BLOB, transaction.previousKeysBlob)
+        if (transaction.previousAccountsBlob.isBlank()) editor.remove(ENCRYPTED_ACCOUNTS_BLOB)
+        else editor.putString(ENCRYPTED_ACCOUNTS_BLOB, transaction.previousAccountsBlob)
+        val committed = editor.commit()
+        val restoredKeys = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        val restoredAccounts = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        if (!committed || restoredKeys != transaction.previousKeysBlob || restoredAccounts != transaction.previousAccountsBlob) {
+            throw SecureVaultReadException(
+                "OpenRouter OAuth persistence failed and the previous credential pair could not be durably restored. Credential loading remains blocked."
+            )
+        }
+        verifyStoredCredentialBlobs(aead, restoredKeys, restoredAccounts)
+    }
+
+    private fun currentOpenRouterOAuthPairMatches(
+        prefs: SharedPreferences,
+        aead: Aead,
+        transaction: OpenRouterOAuthTransaction
+    ): Boolean {
+        val currentKeysBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        val currentAccountsBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        if (currentKeysBlob != transaction.newKeysBlob || currentAccountsBlob != transaction.newAccountsBlob) return false
+        return runCatching {
+            val keys = decodeProviderKeysBlob(aead, currentKeysBlob)
+            val accounts = decodeLinkedAccountsBlob(aead, currentAccountsBlob)
+            val validated = validateOpenRouterOAuthCredentialPair(keys, accounts)
+            providerKeyMapsMatch(validated.first, keys) && validated.second == accounts
+        }.getOrDefault(false)
+    }
+
+    private fun recoverPendingOpenRouterOAuthTransaction(
+        context: Context,
+        prefs: SharedPreferences,
+        aead: Aead
+    ) {
+        if (!hasPendingOpenRouterOAuthTransaction(context)) return
+        val transaction = readOpenRouterOAuthTransaction(context, aead)
+            ?: throw SecureVaultReadException("The OpenRouter OAuth transaction journal is missing. Credential loading is blocked.")
+        val atomic = openRouterOAuthTransactionFile(context)
+        if (transaction.state == OPENROUTER_OAUTH_TRANSACTION_COMMITTED &&
+            currentOpenRouterOAuthPairMatches(prefs, aead, transaction)
+        ) {
+            atomic.delete()
+            return
+        }
+        restorePreviousOpenRouterOAuthCredentialPair(prefs, aead, transaction)
+        atomic.delete()
+    }
+
+    private fun recoverPendingOpenRouterOAuthTransaction(context: Context, prefs: SharedPreferences) {
+        if (!hasPendingOpenRouterOAuthTransaction(context)) return
+        recoverPendingOpenRouterOAuthTransaction(context, prefs, getOrInitAead(context))
+    }
+
+    internal fun recoverPendingOpenRouterOAuthTransactionForTest(
+        context: Context,
+        prefs: SharedPreferences,
+        aead: Aead
+    ) = recoverPendingOpenRouterOAuthTransaction(context, prefs, aead)
+
+    @Synchronized
+    internal fun readProviderKeysSnapshot(context: Context, prefs: SharedPreferences): ProviderKeysReadSnapshot =
+        readProviderKeysSnapshotInternal(context, prefs, null)
+
+    /** Test seam: exercise the same fail-closed snapshot path with a deterministic AEAD. */
+    @Synchronized
+    internal fun readProviderKeysSnapshotForTest(
+        context: Context,
+        prefs: SharedPreferences,
+        aead: Aead
+    ): ProviderKeysReadSnapshot = readProviderKeysSnapshotInternal(context, prefs, aead)
+
+    private fun readProviderKeysSnapshotInternal(
+        context: Context,
+        prefs: SharedPreferences,
+        suppliedAead: Aead?
+    ): ProviderKeysReadSnapshot {
+        try {
+            if (suppliedAead == null) recoverPendingOpenRouterOAuthTransaction(context, prefs)
+            else recoverPendingOpenRouterOAuthTransaction(context, prefs, suppliedAead)
+        } catch (error: Exception) {
+            return ProviderKeysReadSnapshot(
+                mutableMapOf(),
+                error as? SecureVaultReadException
+                    ?: SecureVaultReadException("OpenRouter OAuth transaction recovery is incomplete. Credential loading is blocked.", error)
+            )
+        }
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         val legacyJson = prefs.getString("provider_keys_json", "").orEmpty()
         val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
         val legacyOpenAi = prefs.getString("openai_key", "").orEmpty()
         val hasLegacy = legacyJson.isNotBlank() || legacyGemini.isNotBlank() || legacyOpenAi.isNotBlank()
-        if (encryptedBlob.isBlank() && !hasLegacy) return mutableMapOf()
-        val aead = getOrInitAead(context)
-        val decryptedMap = if (encryptedBlob.isNotBlank()) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
-        if (legacyJson.isNotBlank()) {
-            val obj = try { JSONObject(legacyJson) } catch (error: Exception) {
-                throw SecureVaultReadException("Legacy provider credentials could not be decoded. The original values were preserved.", error)
-            }
-            obj.keys().forEach { key ->
-                val value = obj.optString(key, "")
-                if (value.isNotBlank() && decryptedMap[key].isNullOrBlank()) decryptedMap[key] = value
+        if (encryptedBlob.isBlank() && !hasLegacy) return ProviderKeysReadSnapshot(mutableMapOf())
+
+        val aead = try {
+            suppliedAead ?: getOrInitAead(context)
+        } catch (error: Exception) {
+            return ProviderKeysReadSnapshot(mutableMapOf(), error as? SecureVaultReadException
+                ?: SecureVaultReadException("Android secure storage is unavailable. Existing credential data was preserved.", error))
+        }
+        val decryptedMap = try {
+            if (encryptedBlob.isNotBlank()) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
+        } catch (error: Exception) {
+            return ProviderKeysReadSnapshot(mutableMapOf(), error as? SecureVaultReadException
+                ?: SecureVaultReadException("Saved provider credentials could not be authenticated. Existing data was preserved.", error))
+        }
+
+        val merged = try {
+            mergeProviderKeysWithLegacy(decryptedMap, legacyJson, legacyGemini, legacyOpenAi)
+        } catch (error: Exception) {
+            return ProviderKeysReadSnapshot(decryptedMap, error as? SecureVaultReadException
+                ?: SecureVaultReadException("Legacy provider credentials could not be validated. Existing values were preserved.", error))
+        }
+
+        if (hasLegacy) {
+            try {
+                saveProviderKeys(context, prefs, merged)
+            } catch (error: Exception) {
+                return ProviderKeysReadSnapshot(merged, error as? SecureVaultReadException
+                    ?: SecureVaultReadException("Legacy provider credentials could not be migrated securely. Existing values were preserved.", error))
             }
         }
-        if (legacyGemini.isNotBlank() && decryptedMap["gemini"].isNullOrBlank()) decryptedMap["gemini"] = legacyGemini
-        if (legacyOpenAi.isNotBlank() && decryptedMap["openai"].isNullOrBlank()) decryptedMap["openai"] = legacyOpenAi
-        if (hasLegacy) saveProviderKeys(context, prefs, decryptedMap)
-        return decryptedMap
+        return ProviderKeysReadSnapshot(merged)
     }
 
-    /** Compares only nonblank provider credentials; never exposes or logs their values. */
-    fun providerKeyMapsMatch(expected: Map<String, String>, actual: Map<String, String>): Boolean {
-        val cleanExpected = expected.filterValues { it.isNotBlank() }
-        val cleanActual = actual.filterValues { it.isNotBlank() }
-        return cleanActual.keys.containsAll(cleanExpected.keys) &&
-            cleanExpected.all { (provider, key) -> cleanActual[provider] == key }
+    fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
+        val snapshot = readProviderKeysSnapshot(context, prefs)
+        snapshot.failure?.let { throw it }
+        return snapshot.keys
     }
 
     internal fun requireProviderKeyWriteAllowed(
@@ -189,9 +468,13 @@ object SecureKeyVault {
         allowUnreadableExisting: Boolean
     ) {
         if (startupReadFailureActive && !allowUnreadableExisting) {
-            throw SecureVaultReadException(
-                "Provider credentials were not changed because the startup vault read failed. Only an authenticated owner-selected backup restore may replace this credential domain."
-            )
+            throw SecureVaultReadException("Provider credentials were not changed because the startup vault read failed. Only an authenticated owner-selected backup restore may replace this credential domain.")
+        }
+    }
+
+    internal fun requireBackupExportAllowed(credentialVaultHealthy: Boolean) {
+        check(credentialVaultHealthy) {
+            "Backup refused: credential-vault recovery or system-restore rollback is incomplete. Resolve the vault recovery state before exporting a verified backup."
         }
     }
 
@@ -202,11 +485,19 @@ object SecureKeyVault {
         linkedReadFailureActive: Boolean
     ) {
         require(!providerReadFailureActive || providerKeyCount > 0) {
-            "Credential recovery refused: the authenticated backup contains no provider keys for the unreadable provider-key domain."
+            "The authenticated backup contains no provider keys. The unreadable local provider-key domain was preserved; choose a backup containing credentials or use a separately confirmed clear operation."
         }
         require(!linkedReadFailureActive || linkedAccountCount > 0) {
-            "Credential recovery refused: the authenticated backup contains no linked accounts for the unreadable linked-account domain."
+            "The authenticated backup contains no linked accounts. The unreadable local linked-account domain was preserved; choose a backup containing linked accounts or use a separately confirmed clear operation."
         }
+    }
+
+    /** Compares only nonblank provider credentials; never exposes or logs their values. */
+    fun providerKeyMapsMatch(expected: Map<String, String>, actual: Map<String, String>): Boolean {
+        val cleanExpected = expected.filterValues { it.isNotBlank() }
+        val cleanActual = actual.filterValues { it.isNotBlank() }
+        return cleanActual.keys.containsAll(cleanExpected.keys) &&
+            cleanExpected.all { (provider, key) -> cleanActual[provider] == key }
     }
 
     fun saveProviderKeys(
@@ -215,19 +506,18 @@ object SecureKeyVault {
         keysMap: Map<String, String>,
         startupReadFailureActive: Boolean = false
     ) = saveProviderKeysInternal(
-        context, prefs, keysMap, allowUnreadableExisting = false,
+        context, prefs, keysMap,
+        allowUnreadableExisting = false,
         startupReadFailureActive = startupReadFailureActive
     )
 
     /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
-    fun saveProviderKeysFromVerifiedRestore(
-        context: Context,
-        prefs: SharedPreferences,
-        keysMap: Map<String, String>
-    ) = saveProviderKeysInternal(
-        context, prefs, keysMap, allowUnreadableExisting = true,
-        startupReadFailureActive = false
-    )
+    fun saveProviderKeysFromVerifiedRestore(context: Context, prefs: SharedPreferences, keysMap: Map<String, String>) =
+        saveProviderKeysInternal(
+            context, prefs, keysMap,
+            allowUnreadableExisting = true,
+            startupReadFailureActive = false
+        )
 
     private fun saveProviderKeysInternal(
         context: Context,
@@ -238,84 +528,251 @@ object SecureKeyVault {
     ) {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         val cleanMap = keysMap.filterValues { it.isNotBlank() }
-        val jsonPayload = JSONObject().apply { cleanMap.forEach { (k, v) -> put(k, v) } }.toString()
+        val jsonPayload = JSONObject().apply {
+            cleanMap.forEach { (k, v) -> put(k, v) }
+        }.toString()
+
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeProviderKeysBlob(aead, existingBlob)
-        val encrypted = aead.encrypt(jsonPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit().putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
-            "Android could not persist encrypted provider credentials."
-        }
-        val persisted = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
+        val encrypted = aead.encrypt(
+            jsonPayload.toByteArray(Charsets.UTF_8),
+            ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
+        )
+        check(
+            prefs.edit()
+                .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                .commit()
+        ) { "Android could not persist encrypted provider credentials." }
+        val persisted = decodeProviderKeysBlob(
+            aead,
+            prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        )
         check(providerKeyMapsMatch(cleanMap, persisted)) {
             "Encrypted provider credentials failed read-back verification. Legacy recovery values were preserved."
         }
-        check(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
-            "Encrypted provider credentials were verified, but legacy cleanup could not be committed."
+        // Remove legacy plaintext only after the encrypted value authenticates and matches.
+        check(
+            prefs.edit()
+                .remove("provider_keys_json")
+                .remove("gemini_key")
+                .remove("openai_key")
+                .commit()
+        ) { "Encrypted provider credentials were verified, but legacy cleanup could not be committed." }
+    }
+
+    @Synchronized
+    internal fun readLinkedAccountsSnapshot(context: Context, prefs: SharedPreferences): LinkedAccountsReadSnapshot {
+        try {
+            recoverPendingOpenRouterOAuthTransaction(context, prefs)
+        } catch (error: Exception) {
+            return LinkedAccountsReadSnapshot(
+                "{}",
+                error as? SecureVaultReadException
+                    ?: SecureVaultReadException("OpenRouter OAuth transaction recovery is incomplete. Credential loading is blocked.", error)
+            )
+        }
+        val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
+        if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return LinkedAccountsReadSnapshot("{}")
+
+        val aead = try {
+            getOrInitAead(context)
+        } catch (error: Exception) {
+            return LinkedAccountsReadSnapshot("{}", error as? SecureVaultReadException
+                ?: SecureVaultReadException("Android secure storage is unavailable. Existing linked-account data was preserved.", error))
+        }
+        val decryptedJson = try {
+            if (encryptedBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
+        } catch (error: Exception) {
+            return LinkedAccountsReadSnapshot("{}", error as? SecureVaultReadException
+                ?: SecureVaultReadException("Saved linked accounts could not be authenticated. Existing data was preserved.", error))
+        }
+        if (legacyRaw.isBlank()) return LinkedAccountsReadSnapshot(decryptedJson)
+
+        val validatedLegacy = try {
+            validateLinkedAccountsJson(legacyRaw)
+        } catch (error: Exception) {
+            return LinkedAccountsReadSnapshot(
+                decryptedJson,
+                SecureVaultReadException("Legacy linked provider accounts could not be validated. The original values were preserved.", error)
+            )
+        }
+        val merged = validateLinkedAccountsJson(mergeLinkedAccountsJson(decryptedJson, validatedLegacy))
+        return try {
+            saveLinkedAccountsJson(context, prefs, merged)
+            LinkedAccountsReadSnapshot(merged)
+        } catch (error: Exception) {
+            LinkedAccountsReadSnapshot(
+                merged,
+                error as? SecureVaultReadException
+                    ?: SecureVaultReadException("Legacy linked accounts could not be migrated securely. Existing values were preserved.", error)
+            )
         }
     }
 
     fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
-        val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
-        val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
-        if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return "{}"
-        val aead = getOrInitAead(context)
-        val decryptedJson = if (encryptedBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
-        if (legacyRaw.isNotBlank()) {
-            try { JSONObject(legacyRaw) } catch (error: Exception) {
-                throw SecureVaultReadException("Legacy linked provider accounts could not be decoded. The original values were preserved.", error)
-            }
-            val merged = mergeLinkedAccountsJson(decryptedJson, legacyRaw)
-            saveLinkedAccountsJson(context, prefs, merged)
-            return merged
-        }
-        return decryptedJson
+        val snapshot = readLinkedAccountsSnapshot(context, prefs)
+        snapshot.failure?.let { throw it }
+        return snapshot.json
     }
 
-    fun saveLinkedAccountsJson(
+    fun saveLinkedAccountsJson(context: Context, prefs: SharedPreferences, accountsJson: String) =
+        saveLinkedAccountsJsonInternal(context, prefs, accountsJson, allowUnreadableExisting = false)
+
+    internal fun validateOpenRouterOAuthCredentialPair(
+        keysMap: Map<String, String>,
+        accountsJson: String
+    ): Pair<Map<String, String>, String> {
+        val cleanKeys = keysMap.filterValues { it.isNotBlank() }
+        require(!cleanKeys["openrouter"].isNullOrBlank()) {
+            "OpenRouter OAuth credentials require a non-empty provider key."
+        }
+        val cleanAccounts = validateLinkedAccountsJson(accountsJson)
+        val openRouterAccount = JSONObject(cleanAccounts).optJSONObject("openrouter")
+            ?: throw IllegalArgumentException("OpenRouter OAuth credentials require a linked OpenRouter account.")
+        require(openRouterAccount.optString("providerId", "").equals("openrouter", ignoreCase = true)) {
+            "The linked account does not identify OpenRouter."
+        }
+        require(openRouterAccount.optString("authMethod", "").equals("OAuth PKCE", ignoreCase = true)) {
+            "The OpenRouter account is not an authenticated PKCE session."
+        }
+        return cleanKeys to cleanAccounts
+    }
+
+    /**
+     * Persists the OpenRouter OAuth key and its completion record as a journaled
+     * transaction. PREPARED is durable before the preference write; COMMITTED is
+     * durable only after both encrypted domains authenticate and match. Startup
+     * restores the previous pair after an interrupted PREPARED transaction.
+     */
+    @Synchronized
+    fun saveOpenRouterOAuthCredentialsAtomically(
         context: Context,
         prefs: SharedPreferences,
-        accountsJson: String,
-        startupReadFailureActive: Boolean = false
-    ) = saveLinkedAccountsJsonInternal(
-        context, prefs, accountsJson, allowUnreadableExisting = false,
-        startupReadFailureActive = startupReadFailureActive
+        keysMap: Map<String, String>,
+        accountsJson: String
+    ) = saveOpenRouterOAuthCredentialsAtomicallyInternal(
+        context, prefs, keysMap, accountsJson, getOrInitAead(context)
     )
 
-    /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
-    fun saveLinkedAccountsJsonFromVerifiedRestore(
+    internal fun saveOpenRouterOAuthCredentialsAtomicallyForTest(
         context: Context,
         prefs: SharedPreferences,
-        accountsJson: String
-    ) = saveLinkedAccountsJsonInternal(
-        context, prefs, accountsJson, allowUnreadableExisting = true,
-        startupReadFailureActive = false
-    )
+        keysMap: Map<String, String>,
+        accountsJson: String,
+        aead: Aead
+    ) = saveOpenRouterOAuthCredentialsAtomicallyInternal(context, prefs, keysMap, accountsJson, aead)
+
+    @Synchronized
+    private fun saveOpenRouterOAuthCredentialsAtomicallyInternal(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>,
+        accountsJson: String,
+        aead: Aead
+    ) {
+        recoverPendingOpenRouterOAuthTransaction(context, prefs, aead)
+        val (cleanKeys, cleanAccounts) = validateOpenRouterOAuthCredentialPair(keysMap, accountsJson)
+        val legacyProviderValues = listOf("provider_keys_json", "gemini_key", "openai_key")
+            .any { prefs.getString(it, "").orEmpty().isNotBlank() }
+        if (legacyProviderValues || prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty().isNotBlank()) {
+            throw SecureVaultReadException(
+                "Legacy credential migration is incomplete. OpenRouter OAuth credentials were not changed."
+            )
+        }
+
+        val previousKeysBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        val previousAccountsBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        verifyStoredCredentialBlobs(aead, previousKeysBlob, previousAccountsBlob)
+
+        val keyPayload = JSONObject().apply {
+            cleanKeys.forEach { (key, value) -> put(key, value) }
+        }.toString()
+        val encryptedKeys = Base64.encodeToString(
+            aead.encrypt(keyPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)),
+            Base64.NO_WRAP
+        )
+        val encryptedAccounts = Base64.encodeToString(
+            aead.encrypt(cleanAccounts.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)),
+            Base64.NO_WRAP
+        )
+        val transaction = OpenRouterOAuthTransaction(
+            state = OPENROUTER_OAUTH_TRANSACTION_PREPARED,
+            previousKeysBlob = previousKeysBlob,
+            previousAccountsBlob = previousAccountsBlob,
+            newKeysBlob = encryptedKeys,
+            newAccountsBlob = encryptedAccounts
+        )
+        writeOpenRouterOAuthTransaction(context, aead, transaction)
+
+        try {
+            val committed = prefs.edit()
+                .putString(ENCRYPTED_KEYS_BLOB, encryptedKeys)
+                .putString(ENCRYPTED_ACCOUNTS_BLOB, encryptedAccounts)
+                .commit()
+            check(committed) { "Android could not durably persist the OpenRouter OAuth credential pair." }
+
+            val persistedKeys = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
+            val persistedAccounts = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty())
+            check(providerKeyMapsMatch(cleanKeys, persistedKeys)) { "OpenRouter provider-key read-back verification failed." }
+            check(persistedAccounts == cleanAccounts) { "OpenRouter linked-account read-back verification failed." }
+
+            writeOpenRouterOAuthTransaction(
+                context,
+                aead,
+                transaction.copy(state = OPENROUTER_OAUTH_TRANSACTION_COMMITTED)
+            )
+            openRouterOAuthTransactionFile(context).delete()
+        } catch (error: Exception) {
+            try {
+                restorePreviousOpenRouterOAuthCredentialPair(prefs, aead, transaction)
+                openRouterOAuthTransactionFile(context).delete()
+            } catch (rollbackError: Exception) {
+                throw SecureVaultReadException(
+                    "OpenRouter OAuth persistence failed and rollback could not be verified. Credential loading is blocked until transaction recovery succeeds.",
+                    rollbackError
+                )
+            }
+            throw error
+        }
+    }
+    /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
+    fun saveLinkedAccountsJsonFromVerifiedRestore(context: Context, prefs: SharedPreferences, accountsJson: String) =
+        saveLinkedAccountsJsonInternal(context, prefs, accountsJson, allowUnreadableExisting = true)
 
     private fun saveLinkedAccountsJsonInternal(
         context: Context,
         prefs: SharedPreferences,
         accountsJson: String,
-        allowUnreadableExisting: Boolean,
-        startupReadFailureActive: Boolean
+        allowUnreadableExisting: Boolean
     ) {
-        requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
-        val cleanJson = accountsJson.trim().ifBlank { "{}" }
+        val cleanJson = validateLinkedAccountsJson(accountsJson.trim().ifBlank { "{}" })
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeLinkedAccountsBlob(aead, existingBlob)
-        try { JSONObject(cleanJson) } catch (error: Exception) {
-            throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
+        val encrypted = aead.encrypt(
+            cleanJson.toByteArray(Charsets.UTF_8),
+            ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
+        )
+        check(
+            prefs.edit()
+                .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                .commit()
+        ) { "Android could not persist encrypted linked-account credentials." }
+        val persisted = decodeLinkedAccountsBlob(
+            aead,
+            prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        ).trim().ifBlank { "{}" }
+        check(persisted == cleanJson) {
+            "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved."
         }
-        val encrypted = aead.encrypt(cleanJson.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit().putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
-            "Android could not persist encrypted linked-account credentials."
-        }
-        val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
-        check(persisted == cleanJson) { "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved." }
-        check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
-            "Encrypted linked-account credentials were verified, but legacy cleanup could not be committed."
-        }
+        // Remove legacy plaintext only after the encrypted value authenticates and matches.
+        check(
+            prefs.edit()
+                .remove(LEGACY_ACCOUNTS_JSON)
+                .commit()
+        ) { "Encrypted linked-account credentials were verified, but legacy cleanup could not be committed." }
     }
 
     fun serializeWorkspaceData(context: Context): String = JSONObject().apply {
@@ -1119,27 +1576,56 @@ object SecureKeyVault {
         return markerDeleted
     }
 
-    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
+    data class SystemRestoreRecoveryResult(
+        val notice: String?,
+        val incomplete: Boolean
+    )
+
+    fun recoverPendingSystemRestoreResult(
+        context: Context,
+        store: ConversationStore
+    ): SystemRestoreRecoveryResult {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
         val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
         if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
             clearSystemRestoreRollbackSnapshot(context)
-            return null
+            return SystemRestoreRecoveryResult(notice = null, incomplete = false)
         }
-        if (!journal.exists()) return null
+        if (!journal.exists()) {
+            return SystemRestoreRecoveryResult(notice = null, incomplete = false)
+        }
         return runCatching {
             require(journal.length() <= 16L * 1024L * 1024L) { "Restore journal file exceeds the supported size." }
             val encrypted = journal.readText()
             val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
             val snapshot = decodeRestoreRollbackSnapshot(raw)
-            val failures = rollbackSystemRestore(context, store, snapshot)
-            if (failures.isEmpty()) "An interrupted system restore was safely rolled back to the previous data."
-            else "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
-        }.getOrElse {
-            "An interrupted system restore needs recovery, but the secure rollback journal could not be opened: " + (it.message ?: "secure storage unavailable") + "."
-        }
+            rollbackSystemRestore(context, store, snapshot)
+        }.fold(
+            onSuccess = { failures ->
+                if (failures.isEmpty()) {
+                    SystemRestoreRecoveryResult(
+                        notice = "An interrupted system restore was safely rolled back to the previous data.",
+                        incomplete = false
+                    )
+                } else {
+                    SystemRestoreRecoveryResult(
+                        notice = "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + ".",
+                        incomplete = true
+                    )
+                }
+            },
+            onFailure = {
+                SystemRestoreRecoveryResult(
+                    notice = "An interrupted system restore needs recovery, but the secure rollback journal could not be opened: " + (it.message ?: "secure storage unavailable") + ".",
+                    incomplete = true
+                )
+            }
+        )
     }
+
+    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? =
+        recoverPendingSystemRestoreResult(context, store).notice
 
     fun rollbackSystemRestore(
         context: Context,
