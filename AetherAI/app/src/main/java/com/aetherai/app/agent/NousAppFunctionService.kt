@@ -8,6 +8,13 @@ import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderToolCall
 import org.json.JSONObject
 import kotlinx.coroutines.CancellationException
+
+/** Invocation requires durable consent and no process- or disk-backed revocation barrier. */
+internal fun appFunctionConsentAllowsInvocation(
+    persistedConsent: Boolean,
+    processDisabled: Boolean,
+    durableDisableMarkerExists: Boolean
+): Boolean = persistedConsent && !processDisabled && !durableDisableMarkerExists
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -112,9 +119,13 @@ internal object NousAppFunctionRuntimeBridge {
     }.getOrDefault(false)
 
     fun isEnabled(context: Context): Boolean {
-        if (forceDisabledUntilEnableCommit || disabledMarker(context).exists()) return false
-        return context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val persistedConsent = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(PREF_ENABLED, false)
+        return appFunctionConsentAllowsInvocation(
+            persistedConsent = persistedConsent,
+            processDisabled = forceDisabledUntilEnableCommit,
+            durableDisableMarkerExists = disabledMarker(context).exists()
+        )
     }
 
     @Synchronized
