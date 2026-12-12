@@ -27,7 +27,7 @@ The word integrated is reserved for merged code whose post-merge mainline valida
 - All blocking review comments resolved or explicitly dispositioned with rationale.
 - Exact-head CI after the last commit. Any subsequent commit invalidates prior CI and artifacts.
 - Application/build-input changes: Full/Lite unit tests, lint, release R8/minification, APK assembly, strict size budgets, source checks, SBOM/evidence, and targeted security/process-death tests as applicable.
-- Documentation-only changes: require the `Reject superseded documentation families` check from `.github/workflows/docs-hygiene.yml`. That workflow runs `python3 ci/test_check_docs_hygiene.py` and `python3 ci/check_docs_hygiene.py docs`; the checker enforces the active roadmap/project-map/security/archive entry points, the README's 150-line limit, and local README/archive-index links.
+- Documentation-only changes: when the docs-hygiene workflow has merged to main, require the `Reject superseded documentation families` check from `.github/workflows/docs-hygiene.yml`. It runs `python3 ci/test_check_docs_hygiene.py` and `python3 ci/check_docs_hygiene.py docs`; the checker enforces active roadmap/project-map/security/archive entry points, README length and local links. **Dependency:** PR #160 currently contains that workflow and checker but is not yet merged. Until #160 is on main, run both commands locally on the exact docs PR head and do not claim the hosted docs gate is active. Merge #160 before this policy can be relied upon for subsequent docs-only merges.
 - Workflow-only changes: validate YAML, triggers, permissions, action pinning, least privilege, and the affected workflow's actual job behavior. Do not require an application-path demonstration for a workflow-only change.
 - UI changes: prove the modified composable is used by the active screen and verify primary navigation, overflow behavior, keyboard-open behavior, window resizing, accessibility, and state restoration.
 - Final diff inspection and a rollback path.
@@ -39,7 +39,7 @@ The word integrated is reserved for merged code whose post-merge mainline valida
    - Application/build-input changes: the Android CI workflow must pass.
    - Documentation-only changes: the `Reject superseded documentation families` job from `.github/workflows/docs-hygiene.yml` must pass on the merge SHA. This workflow has a `push` trigger for relevant documentation paths and `workflow_dispatch`.
    - Workflow-only changes: the changed workflow's applicable validation must pass on the merge SHA; run documentation hygiene too if documentation paths changed.
-   A skipped, absent, cancelled, or stale applicable run is not a pass.
+   A skipped, absent, cancelled, or stale applicable run is not a pass. Until PR #160's workflow is merged to main, a docs-only PR must pass both named checker commands locally and the dependency must be explicitly recorded; no agent may pretend the hosted gate already exists.
 3. If the required mainline check fails, stop further feature merges. Repair or revert; rerun on the resulting main SHA.
 4. For application/build-input changes, inspect mainline artifacts. The artifact's embedded/source manifest SHA must match the main SHA. Record run ID, artifact ID, Full/Lite filename, package ID, versionName, versionCode, size, SHA-256, and signing type.
 5. For docs-only or workflow-only changes that do not alter APK inputs, record APK/artifact inspection as **not applicable** with the reason; do not trigger an unnecessary application rebuild or invent an APK.
@@ -59,7 +59,7 @@ The word integrated is reserved for merged code whose post-merge mainline valida
 
 ## Documentation and handoff
 
-Every material change must have one durable record containing UTC date/time, branch, exact SHA, requester/author, what/why, affected paths, verification evidence, state reached, security impact, and rollback. Update the owning canonical docs; do not create a new per-build handoff to make progress look larger. Handoffs must begin with the live main SHA and a timestamped list of actual open/queued/running work.
+Every material change must have one durable record containing UTC date/time, branch, exact SHA, requester/author, what/why, affected paths, verification evidence, state reached, security impact, and rollback. Update the owning canonical docs; do not create a new per-build handoff to make progress look larger. Use one living Dropbox Paper continuation handoff, not one new handoff per agent/session. It must begin with live main SHA and UTC audit time, list actual open/queued/running work, exact branch heads and last valid checks, unresolved blockers, failure diagnoses and the single next concrete action per workstream. Update the same document before handoff; the Control Center points to it and Build History changes only for verified build/integration events. A new agent resumes from that pointer and must not repeat settled investigations unless live evidence contradicts them.
 
 ## Release and backup gate
 

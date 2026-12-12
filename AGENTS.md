@@ -79,3 +79,18 @@ Never say updated, built, tested, merged, integrated, delivered, or fixed withou
 ## 7. Work across streams without losing the gate
 
 Work on independent tasks in parallel when safe. Do not let one blocked branch stall unrelated progress. Do not create a new branch for a build number or a documentation checkpoint. Prefer short-lived, single-purpose branches. Reconcile or close superseded PRs only after preserving and accounting for unique commits.
+
+
+## 8. Continuity: resume the actual work, do not restart it
+
+The goal is operational continuity across agents and sessions. The next agent must be able to resume from an exact checkpoint without asking the owner to repeat known instructions or re-diagnosing already settled failures.
+
+1. Treat the current Dropbox Paper document **NOUS CONTINUATION HANDOFF** as the single living session checkpoint. Do not create a new dated handoff for every session. The Project Control Center is a short pointer/status summary; the Build and Integration History records build evidence, not general session narration.
+2. At session start, read the latest handoff and Control Center, then re-query GitHub. If Dropbox is unavailable, recover from the latest GitHub PR bodies, canonical roadmap, AGENTS.md, engineering decisions and workflow evidence; record that the Dropbox read was unavailable.
+3. The handoff must begin with the live main SHA and UTC audit time, then list every active/queued workflow, each relevant open PR's exact head, current review blockers, and the single next concrete action for each active workstream.
+4. Every work item must carry its exact branch, SHA, changed paths, last valid check-run IDs, review state, merge dependency, artifact IDs/checksums when relevant, device acceptance state, and next action. Record failures with the observed symptom, root cause, exact correction, and the evidence that proves the correction. Preserve old entries as dated history; replace only the top current checkpoint.
+5. Before ending or handing off, update the same living handoff with work completed in this session and a prioritized resume queue. Update the Control Center's top summary and Build History only when a build/artifact/integration state actually changes. Verify the saved Paper revision after writing.
+6. Never repeat a completed investigation merely because a new agent starts. Re-open it only when new live evidence contradicts the recorded diagnosis. Never ask the owner to restate constraints already in AGENTS.md, the handoff, roadmap or conversation history.
+7. Do not claim literal model/agent identity continuity. Achieve continuity through durable state, exact resume pointers, preserved decisions and live verification.
+
+**Resume-first rule:** the first code change in a resumed session must follow the handoff's next concrete action unless live GitHub evidence shows that action is stale, blocked, already completed, or unsafe. If it is stale, update the checkpoint with the new evidence before choosing a replacement.
