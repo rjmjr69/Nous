@@ -193,7 +193,7 @@ class DocsHygieneTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
             readme = docs.parent / "README.md"
-            readme.write_text("# NOUS\n\`[Example](docs/missing.md)\`\n[Example](docs/missing.md)\n")
+            readme.write_text("# NOUS\n`[Example](docs/missing.md)`\n[Example](docs/missing.md)\n")
             problems = violations(docs)
             self.assertTrue(any("docs/missing.md" in p for p in problems), problems)
 
