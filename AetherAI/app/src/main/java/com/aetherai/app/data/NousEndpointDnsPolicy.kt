@@ -83,11 +83,20 @@ object NousEndpointDnsPolicy {
             // Only global-unicast 2000::/3 is accepted for DNS hostnames. This excludes
             // link-local, site-local, multicast, unspecified and special-purpose ranges.
             if ((bytes[0].toInt() and 0xe0) != 0x20) return false
-            // 2001:db8::/32 is reserved for documentation, not routable endpoints.
-            if ((bytes[0].toInt() and 0xff) == 0x20 &&
-                (bytes[1].toInt() and 0xff) == 0x01 &&
-                (bytes[2].toInt() and 0xff) == 0x0d &&
-                (bytes[3].toInt() and 0xff) == 0xb8) return false
+            val first = bytes[0].toInt() and 0xff
+            val second = bytes[1].toInt() and 0xff
+            val third = bytes[2].toInt() and 0xff
+            val fourth = bytes[3].toInt() and 0xff
+            // IETF protocol assignments (2001:0000::/23), benchmarking (2001:2::/48),
+            // ORCHID (2001:10::/28), 6to4 (2002::/16), documentation (2001:db8::/32),
+            // and the newer documentation block (3fff::/20) are not accepted.
+            if (first == 0x20 && second == 0x01 && third <= 0x01) return false
+            if (first == 0x20 && second == 0x01 && third == 0x00 && fourth == 0x02 &&
+                bytes[4] == 0.toByte() && bytes[5] == 0.toByte()) return false
+            if (first == 0x20 && second == 0x01 && third == 0x00 && (fourth and 0xf0) == 0x10) return false
+            if (first == 0x20 && second == 0x02) return false
+            if (first == 0x20 && second == 0x01 && third == 0x0d && fourth == 0xb8) return false
+            if (first == 0x3f && second == 0xff && (third and 0xf0) == 0x00) return false
             return true
         }
         return false
