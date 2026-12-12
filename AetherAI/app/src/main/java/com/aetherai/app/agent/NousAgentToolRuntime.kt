@@ -210,7 +210,12 @@ class NousAgentToolRuntime private constructor(
 
 
     /** Executes a single untrusted provider proposal through the app-owned plan validator/executor. */
-    suspend fun executeReadOnlyCall(call: ProviderToolCall, expectedOwnerSessionId: String, trustedUserIntent: String): AgentToolResult {
+    suspend fun executeReadOnlyCall(
+        call: ProviderToolCall,
+        expectedOwnerSessionId: String,
+        trustedUserIntent: String,
+        dispatchAuthorization: () -> Boolean = { true }
+    ): AgentToolResult {
         if (trustedUserIntent.isBlank() || trustedUserIntent.length > 4_000)
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The original user intent is unavailable; tool execution was blocked.")
         if (expectedOwnerSessionId.isBlank() || currentOwnerSessionId() != expectedOwnerSessionId)
@@ -260,7 +265,8 @@ class NousAgentToolRuntime private constructor(
                         else -> false
                     }
                 },
-                trustedIntent = intentLock
+                trustedIntent = intentLock,
+                dispatchAuthorization = dispatchAuthorization
             )
         }
         if (currentOwnerSessionId() != expectedOwnerSessionId)
