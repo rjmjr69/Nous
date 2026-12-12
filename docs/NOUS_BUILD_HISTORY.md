@@ -546,3 +546,10 @@ Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e2
 - **Transient failure #2812:** failed before Kotlin compilation because Gradle could not resolve CycloneDX plugin 3.6.1 from configured repositories. The version exists on the Gradle Plugin Portal; this was a dependency-resolution failure, not a code/test failure. The retry was superseded by the combined integration commit.
 - **Combined candidate:** PR #156 and `integration/build377-security-p0` now point to `ea137ce3324385cd4d1da9e5cf05b42ddbb292ed`, which contains both the Build377 GUI and Security P0 changes. Android CI #2815 and #2816 are running; Penpot #78/#79 passed. All previous CodeRabbit threads are resolved; fresh review on this exact head remains required.
 - **Next:** do not merge until #2815/#2816 and fresh review pass. After merge, require mainline CI on the merge SHA and inspect the new Full/Lite artifacts. The #2810 APKs are not substitutes for the combined mainline build.
+
+
+## Documentation hygiene validation #10 — 2026-12-12
+
+- **Run:** Docs hygiene #10 (`49022413200`) passed on PR #165 source head `a29156bac4c51e6c432f33a33b69d1e97dd03f7c`; all 16 unit tests and the docs-tree/link checker passed.
+- **State-only follow-up:** PR #165 head then advanced to `e26ef80855ec54b8948796b9f39807bac79e81e2` to refresh `docs/agent-state.json`. The documentation checker source and Markdown content were unchanged by that state-only commit. Android CI #2818 is running on `a29156` and is not exact-head proof for `e26ef`.
+- **Next:** this entry is a documentation change, so require fresh Docs hygiene and Android CI on the new exact head before merge.
