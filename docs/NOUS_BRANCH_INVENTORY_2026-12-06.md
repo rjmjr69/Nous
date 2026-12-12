@@ -1,3 +1,19 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build365 test-fix sync)
+
+> Verified current main: `2082fb4883b15a2755dec09c387f301c658ae086`. Build363 remains the latest application milestone; Android 1.10.321 / versionCode 334. Build364 was documentation-only. Build365 is a test-only DataStore file-lock synchronization fix; no APK or app version bump.
+>
+> Fresh GitHub branch inventory: **250 branches**. Prefix counts: feature 125, security 38, integration 22, docs 18, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, archive 2, chore 2, agent 1, design 1, migration 1.
+>
+> Six open feature PRs (#124–#129) were selectively rebuilt on main commit `e42fa507a889a438902f1f105ff852694cd16be8`. They are 1 commit behind current main solely because docs PR #139 merged afterward; no application code conflict is reported. #124/#125 are 3 commits ahead; #126–#129 are 2 ahead. These branches must be updated after the Build365 test fix merges.
+>
+> Current exact-head workflows: #124 CI #2631 failed one DataStore journal restart test (missing scope Job join before reopening file); process-death #138 still running. #125 CI #2632 and process-death #139 running. #126 CI #2629/process #136 running. #127 CI #2628/process #135 running. #128 CI #2630/process #137 running. #129 CI #2633/process #140 running.
+>
+> Test-only PR #140, branch `test/build365-datastore-file-lock-release`, head `73ec9567d90623a586d2a6cfd10b42d5ca83211f`, adds `firstScope.coroutineContext[Job]?.join()` after cancellation in the restart test, matching the existing process-restart test. Its CI #2634 and process-death #141 are running.
+>
+> Earlier PR #125 head exceeded the Lite APK size ceiling by 554,821 bytes. The current clean-port run must remeasure. Physical ARM64 acceptance remains outstanding for Lifecycle, Activity/Core, Ktor, Tink and the minimal GUI.
+>
+> Documentation PRs #137–#139 are merged; no feature PR has been merged. Dropbox's latest verified APK archive remains Build280 Full/Lite run1178. No Build363/364/365 APK backup is claimed. No branch refs were deleted; the GitHub connector exposes no branch-delete operation.
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build364 clean-port sync)
 
 > Verified current main: `e42fa507a889a438902f1f105ff852694cd16be8`. Build363 remains the latest application milestone; Android 1.10.321 / versionCode 334. Build364 is documentation and branch-reconciliation work only.
@@ -18,18 +34,18 @@
 **Engineering milestone:** Build363 (documentation/integration checkpoint); Android version 1.10.321 / code 334.  
 **Branch count:** 252 discovered across three GitHub branch-search pages. This is a live search count, not a permanent repository invariant.
 
-## Current open PRs — all drafts, current-main clean ports
+## Current open PRs — clean ports awaiting Build365 test-fix sync
 
-| PR | Branch | Current head | Ahead / behind | Current exact-head CI | Remaining gate |
+| PR | Branch | Current head | Ahead / behind current main | Current exact-head CI | Remaining gate |
 |---|---|---|---:|---|---|
-| #124 Build352 Lifecycle 2.11.1 | `deps/build352-lifecycle-2111-isolated` | `dac4868cbe23035b8a76dc0bf1fc519f7fdae905` | +3 / 0 | #48929523582 and #48929523420 running | Physical ARM64 smoke test |
-| #125 Build353 Compose BOM 2026.12.00 | `deps/build353-compose-bom-2026-12-isolated` | `de0a0018192c73ae07693835d06d573857df2305` | +3 / 0 | #48929571063 and #48929571081 running | Re-measure Lite size; prior head was 554,821 B over cap |
-| #126 Build354 Activity Compose/Core KTX | `deps/build354-activity-core-stable-refresh` | `c264d0da826bfbad40a3cde354c4a1528c9549d3` | +2 / 0 | #48929460009 and #48929459995 running | Physical ARM64 startup/navigation/back/launcher test |
-| #127 Build355 Ktor 3.6.2 | `deps/build355-ktor-362-clean-mainline` | `fd17244e4ff95ff6f8cb621ee7b7e3b2fa6d845c` | +2 / 0 | #48929441536 and #48929441625 running | Physical ARM64 streaming/SSE/TLS/cancellation/offline test |
-| #128 Build356 Tink R8 narrowing | `security/build356-tink-r8-narrowing-clean-mainline` | `6de1620cb36e052e8ad5b2194150fd48d762c0e2` | +2 / 0 | #48929477840 and #48929477877 running | Minified Lite AES-GCM and encrypted-grant persistence/restart |
-| #129 Build357 minimal GUI | `ui/build357-minimal-gui-clean-mainline` | `ddfca387ef30d9e8dab8a0feb18fd72f8d3a0fdf` | +2 / 0 | #48929612416 and #48929612466 running | Owner phone/ARM64 UI acceptance |
+| #124 Lifecycle 2.11.1 | `deps/build352-lifecycle-2111-isolated` | `dac4868cbe23035b8a76dc0bf1fc519f7fdae905` | +3 / -1 | #2631 failed DataStore restart test; process #138 running | Rebase after #140; physical ARM64 test |
+| #125 Compose BOM 2026.12.00 | `deps/build353-compose-bom-2026-12-isolated` | `de0a0018192c73ae07693835d06d573857df2305` | +3 / -1 | #2632 and process #139 running | Re-measure Lite size; old head was 554,821 B over cap |
+| #126 Activity Compose/Core KTX | `deps/build354-activity-core-stable-refresh` | `c264d0da826bfbad40a3cde354c4a1528c9549d3` | +2 / -1 | #2629 and process #136 running | Rebase after #140; physical ARM64 test |
+| #127 Ktor 3.6.2 | `deps/build355-ktor-362-clean-mainline` | `fd17244e4ff95ff6f8cb621ee7b7e3b2fa6d845c` | +2 / -1 | #2628 and process #135 running | Rebase after #140; physical ARM64 network test |
+| #128 Tink R8 narrowing | `security/build356-tink-r8-narrowing-clean-mainline` | `6de1620cb36e052e8ad5b2194150fd48d762c0e2` | +2 / -1 | #2630 and process #137 running | Rebase after #140; minified Lite crypto/grant test |
+| #129 Minimal GUI | `ui/build357-minimal-gui-clean-mainline` | `ddfca387ef30d9e8dab8a0feb18fd72f8d3a0fdf` | +2 / -1 | #2633 and process #140 running | Rebase after #140; owner phone acceptance |
 
-All six branches now have current main as their base; previous old-head CI results are historical only.
+The one-behind state is the documentation-only PR #139 commit; Build365 PR #140 is the pending source-test correction. Rebase/port all six after #140 merges, then rerun exact-head CI.
 
 ## Branch hygiene decisions
 - Preserve `main`, `archive/*`, milestone source snapshots, release evidence, and branches with active/open PRs.
