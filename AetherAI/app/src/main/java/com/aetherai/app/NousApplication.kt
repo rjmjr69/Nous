@@ -11,6 +11,6 @@ import com.aetherai.app.data.NousBackgroundLifecycleCoordinator
 class NousApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        NousBackgroundLifecycleCoordinator.reconcile(this)
+        NousBackgroundLifecycleCoordinator.reconcileAsync(this)
     }
 }
