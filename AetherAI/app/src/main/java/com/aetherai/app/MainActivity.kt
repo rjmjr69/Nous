@@ -3190,7 +3190,6 @@ private fun NousApp(
     initialProvider: String,
     initialProviderKeys: Map<String, String>,
     initialLinkedAccounts: Map<String, LinkedProviderAccount>,
-    onCredentialVaultRecovered: () -> Unit,
     initialProviderModels: Map<String, String>,
     initialCustomEndpointUrl: String,
     initialUpdateServiceUrl: String,
