@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T23:25:00Z",
+  "updated_at_utc": "2026-12-12T23:59:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -175,22 +175,22 @@
       "name": "Android assistant interoperability — AppFunctions Phase A",
       "pr": 169,
       "branch": "feature/android-agent-bridge-20261212",
-      "head": "10b18684b60921bcef11478a67f8a82465a6ecac",
+      "head": "3d36ec0d741006194f2a741e41e254fad2d0cc90",
       "merge_base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
       "android_ci": {
-        "run": 2924,
-        "id": "49036481981",
-        "status": "in_progress",
-        "source_commit": "10b18684b60921bcef11478a67f8a82465a6ecac"
+        "run": null,
+        "id": null,
+        "status": "not_observed_for_current_head",
+        "source_commit": "fcd8c2bc2c82a3369353eb2e17ced3e384d17da1"
       },
       "process_death_recovery": {
-        "run": 249,
-        "id": "49036481928",
-        "status": "in_progress",
-        "source_commit": "10b18684b60921bcef11478a67f8a82465a6ecac"
+        "run": null,
+        "id": null,
+        "status": "not_observed_for_current_head",
+        "source_commit": "fcd8c2bc2c82a3369353eb2e17ced3e384d17da1"
       },
-      "review": "Exact-head security follow-up rejects HTTPS port 80 at the redirect-by-redirect retrieval boundary; regression test added. Latest review findings about cold AppFunctions authorization and opt-out generation remain under investigation; no merge approval.",
-      "status": "QUESTION-ROUTING FIX AND HTTPS PORT POLICY PATCH COMMITTED; EXACT-HEAD CI #2924 / PROCESS-DEATH #249 IN PROGRESS; ADDITIONAL APPFUNCTIONS AUTHORIZATION REVIEW BLOCKERS REMAIN.",
+      "review": "Cold AppFunctions process cannot inherit persisted owner session without a process-local UI unlock proof. Each request is bound to availability generation across initial authorization, pre-dispatch, and result return. Fresh review required.",
+      "status": "PROCESS_LOCAL_OWNER_UI_GATE_AND_CONSENT_EPOCH_COMMITTED; EXACT_HEAD_CI_NOT_YET_OBSERVED; NOT MERGED",
       "completed_changes": [
         "Default-off Android AppFunctions bridge for read-only public search and HTTPS source preview",
         "Persist revocation before platform registration changes; enable only after registration succeeds",
@@ -198,17 +198,36 @@
         "Caller authorization propagated into AgentToolRegistry and checked immediately before handler entry",
         "Consent/owner/runtime rechecked before returning results",
         "External assistant lookups excluded from shared owner task-recovery checkpoint history",
-        "Regression test for revoked caller authorization at final handler-entry boundary"
+        "Regression test for revoked caller authorization at final handler-entry boundary",
+        "Process-local owner UI session gate starts empty in every process; MainActivity grants only for the current active owner session after owner UI unlock and clears on lock/guest state.",
+        "Availability generation captured by AppFunctions calls; disable/re-enable cycle invalidates in-flight requests even when owner session ID remains the same.",
+        "Capability-list responses recheck authorization before returning.",
+        "Added cold-service owner-unlock and off/on request-generation regression tests."
       ],
-      "next_action": "Finish exact-head CI #2924 and process-death #249; resolve cold-service owner-lock/session authorization and opt-out/re-enable in-flight request race before merge. Reconcile with PR #166 shared MainActivity changes.",
+      "next_action": "Run fresh exact-head Android CI, process-death and security review for the current PR #169 head; inspect the owner-session gate lifecycle and consent-epoch checks in generated AppFunctions invocation. Then reconcile PR #170 onto the final parent and combine with PR #166 before main integration.",
       "ahead_behind_main_at_last_compare": {
-        "ahead": 71,
+        "ahead": 86,
         "behind": 0
       },
       "owner_device_gates": [
         "Owner must install the integrated mainline APK on an Android 16+ handset and verify AppFunctions registration, caller identity/authorization, default-off state, revocation after process restart, zero-cost metadata, read-only search/source preview, and no replay after process death.",
         "Device acceptance is not satisfied by host-controlled process-death tests or GitHub CI; record device model, Android version, app build/versionCode, steps and observed results after owner testing."
-      ]
+      ],
+      "code_head_before_documentation": "fcd8c2bc2c82a3369353eb2e17ced3e384d17da1"
+    },
+    {
+      "name": "MCP owner-reviewed tool trust registry — Phase B",
+      "pr": 170,
+      "branch": "feature/mcp-tool-trust-registry-20261212",
+      "head": "f8f9ca0e94950174ad0a8bc8b1701df86b071f47",
+      "parent_branch": "feature/android-agent-bridge-20261212",
+      "parent_head_at_last_compare": "f5c636893071af18cf2962e0e27488339ecb6b0b",
+      "ahead_behind_parent_at_last_compare": {
+        "ahead": 14,
+        "behind": 0
+      },
+      "status": "DEPENDENT_FEATURE; RECONCILE_AFTER_PR169_SECURITY_FIXES; NOT_MAINLINE_VALIDATED",
+      "next_action": "Merge the final PR #169 parent into this dependent branch without overwriting MCP trust-registry files, resolve research-document overlap, then run exact-head Full/Lite CI and review before including it in the combined main integration."
     }
   ],
   "known_diagnoses_do_not_repeat_without_new_evidence": [
@@ -248,7 +267,7 @@
       "No mainline APK or Android 16+ device acceptance has been produced for AppFunctions"
     ]
   },
-  "next_action": "Complete PR #166 restore/security validation and PR #169 AppFunctions security review in parallel. PR #170 MCP trust registry is now rebased onto the latest AppFunctions branch (13 commits ahead, 0 behind); validate it before merging into the parent. Do not merge #169 until cold-service owner authorization and opt-out request generation findings are fixed.",
+  "next_action": "Finish exact-head CI and review for PR #166 and PR #169 in parallel. PR #166 current Android CI and Penpot checks must complete; PR #169 needs fresh Android CI and process-death after process-local owner authorization and consent-epoch changes. Reconcile PR #170 onto final PR #169, combine all overlapping MainActivity changes in one integration candidate, run the full security/build/release matrix, then merge and verify main SHA plus APK provenance.",
   "owner_gates": [
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
@@ -264,5 +283,23 @@
     "validation": "Exact-head Android CI #2924 (49036481981) and process-death #249 (49036481928) were in progress at last observation for code head 10b18684b60921bcef11478a67f8a82465a6ecac. HTTPS port 80 is now rejected at each redirect hop and a regression test covers it.",
     "restore": "PR #166 current code head includes boolean credential-save propagation, durable ROLLED_BACK marker, fail-closed reload while journal unresolved, selected linked-account full-value comparison, App Factory token publication after successful restore, and healthy-domain draft preservation during retry. Exact-head PR #166 CI #2921 (49036152255) pending; continuity #23 (49036152254) and Penpot #124 (49036152361) in progress.",
     "acceptance": "Do not report the question repair or backup restore as validated until exact-head Full/Lite tests and device import/export tests verify persisted records and no replay."
+  },
+  "last_completed": {
+    "action": "Committed process-local owner UI authorization and consent-generation binding for Android AppFunctions; documented research, roadmap and exact handoff state.",
+    "evidence": [
+      "Bridge code 24cc26c08de6a6632378212f0a5856a4ad5982df",
+      "AppFunctions dispatch epoch b0d1f2a537b11e89405cf4785eb14d7f87bb696a",
+      "MainActivity owner UI gate 1334837c6d2faa7d642e615ec87e11bd660d3a73",
+      "Regression tests ee3026bd4c785b5a1ccd2545ba2fcb66623c0227 and 2e221354730cfd42fb9a895a7484319357f7f9a3",
+      "Capability list return recheck fcd8c2bc2c82a3369353eb2e17ced3e384d17da1",
+      "Research and roadmap documentation commits 916b1743db5ea019b59ebe75d9dd1a7ec80d2caf and 3d36ec0d741006194f2a741e41e254fad2d0cc90"
+    ],
+    "pending_verification": [
+      "Fresh exact-head PR #169 Android CI and process-death checks",
+      "Fresh PR #169 security review",
+      "Reconcile PR #170 with latest PR #169 parent and run combined validation",
+      "Merge PR #166/#169/#170 combined candidate only after exact-head checks and review",
+      "Physical Android 16+ owner-device acceptance"
+    ]
   }
 }
