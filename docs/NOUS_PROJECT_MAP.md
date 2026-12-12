@@ -42,7 +42,7 @@ These areas require explicit threat-model review and behavior-level tests for ev
 
 ## UI architecture and direction
 
-The active UI is Compose-based. The Build377 PR #155 candidate introduces custom window-size and navigation policy objects plus unit tests for compact, medium and expanded layouts. These files are not yet on main. After merge, build on the existing policies; do not add a parallel navigation system without a measured need.
+The active UI is Compose-based. The window-size and navigation policy objects and their unit tests already exist on main in `NousAdaptiveWindowLayoutPolicy` and `NousNavigationPolicy`. Build377 PR #155 adds a conversation-first header/navigation presentation and related UI refinements on top of those existing policies; it does not introduce the underlying policy objects. Continue building on the existing policies and avoid a parallel navigation system without a measured need.
 
 The owner-approved direction is a minimal conversation-first interface: Chat and Tasks are the primary visible destinations; specialist destinations and controls are progressively disclosed through More or the active task context. Avoid a permanent dashboard, capability-card grid, crowded provider/routing chips and always-open diagnostics. Adaptive panes appear only when the current task provides useful supporting content.
 

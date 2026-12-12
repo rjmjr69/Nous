@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T20:36:00Z",
+  "updated_at_utc": "2026-12-12T23:49:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -35,31 +35,32 @@
     "branch": "ui/build377-real-minimal-conversation-redesign",
     "source_commit": "6110dd642a6289a95e331e9ec5203b5b7f530a50",
     "latest_verified_run": {
-      "run_number": 2810,
-      "run_id": "49020482055",
-      "tested_branch_head": "29843d2ab7e0ce58c3480d018985c3730ba8c614",
+      "run_number": 2817,
+      "run_id": "49022136245",
+      "tested_branch_head": "6110dd642a6289a95e331e9ec5203b5b7f530a50",
       "conclusion": "success"
     },
     "current_run": {
       "run_number": 2817,
-      "status": "queued",
+      "status": "completed_success",
       "head": "6110dd642a6289a95e331e9ec5203b5b7f530a50"
     },
     "artifact_ids": {
-      "full_lite_apk_archive": "16637111016",
-      "supply_chain_evidence": "16636763340",
-      "diagnostics": "16637275526"
+      "full_lite_apk_archive": "16637428808",
+      "supply_chain_evidence": "16638175264",
+      "diagnostics": "16638145424",
+      "source_archive": "16637034427"
     },
     "apk_files": {
       "full": {
-        "file": "NOUS-v1.10.323-full-debug.apk",
+        "file": "NOUS-Build377-Full-v1.10.323.apk",
         "size_bytes": 51989024,
-        "sha256": "a0c9c566e128a400f05e253d2fa1d9055fcbe78531bee32947849474c7b46029"
+        "sha256": "f6ac2262d37b7639d57fe32aa0b40d45b705e542faf412abf04582e673b35318"
       },
       "lite": {
-        "file": "NOUS-v1.10.323-lite-debug.apk",
+        "file": "NOUS-Build377-Lite-v1.10.323.apk",
         "size_bytes": 29142650,
-        "sha256": "49f7af0bdefb651c2d0ba862667b037e04cdd89032c1c9d22e77850487f8d2e0"
+        "sha256": "25ae8373a96a27b3113381f257fc0e33c47d6f2fe618f9a14c9e118833bc73bc"
       }
     },
     "package_metadata": {
@@ -69,7 +70,7 @@
       "version_code": 377,
       "signing": "DEBUG_TEST_ONLY; not production signed"
     },
-    "status": "BRANCH_CI_VERIFIED_PREVIEW_ONLY; #2810 passed on prior head 29843d2 and artifacts were extracted/SHA-256 verified. Current branch head 6110dd64 includes main d4e5. The GUI source/tests are byte-identical in combined PR #156; do not merge PR #155 separately.",
+    "status": "BRANCH_CI_VERIFIED_PREVIEW_ONLY; run #2817 passed on head 6110dd642a6289a95e331e9ec5203b5b7f530a50. Full/Lite artifacts #16637428808, supply-chain evidence #16638175264 and diagnostics #16638145424 are tied to that same source. Debug/test-only, not production-signed and not merged into main.",
     "current_source_commit": "6110dd642a6289a95e331e9ec5203b5b7f530a50"
   },
   "active_workstreams": [
@@ -226,11 +227,12 @@
     ],
     "not_completed": [
       "No Build377 GUI/security integration merge occurred",
-      "PR #156 Android CI #2808 remains in progress",
       "No new APK was built from the integrated current main commit",
       "No owner device acceptance occurred",
       "Dropbox was not updated",
-      "GitHub branch protection was not changed or verified"
+      "GitHub branch protection was not changed or verified",
+      "Build378 combined PR #171 is still unmerged; exact-head Android CI #2970 is in progress and process-death #269 is pending on e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9.",
+      "Continuity #61 and Penpot #162 passed on e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9; physical owner-device acceptance remains outstanding."
     ]
   },
   "next_action": "Wait for combined PR #156 Android CI #2815/#2816 and fresh review on head ea137ce. If all pass, merge #156, verify mainline CI and Full/Lite artifacts, then perform owner-device acceptance. In parallel, obtain fresh exact-head Docs hygiene/Android CI for PR #165 after the latest Build History/state commit; merge docs cleanup only after those checks pass.",

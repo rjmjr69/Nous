@@ -58,7 +58,7 @@ See [Build294 status](NOUS_STATUS_2026-12-06_BUILD294.md) and [master handoff](N
 
 # NOUS Project Map
 
-> **Canonical checkpoint — December 6, 2026:** PR #9 docs synchronization is merged to `main` (squash commit `c66d236`). Build293 passed its original exact-head CI #1438. Build294's exact-head Full/Lite tests, Android Lint, Full/Lite APK assembly and artifact uploads passed in runs #1456 and #1457; PR #20 is now squash-merged into the Build293 feature branch as `5810701`. The updated Build293 branch is running CI #1471 (push) and #1472 (PR). Source-migration PR #7's latest security-fix head is running CI #1469. See [Build294 status](docs/NOUS_STATUS_2026-12-06_BUILD294.md), [continuation handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md), and [Build295 Signal Loom Work Center proposal](docs/NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_SPEC.md).
+> **Canonical checkpoint — December 6, 2026:** PR #9 docs synchronization is merged to `main` (squash commit `c66d236`). Build293 passed its original exact-head CI #1438. Build294's exact-head Full/Lite tests, Android Lint, Full/Lite APK assembly and artifact uploads passed in runs #1456 and #1457; PR #20 is now squash-merged into the Build293 feature branch as `5810701`. The updated Build293 branch is running CI #1471 (push) and #1472 (PR). Source-migration PR #7's latest security-fix head is running CI #1469. See [Build294 status](../NOUS_STATUS_2026-12-06_BUILD294.md), [continuation handoff](../NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md), and [Build295 Signal Loom Work Center proposal](../NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_SPEC.md).
 
 
 **Updated:** December 6, 2026
@@ -568,7 +568,7 @@ Run #1351 failed at Kotlin compilation because the detectTransformGestures impor
 - The model can propose title/body, but the full content and fixed NOUS encrypted private-notes destination must be approved by the owner. Build289's encrypted store and exact-action single-use grant remain the only write path.
 - Owner denial/timeout/session change stops the current tool loop without retry. At most one note is created per user request. All other write-capable tools remain excluded.
 - Full/Lite CI is pending on the latest exact head. Physical-device acceptance remains required.
-- Specification: [NOUS_BUILD291_CHAT_NOTE_TOOL_SPEC.md](NOUS_BUILD291_CHAT_NOTE_TOOL_SPEC.md).
+- Specification: [NOUS_BUILD291_CHAT_NOTE_TOOL_SPEC.md](../NOUS_BUILD291_CHAT_NOTE_TOOL_SPEC.md).
 
 
 ## December 6 — latest parallel development checkpoint
@@ -621,7 +621,7 @@ Run #1351 failed at Kotlin compilation because the detectTransformGestures impor
 
 
 ## Build280 source-migration review reconciliation
-See [NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md](NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md) for the fixes now implemented, the remaining CodeRabbit findings, current CI heads and explicit merge gate.
+See [NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md](../NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md) for the fixes now implemented, the remaining CodeRabbit findings, current CI heads and explicit merge gate.
 
 
 ## Additional PR #7 review fixes — December 6
