@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "updated_at_utc": "2026-12-12T20:00:00Z",
+  "repository": "rjmjr69/Nous",
+  "default_branch": "main",
+  "verified_main": {
+    "commit": "df31d810cff13178ae3494082b215d747e786321",
+    "source": "README.md current project status",
+    "latest_verified_integrated_app_build": "Build365",
+    "version_name": "1.10.322",
+    "version_code": 335,
+    "android_ci_run": "48973248439",
+    "android_ci_run_number": 2674,
+    "status": "VERIFIED_AS_RECORDED_IN_README; re-query live Actions before relying on it"
+  },
+  "latest_apk": {
+    "build": null,
+    "source_commit": null,
+    "workflow_run_id": null,
+    "artifact_ids": [],
+    "sha256": {},
+    "status": "UNVERIFIED_CURRENT_ARTIFACT; README records Build376 Dropbox APK archive and Build365 main CI artifacts, but current exact artifact/source association must be rechecked"
+  },
+  "active_workstreams": [
+    {
+      "name": "minimal conversation-first GUI redesign",
+      "branch": "ui/build377-real-minimal-conversation-redesign",
+      "pull_request": null,
+      "head_commit": null,
+      "checks": "UNVERIFIED",
+      "status": "BRANCH_EXISTS; inspect branch and exact CI before continuing",
+      "next_action": "Fetch branch head and diff; compare against main; inspect GUI implementation and tests; determine whether a PR exists before editing."
+    },
+    {
+      "name": "Build376/Build377 mainline and documentation reconciliation",
+      "branch": "docs/build377-build376-current-mainline-sync",
+      "pull_request": null,
+      "head_commit": null,
+      "checks": "UNVERIFIED",
+      "status": "BRANCH_EXISTS; inspect branch and exact CI before continuing",
+      "next_action": "Fetch branch head and diff; reconcile README, roadmap, build metadata and artifact provenance against live main."
+    },
+    {
+      "name": "security and branch cleanup",
+      "branch": "docs/build371-github-branch-prune-audit",
+      "pull_request": null,
+      "head_commit": null,
+      "checks": "UNVERIFIED",
+      "status": "PRIOR_AUDIT_EXISTS; re-query current refs and protections; no deletion without unique-commit/recoverability audit",
+      "next_action": "Reconcile the branch-pruning audit with live branch/PR refs and preserve all unique work."
+    }
+  ],
+  "known_discrepancies": [
+    "README says Build365 is latest verified mainline while Build376 artifacts and Build377 GUI branch exist; a newer branch/archive is not proof of integration.",
+    "docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md contains historical checkpoints and an older main SHA; do not use embedded historical values as current without live verification.",
+    "A prior handoff in docs/NOUS_CONTINUATION_HANDOFF_2026-12-11.md contains December 11 state and owner restrictions that conflict with later December 12 requests; apply the latest explicit owner instruction, but retain safety and security gates.",
+    "GitHub issue search returned no open PR results in this connector query; verify PR state through an alternative live listing before assuming there are none."
+  ],
+  "dropbox": {
+    "latest_archived_apk_set_found": "Build376 Full/Lite archive",
+    "path": "/NOUS/Builds/APK/NOUS-Build376-Full-Lite-APKs-run2724.zip",
+    "status": "FOUND_BY_SEARCH; contents, checksums and source SHA not yet verified",
+    "older_verified_apk_set_recorded_in_readme": "Build280 run1178"
+  },
+  "last_session": {
+    "completed": [
+      "Repository README and roadmap inspected",
+      "Dropbox NOUS folder and Build376 artifact names located",
+      "Build377 GUI and documentation branches discovered",
+      "Contradictions between current README, roadmap and handoff identified"
+    ],
+    "not_completed": [
+      "No new GUI code has been merged",
+      "No new APK has been built or delivered in this session",
+      "No device acceptance has been performed",
+      "Dropbox Build376 artifact contents/checksums have not been verified"
+    ]
+  },
+  "next_action": "Inspect exact heads, diffs, PRs and exact-head CI for ui/build377-real-minimal-conversation-redesign and docs/build377-build376-current-mainline-sync; resume the existing GUI workstream, then integrate only after review and exact-head checks. Build a new Full/Lite APK from the resulting integrated main commit and verify artifact hashes and package metadata.",
+  "owner_gates": [
+    "Install and visually accept the new GUI APK on the owner's Android phone after artifact identity is verified."
+  ]
+}
