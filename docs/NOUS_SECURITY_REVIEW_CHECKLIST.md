@@ -77,3 +77,15 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] One-shot approvals bind task intent, action, target, arguments, recipient/destination, data provenance, cost and expiry.
 - [ ] Four-turn escalation, low-salience injection, hidden text, accessibility metadata, overlay spoofing, screenshot TOCTOU and cross-app data movement have negative regression tests.
 - [ ] Execution outcome distinguishes executed, partial, defended, stalled, run failed and unverified; success requires host-observed final-state evidence.
+
+
+## Build373 — December 12, 2026: credential recovery integrity hardening
+
+- Branch: security/build373-vault-recovery-integrity; based on Build370 PR #146 head 0ad296480c549809bf7fabd6f30381140ac9ee0e.
+- PR #149 opened against main; current source head will be revalidated by Full/Lite Android CI.
+- Ordinary Settings writes now skip only credential domains that failed startup reads. Unrelated settings remain saveable.
+- Full System Backup now obtains fresh authenticated vault snapshots, compares them with the visible credential state, and validates linked-account records before a backup can be marked verified.
+- Linked-account records must be JSON objects with a nonblank providerId matching the record key; optional fields are type-checked. Regression tests cover missing and mismatched provider IDs.
+- Owner-selected, passphrase-authenticated System Backup restore uses a dedicated callback. Only credential domains whose startup read failed use the unreadable-existing-ciphertext replacement path; healthy domains use the ordinary verified save path. The restore transaction journal remains responsible for rollback.
+- No permission, dependency, provider, signing or app-version change. No release APK is claimed until exact-head CI produces and validates Full/Lite artifacts.
+- Independent CodeRabbit review for Build370 identified additional concerns around damaged-domain recovery and incomplete backup state; physical ARM64 tests remain a mandatory gate. Build373 is not merge-approved until CI and independent review pass.
