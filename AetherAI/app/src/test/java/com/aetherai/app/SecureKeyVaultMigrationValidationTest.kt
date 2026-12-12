@@ -25,6 +25,25 @@ class SecureKeyVaultMigrationValidationTest {
         }
     }
 
+    @Test fun malformedLegacyResidueDoesNotTakeAuthenticatedAccountsOffline() {
+        val encrypted = JSONObject().put("google", account(label = "Encrypted")).toString()
+        val legacy = JSONObject()
+            .put("google", account(label = "Stale duplicate"))
+            .put("github", "malformed legacy record")
+            .toString()
+        val (merged, rejected) = SecureKeyVault.mergeLinkedAccountsJsonPreservingInvalid(encrypted, legacy)
+        assertEquals(true, rejected)
+        assertEquals("Encrypted", JSONObject(merged).getJSONObject("google").getString("accountLabel"))
+        assertEquals(false, JSONObject(merged).has("github"))
+    }
+
+    @Test fun malformedLegacyJsonIsReportedWithoutDiscardingEncryptedCollection() {
+        val encrypted = JSONObject().put("google", account()).toString()
+        val (merged, rejected) = SecureKeyVault.mergeLinkedAccountsJsonPreservingInvalid(encrypted, "{broken")
+        assertEquals(true, rejected)
+        assertEquals(encrypted, merged)
+    }
+
     @Test fun migrationCopiesOnlyValidatedLegacyAccountRecords() {
         val merged = SecureKeyVault.mergeLinkedAccountsJson(
             "{}",
