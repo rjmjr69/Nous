@@ -39,7 +39,12 @@ class OpenRouterChatToolLoopCoordinator(
         onStreamEvent: suspend (StreamRouteEvent) -> Unit = {},
         onProgress: suspend (String) -> Unit = {}
     ): OpenRouterToolLoopResult {
-        val loopHistory = initialHistory.toMutableList()
+        // Tool protocol messages are scoped to this execute() call. A prior interrupted turn
+        // must never force a new request onto an OpenRouter tool route or replay old tool calls.
+        val loopHistory = initialHistory.filterNot {
+            it.protocolRole == "tool" ||
+                (it.protocolRole == "assistant" && it.toolCalls.isNotEmpty())
+        }.toMutableList()
         val trustedUserIntent = initialHistory.lastOrNull { it.fromUser }?.text
             ?.takeIf { it.isNotBlank() && it.length <= 4_000 }
         var activeOptions = initialOptions
