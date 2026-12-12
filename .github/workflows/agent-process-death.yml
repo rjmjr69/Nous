@@ -1,7 +1,5 @@
 name: NOUS Android agent process-death recovery test
 
-name: NOUS Android agent process-death recovery test
-
 on:
   push:
     branches:
