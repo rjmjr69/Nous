@@ -16,6 +16,7 @@ import com.google.crypto.tink.aead.AeadConfig
 import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import org.json.JSONArray
 import org.json.JSONObject
+import com.aetherai.app.data.LinkedProviderAccount
 
 /**
  * Encrypts API keys and linked provider account credentials/tokens at rest using
@@ -113,8 +114,25 @@ object SecureKeyVault {
     internal fun mergeLinkedAccountsJson(encryptedJson: String, legacyJson: String): String {
         val mergedObject = if (encryptedJson.isBlank() || encryptedJson == "{}") JSONObject() else JSONObject(encryptedJson)
         val legacyObject = JSONObject(legacyJson)
-        legacyObject.keys().forEach { key -> if (!mergedObject.has(key)) mergedObject.put(key, legacyObject.get(key)) }
+        legacyObject.keys().forEach { key ->
+            if (!mergedObject.has(key)) {
+                val legacyRecord = legacyObject.optJSONObject(key)
+                    ?: throw SecureVaultReadException("Legacy linked provider account '$key' is not a valid account object; the original values were preserved.")
+                val account = LinkedProviderAccount.fromJson(legacyRecord)
+                    ?: throw SecureVaultReadException("Legacy linked provider account '$key' failed validation; the original values were preserved.")
+                if (account.providerId != key) {
+                    throw SecureVaultReadException("Legacy linked provider account '$key' does not match its provider identifier; the original values were preserved.")
+                }
+                mergedObject.put(key, account.toJson())
+            }
+        }
         return mergedObject.toString()
+    }
+
+    internal fun requireValidEncryptedBlobPresence(isPresent: Boolean, encryptedBlob: String, domain: String) {
+        if (isPresent && encryptedBlob.isBlank()) {
+            throw SecureVaultReadException("Saved $domain credential ciphertext is present but empty. The original storage was preserved.")
+        }
     }
 
     private fun localDataPlaintextLimit(purpose: String): Int = when {
@@ -159,13 +177,15 @@ object SecureKeyVault {
 
     fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        val hasEncryptedBlob = prefs.contains(ENCRYPTED_KEYS_BLOB)
+        requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "provider")
         val legacyJson = prefs.getString("provider_keys_json", "").orEmpty()
         val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
         val legacyOpenAi = prefs.getString("openai_key", "").orEmpty()
         val hasLegacy = legacyJson.isNotBlank() || legacyGemini.isNotBlank() || legacyOpenAi.isNotBlank()
-        if (encryptedBlob.isBlank() && !hasLegacy) return mutableMapOf()
+        if (!hasEncryptedBlob && !hasLegacy) return mutableMapOf()
         val aead = getOrInitAead(context)
-        val decryptedMap = if (encryptedBlob.isNotBlank()) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
+        val decryptedMap = if (hasEncryptedBlob) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
         if (legacyJson.isNotBlank()) {
             val obj = try { JSONObject(legacyJson) } catch (error: Exception) {
                 throw SecureVaultReadException("Legacy provider credentials could not be decoded. The original values were preserved.", error)
@@ -269,7 +289,10 @@ object SecureKeyVault {
         val jsonPayload = JSONObject().apply { cleanMap.forEach { (k, v) -> put(k, v) } }.toString()
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
-        if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeProviderKeysBlob(aead, existingBlob)
+        if (!allowUnreadableExisting) {
+            requireValidEncryptedBlobPresence(prefs.contains(ENCRYPTED_KEYS_BLOB), existingBlob, "provider")
+            if (prefs.contains(ENCRYPTED_KEYS_BLOB)) decodeProviderKeysBlob(aead, existingBlob)
+        }
         val encrypted = aead.encrypt(jsonPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
         check(prefs.edit().putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
             "Android could not persist encrypted provider credentials."
@@ -285,10 +308,12 @@ object SecureKeyVault {
 
     fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        val hasEncryptedBlob = prefs.contains(ENCRYPTED_ACCOUNTS_BLOB)
+        requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "linked-account")
         val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
-        if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return "{}"
+        if (!hasEncryptedBlob && legacyRaw.isBlank()) return "{}"
         val aead = getOrInitAead(context)
-        val decryptedJson = if (encryptedBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
+        val decryptedJson = if (hasEncryptedBlob) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
         if (legacyRaw.isNotBlank()) {
             try { JSONObject(legacyRaw) } catch (error: Exception) {
                 throw SecureVaultReadException("Legacy linked provider accounts could not be decoded. The original values were preserved.", error)
@@ -331,7 +356,10 @@ object SecureKeyVault {
         val cleanJson = accountsJson.trim().ifBlank { "{}" }
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
-        if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeLinkedAccountsBlob(aead, existingBlob)
+        if (!allowUnreadableExisting) {
+            requireValidEncryptedBlobPresence(prefs.contains(ENCRYPTED_ACCOUNTS_BLOB), existingBlob, "linked-account")
+            if (prefs.contains(ENCRYPTED_ACCOUNTS_BLOB)) decodeLinkedAccountsBlob(aead, existingBlob)
+        }
         try { JSONObject(cleanJson) } catch (error: Exception) {
             throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
         }
