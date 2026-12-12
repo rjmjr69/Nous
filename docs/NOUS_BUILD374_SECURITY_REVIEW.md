@@ -24,3 +24,15 @@ CodeRabbit review of Build373 PR #149 after Build373 exact-head CI #2694 passed.
 
 ## Remaining acceptance gates
 Build374 exact-head Full/Lite CI and independent review are pending. Physical ARM64 acceptance is still required for damaged vaults, empty/malformed backups, owner restore, process death between restore write/commit, rollback on unlock, OAuth persistence failure and App Factory Save Config.
+
+
+## Independent-review follow-up — December 12, 2026
+
+The latest CodeRabbit findings on PR #150 were verified and corrected on the branch:
+
+- **Backup-only recovery counts:** `onRestoreCredentials` now receives counts from `cleanRestoredKeys` and `restoredLinked`, computed from the authenticated backup section before local maps are merged. Existing local credentials cannot satisfy the nonempty-backup requirement.
+- **Incomplete rollback export:** the UI checks the aggregate credential-vault health state before reading credentials for export. An incomplete system-restore rollback blocks a "verified" backup even if both credential domains can still be read. The check is centralized in `SecureKeyVault.requireBackupExportAllowed`.
+- **Regression coverage:** `SecureKeyVaultReadPolicyTest` now tests the incomplete-rollback export gate. Existing empty/nonempty recovery-domain tests continue to cover the recovery rule.
+- **Documentation references:** the branch now includes the branch-pruning audit and historical README/cleanup archives referenced by its inventory and cleanup report.
+
+The fixes are committed on the Build374 branch. Exact-head Android CI run #2703 was in progress at the latest check; CodeRabbit re-review was requested. These are not merged or device-accepted yet.
