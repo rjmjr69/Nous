@@ -14,7 +14,12 @@
 
 ## This branch
 - Adds the architecture, security contract, existing-foundation inventory, research sources, phased implementation sequence, tests and owner gates.
-- No app runtime change in this initial commit.
+- Implements an API-36+ generated AppFunctions service for the two existing public read-only research tools.
+- Registers the generated service behind Android's `BIND_APP_FUNCTION_SERVICE` permission; no `EXECUTE_APP_FUNCTIONS` permission is requested.
+- Adds a default-off owner setting in NOUS Settings. The service rechecks the setting, owner session, registry handler, allowlist, free cost and read-only policy before dispatch and checks owner state again before returning results.
+- Only bounded public web-search excerpts/citations and HTTPS source previews are returned. Private notes, chats, credentials, contacts and write tools are not exposed.
+
+**Current code state:** implemented on this branch; exact-head CI and device registration testing are still required. No Connected Apps/Gemini preview availability is claimed.
 
 ## Next exact implementation action
-Implement the API-36+ AppFunctions service adapter for the two existing read-only research tools, using the existing exposure policy and AgentToolRegistry/NousAgentToolRuntime. Add a default-off owner setting and enforce it both at metadata exposure and immediately before dispatch. Add AppFunctions test coverage and manifest registration only after the service compiles. Do not add a second MCP/agent framework or any new Android permissions without a separately reviewed justification.
+Open a draft PR and run exact-head Full/Lite unit tests, lint, KSP generation, R8, APK size, SBOM/OSV and AppFunctions compile checks. Fix every compile/test/security finding on this branch, then add AppFunctions device tests for API 36+ registration, owner lock, guest session and toggle-off behavior. Do not claim Gemini availability until Connected Apps preview enrollment and tester verification.
