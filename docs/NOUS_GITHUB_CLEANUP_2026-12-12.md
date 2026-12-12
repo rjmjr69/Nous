@@ -3,7 +3,7 @@
 ## Scope and verified baseline
 
 - Repository: rjmjr69/Nous
-- Current main commit: ebb813487bf3cc402b46d33a82598857d324b6bf
+- Current main commit: aad1162e81ec0a36c5eed678a0fb1f1043f0b090
 - Current application milestone: Build363
 - Android version: 1.10.321 / versionCode 334
 - Build364 is documentation-only. It does not change Android source, app version, permissions, signing, provider behavior or release artifacts.
@@ -22,7 +22,7 @@ All six open PRs are drafts targeting main. Each was created from merge base e51
 | #128 Build356 Tink R8 narrowing | security/build356-tink-r8-narrowing-clean-mainline | 0feae9798be7fd6947f0fe6b80edaa7017aba231 | +2 / -10 | #48876251240 pass | Minified Lite AES-GCM and encrypted-grant persistence/restart |
 | #129 Build357 minimal GUI | ui/build357-minimal-gui-clean-mainline | 8ce36495e7839c80a8118a9ecfe743ea84ff8b97 | +2 / -10 | #48876506675 pass | Owner physical phone/ARM64 UI acceptance |
 
-No PR was merged or closed as part of this cleanup checkpoint.
+Documentation-only PR #137 was merged as `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`; no feature PR was merged or closed as part of this cleanup checkpoint.
 
 ## Integration and branch strategy
 
@@ -69,12 +69,12 @@ The connected Dropbox account remains usable through the assistant-side integrat
 - Date: 2026-12-12 UTC
 - Engineering milestone: Build364 (documentation-only)
 - Branch: docs/build364-github-cleanup-20261212
-- Base: main at ebb813487bf3cc402b46d33a82598857d324b6bf
+- Base: main at aad1162e81ec0a36c5eed678a0fb1f1043f0b090
 - Requester: repository owner
 - Author: ChatGPT-assisted repository maintenance
 - Rationale: replace stale checkpoint claims with verified current branch/PR/CI/device-gate status and establish a safe cleanup procedure.
 - Files: README.md; docs/NOUS_BRANCH_INVENTORY_2026-12-06.md; docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md; docs/NOUS_MASTER_HANDOFF.md; docs/NOUS_BUILD_HISTORY.md; this report.
 - Verification: live repository branch search; open-PR search; PR metadata; main-vs-head comparisons; exact-head workflow-run results; Dropbox roadmap/handoff/build-history reads.
-- Status: documentation branch prepared; awaiting PR review and merge.
+- Status: merged to main through PR #137; follow-up correction branch documents the resulting main commit.
 - Security impact: documentation only; no executable behavior changed.
-- Rollback: revert the documentation commit(s) on this branch or close the PR; main has not been changed.
+- Rollback: revert documentation merge commit `aad1162e81ec0a36c5eed678a0fb1f1043f0b090` after checking dependent documentation; no application code is involved.

@@ -1,6 +1,6 @@
 # CURRENT CHECKPOINT — December 12, 2026 (Build364 cleanup handoff)
 
-**Main:** `ebb813487bf3cc402b46d33a82598857d324b6bf`  
+**Main:** `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`  
 **Engineering milestone:** Build363; **Android app:** 1.10.321 / versionCode 334.  
 **Build364:** documentation-only GitHub cleanup and reconciliation work; no APK generated.
 
@@ -9,7 +9,7 @@
 - 252 repository branches were found across three search pages. Six open draft PRs remain: #124–#129. All six diverged from current main at e51758d and are 10 commits behind.
 - Exact-head CI: #124 pass, #125 fail (Lite APK 554,821 bytes over cap), #126 pass, #127 pass, #128 pass, #129 pass.
 - Device gates remain for #124, #126, #127, #128 and #129. #125 remains blocked on APK size.
-- No PRs were merged during Build364 cleanup; no main branch reset/force-push, no branch deletion, no signing or release distribution.
+- PR #137 documentation-only cleanup was merged as `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`; no feature PRs were merged. No main branch reset/force-push, branch deletion, signing or release distribution occurred.
 - Dropbox's connected integration works, but current artifact freshness is behind the latest main milestone; Build280 is the latest APK artifact set previously verified. CI artifact downloads and assistant-side Dropbox upload/verification are separate operations.
 
 ## Immediate continuation
