@@ -274,13 +274,17 @@ object SecureKeyVault {
     ): OpenRouterOAuthTransaction? {
         val atomic = openRouterOAuthTransactionFile(context)
         val base = atomic.baseFile
-        if (!base.exists()) {
-            if (File(base.path + ".new").exists() || File(base.path + ".bak").exists()) {
-                throw SecureVaultReadException("An incomplete OpenRouter OAuth transaction journal was found. Credential loading is blocked.")
-            }
+        if (!base.exists() &&
+            !File(base.path + ".bak").exists() &&
+            !File(base.path + ".new").exists()
+        ) {
             return null
         }
+        if (!base.exists() && File(base.path + ".new").exists() && !File(base.path + ".bak").exists()) {
+            throw SecureVaultReadException("An incomplete OpenRouter OAuth transaction journal was found. Credential loading is blocked.")
+        }
         val encrypted = try {
+            // AtomicFile restores a prior backup when a process dies during replacement.
             atomic.readFully()
         } catch (error: Exception) {
             throw SecureVaultReadException("The OpenRouter OAuth transaction journal could not be read. Credential loading is blocked.", error)
@@ -620,9 +624,10 @@ object SecureKeyVault {
     }
 
     /**
-     * Persists the OpenRouter OAuth key and its completion record in one
-     * SharedPreferences commit. A process death can therefore leave both
-     * records durable or neither; it cannot leave an orphaned OAuth key.
+     * Persists the OpenRouter OAuth key and its completion record as a journaled
+     * transaction. PREPARED is durable before the preference write; COMMITTED is
+     * durable only after both encrypted domains authenticate and match. Startup
+     * restores the previous pair after an interrupted PREPARED transaction.
      */
     @Synchronized
     fun saveOpenRouterOAuthCredentialsAtomically(
