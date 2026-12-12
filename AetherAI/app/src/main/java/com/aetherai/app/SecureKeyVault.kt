@@ -45,6 +45,8 @@ object SecureKeyVault {
         "provider_keys_json", "gemini_key", "openai_key",
         "linked_provider_accounts_json", "encrypted_provider_keys_b64",
         "encrypted_linked_accounts_b64", "persistent_vault_backup_uri", "chat_history",
+        // Device-local migration authority is not portable backup state.
+        "provider_replacement_authoritative_v1", "linked_accounts_replacement_authoritative_v1",
         // Device-local owner access controls must never be imported from a backup.
         "owner_app_lock_enabled"
     )
@@ -111,6 +113,36 @@ object SecureKeyVault {
         String(plainBytes, Charsets.UTF_8).also { JSONObject(it) }
     } catch (error: Exception) {
         throw SecureVaultReadException("Saved linked provider accounts could not be authenticated or decoded. The original encrypted data was preserved.", error)
+    }
+
+    /**
+     * Merges only individually valid legacy accounts. Rejected legacy records are
+     * left untouched in SharedPreferences by the caller; they must not make an
+     * already authenticated encrypted collection unavailable.
+     */
+    internal fun mergeLinkedAccountsJsonPreservingInvalid(
+        encryptedJson: String,
+        legacyJson: String
+    ): Pair<String, Boolean> {
+        val mergedObject = if (encryptedJson.isBlank() || encryptedJson == "{}") JSONObject() else JSONObject(encryptedJson)
+        val legacyObject = try {
+            JSONObject(legacyJson)
+        } catch (_: Exception) {
+            return mergedObject.toString() to true
+        }
+        var rejected = false
+        legacyObject.keys().forEach { key ->
+            if (!mergedObject.has(key)) {
+                val record = legacyObject.optJSONObject(key)
+                val account = record?.let { runCatching { LinkedProviderAccount.fromJson(it) }.getOrNull() }
+                if (account == null || account.providerId != key) {
+                    rejected = true
+                } else {
+                    mergedObject.put(key, account.toJson())
+                }
+            }
+        }
+        return mergedObject.toString() to rejected
     }
 
     internal fun mergeLinkedAccountsJson(encryptedJson: String, legacyJson: String): String {
@@ -327,8 +359,17 @@ object SecureKeyVault {
             try { JSONObject(legacyRaw) } catch (error: Exception) {
                 throw SecureVaultReadException("Legacy linked provider accounts could not be decoded. The original values were preserved.", error)
             }
-            val merged = mergeLinkedAccountsJson(decryptedJson, legacyRaw)
-            saveLinkedAccountsJson(context, prefs, merged)
+            val (merged, rejectedLegacyRecords) =
+                mergeLinkedAccountsJsonPreservingInvalid(decryptedJson, legacyRaw)
+            if (rejectedLegacyRecords) {
+                // An authenticated encrypted collection remains usable even if an old
+                // plaintext migration residue contains one malformed/untrusted record.
+                // Keep the legacy source untouched for forensic recovery; do not let it
+                // take the authenticated domain offline.
+                if (!hasEncryptedBlob) return merged
+            } else {
+                saveLinkedAccountsJson(context, prefs, merged)
+            }
             return merged
         }
         return decryptedJson
@@ -421,11 +462,7 @@ object SecureKeyVault {
                 val source = context.getSharedPreferences(fileName, Context.MODE_PRIVATE)
                 val safe = JSONObject()
                 source.all.forEach { (key, value) ->
-                    val sensitive = key in setOf("provider_keys_json", "gemini_key", "openai_key",
-                        "linked_provider_accounts_json", "encrypted_provider_keys_b64",
-                        "encrypted_linked_accounts_b64", "persistent_vault_backup_uri", "chat_history") ||
-                        key.contains("token", true) || key.contains("secret", true) || key.contains("password", true)
-                    if (!sensitive) when (value) {
+                    if (isRestorableBackupPreferenceKey(key)) when (value) {
                         is String, is Boolean, is Int, is Long, is Float -> safe.put(key, value)
                         is Set<*> -> safe.put(key, JSONArray(value.filterIsInstance<String>()))
                     }
