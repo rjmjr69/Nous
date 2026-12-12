@@ -25,6 +25,54 @@ class SecureKeyVaultReadPolicyTest {
         override fun decrypt(ciphertext: ByteArray, associatedData: ByteArray): ByteArray = ciphertext
     }
 
+    private fun preferencesWithFailuresOnCommitNumbers(
+        delegate: SharedPreferences,
+        failingCommitNumbers: Set<Int>
+    ): SharedPreferences {
+        val commitCount = AtomicInteger(0)
+        return Proxy.newProxyInstance(
+            SharedPreferences::class.java.classLoader,
+            arrayOf(SharedPreferences::class.java)
+        ) { _, method, args ->
+            if (method.name == "edit") {
+                val editor = delegate.edit()
+                Proxy.newProxyInstance(
+                    SharedPreferences.Editor::class.java.classLoader,
+                    arrayOf(SharedPreferences.Editor::class.java)
+                ) { proxy, editorMethod, editorArgs ->
+                    if (editorMethod.name == "commit") {
+                        val commitNumber = commitCount.incrementAndGet()
+                        if (commitNumber in failingCommitNumbers) {
+                            false
+                        } else {
+                            editorMethod.invoke(editor, *(editorArgs ?: emptyArray<Any?>()))
+                        }
+                    } else {
+                        val result = editorMethod.invoke(editor, *(editorArgs ?: emptyArray<Any?>()))
+                        if (result === editor) proxy else result
+                    }
+                }
+            } else {
+                method.invoke(delegate, *(args ?: emptyArray<Any?>()))
+            }
+        } as SharedPreferences
+    }
+
+    private class FailOnSecondLinkedAccountsDecryptAead : Aead {
+        private val linkedAccountsDecryptCount = AtomicInteger(0)
+
+        override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): ByteArray = plaintext
+
+        override fun decrypt(ciphertext: ByteArray, associatedData: ByteArray): ByteArray {
+            if (String(associatedData, Charsets.UTF_8) == "com.aetherai.app.linked_accounts.v1" &&
+                linkedAccountsDecryptCount.incrementAndGet() == 2
+            ) {
+                throw GeneralSecurityException("Injected linked-account read-back failure")
+            }
+            return ciphertext
+        }
+    }
+
     private fun preferencesWithCommitFailures(
         delegate: SharedPreferences,
         failuresRemaining: AtomicInteger
@@ -239,25 +287,42 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test
-    fun incompleteOAuthRollbackBlocksCredentialSnapshotPublication() {
+    fun incompleteOAuthRollbackKeepsMintedKeyStoredButBlocksSnapshotPublicationUntilRecovery() {
         val (context, prefs) = oauthTransactionContext()
-        val wrapped = preferencesWithCommitFailures(prefs, AtomicInteger(3))
+        // Commit 1 writes the new pair. Commit 2 simulates failed compensation.
+        // Commit 3 simulates failed startup recovery, leaving the new key in storage.
+        val wrapped = preferencesWithFailuresOnCommitNumbers(prefs, setOf(2, 3))
+        val aead = FailOnSecondLinkedAccountsDecryptAead()
         val newKeys = mapOf("gemini" to "previous-key", "openrouter" to "new-oauth-key")
         val newAccounts = """{"gemini":{"providerId":"gemini","accountLabel":"Previous account"},"openrouter":{"providerId":"openrouter","authMethod":"OAuth PKCE","accountLabel":"OpenRouter OAuth"}}"""
 
         assertThrows(SecureVaultReadException::class.java) {
             SecureKeyVault.saveOpenRouterOAuthCredentialsAtomicallyForTest(
-                context, wrapped, newKeys, newAccounts, PassThroughAead()
+                context, wrapped, newKeys, newAccounts, aead
             )
         }
         assertTrue(SecureKeyVault.hasPendingOpenRouterOAuthTransaction(context))
 
-        // Simulate the next owner-unlock reload while compensation is still failing.
-        // The snapshot must not publish the newly minted key to provider consumers.
-        val blockedSnapshot = SecureKeyVault.readProviderKeysSnapshotForTest(context, wrapped, PassThroughAead())
+        val expectedNewKeysBlob = Base64.encodeToString(
+            """{"gemini":"previous-key","openrouter":"new-oauth-key"}""".toByteArray(Charsets.UTF_8),
+            Base64.NO_WRAP
+        )
+        assertEquals(expectedNewKeysBlob, prefs.getString("encrypted_provider_keys_b64", ""))
+
+        // Simulate the next owner-unlock reload while startup compensation is still failing.
+        val blockedSnapshot = SecureKeyVault.readProviderKeysSnapshotForTest(context, wrapped, aead)
         assertTrue(blockedSnapshot.failure != null)
         assertTrue(blockedSnapshot.keys.isEmpty())
         assertTrue(SecureKeyVault.hasPendingOpenRouterOAuthTransaction(context))
+        assertEquals(expectedNewKeysBlob, prefs.getString("encrypted_provider_keys_b64", ""))
+
+        // Once persistence is available again, startup recovery restores the previous pair.
+        SecureKeyVault.recoverPendingOpenRouterOAuthTransactionForTest(context, prefs, PassThroughAead())
+        val restoredKeysBlob = Base64.encodeToString(
+            """{"gemini":"previous-key"}""".toByteArray(Charsets.UTF_8), Base64.NO_WRAP
+        )
+        assertEquals(restoredKeysBlob, prefs.getString("encrypted_provider_keys_b64", ""))
+        assertFalse(SecureKeyVault.hasPendingOpenRouterOAuthTransaction(context))
     }
 
     @Test
