@@ -593,9 +593,9 @@ class MainActivity : ComponentActivity() {
                         tipsEnabled = committedValue
                         hoverTipVisible = false
                     },
-                    onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery ->
+                    onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery, saveCredentials ->
                         val credentialSaveErrors = mutableListOf<String>()
-                        runCatching {
+                        if (saveCredentials) runCatching {
                             if (allowVerifiedCredentialRecovery && providerKeysReadFailure != null) {
                                 SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, keysMap)
                             } else {
@@ -610,7 +610,7 @@ class MainActivity : ComponentActivity() {
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
                         }
-                        runCatching {
+                        if (saveCredentials) runCatching {
                             val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
                             if (allowVerifiedCredentialRecovery && linkedAccountsReadFailure != null) {
                                 SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(this, prefs, linkedJson)
@@ -3252,7 +3252,7 @@ private fun NousApp(
     initialAutoRestoredSource: String = "",
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
-    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Boolean,
+    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean, Boolean) -> Boolean,
     isProviderKeysVaultReadable: () -> Boolean = { true },
     isLinkedAccountsVaultReadable: () -> Boolean = { true },
     isCredentialVaultHealthy: () -> Boolean = { true },
@@ -3614,7 +3614,8 @@ private fun NousApp(
                         automaticFallback,
                         allowPaidApi,
                         fallbackOrder,
-                        false
+                        false,
+                        true
                     )
                     oauthStatusBanner = if (credentialsSaved) {
                         "OpenRouter signed in via OAuth PKCE and key saved."
@@ -8373,7 +8374,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 automaticFallback,
                                 allowPaidApi,
                                 fallbackOrder,
-                                false
+                                false,
+                                true
                             )
                             if (settingsSaved) {
                                 android.widget.Toast.makeText(
@@ -8406,19 +8408,25 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 val providerDomainNeededReload = !isProviderKeysVaultReadable()
                                 val linkedDomainNeededReload = !isLinkedAccountsVaultReadable()
-                                val reloaded = onReloadCredentialVault()
-                                // Preserve unsaved drafts in any domain that was already healthy.
-                                if (providerDomainNeededReload) {
-                                    providerKeys = reloaded.first
-                                    ghFactoryToken = reloaded.first["github_factory"].orEmpty()
-                                }
-                                if (linkedDomainNeededReload) {
-                                    linkedAccounts = reloaded.second
-                                }
-                                vaultStatusMsg = if (isCredentialVaultHealthy()) {
-                                    "Credential vault reloaded and authenticated. Normal credential saves are enabled."
-                                } else {
-                                    "Credential vault is still unreadable. Existing encrypted data remains protected and writes stay disabled."
+                                try {
+                                    val reloaded = onReloadCredentialVault()
+                                    // Publish only after recovery has durably finalized and both reads completed.
+                                    // If the callback rejects, leave all in-memory drafts untouched.
+                                    if (providerDomainNeededReload) {
+                                        providerKeys = reloaded.first
+                                        ghFactoryToken = reloaded.first["github_factory"].orEmpty()
+                                    }
+                                    if (linkedDomainNeededReload) {
+                                        linkedAccounts = reloaded.second
+                                    }
+                                    vaultStatusMsg = if (isCredentialVaultHealthy()) {
+                                        "Credential vault reloaded and authenticated. Normal credential saves are enabled."
+                                    } else {
+                                        "Credential vault is still unreadable. Existing encrypted data remains protected and writes stay disabled."
+                                    }
+                                } catch (error: Exception) {
+                                    vaultStatusMsg = error.message
+                                        ?: "Credential recovery is still incomplete. Drafts were preserved and credential writes remain disabled."
                                 }
                             }
                         ) {
@@ -8950,6 +8958,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         automaticFallback,
                                         allowPaidApi,
                                         fallbackOrder,
+                                        restoreCredentialsSelected,
                                         restoreCredentialsSelected
                                     )) {
                                         "Backup data was decrypted, but selected settings or credentials were not committed. Restore will roll back."
