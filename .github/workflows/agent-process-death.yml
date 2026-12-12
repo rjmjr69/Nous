@@ -5,7 +5,14 @@ on:
     branches:
       - main
     paths:
-      - 'AetherAI/**'
+      - 'AetherAI/app/src/debug/**'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentActionIdempotency*.kt'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentApprovalGrantManager.kt'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentJobStore.kt'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentTaskCheckpointStore.kt'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentTaskStateMachine.kt'
+      - 'AetherAI/app/src/main/AndroidManifest.xml'
+      - 'AetherAI/app/src/debug/AndroidManifest.xml'
       - '.github/workflows/agent-process-death.yml'
       - 'scripts/test-agent-process-death.sh'
       - 'scripts/run-agent-process-death-ci.sh'
@@ -13,7 +20,14 @@ on:
     branches:
       - main
     paths:
-      - 'AetherAI/**'
+      - 'AetherAI/app/src/debug/**'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentActionIdempotency*.kt'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentApprovalGrantManager.kt'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentJobStore.kt'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentTaskCheckpointStore.kt'
+      - 'AetherAI/app/src/main/java/com/aetherai/app/agent/AgentTaskStateMachine.kt'
+      - 'AetherAI/app/src/main/AndroidManifest.xml'
+      - 'AetherAI/app/src/debug/AndroidManifest.xml'
       - '.github/workflows/agent-process-death.yml'
       - 'scripts/test-agent-process-death.sh'
       - 'scripts/run-agent-process-death-ci.sh'
