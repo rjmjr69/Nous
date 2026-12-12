@@ -76,6 +76,7 @@ object SecureKeyVault {
     private const val OPENROUTER_OAUTH_TRANSACTION_FILE = "nous_openrouter_oauth_transaction_v1.enc"
     private const val OPENROUTER_OAUTH_TRANSACTION_AAD = "com.aetherai.app.openrouter_oauth_transaction.v1"
     private const val OPENROUTER_OAUTH_TRANSACTION_VERSION = 1
+    private const val MAX_OPENROUTER_OAUTH_TRANSACTION_BYTES = 512 * 1024
     private const val OPENROUTER_OAUTH_TRANSACTION_PREPARED = "PREPARED"
     private const val OPENROUTER_OAUTH_TRANSACTION_COMMITTED = "COMMITTED"
 
@@ -252,6 +253,9 @@ object SecureKeyVault {
             payload.toByteArray(Charsets.UTF_8),
             OPENROUTER_OAUTH_TRANSACTION_AAD.toByteArray(Charsets.UTF_8)
         )
+        if (encrypted.size > MAX_OPENROUTER_OAUTH_TRANSACTION_BYTES) {
+            throw SecureVaultReadException("OpenRouter OAuth transaction journal exceeded its safe size limit. Credential values were not changed.")
+        }
         val atomic = openRouterOAuthTransactionFile(context)
         var stream: FileOutputStream? = null
         try {
@@ -283,6 +287,11 @@ object SecureKeyVault {
         }
         if (!base.exists() && File(base.path + ".new").exists() && !File(base.path + ".bak").exists()) {
             throw SecureVaultReadException("An incomplete OpenRouter OAuth transaction journal was found. Credential loading is blocked.")
+        }
+        val candidateFiles = listOf(base, File(base.path + ".bak"), File(base.path + ".new"))
+        val maximumCandidateSize = candidateFiles.filter { it.exists() }.maxOfOrNull { it.length() } ?: 0L
+        if (maximumCandidateSize <= 0L || maximumCandidateSize > MAX_OPENROUTER_OAUTH_TRANSACTION_BYTES) {
+            throw SecureVaultReadException("OpenRouter OAuth transaction journal size is invalid. Credential loading is blocked.")
         }
         val encrypted = try {
             // AtomicFile restores a prior backup when a process dies during replacement.
