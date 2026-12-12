@@ -1,26 +1,20 @@
 package com.aetherai.app.agent
 
-import android.content.Context
 import android.os.Build
-import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.appfunctions.AppFunctionDeclaration
 import androidx.appfunctions.AppFunctionService
 import androidx.appfunctions.AppFunctionServiceEntryPoint
-import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderToolCall
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.UUID
 
 /**
- * Android MCP surface for NOUS. Every method rechecks the owner session and the
- * app's default-off integration switch immediately before dispatch.
- *
- * Only public, free, read-only research tools are exposed. This service never
- * exposes credentials, private notes, conversations, contacts, or write actions.
+ * Android MCP surface for NOUS. Functions are disabled by default and recheck the
+ * owner's explicit setting, active owner session, guest state and live tool registry.
+ * Every research call is routed through the existing app-owned task executor.
  */
 @RequiresApi(Build.VERSION_CODES.BAKLAVA)
 @AppFunctionServiceEntryPoint(
@@ -28,154 +22,133 @@ import java.util.UUID
     appFunctionXmlFileName = "nous_app_functions"
 )
 abstract class BaseNousAppFunctionService : AppFunctionService() {
-    private val guestSessionManager by lazy {
-        GuestSessionManager { SystemClock.elapsedRealtime() }
-    }
-
-    private val runtime by lazy {
-        NousAgentToolRuntime.create(applicationContext, guestSessionManager)
-    }
 
     /**
-     * Returns the public, read-only NOUS capabilities currently available to an
-     * authorized connected assistant. This reveals no owner data or account state.
+     * List the two public, free, read-only research capabilities currently available in NOUS.
+     * No private owner data or account state is returned.
+     *
+     * @return A JSON array containing only currently eligible public research functions.
      */
-    @AppFunctionDeclaration(isDescribedByKDoc = true)
+    @AppFunctionDeclaration(isEnabled = false, isDescribedByKDoc = true)
     suspend fun listAvailableResearchFunctions(): String = withContext(Dispatchers.IO) {
-        val ownerSessionId = authorizedOwnerSession() ?: return@withContext disabledResponse()
-        val eligible = eligibleTools(ownerSessionId)
+        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+            ?: return@withContext unavailableJson()
+        val eligible = NousAppFunctionExposurePolicy.eligibleTools(
+            tools = runtime.registry.listTools(),
+            explicitlyAllowlistedNames = ALLOWLIST,
+            executableToolNames = ALLOWLIST.filterTo(mutableSetOf()) {
+                runtime.registry.isExecutableForOwner(it, owner)
+            },
+            sdkInt = Build.VERSION.SDK_INT,
+            ownerUnlocked = true,
+            guestMode = false,
+            featureEnabled = true
+        )
         JSONArray().apply {
             eligible.forEach { tool ->
-                put(JSONObject().apply {
-                    put("name", tool.name)
-                    put("description", tool.description)
-                    put("risk", "READ_ONLY")
-                    put("cost", "FREE")
-                })
+                put(JSONObject()
+                    .put("name", tool.name)
+                    .put("description", tool.description.take(500))
+                    .put("risk", "READ_ONLY")
+                    .put("cost", "FREE"))
             }
-        }.toString()
+        }.toString().take(MAX_RESULT_CHARS)
     }
 
     /**
-     * Searches public web sources for the supplied question or topic. The result
-     * includes bounded excerpts and citations; retrieval is not fact verification.
+     * Search public web sources for a question and return bounded excerpts and citations.
+     * Retrieval is not independent fact verification.
+     *
+     * @param query The public research question, between 3 and 500 characters.
+     * @return Bounded public search context and source citations.
      */
-    @AppFunctionDeclaration(isDescribedByKDoc = true)
-    suspend fun searchPublicWeb(query: String): String = withContext(Dispatchers.IO) {
-        val normalized = query.trim()
-        if (normalized.isBlank() || normalized.length > MAX_QUERY_CHARS) {
-            return@withContext errorResponse("Query must contain 1 to $MAX_QUERY_CHARS characters.")
-        }
-        val ownerSessionId = authorizedOwnerSession() ?: return@withContext disabledResponse()
-        if (!isAuthorizedForTool(ownerSessionId, WEB_SEARCH_TOOL)) {
-            return@withContext disabledResponse()
-        }
+    @AppFunctionDeclaration(isEnabled = false, isDescribedByKDoc = true)
+    suspend fun searchPublicWeb(query: String): NousPublicSearchResult = withContext(Dispatchers.IO) {
+        val normalized = NousAppFunctionInputPolicy.normalizeQuery(query)
+            ?: return@withContext NousPublicSearchResult(
+                query.trim().take(500), "", "", "", "[]", false,
+                "Query must contain between 3 and 500 characters and no control characters."
+            )
+        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+            ?: return@withContext unavailableSearch(normalized)
         val result = runtime.executeReadOnlyCall(
             call = ProviderToolCall(
-                id = UUID.randomUUID().toString(),
+                id = "appfn-search",
                 name = WEB_SEARCH_TOOL,
                 argumentsJson = JSONObject().put("query", normalized).toString()
             ),
-            expectedOwnerSessionId = ownerSessionId,
-            trustedUserIntent = "The owner requested public web research through an enabled Android connected assistant: ${normalized.take(400)}"
+            expectedOwnerSessionId = owner,
+            trustedUserIntent = "Owner-authorized external assistant request: search public web for: " + normalized.take(400)
         )
-        if (authorizedOwnerSession() != ownerSessionId) return@withContext disabledResponse()
-        if (result.status != AgentToolResultStatus.SUCCEEDED) {
-            return@withContext errorResponse(result.message)
-        }
-        boundedJson(result.output, "Public search completed. Retrieval is not independent fact verification.")
+        if (runtime.currentOwnerSessionId() != owner) return@withContext unavailableSearch(normalized)
+        val citations = runCatching {
+            JSONObject.wrap(result.output["citations"] ?: emptyList<Any>()).toString()
+        }.getOrDefault("[]").take(8_000)
+        NousPublicSearchResult(
+            query = normalized,
+            title = (result.output["title"] as? String).orEmpty().take(300),
+            sourceUrl = (result.output["sourceUrl"] as? String).orEmpty().take(2_000),
+            summary = (result.output["summary"] as? String).orEmpty().take(6_000),
+            citationsJson = citations,
+            succeeded = result.status == AgentToolResultStatus.SUCCEEDED,
+            status = result.message.take(500)
+        )
     }
 
     /**
-     * Retrieves a bounded text-only preview of a public HTTPS source URL.
+     * Retrieve a bounded text-only preview of a public HTTPS page.
      * Private-network destinations and unsafe redirects are rejected by NOUS.
+     *
+     * @param url A public HTTPS URL without embedded credentials, up to 2048 characters.
+     * @return A bounded page preview and content digest.
      */
-    @AppFunctionDeclaration(isDescribedByKDoc = true)
-    suspend fun previewPublicSource(url: String): String = withContext(Dispatchers.IO) {
-        val normalized = url.trim()
-        if (normalized.isBlank() || normalized.length > MAX_URL_CHARS ||
-            !normalized.startsWith("https://", ignoreCase = true)) {
-            return@withContext errorResponse("Only a valid HTTPS public source URL is accepted.")
-        }
-        val ownerSessionId = authorizedOwnerSession() ?: return@withContext disabledResponse()
-        if (!isAuthorizedForTool(ownerSessionId, SOURCE_PREVIEW_TOOL)) {
-            return@withContext disabledResponse()
-        }
+    @AppFunctionDeclaration(isEnabled = false, isDescribedByKDoc = true)
+    suspend fun previewPublicSource(url: String): NousPublicSourcePreview = withContext(Dispatchers.IO) {
+        val normalized = NousAppFunctionInputPolicy.normalizePublicHttpsUrl(url)
+            ?: return@withContext NousPublicSourcePreview(
+                "", "", "", "", false,
+                "A valid public HTTPS URL without embedded credentials is required."
+            )
+        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+            ?: return@withContext unavailablePreview()
         val result = runtime.executeReadOnlyCall(
             call = ProviderToolCall(
-                id = UUID.randomUUID().toString(),
+                id = "appfn-preview",
                 name = SOURCE_PREVIEW_TOOL,
                 argumentsJson = JSONObject().put("url", normalized).toString()
             ),
-            expectedOwnerSessionId = ownerSessionId,
-            trustedUserIntent = "The owner requested a bounded public HTTPS source preview through an enabled Android connected assistant."
+            expectedOwnerSessionId = owner,
+            trustedUserIntent = "Owner-authorized external assistant request: preview public source " + normalized.take(400)
         )
-        if (authorizedOwnerSession() != ownerSessionId) return@withContext disabledResponse()
-        if (result.status != AgentToolResultStatus.SUCCEEDED) {
-            return@withContext errorResponse(result.message)
-        }
-        boundedJson(result.output, "Public source preview retrieved; factual accuracy is not independently verified.")
-    }
-
-    private fun authorizedOwnerSession(): String? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return null
-        val prefs = getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(ENABLED_PREF_KEY, false)) return null
-        if (!OwnerAccessController.isOwnerSessionActive(applicationContext)) return null
-        return OwnerAccessController.currentOwnerSessionId(applicationContext).takeIf { it.isNotBlank() }
-    }
-
-    private fun isAuthorizedForTool(ownerSessionId: String, toolName: String): Boolean =
-        authorizedOwnerSession() == ownerSessionId &&
-            eligibleTools(ownerSessionId).any { it.name == toolName }
-
-    private fun eligibleTools(ownerSessionId: String): List<AgentToolSpec> {
-        // Re-read the toggle and owner session each time; do not cache authorization.
-        val prefs = getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE)
-        val ownerActive = OwnerAccessController.isOwnerSessionActive(applicationContext) &&
-            OwnerAccessController.currentOwnerSessionId(applicationContext) == ownerSessionId
-        val guestMode = !ownerActive
-        val tools = runtime.registry.listTools()
-        val executable = tools.asSequence()
-            .filter { runtime.registry.isExecutableForOwner(it.name, ownerSessionId) }
-            .map { it.name }
-            .toSet()
-        return NousAppFunctionExposurePolicy.eligibleTools(
-            tools = tools,
-            explicitlyAllowlistedNames = ALLOWLIST,
-            executableToolNames = executable,
-            sdkInt = Build.VERSION.SDK_INT,
-            ownerUnlocked = ownerActive,
-            guestMode = guestMode,
-            featureEnabled = prefs.getBoolean(ENABLED_PREF_KEY, false)
+        if (runtime.currentOwnerSessionId() != owner) return@withContext unavailablePreview()
+        NousPublicSourcePreview(
+            finalUrl = (result.output["finalUrl"] as? String).orEmpty().take(2_048),
+            title = (result.output["title"] as? String).orEmpty().take(300),
+            excerpt = (result.output["excerpt"] as? String).orEmpty().take(6_000),
+            contentSha256 = (result.output["contentSha256"] as? String).orEmpty().take(64),
+            succeeded = result.status == AgentToolResultStatus.SUCCEEDED,
+            status = result.message.take(500)
         )
     }
 
-    private fun boundedJson(output: Map<String, Any?>, status: String): String {
-        val payload = JSONObject().apply {
-            put("status", "success")
-            put("message", status)
-            put("result", JSONObject(output))
-        }.toString()
-        return if (payload.length <= MAX_RESULT_CHARS) payload
-        else errorResponse("The research result exceeded the safe response size.")
-    }
-
-    private fun disabledResponse(): String =
-        errorResponse("NOUS connected-assistant access is disabled or requires an active owner session.")
-
-    private fun errorResponse(message: String): String =
+    private fun unavailableJson(): String =
         JSONObject().put("status", "unavailable")
-            .put("message", message.take(300))
+            .put("message", "NOUS connected-assistant access is disabled or requires an active owner session.")
             .toString()
 
+    private fun unavailableSearch(query: String) = NousPublicSearchResult(
+        query, "", "", "", "[]", false,
+        "NOUS connected-assistant access is disabled or requires an active owner session."
+    )
+
+    private fun unavailablePreview() = NousPublicSourcePreview(
+        "", "", "", "", false,
+        "NOUS connected-assistant access is disabled or requires an active owner session."
+    )
+
     private companion object {
-        const val SETTINGS_PREFS = "aether_settings"
-        const val ENABLED_PREF_KEY = "android_assistant_bridge_enabled"
         const val WEB_SEARCH_TOOL = "nous.web_search"
         const val SOURCE_PREVIEW_TOOL = "nous.fetch_source_preview"
-        const val MAX_QUERY_CHARS = 500
-        const val MAX_URL_CHARS = 2_000
         const val MAX_RESULT_CHARS = 12_000
         val ALLOWLIST = setOf(WEB_SEARCH_TOOL, SOURCE_PREVIEW_TOOL)
     }
