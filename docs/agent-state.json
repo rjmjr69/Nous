@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T21:54:53.895Z",
+  "updated_at_utc": "2026-12-12T23:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -175,22 +175,22 @@
       "name": "Android assistant interoperability — AppFunctions Phase A",
       "pr": 169,
       "branch": "feature/android-agent-bridge-20261212",
-      "head": "04e1d2a10831d1f12c0ad9ab1dde87b94a3d06ef",
+      "head": "b3ea0760db316773b7ff07fd9fe5dc49c3a73cdc",
       "merge_base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
       "android_ci": {
-        "run": 2907,
-        "id": "49030819995",
+        "run": 2920,
+        "id": "49036001004",
         "status": "in_progress",
-        "source_commit": "04e1d2a10831d1f12c0ad9ab1dde87b94a3d06ef"
+        "source_commit": "b3ea0760db316773b7ff07fd9fe5dc49c3a73cdc"
       },
       "process_death_recovery": {
-        "run": 238,
-        "id": "49030819999",
+        "run": 246,
+        "id": "49036001029",
         "status": "in_progress",
-        "source_commit": "04e1d2a10831d1f12c0ad9ab1dde87b94a3d06ef"
+        "source_commit": "b3ea0760db316773b7ff07fd9fe5dc49c3a73cdc"
       },
-      "review": "Two current CodeRabbit documentation threads remain open; source-level caller authorization assertion was corrected in 04e1d2a. Current exact-head Android CI #2907 and process-death run #238 are in progress.",
-      "status": "IMPLEMENTED ON EXISTING PR; EXACT-HEAD ANDROID CI #2907 AND PROCESS-DEATH TEST #238 IN PROGRESS; NOT MERGED; DEVICE ACCEPTANCE PENDING.",
+      "review": "Prior review findings about stale run IDs and ledger pointers are superseded by this checkpoint. Refresh review on current PR head.",
+      "status": "QUESTION-ROUTING REGRESSION FIX COMMITTED; EXACT-HEAD ANDROID CI #2920 AND PROCESS-DEATH #246 IN PROGRESS; NOT MERGED; DEVICE ACCEPTANCE PENDING.",
       "completed_changes": [
         "Default-off Android AppFunctions bridge for read-only public search and HTTPS source preview",
         "Persist revocation before platform registration changes; enable only after registration succeeds",
@@ -200,9 +200,9 @@
         "External assistant lookups excluded from shared owner task-recovery checkpoint history",
         "Regression test for revoked caller authorization at final handler-entry boundary"
       ],
-      "next_action": "Finish exact-head Android CI #2907 and process-death run #238; refresh review after the latest source and ledger changes, resolve all threads, then merge PR #169 only after every required check passes. Verify exact-main CI and Full/Lite artifact provenance; Android 16+ handset AppFunctions acceptance remains a separate owner/device gate.",
+      "next_action": "Finish #2920/#246 on the exact current head; fix any failures; reconcile current review; then coordinate MainActivity integration with PR #166 before any merge.",
       "ahead_behind_main_at_last_compare": {
-        "ahead": 65,
+        "ahead": 71,
         "behind": 0
       },
       "owner_device_gates": [
@@ -248,20 +248,21 @@
       "No mainline APK or Android 16+ device acceptance has been produced for AppFunctions"
     ]
   },
-  "next_action": "Finish PR #169 exact-head CI #2872 and process-death run #222; reconcile fresh review and all threads, merge only when every required check is green, then build and verify exact-main Full/Lite APK artifacts. Continue independent NOUS workstreams in parallel.",
+  "next_action": "Run exact-head PR #166 checks #2921/#23/#124 and PR #169 checks #2920/#246 to completion. Fix failures on their existing branches. Keep PR #170 dependent on the updated AppFunctions branch; do not merge it to main separately. Integrate shared app-source changes only after review and exact-head checks are green, then verify mainline APK artifacts.",
   "owner_gates": [
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
     "Owner-admin GitHub settings are required to configure and verify branch protection, required checks, strict freshness, stale-review dismissal, conversation resolution and bypass policy."
   ],
   "build378_question_routing_restore_review": {
-    "date": "2026-12-12",
-    "branch": "feature/android-agent-bridge-20261212",
-    "fix": "Discard orphaned tool protocol messages from initial history at the start of a new tool-loop execution; never replay prior turn tool calls.",
+    "question_failure": "No eligible provider route remained for the tool transcript.",
+    "code_head": "b3ea0760db316773b7ff07fd9fe5dc49c3a73cdc",
+    "coordinator": "AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterChatToolLoopCoordinator.kt",
     "regression_test": "orphanedPriorToolTranscriptDoesNotBlockOrdinaryQuestionRoutes",
-    "status": "committed_pending_exact_head_ci",
-    "backup_restore": "forensic_review_in_progress",
-    "gui": "polish_requested_subtle_luminous_accents_and_contrast_no_added_controls",
-    "merge_status": "not_merged"
+    "diagnosis": "Stale assistant tool-call and tool-result protocol messages from an interrupted prior request caused the next ordinary question to be routed through toolCapableRoutes, even when no tool route was available.",
+    "fix": "Each new execute() filters orphaned tool-role and assistant tool-call protocol messages from initial history. Tool transcripts remain scoped to the current in-memory execution. This does not relax authorization or tool validation.",
+    "validation": "Regression test added on branch. Exact-head Android CI #2920 (49036001004) and process-death run #246 (49036001029) were in progress at last observation; not yet passed.",
+    "restore": "PR #166 current code head includes boolean credential-save propagation, durable ROLLED_BACK marker, fail-closed reload while journal unresolved, selected linked-account full-value comparison, App Factory token publication after successful restore, and healthy-domain draft preservation during retry. Exact-head PR #166 CI #2921 (49036152255) pending; continuity #23 (49036152254) and Penpot #124 (49036152361) in progress.",
+    "acceptance": "Do not report the question repair or backup restore as validated until exact-head Full/Lite tests and device import/export tests verify persisted records and no replay."
   }
 }
