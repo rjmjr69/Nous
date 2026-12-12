@@ -1,3 +1,23 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build366 clean-branch validation)
+
+**Current main:** `6f545988e451230bb294f8149698a59f92ccbb56`  
+**Latest app milestone:** Build363; Android 1.10.321 / versionCode 334.  
+**Build364:** documentation-only branch inventory and cleanup. **Build365:** merged test-only DataStore lock-release synchronization fix (PR #140). **Build366:** clean-main ancestry reconstruction and exact-head validation for six active feature branches; no app version bump.
+
+## Verified engineering state
+- PR #140 merged as `6f545988e451230bb294f8149698a59f92ccbb56`. Its Full/Lite unit tests, Android Lint, Full/Lite APK assembly, source archive/manifest, CycloneDX SBOM, supply-chain evidence and diagnostics all passed. Host-controlled process-death recovery also passed.
+- Six active feature branches were rebuilt with current main as an actual parent, preserving each feature head and applying only its reviewed patch. All six compare against main as `ahead`, `behind=0`, merge base `6f545988e451230bb294f8149698a59f92ccbb56`.
+- #124 Lifecycle head `26fa2be4b1a9f75235750a2ebcd855fbdbe89658`; CI #48949240618; process-death #48949240631.
+- #125 Compose BOM head `2f7c4f0127f6fedbb247f999cb3ad379f9c62eb4`; CI #48949265425; process-death #48949265361.
+- #126 Activity/Core head `7d1ad1da7abe500902d0aaba7ff70d46d614143b`; CI #48949275710; process-death #48949275713.
+- #127 Ktor head `da7e2d809f69a34b5b756cd560496821a48bb15d`; CI #48949304052; process-death #48949303995.
+- #128 Tink/R8 head `2d6f3ade175707dd8d569a11cdeb08160ff40321`; CI #48949318558; process-death #48949318588.
+- #129 Minimal GUI head `519d872cad235074a391bf4f0aa96ed6ae5eba33`; CI #48949337009; process-death #48949336972.
+- All twelve exact-head workflows were observed in progress at the checkpoint. Old-head outcomes are superseded. No feature PR merged.
+- #125 historical prior head exceeded the Lite APK ceiling by 554,821 bytes; current-head CI must provide a fresh size measurement before acceptance.
+- Physical ARM64 acceptance remains required for Lifecycle, Activity/Core, Ktor, Tink and GUI. Do not infer device acceptance from CI.
+- 250 branches remain preserved; no branch deletion. Latest verified Dropbox APK archive before this new Build365 CI artifact remains Build280 Full/Lite run1178; verify and separately archive new artifacts before claiming backup.
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build365 test-fix sync)
 
 > Verified current main: `2082fb4883b15a2755dec09c387f301c658ae086`. Build363 remains the latest application milestone; Android 1.10.321 / versionCode 334. Build364 was documentation-only. Build365 is a test-only DataStore file-lock synchronization fix; no APK or app version bump.
