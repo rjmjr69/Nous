@@ -192,3 +192,4 @@ Preserve the Build178 archive branch unchanged. Continue independent provider in
 | #100 | Build336 encrypted journal corruption fail-closed | security/build336-journal-integrity-clean-main | Merged as 191e3bed5e4ea8b4322a5f0234522d5dea46d9f7; PR #2529 passed |
 
 Superseded and closed: PR #74, #81, #83, #84, #89, #92, #96, #99 v1. Do not merge stale branches with old ancestry. Main is Build335 / 1.10.322 / code335.
+**Build370 final migration-ordering correction:** encrypted provider keys and linked-account JSON are now written while legacy recovery values remain intact, authenticated and compared by direct read-back, and only then are legacy plaintext keys removed in a separate commit. This closes the failure window in the initial draft. Latest code head before this documentation update: `1b320035b49c3133e82aa6a166ce1d2d336acaa1`. Exact-head CI rerun is mandatory.
