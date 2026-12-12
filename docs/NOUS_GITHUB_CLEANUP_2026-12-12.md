@@ -4,7 +4,7 @@
 **Current main:** `df31d810cff13178ae3494082b215d747e786321`  
 **Latest main application build:** Build365 — Android 1.10.322 / versionCode 335  
 **Latest successful main Android CI:** run #2674 (48973248439)  
-**Branch count:** 257  
+**Branch count at Build371 audit time:** 257  
 **Open PRs:** #125, #126, #128, #129, #145, #146, #147
 
 > This is the current cleanup summary. Superseded checkpoint snapshots are preserved in [the historical cleanup report archive](NOUS_GITHUB_CLEANUP_HISTORICAL_2026-12-12.md). Do not treat archived counts, SHAs or workflow statuses as current.
@@ -36,7 +36,7 @@
 | agent | 1 | design | 1 |
 | migration | 1 | | |
 
-Total: **257 branches**.
+Total at audit time: **257 branches**. The live inventory is now 258 after the Build373 security follow-up branch was opened.
 
 ## Active pull requests and gates
 
