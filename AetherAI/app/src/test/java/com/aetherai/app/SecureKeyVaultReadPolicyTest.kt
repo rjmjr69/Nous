@@ -74,8 +74,24 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test
-    fun validLinkedAccountPayloadIsPreservedExactly() {
+    fun linkedAccountPayloadMissingProviderIdIsRejected() {
         val json = """{"gemini":{"accountLabel":"owner"}}"""
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.decodeLinkedAccountsBlob(FixedAead(json.toByteArray()), blob())
+        }
+    }
+
+    @Test
+    fun linkedAccountPayloadWithMismatchedProviderIdIsRejected() {
+        val json = """{"gemini":{"providerId":"openai","accountLabel":"owner"}}"""
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.decodeLinkedAccountsBlob(FixedAead(json.toByteArray()), blob())
+        }
+    }
+
+    @Test
+    fun validLinkedAccountPayloadIsPreservedExactly() {
+        val json = """{"gemini":{"providerId":"gemini","accountLabel":"owner"}}"""
         assertEquals(
             json,
             SecureKeyVault.decodeLinkedAccountsBlob(FixedAead(json.toByteArray()), blob())
