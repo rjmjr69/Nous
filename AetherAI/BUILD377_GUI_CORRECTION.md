@@ -150,3 +150,17 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Correction:** the rejected endpoint now returns an empty download URL while retaining `isUpdateAvailable = false` and the explicit safe-configuration message. This preserves the fail-closed install policy and satisfies the model's non-null contract.
 - **Fix commit:** `c28e746b36cf3f969c091f3e8240c268fe02a8d1`.
 - **Verification status:** compile correction committed to the integration branch. Exact-head CI has not yet been observed for this fix commit; do not claim APK output. Re-run Full/Lite unit tests, all lint variants, R8, APK assembly, size budgets, CycloneDX and OSV on the new exact head.
+
+
+## Vault migration hardening from PR #166 review — 2026-12-12
+
+Reviewed the current SecureKeyVault implementation against the findings:
+
+- A present-but-blank encrypted provider or linked-account blob is no longer treated as an absent vault. Normal reads and ordinary saves fail closed; only the explicit verified-restore path may replace unreadable existing ciphertext.
+- Legacy linked-account migration validates each newly merged record through `LinkedProviderAccount.fromJson` and requires its embedded provider ID to match the map key before committing encrypted state or deleting the legacy source.
+- Existing encrypted account entries remain authoritative over legacy duplicates.
+- Added `SecureKeyVaultMigrationValidationTest` for invalid record types, provider-ID mismatch, valid migration, encrypted-over-legacy precedence, and absent-vs-blank ciphertext semantics.
+
+Fix commit: `eab22a6b424357f7f5f876a36e08b6ef9f47e57d`; regression tests: `18bab495db4b18eeee68f2f971e625866d9485bb`.
+
+These changes are committed on the Build377 security integration candidate. They are not validated until exact-head Android CI, Full/Lite tests, lint, R8, APK size, SBOM/OSV and process-death tests finish. The remaining MainActivity credential transaction, rollback barrier, retry draft preservation, restore App Factory token refresh, continuity-ledger validation and CI path-filter findings remain open.
