@@ -2,7 +2,8 @@
 
 > Verified main: `8175f20c092e2967199da545df99a7dbee99cccc`. Latest successful main Android CI: run #2674 (`48973248439`). Latest application build on main: Build365 / Android 1.10.322 / versionCode 335. Build371 is documentation-only and merged; Builds369, 370, 372, 373 and 374 remain unmerged engineering/security workstreams.
 
-- **Open PRs (9):** #125 Build353 Compose BOM; #128 Build356 Tink/R8; #129 Build357 minimal GUI; #145 Build369 original process-death filter; #146 Build370 fail-closed vault; #148 Build372 Activity/Core; #149 Build373 credential recovery; #150 Build374 recovery atomicity; #151 Build369 current-main synchronization.
+- **Open PRs (10):** #125 Build353 Compose BOM; #128 Build356 Tink/R8; #129 Build357 minimal GUI; #145 Build369 original process-death filter; #146 Build370 fail-closed vault; #148 Build372 Activity/Core; #149 Build373 credential recovery; #150 Build374 recovery atomicity; #151 Build369 current-main synchronization; #152 Build375 documentation refresh.
+- **PR #152 / Build375:** documentation-only status refresh; no Android source or app version changes. This PR updates the README, handoff, roadmap, project map, branch inventory and cleanup report.
 - **PR #147 / Build371:** merged as `8175f20c092e2967199da545df99a7dbee99cccc`. README and cleanup report consolidated, historical archives retained, 21 links corrected, CodeRabbit approved.
 - **PR #145:** original exact-head Android CI #2695 and process-death run #179 passed. It is stale relative to main; PR #151 carries the same filter coverage onto current main.
 - **PR #151:** latest exact-head Android CI #2704 and process-death run #181 are running. Previous process-death attempt #180 failed before the test script due to hosted emulator ADB/offline and Broken-pipe startup failures. Workflow now skips the action's early animation-settings operation, extends boot allowance and pre-creates the diagnostic artifact.
