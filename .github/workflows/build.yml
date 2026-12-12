@@ -62,6 +62,8 @@ jobs:
           test -f AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt
           test -f AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt
           python3 ci/verify_committed_source.py AetherAI
+          python3 ci/check_agent_state.py
+          python3 ci/test_check_agent_state.py
           python3 ci/test_apk_size_audit.py
           {
             echo "## Source identity"
