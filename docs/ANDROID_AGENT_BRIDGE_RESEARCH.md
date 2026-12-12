@@ -158,3 +158,6 @@ Regression coverage: `revokedCallerAuthorizationBlocksAtFinalRegistryDispatchBou
 - Added tests for the explicit zero-cost exposure contract and for revoked caller authorization at the registry's final handler-entry boundary.
 
 Exact-head CI after these changes is pending; do not infer a pass from prior cancelled runs.
+
+
+The monotonic request-generation gate is covered by two unit tests: a newer disable invalidates an older enable completion, and a newer enable invalidates an older disable completion. Inline review threads for the zero-cost estimates, return-path wording, preview checkpoint isolation and stale enable-completion race were addressed and resolved on the PR. Fresh exact-head CI and a fresh overall review are still required.
