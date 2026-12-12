@@ -1,3 +1,13 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build369 process-death coverage follow-up)
+
+**Main:** `2aba7f8f903845623b62f8568eb50db2818c6416` (Build368 merged; Build367 remains in main).  
+**Latest application build:** Build365, Android 1.10.322 / versionCode 335. Build368/369 are CI/security workflow maintenance only; no application version bump.  
+**Merged:** PR #143 Build367 DNS rebinding hardening; PR #144 Build368 GitHub Actions cleanup. Build368 final-head Android CI #48952092759, process-death #48952092769 and Penpot validation #48952092741 all passed.  
+**Open integration candidates:** PRs #124–#129 remain separate drafts and are now two commits behind main (Build367 + Build368); their source changes must be resynchronized and validated sequentially, not merged as a batch.  
+**Build352–354 process-death failures:** logs show emulator/ADB infrastructure failures before app assertions (settings Broken pipe / emulator service startup and PackageManager StorageManager NPE). These are not app test failures. Android CI on the corresponding heads passed.  
+**Build369 finding:** Build368 narrowed process-death triggers to agent/grant code but omitted SecureKeyVault and some durable idempotency/job/checkpoint stores. Build369 adds those production and test paths so changes to encrypted keys, journals and recovery state still run the emulator no-replay test.  
+**Device gates remain:** physical ARM64 verification for custom endpoint LAN/localhost networking, minified Tink AES-GCM/key recovery, and the simplified GUI. No production signing or release was performed.
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup; Build367 merged)
 
 **Current main:** `0a02749827022ac1c217cc0121b3a3da07168f72`  
