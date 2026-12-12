@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T23:59:59Z",
+  "updated_at_utc": "2026-12-12T23:46:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -258,7 +258,8 @@
       ],
       "owner_gates": [
         "Do not merge separately; PR #171 is the combined candidate."
-      ]
+      ],
+      "next": "Do not merge separately; PR #171 is the combined candidate and carries the current fixes."
     },
     {
       "pr": 169,
@@ -276,7 +277,8 @@
       ],
       "owner_gates": [
         "Do not merge separately; verify AppFunctions lock, revocation and process-death in combined candidate."
-      ]
+      ],
+      "next": "Do not merge separately; validate AppFunctions lock, revocation and process-death behavior in combined PR #171."
     },
     {
       "pr": 170,
@@ -297,7 +299,8 @@
       ],
       "owner_gates": [
         "Do not merge separately; MCP approval registry and tests are included in PR #171."
-      ]
+      ],
+      "next": "Do not merge separately; MCP approval registry and tests are included in combined PR #171."
     },
     {
       "pr": 172,
@@ -312,7 +315,8 @@
       "checks": [],
       "owner_gates": [
         "170ms primary-destination Crossfade and truthful Connected Assistants copy were ported to PR #171; validate exact combined source and accessibility before closing PR #172."
-      ]
+      ],
+      "next": "GUI crossfade and assistant compatibility copy are ported into PR #171; validate there and close this dependent branch only after merge."
     }
   ],
   "dropbox": {
