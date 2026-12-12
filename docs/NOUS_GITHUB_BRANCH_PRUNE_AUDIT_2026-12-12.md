@@ -2,7 +2,7 @@
 
 **Repository:** `rjmjr69/Nous`  
 **Audited main:** `df31d810cff13178ae3494082b215d747e786321`  
-**Branch count:** 257 refs across three complete search pages.  
+**Branch count at Build371 audit time:** 257 refs across three complete search pages. The live inventory is now 258 after creation of the Build373 security follow-up branch.  
 **Open PRs at audit:** #125, #126, #128, #129, #145, #146 and this audit PR #147 (seven total).
 
 ## Findings
