@@ -363,6 +363,32 @@ object ProviderAccountLinker {
         }
     }.getOrDefault(emptyMap())
 
+    /**
+     * Strict decoder for credential migration and restore. Unlike the display parser,
+     * this rejects malformed entries instead of silently dropping them.
+     */
+    fun parseLinkedAccountsJsonStrict(raw: String): Map<String, LinkedProviderAccount> {
+        require(raw.length <= 256 * 1024) { "Linked-account data exceeds the supported size." }
+        val obj = JSONObject(raw)
+        val decoded = linkedMapOf<String, LinkedProviderAccount>()
+        obj.keys().forEach { key ->
+            require(key.isNotBlank() && key.length <= 128) { "Invalid linked-account provider key." }
+            val item = obj.optJSONObject(key)
+                ?: throw IllegalArgumentException("Linked-account record '$key' is not a JSON object.")
+            val account = LinkedProviderAccount.fromJson(item)
+                ?: throw IllegalArgumentException("Linked-account record '$key' has no valid provider ID.")
+            require(account.providerId.equals(key, ignoreCase = true)) {
+                "Linked-account provider ID does not match its record key."
+            }
+            require(account.accountLabel.length <= 256 && account.authMethod.length <= 128)
+            require(account.accessToken.length <= 16_384 && account.refreshToken.length <= 16_384)
+            require(account.linkedAtMillis >= 0L)
+            require(decoded.put(key, account) == null) { "Duplicate linked-account provider record." }
+        }
+        require(decoded.size == obj.length()) { "One or more linked-account records were not validated." }
+        return decoded
+    }
+
     fun serializeLinkedAccountsJson(accounts: Map<String, LinkedProviderAccount>): String {
         val root = JSONObject()
         accounts.forEach { (providerId, acct) ->
