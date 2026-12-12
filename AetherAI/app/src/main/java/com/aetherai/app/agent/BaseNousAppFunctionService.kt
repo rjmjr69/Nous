@@ -80,12 +80,13 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             expectedOwnerSessionId = owner,
             trustedUserIntent = "Owner-authorized external assistant request: search public web for: " + normalized.take(400),
             dispatchAuthorization = {
-                val current = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
-                current?.first === runtime && current.second == owner
-            }
+                NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+                    ?.let { it.first === runtime && it.second == owner } == true
+            },
+            recordOwnerCheckpoint = false
         )
         val currentSearchAuthorization = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
-        if (currentSearchAuthorization?.first !== runtime || currentSearchAuthorization.second != owner) {
+        if (currentSearchAuthorization?.let { it.first === runtime && it.second == owner } != true) {
             return@withContext unavailableSearch(normalized)
         }
         val citations = runCatching {
@@ -132,7 +133,7 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             }
         )
         val currentPreviewAuthorization = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
-        if (currentPreviewAuthorization?.first !== runtime || currentPreviewAuthorization.second != owner) {
+        if (currentPreviewAuthorization?.let { it.first === runtime && it.second == owner } != true) {
             return@withContext unavailablePreview()
         }
         NousPublicSourcePreview(
