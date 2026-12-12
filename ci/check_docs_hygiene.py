@@ -5,12 +5,20 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
-SUPERSEDED = re.compile(
-    r"(STATUS|HANDOFF|BRANCH_INVENTORY|CLEANUP|RESUME_READ|SESSION_LOG"
-    r"|ARTIFACT_VERIFICATION|README_HISTORICAL|DOCUMENTATION_COMPLETENESS"
-    r"|PRUNE_AUDIT|CHECKPOINT)",
-    re.IGNORECASE,
+SUPERSEDED_FAMILIES = (
+    re.compile(r"^NOUS_BUILD\\d+_STATUS(?:_.*)?$", re.IGNORECASE),
+    re.compile(r"^NOUS_STATUS_.*$", re.IGNORECASE),
+    re.compile(r"^NOUS_MASTER_HANDOFF.*$", re.IGNORECASE),
+    re.compile(r"^.*_HANDOFF_.*(?:BUILD|2026-).*$", re.IGNORECASE),
+    re.compile(r"^NOUS_BRANCH_INVENTORY_.*$", re.IGNORECASE),
+    re.compile(r"^NOUS_GITHUB_CLEANUP.*$", re.IGNORECASE),
+    re.compile(r"^NOUS_RESUME_READ_ORDER_.*$", re.IGNORECASE),
+    re.compile(r"^NOUS_SESSION_LOG_.*$", re.IGNORECASE),
+    re.compile(r"^NOUS_ARTIFACT_VERIFICATION_.*$", re.IGNORECASE),
+    re.compile(r"^NOUS_README_HISTORICAL_CHECKPOINTS_.*$", re.IGNORECASE),
+    re.compile(r"^NOUS_DOCUMENTATION_COMPLETENESS_DIRECTIVE_.*$", re.IGNORECASE),
 )
 ROADMAP = re.compile(r"ROADMAP", re.IGNORECASE)
 ROADMAP_KEEP = "ROADMAP.md"
@@ -21,9 +29,76 @@ REQUIRED_DOCS = (
     "archive/README.md",
 )
 
+def _mask_markdown_code(content: str) -> str:
+    """Blank fenced blocks and same-line inline code spans before link parsing."""
+    chars = list(content)
+    offset = 0
+    fence_char: str | None = None
+    fence_length = 0
+
+    for line in content.splitlines(keepends=True):
+        line_end = offset + len(line)
+        fence_match = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if fence_char is not None:
+            for index in range(offset, line_end):
+                if chars[index] != "\\n" and chars[index] != "\\r":
+                    chars[index] = " "
+            closing = re.match(r"^ {0,3}([~`]+)[ \\t]*$", line.rstrip("\\r\\n"))
+            if closing and closing.group(1)[0] == fence_char and len(closing.group(1)) >= fence_length:
+                fence_char = None
+                fence_length = 0
+        elif fence_match:
+            marker = fence_match.group(1)
+            fence_char = marker[0]
+            fence_length = len(marker)
+            for index in range(offset, line_end):
+                if chars[index] != "\\n" and chars[index] != "\\r":
+                    chars[index] = " "
+        else:
+            index = offset
+            while index < line_end:
+                if chars[index] != "`":
+                    index += 1
+                    continue
+                backslashes = 0
+                probe = index - 1
+                while probe >= offset and content[probe] == "\\\\":
+                    backslashes += 1
+                    probe -= 1
+                if backslashes % 2:
+                    index += 1
+                    continue
+                run_end = index
+                while run_end < line_end and content[run_end] == "`":
+                    run_end += 1
+                run_length = run_end - index
+                search = run_end
+                closing_start = -1
+                while search < line_end:
+                    candidate = content.find("`", search, line_end)
+                    if candidate < 0:
+                        break
+                    candidate_end = candidate
+                    while candidate_end < line_end and content[candidate_end] == "`":
+                        candidate_end += 1
+                    if candidate_end - candidate == run_length:
+                        closing_start = candidate
+                        break
+                    search = candidate_end
+                if closing_start >= 0:
+                    for masked_index in range(index, candidate_end):
+                        if chars[masked_index] != "\\n" and chars[masked_index] != "\\r":
+                            chars[masked_index] = " "
+                    index = candidate_end
+                else:
+                    index = run_end
+        offset = line_end
+    return "".join(chars)
+
+
 def _markdown_link_targets(content: str) -> list[str]:
     """Extract inline-link destinations, including balanced/escaped parentheses."""
-    targets: list[str] = []
+    content = _mask_markdown_code(content)\n    targets: list[str] = []
     cursor = 0
     while True:
         marker = content.find("](", cursor)
@@ -98,17 +173,13 @@ def _local_links(path: Path) -> list[str]:
     except OSError:
         return missing
     for raw_target in _markdown_link_targets(content):
-        raw = raw_target.strip()
-        if raw.startswith("<") and ">" in raw:
-            target = raw[1:raw.index(">")]
-        else:
-            target = raw.split(None, 1)[0] if raw else ""
+        target = raw_target.strip()
         if not target or target.startswith(("#", "https://", "http://", "mailto:", "tel:")):
             continue
         target_path = target.split("#", 1)[0].split("?", 1)[0]
         if not target_path:
             continue
-        resolved = (path.parent / target_path).resolve()
+        resolved = (path.parent / unquote(target_path)).resolve()
         if not resolved.exists():
             missing.append(target)
     return missing
@@ -146,7 +217,7 @@ def violations(docs: Path) -> list[str]:
         rel = path.relative_to(docs).as_posix()
         if rel.startswith("archive/"):
             continue
-        if SUPERSEDED.search(path.name):
+        if any(pattern.fullmatch(path.stem) for pattern in SUPERSEDED_FAMILIES):
             problems.append(
                 f"{rel}: superseded document family; move it to docs/archive/ "
                 "or rewrite it as a test, decision record or release note"
