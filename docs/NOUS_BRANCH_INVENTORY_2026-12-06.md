@@ -182,3 +182,7 @@ Preserve the Build178 archive branch unchanged. Continue independent provider in
 | #100 | Build336 encrypted journal corruption fail-closed | security/build336-journal-integrity-clean-main | Merged as 191e3bed5e4ea8b4322a5f0234522d5dea46d9f7; PR #2529 passed |
 
 Superseded and closed: PR #74, #81, #83, #84, #89, #92, #96, #99 v1. Do not merge stale branches with old ancestry. Main is Build335 / 1.10.322 / code335.
+
+## December 12, 2026 branch pruning audit
+
+A complete three-page branch search found 255 refs. Twelve repeated-name families are candidates for ancestry/diff review; none is presumed redundant solely from its name. Open PRs #125, #126, #128, #129, #145 and #146 are protected from cleanup. See `docs/NOUS_GITHUB_BRANCH_PRUNE_AUDIT_2026-12-12.md` for the candidate families and deletion gate. The connected GitHub actions currently do not expose branch deletion; no branch refs were deleted or force-moved. Do not simulate deletion by moving stale refs to main.
