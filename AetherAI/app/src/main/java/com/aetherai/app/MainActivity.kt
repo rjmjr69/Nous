@@ -947,21 +947,35 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                         onCheckedChange = { enabled ->
                             if (com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
                                 scope.launch {
-                                    val availabilityUpdated = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
-                                        .applyFunctionAvailability(context, enabled)
-                                    if (availabilityUpdated &&
-                                        prefs.edit().putBoolean("android_assistant_bridge_enabled", enabled).commit()) {
-                                        appFunctionsEnabled = enabled
-                                    } else {
+                                    val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+                                    val generation = bridge.beginAvailabilityRequest(context, enabled)
+                                    if (generation == null) {
+                                        if (!enabled) appFunctionsEnabled = false
+                                        else android.widget.Toast.makeText(
+                                            context,
+                                            "NOUS could not safely save the Connected assistants setting. It remains off.",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
+                                        return@launch
+                                    }
+                                    if (!enabled) appFunctionsEnabled = false
+                                    val availabilityUpdated = bridge.applyFunctionAvailability(context, enabled, generation)
+                                    if (!bridge.isCurrentAvailabilityRequest(generation)) return@launch
+                                    if (enabled && availabilityUpdated) {
+                                        appFunctionsEnabled = true
+                                    } else if (enabled) {
                                         appFunctionsEnabled = false
-                                        prefs.edit().putBoolean("android_assistant_bridge_enabled", false).commit()
                                         android.widget.Toast.makeText(
                                             context,
                                             "Android assistant integration could not be enabled on this device. NOUS kept it off.",
                                             android.widget.Toast.LENGTH_LONG
                                         ).show()
-                                        com.aetherai.app.agent.NousAppFunctionRuntimeBridge
-                                            .applyFunctionAvailability(context, false)
+                                        val disableGeneration = bridge.beginAvailabilityRequest(context, false)
+                                        if (disableGeneration != null) {
+                                            bridge.applyFunctionAvailability(context, false, disableGeneration)
+                                        }
+                                    } else {
+                                        appFunctionsEnabled = false
                                     }
                                 }
                             }
@@ -3400,16 +3414,33 @@ private fun NousApp(
                 // Lock/guest transitions revoke the opt-in; the owner must explicitly re-enable it.
                 appFunctionsEnabledState.value = false
             }
-            val applied = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
-                .applyFunctionAvailability(context, shouldExpose)
+            val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+            val generation = bridge.beginAvailabilityRequest(context, shouldExpose)
+            if (generation == null) {
+                if (!shouldExpose) appFunctionsEnabledState.value = false
+                else {
+                    appFunctionsEnabledState.value = false
+                    android.widget.Toast.makeText(
+                        context,
+                        "Connected assistants remain disabled because NOUS could not save the setting.",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+                return@LaunchedEffect
+            }
+            val applied = bridge.applyFunctionAvailability(context, shouldExpose, generation)
+            if (!bridge.isCurrentAvailabilityRequest(generation)) return@LaunchedEffect
             if (shouldExpose && !applied) {
                 appFunctionsEnabledState.value = false
-                prefs.edit().putBoolean("android_assistant_bridge_enabled", false).commit()
                 android.widget.Toast.makeText(
                     context,
                     "Connected assistants remain disabled because Android could not confirm function availability.",
                     android.widget.Toast.LENGTH_LONG
                 ).show()
+                val disableGeneration = bridge.beginAvailabilityRequest(context, false)
+                if (disableGeneration != null) {
+                    bridge.applyFunctionAvailability(context, false, disableGeneration)
+                }
             }
         }
     }
