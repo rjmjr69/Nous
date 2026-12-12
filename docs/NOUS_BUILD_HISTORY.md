@@ -553,3 +553,10 @@ Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e2
 - **Run:** Docs hygiene #10 (`49022413200`) passed on PR #165 source head `a29156bac4c51e6c432f33a33b69d1e97dd03f7c`; all 16 unit tests and the docs-tree/link checker passed.
 - **State-only follow-up:** PR #165 head then advanced to `e26ef80855ec54b8948796b9f39807bac79e81e2` to refresh `docs/agent-state.json`. The documentation checker source and Markdown content were unchanged by that state-only commit. Android CI #2818 is running on `a29156` and is not exact-head proof for `e26ef`.
 - **Next:** this entry is a documentation change, so require fresh Docs hygiene and Android CI on the new exact head before merge.
+
+
+## PR #155 superseded by combined integration PR #156 — 2026-12-12
+
+- PR #155 was closed after verifying that its GUI navigation policy, Chat Tips restore policy, tests and Build377 correction document are byte-for-byte present in PR #156's combined Build377 GUI + Security P0 candidate.
+- PR #156 head `ea137ce3324385cd4d1da9e5cf05b42ddbb292ed` is the sole integration candidate; Android CI #2815 and #2816 are still running, Penpot #78/#79 passed, and fresh CodeRabbit review remains required.
+- Do not reopen or merge PR #155 separately. After #156 merges, run mainline CI and verify the integrated APKs before device acceptance.

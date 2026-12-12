@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T20:33:00Z",
+  "updated_at_utc": "2026-12-12T20:36:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -102,7 +102,7 @@
         "status": "success"
       },
       "review": "all existing CodeRabbit threads resolved; fresh review on combined head required",
-      "status": "Combined Build377 GUI + Security P0 candidate; current exact-head Android/integration CI running, all existing review threads resolved, fresh review pending.",
+      "status": "Combined Build377 GUI + Security P0 candidate; current exact-head CI running, all old review threads resolved, fresh review required.",
       "next_action": "Wait for #2815/#2816; inspect all tests, SBOM/OSV, artifacts and fresh review. Merge only after every exact-head gate passes."
     },
     {
@@ -114,33 +114,32 @@
         "run": 2817,
         "status": "queued"
       },
-      "status": "OPEN BUT SUPERSEDED; all GUI-specific source/test files are byte-identical in combined PR #156.",
-      "next_action": "After combined PR #156 checks and review pass, close #155 as superseded by #156."
+      "status": "CLOSED / SUPERSEDED BY COMBINED PR #156",
+      "next_action": "Do not reopen or merge; all GUI source/tests are present in PR #156."
     },
     {
       "name": "Documentation archive and hygiene",
       "pr": 165,
       "branch": "chore/archive-legacy-docs-final",
-      "head_before_state_commit": "e26ef80855ec54b8948796b9f39807bac79e81e2",
+      "head_before_state_commit": "4b4e96467e9a9bc12183979db97b47844dad6c89",
       "merge_base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
       "ahead_behind_main_at_last_compare": {
         "ahead": 13,
         "behind": 0
       },
       "docs_hygiene": {
-        "run": 10,
-        "id": "49022413200",
-        "tested_head": "a29156bac4c51e6c432f33a33b69d1e97dd03f7c",
-        "conclusion": "success",
-        "tests": 16
+        "run": 11,
+        "id": "49022455877",
+        "tested_head": "e26ef80855ec54b8948796b9f39807bac79e81e2",
+        "conclusion": "success"
       },
       "android_ci": {
-        "run": 2818,
-        "id": "49022413299",
-        "tested_head": "a29156bac4c51e6c432f33a33b69d1e97dd03f7c",
-        "status": "in_progress; stale after state-only head e26ef"
+        "run": 2819,
+        "id": "49022455883",
+        "tested_head": "e26ef80855ec54b8948796b9f39807bac79e81e2",
+        "status": "cancelled after newer doc update"
       },
-      "status": "IN_PROGRESS; docs hygiene #10 passed on prior content head a29156; state-only head e26ef requires exact-head CI/hygiene confirmation.",
+      "status": "IN_PROGRESS; latest main merged, parser fixture corrected, docs hygiene #11 passed on e26ef; current head 4b4e includes a Build History update and needs fresh exact-head docs hygiene/Android CI.",
       "next_action": "Verify a fresh docs-hygiene run on the current branch head; if none triggers, create a new alias PR with a new commit. Require docs checker and Android CI before merge."
     },
     {
@@ -195,7 +194,8 @@
     "Security #2808 passed on prior PR #156 head 9d8af32 with 285-component CycloneDX SBOM and zero OSV findings after Guava 33.7.2 Android/JRE and JSON-java 20260719. Combined head ea137ce must pass its own SBOM/OSV.",
     "Combined run #2812 failed before compilation because Gradle could not resolve CycloneDX plugin 3.6.1 from configured repositories. The version exists on the official Plugin Portal; treat as transient dependency-resolution failure unless a retry on the same exact head reproduces it.",
     "Docs hygiene #9 failed 15/16 because the escaped-parentheses test fixture supplied two runtime backslashes; parser behavior was correct. Fixture corrected at PR #165 head 062ee99. Exact-head docs check remains pending.",
-    "Docs hygiene #10 passed all 16 tests and the docs-tree/link checker on PR #165 head a29156. A subsequent state-only commit e26ef changed docs/agent-state.json; exact-head run after the latest docs/build-history update is still required."
+    "Docs hygiene #10 passed all 16 tests and the docs-tree/link checker on PR #165 head a29156. A subsequent state-only commit e26ef changed docs/agent-state.json; exact-head run after the latest docs/build-history update is still required.",
+    "PR #155 was closed as superseded after confirming its GUI-specific source/test files are byte-identical in combined PR #156 head ea137ce. Do not reopen or merge the standalone GUI PR."
   ],
   "dropbox": {
     "latest_archived_apk_set": "Build376 through run #2724",
@@ -221,7 +221,8 @@
       "Combined PR #156 now contains GUI #155 and Security P0 changes on head ea137ce; Penpot #78/#79 passed, Android CI #2815/#2816 running.",
       "Ported restore rollback read-barrier preservation into combined PR #156, with tests for successful rollback, incomplete settings rollback and unrelated conversation rollback.",
       "Merged current main d4e5 into docs archive PR #165, refreshed Build History with #2810/#2808 evidence and corrected the docs parser fixture failure.",
-      "Docs hygiene #10 passed all 16 tests and the docs-tree/link checker on PR #165 content head a29156; documented the result and stale-check boundary."
+      "Docs hygiene #10 passed all 16 tests and the docs-tree/link checker on PR #165 content head a29156; documented the result and stale-check boundary.",
+      "Closed PR #155 as superseded by combined PR #156 after verifying all GUI-specific source, policy and tests are present byte-for-byte in the combined branch."
     ],
     "not_completed": [
       "No Build377 GUI/security integration merge occurred",
@@ -232,7 +233,7 @@
       "GitHub branch protection was not changed or verified"
     ]
   },
-  "next_action": "Wait for combined PR #156 Android CI #2815 and integration CI #2816 on exact head ea137ce, then inspect results and fresh CodeRabbit review. If all pass, merge the combined PR, run mainline CI on the merge SHA, and verify the new Full/Lite APKs. In parallel, PR #165 Docs hygiene #10 passed on a29156; after the current Build History/state update, obtain fresh exact-head Docs hygiene and Android CI before merge. Close PR #155 as superseded after #156 merges.",
+  "next_action": "Wait for combined PR #156 Android CI #2815/#2816 and fresh review on head ea137ce. If all pass, merge #156, verify mainline CI and Full/Lite artifacts, then perform owner-device acceptance. In parallel, obtain fresh exact-head Docs hygiene/Android CI for PR #165 after the latest Build History/state commit; merge docs cleanup only after those checks pass.",
   "owner_gates": [
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
