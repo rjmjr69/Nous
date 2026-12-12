@@ -29,3 +29,12 @@
 - Independent CodeRabbit review and physical ARM64 testing for damaged ciphertext, backup restore, interrupted restore rollback, reboot and restart.
 
 No dependency, permission, provider-routing, signing or app-version changes are intended.
+
+## Atomic OAuth and fail-closed rollback follow-up — December 12, 2026
+
+- OpenRouter OAuth now persists its encrypted provider key and PKCE linked-account completion record in one SharedPreferences commit, with authenticated read-back verification. The OAuth UI activates only after that pair succeeds; it no longer relies on a best-effort compensating save after a later settings failure.
+- The atomic writer refuses to overwrite unreadable ciphertext or incomplete legacy credential migration.
+- If system-restore rollback is incomplete, startup and in-process recovery keep provider credential maps unpublished to runtime consumers. The incomplete-recovery flag is set before reload; only a confirmed rollback/recovery clears it.
+- Added pure validation tests requiring a non-empty OpenRouter key and a matching OAuth PKCE account record.
+- The backup-only recovery count is computed from the authenticated backup maps before local credentials are merged; the independent-review count concern was checked against the actual call site.
+- Exact-head CI and independent review are required before merge; no release is claimed.
