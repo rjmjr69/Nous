@@ -550,6 +550,12 @@ class MainActivity : ComponentActivity() {
                     isLinkedAccountsVaultReadable = { linkedAccountsReadFailure == null },
                     isCredentialVaultHealthy = { secureVaultReadFailure == null },
                     onReloadCredentialVault = {
+                        // A readable ciphertext is not sufficient while a nonterminal restore
+                        // journal can still replay the old preferences over a newly saved key.
+                        SecureKeyVault.recoverPendingSystemRestore(this, store)
+                        check(!SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)) {
+                            "A previous backup restore still has an unresolved rollback. Credential writes remain disabled until rollback is durably finalized."
+                        }
                         val freshKeys = try {
                             SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
                                 providerKeysReadFailure = null
