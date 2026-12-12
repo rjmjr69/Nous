@@ -521,3 +521,7 @@ Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e2
 - Build337 PR #101 ports the Work Center responsive configuration matrix to current main; PR CI #2536 in progress.
 - Build321 PR #102 is a fresh current-main v2 port. Host #100 and Android PR #2541 in progress. Superseded PR #99 host #95 failed before assertions because the debug service required DUMP permission from its own app UID; v2 makes the internal service non-exported and removes that requirement.
 - Main CI #2533 running after Build335 merge; earlier #2532 cancelled and is not a pass.
+
+## Build372 dependency research
+
+A new isolated branch tests Activity Compose 1.13.0 and AndroidX Core 1.19.1. The latter replaces the `core-ktx` coordinate because official Android KTX guidance says Core KTX is empty from 1.19.0 and its APIs are included in Core. Core 1.20.0-rc01 is newer but is not selected because it is not stable. Activity 1.13.0 is stable and relevant to back handling, activity results and edge-to-edge behavior. Full/Lite CI, size budgets and physical ARM64 lifecycle checks are required. The separate Compose BOM experiment remains blocked: 2026.12.00 is the current BOM, but the prior trial exceeded the Lite APK budget by 1,983,885 bytes; do not merge a BOM update until size optimization and exact-head validation succeed.

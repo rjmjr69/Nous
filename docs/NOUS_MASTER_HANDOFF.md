@@ -787,3 +787,8 @@ See [NOUS_BUILD280_REVIEW_RECONCILIATION_2026-12-06.md](NOUS_BUILD280_REVIEW_REC
 Build293 carries Build292's OpenRouter strict-privacy routing into a candidate that also includes Build287's assistant-response-only pinch zoom. The implementation uses independent saveable state per assistant response, clamps zoom to 80%–240%, and double-tap resets the selected response. User-message size, composer, app chrome, one-finger scrolling, text selection and image-preview gestures are intended to remain unaffected. Regression tests cover zoom bounds and invalid inputs.
 
 Build289/291 encrypted private-note functionality is not included in Build293 and remains on its own branch. This PR is draft only; no merge, release signing or paid-provider authorization has occurred. Physical-device acceptance remains required.
+
+
+## Build372 dependency research
+
+A new isolated branch tests Activity Compose 1.13.0 and AndroidX Core 1.19.1. The latter replaces the `core-ktx` coordinate because official Android KTX guidance says Core KTX is empty from 1.19.0 and its APIs are included in Core. Core 1.20.0-rc01 is newer but is not selected because it is not stable. Activity 1.13.0 is stable and relevant to back handling, activity results and edge-to-edge behavior. Full/Lite CI, size budgets and physical ARM64 lifecycle checks are required. The separate Compose BOM experiment remains blocked: 2026.12.00 is the current BOM, but the prior trial exceeded the Lite APK budget by 1,983,885 bytes; do not merge a BOM update until size optimization and exact-head validation succeed.
