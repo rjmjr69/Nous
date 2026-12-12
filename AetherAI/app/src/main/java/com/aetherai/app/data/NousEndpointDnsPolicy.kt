@@ -75,8 +75,10 @@ object NousEndpointDnsPolicy {
                 val mapped = InetAddress.getByAddress(bytes.copyOfRange(12, 16))
                 return isPermittedAddress(mapped, allowPrivateLiteral, allowLoopbackLiteral)
             }
-            // Only global-unicast 2000::/3 is accepted. This excludes ULA, link-local,
-            // site-local, multicast, unspecified and other special-purpose IPv6 ranges.
+            // Explicit custom IPv6 literals may target a ULA (fc00::/7) on the owner's LAN.
+            if ((bytes[0].toInt() and 0xfe) == 0xfc) return allowPrivateLiteral
+            // Only global-unicast 2000::/3 is accepted for DNS hostnames. This excludes
+            // link-local, site-local, multicast, unspecified and special-purpose ranges.
             if ((bytes[0].toInt() and 0xe0) != 0x20) return false
             // 2001:db8::/32 is reserved for documentation, not routable endpoints.
             if ((bytes[0].toInt() and 0xff) == 0x20 &&
