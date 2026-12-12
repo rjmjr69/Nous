@@ -540,4 +540,47 @@ class OpenRouterChatToolLoopCoordinatorTest {
         assertTrue(result.stopReason.orEmpty().contains("malformed or over-limit"))
     }
 
+    @Test
+    fun orphanedPriorToolTranscriptDoesNotBlockOrdinaryQuestionRoutes() = runBlocking {
+        var selectedRoutes: List<ProviderRoute>? = null
+        var selectedHistory: List<ChatMessage>? = null
+        val staleCall = ProviderToolCall("old_call", "nous.web_search", """{"query":"old"}""")
+        val history = listOf(
+            ChatMessage(text = "Earlier question", fromUser = true),
+            ChatMessage(text = "", fromUser = false, protocolRole = "assistant", toolCalls = listOf(staleCall)),
+            ChatMessage(text = """{"status":"SUCCEEDED"}""", fromUser = false,
+                protocolRole = "tool", toolCallId = "old_call", toolName = "nous.web_search"),
+            ChatMessage(text = "What time is New Year's?", fromUser = true)
+        )
+        val coordinator = OpenRouterChatToolLoopCoordinator(
+            stream = { routes, sentHistory, options ->
+                selectedRoutes = routes
+                selectedHistory = sentHistory
+                flow {
+                    emit(StreamRouteEvent(
+                        providerId = "gemini", providerName = "Gemini",
+                        modelId = "models/gemini-flash", didFailOver = false,
+                        accumulatedText = "Ordinary response.", isDone = true
+                    ))
+                }
+            },
+            currentOwnerSessionId = { "" },
+            isGuestSession = { false },
+            executeToolCall = { _, _, _ -> error("A stale tool call must never execute.") }
+        )
+
+        val result = coordinator.execute(
+            initialHistory = history,
+            modeRoutes = ordinaryRoutes,
+            toolCapableRoutes = emptyList(),
+            initialOptions = ChatOptions()
+        )
+
+        assertEquals(ordinaryRoutes, selectedRoutes)
+        assertTrue(selectedHistory.orEmpty().none { it.protocolRole == "tool" || it.toolCalls.isNotEmpty() })
+        assertEquals("Ordinary response.", result.lastEvent?.accumulatedText)
+        assertEquals(null, result.stopReason)
+        assertEquals(0, result.toolCallsExecuted)
+    }
+
 }
