@@ -18,6 +18,7 @@ The owner installed the previously supplied Build376 Lite APK and reported that 
 - Moved New chat, History, Explore, Phone tools, full-screen, copy/export, Settings, guest access, and Lock into the overflow menu. Actions remain available; they are no longer all exposed as top-level controls.
 - Reduced bottom navigation to Chat and Tasks. Research, Tools, and other specialist destinations remain accessible through More.
 - Applied the same two-destination principle to adaptive rail/drawer navigation; specialist destinations remain in More.
+- Corrected Android package identity from versionCode 335 / versionName 1.10.322 to versionCode 377 / versionName 1.10.323. This ensures Android can identify this package as a newer install and aligns the app's own version identity with the delivered build number.
 
 ## Files changed
 
@@ -27,7 +28,7 @@ The owner installed the previously supplied Build376 Lite APK and reported that 
 
 - Source patch applied to a dedicated feature branch; main was not modified.
 - Confirmed the changed header text and simplified primary destination list are present in the updated source.
-- **Pending:** exact-head GitHub Actions Full/Lite unit tests, lint, R8, APK assembly, size-budget checks, and artifact inspection.
+- **Pending:** exact-head GitHub Actions Full/Lite unit tests, lint, R8, APK assembly, size-budget checks, artifact inspection, and confirmation that the built APK reports versionCode 377 / versionName 1.10.323.
 - **Pending:** owner installation and visual acceptance on the target Android device. CI success alone is not device acceptance.
 
 ## Security and behavior
