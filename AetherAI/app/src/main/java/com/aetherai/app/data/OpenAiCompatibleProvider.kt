@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Dns
+import java.net.Proxy
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
@@ -25,6 +27,14 @@ class OpenAiCompatibleProvider(
     private val extraHeaders: Map<String, String> = emptyMap()
 ) : AiProvider {
     private val client = OkHttpClient.Builder()
+        // Resolve once per connection, reject private/reserved DNS answers, and connect only
+        // to the address objects returned by this policy; do not preflight and resolve twice.
+        // to the validated address list. Explicit custom IP literals remain available for LAN endpoints.
+        .dns(Dns { hostname ->
+            NousEndpointDnsPolicy.validateResolvedAddresses(hostname, id, Dns.SYSTEM.lookup(hostname))
+        })
+        // A configured HTTP proxy could resolve the target host outside this validation boundary.
+        .proxy(Proxy.NO_PROXY)
         .connectTimeout(25, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS)
         .callTimeout(120, TimeUnit.SECONDS)
