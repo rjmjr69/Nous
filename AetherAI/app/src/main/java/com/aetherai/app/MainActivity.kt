@@ -475,10 +475,10 @@ class MainActivity : ComponentActivity() {
                     },
                     initialProviderKeys = savedKeys,
                     initialLinkedAccounts = savedLinkedAccounts,
-                    onRestoreCredentials = { restoredKeys, restoredLinks ->
+                    onRestoreCredentials = { restoredKeys, restoredLinks, backupProviderKeyCount, backupLinkedAccountCount ->
                         SecureKeyVault.requireNonEmptyRecoveryDomains(
-                            providerKeyCount = restoredKeys.values.count { it.isNotBlank() },
-                            linkedAccountCount = restoredLinks.size,
+                            providerKeyCount = backupProviderKeyCount,
+                            linkedAccountCount = backupLinkedAccountCount,
                             providerReadFailureActive = providerKeysReadFailure != null,
                             linkedReadFailureActive = linkedAccountsReadFailure != null
                         )
@@ -519,6 +519,7 @@ class MainActivity : ComponentActivity() {
                         secureVaultReadFailure = message
                     },
                     isProviderKeysVaultReadable = { providerKeysReadFailure == null },
+                    isCredentialVaultHealthy = { secureVaultReadFailure == null },
                     onCredentialVaultRecovered = {
                         providerKeysReadFailure = null
                         linkedAccountsReadFailure = null
@@ -3222,6 +3223,7 @@ private fun NousApp(
     onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>>,
     onCredentialVaultRollbackIncomplete: (String) -> Unit,
     isProviderKeysVaultReadable: () -> Boolean,
+    isCredentialVaultHealthy: () -> Boolean,
     initialProviderModels: Map<String, String>,
     initialCustomEndpointUrl: String,
     initialUpdateServiceUrl: String,
@@ -3247,7 +3249,7 @@ private fun NousApp(
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
     onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>) -> Boolean,
-    onRestoreCredentials: (Map<String, String>, Map<String, LinkedProviderAccount>) -> Unit,
+    onRestoreCredentials: (Map<String, String>, Map<String, LinkedProviderAccount>, Int, Int) -> Unit,
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
     voiceStyle: String = "natural",
@@ -4043,6 +4045,9 @@ private fun NousApp(
                     "widget_size_preset" to (prefs.getString("widget_size_preset", "normal") ?: "normal"),
                     "widget_scale_pct" to (prefs.getString("widget_scale_pct", "100") ?: "100")
                 )
+                check(isCredentialVaultHealthy()) {
+                    "Backup refused: credential-vault recovery or system-restore rollback is incomplete. Resolve the vault recovery state before exporting a verified backup."
+                }
                 val verifiedVaultKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                 val verifiedLinkedJson = SecureKeyVault.loadLinkedAccountsJson(context, prefs)
                 val verifiedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(verifiedLinkedJson)
@@ -8902,7 +8907,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     )
                                     if (restoreCredentialsSelected) {
                                         // The callback runs only after the owner-selected backup was decrypted and credentials were selected.
-                                        onRestoreCredentials(mergedKeys, mergedLinked)
+                                        onRestoreCredentials(
+                                            mergedKeys,
+                                            mergedLinked,
+                                            cleanRestoredKeys.values.count { it.isNotBlank() },
+                                            restoredLinked.size
+                                        )
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                                         check(SecureKeyVault.providerKeyMapsMatch(cleanRestoredKeys, persistedProviderKeys)) {
                                             "Backup decrypted, but one or more restored API keys could not be saved securely. No successful credential-restore status was recorded."
