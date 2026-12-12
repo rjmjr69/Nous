@@ -9288,6 +9288,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             )
         }
         var pendingDownloadUrl by remember { mutableStateOf<String?>(null) }
+        var pendingInstallable by remember { mutableStateOf(false) }
 
         AlertDialog(
             onDismissRequest = { if (!checkingUpdate && !installingUpdate) showUpdateChecker = false },
@@ -9343,6 +9344,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             serviceUrlInput = it
                             upgradeServiceUrl = it
                             pendingDownloadUrl = null
+                            pendingInstallable = false
                         },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -9355,7 +9357,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         serviceUrlInput = ""
                                         upgradeServiceUrl = ""
                                         pendingDownloadUrl = null
-                                        statusText = "Upgrade URL cleared. Enter a manifest or APK URL to check."
+                                        pendingInstallable = false
+                                        statusText = "Upgrade URL cleared. Enter a digest-bearing JSON manifest or GitHub release URL to check."
                                     }
                                 ) {
                                     Icon(
@@ -9407,6 +9410,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         AppUpdateManager.checkUpgradeService(context, serviceUrlInput)
                                     }.onSuccess { res ->
                                         pendingDownloadUrl = res.downloadUrl
+                                        pendingInstallable = res.isInstallable
                                         statusText = buildString {
                                             append(res.summaryMessage)
                                             if (res.releaseNotes.isNotBlank()) {
@@ -9425,9 +9429,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
 
                         Button(
-                            enabled = !checkingUpdate && !installingUpdate && serviceUrlInput.isNotBlank(),
+                            enabled = !checkingUpdate && !installingUpdate && pendingInstallable,
                             modifier = Modifier.weight(1f),
                             onClick = {
+                                if (!pendingInstallable) {
+                                    statusText = "Installation is disabled until Check Upgrade confirms a published SHA-256 digest for this exact APK URL."
+                                    return@Button
+                                }
                                 if (!AppUpdateManager.canRequestPackageInstalls(context)) {
                                     statusText = "Enable 'Install unknown apps' for NOUS first so Android can upgrade in-place."
                                     AppUpdateManager.openUnknownSourcesSettings(context)
