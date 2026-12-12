@@ -3396,6 +3396,10 @@ private fun NousApp(
         if (android.os.Build.VERSION.SDK_INT >= 36) {
             val shouldExpose = appFunctionsEnabledState.value && ownerUnlocked && !guestMode &&
                 com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+            if (!shouldExpose && appFunctionsEnabledState.value) {
+                // Lock/guest transitions revoke the opt-in; the owner must explicitly re-enable it.
+                appFunctionsEnabledState.value = false
+            }
             val applied = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
                 .applyFunctionAvailability(context, shouldExpose)
             if (shouldExpose && !applied) {
