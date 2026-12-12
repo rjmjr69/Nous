@@ -94,3 +94,17 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **Correction:** commit `37f804d85616bdc1d39c459d90c6b0135e027f3a` passes an explicit `isProviderKeysVaultReadable` callback into `NousApp`. The explicit Retry UI was then added in `c5357f3518307247a046eebed21921367a16a383`.
 - **Verification:** a fresh exact-head Android CI run is required for the current head; no APK from the failed run is valid.
 - **Rollback:** revert the explicit Retry and callback commits together if the UI behavior is not accepted; keep the write guard and authenticated-recovery boundary intact.
+
+
+## Supply-chain scan correction — patched Guava and JSON-java
+
+- **Date:** 2026-12-12 UTC
+- **Branch:** `security/audit-remediation-p0`
+- **Finding:** exact-head Android CI run #2795 completed Full/Lite unit tests, lint, R8, APK assembly, size checks, and CycloneDX SBOM generation, but the OSV SBOM scan returned exit code 1. The retained diagnostic artifact #16635910967 identifies two vulnerable Maven components:
+  - `com.google.guava:guava:32.0.1-android` — GHSA-xxph-c9ww-hj94 / CVE-2026-102554, severity 8.2 (High). The issue is unbounded allocation during native deserialization. The publisher's patched Android artifact is `33.7.2-android`.
+  - `org.json:json:20240303` — GHSA-ghc9-756g-vrcv / CVE-2026-59171, severity 5.9 (Moderate). The issue is unbounded numeric token processing; the patched release is `20260719`.
+- **Dependency paths:** the vulnerable Guava Android artifact is transitive through AndroidX AppFunctions / coroutines integration; JSON-java is explicitly declared in the app's test dependencies. The SBOM contains a separate patched Guava JRE artifact, but that does not remove the vulnerable Android artifact from the inventory.
+- **Correction:** add a direct Android Guava dependency at `33.7.2-android` so Gradle conflict resolution selects the patched Android line, and update JSON-java to `20260719`. Do not suppress the OSV findings or remove the scan gate.
+- **Verification required:** inspect the next SBOM to confirm no Guava version below 33.7.2 and no JSON-java below 20260719 remain in any shipped/test configuration; require OSV scan success, then rerun exact-head Full/Lite tests, lint, R8, size budgets and artifact checks.
+- **Sources:** [Google Guava advisory](https://github.com/google/guava/security/advisories/GHSA-xxph-c9ww-hj94), [Guava 33.7.2 release](https://github.com/google/guava/releases/tag/v33.7.2), [JSON-java advisory](https://github.com/stleary/JSON-java/security/advisories/GHSA-ghc9-756g-vrcv), [JSON-java 20260719 release](https://github.com/stleary/JSON-java/releases/tag/20260719).
+- **Device acceptance:** pending; dependency remediation is not a substitute for physical ARM64 testing.
