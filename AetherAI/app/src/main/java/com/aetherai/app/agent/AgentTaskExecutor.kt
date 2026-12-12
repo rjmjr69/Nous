@@ -73,9 +73,9 @@ class AgentTaskExecutor(
         approvalRequester: AgentApprovalRequester,
         resultVerifier: AgentToolResultVerifier,
         trustedIntent: AgentTrustedTaskIntent? = null,
-        onEvent: suspend (AgentExecutionEvent) -> Unit = {},
         dispatchAuthorization: () -> Boolean = { true },
-        recordCheckpoints: Boolean = true
+        recordCheckpoints: Boolean = true,
+        onEvent: suspend (AgentExecutionEvent) -> Unit = {}
     ): AgentTaskExecutionResult {
         val state = AgentTaskStateMachine(plan.taskId, clock)
         val events = mutableListOf<AgentExecutionEvent>()
