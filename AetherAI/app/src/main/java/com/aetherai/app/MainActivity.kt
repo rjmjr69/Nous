@@ -335,10 +335,12 @@ class MainActivity : ComponentActivity() {
             guestMode = false
         }
         val store = ConversationStore(filesDir, { ownerDataGate.canAccessOwnerData() }, SecureConversationCipher(this))
+        var restoreRollbackPendingAtStartup = SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
         if (ownerDataGate.canAccessOwnerData()) {
             runCatching { SecureKeyVault.recoverPendingSystemRestore(this, store) }.getOrNull()?.let { notice ->
                 android.widget.Toast.makeText(this, notice, android.widget.Toast.LENGTH_LONG).show()
             }
+            restoreRollbackPendingAtStartup = SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
             if (!store.migrateLegacyData() && store.lastReadError != null) {
                 android.widget.Toast.makeText(this, store.lastReadError, android.widget.Toast.LENGTH_LONG).show()
             }
@@ -350,16 +352,17 @@ class MainActivity : ComponentActivity() {
             }
         }
         val startId = if (ownerDataGate.canAccessOwnerData()) store.list().firstOrNull()?.id ?: store.newId() else store.newId()
-        var providerKeysReadFailure: String? = null
-        var linkedAccountsReadFailure: String? = null
-        var secureVaultReadFailure: String? = null
-        val savedKeys = try {
+        val pendingRollbackMessage = "An interrupted system restore has no durable terminal marker. Credential reads and writes remain blocked until recovery completes."
+        var providerKeysReadFailure: String? = pendingRollbackMessage.takeIf { restoreRollbackPendingAtStartup }
+        var linkedAccountsReadFailure: String? = pendingRollbackMessage.takeIf { restoreRollbackPendingAtStartup }
+        var secureVaultReadFailure: String? = providerKeysReadFailure ?: linkedAccountsReadFailure
+        val savedKeys = if (restoreRollbackPendingAtStartup) mutableMapOf() else try {
             SecureKeyVault.loadProviderKeys(this, prefs)
         } catch (error: Exception) {
             providerKeysReadFailure = error.message ?: "Saved provider credentials could not be opened securely."
             mutableMapOf()
         }
-        val savedLinkedAccounts = try {
+        val savedLinkedAccounts = if (restoreRollbackPendingAtStartup) mutableMapOf() else try {
             ProviderAccountLinker.parseLinkedAccountsJson(
                 SecureKeyVault.loadLinkedAccountsJson(this, prefs)
             ).toMutableMap()
