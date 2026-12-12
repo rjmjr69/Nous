@@ -1242,27 +1242,56 @@ object SecureKeyVault {
         return markerDeleted
     }
 
-    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
+    data class SystemRestoreRecoveryResult(
+        val notice: String?,
+        val incomplete: Boolean
+    )
+
+    fun recoverPendingSystemRestoreResult(
+        context: Context,
+        store: ConversationStore
+    ): SystemRestoreRecoveryResult {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
         val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
         if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
             clearSystemRestoreRollbackSnapshot(context)
-            return null
+            return SystemRestoreRecoveryResult(notice = null, incomplete = false)
         }
-        if (!journal.exists()) return null
+        if (!journal.exists()) {
+            return SystemRestoreRecoveryResult(notice = null, incomplete = false)
+        }
         return runCatching {
             require(journal.length() <= 16L * 1024L * 1024L) { "Restore journal file exceeds the supported size." }
             val encrypted = journal.readText()
             val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
             val snapshot = decodeRestoreRollbackSnapshot(raw)
-            val failures = rollbackSystemRestore(context, store, snapshot)
-            if (failures.isEmpty()) "An interrupted system restore was safely rolled back to the previous data."
-            else "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
-        }.getOrElse {
-            "An interrupted system restore needs recovery, but the secure rollback journal could not be opened: " + (it.message ?: "secure storage unavailable") + "."
-        }
+            rollbackSystemRestore(context, store, snapshot)
+        }.fold(
+            onSuccess = { failures ->
+                if (failures.isEmpty()) {
+                    SystemRestoreRecoveryResult(
+                        notice = "An interrupted system restore was safely rolled back to the previous data.",
+                        incomplete = false
+                    )
+                } else {
+                    SystemRestoreRecoveryResult(
+                        notice = "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + ".",
+                        incomplete = true
+                    )
+                }
+            },
+            onFailure = {
+                SystemRestoreRecoveryResult(
+                    notice = "An interrupted system restore needs recovery, but the secure rollback journal could not be opened: " + (it.message ?: "secure storage unavailable") + ".",
+                    incomplete = true
+                )
+            }
+        )
     }
+
+    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? =
+        recoverPendingSystemRestoreResult(context, store).notice
 
     fun rollbackSystemRestore(
         context: Context,
