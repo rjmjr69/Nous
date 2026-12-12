@@ -19,7 +19,7 @@
 - Build375 documentation PR #152 exact-head CI #2740 passed and CodeRabbit approved. It remains open pending final merge; its status snapshot is being refreshed to include Build376's merge.
 - Build372 PR #148 exact-head CI #2682 passed and CodeRabbit approved; current-main reconciliation and physical ARM64 lifecycle acceptance remain.
 - Build373 PR #149 CI #2694 passed; Build370 PR #146 CI #2681 passed. Both remain unmerged and have follow-up recovery-integrity work in Build374.
-- Eleven PRs remain open: #125, #126, #128, #129, #145, #146, #148, #149, #150, #151 and #152. PR #147 and PR #153 are merged.
+- Nine PRs remain open: #128, #129, #145, #146, #148, #149, #150, #151 and #152. PRs #125 (obsolete Compose BOM experiment) and #126 (superseded Core KTX declaration) were closed; branches are preserved. PR #147 and PR #153 are merged.
 - Latest verified Dropbox Full/Lite APK archive remains Build280 run1178. Build373 and Build376 Full/Lite debug ZIPs are checksum-verified for owner testing but not uploaded to Dropbox; Build365 artifacts also remain outside Dropbox.
 
 ## Cleanup and branch safety
