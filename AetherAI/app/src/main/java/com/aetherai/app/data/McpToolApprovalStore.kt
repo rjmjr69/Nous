@@ -101,7 +101,9 @@ class McpToolApprovalStore(
         if (!ownerDataGate.canAccessOwnerData()) return false
         val digest = runCatching { McpToolTrustFingerprint.compute(snapshot) }.getOrNull() ?: return false
         val approval = readRegistry()?.get(approvalKey(snapshot)) ?: return false
-        return approval.endpointUrl == snapshot.endpointUrl &&
+        val now = System.currentTimeMillis()
+        return approval.approvedAtMillis in (now - MAX_APPROVAL_AGE_MILLIS)..now &&
+            approval.endpointUrl == snapshot.endpointUrl &&
             approval.toolName == snapshot.toolName &&
             MessageDigest.isEqual(
                 approval.definitionSha256.toByteArray(StandardCharsets.US_ASCII),
@@ -138,7 +140,10 @@ class McpToolApprovalStore(
                     require(McpSdkConnectorPolicy.isSecureEndpoint(approval.endpointUrl))
                     require(approval.toolName.matches(Regex("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")))
                     require(approval.definitionSha256.matches(Regex("[a-f0-9]{64}")))
-                    put("${approval.serverId}::${approval.toolName}", approval)
+                    val key = "${approval.serverId}::${approval.toolName}"
+                    require(!containsKey(key)) { "Duplicate MCP tool approval record." }
+                    require(approval.approvedAtMillis > 0)
+                    put(key, approval)
                 }
             }
         }.getOrNull()
@@ -185,5 +190,6 @@ class McpToolApprovalStore(
         const val PURPOSE = "mcp_tool_trust_registry_v1"
         const val MAX_APPROVALS = 256
         const val MAX_REGISTRY_BYTES = 256 * 1024
+        const val MAX_APPROVAL_AGE_MILLIS = 90L * 24 * 60 * 60 * 1000
     }
 }
