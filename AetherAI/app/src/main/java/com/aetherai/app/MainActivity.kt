@@ -942,13 +942,27 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     }
                     Switch(
                         checked = appFunctionsEnabled,
-                        enabled = com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context),
+                        enabled = android.os.Build.VERSION.SDK_INT >= 36 &&
+                            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context),
                         onCheckedChange = { enabled ->
                             if (com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
-                                if (prefs.edit().putBoolean("android_assistant_bridge_enabled", enabled).commit()) {
-                                    appFunctionsEnabled = enabled
-                                } else {
-                                    android.widget.Toast.makeText(context, "Could not save connected-assistant setting.", android.widget.Toast.LENGTH_SHORT).show()
+                                scope.launch {
+                                    val availabilityUpdated = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+                                        .applyFunctionAvailability(context, enabled)
+                                    if (availabilityUpdated &&
+                                        prefs.edit().putBoolean("android_assistant_bridge_enabled", enabled).commit()) {
+                                        appFunctionsEnabled = enabled
+                                    } else {
+                                        appFunctionsEnabled = false
+                                        prefs.edit().putBoolean("android_assistant_bridge_enabled", false).commit()
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            "Android assistant integration could not be enabled on this device. NOUS kept it off.",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
+                                        com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+                                            .applyFunctionAvailability(context, false)
+                                    }
                                 }
                             }
                         }
