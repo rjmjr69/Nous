@@ -26,18 +26,25 @@ The word integrated is reserved for merged code whose post-merge mainline valida
 - Dependency order and conflict review. Never merge overlapping vault, authorization, backup, persistence, or other state-machine work as independent PRs.
 - All blocking review comments resolved or explicitly dispositioned with rationale.
 - Exact-head CI after the last commit. Any subsequent commit invalidates prior CI and artifacts.
-- Full/Lite unit tests, lint, release R8/minification, APK assembly, strict size budgets, source checks, SBOM/evidence, and targeted security/process-death tests as applicable.
+- Application/build-input changes: Full/Lite unit tests, lint, release R8/minification, APK assembly, strict size budgets, source checks, SBOM/evidence, and targeted security/process-death tests as applicable.
+- Documentation-only changes: require the `Reject superseded documentation families` check from `.github/workflows/docs-hygiene.yml`. That workflow runs `python3 ci/test_check_docs_hygiene.py` and `python3 ci/check_docs_hygiene.py docs`; the checker enforces the active roadmap/project-map/security/archive entry points, the README's 150-line limit, and local README/archive-index links.
+- Workflow-only changes: validate YAML, triggers, permissions, action pinning, least privilege, and the affected workflow's actual job behavior. Do not require an application-path demonstration for a workflow-only change.
 - UI changes: prove the modified composable is used by the active screen and verify primary navigation, overflow behavior, keyboard-open behavior, window resizing, accessibility, and state restoration.
 - Final diff inspection and a rollback path.
 
 ## Required evidence after merge
 
-1. Record the PR number, merge timestamp, merge SHA, and changed application version metadata.
-2. Confirm the main-branch workflow ran on that exact merge SHA. The existing Android workflow is expected to run for changes under AetherAI/, ci/, or its own workflow file. A skipped, absent, cancelled, or stale run is not a pass.
-3. If mainline CI fails, stop further feature merges. Repair or revert; rerun on the resulting main SHA.
-4. Inspect mainline artifacts. The artifact's embedded/source manifest SHA must match the main SHA. Record run ID, artifact ID, Full/Lite filename, package ID, versionName, versionCode, size, SHA-256, and signing type.
-5. Do not label an APK with a PR number or build nickname as proof of source identity. Read Android package metadata from the artifact.
-6. Physical device acceptance is a separate gate. Record device model, Android version, installed APK variant/hash, tested paths, screenshots or owner confirmation, and result. If no physical test occurred, say pending.
+1. Record the PR number, merge timestamp, merge SHA, and changed application version metadata when application metadata changed.
+2. Classify the merged scope and verify the appropriate workflow on the exact merge SHA:
+   - Application/build-input changes: the Android CI workflow must pass.
+   - Documentation-only changes: the `Reject superseded documentation families` job from `.github/workflows/docs-hygiene.yml` must pass on the merge SHA. This workflow has a `push` trigger for relevant documentation paths and `workflow_dispatch`.
+   - Workflow-only changes: the changed workflow's applicable validation must pass on the merge SHA; run documentation hygiene too if documentation paths changed.
+   A skipped, absent, cancelled, or stale applicable run is not a pass.
+3. If the required mainline check fails, stop further feature merges. Repair or revert; rerun on the resulting main SHA.
+4. For application/build-input changes, inspect mainline artifacts. The artifact's embedded/source manifest SHA must match the main SHA. Record run ID, artifact ID, Full/Lite filename, package ID, versionName, versionCode, size, SHA-256, and signing type.
+5. For docs-only or workflow-only changes that do not alter APK inputs, record APK/artifact inspection as **not applicable** with the reason; do not trigger an unnecessary application rebuild or invent an APK.
+6. Do not label an APK with a PR number or build nickname as proof of source identity. Read Android package metadata from the artifact when an APK is applicable.
+7. Physical device acceptance is a separate gate for user-visible application behavior. Record device model, Android version, installed APK variant/hash, tested paths, screenshots or owner confirmation, and result. If no physical test occurred, say pending.
 
 ## CI evidence integrity
 
@@ -45,8 +52,9 @@ The word integrated is reserved for merged code whose post-merge mainline valida
 - Do not reuse a successful run from an earlier SHA, another PR, a prior build, or a different main commit.
 - Do not treat a cancelled run as a failure of the code, but do not treat it as a pass either.
 - Distinguish infrastructure failures (runner/emulator/ADB setup) from application test failures; retry infrastructure failures on the same source SHA where possible.
-- A docs-only merge does not require an APK rebuild unless it changes build inputs, but it must still pass the applicable documentation checks.
-- A code merge requires post-merge mainline Android CI. A branch-only artifact cannot be delivered as a mainline build.
+- A docs-only merge does not require an APK rebuild; it must pass the docs-hygiene check on the PR head and resulting main merge SHA. APK inspection is not applicable unless build inputs changed.
+- A code/build-input merge requires post-merge mainline Android CI. A branch-only artifact cannot be delivered as a mainline build.
+- Workflow-only changes require validation of the affected workflow on the PR head and resulting main merge SHA; an application APK build is not automatically required.
 - If GitHub branch protection does not require the checks, report that governance gap. Never imply a workflow alone blocks a merge when branch protection does not enforce it.
 
 ## Documentation and handoff
