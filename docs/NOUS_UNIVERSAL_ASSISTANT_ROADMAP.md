@@ -904,3 +904,12 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - [ ] Audit SecureKeyVault failure-state UX: distinguish empty credentials from unavailable/corrupt secure storage and preserve recoverable ciphertext/legacy data.
 - [ ] Add exported-component, OAuth callback state/PKCE, backup/restore, diagnostic-redaction and device-side network tests.
 - [ ] Keep Compose Material 3 Adaptive 1.3.0 as a measured isolated experiment only; no dependency addition until Full/Lite APK impact is known.
+
+
+## Universal Intelligence & Android Agent Bridge — 2026-12-12
+
+Implementation branch: `feature/android-agent-bridge-20261212` (based on main `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`).
+
+Phase A has been coded on the feature branch: disabled-by-default AppFunctions entry point for public web search and HTTPS source preview, routed through existing app-owned read-only handlers; owner setting wired to Jetpack runtime enable/disable; exposure policy and owner/guest revalidation applied; bounded input/output and tests added. This is branch-only work pending exact-head Android CI and device verification. Do not mark as delivered until merged to main and exact mainline build artifacts are verified.
+
+Next: run CI; fix KSP/service/manifest or test failures; add AppFunctions integration tests and owner-lock metadata disable; then proceed to remote MCP outbound adapters, Android intent capabilities, SmartThings OAuth connector and Connected Apps preview preparation. Keep Gemini and Samsung account enrollment as owner gates.
