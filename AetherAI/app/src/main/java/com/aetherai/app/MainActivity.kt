@@ -550,26 +550,34 @@ class MainActivity : ComponentActivity() {
                     isLinkedAccountsVaultReadable = { linkedAccountsReadFailure == null },
                     isCredentialVaultHealthy = { secureVaultReadFailure == null },
                     onReloadCredentialVault = {
-                        val freshKeys = try {
-                            SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
-                                providerKeysReadFailure = null
+                        if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)) {
+                            val pendingMessage = "Credential writes remain blocked until the interrupted system restore reaches a durable terminal state."
+                            providerKeysReadFailure = providerKeysReadFailure ?: pendingMessage
+                            linkedAccountsReadFailure = linkedAccountsReadFailure ?: pendingMessage
+                            secureVaultReadFailure = pendingMessage
+                            emptyMap<String, String>() to emptyMap<String, LinkedProviderAccount>()
+                        } else {
+                            val freshKeys = try {
+                                SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
+                                    providerKeysReadFailure = null
+                                }
+                            } catch (error: Exception) {
+                                providerKeysReadFailure = error.message ?: "Saved provider credentials could not be reloaded securely."
+                                emptyMap()
                             }
-                        } catch (error: Exception) {
-                            providerKeysReadFailure = error.message ?: "Saved provider credentials could not be reloaded securely."
-                            emptyMap()
-                        }
-                        val freshLinked = try {
-                            ProviderAccountLinker.parseLinkedAccountsJson(
-                                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
-                            ).also {
-                                linkedAccountsReadFailure = null
+                            val freshLinked = try {
+                                ProviderAccountLinker.parseLinkedAccountsJson(
+                                    SecureKeyVault.loadLinkedAccountsJson(this, prefs)
+                                ).also {
+                                    linkedAccountsReadFailure = null
+                                }
+                            } catch (error: Exception) {
+                                linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
+                                emptyMap()
                             }
-                        } catch (error: Exception) {
-                            linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
-                            emptyMap()
+                            secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                            freshKeys to freshLinked
                         }
-                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
-                        freshKeys to freshLinked
                     },
                     onRestoreRollbackReadState = { providerFailed, linkedFailed ->
                         providerKeysReadFailure = if (providerFailed) providerKeysReadFailure ?: "Provider credential state could not be verified after restore rollback." else null
@@ -9919,12 +9927,26 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 onUnlock = {
                     guestSessionManager.revokeSession()
                     ownerDataGate.guestMode = false
+                    // Permit the restore journal to reconcile owner data, but do not publish an
+                    // unlocked UI/session until recovery and credential reclassification finish.
                     ownerDataGate.ownerUnlocked = true
-                    com.aetherai.app.data.OwnerAccessController.startOwnerSession(context)
-                    ownerUnlocked = true
                     guestMode = false
                     guestExpiresAtMillis = 0L
-                    runCatching { SecureKeyVault.recoverPendingSystemRestore(context, store) }
+                    val recoveryNotice = runCatching {
+                        SecureKeyVault.recoverPendingSystemRestore(context, store)
+                    }.getOrElse { error ->
+                        "An interrupted system restore could not be verified: " +
+                            (error.message ?: "secure recovery is unavailable") + "."
+                    }
+                    recoveryNotice?.let {
+                        android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                    val refreshedCredentials = onReloadCredentialVault()
+                    providerKeys = refreshedCredentials.first
+                    linkedAccounts = refreshedCredentials.second
+                    ghFactoryToken = refreshedCredentials.first["github_factory"].orEmpty()
+                    com.aetherai.app.data.OwnerAccessController.startOwnerSession(context)
+                    ownerUnlocked = true
                     if (store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
                         if (store.lastReadError == null && store.list().isEmpty() && legacy.isNotEmpty()) {
