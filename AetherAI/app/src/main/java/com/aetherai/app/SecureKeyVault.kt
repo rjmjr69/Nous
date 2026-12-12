@@ -29,6 +29,7 @@ object SecureKeyVault {
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
     private const val MASTER_KEY_URI = "android-keystore://aether_master_key_v1"
     private const val ENCRYPTED_KEYS_BLOB = "encrypted_provider_keys_b64"
+    private const val PROVIDER_KEYS_REPLACEMENT_MARKER = "provider_keys_replacement_committed_v1"
     private const val ASSOCIATED_DATA = "com.aetherai.app.provider_keys.v1"
 
     private val RESTORABLE_BACKUP_PREFERENCE_FILES = setOf(
@@ -63,6 +64,7 @@ object SecureKeyVault {
     }
 
     private const val ENCRYPTED_ACCOUNTS_BLOB = "encrypted_linked_accounts_b64"
+    private const val LINKED_ACCOUNTS_REPLACEMENT_MARKER = "linked_accounts_replacement_committed_v1"
     private const val LEGACY_ACCOUNTS_JSON = "linked_provider_accounts_json"
     private const val ACCOUNTS_ASSOCIATED_DATA = "com.aetherai.app.linked_accounts.v1"
 
@@ -157,16 +159,30 @@ object SecureKeyVault {
         return String(plaintext, Charsets.UTF_8)
     }
 
+    internal fun requireEncryptedBlobPresenceIsValid(
+        preferencePresent: Boolean,
+        encryptedBlob: String?,
+        allowUnreadableExisting: Boolean = false
+    ) {
+        if (preferencePresent && encryptedBlob.isNullOrBlank() && !allowUnreadableExisting) {
+            throw SecureVaultReadException(
+                "An encrypted credential preference exists but is blank. Existing data was not replaced; use authenticated owner restore."
+            )
+        }
+    }
+
     fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        requireEncryptedBlobPresenceIsValid(prefs.contains(ENCRYPTED_KEYS_BLOB), encryptedBlob)
         val legacyJson = prefs.getString("provider_keys_json", "").orEmpty()
         val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
         val legacyOpenAi = prefs.getString("openai_key", "").orEmpty()
         val hasLegacy = legacyJson.isNotBlank() || legacyGemini.isNotBlank() || legacyOpenAi.isNotBlank()
         if (encryptedBlob.isBlank() && !hasLegacy) return mutableMapOf()
+        val replacementCommitted = prefs.getBoolean(PROVIDER_KEYS_REPLACEMENT_MARKER, false)
         val aead = getOrInitAead(context)
         val decryptedMap = if (encryptedBlob.isNotBlank()) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
-        if (legacyJson.isNotBlank()) {
+        if (hasLegacy && !replacementCommitted && legacyJson.isNotBlank()) {
             val obj = try { JSONObject(legacyJson) } catch (error: Exception) {
                 throw SecureVaultReadException("Legacy provider credentials could not be decoded. The original values were preserved.", error)
             }
@@ -175,9 +191,16 @@ object SecureKeyVault {
                 if (value.isNotBlank() && decryptedMap[key].isNullOrBlank()) decryptedMap[key] = value
             }
         }
-        if (legacyGemini.isNotBlank() && decryptedMap["gemini"].isNullOrBlank()) decryptedMap["gemini"] = legacyGemini
-        if (legacyOpenAi.isNotBlank() && decryptedMap["openai"].isNullOrBlank()) decryptedMap["openai"] = legacyOpenAi
-        if (hasLegacy) saveProviderKeys(context, prefs, decryptedMap)
+        if (hasLegacy && !replacementCommitted) {
+            if (legacyGemini.isNotBlank() && decryptedMap["gemini"].isNullOrBlank()) decryptedMap["gemini"] = legacyGemini
+            if (legacyOpenAi.isNotBlank() && decryptedMap["openai"].isNullOrBlank()) decryptedMap["openai"] = legacyOpenAi
+            saveProviderKeys(context, prefs, decryptedMap)
+        } else if (replacementCommitted) {
+            check(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key")
+                .remove(PROVIDER_KEYS_REPLACEMENT_MARKER).commit()) {
+                "Verified provider credentials are current, but stale legacy cleanup is incomplete."
+            }
+        }
         return decryptedMap
     }
 
@@ -269,33 +292,44 @@ object SecureKeyVault {
         val jsonPayload = JSONObject().apply { cleanMap.forEach { (k, v) -> put(k, v) } }.toString()
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        requireEncryptedBlobPresenceIsValid(prefs.contains(ENCRYPTED_KEYS_BLOB), existingBlob, allowUnreadableExisting)
         if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeProviderKeysBlob(aead, existingBlob)
         val encrypted = aead.encrypt(jsonPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit().putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
+        check(prefs.edit()
+            .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .putBoolean(PROVIDER_KEYS_REPLACEMENT_MARKER, true)
+            .commit()) {
             "Android could not persist encrypted provider credentials."
         }
         val persisted = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
         check(providerKeyMapsMatch(cleanMap, persisted)) {
             "Encrypted provider credentials failed read-back verification. Legacy recovery values were preserved."
         }
-        check(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
+        check(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key")
+            .remove(PROVIDER_KEYS_REPLACEMENT_MARKER).commit()) {
             "Encrypted provider credentials were verified, but legacy cleanup could not be committed."
         }
     }
 
     fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        requireEncryptedBlobPresenceIsValid(prefs.contains(ENCRYPTED_ACCOUNTS_BLOB), encryptedBlob)
         val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
         if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return "{}"
+        val replacementCommitted = prefs.getBoolean(LINKED_ACCOUNTS_REPLACEMENT_MARKER, false)
         val aead = getOrInitAead(context)
         val decryptedJson = if (encryptedBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
-        if (legacyRaw.isNotBlank()) {
-            try { JSONObject(legacyRaw) } catch (error: Exception) {
-                throw SecureVaultReadException("Legacy linked provider accounts could not be decoded. The original values were preserved.", error)
-            }
+        if (legacyRaw.isNotBlank() && !replacementCommitted) {
             val merged = mergeLinkedAccountsJson(decryptedJson, legacyRaw)
+            com.aetherai.app.data.ProviderAccountLinker.parseLinkedAccountsJsonStrict(merged)
             saveLinkedAccountsJson(context, prefs, merged)
             return merged
+        }
+        if (replacementCommitted) {
+            check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON)
+                .remove(LINKED_ACCOUNTS_REPLACEMENT_MARKER).commit()) {
+                "Verified linked accounts are current, but stale legacy cleanup is incomplete."
+            }
         }
         return decryptedJson
     }
@@ -341,7 +375,8 @@ object SecureKeyVault {
         }
         val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
         check(persisted == cleanJson) { "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved." }
-        check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
+        check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON)
+            .remove(LINKED_ACCOUNTS_REPLACEMENT_MARKER).commit()) {
             "Encrypted linked-account credentials were verified, but legacy cleanup could not be committed."
         }
     }
