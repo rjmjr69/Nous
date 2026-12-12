@@ -8333,7 +8333,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                                 selectedProvider = chosenProviderId
-                                onSaveSettings(
+                                val saved = onSaveSettings(
                                     chosenProviderId,
                                     providerKeys,
                                     linkedAccounts,
@@ -8348,9 +8348,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     fallbackOrder,
                                     false
                                 )
-                                showSettings = false
-                                if (selectedTab == "Settings") {
-                                    selectedTab = if (tabHistory.isNotEmpty()) tabHistory.removeAt(tabHistory.lastIndex) else "Chat"
+                                if (saved) {
+                                    showSettings = false
+                                    if (selectedTab == "Settings") {
+                                        selectedTab = if (tabHistory.isNotEmpty()) tabHistory.removeAt(tabHistory.lastIndex) else "Chat"
+                                    }
                                 }
                             },
                             modifier = Modifier.size(36.dp)
@@ -8367,7 +8369,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             keyboardController?.hide()
                             val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                             selectedProvider = chosenProviderId
-                            onSaveSettings(
+                            val saved = onSaveSettings(
                                 chosenProviderId,
                                 providerKeys,
                                 linkedAccounts,
@@ -8384,10 +8386,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             )
                             android.widget.Toast.makeText(
                                 context,
-                                "Saved · Provider: ${ProviderCatalog.byId(chosenProviderId).displayName}",
-                                android.widget.Toast.LENGTH_SHORT
+                                if (saved) "Saved · Provider: ${ProviderCatalog.byId(chosenProviderId).displayName}"
+                                else "Credential persistence failed or restore recovery is pending. Settings remain open; review the vault warning.",
+                                android.widget.Toast.LENGTH_LONG
                             ).show()
-                            showSettings = false
+                            if (saved) showSettings = false
                         },
                         accent = Cyan,
                         compact = true
