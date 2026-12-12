@@ -403,6 +403,76 @@ object SecureKeyVault {
     fun saveLinkedAccountsJson(context: Context, prefs: SharedPreferences, accountsJson: String) =
         saveLinkedAccountsJsonInternal(context, prefs, accountsJson, allowUnreadableExisting = false)
 
+    internal fun validateOpenRouterOAuthCredentialPair(
+        keysMap: Map<String, String>,
+        accountsJson: String
+    ): Pair<Map<String, String>, String> {
+        val cleanKeys = keysMap.filterValues { it.isNotBlank() }
+        require(!cleanKeys["openrouter"].isNullOrBlank()) {
+            "OpenRouter OAuth credentials require a non-empty provider key."
+        }
+        val cleanAccounts = validateLinkedAccountsJson(accountsJson)
+        val openRouterAccount = JSONObject(cleanAccounts).optJSONObject("openrouter")
+            ?: throw IllegalArgumentException("OpenRouter OAuth credentials require a linked OpenRouter account.")
+        require(openRouterAccount.optString("providerId", "").equals("openrouter", ignoreCase = true)) {
+            "The linked account does not identify OpenRouter."
+        }
+        require(openRouterAccount.optString("authMethod", "").equals("OAuth PKCE", ignoreCase = true)) {
+            "The OpenRouter account is not an authenticated PKCE session."
+        }
+        return cleanKeys to cleanAccounts
+    }
+
+    /**
+     * Persists the OpenRouter OAuth key and its completion record in one
+     * SharedPreferences commit. A process death can therefore leave both
+     * records durable or neither; it cannot leave an orphaned OAuth key.
+     */
+    fun saveOpenRouterOAuthCredentialsAtomically(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>,
+        accountsJson: String
+    ) {
+        val (cleanKeys, cleanAccounts) = validateOpenRouterOAuthCredentialPair(keysMap, accountsJson)
+        val legacyProviderValues = listOf("provider_keys_json", "gemini_key", "openai_key")
+            .any { prefs.getString(it, "").orEmpty().isNotBlank() }
+        if (legacyProviderValues || prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty().isNotBlank()) {
+            throw SecureVaultReadException(
+                "Legacy credential migration is incomplete. OpenRouter OAuth credentials were not changed."
+            )
+        }
+
+        val aead = getOrInitAead(context)
+        prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty().takeIf { it.isNotBlank() }
+            ?.let { decodeProviderKeysBlob(aead, it) }
+        prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty().takeIf { it.isNotBlank() }
+            ?.let { decodeLinkedAccountsBlob(aead, it) }
+
+        val keyPayload = JSONObject().apply {
+            cleanKeys.forEach { (key, value) -> put(key, value) }
+        }.toString()
+        val encryptedKeys = Base64.encodeToString(
+            aead.encrypt(keyPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)),
+            Base64.NO_WRAP
+        )
+        val encryptedAccounts = Base64.encodeToString(
+            aead.encrypt(cleanAccounts.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)),
+            Base64.NO_WRAP
+        )
+
+        check(
+            prefs.edit()
+                .putString(ENCRYPTED_KEYS_BLOB, encryptedKeys)
+                .putString(ENCRYPTED_ACCOUNTS_BLOB, encryptedAccounts)
+                .commit()
+        ) { "Android could not atomically persist the OpenRouter OAuth credential pair." }
+
+        val persistedKeys = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
+        val persistedAccounts = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty())
+        check(providerKeyMapsMatch(cleanKeys, persistedKeys)) { "OpenRouter provider-key read-back verification failed." }
+        check(persistedAccounts == cleanAccounts) { "OpenRouter linked-account read-back verification failed." }
+    }
     /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
     fun saveLinkedAccountsJsonFromVerifiedRestore(context: Context, prefs: SharedPreferences, accountsJson: String) =
         saveLinkedAccountsJsonInternal(context, prefs, accountsJson, allowUnreadableExisting = true)
