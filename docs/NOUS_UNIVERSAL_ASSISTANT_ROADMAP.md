@@ -902,3 +902,38 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - [ ] Audit SecureKeyVault failure-state UX: distinguish empty credentials from unavailable/corrupt secure storage and preserve recoverable ciphertext/legacy data.
 - [ ] Add exported-component, OAuth callback state/PKCE, backup/restore, diagnostic-redaction and device-side network tests.
 - [ ] Keep Compose Material 3 Adaptive 1.3.0 as a measured isolated experiment only; no dependency addition until Full/Lite APK impact is known.
+
+
+## December 12, 2026 — Build377 integration and GUI polish checkpoint
+
+**Mainline remains Build376 / 1.10.322 / versionCode 335** at the last verified application-source checkpoint. Build377 is still a PR candidate; do not treat its branch APKs or checks as a mainline release.
+
+### Active integration topology and exact evidence
+
+- **PR #166** `integration/build377-security-p0` targets `main`; before the latest documentation commit it was 87 commits ahead / 0 behind main. It combines the Build377 conversation-first GUI with P0 vault/update security work. Previous exact-head Android CI #2927 (run ID `49036726429`), continuity #26 (`49036726425`) and Penpot #127 (`49036726474`) passed on head `150c9224f68ab963e682a2708e10ec0f668045b1`. These are prior-head checks, not evidence for later changes.
+- **PR #169** `feature/android-agent-bridge-20261212` targets `main`; observed 80 commits ahead / 0 behind. Exact-head Android CI #2928 (`49036769284`) and process-death #250 (`49036769192`) passed on `f5c636893071af18cf2962e0e27488339ecb6b0b`. Android 16+ physical-device acceptance remains pending.
+- **PR #170** `feature/mcp-tool-trust-registry-20261212` is a dependent PR targeting PR #169's branch. It is 14 commits ahead / 0 behind its parent at `f5c636893071af18cf2962e0e27488339ecb6b0b`. It has no independent exact-head CI run; validate after reconciling it with the latest PR #169 head.
+
+### Latest code and documentation changes on PR #166
+
+- Commit `a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72`: Retry catches unresolved restore rollback at the Settings UI boundary and preserves in-memory drafts on failure. The callback does not clear credential read barriers when recovery rejects. The Settings save callback now receives an explicit credential-write selection; a Settings-only restore skips provider-key and linked-account writes, while selected credential writes remain mandatory.
+- Commit `6f7ce4419b2e5e7a32fcd512f40428d6468a4723`: Chat header receives a restrained gradient/glass edge and a subtle 2.4-second breathing halo behind the existing NOUS logo. Navigation and assistant behavior are unchanged. Reduced-motion preference support and physical-device performance/accessibility review are still pending.
+- Commit `477bb90f669c2e0f67d172097adb7d6b0d4bff9c`: remediation documentation corrected to state that digestless direct APK discovery sets `isUpdateAvailable=false`, but the Install Upgrade control may remain enabled; the installer rejects the untrusted/empty URL before download. Binding the control to verified install eligibility remains a UI follow-up.
+- Commit `828c3009d71025d917c6a7ad187f4237d1d97089`: machine-readable resume ledger refreshed with current workstream topology, check provenance, pending device gates and next actions.
+- Continuity #27 (`49039437291`) passed on code head `a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72`. Android CI #2929 (`49039437343`) was in progress on that code head when last inspected. Neither run validates the later logo or documentation commits. Require fresh exact-head CI, continuity and Penpot checks for the current branch head before merge.
+
+### Remaining PR #166 review and validation gates
+
+- Four inline findings remained unresolved at the last review inspection: Retry exception handling, settings-only restore credential-write selection, stale machine-readable next actions, and an overstatement about digestless APK install-button behavior. The first two code issues and the latter documentation issue have now been patched; re-read the current review threads and verify against the latest head before resolving them. The ledger next action has also been updated.
+- Require exact-current-head Full/Lite unit tests, lint, R8, APK assembly and size budgets, CycloneDX SBOM, OSV scan, restore transaction coverage, process-death checks and artifact provenance/checksums.
+- Do not merge PR #166 and PR #169 independently: both modify `MainActivity.kt`. Build one combined integration candidate, preserve all unique changes, and run the full suite on that exact combined head.
+- Do not merge PR #170 separately to main while it depends on PR #169. Reconcile it onto the final AppFunctions parent and validate the complete MCP trust registry in the combined candidate.
+- Device gates remain separate from CI: verify backup import changes actual provider/account/settings/conversation data and survives process restart; verify ordinary questions after interrupted tool transcripts; verify AppFunctions default-off, owner lock/expiry, revocation during an in-flight request, process death and API 36+ function listing/execution.
+
+### GUI direction
+
+Keep the current conversation-first structure. Improve perceived quality through restrained lighting, gradients, border highlights, softer shapes and consistent pressed/focused/disabled states. Prefer short, low-amplitude transitions and a slow logo breathing effect over constant particle effects or expensive blur. Add reduced-motion handling before release. Avoid changing navigation architecture or adding heavyweight adaptive dependencies just for visual effect.
+
+### Release truth
+
+No new mainline Build377 APK exists until the combined candidate is merged and the resulting `main` SHA passes release CI. The previously archived Build377 PR #155 APKs are branch-preview artifacts, not a release of the current integration candidate. Dropbox is not current for this candidate; archive only exact merged-main artifacts with verified package identity and SHA-256.
