@@ -204,6 +204,9 @@ internal object AgentJobSchedulingPolicy {
 data class AgentJobWakeDecision(val status: AgentJobStatus, val summary: String)
 
 object AgentJobWakePolicy {
+    /** Private job payloads must not be decrypted while the owner session is inactive. */
+    fun shouldReadOwnerJob(ownerSessionActive: Boolean): Boolean = ownerSessionActive
+
     /** A background wake can only request foreground owner review; it never starts execution. */
     fun forOwnerSession(ownerSessionActive: Boolean): AgentJobWakeDecision =
         if (ownerSessionActive) {
@@ -222,6 +225,15 @@ object AgentJobWakePolicy {
 class AgentJobWakeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val id = inputData.getString(INPUT_JOB_ID)?.takeIf { it.isNotBlank() } ?: return Result.failure()
+        // Do not even decrypt/read the owner's private job record while the owner
+        // session is inactive (including guest/locked state). Leave it queued; the
+        // foreground owner inbox will reconcile it when NOUS is reopened.
+        if (!AgentJobWakePolicy.shouldReadOwnerJob(
+                OwnerAccessController.isOwnerSessionActive(applicationContext)
+            )
+        ) {
+            return Result.success(workDataOf("agent_job_state" to "owner_inactive_private_read_skipped"))
+        }
         val store = AgentJobStore.create(applicationContext)
         val job = try {
             store.get(id)
@@ -230,7 +242,15 @@ class AgentJobWakeWorker(context: Context, params: WorkerParameters) : Coroutine
             return Result.failure(workDataOf("agent_job_store_state" to "unreadable_preserved"))
         } ?: return Result.success()
         if (job.status !in setOf(AgentJobStatus.QUEUED, AgentJobStatus.SCHEDULED)) return Result.success()
-        val decision = AgentJobWakePolicy.forOwnerSession(OwnerAccessController.isOwnerSessionActive(applicationContext))
+        // Revalidate after the read to avoid transitioning a private job if the owner
+        // session expired while the encrypted record was being loaded.
+        if (!AgentJobWakePolicy.shouldReadOwnerJob(
+                OwnerAccessController.isOwnerSessionActive(applicationContext)
+            )
+        ) {
+            return Result.success(workDataOf("agent_job_state" to "owner_session_expired_after_read"))
+        }
+        val decision = AgentJobWakePolicy.forOwnerSession(ownerSessionActive = true)
         return if (store.transition(id, decision.status, decision.summary)) Result.success() else Result.retry()
     }
     companion object { const val INPUT_JOB_ID = "agent_job_id" }

@@ -178,6 +178,12 @@ class AgentJobStoreTest {
 
 
     @Test
+    fun backgroundWakeDoesNotReadPrivateJobWithoutActiveOwnerSession() {
+        assertFalse(AgentJobWakePolicy.shouldReadOwnerJob(ownerSessionActive = false))
+        assertTrue(AgentJobWakePolicy.shouldReadOwnerJob(ownerSessionActive = true))
+    }
+
+    @Test
     fun backgroundWakeOnlyMovesJobToOwnerReviewAndNeverExecution() {
         val active = AgentJobWakePolicy.forOwnerSession(ownerSessionActive = true)
         assertEquals(AgentJobStatus.READY_FOR_OWNER, active.status)
