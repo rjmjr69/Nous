@@ -108,3 +108,7 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **Key commits:** vault journal/snapshot implementation `54a35cba9094e3c6a4cf6fd1568ee6f672976108`; regression suite `cc10d6f0a837d0da7e32b3bd4aa5f48b426ff4ad`; MainActivity atomic activation and backup gate `5b97e4c69d54ba8ab0b30d9df50ab3b0571cbd96`; Retry barrier refresh `09fe7303a47d680545696376536f51d85745753f`.
 - **Verification:** exact-head Full/Lite CI and independent review are required. No physical ARM64/Keystore acceptance is claimed.
 - **Rollback:** revert the follow-up branch's Activity, vault, test and documentation commits together. Do not remove the transaction journal while a PREPARED record may exist.
+
+### OAuth journal input bound
+
+The encrypted OAuth transaction journal is capped at 512 KiB on both write and recovery. Recovery checks the base, `.bak` and `.new` candidates before calling `AtomicFile.readFully()`; an oversized, empty or incomplete journal fails closed and leaves credential loading blocked. Regression coverage creates an oversized journal and verifies rejection before decryption.
