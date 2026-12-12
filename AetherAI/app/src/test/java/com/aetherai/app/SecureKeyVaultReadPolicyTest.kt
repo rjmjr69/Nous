@@ -53,6 +53,30 @@ class SecureKeyVaultReadPolicyTest {
         }
     }
 
+    @Test fun presentBlankEncryptedCredentialBlobIsRejected() {
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.requireEncryptedBlobPresenceIsValid(
+                preferencePresent = true,
+                encryptedBlob = ""
+            )
+        }
+    }
+
+    @Test fun absentEncryptedCredentialBlobRemainsEligibleForLegacyMigration() {
+        SecureKeyVault.requireEncryptedBlobPresenceIsValid(
+            preferencePresent = false,
+            encryptedBlob = ""
+        )
+    }
+
+    @Test fun authenticatedRestoreMayReplacePresentBlankCredentialBlob() {
+        SecureKeyVault.requireEncryptedBlobPresenceIsValid(
+            preferencePresent = true,
+            encryptedBlob = "",
+            allowUnreadableExisting = true
+        )
+    }
+
     @Test fun ordinaryCredentialWritesAreRejectedAfterStartupReadFailure() {
         assertThrows(SecureVaultReadException::class.java) {
             SecureKeyVault.requireProviderKeyWriteAllowed(
