@@ -8942,8 +8942,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val persistedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(
                                             SecureKeyVault.loadLinkedAccountsJson(context, prefs)
                                         )
-                                        check(persistedLinkedAccounts.keys.containsAll(restoredLinked.keys)) {
-                                            "Backup decrypted, but one or more linked provider accounts could not be saved securely. No successful credential-restore status was recorded."
+                                        check(ProviderAccountLinker.linkedAccountMapsMatch(restoredLinked, persistedLinkedAccounts)) {
+                                            "Backup decrypted, but one or more linked provider account labels or token values did not match the authenticated backup. No successful credential-restore status was recorded."
                                         }
                                     }
                                     if (restoreSettingsSelected) prefs.edit().apply {
