@@ -80,13 +80,13 @@ internal object NousAppFunctionRuntimeBridge {
 
     suspend fun applyFunctionAvailability(context: Context, enabled: Boolean): Boolean {
         if (Build.VERSION.SDK_INT < 36) return false
+        val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Revocation is durable even if the platform manager is unavailable; stale platform
+        // registration cannot authorize because every invocation checks this preference.
+        if (!enabled && !preferences.edit().putBoolean(PREF_ENABLED, false).commit()) return false
         val manager = AppFunctionManager.getInstance(context.applicationContext) ?: return false
         val state = if (enabled) AppFunctionManager.APP_FUNCTION_STATE_ENABLED
             else AppFunctionManager.APP_FUNCTION_STATE_DISABLED
-        val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // Revocation is durable before platform calls; stale platform registration cannot
-        // authorize because every invocation checks this preference.
-        if (!enabled && !preferences.edit().putBoolean(PREF_ENABLED, false).commit()) return false
         return try {
             manager.setAppFunctionEnabled(FUNCTION_LIST_ID, state)
             manager.setAppFunctionEnabled(FUNCTION_SEARCH_ID, state)
