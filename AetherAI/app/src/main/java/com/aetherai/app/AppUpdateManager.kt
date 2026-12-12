@@ -205,8 +205,10 @@ object AppUpdateManager {
                 remoteVersionCode = null,
                 downloadUrl = sourceUrl,
                 releaseNotes = "Direct APK download URL configured.",
-                isUpdateAvailable = true,
-                summaryMessage = "Direct upgrade APK endpoint ready to download and install over $curName ($curCode)."
+                // A discovered direct APK URL is not installable until a trusted
+                // manifest publishes its SHA-256 digest. Do not advertise a dead-end install action.
+                isUpdateAvailable = false,
+                summaryMessage = "A direct APK endpoint was discovered, but it is not installable yet: publish a versioned manifest with a valid SHA-256 digest or use a GitHub Release asset."
             )
         }
     }
