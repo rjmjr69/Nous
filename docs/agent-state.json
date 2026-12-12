@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T21:15:00Z",
+  "updated_at_utc": "2026-12-12T21:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -35,7 +35,7 @@
     "pr": 166,
     "url": "https://github.com/rjmjr69/Nous/pull/166",
     "branch": "integration/build377-security-p0",
-    "code_head_before_ledger_commit": "f9d6f9ff3191e3cd4ac5f7876fdc21548e62165f",
+    "code_head_before_ledger_commit": "9a8b225d2d5ccb8c3d85ee2106c2e5494ade6759",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
@@ -46,14 +46,14 @@
         "run_id": "49022971371",
         "head_sha": "5a01b8b84462ae5df63de7a8ce854134605634eb",
         "status": "failed_superseded",
-        "diagnosis": "Agent-state enum string included prose; fixed in 16eb02fc. Build stopped before Gradle."
+        "diagnosis": "Agent-state enum string included prose; corrected."
       },
       {
         "run_number": 2828,
         "run_id": "49023062682",
         "head_sha": "16eb02fc94fe86ac62978b7b17017fab6c525146",
-        "status": "superseded_by_roadmap_restore",
-        "note": "Continuity gate passed; Android job was still running when full roadmap was restored. New head requires fresh exact-head CI."
+        "status": "superseded",
+        "note": "Continuity passed; build was in progress when roadmap restoration updated candidate."
       }
     ],
     "penpot_ci": [
@@ -77,7 +77,7 @@
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Refresh PR #166 head after restoring the full roadmap. Inspect exact-head Android and continuity workflows. Confirm continuity passes and full Android CI passes Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM, OSV and artifact uploads. Inspect fresh review findings. Only then merge PR #166 with expected current head SHA. Verify exact merge SHA on main, run mainline CI, extract and inspect Full/Lite APK metadata/checksums, archive artifacts and source evidence in Dropbox. Then implement the dedicated optional AppFunctions service plus explicit user-initiated system-assistant handoff on a separate feature branch, following the official Android skill and preserving owner-only policy."
+    "next_action": "Refresh PR #166 after the full roadmap restoration and AGENTS formatting repair. Inspect the newest exact-head Android CI, continuity gate, Penpot workflow and reviews. Require Full/Lite unit tests, lint, R8, APK assembly, size budgets, SBOM, OSV and artifacts to pass. If blocked by a real merge conflict or required check, resolve without deleting unrelated work. Merge #166 only after all checks/reviews pass; verify main merge SHA, build and inspect Full/Lite APKs, archive exact artifacts in Dropbox. Then implement the dedicated optional AppFunctions service and user-initiated system-assistant handoff on a separate branch, using the official Android skill and preserving owner-only authorization."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -181,7 +181,9 @@
     "Security run #2795 OSV failure exposed vulnerable Guava 32.0.1-android and JSON-java 20240303; patched versions were applied and prior run #2808 OSV passed.",
     "PR #155 and #156 both modify MainActivity and Gradle; they are now combined in PR #166. Do not merge them independently.",
     "PR #156 run #2808 predates the follow-up security-review fixes; only PR #166 CI can validate the combined source.",
-    "A roadmap checkpoint rewrite accidentally truncated the document from 104,987 to 5,101 characters; restored the full mainline roadmap (106,460 chars) before continuing. Future roadmap updates must patch only checkpoint sections and preserve all historical milestones/sections."
+    "A roadmap checkpoint rewrite accidentally truncated the document from 104,987 to 5,101 characters; restored the full mainline roadmap (106,460 chars) before continuing. Future roadmap updates must patch only checkpoint sections and preserve all historical milestones/sections.",
+    "The first roadmap update accidentally truncated the roadmap; the full 104,987-character mainline roadmap was restored and the live checkpoint patched while preserving historical sections.",
+    "AGENTS.md's prior No false progress heading was malformed by a previous insertion; repaired formatting and added AppFunctions governance on the integration branch. Main remains unchanged until the PR merges."
   ],
   "owner_gates": [
     "Install the exact PR #166 integrated mainline Full/Lite APK after merge; verify active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, keyboard/landscape/resizing and accessibility.",
