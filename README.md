@@ -3,11 +3,10 @@
 **Status date:** December 12, 2026  
 **Repository:** [rjmjr69/Nous](https://github.com/rjmjr69/Nous)  
 **Default branch:** `main`  
-**Current main documentation commit:** `4826eae484eaf1e3b119aef07e539fc33905831b` (six documentation/governance commits ahead of `b46f8ec9`)  
 **Latest integrated app milestone:** Build376 — minimal welcome/navigation GUI merged through PR #153; Android version 1.10.322 / versionCode 335  
 **Latest successful Android mainline CI:** [run #2742](https://github.com/rjmjr69/Nous/actions/runs/49006859064), on app source SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`
 
-> **Mandatory agent entry point:** Read [AGENTS.md](AGENTS.md), then [the Agent Continuity Protocol](docs/AGENT_CONTINUITY_PROTOCOL.md) and [the machine-readable resume ledger](docs/agent-state.json) before any work. The state ledger is the resume pointer; always reconcile it with live GitHub before acting.
+> **Mandatory agent entry point:** Read [AGENTS.md](AGENTS.md), then [the Agent Continuity Protocol](docs/AGENT_CONTINUITY_PROTOCOL.md), [the Integration and Acceptance Policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md), and [the machine-readable resume ledger](docs/agent-state.json) before any work. The state ledger is the resume pointer; always reconcile it with live GitHub before acting.
 
 ## Current verified state
 
@@ -24,11 +23,11 @@
 
 ## Agent continuity and delivery rules
 
-- Every agent must follow [AGENTS.md](AGENTS.md) and [docs/AGENT_CONTINUITY_PROTOCOL.md](docs/AGENT_CONTINUITY_PROTOCOL.md).
+- Every agent must follow [AGENTS.md](AGENTS.md), [the continuity protocol](docs/AGENT_CONTINUITY_PROTOCOL.md), and [the integration acceptance policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md).
 - [docs/agent-state.json](docs/agent-state.json) records the exact resume point, active PR heads, evidence gaps, owner gates and next action.
 - A feature is delivered only after integration into `main`, exact-main CI, artifact provenance and applicable device acceptance.
 - Never report a PR branch, stale CI, artifact filename, or planned action as a completed release.
-- Every session ends with an updated state ledger and handoff containing exact commit SHAs, evidence, unresolved issues and one executable next action.
+- Every session ends with an updated state ledger and living handoff containing exact commit SHAs, evidence, unresolved issues and one executable next action.
 
 ## Product and security invariants
 
@@ -43,11 +42,12 @@
 
 1. [Mandatory agent instructions](AGENTS.md)
 2. [Agent continuity protocol](docs/AGENT_CONTINUITY_PROTOCOL.md)
-3. [Machine-readable resume ledger](docs/agent-state.json)
-4. [Current universal assistant roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
-5. [Project map](docs/NOUS_PROJECT_MAP.md)
-6. [Living Dropbox handoff](https://www.dropbox.com/home/NOUS/Documentation/Handoffs)
-7. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)
+3. [Integration and acceptance policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md)
+4. [Machine-readable resume ledger](docs/agent-state.json)
+5. [Current universal assistant roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
+6. [GUI research and acceptance direction](docs/GUI_RESEARCH_AND_DIRECTION.md)
+7. [Project map](docs/NOUS_PROJECT_MAP.md)
+8. [Living Dropbox handoff](https://www.dropbox.com/home/NOUS/Documentation/Handoffs)
 
 ## Build and release evidence
 
