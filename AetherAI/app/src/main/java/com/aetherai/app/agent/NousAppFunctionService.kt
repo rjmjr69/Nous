@@ -8,6 +8,8 @@ import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderToolCall
 import org.json.JSONObject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Invocation requires durable consent and no process- or disk-backed revocation barrier. */
 internal fun appFunctionConsentAllowsInvocation(
@@ -15,8 +17,6 @@ internal fun appFunctionConsentAllowsInvocation(
     processDisabled: Boolean,
     durableDisableMarkerExists: Boolean
 ): Boolean = persistedConsent && !processDisabled && !durableDisableMarkerExists
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /** Monotonic request gate: a newer owner choice invalidates every older async completion. */
 internal class AppFunctionAvailabilityGeneration {
