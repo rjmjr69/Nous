@@ -47,6 +47,7 @@ Every code, configuration, dependency, UI, security, workflow or agent-policy ch
 5. [Current branch inventory](docs/NOUS_BRANCH_INVENTORY_2026-12-11.md)
 6. [December 12 GitHub branch-pruning audit](docs/NOUS_GITHUB_BRANCH_PRUNE_AUDIT_2026-12-12.md)
 7. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)
+8. [Current GitHub cleanup report](docs/NOUS_GITHUB_CLEANUP_2026-12-12.md)
 
 ## Build and release evidence
 
