@@ -521,3 +521,11 @@ Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e2
 - Build337 PR #101 ports the Work Center responsive configuration matrix to current main; PR CI #2536 in progress.
 - Build321 PR #102 is a fresh current-main v2 port. Host #100 and Android PR #2541 in progress. Superseded PR #99 host #95 failed before assertions because the debug service required DUMP permission from its own app UID; v2 makes the internal service non-exported and removes that requirement.
 - Main CI #2533 running after Build335 merge; earlier #2532 cancelled and is not a pass.
+
+## Build369 — December 12, 2026: process-death CI trigger completeness
+
+- Workflow branch: security/build369-process-death-mainline-sync; based on current main after the Build371 documentation merge.
+- The process-death workflow path filter now explicitly includes SecureKeyVault and related agent/capability-grant tests. The existing agent/** pattern already covers durable idempotency, job and task checkpoint stores; redundant explicit entries were removed.
+- Build368 and Build369 changelogs and the Build369 CI coverage report describe the exact path-filter scope.
+- Previous PR145 exact-head Android CI #2688 and process-death run #179 both passed. This mainline-synchronized follow-up requires fresh exact-head checks before merge.
+- No application source, dependencies, permissions, signing or app version changed.

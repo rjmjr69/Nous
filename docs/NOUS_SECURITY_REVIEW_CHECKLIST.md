@@ -77,3 +77,12 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 - [ ] One-shot approvals bind task intent, action, target, arguments, recipient/destination, data provenance, cost and expiry.
 - [ ] Four-turn escalation, low-salience injection, hidden text, accessibility metadata, overlay spoofing, screenshot TOCTOU and cross-app data movement have negative regression tests.
 - [ ] Execution outcome distinguishes executed, partial, defended, stalled, run failed and unverified; success requires host-observed final-state evidence.
+
+
+## Build369 — December 12, 2026: process-death CI trigger completeness
+
+- Workflow branch: security/build369-process-death-mainline-sync; based on current main after the Build371 documentation merge.
+- The process-death workflow path filter now explicitly includes SecureKeyVault and related agent/capability-grant tests. The existing agent/** pattern already covers durable idempotency, job and task checkpoint stores; redundant explicit entries were removed.
+- Build368 and Build369 changelogs and the Build369 CI coverage report describe the exact path-filter scope.
+- Previous PR145 exact-head Android CI #2688 and process-death run #179 both passed. This mainline-synchronized follow-up requires fresh exact-head checks before merge.
+- No application source, dependencies, permissions, signing or app version changed.

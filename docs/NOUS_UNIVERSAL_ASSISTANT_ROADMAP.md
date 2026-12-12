@@ -877,3 +877,12 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - [ ] Audit SecureKeyVault failure-state UX: distinguish empty credentials from unavailable/corrupt secure storage and preserve recoverable ciphertext/legacy data.
 - [ ] Add exported-component, OAuth callback state/PKCE, backup/restore, diagnostic-redaction and device-side network tests.
 - [ ] Keep Compose Material 3 Adaptive 1.3.0 as a measured isolated experiment only; no dependency addition until Full/Lite APK impact is known.
+
+
+## Build369 — December 12, 2026: process-death CI trigger completeness
+
+- Workflow branch: security/build369-process-death-mainline-sync; based on current main after the Build371 documentation merge.
+- The process-death workflow path filter now explicitly includes SecureKeyVault and related agent/capability-grant tests. The existing agent/** pattern already covers durable idempotency, job and task checkpoint stores; redundant explicit entries were removed.
+- Build368 and Build369 changelogs and the Build369 CI coverage report describe the exact path-filter scope.
+- Previous PR145 exact-head Android CI #2688 and process-death run #179 both passed. This mainline-synchronized follow-up requires fresh exact-head checks before merge.
+- No application source, dependencies, permissions, signing or app version changed.

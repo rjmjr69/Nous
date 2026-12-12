@@ -687,3 +687,12 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - Finish Build321 v2 host proof and Build337 responsive CI independently.
 - Build338: evaluate Pollinations native BYOP Authorization Code + PKCE while retaining the current device flow and mandatory Quest-only key attestation.
 - Preserve Free Only, zero-price caps, strict privacy, no paid fallback, owner-only authorization and debug-only signing boundaries.
+
+
+## Build369 — December 12, 2026: process-death CI trigger completeness
+
+- Workflow branch: security/build369-process-death-mainline-sync; based on current main after the Build371 documentation merge.
+- The process-death workflow path filter now explicitly includes SecureKeyVault and related agent/capability-grant tests. The existing agent/** pattern already covers durable idempotency, job and task checkpoint stores; redundant explicit entries were removed.
+- Build368 and Build369 changelogs and the Build369 CI coverage report describe the exact path-filter scope.
+- Previous PR145 exact-head Android CI #2688 and process-death run #179 both passed. This mainline-synchronized follow-up requires fresh exact-head checks before merge.
+- No application source, dependencies, permissions, signing or app version changed.
