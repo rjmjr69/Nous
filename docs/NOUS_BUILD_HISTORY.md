@@ -4,6 +4,15 @@
 
 **Verified main:** `8175f20c092e2967199da545df99a7dbee99cccc` (Build371 documentation cleanup merged). **Latest app on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** run #2674 (`48973248439`). Builds369, 370, 372, 373 and 374 remain separate unmerged workstreams; no PR-only code is represented as shipped.
 
+### Build375 — documentation-only repository status refresh
+
+- **Branch:** `docs/build375-dec12-project-status-refresh`
+- **Base:** main `8175f20c092e2967199da545df99a7dbee99cccc`
+- **Scope:** README, branch inventory, GitHub cleanup report, master handoff, project map, universal roadmap, build history and Build375 changelog.
+- **Purpose:** synchronize the exact live main SHA, latest app build, nine open PRs, 261 branch refs, CI evidence and Dropbox backup status.
+- **Application impact:** none. No Android source, versionCode, APK, dependency, permission or release change.
+- **Validation:** documentation cross-check against GitHub PR, branch, commit and Actions records; pending independent review and PR CI.
+
 ### Active pull requests and validation
 
 - **#151 / Build369 mainline sync:** exact-head Android CI #2704 and process-death run #181 are in progress. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe after slow boot; host test script did not run). Workflow now skips the action's early animation-settings call, extends boot allowance and creates the report file before emulator startup.
