@@ -17,11 +17,14 @@ class NousNavigationPolicyTest {
     }
 
     @Test fun overflowIsSelectedForSecondaryDestinations() {
+        assertTrue(NousNavigationPolicy.isOverflowSelected("Research"))
+        assertTrue(NousNavigationPolicy.isOverflowSelected("Tools"))
         assertTrue(NousNavigationPolicy.isOverflowSelected("Explore"))
         assertTrue(NousNavigationPolicy.isOverflowSelected("History"))
         assertTrue(NousNavigationPolicy.isOverflowSelected("Work Center"))
         assertFalse(NousNavigationPolicy.isOverflowSelected("Chat"))
         assertFalse(NousNavigationPolicy.isOverflowSelected("Tasks"))
+        assertFalse(NousNavigationPolicy.isOverflowSelected("Unknown"))
     }
 
     @Test fun unknownDestinationsAreRejectedByNavigationPolicy() {
