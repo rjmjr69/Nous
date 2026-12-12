@@ -404,7 +404,8 @@ class AgentToolRegistry(
         taskId: String = "manual",
         stepId: String = "step-1",
         approvalGrant: AgentApprovalGrant? = null,
-        intent: String = "Manual action"
+        intent: String = "Manual action",
+        preDispatchAuthorization: () -> Boolean = { true }
     ): AgentToolResult {
         if (ownerSessionId.isBlank() || !isOwnerSessionActive(ownerSessionId)) {
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "An authenticated owner session is required before agent tools can execute.")
@@ -501,11 +502,18 @@ class AgentToolRegistry(
         }.decision == AgentCapabilityDecision.GRANTED
         val finalPaidAuthorization = latestRegistration.spec.cost !in setOf(CapabilityCost.PAID, CapabilityCost.UNKNOWN) ||
             isPaidUseAuthorized(ownerSessionId)
+        val finalCallerAuthorization = try {
+            preDispatchAuthorization()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
         if (!finalOwnerActive || !finalGuestInactive || finalRegistration !== registration ||
             finalRegistration.handler == null || finalRegistration.spec.availability != AgentToolAvailability.AVAILABLE ||
-            !finalPermissions || !finalPaidAuthorization) {
+            !finalPermissions || !finalPaidAuthorization || !finalCallerAuthorization) {
             if (actionKey != null) markNotApplied(actionKey, taskId, stepId)
-            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session, guest state, tool availability or permissions changed before dispatch; no action was executed.")
+            return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "Owner session, guest state, tool availability, permissions or caller authorization changed before dispatch; no action was executed.")
         }
 
         return try {
