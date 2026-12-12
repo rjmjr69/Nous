@@ -120,6 +120,22 @@ internal object NousAppFunctionRuntimeBridge {
     }
 }
 
+internal object NousAppFunctionInputPolicy {
+    fun normalizeQuery(raw: String?): String? =
+        raw?.trim()?.takeIf { it.length in 3..500 && it.none(Char::isISOControl) }
+
+    fun normalizePublicHttpsUrl(raw: String?): String? {
+        val value = raw?.trim()?.takeIf { it.length in 9..2_048 && it.none(Char::isWhitespace) } ?: return null
+        val parsed = runCatching { java.net.URI(value) }.getOrNull() ?: return null
+        if (!parsed.scheme.equals("https", ignoreCase = true) ||
+            parsed.host.isNullOrBlank() ||
+            parsed.rawUserInfo != null ||
+            parsed.port !in setOf(-1, 443)
+        ) return null
+        return parsed.toASCIIString()
+    }
+}
+
 @RequiresApi(36)
 @AppFunctionServiceEntryPoint(
     serviceName = "NousAppFunctionService",
@@ -138,11 +154,11 @@ abstract class NousAppFunctionService : AppFunctionService() {
      */
     @AppFunctionDeclaration(isEnabled = false, isDescribedByKDoc = true)
     suspend fun searchPublicWeb(query: String): NousPublicSearchResult = withContext(Dispatchers.IO) {
-        val normalized = query.trim()
-        if (normalized.length !in 3..500) {
+        val normalized = NousAppFunctionInputPolicy.normalizeQuery(query)
+        if (normalized == null) {
             return@withContext NousPublicSearchResult(
-                normalized.take(500), "", "", "", "[]", false,
-                "Query must contain between 3 and 500 characters."
+                query.trim().take(500), "", "", "", "[]", false,
+                "Query must contain between 3 and 500 characters and no control characters."
             )
         }
         val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(this@NousAppFunctionService.applicationContext)
@@ -182,10 +198,9 @@ abstract class NousAppFunctionService : AppFunctionService() {
      */
     @AppFunctionDeclaration(isEnabled = false, isDescribedByKDoc = true)
     suspend fun previewPublicSource(url: String): NousPublicSourcePreview = withContext(Dispatchers.IO) {
-        val normalized = url.trim()
-        val uri = runCatching { android.net.Uri.parse(normalized) }.getOrNull()
-        if (normalized.length !in 9..2_048 || uri?.scheme?.equals("https", true) != true || uri.host.isNullOrBlank()) {
-            return@withContext NousPublicSourcePreview("", "", "", "", false, "A valid public HTTPS URL is required.")
+        val normalized = NousAppFunctionInputPolicy.normalizePublicHttpsUrl(url)
+        if (normalized == null) {
+            return@withContext NousPublicSourcePreview("", "", "", "", false, "A valid public HTTPS URL without embedded credentials is required.")
         }
         val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(this@NousAppFunctionService.applicationContext)
             ?: return@withContext NousPublicSourcePreview(
