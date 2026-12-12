@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T20:20:00Z",
+  "updated_at_utc": "2026-12-12T20:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
-    "last_observed_commit_before_this_ledger_update": "e1461d9814b3682c98dc3ee941d4e94a6dac1e09",
+    "last_observed_commit_before_this_ledger_update": "e0ea4c4bbf43e6b46e7c42fd8079d8b76c9e7f5e",
     "main_is_documentation_governance_only_after_app_source": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
     "latest_integrated_app_milestone": "Build376",
     "app_version_name": "1.10.322",
@@ -15,7 +15,7 @@
       "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
       "conclusion": "success"
     },
-    "note": "The current main docs/governance head has no Android build. Run #2742 validates the integrated Build376 app source only."
+    "note": "The current main docs/governance head includes the roadmap refresh at e0ea4c4; this ledger commit will follow it. No Android build exists for docs-only commits. Run #2742 validates the integrated Build376 app source only."
   },
   "mainline_artifacts": {
     "build": "Build376",
