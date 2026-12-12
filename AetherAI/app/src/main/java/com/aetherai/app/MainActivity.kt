@@ -8839,6 +8839,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
                         Button(
                             onClick = {
+                                if (!isSystemRestoreRollbackHealthy()) {
+                                    vaultStatusMsg = "A previous system restore rollback is incomplete. Open Settings and use Retry before starting another restore."
+                                    return@Button
+                                }
                                 var rollbackStorageSnapshot = runCatching {
                                     SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
                                 }.getOrElse {
