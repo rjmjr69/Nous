@@ -51,7 +51,7 @@ The goal is capability interoperability, not installing a second autonomous agen
 - Start with read-only, no-connection, zero-cost functions: public web search and bounded public source preview, plus a minimal capability/status function that reveals no private state.
 - Gate exposure and every invocation on: feature enabled, active owner session, no guest session, explicit allowlist, executable registry handler, current availability, zero cost and read-only risk.
 - Do not expose notes, chat history, private files, contacts, messages, calls, settings writes, linked accounts or task execution in this first release.
-- Implemented on this branch: dedicated owner-facing Connected assistants setting, default OFF. The service checks it at invocation, before dispatch and before returning data; owner lock/expiry stops execution.
+- Implemented on this branch: dedicated owner-facing Connected assistants setting, default OFF. Revocation is durably committed before platform registration is reconciled; the execution authorization is rechecked at the executor's final pre-dispatch boundary and again before any result is returned. Owner lock/expiry and guest mode block execution.
 - Implemented on this branch: KSP-generated service metadata and manifest registration protected with `android.permission.BIND_APP_FUNCTION_SERVICE`; no `EXECUTE_APP_FUNCTIONS` request is added. Generated-class/KSP and manifest validation remain CI gates.
 - Verify generated schema and registration using `adb shell cmd app_function list-app-functions --package com.aetherai.app` on API 36+; exercise every function with the platform command and Android AppFunctions test agent.
 
@@ -123,3 +123,19 @@ The goal is capability interoperability, not installing a second autonomous agen
 ## Change record
 
 - 2026-12-12: Created this architecture and research contract on `feature/android-agent-bridge-20261212`, based on verified main `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`. No permissions, manifest entries, services, paid providers or external accounts were changed by this documentation commit.
+
+
+## Phase A security review remediation — 2026-12-12
+
+CodeRabbit review of the first passing candidate identified three functional issues and four architecture risks. The following changes were committed on this feature branch after verifying each finding against source:
+
+- Cancellation is rethrown from AppFunctions registration instead of being converted into an availability failure.
+- The two known-free research tool registrations now declare `estimatedCostMicros = 0L`, satisfying the fail-closed exposure policy; unknown costs remain excluded.
+- Connected-assistant revocation is durably saved before Android registration changes. Enabling is persisted only after platform registration succeeds; a failed persistence attempts to disable registrations.
+- A revocable authorization callback is carried into `AgentTaskExecutor` and checked immediately before tool dispatch; the service rechecks consent/owner/runtime before returning results.
+- AppFunctions research calls no longer write progress checkpoints into the owner's shared recovery history, preventing routine public lookups from evicting owner task-recovery records.
+- Added a regression test proving revoked dispatch authorization blocks the handler before invocation.
+
+Exact remediation commits: `3280ee369e0f91c515039a2da74218a4926a87c5`, `e80fdf8daae4c9dc7aa20c871dd706f432e8e764`, `cd6408dbbf9d5b7325a4deeb4075b7d61ca5c8dd`, `cc69868288d6b1afc3dd6012fcb5a316670fdd49`, `5f89e8ee6beeb17e76e8737f90ae5b8717124fd7`, `2aeea02261eb3dd185334d557dded9f9d3ffcde7`, `a7f2c5a97a16f045f552d3d912cadc65a566a161`, `a65b73a3954b941af8fbf69a775af9359f0649dd`.
+
+The earlier exact-head CI #2847 passed before these changes; it does not validate the remediation. New exact-head CI, generated KSP metadata, Full/Lite tests/lint/R8/size, SBOM/OSV and process-death tests are required. Device-level AppFunctions discovery, disable-during-call behavior and Android assistant interoperability remain unverified.
