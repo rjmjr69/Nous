@@ -51,3 +51,9 @@ The Penpot workflow previously allowed its publish job to run for its two featur
 ## Process-death emulator load correction
 
 The first six feature PR validations also launched six Android emulators because the process-death workflow matched every `AetherAI/**` change. Two runs failed before the test script started with ADB exit 224 / `Broken pipe` during emulator setup; no app test report was produced. Build368 now narrows this workflow to debug crash-probe sources, agent idempotency/recovery stores and state machines, manifests and the host test scripts. Dependency, provider-network and GUI-only PRs no longer launch the emulator. This is a workflow resource correction, not a test pass or app defect finding.
+
+
+## Post-merge confirmation — Build368 PR #144
+
+- PR #144 merged to main as `2aba7f8f903845623b62f8568eb50db2818c6416` after final-head Android CI #48952092759, process-death #48952092769 and Penpot validation #48952092741 all passed.
+- Follow-up review found the narrowed process-death path filters omitted SecureKeyVault and durable idempotency/job/checkpoint stores. Build369 adds these paths without restoring broad emulator triggers.
