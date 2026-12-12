@@ -88,3 +88,11 @@ Next visual pass should focus on:
 - preserving a static state whenever Android animator motion is disabled.
 
 No new UI framework or dependency is introduced. These changes remain branch-only until the integration candidate is merged and the resulting mainline APK is installed and accepted.
+
+## Build378 follow-up — primary destination motion
+
+PR #172 adds a 170ms crossfade between primary destinations (Chat, Tasks and specialist views). It uses a zero-duration transition when Android reports system animator motion disabled. The animation is only a visual transition; it does not imply task progress or background activity.
+
+The Connected assistants copy was also clarified: compatible Android assistants, including Gemini where supported by the device, may use NOUS's explicitly enabled public research tools. This is an Android AppFunctions integration, not a direct Gemini SDK/account link, and actual discovery remains dependent on platform and assistant support.
+
+Validation remains pending until this dependent PR is rebased onto the final PR #171 head and the combined source passes exact-head CI and accessibility review.
