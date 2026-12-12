@@ -78,28 +78,28 @@ class DocsHygieneTest(unittest.TestCase):
             docs = self._docs_with_entry_points(temp)
             nested = docs / "component"
             nested.mkdir()
-            (nested / "ROADMAP.md").write_text("x\\n")
+            (nested / "ROADMAP.md").write_text("x\n")
             problems = violations(docs)
             self.assertTrue(any("component/ROADMAP.md" in p for p in problems), problems)
 
     def test_duplicate_project_map_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
-            (docs / "PROJECT_MAP.md").write_text("x\\n")
+            (docs / "PROJECT_MAP.md").write_text("x\n")
             problems = violations(docs)
             self.assertTrue(any("competing project map" in p for p in problems), problems)
 
     def test_duplicate_security_checklist_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
-            (docs / "SECURITY_REVIEW_CHECKLIST.md").write_text("x\\n")
+            (docs / "SECURITY_REVIEW_CHECKLIST.md").write_text("x\n")
             problems = violations(docs)
             self.assertTrue(any("competing security checklist" in p for p in problems), problems)
 
     def test_docs_readme_is_reported_as_competing_entry_point(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
-            (docs / "README.md").write_text("# duplicate\\n")
+            (docs / "README.md").write_text("# duplicate\n")
             problems = violations(docs)
             self.assertTrue(any("competing README" in p for p in problems), problems)
 
@@ -107,7 +107,7 @@ class DocsHygieneTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
             readme = docs.parent / "README.md"
-            readme.write_text('# NOUS\\n[Roadmap](docs/ROADMAP.md "Roadmap")\\n')
+            readme.write_text('# NOUS\n[Roadmap](docs/ROADMAP.md "Roadmap")\n')
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
 
@@ -116,10 +116,10 @@ class DocsHygieneTest(unittest.TestCase):
             docs = self._docs_with_entry_points(temp)
             target = docs / "component_(v2)" / "guide_(setup).md"
             target.parent.mkdir(parents=True)
-            target.write_text("# component guide\\n")
+            target.write_text("# component guide\n")
             readme = docs.parent / "README.md"
             readme.write_text(
-                "# NOUS\\n[Component](docs/component_(v2)/guide_(setup).md)\\n"
+                "# NOUS\n[Component](docs/component_(v2)/guide_(setup).md)\n"
             )
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
@@ -139,7 +139,7 @@ class DocsHygieneTest(unittest.TestCase):
             docs = self._docs_with_entry_points(temp)
             decisions = docs / "decisions"
             decisions.mkdir()
-            (decisions / "README.md").write_text("# decisions index\\n")
+            (decisions / "README.md").write_text("# decisions index\n")
             problems = violations(docs)
             self.assertFalse(any("competing README" in p for p in problems), problems)
 
@@ -173,7 +173,7 @@ class DocsHygieneTest(unittest.TestCase):
             docs = self._docs_with_entry_points(temp)
             decisions = docs / "decisions"
             decisions.mkdir()
-            (decisions / "0001-status-bar.md").write_text("# Status bar decision\\n")
+            (decisions / "0001-status-bar.md").write_text("# Status bar decision\n")
             problems = violations(docs)
             self.assertFalse(any("0001-status-bar.md" in p for p in problems), problems)
 
@@ -182,9 +182,9 @@ class DocsHygieneTest(unittest.TestCase):
             docs = self._docs_with_entry_points(temp)
             readme = docs.parent / "README.md"
             readme.write_text(
-                "# NOUS\\n"
-                "~~~markdown\\n[Example](docs/missing-example.md)\\n~~~\\n"
-                "Inline example: \`[Example](docs/missing-inline.md)\`\\n"
+                "# NOUS\n"
+                "~~~markdown\n[Example](docs/missing-example.md)\n~~~\n"
+                "Inline example: `[Example](docs/missing-inline.md)`\n"
             )
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
@@ -193,25 +193,25 @@ class DocsHygieneTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
             readme = docs.parent / "README.md"
-            readme.write_text("# NOUS\\n\\`[Example](docs/missing.md)\\`\\n[Example](docs/missing.md)\\n")
+            readme.write_text("# NOUS\n\`[Example](docs/missing.md)\`\n[Example](docs/missing.md)\n")
             problems = violations(docs)
             self.assertTrue(any("docs/missing.md" in p for p in problems), problems)
 
     def test_angle_bracket_destination_preserves_spaces(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
-            (docs / "my guide.md").write_text("# Guide\\n")
+            (docs / "my guide.md").write_text("# Guide\n")
             readme = docs.parent / "README.md"
-            readme.write_text("# NOUS\\n[Guide](<docs/my guide.md>)\\n")
+            readme.write_text("# NOUS\n[Guide](<docs/my guide.md>)\n")
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
 
     def test_percent_encoded_destination_is_decoded_before_lookup(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
-            (docs / "my guide.md").write_text("# Guide\\n")
+            (docs / "my guide.md").write_text("# Guide\n")
             readme = docs.parent / "README.md"
-            readme.write_text("# NOUS\\n[Guide](docs/my%20guide.md)\\n")
+            readme.write_text("# NOUS\n[Guide](docs/my%20guide.md)\n")
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
 
