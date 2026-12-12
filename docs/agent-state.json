@@ -36,7 +36,7 @@
     "pr": 171,
     "url": "https://github.com/rjmjr69/Nous/pull/171",
     "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "a5f8379375b132ea2bcfb59251a9396c19ed0094",
+    "code_head_before_ledger_commit": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
@@ -78,41 +78,54 @@
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Inspect exact-head Android CI #2958 and process-death #259; then obtain fresh security review and integrate GUI follow-up PR #172 only after the combined candidate validates.",
-    "head_sha": "a5f8379375b132ea2bcfb59251a9396c19ed0094",
+    "next_action": "Inspect exact-head Android CI #2965 and process-death #264; confirm Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and process-death. Resolve any failures against their first causal log. Obtain fresh independent review, then merge PR #171 only after all required gates pass. Build and archive exact merged-main APKs and keep owner-device acceptance separate.",
+    "head_sha": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
-      "ahead": 110,
+      "ahead": 116,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Agent Continuity #49 / 49041038356",
-        "status": "success",
-        "head_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d"
-      },
-      {
-        "name": "Penpot Read-Only Bridge #150 / 49041038364",
-        "status": "success",
-        "head_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d"
-      },
-      {
-        "name": "Android CI #2958 / 49041038351",
+        "name": "Android CI #2965 / 49041805990",
         "status": "in_progress",
-        "head_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d"
+        "head_sha": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a",
+        "note": "Full/Lite unit tests, lint and APK assembly; inspect final metadata, SBOM and OSV stages after completion."
       },
       {
-        "name": "Process-death recovery #259 / 49041038369",
+        "name": "Process-death recovery #264 / 49041806019",
         "status": "in_progress",
-        "head_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d"
+        "head_sha": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a"
+      },
+      {
+        "name": "Agent Continuity #56 / 49041805997",
+        "status": "success",
+        "head_sha": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a"
+      },
+      {
+        "name": "Penpot Read-Only Bridge #157 / 49041806005",
+        "status": "pending",
+        "head_sha": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a"
+      },
+      {
+        "name": "Android CI #2960 / 49041588839",
+        "status": "in_progress",
+        "head_sha": "3aa0f39ff0617c49d8a1d12533fb8d77cc9e13e9",
+        "note": "Older source head; superseded and not current-head proof."
+      },
+      {
+        "name": "PR #166 Android CI #2956 / 49040591064",
+        "status": "failure",
+        "head_sha": "dd901542205d1d61d7736d77dd08c9f67712fdd4",
+        "diagnosis": "Full test suite ran 787 tests; one failed because camelCase device-local authority-marker alias was not normalized. Fixed in combined candidate via compact normalization and retained regression test."
       }
     ],
     "owner_gates": [
-      "Fresh exact-head Full/Lite tests, lint, R8, APK size, SBOM/OSV, process-death, restore transaction and artifact provenance checks on PR #171.",
-      "Fresh security review approval on the combined candidate; earlier review states do not count as approval.",
-      "Physical ARM64 install and acceptance: active chat GUI, ordinary questions, restore values and settings persistence after restart, updater eligibility, reduced-motion and accessibility.",
+      "Exact-head Full/Lite unit tests, lint, R8, APK size, SBOM/OSV, process-death and restore transaction checks pass.",
+      "Fresh independent security review on PR #171; no fresh review approval is present yet.",
+      "Physical ARM64 acceptance: ordinary questions after interrupted tool transcripts, backup import values and settings persistence after restart, active chat GUI, navigation, reduced motion and accessibility.",
       "Android 16+ AppFunctions listing/execution, default-off, owner lock/expiry, guest isolation, disable/re-enable in-flight invalidation and cold process acceptance.",
-      "Owner-admin GitHub branch-protection settings remain unverified."
+      "Verify owner-admin branch protection and required review/check configuration."
     ]
   },
   "component_branch_evidence": {
@@ -227,39 +240,47 @@
     },
     {
       "pr": 166,
-      "status": "superseded_by_combined_pr171_pending_validation",
+      "status": "superseded_by_combined_candidate_validation_pending",
       "branch": "integration/build377-security-p0",
-      "head": "dd901542205d1d61d7736d77dd08c9f67712fdd4",
+      "head": "abf8c58dfce2b9860622bba4ca232f30356ad510",
       "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
       "ahead_behind": {
-        "ahead": 105,
+        "ahead": 108,
         "behind": 0
       },
-      "checks": [],
-      "owner_gates": [
-        "Do not merge independently; its changes are included in PR #171."
+      "checks": [
+        {
+          "name": "Android CI #2956 / 49040591064",
+          "status": "failure",
+          "head_sha": "dd901542205d1d61d7736d77dd08c9f67712fdd4",
+          "note": "Single test failure; alias normalization and retry draft-preservation fixes ported to PR #171."
+        }
       ],
-      "next": "Keep as source evidence; close only after PR #171 is validated and merged."
+      "owner_gates": [
+        "Do not merge separately; PR #171 is the combined candidate."
+      ]
     },
     {
       "pr": 169,
-      "status": "superseded_by_combined_pr171_pending_validation",
+      "status": "included_in_pr171_validation_pending",
       "branch": "feature/android-agent-bridge-20261212",
       "head": "eff34a4b3e2d61c3f4fb58724df340e3779c90e7",
       "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "ahead_behind": {
-        "ahead": 89,
-        "behind": 0
-      },
-      "checks": [],
-      "owner_gates": [
-        "Android 16+ owner-device acceptance remains separate."
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "PR #171 combined Android CI #2965",
+          "status": "in_progress",
+          "head_sha": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a"
+        }
       ],
-      "next": "Keep as source evidence; its AppFunctions changes are included in PR #171. Close only after combined validation."
+      "owner_gates": [
+        "Do not merge separately; verify AppFunctions lock, revocation and process-death in combined candidate."
+      ]
     },
     {
       "pr": 170,
-      "status": "superseded_by_combined_pr171_pending_validation",
+      "status": "included_in_pr171_validation_pending",
       "branch": "feature/mcp-tool-trust-registry-20261212",
       "head": "23004d07ed590be49ec82c4c4ee01fd8e0b39b1b",
       "base_sha": "eff34a4b3e2d61c3f4fb58724df340e3779c90e7",
@@ -267,11 +288,31 @@
         "ahead": 15,
         "behind": 0
       },
+      "checks": [
+        {
+          "name": "PR #171 combined Android CI #2965",
+          "status": "in_progress",
+          "head_sha": "7653c410b6e424a88ce6ddeed58373b7a2f3f69a"
+        }
+      ],
+      "owner_gates": [
+        "Do not merge separately; MCP approval registry and tests are included in PR #171."
+      ]
+    },
+    {
+      "pr": 172,
+      "status": "gui_changes_ported_to_pr171_validation_pending",
+      "branch": "feature/gui-fluid-transitions-build378",
+      "head": "279a3626f2589d9b21bdb2cbc0c085995e53b713",
+      "base_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d",
+      "ahead_behind": {
+        "ahead": 4,
+        "behind": 1
+      },
       "checks": [],
       "owner_gates": [
-        "MCP approval remains a review record only; no generic remote invocation."
-      ],
-      "next": "MCP trust registry is included in PR #171. Do not merge independently."
+        "170ms primary-destination Crossfade and truthful Connected Assistants copy were ported to PR #171; validate exact combined source and accessibility before closing PR #172."
+      ]
     }
   ],
   "dropbox": {
@@ -307,7 +348,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed and enabled by an authorized owner; do not claim this agent changed them."
   ],
-  "next_action": "Complete PR #171 exact-head Full/Lite CI #2958 and process-death #259, inspect artifacts/SBOM/OSV, obtain fresh review, then integrate PR #172 and merge only after final checks. Verify exact main SHA and release APK provenance.",
+  "next_action": "Inspect exact-head Android CI #2965 and process-death #264; confirm Full/Lite tests, lint, R8, APK assembly, SBOM/OSV and process-death. Resolve any failures against their first causal log. Obtain fresh independent review, then merge PR #171 only after all required gates pass. Build and archive exact merged-main APKs and keep owner-device acceptance separate.",
   "mainline_artifacts": {
     "build": "Build376",
     "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
@@ -321,21 +362,19 @@
     "note": "Latest verified integrated app source and CI. Docs-only main commits after source SHA do not have a new APK. Build377 remains branch-only until PR #166 merges and mainline CI passes."
   },
   "last_completed": {
-    "action": "Prepared the Build378 agent handoff and refreshed exact-head workflow evidence; added the handoff document to mandatory resume reads.",
+    "action": "Resumed Build378 integration, inspected active GitHub workflows, fixed two integration defects, and ported the fluid GUI transition into the combined candidate.",
     "evidence": [
-      "PR #171 current head 1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d",
-      "Build378 code commit a5f8379375b132ea2bcfb59251a9396c19ed0094",
-      "Continuity #49 / 49041038356 success",
-      "Penpot #150 / 49041038364 success",
-      "Android CI #2958 / 49041038351 in progress",
-      "Process-death #259 / 49041038369 in progress"
+      "PR #171 current source head 7653c410b6e424a88ce6ddeed58373b7a2f3f69a; 116 ahead / 0 behind main d4e5adbcf14ac20e2be0045ac2134fd35b4acea0.",
+      "Android CI #2965 / 49041805990 and process-death #264 / 49041806019 running on exact head 7653c410b6e424a88ce6ddeed58373b7a2f3f69a; continuity #56 / 49041805997 passed; Penpot #157 / 49041806005 pending.",
+      "PR #166 CI #2956 / 49040591064: 787 tests, one failure at portableBackupsRejectDeviceLocalCredentialReplacementAuthorityMarkers. Root cause was camelCase alias normalization; corrected and ported into PR #171.",
+      "PR #171 includes retry logic that publishes provider/linked account drafts only if the corresponding vault domain is readable after callback.",
+      "PR #172 170ms Crossfade and Connected Assistants copy clarification ported to PR #171 commit 74dc1756b464f219381affd91a56ceec254e4ca9; subsequent PR #171 source commits include normalized backup policy and Retry verification."
     ],
     "pending_verification": [
-      "Android CI Full/Lite, lint, R8, APK metadata, SBOM and OSV",
-      "Process-death run #259",
-      "Fresh PR #171 review and any required fixes",
-      "PR #172 crossfade integration and exact-head validation",
-      "Merge, exact main SHA, Full/Lite release artifacts and Dropbox archival"
+      "Complete exact-head Android CI, process-death and Penpot runs.",
+      "Fresh security review and approval on PR #171.",
+      "Physical ARM64 restore, ordinary-question, AppFunctions and GUI acceptance.",
+      "Merge PR #171, verify main SHA, then build/verify/archive Full and Lite APKs from main."
     ]
   }
 }
