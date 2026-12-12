@@ -913,3 +913,29 @@ Implementation branch: `feature/android-agent-bridge-20261212` (based on main `d
 Phase A has been coded on the feature branch: disabled-by-default AppFunctions entry point for public web search and HTTPS source preview, routed through existing app-owned read-only handlers; owner setting wired to Jetpack runtime enable/disable; exposure policy and owner/guest revalidation applied; bounded input/output and tests added. This is branch-only work pending exact-head Android CI and device verification. Do not mark as delivered until merged to main and exact mainline build artifacts are verified.
 
 Next: run CI; fix KSP/service/manifest or test failures; add AppFunctions integration tests and owner-lock metadata disable; then proceed to remote MCP outbound adapters, Android intent capabilities, SmartThings OAuth connector and Connected Apps preview preparation. Keep Gemini and Samsung account enrollment as owner gates.
+
+
+## Android assistant interoperability — live checkpoint, December 12, 2026
+
+**Existing workstream:** PR [#169](https://github.com/rjmjr69/Nous/pull/169), branch `feature/android-agent-bridge-20261212`, base `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`. No duplicate branch was created.
+
+**Current implementation head before this documentation update:** `3c82aa365086b72d5c3981f6ec7b64e020d00a1a`. The docs-only commits in this update will advance that head. The PR remains open and unmerged.
+
+### Completed code changes on the existing branch
+- Android AppFunctions service exposes only owner-authorized, read-only public web search and bounded HTTPS source preview.
+- The Connected assistants toggle is default-off. Opt-out is durably saved before Android registration changes; enablement is saved only after registration succeeds.
+- Both exposed research tools declare explicit zero-cost estimates; unknown-cost tools remain excluded.
+- Caller consent is carried through the task executor into `AgentToolRegistry.execute` and checked after final owner/guest/permission/availability checks, immediately before handler invocation.
+- Current consent, owner session and runtime identity are checked again before returning a result from a request already in flight.
+- AppFunctions research requests do not write into the owner's shared durable recovery checkpoint history.
+- Regression test `revokedCallerAuthorizationBlocksAtFinalRegistryDispatchBoundary` verifies that a revoked caller cannot enter the handler.
+
+### Validation and merge gate
+- Exact-head Android CI run #2872 (run ID `49028171259`) is IN PROGRESS for head `3c82aa365086b72d5c3981f6ec7b64e020d00a1a`.
+- Process-death recovery run #222 (run ID `49028171258`) is IN PROGRESS for the same head.
+- Earlier run #2863 was cancelled when the branch advanced; it is not a pass. Earlier run #2847 predates the security remediation and is not evidence for the current head.
+- CodeRabbit's prior comments have been addressed in source, but its review status still requires a fresh review and thread reconciliation after exact-head CI.
+- API 36+ device discovery/invocation, toggle-off during retrieval, guest isolation and real Gemini Connected Apps availability remain unverified. Google preview enrollment and Play linking remain owner-only gates.
+- **Do not merge yet.** Merge only after current-head Full/Lite tests, lint, R8/APK size, SBOM/OSV, process-death recovery, review reconciliation and all mandatory checks pass. Then verify exact-main CI and artifacts before calling this delivered.
+
+**Next action:** finish exact-head run #2872 and process-death run #222; inspect any failure logs, reconcile the fresh review, then merge PR #169 only when all required checks are green. Build and verify the resulting mainline Full/Lite APKs.
