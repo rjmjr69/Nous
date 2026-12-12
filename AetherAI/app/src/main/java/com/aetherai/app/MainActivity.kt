@@ -352,10 +352,30 @@ class MainActivity : ComponentActivity() {
             }
         }
         val startId = if (ownerDataGate.canAccessOwnerData()) store.list().firstOrNull()?.id ?: store.newId() else store.newId()
-        val savedKeys = SecureKeyVault.loadProviderKeys(this, prefs)
-        val savedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(
-            SecureKeyVault.loadLinkedAccountsJson(this, prefs)
-        ).toMutableMap()
+        var secureVaultReadFailure: String? = null
+        val savedKeys = try {
+            SecureKeyVault.loadProviderKeys(this, prefs)
+        } catch (error: Exception) {
+            secureVaultReadFailure = error.message ?: "Secure provider credentials could not be opened."
+            mutableMapOf()
+        }
+        val savedLinkedAccounts = try {
+            ProviderAccountLinker.parseLinkedAccountsJson(
+                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
+            ).toMutableMap()
+        } catch (error: Exception) {
+            if (secureVaultReadFailure == null) {
+                secureVaultReadFailure = error.message ?: "Linked provider accounts could not be opened securely."
+            }
+            mutableMapOf()
+        }
+        if (secureVaultReadFailure != null) {
+            android.widget.Toast.makeText(
+                this,
+                "Saved credentials could not be opened securely. Existing data was preserved; automatic restore was paused.",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
 
         val savedModels = parseStringMap(prefs.getString("provider_models_json", "{}").orEmpty()).toMutableMap()
         var autoRestoredCount = 0
@@ -364,7 +384,7 @@ class MainActivity : ComponentActivity() {
         var launchLockedVaultSource = ""
 
         val isFreshInstall = !prefs.getBoolean("aether_initialized_v1", false)
-        if (ownerDataGate.canAccessOwnerData() && (savedKeys.isEmpty() || isFreshInstall)) {
+        if (ownerDataGate.canAccessOwnerData() && secureVaultReadFailure == null && (savedKeys.isEmpty() || isFreshInstall)) {
             val autoOutcome = SecureKeyVault.tryAutoRestoreOnLaunch(this, prefs)
             val restored = autoOutcome.restored
             if (restored != null && (restored.keys.isNotEmpty() || restored.settings.isNotEmpty() || restored.conversationsJson.isNotBlank())) {
