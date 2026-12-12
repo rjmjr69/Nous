@@ -8700,7 +8700,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             confirmButton = {
                 TextButton(onClick = {
                     SecureKeyVault.setFirstLaunchRestorePromptDismissed(prefs, true)
-                    prefs.edit().putBoolean("aether_initialized_v1", true).commit()
+                    if (isCredentialVaultHealthy() && !SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
+                        prefs.edit().putBoolean("aether_initialized_v1", true).commit()
+                    }
                     showFirstLaunchKeyPrompt = false
                 }) { Text("Use Keyless Free Mode", color = Muted) }
             }
