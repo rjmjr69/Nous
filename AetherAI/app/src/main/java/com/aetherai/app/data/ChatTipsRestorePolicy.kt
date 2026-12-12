@@ -1,15 +1,17 @@
 package com.aetherai.app.data
 
 /**
- * Keeps chat-tip restore scoped to the Settings category and preserves the
- * explicit Boolean value from the authenticated backup.
+ * Chat Tips is published to the running UI only when the Settings category
+ * was selected. The supplied value must be read from SharedPreferences after
+ * every restore write has committed; it is the final value, including any
+ * workspace-preference copy, and must not be written back by this policy.
  */
 object ChatTipsRestorePolicy {
     fun restoredValue(
         settingsSelected: Boolean,
-        settings: Map<String, Any?>
+        committedPreferenceValue: Boolean
     ): Boolean? {
         if (!settingsSelected) return null
-        return settings["show_chat_tips"] as? Boolean
+        return committedPreferenceValue
     }
 }
