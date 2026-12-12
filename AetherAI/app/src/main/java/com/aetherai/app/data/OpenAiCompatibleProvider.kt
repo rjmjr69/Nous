@@ -28,6 +28,7 @@ class OpenAiCompatibleProvider(
 ) : AiProvider {
     private val client = OkHttpClient.Builder()
         // Resolve once per connection, reject private/reserved DNS answers, and connect only
+        // to the address objects returned by this policy; do not preflight and resolve twice.
         // to the validated address list. Explicit custom IP literals remain available for LAN endpoints.
         .dns(Dns { hostname ->
             NousEndpointDnsPolicy.validateResolvedAddresses(hostname, id, Dns.SYSTEM.lookup(hostname))
