@@ -106,3 +106,18 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Regression tests:** valid enabled/disabled restore values; Settings excluded; missing and malformed restore values; missing/malformed export fallback; valid export values.
 - **Verification:** exact-head CI run #2804 passed before this correction. It does not validate this new source head. New exact-head Full/Lite tests, lint, R8 and APK assembly are required.
 - **Device acceptance:** pending, including restore with Settings excluded, conflicting workspace/top-level values, and malformed Chat Tips data.
+
+
+## Exact-head CI verification — run #2807
+
+- **Validated PR head:** `f802574cd81ec1668e93aea99a704c944d78d720`
+- **Workflow:** [Android CI #2807](https://github.com/rjmjr69/Nous/actions/runs/49018995056), completed successfully.
+- **PR merge-test source SHA:** `2238a69bc77ff6e63d7eb19f98f47a92b787e7c7` (GitHub's synthetic `155/merge` commit; branch head remains the SHA above).
+- **Passed:** Full/Lite unit tests, Android lint, R8 release minification, APK assembly, size budgets, CycloneDX SBOM generation, source archive and artifact upload.
+- **Artifacts:** APKs #16636785376; source archive #16636705828; supply-chain evidence #16636117735; diagnostics #16636093047.
+- **Full debug APK:** 51,989,024 bytes; SHA-256 `90eb080c89aeb88d9408cf8a758022aac11f0a542dddec3f60f9d2ff75169eb0`.
+- **Lite debug APK:** 29,142,650 bytes; SHA-256 `08e6cef20c92e2acf43217faed56b3162785351c5b3b085c3487e15b736cdf8d`.
+- **Package/version:** `com.aetherai.app` (Lite suffix `.lite`), versionCode 377, versionName 1.10.323.
+- **Signing:** `DEBUG_TEST_ONLY`; unsigned production release/attestation. This is a sideloadable test candidate only.
+- **Acceptance:** exact-head CI passed; physical-device install, visual inspection and restore/recovery tests remain pending. The branch is not merged and is not a mainline release.
+- **Next:** do not merge this GUI PR separately from security PR #156; integrate the reviewed GUI and security changes, run combined CI/OSV/process-death tests, merge, then rebuild on the exact main merge SHA.
