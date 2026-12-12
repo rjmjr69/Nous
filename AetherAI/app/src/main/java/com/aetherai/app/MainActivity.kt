@@ -353,20 +353,17 @@ class MainActivity : ComponentActivity() {
         var providerKeysReadFailure: String? = null
         var linkedAccountsReadFailure: String? = null
         var secureVaultReadFailure: String? = null
-        val savedKeys = try {
-            SecureKeyVault.loadProviderKeys(this, prefs)
-        } catch (error: Exception) {
-            providerKeysReadFailure = error.message ?: "Saved provider credentials could not be opened securely."
-            mutableMapOf()
-        }
+        val providerKeysSnapshot = SecureKeyVault.readProviderKeysSnapshot(this, prefs)
+        val savedKeys = providerKeysSnapshot.keys
+        providerKeysReadFailure = providerKeysSnapshot.failure?.message
+        val linkedAccountsSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
         val savedLinkedAccounts = try {
-            ProviderAccountLinker.parseLinkedAccountsJson(
-                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
-            ).toMutableMap()
+            ProviderAccountLinker.parseLinkedAccountsJson(linkedAccountsSnapshot.json).toMutableMap()
         } catch (error: Exception) {
-            linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be opened securely."
+            linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be decoded."
             mutableMapOf()
         }
+        if (linkedAccountsReadFailure == null) linkedAccountsReadFailure = linkedAccountsSnapshot.failure?.message
         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
         if (secureVaultReadFailure != null) {
             android.widget.Toast.makeText(
@@ -546,29 +543,55 @@ class MainActivity : ComponentActivity() {
                         allowAdultContent = allowed
                         prefs.edit().putBoolean("allow_adult_content", allowed).apply()
                     },
-                    isProviderKeysVaultReadable = { providerKeysReadFailure == null },
-                    isCredentialVaultHealthy = { secureVaultReadFailure == null },
-                    onReloadCredentialVault = {
-                        val freshKeys = try {
-                            SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
-                                providerKeysReadFailure = null
-                            }
-                        } catch (error: Exception) {
-                            providerKeysReadFailure = error.message ?: "Saved provider credentials could not be reloaded securely."
-                            emptyMap()
+                    onPersistOpenRouterOAuthCredentials = { keysMap, linkedMap ->
+                        if (providerKeysReadFailure != null || linkedAccountsReadFailure != null ||
+                            SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
+                        ) {
+                            false
+                        } else {
+                            runCatching {
+                                SecureKeyVault.saveOpenRouterOAuthCredentialsAtomically(
+                                    this, prefs, keysMap,
+                                    ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
+                                )
+                            }.onFailure { error ->
+                                if (error is SecureVaultReadException ||
+                                    SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
+                                ) {
+                                    val failure = error.message ?: "OpenRouter OAuth credential recovery is incomplete."
+                                    providerKeysReadFailure = failure
+                                    linkedAccountsReadFailure = failure
+                                    secureVaultReadFailure = failure
+                                }
+                                android.widget.Toast.makeText(
+                                    this,
+                                    error.message ?: "OpenRouter OAuth credentials could not be committed.",
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }.isSuccess
                         }
+                    },
+                    isProviderKeysVaultReadable = {
+                        providerKeysReadFailure == null &&
+                            !SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
+                    },
+                    isCredentialVaultHealthy = {
+                        secureVaultReadFailure == null &&
+                            !SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
+                    },
+                    onReloadCredentialVault = {
+                        val freshProviderSnapshot = SecureKeyVault.readProviderKeysSnapshot(this, prefs)
+                        providerKeysReadFailure = freshProviderSnapshot.failure?.message
+                        val freshLinkedSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
                         val freshLinked = try {
-                            ProviderAccountLinker.parseLinkedAccountsJson(
-                                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
-                            ).also {
-                                linkedAccountsReadFailure = null
-                            }
+                            ProviderAccountLinker.parseLinkedAccountsJson(freshLinkedSnapshot.json).toMutableMap()
                         } catch (error: Exception) {
                             linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
-                            emptyMap()
+                            mutableMapOf()
                         }
+                        if (linkedAccountsReadFailure == null) linkedAccountsReadFailure = freshLinkedSnapshot.failure?.message
                         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
-                        freshKeys to freshLinked
+                        freshProviderSnapshot.keys.toMap() to freshLinked
                     },
                     showChatTips = tipsEnabled,
                     onToggleChatTips = { enabled ->
@@ -3243,6 +3266,7 @@ private fun NousApp(
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
     onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Unit,
+    onPersistOpenRouterOAuthCredentials: (Map<String, String>, Map<String, LinkedProviderAccount>) -> Boolean,
     isProviderKeysVaultReadable: () -> Boolean = { true },
     isCredentialVaultHealthy: () -> Boolean = { true },
     onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>> = {
@@ -3574,7 +3598,9 @@ private fun NousApp(
                 oauthStatusBanner = "Completing OpenRouter OAuth PKCE sign-in…"
                 val exchangeResult = ProviderAccountLinker.exchangeOpenRouterPkceCode(code, session.codeVerifier)
                 exchangeResult.onSuccess { mintedKey ->
-                    val updatedKeys = providerKeys + ("openrouter" to mintedKey)
+                    val previousKeys = providerKeys
+                    val previousLinks = linkedAccounts
+                    val updatedKeys = previousKeys + ("openrouter" to mintedKey)
                     val acct = LinkedProviderAccount(
                         providerId = "openrouter",
                         accountLabel = "OpenRouter OAuth Session",
@@ -3582,27 +3608,19 @@ private fun NousApp(
                         authMethod = "OAuth PKCE",
                         linkedAtMillis = System.currentTimeMillis()
                     )
-                    val updatedLinks = linkedAccounts + ("openrouter" to acct)
-                    providerKeys = updatedKeys
-                    linkedAccounts = updatedLinks
+                    val updatedLinks = previousLinks + ("openrouter" to acct)
                     pendingOAuthSession = null
-                    oauthStatusBanner = "OpenRouter signed in via OAuth PKCE and key saved."
                     showSettings = true
-                    onSaveSettings(
-                        selectedProvider,
-                        updatedKeys,
-                        updatedLinks,
-                        providerModels,
-                        customEndpointUrl,
-                        upgradeServiceUrl,
-                        instructions,
-                        webSearch,
-                        freeOnlyMode,
-                        automaticFallback,
-                        allowPaidApi,
-                        fallbackOrder,
-                        false
-                    )
+                    val credentialsPersisted = onPersistOpenRouterOAuthCredentials(updatedKeys, updatedLinks)
+                    if (credentialsPersisted) {
+                        providerKeys = updatedKeys
+                        linkedAccounts = updatedLinks
+                        oauthStatusBanner = "OpenRouter signed in via OAuth PKCE; the encrypted key and linked-account completion record were committed atomically."
+                    } else {
+                        providerKeys = previousKeys
+                        linkedAccounts = previousLinks
+                        oauthStatusBanner = "OpenRouter authorization completed, but the encrypted credential pair was not committed. The session was not activated; repair or restore the secure vault and try again."
+                    }
                 }.onFailure { err ->
                     pendingOAuthSession = null
                     oauthStatusBanner = err.message ?: "OAuth sign-in failed."
@@ -4021,6 +4039,7 @@ private fun NousApp(
                     "widget_size_preset" to (prefs.getString("widget_size_preset", "normal") ?: "normal"),
                     "widget_scale_pct" to (prefs.getString("widget_scale_pct", "100") ?: "100")
                 )
+                SecureKeyVault.requireBackupExportAllowed(isCredentialVaultHealthy())
                 val systemWorkspaceData = SecureKeyVault.serializeWorkspaceData(context)
                 val encryptedJson = SecureKeyVault.exportEncryptedVaultBackup(
                     passphrase = vaultPassphrase,
