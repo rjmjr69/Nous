@@ -35,12 +35,19 @@ object AppUpdateManager {
     private val publishedHashes = ConcurrentHashMap<String, String>()
 
     private fun rememberHash(url: String, raw: String) {
+        val normalizedUrl = url.trim()
+        if (normalizedUrl.isBlank()) return
         val hex = raw.removePrefix("sha256:").trim().lowercase()
-        if (url.isNotBlank() && hex.length == 64 && hex.all { it in "0123456789abcdef" }) publishedHashes[url] = hex
+        if (hex.length == 64 && hex.all { it in "0123456789abcdef" }) {
+            publishedHashes[normalizedUrl] = hex
+        } else {
+            // A later manifest without a valid digest revokes any previously cached value.
+            publishedHashes.remove(normalizedUrl)
+        }
     }
 
     internal fun requirePublishedHash(url: String): String {
-        val hash = publishedHashes[url]
+        val hash = publishedHashes[url.trim()]
         if (hash.isNullOrBlank()) {
             throw IOException("The update source did not publish a valid SHA-256 digest. The APK will not be installed.")
         }
@@ -164,7 +171,7 @@ object AppUpdateManager {
         } else if (jsonObj != null && (jsonObj.has("versionCode") || jsonObj.has("apkUrl") || jsonObj.has("url") || jsonObj.has("versionName"))) {
             val remoteCode = if (jsonObj.has("versionCode")) jsonObj.optInt("versionCode", -1) else null
             val remoteName = jsonObj.optString("versionName", jsonObj.optString("version", "")).takeIf { it.isNotBlank() }
-            val apkUrl = jsonObj.optString("apkUrl", jsonObj.optString("url", sourceUrl)).ifBlank { sourceUrl }
+            val apkUrl = jsonObj.optString("apkUrl", jsonObj.optString("url", sourceUrl)).ifBlank { sourceUrl }.trim()
             val notes = jsonObj.optString("notes", jsonObj.optString("changelog", "Upgrade package from configured service.")).trim()
             rememberHash(apkUrl, jsonObj.optString("sha256", ""))
             val available = when {
@@ -289,6 +296,8 @@ object AppUpdateManager {
         require(trimmed.startsWith("https://", ignoreCase = true)) {
             "Upgrade download URL must start with https://."
         }
+        // Reject a missing or revoked digest before progress UI, disk writes or network I/O.
+        val expectedHash = requirePublishedHash(trimmed)
         onProgress("Downloading upgrade APK…")
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
         val apkFile = File(updatesDir, "nous-upgrade.apk")
@@ -333,7 +342,6 @@ object AppUpdateManager {
             while (input.read(buffer).also { count = it } != -1) digest.update(buffer, 0, count)
         }
         val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
-        val expectedHash = requirePublishedHash(trimmed)
         if (expectedHash != actualHash) {
             apkFile.delete()
             throw IOException("The downloaded APK does not match the published SHA-256 checksum, so it was deleted. Do not install it.")
