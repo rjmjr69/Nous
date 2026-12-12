@@ -239,6 +239,28 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test
+    fun incompleteOAuthRollbackBlocksCredentialSnapshotPublication() {
+        val (context, prefs) = oauthTransactionContext()
+        val wrapped = preferencesWithCommitFailures(prefs, AtomicInteger(3))
+        val newKeys = mapOf("gemini" to "previous-key", "openrouter" to "new-oauth-key")
+        val newAccounts = """{"gemini":{"providerId":"gemini","accountLabel":"Previous account"},"openrouter":{"providerId":"openrouter","authMethod":"OAuth PKCE","accountLabel":"OpenRouter OAuth"}}"""
+
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.saveOpenRouterOAuthCredentialsAtomicallyForTest(
+                context, wrapped, newKeys, newAccounts, PassThroughAead()
+            )
+        }
+        assertTrue(SecureKeyVault.hasPendingOpenRouterOAuthTransaction(context))
+
+        // Simulate the next owner-unlock reload while compensation is still failing.
+        // The snapshot must not publish the newly minted key to provider consumers.
+        val blockedSnapshot = SecureKeyVault.readProviderKeysSnapshot(context, wrapped)
+        assertTrue(blockedSnapshot.failure != null)
+        assertTrue(blockedSnapshot.keys.isEmpty())
+        assertTrue(SecureKeyVault.hasPendingOpenRouterOAuthTransaction(context))
+    }
+
+    @Test
     fun providerCredentialAuthenticationFailureIsNotConvertedToEmptyMap() {
         val error = assertThrows(SecureVaultReadException::class.java) {
             SecureKeyVault.decodeProviderKeysBlob(FixedAead(null, fail = true), blob())
