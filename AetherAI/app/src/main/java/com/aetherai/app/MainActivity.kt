@@ -11512,4 +11512,3 @@ private fun buildNousRouteDiagnostics(
     appendLine("Automatic fallback enabled: " + fallbackEnabled)
     appendLine("OpenRouter strict privacy: " + if (strictPrivacy) "Enabled (ZDR + data collection deny requested)" else "Disabled (provider defaults)")
 }
-

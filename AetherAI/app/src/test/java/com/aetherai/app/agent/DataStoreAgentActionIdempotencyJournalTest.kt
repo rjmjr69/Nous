@@ -99,6 +99,7 @@ class DataStoreAgentActionIdempotencyJournalTest {
             assertTrue(first.reserve(record()))
             assertTrue(first.transition(key, AgentActionDispatchState.PREPARED, AgentActionDispatchState.DISPATCH_STARTED, 2_000L))
             firstScope.cancel()
+            firstScope.coroutineContext[Job]?.join()
 
             val reopened = DataStoreAgentActionIdempotencyJournal(store(file, secondScope))
             val persisted = reopened.find(key)
