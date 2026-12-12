@@ -24,12 +24,12 @@ Bring the repository's current entry points into agreement after the Build371 me
 - Latest application build on main: Build365 / Android 1.10.322 / versionCode 335.
 - Build371 PR #147 merged.
 - Build373 PR #149 exact-head CI #2694 passed.
-- Build374 PR #150 exact-head CI #2705 was running; independent review re-requested after corrections.
-- Build369 mainline-sync PR #151 Android CI #2708 and process-death run #182 were running; CodeRabbit approved the latest workflow head. The previous process-death attempt failed during hosted emulator startup before the host test script.
+- Build374 PR #150 exact-head CI #2721 was running; independent review re-requested after corrections.
+- Build369 mainline-sync PR #151 Android CI #2708 passed and process-death run #182 was running; CodeRabbit approved the latest workflow head. The previous process-death attempt failed during hosted emulator startup before the host test script.
 - Live branch inventory: 262 refs; eleven open PRs: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153.
-- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178; Build365 and Build373 artifacts are not uploaded to Dropbox. Build373 Full/Lite ZIP was downloaded and SHA-256 verified for owner testing, but remains outside Dropbox.
+- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178; Build365, Build373 and Build376 artifacts are not uploaded to Dropbox. Build373/376 Full/Lite ZIPs were downloaded and SHA-256 verified for owner testing, but remain outside Dropbox.
 
-- Build376 PR #153 exact-head CI #2709 is running and CodeRabbit approved; physical ARM64 acceptance remains.
+- Build376 PR #153 exact-head CI #2709 passed and CodeRabbit approved; physical ARM64 acceptance remains.
 
 ## Acceptance
 
