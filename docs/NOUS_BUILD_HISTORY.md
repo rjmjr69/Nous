@@ -1,6 +1,6 @@
 # NOUS build history — current
 
-## Current engineering checkpoint — December 12, 2026 (17:31 UTC evidence snapshot)
+## Current engineering checkpoint — December 12, 2026 (17:39 UTC evidence snapshot)
 
 **Verified main:** `8175f20c092e2967199da545df99a7dbee99cccc` (Build371 documentation cleanup merged). **Latest app on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** run #2674 (`48973248439`). Builds369, 370, 372, 373 and 374 remain separate unmerged workstreams; no PR-only code is represented as shipped.
 
@@ -22,7 +22,7 @@
 
 ### PR #153 / Build376 minimal current-main GUI
 
-- Ported the idle welcome screen and primary/More navigation policy to current main without wholesale merging the stale Build357 branch. Exact-head CI #2709 running; CodeRabbit approved; physical ARM64 acceptance required.
+- Ported the idle welcome screen and primary/More navigation policy to current main without wholesale merging the stale Build357 branch. Exact-head CI #2709 passed; CodeRabbit approved; physical ARM64 acceptance required.
 
 PR #152 / Build375 documentation refresh
 
@@ -30,8 +30,8 @@ Documentation-only synchronization of the current README, handoff, roadmap, proj
 
 ### Active pull requests and validation
 
-- **#151 / Build369 mainline sync:** exact-head Android CI #2708 and process-death run #182 are in progress; CodeRabbit approved the latest workflow head. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe after slow boot; host test script did not run). Workflow now skips the action's early animation-settings call, extends boot allowance and creates the report file before emulator startup.
-- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2705 is in progress; CodeRabbit re-review is in progress. Latest fixes validate backup-only credential counts before merging local state and block backup export while aggregate credential recovery or system-restore rollback is incomplete. Added regression coverage.
+- **#151 / Build369 mainline sync:** exact-head Android CI #2708 passed and process-death run #182 is in progress; CodeRabbit approved the latest workflow head. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe after slow boot; host test script did not run). Workflow now skips the action's early animation-settings call, extends boot allowance and creates the report file before emulator startup.
+- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2721 is in progress; CodeRabbit re-review is in progress. Latest fixes validate backup-only credential counts before merging local state and block backup export while aggregate credential recovery or system-restore rollback is incomplete. Added regression coverage.
 - **#149 / Build373 credential recovery integrity:** exact-head Full/Lite CI #2694 passed. This remains unmerged; Build374 adds follow-up corrections from independent review.
 - **#148 / Build372 Activity/Core refresh:** exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - **#146 / Build370 fail-closed vault:** CI #2681 passed; independent review identified additional recovery-integrity work now addressed by #149/#150.
