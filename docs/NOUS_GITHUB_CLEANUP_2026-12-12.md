@@ -202,3 +202,5 @@ The connected Dropbox account remains usable through the assistant-side integrat
 - Status: merged to main through PR #137; follow-up correction branch documents the resulting main commit.
 - Security impact: documentation only; no executable behavior changed.
 - Rollback: revert documentation merge commit `aad1162e81ec0a36c5eed678a0fb1f1043f0b090` after checking dependent documentation; no application code is involved.
+
+**Build370 final migration-ordering correction:** encrypted provider keys and linked-account JSON are now written while legacy recovery values remain intact, authenticated and compared by direct read-back, and only then are legacy plaintext keys removed in a separate commit. This closes the failure window in the initial draft. Latest code head before this documentation update: `1b320035b49c3133e82aa6a166ce1d2d336acaa1`. Exact-head CI rerun is mandatory.
