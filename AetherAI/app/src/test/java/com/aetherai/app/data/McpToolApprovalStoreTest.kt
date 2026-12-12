@@ -23,7 +23,7 @@ class McpToolApprovalStoreTest {
     )
 
     private fun preferences(name: String) =
-        RuntimeEnvironment.getApplication<android.app.Application>()
+        RuntimeEnvironment.getApplication()
             .getSharedPreferences(name, Context.MODE_PRIVATE)
             .also { it.edit().clear().commit() }
 
