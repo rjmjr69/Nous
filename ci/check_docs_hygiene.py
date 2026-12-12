@@ -101,7 +101,8 @@ def _mask_markdown_code(content: str) -> str:
 
 def _markdown_link_targets(content: str) -> list[str]:
     """Extract inline-link destinations, including balanced/escaped parentheses."""
-    content = _mask_markdown_code(content)\n    targets: list[str] = []
+    content = _mask_markdown_code(content)
+    targets: list[str] = []
     cursor = 0
     while True:
         marker = content.find("](", cursor)
