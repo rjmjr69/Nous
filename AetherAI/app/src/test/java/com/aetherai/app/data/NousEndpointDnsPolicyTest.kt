@@ -74,7 +74,7 @@ class NousEndpointDnsPolicyTest {
 
     @Test
     fun rejectsIpv6DocumentationAndNonGlobalAnswers() {
-        listOf("2001:db8::1", "fe80::1", "ff02::1", "::").forEach {
+        listOf("2001:db8::1", "2001:0::1", "2002::1", "3fff::1", "fe80::1", "ff02::1", "::").forEach {
             assertThrows(UnknownHostException::class.java) {
                 NousEndpointDnsPolicy.validateResolvedAddresses(it, "custom", listOf(address(it)))
             }
