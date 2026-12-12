@@ -84,6 +84,15 @@ class NousEndpointDnsPolicyTest {
     }
 
     @Test
+    fun allowsLocalhostOnlyWhenEveryAnswerIsLoopback() {
+        val loopbacks = listOf(address("127.0.0.1"), address("::1"))
+        assertEquals(loopbacks, NousEndpointDnsPolicy.validateResolvedAddresses("localhost", "custom", loopbacks))
+        assertThrows(UnknownHostException::class.java) {
+            NousEndpointDnsPolicy.validateResolvedAddresses("localhost", "custom", listOf(address("127.0.0.1"), address("1.1.1.1")))
+        }
+    }
+
+    @Test
     fun rejectsEmptyResolution() {
         assertThrows(UnknownHostException::class.java) {
             NousEndpointDnsPolicy.validateResolvedAddresses("api.example.com", "openai", emptyList())
