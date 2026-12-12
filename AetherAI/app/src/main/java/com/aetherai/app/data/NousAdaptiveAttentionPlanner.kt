@@ -131,7 +131,8 @@ object NousAdaptiveAttentionPlanner {
         }
 
         val ranked = live.sortedWith(
-            compareByDescending<NousAttentionSignal> { effectivePriority(it, context) }
+            compareByDescending<NousAttentionSignal> { it.kind == NousAttentionSignalKind.OWNER_REQUEST }
+                .thenByDescending { effectivePriority(it, context) }
                 .thenBy { it.deadlineAtMillis ?: Long.MAX_VALUE }
                 .thenByDescending { it.confidence }
                 .thenBy { it.id }
