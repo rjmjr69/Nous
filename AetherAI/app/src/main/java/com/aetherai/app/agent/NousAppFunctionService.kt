@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.appfunctions.AppFunctionDeclaration
+import androidx.appfunctions.AppFunctionManager
 import androidx.appfunctions.AppFunctionSerializable
 import androidx.appfunctions.AppFunctionService
 import androidx.appfunctions.AppFunctionServiceEntryPoint
@@ -79,14 +80,30 @@ internal object NousAppFunctionRuntimeBridge {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(PREF_ENABLED, false)
 
+    suspend fun applyFunctionAvailability(context: Context, enabled: Boolean): Boolean {
+        if (Build.VERSION.SDK_INT < 36) return false
+        val manager = AppFunctionManager.getInstance(context.applicationContext) ?: return false
+        val state = if (enabled) AppFunctionManager.APP_FUNCTION_STATE_ENABLED
+            else AppFunctionManager.APP_FUNCTION_STATE_DISABLED
+        return runCatching {
+            manager.setAppFunctionEnabled(
+                NousAppFunctionServiceIds.SEARCH_PUBLIC_WEB_ID,
+                state
+            )
+            manager.setAppFunctionEnabled(
+                NousAppFunctionServiceIds.PREVIEW_PUBLIC_SOURCE_ID,
+                state
+            )
+        }.isSuccess
+    }
+
     fun authorizedRuntime(context: Context): Pair<NousAgentToolRuntime, String>? {
         if (Build.VERSION.SDK_INT < 36 || !isEnabled(context)) return null
         val activeRuntime = getOrCreate(context.applicationContext)
         val owner = OwnerAccessController.currentOwnerSessionId(context.applicationContext)
         if (owner.isBlank() || activeRuntime.currentOwnerSessionId() != owner) return null
-        val guest = guestSessions
-        if (guest?.authorize(GuestOperation.EXECUTE_AGENT_TOOL)?.decision != null &&
-            guest.authorize(GuestOperation.EXECUTE_AGENT_TOOL).decision != GuestDecision.NO_ACTIVE_SESSION) return null
+        val guestDecision = guestSessions?.authorize(GuestOperation.EXECUTE_AGENT_TOOL)?.decision
+        if (guestDecision != null && guestDecision != GuestDecision.NO_ACTIVE_SESSION) return null
         return activeRuntime to owner
     }
 }
