@@ -12,7 +12,7 @@ Bring the repository's current entry points into agreement after the Build371 me
 ## Updated records
 
 - `README.md`: verified main SHA, latest app build, active PRs, branch count, security invariants and handoff links.
-- `docs/NOUS_BRANCH_INVENTORY_2026-12-11.md`: current 261-ref inventory and ten open PRs, including this PR #152; records Build371 merge and current CI gates.
+- `docs/NOUS_BRANCH_INVENTORY_2026-12-11.md`: current 262-ref inventory and ten open PRs, including this PR #152; records Build371 merge and current CI gates.
 - `docs/NOUS_GITHUB_CLEANUP_2026-12-12.md`: reconciled branch table, removed merged/closed PRs from active list, added Build374 and Build369 mainline-sync status.
 - `docs/NOUS_MASTER_HANDOFF.md`, `docs/NOUS_PROJECT_MAP.md`, `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`: current engineering checkpoint and explicit non-merged/device-acceptance gates.
 - `docs/NOUS_BUILD_HISTORY.md`: same current state and exact PR/CI evidence.
@@ -26,7 +26,7 @@ Bring the repository's current entry points into agreement after the Build371 me
 - Build373 PR #149 exact-head CI #2694 passed.
 - Build374 PR #150 exact-head CI #2703 was running; independent review re-requested after corrections.
 - Build369 mainline-sync PR #151 Android CI #2704 and process-death run #181 were running; the previous process-death attempt failed during hosted emulator startup before the host test script.
-- Live branch inventory: 261 refs; nine open PRs: #125, #128, #129, #145, #146, #148, #149, #150 and #151.
+- Live branch inventory: 262 refs; nine open PRs: #125, #128, #129, #145, #146, #148, #149, #150 and #151.
 - Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178; Build365 artifacts are not verified in Dropbox.
 
 ## Acceptance
