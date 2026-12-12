@@ -17,6 +17,16 @@
 
 `NousNavigationPolicyTest` already verifies the four primary destinations, secondary destination reachability, overflow selection and rejection of unknown destinations. The current CI run must revalidate Full/Lite unit tests, UI tests, lint, R8, APK assembly and size budgets.
 
+## CI evidence — December 12, 2026
+
+- Exact-head GitHub Actions run #2709 (`49003831431`) passed Full/Lite unit tests, Android Lint, R8, APK assembly, size budgets, source archive, CycloneDX SBOM and artifact uploads.
+- Full/Lite APK artifact ID: `16630075676` (67,877,581 bytes).
+- Combined Full/Lite ZIP SHA-256: `54f5665ea0126c7db490405c7239055e56a8037c684e0b40b537d9cf77df3006`.
+- Full APK SHA-256: `5750d7fa954cf2916ee7ab259c2ab024bd75079c00c0a371571cd2667b4d7b81`.
+- Lite APK SHA-256: `e9a5c63e874e872522ac95f14bf1ebad4c234f011440aa49d405cb3b986f7647`.
+- Debug/test artifacts only; not production release-signed and not uploaded to Dropbox (Dropbox archive remains Build280 run1178).
+- CodeRabbit approved the current PR head. Physical ARM64 phone/tablet acceptance remains open.
+
 ## Acceptance gates
 
 - Exact-head Full/Lite CI.
