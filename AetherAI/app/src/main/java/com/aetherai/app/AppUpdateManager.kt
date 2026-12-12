@@ -26,7 +26,8 @@ data class UpdateCheckResult(
     val downloadUrl: String,
     val releaseNotes: String,
     val isUpdateAvailable: Boolean,
-    val summaryMessage: String
+    val summaryMessage: String,
+    val expectedSha256: String? = null
 )
 
 object AppUpdateManager {
