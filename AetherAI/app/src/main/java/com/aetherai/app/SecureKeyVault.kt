@@ -1175,6 +1175,14 @@ object SecureKeyVault {
         return markerDeleted
     }
 
+    fun hasUnresolvedSystemRestoreRollback(context: Context): Boolean {
+        val journal = restoreJournalFile(context)
+        if (!journal.exists()) return false
+        val marker = restoreJournalCommitFile(context)
+        val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
+        return terminalState !in setOf("COMMITTED", "ROLLED_BACK")
+    }
+
     fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
@@ -1190,10 +1198,17 @@ object SecureKeyVault {
             val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
             val snapshot = decodeRestoreRollbackSnapshot(raw)
             val failures = rollbackSystemRestore(context, store, snapshot)
-            if (failures.isEmpty()) "An interrupted system restore was safely rolled back to the previous data."
-            else "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
+            if (failures.isEmpty()) {
+                check(markSystemRestoreRolledBack(context)) {
+                    "The previous data was restored, but the durable rollback marker could not be written."
+                }
+                clearSystemRestoreRollbackSnapshot(context)
+                "An interrupted system restore was safely rolled back to the previous data."
+            } else {
+                "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
+            }
         }.getOrElse {
-            "An interrupted system restore needs recovery, but the secure rollback journal could not be opened: " + (it.message ?: "secure storage unavailable") + "."
+            "An interrupted system restore needs recovery, but the secure rollback journal could not be opened or finalized: " + (it.message ?: "secure storage unavailable") + "."
         }
     }
 
