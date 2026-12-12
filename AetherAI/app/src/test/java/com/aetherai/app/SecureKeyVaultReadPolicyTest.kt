@@ -51,6 +51,50 @@ class SecureKeyVaultReadPolicyTest {
         }
     }
 
+    @Test fun ordinaryCredentialWritesAreRejectedAfterStartupReadFailure() {
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.requireProviderKeyWriteAllowed(
+                startupReadFailureActive = true,
+                allowUnreadableExisting = false
+            )
+        }
+    }
+
+    @Test fun authenticatedRestoreIsTheOnlyWritePathAllowedAfterStartupReadFailure() {
+        SecureKeyVault.requireProviderKeyWriteAllowed(
+            startupReadFailureActive = true,
+            allowUnreadableExisting = true
+        )
+    }
+
+    @Test fun emptyBackupCannotReplaceAnUnreadableCredentialDomain() {
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.requireNonEmptyRecoveryDomains(
+                providerKeyCount = 0,
+                linkedAccountCount = 0,
+                providerReadFailureActive = true,
+                linkedReadFailureActive = true
+            )
+        }
+    }
+
+    @Test fun authenticatedBackupMustContainDataForEachUnreadableDomain() {
+        SecureKeyVault.requireNonEmptyRecoveryDomains(
+            providerKeyCount = 1,
+            linkedAccountCount = 1,
+            providerReadFailureActive = true,
+            linkedReadFailureActive = true
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.requireNonEmptyRecoveryDomains(
+                providerKeyCount = 1,
+                linkedAccountCount = 0,
+                providerReadFailureActive = false,
+                linkedReadFailureActive = true
+            )
+        }
+    }
+
     @Test fun legacyLinkedAccountsAreMergedWithoutOverwritingEncryptedRecords() {
         val merged = org.json.JSONObject(SecureKeyVault.mergeLinkedAccountsJson(
             """{"gemini":{"accountLabel":"encrypted"}}""",
