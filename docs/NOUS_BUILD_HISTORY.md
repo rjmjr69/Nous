@@ -11,13 +11,25 @@
 - Full APK SHA-256: `76ecb3057ad91c52a26be6ded515be6f53b313c0c9753d7a6a2cd09ef01bd9af`; Lite APK SHA-256: `4f3197077a9cdc6bce7f69c32483eefac5145e59f5499daf6bf78c7875a1f411`.
 - Debug/test artifacts only; not release-signed and not yet uploaded to Dropbox. Dropbox's latest verified archive remains Build280 run1178.
 
+
+### Build376 merged-main artifact and Dropbox backup — run #2724
+
+- Build376 PR CI run #2724 passed Full/Lite unit tests, Android Lint, R8, APK assembly, size budgets, source archive and CycloneDX/SHA256 evidence uploads. PR #153 was subsequently merged as main commit `8e55ac3ed4d22be073891e35b7aa8b18297fa292`; main CI #2742 is running separately.
+- Combined Full/Lite APK ZIP SHA-256: `45daba57fd8b43daa16b3abfb5872e502f62e60932189a3beabfc2b20dad68bb`.
+- Full APK SHA-256: `203fef6e99fa6fce9746a377c454302dff34f2e2cde8e116ffd35413458d6ddd`; Lite APK SHA-256: `f3948a0d4cbdd1095261f2e7fdef6923662dde20421d96ef100ed458c9dee710`.
+- Source archive artifact #16630671305 SHA-256: `9a964bf28ea5500826790bce094fafacc294708c3030968b55a18a6853947565`.
+- Supply-chain evidence artifact #16630671314 SHA-256: `1b4306c54a6f481094c1894a3f9d08cd8dbf8df488dc49a8f66c52cf90ce89e4`. Includes CycloneDX BOM, SHA256SUMS and build evidence.
+- Diagnostics artifact #16629673895 SHA-256: `ab0a278ae02852247fac51b8fcb3c7c1cc09e1810c791f4de27c52c5e3bb9cb8`.
+- Dropbox paths: `/NOUS/Builds/APK/NOUS-Build376-Full-Lite-APKs-run2724.zip`; `/NOUS/Builds/Source-Archives/NOUS-Build376-source-archive-run2724.zip`; `/NOUS/Builds/Diagnostics/NOUS-Build376-supply-chain-evidence-run2724.zip`; `/NOUS/Builds/Diagnostics/NOUS-Build376-build-diagnostics-run2724.zip`.
+- Dropbox upload receipts confirmed exact expected byte sizes for all four files. Artifacts are debug/testing only and are not release-signed.
+
 ### Build376 artifact retrieval — owner test candidate
 
 - GitHub Actions run #2709 passed Full/Lite unit tests, Android Lint, R8, APK assembly, size budgets, source archive, CycloneDX SBOM and artifact uploads.
 - Full/Lite APK artifact ID: `16630075676` (67,877,581 bytes).
 - Combined ZIP SHA-256: `54f5665ea0126c7db490405c7239055e56a8037c684e0b40b537d9cf77df3006`.
 - Full APK SHA-256: `5750d7fa954cf2916ee7ab259c2ab024bd75079c00c0a371571cd2667b4d7b81`; Lite APK SHA-256: `e9a5c63e874e872522ac95f14bf1ebad4c234f011440aa49d405cb3b986f7647`.
-- Debug/test artifacts only; not production release-signed and not uploaded to Dropbox. Physical ARM64 acceptance remains open.
+- Debug/test artifacts only; not production release-signed. The Build376 Full/Lite archive and source, supply-chain and diagnostics artifacts from run #2724 are now uploaded to Dropbox; physical ARM64 acceptance remains open.
 
 ### Build375 — documentation-only repository status refresh
 
