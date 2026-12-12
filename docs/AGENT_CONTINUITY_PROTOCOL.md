@@ -34,6 +34,10 @@ Use only these states: **VERIFIED**, **PASSING / NOT COMPLETE**, **IN PROGRESS**
 
 ## 4. One durable work ledger
 
+The ledger is machine-validated by `ci/check_agent_state.py` and `ci/test_check_agent_state.py`. The `NOUS Agent Continuity Gate` workflow runs on documentation/governance PRs and pushes; Android CI runs the same validator for application changes. A failed or missing continuity check means the handoff state is not accepted. Update the ledger and rerun the gate whenever the active branch/head, exact next action, main SHA, or verification status changes.
+
+## 4. One durable work ledger
+
 Keep `docs/agent-state.json` current. It is the compact machine-readable resume pointer, not a narrative status report. It must contain:
 - schema/version and UTC update timestamp;
 - verified default branch and exact head SHA;
