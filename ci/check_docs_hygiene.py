@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 SUPERSEDED_FAMILIES = (
-    re.compile(r"^NOUS_BUILD\\d+_STATUS(?:_.*)?$", re.IGNORECASE),
+    re.compile(r"^NOUS_BUILD\d+_STATUS(?:_.*)?$", re.IGNORECASE),
     re.compile(r"^NOUS_STATUS_.*$", re.IGNORECASE),
     re.compile(r"^NOUS_MASTER_HANDOFF.*$", re.IGNORECASE),
     re.compile(r"^.*_HANDOFF_.*(?:BUILD|2026-).*$", re.IGNORECASE),
@@ -30,20 +30,21 @@ REQUIRED_DOCS = (
 )
 
 def _mask_markdown_code(content: str) -> str:
-    """Blank fenced blocks and same-line inline code spans before link parsing."""
+    """Blank fenced blocks and inline code spans before link parsing."""
     chars = list(content)
     offset = 0
     fence_char: str | None = None
     fence_length = 0
+    tick = chr(96)
 
     for line in content.splitlines(keepends=True):
         line_end = offset + len(line)
-        fence_match = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        fence_match = re.match(r"^ {0,3}([\x60~]{3,})", line)
         if fence_char is not None:
             for index in range(offset, line_end):
-                if chars[index] != "\\n" and chars[index] != "\\r":
+                if chars[index] not in "\r\n":
                     chars[index] = " "
-            closing = re.match(r"^ {0,3}([~`]+)[ \\t]*$", line.rstrip("\\r\\n"))
+            closing = re.match(r"^ {0,3}([~\x60]+)[ \t]*$", line.rstrip("\r\n"))
             if closing and closing.group(1)[0] == fence_char and len(closing.group(1)) >= fence_length:
                 fence_char = None
                 fence_length = 0
@@ -52,44 +53,46 @@ def _mask_markdown_code(content: str) -> str:
             fence_char = marker[0]
             fence_length = len(marker)
             for index in range(offset, line_end):
-                if chars[index] != "\\n" and chars[index] != "\\r":
+                if chars[index] not in "\r\n":
                     chars[index] = " "
         else:
             index = offset
             while index < line_end:
-                if chars[index] != "`":
+                if chars[index] != tick:
                     index += 1
                     continue
                 backslashes = 0
                 probe = index - 1
-                while probe >= offset and content[probe] == "\\\\":
+                while probe >= offset and content[probe] == "\\":
                     backslashes += 1
                     probe -= 1
                 if backslashes % 2:
                     index += 1
                     continue
                 run_end = index
-                while run_end < line_end and content[run_end] == "`":
+                while run_end < line_end and content[run_end] == tick:
                     run_end += 1
                 run_length = run_end - index
                 search = run_end
                 closing_start = -1
+                closing_end = -1
                 while search < line_end:
-                    candidate = content.find("`", search, line_end)
+                    candidate = content.find(tick, search, line_end)
                     if candidate < 0:
                         break
                     candidate_end = candidate
-                    while candidate_end < line_end and content[candidate_end] == "`":
+                    while candidate_end < line_end and content[candidate_end] == tick:
                         candidate_end += 1
                     if candidate_end - candidate == run_length:
                         closing_start = candidate
+                        closing_end = candidate_end
                         break
                     search = candidate_end
                 if closing_start >= 0:
-                    for masked_index in range(index, candidate_end):
-                        if chars[masked_index] != "\\n" and chars[masked_index] != "\\r":
+                    for masked_index in range(index, closing_end):
+                        if chars[masked_index] not in "\r\n":
                             chars[masked_index] = " "
-                    index = candidate_end
+                    index = closing_end
                 else:
                     index = run_end
         offset = line_end
