@@ -55,7 +55,7 @@ Total: **262 refs** (includes main and five unprefixed refs).
 ## Mainline and backup status
 
 - Main remains Build365 application code. Build369, Build370, Build372, Build373 and Build374 are unmerged PRs and must not be described as released or merged. Build371 is documentation-only and is merged.
-- Dropbox's latest verified Full/Lite APK archive remains Build280 run1178.
+- Dropbox's latest verified Full/Lite APK archive remains Build280 run1178. Build373 Full/Lite debug APK archive is checksum-verified for owner testing (ZIP SHA-256 `c397b15a82f11ebed8c318252b0257ebc6a6f69267fa9bc212fbe2b206d6a384`) but has not been uploaded to Dropbox.
 - Build365 run #2674 has GitHub artifacts: APKs ID 16615994570 (67,880,710 bytes), source ID 16617030387 (2,622,092 bytes), diagnostics ID 16615774862 (90,378,201 bytes), and supply-chain evidence ID 16615864686 (67,985,855 bytes).
 - Those artifacts have not yet been uploaded and independently verified in Dropbox. Do not mark Dropbox current.
 
