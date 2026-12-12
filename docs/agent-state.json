@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T23:49:00Z",
+  "updated_at_utc": "2026-12-12T23:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -235,10 +235,22 @@
       "Continuity #61 and Penpot #162 passed on e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9; physical owner-device acceptance remains outstanding."
     ]
   },
-  "next_action": "Wait for combined PR #156 Android CI #2815/#2816 and fresh review on head ea137ce. If all pass, merge #156, verify mainline CI and Full/Lite artifacts, then perform owner-device acceptance. In parallel, obtain fresh exact-head Docs hygiene/Android CI for PR #165 after the latest Build History/state commit; merge docs cleanup only after those checks pass.",
+  "next_action": "Merge the validated docs continuity pointer and docs hygiene fixes from PR #168 after exact-head docs/Android checks and review, then resume PR #171 at remote head e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9.",
   "owner_gates": [
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
     "Owner-admin GitHub settings are required to configure and verify branch protection, required checks, strict freshness, stale-review dismissal, conversation resolution and bypass policy."
-  ]
+  ],
+  "active_handoff": {
+    "status": "REMOTE_GITHUB_CHECKPOINT_READY_PENDING_MAIN_POINTER_MERGE",
+    "pointer_path": "docs/ACTIVE_HANDOFF.md",
+    "active_branch": "integration/build377-appfunctions-mcp",
+    "active_pr": 171,
+    "remote_head_sha": "e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9",
+    "base_branch": "main",
+    "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
+    "next_exact_action": "Refresh PR #171 and inspect exact-head Android CI #2970 and process-death #269; fix the first causal failure or, if all gates pass, complete review and merge PR #171.",
+    "dropbox_mirror": "PENDING",
+    "note": "This pointer is committed in the PR #168 docs branch and is not yet present on main. It becomes the central successor pointer only after PR #168 merges."
+  }
 }

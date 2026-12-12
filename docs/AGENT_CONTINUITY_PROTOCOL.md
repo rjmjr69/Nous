@@ -11,14 +11,14 @@ Every agent resumes the same engineering effort from the last verified state. No
 
 ## 2. Mandatory start sequence (before editing)
 
-1. Read root `AGENTS.md`, this protocol, `README.md`, the canonical roadmap, project map, security policy, decision records, current machine-readable agent state, and the latest handoff.
-2. Query GitHub live: default branch/head SHA, open PRs, all relevant branch heads, merge bases/ahead/behind, exact-head workflow runs/checks, and latest successful main build.
-3. Query current APK build metadata and artifact provenance. Verify the artifact belongs to the exact source SHA and workflow run; inspect SHA-256, package/versionCode, Full/Lite identity, and archive contents.
-4. Compare Dropbox copies and backups against GitHub artifact IDs, source SHA, build number and checksums. A file's existence or recent modified time is not verification.
-5. Reconcile the documents against live evidence. Record contradictions as discrepancies; never silently pick the more optimistic value.
-6. Read the last handoff's **Next exact action** and continue from it unless live evidence proves it obsolete or the owner explicitly reprioritizes the work. If obsolete, explain why in the state ledger and replace it with the smallest valid next action.
-7. **Owner-directed reprioritization:** an explicit new owner direction takes priority over the previous queue, even when the old action is still valid or unrelated. Before switching, update `docs/agent-state.json`: preserve the prior next action as queued, record the new owner direction as the next action with UTC time and reason, and then proceed. Never discard the prior workstream or ask the owner to repeat already recorded constraints.
-8. **Dropbox outage fallback:** GitHub and `docs/agent-state.json` remain the source of truth. If Dropbox is unavailable, update and commit the state ledger on the active work branch before continuing; do not create a competing `docs/CONTINUITY.md` or a new dated handoff. When Dropbox returns, mirror the verified ledger/checkpoint into the existing Paper handoff and verify the Paper revision. Dropbox is a backup, not the only continuity mechanism.
+1. Start from `main` and read `docs/ACTIVE_HANDOFF.md` first. This is the single remote pointer to the latest owner direction, active branch, exact pushed commit and next action. Do not trust a ledger from whichever branch happens to be checked out.
+2. Verify the pointer's branch and full commit SHA against GitHub live refs. Confirm the SHA is reachable from the remote branch; if the branch head has moved, compare ancestry and reconcile the new head before editing. If the pointer SHA is not remotely reachable, stop using it and fall back to the latest `main` pointer plus live PR inventory.\n3. Read root `AGENTS.md`, this protocol, `README.md`, the canonical roadmap, project map, security policy, decision records, the pointer's branch-local `docs/agent-state.json`, and the latest handoff named by the pointer.
+4. Query GitHub live: default branch/head SHA, open PRs, all relevant branch heads, merge bases/ahead/behind, exact-head workflow runs/checks, and latest successful main build.\n5. Query current APK build metadata and artifact provenance. Verify the artifact belongs to the exact source SHA and workflow run; inspect SHA-256, package/versionCode, Full/Lite identity, and archive contents.
+6. Compare Dropbox copies and backups against GitHub artifact IDs, source SHA, build number and checksums. A file's existence or recent modified time is not verification.
+7. Reconcile the documents against live evidence. Record contradictions as discrepancies; never silently pick the more optimistic value.
+8. Read the pointer's **Next exact action** and then the branch handoff's **Next exact action** and continue from it unless live evidence proves it obsolete or the owner explicitly reprioritizes the work. If obsolete, explain why in the state ledger and replace it with the smallest valid next action.
+9. **Owner-directed reprioritization:** an explicit new owner direction takes priority over the previous queue, even when the old action is still valid or unrelated. Before switching, update `docs/agent-state.json`: preserve the prior next action as queued, record the new owner direction as the next action with UTC time and reason, and then proceed. Never discard the prior workstream or ask the owner to repeat already recorded constraints.
+10. **Remote GitHub handoff checkpoint:** Before a session is handoff-ready, commit and push all source/docs changes to the named remote work branch, verify the exact full SHA is reachable, and update `docs/ACTIVE_HANDOFF.md` with that branch/SHA/PR/next action. Merge the pointer update to `main` before handing off whenever possible. A local-only commit is never a handoff checkpoint.\n11. **Dropbox outage fallback:** If Dropbox is unavailable, the GitHub handoff is still ready for a successor once the remote branch/SHA is verified and `docs/ACTIVE_HANDOFF.md` is merged to `main`; mark `Dropbox mirror: PENDING` explicitly. Do not create a competing `docs/CONTINUITY.md` or a new dated handoff. When Dropbox returns, mirror the verified GitHub checkpoint into the existing Paper handoff and verify the Paper revision. Dropbox is a backup, not the only continuity mechanism.
 
 Do not ask the owner to repeat information already present in these sources. Ask only for an action that genuinely requires owner-held access, device interaction, a product decision, or explicit authorization.
 
@@ -100,7 +100,7 @@ A mockup, screenshot or prototype is not an implemented GUI feature. Record prot
 
 Document durable decisions once and link them. Do not create another dated status document when an existing canonical record can be updated. Every material code/config/dependency/UI/security/workflow/governance change must have a concise record of UTC time, requester/author, rationale, files, branch, commit, tests, security implications and rollback.
 
-Before stopping, update `docs/agent-state.json`, the canonical roadmap only if priorities/decisions changed, the relevant decision record, and the latest handoff. The handoff must include:
+Before stopping, update `docs/agent-state.json`, the canonical roadmap only if priorities/decisions changed, the relevant decision record, the branch handoff, and the central `docs/ACTIVE_HANDOFF.md` pointer. The central pointer must name the remotely reachable branch and exact commit that carries the latest owner direction. The handoff must include:
 - verified current main SHA/build and exact evidence;
 - each active workstream's branch/PR/head/check status;
 - what changed in this session (commit SHAs and files);
@@ -123,11 +123,12 @@ The next agent must start with that exact next action, not another broad audit, 
 ## 11. Required exit check
 
 A session is not handoff-ready until:
-- source changes are committed and pushed, or the exact uncommitted limitation is stated;
+- source changes and handoff documents are committed and pushed; a local-only commit is explicitly NOT handoff-ready;
+- `docs/ACTIVE_HANDOFF.md` on `main` points to the exact remote branch and commit carrying the latest owner direction, or the inability to merge that pointer is explicitly recorded as a handoff blocker;
 - exact-head checks and artifact state are recorded;
 - mainline integration status is truthful;
 - state ledger and handoff agree;
-- Dropbox mirror/backup status is truthful;
+- Dropbox mirror/backup status is truthful; Dropbox may be pending during an outage without blocking a GitHub-remote handoff once the central pointer is merged;
 - the next action is executable without asking the owner to repeat context.
 
 **If an agent has insufficient time, it must stop at a safe checkpoint and write the handoff before doing more speculative work.**

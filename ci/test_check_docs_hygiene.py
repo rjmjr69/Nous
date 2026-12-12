@@ -18,6 +18,7 @@ class DocsHygieneTest(unittest.TestCase):
         docs = root / "docs"
         archive = docs / "archive"
         archive.mkdir(parents=True)
+        (docs / "ACTIVE_HANDOFF.md").write_text("# Active handoff\n")
         (docs / "ROADMAP.md").write_text("# roadmap\n")
         (docs / "NOUS_PROJECT_MAP.md").write_text("# map\n")
         (docs / "NOUS_SECURITY_REVIEW_CHECKLIST.md").write_text("# security\n")
@@ -38,6 +39,13 @@ class DocsHygieneTest(unittest.TestCase):
             docs = self._docs_with_entry_points(temp)
             (docs / "archive" / "NOUS_BUILD239_STATUS.md").write_text("old\n")
             self.assertEqual(violations(docs), [])
+
+    def test_missing_active_handoff_pointer_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            (docs / "ACTIVE_HANDOFF.md").unlink()
+            problems = violations(docs)
+            self.assertTrue(any("ACTIVE_HANDOFF.md" in p for p in problems), problems)
 
     def test_missing_roadmap_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
