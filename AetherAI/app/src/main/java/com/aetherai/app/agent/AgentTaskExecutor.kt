@@ -170,14 +170,13 @@ class AgentTaskExecutor(
                 if (remainingAfterApprovalMillis <= 0L) {
                     return block(step.id, "Task time budget expired while waiting for owner approval; no action was executed.")
                 }
-                // Revalidate revocable caller consent at the last app-owned point before dispatch.
-                // This is independent of owner-session and per-tool authorization.
-                if (!dispatchAuthorization()) {
-                    return block(step.id, "The caller's current authorization was revoked before tool dispatch.")
-                }
                 val result = try {
                     withTimeout(minOf(stepTimeoutMillis, remainingAfterApprovalMillis)) {
-                        registry.execute(step.toolName, step.arguments, ownerSessionId, plan.taskId, step.id, grant, trustedIntent?.originalIntent ?: plan.goal)
+                        registry.execute(
+                            step.toolName, step.arguments, ownerSessionId, plan.taskId, step.id, grant,
+                            trustedIntent?.originalIntent ?: plan.goal,
+                            preDispatchAuthorization = dispatchAuthorization
+                        )
                     }
                 } catch (timeout: TimeoutCancellationException) {
                     currentCoroutineContext().ensureActive()
