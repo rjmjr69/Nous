@@ -2,62 +2,26 @@ name: NOUS Android CI — committed source
 
 # Build306: validates durable agent-action dispatch enforcement and crash-safety tests.
 
+name: NOUS Android CI — committed source
+
+# Build368: validate the committed Android source tree on main and every PR targeting main.
+
 on:
   push:
     branches:
       - main
-      - security/build336-journal-integrity-clean-main
-      - security/build332-cyclonedx-sbom-provenance
-      - integration/build333-clean-mainline-20261211
-      - security/build334-clean-mainline-port-v2
-      - security/build334-clean-mainline-port-v3
-      - integration/build335-current-main-clean
-      - test/build337-workcenter-responsive-mainline
-      - integration/build303-selective-mainline-port-v2
-      - security/build304-workcenter-owner-session-redaction-v2
-      - security/build305-agent-action-idempotency-contract
-      - security/build306-agent-dispatch-idempotency-enforcement
-      - security/build315-owner-provenance-acknowledgement
-      - integration/build316-mainline-agent-dispatch-port
-      - integration/build318-mainline-owner-outcome-review
-      - integration/build317-mainline-tasks-workcenter-port
-      - integration/build317-mainline-tasks-workcenter-port-v2
-      - security/build319-owner-provenance-acknowledgement
-      - privacy/build320-openrouter-strict-request-policy-v3
-      - migration/build280-source-tree-ci
-      - integration/build285-features-onto-build280-source-tree
-      - integration/build294-onto-build285-source-tree
-      - integration/build295-work-center-mainline
-      - integration/build303-mainline-port-v3
-      - feature/build281-pollinations-quest-only-image-fallback
-      - feature/build282-signal-loom-compose
-      - feature/build285-integrated-navigation-model-manager
-      - feature/build337a-background-lifecycle-coordinator
-      - security/build338-capability-permission-broker-mainline
     paths:
       - 'AetherAI/**'
       - 'ci/**'
       - '.github/workflows/build.yml'
   pull_request:
     branches:
-      - security/build332-cyclonedx-sbom-provenance
-      - security/build319-owner-provenance-acknowledgement
-      - integration/build318-mainline-owner-outcome-review
       - main
-      - security/build334-clean-mainline-port-v2
-      - integration/build333-clean-mainline-20261211
-      - integration/build316-mainline-agent-dispatch-port
-      - integration/build303-selective-mainline-port-v2
-      - security/build305-agent-action-idempotency-contract
-      - migration/build280-source-tree-ci
-      - integration/build303-mainline-port-v3
-      - integration/build285-features-onto-build280-source-tree
     paths:
       - 'AetherAI/**'
       - 'ci/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
-
 permissions:
   contents: read
 
