@@ -641,7 +641,7 @@ class MainActivity : ComponentActivity() {
                             android.widget.Toast.makeText(this, credentialSaveErrors.joinToString("\n"), android.widget.Toast.LENGTH_LONG).show()
                         }
                         // Automatic mirroring is disabled; backups require an explicit owner export.
-                        settingsCommitted && credentialSaveErrors.isEmpty(),
+                        settingsCommitted && credentialSaveErrors.isEmpty()
                     },
                     store = store,
                     ownerDataGate = ownerDataGate,
