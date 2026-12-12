@@ -1,6 +1,6 @@
 # CURRENT CHECKPOINT — December 12, 2026 (Build364 GitHub cleanup)
 
-- Current main: `ebb813487bf3cc402b46d33a82598857d324b6bf`.
+- Current main: `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`.
 - Build363 remains the latest app/integration milestone; Android version 1.10.321 / versionCode 334. Build364 is documentation-only; no APK/version bump.
 - PRs #124–#129 remain open drafts, 10 commits behind main and diverged from merge base e51758d.
 - Exact-head CI results: #124 pass; #125 fail Lite APK budget (29,914,949 B vs 29,360,128 B; 554,821 B over); #126 pass; #127 pass; #128 pass; #129 pass.
