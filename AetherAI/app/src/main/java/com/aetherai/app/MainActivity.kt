@@ -8905,22 +8905,27 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         onAppearanceChanged(rTheme, rScale, rAccent)
                                     }
 
-                                    if (restoreCredentialsSelected || restoreSettingsSelected) onSaveSettings(
-                                        selectedProvider,
-                                        mergedKeys,
-                                        mergedLinked,
-                                        providerModels,
-                                        customEndpointUrl,
-                                        upgradeServiceUrl,
-                                        instructions,
-                                        webSearch,
-                                        freeOnlyMode,
-                                        automaticFallback,
-                                        allowPaidApi,
-                                        fallbackOrder,
-                                        restoreCredentialsSelected
-                                    )
+                                    val credentialSaveSucceeded = if (restoreCredentialsSelected || restoreSettingsSelected) {
+                                        onSaveSettings(
+                                            selectedProvider,
+                                            mergedKeys,
+                                            mergedLinked,
+                                            providerModels,
+                                            customEndpointUrl,
+                                            upgradeServiceUrl,
+                                            instructions,
+                                            webSearch,
+                                            freeOnlyMode,
+                                            automaticFallback,
+                                            allowPaidApi,
+                                            fallbackOrder,
+                                            restoreCredentialsSelected
+                                        )
+                                    } else true
                                     if (restoreCredentialsSelected) {
+                                        check(credentialSaveSucceeded) {
+                                            "The credential pair could not be saved atomically. Restore will roll back and preserve the previous vault state."
+                                        }
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                                         check(SecureKeyVault.providerKeyMapsMatch(cleanRestoredKeys, persistedProviderKeys)) {
                                             "Backup decrypted, but one or more restored API keys could not be saved securely. No successful credential-restore status was recorded."
