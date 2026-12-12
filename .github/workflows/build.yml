@@ -1,9 +1,5 @@
 name: NOUS Android CI — committed source
 
-# Build306: validates durable agent-action dispatch enforcement and crash-safety tests.
-
-name: NOUS Android CI — committed source
-
 # Build368: validate the committed Android source tree on main and every PR targeting main.
 
 on:
