@@ -34,3 +34,6 @@ Tests cover public IPv4/global IPv6, private hostname answers, mixed DNS answers
 ## Security caveats
 
 This is defense in depth, not a claim of being hack-proof. Explicitly configuring a private custom IP literal is an owner trust decision. The change does not add certificate pinning, and it does not make a compromised device or trusted root CA harmless. Any future proxy support must preserve target DNS validation at the actual connection boundary.
+
+- Expanded IPv6 special-use filtering (IETF assignments, 6to4, ORCHID, benchmarking and current documentation ranges); IP literal parsing accepts ASCII digits only.
+- Exact localhost hostname is permitted only when every returned address is loopback; mixed localhost answers fail closed.
