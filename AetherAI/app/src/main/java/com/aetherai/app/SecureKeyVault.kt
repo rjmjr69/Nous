@@ -255,9 +255,10 @@ object SecureKeyVault {
         val atomic = openRouterOAuthTransactionFile(context)
         var stream: FileOutputStream? = null
         try {
-            stream = atomic.startWrite()
-            stream.write(encrypted)
-            atomic.finishWrite(stream)
+            val output = atomic.startWrite()
+            stream = output
+            output.write(encrypted)
+            atomic.finishWrite(output)
             stream = null
         } catch (error: Exception) {
             stream?.let { runCatching { atomic.failWrite(it) } }
