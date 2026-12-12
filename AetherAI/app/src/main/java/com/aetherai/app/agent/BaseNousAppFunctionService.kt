@@ -31,8 +31,10 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
      */
     @AppFunctionDeclaration(isEnabled = false, isDescribedByKDoc = true)
     suspend fun listAvailableResearchFunctions(): String = withContext(Dispatchers.IO) {
-        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
-            ?: return@withContext unavailableJson()
+        val availabilityGeneration = NousAppFunctionRuntimeBridge.currentAvailabilityGeneration()
+        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(
+            applicationContext, availabilityGeneration
+        ) ?: return@withContext unavailableJson()
         val eligible = NousAppFunctionExposurePolicy.eligibleTools(
             tools = runtime.registry.listTools(),
             explicitlyAllowlistedNames = ALLOWLIST,
@@ -69,8 +71,10 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
                 query.trim().take(500), "", "", "", "[]", false,
                 "Query must contain between 3 and 500 characters and no control characters."
             )
-        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
-            ?: return@withContext unavailableSearch(normalized)
+        val availabilityGeneration = NousAppFunctionRuntimeBridge.currentAvailabilityGeneration()
+        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(
+            applicationContext, availabilityGeneration
+        ) ?: return@withContext unavailableSearch(normalized)
         val result = runtime.executeReadOnlyCall(
             call = ProviderToolCall(
                 id = "appfn-search",
@@ -80,12 +84,15 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             expectedOwnerSessionId = owner,
             trustedUserIntent = "Owner-authorized external assistant request: search public web for: " + normalized.take(400),
             dispatchAuthorization = {
-                NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
-                    ?.let { it.first === runtime && it.second == owner } == true
+                NousAppFunctionRuntimeBridge.authorizedRuntime(
+                    applicationContext, availabilityGeneration
+                )?.let { it.first === runtime && it.second == owner } == true
             },
             recordOwnerCheckpoint = false
         )
-        val currentSearchAuthorization = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+        val currentSearchAuthorization = NousAppFunctionRuntimeBridge.authorizedRuntime(
+            applicationContext, availabilityGeneration
+        )
         if (currentSearchAuthorization?.let { it.first === runtime && it.second == owner } != true) {
             return@withContext unavailableSearch(normalized)
         }
@@ -117,8 +124,10 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
                 "", "", "", "", false,
                 "A valid public HTTPS URL without embedded credentials is required."
             )
-        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
-            ?: return@withContext unavailablePreview()
+        val availabilityGeneration = NousAppFunctionRuntimeBridge.currentAvailabilityGeneration()
+        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(
+            applicationContext, availabilityGeneration
+        ) ?: return@withContext unavailablePreview()
         val result = runtime.executeReadOnlyCall(
             call = ProviderToolCall(
                 id = "appfn-preview",
@@ -128,12 +137,15 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             expectedOwnerSessionId = owner,
             trustedUserIntent = "Owner-authorized external assistant request: preview public source " + normalized.take(400),
             dispatchAuthorization = {
-                NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
-                    ?.let { it.first === runtime && it.second == owner } == true
+                NousAppFunctionRuntimeBridge.authorizedRuntime(
+                    applicationContext, availabilityGeneration
+                )?.let { it.first === runtime && it.second == owner } == true
             },
             recordOwnerCheckpoint = false
         )
-        val currentPreviewAuthorization = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+        val currentPreviewAuthorization = NousAppFunctionRuntimeBridge.authorizedRuntime(
+            applicationContext, availabilityGeneration
+        )
         if (currentPreviewAuthorization?.let { it.first === runtime && it.second == owner } != true) {
             return@withContext unavailablePreview()
         }
