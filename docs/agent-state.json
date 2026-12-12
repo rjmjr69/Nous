@@ -242,7 +242,7 @@
     "Owner-admin GitHub settings are required to configure and verify branch protection, required checks, strict freshness, stale-review dismissal, conversation resolution and bypass policy."
   ],
   "active_handoff": {
-    "status": "REMOTE_GITHUB_CHECKPOINT_READY_PENDING_MAIN_POINTER_MERGE",
+    "status": "PENDING_MAIN_POINTER_MERGE_NOT_YET_HANDOFF_READY",
     "pointer_path": "docs/ACTIVE_HANDOFF.md",
     "active_branch": "integration/build377-appfunctions-mcp",
     "active_pr": 171,
@@ -251,6 +251,6 @@
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "next_exact_action": "Refresh PR #171 and inspect exact-head Android CI #2970 and process-death #269; fix the first causal failure or, if all gates pass, complete review and merge PR #171.",
     "dropbox_mirror": "PENDING",
-    "note": "This pointer is committed in the PR #168 docs branch and is not yet present on main. It becomes the central successor pointer only after PR #168 merges."
+    "note": "The pointer file is committed to PR #168's remote branch but is not on main yet. Successors must not treat it as the central handoff until PR #168 merges."
   }
 }

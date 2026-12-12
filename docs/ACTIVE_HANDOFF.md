@@ -1,9 +1,9 @@
 # Active NOUS Agent Handoff
 
-**Status:** REMOTE GITHUB CHECKPOINT — successor may resume from the exact remote branch below.
+**Status:** PENDING MAIN MERGE — this candidate pointer is not yet the central successor handoff. The branch/SHA is remotely reachable, but successors must use it only after PR #168 is merged.
 **Updated:** 2026-12-12 23:50 UTC
 **Authority:** Latest owner direction in this conversation, reconciled with live GitHub state.
-**Dropbox mirror:** PENDING. This does not block remote GitHub handoff because the branch and commit are pushed and verifiable.
+**Dropbox mirror:** PENDING. After this pointer is merged to main, the Dropbox mirror may remain pending without blocking GitHub-based handoff.
 
 ## Current mainline
 
