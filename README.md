@@ -13,12 +13,12 @@
 
 - PR #147 / Build371 documentation cleanup merged as `8175f20c092e2967199da545df99a7dbee99cccc`. The README and cleanup report were consolidated; 21 historical links were corrected; prior content was preserved.
 - Main remains on Build365 application code. Build371 is documentation-only; no app version or APK release was created by its merge.
-- Build373 PR #149 exact-head Android CI #2694 passed. Build374 PR #150 extends credential recovery integrity and has exact-head Full/Lite CI #2703 in progress; CodeRabbit re-review was requested.
+- Build373 PR #149 exact-head Android CI #2694 passed. Its Full/Lite debug APK archive is available for owner testing (ZIP SHA-256 `c397b15a82f11ebed8c318252b0257ebc6a6f69267fa9bc212fbe2b206d6a384`); it is not production-signed or uploaded to Dropbox. Build374 PR #150 extends credential recovery integrity and has exact-head Full/Lite CI #2705 in progress; CodeRabbit re-review was requested.
 - Build369 original PR #145 exact-head Android CI #2695 and process-death run #179 passed. Its mainline synchronization PR #151 has Android CI #2704 and process-death run #181 in progress after an emulator-startup failure on the previous attempt.
 - Build372 PR #148 exact-head CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - Build370 PR #146 CI #2681 passed but review identified recovery-integrity gaps; Build373 and Build374 are follow-up hardening, not merged releases.
 - Eleven pull requests are open: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153. Exact-head CI, independent review and device gates remain authoritative.
-- Latest verified Dropbox Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet independently verified in Dropbox.
+- Latest verified Dropbox Full/Lite APK archive remains Build280 run1178. Build365 and Build373 GitHub artifacts are not yet uploaded and independently verified in Dropbox.
 
 ## Cleanup and branch safety
 
