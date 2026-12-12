@@ -3415,6 +3415,13 @@ private fun NousApp(
     // Keep AppFunctions discoverability aligned with the live owner/guest boundary.
     // A persisted opt-in never survives an owner lock or guest session as active exposure.
     LaunchedEffect(ownerUnlocked, guestMode, appFunctionsEnabledState.value) {
+        val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+        val ownerSessionId = if (ownerUnlocked && !guestMode &&
+            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+        ) com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) else ""
+        if (ownerSessionId.isNotBlank()) bridge.markOwnerUiUnlocked(ownerSessionId)
+        else bridge.clearOwnerUiAuthorization()
+
         if (android.os.Build.VERSION.SDK_INT >= 36) {
             val shouldExpose = appFunctionsEnabledState.value && ownerUnlocked && !guestMode &&
                 com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
@@ -3422,7 +3429,6 @@ private fun NousApp(
                 // Lock/guest transitions revoke the opt-in; the owner must explicitly re-enable it.
                 appFunctionsEnabledState.value = false
             }
-            val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
             val generation = bridge.beginAvailabilityRequest(context, shouldExpose)
             if (generation == null) {
                 appFunctionsEnabledState.value = false
