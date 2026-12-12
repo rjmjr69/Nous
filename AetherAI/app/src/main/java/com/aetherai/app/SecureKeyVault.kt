@@ -30,6 +30,8 @@ object SecureKeyVault {
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
     private const val MASTER_KEY_URI = "android-keystore://aether_master_key_v1"
     private const val ENCRYPTED_KEYS_BLOB = "encrypted_provider_keys_b64"
+    private const val PROVIDER_REPLACEMENT_AUTHORITATIVE = "provider_replacement_authoritative_v1"
+    private const val ACCOUNTS_REPLACEMENT_AUTHORITATIVE = "linked_accounts_replacement_authoritative_v1"
     private const val ASSOCIATED_DATA = "com.aetherai.app.provider_keys.v1"
 
     private val RESTORABLE_BACKUP_PREFERENCE_FILES = setOf(
@@ -179,9 +181,12 @@ object SecureKeyVault {
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_KEYS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "provider")
-        val legacyJson = prefs.getString("provider_keys_json", "").orEmpty()
-        val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
-        val legacyOpenAi = prefs.getString("openai_key", "").orEmpty()
+        // Once an encrypted replacement and this marker are committed atomically,
+        // any leftover plaintext is cleanup residue, never a source to resurrect.
+        val encryptedReplacementIsAuthoritative = prefs.getBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, false)
+        val legacyJson = if (encryptedReplacementIsAuthoritative) "" else prefs.getString("provider_keys_json", "").orEmpty()
+        val legacyGemini = if (encryptedReplacementIsAuthoritative) "" else prefs.getString("gemini_key", "").orEmpty()
+        val legacyOpenAi = if (encryptedReplacementIsAuthoritative) "" else prefs.getString("openai_key", "").orEmpty()
         val hasLegacy = legacyJson.isNotBlank() || legacyGemini.isNotBlank() || legacyOpenAi.isNotBlank()
         if (!hasEncryptedBlob && !hasLegacy) return mutableMapOf()
         val aead = getOrInitAead(context)
@@ -294,7 +299,10 @@ object SecureKeyVault {
             if (prefs.contains(ENCRYPTED_KEYS_BLOB)) decodeProviderKeysBlob(aead, existingBlob)
         }
         val encrypted = aead.encrypt(jsonPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit().putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
+        check(prefs.edit()
+            .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .putBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, true)
+            .commit()) {
             "Android could not persist encrypted provider credentials."
         }
         val persisted = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
@@ -310,7 +318,8 @@ object SecureKeyVault {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_ACCOUNTS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "linked-account")
-        val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
+        val encryptedReplacementIsAuthoritative = prefs.getBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, false)
+        val legacyRaw = if (encryptedReplacementIsAuthoritative) "" else prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
         if (!hasEncryptedBlob && legacyRaw.isBlank()) return "{}"
         val aead = getOrInitAead(context)
         val decryptedJson = if (hasEncryptedBlob) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
@@ -364,7 +373,10 @@ object SecureKeyVault {
             throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
         }
         val encrypted = aead.encrypt(cleanJson.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit().putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
+        check(prefs.edit()
+            .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .putBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, true)
+            .commit()) {
             "Android could not persist encrypted linked-account credentials."
         }
         val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
