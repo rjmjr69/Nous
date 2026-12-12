@@ -1036,7 +1036,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
                         Text("Connected assistants", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Allow Gemini and other authorized Android assistants to use NOUS public research tools while your owner session is unlocked.", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+                        Text("Allow compatible Android assistants, including Gemini where supported by your device, to use NOUS public research tools while your owner session is unlocked.", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
                     }
                     Switch(
                         checked = appFunctionsEnabled,
@@ -6673,7 +6673,14 @@ private fun NousApp(
                     }
                 }
             }
-            when (selectedTab) {
+            androidx.compose.animation.Crossfade(
+                targetState = selectedTab,
+                animationSpec = androidx.compose.animation.core.tween(
+                    durationMillis = if (ValueAnimator.areAnimatorsEnabled()) 170 else 0
+                ),
+                label = "nous-primary-navigation"
+            ) { destination ->
+                when (destination) {
                 "Chat" -> ChatTabContent()
                 "Tasks" -> AgentTasksScreen(
                     tasks = recoveredAgentTasks,
@@ -6870,6 +6877,7 @@ private fun NousApp(
                     }
                 )
                 else -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
+                }
             }
             if (
                 adaptiveLayout.showContextInspector &&
