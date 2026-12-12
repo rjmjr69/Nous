@@ -547,6 +547,29 @@ class MainActivity : ComponentActivity() {
                         prefs.edit().putBoolean("allow_adult_content", allowed).apply()
                     },
                     isProviderKeysVaultReadable = { providerKeysReadFailure == null },
+                    isCredentialVaultHealthy = { secureVaultReadFailure == null },
+                    onReloadCredentialVault = {
+                        val freshKeys = try {
+                            SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
+                                providerKeysReadFailure = null
+                            }
+                        } catch (error: Exception) {
+                            providerKeysReadFailure = error.message ?: "Saved provider credentials could not be reloaded securely."
+                            emptyMap()
+                        }
+                        val freshLinked = try {
+                            ProviderAccountLinker.parseLinkedAccountsJson(
+                                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
+                            ).also {
+                                linkedAccountsReadFailure = null
+                            }
+                        } catch (error: Exception) {
+                            linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
+                            emptyMap()
+                        }
+                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                        freshKeys to freshLinked
+                    },
                     showChatTips = tipsEnabled,
                     onToggleChatTips = { enabled ->
                         tipsEnabled = enabled
@@ -574,6 +597,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }.onSuccess {
                             providerKeysReadFailure = null
+                            secureVaultReadFailure = linkedAccountsReadFailure
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
                         }
@@ -589,6 +613,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }.onSuccess {
                             linkedAccountsReadFailure = null
+                            secureVaultReadFailure = providerKeysReadFailure
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
                         }
@@ -3219,6 +3244,10 @@ private fun NousApp(
     initialLockedVaultSource: String = "",
     onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Unit,
     isProviderKeysVaultReadable: () -> Boolean = { true },
+    isCredentialVaultHealthy: () -> Boolean = { true },
+    onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>> = {
+        emptyMap<String, String>() to emptyMap()
+    },
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
     voiceStyle: String = "natural",
@@ -8287,6 +8316,34 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             NousVectorIcon(icon = NousExtraIcon.BACK, tint = NousPalette.PearlSilver, size = 18.dp)
                         }
                         Text("Settings", color = OnInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (!isCredentialVaultHealthy()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                "Saved credentials could not be read. Existing data is protected; credential writes are disabled until a secure reload succeeds.",
+                                color = Muted,
+                                fontSize = 11.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    val reloaded = onReloadCredentialVault()
+                                    providerKeys = reloaded.first
+                                    linkedAccounts = reloaded.second
+                                    vaultStatusMsg = if (isCredentialVaultHealthy()) {
+                                        "Credential vault reloaded and authenticated. Normal credential saves are enabled."
+                                    } else {
+                                        "Credential vault is still unreadable. Existing encrypted data remains protected and writes stay disabled."
+                                    }
+                                }
+                            ) {
+                                Text("Retry", fontSize = 12.sp)
+                            }
+                        }
                     }
                     NousChamferButton(
                         label = "Save & Exit",
