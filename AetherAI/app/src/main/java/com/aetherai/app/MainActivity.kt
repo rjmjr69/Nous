@@ -8936,32 +8936,42 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         onAppearanceChanged(rTheme, rScale, rAccent)
                                     }
 
-                                    if (restoreCredentialsSelected || restoreSettingsSelected) onSaveSettings(
-                                        selectedProvider,
-                                        mergedKeys,
-                                        mergedLinked,
-                                        providerModels,
-                                        customEndpointUrl,
-                                        upgradeServiceUrl,
-                                        instructions,
-                                        webSearch,
-                                        freeOnlyMode,
-                                        automaticFallback,
-                                        allowPaidApi,
-                                        fallbackOrder,
-                                        restoreCredentialsSelected
-                                    )
+                                    val settingsSaveSucceeded = if (restoreCredentialsSelected || restoreSettingsSelected) {
+                                        onSaveSettings(
+                                            selectedProvider,
+                                            mergedKeys,
+                                            mergedLinked,
+                                            providerModels,
+                                            customEndpointUrl,
+                                            upgradeServiceUrl,
+                                            instructions,
+                                            webSearch,
+                                            freeOnlyMode,
+                                            automaticFallback,
+                                            allowPaidApi,
+                                            fallbackOrder,
+                                            restoreCredentialsSelected
+                                        )
+                                    } else true
                                     if (restoreCredentialsSelected) {
+                                        check(settingsSaveSucceeded) {
+                                            "Credential persistence failed. The restore transaction will roll back; no successful credential-restore status was recorded."
+                                        }
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                                         check(SecureKeyVault.providerKeyMapsMatch(cleanRestoredKeys, persistedProviderKeys)) {
                                             "Backup decrypted, but one or more restored API keys could not be saved securely. No successful credential-restore status was recorded."
                                         }
-                                        val persistedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(
+                                        val persistedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJsonStrict(
                                             SecureKeyVault.loadLinkedAccountsJson(context, prefs)
                                         )
-                                        check(persistedLinkedAccounts.keys.containsAll(restoredLinked.keys)) {
-                                            "Backup decrypted, but one or more linked provider accounts could not be saved securely. No successful credential-restore status was recorded."
+                                        check(restoredLinked.all { (providerId, account) ->
+                                            persistedLinkedAccounts[providerId] == account
+                                        }) {
+                                            "Backup decrypted, but one or more linked provider accounts did not match the authenticated backup after saving. No successful credential-restore status was recorded."
                                         }
+                                        // Publish the App Factory token only after the encrypted provider map
+                                        // has been verified and the restore transaction is still successful.
+                                        ghFactoryToken = persistedProviderKeys["github_factory"].orEmpty()
                                     }
                                     if (restoreSettingsSelected) prefs.edit().apply {
                                         restored.settings.forEach { (key, value) ->
