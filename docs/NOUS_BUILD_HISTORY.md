@@ -11,6 +11,14 @@
 - Full APK SHA-256: `76ecb3057ad91c52a26be6ded515be6f53b313c0c9753d7a6a2cd09ef01bd9af`; Lite APK SHA-256: `4f3197077a9cdc6bce7f69c32483eefac5145e59f5499daf6bf78c7875a1f411`.
 - Debug/test artifacts only; not release-signed and not yet uploaded to Dropbox. Dropbox's latest verified archive remains Build280 run1178.
 
+### Build376 artifact retrieval — owner test candidate
+
+- GitHub Actions run #2709 passed Full/Lite unit tests, Android Lint, R8, APK assembly, size budgets, source archive, CycloneDX SBOM and artifact uploads.
+- Full/Lite APK artifact ID: `16630075676` (67,877,581 bytes).
+- Combined ZIP SHA-256: `54f5665ea0126c7db490405c7239055e56a8037c684e0b40b537d9cf77df3006`.
+- Full APK SHA-256: `5750d7fa954cf2916ee7ab259c2ab024bd75079c00c0a371571cd2667b4d7b81`; Lite APK SHA-256: `e9a5c63e874e872522ac95f14bf1ebad4c234f011440aa49d405cb3b986f7647`.
+- Debug/test artifacts only; not production release-signed and not uploaded to Dropbox. Physical ARM64 acceptance remains open.
+
 ### Build375 — documentation-only repository status refresh
 
 - **Branch:** `docs/build375-dec12-project-status-refresh`
