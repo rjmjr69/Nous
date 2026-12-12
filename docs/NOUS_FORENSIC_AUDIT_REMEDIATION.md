@@ -94,3 +94,17 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **Correction:** commit `37f804d85616bdc1d39c459d90c6b0135e027f3a` passes an explicit `isProviderKeysVaultReadable` callback into `NousApp`. The explicit Retry UI was then added in `c5357f3518307247a046eebed21921367a16a383`.
 - **Verification:** a fresh exact-head Android CI run is required for the current head; no APK from the failed run is valid.
 - **Rollback:** revert the explicit Retry and callback commits together if the UI behavior is not accepted; keep the write guard and authenticated-recovery boundary intact.
+
+## Follow-up security stream — atomic OpenRouter OAuth and recoverable snapshots
+
+- **Date:** 2026-12-12 UTC
+- **Branch:** `security/openrouter-oauth-atomic-persistence` (stacked on `security/audit-remediation-p0`; PR #156 must merge first)
+- **Source reconciliation:** the unique recovery/atomicity work from PR #150 was ported selectively. PR #150 itself is not to be merged independently because its base predates Build376 and its MainActivity contains older UI state.
+- **Vault implementation:** `SecureKeyVault.kt` now uses an encrypted `AtomicFile` journal for OpenRouter OAuth credentials. It writes a PREPARED record containing the previous and new encrypted key/account blobs before the shared-preferences transaction, commits both encrypted domains together, reads both back and authenticates them, then marks the journal COMMITTED. On interruption or failed verification, startup recovery restores the previous pair; if rollback cannot be verified, the journal remains and credential reads/writes stay blocked.
+- **OAuth UI:** the minted OpenRouter key and PKCE completion record are not published to Compose state until the atomic credential-pair save succeeds. A failed save leaves the prior in-memory pair active and reports that the new session was not activated.
+- **Migration recovery:** startup and explicit Retry now use provider-key and linked-account snapshots. If legacy migration fails after authenticated encrypted data was read, the readable values remain available in memory while the affected write barrier remains active. This closes the residual Plan 001 behavior without weakening fail-closed handling.
+- **Backup safety:** encrypted backup export is refused while credential-vault recovery or the OAuth transaction journal is incomplete.
+- **Regression coverage:** valid key + authenticated PKCE pair required; failed OAuth commit restores the previous pair; incomplete rollback retains the journal and blocks snapshot publication until startup recovery succeeds; malformed legacy migration preserves authenticated encrypted keys; backup export is blocked while recovery is incomplete.
+- **Key commits:** vault journal/snapshot implementation `54a35cba9094e3c6a4cf6fd1568ee6f672976108`; regression suite `cc10d6f0a837d0da7e32b3bd4aa5f48b426ff4ad`; MainActivity atomic activation and backup gate `5b97e4c69d54ba8ab0b30d9df50ab3b0571cbd96`; Retry barrier refresh `09fe7303a47d680545696376536f51d85745753f`.
+- **Verification:** exact-head Full/Lite CI and independent review are required. No physical ARM64/Keystore acceptance is claimed.
+- **Rollback:** revert the follow-up branch's Activity, vault, test and documentation commits together. Do not remove the transaction journal while a PREPARED record may exist.
