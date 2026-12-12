@@ -9333,6 +9333,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             )
         }
         var pendingDownloadUrl by remember { mutableStateOf<String?>(null) }
+        var canInstallVerifiedUpdate by remember { mutableStateOf(false) }
 
         AlertDialog(
             onDismissRequest = { if (!checkingUpdate && !installingUpdate) showUpdateChecker = false },
@@ -9388,6 +9389,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             serviceUrlInput = it
                             upgradeServiceUrl = it
                             pendingDownloadUrl = null
+                            canInstallVerifiedUpdate = false
                         },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -9400,6 +9402,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         serviceUrlInput = ""
                                         upgradeServiceUrl = ""
                                         pendingDownloadUrl = null
+                                        canInstallVerifiedUpdate = false
                                         statusText = "Upgrade URL cleared. Enter a manifest or APK URL to check."
                                     }
                                 ) {
@@ -9452,8 +9455,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         AppUpdateManager.checkUpgradeService(context, serviceUrlInput)
                                     }.onSuccess { res ->
                                         pendingDownloadUrl = res.downloadUrl
+                                        canInstallVerifiedUpdate = res.isUpdateAvailable &&
+                                            runCatching { AppUpdateManager.requirePublishedHash(res.downloadUrl) }.isSuccess
                                         statusText = buildString {
                                             append(res.summaryMessage)
+                                            if (res.isUpdateAvailable && !canInstallVerifiedUpdate) {
+                                                append("\n\nInstall is disabled: this update has no trusted SHA-256 digest.")
+                                            }
                                             if (res.releaseNotes.isNotBlank()) {
                                                 append("\n\n")
                                                 append(res.releaseNotes)
@@ -9470,7 +9478,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
 
                         Button(
-                            enabled = !checkingUpdate && !installingUpdate && serviceUrlInput.isNotBlank(),
+                            enabled = !checkingUpdate && !installingUpdate && canInstallVerifiedUpdate,
                             modifier = Modifier.weight(1f),
                             onClick = {
                                 if (!AppUpdateManager.canRequestPackageInstalls(context)) {
