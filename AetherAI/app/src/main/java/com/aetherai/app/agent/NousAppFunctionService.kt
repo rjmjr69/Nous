@@ -7,6 +7,7 @@ import androidx.appfunctions.AppFunctionSerializable
 import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderToolCall
 import org.json.JSONObject
+import kotlinx.coroutines.CancellationException
 
 /** A deliberately small, public-only search result suitable for an external assistant. */
 @AppFunctionSerializable(isDescribedByKDoc = true)
@@ -82,20 +83,29 @@ internal object NousAppFunctionRuntimeBridge {
         val manager = AppFunctionManager.getInstance(context.applicationContext) ?: return false
         val state = if (enabled) AppFunctionManager.APP_FUNCTION_STATE_ENABLED
             else AppFunctionManager.APP_FUNCTION_STATE_DISABLED
-        return runCatching {
-            manager.setAppFunctionEnabled(
-                FUNCTION_LIST_ID,
-                state
-            )
-            manager.setAppFunctionEnabled(
-                FUNCTION_SEARCH_ID,
-                state
-            )
-            manager.setAppFunctionEnabled(
-                FUNCTION_PREVIEW_ID,
-                state
-            )
-        }.isSuccess
+        val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Revocation is durable before platform calls; stale platform registration cannot
+        // authorize because every invocation checks this preference.
+        if (!enabled && !preferences.edit().putBoolean(PREF_ENABLED, false).commit()) return false
+        return try {
+            manager.setAppFunctionEnabled(FUNCTION_LIST_ID, state)
+            manager.setAppFunctionEnabled(FUNCTION_SEARCH_ID, state)
+            manager.setAppFunctionEnabled(FUNCTION_PREVIEW_ID, state)
+            if (enabled) {
+                if (!preferences.edit().putBoolean(PREF_ENABLED, true).commit()) {
+                    manager.setAppFunctionEnabled(FUNCTION_LIST_ID, AppFunctionManager.APP_FUNCTION_STATE_DISABLED)
+                    manager.setAppFunctionEnabled(FUNCTION_SEARCH_ID, AppFunctionManager.APP_FUNCTION_STATE_DISABLED)
+                    manager.setAppFunctionEnabled(FUNCTION_PREVIEW_ID, AppFunctionManager.APP_FUNCTION_STATE_DISABLED)
+                    preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                    false
+                } else true
+            } else true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (enabled) preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+            false
+        }
     }
 
     fun authorizedRuntime(context: Context): Pair<NousAgentToolRuntime, String>? {
