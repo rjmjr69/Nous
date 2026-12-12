@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T20:18:00Z",
+  "updated_at_utc": "2026-12-12T20:22:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -98,7 +98,13 @@
       },
       "review": "all inline threads were resolved on an earlier head; latest CodeRabbit CHANGES_REQUESTED review was on a superseded head; refresh review/disposition after exact-head CI and current-main rebase",
       "status": "IN_PROGRESS; preview APKs available but not merged or device accepted",
-      "next_action": "Wait for #2810, then rebase/merge current main 5d4f953 into this branch and rerun exact-head CI/review. Do not merge separately from #156."
+      "next_action": "Wait for #2810; then rebase/merge current main 5d4f953 into this branch and rerun exact-head CI/review. Do not merge separately from #156.",
+      "current_run": {
+        "run_number": 2810,
+        "run_id": "49020482055",
+        "head": "29843d2ab7e0ce58c3480d018985c3730ba8c614",
+        "status": "in_progress"
+      }
     },
     {
       "name": "Security P0 credential/restore remediation",
@@ -113,40 +119,52 @@
       "android_ci": {
         "run": 2808,
         "id": "49019440805",
-        "status": "in_progress"
+        "status": "success"
       },
       "penpot_bridge": {
         "run": 74,
         "id": "49019441382",
         "conclusion": "success"
       },
-      "status": "IN_PROGRESS; current Full/Lite tests/lint/R8/APK build step is still running; prior #2795 OSV failed on Guava 32.0.1-android and JSON-java 20240303; patched declarations 33.7.2-android and 20260719 are in current head. Four CodeRabbit findings remain open: backup-only recovery counts, restore rollback write barriers, Settings warning layout, App Factory token draft refresh; rollback guidance also needs correction.",
-      "next_action": "Wait for #2808 and verify its SBOM/OSV result. Fix the four security review findings, rebase onto current main, then rerun exact-head tests and review."
+      "status": "CI #2808 PASSED, including OSV scan with zero findings on exact PR head 9d8af32a. Four CodeRabbit findings remain open: backup-only recovery counts, restore rollback write barriers, Settings warning layout, App Factory token draft refresh; these are being corrected in the next commit.",
+      "next_action": "Apply the four review corrections with regression tests, then rebase onto current main and rerun exact-head Full/Lite, lint, R8, OSV and process-death/restore validation.",
+      "sbom_osv": {
+        "components": 285,
+        "guava": [
+          "33.7.2-android",
+          "33.7.2-jre"
+        ],
+        "json_java": "20260719",
+        "osv_results": 0,
+        "artifact_id": "16636846485",
+        "diagnostics_artifact_id": "16636533683"
+      }
     },
     {
       "name": "Documentation archive and hygiene",
       "pr": 164,
       "branch": "chore/archive-legacy-docs-verified",
-      "head": "4b878f791a9173805f6231efab28ea237d183eba",
+      "head": "062ee99bc7263913910ea14d58f265cd33e730ca",
       "merge_base": "5d4f953bf15e682b1651a50717cf99a893cd4cc2",
       "ahead_behind_main_at_last_compare": {
-        "ahead": 11,
+        "ahead": 12,
         "behind": 0
       },
       "docs_hygiene": {
-        "prior_run": 8,
-        "id": "49018321648",
-        "tested_head": "1574e4f0f9e41281e8484ba9f82b5b7afb768e92",
-        "conclusion": "success"
+        "prior_run": 9,
+        "id": "49021083618",
+        "tested_head": "4b878f791a9173805f6231efab28ea237d183eba",
+        "conclusion": "failure",
+        "diagnosis": "15/16 tests passed; escaped-parentheses test fixture wrote two runtime backslashes instead of one; fixed in current head 062ee99."
       },
       "android_ci": {
-        "prior_run": 2805,
-        "id": "49018321608",
-        "tested_head": "1574e4f0f9e41281e8484ba9f82b5b7afb768e92",
-        "conclusion": "success"
+        "prior_run": 2811,
+        "id": "49021083821",
+        "tested_head": "4b878f791a9173805f6231efab28ea237d183eba",
+        "status": "in_progress; stale after head 062ee99"
       },
-      "status": "IN_PROGRESS; current branch now includes main 5d4f953 and reconciled README/project map/continuity docs; prior checks are stale, fresh exact-head Docs hygiene and Android CI required.",
-      "next_action": "Verify exact-head docs hygiene and Android CI on the current branch head; resolve review findings and merge only after checks."
+      "status": "IN_PROGRESS; current main integrated into docs branch and agent-state preserved. Docs hygiene #9 failed only because the test fixture escaped parentheses twice; current head 062ee99 corrects fixture. Exact-head docs and Android checks required.",
+      "next_action": "Wait for a new Docs hygiene run on head 062ee99; verify all 16 tests and docs-tree checker. Android CI #2811 is for prior head 4b878 and is not current proof."
     },
     {
       "name": "Phase 0 roadmap correction",
@@ -195,7 +213,9 @@
     "PR #2795 OSV failure exposed Guava 32.0.1-android / CVE-2026-102554 and JSON-java 20240303 / CVE-2026-59171; PR #156 upgrades them. Verify the new SBOM/OSV; do not skip the scan.",
     "PR #163 run #2806 failed Kotlin compilation because saveLinkedAccountsJson lacks the startupReadFailureActive parameter used by MainActivity; port latest #156 API before rerunning.",
     "The docs-hygiene link parser originally truncated local Markdown paths at a closing parenthesis; PR #164 now parses balanced and escaped parentheses and adds regression tests. Exact-head hosted checks still required.",
-    "Main's current build workflow still uses the old system Gradle setup; PR #156 contains the candidate wrapper bootstrap. Do not claim wrapper-only Gradle until merged and post-merge CI proves it."
+    "Main's current build workflow still uses the old system Gradle setup; PR #156 contains the candidate wrapper bootstrap. Do not claim wrapper-only Gradle until merged and post-merge CI proves it.",
+    "Docs hygiene #9 failed 15/16 because the escaped-parentheses test fixture wrote two runtime backslashes and literal newline sequences; the parser itself unescaped one correctly. The fixture was corrected at PR #164 head 062ee99. Do not change the parser unless a new exact-head test demonstrates a parser defect.",
+    "PR #156 Android CI #2808 passed and its 285-component CycloneDX SBOM/OSV scan had zero findings after Guava 33.7.2-android and JSON-java 20260719 upgrades. This proves dependency remediation on head 9d8af32a only; later security code changes require a new exact-head scan."
   ],
   "dropbox": {
     "latest_archived_apk_set": "Build376 through run #2724",
@@ -217,7 +237,9 @@
       "Diagnosed PR #2795 OSV findings and added patched Guava 33.7.2-android and JSON-java 20260719 dependencies to PR #156; #2808 is running.",
       "Fixed Markdown documentation link parsing for balanced/escaped parentheses and added regression tests; ported current main governance into PR #164 and reconciled README, project map, GUI research, continuity policy and build history.",
       "Closed PR #162 as superseded and PR #160 as superseded by PR #164; preserved branch history.",
-      "Updated Dropbox Paper continuation handoff, Project Control Center and Build History and verified revisions 87, 274 and 201."
+      "Updated Dropbox Paper continuation handoff, Project Control Center and Build History and verified revisions 87, 274 and 201.",
+      "Verified PR #156 CI #2808 success and inspected SBOM/OSV diagnostics: 285 components, Guava 33.7.2 Android/JRE, JSON-java 20260719, zero OSV findings.",
+      "PR #164 Docs hygiene #9 exposed a test-fixture escaping error; corrected the fixture in head 062ee99 and retained the parser implementation. Fresh exact-head validation is pending."
     ],
     "not_completed": [
       "No Build377 GUI/security integration merge occurred.",
@@ -228,7 +250,7 @@
       "GitHub branch protection/Actions settings were not changed or verified."
     ]
   },
-  "next_action": "Wait for exact-head runs #2810 (Build377 current head 29843d2) and #2808 (security dependency upgrades) to finish. Record their results. Then fix the four open PR #156 security review findings, rebase both #155 and #156 onto current main 5d4f953, create one reviewed integration candidate, and run combined Full/Lite tests, lint, R8, size, OSV, process-death and restore/security regression checks before merge. In parallel, run fresh exact-head Docs hygiene and Android CI on PR #164, then merge it; reconcile PR #161 and #159 afterward.",
+  "next_action": "Wait for exact-head Build377 run #2810 and a fresh Docs hygiene run on PR #164 head 062ee99. Then fix the four PR #156 security review findings with tests, merge current main into #155/#156, and create one reviewed GUI/security integration candidate. Require combined Full/Lite, lint, R8, APK-size, SBOM/OSV and process-death/restore checks before merge; verify mainline CI on the merge SHA.",
   "owner_gates": [
     "Owner may install the Build377 PR #155 preview APKs for a preliminary GUI preview; final acceptance must be repeated on the integrated mainline APK.",
     "After the integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, Chat Tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
