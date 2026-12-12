@@ -24,8 +24,8 @@ Bring the repository's current entry points into agreement after the Build371 me
 - Latest application build on main: Build365 / Android 1.10.322 / versionCode 335.
 - Build371 PR #147 merged.
 - Build373 PR #149 exact-head CI #2694 passed.
-- Build374 PR #150 exact-head CI #2721 is running; typed cold-start rollback-health propagation and owner-unlock recovery handling are included; independent review re-requested.
-- Build369 mainline-sync PR #151 Android CI #2733 and process-death run #186 are running; CodeRabbit approved the latest workflow head. The previous process-death attempt failed during hosted emulator startup before the host test script.
+- Build374 PR #150 exact-head CI #2739 is running; typed cold-start rollback-health propagation and owner-unlock recovery handling are included; independent review re-requested.
+- Build369 mainline-sync PR #151 Android CI #2733 and process-death run #186 are running after moving WorkManager reconciliation off the startup/UI threads; CodeRabbit approved the latest workflow head. The previous process-death run #182 reached the app but the foreground probe timed out with an ANR; WorkManager reconciliation was moved off the startup/UI threads.
 - Live branch inventory: 262 refs; eleven open PRs: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153.
 - Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178; Build365, Build373 and Build376 artifacts are not uploaded to Dropbox. Build373/376 Full/Lite ZIPs were downloaded and SHA-256 verified for owner testing, but remain outside Dropbox.
 
