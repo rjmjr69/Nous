@@ -220,7 +220,12 @@ object SecureKeyVault {
             } catch (error: Exception) {
                 throw SecureVaultReadException("Legacy linked provider accounts could not be decoded. The original values were preserved.", error)
             }
-            val merged = if (decryptedJson == "{}") legacyRaw else decryptedJson
+            val mergedObject = if (decryptedJson == "{}") JSONObject() else JSONObject(decryptedJson)
+            val legacyObject = JSONObject(legacyRaw)
+            legacyObject.keys().forEach { key ->
+                if (!mergedObject.has(key)) mergedObject.put(key, legacyObject.get(key))
+            }
+            val merged = mergedObject.toString()
             saveLinkedAccountsJson(context, prefs, merged)
             return merged
         }
