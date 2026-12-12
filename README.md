@@ -17,7 +17,7 @@
 - Build369 original PR #145 exact-head Android CI #2695 and process-death run #179 passed. Its mainline synchronization PR #151 has Android CI #2704 and process-death run #181 in progress after an emulator-startup failure on the previous attempt.
 - Build372 PR #148 exact-head CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - Build370 PR #146 CI #2681 passed but review identified recovery-integrity gaps; Build373 and Build374 are follow-up hardening, not merged releases.
-- Nine pull requests are open: #125, #128, #129, #145, #146, #148, #149, #150 and #151. Exact-head CI, independent review and device gates remain authoritative.
+- Ten pull requests are open: #125, #128, #129, #145, #146, #148, #149, #150, #151 and #152 (this documentation refresh). Exact-head CI, independent review and device gates remain authoritative.
 - Latest verified Dropbox Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet independently verified in Dropbox.
 
 ## Cleanup and branch safety
