@@ -3,24 +3,29 @@
 **Status date:** December 12, 2026  
 **Repository:** [rjmjr69/Nous](https://github.com/rjmjr69/Nous)  
 **Default branch:** `main`  
-**Latest verified application state recorded here:** Build365 — Android 1.10.322, versionCode 335  
-**Latest successful main Android CI recorded here:** [run #2674](https://github.com/rjmjr69/Nous/actions/runs/48973248439)
+**Current main documentation commit:** `4826eae484eaf1e3b119aef07e539fc33905831b` (six documentation/governance commits ahead of `b46f8ec9`)  
+**Latest integrated app milestone:** Build376 — minimal welcome/navigation GUI merged through PR #153; Android version 1.10.322 / versionCode 335  
+**Latest successful Android mainline CI:** [run #2742](https://github.com/rjmjr69/Nous/actions/runs/49006859064), on app source SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`
 
 > **Mandatory agent entry point:** Read [AGENTS.md](AGENTS.md), then [the Agent Continuity Protocol](docs/AGENT_CONTINUITY_PROTOCOL.md) and [the machine-readable resume ledger](docs/agent-state.json) before any work. The state ledger is the resume pointer; always reconcile it with live GitHub before acting.
 
 ## Current verified state
 
-- The README's last recorded mainline application milestone is Build365. Do not treat later branch build numbers or Dropbox archives as integrated mainline builds.
-- Main CI run #2674 is recorded as passing Full/Lite tests, lint, R8, APK assembly, size budgets and CycloneDX SBOM generation.
-- Build376 Full/Lite APK, diagnostics, supply-chain evidence and source archives are present in Dropbox search results, but the current source SHA / APK hashes / archive contents have not yet been independently reconciled here.
-- The GUI workstream branch `ui/build377-real-minimal-conversation-redesign` exists. Its exact head, diff, PR, checks and device acceptance must be verified before claiming delivery.
-- The documentation reconciliation branch `docs/build377-build376-current-mainline-sync` exists. Reconcile it against the actual default branch before using its status claims.
-- Historical roadmap and handoff checkpoints contain older build numbers and conflicting restrictions. Treat them as historical evidence unless live GitHub and the state ledger confirm them.
+- Build376 is integrated, but it did not deliver the intended active-chat header. The owner reported that the installed app looked unchanged. The active-chat redesign is PR #155 / Build377, not yet integrated.
+- Build376 reuses versionCode 335 / versionName 1.10.322. Build labels and Android package identity are separate facts.
+- PR #155 current head `f802574cd81ec1668e93aea99a704c944d78d720`; exact-head Android CI #2807 is in progress. Prior run #2804 passed on an older head and is superseded.
+- PR #156 current security P0 head `9d8af32aace3916721eca29800dd9e8593268ab7`; Android CI #2808 is in progress. Penpot bridge #74 passed. OSV previously found vulnerable Guava and JSON-java versions; verify the current SBOM/OSV result.
+- PR #160 documentation archive/hygiene: Docs hygiene #8 passed; Android CI #2805 is in progress.
+- PR #162 governance/GUI research overlaps with the governance files now committed on main. Preserve unique research and acceptance policy; do not duplicate or blindly merge.
+- PRs #155 and #156 both edit MainActivity/build configuration. They must be reconciled in a tested integration candidate, not merged independently.
+- Current main has documentation-only changes after app source SHA `8e55ac3`; no Android build is claimed for the current docs-only main head.
+- Build376 GitHub Actions artifacts exist: Full/Lite APK archive #16630853316, source archive #16631131578, diagnostics #16630893074 and supply-chain evidence #16631550613. The APK archive is CI-verified but has not been downloaded and independently inspected in this session.
+- Dropbox is not current: its latest verified archive set remains Build376 through run #2724. Run #2742 and Build377 run #2807 are not yet archived.
 
 ## Agent continuity and delivery rules
 
 - Every agent must follow [AGENTS.md](AGENTS.md) and [docs/AGENT_CONTINUITY_PROTOCOL.md](docs/AGENT_CONTINUITY_PROTOCOL.md).
-- [docs/agent-state.json](docs/agent-state.json) records the exact resume point, active branches, evidence gaps, owner gates and next action.
+- [docs/agent-state.json](docs/agent-state.json) records the exact resume point, active PR heads, evidence gaps, owner gates and next action.
 - A feature is delivered only after integration into `main`, exact-main CI, artifact provenance and applicable device acceptance.
 - Never report a PR branch, stale CI, artifact filename, or planned action as a completed release.
 - Every session ends with an updated state ledger and handoff containing exact commit SHAs, evidence, unresolved issues and one executable next action.
@@ -41,14 +46,11 @@
 3. [Machine-readable resume ledger](docs/agent-state.json)
 4. [Current universal assistant roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
 5. [Project map](docs/NOUS_PROJECT_MAP.md)
-6. [Development handoff](docs/NOUS_CONTINUATION_HANDOFF_2026-12-11.md)
-7. [Build history](docs/NOUS_BUILD_HISTORY.md)
-8. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)
+6. [Living Dropbox handoff](https://www.dropbox.com/home/NOUS/Documentation/Handoffs)
+7. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)
 
 ## Build and release evidence
 
-Build365 is the latest application build this README records as verified on main. Re-query GitHub Actions before producing or distributing a new APK. Record source SHA, workflow run, artifact ID, package identity, versionCode, Full/Lite variant, size and SHA-256. Physical ARM64 acceptance is separate from CI.
+Build376 is the latest integrated app milestone recorded here; its CI validates source SHA `8e55ac3`, not later docs-only commits. Build377 remains a PR candidate. Build from the resulting integrated main SHA after the GUI/security integration gates pass. Record source SHA, workflow run, artifact ID, package identity, versionCode, Full/Lite variant, size and SHA-256. Physical ARM64 acceptance is separate from CI.
 
-## Historical records
-
-Historical build checkpoints, branch counts, CI run IDs and superseded integration plans remain in the dated documentation. They are historical evidence, not current status. Update the canonical records rather than creating another competing status document.
+Historical checkpoints are historical evidence, not current status. Update canonical records rather than creating another competing status document.
