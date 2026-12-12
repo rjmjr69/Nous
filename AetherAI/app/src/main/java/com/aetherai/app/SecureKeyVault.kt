@@ -104,6 +104,15 @@ object SecureKeyVault {
     } catch (error: Exception) {
         throw SecureVaultReadException("Saved linked provider accounts could not be authenticated or decoded. The original encrypted data was preserved.", error)
     }
+    internal fun mergeLinkedAccountsJson(encryptedJson: String, legacyJson: String): String {
+        val mergedObject = if (encryptedJson.isBlank() || encryptedJson == "{}") JSONObject() else JSONObject(encryptedJson)
+        val legacyObject = JSONObject(legacyJson)
+        legacyObject.keys().forEach { key ->
+            if (!mergedObject.has(key)) mergedObject.put(key, legacyObject.get(key))
+        }
+        return mergedObject.toString()
+    }
+
     private fun localDataPlaintextLimit(purpose: String): Int = when {
         purpose == "research_workspace_v2" -> 1_500_000
         purpose == "system_restore_transaction_v1" -> 8 * 1024 * 1024
@@ -220,12 +229,7 @@ object SecureKeyVault {
             } catch (error: Exception) {
                 throw SecureVaultReadException("Legacy linked provider accounts could not be decoded. The original values were preserved.", error)
             }
-            val mergedObject = if (decryptedJson == "{}") JSONObject() else JSONObject(decryptedJson)
-            val legacyObject = JSONObject(legacyRaw)
-            legacyObject.keys().forEach { key ->
-                if (!mergedObject.has(key)) mergedObject.put(key, legacyObject.get(key))
-            }
-            val merged = mergedObject.toString()
+            val merged = mergeLinkedAccountsJson(decryptedJson, legacyRaw)
             saveLinkedAccountsJson(context, prefs, merged)
             return merged
         }
