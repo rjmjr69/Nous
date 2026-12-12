@@ -76,3 +76,16 @@ Build362 established the permanent documentation directive. Every code/configura
 ## Merge order
 Mainline Build320 → Build321 → Builds322–326 → Build327 → Build328 → Build329 → Builds330–331.
 Keep Build321 host proof as an independent security gate before claiming crash recovery. Use merge commits to preserve stacked branch ancestry.
+
+
+# CURRENT CHECKPOINT — December 12, 2026 (Build371 repository cleanup audit)
+
+> Verified main: `df31d810cff13178ae3494082b215d747e786321`. Latest successful main Android CI: run #2674 (48973248439). Latest application build on main: Build365 / Android 1.10.322 / versionCode 335. Build369, Build370 and Build371 are separate open PR workstreams; none is represented as merged application code.
+
+- Open PRs: #125 Build353 Compose BOM experiment; #126 Build354 Activity/Core; #128 Build356 Tink/R8; #129 Build357 minimal conversation-first GUI; #145 Build369 process-death trigger completeness; #146 Build370 fail-closed credential vault; #147 Build371 GitHub branch-pruning audit.
+- Latest observed exact-head checks: #145 Android CI #2672 passed; dedicated process-death run #177 was in progress. #146 Android CI #2681 was in progress. #147 is documentation-only; CodeRabbit review was still in progress.
+- GitHub branch count: 255. Fourteen pairwise comparisons covering twelve repeated-name families were run. Every comparison returned `diverged`; none of the compared branch pairs is cleared for deletion based on current evidence.
+- No branch refs were deleted or force-moved. The connected GitHub integration exposes no branch-delete action. Preserve the Build178 snapshot, pre-integration main archive, active PR branches, and all unique feature/security history.
+- Mainline Build365 run #2674 passed Full/Lite tests, lint, R8, APK assembly, size budgets and CycloneDX SBOM generation. Build370 PR #146 remains unmerged and is not part of that APK.
+- Dropbox's latest verified Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet verified in Dropbox; do not mark the backup current until uploaded and independently checked.
+- Cleanup rule: do not delete a branch solely because its name has a `-v2`/ `-v3` suffix. Require PR/review/workflow reference checks, semantic diff review, unique-commit disposition, device/test evidence review and a recoverable source archive.
