@@ -3390,6 +3390,25 @@ private fun NousApp(
             guestMode = false
         }
     }
+    // Keep AppFunctions discoverability aligned with the live owner/guest boundary.
+    // A persisted opt-in never survives an owner lock or guest session as active exposure.
+    LaunchedEffect(ownerUnlocked, guestMode, appFunctionsEnabledState.value) {
+        if (android.os.Build.VERSION.SDK_INT >= 36) {
+            val shouldExpose = appFunctionsEnabledState.value && ownerUnlocked && !guestMode &&
+                com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+            val applied = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+                .applyFunctionAvailability(context, shouldExpose)
+            if (shouldExpose && !applied) {
+                appFunctionsEnabledState.value = false
+                prefs.edit().putBoolean("android_assistant_bridge_enabled", false).commit()
+                android.widget.Toast.makeText(
+                    context,
+                    "Connected assistants remain disabled because Android could not confirm function availability.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
     DisposableEffect(ownerUnlocked, ownerAppLockEnabled) {
         val window = (context as? android.app.Activity)?.window
         if (!ownerUnlocked) window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
