@@ -61,3 +61,19 @@ Open a draft PR and run exact-head Full/Lite unit tests, lint, KSP generation, R
 - Correction: use the documented stable function identifier format `<fully-qualified-enclosing-service-class>#<methodName>` for `AppFunctionManager.setAppFunctionEnabled`, matching the official ADB execution identifier format. IDs now target `BaseNousAppFunctionService#listAvailableResearchFunctions`, `#searchPublicWeb`, and `#previewPublicSource`.
 - This is a compile-fix only; the service remains disabled by default and runtime authorization checks are unchanged.
 - New exact-head CI must verify the identifiers are accepted by AppFunctionManager and that all three functions are generated/indexed.
+
+
+## Phase A security review remediation — 2026-12-12
+
+The first exact-head Android CI #2847 and process-death recovery #206 passed before this remediation. CodeRabbit identified three inline functional issues and four architecture risks; the source was checked and the following corrections were made on the same feature branch:
+
+- AppFunctions cancellation now propagates rather than being converted to an availability failure.
+- Both known-free public research tool specs declare `estimatedCostMicros = 0L`; unknown-cost tools remain excluded by the exposure policy.
+- Connected-assistant revocation is persisted before platform registration reconciliation; enablement is persisted only after platform registration succeeds.
+- Revocable caller authorization is checked at the task executor's final pre-dispatch boundary and again before a bounded result is returned.
+- Assistant read-only calls opt out of the owner's shared durable task checkpoint recorder, so research lookups cannot evict interrupted owner work from the 20-record recovery history.
+- Added a regression test proving that a revoked dispatch guard prevents handler invocation.
+
+Commits: `3280ee369e0f91c515039a2da74218a4926a87c5`, `e80fdf8daae4c9dc7aa20c871dd706f432e8e764`, `cd6408dbbf9d5b7325a4deeb4075b7d61ca5c8dd`, `cc69868288d6b1afc3dd6012fcb5a316670fdd49`, `5f89e8ee6beeb17e76e8737f90ae5b8717124fd7`, `2aeea02261eb3dd185334d557dded9f9d3ffcde7`, `a7f2c5a97a16f045f552d3d912cadc65a566a161`, `a65b73a3954b941af8fbf69a775af9359f0649dd`, `61210666e36917cc00d2ed7fff9329e1a655cb86`, `320f92caa5ab7c3a9a139acde5a3f3bf7a99d25e`.
+
+**Validation status:** the passing #2847 run predates these changes. New exact-head CI, KSP-generated schema/manifest inspection, Full/Lite tests, lint, R8, size budgets, SBOM/OSV and process-death tests are required. Android 16+ device registration, caller invocation, opt-out during active retrieval, guest isolation and owner-lock behavior remain owner/device gates.
