@@ -1,3 +1,15 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build364 GitHub cleanup)
+
+- Current main: `ebb813487bf3cc402b46d33a82598857d324b6bf`.
+- Build363 remains the latest app/integration milestone; Android version 1.10.321 / versionCode 334. Build364 is documentation-only; no APK/version bump.
+- PRs #124–#129 remain open drafts, 10 commits behind main and diverged from merge base e51758d.
+- Exact-head CI results: #124 pass; #125 fail Lite APK budget (29,914,949 B vs 29,360,128 B; 554,821 B over); #126 pass; #127 pass; #128 pass; #129 pass.
+- Remaining device acceptance: #124 Lifecycle ARM64; #126 Activity/Core ARM64; #127 Ktor ARM64 networking; #128 minified Lite Tink crypto/grant-store; #129 GUI phone acceptance.
+- Branch search returned 252 branches across three pages. No branch ref deletion or force update performed; no branch-delete tool is available through the connected GitHub actions.
+- Dropbox artifact freshness remains behind latest engineering milestone; latest previously verified APK archive set was Build280. Do not claim a Build363/364 backup until the exact files are present and size-verified in Dropbox.
+
+---
+
 # CURRENT CHECKPOINT — December 11, 2026
 
 > This checkpoint supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
