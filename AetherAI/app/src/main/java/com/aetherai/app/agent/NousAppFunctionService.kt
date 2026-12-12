@@ -11,6 +11,20 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/** Monotonic request gate: a newer owner choice invalidates every older async completion. */
+internal class AppFunctionAvailabilityGeneration {
+    @Volatile private var current = 0L
+
+    @Synchronized
+    fun begin(): Long {
+        current += 1L
+        return current
+    }
+
+    @Synchronized
+    fun isCurrent(generation: Long): Boolean = current == generation
+}
+
 /** A deliberately small, public-only search result suitable for an external assistant. */
 @AppFunctionSerializable(isDescribedByKDoc = true)
 data class NousPublicSearchResult(
@@ -62,7 +76,7 @@ internal object NousAppFunctionRuntimeBridge {
     @Volatile private var runtime: NousAgentToolRuntime? = null
     @Volatile private var guestSessions: GuestSessionManager? = null
     private val availabilityMutex = Mutex()
-    @Volatile private var availabilityGeneration = 0L
+    private val availabilityRequests = AppFunctionAvailabilityGeneration()
     @Volatile private var forceDisabledUntilEnableCommit = false
 
     @Synchronized
@@ -89,15 +103,15 @@ internal object NousAppFunctionRuntimeBridge {
     fun beginAvailabilityRequest(context: Context, enabled: Boolean): Long? {
         val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         // Fail closed in memory immediately; only a fully completed enable may lift this guard.
-        availabilityGeneration += 1L
+        val generation = availabilityRequests.begin()
         forceDisabledUntilEnableCommit = true
         if (!enabled && !preferences.edit().putBoolean(PREF_ENABLED, false).commit()) return null
-        return availabilityGeneration
+        return generation
     }
 
     @Synchronized
     fun isCurrentAvailabilityRequest(generation: Long): Boolean =
-        availabilityGeneration == generation
+        availabilityRequests.isCurrent(generation)
 
     suspend fun applyFunctionAvailability(
         context: Context,
@@ -142,9 +156,9 @@ internal object NousAppFunctionRuntimeBridge {
         preferences: android.content.SharedPreferences,
         generation: Long
     ): Boolean {
-        if (availabilityGeneration != generation) return false
+        if (!availabilityRequests.isCurrent(generation)) return false
         val committed = preferences.edit().putBoolean(PREF_ENABLED, true).commit()
-        if (committed && availabilityGeneration == generation) {
+        if (committed && availabilityRequests.isCurrent(generation)) {
             forceDisabledUntilEnableCommit = false
             return true
         }
