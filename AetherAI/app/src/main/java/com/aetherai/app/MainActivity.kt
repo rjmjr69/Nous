@@ -8832,6 +8832,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 val providerReadFailureBeforeRestore = !isProviderKeysVaultReadable()
                                 val linkedReadFailureBeforeRestore = !isLinkedAccountsVaultReadable()
                                 var restoreMutationStarted = false
+                                var restoredProviderKeysForUi: Map<String, String>? = null
                                 runCatching {
                                     val selectedRaw = vaultPendingRestoreJson.orEmpty()
                                     if (JSONObject(selectedRaw).optString("format") == "nous-workspace-bundle-v1") {
@@ -8958,6 +8959,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             "Credential persistence failed. The restore transaction will roll back; no successful credential-restore status was recorded."
                                         }
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
+                                        restoredProviderKeysForUi = persistedProviderKeys
                                         check(SecureKeyVault.providerKeyMapsMatch(cleanRestoredKeys, persistedProviderKeys)) {
                                             "Backup decrypted, but one or more restored API keys could not be saved securely. No successful credential-restore status was recorded."
                                         }
@@ -9017,7 +9019,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     // Publish credential-backed UI state only after the durable COMMITTED marker.
                                     if (restoreCredentialsSelected) {
-                                        ghFactoryToken = SecureKeyVault.loadProviderKeys(context, prefs)["github_factory"].orEmpty()
+                                        restoredProviderKeysForUi?.let { ghFactoryToken = it["github_factory"].orEmpty() }
                                     }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                     vaultPendingRestoreJson = null
