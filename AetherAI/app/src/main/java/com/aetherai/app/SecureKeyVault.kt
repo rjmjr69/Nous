@@ -184,12 +184,64 @@ object SecureKeyVault {
             cleanExpected.all { (provider, key) -> cleanActual[provider] == key }
     }
 
-    fun saveProviderKeys(context: Context, prefs: SharedPreferences, keysMap: Map<String, String>) {
+    internal fun requireProviderKeyWriteAllowed(
+        startupReadFailureActive: Boolean,
+        allowUnreadableExisting: Boolean
+    ) {
+        if (startupReadFailureActive && !allowUnreadableExisting) {
+            throw SecureVaultReadException(
+                "Provider credentials were not changed because the startup vault read failed. Only an authenticated owner-selected backup restore may replace this credential domain."
+            )
+        }
+    }
+
+    internal fun requireNonEmptyRecoveryDomains(
+        providerKeyCount: Int,
+        linkedAccountCount: Int,
+        providerReadFailureActive: Boolean,
+        linkedReadFailureActive: Boolean
+    ) {
+        require(!providerReadFailureActive || providerKeyCount > 0) {
+            "Credential recovery refused: the authenticated backup contains no provider keys for the unreadable provider-key domain."
+        }
+        require(!linkedReadFailureActive || linkedAccountCount > 0) {
+            "Credential recovery refused: the authenticated backup contains no linked accounts for the unreadable linked-account domain."
+        }
+    }
+
+    fun saveProviderKeys(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>,
+        startupReadFailureActive: Boolean = false
+    ) = saveProviderKeysInternal(
+        context, prefs, keysMap, allowUnreadableExisting = false,
+        startupReadFailureActive = startupReadFailureActive
+    )
+
+    /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
+    fun saveProviderKeysFromVerifiedRestore(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>
+    ) = saveProviderKeysInternal(
+        context, prefs, keysMap, allowUnreadableExisting = true,
+        startupReadFailureActive = false
+    )
+
+    private fun saveProviderKeysInternal(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>,
+        allowUnreadableExisting: Boolean,
+        startupReadFailureActive: Boolean
+    ) {
+        requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         val cleanMap = keysMap.filterValues { it.isNotBlank() }
         val jsonPayload = JSONObject().apply { cleanMap.forEach { (k, v) -> put(k, v) } }.toString()
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
-        if (existingBlob.isNotBlank()) decodeProviderKeysBlob(aead, existingBlob)
+        if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeProviderKeysBlob(aead, existingBlob)
         val encrypted = aead.encrypt(jsonPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
         check(prefs.edit().putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
             "Android could not persist encrypted provider credentials."
@@ -220,11 +272,38 @@ object SecureKeyVault {
         return decryptedJson
     }
 
-    fun saveLinkedAccountsJson(context: Context, prefs: SharedPreferences, accountsJson: String) {
+    fun saveLinkedAccountsJson(
+        context: Context,
+        prefs: SharedPreferences,
+        accountsJson: String,
+        startupReadFailureActive: Boolean = false
+    ) = saveLinkedAccountsJsonInternal(
+        context, prefs, accountsJson, allowUnreadableExisting = false,
+        startupReadFailureActive = startupReadFailureActive
+    )
+
+    /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
+    fun saveLinkedAccountsJsonFromVerifiedRestore(
+        context: Context,
+        prefs: SharedPreferences,
+        accountsJson: String
+    ) = saveLinkedAccountsJsonInternal(
+        context, prefs, accountsJson, allowUnreadableExisting = true,
+        startupReadFailureActive = false
+    )
+
+    private fun saveLinkedAccountsJsonInternal(
+        context: Context,
+        prefs: SharedPreferences,
+        accountsJson: String,
+        allowUnreadableExisting: Boolean,
+        startupReadFailureActive: Boolean
+    ) {
+        requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         val cleanJson = accountsJson.trim().ifBlank { "{}" }
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
-        if (existingBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, existingBlob)
+        if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeLinkedAccountsBlob(aead, existingBlob)
         try { JSONObject(cleanJson) } catch (error: Exception) {
             throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
         }
