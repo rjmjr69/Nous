@@ -9080,7 +9080,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         textScale = rollbackUiSnapshot.textScale
                                         accentColor = rollbackUiSnapshot.accentColor
                                         onAppearanceChanged(rollbackUiSnapshot.themeMode, rollbackUiSnapshot.textScale, rollbackUiSnapshot.accentColor)
-                                        chats = store.list()
+                                        if (rollbackFailures.isEmpty()) {
+                                            chats = store.list()
+                                        } else {
+                                            chats = emptyList()
+                                            messages.clear()
+                                            conversationId = store.newId()
+                                        }
                                         vaultStatusMsg = if (rollbackFailures.isEmpty()) {
                                             "Restore failed; all selected categories were rolled back to their previous state. " + (failure.message ?: "")
                                         } else {
