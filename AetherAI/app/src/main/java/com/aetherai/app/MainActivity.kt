@@ -4045,9 +4045,7 @@ private fun NousApp(
                     "widget_size_preset" to (prefs.getString("widget_size_preset", "normal") ?: "normal"),
                     "widget_scale_pct" to (prefs.getString("widget_scale_pct", "100") ?: "100")
                 )
-                check(isCredentialVaultHealthy()) {
-                    "Backup refused: credential-vault recovery or system-restore rollback is incomplete. Resolve the vault recovery state before exporting a verified backup."
-                }
+                SecureKeyVault.requireBackupExportAllowed(isCredentialVaultHealthy())
                 val verifiedVaultKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                 val verifiedLinkedJson = SecureKeyVault.loadLinkedAccountsJson(context, prefs)
                 val verifiedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(verifiedLinkedJson)
