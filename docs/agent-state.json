@@ -1,83 +1,167 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T20:00:00Z",
+  "updated_at_utc": "2026-12-12T20:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "verified_main": {
-    "commit": "df31d810cff13178ae3494082b215d747e786321",
-    "source": "README.md current project status",
-    "latest_verified_integrated_app_build": "Build365",
-    "version_name": "1.10.322",
-    "version_code": 335,
-    "android_ci_run": "48973248439",
-    "android_ci_run_number": 2674,
-    "status": "VERIFIED_AS_RECORDED_IN_README; re-query live Actions before relying on it"
+    "commit": "4826eae484eaf1e3b119aef07e539fc33905831b",
+    "base_before_this_governance_update": "b46f8ec9cadc510c4449cce568f09da967754a20",
+    "governance_commits_ahead_of_base": 6,
+    "latest_integrated_app_milestone": "Build376",
+    "app_version_name": "1.10.322",
+    "app_version_code": 335,
+    "build_scope": "Build376 minimal welcome/navigation GUI merged through PR #153; UI-only; package version metadata was not incremented",
+    "latest_successful_android_ci": {
+      "run_number": 2742,
+      "run_id": "49006859064",
+      "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
+      "conclusion": "success",
+      "scope": "Full/Lite tests, lint, R8, APK assembly, source archive, CycloneDX/SBOM, diagnostics and artifact uploads"
+    },
+    "current_main_android_ci": "No Android run on docs-only main SHA 4826eae; run #2742 validates app source SHA 8e55ac3, not the later documentation commits."
   },
   "latest_apk": {
-    "build": null,
-    "source_commit": null,
-    "workflow_run_id": null,
-    "artifact_ids": [],
-    "sha256": {},
-    "status": "UNVERIFIED_CURRENT_ARTIFACT; README records Build376 Dropbox APK archive and Build365 main CI artifacts, but current exact artifact/source association must be rechecked"
+    "app_build": "Build376",
+    "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
+    "workflow_run_id": "49006859064",
+    "artifact_ids": {
+      "full_lite_apk_archive": "16630853316",
+      "source_archive": "16631131578",
+      "diagnostics": "16630893074",
+      "supply_chain_evidence": "16631550613"
+    },
+    "artifact_zip_sha256": {
+      "full_lite_apk_archive": "39e4f2706220d637f7403829d5e453ca0ad0bc96a2ebcbd52cfe9c4468c5e702",
+      "source_archive": "f802a25ca56dd5f86e7f098b52ab99369728eeae241d3c3bb0e7e40cd73b82a3",
+      "diagnostics": "afe37a8a90332b28c0b82e28ff2b9b8d8e3f1fe1369955ad852a1c6bee71739d",
+      "supply_chain_evidence": "3cc6421514815c06cb0f77769f99b69075a75c5b81a0782a0eafafa19cda8c75"
+    },
+    "status": "CI_VERIFIED_ARTIFACTS_EXIST; APK archive not downloaded and internal APK package/version/size/SHA-256 not independently inspected in this session; not yet delivered as the requested Build377 GUI APK."
   },
   "active_workstreams": [
     {
-      "name": "minimal conversation-first GUI redesign",
+      "name": "Build377 active-chat GUI redesign",
+      "pull_request": 155,
       "branch": "ui/build377-real-minimal-conversation-redesign",
-      "pull_request": null,
-      "head_commit": null,
-      "checks": "UNVERIFIED",
-      "status": "BRANCH_EXISTS; inspect branch and exact CI before continuing",
-      "next_action": "Fetch branch head and diff; compare against main; inspect GUI implementation and tests; determine whether a PR exists before editing."
+      "head_commit": "f802574cd81ec1668e93aea99a704c944d78d720",
+      "base_commit_at_last_handoff": "b46f8ec9cadc510c4449cce568f09da967754a20",
+      "exact_head_android_ci": {
+        "run_number": 2807,
+        "run_id": "49018995056",
+        "status": "in_progress"
+      },
+      "prior_head": "abd10e40af673501eab6743e12189eb26009ca98",
+      "prior_run": {
+        "run_number": 2804,
+        "run_id": "49017652492",
+        "conclusion": "success",
+        "note": "Superseded by f802574; do not reuse its APK as current."
+      },
+      "status": "IN_PROGRESS; latest head includes Chat Tips transaction-safety correction",
+      "next_action": "Wait for exact-head run #2807; inspect review threads, OSV and diff; coordinate with PR #156 because both touch MainActivity/build configuration."
     },
     {
-      "name": "Build376/Build377 mainline and documentation reconciliation",
-      "branch": "docs/build377-build376-current-mainline-sync",
-      "pull_request": null,
-      "head_commit": null,
-      "checks": "UNVERIFIED",
-      "status": "BRANCH_EXISTS; inspect branch and exact CI before continuing",
-      "next_action": "Fetch branch head and diff; reconcile README, roadmap, build metadata and artifact provenance against live main."
+      "name": "Security P0 credential/restore remediation",
+      "pull_request": 156,
+      "branch": "security/audit-remediation-p0",
+      "head_commit": "9d8af32aace3916721eca29800dd9e8593268ab7",
+      "exact_head_android_ci": {
+        "run_number": 2808,
+        "run_id": "49019440805",
+        "status": "in_progress"
+      },
+      "penpot_bridge": {
+        "run_number": 74,
+        "run_id": "49019441382",
+        "conclusion": "success"
+      },
+      "status": "IN_PROGRESS; previous OSV failure found real vulnerable Guava and JSON-java versions; patched versions are on current head",
+      "next_action": "Verify current SBOM/OSV result; review credential-only recovery, atomic legacy migration, linked-account identity, restore retry and update-digest binding."
     },
     {
-      "name": "security and branch cleanup",
-      "branch": "docs/build371-github-branch-prune-audit",
-      "pull_request": null,
-      "head_commit": null,
-      "checks": "UNVERIFIED",
-      "status": "PRIOR_AUDIT_EXISTS; re-query current refs and protections; no deletion without unique-commit/recoverability audit",
-      "next_action": "Reconcile the branch-pruning audit with live branch/PR refs and preserve all unique work."
+      "name": "Documentation archive and hygiene",
+      "pull_request": 160,
+      "head_commit": "1574e4f0f9e41281e8484ba9f82b5b7afb768e92",
+      "docs_hygiene_run": {
+        "run_number": 8,
+        "run_id": "49018321648",
+        "conclusion": "success"
+      },
+      "android_ci_run": {
+        "run_number": 2805,
+        "run_id": "49018321608",
+        "status": "in_progress"
+      },
+      "status": "IN_PROGRESS; docs hygiene passed; Android CI still running",
+      "next_action": "Wait for #2805, review archive safety and all diffs, then integrate before relying on docs-hygiene as an enforced check."
+    },
+    {
+      "name": "Agent governance and GUI research",
+      "pull_request": 162,
+      "head_commit": "ea90b5c7b8be0c0caa6aebf8afa0b19af87b6346",
+      "base_commit_at_last_handoff": "b46f8ec9cadc510c4449cce568f09da967754a20",
+      "status": "PARTIALLY SUPERSEDED BY DIRECT MAIN GOVERNANCE COMMITS; inspect unique GUI research and integration policy before closing or porting anything",
+      "next_action": "Compare PR #162 against main's AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md and PR template; preserve unique GUI research and acceptance-policy details; update base and run docs hygiene after PR #160 is merged."
+    },
+    {
+      "name": "Phase 0 roadmap correction",
+      "pull_request": 161,
+      "head_commit": "ea2521fec6f958643a0b91555e2866c880ca862e",
+      "status": "OPEN / UNVERIFIED CURRENT CHECKS",
+      "next_action": "Reconcile roadmap with the new mainline protocol and current exact PR state; validate after docs-hygiene workflow is merged."
+    },
+    {
+      "name": "Executable Phase 0 implementation plans",
+      "pull_request": 159,
+      "head_commit": "b57bfdbd7a905b9051caf0e558de58144c3133f8",
+      "status": "OPEN / BASE STALE AT LAST HANDOFF",
+      "next_action": "Reconcile each plan against current files and PR #156; do not duplicate or execute owner-admin steps."
+    },
+    {
+      "name": "OAuth atomic persistence follow-up",
+      "pull_request": 163,
+      "branch": "security/build163-oauth-credential-atomic-persistence",
+      "head_commit": "e0fb1278956a8cefdc26afcf0e015d1ba6747d38",
+      "status": "DRAFT / DEPENDENT ON PR #156",
+      "next_action": "Review its unique OAuth changes after #156 security review and integration dependency are resolved."
     }
   ],
-  "known_discrepancies": [
-    "README says Build365 is latest verified mainline while Build376 artifacts and Build377 GUI branch exist; a newer branch/archive is not proof of integration.",
-    "docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md contains historical checkpoints and an older main SHA; do not use embedded historical values as current without live verification.",
-    "A prior handoff in docs/NOUS_CONTINUATION_HANDOFF_2026-12-11.md contains December 11 state and owner restrictions that conflict with later December 12 requests; apply the latest explicit owner instruction, but retain safety and security gates.",
-    "GitHub issue search returned no open PR results in this connector query; verify PR state through an alternative live listing before assuming there are none."
+  "known_diagnoses_do_not_repeat_without_new_evidence": [
+    "Build376 CI passed but did not deliver the intended active-chat header; owner said installed app looked unchanged. Build376 only changed idle welcome/navigation. Build377 PR #155 is the actual active-chat redesign.",
+    "Build376 reused versionCode 335 and versionName 1.10.322. Build labels do not prove Android package identity.",
+    "PR #155 and #156 both touch MainActivity/build configuration and must be combined through a reviewed integration candidate, not independently merged.",
+    "PRs #146/#149/#150 are overlapping credential-vault/restore changes; do not merge independently or by PR number.",
+    "PR #151 is a separate process-death/lifecycle stream requiring exact-head Android and process-death validation.",
+    "PR #2795's OSV failure was caused by vulnerable Guava 32.0.1-android and JSON-java 20240303; current #156 upgrades to Guava 33.7.2-android and JSON-java 20260719. Verify SBOM rather than skipping the scan.",
+    "Prior Build377 run #2804 passed on abd10e40 but is superseded by f802574 and current run #2807. Do not reuse prior artifacts."
   ],
   "dropbox": {
-    "latest_archived_apk_set_found": "Build376 Full/Lite archive",
-    "path": "/NOUS/Builds/APK/NOUS-Build376-Full-Lite-APKs-run2724.zip",
-    "status": "FOUND_BY_SEARCH; contents, checksums and source SHA not yet verified",
-    "older_verified_apk_set_recorded_in_readme": "Build280 run1178"
+    "last_verified_archive": "Build376 archives through run #2724",
+    "mainline_run_2742_archived": false,
+    "build377_run_2804_archived": false,
+    "current_status": "NOT CURRENT; do not claim current Dropbox backup until exact source/artifact checksums are uploaded and verified."
   },
-  "last_session": {
+  "this_session": {
     "completed": [
-      "Repository README and roadmap inspected",
-      "Dropbox NOUS folder and Build376 artifact names located",
-      "Build377 GUI and documentation branches discovered",
-      "Contradictions between current README, roadmap and handoff identified"
+      "Added root AGENTS.md mandatory instructions to main",
+      "Added docs/AGENT_CONTINUITY_PROTOCOL.md",
+      "Added docs/agent-state.json",
+      "Added .github/pull_request_template.md with exact-head evidence and merge acceptance fields",
+      "Updated README and roadmap to point at the continuity system",
+      "Verified governance changes are six commits ahead of main base b46f8ec9 with no behind commits",
+      "Reconciled current project state against the latest Dropbox Paper handoff and live GitHub workflow runs"
     ],
     "not_completed": [
-      "No new GUI code has been merged",
-      "No new APK has been built or delivered in this session",
-      "No device acceptance has been performed",
-      "Dropbox Build376 artifact contents/checksums have not been verified"
+      "No new Build377 GUI APK was built from main",
+      "No PR #155/#156 integration or merge occurred",
+      "No owner device acceptance occurred",
+      "No Dropbox update for current run #2742 or Build377 run #2807 occurred",
+      "Branch protection settings were not queried or changed"
     ]
   },
-  "next_action": "Inspect exact heads, diffs, PRs and exact-head CI for ui/build377-real-minimal-conversation-redesign and docs/build377-build376-current-mainline-sync; resume the existing GUI workstream, then integrate only after review and exact-head checks. Build a new Full/Lite APK from the resulting integrated main commit and verify artifact hashes and package metadata.",
+  "next_action": "Continue existing PR #160/#155/#156 workstreams from their exact heads and workflow runs. First wait for #2807, #2808 and #2805; inspect exact-head results/reviews. Then merge docs hygiene, reconcile governance PR #162's unique GUI research without duplicating main's new continuity files, and build a tested integration candidate combining #155 and #156. Only after combined exact-head CI/review passes should it merge to main; then run Android CI on that merge SHA and inspect/download the Full/Lite APKs.",
   "owner_gates": [
-    "Install and visually accept the new GUI APK on the owner's Android phone after artifact identity is verified."
+    "After a current integrated mainline Build377 APK is produced and its identity/hash are verified, owner must install it and accept active-chat header, More navigation, Tasks, routing dropdown, chat tips, backup/restore and adaptive compact/keyboard/landscape behavior.",
+    "Owner-admin GitHub settings are required to configure and verify branch protection, required checks, stale-review dismissal, conversation resolution and bypass policy."
   ]
 }
