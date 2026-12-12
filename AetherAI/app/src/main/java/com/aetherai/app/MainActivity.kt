@@ -8866,6 +8866,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     restoreConversationsSelected = true
                                     restoreAssistantDataSelected = true
                                     restoreTriggersSelected = true
+                                    // Publish the restored value to Activity-level Compose state only
+                                    // after the complete restore transaction has committed.
+                                    if (restoreSettingsSelected && restored.settings["show_chat_tips"] is Boolean) {
+                                        onToggleChatTips(tipsEnabled)
+                                    }
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
