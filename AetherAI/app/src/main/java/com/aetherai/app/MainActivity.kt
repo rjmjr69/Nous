@@ -335,8 +335,20 @@ class MainActivity : ComponentActivity() {
             guestMode = false
         }
         val store = ConversationStore(filesDir, { ownerDataGate.canAccessOwnerData() }, SecureConversationCipher(this))
+        var systemRestoreRollbackFailure: String? = null
         if (ownerDataGate.canAccessOwnerData()) {
-            runCatching { SecureKeyVault.recoverPendingSystemRestore(this, store) }.getOrNull()?.let { notice ->
+            val recoveryResult = runCatching {
+                SecureKeyVault.recoverPendingSystemRestoreResult(this, store)
+            }.getOrElse { error ->
+                SecureKeyVault.SystemRestoreRecoveryResult(
+                    notice = "Interrupted system restore recovery failed: " + (error.message ?: "secure rollback unavailable"),
+                    incomplete = true
+                )
+            }
+            if (recoveryResult.incomplete) {
+                systemRestoreRollbackFailure = recoveryResult.notice ?: "System restore rollback is incomplete."
+            }
+            recoveryResult.notice?.let { notice ->
                 android.widget.Toast.makeText(this, notice, android.widget.Toast.LENGTH_LONG).show()
             }
             if (!store.migrateLegacyData() && store.lastReadError != null) {
@@ -364,7 +376,7 @@ class MainActivity : ComponentActivity() {
             mutableMapOf()
         }
         if (linkedAccountsReadFailure == null) linkedAccountsReadFailure = linkedAccountsSnapshot.failure?.message
-        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+        secureVaultReadFailure = systemRestoreRollbackFailure ?: providerKeysReadFailure ?: linkedAccountsReadFailure
         if (secureVaultReadFailure != null) {
             android.widget.Toast.makeText(
                 this,
