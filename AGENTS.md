@@ -15,7 +15,7 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 11. If an owner-only step is required, provide exact phone-friendly instructions and continue independent workstreams rather than stalling.
 12. Never store credentials, tokens, private keys or sensitive personal information in repository docs, logs, commits or handoffs.
 
-**No false progress
-13. The machine-readable ledger is CI-validated by `ci/check_agent_state.py`; run its regression tests before handoff. The `NOUS Agent Continuity Gate` must pass for governance/docs changes, and the same validator must pass in Android CI. Do not bypass or weaken this gate to make a PR green.
-
-:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
+13. The machine-readable ledger is CI-validated by ci/check_agent_state.py; run its regression tests before handoff. The NOUS Agent Continuity Gate must pass for governance/docs changes, and the same validator must pass in Android CI. Do not bypass or weaken this gate to make a PR green.
+14. Use VERIFIED, IN PROGRESS, BLOCKED, UNVERIFIED, FAILED, MERGED and DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
+15. For Android system-agent integration, read the AppFunctions research and official Android skill references before implementation. AppFunctions are a discovery/transport surface, not an authorization system. Preserve the internal AgentToolRegistry, owner-session checks, exact-action approval, idempotency and guest/lock invalidation. Keep experimental/preview features optional and disabled by default.
+16. At every handoff, include the exact branch/PR/head SHA, latest relevant workflow run IDs and conclusions, exact artifact IDs and checksums if present, verified blockers/diagnoses, owner-only gates and one executable next action. Do not ask the owner to repeat facts already recorded.
