@@ -3,7 +3,7 @@
 **Repository:** `rjmjr69/Nous`  
 **Audited main:** `df31d810cff13178ae3494082b215d747e786321`  
 **Branch count:** 255 refs across three complete search pages.  
-**Open PRs at audit:** #125, #126, #128, #129, #145, #146.
+**Open PRs at audit:** #125, #126, #128, #129, #145, #146 and this audit PR #147 (seven total).
 
 ## Findings
 
@@ -35,6 +35,31 @@ The branch namespace is oversized and contains repeated version-suffixed workstr
 - PR #145 Build369 process-death trigger completeness — open; emulator retry is in progress.
 - PR #146 Build370 fail-closed credential vault — open; exact-head Full/Lite CI is in progress.
 
+
+
+## Pairwise comparison results — December 12, 2026
+
+The following comparisons were run against the branch pairs listed above. Every pair is **diverged**; each side has commits not present on the other side. These results rule out deleting either ref based only on the repeated suffix/name. File/change counts are GitHub compare metadata, not a proof of semantic equivalence.
+
+| Family / pair | Ahead | Behind | Changed files | Changes | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Build338 research → v2 | 4 | 3 | 4 | 107 | Diverged; retain both pending content review |
+| Build362 directive → v2 | 60 | 1 | 63 | 3,870 | Diverged; retain both |
+| Build303 port v2 → v3 | 60 | 24 | 39 | 1,321 | Diverged; retain both |
+| Build317 work-center port → v2 | 13 | 7 | 8 | 79 | Diverged; retain both |
+| Build335 GUI/provider port → v2 | 33 | 26 | 26 | 786 | Diverged; retain both |
+| Penpot CIMD v2 → v3 | 5 | 2 | 4 | 289 | Diverged; retain both |
+| Build320 privacy → v2 | 14 | 9 | 12 | 266 | Diverged; retain both |
+| Build320 privacy v2 → v3 | 16 | 9 | 12 | 267 | Diverged; retain both |
+| Build295 release → v2 | 2 | 2 | 2 | 16 | Diverged; retain both |
+| Build295 release v2 → v3 | 12 | 1 | 12 | 433 | Diverged; retain both |
+| Build304 session redaction → v2 | 11 | 7 | 8 | 135 | Diverged; retain both |
+| Build321 clean branch → v2 | 56 | 10 | 38 | 1,485 | Diverged; retain both |
+| Build334 clean port v2 → v3 | 7 | 7 | 6 | 355 | Diverged; retain both |
+| CodeRabbit test → -2 | 1 | 2 | 1 | 11 | Diverged; retain both pending PR/usage review |
+
+**Conclusion:** zero branches from these pairs are currently cleared for deletion. The CodeRabbit experiment pair is the smallest diff, but it still has divergent commits and requires checking workflow references and test value before any removal. Current open PR count is seven, including this audit PR #147.
+
 ## Deletion gate
 
 A branch is eligible for deletion only after all are true:
@@ -50,7 +75,7 @@ The currently connected GitHub actions support branch search, branch creation an
 
 ## Cleanup execution order
 
-1. Review the 12 duplicate-name families above with compare/PR checks.
+1. Pairwise comparison completed for the listed repeated-name families; all comparisons diverged. Perform semantic diff and PR/workflow-reference review before any future pruning.
 2. Close/merge completed PRs only after exact-head CI and review gates.
 3. Move genuinely superseded branches into an archive namespace only if a safe rename/move action becomes available; otherwise preserve until delete-ref access is provided.
 4. Recount branches and update this audit after each authorized cleanup batch.
