@@ -89,6 +89,27 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test
+    fun openRouterOAuthPairRequiresBothKeyAndAuthenticatedPkceAccount() {
+        val validAccount = """{"openrouter":{"providerId":"openrouter","authMethod":"OAuth PKCE"}}"""
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.validateOpenRouterOAuthCredentialPair(emptyMap(), validAccount)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.validateOpenRouterOAuthCredentialPair(mapOf("openrouter" to "key"), "{}")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.validateOpenRouterOAuthCredentialPair(
+                mapOf("openrouter" to "key"),
+                """{"openrouter":{"providerId":"openrouter","authMethod":"API key"}}"""
+            )
+        }
+        val validated = SecureKeyVault.validateOpenRouterOAuthCredentialPair(
+            mapOf("openrouter" to "key", "gemini" to ""), validAccount
+        )
+        assertEquals(mapOf("openrouter" to "key"), validated.first)
+        assertEquals(validAccount, validated.second)
+    }
+    @Test
     fun providerCredentialAuthenticationFailureIsNotConvertedToEmptyMap() {
         val error = assertThrows(SecureVaultReadException::class.java) {
             SecureKeyVault.decodeProviderKeysBlob(FixedAead(null, fail = true), blob())
