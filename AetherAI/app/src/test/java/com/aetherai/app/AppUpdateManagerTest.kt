@@ -21,6 +21,7 @@ class AppUpdateManagerTest {
         )
         val parsed = AppUpdateManager.parseManifestBody(json, "https://example.com/nous-update.json", "1.10.30", 76)
         assertTrue(parsed.isUpdateAvailable)
+        assertTrue(parsed.isInstallable)
         assertEquals("1.10.31", parsed.remoteVersionName)
         assertEquals(77, parsed.remoteVersionCode)
         assertEquals("https://example.com/releases/app-release.apk", parsed.downloadUrl)
@@ -69,6 +70,20 @@ class AppUpdateManagerTest {
         assertEquals(hash, AppUpdateManager.requirePublishedHash(parsed.downloadUrl))
     }
 
+
+    @Test
+    fun directApkEndpointWithoutDigestIsNotInstallable() {
+        val parsed = AppUpdateManager.parseManifestBody(
+            "APK binary response",
+            "https://example.com/releases/direct.apk",
+            "1.10.30",
+            76
+        )
+        assertTrue(parsed.isUpdateAvailable)
+        assertFalse(parsed.isInstallable)
+        assertTrue(parsed.summaryMessage.contains("SHA-256 digest"))
+    }
+
     @Test
     fun rejectsAnUpdateWhenManifestOmitsSha256() {
         val json = AppUpdateManager.generateReleaseManifestJson(
@@ -78,6 +93,7 @@ class AppUpdateManagerTest {
         )
         val parsed = AppUpdateManager.parseManifestBody(json, "https://example.com/nous-update.json", "1.10.30", 76)
         assertTrue(parsed.isUpdateAvailable)
+        assertFalse(parsed.isInstallable)
         assertThrows(IOException::class.java) { AppUpdateManager.requirePublishedHash(parsed.downloadUrl) }
     }
 }
