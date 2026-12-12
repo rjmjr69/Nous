@@ -1,8 +1,8 @@
 # CURRENT CHECKPOINT — December 12, 2026 (Build364 GitHub cleanup)
 
-> Verified live main HEAD: `ebb813487bf3cc402b46d33a82598857d324b6bf`. Build363 integration remains the latest app/engineering milestone; Android version remains 1.10.321 / versionCode 334. Build364 is documentation and GitHub hygiene only; no APK/version bump.
+> Verified live main HEAD: `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`. Build363 integration remains the latest app/engineering milestone; Android version remains 1.10.321 / versionCode 334. Build364 is documentation and GitHub hygiene only; no APK/version bump.
 >
-> The repository currently has 252 discovered branches across three search pages. Six open PRs remain (#124–#129); all are drafts and target main. Their common base is the older `e51758d823dd6e4f3eed1e112264d8d67f3e3c2d`, making them 10 commits behind current main and divergent. Do not merge them until selectively rebased/ported, exact-head CI rerun and device gates complete.
+> The repository currently has 252 discovered branches across three search pages. Six open feature PRs remain (#124–#129); all are drafts and target main. Documentation PR #137 was merged as `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`. Their common base is the older `e51758d823dd6e4f3eed1e112264d8d67f3e3c2d`, making them 10 commits behind current main and divergent. Do not merge them until selectively rebased/ported, exact-head CI rerun and device gates complete.
 >
 > Current open PR gates: #124 Lifecycle 2.11.1 — CI pass, ARM64 smoke test; #125 Compose BOM 2026.12.00 — CI fail, Lite APK 29,914,949 bytes (554,821 over 29,360,128 limit), hold; #126 Activity Compose/Core KTX — CI pass, ARM64 startup/navigation/back/launcher test; #127 Ktor 3.6.2 — CI pass, ARM64 streaming/SSE/TLS/cancellation/offline tests; #128 Tink R8 narrowing — CI pass, minified Lite AES-GCM and encrypted-grant persistence test; #129 minimal GUI — CI pass, owner phone/ARM64 UI acceptance. Full branch-by-branch inventory and cleanup decisions are in [GitHub cleanup report](docs/NOUS_GITHUB_CLEANUP_2026-12-12.md).
 >
