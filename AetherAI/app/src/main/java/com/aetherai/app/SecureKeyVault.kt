@@ -116,7 +116,7 @@ object SecureKeyVault {
                 "Linked account '$providerKey' has an invalid linkedAtMillis field."
             }
         }
-        return root.toString()
+        return rawJson
     }
 
     internal fun decodeLinkedAccountsBlob(aead: Aead, encryptedBlob: String): String = try {
