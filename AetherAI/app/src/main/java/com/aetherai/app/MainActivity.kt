@@ -569,10 +569,6 @@ class MainActivity : ComponentActivity() {
                     },
                     onCredentialVaultRecovered = {
                         systemRestoreRollbackFailure = null
-                        val providerSnapshot = SecureKeyVault.readProviderKeysSnapshot(this, prefs)
-                        providerKeysReadFailure = providerSnapshot.failure?.message
-                        val linkedSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
-                        linkedAccountsReadFailure = linkedSnapshot.failure?.message
                         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
                     },
                     onPersistOpenRouterOAuthCredentials = { keysMap, linkedMap ->
@@ -9008,6 +9004,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                     onCredentialVaultRecovered()
+                                    val refreshedVault = onReloadCredentialVault()
+                                    providerKeys = refreshedVault.first
+                                    linkedAccounts = refreshedVault.second
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
                                     markRestorePromptHandled()
@@ -9081,6 +9080,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         accentColor = rollbackUiSnapshot.accentColor
                                         onAppearanceChanged(rollbackUiSnapshot.themeMode, rollbackUiSnapshot.textScale, rollbackUiSnapshot.accentColor)
                                         if (rollbackFailures.isEmpty()) {
+                                            val refreshedVault = onReloadCredentialVault()
+                                            providerKeys = refreshedVault.first
+                                            linkedAccounts = refreshedVault.second
                                             chats = store.list()
                                         } else {
                                             chats = emptyList()
@@ -9966,6 +9968,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         vaultStatusMsg = recoveryResult.notice ?: "System restore rollback is incomplete. Credential writes and backup export are disabled."
                     } else {
                         onSystemRestoreRecoveryCompleted()
+                        val refreshedVault = onReloadCredentialVault()
+                        providerKeys = refreshedVault.first
+                        linkedAccounts = refreshedVault.second
                     }
                     if (!recoveryResult.incomplete && store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
