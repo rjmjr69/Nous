@@ -1,11 +1,11 @@
 # NOUS GitHub cleanup report — December 12, 2026
 
 **Repository:** `rjmjr69/Nous`  
-**Current main:** `df31d810cff13178ae3494082b215d747e786321`  
+**Current main:** `8175f20c092e2967199da545df99a7dbee99cccc`  
 **Latest main application build:** Build365 — Android 1.10.322 / versionCode 335  
 **Latest successful main Android CI:** run #2674 (48973248439)  
 **Branch count at Build371 audit time:** 257  
-**Current open PRs (9):** #125, #126, #128, #129, #145, #146, #147, #148, #149
+**Current open PRs (9):** #125, #128, #129, #145, #146, #148, #149, #150, #151
 
 > This is the current cleanup summary. Superseded checkpoint snapshots are preserved in [the historical cleanup report archive](NOUS_GITHUB_CLEANUP_HISTORICAL_2026-12-12.md). Do not treat archived counts, SHAs or workflow statuses as current.
 
@@ -26,8 +26,8 @@
 
 | Prefix | Count | Prefix | Count |
 | --- | ---: | --- | ---: |
-| feature | 125 | security | 41 |
-| integration | 22 | docs | 20 |
+| feature | 125 | security | 44 |
+| integration | 22 | docs | 21 |
 | ui | 8 | deps | 8 |
 | test | 7 | unprefixed | 5 |
 | fix | 4 | privacy | 3 |
@@ -36,7 +36,7 @@
 | agent | 1 | design | 1 |
 | migration | 1 | | |
 
-Total at audit time: **257 branches**. The live inventory is now 258 after the Build373 security follow-up branch was opened.
+Total: **261 refs** (includes main and five unprefixed refs).
 
 ## Active pull requests and gates
 
@@ -44,12 +44,14 @@ Total at audit time: **257 branches**. The live inventory is now 258 after the B
 - #126 Build354 Activity/Core refresh — preserve; physical ARM64 startup/navigation/back/launcher acceptance remains.
 - #128 Build356 Tink/R8 narrowing — preserve; minified Lite AES-GCM and encrypted-grant persistence/restart acceptance remains.
 - #129 Build357 minimal conversation-first GUI — preserve; owner phone/ARM64 visual and navigation acceptance remains.
-- #145 Build369 process-death workflow completeness — latest exact-head Android CI #2688 and process-death run #178 are retrying after a cancelled attempt.
-- #146 Build370 fail-closed credential vault — exact-head Android CI #2681 passed, but CodeRabbit requested changes on credential recovery and backup integrity. Build373 follow-up is PR #149.
-- #147 Build371 documentation cleanup — four review findings corrected; CodeRabbit re-review requested.
+- #145 Build369 process-death workflow completeness — original exact-head Android CI #2695 and process-death run #179 passed; the branch is stale relative to main. PR #151 synchronizes the workflow to current main.
+- #146 Build370 fail-closed credential vault — exact-head Android CI #2681 passed, but review requested recovery-integrity changes. Follow-ups are PR #149 Build373 and PR #150 Build374.
+- #147 Build371 documentation cleanup — merged as `8175f20c092e2967199da545df99a7dbee99cccc`; four review findings corrected and CodeRabbit approved.
 
 - #148 Build372 Activity/Core stable refresh — exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
-- #149 Build373 credential recovery integrity — exact-head Full/Lite CI #2694 is running; independent review requested.
+- #149 Build373 credential recovery integrity — exact-head Full/Lite CI #2694 passed; follow-up review findings are addressed in Build374 PR #150.
+- #150 Build374 credential recovery atomicity — exact-head Full/Lite CI #2703 is running; new backup-only recovery-count and incomplete-rollback export guards added; CodeRabbit re-review requested.
+- #151 Build369 process-death workflow mainline sync — Android CI #2704 and process-death run #181 are running. Prior run #180 failed during emulator startup before the test script executed; workflow startup/diagnostics were hardened.
 
 ## Mainline and backup status
 
