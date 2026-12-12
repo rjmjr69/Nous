@@ -3923,7 +3923,7 @@ private fun NousApp(
                     "theme_mode" to themeMode,
                     "text_scale" to textScale.toDouble(),
                     "accent_color" to accentColor,
-                    "show_chat_tips" to prefs.getBoolean("show_chat_tips", false),
+                    "show_chat_tips" to com.aetherai.app.data.ChatTipsRestorePolicy.exportValue(prefs.all["show_chat_tips"]),
                     "voice_style" to (prefs.getString("voice_style", "natural") ?: "natural"),
                     "attitude_style" to (prefs.getString("attitude_style", "balanced") ?: "balanced"),
                     "personality_preset" to (prefs.getString("personality_preset", "assistant") ?: "assistant"),
@@ -8833,6 +8833,19 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         restoreResearchWorkspace = restoreResearchWorkspaceSelected,
                                         replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed
                                     )
+                                    // Workspace preference files are restored after top-level settings and
+                                    // may contain a conflicting or malformed Chat Tips value. Normalize it
+                                    // while the encrypted rollback journal is still active, before COMMITTED.
+                                    val committedChatTipsValue =
+                                        com.aetherai.app.data.ChatTipsRestorePolicy.restoredValue(
+                                            settingsSelected = restoreSettingsWereSelected,
+                                            committedPreferenceValue = prefs.all["show_chat_tips"]
+                                        )
+                                    if (committedChatTipsValue != null && prefs.all["show_chat_tips"] !is Boolean) {
+                                        check(prefs.edit().putBoolean("show_chat_tips", committedChatTipsValue).commit()) {
+                                            "Restored Chat Tips preference could not be normalized safely."
+                                        }
+                                    }
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
@@ -8868,15 +8881,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         if (totalImported == 0) "Backup decrypted; nothing imported" else "Restored $totalImported item(s)",
                                         android.widget.Toast.LENGTH_LONG
                                     ).show()
-                                    // Publish the final committed value only when Settings were selected.
-                                    // Workspace preferences may contain a second copy; the value read
-                                    // from SharedPreferences after all restore writes is authoritative.
-                                    com.aetherai.app.data.ChatTipsRestorePolicy.restoredValue(
-                                        settingsSelected = restoreSettingsWereSelected,
-                                        committedPreferenceValue = prefs.getBoolean("show_chat_tips", false)
-                                    )?.let { committedValue ->
+                                    // UI publication is deliberately outside the rollback transaction:
+                                    // a presentation callback failure must never try to undo a committed restore.
+                                    committedChatTipsValue?.let { committedValue ->
                                         tipsEnabled = committedValue
-                                        onChatTipsRestored(committedValue)
+                                        runCatching { onChatTipsRestored(committedValue) }
                                     }
                                     restoreCredentialsSelected = true
                                     restoreSettingsSelected = true

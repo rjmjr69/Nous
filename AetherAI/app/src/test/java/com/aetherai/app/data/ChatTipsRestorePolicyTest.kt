@@ -7,35 +7,35 @@ import org.junit.Test
 class ChatTipsRestorePolicyTest {
     @Test
     fun excludedSettingsDoNotPublishChatTipValue() {
-        assertNull(
-            ChatTipsRestorePolicy.restoredValue(
-                settingsSelected = false,
-                committedPreferenceValue = true
-            )
-        )
+        assertNull(ChatTipsRestorePolicy.restoredValue(false, true))
     }
 
     @Test
     fun selectedSettingsPublishTheFinalCommittedDisabledValue() {
-        // The workspace preference copy may differ from the top-level settings
-        // copy. The caller supplies the value read after all restore writes.
-        assertEquals(
-            false,
-            ChatTipsRestorePolicy.restoredValue(
-                settingsSelected = true,
-                committedPreferenceValue = false
-            )
-        )
+        assertEquals(false, ChatTipsRestorePolicy.restoredValue(true, false))
     }
 
     @Test
     fun selectedSettingsPublishTheFinalCommittedEnabledValue() {
-        assertEquals(
-            true,
-            ChatTipsRestorePolicy.restoredValue(
-                settingsSelected = true,
-                committedPreferenceValue = true
-            )
-        )
+        assertEquals(true, ChatTipsRestorePolicy.restoredValue(true, true))
+    }
+
+    @Test
+    fun missingOrMalformedRestoredPreferenceNormalizesToDisabled() {
+        assertEquals(false, ChatTipsRestorePolicy.restoredValue(true, null))
+        assertEquals(false, ChatTipsRestorePolicy.restoredValue(true, "not-a-boolean"))
+        assertEquals(false, ChatTipsRestorePolicy.restoredValue(true, 1))
+    }
+
+    @Test
+    fun exportFallbackIsDisabledForMissingOrMalformedPreference() {
+        assertEquals(false, ChatTipsRestorePolicy.exportValue(null))
+        assertEquals(false, ChatTipsRestorePolicy.exportValue("not-a-boolean"))
+    }
+
+    @Test
+    fun exportPreservesValidBooleanPreference() {
+        assertEquals(false, ChatTipsRestorePolicy.exportValue(false))
+        assertEquals(true, ChatTipsRestorePolicy.exportValue(true))
     }
 }

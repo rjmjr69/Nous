@@ -95,3 +95,14 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Correction:** use the helper's exact committedPreferenceValue parameter name. No behavior or backup data is changed by this correction.
 - **Verification:** run #2803 failed before APK assembly; its diagnostic artifact ID is 16635063382 and is not a deliverable APK. The new source head must pass Full/Lite tests, lint, R8 and APK assembly before any build claim.
 - **Device acceptance:** pending.
+
+
+## Review correction — validate Chat Tips before restore commit
+
+- **Date:** 2026-12-12 UTC
+- **Parent head:** abd10e40af673501eab6743e12189eb26009ca98
+- **Finding:** CodeRabbit identified that authenticated workspace preference data can overwrite the top-level Chat Tips value with a non-Boolean. The previous typed SharedPreferences read occurred after the restore journal was marked COMMITTED and deleted; an exception there could incorrectly enter the rollback handler after rollback recovery was no longer available. The previous tests also did not exercise a missing preference or the export fallback despite the document claiming coverage.
+- **Correction:** read the final raw preference with `prefs.all`, normalize missing/malformed values to the safe disabled default while the rollback journal remains active, and persist the normalized Boolean before marking the restore COMMITTED. UI state publication is now after commit and isolated with `runCatching`, so a presentation callback cannot trigger transactional rollback. Export reads use a type-safe helper rather than a throwing typed getter.
+- **Regression tests:** valid enabled/disabled restore values; Settings excluded; missing and malformed restore values; missing/malformed export fallback; valid export values.
+- **Verification:** exact-head CI run #2804 passed before this correction. It does not validate this new source head. New exact-head Full/Lite tests, lint, R8 and APK assembly are required.
+- **Device acceptance:** pending, including restore with Settings excluded, conflicting workspace/top-level values, and malformed Chat Tips data.
