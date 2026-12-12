@@ -22,6 +22,9 @@ The word **integrated** is reserved for merged code whose post-merge mainline va
 
 ## Required evidence before merge
 
+- Governance/docs PRs must pass the `NOUS Agent Continuity Gate`, including machine-readable state validation and its regression tests. Application PRs must also pass the same continuity validator inside Android CI. A prose-only handoff is not a substitute.
+## Required evidence before merge
+
 - Live comparison to current main, including ahead/behind, merge base, unique commits, changed files, and overlapping PRs.
 - Dependency order and conflict review. Never merge overlapping vault, authorization, backup, persistence, or other state-machine work as independent PRs.
 - All blocking review comments resolved or explicitly dispositioned with rationale.
