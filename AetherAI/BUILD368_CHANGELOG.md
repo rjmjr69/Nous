@@ -26,3 +26,7 @@ The Penpot workflow previously allowed its publish job to run for its two featur
 - Main pushes continue to run the Android CI and process-death workflows.
 - Penpot pull requests run build/validation only; only a push to main can publish GitHub Pages.
 - No application source, permissions, signing material or APK version changed.
+
+## Process-death emulator load correction
+
+The first six feature PR validations also launched six Android emulators because the process-death workflow matched every `AetherAI/**` change. Two runs failed before the test script started with ADB exit 224 / `Broken pipe` during emulator setup; no app test report was produced. Build368 now narrows this workflow to debug crash-probe sources, agent idempotency/recovery stores and state machines, manifests and the host test scripts. Dependency, provider-network and GUI-only PRs no longer launch the emulator. This is a workflow resource correction, not a test pass or app defect finding.
