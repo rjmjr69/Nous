@@ -460,7 +460,7 @@ class MainActivity : ComponentActivity() {
     var proactiveFollowUps by proactiveFollowUpsState
             val allowAdultContentState = remember { mutableStateOf(prefs.getBoolean("allow_adult_content", false)) }
     var allowAdultContent by allowAdultContentState
-            var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", true)) }
+            var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", false)) }
             var hoverTipVisible by remember { mutableStateOf(false) }
             NousTheme(
                 themeMode = themeModeState,
@@ -581,6 +581,11 @@ class MainActivity : ComponentActivity() {
                         tipsEnabled = enabled
                         hoverTipVisible = false
                         prefs.edit().putBoolean("show_chat_tips", enabled).apply()
+                    },
+                    onChatTipsRestored = { committedValue ->
+                        // Restore has already committed the authoritative preference; publish only.
+                        tipsEnabled = committedValue
+                        hoverTipVisible = false
                     },
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery ->
                         val credentialSaveErrors = mutableListOf<String>()
@@ -3250,6 +3255,7 @@ private fun NousApp(
     onRestoreRollbackReadState: (Boolean, Boolean) -> Unit = { _, _ -> },
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
+    onChatTipsRestored: (Boolean) -> Unit = {},
     voiceStyle: String = "natural",
     onVoiceStyleChanged: (String) -> Unit = {},
     attitudeStyle: String = "balanced",
@@ -3349,6 +3355,7 @@ private fun NousApp(
     var routingMode by remember {
         mutableStateOf(if (initialFreeOnlyMode) "free_only" else "auto")
     }
+    var showRoutingModeMenu by remember { mutableStateOf(false) }
     val fallbackOrderState = remember { mutableStateOf(initialFallbackOrder) }
     var fallbackOrder by fallbackOrderState
     val themeModeState = remember { mutableStateOf(initialThemeMode) }
@@ -4004,7 +4011,7 @@ private fun NousApp(
                     "theme_mode" to themeMode,
                     "text_scale" to textScale.toDouble(),
                     "accent_color" to accentColor,
-                    "show_chat_tips" to prefs.getBoolean("show_chat_tips", true),
+                    "show_chat_tips" to com.aetherai.app.data.ChatTipsRestorePolicy.exportValue(prefs.all["show_chat_tips"]),
                     "voice_style" to (prefs.getString("voice_style", "natural") ?: "natural"),
                     "attitude_style" to (prefs.getString("attitude_style", "balanced") ?: "balanced"),
                     "personality_preset" to (prefs.getString("personality_preset", "assistant") ?: "assistant"),
@@ -4113,7 +4120,7 @@ private fun NousApp(
         }
     }
     var busy by remember { mutableStateOf(false) }
-    var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", true)) }
+    var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", false)) }
     val voiceStyleState = remember { mutableStateOf(prefs.getString("voice_style", "natural") ?: "natural") }
     var voiceStyle by voiceStyleState
     val attitudeStyleState = remember { mutableStateOf(prefs.getString("attitude_style", "balanced") ?: "balanced") }
@@ -6121,37 +6128,50 @@ private fun NousApp(
             }
         }
         if (!chatFocusMode) {
+            val currentModeLabel = when (routingMode) {
+                "free_only" -> "Free Only"
+                "speed" -> "Fastest"
+                "reasoning" -> "Reasoning"
+                else -> "Smart"
+            }
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.End
             ) {
-                val presets = listOf(
-                    "auto" to "Auto / Smart",
-                    "free_only" to "Free Only",
-                    "speed" to "Fastest",
-                    "reasoning" to "Reasoning"
-                )
-                presets.forEach { (modeKey, modeLabel) ->
-                    val isSelected = routingMode == modeKey
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = {
-                            routingMode = modeKey
-                            when (modeKey) {
-                                "free_only" -> freeOnlyMode = true
-                                "auto" -> freeOnlyMode = false
-                            }
-                        },
-                        label = { Text(modeLabel, fontSize = 11.sp, maxLines = 1) }
-                    )
+                Box {
+                    TextButton(
+                        onClick = { showRoutingModeMenu = true },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text("$currentModeLabel  ▾", fontSize = 11.sp, color = Muted)
+                    }
+                    DropdownMenu(
+                        expanded = showRoutingModeMenu,
+                        onDismissRequest = { showRoutingModeMenu = false }
+                    ) {
+                        listOf(
+                            "auto" to "Smart",
+                            "free_only" to "Free Only",
+                            "speed" to "Fastest",
+                            "reasoning" to "Reasoning"
+                        ).forEach { (modeKey, modeLabel) ->
+                            DropdownMenuItem(
+                                text = { Text(modeLabel) },
+                                onClick = {
+                                    routingMode = modeKey
+                                    when (modeKey) {
+                                        "free_only" -> freeOnlyMode = true
+                                        "auto" -> freeOnlyMode = false
+                                    }
+                                    showRoutingModeMenu = false
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
-        if (!chatFocusMode && tipsEnabled) {
+        if (!chatFocusMode && showChatTips) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -6364,7 +6384,7 @@ private fun NousApp(
         bottomBar = {
             if (com.aetherai.app.data.shouldShowBottomNavigation(adaptiveLayout, guestMode, isKeyboardOpen, selectedTab, chatFocusMode)) {
                 NavigationBar(containerColor = LocalNousUi.current.barColor, contentColor = OnInk) {
-                com.aetherai.app.data.NousNavigationPolicy.primaryTabs.forEach { tab ->
+                listOf("Chat", "Tasks").forEach { tab ->
                     val activeTint = if (selectedTab == tab) Cyan else Muted
                     NavigationBarItem(
                         selected = selectedTab == tab,
@@ -6407,7 +6427,7 @@ private fun NousApp(
                                 expanded = showNavigationOverflow,
                                 onDismissRequest = { showNavigationOverflow = false }
                             ) {
-                                com.aetherai.app.data.NousNavigationPolicy.overflowTabs.forEach { tab ->
+                                (com.aetherai.app.data.NousNavigationPolicy.overflowTabs + com.aetherai.app.data.NousNavigationPolicy.primaryTabs.filterNot { it == "Chat" || it == "Tasks" }).distinct().forEach { tab ->
                                     DropdownMenuItem(
                                         text = { Text(tab) },
                                         leadingIcon = {
@@ -8825,6 +8845,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (!(restoreCredentialsSelected || restoreSettingsSelected || restoreConversationsSelected || restoreAssistantDataSelected || restoreTriggersSelected || restoreResearchWorkspaceSelected)) {
                                         throw IllegalArgumentException("Choose at least one category to restore.")
                                     }
+                                    val restoreSettingsWereSelected = restoreSettingsSelected
                                     val enteredPass = vaultPassphrase.trim()
                                     if (enteredPass.isBlank()) {
                                         throw IllegalArgumentException("Enter the passphrase used when this backup was created.")
@@ -8947,6 +8968,19 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         restoreResearchWorkspace = restoreResearchWorkspaceSelected,
                                         replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed
                                     )
+                                    // Workspace preference files are restored after top-level settings and
+                                    // may contain a conflicting or malformed Chat Tips value. Normalize it
+                                    // while the encrypted rollback journal is still active, before COMMITTED.
+                                    val committedChatTipsValue =
+                                        com.aetherai.app.data.ChatTipsRestorePolicy.restoredValue(
+                                            settingsSelected = restoreSettingsWereSelected,
+                                            committedPreferenceValue = prefs.all["show_chat_tips"]
+                                        )
+                                    if (committedChatTipsValue != null && prefs.all["show_chat_tips"] !is Boolean) {
+                                        check(prefs.edit().putBoolean("show_chat_tips", committedChatTipsValue).commit()) {
+                                            "Restored Chat Tips preference could not be normalized safely."
+                                        }
+                                    }
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
@@ -8982,6 +9016,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         if (totalImported == 0) "Backup decrypted; nothing imported" else "Restored $totalImported item(s)",
                                         android.widget.Toast.LENGTH_LONG
                                     ).show()
+                                    // UI publication is deliberately outside the rollback transaction:
+                                    // a presentation callback failure must never try to undo a committed restore.
+                                    committedChatTipsValue?.let { committedValue ->
+                                        tipsEnabled = committedValue
+                                        runCatching { onChatTipsRestored(committedValue) }
+                                    }
                                     restoreCredentialsSelected = true
                                     restoreSettingsSelected = true
                                     restoreConversationsSelected = true
@@ -10082,30 +10122,38 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 
 @Composable
 private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
- val ui=LocalNousUi.current
- var menu by remember { mutableStateOf(false) }
- Row(Modifier.fillMaxWidth().background(ui.bgColor).padding(horizontal=12.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-  IconButton(onClick=onHistory,modifier=Modifier.size(42.dp)){Icon(Icons.Default.Menu,contentDescription="Conversation history",tint=OnInk)}
-  NousLogoMark(size=32.dp)
-  Column(Modifier.weight(1f)){Text("NOUS",color=OnInk,fontWeight=FontWeight.ExtraBold,fontSize=16.sp,letterSpacing=1.1.sp);Text(title,color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
-  IconButton(onClick=onNewChat,modifier=Modifier.size(42.dp)){Icon(Icons.Default.Add,contentDescription="New chat",tint=Cyan)}
-  Box { IconButton(onClick={menu=true},modifier=Modifier.size(42.dp)){Icon(Icons.Default.MoreVert,contentDescription="Chat options",tint=OnInk)}
-   DropdownMenu(expanded=menu,onDismissRequest={menu=false}) {
-    DropdownMenuItem(text={Text("Conversation history")},leadingIcon={Icon(Icons.Default.History,null)},onClick={menu=false;onHistory()})
-    DropdownMenuItem(text={Text("Explore")},leadingIcon={Icon(Icons.Default.Explore,null)},onClick={menu=false;onNavigateTab("Explore")})
-    DropdownMenuItem(text={Text("Phone tools")},leadingIcon={Icon(Icons.Default.Build,null)},onClick={menu=false;onNavigateTab("Tools")})
-    DropdownMenuItem(text={Text(if(isExpanded) "Exit full screen" else "Full-screen chat")},leadingIcon={Icon(Icons.Default.Fullscreen,null)},onClick={menu=false;onToggleExpand()})
-    if(hasMessages){
-     DropdownMenuItem(text={Text("Copy conversation")},leadingIcon={Icon(Icons.Default.ContentCopy,null)},onClick={menu=false;onCopyChat()})
-     DropdownMenuItem(text={Text("Export conversation")},leadingIcon={Icon(Icons.Default.FileDownload,null)},onClick={menu=false;onExport()})
+    val ui = LocalNousUi.current
+    var menu by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth().background(ui.bgColor).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        NousLogoMark(size = 34.dp)
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
+            Text("Your assistant", color = ui.textMuted, fontSize = 11.sp, maxLines = 1)
+        }
+        IconButton(onClick = { menu = true }, modifier = Modifier.size(42.dp)) {
+            Icon(Icons.Default.MoreHoriz, contentDescription = "More options", tint = ui.textPrimary)
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
+            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
+            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
+            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
+            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
+            if (hasMessages) {
+                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
+                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
+            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
+            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
+        }
     }
-    DropdownMenuItem(text={Text("Settings & models")},leadingIcon={Icon(Icons.Default.Tune,null)},onClick={menu=false;onSettings()})
-    DropdownMenuItem(text={Text("Grant temporary guest access")},leadingIcon={Icon(Icons.Default.PersonAdd,null)},onClick={menu=false;onGrantGuest()})
-    DropdownMenuItem(text={Text("Lock NOUS")},leadingIcon={Icon(Icons.Default.Lock,null)},onClick={menu=false;onLock()})
-   }
-  }
- }
- HorizontalDivider(color=Color(0xFF202B43))
+    HorizontalDivider(color = ui.borderColor.copy(alpha = 0.65f))
 }
 
 @Composable
@@ -11323,8 +11371,8 @@ private fun NousAdaptiveNavigation(
     onSettings: () -> Unit
 ) {
     val ui = LocalNousUi.current
-    val tabs = com.aetherai.app.data.NousNavigationPolicy.primaryTabs
-    val overflowTabs = com.aetherai.app.data.NousNavigationPolicy.overflowTabs
+    val tabs = listOf("Chat", "Tasks")
+    val overflowTabs = (com.aetherai.app.data.NousNavigationPolicy.overflowTabs + com.aetherai.app.data.NousNavigationPolicy.primaryTabs.filterNot { it == "Chat" || it == "Tasks" }).distinct()
     var overflowExpanded by remember { mutableStateOf(false) }
     val overflowSelected = com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)
 
