@@ -4,6 +4,8 @@ import android.util.Base64
 import com.google.crypto.tink.Aead
 import java.security.GeneralSecurityException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -93,6 +95,14 @@ class SecureKeyVaultReadPolicyTest {
                 linkedReadFailureActive = true
             )
         }
+    }
+
+    @Test fun restorablePreferenceKeysRejectLegacyLinkedAccountAliasesCaseInsensitively() {
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("linked_provider_accounts_json"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("linkedProviderAccountsJson"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("encryptedLinkedAccountsB64"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("OWNER_APP_LOCK_ENABLED"))
+        assertTrue(SecureKeyVault.isRestorableBackupPreferenceKey("theme_mode"))
     }
 
     @Test fun legacyLinkedAccountsAreMergedWithoutOverwritingEncryptedRecords() {
