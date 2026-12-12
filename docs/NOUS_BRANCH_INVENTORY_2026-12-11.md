@@ -1,4 +1,21 @@
-# CURRENT CHECKPOINT — December 11, 2026
+# CURRENT CHECKPOINT — December 12, 2026 (Build373 follow-up to Build371 cleanup)
+
+> Verified main: df31d810cff13178ae3494082b215d747e786321. Latest successful main Android CI: run #2674 (48973248439). Latest application build on main: Build365 / Android 1.10.322 / versionCode 335. Build369, Build370, Build371, Build372 and Build373 are separate open PR workstreams; none is represented as merged application code.
+
+- Open PRs: #125 Build353 Compose BOM experiment; #126 Build354 Activity/Core; #128 Build356 Tink/R8; #129 Build357 minimal conversation-first GUI; #145 Build369 process-death trigger completeness; #146 Build370 fail-closed credential vault; #147 Build371 GitHub cleanup; #148 Build372 Activity/Core stable refresh; #149 Build373 credential recovery integrity.
+- Latest observed exact-head checks: #145 Android CI #2688 and process-death run #178 are rerunning after cancellation; #146 Android CI #2681 passed but independent review requested changes and identified high-risk recovery gaps; #147 documentation corrections pushed and re-review requested; #148 Android CI #2682 passed and CodeRabbit approved, physical ARM64 acceptance remains; #149 Android CI #2694 is running, independent review pending.
+- Current GitHub branch count: 258 (agent 1, archive 2, unprefixed 5, chore 3, deps 8, design 1, docs 20, feature 125, fix 4, integration 22, migration 1, privacy 3, release 3, research 3, security 42, test 7, ui 8). The Build371 pruning audit below captured 257 refs before the Build373 branch was created.
+- Four unprotected branches have merged PRs and compare as zero commits ahead of main: integration/build303-mainline-port-v3 (PR #46), privacy/build320-openrouter-strict-request-policy-v3 (PR #72), security/build304-workcenter-owner-session-redaction-v2 (PR #52), and security/build334-clean-mainline-port-v3 (PR #97). They remain strong cleanup candidates pending tag/device/external-reference checks; no delete action is exposed.
+- No branch refs were deleted or force-moved. The connected GitHub integration exposes no branch-delete action. Preserve the Build178 snapshot, pre-integration main archive, active PR branches, and all unique feature/security history.
+- Mainline Build365 run #2674 passed Full/Lite tests, lint, R8, APK assembly, size budgets and CycloneDX SBOM generation. Build372 and Build373 are not yet accepted application releases.
+- Dropbox's latest verified Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet verified in Dropbox; do not mark the backup current until uploaded and independently checked.
+- Cleanup rule: do not delete a branch solely because its name has a -v2/-v3 suffix. Require PR/review/workflow reference checks, semantic diff review, unique-commit disposition, device/test evidence review and a recoverable source archive.
+
+---
+
+## Historical inventory checkpoints
+
+## HISTORICAL CHECKPOINT — December 11, 2026
 
 > **Build363 integration checkpoint.** Seven validated feature PRs have been merged into main. Feature integration head: `6a141677bc83dc10b810ab6c2d8fe91e23384bdf`. Documentation-only PR #134 then merged as `a4cdaf5c66979e3bad7f026a2ef003c6d7f52d42`; documentation-only PR #135 synchronized the README, branch inventory and Build363 ledger as `60a8ce3515db38eace5230c4ce39b2320cd0b557`. The Android app remains version 1.10.321 / versionCode 334; Build363 is an engineering/documentation milestone, not an APK version bump.
 
@@ -76,3 +93,5 @@ Build362 established the permanent documentation directive. Every code/configura
 ## Merge order
 Mainline Build320 → Build321 → Builds322–326 → Build327 → Build328 → Build329 → Builds330–331.
 Keep Build321 host proof as an independent security gate before claiming crash recovery. Use merge commits to preserve stacked branch ancestry.
+
+
