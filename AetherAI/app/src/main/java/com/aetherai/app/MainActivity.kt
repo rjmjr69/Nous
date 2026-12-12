@@ -555,8 +555,24 @@ class MainActivity : ComponentActivity() {
                         allowAdultContent = allowed
                         prefs.edit().putBoolean("allow_adult_content", allowed).apply()
                     },
+                    onCredentialVaultRollbackIncomplete = { reason ->
+                        systemRestoreRollbackFailure = reason
+                        secureVaultReadFailure = reason
+                    },
+                    onSystemRestoreRecoveryCompleted = {
+                        systemRestoreRollbackFailure = null
+                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                    },
+                    onCredentialVaultRecovered = {
+                        systemRestoreRollbackFailure = null
+                        val providerSnapshot = SecureKeyVault.readProviderKeysSnapshot(this, prefs)
+                        providerKeysReadFailure = providerSnapshot.failure?.message
+                        val linkedSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
+                        linkedAccountsReadFailure = linkedSnapshot.failure?.message
+                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                    },
                     onPersistOpenRouterOAuthCredentials = { keysMap, linkedMap ->
-                        if (providerKeysReadFailure != null || linkedAccountsReadFailure != null ||
+                        if (systemRestoreRollbackFailure != null || providerKeysReadFailure != null || linkedAccountsReadFailure != null ||
                             SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
                         ) {
                             false
@@ -584,14 +600,28 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     isProviderKeysVaultReadable = {
-                        providerKeysReadFailure == null &&
+                        systemRestoreRollbackFailure == null && providerKeysReadFailure == null &&
                             !SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
                     },
                     isCredentialVaultHealthy = {
-                        secureVaultReadFailure == null &&
+                        systemRestoreRollbackFailure == null && secureVaultReadFailure == null &&
                             !SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
                     },
                     onReloadCredentialVault = {
+                        val recoveryResult = runCatching {
+                            SecureKeyVault.recoverPendingSystemRestoreResult(this, store)
+                        }.getOrElse { error ->
+                            SecureKeyVault.SystemRestoreRecoveryResult(
+                                notice = error.message ?: "System restore rollback could not be recovered.",
+                                incomplete = true
+                            )
+                        }
+                        if (recoveryResult.incomplete) {
+                            systemRestoreRollbackFailure = recoveryResult.notice ?: "System restore rollback is incomplete."
+                            secureVaultReadFailure = systemRestoreRollbackFailure
+                            return@NousApp emptyMap<String, String>() to emptyMap<String, LinkedProviderAccount>()
+                        }
+                        systemRestoreRollbackFailure = null
                         val freshProviderSnapshot = SecureKeyVault.readProviderKeysSnapshot(this, prefs)
                         providerKeysReadFailure = freshProviderSnapshot.failure?.message
                         val freshLinkedSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
@@ -3279,6 +3309,9 @@ private fun NousApp(
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
     onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Unit,
+    onCredentialVaultRollbackIncomplete: (String) -> Unit = {},
+    onSystemRestoreRecoveryCompleted: () -> Unit = {},
+    onCredentialVaultRecovered: () -> Unit = {},
     onPersistOpenRouterOAuthCredentials: (Map<String, String>, Map<String, LinkedProviderAccount>) -> Boolean,
     isProviderKeysVaultReadable: () -> Boolean = { true },
     isCredentialVaultHealthy: () -> Boolean = { true },
