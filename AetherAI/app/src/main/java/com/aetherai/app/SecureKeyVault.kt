@@ -97,10 +97,32 @@ object SecureKeyVault {
         throw SecureVaultReadException("Saved provider credentials could not be authenticated or decoded. The original encrypted data was preserved.", error)
     }
 
+    internal fun validateLinkedAccountsJson(rawJson: String): String {
+        val root = JSONObject(rawJson)
+        root.keys().forEach { providerKey ->
+            val record = root.optJSONObject(providerKey)
+                ?: throw IllegalArgumentException("Linked account '$providerKey' is not a JSON object.")
+            val providerId = record.optString("providerId", "").trim()
+            require(providerId.isNotBlank()) { "Linked account '$providerKey' is missing its providerId." }
+            require(providerId.equals(providerKey, ignoreCase = true)) {
+                "Linked account '$providerKey' has a mismatched providerId."
+            }
+            listOf("accountLabel", "identityBadge", "authMethod", "accessToken", "refreshToken").forEach { field ->
+                if (record.has(field)) require(record.isNull(field) || record.get(field) is String) {
+                    "Linked account '$providerKey' has an invalid $field field."
+                }
+            }
+            if (record.has("linkedAtMillis")) require(record.get("linkedAtMillis") is Number) {
+                "Linked account '$providerKey' has an invalid linkedAtMillis field."
+            }
+        }
+        return root.toString()
+    }
+
     internal fun decodeLinkedAccountsBlob(aead: Aead, encryptedBlob: String): String = try {
         val cipherBytes = Base64.decode(encryptedBlob, Base64.NO_WRAP)
         val plainBytes = aead.decrypt(cipherBytes, ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        String(plainBytes, Charsets.UTF_8).also { JSONObject(it) }
+        validateLinkedAccountsJson(String(plainBytes, Charsets.UTF_8))
     } catch (error: Exception) {
         throw SecureVaultReadException("Saved linked provider accounts could not be authenticated or decoded. The original encrypted data was preserved.", error)
     }
@@ -191,7 +213,19 @@ object SecureKeyVault {
             cleanExpected.all { (provider, key) -> cleanActual[provider] == key }
     }
 
-    fun saveProviderKeys(context: Context, prefs: SharedPreferences, keysMap: Map<String, String>) {
+    fun saveProviderKeys(context: Context, prefs: SharedPreferences, keysMap: Map<String, String>) =
+        saveProviderKeysInternal(context, prefs, keysMap, allowUnreadableExisting = false)
+
+    /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
+    fun saveProviderKeysFromVerifiedRestore(context: Context, prefs: SharedPreferences, keysMap: Map<String, String>) =
+        saveProviderKeysInternal(context, prefs, keysMap, allowUnreadableExisting = true)
+
+    private fun saveProviderKeysInternal(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>,
+        allowUnreadableExisting: Boolean
+    ) {
         val cleanMap = keysMap.filterValues { it.isNotBlank() }
         val jsonPayload = JSONObject().apply {
             cleanMap.forEach { (k, v) -> put(k, v) }
@@ -199,7 +233,7 @@ object SecureKeyVault {
 
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
-        if (existingBlob.isNotBlank()) decodeProviderKeysBlob(aead, existingBlob)
+        if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeProviderKeysBlob(aead, existingBlob)
         val encrypted = aead.encrypt(
             jsonPayload.toByteArray(Charsets.UTF_8),
             ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
@@ -234,28 +268,35 @@ object SecureKeyVault {
         val aead = getOrInitAead(context)
         val decryptedJson = if (encryptedBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
         if (legacyRaw.isNotBlank()) {
-            try {
-                JSONObject(legacyRaw)
+            val validatedLegacy = try {
+                validateLinkedAccountsJson(legacyRaw)
             } catch (error: Exception) {
-                throw SecureVaultReadException("Legacy linked provider accounts could not be decoded. The original values were preserved.", error)
+                throw SecureVaultReadException("Legacy linked provider accounts could not be decoded or validated. The original values were preserved.", error)
             }
-            val merged = mergeLinkedAccountsJson(decryptedJson, legacyRaw)
+            val merged = validateLinkedAccountsJson(mergeLinkedAccountsJson(decryptedJson, validatedLegacy))
             saveLinkedAccountsJson(context, prefs, merged)
             return merged
         }
         return decryptedJson
     }
 
-    fun saveLinkedAccountsJson(context: Context, prefs: SharedPreferences, accountsJson: String) {
-        val cleanJson = accountsJson.trim().ifBlank { "{}" }
+    fun saveLinkedAccountsJson(context: Context, prefs: SharedPreferences, accountsJson: String) =
+        saveLinkedAccountsJsonInternal(context, prefs, accountsJson, allowUnreadableExisting = false)
+
+    /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
+    fun saveLinkedAccountsJsonFromVerifiedRestore(context: Context, prefs: SharedPreferences, accountsJson: String) =
+        saveLinkedAccountsJsonInternal(context, prefs, accountsJson, allowUnreadableExisting = true)
+
+    private fun saveLinkedAccountsJsonInternal(
+        context: Context,
+        prefs: SharedPreferences,
+        accountsJson: String,
+        allowUnreadableExisting: Boolean
+    ) {
+        val cleanJson = validateLinkedAccountsJson(accountsJson.trim().ifBlank { "{}" })
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
-        if (existingBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, existingBlob)
-        try {
-            JSONObject(cleanJson)
-        } catch (error: Exception) {
-            throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
-        }
+        if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeLinkedAccountsBlob(aead, existingBlob)
         val encrypted = aead.encrypt(
             cleanJson.toByteArray(Charsets.UTF_8),
             ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
