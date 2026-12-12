@@ -44,7 +44,7 @@ A follow-up independent review found that the startup recovery notice was shown 
 
 Correction:
 - Added `SystemRestoreRecoveryResult(notice, incomplete)` and `recoverPendingSystemRestoreResult`, preserving the legacy notice-returning API for existing callers/tests.
-- Startup now records incomplete recovery in `startupSystemRestoreRecoveryFailure` before Compose initializes, including App-Lock-disabled launches.
+- Startup now records incomplete recovery in `startupSystemRestoreRecoveryFailure` before Compose initializes, including App-Lock-disabled launches. The owner-unlock flow also consumes the typed result instead of classifying failure from notice-string fragments.
 - Initial aggregate vault health and subsequent vault reloads retain this failure.
 - The failure is cleared only after the authenticated restore transaction commits and its rollback snapshot is cleared.
 - Added Robolectric coverage for successful rollback status and an unreadable encrypted rollback journal.
