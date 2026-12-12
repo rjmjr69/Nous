@@ -86,3 +86,21 @@ Commits: `3280ee369e0f91c515039a2da74218a4926a87c5`, `e80fdf8daae4c9dc7aa20c871d
 - Exact-head Android CI run #2872 and process-death run #222 were started for head `3c82aa365086b72d5c3981f6ec7b64e020d00a1a`; results must be checked before merge.
 
 **Validation status:** the passing #2847 run predates these changes. New exact-head CI, KSP-generated schema/manifest inspection, Full/Lite tests, lint, R8, size budgets, SBOM/OSV and process-death tests are required. Android 16+ device registration, caller invocation, opt-out during active retrieval, guest isolation and owner-lock behavior remain owner/device gates.
+
+
+### Stale enable/disable race and source-preview isolation — 2026-12-12
+
+A follow-up CodeRabbit security review found that an older enable operation could complete after a newer disable request and restore the opt-in preference. The bridge now:
+- serializes platform registration changes with a coroutine mutex;
+- increments a request generation for every toggle/lifecycle reconciliation;
+- immediately forces in-process authorization closed for each new request;
+- persists opt-out before suspending platform operations;
+- allows an enable to persist only if its generation is still current after all registrations succeed;
+- ignores stale UI completions and reports failed opt-out persistence;
+- clears opt-in and best-effort disables all three registrations after a current enable failure.
+
+Also fixed source-preview checkpoint isolation (both public search and preview now opt out of owner task checkpoints) and added a regression test that free tools with missing price estimates remain hidden.
+
+Relevant commits: `89fa2bdba245715d3027309c421a42faf50e1d54`, `d087b94a707914789c455466dcdd556c9aebd535`, `078d1c07d9f044eafbb9c812513d19a5e929bf16`, `6873c99cfc6854cbc75f8d0f7ff0570fe47570b7`, `58ce1136b9750d269b03d6d04739a373e7cd69c9`, `e510c291a7164592a4b946eb6106060cfd27566b`.
+
+No current-head CI pass or APK is claimed until the newest commit's Android and process-death workflows finish.
