@@ -5,13 +5,13 @@
 ### Active pull requests and validation
 
 - **#151 / Build369 mainline sync:** Android CI #2708 passed and process-death run #182 is in progress. CodeRabbit approved the latest workflow head. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe before the host test script); workflow now skips early animation settings, extends boot allowance and creates a neutral diagnostic artifact.
-- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2721 is in progress; CodeRabbit re-review is in progress. Backup-only recovery counts are checked before merging local credentials, and backup export is blocked during incomplete aggregate vault/rollback state. Regression coverage added.
+- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2721 is in progress; CodeRabbit re-review is pending after the cold-start rollback finding was fixed. Backup-only recovery counts are checked before merging local credentials, and backup export is blocked during incomplete aggregate vault/rollback state. Regression coverage added.
 - **#149 / Build373 credential recovery integrity:** exact-head Full/Lite CI #2694 passed. The verified debug APKs are available for owner testing, but this PR remains unmerged and Build374 adds follow-up protections.
 - **#148 / Build372 Activity/Core refresh:** exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - **#146 / Build370 fail-closed vault:** CI #2681 passed; independent review identified recovery-integrity work now addressed by #149/#150.
 - **#145 / Build369 original workflow filter:** Android CI #2695 and process-death run #179 passed, but the branch is stale relative to main; #151 carries the workflow update forward.
-- **#152 / Build375 documentation refresh:** README, handoff, roadmap, project map, branch inventory, cleanup report and build history synchronized. Documentation-only; exact-head CI #2707 running. CodeRabbit identified two stale counts/headings; corrections are being applied.
-- **#153 / Build376 minimal GUI:** idle welcome action cards removed; four primary destinations remain and specialist destinations are behind More. Exact-head CI #2709 passed its CodeRabbit review and is running; physical ARM64 phone/tablet acceptance remains.
+- **#152 / Build375 documentation refresh:** README, handoff, roadmap, project map, branch inventory, cleanup report and build history synchronized. Documentation-only; exact-head CI #2716 running. CodeRabbit count/purpose, historical-heading and inventory-run findings were corrected; re-review is pending.
+- **#153 / Build376 minimal GUI:** idle welcome action cards removed; four primary destinations remain and specialist destinations are behind More. Exact-head CI #2709 passed and CodeRabbit approved; Full/Lite debug ZIP SHA-256 `54f5665ea0126c7db490405c7239055e56a8037c684e0b40b537d9cf77df3006` verified for owner testing, not release-signed or uploaded to Dropbox; physical ARM64 phone/tablet acceptance remains.
 - **#147 / Build371 repository cleanup:** merged to main as `8175f20c092e2967199da545df99a7dbee99cccc`. README/cleanup report consolidated, 21 links fixed, historical material preserved and CodeRabbit approved.
 
 ### Repository and backup
@@ -19,7 +19,7 @@
 - Live branch inventory: **262 refs** (feature 125, security 44, integration 22, docs 21, ui 9, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1, migration 1).
 - Eleven PRs remain open: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153.
 - No branches were deleted or force-moved. Four merged, unprotected zero-ahead refs remain cleanup candidates pending release-tag, device-evidence and external-reference checks; the GitHub integration has no branch-delete operation.
-- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build373 debug APK ZIP was downloaded and checksum-verified for owner testing (SHA-256 `c397b15a82f11ebed8c318252b0257ebc6a6f69267fa9bc212fbe2b206d6a384`) but is not uploaded to Dropbox. Do not mark Dropbox current.
+- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build373 and Build376 Full/Lite debug ZIPs are checksum-verified for owner testing but not uploaded to Dropbox; Build365 artifacts also remain outside Dropbox. Do not mark Dropbox current.
 - Build375 is a documentation synchronization branch only; Build376 changes the welcome screen and adaptive navigation only. Neither changes app version or release signing.
 
 ### Security and release gates
