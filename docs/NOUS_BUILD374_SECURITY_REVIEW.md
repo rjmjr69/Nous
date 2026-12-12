@@ -36,3 +36,17 @@ The latest CodeRabbit findings on PR #150 were verified and corrected on the bra
 - **Documentation references:** the branch now includes the branch-pruning audit and historical README/cleanup archives referenced by its inventory and cleanup report.
 
 The fixes are committed on the Build374 branch. Exact-head Android CI run #2703 was in progress at the latest check; CodeRabbit re-review was requested. These are not merged or device-accepted yet.
+
+
+## Cold-start recovery review finding — December 12, 2026
+
+A follow-up independent review found that the startup recovery notice was shown when App Lock was disabled, but its failure state was not copied into the aggregate vault-health predicate. Successful reads of provider keys and linked accounts could therefore make the export gate appear healthy while an interrupted system-restore journal still required recovery.
+
+Correction:
+- Added `SystemRestoreRecoveryResult(notice, incomplete)` and `recoverPendingSystemRestoreResult`, preserving the legacy notice-returning API for existing callers/tests.
+- Startup now records incomplete recovery in `startupSystemRestoreRecoveryFailure` before Compose initializes, including App-Lock-disabled launches.
+- Initial aggregate vault health and subsequent vault reloads retain this failure.
+- The failure is cleared only after the authenticated restore transaction commits and its rollback snapshot is cleared.
+- Added Robolectric coverage for successful rollback status and an unreadable encrypted rollback journal.
+
+The previous review thread is addressed on this branch. Exact-head Full/Lite CI is required before merge; physical device and owner acceptance remain separate.
