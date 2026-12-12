@@ -21,11 +21,14 @@ object NousEndpointDnsPolicy {
     ): List<InetAddress> {
         if (addresses.isEmpty()) throw UnknownHostException("Endpoint host resolved to no addresses.")
         val literal = isIpLiteral(hostname)
+        val localProvider = providerId.equals("custom", ignoreCase = true) ||
+            providerId.equals("local_device", ignoreCase = true)
+        val localhostName = hostname.equals("localhost", ignoreCase = true)
         val allowPrivateLiteral = providerId.equals("custom", ignoreCase = true) && literal
-        val allowLoopbackLiteral = literal && (
-            providerId.equals("custom", ignoreCase = true) ||
-                providerId.equals("local_device", ignoreCase = true)
-            )
+        val allowLoopbackLiteral = localProvider && (literal || localhostName)
+        if (localhostName && addresses.any { !it.isLoopbackAddress }) {
+            throw UnknownHostException("The localhost name resolved to a non-loopback address.")
+        }
         if (addresses.any { !isPermittedAddress(it, allowPrivateLiteral, allowLoopbackLiteral) }) {
             throw UnknownHostException("Endpoint host resolved to a private, reserved, or otherwise disallowed address.")
         }
