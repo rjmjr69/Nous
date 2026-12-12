@@ -531,6 +531,11 @@ class MainActivity : ComponentActivity() {
                         hoverTipVisible = false
                         prefs.edit().putBoolean("show_chat_tips", enabled).apply()
                     },
+                    onChatTipsRestored = { committedValue ->
+                        // Restore has already committed the authoritative preference; publish only.
+                        tipsEnabled = committedValue
+                        hoverTipVisible = false
+                    },
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList ->
                         runCatching {
                             SecureKeyVault.saveProviderKeys(this, prefs, keysMap)
@@ -3163,6 +3168,7 @@ private fun NousApp(
     onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>) -> Unit,
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
+    onChatTipsRestored: (Boolean) -> Unit = {},
     voiceStyle: String = "natural",
     onVoiceStyleChanged: (String) -> Unit = {},
     attitudeStyle: String = "balanced",
@@ -8717,6 +8723,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (!(restoreCredentialsSelected || restoreSettingsSelected || restoreConversationsSelected || restoreAssistantDataSelected || restoreTriggersSelected || restoreResearchWorkspaceSelected)) {
                                         throw IllegalArgumentException("Choose at least one category to restore.")
                                     }
+                                    val restoreSettingsWereSelected = restoreSettingsSelected
                                     val enteredPass = vaultPassphrase.trim()
                                     if (enteredPass.isBlank()) {
                                         throw IllegalArgumentException("Enter the passphrase used when this backup was created.")
@@ -8724,10 +8731,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     val restored = SecureKeyVault.importEncryptedVaultBackup(
                                         rawJson = vaultPendingRestoreJson.orEmpty(),
                                         passphrase = enteredPass
-                                    )
-                                    val restoredChatTips = com.aetherai.app.data.ChatTipsRestorePolicy.restoredValue(
-                                        settingsSelected = restoreSettingsSelected,
-                                        settings = restored.settings
                                     )
                                     val cleanRestoredKeys: Map<String, String> = if (restoreCredentialsSelected) {
                                         restored.keys.mapNotNull { (k, v) ->
@@ -8865,17 +8868,18 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         if (totalImported == 0) "Backup decrypted; nothing imported" else "Restored $totalImported item(s)",
                                         android.widget.Toast.LENGTH_LONG
                                     ).show()
+                                    // Publish the final committed value only when Settings were selected.
+                                    // Workspace preferences may contain a second copy; the value read
+                                    // from SharedPreferences after all restore writes is authoritative.
+                                    com.aetherai.app.data.ChatTipsRestorePolicy.restoredValue(
+                                        settingsSelected = restoreSettingsWereSelected,
+                                        committedValue = prefs.getBoolean("show_chat_tips", false)
+                                    )?.let(onChatTipsRestored)
                                     restoreCredentialsSelected = true
                                     restoreSettingsSelected = true
                                     restoreConversationsSelected = true
                                     restoreAssistantDataSelected = true
                                     restoreTriggersSelected = true
-                                    // Publish the restored value to Activity-level Compose state only
-                                    // after the complete restore transaction has committed.
-                                    restoredChatTips?.let { restoredValue ->
-                                        tipsEnabled = restoredValue
-                                        onToggleChatTips(restoredValue)
-                                    }
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
