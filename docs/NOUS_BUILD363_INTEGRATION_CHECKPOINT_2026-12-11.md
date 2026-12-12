@@ -3,10 +3,12 @@
 **Record date:** 2026-12-11 UTC  
 **Repository:** rjmjr69/Nous  
 **Branch:** `docs/build363-integration-checkpoint-2026-12-11`  
-**Base main:** `a4cdaf5c66979e3bad7f026a2ef003c6d7f52d42`  
-**Main after integration:** `a4cdaf5c66979e3bad7f026a2ef003c6d7f52d42`  
+**Base main before the seven feature integrations:** `534470ebc6f253c9699d3583b7a9c34a3493cb03`  
+**Feature integration head after seven feature PRs:** `6a141677bc83dc10b810ab6c2d8fe91e23384bdf`  
+**Subsequent documentation-only PR #134:** `a4cdaf5c66979e3bad7f026a2ef003c6d7f52d42`  
+**Subsequent documentation-only PR #135 / current main at this checkpoint:** `60a8ce3515db38eace5230c4ce39b2320cd0b557`  
 **Android version:** 1.10.321 / versionCode 334 (unchanged)  
-**Scope:** Eight validated PR integrations and synchronization of Dropbox Paper handoffs/roadmap/history/control center. No APK, signing or distribution.
+**Scope:** Seven validated feature PR integrations plus documentation-only PRs #134 and #135 and synchronization of Dropbox Paper handoffs/roadmap/history/control center. No APK, signing or distribution.
 
 ## Integrated changes
 
