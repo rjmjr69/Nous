@@ -1,0 +1,133 @@
+# NOUS Agent Continuity and Delivery Protocol
+
+**Status:** Mandatory project governance  
+**Effective:** 2026-12-12  
+**Authority:** Repository owner instructions, this protocol, security policy and applicable platform policy.  
+**Source of truth:** The checked-out repository and GitHub's live refs/checks. Dropbox is a backup and handoff mirror, never a substitute for repository verification.
+
+## 1. Non-negotiable objective
+
+Every agent resumes the same engineering effort from the last verified state. No agent may restart completed work, silently discard unfinished work, invent progress, or treat a note as proof of implementation. Preserve working context through commits, durable task records, test evidence and a precise next-action handoff.
+
+## 2. Mandatory start sequence (before editing)
+
+1. Read root `AGENTS.md`, this protocol, `README.md`, the canonical roadmap, project map, security policy, decision records, current machine-readable agent state, and the latest handoff.
+2. Query GitHub live: default branch/head SHA, open PRs, all relevant branch heads, merge bases/ahead/behind, exact-head workflow runs/checks, and latest successful main build.
+3. Query current APK build metadata and artifact provenance. Verify the artifact belongs to the exact source SHA and workflow run; inspect SHA-256, package/versionCode, Full/Lite identity, and archive contents.
+4. Compare Dropbox copies and backups against GitHub artifact IDs, source SHA, build number and checksums. A file's existence or recent modified time is not verification.
+5. Reconcile the documents against live evidence. Record contradictions as discrepancies; never silently pick the more optimistic value.
+6. Read the last handoff's **Next exact action** and continue from it unless live evidence proves it obsolete or the owner explicitly reprioritizes the work. If obsolete, explain why in the state ledger and replace it with the smallest valid next action.
+7. **Owner-directed reprioritization:** an explicit new owner direction takes priority over the previous queue, even when the old action is still valid or unrelated. Before switching, update `docs/agent-state.json`: preserve the prior next action as queued, record the new owner direction as the next action with UTC time and reason, and then proceed. Never discard the prior workstream or ask the owner to repeat already recorded constraints.
+8. **Dropbox outage fallback:** GitHub and `docs/agent-state.json` remain the source of truth. If Dropbox is unavailable, update and commit the state ledger on the active work branch before continuing; do not create a competing `docs/CONTINUITY.md` or a new dated handoff. When Dropbox returns, mirror the verified ledger/checkpoint into the existing Paper handoff and verify the Paper revision. Dropbox is a backup, not the only continuity mechanism.
+
+Do not ask the owner to repeat information already present in these sources. Ask only for an action that genuinely requires owner-held access, device interaction, a product decision, or explicit authorization.
+
+## 3. Evidence and status vocabulary
+
+Use only these states: **VERIFIED**, **PASSING / NOT COMPLETE**, **IN PROGRESS**, **BLOCKED**, **UNVERIFIED**, **FAILED**, **SUPERSEDED**, **MERGED**, **DEVICE ACCEPTED**.
+
+- **VERIFIED** requires a reproducible source: commit SHA, exact workflow/run/check, artifact identity and relevant test output.
+- **MERGED** requires GitHub to report the PR merged and the merge commit to be reachable from the default branch.
+- **APK DELIVERED** requires the APK artifact to be downloaded/inspected and its package, versionCode, SHA-256 and source commit recorded.
+- **DEVICE ACCEPTED** requires a real-device result with device model, Android version, installed APK SHA, steps and observed result.
+- A green workflow on an old/superseded head does not validate the current head.
+- A branch, PR, build label, Dropbox filename, screenshot, or agent statement alone is not proof.
+- If evidence is missing, say **UNVERIFIED** and name the exact evidence needed. Never fill gaps with inference.
+
+## 4. One durable work ledger
+
+Keep `docs/agent-state.json` current. It is the compact machine-readable resume pointer, not a narrative status report. It must contain:
+- schema/version and UTC update timestamp;
+- verified default branch and exact head SHA;
+- latest verified integrated app build/versionCode and exact CI run;
+- latest APK artifact IDs, hashes, package identity and source SHA (or explicit null);
+- active workstreams with branch, PR, exact head SHA, base SHA, ahead/behind, last exact-head checks, status, owner/device gates, and next action;
+- known discrepancies and blockers;
+- exact next action for the next agent;
+- last completed action and evidence.
+
+Update it in the same commit as any handoff/protocol change. Do not store secrets, tokens, signing material, personal data or unredacted diagnostics.
+
+## 5. Workstream continuity
+
+- One workstream = one bounded outcome, owner, branch, PR, acceptance criteria and next action.
+- Before creating a branch, search for an existing branch/PR/task implementing the same outcome. Resume it; do not duplicate it.
+- Keep a branch-to-PR-to-commit-to-check-to-artifact chain. Rebase/port only after inspecting unique commits and conflicts. Never force-move a branch to make it appear integrated.
+- Branch names and build numbers are labels, not chronology or proof. Compare commit ancestry.
+- Do not abandon a branch with unique work. Port it, explicitly mark it superseded with a destination commit, or retain it with a documented reason.
+- Work across independent streams when one is blocked, but never create parallel edits to the same high-conflict file without coordination.
+
+## 6. Integration and merge gate
+
+A feature is not delivered until it is integrated into the default branch and verified there.
+
+Before merge:
+1. Review the complete diff and unique commits; identify data migrations, security implications, permissions and rollback.
+2. Confirm the PR targets the intended base and is not stale/diverged unexpectedly.
+3. Require successful checks on the exact PR head (not a prior commit), required review, resolved conversations and passing security/size gates.
+4. For security-sensitive, backup/restore, provider, agent-execution and permission changes, run the relevant adversarial/regression and process-death tests.
+5. For GUI changes, run responsive/accessibility/interaction tests and obtain owner device acceptance before claiming visual acceptance.
+6. Merge one coherent unit at a time. Verify GitHub's merged state and merge SHA, then verify that SHA is reachable from main.
+7. Run CI on the resulting main head. Update state only after observing the results.
+
+Never merge red, missing, stale-head or unexplained checks. Never weaken a test or bypass a security gate merely to unblock a merge. If repository settings cannot enforce a gate, disclose the gap and use an explicit documented owner-approved temporary exception; do not imply it is enforced.
+
+## 7. APK and release acceptance
+
+- Build from the integrated main commit, not an arbitrary feature branch, unless explicitly producing a clearly labeled experimental preview.
+- Record build number, versionName, versionCode, package ID, source SHA, workflow/run ID, artifact ID, Full/Lite variant, APK byte size and SHA-256.
+- Install the exact artifact before claiming device acceptance. Validate launch, unlock/restore behavior, chat, navigation, core task flows, provider routing and security-critical flows affected by the change.
+- Keep Full/Lite size budgets and functionality parity explicit. Do not call a debug APK a production release.
+- Preserve immutable source/artifact evidence. Dropbox backup records must include the same source SHA and checksum; verify the uploaded file after upload.
+- If the owner cannot perform a device step, mark it **OWNER DEVICE GATE** and give exact phone-friendly steps. Do not claim it passed.
+
+## 8. GUI-specific acceptance
+
+The target is a minimal, conversation-first, modern adaptive interface. Avoid dashboard clutter and avoid cloning familiar assistant templates. Research current Android/Compose adaptive patterns and distinctive interaction models before implementation. Preserve progressive disclosure: specialist tools, diagnostics and settings appear when relevant, not as permanent competing controls.
+
+A GUI milestone must demonstrate:
+- first-screen hierarchy and primary chat flow;
+- navigation discoverability without persistent clutter;
+- compact phone, expanded phone/tablet, landscape, font scaling and accessibility;
+- keyboard/composer behavior, scroll, response text zoom and touch target behavior;
+- state restoration, back behavior, empty/loading/error states;
+- Full/Lite parity and measured APK size impact;
+- owner review on the actual installed artifact.
+
+A mockup, screenshot or prototype is not an implemented GUI feature. Record prototype, source implementation, CI, APK and device acceptance separately.
+
+## 9. Documentation and handoff contract
+
+Document durable decisions once and link them. Do not create another dated status document when an existing canonical record can be updated. Every material code/config/dependency/UI/security/workflow/governance change must have a concise record of UTC time, requester/author, rationale, files, branch, commit, tests, security implications and rollback.
+
+Before stopping, update `docs/agent-state.json`, the canonical roadmap only if priorities/decisions changed, the relevant decision record, and the latest handoff. The handoff must include:
+- verified current main SHA/build and exact evidence;
+- each active workstream's branch/PR/head/check status;
+- what changed in this session (commit SHAs and files);
+- what was not done and why;
+- discrepancies discovered and their resolution status;
+- exact **Next action** (one command/tool operation or bounded task), expected result and stop condition;
+- owner assistance needed, if any.
+
+The next agent must start with that exact next action, not another broad audit, unless the source state has changed.
+
+## 10. No-repeat / no-false-progress rules
+
+- Search existing code, tests, PRs, issues, decision records and handoffs before proposing a fix.
+- If the same issue recurs, inspect the prior diagnosis and add a regression test or machine-enforced guard; do not repeat a prose-only workaround.
+- Do not say "updated", "fixed", "merged", "built", "backed up" or "verified" until the corresponding remote operation/evidence confirms it.
+- Never report planned work as completed. Separate done, in progress, blocked and owner-gated items.
+- Do not overwrite, delete, archive or force-move user work without verifying ownership, unique commits, dependencies and recoverability.
+- Preserve free-first operation, owner-only authorization, least privilege, no model self-authorization, no paid provider use without explicit owner approval, and fail-closed security behavior.
+
+## 11. Required exit check
+
+A session is not handoff-ready until:
+- source changes are committed and pushed, or the exact uncommitted limitation is stated;
+- exact-head checks and artifact state are recorded;
+- mainline integration status is truthful;
+- state ledger and handoff agree;
+- Dropbox mirror/backup status is truthful;
+- the next action is executable without asking the owner to repeat context.
+
+**If an agent has insufficient time, it must stop at a safe checkpoint and write the handoff before doing more speculative work.**

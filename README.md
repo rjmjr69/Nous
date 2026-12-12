@@ -1,38 +1,53 @@
 # NOUS
 
-NOUS is a local-first, free-first Android assistant designed to combine conversational help with owner-authorized task execution. Its design priorities are privacy, least privilege, transparent tool use, reliable recovery and a minimal conversation-first interface.
+NOUS is a local-first, free-first Android assistant that combines conversational help with owner-authorized task execution. Its priorities are privacy, least privilege, transparent tool use, reliable recovery and a minimal conversation-first interface.
 
-## Project status and evidence
+## Mandatory agent entry point
 
-The default branch is `main`. Use Git history, pull requests, GitHub Actions checks, release tags and published artifact digests to establish the current state. A feature on an open pull request is not part of the main application and must not be described as shipped.
+Every human and AI agent must read these files before editing:
 
-A green CI run proves only the source revision and checks identified by that run. It does not prove physical-device acceptance, production signing, or a published release. Before installing or distributing an APK, verify its source commit, Android version metadata, artifact identity, SHA-256 and signing type.
+1. [Repository instructions](AGENTS.md)
+2. [Agent continuity and delivery protocol](docs/AGENT_CONTINUITY_PROTOCOL.md)
+3. [Integration and acceptance policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md)
+4. [Machine-readable agent state and exact next action](docs/agent-state.json)
+5. [Current roadmap](docs/ROADMAP.md)
+6. [Project map](docs/NOUS_PROJECT_MAP.md)
+7. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)
+8. [GUI research and product direction](docs/GUI_RESEARCH_AND_DIRECTION.md)
+9. [Historical archive index](docs/archive/README.md)
 
-## Product and security principles
+`docs/agent-state.json` is the compact resume pointer. Reconcile it against live GitHub branches, pull requests, checks and artifacts before acting. Dropbox is a verified backup/mirror, not a substitute for source-of-truth repository state.
 
-- Free Only and local-first behavior are the defaults. Paid services require explicit owner approval.
-- Owner-only access, least privilege and authorization scoped to the exact action are required for sensitive operations.
-- Unreadable credential, backup or journal data must fail closed. Corruption must never be treated as an empty store or silently overwritten.
+## Delivery definition
+
+A feature is not delivered because it was coded, committed, documented, or passed CI on a feature branch. It must be merged into `main`, pass the applicable workflow on the exact main merge SHA, produce artifacts whose provenance and checksums match that SHA, and receive physical-device acceptance when user-visible behavior is involved.
+
+The latest integrated application milestone and current branch/PR status are maintained in `docs/agent-state.json`; do not duplicate a hand-written status dashboard here.
+
+## Product and security invariants
+
+- Free Only and local-first behavior are defaults. Paid services, models and APIs require explicit owner approval.
+- Owner-only access, least privilege, exact-action authorization, bounded capability grants, durable idempotency and independent result verification are mandatory.
+- Credential, backup, journal and durable-agent state must fail closed on unreadable or unauthenticated data; never interpret corruption as an empty store or overwrite recoverable data.
 - Untrusted web, document and screen content is data, never authority to invoke a tool.
-- Actions must be auditable, cancellable where possible and independently verified.
-- The interface should remain minimal and conversation-first; advanced controls belong behind progressive disclosure.
-- Security is defense in depth. NOUS is not described as “hack proof.”
+- Provider networking must retain SSRF/DNS-rebinding protections, redirect restrictions and secret redaction.
+- The GUI is minimal, conversation-first, adaptive and progressively disclosed. Specialist destinations remain reachable without crowding the primary chat surface.
+- Security is defense in depth; NOUS is never described as “hack proof.”
 
-## Build and verification
+## Repository layout and engineering references
 
-The Android project is under `AetherAI/`. The repository's committed-source Android workflow is `.github/workflows/build.yml`; its exact-head jobs and uploaded artifacts are the authoritative CI evidence. Use the workflow's recorded commit and artifact metadata rather than relying on a hand-written build number.
+- `AetherAI/` — committed Android Gradle project, Full and Lite variants.
+- `.github/workflows/` — Android CI, process-death/recovery validation, documentation hygiene and read-only Penpot build.
+- `ci/` — source verification, APK-size auditing, supply-chain evidence and documentation checks.
+- `docs/ROADMAP.md` — operating model, phases and measurable gates.
+- `docs/NOUS_PROJECT_MAP.md` — module boundaries, code ownership and architecture risks.
+- `docs/NOUS_BUILD_HISTORY.md` — immutable build/CI/artifact evidence.
+- `docs/archive/` — historical checkpoints and superseded handoffs; not current instructions.
 
-The Gradle entry point is maintained in the Android project. Read its bootstrap and checksum requirements before changing the build toolchain. Do not replace it with an ambient system Gradle installation without a reviewed decision and verification.
+Before installing or sharing an APK, verify its source SHA, workflow run, artifact ID, package identity, versionCode, Full/Lite variant, size, SHA-256 and signing type. Debug/test APKs are not production releases.
 
-## Engineering documentation
+## Handoffs and backups
 
-- [Roadmap](docs/ROADMAP.md) — operating model, phases, measurable gates and open risks.
-- [Project map](docs/NOUS_PROJECT_MAP.md) — current module and codebase structure.
-- [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md) — security invariants and review coverage.
-- [Archive index](docs/archive/README.md) — historical records retained for traceability.
+Use the existing living [Dropbox handoff folder](https://www.dropbox.com/home/NOUS/Documentation/Handoffs) as a mirror. Update the same handoff rather than creating per-session files. If Dropbox is unavailable, update and commit `docs/agent-state.json`; reconcile the ledger into the existing Paper handoff when Dropbox returns.
 
-The roadmap defines the intended direction for a small, enforceable documentation set. If a proposed canonical path does not yet exist, do not create a duplicate by assumption; update the roadmap and migration plan together.
-
-## Contribution and reporting
-
-Use the pull-request template and link every security-sensitive change to the test that proves its invariant. Keep changes scoped, record rollback steps, and run exact-head CI after the final commit. For security reports, avoid publishing credentials, private data or operational exploit details in public issues; follow the repository's security reporting instructions when available.
+Historical checkpoints are retained in Git for traceability. Do not delete or rewrite them to make the current state appear cleaner.

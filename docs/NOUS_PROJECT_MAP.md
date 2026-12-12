@@ -42,7 +42,7 @@ These areas require explicit threat-model review and behavior-level tests for ev
 
 ## UI architecture and direction
 
-The active UI is Compose-based. The current source already includes custom window-size and navigation policy objects plus unit tests for compact, medium and expanded layouts. Build on these policies; do not add a parallel navigation system without a measured need.
+The active UI is Compose-based. The Build377 PR #155 candidate introduces custom window-size and navigation policy objects plus unit tests for compact, medium and expanded layouts. These files are not yet on main. After merge, build on the existing policies; do not add a parallel navigation system without a measured need.
 
 The owner-approved direction is a minimal conversation-first interface: Chat and Tasks are the primary visible destinations; specialist destinations and controls are progressively disclosed through More or the active task context. Avoid a permanent dashboard, capability-card grid, crowded provider/routing chips and always-open diagnostics. Adaptive panes appear only when the current task provides useful supporting content.
 
@@ -58,6 +58,10 @@ A CI run proves only its exact source SHA and reported checks. After application
 ## Canonical documentation
 
 - [Repository entry point](../README.md)
+- [Agent continuity protocol](AGENT_CONTINUITY_PROTOCOL.md)
+- [Integration and acceptance policy](INTEGRATION_ACCEPTANCE_POLICY.md)
+- [Machine-readable agent state](agent-state.json)
+- [GUI research and direction](GUI_RESEARCH_AND_DIRECTION.md)
 - [Roadmap and operating model](ROADMAP.md)
 - [Security review checklist](NOUS_SECURITY_REVIEW_CHECKLIST.md)
 - [Build and integration history](NOUS_BUILD_HISTORY.md)

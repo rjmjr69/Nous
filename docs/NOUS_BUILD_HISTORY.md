@@ -1,3 +1,12 @@
+## Current integrated and preview evidence — 2026-12-12
+
+- **Integrated main:** Build376, Android 1.10.322 / versionCode 335. Latest successful Android mainline CI #2742 validates app source SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`; current main docs head `5d4f953bf15e682b1651a50717cf99a893cd4cc2` has no Android build. Do not call Build377 integrated.
+- **Build377 PR #155 preview:** run #2807 passed on branch head `f802574cd81ec1668e93aea99a704c944d78d720` (PR merge-test source SHA `2238a69bc77ff6e63d7eb19f98f47a92b787e7c7`). APK artifact #16636785376; Full 51,989,024 bytes SHA-256 `90eb080c89aeb88d9408cf8a758022aac11f0a542dddec3f60f9d2ff75169eb0`; Lite 29,142,650 bytes SHA-256 `08e6cef20c92e2acf43217faed56b3162785351c5b3b085c3487e15b736cdf8d`. VersionCode 377 / versionName 1.10.323. Debug/test-only, not production-signed. Current GUI branch head `29843d2ab7e0ce58c3480d018985c3730ba8c614` has a navigation-policy/test correction; run #2810 is in progress and must supersede #2807 before current-head artifacts are claimed.
+- **Security P0 PR #156:** prior run #2795 failed OSV after tests/build/SBOM succeeded. It identified Guava `32.0.1-android` (CVE-2026-102554) and JSON-java `20240303` (CVE-2026-59171). Patched dependency declarations `33.7.2-android` and `20260719` are on current PR head `9d8af32aace3916721eca29800dd9e8593268ab7`; Android CI #2808 is in progress and must prove the SBOM/OSV clean.
+- **Device acceptance:** Build377 preview APKs have not been installed/accepted by the owner. Final acceptance must be repeated on the integrated mainline artifact.
+
+---
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup; Build367 merged)
 
 **Current main:** `0a02749827022ac1c217cc0121b3a3da07168f72`  

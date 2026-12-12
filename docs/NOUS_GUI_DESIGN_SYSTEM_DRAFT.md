@@ -1,3 +1,5 @@
+> **Status correction — 2026-12-12:** This is an exploratory design-system draft, not an implementation gate or current approved specification. The owner has explicitly authorized the Build377 minimal conversation-first implementation. Follow `GUI_RESEARCH_AND_DIRECTION.md` and live owner feedback; do not block implementation on the old Section 10 pre-implementation checklist. Keep this draft as historical design exploration and do not infer passive mood/health states.
+
 # NOUS GUI Design System Draft — Dark Fluid Adaptive Experience
 
 **Status:** Design specification only; not production UI code  
