@@ -168,5 +168,52 @@ class DocsHygieneTest(unittest.TestCase):
             self.assertTrue(any("broken local link" in p for p in problems), problems)
 
 
+    def test_status_word_in_decision_filename_is_not_superseded(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            decisions = docs / "decisions"
+            decisions.mkdir()
+            (decisions / "0001-status-bar.md").write_text("# Status bar decision\\n")
+            problems = violations(docs)
+            self.assertFalse(any("0001-status-bar.md" in p for p in problems), problems)
+
+    def test_links_inside_fenced_and_inline_code_are_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            readme = docs.parent / "README.md"
+            readme.write_text(
+                "# NOUS\\n"
+                "~~~markdown\\n[Example](docs/missing-example.md)\\n~~~\\n"
+                "Inline example: \`[Example](docs/missing-inline.md)\`\\n"
+            )
+            problems = violations(docs)
+            self.assertFalse(any("broken local link" in p for p in problems), problems)
+
+    def test_same_link_outside_code_is_still_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            readme = docs.parent / "README.md"
+            readme.write_text("# NOUS\\n\\`[Example](docs/missing.md)\\`\\n[Example](docs/missing.md)\\n")
+            problems = violations(docs)
+            self.assertTrue(any("docs/missing.md" in p for p in problems), problems)
+
+    def test_angle_bracket_destination_preserves_spaces(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            (docs / "my guide.md").write_text("# Guide\\n")
+            readme = docs.parent / "README.md"
+            readme.write_text("# NOUS\\n[Guide](<docs/my guide.md>)\\n")
+            problems = violations(docs)
+            self.assertFalse(any("broken local link" in p for p in problems), problems)
+
+    def test_percent_encoded_destination_is_decoded_before_lookup(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            (docs / "my guide.md").write_text("# Guide\\n")
+            readme = docs.parent / "README.md"
+            readme.write_text("# NOUS\\n[Guide](docs/my%20guide.md)\\n")
+            problems = violations(docs)
+            self.assertFalse(any("broken local link" in p for p in problems), problems)
+
 if __name__ == "__main__":
     unittest.main()
