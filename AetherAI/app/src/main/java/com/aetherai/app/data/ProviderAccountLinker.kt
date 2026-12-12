@@ -363,6 +363,12 @@ object ProviderAccountLinker {
         }
     }.getOrDefault(emptyMap())
 
+    /** Compare every restored account field, including label and both token values. */
+    fun linkedAccountMapsMatch(
+        expected: Map<String, LinkedProviderAccount>,
+        actual: Map<String, LinkedProviderAccount>
+    ): Boolean = expected.all { (providerId, account) -> actual[providerId] == account }
+
     fun serializeLinkedAccountsJson(accounts: Map<String, LinkedProviderAccount>): String {
         val root = JSONObject()
         accounts.forEach { (providerId, acct) ->
