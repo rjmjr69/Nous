@@ -265,6 +265,12 @@ object SecureKeyVault {
         }
     }
 
+    internal fun requireBackupExportAllowed(credentialVaultHealthy: Boolean) {
+        check(credentialVaultHealthy) {
+            "Backup refused: credential-vault recovery or system-restore rollback is incomplete. Resolve the vault recovery state before exporting a verified backup."
+        }
+    }
+
     internal fun requireNonEmptyRecoveryDomains(
         providerKeyCount: Int,
         linkedAccountCount: Int,
