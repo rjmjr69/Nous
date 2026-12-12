@@ -121,3 +121,10 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Signing:** `DEBUG_TEST_ONLY`; unsigned production release/attestation. This is a sideloadable test candidate only.
 - **Acceptance:** exact-head CI passed; physical-device install, visual inspection and restore/recovery tests remain pending. The branch is not merged and is not a mainline release.
 - **Next:** do not merge this GUI PR separately from security PR #156; integrate the reviewed GUI and security changes, run combined CI/OSV/process-death tests, merge, then rebuild on the exact main merge SHA.
+
+
+## Navigation policy/test alignment correction
+
+- **Finding:** the active Build377 UI rendered only Chat and Tasks persistently, but the navigation policy and its unit test still described Research and Tools as primary destinations. The UI hid them behind More, so the policy/test labels were stale and could mislead future layout changes.
+- **Correction:** the policy now defines exactly two primary destinations (Chat, Tasks) and five More destinations (Research, Tools, Explore, History, Work Center). Regression tests assert this exact grouping and More-selection behavior.
+- **Verification:** prior run #2807 passed on the previous head; this correction invalidates that exact-head check. Run #2810 (or the next exact-head run) must pass before the corrected policy is accepted. No APK from a prior head is proof of this latest commit.
