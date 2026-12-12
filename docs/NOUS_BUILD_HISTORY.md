@@ -1,8 +1,8 @@
 # NOUS build history — current
 
-## Current engineering checkpoint — December 12, 2026 (17:39 UTC evidence snapshot)
+## Current engineering checkpoint — December 12, 2026 (18:04 UTC evidence snapshot)
 
-**Verified main:** `8175f20c092e2967199da545df99a7dbee99cccc` (Build371 documentation cleanup merged). **Latest app on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** run #2674 (`48973248439`). Builds369, 370, 372, 373 and 374 remain separate unmerged workstreams; no PR-only code is represented as shipped.
+**Verified main:** `8e55ac3ed4d22be073891e35b7aa8b18297fa292` (Build376 minimal conversation-first GUI merged). **Latest app version on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** #2674; main CI #2742 is running. Build374 and Build369 mainline sync remain unmerged; PR-only changes are not represented as shipped.
 
 ### Build373 artifact retrieval — owner test candidate
 
