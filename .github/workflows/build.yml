@@ -176,6 +176,17 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Scan CycloneDX SBOM for known vulnerabilities
+        if: success()
+        uses: google/osv-scanner-action/osv-scanner-action@0e457b42d0120153c352875e9b758b1e5c58c7e5 # v2.7.1
+        env:
+          GOTOOLCHAIN: auto
+        with:
+          scan-args: |-
+            --output=diagnostics/osv-scan-results.json
+            --format=json
+            -L AetherAI/build/reports/cyclonedx/bom.json
+
       - name: Upload diagnostics, test reports and lint reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
