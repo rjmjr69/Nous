@@ -351,17 +351,21 @@ class MainActivity : ComponentActivity() {
             recoveryResult.notice?.let { notice ->
                 android.widget.Toast.makeText(this, notice, android.widget.Toast.LENGTH_LONG).show()
             }
-            if (!store.migrateLegacyData() && store.lastReadError != null) {
-                android.widget.Toast.makeText(this, store.lastReadError, android.widget.Toast.LENGTH_LONG).show()
-            }
-            val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
-            if (store.lastReadError == null && store.list().isEmpty() && legacy.isNotEmpty()) {
-                val legacyId = store.newId()
-                runCatching { store.save(legacyId, legacy) }
-                if (runCatching { store.load(legacyId) == legacy }.getOrDefault(false)) prefs.edit().remove("chat_history").commit()
+            if (!recoveryResult.incomplete) {
+                if (!store.migrateLegacyData() && store.lastReadError != null) {
+                    android.widget.Toast.makeText(this, store.lastReadError, android.widget.Toast.LENGTH_LONG).show()
+                }
+                val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
+                if (store.lastReadError == null && store.list().isEmpty() && legacy.isNotEmpty()) {
+                    val legacyId = store.newId()
+                    runCatching { store.save(legacyId, legacy) }
+                    if (runCatching { store.load(legacyId) == legacy }.getOrDefault(false)) prefs.edit().remove("chat_history").commit()
+                }
             }
         }
-        val startId = if (ownerDataGate.canAccessOwnerData()) store.list().firstOrNull()?.id ?: store.newId() else store.newId()
+        val startId = if (ownerDataGate.canAccessOwnerData() && systemRestoreRollbackFailure == null) {
+            store.list().firstOrNull()?.id ?: store.newId()
+        } else store.newId()
         var providerKeysReadFailure: String? = null
         var linkedAccountsReadFailure: String? = null
         var secureVaultReadFailure: String? = null
@@ -380,7 +384,7 @@ class MainActivity : ComponentActivity() {
         if (secureVaultReadFailure != null) {
             android.widget.Toast.makeText(
                 this,
-                "Saved credentials could not be opened securely. Existing encrypted data was preserved; automatic restore was paused.",
+                "Secure recovery is incomplete. Existing encrypted data is protected; automatic restore and credential writes are paused. Open Settings and retry.",
                 android.widget.Toast.LENGTH_LONG
             ).show()
         }
