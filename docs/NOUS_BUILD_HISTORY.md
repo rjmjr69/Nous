@@ -1,3 +1,25 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build365 test-fix sync)
+
+**Main:** 2082fb4883b15a2755dec09c387f301c658ae086  
+**Application milestone:** Build363; Android 1.10.321 / versionCode 334.  
+**Build364:** documentation-only. **Build365:** test-only DataStore file-lock synchronization fix; no APK or app version bump.
+
+## Verified GitHub state
+- 250 branches across three paginated searches. Prefix counts: feature 125, security 38, integration 22, docs 18, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, archive 2, chore 2, agent 1, design 1, migration 1.
+- Documentation-only PRs #137–#139 merged; no feature PR merged.
+- Six open feature PRs #124–#129 are clean ports based on main e42fa507, now 1 commit behind current main solely because documentation PR #139 merged afterward. Rebase after PR #140 merges.
+- #124 exact-head CI #2631 failed one DataStore journal restart test. The failure is the test canceling its first DataStore scope and reopening the same file before its file lock is released.
+- Test-only PR #140, head 73ec9567d90623a586d2a6cfd10b42d5ca83211f, adds a Job join after cancellation, matching the already-correct process-restart test. CI #2634 and process-death #141 are running.
+- Other feature workflows remain running: #125 #2632/process #139; #126 #2629/process #136; #127 #2628/process #135; #128 #2630/process #137; #129 #2633/process #140.
+- #125 prior head exceeded Lite APK size by 554,821 bytes; current head must remeasure.
+- Physical ARM64 acceptance remains for Lifecycle, Activity/Core, Ktor, Tink and GUI.
+- No branch refs deleted or force-moved. GitHub connector has no branch-delete operation.
+
+## Dropbox
+Latest verified APK archive remains Build280 Full/Lite run1178. No Build363/364/365 APK backup is claimed. Connected Dropbox uploads are assistant-side; no unattended GitHub Actions uploader has been verified.
+
+---
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build364 clean-port sync)
 
 **Main:** `e42fa507a889a438902f1f105ff852694cd16be8`  
