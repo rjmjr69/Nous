@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="NOUS provides owner-enabled, read-only public web research. Use searchPublicWeb to search public sources for a question. Use previewPublicSource to retrieve a bounded text-only preview of a public HTTPS page. These functions do not expose private chats, notes, files, contacts, credentials, linked accounts or device controls. Results preserve source URLs and citations; retrieval is not independent fact verification. Access is available only when the owner has explicitly enabled Android assistant integration and an unlocked owner session is active." />
