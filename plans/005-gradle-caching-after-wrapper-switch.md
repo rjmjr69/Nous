@@ -132,7 +132,12 @@ No `with:` block, no `gradle-version`. Indentation must match the neighbouring s
 ```bash
 grep -n "bash ./gradlew" .github/workflows/build.yml
 grep -n "setup-gradle" .github/workflows/build.yml
-git grep -n -E "gradle -p|(^|[^./[:alnum:]_-])gradle " -- .github/workflows ci | grep -v "gradlew\|gradle-wrapper"
+if git grep -n -E '(^|[[:space:]])gradle[[:space:]]+(-?[A-Za-z]|[A-Za-z_:])' -- .github/workflows '*.sh' '*.bash'; then
+  echo 'ambient Gradle command found'
+  exit 1
+else
+  echo 'no ambient Gradle command found'
+fi
 ```
 
 → one `bash ./gradlew` match; one `setup-gradle` match (the cache step you just added); no ambient-gradle output.

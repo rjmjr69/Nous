@@ -43,12 +43,12 @@ jobs:
     name: Force-stop app process and verify no replay
 ```
 
-The second job currently fails on at least one open PR (`#151`), so it is **not** a candidate for a required check yet.
+The process-death workflow is path-filtered and must be required conditionally through the integration gate only for changes within its tested scope. Do not add it as a universal branch-protection context.
 
 Design decisions baked into this plan, so the executor does not have to re-litigate them:
 
 - Required check context: the exact always-running integration-gate context observed on main after that workflow is merged. Never require the path-filtered Android build job directly. Adding a failing job to required contexts blocks every merge and gets the protection removed again by hand.
-- `required_approving_review_count: 0` deliberately. With one collaborator, requiring one approval means nobody can merge anything. Losing the checkbox is better than losing the ability to merge, and the required check is the real gate. Record this in the PR description so it is not "fixed" later by someone reading the old setting.
+- Re-read the number of independent write-capable collaborators. If there is only one, set `required_approving_review_count: 0`; if there are at least two independent reviewers, require one approval. Never require an approval that nobody can provide. In either case, require conversation resolution and the always-running integration gate.
 - `enforce_admins: true`: the point is that the owner cannot merge red either. If the owner needs an exception, they disable the check explicitly and visibly, which is the audit trail we want.
 
 ## Commands you will need
@@ -226,6 +226,6 @@ Stop and report back (do not improvise) if:
 ## Maintenance notes
 
 - When agent-process-death has been green for a stretch of mainline merges, extend the integration gate to require it for the relevant runtime changes. Do not add a path-filtered job directly as a universal required context.
-- If a second collaborator appears, raise `required_approving_review_count` to 1 and turn on `dismiss_stale_reviews`. With one person, those settings only block work.
+- If an independent reviewer becomes available, require one approval; stale reviews should remain dismissed. Re-read collaborator access before choosing the count.
 - Reviewer should scrutinise: the deliberate `0` reviews (do not "restore" it to 1 without adding a reviewer), and that only the build job was made required while the flaky job stayed out.
 - Deferred: squash-only / linear-history enforcement, and migration to repository rulesets. Both need a merge-method decision first.
