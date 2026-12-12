@@ -365,8 +365,13 @@ object SecureKeyVault {
                 // An authenticated encrypted collection remains usable even if an old
                 // plaintext migration residue contains one malformed/untrusted record.
                 // Keep the legacy source untouched for forensic recovery; do not let it
-                // take the authenticated domain offline.
-                if (!hasEncryptedBlob) return merged
+                // take the authenticated domain offline. If no encrypted collection
+                // exists, retain the previous fail-closed behavior for legacy-only data.
+                if (!hasEncryptedBlob) {
+                    throw SecureVaultReadException(
+                        "Legacy linked provider accounts contain invalid records. The original values were preserved."
+                    )
+                }
             } else {
                 saveLinkedAccountsJson(context, prefs, merged)
             }
