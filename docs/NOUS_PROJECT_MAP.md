@@ -7,6 +7,7 @@
 - **#150 / Build374 vault recovery atomicity:** current head `44f3ba464c65f02dd605efc388dbd3aa01478fb6`; exact-head Full/Lite CI #2743 is running and fresh CodeRabbit review requested. Adds atomic OpenRouter key + PKCE completion-record persistence, prevents provider credentials from being published during incomplete restore rollback, and adds validation tests.
 - **#151 / Build369 mainline sync:** current head `0d451bf4abdb5133c67cbc057a22322d9512a97a`; Android CI #2741 and process-death run #187 are in progress. WorkManager reconciliation is serialized off the startup/UI thread; MainActivity has no direct synchronous scheduler call sites.
 - **#152 / Build375 documentation refresh:** exact-head CI #2740 passed and CodeRabbit approved. This branch is being refreshed to include Build376's merge before final merge.
+- **Stale dependency PR cleanup:** #125's 2025.06.01 Compose BOM experiment and #126's older Core KTX declaration were closed as superseded; both source branches are preserved. The current Compose BOM and Core artifact updates will be handled separately after compatibility/size testing.
 - **#148 / Build372 Activity/Core refresh:** exact-head CI #2682 passed and CodeRabbit approved; current-main reconciliation and physical ARM64 lifecycle acceptance remain.
 - **#149 / Build373 credential recovery:** exact-head CI #2694 passed; Build374 is its follow-up hardening PR.
 - **#146 / Build370 fail-closed vault:** CI #2681 passed; recovery-integrity gaps are addressed by follow-up work in #149/#150.
