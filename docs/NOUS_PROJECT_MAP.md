@@ -1,6 +1,36 @@
-# CURRENT CHECKPOINT — December 11, 2026
+# NOUS project map — current
 
-> This checkpoint supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
+## Current engineering checkpoint — December 12, 2026 (17:21 UTC evidence snapshot)
+
+**Verified main:** `8175f20c092e2967199da545df99a7dbee99cccc` (Build371 documentation cleanup merged). **Latest app on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** run #2674 (`48973248439`). Builds369, 370, 372, 373 and 374 remain separate unmerged workstreams; no PR-only code is represented as shipped.
+
+### Active pull requests and validation
+
+- **#151 / Build369 mainline sync:** exact-head Android CI #2704 and process-death run #181 are in progress. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe after slow boot; host test script did not run). Workflow now skips the action's early animation-settings call, extends boot allowance and creates the report file before emulator startup.
+- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2703 is in progress; CodeRabbit re-review requested. Latest fixes validate backup-only credential counts before merging local state and block backup export while aggregate credential recovery or system-restore rollback is incomplete. Added regression coverage.
+- **#149 / Build373 credential recovery integrity:** exact-head Full/Lite CI #2694 passed. This remains unmerged; Build374 adds follow-up corrections from independent review.
+- **#148 / Build372 Activity/Core refresh:** exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
+- **#146 / Build370 fail-closed vault:** CI #2681 passed; independent review identified additional recovery-integrity work now addressed by #149/#150.
+- **#145 / Build369 original workflow filter:** Android CI #2695 and process-death run #179 passed, but the branch is stale relative to main; #151 carries the workflow update forward.
+- **#147 / Build371 repository cleanup:** merged to main as `8175f20c092e2967199da545df99a7dbee99cccc`. README/cleanup report consolidated, 21 links fixed, historical material preserved and CodeRabbit approved.
+
+### Repository and backup
+
+- Live branch inventory: **261 refs** (feature 125, security 44, integration 22, docs 21, ui 8, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1, migration 1).
+- Nine PRs remain open: #125, #128, #129, #145, #146, #148, #149, #150 and #151.
+- No branches were deleted or force-moved. Four merged, unprotected zero-ahead refs remain cleanup candidates pending release-tag, device-evidence and external-reference checks; the GitHub integration has no branch-delete operation.
+- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet independently verified in Dropbox. Do not mark Dropbox current.
+- Build375 is a documentation synchronization branch only; it does not change Android source, app version or release artifacts.
+
+### Security and release gates
+
+Keep Free Only as default, require explicit owner approval for paid services, preserve owner-only access and least privilege, fail closed on credential/backup corruption, maintain exact-action approval and bounded durable grants, and independently verify consequential actions. Credential backup recovery must validate the authenticated backup section before merging local entries. Backup export is prohibited while any aggregate vault or rollback failure remains active. No “hack-proof” claim is permitted. Physical ARM64 acceptance remains separate from CI.
+
+**Documentation directive:** Every source, configuration, dependency, UI, workflow, security or agent-policy change must be recorded with UTC timestamp, build, branch, commit, rationale, files, validation, status, security implications and rollback. Keep README, build history, roadmap, project map, inventory, cleanup report and handoff synchronized.
+
+---
+
+## Historical checkpoint retained belownt supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
 
 - **Mainline:** Build334, version 1.10.321 / versionCode 334. Build332 PR #90, Build333 PR #93 and Build334 PR #97 are merged. Latest main merge commit: `534470ebc6f253c9699d3583b7a9c34a3493cb03`.
 - **Build332 supply-chain evidence:** exact-head PR CI #2474 passed; CycloneDX 1.6 contained 232 components. Full/Lite debug APK checksums verified; evidence scan found no obvious secrets or runner-local paths. Debug APKs remain unsigned and unattested.
