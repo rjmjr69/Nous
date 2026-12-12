@@ -38,3 +38,9 @@ The emulator runner v2 tag is an annotated unsigned tag; the workflow pins the d
 - Do not remove the two Penpot feature branch triggers until their read-only plugin workflow is intentionally retired.
 - Keep manual workflow dispatch available for controlled diagnostics.
 - CI run results for this PR must be checked before merge. No app version or APK change is included.
+
+## Emulator concurrency finding and correction
+
+The six active feature PRs all matched the process-death workflow's previous broad `AetherAI/**` filter, so six emulator jobs started concurrently. Two failed before `scripts/run-agent-process-death-ci.sh` began: the emulator action reported ADB exit code 224 and `Failure calling service settings: Broken pipe (32)` during setup. The uploaded report path was absent because the test script never ran. This is a hosted emulator startup/resource failure, not evidence of a NOUS replay or crash-recovery defect.
+
+Build368 narrows the workflow paths to debug crash-probe sources, agent idempotency store/approval/job/checkpoint/state-machine sources, manifests and process-death host scripts. Normal dependency, provider networking and GUI changes continue to receive Android CI but no longer start emulator jobs. Keep the emulator check mandatory for changes to the agent recovery boundary.
