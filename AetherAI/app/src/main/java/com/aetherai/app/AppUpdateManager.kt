@@ -39,6 +39,14 @@ object AppUpdateManager {
         if (url.isNotBlank() && hex.length == 64 && hex.all { it in "0123456789abcdef" }) publishedHashes[url] = hex
     }
 
+    internal fun requirePublishedHash(url: String): String {
+        val hash = publishedHashes[url]
+        if (hash.isNullOrBlank()) {
+            throw IOException("The update source did not publish a valid SHA-256 digest. The APK will not be installed.")
+        }
+        return hash
+    }
+
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
@@ -325,15 +333,14 @@ object AppUpdateManager {
             while (input.read(buffer).also { count = it } != -1) digest.update(buffer, 0, count)
         }
         val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
-        val expectedHash = publishedHashes[trimmed]
-        if (expectedHash != null && expectedHash != actualHash) {
+        val expectedHash = requirePublishedHash(trimmed)
+        if (expectedHash != actualHash) {
             apkFile.delete()
             throw IOException("The downloaded APK does not match the published SHA-256 checksum, so it was deleted. Do not install it.")
         }
         val sizeKb = apkFile.length() / 1024
         onProgress(
-            if (expectedHash != null) "SHA-256 verified ($sizeKb KB). Launching Android package installer…"
-            else "No SHA-256 published ($sizeKb KB); Android requires matching signing key. Launching installer…"
+            "SHA-256 verified ($sizeKb KB). Launching Android package installer…"
         )
         withContext(Dispatchers.Main) {
             launchPackageInstaller(context, apkFile)
