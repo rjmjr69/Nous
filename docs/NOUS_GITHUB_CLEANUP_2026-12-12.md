@@ -47,15 +47,15 @@ Total: **262 refs** (includes main and five unprefixed refs).
 - #146 Build370 fail-closed credential vault — exact-head Android CI #2681 passed, but review requested recovery-integrity changes. Follow-ups are PR #149 Build373 and PR #150 Build374.
 - #148 Build372 Activity/Core stable refresh — exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - #149 Build373 credential recovery integrity — exact-head Full/Lite CI #2694 passed; follow-up review findings are addressed in Build374 PR #150.
-- #150 Build374 credential recovery atomicity — exact-head Full/Lite CI #2705 is running; backup-only recovery-count and incomplete-rollback export guards added; CodeRabbit re-review is running and all prior inline findings are resolved.
-- #151 Build369 process-death workflow mainline sync — Android CI #2708 and process-death run #182 are running. CodeRabbit approved the latest workflow head. Prior run #180 failed during emulator startup before the test script executed; workflow startup/diagnostics were hardened.
+- #150 Build374 credential recovery atomicity — latest exact-head Full/Lite CI #2721 is running; backup-only recovery-count, incomplete-rollback export and cold-start rollback-health guards added; CodeRabbit re-review requested.
+- #151 Build369 process-death workflow mainline sync — Android CI #2708 passed and process-death run #182 is running. CodeRabbit approved the latest workflow head. Prior run #180 failed during emulator startup before the test script executed; workflow startup/diagnostics were hardened.
 - #152 Build375 documentation refresh — README, handoff, roadmap, project map, branch inventory, cleanup report and build history synchronized; documentation-only, no application changes; CI #2707 is running.
-- #153 Build376 minimal conversation-first GUI — welcome action cards removed, adaptive navigation reduced to four primary destinations plus More, and legacy navigation constant/helper removed; CI #2709 and CodeRabbit review are running. Physical ARM64 phone/tablet acceptance remains.
+- #153 Build376 minimal conversation-first GUI — welcome action cards removed, adaptive navigation reduced to four primary destinations plus More, and legacy navigation constant/helper removed; CI #2709 passed and CodeRabbit approved. Physical ARM64 phone/tablet acceptance remains.
 
 ## Mainline and backup status
 
 - Main remains Build365 application code. Build369, Build370, Build372, Build373 and Build374 are unmerged PRs and must not be described as released or merged. Build371 is documentation-only and is merged.
-- Dropbox's latest verified Full/Lite APK archive remains Build280 run1178. Build373 Full/Lite debug APK archive is checksum-verified for owner testing (ZIP SHA-256 `c397b15a82f11ebed8c318252b0257ebc6a6f69267fa9bc212fbe2b206d6a384`) but has not been uploaded to Dropbox.
+- Dropbox's latest verified Full/Lite APK archive remains Build280 run1178. Build373 and Build376 Full/Lite debug ZIPs are checksum-verified for owner testing but have not been uploaded to Dropbox. Build373 Full/Lite debug APK archive is checksum-verified for owner testing (ZIP SHA-256 `c397b15a82f11ebed8c318252b0257ebc6a6f69267fa9bc212fbe2b206d6a384`) but has not been uploaded to Dropbox.
 - Build365 run #2674 has GitHub artifacts: APKs ID 16615994570 (67,880,710 bytes), source ID 16617030387 (2,622,092 bytes), diagnostics ID 16615774862 (90,378,201 bytes), and supply-chain evidence ID 16615864686 (67,985,855 bytes).
 - Those artifacts have not yet been uploaded and independently verified in Dropbox. Do not mark Dropbox current.
 
