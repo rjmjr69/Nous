@@ -226,13 +226,15 @@ jobs:
             echo "- Supply-chain evidence: nous-supply-chain-evidence-run-$GITHUB_RUN_NUMBER"
             echo "- Commit: $GITHUB_SHA"
             echo "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- Overall job status: ${{ job.status }}"
+            echo "- Gradle build exit code: ${{ steps.build.outputs.exit_code }}"
             echo
-            if [[ "${{ steps.build.outputs.exit_code }}" == "0" ]]; then
+            if [[ "${{ job.status }}" == "success" ]]; then
               echo "## Result: SUCCESS"
-              echo "Full/Lite unit tests, Android Lint, APK assembly and CycloneDX SBOM generation passed."
+              echo "Full/Lite unit tests, Android Lint, APK assembly, SBOM generation and supply-chain scanning passed."
             else
               echo "## Result: FAILED"
-              echo "See diagnostics and test/lint reports in Artifacts."
+              echo "At least one required job step failed. See diagnostics, test/lint reports and scanner output in Artifacts."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
