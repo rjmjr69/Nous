@@ -3,8 +3,8 @@
 **Status date:** December 12, 2026  
 **Repository:** [rjmjr69/Nous](https://github.com/rjmjr69/Nous)  
 **Default branch:** `main`  
-**Verified main commit:** `df31d810cff13178ae3494082b215d747e786321`  
-**Latest successful main Android CI:** [run #2674](https://github.com/rjmjr69/Nous/actions/runs/48973248439)  
+**Verified main commit:** `8e55ac3ed4d22be073891e35b7aa8b18297fa292`  
+**Latest successful main Android CI:** [run #2742](https://github.com/rjmjr69/Nous/actions/runs/49006859064)  
 **Latest application build:** Build365 — Android 1.10.322, versionCode 335.
 
 > This README is the current entry point. Historical checkpoint notes formerly mixed into this file are preserved in [the December 12 README history archive](docs/NOUS_README_HISTORICAL_CHECKPOINTS_2026-12-12.md). Use the dated status records as historical evidence, not as current state.
@@ -16,12 +16,12 @@
 - Build369 process-death workflow coverage is under review. Its Android CI run #2672 passed; dedicated process-death run #177 was still running at the latest check.
 - Build370 fail-closed credential-vault hardening is PR #146. Exact-head Android CI run #2681 was still running at the latest check.
 - Build371 branch-pruning audit is PR #147. It compares repeated-name branch families and preserves all history; no branch deletion or force-move has occurred.
-- Seven pull requests are open: #125, #126, #128, #129, #145, #146 and #147. Their independent review, exact-head CI, device and size gates remain authoritative.
+- Eight pull requests are open: #128, #129, #146, #148, #149, #150, #151 and #152. PR #145 is closed as superseded by #151; its branch is preserved. PR #147 and #153 are merged; #125 and #126 are closed with branches retained. Their independent review, exact-head CI, device and size gates remain authoritative.
 - The latest verified Dropbox APK archive remains Build280 Full/Lite run1178. Build365 mainline artifacts are available from GitHub Actions but are not yet verified in Dropbox.
 
 ## Cleanup and branch safety
 
-The Build371 branch audit counted 257 refs; the live inventory is now 258 after the Build373 security follow-up branch was opened. Four merged, unprotected branch refs compare as zero commits ahead of main and are strong cleanup candidates pending release-tag, device-evidence and external-reference checks. Other reviewed branches retain unique commits. No ref has been deleted.
+The live inventory is 262 refs. The Build371 audit's four zero-ahead merged/unprotected refs remain candidates only after release-tag, device-evidence and external-reference checks. Four merged, unprotected branch refs compare as zero commits ahead of main and are strong cleanup candidates pending release-tag, device-evidence and external-reference checks. Other reviewed branches retain unique commits. No ref has been deleted.
 
 A branch may be removed only after its PR/review dependencies, unique commits, tests/device evidence and recoverable source archive have been checked. The connected GitHub integration currently exposes no branch-delete action. Do not imitate deletion by force-moving refs to `main`.
 
@@ -51,7 +51,7 @@ Every code, configuration, dependency, UI, security, workflow or agent-policy ch
 
 ## Build and release evidence
 
-Build365 is the latest application build verified on main. Do not label PR-only work as merged, release-ready or device-accepted. For current APKs and exact checks, use the GitHub Actions run linked above and verify the artifact SHA-256 values before distribution or backup. Physical ARM64 acceptance remains separate from CI.
+Build365 remains the latest application version on main (Android 1.10.322 / versionCode 335); Build376 is a UI-only change with no version bump. Do not label PR-only work as merged, release-ready or device-accepted. For current APKs and exact checks, use the GitHub Actions run linked above and verify the artifact SHA-256 values before distribution or backup. Physical ARM64 acceptance remains separate from CI.
 
 ## Historical records
 
