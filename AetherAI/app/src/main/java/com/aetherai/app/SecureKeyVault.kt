@@ -204,16 +204,26 @@ object SecureKeyVault {
             jsonPayload.toByteArray(Charsets.UTF_8),
             ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
         )
-        val editor = prefs.edit()
-            .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-            .remove("provider_keys_json")
-            .remove("gemini_key")
-            .remove("openai_key")
-        check(editor.commit()) { "Android could not persist encrypted provider credentials." }
-        val persisted = loadProviderKeys(context, prefs)
+        check(
+            prefs.edit()
+                .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                .commit()
+        ) { "Android could not persist encrypted provider credentials." }
+        val persisted = decodeProviderKeysBlob(
+            aead,
+            prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        )
         check(providerKeyMapsMatch(cleanMap, persisted)) {
-            "Encrypted provider credentials failed read-back verification. The backup was not fully restored."
+            "Encrypted provider credentials failed read-back verification. Legacy recovery values were preserved."
         }
+        // Remove legacy plaintext only after the encrypted value authenticates and matches.
+        check(
+            prefs.edit()
+                .remove("provider_keys_json")
+                .remove("gemini_key")
+                .remove("openai_key")
+                .commit()
+        ) { "Encrypted provider credentials were verified, but legacy cleanup could not be committed." }
     }
 
     fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
@@ -250,14 +260,24 @@ object SecureKeyVault {
             cleanJson.toByteArray(Charsets.UTF_8),
             ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
         )
-        val editor = prefs.edit()
-            .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-            .remove(LEGACY_ACCOUNTS_JSON)
-        check(editor.commit()) { "Android could not persist encrypted linked-account credentials." }
-        val persisted = loadLinkedAccountsJson(context, prefs).trim().ifBlank { "{}" }
+        check(
+            prefs.edit()
+                .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                .commit()
+        ) { "Android could not persist encrypted linked-account credentials." }
+        val persisted = decodeLinkedAccountsBlob(
+            aead,
+            prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        ).trim().ifBlank { "{}" }
         check(persisted == cleanJson) {
-            "Encrypted linked-account credentials failed read-back verification."
+            "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved."
         }
+        // Remove legacy plaintext only after the encrypted value authenticates and matches.
+        check(
+            prefs.edit()
+                .remove(LEGACY_ACCOUNTS_JSON)
+                .commit()
+        ) { "Encrypted linked-account credentials were verified, but legacy cleanup could not be committed." }
     }
 
     fun serializeWorkspaceData(context: Context): String = JSONObject().apply {
