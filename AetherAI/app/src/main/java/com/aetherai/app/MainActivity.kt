@@ -383,7 +383,9 @@ class MainActivity : ComponentActivity() {
         var launchLockedVaultSource = ""
 
         val isFreshInstall = !prefs.getBoolean("aether_initialized_v1", false)
-        if (ownerDataGate.canAccessOwnerData() && secureVaultReadFailure == null && (savedKeys.isEmpty() || isFreshInstall)) {
+        val firstLaunchRestorePending = isFreshInstall ||
+            (savedKeys.isEmpty() && !SecureKeyVault.isFirstLaunchRestorePromptDismissed(prefs))
+        if (ownerDataGate.canAccessOwnerData() && secureVaultReadFailure == null && firstLaunchRestorePending) {
             val autoOutcome = SecureKeyVault.tryAutoRestoreOnLaunch(this, prefs)
             val restored = autoOutcome.restored
             if (restored != null && (restored.keys.isNotEmpty() || restored.settings.isNotEmpty() || restored.conversationsJson.isNotBlank())) {
@@ -421,7 +423,6 @@ class MainActivity : ComponentActivity() {
                 restored.settings["accent_color"]?.toString()?.takeIf { it.isNotBlank() }?.let { editor.putString("accent_color", it) }
                 restored.settings["fallback_priority_csv"]?.toString()?.let { editor.putString("fallback_priority_csv", it) }
                 restored.settings["routing_mode"]?.toString()?.takeIf { it.isNotBlank() }?.let { editor.putString("routing_mode", it) }
-                editor.putBoolean("aether_initialized_v1", true)
                 editor.apply()
                 if (restored.conversationsJson.isNotBlank()) {
                     SecureKeyVault.restoreAllConversations(store, restored.conversationsJson)
@@ -430,15 +431,15 @@ class MainActivity : ComponentActivity() {
                     SecureKeyVault.restoreWorkspaceData(this, restored.workspaceDataJson)
                 }
                 SecureKeyVault.setFirstLaunchRestorePromptDismissed(prefs, true)
+                check(prefs.edit().putBoolean("aether_initialized_v1", true).commit()) {
+                    "Auto-restored setup could not be marked complete; it will retry on next launch."
+                }
                 autoRestoredCount = restored.keys.size
                 autoRestoredSource = autoOutcome.sourceLabel
             } else if (!autoOutcome.lockedBackupRawJson.isNullOrBlank()) {
                 launchLockedVaultJson = autoOutcome.lockedBackupRawJson
                 launchLockedVaultSource = autoOutcome.sourceLabel
             }
-        }
-        if (isFreshInstall) {
-            prefs.edit().putBoolean("aether_initialized_v1", true).apply()
         }
         prefs.getString("gemini_model", "").orEmpty().takeIf { it.isNotBlank() && savedModels["gemini"].isNullOrBlank() }?.let { savedModels["gemini"] = it }
         prefs.getString("openai_model", "").orEmpty().takeIf { it.isNotBlank() && savedModels["openai"].isNullOrBlank() }?.let {
@@ -638,6 +639,9 @@ class MainActivity : ComponentActivity() {
                             .putFloat("text_scale", textScaleState)
                             .putString("accent_color", accentColorState)
                             .commit()
+                        if (credentialSaveErrors.isEmpty()) {
+                            prefs.edit().putBoolean("aether_initialized_v1", true).commit()
+                        }
                         credentialSaveErrors.isEmpty()
                     },
                     store = store,
@@ -8677,6 +8681,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     OutlinedButton(
                         onClick = {
                             SecureKeyVault.setFirstLaunchRestorePromptDismissed(prefs, true)
+                            if (isCredentialVaultHealthy()) {
+                                prefs.edit().putBoolean("aether_initialized_v1", true).commit()
+                            }
                             showFirstLaunchKeyPrompt = false
                             showSettings = true
                         },
@@ -8690,6 +8697,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             confirmButton = {
                 TextButton(onClick = {
                     SecureKeyVault.setFirstLaunchRestorePromptDismissed(prefs, true)
+                    prefs.edit().putBoolean("aether_initialized_v1", true).commit()
                     showFirstLaunchKeyPrompt = false
                 }) { Text("Use Keyless Free Mode", color = Muted) }
             }
@@ -8700,6 +8708,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         AlertDialog(
             onDismissRequest = {
                 markRestorePromptHandled()
+                if (isCredentialVaultHealthy() && !SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) {
+                    prefs.edit().putBoolean("aether_initialized_v1", true).commit()
+                }
                 showVaultBackupDialog = false
                 vaultPendingRestoreJson = null
             },
@@ -9000,6 +9011,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
                                     markRestorePromptHandled()
+                                    check(prefs.edit().putBoolean("aether_initialized_v1", true).commit()) {
+                                        "Restore completed but first-launch initialization could not be recorded."
+                                    }
                                     val manifest = JSONObject(restored.backupManifestJson)
                                     val excluded = manifest.optJSONArray("excluded")?.let { a -> (0 until a.length()).joinToString(", ") { a.optString(it) } }.orEmpty()
                                     val workspacePayload = JSONObject(restored.workspaceDataJson.ifBlank { "{}" })
