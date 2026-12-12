@@ -94,7 +94,7 @@
 >
 > The repository currently has 252 discovered branches across three search pages. Six open feature PRs remain (#124–#129); all are drafts and target main. Documentation PR #137 was merged as `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`. Their common base is the older `e51758d823dd6e4f3eed1e112264d8d67f3e3c2d`, making them 10 commits behind current main and divergent. Do not merge them until selectively rebased/ported, exact-head CI rerun and device gates complete.
 >
-> Current open PR gates: #124 Lifecycle 2.11.1 — CI pass, ARM64 smoke test; #125 Compose BOM 2026.12.00 — CI fail, Lite APK 29,914,949 bytes (554,821 over 29,360,128 limit), hold; #126 Activity Compose/Core KTX — CI pass, ARM64 startup/navigation/back/launcher test; #127 Ktor 3.6.2 — CI pass, ARM64 streaming/SSE/TLS/cancellation/offline tests; #128 Tink R8 narrowing — CI pass, minified Lite AES-GCM and encrypted-grant persistence test; #129 minimal GUI — CI pass, owner phone/ARM64 UI acceptance. Full branch-by-branch inventory and cleanup decisions are in [GitHub cleanup report](docs/NOUS_GITHUB_CLEANUP_2026-12-12.md).
+> Current open PR gates: #124 Lifecycle 2.11.1 — CI pass, ARM64 smoke test; #125 Compose BOM 2026.12.00 — CI fail, Lite APK 29,914,949 bytes (554,821 over 29,360,128 limit), hold; #126 Activity Compose/Core KTX — CI pass, ARM64 startup/navigation/back/launcher test; #127 Ktor 3.6.2 — CI pass, ARM64 streaming/SSE/TLS/cancellation/offline tests; #128 Tink R8 narrowing — CI pass, minified Lite AES-GCM and encrypted-grant persistence test; #129 minimal GUI — CI pass, owner phone/ARM64 UI acceptance. Full branch-by-branch inventory and cleanup decisions are in [GitHub cleanup report](NOUS_GITHUB_CLEANUP_2026-12-12.md).
 >
 > No bulk merges, forced resets, branch deletion, release signing or distribution. Preserve main and all historical/build milestone branches. Reconcile active PR branches by selective clean ports; close only verified superseded PRs. GitHub connector does not expose a branch-delete operation, so no branch refs were deleted.
 
@@ -168,7 +168,7 @@ Build362 established the permanent documentation directive. Every code/configura
 
 # NOUS — Project Status
 
-> **Canonical checkpoint — December 6, 2026:** PR #9 docs synchronization is merged to `main` (squash commit `c66d236`). Build293 passed its original exact-head CI #1438. Build294's exact-head Full/Lite tests, Android Lint, Full/Lite APK assembly and artifact uploads passed in runs #1456 and #1457; PR #20 is now squash-merged into the Build293 feature branch as `5810701`. The updated Build293 branch is running CI #1471 (push) and #1472 (PR). Source-migration PR #7's latest security-fix head is running CI #1469. See [Build294 status](docs/NOUS_STATUS_2026-12-06_BUILD294.md), [continuation handoff](docs/NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md), and [Build295 Signal Loom Work Center proposal](docs/NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_SPEC.md).
+> **Canonical checkpoint — December 6, 2026:** PR #9 docs synchronization is merged to `main` (squash commit `c66d236`). Build293 passed its original exact-head CI #1438. Build294's exact-head Full/Lite tests, Android Lint, Full/Lite APK assembly and artifact uploads passed in runs #1456 and #1457; PR #20 is now squash-merged into the Build293 feature branch as `5810701`. The updated Build293 branch is running CI #1471 (push) and #1472 (PR). Source-migration PR #7's latest security-fix head is running CI #1469. See [Build294 status](NOUS_STATUS_2026-12-06_BUILD294.md), [continuation handoff](NOUS_MASTER_HANDOFF_2026-12-06_BUILD294.md), and [Build295 Signal Loom Work Center proposal](NOUS_BUILD295_SIGNAL_LOOM_WORK_CENTER_SPEC.md).
 
 
 **Updated:** December 6, 2026  
@@ -198,7 +198,7 @@ The Build280 migration branch contains the recovered `AetherAI/` Gradle project 
 
 - [Build280 migration branch](https://github.com/rjmjr69/Nous/tree/migration/build280-source-tree-ci)
 - [Build280 CI runs](https://github.com/rjmjr69/Nous/actions?query=branch%3Amigration%2Fbuild280-source-tree-ci)
-- [Build280 migration record](docs/NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
+- [Build280 migration record](NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
 - [Draft integration PR #7](https://github.com/rjmjr69/Nous/pull/7)
 
 Run #1178 passed the direct-source Full/Lite tests, Lint and APK assembly. Main was synchronized into the migration branch while preserving its direct-source workflow. The latest post-sync run is pending. PR #7 is a draft and is not merged; owner review is required. Older PR #6 uses the superseded `chore/github-ci-foundation` head and must not be merged.
@@ -260,15 +260,15 @@ The read-only plugin and bridge diagnostics have passing CI runs. The plugin use
 
 ## Project documents
 
-- [Project map](docs/NOUS_PROJECT_MAP.md)
-- [Universal Assistant roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
-- [Master handoff](docs/NOUS_MASTER_HANDOFF.md)
-- [Start here](docs/NOUS_START_HERE.md)
-- [Build history](docs/NOUS_BUILD_HISTORY.md)
-- [Build280 migration](docs/NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
-- [Research standards](docs/NOUS_RESEARCH_STANDARDS.md)
-- [Branch inventory](docs/NOUS_BRANCH_INVENTORY_2026-12-06.md)
-- [Current status report](docs/NOUS_STATUS_2026-12-06_BUILD281.md)
+- [Project map](NOUS_PROJECT_MAP.md)
+- [Universal Assistant roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
+- [Master handoff](NOUS_MASTER_HANDOFF.md)
+- [Start here](NOUS_START_HERE.md)
+- [Build history](NOUS_BUILD_HISTORY.md)
+- [Build280 migration](NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
+- [Research standards](NOUS_RESEARCH_STANDARDS.md)
+- [Branch inventory](NOUS_BRANCH_INVENTORY_2026-12-06.md)
+- [Current status report](NOUS_STATUS_2026-12-06_BUILD281.md)
 
 ## Immediate next gates
 
@@ -290,7 +290,7 @@ The read-only plugin and bridge diagnostics have passing CI runs. The plugin use
 - **Dropbox:** connected account works; Build269 archive is verified. Build284/285 latest artifacts still need connector upload and fresh destination verification.
 - **Release:** debug artifacts only. Physical-device acceptance and production signing remain outstanding; signing stays owner-controlled.
 
-See [canonical current status](docs/NOUS_STATUS_2026-12-06_BUILD285.md), [project map](docs/NOUS_PROJECT_MAP.md), [roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md), and [master handoff](docs/NOUS_MASTER_HANDOFF.md).
+See [canonical current status](NOUS_STATUS_2026-12-06_BUILD285.md), [project map](NOUS_PROJECT_MAP.md), [roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md), and [master handoff](NOUS_MASTER_HANDOFF.md).
 
 
 ## Active development branches — December 6, 2026
@@ -301,7 +301,7 @@ See [canonical current status](docs/NOUS_STATUS_2026-12-06_BUILD285.md), [projec
 - See the canonical status and master handoff for the branch ancestry warning and integration controls.
 
 
-OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-12-06.md](docs/NOUS_OPENROUTER_RESEARCH_2026-12-06.md) for live key metadata, free-tier quotas, dynamic alias/provider routing, paid spend guards, model capability metadata and release test requirements.
+OpenRouter deep research (December 6, 2026): see [NOUS_OPENROUTER_RESEARCH_2026-12-06.md](NOUS_OPENROUTER_RESEARCH_2026-12-06.md) for live key metadata, free-tier quotas, dynamic alias/provider routing, paid spend guards, model capability metadata and release test requirements.
 
 
 ## Next development increment — Build288
@@ -465,7 +465,7 @@ Run #1351 failed at Kotlin compilation because the detectTransformGestures impor
 
 
 ## Branch integration guidance
-The verified Build286–Build292 dependency graph and safe integration sequence are in [NOUS_PROJECT_MAP.md](docs/NOUS_PROJECT_MAP.md) and [NOUS_BRANCH_INVENTORY_2026-12-06.md](docs/NOUS_BRANCH_INVENTORY_2026-12-06.md). Build289/290 and Build291/292 are sibling branches; they must be reconciled before a combined release rather than merged as one linear stack.
+The verified Build286–Build292 dependency graph and safe integration sequence are in [NOUS_PROJECT_MAP.md](NOUS_PROJECT_MAP.md) and [NOUS_BRANCH_INVENTORY_2026-12-06.md](NOUS_BRANCH_INVENTORY_2026-12-06.md). Build289/290 and Build291/292 are sibling branches; they must be reconciled before a combined release rather than merged as one linear stack.
 
 
 > **CANONICAL STATUS OVERRIDE — December 6, 2026 (Build292)**
