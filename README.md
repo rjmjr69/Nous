@@ -20,7 +20,7 @@
 - Build372 PR #148 exact-head CI #2682 passed and CodeRabbit approved; current-main reconciliation and physical ARM64 lifecycle acceptance remain.
 - Build373 PR #149 CI #2694 passed; Build370 PR #146 CI #2681 passed. Both remain unmerged and have follow-up recovery-integrity work in Build374.
 - Nine PRs remain open: #128, #129, #145, #146, #148, #149, #150, #151 and #152. PRs #125 (obsolete Compose BOM experiment) and #126 (superseded Core KTX declaration) were closed; branches are preserved. PR #147 and PR #153 are merged.
-- Latest verified Dropbox Full/Lite APK archive remains Build280 run1178. Build373 and Build376 Full/Lite debug ZIPs are checksum-verified for owner testing but not uploaded to Dropbox; Build365 artifacts also remain outside Dropbox.
+- Dropbox backup is current through Build376 run #2724. The Full/Lite APK ZIP, source archive, CycloneDX/SHA256 supply-chain evidence and diagnostics archive are uploaded and size-verified: APKs at /NOUS/Builds/APK/NOUS-Build376-Full-Lite-APKs-run2724.zip; source at /NOUS/Builds/Source-Archives/NOUS-Build376-source-archive-run2724.zip; evidence and diagnostics at /NOUS/Builds/Diagnostics/NOUS-Build376-supply-chain-evidence-run2724.zip and NOUS-Build376-build-diagnostics-run2724.zip. All are debug/test artifacts, not release-signed.
 
 ## Cleanup and branch safety
 
