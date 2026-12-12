@@ -1,0 +1,34 @@
+# Build375 — repository status and handoff synchronization
+
+**Branch:** `docs/build375-dec12-project-status-refresh`  
+**Base:** main at `8175f20c092e2967199da545df99a7dbee99cccc`  
+**Date:** 2026-12-12  
+**Scope:** Documentation-only status synchronization. No Android source, dependency, permission, provider, signing, app-version or release-artifact change.
+
+## Purpose
+
+Bring the repository's current entry points into agreement after the Build371 merge and the Build369/Build370/Build372/Build373/Build374 follow-up workstreams. This prevents stale branch counts, PR states, CI evidence and backup status from being treated as current.
+
+## Updated records
+
+- `README.md`: verified main SHA, latest app build, active PRs, branch count, security invariants and handoff links.
+- `docs/NOUS_BRANCH_INVENTORY_2026-12-11.md`: current 261-ref inventory and nine open PRs; records Build371 merge and current CI gates.
+- `docs/NOUS_GITHUB_CLEANUP_2026-12-12.md`: reconciled branch table, removed merged/closed PRs from active list, added Build374 and Build369 mainline-sync status.
+- `docs/NOUS_MASTER_HANDOFF.md`, `docs/NOUS_PROJECT_MAP.md`, `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md`: current engineering checkpoint and explicit non-merged/device-acceptance gates.
+- `docs/NOUS_BUILD_HISTORY.md`: same current state and exact PR/CI evidence.
+
+## Verification snapshot
+
+- Main: `8175f20c092e2967199da545df99a7dbee99cccc`.
+- Latest successful main Android CI: #2674 (`48973248439`).
+- Latest application build on main: Build365 / Android 1.10.322 / versionCode 335.
+- Build371 PR #147 merged.
+- Build373 PR #149 exact-head CI #2694 passed.
+- Build374 PR #150 exact-head CI #2703 was running; independent review re-requested after corrections.
+- Build369 mainline-sync PR #151 Android CI #2704 and process-death run #181 were running; the previous process-death attempt failed during hosted emulator startup before the host test script.
+- Live branch inventory: 261 refs; nine open PRs: #125, #128, #129, #145, #146, #148, #149, #150 and #151.
+- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178; Build365 artifacts are not verified in Dropbox.
+
+## Acceptance
+
+This PR is documentation-only. Review all cross-links and confirm each exact SHA/run remains accurate before merging. No app build, APK, release or physical-device acceptance is claimed.
