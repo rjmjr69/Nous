@@ -479,7 +479,21 @@ class MainActivity : ComponentActivity() {
                     },
                     initialProviderKeys = savedKeys,
                     initialLinkedAccounts = savedLinkedAccounts,
-                    onCredentialVaultRecovered = {
+                    onRestoreCredentials = { restoredKeys, restoredLinks ->
+                        if (providerKeysReadFailure == null) {
+                            SecureKeyVault.saveProviderKeys(this, prefs, restoredKeys)
+                        } else {
+                            SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, restoredKeys)
+                        }
+                        if (linkedAccountsReadFailure == null) {
+                            SecureKeyVault.saveLinkedAccountsJson(
+                                this, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(restoredLinks)
+                            )
+                        } else {
+                            SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
+                                this, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(restoredLinks)
+                            )
+                        }
                         providerKeysReadFailure = null
                         linkedAccountsReadFailure = null
                         secureVaultReadFailure = null
@@ -3202,6 +3216,7 @@ private fun NousApp(
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
     onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>) -> Unit,
+    onRestoreCredentials: (Map<String, String>, Map<String, LinkedProviderAccount>) -> Unit,
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
     voiceStyle: String = "natural",
@@ -8831,12 +8846,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         fallbackOrder
                                     )
                                     if (restoreCredentialsSelected) {
-                                        // Only an owner-selected, passphrase-authenticated backup may replace an unreadable credential domain.
-                                        SecureKeyVault.saveProviderKeysFromVerifiedRestore(context, prefs, mergedKeys)
-                                        SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
-                                            context, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(mergedLinked)
-                                        )
-                                        onCredentialVaultRecovered()
+                                        // The callback runs only after the owner-selected backup was decrypted and credentials were selected.
+                                        onRestoreCredentials(mergedKeys, mergedLinked)
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                                         check(SecureKeyVault.providerKeyMapsMatch(cleanRestoredKeys, persistedProviderKeys)) {
                                             "Backup decrypted, but one or more restored API keys could not be saved securely. No successful credential-restore status was recorded."
