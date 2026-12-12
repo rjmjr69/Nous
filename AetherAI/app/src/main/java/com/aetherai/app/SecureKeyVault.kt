@@ -268,19 +268,61 @@ object SecureKeyVault {
         val cleanMap = keysMap.filterValues { it.isNotBlank() }
         val jsonPayload = JSONObject().apply { cleanMap.forEach { (k, v) -> put(k, v) } }.toString()
         val aead = getOrInitAead(context)
-        val existingBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
-        if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeProviderKeysBlob(aead, existingBlob)
+        val existingBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, null)
+        val legacySnapshot = mapOf(
+            "provider_keys_json" to prefs.getString("provider_keys_json", null),
+            "gemini_key" to prefs.getString("gemini_key", null),
+            "openai_key" to prefs.getString("openai_key", null)
+        )
+        if (!existingBlob.isNullOrBlank() && !allowUnreadableExisting) decodeProviderKeysBlob(aead, existingBlob)
         val encrypted = aead.encrypt(jsonPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit().putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
-            "Android could not persist encrypted provider credentials."
+        val encoded = Base64.encodeToString(encrypted, Base64.NO_WRAP)
+        // Publish the new ciphertext and retire every legacy source in one atomic preferences commit.
+        val committed = prefs.edit()
+            .putString(ENCRYPTED_KEYS_BLOB, encoded)
+            .remove("provider_keys_json")
+            .remove("gemini_key")
+            .remove("openai_key")
+            .commit()
+        if (!committed) {
+            restoreProviderCredentialSnapshot(prefs, existingBlob, legacySnapshot)
+            throw IllegalStateException("Android could not atomically persist encrypted provider credentials.")
         }
-        val persisted = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
-        check(providerKeyMapsMatch(cleanMap, persisted)) {
-            "Encrypted provider credentials failed read-back verification. Legacy recovery values were preserved."
+        val persisted = runCatching {
+            decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
+        }.getOrElse { error ->
+            restoreProviderCredentialSnapshot(prefs, existingBlob, legacySnapshot)
+            throw SecureVaultReadException("Encrypted provider credentials failed read-back verification; the previous credential snapshot was restored where possible.", error)
         }
-        check(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
-            "Encrypted provider credentials were verified, but legacy cleanup could not be committed."
+        if (!providerKeyMapsMatch(cleanMap, persisted)) {
+            restoreProviderCredentialSnapshot(prefs, existingBlob, legacySnapshot)
+            throw SecureVaultReadException("Encrypted provider credentials did not match the requested save; the previous credential snapshot was restored where possible.")
         }
+    }
+
+    private fun restoreProviderCredentialSnapshot(
+        prefs: SharedPreferences,
+        encryptedBlob: String?,
+        legacy: Map<String, String?>
+    ) {
+        val editor = prefs.edit()
+        if (encryptedBlob == null) editor.remove(ENCRYPTED_KEYS_BLOB) else editor.putString(ENCRYPTED_KEYS_BLOB, encryptedBlob)
+        for (key in listOf("provider_keys_json", "gemini_key", "openai_key")) {
+            val value = legacy[key]
+            if (value == null) editor.remove(key) else editor.putString(key, value)
+        }
+        editor.commit()
+    }
+
+    private fun restoreLinkedAccountCredentialSnapshot(
+        prefs: SharedPreferences,
+        encryptedBlob: String?,
+        legacy: String?
+    ) {
+        val editor = prefs.edit()
+        if (encryptedBlob == null) editor.remove(ENCRYPTED_ACCOUNTS_BLOB) else editor.putString(ENCRYPTED_ACCOUNTS_BLOB, encryptedBlob)
+        if (legacy == null) editor.remove(LEGACY_ACCOUNTS_JSON) else editor.putString(LEGACY_ACCOUNTS_JSON, legacy)
+        editor.commit()
     }
 
     fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
@@ -330,19 +372,32 @@ object SecureKeyVault {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         val cleanJson = accountsJson.trim().ifBlank { "{}" }
         val aead = getOrInitAead(context)
-        val existingBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
-        if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeLinkedAccountsBlob(aead, existingBlob)
+        val existingBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, null)
+        val legacySnapshot = prefs.getString(LEGACY_ACCOUNTS_JSON, null)
+        if (!existingBlob.isNullOrBlank() && !allowUnreadableExisting) decodeLinkedAccountsBlob(aead, existingBlob)
         try { JSONObject(cleanJson) } catch (error: Exception) {
             throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
         }
         val encrypted = aead.encrypt(cleanJson.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit().putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
-            "Android could not persist encrypted linked-account credentials."
+        val encoded = Base64.encodeToString(encrypted, Base64.NO_WRAP)
+        // Commit ciphertext replacement and legacy retirement together so interrupted migration has one authority.
+        val committed = prefs.edit()
+            .putString(ENCRYPTED_ACCOUNTS_BLOB, encoded)
+            .remove(LEGACY_ACCOUNTS_JSON)
+            .commit()
+        if (!committed) {
+            restoreLinkedAccountCredentialSnapshot(prefs, existingBlob, legacySnapshot)
+            throw IllegalStateException("Android could not atomically persist encrypted linked-account credentials.")
         }
-        val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
-        check(persisted == cleanJson) { "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved." }
-        check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
-            "Encrypted linked-account credentials were verified, but legacy cleanup could not be committed."
+        val persisted = runCatching {
+            decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
+        }.getOrElse { error ->
+            restoreLinkedAccountCredentialSnapshot(prefs, existingBlob, legacySnapshot)
+            throw SecureVaultReadException("Encrypted linked-account credentials failed read-back verification; the previous credential snapshot was restored where possible.", error)
+        }
+        if (persisted != cleanJson) {
+            restoreLinkedAccountCredentialSnapshot(prefs, existingBlob, legacySnapshot)
+            throw SecureVaultReadException("Encrypted linked-account credentials did not match the requested save; the previous credential snapshot was restored where possible.")
         }
     }
 
