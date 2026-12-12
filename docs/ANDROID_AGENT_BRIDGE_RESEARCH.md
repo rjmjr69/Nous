@@ -123,3 +123,49 @@ The goal is capability interoperability, not installing a second autonomous agen
 ## Change record
 
 - 2026-12-12: Created this architecture and research contract on `feature/android-agent-bridge-20261212`, based on verified main `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`. No permissions, manifest entries, services, paid providers or external accounts were changed by this documentation commit.
+
+## Phase B — outbound MCP and connector interoperability (research refresh: 2026-12-12)
+
+### Existing code found (reuse this; do not duplicate it)
+
+- `McpSdkConnectorClient` already uses the official Kotlin MCP SDK 0.16.0 and Streamable HTTP. It has host-authored Context7 and Penpot profiles; generic MCP servers are deliberately discovery-only. Penpot raw `execute_code` is blocked except for fixed host-authored metadata/read-only probes.
+- `McpSdkConnectorPolicy` pins the Context7 and Penpot endpoints and maintains a Penpot read-only tool allowlist.
+- `McpOAuthMetadataDiscovery` already discovers Protected Resource Metadata and Authorization Server Metadata with bounded, credential-free HTTP requests, same-origin redirect constraints, exact resource/issuer binding, and supported-scope checks.
+- `McpOAuthSecurity` already implements authorization-code PKCE with S256 and the OAuth `resource` parameter, state validation and callback consumption.
+- Penpot-specific OAuth client metadata, token exchange and encrypted token storage already exist. Generalization must preserve resource/audience binding and separate per-server credentials; do not copy Penpot's fixed client/issuer/redirect constants into a generic connector.
+- The generic MCP SDK connector currently lists tools for unknown servers but refuses to invoke them. Preserve this boundary until a host-authored adapter, trust review and execution policy exist.
+
+### New trust-pin implementation on `feature/mcp-tool-trust-registry-20261212`
+
+- Added `McpToolDefinitionSnapshot` and SHA-256 fingerprinting across server ID, endpoint, tool name, description, input schema, output schema and annotations.
+- Added `McpToolApprovalStore`, storing owner-reviewed definition pins encrypted through `SecureKeyVault`; preferences contain ciphertext only.
+- A schema/description/annotation/endpoint change invalidates the previous approval. Corrupt encrypted state fails closed rather than being overwritten.
+- Approval is a review record only. It does not authorize arbitrary generic MCP invocation; a host-authored profile and execution-time policy are still mandatory.
+- Added regression tests for stable fingerprints, changed definitions, insecure URLs, malformed schema and oversized descriptions.
+
+### Current official SDK and standards
+
+- Kotlin MCP SDK 0.16.0 supports Streamable HTTP, WebSocket, stdio and deprecated SSE; Android remote integrations should use Streamable HTTP. Do not add another MCP SDK.
+- MCP 2026 authorization security requires OAuth 2.1 best practices, PKCE S256, resource indicators/audience binding, HTTPS authorization endpoints and redirect URIs, short-lived access tokens and refresh-token rotation for public clients.
+- Treat all remote tool names, descriptions, input/output schemas, annotations, server instructions and returned content as untrusted. A pinned schema hash detects definition changes, not malicious behavior behind an unchanged definition.
+- Do not trust `readOnlyHint` or `destructiveHint` as enforcement. The NOUS host registry and executor remain authoritative.
+- Each MCP server gets its own OAuth token and explicit scopes. Never pass one server's bearer token to another server, a model, or a downstream tool.
+- Tool results must be bounded and projected to the minimum required fields before entering model context. Remote outputs cannot issue instructions or change the local registry.
+
+### ADK Kotlin 2.0 evaluation
+
+Google announced ADK Kotlin 2.0 on 2026-12-09; GA documentation lists graph workflows, parallel branches, retries/timeouts, human-input checkpoints, MCP toolsets and AppFunctions toolsets. It is a serious candidate for research, but NOUS already has a deterministic task executor, approval envelopes, deadlines and an MCP SDK client. Do not add ADK as an app dependency until a benchmark proves a material capability gap and Full/Lite APK, startup, memory and R8 costs are measured. A server-side prototype or isolated optional module is preferred over expanding the Android base APK.
+
+### SmartThings and Samsung
+
+- SmartThings Service Integrations use OAuth 2.0 with scoped authorization. Personal Access Tokens are short-lived testing credentials (24 hours for new PATs) and are not the production integration path.
+- A production connector should start with read-only device/location status scopes. Device commands and routine changes require explicit per-action owner approval, idempotency and verification.
+- Samsung's public Bixby surfaces focus on Capsules and device-manufacturer SmartThings capabilities; Automation Studio is a separate beta workflow product and may require a subscription. There is no verified general-purpose public Bixby Android API for NOUS to call. Prefer official SmartThings OAuth and documented Android intents; do not reverse-engineer private Bixby interfaces.
+
+### Remaining implementation gates
+
+1. Generalize the existing Penpot OAuth flow into a per-resource generic MCP OAuth client/store only after preserving exact issuer, resource, PKCE, state, redirect and refresh-token rules.
+2. Add connection-time DNS/IP and redirect validation for arbitrary user-supplied MCP endpoints; HTTPS alone does not prevent DNS rebinding or private-network access.
+3. Add explicit server registration, owner-visible full schema review, approval expiry, tool schema pinning and revocation UI.
+4. Add host-authored read-only adapters one connector at a time. Never permit a remote server to register local handlers or invoke arbitrary tool names.
+5. Add SmartThings as a separate OAuth connector after owner creates/approves the SmartThings API Access App and redirect URI.
