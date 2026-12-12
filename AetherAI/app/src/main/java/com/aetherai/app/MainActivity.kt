@@ -884,6 +884,7 @@ private data class ProviderSettingsBindings(
     val vaultStatusMsg: MutableState<String?>,
     val showSetupGuide: MutableState<Boolean>,
     val ownerAppLockEnabled: MutableState<Boolean>,
+    val appFunctionsEnabled: MutableState<Boolean>,
     val onOwnerAppLockChanged: (Boolean) -> Unit,
     val importLocalModel: () -> Unit,
     val importVault: () -> Unit
@@ -913,6 +914,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
     var vaultStatusMsg by bindings.vaultStatusMsg
     var showSetupGuide by bindings.showSetupGuide
     var ownerAppLockEnabled by bindings.ownerAppLockEnabled
+    var appFunctionsEnabled by bindings.appFunctionsEnabled
     val currentSpec = ProviderCatalog.byId(selectedProvider)
     val currentModel = providerModels[currentSpec.id].orEmpty().ifBlank { currentSpec.defaultModel }
     val currentKey = providerKeys[currentSpec.id].orEmpty()
@@ -928,6 +930,30 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     Switch(checked = ownerAppLockEnabled, onCheckedChange = { bindings.onOwnerAppLockChanged(it) })
                 }
                 Text("When off, NOUS stays unlocked while you switch apps, open files, or use Android's document picker. Your phone's own screen lock is unchanged.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+            }
+        }
+        Surface(color = Panel, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, Color(0xFF26344D))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Connected assistants", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Allow Gemini and other authorized Android assistants to use NOUS public research tools while your owner session is unlocked.", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+                    }
+                    Switch(
+                        checked = appFunctionsEnabled,
+                        enabled = com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context),
+                        onCheckedChange = { enabled ->
+                            if (com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
+                                if (prefs.edit().putBoolean("android_assistant_bridge_enabled", enabled).commit()) {
+                                    appFunctionsEnabled = enabled
+                                } else {
+                                    android.widget.Toast.makeText(context, "Could not save connected-assistant setting.", android.widget.Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    )
+                }
+                Text("Default off. Exposes only free, read-only public web search and HTTPS source previews. No chats, credentials, private files, contacts or write actions.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
             }
         }
         Text("AI Provider", color = OnInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -3184,6 +3210,9 @@ private fun NousApp(
     val ownerPrefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
     val ownerAppLockEnabledState = remember {
         mutableStateOf(ownerPrefs.getBoolean("owner_app_lock_enabled", com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(context))))
+    }
+    val appFunctionsEnabledState = remember {
+        mutableStateOf(ownerPrefs.getBoolean("android_assistant_bridge_enabled", false))
     }
     var ownerAppLockEnabled by ownerAppLockEnabledState
     var ownerConfigured by remember { mutableStateOf(com.aetherai.app.data.OwnerAccessController.isConfigured(context)) }
@@ -8322,6 +8351,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     vaultStatusMsg = vaultStatusMsgState,
                                     showSetupGuide = showSetupGuideState,
                                     ownerAppLockEnabled = ownerAppLockEnabledState,
+                                    appFunctionsEnabled = appFunctionsEnabledState,
                                     onOwnerAppLockChanged = { enabled ->
                                         ownerAppLockEnabled = enabled
                                         prefs.edit().putBoolean("owner_app_lock_enabled", enabled).apply()
