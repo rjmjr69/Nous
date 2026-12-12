@@ -16,13 +16,13 @@
 - **Branch:** `docs/build375-dec12-project-status-refresh`
 - **Base:** main `8175f20c092e2967199da545df99a7dbee99cccc`
 - **Scope:** README, branch inventory, GitHub cleanup report, master handoff, project map, universal roadmap, build history and Build375 changelog.
-- **Purpose:** synchronize the exact live main SHA, latest app build, nine open PRs, 261 branch refs, CI evidence and Dropbox backup status.
+- **Purpose:** synchronize the exact live main SHA, latest app build, eleven open PRs, 262 branch refs, CI evidence and Dropbox backup status.
 - **Application impact:** none. No Android source, versionCode, APK, dependency, permission or release change.
 - **Validation:** documentation cross-check against GitHub PR, branch, commit and Actions records; pending independent review and PR CI.
 
 ### PR #153 / Build376 minimal current-main GUI
 
-- Ported the idle welcome screen and primary/More navigation policy to current main without wholesale merging the stale Build357 branch. Exact-head CI #2709 running; CodeRabbit review requested; physical ARM64 acceptance required.
+- Ported the idle welcome screen and primary/More navigation policy to current main without wholesale merging the stale Build357 branch. Exact-head CI #2709 running; CodeRabbit approved; physical ARM64 acceptance required.
 
 PR #152 / Build375 documentation refresh
 
@@ -30,8 +30,8 @@ Documentation-only synchronization of the current README, handoff, roadmap, proj
 
 ### Active pull requests and validation
 
-- **#151 / Build369 mainline sync:** exact-head Android CI #2704 and process-death run #181 are in progress. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe after slow boot; host test script did not run). Workflow now skips the action's early animation-settings call, extends boot allowance and creates the report file before emulator startup.
-- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2703 is in progress; CodeRabbit re-review requested. Latest fixes validate backup-only credential counts before merging local state and block backup export while aggregate credential recovery or system-restore rollback is incomplete. Added regression coverage.
+- **#151 / Build369 mainline sync:** exact-head Android CI #2708 and process-death run #182 are in progress; CodeRabbit approved the latest workflow head. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe after slow boot; host test script did not run). Workflow now skips the action's early animation-settings call, extends boot allowance and creates the report file before emulator startup.
+- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2705 is in progress; CodeRabbit re-review is in progress. Latest fixes validate backup-only credential counts before merging local state and block backup export while aggregate credential recovery or system-restore rollback is incomplete. Added regression coverage.
 - **#149 / Build373 credential recovery integrity:** exact-head Full/Lite CI #2694 passed. This remains unmerged; Build374 adds follow-up corrections from independent review.
 - **#148 / Build372 Activity/Core refresh:** exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - **#146 / Build370 fail-closed vault:** CI #2681 passed; independent review identified additional recovery-integrity work now addressed by #149/#150.
@@ -43,7 +43,7 @@ Documentation-only synchronization of the current README, handoff, roadmap, proj
 - Live branch inventory: **262 refs** (feature 125, security 44, integration 22, docs 21, ui 9, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1, migration 1).
 - Eleven PRs remain open: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153.
 - No branches were deleted or force-moved. Four merged, unprotected zero-ahead refs remain cleanup candidates pending release-tag, device-evidence and external-reference checks; the GitHub integration has no branch-delete operation.
-- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet independently verified in Dropbox. Do not mark Dropbox current.
+- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build373 Full/Lite debug APK ZIP was downloaded and checksum-verified for owner testing (SHA-256 `c397b15a82f11ebed8c318252b0257ebc6a6f69267fa9bc212fbe2b206d6a384`) but is not uploaded to Dropbox. Build365 artifacts also remain outside Dropbox. Do not mark Dropbox current.
 - Build375 is a documentation synchronization branch only; it does not change Android source, app version or release artifacts.
 
 ### Security and release gates
