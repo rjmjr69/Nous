@@ -486,9 +486,24 @@ class MainActivity : ComponentActivity() {
                                 .firstOrNull { !savedKeys[it].isNullOrBlank() } ?: savedProv
                         } else savedProv
                     },
-                    initialProviderKeys = savedKeys,
-                    initialLinkedAccounts = savedLinkedAccounts,
+                    initialProviderKeys = if (systemRestoreRollbackFailure == null) savedKeys else emptyMap(),
+                    initialLinkedAccounts = if (systemRestoreRollbackFailure == null) savedLinkedAccounts else emptyMap(),
+                    onPersistOpenRouterOAuthCredentials = { keysMap, linkedMap ->
+                        if (providerKeysReadFailure != null || linkedAccountsReadFailure != null || systemRestoreRollbackFailure != null) {
+                            false
+                        } else {
+                            runCatching {
+                                SecureKeyVault.saveOpenRouterOAuthCredentialsAtomically(
+                                    this, prefs, keysMap,
+                                    ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
+                                )
+                            }.onFailure {
+                                android.widget.Toast.makeText(this, it.message ?: "OpenRouter OAuth credentials could not be committed.", android.widget.Toast.LENGTH_LONG).show()
+                            }.isSuccess
+                        }
+                    },
                     onRestoreCredentials = { restoredKeys, restoredLinks, backupProviderKeyCount, backupLinkedAccountCount ->
+
                         SecureKeyVault.requireNonEmptyRecoveryDomains(
                             providerKeyCount = backupProviderKeyCount,
                             linkedAccountCount = backupLinkedAccountCount,
@@ -523,7 +538,11 @@ class MainActivity : ComponentActivity() {
                             linkedAccountsReadFailure = it.message ?: "Linked accounts could not be decoded after recovery."
                         }.getOrDefault(emptyMap())
                         secureVaultReadFailure = systemRestoreRollbackFailure ?: providerKeysReadFailure ?: linkedAccountsReadFailure
-                        freshProviderSnapshot.keys.toMap() to freshLinks
+                        if (systemRestoreRollbackFailure != null) {
+                            emptyMap<String, String>() to emptyMap<String, LinkedProviderAccount>()
+                        } else {
+                            freshProviderSnapshot.keys.toMap() to freshLinks
+                        }
                     },
                     onCredentialVaultRollbackIncomplete = { reason ->
                         val message = "System restore rollback was incomplete: $reason"
@@ -3240,6 +3259,7 @@ private fun NousApp(
     initialProvider: String,
     initialProviderKeys: Map<String, String>,
     initialLinkedAccounts: Map<String, LinkedProviderAccount>,
+    onPersistOpenRouterOAuthCredentials: (Map<String, String>, Map<String, LinkedProviderAccount>) -> Boolean,
     onCredentialVaultRecovered: () -> Unit,
     onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>>,
     onCredentialVaultRollbackIncomplete: (String) -> Unit,
@@ -3611,43 +3631,15 @@ private fun NousApp(
                     val updatedLinks = previousLinks + ("openrouter" to acct)
                     pendingOAuthSession = null
                     showSettings = true
-                    val credentialsPersisted = onSaveSettings(
-                        selectedProvider,
-                        updatedKeys,
-                        updatedLinks,
-                        providerModels,
-                        customEndpointUrl,
-                        upgradeServiceUrl,
-                        instructions,
-                        webSearch,
-                        freeOnlyMode,
-                        automaticFallback,
-                        allowPaidApi,
-                        fallbackOrder
-                    )
+                    val credentialsPersisted = onPersistOpenRouterOAuthCredentials(updatedKeys, updatedLinks)
                     if (credentialsPersisted) {
                         providerKeys = updatedKeys
                         linkedAccounts = updatedLinks
-                        oauthStatusBanner = "OpenRouter signed in via OAuth PKCE; encrypted credentials were saved and verified."
+                        oauthStatusBanner = "OpenRouter signed in via OAuth PKCE; the encrypted key and linked-account completion record were committed atomically."
                     } else {
-                        // Roll back any healthy credential domain that may have saved before the other failed.
-                        onSaveSettings(
-                            selectedProvider,
-                            previousKeys,
-                            previousLinks,
-                            providerModels,
-                            customEndpointUrl,
-                            upgradeServiceUrl,
-                            instructions,
-                            webSearch,
-                            freeOnlyMode,
-                            automaticFallback,
-                            allowPaidApi,
-                            fallbackOrder
-                        )
                         providerKeys = previousKeys
                         linkedAccounts = previousLinks
-                        oauthStatusBanner = "OpenRouter authorization completed, but credentials were not durably saved. The session was not activated; repair or restore the secure vault and try again."
+                        oauthStatusBanner = "OpenRouter authorization completed, but the encrypted credential pair was not committed. The session was not activated; repair or restore the secure vault and try again."
                     }
                 }.onFailure { err ->
                     pendingOAuthSession = null
@@ -9016,12 +9008,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
+                                        if (rollbackFailures.isNotEmpty()) {
+                                            onCredentialVaultRollbackIncomplete(rollbackFailures.joinToString(", "))
+                                        } else {
+                                            onSystemRestoreRecoveryCompleted()
+                                        }
                                         val reloadedCredentials = onReloadCredentialVault()
                                         providerKeys = reloadedCredentials.first
                                         linkedAccounts = reloadedCredentials.second
-                                        if (rollbackFailures.isNotEmpty()) {
-                                            onCredentialVaultRollbackIncomplete(rollbackFailures.joinToString(", "))
-                                        }
                                         selectedProvider = rollbackUiSnapshot.selectedProvider
                                         providerModels = rollbackUiSnapshot.providerModels
                                         customEndpointUrl = rollbackUiSnapshot.customEndpointUrl
