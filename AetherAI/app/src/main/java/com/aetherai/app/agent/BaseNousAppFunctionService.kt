@@ -128,9 +128,10 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             expectedOwnerSessionId = owner,
             trustedUserIntent = "Owner-authorized external assistant request: preview public source " + normalized.take(400),
             dispatchAuthorization = {
-                val current = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
-                current?.first === runtime && current.second == owner
-            }
+                NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+                    ?.let { it.first === runtime && it.second == owner } == true
+            },
+            recordOwnerCheckpoint = false
         )
         val currentPreviewAuthorization = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
         if (currentPreviewAuthorization?.let { it.first === runtime && it.second == owner } != true) {
