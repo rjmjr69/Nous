@@ -85,3 +85,13 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Finding:** the export fallback for an absent `show_chat_tips` preference must match the fresh-install default.
 - **Change:** backup export uses `false` as the fallback, preserving the effective disabled default on restore.
 - **Verification:** exact-head Android CI must cover the new export and restore policy tests.
+
+
+## Follow-up compile correction — restore publication argument
+
+- **Date:** 2026-12-12 UTC
+- **Parent head:** 82ca7fb653af5afbb23a04f28cd34d12ff877568
+- **Finding:** Android CI run #2803 failed during Kotlin compilation because the restore publication call used the named argument committedValue, while ChatTipsRestorePolicy.restoredValue requires committedPreferenceValue.
+- **Correction:** use the helper's exact committedPreferenceValue parameter name. No behavior or backup data is changed by this correction.
+- **Verification:** run #2803 failed before APK assembly; its diagnostic artifact ID is 16635063382 and is not a deliverable APK. The new source head must pass Full/Lite tests, lint, R8 and APK assembly before any build claim.
+- **Device acceptance:** pending.

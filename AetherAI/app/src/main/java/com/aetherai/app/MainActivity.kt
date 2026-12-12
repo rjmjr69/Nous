@@ -8873,7 +8873,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     // from SharedPreferences after all restore writes is authoritative.
                                     com.aetherai.app.data.ChatTipsRestorePolicy.restoredValue(
                                         settingsSelected = restoreSettingsWereSelected,
-                                        committedValue = prefs.getBoolean("show_chat_tips", false)
+                                        committedPreferenceValue = prefs.getBoolean("show_chat_tips", false)
                                     )?.let { committedValue ->
                                         tipsEnabled = committedValue
                                         onChatTipsRestored(committedValue)
