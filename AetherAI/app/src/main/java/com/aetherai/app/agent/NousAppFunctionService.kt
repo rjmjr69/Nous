@@ -104,6 +104,18 @@ internal object NousAppFunctionRuntimeBridge {
         if (owner.isBlank() || activeRuntime.currentOwnerSessionId() != owner) return null
         val guestDecision = guestSessions?.authorize(GuestOperation.EXECUTE_AGENT_TOOL)?.decision
         if (guestDecision != null && guestDecision != GuestDecision.NO_ACTIVE_SESSION) return null
+        val allowlist = setOf("nous.web_search", "nous.fetch_source_preview")
+        val executable = allowlist.filterTo(mutableSetOf()) { activeRuntime.registry.isExecutableForOwner(it, owner) }
+        val eligible = NousAppFunctionExposurePolicy.eligibleTools(
+            tools = activeRuntime.registry.listTools(),
+            explicitlyAllowlistedNames = allowlist,
+            executableToolNames = executable,
+            sdkInt = Build.VERSION.SDK_INT,
+            ownerUnlocked = true,
+            guestMode = false,
+            featureEnabled = true
+        ).map { it.name }.toSet()
+        if (!eligible.containsAll(allowlist)) return null
         return activeRuntime to owner
     }
 }
