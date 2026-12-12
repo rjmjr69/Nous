@@ -93,7 +93,7 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **CI diagnosis:** exact-head run `49015650370` failed during Kotlin compilation because the App Factory save callback referenced the Activity-local `providerKeysReadFailure` from inside `NousApp`, where it was out of scope. This was a compile-time scope error, not a vault test failure.
 - **Correction:** commit `37f804d85616bdc1d39c459d90c6b0135e027f3a` passes an explicit `isProviderKeysVaultReadable` callback into `NousApp`. The explicit Retry UI was then added in `c5357f3518307247a046eebed21921367a16a383`.
 - **Verification:** a fresh exact-head Android CI run is required for the current head; no APK from the failed run is valid.
-- **Rollback:** revert the explicit Retry and callback commits together if the UI behavior is not accepted; keep the write guard and authenticated-recovery boundary intact.
+- **Rollback:** if the Retry UI is not accepted, revert only `c5357f3518307247a046eebed21921367a16a383`. Keep `37f804d85616bdc1d39c459d90c6b0135e027f3a`; reverting it restores the out-of-scope `providerKeysReadFailure` reference in `NousApp` and breaks compilation. Keep the write guard and authenticated-recovery boundary intact.
 
 
 ## Supply-chain scan correction — patched Guava and JSON-java
@@ -108,3 +108,18 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **Verification required:** inspect the next SBOM to confirm no Guava version below 33.7.2 and no JSON-java below 20260719 remain in any shipped/test configuration; require OSV scan success, then rerun exact-head Full/Lite tests, lint, R8, size budgets and artifact checks.
 - **Sources:** [Google Guava advisory](https://github.com/google/guava/security/advisories/GHSA-xxph-c9ww-hj94), [Guava 33.7.2 release](https://github.com/google/guava/releases/tag/v33.7.2), [JSON-java advisory](https://github.com/stleary/JSON-java/security/advisories/GHSA-ghc9-756g-vrcv), [JSON-java 20260719 release](https://github.com/stleary/JSON-java/releases/tag/20260719).
 - **Device acceptance:** pending; dependency remediation is not a substitute for physical ARM64 testing.
+
+
+## Follow-up review remediation — authenticated restore boundaries
+
+- **Date:** 2026-12-12 UTC
+- **Branch:** `security/audit-remediation-p0`
+- **Finding:** a verified restore could merge current UI credentials into an authenticated backup before checking whether the backup itself contained records for an unreadable vault domain. An empty backup could therefore appear non-empty and replace unreadable ciphertext with data not supplied by the backup.
+- **Correction:** check provider-key and linked-account record counts directly from the decrypted backup before mutating UI state. A failed domain can be recovered only when its corresponding authenticated backup section contains records. Keep the transaction rollback active if validation fails.
+- **Finding:** legacy camelCase linked-account preference aliases could bypass a snake_case-only blocklist when generic settings were restored.
+- **Correction:** make preference-key blocking case-insensitive and reject linked-account/provider identity aliases. The generic top-level settings importer now uses the same allow/block policy as workspace preference restore; linked accounts are restored only from the explicit Credentials category's authenticated linked-account section.
+- **Recovery UI:** moved the unhealthy-vault warning and Retry action below the Settings header so Save & Exit remains visible. Retry now refreshes the App Factory token draft from the successfully reloaded credential snapshot.
+- **Regression coverage:** added tests for snake_case, camelCase, encrypted linked-account aliases, owner-lock key casing, and an allowed ordinary setting.
+- **Rollback documentation:** corrected the rollback instruction to retain the callback commit required for compilation.
+- **Verification:** fresh exact-head Full/Lite unit tests, lint, R8, APK size checks, SBOM and OSV scan required. Previous run #2808 validates only the prior branch head and does not validate these follow-up changes.
+- **Device acceptance:** pending, including vault retry, backup restore with empty credential domains, linked-account category exclusion, and App Factory token preservation.
