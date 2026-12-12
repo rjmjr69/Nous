@@ -41,13 +41,10 @@ Total: **261 refs** (includes main and five unprefixed refs).
 ## Active pull requests and gates
 
 - #125 Build353 Compose BOM experiment — preserve until current-head Lite size and dependency validation are resolved.
-- #126 Build354 Activity/Core refresh — preserve; physical ARM64 startup/navigation/back/launcher acceptance remains.
 - #128 Build356 Tink/R8 narrowing — preserve; minified Lite AES-GCM and encrypted-grant persistence/restart acceptance remains.
 - #129 Build357 minimal conversation-first GUI — preserve; owner phone/ARM64 visual and navigation acceptance remains.
 - #145 Build369 process-death workflow completeness — original exact-head Android CI #2695 and process-death run #179 passed; the branch is stale relative to main. PR #151 synchronizes the workflow to current main.
 - #146 Build370 fail-closed credential vault — exact-head Android CI #2681 passed, but review requested recovery-integrity changes. Follow-ups are PR #149 Build373 and PR #150 Build374.
-- #147 Build371 documentation cleanup — merged as `8175f20c092e2967199da545df99a7dbee99cccc`; four review findings corrected and CodeRabbit approved.
-
 - #148 Build372 Activity/Core stable refresh — exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - #149 Build373 credential recovery integrity — exact-head Full/Lite CI #2694 passed; follow-up review findings are addressed in Build374 PR #150.
 - #150 Build374 credential recovery atomicity — exact-head Full/Lite CI #2703 is running; new backup-only recovery-count and incomplete-rollback export guards added; CodeRabbit re-review requested.
@@ -55,7 +52,7 @@ Total: **261 refs** (includes main and five unprefixed refs).
 
 ## Mainline and backup status
 
-- Main remains Build365 application code. Build369/370 are unmerged PRs and must not be described as released or merged.
+- Main remains Build365 application code. Build369, Build370, Build372, Build373 and Build374 are unmerged PRs and must not be described as released or merged. Build371 is documentation-only and is merged.
 - Dropbox's latest verified Full/Lite APK archive remains Build280 run1178.
 - Build365 run #2674 has GitHub artifacts: APKs ID 16615994570 (67,880,710 bytes), source ID 16617030387 (2,622,092 bytes), diagnostics ID 16615774862 (90,378,201 bytes), and supply-chain evidence ID 16615864686 (67,985,855 bytes).
 - Those artifacts have not yet been uploaded and independently verified in Dropbox. Do not mark Dropbox current.
