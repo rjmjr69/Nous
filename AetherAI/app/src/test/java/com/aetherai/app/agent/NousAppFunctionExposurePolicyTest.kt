@@ -61,6 +61,11 @@ class NousAppFunctionExposurePolicyTest {
         )
     }
 
+    @Test fun knownFreeToolWithoutExplicitZeroEstimateRemainsHidden() {
+        val missingEstimate = tool("nous.public.lookup", estimatedCostMicros = null)
+        assertEquals(emptyList<AgentToolSpec>(), expose(listOf(missingEstimate), allowlist = setOf("nous.public.lookup")))
+    }
+
     @Test fun failsClosedBelowAndroid16AndWithoutAnUnlockedOwnerSession() {
         val safe = tool("nous.status.read")
         assertEquals(emptyList<AgentToolSpec>(), expose(listOf(safe), sdk = 35))
