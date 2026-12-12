@@ -57,7 +57,7 @@ data class NousPublicSourcePreview(
  */
 internal object NousAppFunctionRuntimeBridge {
     private const val PREFS = "aether_settings"
-    const val PREF_ENABLED = "nous_android_agent_bridge_enabled"
+    const val PREF_ENABLED = "android_assistant_bridge_enabled"
 
     @Volatile private var runtime: NousAgentToolRuntime? = null
     @Volatile private var guestSessions: GuestSessionManager? = null
