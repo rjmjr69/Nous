@@ -1,0 +1,321 @@
+# NOUS Roadmap v2 — Build System That Cannot Drift
+
+**Status:** proposed replacement for `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md` and the status sections of `README.md`
+**Written against:** `8e55ac3e` (2026-12-12), following the forensic audit of the same date
+**Owner:** repository owner
+**Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
+
+---
+
+## 1. Why the previous process failed
+
+Five root causes. Each one is a design error in the process, not a lapse in effort.
+
+| # | Root cause | Evidence | What it produced |
+|---|---|---|---|
+| R1 | Rules were obligations in prose, not gates in machines | Branch protection has no required checks; PRs #139/#141/#142 each merged 6–8 s after opening | "Verified" claims that nothing verified |
+| R2 | `main` was declared documentation-only, so code lived on branches | Old roadmap: "Main owns documentation and coordination only"; 264 branches besides main, 22 with zero commits ahead | 253–265 branch inventories, rebase/port cycle, no releasable trunk |
+| R3 | Status was hand-written per build | 99 of last 300 commits are `docs:`; README wrong in 4 measurable ways within hours | Documentation churn that consumed the time it was meant to protect |
+| R4 | No immutable artifacts | No tags, no releases; artifacts expire in 30–90 days; `versionCode` fixed at 335 while labels reached Build377 | Build numbers that resolve to nothing; evidence that evaporates |
+| R5 | One file held the whole app | `MainActivity.kt` 11,441 lines; every open security PR edits it | Guaranteed conflicts, untestable logic, three competing vault fixes |
+
+The old roadmap also carried good ideas — Free Only, owner authorization, evidence over assertion, device acceptance separate from CI. Those survive below. What does not survive is the checkpoint-preparation habit, the branch-per-build model, and documentation as the source of truth.
+
+---
+
+## 2. Operating model
+
+Four decisions replace the old process. Everything in Section 3 follows from them.
+
+**M1 — Trunk-based, always releasable.** `main` is the only long-lived branch and it must always build, test and ship. Work happens on short-lived branches (target: under 3 days, one PR, one concern). No branch is named after a build number. No branch is a documentation channel. If a change cannot merge within a few days, it is split, not parked.
+
+**M2 — Releases are the source of truth.** Every shipped state is a signed tag `vX.Y.Z` with `versionCode` bumped, plus a release carrying the APK, its SHA-256, the SBOM and the source archive. Anything not in a release is not claimed. Prose never describes a build that has no tag.
+
+**M3 — Status is generated, not written.** CI publishes: latest green commit on `main`, current `versionCode`, open PR queue, check status, branch count. Nobody hand-writes current state. Hand-written status files are deleted.
+
+**M4 — Decisions are recorded once, in one place.** Durable trade-offs go to `docs/decisions/NNNN-slug.md`. Change notes go in release bodies. The repo keeps a small number of documents and keeps them true.
+
+Corollary: **the documentation rule ("every change updates six documents") is repealed.** It is replaced by: every merge updates code and tests; every release updates the release body and, if a trade-off was decided, one decision record.
+
+---
+
+## 3. Rules and what enforces them
+
+### 3.1 Repository and CI
+
+| Rule | Enforced by | Current state |
+|---|---|---|
+| `main` requires the `build` and `process-death` checks, up to date, no bypass for routine merges | Branch protection / ruleset | Missing — add |
+| Reviews are dismissed on new pushes; conversations must resolve | Branch protection | Missing — add |
+| CI runs the repo's own entry point (`./gradlew`), not ambient `gradle` | `build.yml` uses `./gradlew`; commit `gradle-wrapper.jar` or document the bootstrap | Missing — fix |
+| No workflow may push to `main` | Remove `publish` job's `git push` in `penpot-readonly-plugin.yml`; review any workflow with `contents: write` | Violated |
+| Default workflow token is read-only and cannot approve PRs | Org/repo Actions settings | Violated (`write`, approve allowed) |
+| Actions must be SHA-pinned and restricted to an allowlist | `sha_pinning_required: true`, `allowed_actions` reduced | Unenforced |
+| Every push to `main` produces a green build or is reverted | Branch protection + a revert-by-default habit | Not enforced |
+| No check may assert on literal source text | Ban patterns like `ci/verify_committed_source.py`'s composable-name and AGP-version greps; assertions test behaviour | Violated |
+
+### 3.2 Security
+
+| Rule | Enforced by | Current state |
+|---|---|---|
+| Fail closed on unreadable credential, journal or backup state | A test per store: init failure, decrypt failure, truncation, wrong AAD — each must throw, never return empty | Violated (`loadProviderKeys`) |
+| Every security invariant names its test | `docs/decisions/` invariant list links test path; PR template requires it | Missing |
+| Signing material and third-party tokens are environment-scoped, never repo-scoped | Actions environments with required reviewers; delete unused secrets | Violated (7 repo secrets, 3 orphaned Dropbox) |
+| A secret with no consumer is deleted within one week | Monthly secret inventory check; CI job lists secret names and fails on allowlist mismatch | Missing |
+| Credential-bearing HTTP has one policy object | Single client factory; no second HTTP stack without the same redirect/credential policy | Two stacks (OkHttp + Ktor) |
+| Update installs require a published digest | `AppUpdateManager` rejects no-digest unless owner explicitly overrides | Not required |
+| Untrusted content is data, never instruction | Tool calls authorized by app policy, not model text; injection trajectory tests for web/screen content | Partially designed, untested |
+| High-consequence modules have tests before feature work resumes | `PhoneCommandExecutor`, `NousAccessibilityControlService`, install path | Zero tests today |
+
+### 3.3 Code shape
+
+| Rule | Enforced by | Current state |
+|---|---|---|
+| No source file over 2,000 lines; no new file over 800 | `ci/check_source_limits.py` in CI with a shrinking allowlist for existing offenders | Violated, unenforced |
+| UI composables do not hold credentials or authorization state | Review checklist + the gate lives in a non-UI module with its own tests | Violated (`MainActivity`) |
+| Owner/authorization state has exactly one owner object | One controller; UI reads it, never mirrors booleans | Three copies |
+| Risky logic is unit-testable without an Activity | New code in plain Kotlin objects; Robolectric only at the Compose boundary | Not the norm |
+| Dependencies change through a version catalog, one upgrade per PR | Catalog + Dependabot grouping; size budget gate stays | No catalog, no Dependabot |
+| R8 keep rules are justified per line | Keep-rule diff requires a `-printusage` reference in the PR | Broad keeps |
+
+### 3.4 Documentation
+
+| Rule | Enforced by | Current state |
+|---|---|---|
+| No dated status documents; no per-build handoffs | Delete the families listed in Section 8; a `docs` CI check rejects `*_STATUS_*`, `*_HANDOFF_*BUILD*`, `*_BRANCH_INVENTORY_*`, `RESUME_READ_ORDER*` | ~100 files in `docs/` |
+| At most one roadmap, one README, one project map, one security checklist | Same check: fail on a second file matching those roles | Duplicated |
+| Release body is the only changelog | Release workflow template | No releases |
+| Decision records are append-only | `docs/decisions/` numbering check | None exist |
+
+---
+
+## 4. Phases
+
+Each phase has a hard entry condition and measurable exit criteria. Do not start the next phase early; the failure mode being fixed is exactly "start everything in parallel".
+
+### Phase 0 — Stop the bleeding (week 1)
+
+Goal: `main` becomes trustworthy and nothing unverified ships.
+
+Work:
+1. Merge one vault fix (#146), close #149/#150, carry their extra assertions forward as issues. Add the four fail-closed tests.
+2. Add required checks, stale-review dismissal, conversation resolution.
+3. Read-only default token, approve-reviews off, SHA pinning required, allowed-actions reduced.
+4. Delete the three Dropbox secrets; move signing secrets to a `release` environment.
+5. Remove the workflow push to `main`; switch CI to `./gradlew`.
+6. Tag the current known-good commit and publish the release with APK hashes and SBOM.
+
+Exit criteria:
+- A red or missing check blocks merge without an explicit bypass.
+- `loadProviderKeys` has no path returning empty on failure, proven by tests.
+- No workflow holds `contents: write` on `main`.
+- One release exists with a verifiable asset.
+
+### Phase 1 — Trust floor (weeks 2–3)
+
+Goal: the security claims become executable.
+
+Work:
+1. Characterization tests for `PhoneCommandExecutor` (confirm-vs-act paths) and `NousAccessibilityControlService` (allowlist denials, audit records).
+2. Consolidate owner/authorization state into one controller; delete mirrored booleans.
+3. Require update digests on the non-interactive install path.
+4. Single HTTP policy object; wrap or remove the second stack.
+5. Prompt-injection trajectory tests: web page text and screen text that attempts tool use must not authorize anything.
+6. `docs/decisions/0001-security-invariants.md` listing each invariant and its test path.
+
+Exit criteria:
+- Every invariant in the decision record maps to a passing test.
+- No high-consequence module has zero test references.
+- No duplicated authorization state.
+
+### Phase 2 — Architecture extraction (weeks 3–6)
+
+Goal: the app stops being one file.
+
+Order matters; the vault and authorization work must land first or conflicts compound.
+
+1. Extract session/credential state out of `MainActivity` into the existing controller (no behaviour change).
+2. Extract TTS/audio host.
+3. Split per-destination composables; introduce a screen-level state holder per destination.
+4. Introduce `ci/check_source_limits.py` with an allowlist that only shrinks; no new violations.
+5. Narrow R8 keeps using existing `-printusage` output; re-measure APK budgets.
+
+Exit criteria:
+- No file over 2,000 lines.
+- `MainActivity` under 1,500 lines and contains no storage or crypto calls.
+- Source-limit check fails the build on a new 900-line file.
+- Lite APK within budget after keep-rule narrowing or a documented decision to keep the budget.
+
+### Phase 3 — Distribution decision gate (week 6, blocking)
+
+Goal: decide what this product is allowed to do, before building more of it.
+
+Two viable answers, pick one and record it as a decision:
+
+- **Sideload-first.** Keep SMS, call, install-packages and accessibility. Then the requirements are: signed-update story with digests, public threat model, explicit "installing an APK grant is a root-equivalent trust decision" warning, no store listing claims.
+- **Play-first.** Drop `READ_SMS`, `SEND_SMS`, `RECEIVE_SMS`, `REQUEST_INSTALL_PACKAGES`, and reduce accessibility to declared accessibility use. Then the assistant loses phone automation and the roadmap must say what replaces it.
+
+Exit criteria: `docs/decisions/000X-distribution.md` exists; `AndroidManifest.xml` matches it; README states distribution honestly.
+
+Do not resume feature expansion before this gate.
+
+### Phase 4 — Capability work (post-gate)
+
+The product direction from the previous roadmap is preserved, re-sequenced against the gate:
+
+1. **Provider intelligence** — Free Only enforcement, catalog-grounded eligibility, quota-source distinctions. Already largely built; needs the test and decision record trail.
+2. **Agent execution** — durable tasks, idempotency, checkpoints, owner approval. Keep the app-owned tool registry and exact-action approval; add injection trajectory coverage.
+3. **Interface** — minimal conversation-first, Work Center behind disclosure. Now extracted, so it can change without touching security code.
+4. **Local inference** — Lite/Full split, size budgets, energy and startup measurement.
+5. **Release engineering** — provenance attestation, dependency verification, reproducible artifacts. Moves earlier if Phase 0 review shows a supply-chain gap that matters more than features.
+
+---
+
+## 5. Product direction (retained)
+
+NOUS is a local-first, free-first personal assistant that reasons, researches and carries out owner-authorized work, with a transparent Work Center and owner-controlled security. Free Only is the default; paid services need explicit owner approval. No "hack-proof" claims; defense in depth with evidence.
+
+What changes is the claim discipline: a capability is "in the product" when a release contains it and a test proves its boundary. Not when a status file says so.
+
+---
+
+## 6. Additions worth making now
+
+These were not in the previous roadmap and matter given what the app is.
+
+1. **Prompt injection is the primary agent risk.** The app reads web pages, documents and screen text, then acts. App-owned tools plus approval is the right shape, but the boundary must be tested with adversarial content, and tool authorization must never be derivable from model output. Add a decision record and trajectory tests in Phase 1.
+2. **Licence.** A public repo with no `LICENSE` is all-rights-reserved; "all free" is not legally true. Choose a licence in Phase 0, or make the repo private. This also determines whether contributions are possible.
+3. **Vulnerability disclosure.** Add `SECURITY.md` with a private reporting route. An app with SMS and accessibility access will receive reports; without a route they go public.
+4. **Diagnosability without leakage.** The codebase logs almost nothing (`android.util.Log` appears once), which makes device acceptance and field bugs hard to triage. Add a redacted structured logger with an explicit "never log credentials, message bodies or screen text" rule and a test for the redactor.
+5. **Backup format versioning.** The v4 envelope accepts a KDF iteration range. Record the compatibility policy and a forward path (v5) before a second format exists, so restores never become guesswork.
+6. **Secret inventory and rotation dates.** The audit found live credentials with no consumer. Add rotation dates to the secret policy; an unrotated signing key with no recorded owner is an incident waiting for a trigger.
+7. **Metrics over narrative.** Leading indicators catch drift before it becomes another audit: PR age, check bypass count, branch count, files over limit, docs files added, secrets without consumer, tests per high-risk module.
+
+---
+
+## 7. Metrics and thresholds
+
+Collected by CI into one generated status page. Breach is a review trigger, not a crisis.
+
+| Metric | Healthy | Act when |
+|---|---|---|
+| PRs merged with a red/missing required check | 0 | Any — revert or fix forward same day |
+| PR open age (p75) | under 3 days | over 7 days — split or close |
+| Remote branches | under 15 | over 30 — prune zero-ahead and stale |
+| Files over 2,000 lines | decreasing | any increase — block |
+| High-risk modules with zero test references | 0 | any — block feature work |
+| Secrets without a consumer | 0 | any — delete within a week |
+| Docs files added per month | 0–2 | over 5 — something is being narrated instead of tested |
+| Time from tag to release asset | under 1 day | over 3 days — release path is broken |
+| Checks cancelled/failing on `main` | 0 | any on `main` — stop merging |
+
+---
+
+## 8. Documentation system
+
+**Keep** (four roles, one file each):
+- `README.md` — what it is, how to build and test, where decisions live, distribution status. Under 150 lines.
+- `docs/ROADMAP.md` — this document.
+- `docs/PROJECT_MAP.md` — module boundaries and ownership. Regenerated when structure changes.
+- `docs/SECURITY.md` and `docs/decisions/` — invariants, threat model, one file per trade-off.
+
+**Delete or archive to a single `docs/archive/` folder, then stop referencing:**
+- `NOUS_BUILD*_STATUS*.md`, `NOUS_STATUS_*`, `NOUS_BUILD239/240/241_STATUS.md`
+- `NOUS_MASTER_HANDOFF*.md` and every `*_HANDOFF_*BUILD*` / `*_HANDOFF_2026-*` variant
+- `NOUS_BRANCH_INVENTORY_*` (all dated copies) and `NOUS_GITHUB_CLEANUP*`
+- `NOUS_RESUME_READ_ORDER_*`, `NOUS_SESSION_LOG_*`, `NOUS_ARTIFACT_VERIFICATION_*`
+- `NOUS_README_HISTORICAL_CHECKPOINTS_*` and the checkpoint stack at the top of the old roadmap
+- `NOUS_DOCUMENTATION_COMPLETENESS_DIRECTIVE_*` (superseded by Section 3.4)
+
+**Convert** design/research docs worth keeping into decision records or delete them; a research note that changed no decision is not a durable artifact.
+
+**Rule:** if deleting a document would lose information someone needs, that information belonged in a test, a decision record or a release body.
+
+---
+
+## 9. One-time migration checklist
+
+Ordered; each step is independently verifiable.
+
+1. Land Phase 0 items 1–5 as five small PRs, each with green required checks (the first merges will need a temporary owner bypass — record them).
+2. Create the release tag and publish the first release.
+3. Move surviving documents into the four roles; archive the rest in one commit; add the `docs` filename check.
+4. Add `LICENSE`, `SECURITY.md`, `CODEOWNERS`, PR template, issue templates.
+5. Add Dependabot, CodeQL, dependency-review, SBOM scan.
+6. Prune branches: zero commits ahead of `main`, no open PR, older than 14 days. Do it from the CLI; keep `archive/build178-*` and any branch with unmerged unique commits until ported or explicitly abandoned.
+7. Close the PRs superseded by Phase 0 work, with a one-line reason (they are preserved by branch, not by prose).
+8. Publish the generated status page and remove status updates from PR bodies.
+
+---
+
+## 10. Open risks
+
+| Risk | Why it matters | Where handled |
+|---|---|---|
+| Accessibility + SMS + install permissions | Root-equivalent surface; store-incompatible | Phase 3 gate |
+| Untrusted web/screen content driving tools | Injection, exfiltration | Phase 1 trajectory tests |
+| Signing key in repo-scoped secret | Any workflow can read it | Phase 0 item 4 |
+| Vault silent-empty on main today | Credential loss, overwrite of recoverable state | Phase 0 item 1 |
+| God file blocking every security fix | Conflicts, no tests | Phase 2 |
+| Distribution undecided | Roadmap and permissions contradict | Phase 3 |
+| No licence | "Free" unenforceable, contributions unclear | Phase 0/section 6 |
+
+---
+
+## Appendix A — PR template
+
+```
+## What and why
+(one paragraph, link the issue)
+
+## Scope
+- Files in scope:
+- Explicitly out of scope:
+
+## Security invariants touched
+- Invariant:
+- Test that proves it:
+
+## Verification
+- [ ] Full + Lite unit tests
+- [ ] Lint
+- [ ] R8 minify
+- [ ] Lite APK within 29,360,128 bytes
+- [ ] Process-death (if durable state touched)
+- [ ] Device check (if UI or permissions touched) — device, Android version, result
+
+## Rollback
+(revert commit / feature flag / no data migration)
+```
+
+## Appendix B — Release checklist
+
+- [ ] `versionCode` and `versionName` bumped in one commit
+- [ ] Required checks green on the tagged commit
+- [ ] Tag `vX.Y.Z` signed, pushed
+- [ ] Release assets: Full APK, Lite APK, `SHA256SUMS`, SBOM, source archive
+- [ ] Release body: user-visible changes, security changes, known issues, upgrade notes
+- [ ] Decision records referenced from the release body, if any were added
+- [ ] Device acceptance recorded (device, OS, result)
+
+## Appendix C — Decision record template
+
+```
+# NNNN — Title
+Status: proposed | accepted | superseded by NNNN
+Date:
+Context: (what forced a decision)
+Decision: (what we will do)
+Alternatives rejected: (and why)
+Consequences: (what becomes harder, what becomes possible)
+Enforced by: (test path, CI check, or setting)
+```
+
+## Appendix D — CI jobs the repo should have
+
+1. `build` — tests, lint, R8, APKs, size budgets, SBOM (exists).
+2. `process-death` — durable state recovery (exists, currently red; repair or drop its claims).
+3. `supply-chain` — SBOM scan, dependency verification, secret-name allowlist.
+4. `source-limits` — file size and banned patterns.
+5. `docs-hygiene` — banned filename families, single-role documents, link check.
+6. `release` — tag-triggered, produces signed artifacts with checksums and attestation.
