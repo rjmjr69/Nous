@@ -355,22 +355,18 @@ class MainActivity : ComponentActivity() {
         var providerKeysReadFailure: String? = null
         var linkedAccountsReadFailure: String? = null
         var secureVaultReadFailure: String? = null
-        val savedKeys = try {
-            SecureKeyVault.loadProviderKeys(this, prefs)
-        } catch (error: Exception) {
-            providerKeysReadFailure = error.message ?: "Secure provider credentials could not be opened."
-            secureVaultReadFailure = providerKeysReadFailure
-            mutableMapOf()
-        }
+        val providerKeysSnapshot = SecureKeyVault.readProviderKeysSnapshot(this, prefs)
+        val savedKeys = providerKeysSnapshot.keys
+        providerKeysReadFailure = providerKeysSnapshot.failure?.message
+        val linkedAccountsSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
         val savedLinkedAccounts = try {
-            ProviderAccountLinker.parseLinkedAccountsJson(
-                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
-            ).toMutableMap()
+            ProviderAccountLinker.parseLinkedAccountsJson(linkedAccountsSnapshot.json).toMutableMap()
         } catch (error: Exception) {
-            linkedAccountsReadFailure = error.message ?: "Linked provider accounts could not be opened securely."
-            if (secureVaultReadFailure == null) secureVaultReadFailure = linkedAccountsReadFailure
+            linkedAccountsReadFailure = error.message ?: "Linked provider accounts could not be decoded."
             mutableMapOf()
         }
+        if (linkedAccountsReadFailure == null) linkedAccountsReadFailure = linkedAccountsSnapshot.failure?.message
+        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
         if (secureVaultReadFailure != null) {
             android.widget.Toast.makeText(
                 this,
@@ -480,8 +476,16 @@ class MainActivity : ComponentActivity() {
                     initialProviderKeys = savedKeys,
                     initialLinkedAccounts = savedLinkedAccounts,
                     onRestoreCredentials = { restoredKeys, restoredLinks ->
+                        SecureKeyVault.requireNonEmptyRecoveryDomains(
+                            providerKeyCount = restoredKeys.values.count { it.isNotBlank() },
+                            linkedAccountCount = restoredLinks.size,
+                            providerReadFailureActive = providerKeysReadFailure != null,
+                            linkedReadFailureActive = linkedAccountsReadFailure != null
+                        )
                         if (providerKeysReadFailure == null) {
-                            SecureKeyVault.saveProviderKeys(this, prefs, restoredKeys)
+                            SecureKeyVault.saveProviderKeys(
+                                this, prefs, restoredKeys, startupReadFailureActive = false
+                            )
                         } else {
                             SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, restoredKeys)
                         }
@@ -495,6 +499,19 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     },
+                    onReloadCredentialVault = {
+                        val freshProviderSnapshot = SecureKeyVault.readProviderKeysSnapshot(this, prefs)
+                        val freshLinkedSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
+                        providerKeysReadFailure = freshProviderSnapshot.failure?.message
+                        val freshLinks = runCatching {
+                            ProviderAccountLinker.parseLinkedAccountsJson(freshLinkedSnapshot.json)
+                        }.onFailure { linkedAccountsReadFailure = it.message ?: "Linked accounts could not be decoded after recovery." }
+                            .getOrDefault(emptyMap())
+                        if (linkedAccountsReadFailure == null) linkedAccountsReadFailure = freshLinkedSnapshot.failure?.message
+                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                        freshProviderSnapshot.keys.toMap() to freshLinks
+                    },
+                    isProviderKeysVaultReadable = { providerKeysReadFailure == null },
                     onCredentialVaultRecovered = {
                         providerKeysReadFailure = null
                         linkedAccountsReadFailure = null
@@ -579,7 +596,11 @@ class MainActivity : ComponentActivity() {
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList ->
                         val credentialSaveErrors = mutableListOf<String>()
                         if (providerKeysReadFailure == null) {
-                            runCatching { SecureKeyVault.saveProviderKeys(this, prefs, keysMap) }
+                            runCatching {
+                                SecureKeyVault.saveProviderKeys(
+                                    this, prefs, keysMap, startupReadFailureActive = providerKeysReadFailure != null
+                                )
+                            }
                                 .onFailure { credentialSaveErrors += it.message ?: "Provider credentials could not be saved." }
                         } else {
                             credentialSaveErrors += "Provider credentials were not changed because the saved vault could not be read. Use an authenticated System Backup restore to recover them."
@@ -598,7 +619,7 @@ class MainActivity : ComponentActivity() {
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
-                        prefs.edit()
+                        val settingsCommitted = prefs.edit()
                             .putString("provider", provider)
                             .putString("provider_models_json", serializeStringMap(modelsMap))
                             .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.5-flash")
@@ -615,7 +636,12 @@ class MainActivity : ComponentActivity() {
                             .putFloat("text_scale", textScaleState)
                             .putString("accent_color", accentColorState)
                             .commit()
+                        if (!settingsCommitted) credentialSaveErrors += "App settings could not be committed."
+                        if (credentialSaveErrors.isNotEmpty()) {
+                            android.widget.Toast.makeText(this, credentialSaveErrors.joinToString("\n"), android.widget.Toast.LENGTH_LONG).show()
+                        }
                         // Automatic mirroring is disabled; backups require an explicit owner export.
+                        settingsCommitted && credentialSaveErrors.isEmpty(),
                     },
                     store = store,
                     ownerDataGate = ownerDataGate,
