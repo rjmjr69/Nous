@@ -10393,8 +10393,23 @@ private fun MessageBubble(
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
         val bubbleMod = Modifier.fillMaxWidth(if (message.fromUser) 0.90f else 1f).widthIn(max = 780.dp)
-        Surface(color = if (message.fromUser) LocalNousUi.current.userBubbleColor else Color.Transparent,
-            shape = RoundedCornerShape(if(message.fromUser) 20.dp else 12.dp), modifier = bubbleMod) {
+        val bubbleShape = RoundedCornerShape(if (message.fromUser) 22.dp else 18.dp)
+        val assistantBubbleBorder = if (message.fromUser) null else BorderStroke(
+            0.75.dp,
+            Brush.horizontalGradient(
+                listOf(
+                    LocalNousUi.current.accentColor.copy(alpha = 0.18f),
+                    LocalNousUi.current.primaryColor.copy(alpha = 0.24f),
+                    LocalNousUi.current.accentColor.copy(alpha = 0.10f)
+                )
+            )
+        )
+        Surface(
+            color = if (message.fromUser) LocalNousUi.current.userBubbleColor else LocalNousUi.current.panelColor.copy(alpha = 0.16f),
+            shape = bubbleShape,
+            border = assistantBubbleBorder,
+            modifier = bubbleMod
+        ) {
             Column(Modifier.padding(horizontal=if(message.fromUser) 15.dp else 7.dp,vertical=if(message.fromUser) 12.dp else 8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -10619,11 +10634,23 @@ private fun Composer(
     allowTools: Boolean = true
 ) {
     var attachMenuExpanded by remember { mutableStateOf(false) }
+    val composerShape = RoundedCornerShape(if (compactMode) 22.dp else 26.dp)
     Surface(
-        color = Panel,
-        shape = RoundedCornerShape(if (compactMode) 20.dp else 24.dp),
-        border = BorderStroke(1.dp, Color(0xFF34425D)),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = if (compactMode) 10.dp else 16.dp, vertical = if (compactMode) 6.dp else 9.dp)
+        color = Panel.copy(alpha = 0.97f),
+        shape = composerShape,
+        border = BorderStroke(
+            1.dp,
+            Brush.linearGradient(
+                listOf(
+                    Cyan.copy(alpha = 0.54f),
+                    Color(0xFF34425D).copy(alpha = 0.82f),
+                    Violet.copy(alpha = 0.42f)
+                )
+            )
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = if (compactMode) 10.dp else 16.dp, vertical = if (compactMode) 6.dp else 9.dp)
     ) {
         Column(
             modifier = Modifier
