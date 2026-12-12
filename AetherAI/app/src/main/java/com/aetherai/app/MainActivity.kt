@@ -9941,8 +9941,23 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     ownerUnlocked = true
                     guestMode = false
                     guestExpiresAtMillis = 0L
-                    runCatching { SecureKeyVault.recoverPendingSystemRestore(context, store) }
-                    if (store.migrateLegacyData()) {
+                    val recoveryResult = runCatching {
+                        SecureKeyVault.recoverPendingSystemRestoreResult(context, store)
+                    }.getOrElse { recoveryError ->
+                        SecureKeyVault.SystemRestoreRecoveryResult(
+                            notice = recoveryError.message ?: "System restore rollback could not be recovered.",
+                            incomplete = true
+                        )
+                    }
+                    if (recoveryResult.incomplete) {
+                        onCredentialVaultRollbackIncomplete(
+                            recoveryResult.notice ?: "System restore rollback is incomplete."
+                        )
+                        vaultStatusMsg = recoveryResult.notice ?: "System restore rollback is incomplete. Credential writes and backup export are disabled."
+                    } else {
+                        onSystemRestoreRecoveryCompleted()
+                    }
+                    if (!recoveryResult.incomplete && store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
                         if (store.lastReadError == null && store.list().isEmpty() && legacy.isNotEmpty()) {
                             val legacyId = store.newId()
@@ -9950,7 +9965,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             if (runCatching { store.load(legacyId) == legacy }.getOrDefault(false)) prefs.edit().remove("chat_history").commit()
                         }
                     }
-                    chats = store.list()
+                    chats = if (recoveryResult.incomplete) emptyList() else store.list()
                     if (store.lastReadError != null) error = store.lastReadError
                     val latestOwnerChat = chats.firstOrNull()
                     conversationId = latestOwnerChat?.id ?: store.newId()
