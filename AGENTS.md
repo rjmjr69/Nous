@@ -15,4 +15,7 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 11. If an owner-only step is required, provide exact phone-friendly instructions and continue independent workstreams rather than stalling.
 12. Never store credentials, tokens, private keys or sensitive personal information in repository docs, logs, commits or handoffs.
 
-**No false progress:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
+**No false progress
+13. The machine-readable ledger is CI-validated by `ci/check_agent_state.py`; run its regression tests before handoff. The `NOUS Agent Continuity Gate` must pass for governance/docs changes, and the same validator must pass in Android CI. Do not bypass or weaken this gate to make a PR green.
+
+:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
