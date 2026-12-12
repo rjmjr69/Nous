@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T23:10:00Z",
+  "updated_at_utc": "2026-12-12T23:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -175,22 +175,22 @@
       "name": "Android assistant interoperability — AppFunctions Phase A",
       "pr": 169,
       "branch": "feature/android-agent-bridge-20261212",
-      "head": "b3ea0760db316773b7ff07fd9fe5dc49c3a73cdc",
+      "head": "10b18684b60921bcef11478a67f8a82465a6ecac",
       "merge_base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
       "android_ci": {
-        "run": 2920,
-        "id": "49036001004",
+        "run": 2924,
+        "id": "49036481981",
         "status": "in_progress",
-        "source_commit": "b3ea0760db316773b7ff07fd9fe5dc49c3a73cdc"
+        "source_commit": "10b18684b60921bcef11478a67f8a82465a6ecac"
       },
       "process_death_recovery": {
-        "run": 246,
-        "id": "49036001029",
+        "run": 249,
+        "id": "49036481928",
         "status": "in_progress",
-        "source_commit": "b3ea0760db316773b7ff07fd9fe5dc49c3a73cdc"
+        "source_commit": "10b18684b60921bcef11478a67f8a82465a6ecac"
       },
-      "review": "Prior review findings about stale run IDs and ledger pointers are superseded by this checkpoint. Refresh review on current PR head.",
-      "status": "QUESTION-ROUTING REGRESSION FIX COMMITTED; EXACT-HEAD ANDROID CI #2920 AND PROCESS-DEATH #246 IN PROGRESS; NOT MERGED; DEVICE ACCEPTANCE PENDING.",
+      "review": "Exact-head security follow-up rejects HTTPS port 80 at the redirect-by-redirect retrieval boundary; regression test added. Latest review findings about cold AppFunctions authorization and opt-out generation remain under investigation; no merge approval.",
+      "status": "QUESTION-ROUTING FIX AND HTTPS PORT POLICY PATCH COMMITTED; EXACT-HEAD CI #2924 / PROCESS-DEATH #249 IN PROGRESS; ADDITIONAL APPFUNCTIONS AUTHORIZATION REVIEW BLOCKERS REMAIN.",
       "completed_changes": [
         "Default-off Android AppFunctions bridge for read-only public search and HTTPS source preview",
         "Persist revocation before platform registration changes; enable only after registration succeeds",
@@ -200,7 +200,7 @@
         "External assistant lookups excluded from shared owner task-recovery checkpoint history",
         "Regression test for revoked caller authorization at final handler-entry boundary"
       ],
-      "next_action": "Finish #2920/#246 on the exact current head; fix any failures; reconcile current review; then coordinate MainActivity integration with PR #166 before any merge.",
+      "next_action": "Finish exact-head CI #2924 and process-death #249; resolve cold-service owner-lock/session authorization and opt-out/re-enable in-flight request race before merge. Reconcile with PR #166 shared MainActivity changes.",
       "ahead_behind_main_at_last_compare": {
         "ahead": 71,
         "behind": 0
@@ -248,7 +248,7 @@
       "No mainline APK or Android 16+ device acceptance has been produced for AppFunctions"
     ]
   },
-  "next_action": "Run exact-head PR #166 checks #2921/#23/#124 and PR #169 checks #2920/#246 to completion. Fix failures on their existing branches. Keep PR #170 dependent on the updated AppFunctions branch; do not merge it to main separately. Integrate shared app-source changes only after review and exact-head checks are green, then verify mainline APK artifacts.",
+  "next_action": "Complete PR #166 restore/security validation and PR #169 AppFunctions security review in parallel. PR #170 MCP trust registry is now rebased onto the latest AppFunctions branch (13 commits ahead, 0 behind); validate it before merging into the parent. Do not merge #169 until cold-service owner authorization and opt-out request generation findings are fixed.",
   "owner_gates": [
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
@@ -261,7 +261,7 @@
     "regression_test": "orphanedPriorToolTranscriptDoesNotBlockOrdinaryQuestionRoutes",
     "diagnosis": "Stale assistant tool-call and tool-result protocol messages from an interrupted prior request caused the next ordinary question to be routed through toolCapableRoutes, even when no tool route was available.",
     "fix": "Each new execute() filters orphaned tool-role and assistant tool-call protocol messages from initial history. Tool transcripts remain scoped to the current in-memory execution. This does not relax authorization or tool validation.",
-    "validation": "Regression test added on branch. Exact-head Android CI #2920 (49036001004) and process-death run #246 (49036001029) were in progress at last observation; not yet passed.",
+    "validation": "Exact-head Android CI #2924 (49036481981) and process-death #249 (49036481928) were in progress at last observation for code head 10b18684b60921bcef11478a67f8a82465a6ecac. HTTPS port 80 is now rejected at each redirect hop and a regression test covers it.",
     "restore": "PR #166 current code head includes boolean credential-save propagation, durable ROLLED_BACK marker, fail-closed reload while journal unresolved, selected linked-account full-value comparison, App Factory token publication after successful restore, and healthy-domain draft preservation during retry. Exact-head PR #166 CI #2921 (49036152255) pending; continuity #23 (49036152254) and Penpot #124 (49036152361) in progress.",
     "acceptance": "Do not report the question repair or backup restore as validated until exact-head Full/Lite tests and device import/export tests verify persisted records and no replay."
   }

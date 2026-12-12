@@ -989,3 +989,12 @@ The previous checkpoint above is superseded. The current inspected PR #169 head 
 - PR #170 remains a dependent feature branch based on the AppFunctions bridge; its MCP owner-reviewed definition fingerprint registry is not a standalone mainline merge candidate. Keep it attached to the updated parent and require its own tests before integration.
 - Do not merge #166 and #169 independently while they overlap shared app source. Reconcile them into one exact-head integration, run Full/Lite tests, lint, R8, size, SBOM/OSV, process-death checks and review; then merge and verify the new main SHA and generated APK artifacts.
 - Device acceptance remains outstanding for Android AppFunctions and for backup import/export. A “finished” toast is not proof: inspect restored record counts/values and verify durable storage after restart.
+
+
+## AppFunctions fetch-boundary hardening — December 12, 2026
+
+- **CodeRabbit finding verified:** the shared public source retriever accepted explicit HTTPS port 80 at any redirect hop, while the AppFunctions URL input policy rejected it only on the initial URL. Public search could also surface URLs through search-result extraction and reach the same retriever.
+- **Correction:** `ResearchSourceIntelligence.resolveSafeFetchTarget` now accepts only default HTTPS port or explicit 443; explicit 80 is rejected for every request and redirect. Added `fetchPolicyRejectsCredentialsUnsupportedPortsAndNonWebSchemes` coverage for explicit HTTPS port 80.
+- **Question-routing correction:** the existing Build378 fix remains on this same AppFunctions branch: orphaned assistant tool-call and tool-result protocol messages are removed from each new coordinator execution, preventing an interrupted earlier tool turn from blocking ordinary questions.
+- **Validation:** Android CI #2924 / 49036481981 and process-death #249 / 49036481928 were in progress for code head `10b18684b60921bcef11478a67f8a82465a6ecac`. Documentation update will trigger fresh checks; only the final PR head can be used for merge evidence.
+- **Still blocking merge:** current review raises cold AppFunctions service authorization when the phone/app lock transitions without MainActivity's receiver, durable opt-out failure behavior, and old in-flight requests spanning an off/on consent cycle. These are security findings, not documentation-only items. They must be fixed before enabling external assistant calls by default or merging this feature.
