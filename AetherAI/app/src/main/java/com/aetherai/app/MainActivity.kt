@@ -489,7 +489,10 @@ class MainActivity : ComponentActivity() {
                     initialProviderKeys = if (systemRestoreRollbackFailure == null) savedKeys else emptyMap(),
                     initialLinkedAccounts = if (systemRestoreRollbackFailure == null) savedLinkedAccounts else emptyMap(),
                     onPersistOpenRouterOAuthCredentials = { keysMap, linkedMap ->
-                        if (providerKeysReadFailure != null || linkedAccountsReadFailure != null || systemRestoreRollbackFailure != null) {
+                        if (providerKeysReadFailure != null || linkedAccountsReadFailure != null ||
+                            systemRestoreRollbackFailure != null ||
+                            SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
+                        ) {
                             false
                         } else {
                             runCatching {
@@ -497,8 +500,14 @@ class MainActivity : ComponentActivity() {
                                     this, prefs, keysMap,
                                     ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
                                 )
-                            }.onFailure {
-                                android.widget.Toast.makeText(this, it.message ?: "OpenRouter OAuth credentials could not be committed.", android.widget.Toast.LENGTH_LONG).show()
+                            }.onFailure { error ->
+                                if (error is SecureVaultReadException) {
+                                    val failure = error.message ?: "OpenRouter OAuth credential recovery is incomplete."
+                                    providerKeysReadFailure = failure
+                                    linkedAccountsReadFailure = failure
+                                    secureVaultReadFailure = failure
+                                }
+                                android.widget.Toast.makeText(this, error.message ?: "OpenRouter OAuth credentials could not be committed.", android.widget.Toast.LENGTH_LONG).show()
                             }.isSuccess
                         }
                     },
@@ -553,13 +562,21 @@ class MainActivity : ComponentActivity() {
                         systemRestoreRollbackFailure = null
                         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
                     },
-                    isProviderKeysVaultReadable = { providerKeysReadFailure == null && systemRestoreRollbackFailure == null },
-                    isCredentialVaultHealthy = { secureVaultReadFailure == null },
+                    isProviderKeysVaultReadable = {
+                        providerKeysReadFailure == null && systemRestoreRollbackFailure == null &&
+                            !SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
+                    },
+                    isCredentialVaultHealthy = {
+                        secureVaultReadFailure == null &&
+                            !SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
+                    },
                     onCredentialVaultRecovered = {
                         systemRestoreRollbackFailure = null
-                        providerKeysReadFailure = null
-                        linkedAccountsReadFailure = null
-                        secureVaultReadFailure = null
+                        val providerSnapshot = SecureKeyVault.readProviderKeysSnapshot(this, prefs)
+                        val linkedSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
+                        providerKeysReadFailure = providerSnapshot.failure?.message
+                        linkedAccountsReadFailure = linkedSnapshot.failure?.message
+                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
                     },
                     initialProviderModels = savedModels,
                     initialCustomEndpointUrl = prefs.getString("custom_endpoint_url", "").orEmpty().let { if (it.contains("api.example.com", ignoreCase = true)) "" else it },
