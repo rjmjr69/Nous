@@ -88,3 +88,10 @@ Next visual pass should focus on:
 - preserving a static state whenever Android animator motion is disabled.
 
 No new UI framework or dependency is introduced. These changes remain branch-only until the integration candidate is merged and the resulting mainline APK is installed and accepted.
+
+
+## Build378 continuation — fluid destination changes
+
+The 170ms Crossfade between Chat, Tasks and specialist destinations is now ported into the combined PR #171 source. It uses `ValueAnimator.areAnimatorsEnabled()` to collapse to zero duration when system animations are disabled. This preserves a fluid sense of continuity without making navigation feel sluggish or implying background progress. The assistant compatibility description now says “compatible Android assistants, including Gemini where supported by your device” rather than promising direct Gemini integration on every handset.
+
+Release validation: confirm no state reset during the transition; check navigation rapid-tap behavior, focus restoration, TalkBack announcements, 200% font scaling, landscape/resizing, reduced-motion setting and frame stability on physical ARM64 hardware. Avoid adding particle effects, large blur layers or another animation framework. Current main remains Build376; these refinements are candidate-only until PR #171 merges and a mainline APK is verified.
