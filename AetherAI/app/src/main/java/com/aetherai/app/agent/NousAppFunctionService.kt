@@ -113,6 +113,10 @@ internal object NousAppFunctionRuntimeBridge {
     fun isCurrentAvailabilityRequest(generation: Long): Boolean =
         availabilityRequests.isCurrent(generation)
 
+    /**
+     * Serializes Android registration changes. A newer generation supersedes any older
+     * completion; only the current successful enable may lift the in-process fail-closed guard.
+     */
     suspend fun applyFunctionAvailability(
         context: Context,
         enabled: Boolean,
@@ -122,7 +126,19 @@ internal object NousAppFunctionRuntimeBridge {
         if (Build.VERSION.SDK_INT < 36) return@withLock false
         val appContext = context.applicationContext
         val preferences = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val manager = AppFunctionManager.getInstance(appContext) ?: return@withLock false
+        val manager = try {
+            AppFunctionManager.getInstance(appContext)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+        if (manager == null) {
+            if (enabled && isCurrentAvailabilityRequest(generation)) {
+                preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+            }
+            return@withLock false
+        }
         val state = if (enabled) AppFunctionManager.APP_FUNCTION_STATE_ENABLED
             else AppFunctionManager.APP_FUNCTION_STATE_DISABLED
         try {
