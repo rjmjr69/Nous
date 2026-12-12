@@ -81,6 +81,10 @@ internal object NousAppFunctionRuntimeBridge {
             else AppFunctionManager.APP_FUNCTION_STATE_DISABLED
         return runCatching {
             manager.setAppFunctionEnabled(
+                BaseNousAppFunctionServiceIds.LIST_AVAILABLE_RESEARCH_FUNCTIONS_ID,
+                state
+            )
+            manager.setAppFunctionEnabled(
                 BaseNousAppFunctionServiceIds.SEARCH_PUBLIC_WEB_ID,
                 state
             )
