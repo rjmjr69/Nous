@@ -111,6 +111,29 @@ class DocsHygieneTest(unittest.TestCase):
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
 
+    def test_markdown_link_with_balanced_parentheses_is_parsed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            target = docs / "component_(v2)" / "guide_(setup).md"
+            target.parent.mkdir(parents=True)
+            target.write_text("# component guide\\n")
+            readme = docs.parent / "README.md"
+            readme.write_text(
+                "# NOUS\\n[Component](docs/component_(v2)/guide_(setup).md)\\n"
+            )
+            problems = violations(docs)
+            self.assertFalse(any("broken local link" in p for p in problems), problems)
+
+    def test_markdown_link_with_escaped_parentheses_is_parsed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            target = docs / "escaped(name).md"
+            target.write_text("# escaped path\\n")
+            readme = docs.parent / "README.md"
+            readme.write_text("# NOUS\\n[Escaped](docs/escaped\\\\(name\\\\).md)\\n")
+            problems = violations(docs)
+            self.assertFalse(any("broken local link" in p for p in problems), problems)
+
     def test_nested_decision_readme_is_allowed(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)

@@ -20,7 +20,74 @@ REQUIRED_DOCS = (
     "NOUS_SECURITY_REVIEW_CHECKLIST.md",
     "archive/README.md",
 )
-MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+
+def _markdown_link_targets(content: str) -> list[str]:
+    """Extract inline-link destinations, including balanced/escaped parentheses."""
+    targets: list[str] = []
+    cursor = 0
+    while True:
+        marker = content.find("](", cursor)
+        if marker < 0:
+            break
+        if content.rfind("[", 0, marker) < 0:
+            cursor = marker + 2
+            continue
+        index = marker + 2
+        while index < len(content) and content[index].isspace():
+            index += 1
+        if index >= len(content):
+            break
+
+        if content[index] == "<":
+            index += 1
+            destination: list[str] = []
+            while index < len(content):
+                char = content[index]
+                if char == "\\\\" and index + 1 < len(content):
+                    destination.append(content[index + 1])
+                    index += 2
+                    continue
+                if char == ">":
+                    index += 1
+                    break
+                destination.append(char)
+                index += 1
+            target = "".join(destination)
+        else:
+            destination = []
+            depth = 0
+            while index < len(content):
+                char = content[index]
+                if char == "\\\\" and index + 1 < len(content):
+                    destination.append(content[index + 1])
+                    index += 2
+                    continue
+                if char == "(":
+                    depth += 1
+                    destination.append(char)
+                    index += 1
+                    continue
+                if char == ")":
+                    if depth == 0:
+                        break
+                    depth -= 1
+                    destination.append(char)
+                    index += 1
+                    continue
+                if char.isspace() and depth == 0:
+                    break
+                destination.append(char)
+                index += 1
+            target = "".join(destination).strip()
+
+        if target:
+            targets.append(target)
+        # Skip the current link's optional title/closing delimiter. The next
+        # search starts after the destination, so nested ')' in filenames
+        # cannot truncate the path or become a second link.
+        cursor = max(index + (1 if index < len(content) else 0), marker + 2)
+    return targets
+
 
 
 def _local_links(path: Path) -> list[str]:
@@ -30,7 +97,7 @@ def _local_links(path: Path) -> list[str]:
         content = path.read_text(encoding="utf-8")
     except OSError:
         return missing
-    for raw_target in MARKDOWN_LINK.findall(content):
+    for raw_target in _markdown_link_targets(content):
         raw = raw_target.strip()
         if raw.startswith("<") and ">" in raw:
             target = raw[1:raw.index(">")]
