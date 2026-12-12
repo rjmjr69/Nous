@@ -2,7 +2,7 @@
 
 > Verified main: `8175f20c092e2967199da545df99a7dbee99cccc`. Latest successful main Android CI: run #2674 (`48973248439`). Latest application build on main: Build365 / Android 1.10.322 / versionCode 335. Build371 is documentation-only and merged; Builds369, 370, 372, 373 and 374 remain unmerged engineering/security workstreams.
 
-- **Open PRs (10):** #125 Build353 Compose BOM; #128 Build356 Tink/R8; #129 Build357 minimal GUI; #145 Build369 original process-death filter; #146 Build370 fail-closed vault; #148 Build372 Activity/Core; #149 Build373 credential recovery; #150 Build374 recovery atomicity; #151 Build369 current-main synchronization; #152 Build375 documentation refresh.
+- **Open PRs (11):** #125 Build353 Compose BOM; #128 Build356 Tink/R8; #129 Build357 minimal GUI; #145 Build369 original process-death filter; #146 Build370 fail-closed vault; #148 Build372 Activity/Core; #149 Build373 credential recovery; #150 Build374 recovery atomicity; #151 Build369 current-main synchronization; #152 Build375 documentation refresh; #153 Build376 minimal current-main GUI.
 - **PR #152 / Build375:** documentation-only status refresh; no Android source or app version changes. This PR updates the README, handoff, roadmap, project map, branch inventory and cleanup report.
 - **PR #147 / Build371:** merged as `8175f20c092e2967199da545df99a7dbee99cccc`. README and cleanup report consolidated, historical archives retained, 21 links corrected, CodeRabbit approved.
 - **PR #145:** original exact-head Android CI #2695 and process-death run #179 passed. It is stale relative to main; PR #151 carries the same filter coverage onto current main.
@@ -11,7 +11,7 @@
 - **PR #149:** Build373 exact-head Android CI #2694 passed. It protects credential snapshots, blocks ordinary writes to unreadable domains, validates linked accounts and gates owner-authorized recovery.
 - **PR #150:** Build374 exact-head Full/Lite CI #2703 is running. New review fixes validate backup-only counts before local merge and block backup export during incomplete aggregate rollback. CodeRabbit re-review requested.
 - **PR #148:** Build372 exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
-- **Live branch count: 261 refs** (agent 1, archive 2, unprefixed 5, chore 3, deps 8, design 1, docs 21, feature 125, fix 4, integration 22, migration 1, privacy 3, release 3, research 3, security 44, test 7, ui 8).
+- **Live branch count: 262 refs** (agent 1, archive 2, unprefixed 5, chore 3, deps 8, design 1, docs 21, feature 125, fix 4, integration 22, migration 1, privacy 3, release 3, research 3, security 44, test 7, ui 9).
 - Four merged, unprotected zero-ahead refs remain cleanup candidates: integration/build303-mainline-port-v3 (#46), privacy/build320-openrouter-strict-request-policy-v3 (#72), security/build304-workcenter-owner-session-redaction-v2 (#52), security/build334-clean-mainline-port-v3 (#97). Tag, device-evidence and external-reference checks remain; no refs deleted.
 - Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet verified in Dropbox; do not mark backup current.
 - **No production release claim:** latest app on main remains Build365. CI on PRs does not update main or create a released app version.
