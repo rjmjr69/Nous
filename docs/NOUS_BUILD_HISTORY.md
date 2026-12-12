@@ -1,3 +1,13 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build370 secure vault failure semantics)
+
+**Main:** `df31d810cff13178ae3494082b215d747e786321` (Build368 merged; Build352 Lifecycle and Build355 Ktor updates merged).  
+**Latest application build:** Build365, Android 1.10.322 / versionCode 335. Builds367–370 are security/CI maintenance; no new app version or release APK is claimed.  
+**Merged:** PR #143 Build367 DNS hardening; PR #144 Build368 workflow cleanup; PR #124 Build352 Lifecycle 2.11.1 + Compose resource lint correction; PR #127 Build355 Ktor 3.6.2.  
+**Open:** PR #145 Build369 extends process-death workflow triggers to SecureKeyVault, durable idempotency/job/checkpoint stores and related tests. Exact-head Android CI and emulator process-death checks are running.  
+**Dependency follow-ups:** PR #125 Build353 Compose BOM 2025.06.01 and PR #126 Build354 Activity/Core KTX are ready for integration after process-death retry; initial failures were emulator/package-manager infrastructure failures before assertions. PR #128 Tink/R8 and #129 minimal GUI remain device-acceptance gated; #129 has a MainActivity conflict after Build352 and requires a clean selective port.  
+**Build370 security finding:** SecureKeyVault previously returned empty/default credential data when Android Keystore initialization or authenticated decryption failed. Build370 changes reads to fail closed, preserve original ciphertext, prevent overwriting unreadable existing ciphertext, and pause launch auto-restore when credential reads fail. Unit regression tests cover authenticated decryption failures and malformed payloads.  
+**Device gates:** physical ARM64 verification of DNS-safe custom LAN/localhost endpoints, minified Tink AES-GCM/key recovery, and minimal GUI acceptance. No production signing or release has occurred.
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup; Build367 merged)
 
 **Current main:** `0a02749827022ac1c217cc0121b3a3da07168f72`  
@@ -521,3 +531,4 @@ Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e2
 - Build337 PR #101 ports the Work Center responsive configuration matrix to current main; PR CI #2536 in progress.
 - Build321 PR #102 is a fresh current-main v2 port. Host #100 and Android PR #2541 in progress. Superseded PR #99 host #95 failed before assertions because the debug service required DUMP permission from its own app UID; v2 makes the internal service non-exported and removes that requirement.
 - Main CI #2533 running after Build335 merge; earlier #2532 cancelled and is not a pass.
+**Build370 final migration-ordering correction:** encrypted provider keys and linked-account JSON are now written while legacy recovery values remain intact, authenticated and compared by direct read-back, and only then are legacy plaintext keys removed in a separate commit. This closes the failure window in the initial draft. Latest code head before this documentation update: `1b320035b49c3133e82aa6a166ce1d2d336acaa1`. Exact-head CI rerun is mandatory.

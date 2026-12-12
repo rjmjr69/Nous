@@ -1,0 +1,100 @@
+package com.aetherai.app
+
+import android.util.Base64
+import com.google.crypto.tink.Aead
+import java.security.GeneralSecurityException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class SecureKeyVaultReadPolicyTest {
+    private class FixedAead(private val plaintext: ByteArray?, private val fail: Boolean = false) : Aead {
+        override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): ByteArray = plaintext
+
+        override fun decrypt(ciphertext: ByteArray, associatedData: ByteArray): ByteArray {
+            if (fail || plaintext == null) throw GeneralSecurityException("authentication failed")
+            return plaintext
+        }
+    }
+
+    private fun blob(): String = Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
+
+    @Test
+    fun providerCredentialAuthenticationFailureIsNotConvertedToEmptyMap() {
+        val error = assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.decodeProviderKeysBlob(FixedAead(null, fail = true), blob())
+        }
+        assertEquals(true, error.message?.contains("original encrypted data was preserved") == true)
+    }
+
+    @Test
+    fun validProviderCredentialPayloadIsDecoded() {
+        val aead = FixedAead("""{"gemini":"secret-value","openai":""}""".toByteArray())
+        assertEquals(
+            mapOf("gemini" to "secret-value"),
+            SecureKeyVault.decodeProviderKeysBlob(aead, blob())
+        )
+    }
+
+    @Test
+    fun malformedAuthenticatedProviderPayloadIsNotSilentlyDiscarded() {
+        val aead = FixedAead("not-json".toByteArray())
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.decodeProviderKeysBlob(aead, blob())
+        }
+    }
+
+    @Test
+    fun linkedAccountAuthenticationFailureIsNotConvertedToEmptyObject() {
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.decodeLinkedAccountsBlob(FixedAead(null, fail = true), blob())
+        }
+    }
+
+    @Test
+    fun malformedAuthenticatedLinkedAccountPayloadIsNotSilentlyDiscarded() {
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.decodeLinkedAccountsBlob(FixedAead("[]".toByteArray()), blob())
+        }
+    }
+
+    @Test
+    fun legacyLinkedAccountsArePreservedUnlessAnEncryptedEntryAlreadyExists() {
+        val merged = org.json.JSONObject(
+            SecureKeyVault.mergeLinkedAccountsJson(
+                """{"gemini":{"accountLabel":"encrypted"}}""",
+                """{"gemini":{"accountLabel":"legacy"},"openai":{"accountLabel":"legacy-openai"}}"""
+            )
+        )
+        assertEquals("encrypted", merged.getJSONObject("gemini").getString("accountLabel"))
+        assertEquals("legacy-openai", merged.getJSONObject("openai").getString("accountLabel"))
+    }
+
+    @Test
+    fun linkedAccountPayloadMissingProviderIdIsRejected() {
+        val json = """{"gemini":{"accountLabel":"owner"}}"""
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.decodeLinkedAccountsBlob(FixedAead(json.toByteArray()), blob())
+        }
+    }
+
+    @Test
+    fun linkedAccountPayloadWithMismatchedProviderIdIsRejected() {
+        val json = """{"gemini":{"providerId":"openai","accountLabel":"owner"}}"""
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.decodeLinkedAccountsBlob(FixedAead(json.toByteArray()), blob())
+        }
+    }
+
+    @Test
+    fun validLinkedAccountPayloadIsPreservedExactly() {
+        val json = """{"gemini":{"providerId":"gemini","accountLabel":"owner"}}"""
+        assertEquals(
+            json,
+            SecureKeyVault.decodeLinkedAccountsBlob(FixedAead(json.toByteArray()), blob())
+        )
+    }
+}

@@ -352,10 +352,32 @@ class MainActivity : ComponentActivity() {
             }
         }
         val startId = if (ownerDataGate.canAccessOwnerData()) store.list().firstOrNull()?.id ?: store.newId() else store.newId()
-        val savedKeys = SecureKeyVault.loadProviderKeys(this, prefs)
-        val savedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(
-            SecureKeyVault.loadLinkedAccountsJson(this, prefs)
-        ).toMutableMap()
+        var providerKeysReadFailure: String? = null
+        var linkedAccountsReadFailure: String? = null
+        var secureVaultReadFailure: String? = null
+        val savedKeys = try {
+            SecureKeyVault.loadProviderKeys(this, prefs)
+        } catch (error: Exception) {
+            providerKeysReadFailure = error.message ?: "Secure provider credentials could not be opened."
+            secureVaultReadFailure = providerKeysReadFailure
+            mutableMapOf()
+        }
+        val savedLinkedAccounts = try {
+            ProviderAccountLinker.parseLinkedAccountsJson(
+                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
+            ).toMutableMap()
+        } catch (error: Exception) {
+            linkedAccountsReadFailure = error.message ?: "Linked provider accounts could not be opened securely."
+            if (secureVaultReadFailure == null) secureVaultReadFailure = linkedAccountsReadFailure
+            mutableMapOf()
+        }
+        if (secureVaultReadFailure != null) {
+            android.widget.Toast.makeText(
+                this,
+                "Saved credentials could not be opened securely. Existing data was preserved; automatic restore was paused.",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
 
         val savedModels = parseStringMap(prefs.getString("provider_models_json", "{}").orEmpty()).toMutableMap()
         var autoRestoredCount = 0
@@ -364,7 +386,7 @@ class MainActivity : ComponentActivity() {
         var launchLockedVaultSource = ""
 
         val isFreshInstall = !prefs.getBoolean("aether_initialized_v1", false)
-        if (ownerDataGate.canAccessOwnerData() && (savedKeys.isEmpty() || isFreshInstall)) {
+        if (ownerDataGate.canAccessOwnerData() && secureVaultReadFailure == null && (savedKeys.isEmpty() || isFreshInstall)) {
             val autoOutcome = SecureKeyVault.tryAutoRestoreOnLaunch(this, prefs)
             val restored = autoOutcome.restored
             if (restored != null && (restored.keys.isNotEmpty() || restored.settings.isNotEmpty() || restored.conversationsJson.isNotBlank())) {
@@ -534,13 +556,24 @@ class MainActivity : ComponentActivity() {
                         prefs.edit().putBoolean("show_chat_tips", enabled).apply()
                     },
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList ->
-                        runCatching {
-                            SecureKeyVault.saveProviderKeys(this, prefs, keysMap)
-                            SecureKeyVault.saveLinkedAccountsJson(this, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap))
-                        }.onFailure { err ->
+                        val credentialSaveErrors = mutableListOf<String>()
+                        if (providerKeysReadFailure == null) {
+                            runCatching { SecureKeyVault.saveProviderKeys(this, prefs, keysMap) }
+                                .onFailure { credentialSaveErrors += it.message ?: "Provider credentials could not be saved." }
+                        } else {
+                            credentialSaveErrors += "Provider credentials were not changed because the saved vault could not be read. Use an authenticated System Backup restore to recover them."
+                        }
+                        if (linkedAccountsReadFailure == null) {
+                            runCatching {
+                                SecureKeyVault.saveLinkedAccountsJson(this, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap))
+                            }.onFailure { credentialSaveErrors += it.message ?: "Linked accounts could not be saved." }
+                        } else {
+                            credentialSaveErrors += "Linked accounts were not changed because the saved vault could not be read. Use an authenticated System Backup restore to recover them."
+                        }
+                        if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
                                 this,
-                                err.message ?: "Encryption unavailable; credentials could not be saved.",
+                                credentialSaveErrors.joinToString("\n"),
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
@@ -3935,11 +3968,23 @@ private fun NousApp(
                     "widget_size_preset" to (prefs.getString("widget_size_preset", "normal") ?: "normal"),
                     "widget_scale_pct" to (prefs.getString("widget_scale_pct", "100") ?: "100")
                 )
+                check(providerKeysReadFailure == null && linkedAccountsReadFailure == null) {
+                    "A complete credential backup cannot be created while secure credential storage is unavailable. Existing data was preserved; restore a known-good encrypted backup first."
+                }
+                val verifiedVaultKeys = SecureKeyVault.loadProviderKeys(context, prefs)
+                val verifiedLinkedJson = SecureKeyVault.loadLinkedAccountsJson(context, prefs)
+                val verifiedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(verifiedLinkedJson)
+                check(providerKeys.filterValues { it.isNotBlank() } == verifiedVaultKeys.filterValues { it.isNotBlank() }) {
+                    "Backup refused: the visible provider-key snapshot does not match the authenticated vault. Save or restore credentials before creating a backup."
+                }
+                check(linkedAccounts == verifiedLinkedAccounts) {
+                    "Backup refused: the visible linked-account snapshot does not match the authenticated vault. Save or restore credentials before creating a backup."
+                }
                 val systemWorkspaceData = SecureKeyVault.serializeWorkspaceData(context)
                 val encryptedJson = SecureKeyVault.exportEncryptedVaultBackup(
                     passphrase = vaultPassphrase,
-                    keysMap = providerKeys,
-                    linkedAccountsJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedAccounts),
+                    keysMap = verifiedVaultKeys,
+                    linkedAccountsJson = verifiedLinkedJson,
                     settingsMap = settingsSnapshot,
                     conversationsJson = SecureKeyVault.serializeAllConversations(store),
                     workspaceDataJson = systemWorkspaceData
@@ -3960,6 +4005,9 @@ private fun NousApp(
                 }
                 check(verified.settings.keys.containsAll(settingsSnapshot.keys)) { "Backup verification failed: app settings are incomplete." }
                 check(verified.linkedAccountsJson.isNotBlank()) { "Backup verification failed: linked-account section is missing." }
+                check(
+                    SecureKeyVault.validateLinkedAccountsJson(verified.linkedAccountsJson) == verifiedLinkedJson
+                ) { "Backup verification failed: linked-account records are incomplete or malformed." }
                 context.contentResolver.openOutputStream(uri)?.use { out ->
                     out.write(encryptedJson.toByteArray(Charsets.UTF_8))
                 } ?: error("Could not write the backup file to the selected location.")
@@ -8725,7 +8773,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     val mergedKeys = providerKeys + cleanRestoredKeys
                                     restoreMutationStarted = true
                                     providerKeys = mergedKeys
-                                    val restoredLinked: Map<String, LinkedProviderAccount> = if (restoreCredentialsSelected) ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson) else emptyMap()
+                                    val restoredLinkedJson = if (restoreCredentialsSelected) {
+                                        SecureKeyVault.validateLinkedAccountsJson(restored.linkedAccountsJson)
+                                    } else "{}"
+                                    val restoredLinked: Map<String, LinkedProviderAccount> = if (restoreCredentialsSelected) {
+                                        ProviderAccountLinker.parseLinkedAccountsJson(restoredLinkedJson)
+                                    } else emptyMap()
                                     val mergedLinked = linkedAccounts + restoredLinked
                                     linkedAccounts = mergedLinked
 
@@ -8775,6 +8828,20 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         fallbackOrder
                                     )
                                     if (restoreCredentialsSelected) {
+                                        // Only an owner-selected, passphrase-authenticated backup may replace an unreadable credential domain.
+                                        if (providerKeysReadFailure != null) {
+                                            SecureKeyVault.saveProviderKeysFromVerifiedRestore(context, prefs, mergedKeys)
+                                            providerKeysReadFailure = null
+                                        }
+                                        if (linkedAccountsReadFailure != null) {
+                                            SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
+                                                context, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(mergedLinked)
+                                            )
+                                            linkedAccountsReadFailure = null
+                                        }
+                                        if (providerKeysReadFailure == null && linkedAccountsReadFailure == null) {
+                                            secureVaultReadFailure = null
+                                        }
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                                         check(SecureKeyVault.providerKeyMapsMatch(cleanRestoredKeys, persistedProviderKeys)) {
                                             "Backup decrypted, but one or more restored API keys could not be saved securely. No successful credential-restore status was recorded."
