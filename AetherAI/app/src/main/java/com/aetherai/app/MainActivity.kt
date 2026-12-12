@@ -8404,10 +8404,17 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         )
                         OutlinedButton(
                             onClick = {
+                                val providerDomainNeededReload = !isProviderKeysVaultReadable()
+                                val linkedDomainNeededReload = !isLinkedAccountsVaultReadable()
                                 val reloaded = onReloadCredentialVault()
-                                providerKeys = reloaded.first
-                                linkedAccounts = reloaded.second
-                                ghFactoryToken = reloaded.first["github_factory"].orEmpty()
+                                // Preserve unsaved drafts in any domain that was already healthy.
+                                if (providerDomainNeededReload) {
+                                    providerKeys = reloaded.first
+                                    ghFactoryToken = reloaded.first["github_factory"].orEmpty()
+                                }
+                                if (linkedDomainNeededReload) {
+                                    linkedAccounts = reloaded.second
+                                }
                                 vaultStatusMsg = if (isCredentialVaultHealthy()) {
                                     "Credential vault reloaded and authenticated. Normal credential saves are enabled."
                                 } else {
