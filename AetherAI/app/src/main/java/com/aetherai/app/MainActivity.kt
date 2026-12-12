@@ -6673,7 +6673,14 @@ private fun NousApp(
                     }
                 }
             }
-            when (selectedTab) {
+            androidx.compose.animation.Crossfade(
+                targetState = selectedTab,
+                animationSpec = androidx.compose.animation.core.tween(
+                    durationMillis = if (ValueAnimator.areAnimatorsEnabled()) 170 else 0
+                ),
+                label = "nous-primary-navigation"
+            ) { destination ->
+                when (destination) {
                 "Chat" -> ChatTabContent()
                 "Tasks" -> AgentTasksScreen(
                     tasks = recoveredAgentTasks,
@@ -6870,6 +6877,7 @@ private fun NousApp(
                     }
                 )
                 else -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
+                }
             }
             if (
                 adaptiveLayout.showContextInspector &&
