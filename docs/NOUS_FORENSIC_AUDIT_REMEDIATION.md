@@ -63,3 +63,13 @@
 ## Known limitations of the source audit
 
 The uploaded audit explicitly states it did not run builds/tests/emulator, inspect APK binaries, scan CVEs, or review all ~250 unmerged branch diffs. Those remain separate verification tasks; this remediation register does not retroactively claim those checks were performed.
+
+## Follow-up review correction — update digest cache and preflight
+
+- **Date:** 2026-12-12 UTC
+- **Branch/commit:** `security/audit-remediation-p0` / `416a7f2d303d8e7a073f6dde28142f1c8113906d` (tests: `4f5ff06c5debb3f5d476c7e9c070b8226fa7b75d`)
+- **Finding:** a later manifest without a valid digest could leave a previously cached digest for the same URL; whitespace-padded manifest URLs could use a different cache key than the trimmed download URL; and a missing digest was rejected only after the APK had been downloaded.
+- **Change:** digest-cache keys are trimmed, invalid/missing digests revoke a cached entry, parsed APK URLs are normalized, and the required digest is resolved before progress reporting, disk writes or network I/O.
+- **Regression coverage:** a valid digest followed by a no-digest manifest for the same URL must fail lookup; a padded URL must resolve under the normalized key.
+- **Verification:** exact-head Full/Lite CI is pending for the resulting head; no install/device acceptance is claimed.
+- **Rollback:** revert the two code/test commits together.
