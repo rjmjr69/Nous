@@ -76,4 +76,13 @@ The first exact-head Android CI #2847 and process-death recovery #206 passed bef
 
 Commits: `3280ee369e0f91c515039a2da74218a4926a87c5`, `e80fdf8daae4c9dc7aa20c871dd706f432e8e764`, `cd6408dbbf9d5b7325a4deeb4075b7d61ca5c8dd`, `cc69868288d6b1afc3dd6012fcb5a316670fdd49`, `5f89e8ee6beeb17e76e8737f90ae5b8717124fd7`, `2aeea02261eb3dd185334d557dded9f9d3ffcde7`, `a7f2c5a97a16f045f552d3d912cadc65a566a161`, `a65b73a3954b941af8fbf69a775af9359f0649dd`, `61210666e36917cc00d2ed7fff9329e1a655cb86`, `320f92caa5ab7c3a9a139acde5a3f3bf7a99d25e`.
 
+### Final handler-entry revocation hardening — 2026-12-12
+
+- Review reconciliation showed that an executor-level check immediately before calling the registry still left a narrow validation/journal interval before handler entry.
+- Added `preDispatchAuthorization` to `AgentToolRegistry.execute`; the registry evaluates it after its final owner/guest/permission/availability checks and immediately before invoking the handler. Exceptions fail closed; coroutine cancellation propagates.
+- `AgentTaskExecutor` passes the caller's revocable authorization callback through to the registry. Existing callers retain the default allow behavior, while AppFunctions calls supply the live owner/consent/runtime predicate.
+- Added `revokedCallerAuthorizationBlocksAtFinalRegistryDispatchBoundary` to prove a revoked caller cannot enter the handler.
+- Exact commits: `ce79548a62f7a2ba9d7acd704b19cadf8805d5be`, `e1027a8c593c1bb72eda0a516f089ed88eb967cd`, `293cca99bcbad5b3992fea59a5a5a0d7fe93d17c`, `3c82aa365086b72d5c3981f6ec7b64e020d00a1a`.
+- Exact-head Android CI run #2872 and process-death run #222 were started for head `3c82aa365086b72d5c3981f6ec7b64e020d00a1a`; results must be checked before merge.
+
 **Validation status:** the passing #2847 run predates these changes. New exact-head CI, KSP-generated schema/manifest inspection, Full/Lite tests, lint, R8, size budgets, SBOM/OSV and process-death tests are required. Android 16+ device registration, caller invocation, opt-out during active retrieval, guest isolation and owner-lock behavior remain owner/device gates.
