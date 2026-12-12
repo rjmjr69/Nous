@@ -3572,42 +3572,56 @@ private fun NousApp(
                 oauthStatusBanner = "OAuth state mismatch rejected for security. Please start sign-in again."
                 showSettings = true
             } else if (code.isNotBlank() && session != null && session.providerId == "openrouter") {
-                oauthStatusBanner = "Completing OpenRouter OAuth PKCE sign-in…"
-                val exchangeResult = ProviderAccountLinker.exchangeOpenRouterPkceCode(code, session.codeVerifier)
-                exchangeResult.onSuccess { mintedKey ->
-                    val updatedKeys = providerKeys + ("openrouter" to mintedKey)
-                    val acct = LinkedProviderAccount(
-                        providerId = "openrouter",
-                        accountLabel = "OpenRouter OAuth Session",
-                        identityBadge = IdentityBadge.GOOGLE,
-                        authMethod = "OAuth PKCE",
-                        linkedAtMillis = System.currentTimeMillis()
-                    )
-                    val updatedLinks = linkedAccounts + ("openrouter" to acct)
-                    providerKeys = updatedKeys
-                    linkedAccounts = updatedLinks
+                if (!isProviderKeysVaultReadable() || !isLinkedAccountsVaultReadable()) {
                     pendingOAuthSession = null
-                    oauthStatusBanner = "OpenRouter signed in via OAuth PKCE and key saved."
+                    oauthStatusBanner = "OpenRouter sign-in is paused because a credential vault domain is unreadable. Recover the vault before linking accounts."
                     showSettings = true
-                    onSaveSettings(
-                        selectedProvider,
-                        updatedKeys,
-                        updatedLinks,
-                        providerModels,
-                        customEndpointUrl,
-                        upgradeServiceUrl,
-                        instructions,
-                        webSearch,
-                        freeOnlyMode,
-                        automaticFallback,
-                        allowPaidApi,
-                        fallbackOrder,
-                        false
-                    )
-                }.onFailure { err ->
-                    pendingOAuthSession = null
-                    oauthStatusBanner = err.message ?: "OAuth sign-in failed."
-                    showSettings = true
+                } else {
+                    oauthStatusBanner = "Completing OpenRouter OAuth PKCE sign-in…"
+                    val exchangeResult = ProviderAccountLinker.exchangeOpenRouterPkceCode(code, session.codeVerifier)
+                    exchangeResult.onSuccess { mintedKey ->
+                        val previousKeys = providerKeys
+                        val previousLinks = linkedAccounts
+                        val updatedKeys = previousKeys + ("openrouter" to mintedKey)
+                        val acct = LinkedProviderAccount(
+                            providerId = "openrouter",
+                            accountLabel = "OpenRouter OAuth Session",
+                            identityBadge = IdentityBadge.GOOGLE,
+                            authMethod = "OAuth PKCE",
+                            linkedAtMillis = System.currentTimeMillis()
+                        )
+                        val updatedLinks = previousLinks + ("openrouter" to acct)
+                        val saved = onSaveSettings(
+                            selectedProvider,
+                            updatedKeys,
+                            updatedLinks,
+                            providerModels,
+                            customEndpointUrl,
+                            upgradeServiceUrl,
+                            instructions,
+                            webSearch,
+                            freeOnlyMode,
+                            automaticFallback,
+                            allowPaidApi,
+                            fallbackOrder,
+                            false
+                        )
+                        if (saved) {
+                            providerKeys = updatedKeys
+                            linkedAccounts = updatedLinks
+                            oauthStatusBanner = "OpenRouter signed in via OAuth PKCE; the encrypted key and linked identity were saved together."
+                        } else {
+                            providerKeys = previousKeys
+                            linkedAccounts = previousLinks
+                            oauthStatusBanner = "OpenRouter authorization succeeded, but the encrypted credential pair was not saved. No linked identity was retained; resolve the vault issue and sign in again."
+                        }
+                        pendingOAuthSession = null
+                        showSettings = true
+                    }.onFailure { err ->
+                        pendingOAuthSession = null
+                        oauthStatusBanner = err.message ?: "OAuth sign-in failed."
+                        showSettings = true
+                    }
                 }
             } else if (code.isNotBlank()) {
                 oauthStatusBanner = "Received OAuth authorization code, but no active PKCE session matched. Retry sign-in from Settings."
