@@ -15,6 +15,7 @@ The push-to-main and pull-request-to-main path filters now include:
 - Agent package tests and the capability-grant store test, newly added to the filter.
 - Existing `agent/**` already covers durable idempotency, job and task checkpoint stores; those patterns were not missing and did not need separate entries.
 - Existing agent source, capability-grant store, debug probe, manifest and host-test script paths remain covered.
+- `NousApplication.kt`, `NousBackgroundLifecycleCoordinator.kt` and `NousDeepControlGuard.kt` are now included in both push and pull-request filters because app startup and owner-policy scheduling affect the process-death test path.
 
 This preserves Build368's low-noise behavior for dependency-only and GUI-only changes while closing the persistence-trigger blind spot.
 
@@ -37,4 +38,4 @@ Correction:
 - `NousDeepControlGuard.savePolicy` also queues reconciliation so policy changes do not block the UI thread.
 - The synchronous `reconcile` API remains available for explicit callers/tests.
 
-The prior run #182 failed at the app foreground-probe startup step; Android CI #2708 passed. The updated exact-head Android CI and process-death run are required before merge. No success claim is made until the new process-death test completes.
+The prior run #182 failed at the app foreground-probe startup step; Android CI #2708 passed. The latest source fix moves WorkManager reconciliation off the main thread, and the process-death path filters now include those lifecycle sources. The updated exact-head Android CI and process-death run are required before merge. No success claim is made until the new process-death test completes.
