@@ -24,6 +24,16 @@ import org.json.JSONObject
  */
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
 
+internal data class ProviderKeysReadSnapshot(
+    val keys: MutableMap<String, String>,
+    val failure: SecureVaultReadException? = null
+)
+
+internal data class LinkedAccountsReadSnapshot(
+    val json: String,
+    val failure: SecureVaultReadException? = null
+)
+
 object SecureKeyVault {
     private const val KEYSET_NAME = "aether_api_keys_keyset"
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
@@ -175,17 +185,12 @@ object SecureKeyVault {
         return String(plaintext, Charsets.UTF_8)
     }
 
-    fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
-        val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
-        val legacyJson = prefs.getString("provider_keys_json", "").orEmpty()
-        val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
-        val legacyOpenAi = prefs.getString("openai_key", "").orEmpty()
-        val hasLegacy = legacyJson.isNotBlank() || legacyGemini.isNotBlank() || legacyOpenAi.isNotBlank()
-        if (encryptedBlob.isBlank() && !hasLegacy) return mutableMapOf()
-
-        val aead = getOrInitAead(context)
-        val decryptedMap = if (encryptedBlob.isNotBlank()) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
-
+    internal fun mergeProviderKeysWithLegacy(
+        encryptedKeys: MutableMap<String, String>,
+        legacyJson: String,
+        legacyGemini: String,
+        legacyOpenAi: String
+    ): MutableMap<String, String> {
         if (legacyJson.isNotBlank()) {
             val obj = try {
                 JSONObject(legacyJson)
@@ -193,16 +198,85 @@ object SecureKeyVault {
                 throw SecureVaultReadException("Legacy provider credentials could not be decoded. The original values were preserved.", error)
             }
             obj.keys().forEach { key ->
-                val value = obj.optString(key, "")
-                if (value.isNotBlank() && decryptedMap[key].isNullOrBlank()) decryptedMap[key] = value
+                val raw = obj.get(key)
+                if (raw !is String) {
+                    throw SecureVaultReadException("Legacy provider credential '$key' is not a string. The original values were preserved.")
+                }
+                val value = raw.trim()
+                if (value.isNotBlank() && encryptedKeys[key].isNullOrBlank()) encryptedKeys[key] = value
             }
         }
-        if (legacyGemini.isNotBlank() && decryptedMap["gemini"].isNullOrBlank()) decryptedMap["gemini"] = legacyGemini
-        if (legacyOpenAi.isNotBlank() && decryptedMap["openai"].isNullOrBlank()) decryptedMap["openai"] = legacyOpenAi
+        if (legacyGemini.isNotBlank() && encryptedKeys["gemini"].isNullOrBlank()) encryptedKeys["gemini"] = legacyGemini
+        if (legacyOpenAi.isNotBlank() && encryptedKeys["openai"].isNullOrBlank()) encryptedKeys["openai"] = legacyOpenAi
+        return encryptedKeys
+    }
 
-        // Legacy values are removed only after authenticated encryption and read-back succeed.
-        if (hasLegacy) saveProviderKeys(context, prefs, decryptedMap)
-        return decryptedMap
+    fun readProviderKeysSnapshot(context: Context, prefs: SharedPreferences): ProviderKeysReadSnapshot {
+        val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        val legacyJson = prefs.getString("provider_keys_json", "").orEmpty()
+        val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
+        val legacyOpenAi = prefs.getString("openai_key", "").orEmpty()
+        val hasLegacy = legacyJson.isNotBlank() || legacyGemini.isNotBlank() || legacyOpenAi.isNotBlank()
+        if (encryptedBlob.isBlank() && !hasLegacy) return ProviderKeysReadSnapshot(mutableMapOf())
+
+        val aead = try {
+            getOrInitAead(context)
+        } catch (error: Exception) {
+            return ProviderKeysReadSnapshot(mutableMapOf(), error as? SecureVaultReadException
+                ?: SecureVaultReadException("Android secure storage is unavailable. Existing credential data was preserved.", error))
+        }
+        val decryptedMap = try {
+            if (encryptedBlob.isNotBlank()) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
+        } catch (error: Exception) {
+            return ProviderKeysReadSnapshot(mutableMapOf(), error as? SecureVaultReadException
+                ?: SecureVaultReadException("Saved provider credentials could not be authenticated. Existing data was preserved.", error))
+        }
+
+        val merged = try {
+            mergeProviderKeysWithLegacy(decryptedMap, legacyJson, legacyGemini, legacyOpenAi)
+        } catch (error: Exception) {
+            return ProviderKeysReadSnapshot(decryptedMap, error as? SecureVaultReadException
+                ?: SecureVaultReadException("Legacy provider credentials could not be validated. Existing values were preserved.", error))
+        }
+
+        if (hasLegacy) {
+            try {
+                saveProviderKeys(context, prefs, merged)
+            } catch (error: Exception) {
+                return ProviderKeysReadSnapshot(merged, error as? SecureVaultReadException
+                    ?: SecureVaultReadException("Legacy provider credentials could not be migrated securely. Existing values were preserved.", error))
+            }
+        }
+        return ProviderKeysReadSnapshot(merged)
+    }
+
+    fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
+        val snapshot = readProviderKeysSnapshot(context, prefs)
+        snapshot.failure?.let { throw it }
+        return snapshot.keys
+    }
+
+    internal fun requireProviderKeyWriteAllowed(
+        startupReadFailureActive: Boolean,
+        allowUnreadableExisting: Boolean
+    ) {
+        if (startupReadFailureActive && !allowUnreadableExisting) {
+            throw SecureVaultReadException("Provider credentials were not changed because the startup vault read failed. Only an authenticated owner-selected backup restore may replace this credential domain.")
+        }
+    }
+
+    internal fun requireNonEmptyRecoveryDomains(
+        providerKeyCount: Int,
+        linkedAccountCount: Int,
+        providerReadFailureActive: Boolean,
+        linkedReadFailureActive: Boolean
+    ) {
+        require(!providerReadFailureActive || providerKeyCount > 0) {
+            "The authenticated backup contains no provider keys. The unreadable local provider-key domain was preserved; choose a backup containing credentials or use a separately confirmed clear operation."
+        }
+        require(!linkedReadFailureActive || linkedAccountCount > 0) {
+            "The authenticated backup contains no linked accounts. The unreadable local linked-account domain was preserved; choose a backup containing linked accounts or use a separately confirmed clear operation."
+        }
     }
 
     /** Compares only nonblank provider credentials; never exposes or logs their values. */
@@ -213,19 +287,33 @@ object SecureKeyVault {
             cleanExpected.all { (provider, key) -> cleanActual[provider] == key }
     }
 
-    fun saveProviderKeys(context: Context, prefs: SharedPreferences, keysMap: Map<String, String>) =
-        saveProviderKeysInternal(context, prefs, keysMap, allowUnreadableExisting = false)
+    fun saveProviderKeys(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>,
+        startupReadFailureActive: Boolean = false
+    ) = saveProviderKeysInternal(
+        context, prefs, keysMap,
+        allowUnreadableExisting = false,
+        startupReadFailureActive = startupReadFailureActive
+    )
 
     /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
     fun saveProviderKeysFromVerifiedRestore(context: Context, prefs: SharedPreferences, keysMap: Map<String, String>) =
-        saveProviderKeysInternal(context, prefs, keysMap, allowUnreadableExisting = true)
+        saveProviderKeysInternal(
+            context, prefs, keysMap,
+            allowUnreadableExisting = true,
+            startupReadFailureActive = false
+        )
 
     private fun saveProviderKeysInternal(
         context: Context,
         prefs: SharedPreferences,
         keysMap: Map<String, String>,
-        allowUnreadableExisting: Boolean
+        allowUnreadableExisting: Boolean,
+        startupReadFailureActive: Boolean
     ) {
+        requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         val cleanMap = keysMap.filterValues { it.isNotBlank() }
         val jsonPayload = JSONObject().apply {
             cleanMap.forEach { (k, v) -> put(k, v) }
@@ -260,24 +348,50 @@ object SecureKeyVault {
         ) { "Encrypted provider credentials were verified, but legacy cleanup could not be committed." }
     }
 
-    fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
+    fun readLinkedAccountsSnapshot(context: Context, prefs: SharedPreferences): LinkedAccountsReadSnapshot {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
-        if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return "{}"
+        if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return LinkedAccountsReadSnapshot("{}")
 
-        val aead = getOrInitAead(context)
-        val decryptedJson = if (encryptedBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
-        if (legacyRaw.isNotBlank()) {
-            val validatedLegacy = try {
-                validateLinkedAccountsJson(legacyRaw)
-            } catch (error: Exception) {
-                throw SecureVaultReadException("Legacy linked provider accounts could not be decoded or validated. The original values were preserved.", error)
-            }
-            val merged = validateLinkedAccountsJson(mergeLinkedAccountsJson(decryptedJson, validatedLegacy))
-            saveLinkedAccountsJson(context, prefs, merged)
-            return merged
+        val aead = try {
+            getOrInitAead(context)
+        } catch (error: Exception) {
+            return LinkedAccountsReadSnapshot("{}", error as? SecureVaultReadException
+                ?: SecureVaultReadException("Android secure storage is unavailable. Existing linked-account data was preserved.", error))
         }
-        return decryptedJson
+        val decryptedJson = try {
+            if (encryptedBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
+        } catch (error: Exception) {
+            return LinkedAccountsReadSnapshot("{}", error as? SecureVaultReadException
+                ?: SecureVaultReadException("Saved linked accounts could not be authenticated. Existing data was preserved.", error))
+        }
+        if (legacyRaw.isBlank()) return LinkedAccountsReadSnapshot(decryptedJson)
+
+        val validatedLegacy = try {
+            validateLinkedAccountsJson(legacyRaw)
+        } catch (error: Exception) {
+            return LinkedAccountsReadSnapshot(
+                decryptedJson,
+                SecureVaultReadException("Legacy linked provider accounts could not be validated. The original values were preserved.", error)
+            )
+        }
+        val merged = validateLinkedAccountsJson(mergeLinkedAccountsJson(decryptedJson, validatedLegacy))
+        return try {
+            saveLinkedAccountsJson(context, prefs, merged)
+            LinkedAccountsReadSnapshot(merged)
+        } catch (error: Exception) {
+            LinkedAccountsReadSnapshot(
+                merged,
+                error as? SecureVaultReadException
+                    ?: SecureVaultReadException("Legacy linked accounts could not be migrated securely. Existing values were preserved.", error)
+            )
+        }
+    }
+
+    fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
+        val snapshot = readLinkedAccountsSnapshot(context, prefs)
+        snapshot.failure?.let { throw it }
+        return snapshot.json
     }
 
     fun saveLinkedAccountsJson(context: Context, prefs: SharedPreferences, accountsJson: String) =
