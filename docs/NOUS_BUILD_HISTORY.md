@@ -1,3 +1,31 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build364 clean-port sync)
+
+**Main:** `e42fa507a889a438902f1f105ff852694cd16be8`  
+**Application milestone:** Build363; Android 1.10.321 / versionCode 334.  
+**Build364:** documentation and branch reconciliation; no app version bump or APK generated.
+
+## Verified GitHub state
+- 248 branches across three paginated searches. Prefix counts: feature 125, security 38, integration 22, docs 17, ui 8, deps 7, test 6, unprefixed 5, fix 4, privacy 3, release 3, research 3, archive 2, chore 2, agent 1, design 1, migration 1.
+- Documentation-only PRs #137 and #138 merged. No feature PR merged.
+- Six open feature PRs #124–#129 were selectively rebuilt on current main; all are 0 commits behind. #124/#125 are 3 ahead; #126–#129 are 2 ahead.
+- Current exact-head CI and process-death workflows are running: #124 48929523582/48929523420; #125 48929571063/48929571081; #126 48929460009/48929459995; #127 48929441536/48929441625; #128 48929477840/48929477877; #129 48929612416/48929612466.
+- Previous CI results on old heads are no longer current. #125's previous Lite size failure was 554,821 bytes over the cap; the new run must remeasure.
+- Physical device validation remains for Lifecycle, Activity/Core, Ktor, Tink and the minimal GUI.
+- No branch refs were deleted or force-moved. Historical, archive and unique feature branches remain preserved.
+
+## Current clean-port heads
+- #124: `dac4868cbe23035b8a76dc0bf1fc519f7fdae905`
+- #125: `de0a0018192c73ae07693835d06d573857df2305`
+- #126: `c264d0da826bfbad40a3cde354c4a1528c9549d3`
+- #127: `fd17244e4ff95ff6f8cb621ee7b7e3b2fa6d845c`
+- #128: `6de1620cb36e052e8ad5b2194150fd48d762c0e2`
+- #129: `ddfca387ef30d9e8dab8a0feb18fd72f8d3a0fdf`
+
+## Dropbox artifact state
+Latest verified APK archive in `/NOUS/Builds/APK` is Build280 Full/Lite run1178. No Build363/364 APK backup is claimed. Connected Dropbox uploads are assistant-side; no unattended GitHub Actions uploader has been verified.
+
+---
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build364 GitHub cleanup)
 
 - Current main: `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`.
@@ -5,7 +33,7 @@
 - PRs #124–#129 remain open drafts, 10 commits behind main and diverged from merge base e51758d.
 - Exact-head CI results: #124 pass; #125 fail Lite APK budget (29,914,949 B vs 29,360,128 B; 554,821 B over); #126 pass; #127 pass; #128 pass; #129 pass.
 - Remaining device acceptance: #124 Lifecycle ARM64; #126 Activity/Core ARM64; #127 Ktor ARM64 networking; #128 minified Lite Tink crypto/grant-store; #129 GUI phone acceptance.
-- Branch search returned 252 branches across three pages. No branch ref deletion or force update performed; no branch-delete tool is available through the connected GitHub actions.
+- Branch search returned 248 branches across three pages. No branch ref deletion or force update performed; no branch-delete tool is available through the connected GitHub actions.
 - Dropbox artifact freshness remains behind latest engineering milestone; latest previously verified APK archive set was Build280. Do not claim a Build363/364 backup until the exact files are present and size-verified in Dropbox.
 
 ---
