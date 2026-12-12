@@ -6896,7 +6896,20 @@ private fun NousApp(
         var scheduleRuleName by remember { mutableStateOf("") }
         var scheduleRulePrompt by remember { mutableStateOf("") }
         var mediaFeedback by remember { mutableStateOf<String?>(null) }
-        var statusMsg by remember { mutableStateOf<String?>(null) }
+        var reconciliationPending by remember { mutableStateOf(NousDeepControlGuard.isReconciliationPending(context)) }
+        var statusMsg by remember {
+            mutableStateOf(
+                if (reconciliationPending) "Background scheduler reconciliation is pending; startup recovery will retry if the process was interrupted." else null
+            )
+        }
+        val onReconciliationComplete: (Boolean) -> Unit = { synchronized ->
+            reconciliationPending = !synchronized
+            statusMsg = if (synchronized) {
+                "Background scheduler confirmed the saved owner policy."
+            } else {
+                "Owner policy is saved; scheduler reconciliation remains pending and will retry on the next app start."
+            }
+        }
         val a11yServiceActive = NousAccessibilityControlService.isAccessibilityServiceEnabled(context)
         val armedMinutesLeft = policy.remainingArmMinutes()
 
@@ -6950,7 +6963,21 @@ private fun NousApp(
                     // Emergency Kill Switch
                     Button(
                         onClick = {
-                            policy = NousDeepControlGuard.emergencyDisarmAll(context)
+                            val disarmed = NousDeepControlGuard.emergencyDisarmAll(context) { synchronized ->
+                                reconciliationPending = !synchronized
+                                statusMsg = if (synchronized) {
+                                    "Emergency disarm confirmed; scheduled background work is cancelled."
+                                } else {
+                                    "Emergency disarm is saved; WorkManager cancellation remains pending and will retry at startup."
+                                }
+                            }
+                            if (disarmed != null) {
+                                policy = disarmed
+                                reconciliationPending = true
+                                statusMsg = "Emergency disarm saved; confirming cancellation of scheduled work..."
+                            } else {
+                                statusMsg = "Emergency disarm could not be durably saved. The previous policy remains; retry and verify storage."
+                            }
                             auditEntries = NousDeepControlGuard.loadAuditLog(context)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
@@ -6991,10 +7018,14 @@ private fun NousApp(
                                 } else {
                                     policy.copy(accessibilityUiEnabled = false, armedUntilMillis = 0L)
                                 }
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
-                                auditEntries = NousDeepControlGuard.loadAuditLog(context)
+                                if (NousDeepControlGuard.savePolicy(context, updated, onReconciliationComplete)) {
+                                    policy = updated
+                                    reconciliationPending = true
+                                    NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", if (checked) "ENABLED" else "LOCKED_OFF")
+                                    auditEntries = NousDeepControlGuard.loadAuditLog(context)
+                                } else {
+                                    statusMsg = "Screen-control policy could not be durably saved; the previous setting remains."
+                                }
                             }
                         )
                     }
@@ -7008,8 +7039,12 @@ private fun NousApp(
                             checked = policy.requirePerActionConfirm,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(requirePerActionConfirm = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                policy = updated
+                                if (NousDeepControlGuard.savePolicy(context, updated, onReconciliationComplete)) {
+                                    policy = updated
+                                    reconciliationPending = true
+                                } else {
+                                    statusMsg = "Approval policy could not be durably saved; the previous setting remains."
+                                }
                             }
                         )
                     }
@@ -7018,8 +7053,15 @@ private fun NousApp(
                             listOf(15, 30, 60).forEach { mins ->
                                 OutlinedButton(
                                     onClick = {
-                                        policy = NousDeepControlGuard.armUiAutomationSession(context, mins)
-                                        auditEntries = NousDeepControlGuard.loadAuditLog(context)
+                                        val armed = NousDeepControlGuard.armUiAutomationSession(context, mins, onReconciliationComplete)
+                                        if (armed != null) {
+                                            policy = armed
+                                            reconciliationPending = true
+                                            statusMsg = "Timed UI-control session saved; scheduler reconciliation pending."
+                                            auditEntries = NousDeepControlGuard.loadAuditLog(context)
+                                        } else {
+                                            statusMsg = "The timed UI-control session could not be durably saved."
+                                        }
                                     },
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
@@ -7046,9 +7088,13 @@ private fun NousApp(
                             val clean = newAllowedPkg.trim()
                             if (clean.isNotEmpty() && !policy.allowedPackages.contains(clean)) {
                                 val updated = policy.copy(allowedPackages = policy.allowedPackages + clean)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                policy = updated
-                                newAllowedPkg = ""
+                                if (NousDeepControlGuard.savePolicy(context, updated, onReconciliationComplete)) {
+                                    policy = updated
+                                    reconciliationPending = true
+                                    newAllowedPkg = ""
+                                } else {
+                                    statusMsg = "Allowlist change could not be durably saved; the previous policy remains."
+                                }
                             }
                         }) {
                             Text("Add", color = Cyan, fontSize = 11.sp)
@@ -7076,10 +7122,14 @@ private fun NousApp(
                             checked = policy.mediaControlEnabled,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(mediaControlEnabled = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
-                                auditEntries = NousDeepControlGuard.loadAuditLog(context)
+                                if (NousDeepControlGuard.savePolicy(context, updated, onReconciliationComplete)) {
+                                    policy = updated
+                                    reconciliationPending = true
+                                    NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", if (checked) "ENABLED" else "LOCKED_OFF")
+                                    auditEntries = NousDeepControlGuard.loadAuditLog(context)
+                                } else {
+                                    statusMsg = "Media-control policy could not be durably saved; the previous setting remains."
+                                }
                             }
                         )
                     }
@@ -7137,10 +7187,25 @@ private fun NousApp(
                             checked = policy.scheduledHeartbeatEnabled,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(scheduledHeartbeatEnabled = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "HEARTBEAT_OPT_IN", "Cron Worker (${updated.heartbeatIntervalMinutes}m)", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
-                                auditEntries = NousDeepControlGuard.loadAuditLog(context)
+                                val saved = NousDeepControlGuard.savePolicy(context, updated) { synchronized ->
+                                    reconciliationPending = !synchronized
+                                    statusMsg = if (synchronized) {
+                                        if (checked) "Heartbeat scheduled and confirmed by WorkManager." else "Heartbeat cancellation confirmed by WorkManager."
+                                    } else {
+                                        "Heartbeat policy is saved; scheduler reconciliation remains pending and will retry at startup."
+                                    }
+                                    NousDeepControlGuard.recordAudit(context, "HEARTBEAT_SCHEDULER", "Cron Worker (${updated.heartbeatIntervalMinutes}m)", if (synchronized) if (checked) "SCHEDULE_CONFIRMED" else "CANCEL_CONFIRMED" else "PENDING_RETRY")
+                                    auditEntries = NousDeepControlGuard.loadAuditLog(context)
+                                }
+                                if (saved) {
+                                    policy = updated
+                                    reconciliationPending = true
+                                    statusMsg = if (checked) "Heartbeat policy saved; waiting for WorkManager scheduling confirmation..." else "Heartbeat disable saved; waiting for WorkManager cancellation confirmation..."
+                                    NousDeepControlGuard.recordAudit(context, "HEARTBEAT_OPT_IN", "Cron Worker (${updated.heartbeatIntervalMinutes}m)", if (checked) "SAVED_PENDING_SCHEDULE" else "SAVED_PENDING_CANCEL")
+                                    auditEntries = NousDeepControlGuard.loadAuditLog(context)
+                                } else {
+                                    statusMsg = "Heartbeat policy could not be durably saved; the previous scheduler state remains."
+                                }
                             }
                         )
                     }
@@ -7150,8 +7215,21 @@ private fun NousApp(
                             OutlinedButton(
                                 onClick = {
                                     val updated = policy.copy(heartbeatIntervalMinutes = intervalMins)
-                                    NousDeepControlGuard.savePolicy(context, updated)
+                                    val saved = NousDeepControlGuard.savePolicy(context, updated) { synchronized ->
+                                        reconciliationPending = !synchronized
+                                        statusMsg = if (synchronized) {
+                                            "Heartbeat interval confirmed by WorkManager."
+                                        } else {
+                                            "Heartbeat interval is saved; scheduler reconciliation remains pending and will retry at startup."
+                                        }
+                                    }
+                                    if (saved) {
                                         policy = updated
+                                        reconciliationPending = true
+                                        statusMsg = "Heartbeat interval saved; waiting for WorkManager confirmation..."
+                                    } else {
+                                        statusMsg = "Heartbeat interval could not be durably saved; the previous interval remains."
+                                    }
                                 },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(4.dp)
@@ -7166,7 +7244,7 @@ private fun NousApp(
                         }
                     }
                     Text(
-                        "Quick-start presets (one tap fills & enables hands-off check-ins):",
+                        "Quick-start presets save a rule first, then request durable WorkManager scheduling:",
                         color = Muted,
                         fontSize = 10.sp
                     )
@@ -7175,18 +7253,34 @@ private fun NousApp(
                             onClick = {
                                 scheduleRuleName = "Morning Brief"
                                 scheduleRulePrompt = "Give me a quick morning summary of priorities, alerts, and today's top tasks."
-                                val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 240)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousTriggerEngine.addRule(
+                                val ruleSaved = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = scheduleRuleName,
                                     triggerType = "schedule",
                                     matchPattern = "cron",
                                     promptOrReplyTemplate = scheduleRulePrompt,
                                     autoExecute = false
-                                )
-                                policy = updated
-                                statusMsg = "Hands-off Morning Brief enabled every 4h."
+                                ) != null
+                                if (!ruleSaved) {
+                                    statusMsg = "Morning Brief rule could not be durably saved; heartbeat remains unchanged."
+                                } else {
+                                    val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 240)
+                                    val policySaved = NousDeepControlGuard.savePolicy(context, updated) { synchronized ->
+                                        reconciliationPending = !synchronized
+                                        statusMsg = if (synchronized) {
+                                            "Morning Brief scheduled and confirmed by WorkManager every 4h."
+                                        } else {
+                                            "Morning Brief rule is saved, but scheduling is still pending; startup recovery will retry. It is not yet confirmed active."
+                                        }
+                                    }
+                                    if (policySaved) {
+                                        policy = updated
+                                        reconciliationPending = true
+                                        statusMsg = "Morning Brief rule saved; waiting for WorkManager to confirm the 4h schedule..."
+                                    } else {
+                                        statusMsg = "Morning Brief rule is saved, but the heartbeat policy was not committed; the preset remains inactive."
+                                    }
+                                }
                             },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -7197,18 +7291,34 @@ private fun NousApp(
                             onClick = {
                                 scheduleRuleName = "Alert Watch"
                                 scheduleRulePrompt = "Check recent notifications and flag anything needing my attention."
-                                val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 60)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousTriggerEngine.addRule(
+                                val ruleSaved = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = scheduleRuleName,
                                     triggerType = "schedule",
                                     matchPattern = "cron",
                                     promptOrReplyTemplate = scheduleRulePrompt,
                                     autoExecute = false
-                                )
-                                policy = updated
-                                statusMsg = "Hands-off Alert Watch enabled every 1h."
+                                ) != null
+                                if (!ruleSaved) {
+                                    statusMsg = "Alert Watch rule could not be durably saved; heartbeat remains unchanged."
+                                } else {
+                                    val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 60)
+                                    val policySaved = NousDeepControlGuard.savePolicy(context, updated) { synchronized ->
+                                        reconciliationPending = !synchronized
+                                        statusMsg = if (synchronized) {
+                                            "Alert Watch scheduled and confirmed by WorkManager every 1h."
+                                        } else {
+                                            "Alert Watch rule is saved, but scheduling is still pending; startup recovery will retry. It is not yet confirmed active."
+                                        }
+                                    }
+                                    if (policySaved) {
+                                        policy = updated
+                                        reconciliationPending = true
+                                        statusMsg = "Alert Watch rule saved; waiting for WorkManager to confirm the 1h schedule..."
+                                    } else {
+                                        statusMsg = "Alert Watch rule is saved, but the heartbeat policy was not committed; the preset remains inactive."
+                                    }
+                                }
                             },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -7216,8 +7326,17 @@ private fun NousApp(
                             Text("Alert Watch", color = Cyan, fontSize = 10.sp, maxLines = 1)
                         }
                     }
+                    Text(
+                        text = when {
+                            reconciliationPending -> "Scheduler status: pending durable reconciliation; startup recovery will retry if interrupted."
+                            policy.scheduledHeartbeatEnabled -> "Scheduler status: WorkManager schedule confirmed."
+                            else -> "Scheduler status: off."
+                        },
+                        color = if (reconciliationPending) Color(0xFFFFC078) else Muted,
+                        fontSize = 10.sp
+                    )
                     statusMsg?.let { msg ->
-                        Text(msg, color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text(msg, color = if (reconciliationPending) Color(0xFFFFC078) else Cyan, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     }
                     OutlinedTextField(
                         value = scheduleRuleName,
