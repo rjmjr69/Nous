@@ -8341,7 +8341,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     automaticFallback,
                                     allowPaidApi,
                                     fallbackOrder,
-                                    false
+                                    false,
+                                    true
                                 )
                                 if (settingsSaved) {
                                     showSettings = false
