@@ -5,6 +5,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppFunctionRevocationPolicyTest {
+    @Test fun coldServiceCannotReusePersistedOwnerSessionWithoutLiveUiUnlock() {
+        val gate = AppFunctionOwnerUiSessionGate()
+        val ownerSession = "123e4567-e89b-12d3-a456-426614174000"
+
+        assertFalse(gate.allows(ownerSession))
+        gate.markUnlocked(ownerSession)
+        assertTrue(gate.allows(ownerSession))
+        assertFalse(gate.allows("123e4567-e89b-12d3-a456-426614174001"))
+        gate.clear()
+        assertFalse(gate.allows(ownerSession))
+    }
+
     @Test fun persistedConsentIsRequired() {
         assertFalse(appFunctionConsentAllowsInvocation(
             persistedConsent = false,
