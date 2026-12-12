@@ -46,7 +46,7 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             guestMode = false,
             featureEnabled = true
         )
-        JSONArray().apply {
+        val response = JSONArray().apply {
             eligible.forEach { tool ->
                 put(JSONObject()
                     .put("name", tool.name)
@@ -55,6 +55,10 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
                     .put("cost", "FREE"))
             }
         }.toString().take(MAX_RESULT_CHARS)
+        val stillAuthorized = NousAppFunctionRuntimeBridge.authorizedRuntime(
+            applicationContext, availabilityGeneration
+        )?.let { it.first === runtime && it.second == owner } == true
+        if (stillAuthorized) response else unavailableJson()
     }
 
     /**
