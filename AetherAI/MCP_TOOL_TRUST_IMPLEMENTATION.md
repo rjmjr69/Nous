@@ -22,7 +22,8 @@
 ## Exact commits
 - `1a8b02d0c2d6aed729fec388f39e0902cf6386a1` add encrypted MCP tool approval registry
 - `3dd687d4db699340df8a73a418d91aef5c67739f` add trust fingerprint regression tests
-- `<pending>` research documentation refresh
+- `a40315b3a9d9ab6179af5f21d97a8bfeaf3ceca3` expire stale approval pins and reject duplicate records
+- `ab7bf2532510cfe64019b644bba0ed7470204733` refresh MCP, OAuth, ADK and SmartThings research documentation
 
 ## Required verification
 - Android CI, unit tests, lint, Full/Lite build and OSV/SBOM.
