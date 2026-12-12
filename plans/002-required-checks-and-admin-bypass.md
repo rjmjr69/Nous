@@ -22,7 +22,7 @@ Once the always-running gate exists, this is an owner-admin settings operation. 
 
 ## Current state
 
-Facts as observed through the GitHub API at `8e55ac3e` (date 2026-12-12):
+Historical facts at 8e55ac3e (not current state): main had no required status checks, administrators were exempt, one approval was required despite one write collaborator, workflow tokens defaulted to write, and workflow tokens could approve pull requests. Re-read every setting with owner-admin access before changing anything.
 
 - `main` protection: pull request reviews required (`required_approving_review_count: 1`), **no required status checks**, `enforce_admins: false`, no dismissal-on-push, conversation resolution not required, force pushes and deletions unrestricted.
 - Only collaborator with write access: `rjmjr69`. There is no second reviewer available.
@@ -109,7 +109,7 @@ Create `/tmp/protection.json` exactly as below (only the check context name from
 {
   "required_status_checks": {
     "strict": true,
-    "contexts": ["Verify source, test, lint and build Full/Lite APKs"]
+    "contexts": ["NOUS integration gate"]
   },
   "enforce_admins": true,
   "required_pull_request_reviews": {
@@ -181,7 +181,7 @@ gh api repos/rjmjr69/nous/branches/main/protection \
 - `contexts` == `["NOUS integration gate"]` (or the exact stable gate context verified in Step 1)
 - `strict` == `true`
 - `admins` == `true`
-- `reviews` == `0` and stale reviews are dismissed
+- `reviews` == `0` and stale reviews are dismissed and stale reviews are dismissed
 - `conversation` == `true`
 - `force` == `false`
 - `deletions` == `false`
@@ -225,7 +225,7 @@ Stop and report back (do not improvise) if:
 
 ## Maintenance notes
 
-- When `agent-process-death` has been green for a stretch of merges on `main`, add `Force-stop app process and verify no replay` to `contexts` as a second required check. That is the intended endpoint, not this plan's.
+- When agent-process-death has been green for a stretch of mainline merges, extend the integration gate to require it for the relevant runtime changes. Do not add a path-filtered job directly as a universal required context.
 - If a second collaborator appears, raise `required_approving_review_count` to 1 and turn on `dismiss_stale_reviews`. With one person, those settings only block work.
 - Reviewer should scrutinise: the deliberate `0` reviews (do not "restore" it to 1 without adding a reviewer), and that only the build job was made required while the flaky job stayed out.
 - Deferred: squash-only / linear-history enforcement, and migration to repository rulesets. Both need a merge-method decision first.
