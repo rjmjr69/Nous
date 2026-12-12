@@ -72,6 +72,35 @@ class AgentTaskExecutorTest {
         assertTrue(result.failureReason.orEmpty().contains("authorization was revoked"))
     }
 
+    @Test fun revokedCallerAuthorizationBlocksAtFinalRegistryDispatchBoundary() = runBlocking {
+        val (registry, _, validator) = setup()
+        var handlerCalls = 0
+        registry.register(
+            AgentToolSpec(
+                "local.guarded", "Read only when the caller remains authorized.",
+                mapOf("id" to AgentArgumentType.STRING), setOf("id"),
+                availability = AgentToolAvailability.AVAILABLE, cost = CapabilityCost.FREE,
+                estimatedCostMicros = 0L
+            ),
+            AgentToolHandler {
+                handlerCalls += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "read")
+            }
+        )
+        val plan = AgentTaskPlan(
+            "task-revoked-caller", "Read guarded item",
+            listOf(AgentTaskStep("read", "local.guarded", "Read item", mapOf("id" to "42")))
+        )
+        val result = AgentTaskExecutor(registry, validator).execute(
+            plan, "owner", AgentApprovalRequester { null },
+            AgentToolResultVerifier { _, toolResult -> toolResult.status == AgentToolResultStatus.SUCCEEDED },
+            dispatchAuthorization = { false }
+        )
+        assertEquals(AgentTaskStatus.FAILED, result.status)
+        assertEquals(0, handlerCalls)
+        assertTrue(result.failureReason.orEmpty().contains("caller authorization"))
+    }
+
     @Test fun exactApprovalGrantIsRequestedAndConsumedForExternalAction() = runBlocking {
         val (registry, approval, validator) = setup()
         val executor = AgentTaskExecutor(registry, validator)
