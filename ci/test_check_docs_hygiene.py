@@ -73,6 +73,44 @@ class DocsHygieneTest(unittest.TestCase):
             problems = violations(docs)
             self.assertTrue(any("second roadmap" in p for p in problems), problems)
 
+    def test_nested_roadmap_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            nested = docs / "component"
+            nested.mkdir()
+            (nested / "ROADMAP.md").write_text("x\\n")
+            problems = violations(docs)
+            self.assertTrue(any("component/ROADMAP.md" in p for p in problems), problems)
+
+    def test_duplicate_project_map_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            (docs / "PROJECT_MAP.md").write_text("x\\n")
+            problems = violations(docs)
+            self.assertTrue(any("competing project map" in p for p in problems), problems)
+
+    def test_duplicate_security_checklist_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            (docs / "SECURITY_REVIEW_CHECKLIST.md").write_text("x\\n")
+            problems = violations(docs)
+            self.assertTrue(any("competing security checklist" in p for p in problems), problems)
+
+    def test_docs_readme_is_reported_as_competing_entry_point(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            (docs / "README.md").write_text("# duplicate\\n")
+            problems = violations(docs)
+            self.assertTrue(any("competing README" in p for p in problems), problems)
+
+    def test_markdown_link_optional_title_is_parsed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            readme = docs.parent / "README.md"
+            readme.write_text('# NOUS\\n[Roadmap](docs/ROADMAP.md "Roadmap")\\n')
+            problems = violations(docs)
+            self.assertFalse(any("broken local link" in p for p in problems), problems)
+
     def test_archive_is_exempt_at_any_depth(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)

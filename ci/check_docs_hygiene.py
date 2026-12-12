@@ -31,7 +31,11 @@ def _local_links(path: Path) -> list[str]:
     except OSError:
         return missing
     for raw_target in MARKDOWN_LINK.findall(content):
-        target = raw_target.strip().strip("<>")
+        raw = raw_target.strip()
+        if raw.startswith("<") and ">" in raw:
+            target = raw[1:raw.index(">")]
+        else:
+            target = raw.split(None, 1)[0] if raw else ""
         if not target or target.startswith(("#", "https://", "http://", "mailto:", "tel:")):
             continue
         target_path = target.split("#", 1)[0].split("?", 1)[0]
@@ -80,8 +84,14 @@ def violations(docs: Path) -> list[str]:
                 f"{rel}: superseded document family; move it to docs/archive/ "
                 "or rewrite it as a test, decision record or release note"
             )
-        elif ROADMAP.search(path.name) and path.name != ROADMAP_KEEP:
+        elif ROADMAP.search(path.name) and rel != ROADMAP_KEEP:
             problems.append(f"{rel}: second roadmap; keep docs/{ROADMAP_KEEP} only")
+        elif path.stem.lower() == "readme":
+            problems.append(f"{rel}: competing README; keep the repository-root README.md only")
+        elif "PROJECT_MAP" in path.stem.upper() and rel != "NOUS_PROJECT_MAP.md":
+            problems.append(f"{rel}: competing project map; keep docs/NOUS_PROJECT_MAP.md only")
+        elif "SECURITY_REVIEW_CHECKLIST" in path.stem.upper() and rel != "NOUS_SECURITY_REVIEW_CHECKLIST.md":
+            problems.append(f"{rel}: competing security checklist; keep docs/NOUS_SECURITY_REVIEW_CHECKLIST.md only")
     return problems
 
 

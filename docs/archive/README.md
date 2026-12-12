@@ -10,10 +10,12 @@ verified commit within hours of being written.
 What replaced them:
 
 - **Current state** — generated from CI runs and git tags/releases, not prose.
-- **Decisions** — `docs/decisions/` (one record per durable trade-off).
+- **Decisions (planned)** — [docs/decisions/README.md](../decisions/README.md); no numbered records have been migrated yet.
 - **Roadmap** — [docs/ROADMAP.md](../ROADMAP.md).
 - **Module boundaries** — [docs/NOUS_PROJECT_MAP.md](../NOUS_PROJECT_MAP.md).
 - **Security invariants** — [docs/NOUS_SECURITY_REVIEW_CHECKLIST.md](../NOUS_SECURITY_REVIEW_CHECKLIST.md).
+
+The previous project map is preserved as [NOUS_PROJECT_MAP_HISTORICAL_2026-12-12.md](NOUS_PROJECT_MAP_HISTORICAL_2026-12-12.md). It contains historical branch/build snapshots and is not current.
 
 Families moved here: per-build `STATUS` files, `HANDOFF` and `MASTER_HANDOFF`
 variants, dated `BRANCH_INVENTORY` snapshots, GitHub `CLEANUP` and prune-audit
