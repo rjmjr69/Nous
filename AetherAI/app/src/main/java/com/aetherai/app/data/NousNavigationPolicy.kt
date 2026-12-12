@@ -10,7 +10,10 @@ object NousNavigationPolicy {
     val overflowTabs = listOf("Explore", "History", "Work Center")
     val allTabs = primaryTabs + overflowTabs
 
-    fun isOverflowSelected(selectedTab: String): Boolean = selectedTab in overflowTabs
+    // Chat and Tasks are the only always-visible destinations in the compact UI.
+    // Research and Tools are also reached through More, so More must remain selected for them.
+    fun isOverflowSelected(selectedTab: String): Boolean =
+        selectedTab != "Chat" && selectedTab != "Tasks" && isKnownDestination(selectedTab)
 
     fun isKnownDestination(tab: String): Boolean = tab in allTabs
 }
