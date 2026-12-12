@@ -1,16 +1,92 @@
 package com.aetherai.app
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.util.Base64
 import com.google.crypto.tink.Aead
+import java.io.File
+import java.lang.reflect.Proxy
+import java.util.concurrent.atomic.AtomicInteger
 import java.security.GeneralSecurityException
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class SecureKeyVaultReadPolicyTest {
+    private class PassThroughAead : Aead {
+        override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): ByteArray = plaintext
+        override fun decrypt(ciphertext: ByteArray, associatedData: ByteArray): ByteArray = ciphertext
+    }
+
+    private fun preferencesWithCommitFailures(
+        delegate: SharedPreferences,
+        failuresRemaining: AtomicInteger
+    ): SharedPreferences {
+        return Proxy.newProxyInstance(
+            SharedPreferences::class.java.classLoader,
+            arrayOf(SharedPreferences::class.java)
+        ) { _, method, args ->
+            if (method.name == "edit") {
+                val editor = delegate.edit()
+                Proxy.newProxyInstance(
+                    SharedPreferences.Editor::class.java.classLoader,
+                    arrayOf(SharedPreferences.Editor::class.java)
+                ) { proxy, editorMethod, editorArgs ->
+                    if (editorMethod.name == "commit") {
+                        val actual = editorMethod.invoke(editor, *(editorArgs ?: emptyArray<Any?>())) as Boolean
+                        val remaining = failuresRemaining.getAndUpdate { if (it > 0) it - 1 else it }
+                        if (remaining > 0) false else actual
+                    } else {
+                        val result = editorMethod.invoke(editor, *(editorArgs ?: emptyArray<Any?>()))
+                        if (result === editor) proxy else result
+                    }
+                }
+            } else {
+                method.invoke(delegate, *(args ?: emptyArray<Any?>()))
+            }
+        } as SharedPreferences
+    }
+
+    private fun oauthTransactionContext(): Pair<Context, SharedPreferences> {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("build374_oauth_transaction_test", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        clearOAuthTransactionJournal(context)
+        val previousKeys = Base64.encodeToString(
+            """{"gemini":"previous-key"}""".toByteArray(Charsets.UTF_8), Base64.NO_WRAP
+        )
+        val previousAccounts = Base64.encodeToString(
+            """{"gemini":{"providerId":"gemini","accountLabel":"Previous account"}}""".toByteArray(Charsets.UTF_8),
+            Base64.NO_WRAP
+        )
+        prefs.edit()
+            .putString("encrypted_provider_keys_b64", previousKeys)
+            .putString("encrypted_linked_accounts_b64", previousAccounts)
+            .commit()
+        return context to prefs
+    }
+
+    private fun clearOAuthTransactionJournal(context: Context) {
+        val base = File(context.noBackupFilesDir, "nous_openrouter_oauth_transaction_v1.enc")
+        base.delete()
+        File(base.path + ".new").delete()
+        File(base.path + ".bak").delete()
+    }
+
+    @After
+    fun cleanupOAuthTransactionTest() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        context.getSharedPreferences("build374_oauth_transaction_test", Context.MODE_PRIVATE).edit().clear().commit()
+        clearOAuthTransactionJournal(context)
+    }
+
     private class FixedAead(private val plaintext: ByteArray?, private val fail: Boolean = false) : Aead {
         override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): ByteArray = plaintext
 
@@ -109,6 +185,59 @@ class SecureKeyVaultReadPolicyTest {
         assertEquals(mapOf("openrouter" to "key"), validated.first)
         assertEquals(validAccount, validated.second)
     }
+    @Test
+    fun failedOAuthCommitRestoresPreviousCredentialPairAndClearsJournal() {
+        val (context, prefs) = oauthTransactionContext()
+        val wrapped = preferencesWithCommitFailures(prefs, AtomicInteger(1))
+        val newKeys = mapOf("gemini" to "previous-key", "openrouter" to "new-oauth-key")
+        val newAccounts = """{"gemini":{"providerId":"gemini","accountLabel":"Previous account"},"openrouter":{"providerId":"openrouter","authMethod":"OAuth PKCE","accountLabel":"OpenRouter OAuth"}}"""
+
+        assertThrows(IllegalStateException::class.java) {
+            SecureKeyVault.saveOpenRouterOAuthCredentialsAtomicallyForTest(
+                context, wrapped, newKeys, newAccounts, PassThroughAead()
+            )
+        }
+
+        val restoredKeys = Base64.encodeToString(
+            """{"gemini":"previous-key"}""".toByteArray(Charsets.UTF_8), Base64.NO_WRAP
+        )
+        val restoredAccounts = Base64.encodeToString(
+            """{"gemini":{"providerId":"gemini","accountLabel":"Previous account"}}""".toByteArray(Charsets.UTF_8),
+            Base64.NO_WRAP
+        )
+        assertEquals(restoredKeys, prefs.getString("encrypted_provider_keys_b64", ""))
+        assertEquals(restoredAccounts, prefs.getString("encrypted_linked_accounts_b64", ""))
+        assertFalse(SecureKeyVault.hasPendingOpenRouterOAuthTransaction(context))
+    }
+
+    @Test
+    fun incompleteOAuthRollbackKeepsJournalAndStartupRecoveryRestoresPreviousPair() {
+        val (context, prefs) = oauthTransactionContext()
+        val wrapped = preferencesWithCommitFailures(prefs, AtomicInteger(2))
+        val newKeys = mapOf("gemini" to "previous-key", "openrouter" to "new-oauth-key")
+        val newAccounts = """{"gemini":{"providerId":"gemini","accountLabel":"Previous account"},"openrouter":{"providerId":"openrouter","authMethod":"OAuth PKCE","accountLabel":"OpenRouter OAuth"}}"""
+
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.saveOpenRouterOAuthCredentialsAtomicallyForTest(
+                context, wrapped, newKeys, newAccounts, PassThroughAead()
+            )
+        }
+        assertTrue(SecureKeyVault.hasPendingOpenRouterOAuthTransaction(context))
+
+        SecureKeyVault.recoverPendingOpenRouterOAuthTransactionForTest(context, prefs, PassThroughAead())
+
+        val restoredKeys = Base64.encodeToString(
+            """{"gemini":"previous-key"}""".toByteArray(Charsets.UTF_8), Base64.NO_WRAP
+        )
+        val restoredAccounts = Base64.encodeToString(
+            """{"gemini":{"providerId":"gemini","accountLabel":"Previous account"}}""".toByteArray(Charsets.UTF_8),
+            Base64.NO_WRAP
+        )
+        assertEquals(restoredKeys, prefs.getString("encrypted_provider_keys_b64", ""))
+        assertEquals(restoredAccounts, prefs.getString("encrypted_linked_accounts_b64", ""))
+        assertFalse(SecureKeyVault.hasPendingOpenRouterOAuthTransaction(context))
+    }
+
     @Test
     fun providerCredentialAuthenticationFailureIsNotConvertedToEmptyMap() {
         val error = assertThrows(SecureVaultReadException::class.java) {
