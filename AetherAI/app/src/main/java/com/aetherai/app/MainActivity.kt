@@ -599,6 +599,7 @@ class MainActivity : ComponentActivity() {
                             }.isSuccess
                         }
                     },
+                    isSystemRestoreRollbackHealthy = { systemRestoreRollbackFailure == null },
                     isProviderKeysVaultReadable = {
                         systemRestoreRollbackFailure == null && providerKeysReadFailure == null &&
                             !SecureKeyVault.hasPendingOpenRouterOAuthTransaction(this)
@@ -3317,6 +3318,7 @@ private fun NousApp(
     onSystemRestoreRecoveryCompleted: () -> Unit = {},
     onCredentialVaultRecovered: () -> Unit = {},
     onPersistOpenRouterOAuthCredentials: (Map<String, String>, Map<String, LinkedProviderAccount>) -> Boolean,
+    isSystemRestoreRollbackHealthy: () -> Boolean = { true },
     isProviderKeysVaultReadable: () -> Boolean = { true },
     isCredentialVaultHealthy: () -> Boolean = { true },
     onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>> = {
@@ -8393,7 +8395,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                "Saved credentials could not be read. Existing data is protected; credential writes are disabled until a secure reload succeeds.",
+                                "Credential or system-restore recovery is incomplete. Existing data is protected; credential writes and backup export are disabled until a secure retry succeeds.",
                                 color = Muted,
                                 fontSize = 11.sp,
                                 modifier = Modifier.weight(1f)
