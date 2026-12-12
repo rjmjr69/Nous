@@ -13,6 +13,10 @@
 - **Application impact:** none. No Android source, versionCode, APK, dependency, permission or release change.
 - **Validation:** documentation cross-check against GitHub PR, branch, commit and Actions records; pending independent review and PR CI.
 
+### PR #152 / Build375 documentation refresh
+
+Documentation-only synchronization of the current README, handoff, roadmap, project map, branch inventory, cleanup report and build history. No Android source, app version or release artifact change.
+
 ### Active pull requests and validation
 
 - **#151 / Build369 mainline sync:** exact-head Android CI #2704 and process-death run #181 are in progress. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe after slow boot; host test script did not run). Workflow now skips the action's early animation-settings call, extends boot allowance and creates the report file before emulator startup.
@@ -26,7 +30,7 @@
 ### Repository and backup
 
 - Live branch inventory: **261 refs** (feature 125, security 44, integration 22, docs 21, ui 8, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1, migration 1).
-- Nine PRs remain open: #125, #128, #129, #145, #146, #148, #149, #150 and #151.
+- Ten PRs remain open: #125, #128, #129, #145, #146, #148, #149, #150, #151 and #152.
 - No branches were deleted or force-moved. Four merged, unprotected zero-ahead refs remain cleanup candidates pending release-tag, device-evidence and external-reference checks; the GitHub integration has no branch-delete operation.
 - Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet independently verified in Dropbox. Do not mark Dropbox current.
 - Build375 is a documentation synchronization branch only; it does not change Android source, app version or release artifacts.
