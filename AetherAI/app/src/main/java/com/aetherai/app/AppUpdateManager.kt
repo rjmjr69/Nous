@@ -16,7 +16,6 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.security.MessageDigest
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 data class UpdateCheckResult(
@@ -192,10 +191,10 @@ object AppUpdateManager {
                 currentVersionCode = curCode,
                 remoteVersionName = "Direct APK Endpoint",
                 remoteVersionCode = null,
-                downloadUrl = sourceUrl,
+                downloadUrl = sourceUrl.trim(),
                 releaseNotes = "Direct APK download URL configured.",
                 isUpdateAvailable = true,
-                summaryMessage = "Direct upgrade APK endpoint ready to download and install over $curName ($curCode)."
+                summaryMessage = "Direct APK endpoint found, but no SHA-256 digest was published; installation is blocked."
             )
         }
     }
