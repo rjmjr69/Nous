@@ -55,3 +55,12 @@ This is an acceptance and release-identity failure, not a Gradle compile failure
 ## Rollback
 
 Revert the Build377 GUI commits on this feature branch, or close the pull request without merging. Do not force-move or modify main.
+
+## Review correction — restored chat-tip preference
+
+- **Date:** 2026-12-12 UTC
+- **Branch/commit:** `ui/build377-real-minimal-conversation-redesign` / `69dccf67c15b97164df3688ed3c124fde5a4a41b`
+- **Finding:** a successful backup restore updated the `NousApp`-local chat-tip value but did not publish the restored value to the Activity-level Compose state that controls the visible tip gate.
+- **Change:** after the complete restore transaction is marked committed and the success path finishes, the existing `onToggleChatTips` callback publishes the restored value to Activity state and preferences. It is not called on the failure path, so a failed restore does not publish uncommitted UI state.
+- **Verification:** exact-head Full/Lite CI is required for this commit; no physical-device restore acceptance is claimed.
+- **Rollback:** revert this commit; the earlier preference behavior returns.
