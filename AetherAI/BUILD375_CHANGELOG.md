@@ -29,7 +29,7 @@ Bring the repository's current entry points into agreement after the Build371 me
 - Live branch inventory: 262 refs; eleven open PRs: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153.
 - Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178; Build365, Build373 and Build376 artifacts are not uploaded to Dropbox. Build373/376 Full/Lite ZIPs were downloaded and SHA-256 verified for owner testing, but remain outside Dropbox.
 
-- Build376 PR #153 exact-head CI #2709 passed and CodeRabbit approved; physical ARM64 acceptance remains.
+- Build376 PR #153 exact-head CI #2709 passed and CodeRabbit approved. Its Full/Lite debug ZIP is checksum-verified (`54f5665ea0126c7db490405c7239055e56a8037c684e0b40b537d9cf77df3006`) for owner testing but not uploaded to Dropbox; physical ARM64 acceptance remains.
 
 ## Acceptance
 
