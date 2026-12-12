@@ -3,7 +3,7 @@
 **Date:** 2026-12-12 UTC  
 **Workstream:** `feature/android-agent-bridge-20261212`  
 **Base:** `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`  
-**Status:** Research and implementation contract; runtime adapter work is in progress, not yet delivered.
+**Status:** Architecture contract plus first runtime implementation on `feature/android-agent-bridge-20261212`; exact-head CI and device validation pending.
 
 ## Objective
 
@@ -44,14 +44,15 @@ The goal is capability interoperability, not installing a second autonomous agen
 
 ## Capability roadmap
 
-### Phase A — safe local AppFunctions (first implementation target)
+### Phase A — safe local AppFunctions (initial adapter implemented on feature branch; validation pending)
 
+- Implemented on this branch: generated `AppFunctionService` exposes `listAvailableResearchFunctions`, `searchPublicWeb`, and `previewPublicSource`; the two execution functions call the existing NOUS registry/runtime. Exact-head CI/device validation is pending.
 - Register a generated `AppFunctionService` only for API 36+ devices.
 - Start with read-only, no-connection, zero-cost functions: public web search and bounded public source preview, plus a minimal capability/status function that reveals no private state.
 - Gate exposure and every invocation on: feature enabled, active owner session, no guest session, explicit allowlist, executable registry handler, current availability, zero cost and read-only risk.
 - Do not expose notes, chat history, private files, contacts, messages, calls, settings writes, linked accounts or task execution in this first release.
-- Add a dedicated owner-facing setting to enable/disable inbound assistant integration. Default OFF. Turning it off must immediately stop exposure; owner lock/expiry must stop execution.
-- Add KSP-generated manifest service metadata only after compile and AppFunctionTestRule tests pass. Service is exported only as required by Android AppFunctions and protected with `android.permission.BIND_APP_FUNCTION_SERVICE`; never request `EXECUTE_APP_FUNCTIONS` as an ordinary app.
+- Implemented on this branch: dedicated owner-facing Connected assistants setting, default OFF. The service checks it at invocation, before dispatch and before returning data; owner lock/expiry stops execution.
+- Implemented on this branch: KSP-generated service metadata and manifest registration protected with `android.permission.BIND_APP_FUNCTION_SERVICE`; no `EXECUTE_APP_FUNCTIONS` request is added. Generated-class/KSP and manifest validation remain CI gates.
 - Verify generated schema and registration using `adb shell cmd app_function list-app-functions --package com.aetherai.app` on API 36+; exercise every function with the platform command and Android AppFunctions test agent.
 
 ### Phase B — outbound research and AI collaboration
