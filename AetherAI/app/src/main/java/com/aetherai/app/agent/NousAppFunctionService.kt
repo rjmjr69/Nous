@@ -8,6 +8,8 @@ import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderToolCall
 import org.json.JSONObject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** A deliberately small, public-only search result suitable for an external assistant. */
 @AppFunctionSerializable(isDescribedByKDoc = true)
@@ -59,6 +61,8 @@ internal object NousAppFunctionRuntimeBridge {
 
     @Volatile private var runtime: NousAgentToolRuntime? = null
     @Volatile private var guestSessions: GuestSessionManager? = null
+    private val availabilityMutex = Mutex()
+    @Volatile private var availabilityGeneration = 0L
 
     @Synchronized
     fun install(value: NousAgentToolRuntime, guestSessionManager: GuestSessionManager) {
@@ -78,33 +82,65 @@ internal object NousAppFunctionRuntimeBridge {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean(PREF_ENABLED, false)
 
-    suspend fun applyFunctionAvailability(context: Context, enabled: Boolean): Boolean {
-        if (Build.VERSION.SDK_INT < 36) return false
+    @Synchronized
+    fun beginAvailabilityRequest(context: Context, enabled: Boolean): Long? {
         val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // Revocation is durable even if the platform manager is unavailable; stale platform
-        // registration cannot authorize because every invocation checks this preference.
-        if (!enabled && !preferences.edit().putBoolean(PREF_ENABLED, false).commit()) return false
-        val manager = AppFunctionManager.getInstance(context.applicationContext) ?: return false
+        // Revocation is durable before any suspending platform work or mutex wait.
+        if (!enabled && !preferences.edit().putBoolean(PREF_ENABLED, false).commit()) return null
+        availabilityGeneration += 1L
+        return availabilityGeneration
+    }
+
+    @Synchronized
+    fun isCurrentAvailabilityRequest(generation: Long): Boolean =
+        availabilityGeneration == generation
+
+    suspend fun applyFunctionAvailability(
+        context: Context,
+        enabled: Boolean,
+        generation: Long
+    ): Boolean = availabilityMutex.withLock {
+        if (!isCurrentAvailabilityRequest(generation)) return@withLock false
+        if (Build.VERSION.SDK_INT < 36) return@withLock false
+        val appContext = context.applicationContext
+        val preferences = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val manager = AppFunctionManager.getInstance(appContext) ?: return@withLock false
         val state = if (enabled) AppFunctionManager.APP_FUNCTION_STATE_ENABLED
             else AppFunctionManager.APP_FUNCTION_STATE_DISABLED
-        return try {
-            manager.setAppFunctionEnabled(FUNCTION_LIST_ID, state)
-            manager.setAppFunctionEnabled(FUNCTION_SEARCH_ID, state)
-            manager.setAppFunctionEnabled(FUNCTION_PREVIEW_ID, state)
-            if (enabled) {
-                if (!preferences.edit().putBoolean(PREF_ENABLED, true).commit()) {
-                    manager.setAppFunctionEnabled(FUNCTION_LIST_ID, AppFunctionManager.APP_FUNCTION_STATE_DISABLED)
-                    manager.setAppFunctionEnabled(FUNCTION_SEARCH_ID, AppFunctionManager.APP_FUNCTION_STATE_DISABLED)
-                    manager.setAppFunctionEnabled(FUNCTION_PREVIEW_ID, AppFunctionManager.APP_FUNCTION_STATE_DISABLED)
+        try {
+            for (functionId in listOf(FUNCTION_LIST_ID, FUNCTION_SEARCH_ID, FUNCTION_PREVIEW_ID)) {
+                if (!isCurrentAvailabilityRequest(generation)) return@withLock false
+                manager.setAppFunctionEnabled(functionId, state)
+            }
+            if (!isCurrentAvailabilityRequest(generation)) return@withLock false
+            if (enabled && !preferences.edit().putBoolean(PREF_ENABLED, true).commit()) {
+                if (isCurrentAvailabilityRequest(generation)) {
                     preferences.edit().putBoolean(PREF_ENABLED, false).commit()
-                    false
-                } else true
-            } else true
+                    disableAllFunctions(manager)
+                }
+                return@withLock false
+            }
+            true
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            if (enabled) preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+            if (enabled && isCurrentAvailabilityRequest(generation)) {
+                preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                disableAllFunctions(manager)
+            }
             false
+        }
+    }
+
+    private suspend fun disableAllFunctions(manager: AppFunctionManager) {
+        for (functionId in listOf(FUNCTION_LIST_ID, FUNCTION_SEARCH_ID, FUNCTION_PREVIEW_ID)) {
+            try {
+                manager.setAppFunctionEnabled(functionId, AppFunctionManager.APP_FUNCTION_STATE_DISABLED)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Consent is already false; continue best-effort metadata cleanup.
+            }
         }
     }
 
