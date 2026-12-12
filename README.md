@@ -17,12 +17,12 @@
 - Build369 original PR #145 exact-head Android CI #2695 and process-death run #179 passed. Its mainline synchronization PR #151 has Android CI #2704 and process-death run #181 in progress after an emulator-startup failure on the previous attempt.
 - Build372 PR #148 exact-head CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - Build370 PR #146 CI #2681 passed but review identified recovery-integrity gaps; Build373 and Build374 are follow-up hardening, not merged releases.
-- Ten pull requests are open: #125, #128, #129, #145, #146, #148, #149, #150, #151 and #152 (this documentation refresh). Exact-head CI, independent review and device gates remain authoritative.
+- Eleven pull requests are open: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153. Exact-head CI, independent review and device gates remain authoritative.
 - Latest verified Dropbox Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet independently verified in Dropbox.
 
 ## Cleanup and branch safety
 
-The live GitHub inventory contains 261 branch refs: feature 125, security 44, integration 22, docs 21, ui 8, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1 and migration 1. The count includes `main` and the three Penpot/chatgpt unprefixed refs. No branch refs were deleted or force-moved.
+The live GitHub inventory contains 262 branch refs: feature 125, security 44, integration 22, docs 21, ui 9, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1 and migration 1. The count includes `main` and the three Penpot/chatgpt unprefixed refs. No branch refs were deleted or force-moved.
 
 Four merged, unprotected branch refs compare as zero commits ahead of main and remain cleanup candidates pending tag, device-evidence and external-reference checks. The connected GitHub integration exposes no branch-delete action. Do not imitate deletion by force-moving refs to `main`.
 
