@@ -16,7 +16,7 @@
 
 ## Why this matters
 
-The settings described below are a historical snapshot from commit 8e55ac3e, not verified current state. Main has since advanced to b46f8ec9. Re-read all settings before any write. The Android build workflow has a path filter, so docs-only PRs do not run the Android build check. This plan is BLOCKED until an always-running integration gate is merged and verified on both docs-only and application-code PRs. Never require the path-filtered Android job directly. The practical effect: the only enforcement is a human clicking through, and the one automated signal the repo has — a job that runs Full and Lite unit tests, lint and R8 — cannot stop a merge. Every other control in this plan set assumes a red build blocks `main`; without that, a bad workflow edit or a wrapper change lands and the next person discovers it days later.
+The settings described below are a historical snapshot from commit 8e55ac3e, not verified current state. Main has since advanced to b46f8ec9. Re-read all settings before any write. The Android build workflow has a path filter, so docs-only PRs do not run the Android build check. This plan is BLOCKED until an always-running integration gate is merged and verified on both docs-only and application-code PRs. Never require the path-filtered Android job directly.
 
 Once the always-running gate exists, this is an owner-admin settings operation. Do not improvise around missing admin access.
 
@@ -89,7 +89,7 @@ No repository files change, so no branch and no commit are required. If the oper
 gh api "repos/rjmjr69/nous/commits/main/check-runs?per_page=100" --jq '.check_runs[].name' | sort -u
 ```
 
-**Verify**: output contains the exact line `Verify source, test, lint and build Full/Lite APKs` (byte-for-byte, including the comma and the slash). If it is absent or spelled differently, STOP — required contexts must match the check name exactly, and a typo silently blocks all merges once `enforce_admins` is on.
+**Verify**: output contains the exact gate context `NOUS integration gate` (or the exact name observed from the merged gate workflow). Then run `gh pr checks <DOCS_ONLY_PR_NUMBER> -R rjmjr69/nous` and `gh pr checks <APPLICATION_PR_NUMBER> -R rjmjr69/nous`. The same gate must be successful for both; the app PR must also have successful exact-head Android CI. If the gate is absent or a docs-only PR remains pending, STOP.
 
 ### Step 2: Capture the current protection for rollback
 
@@ -113,7 +113,7 @@ Create `/tmp/protection.json` exactly as below (only the check context name from
   },
   "enforce_admins": true,
   "required_pull_request_reviews": {
-    "dismiss_stale_reviews": false,
+    "dismiss_stale_reviews": true,
     "require_code_owner_reviews": false,
     "required_approving_review_count": 0,
     "require_last_push_approval": false
@@ -178,10 +178,10 @@ gh api repos/rjmjr69/nous/branches/main/protection \
 
 **Verify**: output matches all of:
 
-- `contexts` == `["Verify source, test, lint and build Full/Lite APKs"]`
+- `contexts` == `["NOUS integration gate"]` (or the exact stable gate context verified in Step 1)
 - `strict` == `true`
 - `admins` == `true`
-- `reviews` == `0`
+- `reviews` == `0` and stale reviews are dismissed
 - `conversation` == `true`
 - `force` == `false`
 - `deletions` == `false`

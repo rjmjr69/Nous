@@ -160,8 +160,8 @@ If PyYAML is unavailable, use the fallback in the commands table and state it in
 
 No new tests. This plan removes a job; there is no unit-testable surface. Two existing suites guard the part that must not change:
 
-- `cd AetherAI && ./gradlew :app:testFullDebugUnitTest --tests "com.aetherai.app.data.PenpotBridgeManifestCheckerTest"` → `BUILD SUCCESSFUL`. This proves the app still validates only pinned raw-GitHub URLs and still rejects Pages URLs, i.e. the removal cannot affect installed builds.
-- `cd AetherAI && ./gradlew :app:compileFullDebugKotlin` → `BUILD SUCCESSFUL`.
+- `(cd AetherAI && ./gradlew :app:testFullDebugUnitTest --tests "com.aetherai.app.data.PenpotBridgeManifestCheckerTest")` → `BUILD SUCCESSFUL`. This proves the app still validates only pinned raw-GitHub URLs and still rejects Pages URLs, i.e. the removal cannot affect installed builds.
+- `(cd AetherAI && ./gradlew :app:compileFullDebugKotlin)` → `BUILD SUCCESSFUL`.
 
 ## Done criteria
 

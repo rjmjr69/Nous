@@ -60,7 +60,7 @@ The build step invokes the wrapper, from inside `AetherAI`:
 Facts that shape this plan:
 
 - `grep -n "setup-gradle\|gradle-version" .github/workflows/build.yml` on `48409d7a` returns nothing: the step and its version input are both gone.
-- No other workflow or `ci/` script invokes an ambient `gradle` binary (`git grep` over `.github/workflows` and `ci/` finds only `gradlew` paths and Gradle file names). The wrapper is currently the only entry point — keep it that way.
+- The earlier broad scan was not reliable because it matched Python identifiers and prose as well as shell commands. Step 3 now limits the scan to workflow YAML and shell scripts, where an ambient command can actually execute.
 - The SHA to reuse is the one this repo already ran: `gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a` (`v4.4.3`). Using the previously exercised pin is deliberate: plan 003 requires SHA pinning, and this is a version this workflow has already run.
 - `AetherAI/gradlew` refuses any distribution URL outside `https://services.gradle.org/distributions/gradle-*-bin.zip`, so caching cannot be used to smuggle a different distribution.
 
