@@ -2,16 +2,10 @@ package com.aetherai.app.agent
 
 import android.content.Context
 import android.os.Build
-import androidx.annotation.RequiresApi
-import androidx.appfunctions.AppFunctionDeclaration
 import androidx.appfunctions.AppFunctionManager
 import androidx.appfunctions.AppFunctionSerializable
-import androidx.appfunctions.AppFunctionService
-import androidx.appfunctions.AppFunctionServiceEntryPoint
 import com.aetherai.app.data.OwnerAccessController
 import com.aetherai.app.data.ProviderToolCall
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** A deliberately small, public-only search result suitable for an external assistant. */
@@ -87,11 +81,11 @@ internal object NousAppFunctionRuntimeBridge {
             else AppFunctionManager.APP_FUNCTION_STATE_DISABLED
         return runCatching {
             manager.setAppFunctionEnabled(
-                NousAppFunctionServiceIds.SEARCH_PUBLIC_WEB_ID,
+                BaseNousAppFunctionServiceIds.SEARCH_PUBLIC_WEB_ID,
                 state
             )
             manager.setAppFunctionEnabled(
-                NousAppFunctionServiceIds.PREVIEW_PUBLIC_SOURCE_ID,
+                BaseNousAppFunctionServiceIds.PREVIEW_PUBLIC_SOURCE_ID,
                 state
             )
         }.isSuccess
@@ -136,92 +130,3 @@ internal object NousAppFunctionInputPolicy {
     }
 }
 
-@RequiresApi(36)
-@AppFunctionServiceEntryPoint(
-    serviceName = "NousAppFunctionService",
-    appFunctionXmlFileName = "nous_app_functions"
-)
-abstract class NousAppFunctionService : AppFunctionService() {
-
-    /**
-     * Search public web sources for a question and return bounded excerpts and citations.
-     *
-     * This function uses NOUS's existing free public web-search tool. Retrieval is not independent
-     * fact verification. Private chat, notes, credentials and account data are never included.
-     *
-     * @param query The public research question, between 3 and 500 characters.
-     * @return Bounded public search context and source citations.
-     */
-    @AppFunctionDeclaration(isEnabled = false, isDescribedByKDoc = true)
-    suspend fun searchPublicWeb(query: String): NousPublicSearchResult = withContext(Dispatchers.IO) {
-        val normalized = NousAppFunctionInputPolicy.normalizeQuery(query)
-        if (normalized == null) {
-            return@withContext NousPublicSearchResult(
-                query.trim().take(500), "", "", "", "[]", false,
-                "Query must contain between 3 and 500 characters and no control characters."
-            )
-        }
-        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(this@NousAppFunctionService.applicationContext)
-            ?: return@withContext NousPublicSearchResult(
-                normalized, "", "", "", "[]", false,
-                "NOUS external assistant access is disabled or an unlocked owner session is unavailable."
-            )
-        val call = ProviderToolCall(
-            id = "appfn-search",
-            name = "nous.web_search",
-            argumentsJson = JSONObject().put("query", normalized).toString()
-        )
-        val result = runtime.executeReadOnlyCall(
-            call, owner, "Owner-authorized external assistant request: search public web for: $normalized"
-        )
-        val citations = runCatching { JSONObject.wrap(result.output["citations"] ?: emptyList<Any>()).toString() }
-            .getOrDefault("[]").take(8_000)
-        NousPublicSearchResult(
-            query = normalized,
-            title = (result.output["title"] as? String).orEmpty().take(300),
-            sourceUrl = (result.output["sourceUrl"] as? String).orEmpty().take(2_000),
-            summary = (result.output["summary"] as? String).orEmpty().take(6_000),
-            citationsJson = citations,
-            succeeded = result.status == AgentToolResultStatus.SUCCEEDED,
-            status = result.message.take(500)
-        )
-    }
-
-    /**
-     * Retrieve a bounded text-only preview from a public HTTPS URL.
-     *
-     * NOUS applies its existing private-network, redirect and response-size protections. This
-     * function does not retrieve local files or private account content.
-     *
-     * @param url A public HTTPS URL, no more than 2048 characters.
-     * @return A bounded page preview and content digest.
-     */
-    @AppFunctionDeclaration(isEnabled = false, isDescribedByKDoc = true)
-    suspend fun previewPublicSource(url: String): NousPublicSourcePreview = withContext(Dispatchers.IO) {
-        val normalized = NousAppFunctionInputPolicy.normalizePublicHttpsUrl(url)
-        if (normalized == null) {
-            return@withContext NousPublicSourcePreview("", "", "", "", false, "A valid public HTTPS URL without embedded credentials is required.")
-        }
-        val (runtime, owner) = NousAppFunctionRuntimeBridge.authorizedRuntime(this@NousAppFunctionService.applicationContext)
-            ?: return@withContext NousPublicSourcePreview(
-                "", "", "", "", false,
-                "NOUS external assistant access is disabled or an unlocked owner session is unavailable."
-            )
-        val call = ProviderToolCall(
-            id = "appfn-preview",
-            name = "nous.fetch_source_preview",
-            argumentsJson = JSONObject().put("url", normalized).toString()
-        )
-        val result = runtime.executeReadOnlyCall(
-            call, owner, "Owner-authorized external assistant request: preview public source $normalized"
-        )
-        NousPublicSourcePreview(
-            finalUrl = (result.output["finalUrl"] as? String).orEmpty().take(2_048),
-            title = (result.output["title"] as? String).orEmpty().take(300),
-            excerpt = (result.output["excerpt"] as? String).orEmpty().take(6_000),
-            contentSha256 = (result.output["contentSha256"] as? String).orEmpty().take(64),
-            succeeded = result.status == AgentToolResultStatus.SUCCEEDED,
-            status = result.message.take(500)
-        )
-    }
-}
