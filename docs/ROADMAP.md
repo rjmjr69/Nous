@@ -233,7 +233,7 @@ Collected by CI into one generated status page. Breach is a review trigger, not 
 - `docs/NOUS_PROJECT_MAP.md` — module boundaries and ownership. Update only when structure changes.
 - `docs/NOUS_SECURITY_REVIEW_CHECKLIST.md` — security invariants and review coverage.
 - `docs/decisions/README.md` plus numbered decision records — append-only trade-offs; no numbered records have been migrated yet.
-- Root `SECURITY.md` is the vulnerability-reporting policy, not the security checklist.
+- A root `SECURITY.md` vulnerability-reporting policy is still planned; it is distinct from the security checklist.
 
 **Delete or archive to a single `docs/archive/` folder, then stop referencing:**
 - `NOUS_BUILD*_STATUS*.md`, `NOUS_STATUS_*`, `NOUS_BUILD239/240/241_STATUS.md`
