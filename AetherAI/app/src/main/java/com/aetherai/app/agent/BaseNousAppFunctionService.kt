@@ -78,9 +78,16 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
                 argumentsJson = JSONObject().put("query", normalized).toString()
             ),
             expectedOwnerSessionId = owner,
-            trustedUserIntent = "Owner-authorized external assistant request: search public web for: " + normalized.take(400)
+            trustedUserIntent = "Owner-authorized external assistant request: search public web for: " + normalized.take(400),
+            dispatchAuthorization = {
+                val current = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+                current?.first === runtime && current.second == owner
+            }
         )
-        if (runtime.currentOwnerSessionId() != owner) return@withContext unavailableSearch(normalized)
+        val currentSearchAuthorization = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+        if (currentSearchAuthorization?.first !== runtime || currentSearchAuthorization.second != owner) {
+            return@withContext unavailableSearch(normalized)
+        }
         val citations = runCatching {
             JSONObject.wrap(result.output["citations"] ?: emptyList<Any>()).toString()
         }.getOrDefault("[]").take(8_000)
@@ -118,9 +125,16 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
                 argumentsJson = JSONObject().put("url", normalized).toString()
             ),
             expectedOwnerSessionId = owner,
-            trustedUserIntent = "Owner-authorized external assistant request: preview public source " + normalized.take(400)
+            trustedUserIntent = "Owner-authorized external assistant request: preview public source " + normalized.take(400),
+            dispatchAuthorization = {
+                val current = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+                current?.first === runtime && current.second == owner
+            }
         )
-        if (runtime.currentOwnerSessionId() != owner) return@withContext unavailablePreview()
+        val currentPreviewAuthorization = NousAppFunctionRuntimeBridge.authorizedRuntime(applicationContext)
+        if (currentPreviewAuthorization?.first !== runtime || currentPreviewAuthorization.second != owner) {
+            return@withContext unavailablePreview()
+        }
         NousPublicSourcePreview(
             finalUrl = (result.output["finalUrl"] as? String).orEmpty().take(2_048),
             title = (result.output["title"] as? String).orEmpty().take(300),
