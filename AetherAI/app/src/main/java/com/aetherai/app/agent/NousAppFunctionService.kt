@@ -52,6 +52,9 @@ data class NousPublicSourcePreview(
 internal object NousAppFunctionRuntimeBridge {
     private const val PREFS = "aether_settings"
     const val PREF_ENABLED = "android_assistant_bridge_enabled"
+    private const val FUNCTION_LIST_ID = "com.aetherai.app.agent.BaseNousAppFunctionService#listAvailableResearchFunctions"
+    private const val FUNCTION_SEARCH_ID = "com.aetherai.app.agent.BaseNousAppFunctionService#searchPublicWeb"
+    private const val FUNCTION_PREVIEW_ID = "com.aetherai.app.agent.BaseNousAppFunctionService#previewPublicSource"
 
     @Volatile private var runtime: NousAgentToolRuntime? = null
     @Volatile private var guestSessions: GuestSessionManager? = null
@@ -81,15 +84,15 @@ internal object NousAppFunctionRuntimeBridge {
             else AppFunctionManager.APP_FUNCTION_STATE_DISABLED
         return runCatching {
             manager.setAppFunctionEnabled(
-                BaseNousAppFunctionServiceIds.LIST_AVAILABLE_RESEARCH_FUNCTIONS_ID,
+                FUNCTION_LIST_ID,
                 state
             )
             manager.setAppFunctionEnabled(
-                BaseNousAppFunctionServiceIds.SEARCH_PUBLIC_WEB_ID,
+                FUNCTION_SEARCH_ID,
                 state
             )
             manager.setAppFunctionEnabled(
-                BaseNousAppFunctionServiceIds.PREVIEW_PUBLIC_SOURCE_ID,
+                FUNCTION_PREVIEW_ID,
                 state
             )
         }.isSuccess
