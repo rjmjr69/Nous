@@ -331,6 +331,7 @@ class MainActivity : ComponentActivity() {
         com.aetherai.app.data.OpenRouterFreeQuotaManager.restore(prefs)
         val guestSessionManager = com.aetherai.app.agent.GuestSessionManager { android.os.SystemClock.elapsedRealtime() }
         nousAgentToolRuntime = com.aetherai.app.agent.NousAgentToolRuntime.create(applicationContext, guestSessionManager)
+        com.aetherai.app.agent.NousAppFunctionRuntimeBridge.install(nousAgentToolRuntime!!, guestSessionManager)
         val ownerLockEnabledAtStartup = prefs.getBoolean(
             "owner_app_lock_enabled",
             com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(this))
@@ -982,6 +983,7 @@ private data class ProviderSettingsBindings(
     val vaultStatusMsg: MutableState<String?>,
     val showSetupGuide: MutableState<Boolean>,
     val ownerAppLockEnabled: MutableState<Boolean>,
+    val appFunctionsEnabled: MutableState<Boolean>,
     val onOwnerAppLockChanged: (Boolean) -> Unit,
     val importLocalModel: () -> Unit,
     val importVault: () -> Unit
@@ -1011,6 +1013,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
     var vaultStatusMsg by bindings.vaultStatusMsg
     var showSetupGuide by bindings.showSetupGuide
     var ownerAppLockEnabled by bindings.ownerAppLockEnabled
+    var appFunctionsEnabled by bindings.appFunctionsEnabled
     val currentSpec = ProviderCatalog.byId(selectedProvider)
     val currentModel = providerModels[currentSpec.id].orEmpty().ifBlank { currentSpec.defaultModel }
     val currentKey = providerKeys[currentSpec.id].orEmpty()
@@ -1026,6 +1029,66 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     Switch(checked = ownerAppLockEnabled, onCheckedChange = { bindings.onOwnerAppLockChanged(it) })
                 }
                 Text("When off, NOUS stays unlocked while you switch apps, open files, or use Android's document picker. Your phone's own screen lock is unchanged.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+            }
+        }
+        Surface(color = Panel, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, Color(0xFF26344D))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Connected assistants", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Allow Gemini and other authorized Android assistants to use NOUS public research tools while your owner session is unlocked.", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+                    }
+                    Switch(
+                        checked = appFunctionsEnabled,
+                        enabled = android.os.Build.VERSION.SDK_INT >= 36 &&
+                            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context),
+                        onCheckedChange = { enabled ->
+                            if (com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
+                                scope.launch {
+                                    val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+                                    val generation = bridge.beginAvailabilityRequest(context, enabled)
+                                    if (generation == null) {
+                                        appFunctionsEnabled = false
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            if (enabled) "NOUS could not safely save the Connected assistants setting. It remains off."
+                                            else "NOUS blocked Connected assistants for this session, but could not persist the opt-out. Check device storage before restarting.",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
+                                        return@launch
+                                    }
+                                    if (!enabled) appFunctionsEnabled = false
+                                    val availabilityUpdated = bridge.applyFunctionAvailability(context, enabled, generation)
+                                    if (!bridge.isCurrentAvailabilityRequest(generation)) return@launch
+                                    if (enabled && availabilityUpdated) {
+                                        appFunctionsEnabled = true
+                                    } else if (enabled) {
+                                        appFunctionsEnabled = false
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            "Android assistant integration could not be enabled on this device. NOUS kept it off.",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
+                                        val disableGeneration = bridge.beginAvailabilityRequest(context, false)
+                                        if (disableGeneration != null) {
+                                            bridge.applyFunctionAvailability(context, false, disableGeneration)
+                                        }
+                                    } else {
+                                        appFunctionsEnabled = false
+                                        if (!enabled && !availabilityUpdated) {
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                "NOUS blocked connected-assistant calls in this session and attempted to disable Android registrations, but could not verify durable opt-out. Keep the feature off and check device storage before restarting.",
+                                                android.widget.Toast.LENGTH_LONG
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    )
+                }
+                Text("Default off. Exposes only free, read-only public web search and HTTPS source previews. No chats, credentials, private files, contacts or write actions.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
             }
         }
         Text("AI Provider", color = OnInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -3291,6 +3354,9 @@ private fun NousApp(
     val ownerAppLockEnabledState = remember {
         mutableStateOf(ownerPrefs.getBoolean("owner_app_lock_enabled", com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(context))))
     }
+    val appFunctionsEnabledState = remember {
+        mutableStateOf(ownerPrefs.getBoolean("android_assistant_bridge_enabled", false))
+    }
     var ownerAppLockEnabled by ownerAppLockEnabledState
     var ownerConfigured by remember { mutableStateOf(com.aetherai.app.data.OwnerAccessController.isConfigured(context)) }
     var ownerUnlocked by remember {
@@ -3451,6 +3517,49 @@ private fun NousApp(
             ownerDataGate.guestMode = false
             ownerUnlocked = true
             guestMode = false
+        }
+    }
+    // Keep AppFunctions discoverability aligned with the live owner/guest boundary.
+    // A persisted opt-in never survives an owner lock or guest session as active exposure.
+    LaunchedEffect(ownerUnlocked, guestMode, appFunctionsEnabledState.value) {
+        val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+        val ownerSessionId = if (ownerUnlocked && !guestMode &&
+            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+        ) com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) else ""
+        if (ownerSessionId.isNotBlank()) bridge.markOwnerUiUnlocked(ownerSessionId)
+        else bridge.clearOwnerUiAuthorization()
+
+        if (android.os.Build.VERSION.SDK_INT >= 36) {
+            val shouldExpose = appFunctionsEnabledState.value && ownerUnlocked && !guestMode &&
+                com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+            if (!shouldExpose && appFunctionsEnabledState.value) {
+                // Lock/guest transitions revoke the opt-in; the owner must explicitly re-enable it.
+                appFunctionsEnabledState.value = false
+            }
+            val generation = bridge.beginAvailabilityRequest(context, shouldExpose)
+            if (generation == null) {
+                appFunctionsEnabledState.value = false
+                android.widget.Toast.makeText(
+                    context,
+                    "Connected assistants remain blocked because NOUS could not safely save the setting.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                return@LaunchedEffect
+            }
+            val applied = bridge.applyFunctionAvailability(context, shouldExpose, generation)
+            if (!bridge.isCurrentAvailabilityRequest(generation)) return@LaunchedEffect
+            if (shouldExpose && !applied) {
+                appFunctionsEnabledState.value = false
+                android.widget.Toast.makeText(
+                    context,
+                    "Connected assistants remain disabled because Android could not confirm function availability.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                val disableGeneration = bridge.beginAvailabilityRequest(context, false)
+                if (disableGeneration != null) {
+                    bridge.applyFunctionAvailability(context, false, disableGeneration)
+                }
+            }
         }
     }
     DisposableEffect(ownerUnlocked, ownerAppLockEnabled) {
@@ -8503,6 +8612,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     vaultStatusMsg = vaultStatusMsgState,
                                     showSetupGuide = showSetupGuideState,
                                     ownerAppLockEnabled = ownerAppLockEnabledState,
+                                    appFunctionsEnabled = appFunctionsEnabledState,
                                     onOwnerAppLockChanged = { enabled ->
                                         ownerAppLockEnabled = enabled
                                         prefs.edit().putBoolean("owner_app_lock_enabled", enabled).apply()
