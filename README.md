@@ -514,3 +514,8 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - Finish Build321 v2 host proof and Build337 responsive CI independently.
 - Build338: evaluate Pollinations native BYOP Authorization Code + PKCE while retaining the current device flow and mandatory Quest-only key attestation.
 - Preserve Free Only, zero-price caps, strict privacy, no paid fallback, owner-only authorization and debug-only signing boundaries.
+
+
+## Build372 dependency research
+
+A new isolated branch tests Activity Compose 1.13.0 and AndroidX Core 1.19.1. The latter replaces the `core-ktx` coordinate because official Android KTX guidance says Core KTX is empty from 1.19.0 and its APIs are included in Core. Core 1.20.0-rc01 is newer but is not selected because it is not stable. Activity 1.13.0 is stable and relevant to back handling, activity results and edge-to-edge behavior. Full/Lite CI, size budgets and physical ARM64 lifecycle checks are required. The separate Compose BOM experiment remains blocked: 2026.12.00 is the current BOM, but the prior trial exceeded the Lite APK budget by 1,983,885 bytes; do not merge a BOM update until size optimization and exact-head validation succeed.
