@@ -22,6 +22,8 @@ import org.json.JSONObject
  * Google Tink AES256-GCM backed by the Android Keystore, and migrates any legacy
  * plaintext entries out of SharedPreferences on first read.
  */
+class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
+
 object SecureKeyVault {
     private const val KEYSET_NAME = "aether_api_keys_keyset"
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
@@ -62,11 +64,11 @@ object SecureKeyVault {
     @Volatile
     private var cachedAead: Aead? = null
 
-    private fun getOrInitAead(context: Context): Aead? {
+    private fun getOrInitAead(context: Context): Aead {
         cachedAead?.let { return it }
         return synchronized(this) {
             cachedAead?.let { return it }
-            runCatching {
+            try {
                 AeadConfig.register()
                 val keysetHandle = AndroidKeysetManager.Builder()
                     .withSharedPref(context.applicationContext, KEYSET_NAME, KEYSET_PREF_FILE)
@@ -74,10 +76,10 @@ object SecureKeyVault {
                     .withMasterKeyUri(MASTER_KEY_URI)
                     .build()
                     .keysetHandle
-                keysetHandle.getPrimitive(RegistryConfiguration.get(), Aead::class.java).also {
-                    cachedAead = it
-                }
-            }.getOrNull()
+                keysetHandle.getPrimitive(RegistryConfiguration.get(), Aead::class.java).also { cachedAead = it }
+            } catch (error: Exception) {
+                throw SecureVaultReadException("Android secure storage is unavailable. Existing credential data was not replaced.", error)
+            }
         }
     }
 
@@ -103,7 +105,7 @@ object SecureKeyVault {
         val bytes = plaintext.toByteArray(Charsets.UTF_8)
         val maxBytes = localDataPlaintextLimit(purpose)
         require(bytes.size <= maxBytes) { "Local data exceeds the encrypted storage limit." }
-        val aead = getOrInitAead(context) ?: throw IllegalStateException("Secure storage is unavailable.")
+        val aead = getOrInitAead(context)
         val aad = "com.aetherai.app.local_data.v1:$purpose".toByteArray(Charsets.UTF_8)
         return Base64.encodeToString(aead.encrypt(bytes, aad), Base64.NO_WRAP)
     }
