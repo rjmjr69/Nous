@@ -393,9 +393,25 @@ object SecureKeyVault {
     ) = recoverPendingOpenRouterOAuthTransaction(context, prefs, aead)
 
     @Synchronized
-    internal fun readProviderKeysSnapshot(context: Context, prefs: SharedPreferences): ProviderKeysReadSnapshot {
+    internal fun readProviderKeysSnapshot(context: Context, prefs: SharedPreferences): ProviderKeysReadSnapshot =
+        readProviderKeysSnapshotInternal(context, prefs, null)
+
+    /** Test seam: exercise the same fail-closed snapshot path with a deterministic AEAD. */
+    @Synchronized
+    internal fun readProviderKeysSnapshotForTest(
+        context: Context,
+        prefs: SharedPreferences,
+        aead: Aead
+    ): ProviderKeysReadSnapshot = readProviderKeysSnapshotInternal(context, prefs, aead)
+
+    private fun readProviderKeysSnapshotInternal(
+        context: Context,
+        prefs: SharedPreferences,
+        suppliedAead: Aead?
+    ): ProviderKeysReadSnapshot {
         try {
-            recoverPendingOpenRouterOAuthTransaction(context, prefs)
+            if (suppliedAead == null) recoverPendingOpenRouterOAuthTransaction(context, prefs)
+            else recoverPendingOpenRouterOAuthTransaction(context, prefs, suppliedAead)
         } catch (error: Exception) {
             return ProviderKeysReadSnapshot(
                 mutableMapOf(),
@@ -411,7 +427,7 @@ object SecureKeyVault {
         if (encryptedBlob.isBlank() && !hasLegacy) return ProviderKeysReadSnapshot(mutableMapOf())
 
         val aead = try {
-            getOrInitAead(context)
+            suppliedAead ?: getOrInitAead(context)
         } catch (error: Exception) {
             return ProviderKeysReadSnapshot(mutableMapOf(), error as? SecureVaultReadException
                 ?: SecureVaultReadException("Android secure storage is unavailable. Existing credential data was preserved.", error))
