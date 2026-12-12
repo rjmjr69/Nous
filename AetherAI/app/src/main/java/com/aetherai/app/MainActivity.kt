@@ -3611,9 +3611,8 @@ private fun NousApp(
                     providerKeys = updatedKeys
                     linkedAccounts = updatedLinks
                     pendingOAuthSession = null
-                    oauthStatusBanner = "OpenRouter signed in via OAuth PKCE and key saved."
                     showSettings = true
-                    onSaveSettings(
+                    val persisted = onSaveSettings(
                         selectedProvider,
                         updatedKeys,
                         updatedLinks,
@@ -3628,6 +3627,11 @@ private fun NousApp(
                         fallbackOrder,
                         false
                     )
+                    oauthStatusBanner = if (persisted) {
+                        "OpenRouter signed in via OAuth PKCE and key saved securely."
+                    } else {
+                        "OpenRouter OAuth succeeded, but NOUS could not confirm credential persistence. The key remains in the current draft; resolve the vault warning before leaving Settings."
+                    }
                 }.onFailure { err ->
                     pendingOAuthSession = null
                     oauthStatusBanner = err.message ?: "OAuth sign-in failed."
