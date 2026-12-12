@@ -64,3 +64,16 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Change:** after the complete restore transaction is marked committed and the success path finishes, the existing `onToggleChatTips` callback publishes the restored value to Activity state and preferences. It is not called on the failure path, so a failed restore does not publish uncommitted UI state.
 - **Verification:** exact-head Full/Lite CI is required for this commit; no physical-device restore acceptance is claimed.
 - **Rollback:** revert this commit; the earlier preference behavior returns.
+
+
+## Review correction — chat-tip restore selection and export default
+
+- **Date:** 2026-12-12 UTC
+- **Branch:** ui/build377-real-minimal-conversation-redesign
+- **Parent source head:** e1157126200dc3a44fde0752ccd7eb955068d80b
+- **Findings:** the restore-success path reset the Settings-category selection before checking it, then published the local tipsEnabled snapshot instead of the authenticated backup's show_chat_tips value. A restore excluding Settings could therefore change the Activity preference. Backup export also used a true fallback while fresh installs use false.
+- **Change:** capture the effective restore value before category-selection reset through ChatTipsRestorePolicy; publish it only after the restore transaction commits and only when Settings was selected; use the restored Boolean rather than stale UI state; make the backup export fallback false to match fresh-install behavior.
+- **Tests:** added ChatTipsRestorePolicyTest covering excluded Settings, explicit true, explicit false, and missing preference.
+- **Verification:** prior Build377 head e1157126200dc3a44fde0752ccd7eb955068d80b passed Android CI run #2782 and produced artifacts, but this correction changes the source; that CI and its artifacts do not validate the new head. New exact-head Full/Lite CI is required.
+- **Owner device acceptance:** pending.
+- **Rollback:** revert this correction commit; do not revert the earlier Build377 GUI redesign.

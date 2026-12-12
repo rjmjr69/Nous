@@ -3917,7 +3917,7 @@ private fun NousApp(
                     "theme_mode" to themeMode,
                     "text_scale" to textScale.toDouble(),
                     "accent_color" to accentColor,
-                    "show_chat_tips" to prefs.getBoolean("show_chat_tips", true),
+                    "show_chat_tips" to prefs.getBoolean("show_chat_tips", false),
                     "voice_style" to (prefs.getString("voice_style", "natural") ?: "natural"),
                     "attitude_style" to (prefs.getString("attitude_style", "balanced") ?: "balanced"),
                     "personality_preset" to (prefs.getString("personality_preset", "assistant") ?: "assistant"),
@@ -8725,6 +8725,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         rawJson = vaultPendingRestoreJson.orEmpty(),
                                         passphrase = enteredPass
                                     )
+                                    val restoredChatTips = com.aetherai.app.data.ChatTipsRestorePolicy.restoredValue(
+                                        settingsSelected = restoreSettingsSelected,
+                                        settings = restored.settings
+                                    )
                                     val cleanRestoredKeys: Map<String, String> = if (restoreCredentialsSelected) {
                                         restored.keys.mapNotNull { (k, v) ->
                                             val ck = k.trim().lowercase()
@@ -8868,8 +8872,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     restoreTriggersSelected = true
                                     // Publish the restored value to Activity-level Compose state only
                                     // after the complete restore transaction has committed.
-                                    if (restoreSettingsSelected && restored.settings["show_chat_tips"] is Boolean) {
-                                        onToggleChatTips(tipsEnabled)
+                                    restoredChatTips?.let { restoredValue ->
+                                        tipsEnabled = restoredValue
+                                        onToggleChatTips(restoredValue)
                                     }
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
