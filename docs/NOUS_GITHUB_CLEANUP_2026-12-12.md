@@ -5,9 +5,14 @@
 **Latest main application build:** Build365 — Android 1.10.322 / versionCode 335  
 **Latest successful main Android CI:** run #2674 (48973248439); main CI #2742 is running  
 **Branch count at Build371 audit time:** 257  
-**Current open PRs (11):** #125, #126, #128, #129, #145, #146, #148, #149, #150, #151, #152
+**Current open PRs (9):** #128, #129, #145, #146, #148, #149, #150, #151, #152
 
 > This is the current cleanup summary. Superseded checkpoint snapshots are preserved in [the historical cleanup report archive](NOUS_GITHUB_CLEANUP_HISTORICAL_2026-12-12.md). Do not treat archived counts, SHAs or workflow statuses as current.
+
+## Additional stale-PR cleanup
+
+- Closed PR #125: its Compose BOM 2025.06.01 proposal is obsolete; current official stable BOM is 2026.12.00. Branch retained.
+- Closed PR #126: superseded by #148, which uses Core 1.19.1 after AndroidX moved Kotlin extensions into the Core artifact. Branch retained.
 
 ## Latest mainline milestone — Build376
 
