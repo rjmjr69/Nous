@@ -1,0 +1,54 @@
+package com.aetherai.app
+
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class SecureKeyVaultMigrationValidationTest {
+    private fun account(providerId: String = "google", label: String = "Personal") = JSONObject()
+        .put("providerId", providerId)
+        .put("accountLabel", label)
+        .put("identityBadge", "email")
+        .put("authMethod", "OAuth")
+        .put("linkedAtMillis", 123L)
+
+    @Test fun migrationRejectsLegacyEntriesThatAreNotAccountObjects() {
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.mergeLinkedAccountsJson("{}", JSONObject().put("google", "not-an-object").toString())
+        }
+    }
+
+    @Test fun migrationRejectsLegacyAccountWithMismatchedProviderIdentifier() {
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.mergeLinkedAccountsJson("{}", JSONObject().put("google", account("github")).toString())
+        }
+    }
+
+    @Test fun migrationCopiesOnlyValidatedLegacyAccountRecords() {
+        val merged = SecureKeyVault.mergeLinkedAccountsJson(
+            "{}",
+            JSONObject().put("google", account()).toString()
+        )
+        assertEquals("google", JSONObject(merged).getJSONObject("google").getString("providerId"))
+        assertEquals("Personal", JSONObject(merged).getJSONObject("google").getString("accountLabel"))
+    }
+
+    @Test fun existingEncryptedRecordRemainsAuthoritativeOverLegacyValue() {
+        val merged = SecureKeyVault.mergeLinkedAccountsJson(
+            JSONObject().put("google", account(label = "Encrypted")).toString(),
+            JSONObject().put("google", account(label = "Legacy")).toString()
+        )
+        assertEquals("Encrypted", JSONObject(merged).getJSONObject("google").getString("accountLabel"))
+    }
+
+    @Test fun absentCiphertextIsDistinctFromPresentBlankCiphertext() {
+        SecureKeyVault.requireValidEncryptedBlobPresence(false, "", "provider")
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.requireValidEncryptedBlobPresence(true, "", "provider")
+        }
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.requireValidEncryptedBlobPresence(true, "   ", "linked-account")
+        }
+    }
+}
