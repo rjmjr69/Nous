@@ -23,6 +23,64 @@ class SecureKeyVaultReadPolicyTest {
     private fun blob(): String = Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
 
     @Test
+    fun malformedLegacyProviderJsonDoesNotDiscardAuthenticatedEncryptedKeys() {
+        val encrypted = mutableMapOf("gemini" to "encrypted-key")
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.mergeProviderKeysWithLegacy(encrypted, "not-json", "", "")
+        }
+        assertEquals("encrypted-key", encrypted["gemini"])
+    }
+
+    @Test
+    fun malformedLegacyProviderValueDoesNotDiscardAuthenticatedEncryptedKeys() {
+        val encrypted = mutableMapOf("gemini" to "encrypted-key")
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.mergeProviderKeysWithLegacy(encrypted, """{"openai":{"unexpected":"object"}}""", "", "")
+        }
+        assertEquals("encrypted-key", encrypted["gemini"])
+    }
+
+    @Test
+    fun ordinaryProviderKeyWriteIsRejectedAfterStartupReadFailure() {
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.requireProviderKeyWriteAllowed(
+                startupReadFailureActive = true,
+                allowUnreadableExisting = false
+            )
+        }
+    }
+
+    @Test
+    fun verifiedOwnerRestoreIsTheOnlyWritePathAllowedAfterStartupReadFailure() {
+        SecureKeyVault.requireProviderKeyWriteAllowed(
+            startupReadFailureActive = true,
+            allowUnreadableExisting = true
+        )
+    }
+
+    @Test
+    fun emptyBackupCannotReplaceAnUnreadableCredentialDomain() {
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.requireNonEmptyRecoveryDomains(
+                providerKeyCount = 0,
+                linkedAccountCount = 0,
+                providerReadFailureActive = true,
+                linkedReadFailureActive = true
+            )
+        }
+    }
+
+    @Test
+    fun nonEmptyAuthenticatedBackupCanRecoverUnreadableCredentialDomains() {
+        SecureKeyVault.requireNonEmptyRecoveryDomains(
+            providerKeyCount = 1,
+            linkedAccountCount = 1,
+            providerReadFailureActive = true,
+            linkedReadFailureActive = true
+        )
+    }
+
+    @Test
     fun providerCredentialAuthenticationFailureIsNotConvertedToEmptyMap() {
         val error = assertThrows(SecureVaultReadException::class.java) {
             SecureKeyVault.decodeProviderKeysBlob(FixedAead(null, fail = true), blob())
