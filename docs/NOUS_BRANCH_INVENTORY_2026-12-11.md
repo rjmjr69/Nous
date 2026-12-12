@@ -1,21 +1,18 @@
-# CURRENT CHECKPOINT — December 12, 2026 (Build375 documentation refresh)
+# CURRENT CHECKPOINT — December 12, 2026 (Build376 merged; Build374/Build369 validation)
 
-> Verified main: `8175f20c092e2967199da545df99a7dbee99cccc`. Latest successful main Android CI: run #2674 (`48973248439`). Latest application build on main: Build365 / Android 1.10.322 / versionCode 335. Build371 is documentation-only and merged; Builds369, 370, 372, 373 and 374 remain unmerged engineering/security workstreams.
+> Verified main: `8e55ac3ed4d22be073891e35b7aa8b18297fa292`. Latest successful main Android CI remains #2674; main CI #2742 is running. Latest app version remains Build365 / Android 1.10.322 / versionCode 335; Build376 is UI-only and does not increment the version.
 
-- **Open PRs (11):** #125 Build353 Compose BOM; #128 Build356 Tink/R8; #129 Build357 minimal GUI; #145 Build369 original process-death filter; #146 Build370 fail-closed vault; #148 Build372 Activity/Core; #149 Build373 credential recovery; #150 Build374 recovery atomicity; #151 Build369 current-main synchronization; #152 Build375 documentation refresh; #153 Build376 minimal current-main GUI.
-- **PR #152 / Build375:** documentation-only status refresh; no Android source or app version changes. Count/heading findings have been corrected; CodeRabbit re-review is in progress.
-- **PR #147 / Build371:** merged as `8175f20c092e2967199da545df99a7dbee99cccc`. README and cleanup report consolidated, historical archives retained, 21 links corrected, CodeRabbit approved.
-- **PR #145:** original exact-head Android CI #2695 and process-death run #179 passed. It is stale relative to main; PR #151 carries the same filter coverage onto current main.
-- **PR #151:** exact-head Android CI #2733 and process-death run #186 are running. Run #182 reached the app but the foreground probe timed out with an ANR while WorkManager reconciliation ran on the startup thread. Build369 moves scheduler reconciliation off-main and includes lifecycle scheduler files in the process-death filters.
-- **PR #146:** Build370 Android CI #2681 passed; review identified additional recovery integrity gaps. PR #149 and #150 are the follow-up hardening sequence.
-- **PR #149:** Build373 exact-head Android CI #2694 passed. It protects credential snapshots, blocks ordinary writes to unreadable domains, validates linked accounts and gates owner-authorized recovery.
-- **PR #150:** Build374 exact-head Full/Lite CI #2739 is running. New fixes validate backup-only counts before local merge, block export during incomplete aggregate rollback and propagate cold-start rollback failure into aggregate health for App Lock enabled/disabled. CodeRabbit re-review is in progress.
-- **PR #148:** Build372 exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
-- **PR #153:** Build376 exact-head Android CI #2709 passed Full/Lite tests, lint, R8, APK assembly, size budgets, source archive and SBOM uploads; CodeRabbit approved. Physical ARM64 phone/tablet acceptance remains.
+- **Open PRs (11):** #125 Build353 Compose BOM; #126 Build354 Activity/Core KTX; #128 Build356 Tink/R8; #129 Build357 minimal GUI; #145 Build369 original process-death filter; #146 Build370 fail-closed vault; #148 Build372 Activity/Core; #149 Build373 credential recovery; #150 Build374 recovery atomicity; #151 Build369 current-main synchronization; #152 Build375 documentation refresh.
+- **Merged:** #147 Build371 repository cleanup (`8175f20c092e2967199da545df99a7dbee99cccc`) and #153 Build376 minimal conversation-first GUI (`8e55ac3ed4d22be073891e35b7aa8b18297fa292`).
+- **PR #152 / Build375:** exact-head documentation CI #2740 passed and CodeRabbit approved; final merge remains pending.
+- **PR #150 / Build374:** current head `44f3ba464c65f02dd605efc388dbd3aa01478fb6`; Full/Lite CI #2743 running and fresh review requested. Atomic OpenRouter OAuth credential pair, fail-closed incomplete-rollback publication, and OAuth validation tests added.
+- **PR #151 / Build369 mainline sync:** current head `0d451bf4abdb5133c67cbc057a22322d9512a97a`; Android CI #2741 and process-death run #187 are running. Scheduler reconciliation is serialized off-main.
+- **PR #148 / Build372:** exact-head CI #2682 passed and CodeRabbit approved; current-main reconciliation and physical ARM64 lifecycle acceptance remain.
+- **PR #149 / Build373:** exact-head CI #2694 passed; follow-up security work continues in Build374. **PR #146 / Build370:** CI #2681 passed; later reviews identified recovery-integrity gaps.
 - **Live branch count: 262 refs** (agent 1, archive 2, unprefixed 5, chore 3, deps 8, design 1, docs 21, feature 125, fix 4, integration 22, migration 1, privacy 3, release 3, research 3, security 44, test 7, ui 9).
-- Four merged, unprotected zero-ahead refs remain cleanup candidates: integration/build303-mainline-port-v3 (#46), privacy/build320-openrouter-strict-request-policy-v3 (#72), security/build304-workcenter-owner-session-redaction-v2 (#52), security/build334-clean-mainline-port-v3 (#97). Tag, device-evidence and external-reference checks remain; no refs deleted.
-- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build373 and Build376 Full/Lite debug ZIPs are downloaded and SHA-256 verified for owner testing but not uploaded to Dropbox; do not mark backup current.
-- **No production release claim:** latest app on main remains Build365. CI on PRs does not update main or create a released app version.
+- Four merged, unprotected zero-ahead refs remain cleanup candidates pending tag, device-evidence and external-reference checks. No refs deleted or force-moved.
+- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build373 and Build376 Full/Lite debug ZIPs are verified for owner testing but not uploaded to Dropbox.
+- **No production release claim:** latest app version remains Build365. Main CI #2742 is pending; Build376 UI merge does not create a new version.
 
 ## Cleanup safety
 
