@@ -627,7 +627,7 @@ class MainActivity : ComponentActivity() {
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
-                        prefs.edit()
+                        val nonCredentialSettingsSaved = prefs.edit()
                             .putString("provider", provider)
                             .putString("provider_models_json", serializeStringMap(modelsMap))
                             .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.5-flash")
@@ -644,7 +644,8 @@ class MainActivity : ComponentActivity() {
                             .putFloat("text_scale", textScaleState)
                             .putString("accent_color", accentColorState)
                             .commit()
-                        // Automatic mirroring is disabled; backups require an explicit owner export.
+                        // Do not report a credential save as successful when either secure domain rejected it.
+                        credentialSaveErrors.isEmpty() && nonCredentialSettingsSaved
                     },
                     store = store,
                     ownerDataGate = ownerDataGate,
@@ -3245,7 +3246,7 @@ private fun NousApp(
     initialAutoRestoredSource: String = "",
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
-    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Unit,
+    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Boolean,
     isProviderKeysVaultReadable: () -> Boolean = { true },
     isLinkedAccountsVaultReadable: () -> Boolean = { true },
     isCredentialVaultHealthy: () -> Boolean = { true },
@@ -3593,9 +3594,8 @@ private fun NousApp(
                     providerKeys = updatedKeys
                     linkedAccounts = updatedLinks
                     pendingOAuthSession = null
-                    oauthStatusBanner = "OpenRouter signed in via OAuth PKCE and key saved."
                     showSettings = true
-                    onSaveSettings(
+                    val credentialsSaved = onSaveSettings(
                         selectedProvider,
                         updatedKeys,
                         updatedLinks,
@@ -3610,6 +3610,11 @@ private fun NousApp(
                         fallbackOrder,
                         false
                     )
+                    oauthStatusBanner = if (credentialsSaved) {
+                        "OpenRouter signed in via OAuth PKCE and key saved."
+                    } else {
+                        "OAuth completed, but NOUS could not securely save the credential. Keep this screen open and retry after resolving the vault warning."
+                    }
                 }.onFailure { err ->
                     pendingOAuthSession = null
                     oauthStatusBanner = err.message ?: "OAuth sign-in failed."
@@ -8311,7 +8316,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                                 selectedProvider = chosenProviderId
-                                onSaveSettings(
+                                val settingsSaved = onSaveSettings(
                                     chosenProviderId,
                                     providerKeys,
                                     linkedAccounts,
@@ -8326,9 +8331,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     fallbackOrder,
                                     false
                                 )
-                                showSettings = false
-                                if (selectedTab == "Settings") {
-                                    selectedTab = if (tabHistory.isNotEmpty()) tabHistory.removeAt(tabHistory.lastIndex) else "Chat"
+                                if (settingsSaved) {
+                                    showSettings = false
+                                    if (selectedTab == "Settings") {
+                                        selectedTab = if (tabHistory.isNotEmpty()) tabHistory.removeAt(tabHistory.lastIndex) else "Chat"
+                                    }
+                                } else {
+                                    android.widget.Toast.makeText(context, "Settings were not fully saved. Resolve the credential-vault warning and retry.", android.widget.Toast.LENGTH_LONG).show()
                                 }
                             },
                             modifier = Modifier.size(36.dp)
@@ -8345,7 +8354,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             keyboardController?.hide()
                             val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                             selectedProvider = chosenProviderId
-                            onSaveSettings(
+                            val settingsSaved = onSaveSettings(
                                 chosenProviderId,
                                 providerKeys,
                                 linkedAccounts,
@@ -8360,12 +8369,16 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 fallbackOrder,
                                 false
                             )
-                            android.widget.Toast.makeText(
-                                context,
-                                "Saved · Provider: ${ProviderCatalog.byId(chosenProviderId).displayName}",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                            showSettings = false
+                            if (settingsSaved) {
+                                android.widget.Toast.makeText(
+                                    context,
+                                    "Saved · Provider: ${ProviderCatalog.byId(chosenProviderId).displayName}",
+                                    android.widget.Toast.LENGTH_SHORT
+                                ).show()
+                                showSettings = false
+                            } else {
+                                android.widget.Toast.makeText(context, "Some settings were not saved. Your credential drafts remain available; resolve the vault warning and retry.", android.widget.Toast.LENGTH_LONG).show()
+                            }
                         },
                         accent = Cyan,
                         compact = true
@@ -8911,7 +8924,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         onAppearanceChanged(rTheme, rScale, rAccent)
                                     }
 
-                                    if (restoreCredentialsSelected || restoreSettingsSelected) onSaveSettings(
+                                    if (restoreCredentialsSelected || restoreSettingsSelected) check(onSaveSettings(
                                         selectedProvider,
                                         mergedKeys,
                                         mergedLinked,
@@ -8925,7 +8938,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         allowPaidApi,
                                         fallbackOrder,
                                         restoreCredentialsSelected
-                                    )
+                                    )) {
+                                        "Backup data was decrypted, but selected settings or credentials were not committed. Restore will roll back."
+                                    }
                                     if (restoreCredentialsSelected) {
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                                         check(SecureKeyVault.providerKeyMapsMatch(cleanRestoredKeys, persistedProviderKeys)) {
@@ -8934,9 +8949,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val persistedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(
                                             SecureKeyVault.loadLinkedAccountsJson(context, prefs)
                                         )
-                                        check(persistedLinkedAccounts.keys.containsAll(restoredLinked.keys)) {
-                                            "Backup decrypted, but one or more linked provider accounts could not be saved securely. No successful credential-restore status was recorded."
+                                        check(persistedLinkedAccounts == mergedLinked) {
+                                            "Backup decrypted, but one or more linked provider accounts or labels do not match the selected restore. No successful credential-restore status was recorded."
                                         }
+                                        // Publish the committed App Factory credential only after all restore checks pass.
+                                        ghFactoryToken = mergedKeys["github_factory"].orEmpty()
                                     }
                                     if (restoreSettingsSelected) prefs.edit().apply {
                                         restored.settings.forEach { (key, value) ->
