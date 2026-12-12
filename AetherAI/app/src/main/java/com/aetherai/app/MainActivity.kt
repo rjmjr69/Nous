@@ -9003,6 +9003,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    onCredentialVaultRecovered()
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
                                     markRestorePromptHandled()
@@ -9042,7 +9043,16 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     restoreTriggersSelected = true
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
-                                        val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
+                                        val rollbackFailures = runCatching {
+                                            SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
+                                        }.getOrElse { error ->
+                                            listOf("rollback journal: " + (error.message ?: "recovery failed"))
+                                        }
+                                        if (rollbackFailures.isEmpty()) {
+                                            onSystemRestoreRecoveryCompleted()
+                                        } else {
+                                            onCredentialVaultRollbackIncomplete(rollbackFailures.joinToString(", "))
+                                        }
                                         providerKeys = rollbackUiSnapshot.providerKeys
                                         linkedAccounts = rollbackUiSnapshot.linkedAccounts
                                         selectedProvider = rollbackUiSnapshot.selectedProvider
