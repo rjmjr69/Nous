@@ -128,9 +128,9 @@ class DocsHygieneTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
             target = docs / "escaped(name).md"
-            target.write_text("# escaped path\\n")
+            target.write_text("# escaped path\n")
             readme = docs.parent / "README.md"
-            readme.write_text("# NOUS\\n[Escaped](docs/escaped\\\\(name\\\\).md)\\n")
+            readme.write_text("# NOUS\n[Escaped](docs/escaped\\(name\\).md)\n")
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
 

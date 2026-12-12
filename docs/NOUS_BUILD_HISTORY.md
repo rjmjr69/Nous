@@ -530,3 +530,10 @@ Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e2
 - Build337 PR #101 ports the Work Center responsive configuration matrix to current main; PR CI #2536 in progress.
 - Build321 PR #102 is a fresh current-main v2 port. Host #100 and Android PR #2541 in progress. Superseded PR #99 host #95 failed before assertions because the debug service required DUMP permission from its own app UID; v2 makes the internal service non-exported and removes that requirement.
 - Main CI #2533 running after Build335 merge; earlier #2532 cancelled and is not a pass.
+
+## Docs hygiene exact-head failure diagnosis — run #9
+
+- **Run:** Docs hygiene #9 (`49021083618`) on PR #164 merge-test source `8a50e94d573f50d6341bee073bb3eafdc0772f73`.
+- **Result:** 15 of 16 tests passed. The Markdown parser correctly unescaped a single backslash, but the new escaped-parentheses test fixture accidentally wrote two runtime backslashes (`\\(`) and literal `\\n` sequences, so the fixture path did not match the real filename. This was a test-fixture escaping error, not a parser defect.
+- **Correction:** rewrite the fixture with one escaped backslash before each parenthesis and real Python newline escapes. The balanced-parentheses, nested-parentheses and optional-title tests remain unchanged.
+- **Verification required:** next exact-head Docs hygiene run must pass all 16 tests and the docs-tree checker; do not treat run #9 as success.
