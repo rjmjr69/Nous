@@ -12,9 +12,10 @@
       "docs/agent-state.json",
       "docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md",
       "README.md",
-      "Dropbox living engineering handoff"
+      "Dropbox living engineering handoff",
+      "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md"
     ],
-    "rule": "Read this ledger first after the governing instructions, then verify live GitHub refs/checks. Resume exact next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read this ledger and the Build378 combined handoff after the governing instructions, then verify live GitHub refs/checks. Resume exact next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -76,8 +77,8 @@
       "Encrypted MCP owner-reviewed tool-definition fingerprints; generic remote MCP execution remains disabled",
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
-    "status": "BLOCKED",
-    "next_action": "Run fresh exact-head continuity, Android Full/Lite CI, Penpot and process-death checks for PR #171. Inspect Kotlin/KSP/manifest integration failures and fix them on the combined branch. Obtain fresh security review approval, then merge only after the full build, SBOM/OSV, size and artifact provenance gates pass.",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "next_action": "Inspect exact-head Android CI #2958 and process-death #259; then obtain fresh security review and integrate GUI follow-up PR #172 only after the combined candidate validates.",
     "head_sha": "a5f8379375b132ea2bcfb59251a9396c19ed0094",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
@@ -86,40 +87,24 @@
     },
     "checks": [
       {
-        "name": "Current PR #171 exact-head continuity / Android CI / Penpot",
-        "status": "unverified",
-        "head_sha": "a5f8379375b132ea2bcfb59251a9396c19ed0094",
-        "note": "Fresh runs not yet observed; do not reuse prior PR #166/#169 checks."
-      },
-      {
-        "name": "PR #166 Continuity #42 / 49040254412",
+        "name": "Agent Continuity #49 / 49041038356",
         "status": "success",
-        "head_sha": "00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f",
-        "note": "Prior GUI/security branch head only."
+        "head_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d"
       },
       {
-        "name": "PR #166 Penpot #143 / 49040254437",
+        "name": "Penpot Read-Only Bridge #150 / 49041038364",
         "status": "success",
-        "head_sha": "00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f",
-        "note": "Prior GUI/security branch head only."
+        "head_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d"
       },
       {
-        "name": "PR #166 Android CI #2944 / 49040254670",
-        "status": "failure",
-        "head_sha": "00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f",
-        "diagnosis": "Cancelled after later commits superseded its source; no Full/Lite pass on combined candidate."
+        "name": "Android CI #2958 / 49041038351",
+        "status": "in_progress",
+        "head_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d"
       },
       {
-        "name": "PR #169 Android CI #2928 / 49036769284",
-        "status": "success",
-        "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b",
-        "note": "Earlier AppFunctions branch head only."
-      },
-      {
-        "name": "PR #169 process-death #250 / 49036769192",
-        "status": "success",
-        "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b",
-        "note": "Earlier AppFunctions branch head only."
+        "name": "Process-death recovery #259 / 49041038369",
+        "status": "in_progress",
+        "head_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d"
       }
     ],
     "owner_gates": [
@@ -322,7 +307,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed and enabled by an authorized owner; do not claim this agent changed them."
   ],
-  "next_action": "Run exact-head CI for PR #171 (Build378 combined GUI/security/AppFunctions/MCP). Fix compile, KSP, test or policy failures in parallel across the relevant source files. Obtain fresh security review and merge only after all checks are green; then verify the main SHA, Build378 Full/Lite artifacts, package metadata, signing status and SHA-256 before archiving to Dropbox.",
+  "next_action": "Complete PR #171 exact-head Full/Lite CI #2958 and process-death #259, inspect artifacts/SBOM/OSV, obtain fresh review, then integrate PR #172 and merge only after final checks. Verify exact main SHA and release APK provenance.",
   "mainline_artifacts": {
     "build": "Build376",
     "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
@@ -336,19 +321,21 @@
     "note": "Latest verified integrated app source and CI. Docs-only main commits after source SHA do not have a new APK. Build377 remains branch-only until PR #166 merges and mainline CI passes."
   },
   "last_completed": {
-    "action": "Created PR #171 as the single combined Build378 integration candidate, porting the AppFunctions and MCP workstreams onto the latest GUI/security baseline and preserving the full repository tree.",
+    "action": "Prepared the Build378 agent handoff and refreshed exact-head workflow evidence; added the handoff document to mandatory resume reads.",
     "evidence": [
-      "PR #171: https://github.com/rjmjr69/Nous/pull/171",
-      "Combined source commit a5f8379375b132ea2bcfb59251a9396c19ed0094",
-      "Build identity 1.10.324 / versionCode 378",
-      "PR #169 parent + PR #170 MCP trust registry reconciled in merge commit 23004d07ed590be49ec82c4c4ee01fd8e0b39b1b",
-      "Combined candidate contains 57 changed files and 110 commits ahead / 0 behind main"
+      "PR #171 current head 1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d",
+      "Build378 code commit a5f8379375b132ea2bcfb59251a9396c19ed0094",
+      "Continuity #49 / 49041038356 success",
+      "Penpot #150 / 49041038364 success",
+      "Android CI #2958 / 49041038351 in progress",
+      "Process-death #259 / 49041038369 in progress"
     ],
     "pending_verification": [
-      "Current PR #171 continuity, Full/Lite Android CI, Penpot and process-death runs",
-      "Fresh review approval on combined candidate",
-      "Physical ARM64 and Android 16+ owner acceptance",
-      "Exact main SHA and Build378 release artifact verification"
+      "Android CI Full/Lite, lint, R8, APK metadata, SBOM and OSV",
+      "Process-death run #259",
+      "Fresh PR #171 review and any required fixes",
+      "PR #172 crossfade integration and exact-head validation",
+      "Merge, exact main SHA, Full/Lite release artifacts and Dropbox archival"
     ]
   }
 }
