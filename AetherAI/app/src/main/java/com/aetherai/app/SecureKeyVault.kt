@@ -51,8 +51,13 @@ object SecureKeyVault {
 
     internal fun isRestorableBackupPreferenceKey(key: String): Boolean {
         val clean = key.trim()
-        if (clean.isBlank() || clean.length > 256 || clean in BLOCKED_BACKUP_PREFERENCE_KEYS) return false
+        if (clean.isBlank() || clean.length > 256) return false
         val lower = clean.lowercase()
+        if (lower in BLOCKED_BACKUP_PREFERENCE_KEYS) return false
+        // Legacy camelCase aliases must not bypass the snake_case blocklist.
+        // Linked-account identity/token records are restored only through the
+        // explicit Credentials category and authenticated encrypted section.
+        if (lower.contains("linked") && (lower.contains("account") || lower.contains("provider"))) return false
         return listOf("token", "secret", "password", "credential", "api_key", "apikey", "private_key")
             .none { lower.contains(it) }
     }
