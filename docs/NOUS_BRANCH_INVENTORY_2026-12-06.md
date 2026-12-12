@@ -1,3 +1,35 @@
+# NOUS Branch Inventory — December 12, 2026 (Build364 cleanup)
+
+**Verified main:** `ebb813487bf3cc402b46d33a82598857d324b6bf`  
+**Engineering milestone:** Build363 (documentation/integration checkpoint); Android version 1.10.321 / code 334.  
+**Branch count:** 252 discovered across three GitHub branch-search pages. This is a live search count, not a permanent repository invariant.
+
+## Current open PRs — all drafts, all 10 commits behind main
+
+| PR | Branch | Head SHA | Ahead/behind | Exact-head CI | Remaining gate / disposition |
+|---|---|---|---:|---|---|
+| #124 Build352 Lifecycle 2.11.1 | `deps/build352-lifecycle-2111-isolated` | `7ba16f5d18843c5f333b8b1768a645741f00f96c` | +3 / -10 | #48876899763 pass | Physical ARM64 smoke test; rebase/port first |
+| #125 Build353 Compose BOM 2026.12.00 | `deps/build353-compose-bom-2026-12-isolated` | `279c711ef4b3e67cf86feef68be2cc3af5f4797e` | +3 / -10 | #48877233999 fail | Lite 29,914,949 B, 554,821 B over 29,360,128 B cap; diagnose/hold |
+| #126 Build354 Activity Compose/Core KTX | `deps/build354-activity-core-stable-refresh` | `bc786a35f018168374244a38514469d13d5c0c26` | +2 / -10 | #48876090263 pass | Physical ARM64 startup/navigation/back/launcher test; rebase/port first |
+| #127 Build355 Ktor 3.6.2 | `deps/build355-ktor-362-clean-mainline` | `46a2ab4aa470ac013fa61a0fef3b696a219240a4` | +2 / -10 | #48876228217 pass | ARM64 streaming/SSE/TLS/cancellation/offline tests; rebase/port first |
+| #128 Build356 Tink R8 narrowing | `security/build356-tink-r8-narrowing-clean-mainline` | `0feae9798be7fd6947f0fe6b80edaa7017aba231` | +2 / -10 | #48876251240 pass | Minified Lite AES-GCM + encrypted-grant persistence/restart test; rebase/port first |
+| #129 Build357 minimal GUI | `ui/build357-minimal-gui-clean-mainline` | `8ce36495e7839c80a8118a9ecfe743ea84ff8b97` | +2 / -10 | #48876506675 pass | Owner phone/ARM64 UI acceptance; rebase/port first |
+
+## Branch hygiene decisions
+- Preserve `main`, `archive/*`, milestone source snapshots, release evidence, and branches with active/open PRs.
+- Treat old Build1xx–Build3xx feature branches as historical until their diffs are compared against main and their work is confirmed merged, superseded, or still unique.
+- Do not bulk-merge stacked branches. Several are siblings or carry old ancestry; merge only reviewed clean-mainline ports with exact-head CI and required physical-device evidence.
+- PRs #124–#129 all diverged from current main at merge base `e51758d823dd6e4f3eed1e112264d8d67f3e3c2d`; each must be reconciled with current main before acceptance.
+- PR #125 and combined PR #117 are blocked by the Lite APK size budget. No exception without a measured, approved budget change.
+- GitHub connector has no branch-ref deletion action. Do not simulate deletion by force-moving refs. No branch deletion performed.
+- Old PRs may be closed only after confirming their functionality is merged or replaced by a clean current-main port; closing a PR does not delete its branch.
+
+## Mainline integration ledger
+- Build363 feature integrations: PRs #132, #133, #123, #130, #121, #131, #122; documentation PR #134; README/inventory/ledger sync PR #135.
+- Current main head at this checkpoint: `ebb813487bf3cc402b46d33a82598857d324b6bf` (documentation clarification after Build363 sync).
+
+---
+
 # NOUS Branch Inventory — December 6, 2026, 5:45 PM EST
 
 **Live status:** [NOUS_STATUS_2026-12-06_BUILD299.md](NOUS_STATUS_2026-12-06_BUILD299.md)

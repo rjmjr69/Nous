@@ -1,3 +1,13 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build364 GitHub cleanup)
+
+> Verified live main HEAD: `ebb813487bf3cc402b46d33a82598857d324b6bf`. Build363 integration remains the latest app/engineering milestone; Android version remains 1.10.321 / versionCode 334. Build364 is documentation and GitHub hygiene only; no APK/version bump.
+>
+> The repository currently has 252 discovered branches across three search pages. Six open PRs remain (#124–#129); all are drafts and target main. Their common base is the older `e51758d823dd6e4f3eed1e112264d8d67f3e3c2d`, making them 10 commits behind current main and divergent. Do not merge them until selectively rebased/ported, exact-head CI rerun and device gates complete.
+>
+> Current open PR gates: #124 Lifecycle 2.11.1 — CI pass, ARM64 smoke test; #125 Compose BOM 2026.12.00 — CI fail, Lite APK 29,914,949 bytes (554,821 over 29,360,128 limit), hold; #126 Activity Compose/Core KTX — CI pass, ARM64 startup/navigation/back/launcher test; #127 Ktor 3.6.2 — CI pass, ARM64 streaming/SSE/TLS/cancellation/offline tests; #128 Tink R8 narrowing — CI pass, minified Lite AES-GCM and encrypted-grant persistence test; #129 minimal GUI — CI pass, owner phone/ARM64 UI acceptance. Full branch-by-branch inventory and cleanup decisions are in [GitHub cleanup report](docs/NOUS_GITHUB_CLEANUP_2026-12-12.md).
+>
+> No bulk merges, forced resets, branch deletion, release signing or distribution. Preserve main and all historical/build milestone branches. Reconcile active PR branches by selective clean ports; close only verified superseded PRs. GitHub connector does not expose a branch-delete operation, so no branch refs were deleted.
+
 # CURRENT CHECKPOINT — December 11, 2026
 
 > **Build363 integration checkpoint.** Seven validated feature PRs have been merged into main. Feature integration head: `6a141677bc83dc10b810ab6c2d8fe91e23384bdf`. Documentation-only PR #134 then merged as `a4cdaf5c66979e3bad7f026a2ef003c6d7f52d42`; documentation-only PR #135 synchronized the README, branch inventory and Build363 ledger as `60a8ce3515db38eace5230c4ce39b2320cd0b557`. The Android app remains version 1.10.321 / versionCode 334; Build363 is an engineering/documentation milestone, not an APK version bump.

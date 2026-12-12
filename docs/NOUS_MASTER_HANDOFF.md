@@ -1,3 +1,25 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build364 cleanup handoff)
+
+**Main:** `ebb813487bf3cc402b46d33a82598857d324b6bf`  
+**Engineering milestone:** Build363; **Android app:** 1.10.321 / versionCode 334.  
+**Build364:** documentation-only GitHub cleanup and reconciliation work; no APK generated.
+
+## What is true now
+- GitHub and Dropbox connectors are accessible.
+- 252 repository branches were found across three search pages. Six open draft PRs remain: #124–#129. All six diverged from current main at e51758d and are 10 commits behind.
+- Exact-head CI: #124 pass, #125 fail (Lite APK 554,821 bytes over cap), #126 pass, #127 pass, #128 pass, #129 pass.
+- Device gates remain for #124, #126, #127, #128 and #129. #125 remains blocked on APK size.
+- No PRs were merged during Build364 cleanup; no main branch reset/force-push, no branch deletion, no signing or release distribution.
+- Dropbox's connected integration works, but current artifact freshness is behind the latest main milestone; Build280 is the latest APK artifact set previously verified. CI artifact downloads and assistant-side Dropbox upload/verification are separate operations.
+
+## Immediate continuation
+1. Reconcile #124–#129 individually against current main; do not wholesale merge stale ancestry.
+2. Re-run exact-head CI after every rebase/port.
+3. Keep #125 blocked until Lite APK size returns below 29,360,128 bytes.
+4. Request owner physical-device validation only where it is the remaining acceptance gate.
+5. Continue branch inventory classification; preserve archives and any branch with unique unmerged work.
+6. Update all canonical documents and Dropbox records with UTC time, build, branch, SHA, rationale, files, evidence, status, security impact and rollback.
+
 # CURRENT CHECKPOINT — December 11, 2026
 
 > This checkpoint supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.

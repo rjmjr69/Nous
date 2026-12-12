@@ -1,3 +1,32 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build364 GitHub cleanup)
+
+This verified checkpoint supersedes older pending-run statements below. Current main is `ebb813487bf3cc402b46d33a82598857d324b6bf`; Build363 remains the latest application/integration milestone, version 1.10.321 / versionCode 334. Build364 is documentation-only.
+
+## GitHub cleanup findings
+- 252 branches were discovered across three paginated branch-search results. The repository contains long-lived feature, security, integration, dependency, docs, research, test, archive and release branches. A name alone is not evidence that a branch is safe to delete.
+- Six open PRs (#124–#129) remain, all drafts and based on main commit `e51758d823dd6e4f3eed1e112264d8d67f3e3c2d`; each is 10 commits behind current main and diverged. They require selective rebase/clean port and exact-head CI before merge.
+- #124 Lifecycle 2.11.1 CI passed; physical ARM64 test remains.
+- #125 Compose BOM 2026.12.00 failed the APK-size gate: Lite 29,914,949 bytes vs 29,360,128-byte ceiling. Keep blocked; isolate dependency/DEX growth.
+- #126 Activity Compose 1.13.0/Core KTX 1.19.1 CI passed; physical ARM64 startup/navigation/back/launcher test remains.
+- #127 Ktor 3.6.2 CI passed; physical ARM64 streaming, SSE, TLS, cancellation and offline test remains.
+- #128 Tink R8 keep-rule narrowing CI passed; minified Lite AES-GCM and encrypted capability-grant persistence/restart test remains mandatory.
+- #129 minimal conversation-first GUI CI passed; owner phone/ARM64 visual and navigation acceptance remains mandatory.
+- No branch refs were deleted or force-moved. The available GitHub connector has no branch-delete operation; preserve historical branches pending a safe inventory-driven cleanup path.
+
+## Safe integration sequence
+1. Keep main unchanged while reconciling PRs against current main. Preserve exact source and all unrelated changes.
+2. Rebase/port one PR at a time; prefer clean current-main branches for changes that overlap recently merged files.
+3. Re-run Full/Lite unit/UI tests, lint, R8, APK-size checks and supply-chain evidence at the exact final head.
+4. Obtain physical ARM64 acceptance for GUI, Lifecycle, Activity/Core, Ktor and Tink gates; do not infer device acceptance from CI.
+5. Diagnose #125 size failure and reject the combined #117 dependency batch until Lite is within budget.
+6. Close only verified duplicate/superseded PRs; archive branch names in the inventory before any future deletion.
+7. Synchronize README, roadmap, project map, branch inventory, build history, handoff and Dropbox after every change.
+
+## Dropbox artifact freshness
+Dropbox's restored connected integration is available for manual assistant-side uploads, not an unattended GitHub Actions OAuth uploader. Build archives in Dropbox currently lag the latest GitHub milestone; the latest APK artifacts previously verified there were Build280. Do not claim a current Build363 backup until exact artifact files are uploaded and independently listed/verified.
+
+---
+
 # CURRENT CHECKPOINT — December 11, 2026
 
 > This checkpoint supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
