@@ -102,7 +102,10 @@ internal object NousAppFunctionRuntimeBridge {
         if (Build.VERSION.SDK_INT < 36 || !isEnabled(context)) return null
         val activeRuntime = getOrCreate(context.applicationContext)
         val owner = OwnerAccessController.currentOwnerSessionId(context.applicationContext)
-        if (owner.isBlank() || activeRuntime.currentOwnerSessionId() != owner) return null
+        if (owner.isBlank() ||
+            !OwnerAccessController.isOwnerSessionActive(context.applicationContext) ||
+            activeRuntime.currentOwnerSessionId() != owner
+        ) return null
         val guestDecision = guestSessions?.authorize(GuestOperation.EXECUTE_AGENT_TOOL)?.decision
         if (guestDecision != null && guestDecision != GuestDecision.NO_ACTIVE_SESSION) return null
         val allowlist = setOf("nous.web_search", "nous.fetch_source_preview")
