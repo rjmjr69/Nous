@@ -21,7 +21,7 @@
 
 ## Cleanup and branch safety
 
-The latest branch audit counted 257 refs. Repeated-name branches are not assumed to be duplicates. Pairwise commit comparisons show divergent histories and unique commits across all reviewed families; no pair is safe to prune from name similarity alone.
+The latest branch audit counted 257 refs. Four merged, unprotected branch refs compare as zero commits ahead of main and are strong cleanup candidates pending release-tag, device-evidence and external-reference checks. Other reviewed branches retain unique commits. No ref has been deleted.
 
 A branch may be removed only after its PR/review dependencies, unique commits, tests/device evidence and recoverable source archive have been checked. The connected GitHub integration currently exposes no branch-delete action. Do not imitate deletion by force-moving refs to `main`.
 
