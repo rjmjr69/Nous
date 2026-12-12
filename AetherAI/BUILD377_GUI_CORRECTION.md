@@ -61,9 +61,10 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Date:** 2026-12-12 UTC
 - **Branch/commit:** `ui/build377-real-minimal-conversation-redesign` / `69dccf67c15b97164df3688ed3c124fde5a4a41b`
 - **Finding:** a successful backup restore updated the `NousApp`-local chat-tip value but did not publish the restored value to the Activity-level Compose state that controls the visible tip gate.
-- **Change:** after the complete restore transaction is marked committed and the success path finishes, the existing `onToggleChatTips` callback publishes the restored value to Activity state and preferences. It is not called on the failure path, so a failed restore does not publish uncommitted UI state.
+- **Change:** capture the user's original Settings-category selection before restore begins. After every restore write and the restore transaction have committed, read the final `show_chat_tips` value from SharedPreferences and publish it through a restore-only callback that updates Activity Compose state without writing preferences again. The committed workspace-preference copy therefore remains authoritative if the backup contains conflicting top-level and workspace values. When Settings is excluded, no chat-tip value is published. Failed restores never invoke the callback.
+- **Regression coverage:** tests cover Settings excluded, final committed false, and final committed true.
 - **Verification:** exact-head Full/Lite CI is required for this commit; no physical-device restore acceptance is claimed.
-- **Rollback:** revert this commit; the earlier preference behavior returns.
+- **Rollback:** revert the restore-only callback, policy and test commits together; do not revert the earlier tip default or navigation fixes.
 
 
 ## Review correction — chat-tip restore selection and export default
@@ -77,3 +78,10 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Verification:** prior Build377 head e1157126200dc3a44fde0752ccd7eb955068d80b passed Android CI run #2782 and produced artifacts, but this correction changes the source; that CI and its artifacts do not validate the new head. New exact-head Full/Lite CI is required.
 - **Owner device acceptance:** pending.
 - **Rollback:** revert this correction commit; do not revert the earlier Build377 GUI redesign.
+
+## Review correction — chat-tip backup default
+
+- **Date:** 2026-12-12 UTC
+- **Finding:** the export fallback for an absent `show_chat_tips` preference must match the fresh-install default.
+- **Change:** backup export uses `false` as the fallback, preserving the effective disabled default on restore.
+- **Verification:** exact-head Android CI must cover the new export and restore policy tests.
