@@ -6,9 +6,9 @@
 
 - **Integrated app state:** Build376 minimal welcome/navigation GUI merged through PR #153. Android version remains 1.10.322 / versionCode 335. Its successful mainline Android CI #2742 (run 49006859064) validated source SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`. Subsequent main commits are documentation/governance only; no Android run exists for those later docs-only commits.
 - **Build376 failure diagnosis:** owner reported the installed app looked unchanged because the active-chat header remained unchanged. Build376 changed idle welcome/navigation only. It also retained stale package identity 335 / 1.10.322. Do not repeat this investigation without new evidence.
-- **PR #155 — Build377 active-chat GUI:** branch `ui/build377-real-minimal-conversation-redesign`, head `f802574cd81ec1668e93aea99a704c944d78d720`, Android CI #2807 (run 49018995056) in progress. Prior run #2804 passed on superseded head `abd10e40`; its artifacts are not current.
+- **PR #155 — Build377 active-chat GUI:** branch `ui/build377-real-minimal-conversation-redesign`, head `f802574cd81ec1668e93aea99a704c944d78d720`, Android CI #2807 (run 49018995056) PASSED on exact head. Full/Lite preview APK archive #16636785376 is extracted and SHA-256 verified; branch-only, debug/test-only, not merged or device accepted. Prior run #2804 is superseded.
 - **PR #156 — security P0:** branch `security/audit-remediation-p0`, head `9d8af32aace3916721eca29800dd9e8593268ab7`, Android CI #2808 (run 49019440805) in progress; Penpot bridge #74 passed. Prior OSV failure found vulnerable Guava and JSON-java versions; current head upgrades them. Verify the current SBOM and OSV result.
-- **PR #160 — docs archive/hygiene:** head `1574e4f0f9e41281e8484ba9f82b5b7afb768e92`; Docs hygiene #8 passed, Android CI #2805 (run 49018321608) in progress. Review archive safety before merge.
+- **PR #160 — docs archive/hygiene:** head `1574e4f0f9e41281e8484ba9f82b5b7afb768e92`; Docs hygiene #8 passed and Android CI #2805 (run 49018321608) PASSED on that PR head. Review archive safety before merge.
 - **PR #162 — governance/GUI research:** head `ea90b5c7b8be0c0caa6aebf8afa0b19af87b6346`. Core agent continuity and integration acceptance rules have now been committed to main in `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, and `.github/pull_request_template.md`. GUI research was also preserved as `docs/GUI_RESEARCH_AND_DIRECTION.md`. Compare PR #162 for unique content; do not blindly merge duplicate files.
 - **Dependencies:** PRs #155 and #156 both modify MainActivity/build configuration and must be combined through a reviewed integration candidate. PRs #146/#149/#150 are an overlapping vault/recovery series and must not be merged independently. PR #163 depends on the #156 security line.
 - **Dropbox:** Build376 artifacts through run #2724 are the latest archived set. Run #2742 and current Build377 artifacts are not yet archived and verified. Do not mark Dropbox current.
@@ -16,7 +16,7 @@
 
 ## Required integration order
 
-1. Wait for and inspect exact-head #2807 (GUI), #2808 (security) and #2805 (docs archive) results. Check current PR heads again before using any result.
+1. Preserve #2807 GUI and #2805 docs-hygiene pass evidence; refresh current PR heads and review state. Wait for #2808 security CI and verify its SBOM/OSV result.
 2. Review and integrate #160 only after its docs hygiene and Android checks pass; verify the merge SHA and applicable checks.
 3. Reconcile PR #162 unique research/policy content with the governance files already on main. Preserve GUI research and any unique requirements; do not duplicate.
 4. Resolve #156 security review findings and coordinate #163; reconcile unique #146/#149/#150 commits before closing/superseding any branch.
