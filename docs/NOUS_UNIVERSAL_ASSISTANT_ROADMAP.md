@@ -939,3 +939,20 @@ Next: run CI; fix KSP/service/manifest or test failures; add AppFunctions integr
 - **Do not merge yet.** Merge only after current-head Full/Lite tests, lint, R8/APK size, SBOM/OSV, process-death recovery, review reconciliation and all mandatory checks pass. Then verify exact-main CI and artifacts before calling this delivered.
 
 **Next action:** finish exact-head run #2872 and process-death run #222; inspect any failure logs, reconcile the fresh review, then merge PR #169 only when all required checks are green. Build and verify the resulting mainline Full/Lite APKs.
+
+
+### Follow-up security reconciliation — December 12, 2026
+
+A subsequent CodeRabbit review exposed a stale enable-completion race: an older enable could finish after a newer opt-out. The same review also found that public source previews had not opted out of the owner checkpoint recorder. Both findings are corrected on this same PR/branch.
+
+- Platform registration updates are serialized by a coroutine mutex.
+- Every request advances a monotonic generation. Older completions cannot persist consent or update the UI after a newer request.
+- Each request immediately forces in-process authorization closed. Opt-out is committed before suspending work; enable is committed only after all registrations succeed and the request is still current.
+- Failed enable attempts remain disabled and best-effort disable all registrations. Failed opt-out persistence is surfaced to the owner.
+- Both public search and public preview now skip the owner's shared recovery checkpoint store.
+- Added unit tests for generation ordering and explicit zero-cost exposure, plus the final handler-entry revocation regression test.
+- All four inline CodeRabbit threads on the reviewed head were replied to and resolved after verifying the fixes. The overall review still requires a fresh review on the final head.
+
+Exact code/test commits include `89fa2bdba245715d3027309c421a42faf50e1d54`, `6873c99cfc6854cbc75f8d0f7ff0570fe47570b7`, `58ce1136b9750d269b03d6d04739a373e7cd69c9`, `e510c291a7164592a4b946eb6106060cfd27566b`, `33a669bbcb3ba90114a84f7cd3129ece96d8bdb8`, and `d6cae85060bb7720ab837293646b0ae41566d5ac`.
+
+Earlier CI runs #2872, #2875 and #2878 were cancelled when the branch advanced; none is a pass. The newest code-head run #2884 / process-death #234 were started before the final documentation commits and are not the final exact-head evidence. Wait for the run on the final PR head before merge.
