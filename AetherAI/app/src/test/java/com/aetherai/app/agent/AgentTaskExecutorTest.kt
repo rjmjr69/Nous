@@ -69,7 +69,7 @@ class AgentTaskExecutorTest {
         )
         assertEquals(AgentTaskStatus.BLOCKED, result.status)
         assertEquals(0, handlerCalls)
-        assertTrue(result.failureReason.orEmpty().contains("authorization was revoked"))
+        assertTrue(result.failureReason.orEmpty().contains("caller authorization changed before dispatch"))
     }
 
     @Test fun revokedCallerAuthorizationBlocksAtFinalRegistryDispatchBoundary() = runBlocking {
