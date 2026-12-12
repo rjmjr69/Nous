@@ -3,6 +3,9 @@ package com.aetherai.app
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
+import android.util.AtomicFile
+import java.io.File
+import java.io.FileOutputStream
 import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.SecretKeyFactory
@@ -70,6 +73,19 @@ object SecureKeyVault {
     private const val ENCRYPTED_ACCOUNTS_BLOB = "encrypted_linked_accounts_b64"
     private const val LEGACY_ACCOUNTS_JSON = "linked_provider_accounts_json"
     private const val ACCOUNTS_ASSOCIATED_DATA = "com.aetherai.app.linked_accounts.v1"
+    private const val OPENROUTER_OAUTH_TRANSACTION_FILE = "nous_openrouter_oauth_transaction_v1.enc"
+    private const val OPENROUTER_OAUTH_TRANSACTION_AAD = "com.aetherai.app.openrouter_oauth_transaction.v1"
+    private const val OPENROUTER_OAUTH_TRANSACTION_VERSION = 1
+    private const val OPENROUTER_OAUTH_TRANSACTION_PREPARED = "PREPARED"
+    private const val OPENROUTER_OAUTH_TRANSACTION_COMMITTED = "COMMITTED"
+
+    private data class OpenRouterOAuthTransaction(
+        val state: String,
+        val previousKeysBlob: String,
+        val previousAccountsBlob: String,
+        val newKeysBlob: String,
+        val newAccountsBlob: String
+    )
 
     @Volatile
     private var cachedAead: Aead? = null
@@ -211,7 +227,177 @@ object SecureKeyVault {
         return encryptedKeys
     }
 
+    private fun openRouterOAuthTransactionFile(context: Context): AtomicFile =
+        AtomicFile(File(context.noBackupFilesDir, OPENROUTER_OAUTH_TRANSACTION_FILE))
+
+    internal fun hasPendingOpenRouterOAuthTransaction(context: Context): Boolean {
+        val base = File(context.noBackupFilesDir, OPENROUTER_OAUTH_TRANSACTION_FILE)
+        return base.exists() || File(base.path + ".new").exists() || File(base.path + ".bak").exists()
+    }
+
+    private fun writeOpenRouterOAuthTransaction(
+        context: Context,
+        aead: Aead,
+        transaction: OpenRouterOAuthTransaction
+    ) {
+        val payload = JSONObject()
+            .put("version", OPENROUTER_OAUTH_TRANSACTION_VERSION)
+            .put("state", transaction.state)
+            .put("previousKeysBlob", transaction.previousKeysBlob)
+            .put("previousAccountsBlob", transaction.previousAccountsBlob)
+            .put("newKeysBlob", transaction.newKeysBlob)
+            .put("newAccountsBlob", transaction.newAccountsBlob)
+            .toString()
+        val encrypted = aead.encrypt(
+            payload.toByteArray(Charsets.UTF_8),
+            OPENROUTER_OAUTH_TRANSACTION_AAD.toByteArray(Charsets.UTF_8)
+        )
+        val atomic = openRouterOAuthTransactionFile(context)
+        var stream: FileOutputStream? = null
+        try {
+            stream = atomic.startWrite()
+            stream.write(encrypted)
+            atomic.finishWrite(stream)
+            stream = null
+        } catch (error: Exception) {
+            stream?.let { runCatching { atomic.failWrite(it) } }
+            throw SecureVaultReadException(
+                "OpenRouter OAuth transaction recovery could not be journaled. Credential values were not changed.",
+                error
+            )
+        }
+    }
+
+    private fun readOpenRouterOAuthTransaction(
+        context: Context,
+        aead: Aead
+    ): OpenRouterOAuthTransaction? {
+        val atomic = openRouterOAuthTransactionFile(context)
+        val base = atomic.baseFile
+        if (!base.exists()) {
+            if (File(base.path + ".new").exists() || File(base.path + ".bak").exists()) {
+                throw SecureVaultReadException("An incomplete OpenRouter OAuth transaction journal was found. Credential loading is blocked.")
+            }
+            return null
+        }
+        val encrypted = try {
+            atomic.readFully()
+        } catch (error: Exception) {
+            throw SecureVaultReadException("The OpenRouter OAuth transaction journal could not be read. Credential loading is blocked.", error)
+        }
+        val json = try {
+            JSONObject(
+                String(
+                    aead.decrypt(encrypted, OPENROUTER_OAUTH_TRANSACTION_AAD.toByteArray(Charsets.UTF_8)),
+                    Charsets.UTF_8
+                )
+            )
+        } catch (error: Exception) {
+            throw SecureVaultReadException("The OpenRouter OAuth transaction journal could not be authenticated. Credential loading is blocked.", error)
+        }
+        if (json.optInt("version", -1) != OPENROUTER_OAUTH_TRANSACTION_VERSION) {
+            throw SecureVaultReadException("The OpenRouter OAuth transaction journal version is unsupported. Credential loading is blocked.")
+        }
+        val state = json.optString("state", "")
+        if (state != OPENROUTER_OAUTH_TRANSACTION_PREPARED && state != OPENROUTER_OAUTH_TRANSACTION_COMMITTED) {
+            throw SecureVaultReadException("The OpenRouter OAuth transaction journal state is invalid. Credential loading is blocked.")
+        }
+        return OpenRouterOAuthTransaction(
+            state = state,
+            previousKeysBlob = json.optString("previousKeysBlob", ""),
+            previousAccountsBlob = json.optString("previousAccountsBlob", ""),
+            newKeysBlob = json.optString("newKeysBlob", ""),
+            newAccountsBlob = json.optString("newAccountsBlob", "")
+        )
+    }
+
+    private fun verifyStoredCredentialBlobs(
+        aead: Aead,
+        keysBlob: String,
+        accountsBlob: String
+    ) {
+        if (keysBlob.isNotBlank()) decodeProviderKeysBlob(aead, keysBlob)
+        if (accountsBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, accountsBlob)
+    }
+
+    private fun restorePreviousOpenRouterOAuthCredentialPair(
+        prefs: SharedPreferences,
+        aead: Aead,
+        transaction: OpenRouterOAuthTransaction
+    ) {
+        val editor = prefs.edit()
+        if (transaction.previousKeysBlob.isBlank()) editor.remove(ENCRYPTED_KEYS_BLOB)
+        else editor.putString(ENCRYPTED_KEYS_BLOB, transaction.previousKeysBlob)
+        if (transaction.previousAccountsBlob.isBlank()) editor.remove(ENCRYPTED_ACCOUNTS_BLOB)
+        else editor.putString(ENCRYPTED_ACCOUNTS_BLOB, transaction.previousAccountsBlob)
+        val committed = editor.commit()
+        val restoredKeys = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        val restoredAccounts = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        if (!committed || restoredKeys != transaction.previousKeysBlob || restoredAccounts != transaction.previousAccountsBlob) {
+            throw SecureVaultReadException(
+                "OpenRouter OAuth persistence failed and the previous credential pair could not be durably restored. Credential loading remains blocked."
+            )
+        }
+        verifyStoredCredentialBlobs(aead, restoredKeys, restoredAccounts)
+    }
+
+    private fun currentOpenRouterOAuthPairMatches(
+        prefs: SharedPreferences,
+        aead: Aead,
+        transaction: OpenRouterOAuthTransaction
+    ): Boolean {
+        val currentKeysBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        val currentAccountsBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        if (currentKeysBlob != transaction.newKeysBlob || currentAccountsBlob != transaction.newAccountsBlob) return false
+        return runCatching {
+            val keys = decodeProviderKeysBlob(aead, currentKeysBlob)
+            val accounts = decodeLinkedAccountsBlob(aead, currentAccountsBlob)
+            val validated = validateOpenRouterOAuthCredentialPair(keys, accounts)
+            providerKeyMapsMatch(validated.first, keys) && validated.second == accounts
+        }.getOrDefault(false)
+    }
+
+    private fun recoverPendingOpenRouterOAuthTransaction(
+        context: Context,
+        prefs: SharedPreferences,
+        aead: Aead
+    ) {
+        if (!hasPendingOpenRouterOAuthTransaction(context)) return
+        val transaction = readOpenRouterOAuthTransaction(context, aead)
+            ?: throw SecureVaultReadException("The OpenRouter OAuth transaction journal is missing. Credential loading is blocked.")
+        val atomic = openRouterOAuthTransactionFile(context)
+        if (transaction.state == OPENROUTER_OAUTH_TRANSACTION_COMMITTED &&
+            currentOpenRouterOAuthPairMatches(prefs, aead, transaction)
+        ) {
+            atomic.delete()
+            return
+        }
+        restorePreviousOpenRouterOAuthCredentialPair(prefs, aead, transaction)
+        atomic.delete()
+    }
+
+    private fun recoverPendingOpenRouterOAuthTransaction(context: Context, prefs: SharedPreferences) {
+        if (!hasPendingOpenRouterOAuthTransaction(context)) return
+        recoverPendingOpenRouterOAuthTransaction(context, prefs, getOrInitAead(context))
+    }
+
+    internal fun recoverPendingOpenRouterOAuthTransactionForTest(
+        context: Context,
+        prefs: SharedPreferences,
+        aead: Aead
+    ) = recoverPendingOpenRouterOAuthTransaction(context, prefs, aead)
+
+    @Synchronized
     internal fun readProviderKeysSnapshot(context: Context, prefs: SharedPreferences): ProviderKeysReadSnapshot {
+        try {
+            recoverPendingOpenRouterOAuthTransaction(context, prefs)
+        } catch (error: Exception) {
+            return ProviderKeysReadSnapshot(
+                mutableMapOf(),
+                error as? SecureVaultReadException
+                    ?: SecureVaultReadException("OpenRouter OAuth transaction recovery is incomplete. Credential loading is blocked.", error)
+            )
+        }
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         val legacyJson = prefs.getString("provider_keys_json", "").orEmpty()
         val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
@@ -354,7 +540,17 @@ object SecureKeyVault {
         ) { "Encrypted provider credentials were verified, but legacy cleanup could not be committed." }
     }
 
+    @Synchronized
     internal fun readLinkedAccountsSnapshot(context: Context, prefs: SharedPreferences): LinkedAccountsReadSnapshot {
+        try {
+            recoverPendingOpenRouterOAuthTransaction(context, prefs)
+        } catch (error: Exception) {
+            return LinkedAccountsReadSnapshot(
+                "{}",
+                error as? SecureVaultReadException
+                    ?: SecureVaultReadException("OpenRouter OAuth transaction recovery is incomplete. Credential loading is blocked.", error)
+            )
+        }
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
         if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return LinkedAccountsReadSnapshot("{}")
@@ -428,12 +624,33 @@ object SecureKeyVault {
      * SharedPreferences commit. A process death can therefore leave both
      * records durable or neither; it cannot leave an orphaned OAuth key.
      */
+    @Synchronized
     fun saveOpenRouterOAuthCredentialsAtomically(
         context: Context,
         prefs: SharedPreferences,
         keysMap: Map<String, String>,
         accountsJson: String
+    ) = saveOpenRouterOAuthCredentialsAtomicallyInternal(
+        context, prefs, keysMap, accountsJson, getOrInitAead(context)
+    )
+
+    internal fun saveOpenRouterOAuthCredentialsAtomicallyForTest(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>,
+        accountsJson: String,
+        aead: Aead
+    ) = saveOpenRouterOAuthCredentialsAtomicallyInternal(context, prefs, keysMap, accountsJson, aead)
+
+    @Synchronized
+    private fun saveOpenRouterOAuthCredentialsAtomicallyInternal(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>,
+        accountsJson: String,
+        aead: Aead
     ) {
+        recoverPendingOpenRouterOAuthTransaction(context, prefs, aead)
         val (cleanKeys, cleanAccounts) = validateOpenRouterOAuthCredentialPair(keysMap, accountsJson)
         val legacyProviderValues = listOf("provider_keys_json", "gemini_key", "openai_key")
             .any { prefs.getString(it, "").orEmpty().isNotBlank() }
@@ -443,11 +660,9 @@ object SecureKeyVault {
             )
         }
 
-        val aead = getOrInitAead(context)
-        prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty().takeIf { it.isNotBlank() }
-            ?.let { decodeProviderKeysBlob(aead, it) }
-        prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty().takeIf { it.isNotBlank() }
-            ?.let { decodeLinkedAccountsBlob(aead, it) }
+        val previousKeysBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        val previousAccountsBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        verifyStoredCredentialBlobs(aead, previousKeysBlob, previousAccountsBlob)
 
         val keyPayload = JSONObject().apply {
             cleanKeys.forEach { (key, value) -> put(key, value) }
@@ -460,18 +675,45 @@ object SecureKeyVault {
             aead.encrypt(cleanAccounts.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)),
             Base64.NO_WRAP
         )
+        val transaction = OpenRouterOAuthTransaction(
+            state = OPENROUTER_OAUTH_TRANSACTION_PREPARED,
+            previousKeysBlob = previousKeysBlob,
+            previousAccountsBlob = previousAccountsBlob,
+            newKeysBlob = encryptedKeys,
+            newAccountsBlob = encryptedAccounts
+        )
+        writeOpenRouterOAuthTransaction(context, aead, transaction)
 
-        check(
-            prefs.edit()
+        try {
+            val committed = prefs.edit()
                 .putString(ENCRYPTED_KEYS_BLOB, encryptedKeys)
                 .putString(ENCRYPTED_ACCOUNTS_BLOB, encryptedAccounts)
                 .commit()
-        ) { "Android could not atomically persist the OpenRouter OAuth credential pair." }
+            check(committed) { "Android could not durably persist the OpenRouter OAuth credential pair." }
 
-        val persistedKeys = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
-        val persistedAccounts = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty())
-        check(providerKeyMapsMatch(cleanKeys, persistedKeys)) { "OpenRouter provider-key read-back verification failed." }
-        check(persistedAccounts == cleanAccounts) { "OpenRouter linked-account read-back verification failed." }
+            val persistedKeys = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
+            val persistedAccounts = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty())
+            check(providerKeyMapsMatch(cleanKeys, persistedKeys)) { "OpenRouter provider-key read-back verification failed." }
+            check(persistedAccounts == cleanAccounts) { "OpenRouter linked-account read-back verification failed." }
+
+            writeOpenRouterOAuthTransaction(
+                context,
+                aead,
+                transaction.copy(state = OPENROUTER_OAUTH_TRANSACTION_COMMITTED)
+            )
+            openRouterOAuthTransactionFile(context).delete()
+        } catch (error: Exception) {
+            try {
+                restorePreviousOpenRouterOAuthCredentialPair(prefs, aead, transaction)
+                openRouterOAuthTransactionFile(context).delete()
+            } catch (rollbackError: Exception) {
+                throw SecureVaultReadException(
+                    "OpenRouter OAuth persistence failed and rollback could not be verified. Credential loading is blocked until transaction recovery succeeds.",
+                    rollbackError
+                )
+            }
+            throw error
+        }
     }
     /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
     fun saveLinkedAccountsJsonFromVerifiedRestore(context: Context, prefs: SharedPreferences, accountsJson: String) =
