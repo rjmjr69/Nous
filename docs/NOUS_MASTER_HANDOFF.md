@@ -1,19 +1,18 @@
-## Current engineering checkpoint — December 12, 2026 (17:39 UTC evidence snapshot)
+## Current engineering checkpoint — December 12, 2026 (18:04 UTC evidence snapshot)
 
-**Verified main:** `8175f20c092e2967199da545df99a7dbee99cccc` (Build371 documentation cleanup merged). **Latest app on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** run #2674 (`48973248439`). Builds369, 370, 372, 373 and 374 remain unmerged workstreams; no PR-only code is represented as shipped.
+**Verified main:** `8e55ac3ed4d22be073891e35b7aa8b18297fa292` (Build376 GUI merged). **Latest app version on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** #2674; current main CI #2742 is running. Builds374 and 369 mainline sync remain unmerged; PR-only changes are not represented as shipped.
 
 ### Active pull requests and validation
 
-- **#151 / Build369 mainline sync:** Android CI #2733 and process-death run #186 are in progress. Previous run #182 passed emulator boot and APK installation but the foreground probe launch timed out with an ANR in `com.aetherai.app` under high CPU pressure. This exposed synchronous WorkManager reconciliation in `NousApplication.onCreate`; Build369 moves reconciliation to a serialized daemon executor and queues policy changes off the UI thread. The process-death path filters now include these lifecycle sources.
-- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2739 is in progress; cold-start rollback failures are now typed and retained in aggregate vault health for both App-Lock-enabled and App-Lock-disabled flows; CodeRabbit re-review is in progress. Backup-only recovery counts are checked before merging local credentials, and backup export is blocked during incomplete aggregate vault/rollback state. Regression coverage added.
-- **#149 / Build373 credential recovery integrity:** exact-head Full/Lite CI #2694 passed. The verified debug APKs are available for owner testing, but this PR remains unmerged and Build374 adds follow-up protections.
-- **#148 / Build372 Activity/Core refresh:** exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
-- **#146 / Build370 fail-closed vault:** CI #2681 passed; independent review identified recovery-integrity work now addressed by #149/#150.
-- **#145 / Build369 original workflow filter:** Android CI #2695 and process-death run #179 passed, but the branch is stale relative to main; #151 carries the workflow update forward.
-- **#152 / Build375 documentation refresh:** README, handoff, roadmap, project map, branch inventory, cleanup report and build history synchronized. Documentation-only; exact-head CI #2729 running. CodeRabbit count/purpose, historical-heading and inventory-run findings were corrected; re-review is pending.
-- **#153 / Build376 minimal GUI:** idle welcome action cards removed; four primary destinations remain and specialist destinations are behind More. Exact-head CI #2709 passed and CodeRabbit approved; Full/Lite debug ZIP SHA-256 `54f5665ea0126c7db490405c7239055e56a8037c684e0b40b537d9cf77df3006` verified for owner testing, not release-signed or uploaded to Dropbox; physical ARM64 phone/tablet acceptance remains.
-- **#147 / Build371 repository cleanup:** merged to main as `8175f20c092e2967199da545df99a7dbee99cccc`. README/cleanup report consolidated, 21 links fixed, historical material preserved and CodeRabbit approved.
-
+- **#150 / Build374 vault recovery atomicity:** current head `44f3ba464c65f02dd605efc388dbd3aa01478fb6`; exact-head Full/Lite CI #2743 is running and fresh CodeRabbit review requested. Adds atomic OpenRouter key + PKCE completion-record persistence, prevents provider credentials from being published during incomplete restore rollback, and adds validation tests.
+- **#151 / Build369 mainline sync:** current head `0d451bf4abdb5133c67cbc057a22322d9512a97a`; Android CI #2741 and process-death run #187 are in progress. WorkManager reconciliation is serialized off the startup/UI thread; MainActivity has no direct synchronous scheduler call sites.
+- **#152 / Build375 documentation refresh:** exact-head CI #2740 passed and CodeRabbit approved. This branch is being refreshed to include Build376's merge before final merge.
+- **#148 / Build372 Activity/Core refresh:** exact-head CI #2682 passed and CodeRabbit approved; current-main reconciliation and physical ARM64 lifecycle acceptance remain.
+- **#149 / Build373 credential recovery:** exact-head CI #2694 passed; Build374 is its follow-up hardening PR.
+- **#146 / Build370 fail-closed vault:** CI #2681 passed; recovery-integrity gaps are addressed by follow-up work in #149/#150.
+- **#145 / Build369 original workflow filter:** Android CI #2695 and process-death run #179 passed, but this branch is stale relative to main; #151 carries the current-main synchronization.
+- **#153 / Build376 minimal GUI:** merged as `8e55ac3ed4d22be073891e35b7aa8b18297fa292` after Full/Lite CI #2724 and CodeRabbit approval. The idle screen is conversation-first and secondary destinations are behind More; physical ARM64 acceptance remains.
+- **#147 / Build371 repository cleanup:** merged as `8175f20c092e2967199da545df99a7dbee99cccc`; historical archives retained and 21 relative links fixed.
 ### Repository and backup
 
 - Live branch inventory: **262 refs** (feature 125, security 44, integration 22, docs 21, ui 9, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1, migration 1).
