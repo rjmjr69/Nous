@@ -104,3 +104,13 @@ Also fixed source-preview checkpoint isolation (both public search and preview n
 Relevant commits: `89fa2bdba245715d3027309c421a42faf50e1d54`, `d087b94a707914789c455466dcdd556c9aebd535`, `078d1c07d9f044eafbb9c812513d19a5e929bf16`, `6873c99cfc6854cbc75f8d0f7ff0570fe47570b7`, `58ce1136b9750d269b03d6d04739a373e7cd69c9`, `e510c291a7164592a4b946eb6106060cfd27566b`.
 
 No current-head CI pass or APK is claimed until the newest commit's Android and process-death workflows finish.
+
+
+### Availability race regression coverage — 2026-12-12
+
+- Extracted the monotonic `AppFunctionAvailabilityGeneration` gate and added tests proving a newer disable invalidates an older enable completion and a newer enable invalidates an older disable completion.
+- Request generations are checked by the serialized bridge before platform changes and before enabling consent is committed. The UI ignores stale completions.
+- Source preview now passes `recordOwnerCheckpoint = false`, matching public search.
+- The CodeRabbit inline threads for explicit zero-cost estimates, accurate return-path documentation, preview checkpoint isolation and stale enable completion were replied to and resolved after source verification.
+- Exact source/test commits: `33a669bbcb3ba90114a84f7cd3129ece96d8bdb8`, `d6cae85060bb7720ab837293646b0ae41566d5ac`.
+- Latest code-head Android CI #2884 and process-death run #234 are in progress; docs and ledger commits will advance the branch, so only the final exact-head run can authorize merge.
