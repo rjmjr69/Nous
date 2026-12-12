@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T21:20:00Z",
+  "updated_at_utc": "2026-12-12T22:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -76,8 +76,38 @@
       "App Factory token draft refresh after successful vault retry",
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Refresh PR #166 after the full roadmap restoration and AGENTS formatting repair. Inspect the newest exact-head Android CI, continuity gate, Penpot workflow and reviews. Require Full/Lite unit tests, lint, R8, APK assembly, size budgets, SBOM, OSV and artifacts to pass. If blocked by a real merge conflict or required check, resolve without deleting unrelated work. Merge #166 only after all checks/reviews pass; verify main merge SHA, build and inspect Full/Lite APKs, archive exact artifacts in Dropbox. Then implement the dedicated optional AppFunctions service and user-initiated system-assistant handoff on a separate branch, using the official Android skill and preserving owner-only authorization."
+    "status": "BLOCKED",
+    "next_action": "Update the resume ledger schema and rerun continuity validation on the new PR #166 head; then fix every still-valid restore/vault review finding and rerun exact-head Full/Lite, lint, R8, size, SBOM/OSV and process-death checks.",
+    "head_sha": "9c000a5ce0bc70b7684b501dc6c92cbb98d3f8fc",
+    "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
+    "ahead_behind": {
+      "ahead": 73,
+      "behind": 0
+    },
+    "checks": [
+      {
+        "name": "NOUS Agent Continuity Gate run 17 / 49027938214",
+        "status": "failure",
+        "head_sha": "9c000a5ce0bc70b7684b501dc6c92cbb98d3f8fc",
+        "diagnosis": "Ledger schema is missing required mainline_artifacts and exact candidate/workstream fields."
+      },
+      {
+        "name": "NOUS Android CI run 2869 / 49027938229",
+        "status": "failure",
+        "head_sha": "9c000a5ce0bc70b7684b501dc6c92cbb98d3f8fc",
+        "diagnosis": "Committed-source verification step stopped after continuity-ledger validation failed; Full/Lite tests and APK assembly were skipped."
+      },
+      {
+        "name": "Penpot Read-Only Bridge run 99 / 49027938177",
+        "status": "success",
+        "head_sha": "9c000a5ce0bc70b7684b501dc6c92cbb98d3f8fc"
+      }
+    ],
+    "owner_gates": [
+      "Resolve all current PR #166 review findings; backup/restore transaction, credential rollback terminal state, credential-save result propagation and linked-account value verification are merge blockers.",
+      "After merge, owner must install exact mainline APK on physical ARM64 device and verify active-chat GUI, questions, backup import/export and settings persistence.",
+      "Owner-admin GitHub branch-protection settings remain unverified."
+    ]
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -128,42 +158,66 @@
       "status": "open_stale",
       "branch": "docs/phase-0-plans",
       "head": "b57bfdbd7a905b9051caf0e558de58144c3133f8",
-      "next": "Reconcile five plans against merged security baseline; do not merge stale branch."
+      "next": "Reconcile five plans against merged security baseline; do not merge stale branch.",
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "pr": 160,
       "status": "closed_unmerged_superseded",
       "branch": "chore/archive-legacy-docs",
       "head": "bb60c6c227a4ae764760ea60ee268811d25ed0d2",
-      "next": "Do not reopen/merge; PR #164 also closed unmerged; retain unique archive/hygiene work only if revalidated."
+      "next": "Do not reopen/merge; PR #164 also closed unmerged; retain unique archive/hygiene work only if revalidated.",
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "pr": 161,
       "status": "open_stale",
       "branch": "docs/roadmap-phase0-current-security-stream",
       "head": "b78167c9788258a9aef81b95312cec14632a00da",
-      "next": "Reconcile after PR #166 merges."
+      "next": "Reconcile after PR #166 merges.",
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "pr": 162,
       "status": "closed_unmerged_superseded",
       "branch": "governance/verified-integration-agent-rules-20261212",
       "head": "790c1df639224fbe745b211d9ea2828aaf3eb981",
-      "next": "Core continuity and GUI research are already committed on main; do not duplicate."
+      "next": "Core continuity and GUI research are already committed on main; do not duplicate.",
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "pr": 163,
       "status": "draft_dependency",
       "branch": "security/openrouter-oauth-atomic-persistence",
       "head": "e0fb1278956a8cefdc26afcf0e015d1ba6747d38",
-      "next": "Rebase/review unique OAuth atomicity after PR #166 security line is merged."
+      "next": "Rebase/review unique OAuth atomicity after PR #166 security line is merged.",
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     },
     {
       "pr": 164,
       "status": "closed_unmerged_superseded",
       "branch": "chore/archive-legacy-docs-verified",
       "head": "79711af857c48fb85c9fbf770d925840a9501d09",
-      "next": "No merge; re-evaluate unique docs hygiene changes only after current app integration."
+      "next": "No merge; re-evaluate unique docs hygiene changes only after current app integration.",
+      "base_sha": null,
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": []
     }
   ],
   "dropbox": {
@@ -183,12 +237,36 @@
     "PR #156 run #2808 predates the follow-up security-review fixes; only PR #166 CI can validate the combined source.",
     "A roadmap checkpoint rewrite accidentally truncated the document from 104,987 to 5,101 characters; restored the full mainline roadmap (106,460 chars) before continuing. Future roadmap updates must patch only checkpoint sections and preserve all historical milestones/sections.",
     "The first roadmap update accidentally truncated the roadmap; the full 104,987-character mainline roadmap was restored and the live checkpoint patched while preserving historical sections.",
-    "AGENTS.md's prior No false progress heading was malformed by a previous insertion; repaired formatting and added AppFunctions governance on the integration branch. Main remains unchanged until the PR merges."
+    "AGENTS.md's prior No false progress heading was malformed by a previous insertion; repaired formatting and added AppFunctions governance on the integration branch. Main remains unchanged until the PR merges.",
+    "PR #166 run #2869 failed at the committed-source verification step because docs/agent-state.json omitted mainline_artifacts and required exact-head/base/divergence/check/owner-gate fields; Full/Lite tests and APK assembly were skipped. Do not call this an application compile failure.",
+    "Backup import currently risks false success: MainActivity.onSaveSettings catches credential persistence failures and only shows a toast; restore then verifies linked-account key presence rather than exact restored account values/labels. This must be fixed before restore can claim success.",
+    "The ordinary-question regression on PR #169 removes orphaned assistant toolCalls and tool-role messages from previous interrupted turns before sending the next question; exact-head CI and Android 16 device acceptance remain pending."
   ],
   "owner_gates": [
     "Install the exact PR #166 integrated mainline Full/Lite APK after merge; verify active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, keyboard/landscape/resizing and accessibility.",
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed and enabled by an authorized owner; do not claim this agent changed them."
   ],
-  "next_action": "Refresh PR #166 current head; inspect exact-head runs #2815/#2816 and Penpot #78/#79. Because the roadmap and GUI correction docs were just updated, verify any newer workflow runs on the resulting final head. Require Full/Lite tests, lint, R8, APK size budgets, SBOM, OSV, artifact provenance, fresh review and all critical tests. Fix failures on PR #166 only and rerun. Merge only after all checks/reviews pass. Then run Android CI on the exact merge SHA, extract/verify Full and Lite APK metadata and SHA-256, archive exact source/APKs in Dropbox, update the living handoff and wait for owner physical-device acceptance."
+  "next_action": "Commit the repaired ledger schema to integration/build377-security-p0, rerun exact-head continuity and Android CI, then address the outstanding restore/vault review blockers before considering PR #166 for merge. In parallel, let PR #169 exact-head CI finish and reconcile PR #170 onto the latest AppFunctions branch.",
+  "mainline_artifacts": {
+    "build": "Build376",
+    "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
+    "workflow_run_id": "49006859064",
+    "artifact_ids": {
+      "full_lite_apk_archive": "16630853316",
+      "source_archive": "16631131578",
+      "diagnostics": "16630893074",
+      "supply_chain_evidence": "16631550613"
+    },
+    "note": "Latest verified integrated app source and CI. Docs-only main commits after source SHA do not have a new APK. Build377 remains branch-only until PR #166 merges and mainline CI passes."
+  },
+  "last_completed": {
+    "action": "Reconciled the live mainline baseline, PR #166 failure cause, active assistant bridge and roadmap MCP trust-registry workstream.",
+    "evidence": [
+      "main=d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
+      "PR166 head=9c000a5ce0bc70b7684b501dc6c92cbb98d3f8fc",
+      "Android CI run 49027938229 failed at committed-source continuity validation",
+      "Build376 mainline artifacts 16630853316, 16631131578, 16630893074, 16631550613"
+    ]
+  }
 }
