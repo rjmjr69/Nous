@@ -1,42 +1,57 @@
 # Build377 — actual minimal conversation-first GUI correction
 
-**Date:** 2026-12-12 (UTC)
-**Repository:** rjmjr69/Nous
-**Branch:** ui/build377-real-minimal-conversation-redesign
-**Base:** main at df31d810cff13178ae3494082b215d747e786321
-**Implementation commit:** 9bc8064d54115b9a76116d50216b803fdbb4e3bc
-**Requester:** Project owner
+**Date:** 2026-12-12 (UTC)  
+**Repository:** rjmjr69/Nous  
+**Branch:** ui/build377-real-minimal-conversation-redesign  
+**Base:** main at 8e55ac3ed4d22be073891e35b7aa8b18297fa292  
+**Current source head:** 0996ee544d233b1597d80741b334d498ee2df6a6  
+**Build identity:** versionCode 377 / versionName 1.10.323  
+**Requester:** Project owner  
 **Author:** ChatGPT-assisted repository change
 
 ## Why this correction exists
 
-The owner installed the previously supplied Build376 Lite APK and reported that its GUI was visually unchanged. The earlier claim that Build376 delivered the redesign was incorrect. Source inspection confirmed that the MainActivity.kt blob on ui/build376-minimal-conversation-current-main was identical to the mainline blob (995164cd6acf00396645434c0812221053dfba72); the branch name and prior description did not represent a shipped UI implementation.
+The owner installed the previously supplied Build376 Lite APK and reported that its GUI was visually unchanged. The earlier claim that Build376 delivered the requested active-chat redesign was incorrect. Build376 CI passed, but its visible changes were limited to the idle welcome state and navigation simplification; the active chat header remained unchanged. Build376 also retained Android package metadata versionCode 335 / versionName 1.10.322 despite being called Build376.
+
+This is an acceptance and release-identity failure, not a Gradle compile failure. Future deliveries must verify the active screen source, APK metadata, exact commit, and owner-device acceptance independently.
 
 ## Actual code changes
 
-- Replaced the crowded chat top bar with a single compact brand header: NOUS mark, “Your assistant” label, and one overflow control.
-- Moved New chat, History, Explore, Phone tools, full-screen, copy/export, Settings, guest access, and Lock into the overflow menu. Actions remain available; they are no longer all exposed as top-level controls.
-- Reduced bottom navigation to Chat and Tasks. Research, Tools, and other specialist destinations remain accessible through More.
-- Applied the same two-destination principle to adaptive rail/drawer navigation; specialist destinations remain in More.
-- Corrected Android package identity from versionCode 335 / versionName 1.10.322 to versionCode 377 / versionName 1.10.323. This ensures Android can identify this package as a newer install and aligns the app's own version identity with the delivered build number.
+- Replaced the crowded chat top bar with a compact NOUS brand header, “Your assistant” label, and one overflow control.
+- Moved New chat, History, Explore, Phone tools, full-screen, copy/export, Settings, guest access, and Lock into the overflow menu. Actions and callbacks remain available.
+- Reduced bottom navigation to Chat and Tasks. Research, Tools, Explore, History and Work Center remain reachable through More.
+- Applied the same two-destination principle to adaptive rail/drawer navigation.
+- Fixed More selection state for Research and Tools, which were accessible through More but previously did not cause More to appear selected. Added regression assertions for Research, Tools, Explore, History, Work Center, Chat, Tasks and unknown destinations.
+- Replaced four always-visible routing preset chips with one compact current-mode dropdown. Smart, Free Only, Fastest and Reasoning remain selectable on demand.
+- Changed chat tips to default off for new installs; the existing setting can still enable them.
+- Corrected Android package identity from versionCode 335 / versionName 1.10.322 to versionCode 377 / versionName 1.10.323.
 
 ## Files changed
 
 - AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt
+- AetherAI/app/src/main/java/com/aetherai/app/data/NousNavigationPolicy.kt
+- AetherAI/app/src/test/java/com/aetherai/app/NousNavigationPolicyTest.kt
+- AetherAI/app/build.gradle.kts
+- AetherAI/BUILD377_GUI_CORRECTION.md
 
 ## Verification
 
-- Source patch applied to a dedicated feature branch; main was not modified.
-- Confirmed the changed header text and simplified primary destination list are present in the updated source.
-- **Pending:** exact-head GitHub Actions Full/Lite unit tests, lint, R8, APK assembly, size-budget checks, artifact inspection, and confirmation that the built APK reports versionCode 377 / versionName 1.10.323.
-- **Pending:** owner installation and visual acceptance on the target Android device. CI success alone is not device acceptance.
+- Source inspection confirmed ChatTopBar is called in the selectedTab == "Chat" active chat path.
+- Source inspection confirmed versionCode 377 and versionName 1.10.323.
+- More-selection defect corrected and regression assertions added.
+- Routing controls consolidated into a single dropdown; chat tips default off.
+- Earlier run #2757 (49010993818) was cancelled after follow-up commits triggered same-branch concurrency; this was not a test failure and produced no APK.
+- Earlier run #2758 (49011651614) was superseded by further GUI simplification; do not use its result or artifacts as current-head evidence.
+- **Current exact-head CI:** run #2763 (49011991763) on 0996ee544d233b1597d80741b334d498ee2df6a6. Pending at documentation update. Full/Lite tests, lint, R8, APK assembly, size budgets, artifact inspection and checksums must pass before delivery.
+- **Owner device acceptance:** pending. CI success alone is not device acceptance.
 
 ## Security and behavior
 
-- No permission, credential, provider-routing, network, owner-lock, backup, or agent-authorization policy was changed.
-- Existing specialist screens and their callbacks remain available through navigation overflow.
+- No permission, credential, provider routing policy, network, owner-lock, backup, or agent-authorization policy was changed.
+- Routing choices and specialist destinations remain available; only their default presentation is less prominent.
 - No paid provider or service is introduced.
+- Never describe NOUS as “hack proof”; report concrete controls and residual risks.
 
 ## Rollback
 
-Revert commit 9bc8064d54115b9a76116d50216b803fdbb4e3bc on this feature branch, or close the pull request without merging. Do not force-move or modify main.
+Revert the Build377 GUI commits on this feature branch, or close the pull request without merging. Do not force-move or modify main.
