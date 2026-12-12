@@ -275,7 +275,7 @@ object AppUpdateManager {
                         currentVersionCode = curCode,
                         remoteVersionName = "Direct APK Endpoint",
                         remoteVersionCode = null,
-                        downloadUrl = null,
+                        downloadUrl = "",
                         releaseNotes = "Direct APK endpoints are not accepted because this source does not publish a verified SHA-256 digest. Configure a signed update manifest or GitHub release that publishes the APK digest.",
                         isUpdateAvailable = false,
                         summaryMessage = "This direct APK source cannot be installed safely. Configure a digest-bearing update manifest or GitHub release before upgrading."
