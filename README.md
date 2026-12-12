@@ -21,7 +21,7 @@
 
 ## Cleanup and branch safety
 
-The latest branch audit counted 257 refs. Four merged, unprotected branch refs compare as zero commits ahead of main and are strong cleanup candidates pending release-tag, device-evidence and external-reference checks. Other reviewed branches retain unique commits. No ref has been deleted.
+The Build371 branch audit counted 257 refs; the live inventory is now 258 after the Build373 security follow-up branch was opened. Four merged, unprotected branch refs compare as zero commits ahead of main and are strong cleanup candidates pending release-tag, device-evidence and external-reference checks. Other reviewed branches retain unique commits. No ref has been deleted.
 
 A branch may be removed only after its PR/review dependencies, unique commits, tests/device evidence and recoverable source archive have been checked. The connected GitHub integration currently exposes no branch-delete action. Do not imitate deletion by force-moving refs to `main`.
 
