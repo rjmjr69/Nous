@@ -6951,7 +6951,6 @@ private fun NousApp(
                     Button(
                         onClick = {
                             policy = NousDeepControlGuard.emergencyDisarmAll(context)
-                            NousHeartbeatWorker.syncSchedule(context, policy)
                             auditEntries = NousDeepControlGuard.loadAuditLog(context)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
@@ -7139,7 +7138,6 @@ private fun NousApp(
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(scheduledHeartbeatEnabled = checked)
                                 NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
                                 NousDeepControlGuard.recordAudit(context, "HEARTBEAT_OPT_IN", "Cron Worker (${updated.heartbeatIntervalMinutes}m)", if (checked) "ENABLED" else "LOCKED_OFF")
                                 policy = updated
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
@@ -7153,8 +7151,7 @@ private fun NousApp(
                                 onClick = {
                                     val updated = policy.copy(heartbeatIntervalMinutes = intervalMins)
                                     NousDeepControlGuard.savePolicy(context, updated)
-                                    NousHeartbeatWorker.syncSchedule(context, updated)
-                                    policy = updated
+                                        policy = updated
                                 },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(4.dp)
@@ -7180,7 +7177,6 @@ private fun NousApp(
                                 scheduleRulePrompt = "Give me a quick morning summary of priorities, alerts, and today's top tasks."
                                 val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 240)
                                 NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
                                 NousTriggerEngine.addRule(
                                     context = context,
                                     name = scheduleRuleName,
@@ -7203,7 +7199,6 @@ private fun NousApp(
                                 scheduleRulePrompt = "Check recent notifications and flag anything needing my attention."
                                 val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 60)
                                 NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
                                 NousTriggerEngine.addRule(
                                     context = context,
                                     name = scheduleRuleName,
