@@ -19,7 +19,7 @@
 - Live branch inventory: **262 refs** (feature 125, security 44, integration 22, docs 21, ui 9, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1, migration 1).
 - Eleven PRs remain open: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153.
 - No branches were deleted or force-moved. Four merged, unprotected zero-ahead refs remain cleanup candidates pending release-tag, device-evidence and external-reference checks; the GitHub integration has no branch-delete operation.
-- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build373 and Build376 Full/Lite debug ZIPs are checksum-verified for owner testing but not uploaded to Dropbox; Build365 artifacts also remain outside Dropbox. Do not mark Dropbox current.
+- Dropbox backup is current through Build376 run #2724. The Full/Lite APK ZIP, source archive, CycloneDX/SHA256 supply-chain evidence and diagnostics archive are uploaded and size-verified: APKs at /NOUS/Builds/APK/NOUS-Build376-Full-Lite-APKs-run2724.zip; source at /NOUS/Builds/Source-Archives/NOUS-Build376-source-archive-run2724.zip; evidence and diagnostics at /NOUS/Builds/Diagnostics/NOUS-Build376-supply-chain-evidence-run2724.zip and NOUS-Build376-build-diagnostics-run2724.zip. All are debug/test artifacts, not release-signed.
 - Build375 is a documentation synchronization branch only; Build376 changes the welcome screen and adaptive navigation only. Neither changes app version or release signing.
 
 ### Security and release gates
