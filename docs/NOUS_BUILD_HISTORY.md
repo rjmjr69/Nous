@@ -1,3 +1,5 @@
+
+- Further Build377 GUI refinement on current head 0996ee544d233b1597d80741b334d498ee2df6a6 replaces four always-visible routing chips with one compact dropdown and defaults chat tips off while retaining the existing setting to enable them. Android package identity remains versionCode 377 / versionName 1.10.323. Exact-head CI #2763 (49011991763) is pending; no APK from an earlier/superseded head is valid for delivery.
 # CANONICAL DIAGNOSIS & PREVENTION — December 12, 2026 (Build376 delivery failure / Build377 correction)
 
 This section is authoritative and must be carried forward into every future roadmap, master handoff, branch inventory, build ledger, cleanup report, and release checklist. Do not repeat the investigations below unless new evidence contradicts them.
@@ -22,7 +24,7 @@ This section is authoritative and must be carried forward into every future road
 ## Current correction checkpoint
 - Build376 main source: 8e55ac3ed4d22be073891e35b7aa8b18297fa292; CI #2742 passed; APK metadata remained 1.10.322 / code 335. Owner reported no meaningful visible GUI change.
 - Build377 GUI PR #155 base is current main 8e55ac3ed4d22be073891e35b7aa8b18297fa292; original head 01151cd5dceabfe718aba4750342b19013f233cf; original CI #2757 was in progress at checkpoint.
-- CodeRabbit finding: Research and Tools did not select More in the overflow state. Corrected NousNavigationPolicy.isOverflowSelected and added Research/Tools/unknown-destination regression assertions in follow-up commits 2d117aa90a6ad522716d4dcfc9f7449540231967 and 14d559e45e70d56a072808f9421797c8dd909938. A fresh exact-head CI result is still required.
+- CodeRabbit finding: Research and Tools did not select More in the overflow state. Corrected NousNavigationPolicy.isOverflowSelected and added Research/Tools/unknown-destination regression assertions in follow-up commits 2d117aa90a6ad522716d4dcfc9f7449540231967 and 0996ee544d233b1597d80741b334d498ee2df6a6. The current exact-head CI run #2763 (49011991763) is pending; do not use superseded runs #2757/#2758.
 - PR #150 security recovery stream: 89 ahead / 2 behind; unresolved review issues remain. PR #151 lifecycle/process-death stream: 16 ahead / 1 behind. PR #148 dependency refresh: 6 ahead / 2 behind and merge-conflicted. PR #149/#146 are older security layers and must be reconciled into the reviewed #150 sequence, not merged separately.
 - PR #154 is the documentation synchronization branch; these diagnoses are being recorded here so future work starts from evidence rather than repeating the investigation.
 
