@@ -8536,11 +8536,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     val reloaded = onReloadCredentialVault()
                                     // Publish only after recovery has durably finalized and both reads completed.
                                     // If the callback rejects, leave all in-memory drafts untouched.
-                                    if (providerDomainNeededReload) {
+                                    val providerReloadVerified = !providerDomainNeededReload || isProviderKeysVaultReadable()
+                                    val linkedReloadVerified = !linkedDomainNeededReload || isLinkedAccountsVaultReadable()
+                                    if (providerDomainNeededReload && providerReloadVerified) {
                                         providerKeys = reloaded.first
                                         ghFactoryToken = reloaded.first["github_factory"].orEmpty()
                                     }
-                                    if (linkedDomainNeededReload) {
+                                    if (linkedDomainNeededReload && linkedReloadVerified) {
                                         linkedAccounts = reloaded.second
                                     }
                                     vaultStatusMsg = if (isCredentialVaultHealthy()) {
