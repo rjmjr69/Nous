@@ -547,6 +547,7 @@ class MainActivity : ComponentActivity() {
                         prefs.edit().putBoolean("allow_adult_content", allowed).apply()
                     },
                     isProviderKeysVaultReadable = { providerKeysReadFailure == null },
+                    isLinkedAccountsVaultReadable = { linkedAccountsReadFailure == null },
                     isCredentialVaultHealthy = { secureVaultReadFailure == null },
                     onReloadCredentialVault = {
                         val freshKeys = try {
@@ -578,14 +579,6 @@ class MainActivity : ComponentActivity() {
                     },
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery ->
                         val credentialSaveErrors = mutableListOf<String>()
-                        if (allowVerifiedCredentialRecovery) {
-                            SecureKeyVault.requireNonEmptyRecoveryDomains(
-                                providerKeyCount = keysMap.count { it.value.isNotBlank() },
-                                linkedAccountCount = linkedMap.size,
-                                providerReadFailureActive = providerKeysReadFailure != null,
-                                linkedReadFailureActive = linkedAccountsReadFailure != null
-                            )
-                        }
                         runCatching {
                             if (allowVerifiedCredentialRecovery && providerKeysReadFailure != null) {
                                 SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, keysMap)
@@ -3244,6 +3237,7 @@ private fun NousApp(
     initialLockedVaultSource: String = "",
     onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Unit,
     isProviderKeysVaultReadable: () -> Boolean = { true },
+    isLinkedAccountsVaultReadable: () -> Boolean = { true },
     isCredentialVaultHealthy: () -> Boolean = { true },
     onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>> = {
         emptyMap<String, String>() to emptyMap()
@@ -8317,34 +8311,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
                         Text("Settings", color = OnInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
-                    if (!isCredentialVaultHealthy()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                "Saved credentials could not be read. Existing data is protected; credential writes are disabled until a secure reload succeeds.",
-                                color = Muted,
-                                fontSize = 11.sp,
-                                modifier = Modifier.weight(1f)
-                            )
-                            OutlinedButton(
-                                onClick = {
-                                    val reloaded = onReloadCredentialVault()
-                                    providerKeys = reloaded.first
-                                    linkedAccounts = reloaded.second
-                                    vaultStatusMsg = if (isCredentialVaultHealthy()) {
-                                        "Credential vault reloaded and authenticated. Normal credential saves are enabled."
-                                    } else {
-                                        "Credential vault is still unreadable. Existing encrypted data remains protected and writes stay disabled."
-                                    }
-                                }
-                            ) {
-                                Text("Retry", fontSize = 12.sp)
-                            }
-                        }
-                    }
+
                     NousChamferButton(
                         label = "Save & Exit",
                         onClick = {
@@ -8378,6 +8345,35 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         compact = true
                     )
                 }
+                    if (!isCredentialVaultHealthy()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                "Saved credentials could not be read. Existing data is protected; credential writes are disabled until a secure reload succeeds.",
+                                color = Muted,
+                                fontSize = 11.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    val reloaded = onReloadCredentialVault()
+                                    providerKeys = reloaded.first
+                                    linkedAccounts = reloaded.second
+                                    ghFactoryToken = reloaded.first["github_factory"].orEmpty()
+                                    vaultStatusMsg = if (isCredentialVaultHealthy()) {
+                                        "Credential vault reloaded and authenticated. Normal credential saves are enabled."
+                                    } else {
+                                        "Credential vault is still unreadable. Existing encrypted data remains protected and writes stay disabled."
+                                    }
+                                }
+                            ) {
+                                Text("Retry", fontSize = 12.sp)
+                            }
+                        }
+                    }
 
                 Row(
                     modifier = Modifier
@@ -8838,11 +8834,21 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     } else {
                                         emptyMap()
                                     }
+                                    val restoredLinked: Map<String, LinkedProviderAccount> = if (restoreCredentialsSelected) ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson) else emptyMap()
+                                    // Recovery eligibility is determined from authenticated backup records only,
+                                    // never from credentials typed into or retained in the live UI state.
+                                    if (restoreCredentialsSelected) {
+                                        SecureKeyVault.requireNonEmptyRecoveryDomains(
+                                            providerKeyCount = cleanRestoredKeys.count { it.value.isNotBlank() },
+                                            linkedAccountCount = restoredLinked.size,
+                                            providerReadFailureActive = !isProviderKeysVaultReadable(),
+                                            linkedReadFailureActive = !isLinkedAccountsVaultReadable()
+                                        )
+                                    }
                                     val mergedKeys = providerKeys + cleanRestoredKeys
+                                    val mergedLinked = linkedAccounts + restoredLinked
                                     restoreMutationStarted = true
                                     providerKeys = mergedKeys
-                                    val restoredLinked: Map<String, LinkedProviderAccount> = if (restoreCredentialsSelected) ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson) else emptyMap()
-                                    val mergedLinked = linkedAccounts + restoredLinked
                                     linkedAccounts = mergedLinked
 
                                     if (restoreSettingsSelected) {
@@ -8905,12 +8911,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     }
                                     if (restoreSettingsSelected) prefs.edit().apply {
                                         restored.settings.forEach { (key, value) ->
+                                            // Apply the same sensitive-key policy as workspace preference restore.
+                                            if (!SecureKeyVault.isRestorableBackupPreferenceKey(key)) return@forEach
                                             when (value) {
                                                 is Boolean -> putBoolean(key, value)
                                                 is Int -> putInt(key, value)
                                                 is Long -> putLong(key, value)
                                                 is Double -> putFloat(key, value.toFloat())
-                                                is String -> if (key !in setOf("provider_keys_json", "gemini_key", "openai_key", "encrypted_provider_keys_b64", "encrypted_linked_accounts_b64")) putString(key, value)
+                                                is String -> putString(key, value)
                                             }
                                         }
                                     }.commit().also { check(it) { "Restored settings could not be committed." } }
