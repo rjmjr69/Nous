@@ -43,7 +43,7 @@ def _markdown_link_targets(content: str) -> list[str]:
             destination: list[str] = []
             while index < len(content):
                 char = content[index]
-                if char == "\\\\" and index + 1 < len(content):
+                if char == "\\" and index + 1 < len(content):
                     destination.append(content[index + 1])
                     index += 2
                     continue
@@ -58,7 +58,7 @@ def _markdown_link_targets(content: str) -> list[str]:
             depth = 0
             while index < len(content):
                 char = content[index]
-                if char == "\\\\" and index + 1 < len(content):
+                if char == "\\" and index + 1 < len(content):
                     destination.append(content[index + 1])
                     index += 2
                     continue
