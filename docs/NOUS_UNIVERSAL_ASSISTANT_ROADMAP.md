@@ -949,3 +949,28 @@ No new mainline Build377 APK exists until the combined candidate is merged and t
 - `6ee0b0910999710c928a265c8159561519176b91`: refreshed machine-readable resume evidence and next actions.
 - PR #166 now compares 92 commits ahead / 0 behind `main` at the observed compare; latest PR #166 head is `6ee0b0910999710c928a265c8159561519176b91`. Fresh exact-head workflow runs must be observed for this head; earlier #2927, #2929, #2934 and continuity #27 belong to earlier heads and cannot be reused as current validation.
 - Review threads still show the original Retry/settings-only restore comments as unresolved. Recheck current code and fresh review state after exact-head CI before resolving; the docs findings should also be re-evaluated.
+
+## December 12 final integration checkpoint — restore, visual polish and exact-head gates
+
+### PR #166 latest implementation
+- Backup preference export and import now share the same restorable-key policy. Device-local provider/linked-account replacement-authority markers are excluded from portable backups.
+- Linked-account migration tolerates malformed legacy residue only when an encrypted collection authenticates. Valid legacy records may be merged; malformed entries remain preserved and cannot disable the authenticated encrypted collection. Legacy-only malformed data stays fail-closed.
+- GitHub App Factory's separate token draft is updated only after the restore COMMITTED marker is durable and rollback snapshot cleanup has run.
+- Retry and Settings-only restore corrections remain in place: Retry catches rollback rejection and preserves drafts; settings-only restore does not attempt credential writes when Credentials is unselected.
+- GUI now has a rounded 22dp header, 2.8-second breathing halo, subtle glints, reduced system-motion handling, gradient composer edge, and softly elevated rounded assistant reply surfaces. No new UI dependency was added.
+- Relevant commits: ac98232bb9823e6f7a2805482cb5eb1b3b67ddd7, c73725240fa2ddfb449ba6449517ce30b8c44387, 5500c0651590b3a600e93e6130ac749bad9d728f, c43737a3054176459a72b1b5797c871ca551ab59, f8500ccd6499e285013566941be12ecfc4ec2642, 00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f, 7c50b0a807f1cf8ebbd7c638aae3d45711d9ecad.
+- Latest observed PR #166 code head before the documentation updates was 7c50b0a807f1cf8ebbd7c638aae3d45711d9ecad; compare showed 102 ahead / 0 behind main. Continuity #42 and Penpot #143 passed on earlier head 00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f; Android CI #2944 was still in progress on that earlier head. Do not use these checks as exact-head proof for the later composer, remediation and roadmap commits.
+- PR #166 still requires a fresh exact-head Full/Lite build, lint, R8, size, SBOM/OSV, restore tests, artifact metadata and fresh review approval. Physical ARM64 acceptance remains pending.
+
+### PR #169 AppFunctions security
+- The AppFunctions bridge now requires a process-local owner UI unlock proof matching the active persisted owner-session ID. A cold service process starts without that proof and cannot resurrect an old persisted session by itself.
+- Each AppFunctions request captures the availability generation and must retain it at initial authorization, before handler dispatch and after result generation. A disable/re-enable cycle invalidates every older request; capability listing rechecks before returning.
+- Tests cover cold service owner-session isolation and off/on request invalidation. Research and handoff documents were updated on the feature branch.
+- Exact-head Android CI, process-death and fresh review must run on the latest PR #169 head. Earlier #2928/#250 validate only the old code head and cannot be reused.
+
+### Integration order
+1. Finish PR #166 current-head Full/Lite and security review.
+2. Finish PR #169 exact-head Android CI/process-death/security review.
+3. Reconcile dependent PR #170's 14 MCP trust-registry commits onto the final PR #169 parent; preserve MCP store/tests/research and validate the combined tree.
+4. Combine #166 + #169 + #170 because MainActivity changes overlap. Run one complete exact-head build/security matrix and fresh review.
+5. Merge only after green checks and review approval. Verify the new main SHA, then build Full/Lite from main, inspect package/version/signature/hash, and archive exact release artifacts in Dropbox.
