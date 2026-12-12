@@ -1,13 +1,18 @@
 # NOUS GitHub cleanup report — December 12, 2026
 
 **Repository:** `rjmjr69/Nous`  
-**Current main:** `8175f20c092e2967199da545df99a7dbee99cccc`  
+**Current main:** `8e55ac3ed4d22be073891e35b7aa8b18297fa292`  
 **Latest main application build:** Build365 — Android 1.10.322 / versionCode 335  
-**Latest successful main Android CI:** run #2674 (48973248439)  
+**Latest successful main Android CI:** run #2674 (48973248439); main CI #2742 is running  
 **Branch count at Build371 audit time:** 257  
-**Current open PRs (11):** #125, #128, #129, #145, #146, #148, #149, #150, #151, #152, #153
+**Current open PRs (11):** #125, #126, #128, #129, #145, #146, #148, #149, #150, #151, #152
 
 > This is the current cleanup summary. Superseded checkpoint snapshots are preserved in [the historical cleanup report archive](NOUS_GITHUB_CLEANUP_HISTORICAL_2026-12-12.md). Do not treat archived counts, SHAs or workflow statuses as current.
+
+## Latest mainline milestone — Build376
+
+- PR #153 merged as `8e55ac3ed4d22be073891e35b7aa8b18297fa292` after exact-head Full/Lite CI #2724 passed and CodeRabbit approved.
+- The welcome screen is now conversation-first; the crowded action-card grid is removed; secondary destinations remain accessible through More. Main CI #2742 is running.
 
 ## Work completed in Build371
 
