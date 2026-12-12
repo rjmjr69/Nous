@@ -1,6 +1,6 @@
 # NOUS build history — current
 
-## Current engineering checkpoint — December 12, 2026 (17:21 UTC evidence snapshot)
+## Current engineering checkpoint — December 12, 2026 (17:31 UTC evidence snapshot)
 
 **Verified main:** `8175f20c092e2967199da545df99a7dbee99cccc` (Build371 documentation cleanup merged). **Latest app on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** run #2674 (`48973248439`). Builds369, 370, 372, 373 and 374 remain separate unmerged workstreams; no PR-only code is represented as shipped.
 
@@ -44,7 +44,7 @@ Documentation-only synchronization of the current README, handoff, roadmap, proj
 - Eleven PRs remain open: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153.
 - No branches were deleted or force-moved. Four merged, unprotected zero-ahead refs remain cleanup candidates pending release-tag, device-evidence and external-reference checks; the GitHub integration has no branch-delete operation.
 - Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build373 Full/Lite debug APK ZIP was downloaded and checksum-verified for owner testing (SHA-256 `c397b15a82f11ebed8c318252b0257ebc6a6f69267fa9bc212fbe2b206d6a384`) but is not uploaded to Dropbox. Build365 artifacts also remain outside Dropbox. Do not mark Dropbox current.
-- Build375 is a documentation synchronization branch only; it does not change Android source, app version or release artifacts.
+- Build375 is a documentation synchronization branch only; it does not change Android source, app version or release artifacts. Build376 changes only the idle welcome screen and adaptive navigation, with exact-head CI #2709 and CodeRabbit approval; physical ARM64 acceptance is still required.
 
 ### Security and release gates
 
@@ -54,13 +54,13 @@ Keep Free Only as default, require explicit owner approval for paid services, pr
 
 ---
 
-# CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup; Build367 merged)
+### Historical checkpoint — December 12, 2026 (Build368 workflow cleanup; Build367 merged)
 
 **Current main:** `0a02749827022ac1c217cc0121b3a3da07168f72`  
 **Latest app build:** Build365; Android 1.10.322 / versionCode 335.  
 **Build365 validation:** Full/Lite tests, Android Lint, R8, APK assembly, SBOM, supply-chain evidence and process-death recovery passed. Lite APK 28,054,882 bytes (SHA-256 `330ffc5fd6d6fc0d7342cc2a0a82041fa3570460a9877a0e7187ed4d208d70b2`), 1,305,246 bytes below the 29,360,128-byte budget. Full APK 50,884,868 bytes (SHA-256 `31ed04877975a32510c1e8ee3a1362186758b5278b6c064e7b121602d83ff134`), below 57,671,680 bytes. GitHub APK artifact ID 16598446868; source 16597543776; diagnostics 16597309174; supply-chain 16596949653 (run #48929901822).
 
-## Current GitHub state
+#### Historical GitHub state — prior inventory snapshot
 - Fresh branch inventory: **253 branches**. Prefix counts: feature 125, security 39, integration 22, docs 19, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, chore 3, archive 2, agent 1, design 1, migration 1.
 - Documentation PRs #137–#142 are merged; Build365 test-only PR #140 merged; Build367 security PR #143 merged as `0a02749827022ac1c217cc0121b3a3da07168f72`. No feature PR merged.
 - Build367 adds connection-time DNS answer validation to OpenAI-compatible provider requests. Hostnames resolving to private/reserved/mixed address sets are rejected; explicit custom private IP literals and narrow localhost/loopback use remain available; proxy-side DNS bypass is disabled; redirects remain disabled. Regression tests and process-death tests passed.
@@ -75,13 +75,13 @@ Keep Free Only as default, require explicit owner approval for paid services, pr
 - Dropbox Paper roadmap, master handoff, build history and project map have Build366/367/368 updates.
 - Latest verified Dropbox APK archive remains Build280 Full/Lite run1178. Build365/367 artifacts are verified on GitHub Actions but not yet verified in Dropbox; do not claim otherwise.
 
-# CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup)
+### Historical checkpoint — December 12, 2026 (Build368 workflow cleanup)
 
 **Current main:** `12cb099a903089acd71c57bee85b041938cf406b`  
 **Latest app build:** Build365; Android 1.10.322 / versionCode 335.  
 **Build365 validation:** Full/Lite tests, Android Lint, R8, APK assembly, SBOM, supply-chain evidence and process-death recovery passed. Lite APK 28,054,882 bytes (SHA-256 `330ffc5fd6d6fc0d7342cc2a0a82041fa3570460a9877a0e7187ed4d208d70b2`), 1,305,246 bytes below the 29,360,128-byte budget. Full APK 50,884,868 bytes (SHA-256 `31ed04877975a32510c1e8ee3a1362186758b5278b6c064e7b121602d83ff134`), below 57,671,680 bytes. GitHub APK artifact ID 16598446868; source 16597543776; diagnostics 16597309174; supply-chain 16596949653 (run #48929901822).
 
-## Current GitHub state
+#### Historical GitHub state — prior inventory snapshot
 - Fresh branch inventory: **253 branches**. Prefix counts: feature 125, security 39, integration 22, docs 19, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, chore 3, archive 2, agent 1, design 1, migration 1.
 - Documentation PRs #137–#142 are merged; Build365 test-only PR #140 merged. No feature PR merged.
 - Six feature PRs #124–#129 remain open drafts, each has current main as an actual ancestor and was 0 commits behind before this documentation PR. Current branch heads: #124 `3b8b13ba09ba796cfe9c3522f95e3b94b7275de6`; #125 `08f2a566c87971b8f5cb03909ad6a4858339d16b`; #126 `e006b18ca8c3c741fd9c8258023f737b954cc796`; #127 `145a5e8f9ca5fa8caf24aeaf8a445221257b0e7b`; #128 `605a3e8956f12cb571695541e43429eb8de4ca22`; #129 `64a9412dba45680de998b1e0e403d738cd0a03f0`.
@@ -94,7 +94,7 @@ Keep Free Only as default, require explicit owner approval for paid services, pr
 - Dropbox Paper roadmap, master handoff, build history and project map have Build366/Build367 updates.
 - Latest verified Dropbox APK archive remains Build280 Full/Lite run1178. Build365 artifacts are verified on GitHub Actions but not yet verified in Dropbox; do not claim otherwise.
 
-# CURRENT CHECKPOINT — December 12, 2026 (Build366 clean-branch validation)
+### Historical checkpoint — December 12, 2026 (Build366 clean-branch validation)
 
 **Current main:** `6f545988e451230bb294f8149698a59f92ccbb56`  
 **Latest app milestone:** Build363; Android 1.10.321 / versionCode 334.  
@@ -114,7 +114,7 @@ Keep Free Only as default, require explicit owner approval for paid services, pr
 - Physical ARM64 acceptance remains for Lifecycle, Activity/Core, Ktor, Tink and GUI. No branch deleted. Branch inventory: 250.
 - Dropbox's latest previously verified APK archive remains Build280 Full/Lite run1178. Build365 CI produced artifacts, but Dropbox backup must be separately verified.
 
-# CURRENT CHECKPOINT — December 12, 2026 (Build365 test-fix sync)
+### Historical checkpoint — December 12, 2026 (Build365 test-fix sync)
 
 **Main:** 2082fb4883b15a2755dec09c387f301c658ae086  
 **Application milestone:** Build363; Android 1.10.321 / versionCode 334.  
@@ -136,7 +136,7 @@ Latest verified APK archive remains Build280 Full/Lite run1178. No Build363/364/
 
 ---
 
-# CURRENT CHECKPOINT — December 12, 2026 (Build364 clean-port sync)
+### Historical checkpoint — December 12, 2026 (Build364 clean-port sync)
 
 **Main:** `e42fa507a889a438902f1f105ff852694cd16be8`  
 **Application milestone:** Build363; Android 1.10.321 / versionCode 334.  
@@ -164,7 +164,7 @@ Latest verified APK archive in `/NOUS/Builds/APK` is Build280 Full/Lite run1178.
 
 ---
 
-# CURRENT CHECKPOINT — December 12, 2026 (Build364 GitHub cleanup)
+### Historical checkpoint — December 12, 2026 (Build364 GitHub cleanup)
 
 - Current main: `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`.
 - Build363 remains the latest app/integration milestone; Android version 1.10.321 / versionCode 334. Build364 is documentation-only; no APK/version bump.
@@ -176,7 +176,7 @@ Latest verified APK archive in `/NOUS/Builds/APK` is Build280 Full/Lite run1178.
 
 ---
 
-# CURRENT CHECKPOINT — December 11, 2026
+### Historical checkpoint — December 11, 2026
 
 > This checkpoint supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
 
