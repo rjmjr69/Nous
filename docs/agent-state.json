@@ -253,5 +253,15 @@
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
     "Owner-admin GitHub settings are required to configure and verify branch protection, required checks, strict freshness, stale-review dismissal, conversation resolution and bypass policy."
-  ]
+  ],
+  "build378_question_routing_restore_review": {
+    "date": "2026-12-12",
+    "branch": "feature/android-agent-bridge-20261212",
+    "fix": "Discard orphaned tool protocol messages from initial history at the start of a new tool-loop execution; never replay prior turn tool calls.",
+    "regression_test": "orphanedPriorToolTranscriptDoesNotBlockOrdinaryQuestionRoutes",
+    "status": "committed_pending_exact_head_ci",
+    "backup_restore": "forensic_review_in_progress",
+    "gui": "polish_requested_subtle_luminous_accents_and_contrast_no_added_controls",
+    "merge_status": "not_merged"
+  }
 }
