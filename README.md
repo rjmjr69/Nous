@@ -1,5 +1,7 @@
 # CURRENT CHECKPOINT — December 11, 2026
 
+> **Build362 documentation directive:** Every code, configuration, dependency, runtime-policy, UI, security, workflow or agent-directive change must carry a timestamped record with build number, branch, commit, author/requester, what/why, affected files, verification evidence, implementation status, security implications and rollback. Update README/checkpoint, roadmap, project map, engineering change/build history and handoff as applicable. See [the permanent directive and security research](docs/NOUS_DOCUMENTATION_COMPLETENESS_DIRECTIVE_AND_SECURITY_RESEARCH_2026-12-11.md). Build362 is documentation-only; mainline remains Build334 while open feature work has reached Build361.
+
 > This checkpoint supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
 
 - **Mainline:** Build334, version 1.10.321 / versionCode 334. Build332 PR #90, Build333 PR #93 and Build334 PR #97 are merged. Latest main merge commit: `534470ebc6f253c9699d3583b7a9c34a3493cb03`.
