@@ -1,3 +1,5 @@
+> **Mandatory continuity rule (effective 2026-12-12):** All agents must read root [AGENTS.md](../AGENTS.md), follow [the Agent Continuity and Delivery Protocol](AGENT_CONTINUITY_PROTOCOL.md), and resume from [the machine-readable state ledger](agent-state.json). Live GitHub refs, exact-head checks and artifact provenance outrank stale checkpoint prose. A feature is not delivered until merged into main and verified there; APK and device acceptance are separate gates. Every session must leave an exact executable next action. Do not repeat completed work or claim unverified progress.
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup; Build367 merged)
 
 **Current main:** `0a02749827022ac1c217cc0121b3a3da07168f72`  
