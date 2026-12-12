@@ -41,6 +41,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalFocusManager
@@ -11426,9 +11428,8 @@ private fun NousAdaptiveContextInspector(
             Surface(color = ui.highlightColor, shape = RoundedCornerShape(12.dp)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("OWNER TASK INBOX", color = ui.accentColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    val context = LocalContext.current
-                    Text(context.resources.getQuantityString(R.plurals.nous_saved_task_count, ownerTaskCount, ownerTaskCount), color = ui.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text(context.getString(R.string.nous_tasks_review_only), color = ui.textMuted, fontSize = 11.sp, lineHeight = 15.sp)
+                    Text(pluralStringResource(R.plurals.nous_saved_task_count, ownerTaskCount, ownerTaskCount), color = ui.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.nous_tasks_review_only), color = ui.textMuted, fontSize = 11.sp, lineHeight = 15.sp)
                     TextButton(onClick = onOpenTasks, contentPadding = PaddingValues(0.dp)) {
                         Text("Open task inbox", color = ui.accentColor, fontSize = 12.sp)
                         Icon(Icons.Default.ArrowForward, contentDescription = null, tint = ui.accentColor, modifier = Modifier.size(15.dp))
@@ -11466,4 +11467,3 @@ private fun buildNousRouteDiagnostics(
     appendLine("Automatic fallback enabled: " + fallbackEnabled)
     appendLine("OpenRouter strict privacy: " + if (strictPrivacy) "Enabled (ZDR + data collection deny requested)" else "Disabled (provider defaults)")
 }
-
