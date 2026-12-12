@@ -10,16 +10,14 @@
 
 ## Current verified state
 
-- Build376 is integrated, but it did not deliver the intended active-chat header. The owner reported that the installed app looked unchanged. The active-chat redesign is PR #155 / Build377, not yet integrated.
-- Build376 reuses versionCode 335 / versionName 1.10.322. Build labels and Android package identity are separate facts.
-- PR #155 current head `f802574cd81ec1668e93aea99a704c944d78d720`; exact-head Android CI #2807 is in progress. Prior run #2804 passed on an older head and is superseded.
-- PR #156 current security P0 head `9d8af32aace3916721eca29800dd9e8593268ab7`; Android CI #2808 is in progress. Penpot bridge #74 passed. OSV previously found vulnerable Guava and JSON-java versions; verify the current SBOM/OSV result.
-- PR #160 documentation archive/hygiene: Docs hygiene #8 passed; Android CI #2805 is in progress.
-- PR #162 governance/GUI research overlaps with the governance files now committed on main. Preserve unique research and acceptance policy; do not duplicate or blindly merge.
-- PRs #155 and #156 both edit MainActivity/build configuration. They must be reconciled in a tested integration candidate, not merged independently.
-- Current main has documentation-only changes after app source SHA `8e55ac3`; no Android build is claimed for the current docs-only main head.
-- Build376 GitHub Actions artifacts exist: Full/Lite APK archive #16630853316, source archive #16631131578, diagnostics #16630893074 and supply-chain evidence #16631550613. The APK archive is CI-verified but has not been downloaded and independently inspected in this session.
-- Dropbox is not current: its latest verified archive set remains Build376 through run #2724. Run #2742 and Build377 run #2807 are not yet archived.
+- Main remains at `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; latest integrated app source is Build376 at `8e55ac3ed4d22be073891e35b7aa8b18297fa292`, version 1.10.322 / versionCode 335. Mainline Android CI #2742 passed on that app source.
+- Build376 did not change the active-chat header. This explains the owner's report that the installed GUI appeared unchanged. Do not repeat this diagnosis.
+- **Combined Build377 + P0 security candidate:** PR #166, branch `integration/build377-security-p0`, exact head `1124607ef2bb3a301efa908e2afc5b3b28e9ca40`. It includes the new compact active-chat GUI, Chat/Tasks primary navigation, More destinations, routing dropdown, chat tips default off, versionCode 377 / versionName 1.10.323, vault security remediation and dependency upgrades.
+- Exact-head Android CI #2832 (run `49023259362`) is still running Full/Lite tests, lint and APK assembly. Agent Continuity Gate #7 (run `49023259370`) passed. Penpot Read-Only Bridge #89 (run `49023259311`) is running. No combined candidate APK has been verified or delivered yet.
+- Prior #2827 failed before Gradle because the machine-readable ledger had an invalid status enum value. This was corrected; #2828 was cancelled after subsequent documentation changes. #2832 is the current exact-head Android run.
+- Original GUI PR #155 is closed unmerged/superseded; security PR #156 remains open but must not merge separately. PR #167 is an exact-content validation alias and must not merge separately. PR #166 is the sole integration candidate.
+- Android AI bridge status: AppFunctions 1.0.0/KSP dependency and default-deny exposure policy are present, and NOUS has an Android assistant-role controller. No AppFunction service/metadata is registered yet. Gemini Connected Apps requires developer-preview enrollment. Samsung Automation Studio exposes Bixby/SmartThings/third-party API flows but is not a general Galaxy AI model API.
+- Dropbox's latest archived APK set remains Build376. Build377 GUI branch artifacts and combined PR #166 artifacts are not yet archived/verified as a mainline release.
 
 ## Agent continuity and delivery rules
 
