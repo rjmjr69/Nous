@@ -65,7 +65,7 @@ jobs:
       - name: Prepare host process-death report
         run: |
           mkdir -p AetherAI/app/build/reports
-          printf '%s\n' "Process-death runner startup; a missing test result means emulator setup did not reach the host script." > AetherAI/app/build/reports/agent-process-death-host.log
+          printf '%s\n' "Test output has not been produced; inspect the emulator and host-script step logs for the failure point." > AetherAI/app/build/reports/agent-process-death-host.log
 
       - name: Run host-controlled Android process-death test
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
