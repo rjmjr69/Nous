@@ -33,10 +33,10 @@ For every application, security, dependency, UI, runtime, or workflow change:
 3. Resolve every blocking review comment. Record any accepted residual risk explicitly.
 4. Freeze the branch while exact-head CI runs. Any commit after a run starts invalidates that run and every artifact from it. Wait for the newest exact-head run.
 5. Require applicable Full/Lite tests, lint, R8/minification, APK size budgets, source checks, SBOM/supply-chain checks, and security/process-death tests.
-6. Inspect the final diff and verify the feature is reachable on the actual active application path, not merely declared in a policy/helper/test.
-7. Merge only after the above gates pass. Record the GitHub merge SHA.
-8. Verify that the main-branch workflow ran on that merge SHA and passed. If the workflow did not trigger, dispatch or add an appropriate run; do not assume success.
-9. Inspect the resulting mainline artifact set. Confirm its source SHA equals the verified main SHA and inspect APK package/version metadata, variant, byte size, SHA-256, artifact ID and signing status.
+6. For application behavior and UI changes, inspect the final diff and verify the feature is reachable on the actual active application path, not merely declared in a policy/helper/test. For workflow-only changes, verify triggers, permissions, immutable action pins, least privilege and intended job behavior. For docs-only changes, require documentation-hygiene checks and valid local links; an active app path is not applicable.
+7. Merge only after the applicable gates pass. Record the GitHub merge SHA.
+8. Verify that the appropriate main-branch workflow ran on that exact merge SHA and passed: Android CI for application/build-input changes; documentation hygiene for docs-only changes; and the affected workflow's own validation for workflow-only changes. If the workflow did not trigger, dispatch or add an appropriate run; do not assume success.
+9. For application/build-input changes, inspect the resulting mainline artifact set. Confirm its source SHA equals the verified main SHA and inspect APK package/version metadata, variant, byte size, SHA-256, artifact ID and signing status. For docs-only or workflow-only changes that do not alter APK inputs, mark APK inspection not applicable with the reason; do not manufacture a new build.
 10. For user-visible UI, install/test on the owner's physical device when available. Until then mark device acceptance pending, not complete.
 11. If mainline validation fails, stop further feature merges. Fix forward or revert the offending merge, then rerun mainline validation.
 
