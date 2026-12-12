@@ -4,7 +4,11 @@
 
 **Verified main:** `8175f20c092e2967199da545df99a7dbee99cccc` (Build371 documentation cleanup merged). **Latest app on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** run #2674 (`48973248439`). Builds369, 370, 372, 373 and 374 remain separate unmerged workstreams; no PR-only code is represented as shipped.
 
-### PR #152 / Build375 documentation refresh
+### PR #153 / Build376 minimal current-main GUI
+
+- Ported the idle welcome screen and primary/More navigation policy to current main without wholesale merging the stale Build357 branch. Exact-head CI #2709 running; CodeRabbit review requested; physical ARM64 acceptance required.
+
+PR #152 / Build375 documentation refresh
 
 Documentation-only synchronization of the current README, handoff, roadmap, project map, branch inventory, cleanup report and build history. No Android source, app version or release artifact change.
 
@@ -20,8 +24,8 @@ Documentation-only synchronization of the current README, handoff, roadmap, proj
 
 ### Repository and backup
 
-- Live branch inventory: **261 refs** (feature 125, security 44, integration 22, docs 21, ui 8, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1, migration 1).
-- Ten PRs remain open: #125, #128, #129, #145, #146, #148, #149, #150, #151 and #152.
+- Live branch inventory: **262 refs** (feature 125, security 44, integration 22, docs 21, ui 9, deps 8, test 7, unprefixed 5, fix 4, chore 3, privacy 3, release 3, research 3, archive 2, agent 1, design 1, migration 1).
+- Eleven PRs remain open: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153.
 - No branches were deleted or force-moved. Four merged, unprotected zero-ahead refs remain cleanup candidates pending release-tag, device-evidence and external-reference checks; the GitHub integration has no branch-delete operation.
 - Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build365 GitHub artifacts are not yet independently verified in Dropbox. Do not mark Dropbox current.
 - Build375 is a documentation synchronization branch only; it does not change Android source, app version or release artifacts.
