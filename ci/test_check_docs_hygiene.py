@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Unit tests for ci/check_docs_hygiene.py. Standard library only."""
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from check_docs_hygiene import violations  # noqa: E402
+
+
+class DocsHygieneTest(unittest.TestCase):
+    def _docs_with_roadmap(self, temp: str) -> Path:
+        docs = Path(temp) / "docs"
+        docs.mkdir()
+        (docs / "ROADMAP.md").write_text("# roadmap\n")
+        return docs
+
+    def test_clean_tree_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_roadmap(temp)
+            (docs / "NOUS_PROJECT_MAP.md").write_text("map\n")
+            (docs / "archive").mkdir()
+            (docs / "archive" / "NOUS_BUILD239_STATUS.md").write_text("old\n")
+            self.assertEqual(violations(docs), [])
+
+    def test_missing_roadmap_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = Path(temp) / "docs"
+            docs.mkdir()
+            problems = violations(docs)
+            self.assertTrue(any("ROADMAP.md" in p for p in problems))
+
+    def test_superseded_family_outside_archive_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_roadmap(temp)
+            for name in (
+                "NOUS_BUILD400_STATUS.md",
+                "NOUS_MASTER_HANDOFF.md",
+                "NOUS_BRANCH_INVENTORY_2026-12-13.md",
+                "NOUS_GITHUB_CLEANUP_2026-12-13.md",
+            ):
+                (docs / name).write_text("x\n")
+            problems = violations(docs)
+            self.assertEqual(len(problems), 4, problems)
+
+    def test_second_roadmap_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_roadmap(temp)
+            (docs / "NOUS_ROADMAP_TO_COMPLETION.md").write_text("x\n")
+            problems = violations(docs)
+            self.assertTrue(any("second roadmap" in p for p in problems), problems)
+
+    def test_archive_is_exempt_at_any_depth(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_roadmap(temp)
+            nested = docs / "archive" / "2026-12"
+            nested.mkdir(parents=True)
+            (nested / "NOUS_BUILD350_STATUS.md").write_text("x\n")
+            self.assertEqual(violations(docs), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

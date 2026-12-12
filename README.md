@@ -7,7 +7,7 @@
 **Latest successful main Android CI:** [run #2674](https://github.com/rjmjr69/Nous/actions/runs/48973248439)  
 **Latest application build:** Build365 — Android 1.10.322, versionCode 335.
 
-> This README is the current entry point. Historical checkpoint notes formerly mixed into this file are preserved in [the December 12 README history archive](docs/NOUS_README_HISTORICAL_CHECKPOINTS_2026-12-12.md). Use the dated status records as historical evidence, not as current state.
+> **Status sections below are a historical snapshot.** Current state comes from git tags, releases and CI runs; the working process is in [docs/ROADMAP.md](docs/ROADMAP.md). Superseded status, handoff and inventory documents moved to [docs/archive/](docs/archive/README.md).
 
 ## Current verified state
 
@@ -40,14 +40,10 @@ Every code, configuration, dependency, UI, security, workflow or agent-policy ch
 
 ## Start here
 
-1. [Current universal assistant roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
-2. [Project map](docs/NOUS_PROJECT_MAP.md)
-3. [Development handoff](docs/NOUS_CONTINUATION_HANDOFF_2026-12-11.md)
-4. [Build history](docs/NOUS_BUILD_HISTORY.md)
-5. [Current branch inventory](docs/NOUS_BRANCH_INVENTORY_2026-12-11.md)
-6. [December 12 GitHub branch-pruning audit](docs/NOUS_GITHUB_BRANCH_PRUNE_AUDIT_2026-12-12.md)
-7. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)
-8. [Current GitHub cleanup report](docs/NOUS_GITHUB_CLEANUP_2026-12-12.md)
+1. [Roadmap](docs/ROADMAP.md) — how work is planned, gated and released
+2. [Project map](docs/NOUS_PROJECT_MAP.md) — module boundaries
+3. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md) — invariants and review gates
+4. [Archive index](docs/archive/README.md) — superseded status, handoff and inventory records
 
 ## Build and release evidence
 
