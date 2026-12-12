@@ -5,7 +5,7 @@
 **Latest main application build:** Build365 — Android 1.10.322 / versionCode 335  
 **Latest successful main Android CI:** run #2674 (48973248439)  
 **Branch count at Build371 audit time:** 257  
-**Current open PRs (10):** #125, #128, #129, #145, #146, #148, #149, #150, #151, #152
+**Current open PRs (11):** #125, #128, #129, #145, #146, #148, #149, #150, #151, #152, #153
 
 > This is the current cleanup summary. Superseded checkpoint snapshots are preserved in [the historical cleanup report archive](NOUS_GITHUB_CLEANUP_HISTORICAL_2026-12-12.md). Do not treat archived counts, SHAs or workflow statuses as current.
 
@@ -28,7 +28,7 @@
 | --- | ---: | --- | ---: |
 | feature | 125 | security | 44 |
 | integration | 22 | docs | 21 |
-| ui | 8 | deps | 8 |
+| ui | 9 | deps | 8 |
 | test | 7 | unprefixed | 5 |
 | fix | 4 | privacy | 3 |
 | release | 3 | research | 3 |
@@ -36,7 +36,7 @@
 | agent | 1 | design | 1 |
 | migration | 1 | | |
 
-Total: **261 refs** (includes main and five unprefixed refs).
+Total: **262 refs** (includes main and five unprefixed refs).
 
 ## Active pull requests and gates
 
