@@ -4,6 +4,13 @@
 
 **Verified main:** `8175f20c092e2967199da545df99a7dbee99cccc` (Build371 documentation cleanup merged). **Latest app on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** run #2674 (`48973248439`). Builds369, 370, 372, 373 and 374 remain separate unmerged workstreams; no PR-only code is represented as shipped.
 
+### Build373 artifact retrieval — owner test candidate
+
+- GitHub Actions run #2694 Full/Lite debug APK artifact downloaded and checksum-verified on December 12.
+- Combined ZIP SHA-256: `c397b15a82f11ebed8c318252b0257ebc6a6f69267fa9bc212fbe2b206d6a384`.
+- Full APK SHA-256: `76ecb3057ad91c52a26be6ded515be6f53b313c0c9753d7a6a2cd09ef01bd9af`; Lite APK SHA-256: `4f3197077a9cdc6bce7f69c32483eefac5145e59f5499daf6bf78c7875a1f411`.
+- Debug/test artifacts only; not release-signed and not yet uploaded to Dropbox. Dropbox's latest verified archive remains Build280 run1178.
+
 ### Build375 — documentation-only repository status refresh
 
 - **Branch:** `docs/build375-dec12-project-status-refresh`
