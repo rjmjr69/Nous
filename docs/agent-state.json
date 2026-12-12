@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "updated_at_utc": "2026-12-12T20:18:00Z",
+  "repository": "rjmjr69/Nous",
+  "default_branch": "main",
+  "main_checkpoint": {
+    "last_observed_commit_before_this_ledger_update": "5d4f953bf15e682b1651a50717cf99a893cd4cc2",
+    "main_is_documentation_governance_only_after_app_source": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
+    "latest_integrated_app_milestone": "Build376",
+    "app_version_name": "1.10.322",
+    "app_version_code": 335,
+    "latest_successful_android_ci": {
+      "run_number": 2742,
+      "run_id": "49006859064",
+      "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
+      "conclusion": "success"
+    },
+    "note": "Main head 5d4f953 is documentation/governance only after app source SHA 8e55ac3. There is no Android build on the current main docs head."
+  },
+  "mainline_artifacts": {
+    "build": "Build376",
+    "workflow_run_id": "49006859064",
+    "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
+    "artifact_ids": {
+      "full_lite_apk_archive": "16630853316",
+      "source_archive": "16631131578",
+      "diagnostics": "16630893074",
+      "supply_chain_evidence": "16631550613"
+    },
+    "status": "CI_VERIFIED_ARTIFACTS_EXIST; Build376 APK archive not independently re-extracted in this session. Dropbox's latest archived APK set remains Build376 through run #2724."
+  },
+  "branch_preview": {
+    "build": "Build377",
+    "pr": 155,
+    "branch": "ui/build377-real-minimal-conversation-redesign",
+    "source_commit": "29843d2ab7e0ce58c3480d018985c3730ba8c614",
+    "latest_verified_run": {
+      "run_number": 2807,
+      "run_id": "49018995056",
+      "tested_branch_head": "f802574cd81ec1668e93aea99a704c944d78d720",
+      "pr_merge_test_source": "2238a69bc77ff6e63d7eb19f98f47a92b787e7c7",
+      "conclusion": "success"
+    },
+    "current_run": {
+      "run_number": 2810,
+      "run_id": "49020482055",
+      "head": "29843d2ab7e0ce58c3480d018985c3730ba8c614",
+      "status": "in_progress"
+    },
+    "artifact_ids": {
+      "full_lite_apk_archive": "16636785376",
+      "source_archive": "16636705828",
+      "supply_chain_evidence": "16636117735",
+      "diagnostics": "16636093047"
+    },
+    "apk_files": {
+      "full": {
+        "file": "NOUS-v1.10.323-full-debug.apk",
+        "size_bytes": 51989024,
+        "sha256": "90eb080c89aeb88d9408cf8a758022aac11f0a542dddec3f60f9d2ff75169eb0"
+      },
+      "lite": {
+        "file": "NOUS-v1.10.323-lite-debug.apk",
+        "size_bytes": 29142650,
+        "sha256": "08e6cef20c92e2acf43217faed56b3162785351c5b3b085c3487e15b736cdf8d"
+      }
+    },
+    "package_metadata": {
+      "application_id_full": "com.aetherai.app",
+      "application_id_lite": "com.aetherai.app.lite",
+      "version_name": "1.10.323",
+      "version_code": 377,
+      "signing": "DEBUG_TEST_ONLY; not production signed"
+    },
+    "status": "BRANCH_CI_VERIFIED_PREVIEW_ONLY; run #2807 passed on older branch head f802574c and APKs were extracted/SHA-256 verified. Current head 29843d2 adds a navigation-policy/test correction; #2810 must pass. Branch is 15 commits behind current main and device acceptance is pending."
+  },
+  "active_workstreams": [
+    {
+      "name": "Build377 active-chat GUI",
+      "pr": 155,
+      "branch": "ui/build377-real-minimal-conversation-redesign",
+      "head": "29843d2ab7e0ce58c3480d018985c3730ba8c614",
+      "merge_base": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
+      "ahead_behind_main_at_last_compare": {
+        "ahead": 22,
+        "behind": 15
+      },
+      "android_ci": {
+        "run": 2810,
+        "id": "49020482055",
+        "status": "in_progress"
+      },
+      "prior_verified_ci": {
+        "run": 2807,
+        "id": "49018995056",
+        "tested_head": "f802574cd81ec1668e93aea99a704c944d78d720",
+        "conclusion": "success"
+      },
+      "review": "all inline threads were resolved on an earlier head; latest CodeRabbit CHANGES_REQUESTED review was on a superseded head; refresh review/disposition after exact-head CI and current-main rebase",
+      "status": "IN_PROGRESS; preview APKs available but not merged or device accepted",
+      "next_action": "Wait for #2810, then rebase/merge current main 5d4f953 into this branch and rerun exact-head CI/review. Do not merge separately from #156."
+    },
+    {
+      "name": "Security P0 credential/restore remediation",
+      "pr": 156,
+      "branch": "security/audit-remediation-p0",
+      "head": "9d8af32aace3916721eca29800dd9e8593268ab7",
+      "merge_base": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
+      "ahead_behind_main_at_last_compare": {
+        "ahead": 32,
+        "behind": 15
+      },
+      "android_ci": {
+        "run": 2808,
+        "id": "49019440805",
+        "status": "in_progress"
+      },
+      "penpot_bridge": {
+        "run": 74,
+        "id": "49019441382",
+        "conclusion": "success"
+      },
+      "status": "IN_PROGRESS; current Full/Lite tests/lint/R8/APK build step is still running; prior #2795 OSV failed on Guava 32.0.1-android and JSON-java 20240303; patched declarations 33.7.2-android and 20260719 are in current head. Four CodeRabbit findings remain open: backup-only recovery counts, restore rollback write barriers, Settings warning layout, App Factory token draft refresh; rollback guidance also needs correction.",
+      "next_action": "Wait for #2808 and verify its SBOM/OSV result. Fix the four security review findings, rebase onto current main, then rerun exact-head tests and review."
+    },
+    {
+      "name": "Documentation archive and hygiene",
+      "pr": 164,
+      "branch": "chore/archive-legacy-docs-verified",
+      "head": "4b878f791a9173805f6231efab28ea237d183eba",
+      "merge_base": "5d4f953bf15e682b1651a50717cf99a893cd4cc2",
+      "ahead_behind_main_at_last_compare": {
+        "ahead": 11,
+        "behind": 0
+      },
+      "docs_hygiene": {
+        "prior_run": 8,
+        "id": "49018321648",
+        "tested_head": "1574e4f0f9e41281e8484ba9f82b5b7afb768e92",
+        "conclusion": "success"
+      },
+      "android_ci": {
+        "prior_run": 2805,
+        "id": "49018321608",
+        "tested_head": "1574e4f0f9e41281e8484ba9f82b5b7afb768e92",
+        "conclusion": "success"
+      },
+      "status": "IN_PROGRESS; current branch now includes main 5d4f953 and reconciled README/project map/continuity docs; prior checks are stale, fresh exact-head Docs hygiene and Android CI required.",
+      "next_action": "Verify exact-head docs hygiene and Android CI on the current branch head; resolve review findings and merge only after checks."
+    },
+    {
+      "name": "Phase 0 roadmap correction",
+      "pr": 161,
+      "branch": "docs/roadmap-phase0-current-security-stream",
+      "head": "b78167c9788258a9aef81b95312cec14632a00da",
+      "status": "OPEN / NEEDS REBASE AND DOCS-HYGIENE",
+      "next_action": "Reconcile roadmap against current main, PR #156 and current workflow state; preserve only unique corrections, then run docs hygiene."
+    },
+    {
+      "name": "Executable Phase 0 implementation plans",
+      "pr": 159,
+      "branch": "docs/phase-0-plans",
+      "head": "b57bfdbd7a905b9051caf0e558de58144c3133f8",
+      "status": "OPEN / BASE STALE",
+      "next_action": "Reconcile all five plans against current main and PR #156; preserve historical evidence; run docs hygiene before merge. Do not execute owner-admin settings steps without authorization."
+    },
+    {
+      "name": "OAuth atomic persistence follow-up",
+      "pr": 163,
+      "branch": "security/openrouter-oauth-atomic-persistence",
+      "head": "e0fb1278956a8cefdc26afcf0e015d1ba6747d38",
+      "status": "DRAFT / DEPENDENT ON PR #156; CI #2806 failed Kotlin compile because saveLinkedAccountsJson lacks startupReadFailureActive parameter used by MainActivity; Penpot #73 passed.",
+      "next_action": "After #156 is corrected, rebase/port its latest SecureKeyVault API into this branch, resolve unique OAuth atomic changes, then rerun Full/Lite CI and review."
+    },
+    {
+      "name": "Agent governance PR #162",
+      "pr": 162,
+      "status": "CLOSED / SUPERSEDED",
+      "next_action": "Do not reopen or merge duplicate AGENTS/policy files; canonical governance is on main and the owner-directed reprioritization rule is in the current PR #164 protocol update."
+    },
+    {
+      "name": "Documentation PR #160",
+      "pr": 160,
+      "status": "CLOSED / SUPERSEDED BY PR #164",
+      "next_action": "No action; retain history only."
+    }
+  ],
+  "known_diagnoses_do_not_repeat_without_new_evidence": [
+    "Build376 CI passed but did not deliver the intended active-chat header; owner said installed app looked unchanged. Build376 changed idle welcome/navigation only.",
+    "Build376 retained versionCode 335 / versionName 1.10.322. Build labels are not Android package identity.",
+    "Build377 run #2803 failed Kotlin compilation because the restore callback used the wrong named argument; fixed on later heads. Run #2804 passed on an older head and was superseded.",
+    "Build377 run #2807 passed Full/Lite tests, lint, R8, APK assembly, size budgets and SBOM on branch head f802574c; APKs are debug/test-only. Current head 29843d2 adds a navigation-policy/test correction and #2810 must pass.",
+    "PR #155 and #156 both modify MainActivity/build configuration and must be integrated together through a reviewed candidate.",
+    "PRs #146/#149/#150 overlap in vault/restore and must not be merged independently.",
+    "PR #2795 OSV failure exposed Guava 32.0.1-android / CVE-2026-102554 and JSON-java 20240303 / CVE-2026-59171; PR #156 upgrades them. Verify the new SBOM/OSV; do not skip the scan.",
+    "PR #163 run #2806 failed Kotlin compilation because saveLinkedAccountsJson lacks the startupReadFailureActive parameter used by MainActivity; port latest #156 API before rerunning.",
+    "The docs-hygiene link parser originally truncated local Markdown paths at a closing parenthesis; PR #164 now parses balanced and escaped parentheses and adds regression tests. Exact-head hosted checks still required.",
+    "Main's current build workflow still uses the old system Gradle setup; PR #156 contains the candidate wrapper bootstrap. Do not claim wrapper-only Gradle until merged and post-merge CI proves it."
+  ],
+  "dropbox": {
+    "latest_archived_apk_set": "Build376 through run #2724",
+    "run_2742_archived": false,
+    "run_2807_archived": false,
+    "paper_documents": {
+      "continuation_handoff_revision": "87",
+      "project_control_center_revision": "274",
+      "build_history_revision": "201"
+    },
+    "status": "Paper handoff, Control Center and Build History were updated and read back. APK artifacts #2807 have not been uploaded to Dropbox; do not claim Dropbox artifact backup is current."
+  },
+  "this_session": {
+    "completed": [
+      "Read current main agent-state and governance files; discovered main advanced to 5d4f953 after owner/parallel-agent governance commits and corrected all stale assumptions.",
+      "Verified Build377 PR #155 run #2807 success on head f802574c; downloaded and extracted Full/Lite APKs and independently calculated SHA-256/size.",
+      "Delivered Full/Lite Build377 preview APKs to the owner as debug/test-only artifacts.",
+      "Corrected Build377 navigation policy/test mismatch so only Chat and Tasks are primary and Research/Tools/Explore/History/Work Center are More destinations; current head 29843d2 is under run #2810.",
+      "Diagnosed PR #2795 OSV findings and added patched Guava 33.7.2-android and JSON-java 20260719 dependencies to PR #156; #2808 is running.",
+      "Fixed Markdown documentation link parsing for balanced/escaped parentheses and added regression tests; ported current main governance into PR #164 and reconciled README, project map, GUI research, continuity policy and build history.",
+      "Closed PR #162 as superseded and PR #160 as superseded by PR #164; preserved branch history.",
+      "Updated Dropbox Paper continuation handoff, Project Control Center and Build History and verified revisions 87, 274 and 201."
+    ],
+    "not_completed": [
+      "No Build377 GUI/security integration merge occurred.",
+      "PR #155 current-head CI #2810 is in progress; PR #156 CI #2808 is in progress.",
+      "No integrated Build377 APK was built from main.",
+      "No owner device acceptance occurred.",
+      "Dropbox APK artifact archive was not updated.",
+      "GitHub branch protection/Actions settings were not changed or verified."
+    ]
+  },
+  "next_action": "Wait for exact-head runs #2810 (Build377 current head 29843d2) and #2808 (security dependency upgrades) to finish. Record their results. Then fix the four open PR #156 security review findings, rebase both #155 and #156 onto current main 5d4f953, create one reviewed integration candidate, and run combined Full/Lite tests, lint, R8, size, OSV, process-death and restore/security regression checks before merge. In parallel, run fresh exact-head Docs hygiene and Android CI on PR #164, then merge it; reconcile PR #161 and #159 afterward.",
+  "owner_gates": [
+    "Owner may install the Build377 PR #155 preview APKs for a preliminary GUI preview; final acceptance must be repeated on the integrated mainline APK.",
+    "After the integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, Chat Tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
+    "Owner-admin GitHub settings are required to configure/verify branch protection, required checks, strict freshness, stale-review dismissal, conversation resolution and bypass policy."
+  ]
+}
