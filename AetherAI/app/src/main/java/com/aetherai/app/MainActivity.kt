@@ -8980,8 +8980,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         check(persistedLinkedAccounts == mergedLinked) {
                                             "Backup decrypted, but one or more linked provider accounts or labels do not match the selected restore. No successful credential-restore status was recorded."
                                         }
-                                        // Publish the committed App Factory credential only after all restore checks pass.
-                                        ghFactoryToken = mergedKeys["github_factory"].orEmpty()
                                     }
                                     if (restoreSettingsSelected) prefs.edit().apply {
                                         restored.settings.forEach { (key, value) ->
@@ -9029,6 +9027,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    // The App Factory has a separate in-memory token draft. Publish the
+                                    // imported value only after the durable restore commit, so a later
+                                    // rollback can never leave an uncommitted token active in this session.
+                                    if (restoreCredentialsSelected) {
+                                        ghFactoryToken = mergedKeys["github_factory"].orEmpty()
+                                    }
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
                                     markRestorePromptHandled()
