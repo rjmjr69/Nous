@@ -1,18 +1,46 @@
 # CURRENT CHECKPOINT — December 11, 2026
 
-> **Build362 documentation directive:** Every code, configuration, dependency, runtime-policy, UI, security, workflow or agent-directive change must carry a timestamped record with build number, branch, commit, author/requester, what/why, affected files, verification evidence, implementation status, security implications and rollback. Update README/checkpoint, roadmap, project map, engineering change/build history and handoff as applicable. See [the permanent directive and security research](docs/NOUS_DOCUMENTATION_COMPLETENESS_DIRECTIVE_AND_SECURITY_RESEARCH_2026-12-11.md). Build362 is documentation-only; mainline remains Build334 while open feature work has reached Build361.
+> **Build363 integration checkpoint.** Eight validated PRs have been merged into main. Main HEAD: `a4cdaf5c66979e3bad7f026a2ef003c6d7f52d42`. The Android app remains version 1.10.321 / versionCode 334; Build363 is an engineering/documentation milestone, not an APK version bump.
 
-> This checkpoint supersedes older status claims in this document. Recheck exact PR heads and workflow runs before making merge decisions.
+## Verified integration
 
-- **Mainline:** Build334, version 1.10.321 / versionCode 334. Build332 PR #90, Build333 PR #93 and Build334 PR #97 are merged. Latest main merge commit: `534470ebc6f253c9699d3583b7a9c34a3493cb03`.
-- **Build332 supply-chain evidence:** exact-head PR CI #2474 passed; CycloneDX 1.6 contained 232 components. Full/Lite debug APK checksums verified; evidence scan found no obvious secrets or runner-local paths. Debug APKs remain unsigned and unattested.
-- **Build333 Penpot/backup identity:** exact-head PR CI #2485 passed Full/Lite tests, Lint, Full/Lite APK assembly, source archive, SBOM/evidence and artifact uploads. Merged.
-- **Build334 backup preflight:** clean current-main PR #97 exact-head CI #2503 passed on head `7d6388bc852e4cd1ec86ec6d36b845428367ff5d`; Full/Lite tests, Lint, APK assembly, source archive, SBOM/evidence and artifacts passed. SBOM 232 components; checksums verified; no obvious secrets/runner paths. Merged to main.
-- **Build335 GUI/provider integration:** clean current-main PR #98, branch `integration/build335-current-main-clean`, latest source head `8104d2c4ee2cb2c62a5cc6c5d5dbd3a2346ddbb9`. Exact-head PR CI #2515 is pending. It includes adaptive Work Center, bounded Tasks history, owner provenance Checkbox, OpenRouter Fastest cache-aware routing and Pollinations secret/error redaction.
-- **Build335 test history:** old PR #89 was 55 commits behind and closed; #2470/#2475 failed the acknowledgement test. Earlier clean stack #96 was closed; #2496/#2499 failed the acknowledgement UI test, and #2508 failed compilation because a testTag import was missing. Current clean-main branch includes the import and an explicit click-action assertion; do not claim success until #2515 passes.
-- **Build321 process-death proof:** host run #89 failed because the Google APIs emulator had GMS/Settings ANRs under hosted CPU pressure before the probe service received its start command. Switched to a lean AOSP API 35 x86_64 image and Pixel 2 profile. Host push #91 and PR #92 are running; no force-stop/restart/no-replay pass is claimed.
-- **Superseded branches:** PR #91, #94, #95, #96 and #89 were closed as superseded. PR #92 remains historical validation only; its preflight is now merged through #97.
-- **Owner direction:** continue independent research, coding and documentation when one workstream is blocked. The user authorizes merging completed, validated branches in dependency order. Preserve exact-head CI and security gates. No release signing/distribution, paid-provider activation, permission expansion or owner-approval bypass.
+- PR #132 Build360 process-death recovery proof — squash merge `47421ada5f613ebb5c80354211fd6ea16f4e8c77`; exact-head Android CI #48877454869 and dedicated process-death run #48877454855 passed.
+- PR #133 Build361 owner-session gate before private background-job decryption — `24b130480cec22e2844c82e4dbb57d06ea67b0cc`; exact-head CI #48878055542 passed.
+- PR #123 Build351 explicit owner-request priority — `371a5be33c637becdbd62de6c1ad4d8211ffe4bd`; exact-head CI #48875569481 passed.
+- PR #130 Build358 fail-closed invalid OpenRouter spend state — `a2cd5ba503ee9acf79af8af53791bd0f332624c5`; exact-head CI #48876643958 passed.
+- PR #121 Build349 compact-height owner-review priority — `1812803705aa451dc58ce9a449e490bbb1b5f6fe`; exact-head CI #48875296602 passed.
+- PR #131 Build359 AppFunctions/KSP compile and toolchain proof — `9d86f6ab7dff7149fc07b2f463762315360b1780`; exact-head CI #48877051146 passed.
+- PR #122 Build350 fail-closed AppFunctions exposure policy — `6a141677bc83dc10b810ab6c2d8fe91e23384bdf`; exact-head CI #48877674273 passed.
+- PR #134 Build362 permanent documentation completeness directive and security research — `a4cdaf5c66979e3bad7f026a2ef003c6d7f52d42`; documentation-only.
+
+## Remaining active gates
+
+| PR | Work | Latest evidence | Remaining acceptance |
+|---|---|---|---|
+| #129 / Build357 | Minimal conversation-first GUI | Exact-head CI #48876506675 passed | Owner phone/ARM64 UI acceptance |
+| #124 / Build352 | Lifecycle 2.11.1 | Exact-head CI #48876899763 passed | Physical ARM64 smoke tests |
+| #126 / Build354 | Activity Compose 1.13.0 + Core KTX 1.19.1 | Exact-head CI #48876090263 passed | Physical ARM64 startup/navigation/back/launcher tests |
+| #127 / Build355 | Ktor 3.6.2 | Exact-head CI #48876228217 passed | ARM64 streaming, SSE, TLS, cancellation and offline tests |
+| #128 / Build356 | Tink R8 keep-rule narrowing | Exact-head CI #48876251240 passed | Minified Lite AES-GCM and encrypted-grant persistence/restart test |
+| #125 / Build353 | Compose BOM 2026.12.00 | Exact-head CI #48877233999 failed | Diagnose APK metadata/size failure; no merge |
+| #117 / Build345 | Combined Compose/AndroidX update | Lite APK 29,947,729 bytes vs 29,360,128-byte budget | Superseded by isolated experiments; do not merge |
+
+Older PRs #102/#112 (process-death), #115 (Tink), #118 (Ktor), and #120 (GUI) are superseded by current-main replacements or merged proof. Do not merge stale stacks independently.
+
+## Security and product constraints
+
+- Free Only remains the default. Paid providers, models, APIs and fallbacks require explicit owner approval.
+- Guest/locked sessions cannot read private owner job payloads or invoke owner-authorized tools.
+- AppFunctions policy exposes only explicitly allowlisted, executable, free, read-only tools; AgentToolRegistry remains the execution authority.
+- Consequential actions retain exact-action owner approval, bounded capability grants, durable idempotency and independent result verification. Ambiguous outcomes remain owner-review-only; never auto-replay.
+- GUI remains minimal, conversation-first and adaptive to available app-window width and height. Keep specialist destinations behind More and reveal details contextually.
+- No production signing, distribution, paid-provider activation, permission expansion or approval bypass occurred. No new APK was produced by these merges.
+- No software is claimed to be “hack-proof”; use defense-in-depth and MASVS-mapped evidence.
+
+## Documentation and rollback
+
+Build362 established the permanent documentation directive. Every code/configuration/dependency/UI/security/workflow/agent-policy change must record UTC timestamp, build, branch, commit SHA, requester/author, rationale, affected files, verification evidence, status, security implications and rollback. Synchronize README, roadmap, project map/branch inventory, build history and handoff. Roll back an individual change by reverting its corresponding squash commit after confirming no later dependency relies on it; never reset or overwrite main.
+
 
 ## Build294 integration merge — PR #20
 
