@@ -8874,7 +8874,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     com.aetherai.app.data.ChatTipsRestorePolicy.restoredValue(
                                         settingsSelected = restoreSettingsWereSelected,
                                         committedValue = prefs.getBoolean("show_chat_tips", false)
-                                    )?.let(onChatTipsRestored)
+                                    )?.let { committedValue ->
+                                        tipsEnabled = committedValue
+                                        onChatTipsRestored(committedValue)
+                                    }
                                     restoreCredentialsSelected = true
                                     restoreSettingsSelected = true
                                     restoreConversationsSelected = true
