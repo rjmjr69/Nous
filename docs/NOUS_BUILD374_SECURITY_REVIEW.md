@@ -50,3 +50,15 @@ Correction:
 - Added Robolectric coverage for successful rollback status and an unreadable encrypted rollback journal.
 
 The previous review thread is addressed on this branch. Exact-head Full/Lite CI is required before merge; physical device and owner acceptance remain separate.
+
+
+## Successful retry and failure-state separation — December 12, 2026
+
+A further review found that a cold-start rollback failure could remain latched after the owner later unlocked and a retry successfully completed. The owner-unlock flow now clears the recovery-specific failure before reloading credential snapshots, then recomputes aggregate health from fresh provider-key and linked-account read results.
+
+- System-restore rollback failure is now tracked separately from credential-domain read failures.
+- Incomplete rollback continues to block credential writes and backup export.
+- Successful retry clears only the rollback failure; it does not erase genuine provider/linked-account read failures.
+- The same recovery result type is used for App-Lock-disabled startup and App-Lock-enabled owner unlock.
+
+Exact-head Full/Lite CI and independent review are required before merge.
