@@ -1,38 +1,75 @@
 #!/usr/bin/env python3
-"""Fail when superseded documentation families reappear outside docs/archive/.
-
-See docs/ROADMAP.md, section "Documentation system": the repository keeps one
-README, one roadmap, one project map and one security checklist. Per-build
-status documents, handoffs, branch inventories and dated checkpoints are
-historical and must stay in docs/archive/.
-"""
+"""Enforce the active NOUS documentation entry points and archive boundaries."""
 from __future__ import annotations
 
 import re
 import sys
 from pathlib import Path
 
-# Filename families retired by the 2026-12-12 roadmap. Matching is on the file
-# name only, so a file's location outside docs/ is not treated as a violation.
 SUPERSEDED = re.compile(
     r"(STATUS|HANDOFF|BRANCH_INVENTORY|CLEANUP|RESUME_READ|SESSION_LOG"
     r"|ARTIFACT_VERIFICATION|README_HISTORICAL|DOCUMENTATION_COMPLETENESS"
     r"|PRUNE_AUDIT|CHECKPOINT)",
     re.IGNORECASE,
 )
-
-# Only docs/ROADMAP.md may carry "roadmap" in its name.
 ROADMAP = re.compile(r"ROADMAP", re.IGNORECASE)
 ROADMAP_KEEP = "ROADMAP.md"
+REQUIRED_DOCS = (
+    "ROADMAP.md",
+    "NOUS_PROJECT_MAP.md",
+    "NOUS_SECURITY_REVIEW_CHECKLIST.md",
+    "archive/README.md",
+)
+MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+
+
+def _local_links(path: Path) -> list[str]:
+    """Return missing relative Markdown link targets in one active entry point."""
+    missing: list[str] = []
+    try:
+        content = path.read_text(encoding="utf-8")
+    except OSError:
+        return missing
+    for raw_target in MARKDOWN_LINK.findall(content):
+        target = raw_target.strip().strip("<>")
+        if not target or target.startswith(("#", "https://", "http://", "mailto:", "tel:")):
+            continue
+        target_path = target.split("#", 1)[0].split("?", 1)[0]
+        if not target_path:
+            continue
+        resolved = (path.parent / target_path).resolve()
+        if not resolved.exists():
+            missing.append(target)
+    return missing
 
 
 def violations(docs: Path) -> list[str]:
-    """Return human-readable problems found under ``docs``."""
+    """Return human-readable problems found in the active documentation tree."""
     problems: list[str] = []
-
+    root = docs.parent
     roadmap = docs / ROADMAP_KEEP
     if not roadmap.is_file():
         problems.append(f"{ROADMAP_KEEP}: missing canonical roadmap")
+
+    for relative in REQUIRED_DOCS:
+        required = docs / relative
+        if not required.is_file():
+            problems.append(f"{relative}: missing required active documentation entry point")
+
+    readme = root / "README.md"
+    if not readme.is_file():
+        problems.append("README.md: missing repository entry point")
+    else:
+        line_count = len(readme.read_text(encoding="utf-8").splitlines())
+        if line_count > 150:
+            problems.append(f"README.md: {line_count} lines exceeds the 150-line entry-point limit")
+        for target in _local_links(readme):
+            problems.append(f"README.md: broken local link target {target!r}")
+
+    archive_index = docs / "archive" / "README.md"
+    if archive_index.is_file():
+        for target in _local_links(archive_index):
+            problems.append(f"docs/archive/README.md: broken local link target {target!r}")
 
     for path in sorted(docs.rglob("*.md")):
         rel = path.relative_to(docs).as_posix()
@@ -44,9 +81,7 @@ def violations(docs: Path) -> list[str]:
                 "or rewrite it as a test, decision record or release note"
             )
         elif ROADMAP.search(path.name) and path.name != ROADMAP_KEEP:
-            problems.append(
-                f"{rel}: second roadmap; keep docs/{ROADMAP_KEEP} only"
-            )
+            problems.append(f"{rel}: second roadmap; keep docs/{ROADMAP_KEEP} only")
     return problems
 
 
