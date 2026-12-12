@@ -91,6 +91,7 @@ jobs:
           # The host script performs its own package-manager readiness probe before install.
           emulator-boot-timeout: 900
           disable-animations: false
+          script: echo "Emulator setup finished; the separately instrumented host step runs the process-death test."
         continue-on-error: true
 
       - name: Retry emulator readiness and run process-death test
