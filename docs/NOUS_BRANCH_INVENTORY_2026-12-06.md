@@ -94,18 +94,20 @@
 **Engineering milestone:** Build363 (documentation/integration checkpoint); Android version 1.10.321 / code 334.  
 **Branch count:** 252 discovered across three GitHub branch-search pages. This is a live search count, not a permanent repository invariant.
 
-## Current open PRs — clean ports awaiting Build365 test-fix sync
+## Current open PRs — December 12, 2026
 
-| PR | Branch | Current head | Ahead / behind current main | Current exact-head CI | Remaining gate |
+| PR | Branch | Current head | Ahead / behind main | Exact-head validation | Remaining gate |
 |---|---|---|---:|---|---|
-| #124 Lifecycle 2.11.1 | `deps/build352-lifecycle-2111-isolated` | `dac4868cbe23035b8a76dc0bf1fc519f7fdae905` | +3 / -1 | #2631 failed DataStore restart test; process #138 running | Rebase after #140; physical ARM64 test |
-| #125 Compose BOM 2026.12.00 | `deps/build353-compose-bom-2026-12-isolated` | `de0a0018192c73ae07693835d06d573857df2305` | +3 / -1 | #2632 and process #139 running | Re-measure Lite size; old head was 554,821 B over cap |
-| #126 Activity Compose/Core KTX | `deps/build354-activity-core-stable-refresh` | `c264d0da826bfbad40a3cde354c4a1528c9549d3` | +2 / -1 | #2629 and process #136 running | Rebase after #140; physical ARM64 test |
-| #127 Ktor 3.6.2 | `deps/build355-ktor-362-clean-mainline` | `fd17244e4ff95ff6f8cb621ee7b7e3b2fa6d845c` | +2 / -1 | #2628 and process #135 running | Rebase after #140; physical ARM64 network test |
-| #128 Tink R8 narrowing | `security/build356-tink-r8-narrowing-clean-mainline` | `6de1620cb36e052e8ad5b2194150fd48d762c0e2` | +2 / -1 | #2630 and process #137 running | Rebase after #140; minified Lite crypto/grant test |
-| #129 Minimal GUI | `ui/build357-minimal-gui-clean-mainline` | `ddfca387ef30d9e8dab8a0feb18fd72f8d3a0fdf` | +2 / -1 | #2633 and process #140 running | Rebase after #140; owner phone acceptance |
+| #124 Lifecycle 2.11.1 | deps/build352-lifecycle-2111-isolated | 3b8b13ba09ba796cfe9c3522f95e3b94b7275de6 | +5 / -1 | Android CI #48949505797 passed; process-death #48949505782 failed before app test (ADB exit 224 / Broken pipe) | Re-sync after #144; rerun emulator check; physical ARM64 lifecycle test |
+| #125 Compose BOM 2025.06.01 candidate | deps/build353-compose-bom-2026-12-isolated | 0ad9e0a769b3a86be3d046120f6f30ada56f8cac | +7 / -1 | Android CI #48950871845 passed; Lite 28,572,334 B, 787,794 B under cap; process-death #48950871830 running | Re-sync; process-death result; combined integration size and physical GUI test |
+| #126 Activity/Core | deps/build354-activity-core-stable-refresh | e006b18ca8c3c741fd9c8258023f737b954cc796 | +4 / -1 | Android CI #48949528720 passed; process-death #48949528757 failed before app test (ADB exit 224 / Broken pipe) | Re-sync; rerun emulator check; physical ARM64 navigation test |
+| #127 Ktor 3.6.2 | deps/build355-ktor-362-clean-mainline | 145a5e8f9ca5fa8caf24aeaf8a445221257b0e7b | +4 / -1 | Android CI #48949540806 and process-death #48949540762 passed | Re-sync; physical ARM64 streaming/TLS/offline test |
+| #128 Tink/R8 | security/build356-tink-r8-narrowing-clean-mainline | 605a3e8956f12cb571695541e43429eb8de4ca22 | +4 / -1 | Android CI #48949552567 and process-death #48949552585 passed | Re-sync; physical minified Lite AES-GCM/grant persistence test |
+| #129 Minimal GUI | ui/build357-minimal-gui-clean-mainline | 64a9412dba45680de998b1e0e403d738cd0a03f0 | +4 / -1 | Android CI #48949567669 and process-death #48949567636 passed | Re-sync; owner phone visual/navigation acceptance |
+| #143 DNS hardening | security/build367-custom-endpoint-dns-pinning | Merged | — | Android CI #48950057769 and process-death #48950057751 passed | Public/custom-LAN/localhost device acceptance |
+| #144 CI workflow cleanup | chore/build368-ci-trigger-cleanup | 0d1b5ad9a79426fb98ced5f3813e7b8426cca395 | +30 / 0 | Android CI #48951449743 and process-death #48951449802 running; Penpot #48951449742 passed (Pages publish skipped on PR) | Await exact-head Android/process-death checks |
 
-The one-behind state is the documentation-only PR #139 commit; Build365 PR #140 is the pending source-test correction. Rebase/port all six after #140 merges, then rerun exact-head CI.
+All six feature branches were cleanly based on main at 12cb099a and are one commit behind only because Build367 PR #143 merged afterward. They will be synchronized after Build368 PR #144 merges. Historical CI results on earlier heads are superseded. No feature PR has been merged.
 
 ## Branch hygiene decisions
 - Preserve `main`, `archive/*`, milestone source snapshots, release evidence, and branches with active/open PRs.
