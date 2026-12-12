@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T23:34:00Z",
+  "updated_at_utc": "2026-12-12T23:58:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -35,7 +35,7 @@
     "pr": 166,
     "url": "https://github.com/rjmjr69/Nous/pull/166",
     "branch": "integration/build377-security-p0",
-    "code_head_before_ledger_commit": "5c86e2dc2e70ff15ca8afb6236631355e046099b",
+    "code_head_before_ledger_commit": "5f7fb846259fc621f3ba33332e3ef00128ec1798",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
@@ -76,49 +76,49 @@
       "App Factory token draft refresh after successful vault retry",
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
-    "status": "BLOCKED_FINAL_HEAD_CI_AND_FRESH_REVIEW",
-    "next_action": "Require fresh Android CI, continuity and Penpot runs for current PR #166 head cd81860c996ca04515e44c75f50c3e200e688d7f. Inspect Full/Lite tests, lint, R8, size, SBOM/OSV and artifact metadata. Confirm the two MainActivity review fixes and the updater install-eligibility gate on exact source; re-review and resolve only after verification. Then combine PR #169 and PR #170 into one candidate, reconcile MainActivity overlap, and merge only after full combined validation.",
-    "head_sha": "cd81860c996ca04515e44c75f50c3e200e688d7f",
+    "status": "BLOCKED",
+    "next_action": "Repair the agent-state schema values and exact-head status evidence, rerun continuity and Android CI, then continue the restore/settings validation and parallel GUI polish. Do not merge until current-head CI, review approval, and combined AppFunctions/MCP validation are green.",
+    "head_sha": "5f7fb846259fc621f3ba33332e3ef00128ec1798",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
-      "ahead": 92,
+      "ahead": 94,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android CI #2927 / 49036726429",
-        "status": "success_prior_head",
-        "head_sha": "150c9224f68ab963e682a2708e10ec0f668045b1"
+        "name": "NOUS Agent Continuity Gate #36 / 49039840749",
+        "status": "failure",
+        "head_sha": "5f7fb846259fc621f3ba33332e3ef00128ec1798",
+        "diagnosis": "Ledger enum and check statuses were not accepted by ci/check_agent_state.py; continuity tests were skipped."
       },
       {
-        "name": "Android CI #2928 / 49036769284",
+        "name": "NOUS Android CI #2938 / 49039840737",
+        "status": "failure",
+        "head_sha": "5f7fb846259fc621f3ba33332e3ef00128ec1798",
+        "diagnosis": "Committed-source verification failed because it invokes the same ledger validator; Full/Lite tests, lint, R8, SBOM/OSV and APK assembly were skipped. This is a governance-ledger validation failure, not an app compile failure."
+      },
+      {
+        "name": "Penpot Read-Only Bridge #137 / 49039840733",
+        "status": "in_progress",
+        "head_sha": "5f7fb846259fc621f3ba33332e3ef00128ec1798"
+      },
+      {
+        "name": "PR #169 Android CI #2928 / 49036769284",
         "status": "success",
-        "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b"
+        "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b",
+        "note": "Passes on PR #169 head only; not combined candidate evidence."
       },
       {
-        "name": "Process-death recovery #250 / 49036769192",
+        "name": "PR #169 process-death #250 / 49036769192",
         "status": "success",
-        "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b"
+        "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b",
+        "note": "Passes on PR #169 head only; not combined candidate evidence."
       },
       {
-        "name": "Continuity #27 / 49039437291",
-        "status": "success_prior_code_head",
-        "head_sha": "a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72"
-      },
-      {
-        "name": "Android CI #2929 / 49039437343",
-        "status": "cancelled_superseded_by_later_commits",
-        "head_sha": "a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72"
-      },
-      {
-        "name": "Android CI #2934 / 49039673836",
-        "status": "superseded_by_later_commits",
-        "head_sha": "02dc43457d29f5b6f0b718548394e696093691c9"
-      },
-      {
-        "name": "Current exact-head CI/continuity/Penpot",
-        "status": "not_yet_observed_for_current_head",
-        "head_sha": "cd81860c996ca04515e44c75f50c3e200e688d7f"
+        "name": "PR #166 Android CI #2927 / 49036726429",
+        "status": "success",
+        "head_sha": "150c9224f68ab963e682a2708e10ec0f668045b1",
+        "note": "Prior head only; superseded."
       }
     ],
     "owner_gates": [
@@ -273,7 +273,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed and enabled by an authorized owner; do not claim this agent changed them."
   ],
-  "next_action": "Run and inspect exact-current-head CI, continuity and Penpot for PR #166. While checks execute, prepare the single combined integration candidate by reconciling PR #169 AppFunctions changes and PR #170 MCP trust registry; do not let a review or workflow delay stop parallel GUI/accessibility and restore test preparation.",
+  "next_action": "Fix the machine-readable ledger to the validator's exact allowed enum/status values and commit the correction to integration/build377-security-p0. Rerun continuity, Android CI and Penpot on that exact head. In parallel inspect PR #166 restore-selection and retry changes, continue PR #169 authorization lifecycle audit, reconcile PR #170, and continue GUI polish without waiting on one track.",
   "mainline_artifacts": {
     "build": "Build376",
     "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
@@ -287,20 +287,18 @@
     "note": "Latest verified integrated app source and CI. Docs-only main commits after source SHA do not have a new APK. Build377 remains branch-only until PR #166 merges and mainline CI passes."
   },
   "last_completed": {
-    "action": "Completed Retry UI exception handling, explicit credential-selection for restore, animated chat-header polish, and strict update-install eligibility; refreshed remediation notes.",
+    "action": "Inspected current PR heads and exact-head CI failures; traced the current failure to invalid agent-state status vocabulary, not Kotlin compilation. Committed Retry/settings-only restore correction and reviewed GUI polish evidence.",
     "evidence": [
-      "Retry/settings-only restore commit a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72",
-      "Chat header gradient and logo glow commit 6f7ce4419b2e5e7a32fcd512f40428d6468a4723",
-      "Settings callback argument fix commit 02dc43457d29f5b6f0b718548394e696093691c9",
-      "Updater install eligibility gate commit 5c86e2dc2e70ff15ca8afb6236631355e046099b",
-      "Remediation docs commit cd81860c996ca04515e44c75f50c3e200e688d7f",
-      "PR #166 compares 92 ahead / 0 behind main; latest exact-head workflow runs not yet observed at the time of ledger update."
+      "PR #166 head 5f7fb846259fc621f3ba33332e3ef00128ec1798; ahead 94 / behind 0 main",
+      "Continuity #36 / 49039840749 failed only at ledger validation",
+      "Android CI #2938 / 49039840737 stopped at committed-source ledger validation; build/test jobs skipped",
+      "PR #169 Android CI #2928 and process-death #250 passed on f5c636893071af18cf2962e0e27488339ecb6b0b"
     ],
     "pending_verification": [
-      "Fresh exact-head Full/Lite Android CI, continuity and Penpot for cd81860c996ca04515e44c75f50c3e200e688d7f",
-      "Re-review unresolved PR #166 threads after current code and docs changes",
-      "Run combined PR #166 + #169 + #170 validation",
-      "Physical ARM64 and Android 16+ owner/device acceptance"
+      "Commit validator-compatible ledger and rerun exact-head continuity/Android CI/Penpot",
+      "Verify current PR #166 inline findings and obtain fresh approval",
+      "Run combined PR #166 + PR #169 + PR #170 checks",
+      "Physical ARM64 restore, ordinary-question, GUI and Android 16+ AppFunctions acceptance"
     ]
   }
 }
