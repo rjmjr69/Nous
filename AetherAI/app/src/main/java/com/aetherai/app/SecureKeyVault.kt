@@ -178,11 +178,11 @@ object SecureKeyVault {
         val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
         val legacyOpenAi = prefs.getString("openai_key", "").orEmpty()
         val hasLegacy = legacyJson.isNotBlank() || legacyGemini.isNotBlank() || legacyOpenAi.isNotBlank()
-        if (encryptedBlob.isBlank() && !hasLegacy) return mutableMapOf()
         val replacementCommitted = prefs.getBoolean(PROVIDER_KEYS_REPLACEMENT_MARKER, false)
         if (replacementCommitted && encryptedBlob.isBlank()) {
             throw SecureVaultReadException("Provider credential replacement marker exists without an encrypted credential blob.")
         }
+        if (encryptedBlob.isBlank() && !hasLegacy) return mutableMapOf()
         val aead = getOrInitAead(context)
         val decryptedMap = if (encryptedBlob.isNotBlank()) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
         if (hasLegacy && !replacementCommitted && legacyJson.isNotBlank()) {
@@ -318,13 +318,14 @@ object SecureKeyVault {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         requireEncryptedBlobPresenceIsValid(prefs.contains(ENCRYPTED_ACCOUNTS_BLOB), encryptedBlob)
         val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
-        if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return "{}"
         val replacementCommitted = prefs.getBoolean(LINKED_ACCOUNTS_REPLACEMENT_MARKER, false)
         if (replacementCommitted && encryptedBlob.isBlank()) {
             throw SecureVaultReadException("Linked-account replacement marker exists without an encrypted account blob.")
         }
+        if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return "{}"
         val aead = getOrInitAead(context)
         val decryptedJson = if (encryptedBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
+        com.aetherai.app.data.ProviderAccountLinker.parseLinkedAccountsJsonStrict(decryptedJson)
         if (legacyRaw.isNotBlank() && !replacementCommitted) {
             val merged = mergeLinkedAccountsJson(decryptedJson, legacyRaw)
             com.aetherai.app.data.ProviderAccountLinker.parseLinkedAccountsJsonStrict(merged)
