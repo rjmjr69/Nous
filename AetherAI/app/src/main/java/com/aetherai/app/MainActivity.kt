@@ -9904,18 +9904,23 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     ownerUnlocked = true
                     guestMode = false
                     guestExpiresAtMillis = 0L
-                    val recoveryNotice = runCatching {
-                        SecureKeyVault.recoverPendingSystemRestore(context, store)
-                    }.getOrElse { "Interrupted restore recovery failed: ${it.message ?: "secure storage unavailable"}." }
+                    val recoveryResult = runCatching {
+                        SecureKeyVault.recoverPendingSystemRestoreResult(context, store)
+                    }.getOrElse {
+                        SecureKeyVault.SystemRestoreRecoveryResult(
+                            notice = "Interrupted restore recovery failed: ${it.message ?: "secure storage unavailable"}.",
+                            incomplete = true
+                        )
+                    }
                     val reloadedCredentials = onReloadCredentialVault()
                     providerKeys = reloadedCredentials.first
                     linkedAccounts = reloadedCredentials.second
-                    if (recoveryNotice?.contains("could not be fully rolled back", ignoreCase = true) == true ||
-                        recoveryNotice?.contains("needs recovery", ignoreCase = true) == true) {
-                        onCredentialVaultRollbackIncomplete(recoveryNotice.orEmpty())
+                    if (recoveryResult.incomplete) {
+                        val recoveryNotice = recoveryResult.notice ?: "Interrupted restore recovery could not be verified."
+                        onCredentialVaultRollbackIncomplete(recoveryNotice)
                         error = recoveryNotice
-                    } else if (!recoveryNotice.isNullOrBlank()) {
-                        android.widget.Toast.makeText(context, recoveryNotice, android.widget.Toast.LENGTH_LONG).show()
+                    } else if (!recoveryResult.notice.isNullOrBlank()) {
+                        android.widget.Toast.makeText(context, recoveryResult.notice, android.widget.Toast.LENGTH_LONG).show()
                     }
                     if (store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
