@@ -699,3 +699,17 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - Owner-selected, passphrase-authenticated System Backup restore uses a dedicated callback. Only credential domains whose startup read failed use the unreadable-existing-ciphertext replacement path; healthy domains use the ordinary verified save path. The restore transaction journal remains responsible for rollback.
 - No permission, dependency, provider, signing or app-version change. No release APK is claimed until exact-head CI produces and validates Full/Lite artifacts.
 - Independent CodeRabbit review for Build370 identified additional concerns around damaged-domain recovery and incomplete backup state; physical ARM64 tests remain a mandatory gate. Build373 is not merge-approved until CI and independent review pass.
+
+
+## Build374 — December 12, 2026: credential vault recovery atomicity
+
+- Branch: security/build374-vault-recovery-atomicity; follow-up to Build373 PR #149, based on exact Build373 head 6555e079a5d87c406acce8316438a6377c24b2f2.
+- Build373 CI #2694 passed Full/Lite unit tests, lint, R8, debug APK assembly and size budgets. Build374 changes are a new security revision; its own exact-head CI and independent review are pending.
+- New provider-key and linked-account read snapshots preserve successfully authenticated encrypted data when only a legacy plaintext record is malformed. They return that partial snapshot together with a read-failure state; they do not silently replace it with an empty map.
+- Ordinary provider-key writes now enforce the startup-read-failure state in SecureKeyVault itself. The only bypass is the owner-selected, passphrase-authenticated System Backup restore callback.
+- An authenticated backup with an empty credential domain cannot replace an unreadable local domain. Recovery now requires non-empty replacement data for each unreadable credential domain; empty-domain clearing must be a separate explicit operation.
+- GitHub App Factory Save Config checks provider-vault health and never reports a token saved when the write is blocked.
+- OpenRouter OAuth PKCE only activates the new key/account in UI state after both credential domains and settings commit successfully. If persistence fails, the previous in-memory values are restored and the healthy domain is written back.
+- After interrupted restore recovery on owner unlock, and after in-process restore rollback, MainActivity reloads the provider-key and linked-account snapshots from the actual vault. An incomplete rollback marks both domains unavailable and blocks further writes/backups.
+- Regression tests cover malformed legacy provider JSON, malformed legacy value types, fail-closed ordinary writes, explicit restore override policy, and refusal to replace unreadable domains with empty backup sections.
+- No dependency, permission, signing, provider-routing or app-version change. Build373 debug artifacts remain version 1.10.322 / versionCode 335 and are not production release-signed.

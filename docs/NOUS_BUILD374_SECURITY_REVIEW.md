@@ -1,0 +1,26 @@
+# Build374 security review record — December 12, 2026
+
+## Review source
+CodeRabbit review of Build373 PR #149 after Build373 exact-head CI #2694 passed. The review identified four remaining security/reliability paths.
+
+## Risk register
+
+| Finding | Risk | Build374 mitigation | Verification |
+| --- | --- | --- | --- |
+| GitHub App Factory Save Config bypassed Settings read-failure guard | A token could be written or reported saved while the provider vault was unreadable | Vault-health callback plus SecureKeyVault-level write policy | Unit policy tests; manual App Factory failure-state test |
+| Malformed legacy provider JSON could discard a valid encrypted snapshot | Existing encrypted keys could be omitted from recovery merge | Snapshot readers preserve authenticated encrypted data and return a failure marker for the malformed legacy record | Regression tests for malformed JSON and non-string legacy values |
+| Empty authenticated backup could replace an unreadable domain | Restore could erase credentials when the backup section was empty | Require non-empty data for every unreadable domain; otherwise abort and preserve local data | Unit tests for empty/non-empty recovery domains |
+| Process-death rollback left stale in-memory credentials | UI consumers could continue using pre-rollback state after storage was reverted | Reload provider and linked-account snapshots after owner unlock recovery and in-process rollback; mark both domains failed if rollback is incomplete | Exact-head tests plus physical process-death/owner-unlock testing |
+| OAuth could claim success after a skipped/failed credential write | Token could remain only in memory and be reported as linked | Require durable success from both credential writes and settings commit before activating the token; restore prior UI state and attempt rollback on failure | Manual OAuth success/failure and vault-unreadable tests |
+
+## Security invariants
+- An unreadable vault domain is never treated as an empty domain.
+- Ordinary Settings and App Factory writes cannot override an active startup read failure.
+- Only the explicit owner-selected, passphrase-authenticated restore callback may replace unreadable ciphertext.
+- Empty backup data cannot replace an unreadable credential domain.
+- Backup export requires fresh authenticated reads and exact visible-vault snapshot agreement.
+- After rollback, consumers reload the actual persisted credential state before continuing.
+- OAuth success is reported only after durable encrypted persistence succeeds.
+
+## Remaining acceptance gates
+Build374 exact-head Full/Lite CI and independent review are pending. Physical ARM64 acceptance is still required for damaged vaults, empty/malformed backups, owner restore, process death between restore write/commit, rollback on unlock, OAuth persistence failure and App Factory Save Config.
