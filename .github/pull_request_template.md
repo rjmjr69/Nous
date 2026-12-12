@@ -19,6 +19,9 @@ What user-visible or engineering outcome does this PR deliver?
 - Permissions / network / data migration impact:
 
 ## Verification on this exact head
+- [ ] Agent continuity ledger validator and regression tests
+- [ ] NOUS Agent Continuity Gate (when docs/governance paths are changed)
+## Verification on this exact head
 - [ ] Full tests
 - [ ] Lite tests
 - [ ] Android lint
