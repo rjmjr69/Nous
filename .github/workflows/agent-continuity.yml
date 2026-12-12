@@ -18,6 +18,8 @@ on:
     paths:
       - 'AGENTS.md'
       - 'README.md'
+      - 'SECURITY.md'
+      - 'CONTRIBUTING.md'
       - 'docs/**'
       - 'ci/check_agent_state.py'
       - 'ci/test_check_agent_state.py'
