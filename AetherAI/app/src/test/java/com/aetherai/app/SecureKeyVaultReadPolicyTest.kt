@@ -254,7 +254,7 @@ class SecureKeyVaultReadPolicyTest {
 
         // Simulate the next owner-unlock reload while compensation is still failing.
         // The snapshot must not publish the newly minted key to provider consumers.
-        val blockedSnapshot = SecureKeyVault.readProviderKeysSnapshot(context, wrapped)
+        val blockedSnapshot = SecureKeyVault.readProviderKeysSnapshotForTest(context, wrapped, PassThroughAead())
         assertTrue(blockedSnapshot.failure != null)
         assertTrue(blockedSnapshot.keys.isEmpty())
         assertTrue(SecureKeyVault.hasPendingOpenRouterOAuthTransaction(context))
