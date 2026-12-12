@@ -599,36 +599,41 @@ class MainActivity : ComponentActivity() {
                     },
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery ->
                         val credentialSaveErrors = mutableListOf<String>()
-                        runCatching {
-                            if (allowVerifiedCredentialRecovery && providerKeysReadFailure != null) {
-                                SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, keysMap)
-                            } else {
-                                SecureKeyVault.saveProviderKeys(
-                                    this, prefs, keysMap,
-                                    startupReadFailureActive = providerKeysReadFailure != null
-                                )
+                        if (SecureKeyVault.hasUnresolvedSystemRestore(this) && !allowVerifiedCredentialRecovery) {
+                            credentialSaveErrors += "Credentials were not saved because an earlier restore transaction is still unresolved."
+                        } else {
+                            runCatching {
+                                if (allowVerifiedCredentialRecovery && providerKeysReadFailure != null) {
+                                    SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, keysMap)
+                                } else {
+                                    SecureKeyVault.saveProviderKeys(
+                                        this, prefs, keysMap,
+                                        startupReadFailureActive = providerKeysReadFailure != null
+                                    )
+                                }
+                            }.onSuccess {
+                                providerKeysReadFailure = null
+                                secureVaultReadFailure = linkedAccountsReadFailure
+                            }.onFailure { err ->
+                                credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
                             }
-                        }.onSuccess {
-                            providerKeysReadFailure = null
-                            secureVaultReadFailure = linkedAccountsReadFailure
-                        }.onFailure { err ->
-                            credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
-                        }
-                        runCatching {
-                            val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
-                            if (allowVerifiedCredentialRecovery && linkedAccountsReadFailure != null) {
-                                SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(this, prefs, linkedJson)
-                            } else {
-                                SecureKeyVault.saveLinkedAccountsJson(
-                                    this, prefs, linkedJson,
-                                    startupReadFailureActive = linkedAccountsReadFailure != null
-                                )
+                            runCatching {
+                                val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
+                                if (allowVerifiedCredentialRecovery && linkedAccountsReadFailure != null) {
+                                    SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(this, prefs, linkedJson)
+                                } else {
+                                    SecureKeyVault.saveLinkedAccountsJson(
+                                        this, prefs, linkedJson,
+                                        startupReadFailureActive = linkedAccountsReadFailure != null
+                                    )
+                                }
+                            }.onSuccess {
+                                linkedAccountsReadFailure = null
+                                secureVaultReadFailure = providerKeysReadFailure
+                            }.onFailure { err ->
+                                credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
                             }
-                        }.onSuccess {
-                            linkedAccountsReadFailure = null
-                            secureVaultReadFailure = providerKeysReadFailure
-                        }.onFailure { err ->
-                            credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
+    
                         }
                         if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
@@ -637,7 +642,7 @@ class MainActivity : ComponentActivity() {
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
-                        prefs.edit()
+                        val settingsCommitted = prefs.edit()
                             .putString("provider", provider)
                             .putString("provider_models_json", serializeStringMap(modelsMap))
                             .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.5-flash")
@@ -654,7 +659,10 @@ class MainActivity : ComponentActivity() {
                             .putFloat("text_scale", textScaleState)
                             .putString("accent_color", accentColorState)
                             .commit()
-                        // Automatic mirroring is disabled; backups require an explicit owner export.
+                        if (!settingsCommitted) {
+                            android.widget.Toast.makeText(this, "Noncredential settings could not be committed.", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                        settingsCommitted && credentialSaveErrors.isEmpty()
                     },
                     store = store,
                     ownerDataGate = ownerDataGate,
@@ -3255,7 +3263,7 @@ private fun NousApp(
     initialAutoRestoredSource: String = "",
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
-    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Unit,
+    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Boolean,
     isProviderKeysVaultReadable: () -> Boolean = { true },
     isLinkedAccountsVaultReadable: () -> Boolean = { true },
     isCredentialVaultHealthy: () -> Boolean = { true },
