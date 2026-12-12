@@ -83,6 +83,27 @@ object SecureKeyVault {
         }
     }
 
+    internal fun decodeProviderKeysBlob(aead: Aead, encryptedBlob: String): MutableMap<String, String> = try {
+        val cipherBytes = Base64.decode(encryptedBlob, Base64.NO_WRAP)
+        val plainBytes = aead.decrypt(cipherBytes, ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
+        val obj = JSONObject(String(plainBytes, Charsets.UTF_8))
+        buildMap {
+            obj.keys().forEach { key ->
+                val value = obj.optString(key, "")
+                if (value.isNotBlank()) put(key, value)
+            }
+        }.toMutableMap()
+    } catch (error: Exception) {
+        throw SecureVaultReadException("Saved provider credentials could not be authenticated or decoded. The original encrypted data was preserved.", error)
+    }
+
+    internal fun decodeLinkedAccountsBlob(aead: Aead, encryptedBlob: String): String = try {
+        val cipherBytes = Base64.decode(encryptedBlob, Base64.NO_WRAP)
+        val plainBytes = aead.decrypt(cipherBytes, ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
+        String(plainBytes, Charsets.UTF_8).also { JSONObject(it) }
+    } catch (error: Exception) {
+        throw SecureVaultReadException("Saved linked provider accounts could not be authenticated or decoded. The original encrypted data was preserved.", error)
+    }
     private fun localDataPlaintextLimit(purpose: String): Int = when {
         purpose == "research_workspace_v2" -> 1_500_000
         purpose == "system_restore_transaction_v1" -> 8 * 1024 * 1024
