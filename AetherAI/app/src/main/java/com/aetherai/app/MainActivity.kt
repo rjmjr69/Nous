@@ -325,6 +325,7 @@ class MainActivity : ComponentActivity() {
         com.aetherai.app.data.OpenRouterFreeQuotaManager.restore(prefs)
         val guestSessionManager = com.aetherai.app.agent.GuestSessionManager { android.os.SystemClock.elapsedRealtime() }
         nousAgentToolRuntime = com.aetherai.app.agent.NousAgentToolRuntime.create(applicationContext, guestSessionManager)
+        com.aetherai.app.agent.NousAppFunctionRuntimeBridge.install(nousAgentToolRuntime!!, guestSessionManager)
         val ownerLockEnabledAtStartup = prefs.getBoolean(
             "owner_app_lock_enabled",
             com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(this))
