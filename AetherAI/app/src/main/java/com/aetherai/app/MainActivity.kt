@@ -6276,7 +6276,7 @@ private fun NousApp(
         bottomBar = {
             if (com.aetherai.app.data.shouldShowBottomNavigation(adaptiveLayout, guestMode, isKeyboardOpen, selectedTab, chatFocusMode)) {
                 NavigationBar(containerColor = LocalNousUi.current.barColor, contentColor = OnInk) {
-                com.aetherai.app.data.NousNavigationPolicy.primaryTabs.forEach { tab ->
+                listOf("Chat", "Tasks").forEach { tab ->
                     val activeTint = if (selectedTab == tab) Cyan else Muted
                     NavigationBarItem(
                         selected = selectedTab == tab,
@@ -6319,7 +6319,7 @@ private fun NousApp(
                                 expanded = showNavigationOverflow,
                                 onDismissRequest = { showNavigationOverflow = false }
                             ) {
-                                com.aetherai.app.data.NousNavigationPolicy.overflowTabs.forEach { tab ->
+                                (com.aetherai.app.data.NousNavigationPolicy.overflowTabs + com.aetherai.app.data.NousNavigationPolicy.primaryTabs.filterNot { it == "Chat" || it == "Tasks" }).distinct().forEach { tab ->
                                     DropdownMenuItem(
                                         text = { Text(tab) },
                                         leadingIcon = {
@@ -9938,30 +9938,38 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 
 @Composable
 private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
- val ui=LocalNousUi.current
- var menu by remember { mutableStateOf(false) }
- Row(Modifier.fillMaxWidth().background(ui.bgColor).padding(horizontal=12.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-  IconButton(onClick=onHistory,modifier=Modifier.size(42.dp)){Icon(Icons.Default.Menu,contentDescription="Conversation history",tint=OnInk)}
-  NousLogoMark(size=32.dp)
-  Column(Modifier.weight(1f)){Text("NOUS",color=OnInk,fontWeight=FontWeight.ExtraBold,fontSize=16.sp,letterSpacing=1.1.sp);Text(title,color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
-  IconButton(onClick=onNewChat,modifier=Modifier.size(42.dp)){Icon(Icons.Default.Add,contentDescription="New chat",tint=Cyan)}
-  Box { IconButton(onClick={menu=true},modifier=Modifier.size(42.dp)){Icon(Icons.Default.MoreVert,contentDescription="Chat options",tint=OnInk)}
-   DropdownMenu(expanded=menu,onDismissRequest={menu=false}) {
-    DropdownMenuItem(text={Text("Conversation history")},leadingIcon={Icon(Icons.Default.History,null)},onClick={menu=false;onHistory()})
-    DropdownMenuItem(text={Text("Explore")},leadingIcon={Icon(Icons.Default.Explore,null)},onClick={menu=false;onNavigateTab("Explore")})
-    DropdownMenuItem(text={Text("Phone tools")},leadingIcon={Icon(Icons.Default.Build,null)},onClick={menu=false;onNavigateTab("Tools")})
-    DropdownMenuItem(text={Text(if(isExpanded) "Exit full screen" else "Full-screen chat")},leadingIcon={Icon(Icons.Default.Fullscreen,null)},onClick={menu=false;onToggleExpand()})
-    if(hasMessages){
-     DropdownMenuItem(text={Text("Copy conversation")},leadingIcon={Icon(Icons.Default.ContentCopy,null)},onClick={menu=false;onCopyChat()})
-     DropdownMenuItem(text={Text("Export conversation")},leadingIcon={Icon(Icons.Default.FileDownload,null)},onClick={menu=false;onExport()})
+    val ui = LocalNousUi.current
+    var menu by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth().background(ui.bgColor).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        NousLogoMark(size = 34.dp)
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
+            Text("Your assistant", color = ui.textMuted, fontSize = 11.sp, maxLines = 1)
+        }
+        IconButton(onClick = { menu = true }, modifier = Modifier.size(42.dp)) {
+            Icon(Icons.Default.MoreHoriz, contentDescription = "More options", tint = ui.textPrimary)
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
+            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
+            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
+            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
+            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
+            if (hasMessages) {
+                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
+                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
+            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
+            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
+        }
     }
-    DropdownMenuItem(text={Text("Settings & models")},leadingIcon={Icon(Icons.Default.Tune,null)},onClick={menu=false;onSettings()})
-    DropdownMenuItem(text={Text("Grant temporary guest access")},leadingIcon={Icon(Icons.Default.PersonAdd,null)},onClick={menu=false;onGrantGuest()})
-    DropdownMenuItem(text={Text("Lock NOUS")},leadingIcon={Icon(Icons.Default.Lock,null)},onClick={menu=false;onLock()})
-   }
-  }
- }
- HorizontalDivider(color=Color(0xFF202B43))
+    HorizontalDivider(color = ui.borderColor.copy(alpha = 0.65f))
 }
 
 @Composable
@@ -11179,8 +11187,8 @@ private fun NousAdaptiveNavigation(
     onSettings: () -> Unit
 ) {
     val ui = LocalNousUi.current
-    val tabs = com.aetherai.app.data.NousNavigationPolicy.primaryTabs
-    val overflowTabs = com.aetherai.app.data.NousNavigationPolicy.overflowTabs
+    val tabs = listOf("Chat", "Tasks")
+    val overflowTabs = (com.aetherai.app.data.NousNavigationPolicy.overflowTabs + com.aetherai.app.data.NousNavigationPolicy.primaryTabs.filterNot { it == "Chat" || it == "Tasks" }).distinct()
     var overflowExpanded by remember { mutableStateOf(false) }
     val overflowSelected = com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)
 
