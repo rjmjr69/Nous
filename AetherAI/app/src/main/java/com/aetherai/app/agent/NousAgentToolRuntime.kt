@@ -214,7 +214,8 @@ class NousAgentToolRuntime private constructor(
         call: ProviderToolCall,
         expectedOwnerSessionId: String,
         trustedUserIntent: String,
-        dispatchAuthorization: () -> Boolean = { true }
+        dispatchAuthorization: () -> Boolean = { true },
+        recordOwnerCheckpoint: Boolean = true
     ): AgentToolResult {
         if (trustedUserIntent.isBlank() || trustedUserIntent.length > 4_000)
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The original user intent is unavailable; tool execution was blocked.")
@@ -266,7 +267,8 @@ class NousAgentToolRuntime private constructor(
                     }
                 },
                 trustedIntent = intentLock,
-                dispatchAuthorization = dispatchAuthorization
+                dispatchAuthorization = dispatchAuthorization,
+                recordCheckpoints = recordOwnerCheckpoint
             )
         }
         if (currentOwnerSessionId() != expectedOwnerSessionId)
