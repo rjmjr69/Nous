@@ -350,11 +350,13 @@ class MainActivity : ComponentActivity() {
             }
         }
         val startId = if (ownerDataGate.canAccessOwnerData()) store.list().firstOrNull()?.id ?: store.newId() else store.newId()
+        var providerKeysReadFailure: String? = null
+        var linkedAccountsReadFailure: String? = null
         var secureVaultReadFailure: String? = null
         val savedKeys = try {
             SecureKeyVault.loadProviderKeys(this, prefs)
         } catch (error: Exception) {
-            secureVaultReadFailure = error.message ?: "Saved provider credentials could not be opened securely."
+            providerKeysReadFailure = error.message ?: "Saved provider credentials could not be opened securely."
             mutableMapOf()
         }
         val savedLinkedAccounts = try {
@@ -362,11 +364,10 @@ class MainActivity : ComponentActivity() {
                 SecureKeyVault.loadLinkedAccountsJson(this, prefs)
             ).toMutableMap()
         } catch (error: Exception) {
-            if (secureVaultReadFailure == null) {
-                secureVaultReadFailure = error.message ?: "Saved linked provider accounts could not be opened securely."
-            }
+            linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be opened securely."
             mutableMapOf()
         }
+        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
         if (secureVaultReadFailure != null) {
             android.widget.Toast.makeText(
                 this,
@@ -551,14 +552,49 @@ class MainActivity : ComponentActivity() {
                         hoverTipVisible = false
                         prefs.edit().putBoolean("show_chat_tips", enabled).apply()
                     },
-                    onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList ->
+                    onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery ->
+                        val credentialSaveErrors = mutableListOf<String>()
+                        if (allowVerifiedCredentialRecovery) {
+                            SecureKeyVault.requireNonEmptyRecoveryDomains(
+                                providerKeyCount = keysMap.count { it.value.isNotBlank() },
+                                linkedAccountCount = linkedMap.size,
+                                providerReadFailureActive = providerKeysReadFailure != null,
+                                linkedReadFailureActive = linkedAccountsReadFailure != null
+                            )
+                        }
                         runCatching {
-                            SecureKeyVault.saveProviderKeys(this, prefs, keysMap)
-                            SecureKeyVault.saveLinkedAccountsJson(this, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap))
+                            if (allowVerifiedCredentialRecovery && providerKeysReadFailure != null) {
+                                SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, keysMap)
+                            } else {
+                                SecureKeyVault.saveProviderKeys(
+                                    this, prefs, keysMap,
+                                    startupReadFailureActive = providerKeysReadFailure != null
+                                )
+                            }
+                        }.onSuccess {
+                            providerKeysReadFailure = null
                         }.onFailure { err ->
+                            credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
+                        }
+                        runCatching {
+                            val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
+                            if (allowVerifiedCredentialRecovery && linkedAccountsReadFailure != null) {
+                                SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(this, prefs, linkedJson)
+                            } else {
+                                SecureKeyVault.saveLinkedAccountsJson(
+                                    this, prefs, linkedJson,
+                                    startupReadFailureActive = linkedAccountsReadFailure != null
+                                )
+                            }
+                        }.onSuccess {
+                            linkedAccountsReadFailure = null
+                        }.onFailure { err ->
+                            credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
+                        }
+                        if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
                                 this,
-                                err.message ?: "Encryption unavailable; credentials could not be saved.",
+                                credentialSaveErrors.joinToString("\n"),
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
@@ -3180,7 +3216,7 @@ private fun NousApp(
     initialAutoRestoredSource: String = "",
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
-    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>) -> Unit,
+    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Unit,
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
     voiceStyle: String = "natural",
@@ -3533,7 +3569,8 @@ private fun NousApp(
                         freeOnlyMode,
                         automaticFallback,
                         allowPaidApi,
-                        fallbackOrder
+                        fallbackOrder,
+                        false
                     )
                 }.onFailure { err ->
                     pendingOAuthSession = null
@@ -8235,7 +8272,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     freeOnlyMode,
                                     automaticFallback,
                                     allowPaidApi,
-                                    fallbackOrder
+                                    fallbackOrder,
+                                    false
                                 )
                                 showSettings = false
                                 if (selectedTab == "Settings") {
@@ -8267,7 +8305,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 freeOnlyMode,
                                 automaticFallback,
                                 allowPaidApi,
-                                fallbackOrder
+                                fallbackOrder,
+                                false
                             )
                             android.widget.Toast.makeText(
                                 context,
@@ -8790,7 +8829,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         freeOnlyMode,
                                         automaticFallback,
                                         allowPaidApi,
-                                        fallbackOrder
+                                        fallbackOrder,
+                                        restoreCredentialsSelected
                                     )
                                     if (restoreCredentialsSelected) {
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
@@ -9003,7 +9043,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     providerKeys + ("github_factory" to ghFactoryToken.trim())
                                 }
                                 runCatching {
-                                    SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
+                                    SecureKeyVault.saveProviderKeys(
+                                        context, prefs, updatedKeys,
+                                        startupReadFailureActive = providerKeysReadFailure != null
+                                    )
                                     providerKeys = updatedKeys
                                     appFactoryStatus = "Saved GitHub App Factory settings."
                                 }.onFailure { err ->
