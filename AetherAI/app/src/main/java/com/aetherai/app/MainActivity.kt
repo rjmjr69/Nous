@@ -10,6 +10,7 @@ import com.aetherai.app.agent.ResearchWorkspaceScreen
 import com.aetherai.app.agent.AgentTasksScreen
 import com.aetherai.app.agent.AgentTaskCheckpoint
 import android.os.Build
+import android.animation.ValueAnimator
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.verticalScroll
@@ -10181,14 +10182,21 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
-    val logoMotion = rememberInfiniteTransition(label = "nous-logo-glow")
-    val logoGlow = logoMotion.animateFloat(
-        initialValue = 0.42f,
-        targetValue = 0.88f,
-        animationSpec = infiniteRepeatable(animation = tween(2400), repeatMode = RepeatMode.Reverse),
-        label = "logo-glow-alpha"
-    )
-    val barShape = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp)
+    // Respect Android's system animation switch; keep a stable static treatment
+    // when the user has disabled animator motion for accessibility or comfort.
+    val animationsEnabled = remember {
+        runCatching { ValueAnimator.areAnimatorsEnabled() }.getOrDefault(true)
+    }
+    val logoGlowAlpha = if (animationsEnabled) {
+        val logoMotion = rememberInfiniteTransition(label = "nous-logo-glow")
+        logoMotion.animateFloat(
+            initialValue = 0.42f,
+            targetValue = 0.88f,
+            animationSpec = infiniteRepeatable(animation = tween(2800), repeatMode = RepeatMode.Reverse),
+            label = "logo-glow-alpha"
+        ).value
+    } else 0.52f
+    val barShape = RoundedCornerShape(22.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -10214,7 +10222,7 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
-                        listOf(ui.accentColor.copy(alpha = logoGlow.value), ui.primaryColor.copy(alpha = 0.10f), Color.Transparent)
+                        listOf(ui.accentColor.copy(alpha = logoGlowAlpha), ui.primaryColor.copy(alpha = 0.10f), Color.Transparent)
                     )
                 )
                 .border(
@@ -10225,6 +10233,21 @@ private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNew
             contentAlignment = Alignment.Center
         ) {
             NousLogoMark(size = 34.dp)
+            // Two restrained glints add a little polish without a continuous particle effect.
+            Box(
+                Modifier
+                    .size(4.dp)
+                    .align(Alignment.TopEnd)
+                    .offset(x = (-3).dp, y = 4.dp)
+                    .background(Color.White.copy(alpha = (logoGlowAlpha * 0.72f).coerceIn(0.28f, 0.66f)), CircleShape)
+            )
+            Box(
+                Modifier
+                    .size(2.5.dp)
+                    .align(Alignment.BottomStart)
+                    .offset(x = 5.dp, y = (-5).dp)
+                    .background(ui.accentColor.copy(alpha = (logoGlowAlpha * 0.78f).coerceIn(0.30f, 0.70f)), CircleShape)
+            )
         }
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
