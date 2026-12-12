@@ -128,3 +128,17 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Finding:** the active Build377 UI rendered only Chat and Tasks persistently, but the navigation policy and its unit test still described Research and Tools as primary destinations. The UI hid them behind More, so the policy/test labels were stale and could mislead future layout changes.
 - **Correction:** the policy now defines exactly two primary destinations (Chat, Tasks) and five More destinations (Research, Tools, Explore, History, Work Center). Regression tests assert this exact grouping and More-selection behavior.
 - **Verification:** prior run #2807 passed on the previous head; this correction invalidates that exact-head check. Run #2810 (or the next exact-head run) must pass before the corrected policy is accepted. No APK from a prior head is proof of this latest commit.
+
+
+## Exact-head CI and APK verification — run #2817
+
+- **Validated PR branch head:** `6110dd642a6289a95e331e9ec5203b5b7f530a50`.
+- **PR #155 base:** `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; compare against current main checkpoint `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`: 23 commits ahead / 0 behind at this observation. The PR is not merged.
+- **Workflow:** [Android CI #2817](https://github.com/rjmjr69/Nous/actions/runs/49022136245), completed successfully on the exact branch head.
+- **Passed:** Full/Lite unit tests, Android lint, R8, APK assembly, size budgets, SBOM generation, source archive and evidence/artifact upload. All required job steps reported success.
+- **APK artifact:** ID `16637428808`, `nous-source-build-full-lite-apks-run-2817`; source archive `16637034427`; diagnostics `16638145424`; supply-chain evidence `16638175264`.
+- **Full debug APK:** `NOUS-v1.10.323-full-debug.apk`, 51,989,024 bytes; SHA-256 `f6ac2262d37b7639d57fe32aa0b40d45b705e542faf412abf04582e673b35318`.
+- **Lite debug APK:** `NOUS-v1.10.323-lite-debug.apk`, 29,142,650 bytes; SHA-256 `25ae8373a96a27b3113381f257fc0e33c47d6f2fe618f9a14c9e118833bc73bc`.
+- **Package/version:** Full `com.aetherai.app`; Lite `com.aetherai.app.lite`; versionCode 377 / versionName 1.10.323. Debug/test signing only; not production signed.
+- **Important:** this is a verified Build377 GUI branch preview, not an integrated mainline release. It can be installed for owner GUI testing, but the final acceptance APK must be rebuilt from the merged main SHA after security and agent changes are integrated. Device acceptance remains pending.
+- **Next:** integrate PR #155 GUI changes with PR #156 security changes and PR #169 AppFunctions changes in one reviewed candidate because all three touch `MainActivity.kt`. Do not merge overlapping PRs independently. Re-run exact combined CI, OSV, and process-death validation, then merge only when required checks and review gates are green.
