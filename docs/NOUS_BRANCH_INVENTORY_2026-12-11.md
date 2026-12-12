@@ -2,7 +2,8 @@
 
 > Verified main: `8e55ac3ed4d22be073891e35b7aa8b18297fa292`. Latest successful main Android CI remains #2674; main CI #2742 is running. Latest app version remains Build365 / Android 1.10.322 / versionCode 335; Build376 is UI-only and does not increment the version.
 
-- **Open PRs (11):** #125 Build353 Compose BOM; #126 Build354 Activity/Core KTX; #128 Build356 Tink/R8; #129 Build357 minimal GUI; #145 Build369 original process-death filter; #146 Build370 fail-closed vault; #148 Build372 Activity/Core; #149 Build373 credential recovery; #150 Build374 recovery atomicity; #151 Build369 current-main synchronization; #152 Build375 documentation refresh.
+- **Open PRs (9):** #128 Build356 Tink/R8; #129 Build357 minimal GUI; #145 Build369 original process-death filter; #146 Build370 fail-closed vault; #148 Build372 Activity/Core; #149 Build373 credential recovery; #150 Build374 recovery atomicity; #151 Build369 current-main synchronization; #152 Build375 documentation refresh.
+- **Closed as superseded:** #125 Build353's 2025.06.01 Compose BOM experiment is obsolete relative to stable BOM 2026.12.00; #126 Build354's Core KTX declaration is superseded by #148's Core 1.19.1 artifact. Both branches are preserved.
 - **Merged:** #147 Build371 repository cleanup (`8175f20c092e2967199da545df99a7dbee99cccc`) and #153 Build376 minimal conversation-first GUI (`8e55ac3ed4d22be073891e35b7aa8b18297fa292`).
 - **PR #152 / Build375:** exact-head documentation CI #2740 passed and CodeRabbit approved; final merge remains pending.
 - **PR #150 / Build374:** current head `44f3ba464c65f02dd605efc388dbd3aa01478fb6`; Full/Lite CI #2743 running and fresh review requested. Atomic OpenRouter OAuth credential pair, fail-closed incomplete-rollback publication, and OAuth validation tests added.
