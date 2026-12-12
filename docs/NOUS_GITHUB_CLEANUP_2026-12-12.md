@@ -1,3 +1,23 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build366 clean-branch validation)
+
+**Current main:** `6f545988e451230bb294f8149698a59f92ccbb56`  
+**Latest app milestone:** Build363; Android 1.10.321 / versionCode 334.  
+**Build364:** documentation-only. **Build365:** merged test-only DataStore lock-release fix PR #140. **Build366:** reconstructed six feature branches with current main as a true parent and started fresh exact-head CI; no app version bump.
+
+## Verified state
+- PR #140 merged as `6f545988e451230bb294f8149698a59f92ccbb56`. Full/Lite unit tests, Android Lint, APK assembly, source archive/manifest, CycloneDX SBOM, supply-chain evidence and diagnostics passed; process-death recovery passed.
+- Six active feature branches now compare `ahead` with `behind=0`; merge base is current main `6f545988e451230bb294f8149698a59f92ccbb56`.
+- #124 Lifecycle: `26fa2be4b1a9f75235750a2ebcd855fbdbe89658`; CI #48949240618; process #48949240631.
+- #125 Compose BOM: `2f7c4f0127f6fedbb247f999cb3ad379f9c62eb4`; CI #48949265425; process #48949265361.
+- #126 Activity/Core: `7d1ad1da7abe500902d0aaba7ff70d46d614143b`; CI #48949275710; process #48949275713.
+- #127 Ktor: `da7e2d809f69a34b5b756cd560496821a48bb15d`; CI #48949304052; process #48949303995.
+- #128 Tink/R8: `2d6f3ade175707dd8d569a11cdeb08160ff40321`; CI #48949318558; process #48949318588.
+- #129 Minimal GUI: `519d872cad235074a391bf4f0aa96ed6ae5eba33`; CI #48949337009; process #48949336972.
+- All twelve exact-head workflows were in progress at checkpoint. Previous CI on old heads is superseded; no feature PR merged.
+- #125 old-head Lite APK exceeded the cap by 554,821 bytes; current run must remeasure.
+- Physical ARM64 acceptance remains for Lifecycle, Activity/Core, Ktor, Tink and GUI. No branch deleted. Branch inventory: 250.
+- Dropbox's latest previously verified APK archive remains Build280 Full/Lite run1178. Build365 CI produced artifacts, but Dropbox backup must be separately verified.
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build365 test-fix sync)
 
 **Main:** 2082fb4883b15a2755dec09c387f301c658ae086  
