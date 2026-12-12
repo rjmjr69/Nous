@@ -13,30 +13,49 @@ from check_docs_hygiene import violations  # noqa: E402
 
 
 class DocsHygieneTest(unittest.TestCase):
-    def _docs_with_roadmap(self, temp: str) -> Path:
-        docs = Path(temp) / "docs"
-        docs.mkdir()
+    def _docs_with_entry_points(self, temp: str) -> Path:
+        root = Path(temp)
+        docs = root / "docs"
+        archive = docs / "archive"
+        archive.mkdir(parents=True)
         (docs / "ROADMAP.md").write_text("# roadmap\n")
+        (docs / "NOUS_PROJECT_MAP.md").write_text("# map\n")
+        (docs / "NOUS_SECURITY_REVIEW_CHECKLIST.md").write_text("# security\n")
+        (archive / "README.md").write_text(
+            "# archive\n[Roadmap](../ROADMAP.md)\n"
+            "[Project map](../NOUS_PROJECT_MAP.md)\n"
+        )
+        (root / "README.md").write_text(
+            "# NOUS\n[Roadmap](docs/ROADMAP.md)\n"
+            "[Project map](docs/NOUS_PROJECT_MAP.md)\n"
+            "[Security](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)\n"
+            "[Archive](docs/archive/README.md)\n"
+        )
         return docs
 
     def test_clean_tree_passes(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            docs = self._docs_with_roadmap(temp)
-            (docs / "NOUS_PROJECT_MAP.md").write_text("map\n")
-            (docs / "archive").mkdir()
+            docs = self._docs_with_entry_points(temp)
             (docs / "archive" / "NOUS_BUILD239_STATUS.md").write_text("old\n")
             self.assertEqual(violations(docs), [])
 
     def test_missing_roadmap_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            docs = Path(temp) / "docs"
-            docs.mkdir()
+            docs = self._docs_with_entry_points(temp)
+            (docs / "ROADMAP.md").unlink()
             problems = violations(docs)
             self.assertTrue(any("ROADMAP.md" in p for p in problems))
 
+    def test_missing_project_map_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            (docs / "NOUS_PROJECT_MAP.md").unlink()
+            problems = violations(docs)
+            self.assertTrue(any("NOUS_PROJECT_MAP.md" in p for p in problems))
+
     def test_superseded_family_outside_archive_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            docs = self._docs_with_roadmap(temp)
+            docs = self._docs_with_entry_points(temp)
             for name in (
                 "NOUS_BUILD400_STATUS.md",
                 "NOUS_MASTER_HANDOFF.md",
@@ -49,18 +68,34 @@ class DocsHygieneTest(unittest.TestCase):
 
     def test_second_roadmap_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            docs = self._docs_with_roadmap(temp)
+            docs = self._docs_with_entry_points(temp)
             (docs / "NOUS_ROADMAP_TO_COMPLETION.md").write_text("x\n")
             problems = violations(docs)
             self.assertTrue(any("second roadmap" in p for p in problems), problems)
 
     def test_archive_is_exempt_at_any_depth(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            docs = self._docs_with_roadmap(temp)
+            docs = self._docs_with_entry_points(temp)
             nested = docs / "archive" / "2026-12"
             nested.mkdir(parents=True)
             (nested / "NOUS_BUILD350_STATUS.md").write_text("x\n")
             self.assertEqual(violations(docs), [])
+
+    def test_readme_must_remain_compact(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            readme = docs.parent / "README.md"
+            readme.write_text("\n".join("line" for _ in range(151)))
+            problems = violations(docs)
+            self.assertTrue(any("150-line" in p for p in problems), problems)
+
+    def test_broken_readme_link_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            readme = docs.parent / "README.md"
+            readme.write_text("# NOUS\n[missing](docs/does-not-exist.md)\n")
+            problems = violations(docs)
+            self.assertTrue(any("broken local link" in p for p in problems), problems)
 
 
 if __name__ == "__main__":
