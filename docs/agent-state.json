@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T21:27:00Z",
+  "updated_at_utc": "2026-12-12T21:54:53.895Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -175,20 +175,22 @@
       "name": "Android assistant interoperability — AppFunctions Phase A",
       "pr": 169,
       "branch": "feature/android-agent-bridge-20261212",
-      "head": "3c82aa365086b72d5c3981f6ec7b64e020d00a1a",
+      "head": "04e1d2a10831d1f12c0ad9ab1dde87b94a3d06ef",
       "merge_base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
       "android_ci": {
-        "run": 2872,
-        "id": "49028171259",
-        "status": "in_progress"
+        "run": 2907,
+        "id": "49030819995",
+        "status": "in_progress",
+        "source_commit": "04e1d2a10831d1f12c0ad9ab1dde87b94a3d06ef"
       },
       "process_death_recovery": {
-        "run": 222,
-        "id": "49028171258",
-        "status": "in_progress"
+        "run": 238,
+        "id": "49030819999",
+        "status": "in_progress",
+        "source_commit": "04e1d2a10831d1f12c0ad9ab1dde87b94a3d06ef"
       },
-      "review": "prior CodeRabbit comments addressed in source; fresh exact-head review/thread reconciliation still required",
-      "status": "IMPLEMENTED ON EXISTING PR; EXACT-HEAD CI AND PROCESS-DEATH TESTS IN PROGRESS; NOT MERGED",
+      "review": "Two current CodeRabbit documentation threads remain open; source-level caller authorization assertion was corrected in 04e1d2a. Current exact-head Android CI #2907 and process-death run #238 are in progress.",
+      "status": "IMPLEMENTED ON EXISTING PR; EXACT-HEAD ANDROID CI #2907 AND PROCESS-DEATH TEST #238 IN PROGRESS; NOT MERGED; DEVICE ACCEPTANCE PENDING.",
       "completed_changes": [
         "Default-off Android AppFunctions bridge for read-only public search and HTTPS source preview",
         "Persist revocation before platform registration changes; enable only after registration succeeds",
@@ -198,7 +200,15 @@
         "External assistant lookups excluded from shared owner task-recovery checkpoint history",
         "Regression test for revoked caller authorization at final handler-entry boundary"
       ],
-      "next_action": "Wait for exact-head Android CI #2872 and process-death run #222; inspect logs/artifacts, obtain fresh review and resolve all review threads; merge PR #169 only after all required checks pass, then verify exact-main CI and Full/Lite artifact provenance."
+      "next_action": "Finish exact-head Android CI #2907 and process-death run #238; refresh review after the latest source and ledger changes, resolve all threads, then merge PR #169 only after every required check passes. Verify exact-main CI and Full/Lite artifact provenance; Android 16+ handset AppFunctions acceptance remains a separate owner/device gate.",
+      "ahead_behind_main_at_last_compare": {
+        "ahead": 65,
+        "behind": 0
+      },
+      "owner_device_gates": [
+        "Owner must install the integrated mainline APK on an Android 16+ handset and verify AppFunctions registration, caller identity/authorization, default-off state, revocation after process restart, zero-cost metadata, read-only search/source preview, and no replay after process death.",
+        "Device acceptance is not satisfied by host-controlled process-death tests or GitHub CI; record device model, Android version, app build/versionCode, steps and observed results after owner testing."
+      ]
     }
   ],
   "known_diagnoses_do_not_repeat_without_new_evidence": [
