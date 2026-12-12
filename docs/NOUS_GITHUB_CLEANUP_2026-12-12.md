@@ -49,7 +49,7 @@ Total: **262 refs** (includes main and five unprefixed refs).
 - #149 Build373 credential recovery integrity — exact-head Full/Lite CI #2694 passed; follow-up review findings are addressed in Build374 PR #150.
 - #150 Build374 credential recovery atomicity — latest exact-head Full/Lite CI #2721 is running; backup-only recovery-count, incomplete-rollback export and cold-start rollback-health guards added; CodeRabbit re-review requested.
 - #151 Build369 process-death workflow mainline sync — Android CI #2708 passed and process-death run #182 is running. CodeRabbit approved the latest workflow head. Prior run #180 failed during emulator startup before the test script executed; workflow startup/diagnostics were hardened.
-- #152 Build375 documentation refresh — README, handoff, roadmap, project map, branch inventory, cleanup report and build history synchronized; documentation-only, no application changes; CI #2707 is running.
+- #152 Build375 documentation refresh — README, handoff, roadmap, project map, branch inventory, cleanup report and build history synchronized; documentation-only, no application changes; CI #2716 is running. CodeRabbit count/purpose, historical-heading and inventory-run findings were corrected; re-review pending.
 - #153 Build376 minimal conversation-first GUI — welcome action cards removed, adaptive navigation reduced to four primary destinations plus More, and legacy navigation constant/helper removed; CI #2709 passed and CodeRabbit approved. Full/Lite APK ZIP is available for owner testing (SHA-256 `54f5665ea0126c7db490405c7239055e56a8037c684e0b40b537d9cf77df3006`); debug only, not release-signed or uploaded to Dropbox. Physical ARM64 phone/tablet acceptance remains.
 
 ## Mainline and backup status
