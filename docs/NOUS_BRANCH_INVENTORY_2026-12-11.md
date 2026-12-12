@@ -12,7 +12,7 @@
 - **PR #149 / Build373:** exact-head CI #2694 passed; follow-up security work continues in Build374. **PR #146 / Build370:** CI #2681 passed; later reviews identified recovery-integrity gaps.
 - **Live branch count: 262 refs** (agent 1, archive 2, unprefixed 5, chore 3, deps 8, design 1, docs 21, feature 125, fix 4, integration 22, migration 1, privacy 3, release 3, research 3, security 44, test 7, ui 9).
 - Four merged, unprotected zero-ahead refs remain cleanup candidates pending tag, device-evidence and external-reference checks. No refs deleted or force-moved.
-- Dropbox's latest independently verified Full/Lite APK archive remains Build280 run1178. Build373 and Build376 Full/Lite debug ZIPs are verified for owner testing but not uploaded to Dropbox.
+- Dropbox backup is current through Build376 run #2724. The Full/Lite APK ZIP, source archive, CycloneDX/SHA256 supply-chain evidence and diagnostics archive are uploaded and size-verified: APKs at /NOUS/Builds/APK/NOUS-Build376-Full-Lite-APKs-run2724.zip; source at /NOUS/Builds/Source-Archives/NOUS-Build376-source-archive-run2724.zip; evidence and diagnostics at /NOUS/Builds/Diagnostics/NOUS-Build376-supply-chain-evidence-run2724.zip and NOUS-Build376-build-diagnostics-run2724.zip. All are debug/test artifacts, not release-signed.
 - **No production release claim:** latest app version remains Build365. Main CI #2742 is pending; Build376 UI merge does not create a new version.
 
 ## Cleanup safety
