@@ -67,7 +67,7 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             return@withContext errorResponse("Query must contain 1 to $MAX_QUERY_CHARS characters.")
         }
         val ownerSessionId = authorizedOwnerSession() ?: return@withContext disabledResponse()
-        if (eligibleTools(ownerSessionId).none { it.name == WEB_SEARCH_TOOL }) {
+        if (!isAuthorizedForTool(ownerSessionId, WEB_SEARCH_TOOL)) {
             return@withContext disabledResponse()
         }
         val result = runtime.executeReadOnlyCall(
@@ -79,6 +79,7 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             expectedOwnerSessionId = ownerSessionId,
             trustedUserIntent = "The owner requested public web research through an enabled Android connected assistant: ${normalized.take(400)}"
         )
+        if (authorizedOwnerSession() != ownerSessionId) return@withContext disabledResponse()
         if (result.status != AgentToolResultStatus.SUCCEEDED) {
             return@withContext errorResponse(result.message)
         }
@@ -97,7 +98,7 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             return@withContext errorResponse("Only a valid HTTPS public source URL is accepted.")
         }
         val ownerSessionId = authorizedOwnerSession() ?: return@withContext disabledResponse()
-        if (eligibleTools(ownerSessionId).none { it.name == SOURCE_PREVIEW_TOOL }) {
+        if (!isAuthorizedForTool(ownerSessionId, SOURCE_PREVIEW_TOOL)) {
             return@withContext disabledResponse()
         }
         val result = runtime.executeReadOnlyCall(
@@ -109,6 +110,7 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             expectedOwnerSessionId = ownerSessionId,
             trustedUserIntent = "The owner requested a bounded public HTTPS source preview through an enabled Android connected assistant."
         )
+        if (authorizedOwnerSession() != ownerSessionId) return@withContext disabledResponse()
         if (result.status != AgentToolResultStatus.SUCCEEDED) {
             return@withContext errorResponse(result.message)
         }
@@ -122,6 +124,10 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
         if (!OwnerAccessController.isOwnerSessionActive(applicationContext)) return null
         return OwnerAccessController.currentOwnerSessionId(applicationContext).takeIf { it.isNotBlank() }
     }
+
+    private fun isAuthorizedForTool(ownerSessionId: String, toolName: String): Boolean =
+        authorizedOwnerSession() == ownerSessionId &&
+            eligibleTools(ownerSessionId).any { it.name == toolName }
 
     private fun eligibleTools(ownerSessionId: String): List<AgentToolSpec> {
         // Re-read the toggle and owner session each time; do not cache authorization.
