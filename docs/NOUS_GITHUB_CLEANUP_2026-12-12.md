@@ -5,7 +5,7 @@
 **Latest main application build:** Build365 — Android 1.10.322 / versionCode 335  
 **Latest successful main Android CI:** run #2674 (48973248439)  
 **Branch count at Build371 audit time:** 257  
-**Open PRs:** #125, #126, #128, #129, #145, #146, #147
+**Current open PRs (9):** #125, #126, #128, #129, #145, #146, #147, #148, #149
 
 > This is the current cleanup summary. Superseded checkpoint snapshots are preserved in [the historical cleanup report archive](NOUS_GITHUB_CLEANUP_HISTORICAL_2026-12-12.md). Do not treat archived counts, SHAs or workflow statuses as current.
 
@@ -44,9 +44,12 @@ Total at audit time: **257 branches**. The live inventory is now 258 after the B
 - #126 Build354 Activity/Core refresh — preserve; physical ARM64 startup/navigation/back/launcher acceptance remains.
 - #128 Build356 Tink/R8 narrowing — preserve; minified Lite AES-GCM and encrypted-grant persistence/restart acceptance remains.
 - #129 Build357 minimal conversation-first GUI — preserve; owner phone/ARM64 visual and navigation acceptance remains.
-- #145 Build369 process-death workflow completeness — Android CI #2672 passed; dedicated process-death run #177 was in progress at last check.
-- #146 Build370 fail-closed credential vault — exact-head Android CI #2681 was in progress at last check.
-- #147 Build371 documentation cleanup — latest head is documentation-only; fresh review/check status must be verified before merge.
+- #145 Build369 process-death workflow completeness — latest exact-head Android CI #2688 and process-death run #178 are retrying after a cancelled attempt.
+- #146 Build370 fail-closed credential vault — exact-head Android CI #2681 passed, but CodeRabbit requested changes on credential recovery and backup integrity. Build373 follow-up is PR #149.
+- #147 Build371 documentation cleanup — four review findings corrected; CodeRabbit re-review requested.
+
+- #148 Build372 Activity/Core stable refresh — exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
+- #149 Build373 credential recovery integrity — exact-head Full/Lite CI #2694 is running; independent review requested.
 
 ## Mainline and backup status
 
