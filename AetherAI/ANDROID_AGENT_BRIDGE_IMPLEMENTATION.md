@@ -53,3 +53,11 @@ Open a draft PR and run exact-head Full/Lite unit tests, lint, KSP generation, R
 - Compile, unit tests, lint, Full/Lite APK build, generated assets, manifest merger and dependency/security scans are not yet confirmed.
 - AppFunctions device invocation on Android 16+ is pending; no Gemini Connected Apps enrollment is claimed.
 - Owner setting currently controls function metadata state and invocation gate; owner lock/guest changes always fail invocation closed. Metadata disable on every owner-lock transition remains a follow-up hardening item.
+
+## Exact-head CI diagnosis and correction — 2026-12-12
+
+- Android CI run `49024601931` on the previous exact head failed at Kotlin compilation: unresolved reference `BaseNousAppFunctionServiceIds`.
+- Root cause: the assumed generated-ID class name was not emitted under that source-level name by the pinned AppFunctions KSP compiler.
+- Correction: use the documented stable function identifier format `<fully-qualified-enclosing-service-class>#<methodName>` for `AppFunctionManager.setAppFunctionEnabled`, matching the official ADB execution identifier format. IDs now target `BaseNousAppFunctionService#listAvailableResearchFunctions`, `#searchPublicWeb`, and `#previewPublicSource`.
+- This is a compile-fix only; the service remains disabled by default and runtime authorization checks are unchanged.
+- New exact-head CI must verify the identifiers are accepted by AppFunctionManager and that all three functions are generated/indexed.
