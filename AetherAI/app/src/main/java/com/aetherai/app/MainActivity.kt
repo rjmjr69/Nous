@@ -512,6 +512,12 @@ class MainActivity : ComponentActivity() {
                         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
                         freshProviderSnapshot.keys.toMap() to freshLinks
                     },
+                    onCredentialVaultRollbackIncomplete = { reason ->
+                        val message = "System restore rollback was incomplete: $reason"
+                        providerKeysReadFailure = message
+                        linkedAccountsReadFailure = message
+                        secureVaultReadFailure = message
+                    },
                     isProviderKeysVaultReadable = { providerKeysReadFailure == null },
                     onCredentialVaultRecovered = {
                         providerKeysReadFailure = null
@@ -612,13 +618,6 @@ class MainActivity : ComponentActivity() {
                             }.onFailure { credentialSaveErrors += it.message ?: "Linked accounts could not be saved." }
                         } else {
                             credentialSaveErrors += "Linked accounts were not changed because the saved vault could not be read. Use an authenticated System Backup restore to recover them."
-                        }
-                        if (credentialSaveErrors.isNotEmpty()) {
-                            android.widget.Toast.makeText(
-                                this,
-                                credentialSaveErrors.joinToString("\n"),
-                                android.widget.Toast.LENGTH_LONG
-                            ).show()
                         }
                         val settingsCommitted = prefs.edit()
                             .putString("provider", provider)
@@ -3221,6 +3220,7 @@ private fun NousApp(
     initialLinkedAccounts: Map<String, LinkedProviderAccount>,
     onCredentialVaultRecovered: () -> Unit,
     onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>>,
+    onCredentialVaultRollbackIncomplete: (String) -> Unit,
     isProviderKeysVaultReadable: () -> Boolean,
     initialProviderModels: Map<String, String>,
     initialCustomEndpointUrl: String,
@@ -8986,8 +8986,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
-                                        providerKeys = rollbackUiSnapshot.providerKeys
-                                        linkedAccounts = rollbackUiSnapshot.linkedAccounts
+                                        val reloadedCredentials = onReloadCredentialVault()
+                                        providerKeys = reloadedCredentials.first
+                                        linkedAccounts = reloadedCredentials.second
+                                        if (rollbackFailures.isNotEmpty()) {
+                                            onCredentialVaultRollbackIncomplete(rollbackFailures.joinToString(", "))
+                                        }
                                         selectedProvider = rollbackUiSnapshot.selectedProvider
                                         providerModels = rollbackUiSnapshot.providerModels
                                         customEndpointUrl = rollbackUiSnapshot.customEndpointUrl
@@ -9878,7 +9882,17 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     ownerUnlocked = true
                     guestMode = false
                     guestExpiresAtMillis = 0L
-                    runCatching { SecureKeyVault.recoverPendingSystemRestore(context, store) }
+                    val recoveryNotice = runCatching {
+                        SecureKeyVault.recoverPendingSystemRestore(context, store)
+                    }.getOrElse { "Interrupted restore recovery failed: ${it.message ?: "secure storage unavailable"}." }
+                    val reloadedCredentials = onReloadCredentialVault()
+                    providerKeys = reloadedCredentials.first
+                    linkedAccounts = reloadedCredentials.second
+                    if (recoveryNotice.contains("could not be fully rolled back", ignoreCase = true) ||
+                        recoveryNotice.contains("needs recovery", ignoreCase = true)) {
+                        onCredentialVaultRollbackIncomplete(recoveryNotice)
+                    }
+                    if (recoveryNotice.isNotBlank()) error = recoveryNotice
                     if (store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
                         if (store.lastReadError == null && store.list().isEmpty() && legacy.isNotEmpty()) {
