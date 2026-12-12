@@ -503,11 +503,12 @@ class MainActivity : ComponentActivity() {
                         val freshProviderSnapshot = SecureKeyVault.readProviderKeysSnapshot(this, prefs)
                         val freshLinkedSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
                         providerKeysReadFailure = freshProviderSnapshot.failure?.message
+                        linkedAccountsReadFailure = freshLinkedSnapshot.failure?.message
                         val freshLinks = runCatching {
                             ProviderAccountLinker.parseLinkedAccountsJson(freshLinkedSnapshot.json)
-                        }.onFailure { linkedAccountsReadFailure = it.message ?: "Linked accounts could not be decoded after recovery." }
-                            .getOrDefault(emptyMap())
-                        if (linkedAccountsReadFailure == null) linkedAccountsReadFailure = freshLinkedSnapshot.failure?.message
+                        }.onFailure {
+                            linkedAccountsReadFailure = it.message ?: "Linked accounts could not be decoded after recovery."
+                        }.getOrDefault(emptyMap())
                         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
                         freshProviderSnapshot.keys.toMap() to freshLinks
                     },
@@ -3219,6 +3220,8 @@ private fun NousApp(
     initialProviderKeys: Map<String, String>,
     initialLinkedAccounts: Map<String, LinkedProviderAccount>,
     onCredentialVaultRecovered: () -> Unit,
+    onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>>,
+    isProviderKeysVaultReadable: () -> Boolean,
     initialProviderModels: Map<String, String>,
     initialCustomEndpointUrl: String,
     initialUpdateServiceUrl: String,
@@ -3243,7 +3246,7 @@ private fun NousApp(
     initialAutoRestoredSource: String = "",
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
-    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>) -> Unit,
+    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>) -> Boolean,
     onRestoreCredentials: (Map<String, String>, Map<String, LinkedProviderAccount>) -> Unit,
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
