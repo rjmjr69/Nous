@@ -6077,7 +6077,7 @@ private fun NousApp(
                 }
             }
         }
-        if (!chatFocusMode && tipsEnabled) {
+        if (!chatFocusMode && showChatTips) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
