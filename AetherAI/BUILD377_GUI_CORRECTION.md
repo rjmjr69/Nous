@@ -140,3 +140,13 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Artifact status:** no combined candidate APK has yet been verified. Build377 GUI source run #2810 is branch-only evidence, not integrated release evidence.
 - **Release identity:** Full `com.aetherai.app`; Lite `com.aetherai.app.lite`; versionCode 377 / versionName 1.10.323.
 - **Acceptance:** no claim of merge, production signing or physical-device acceptance until independently verified on the resulting mainline build.
+
+
+## Combined Build377 compile failure — Android CI #2848
+
+- **Exact failed source head:** `02ffbb4957939aa46895f7839bff2681f88b6e01`.
+- **Run:** [Android CI #2848](https://github.com/rjmjr69/Nous/actions/runs/49026055335), failed in Kotlin compilation before tests, lint, R8, APK assembly, SBOM and APK upload could complete.
+- **Root cause:** `AppUpdateManager.kt:278` passed `null` to the non-null `UpdateCheckResult.downloadUrl: String` while rejecting direct APK endpoints that do not publish a verifiable SHA-256 digest.
+- **Correction:** the rejected endpoint now returns an empty download URL while retaining `isUpdateAvailable = false` and the explicit safe-configuration message. This preserves the fail-closed install policy and satisfies the model's non-null contract.
+- **Fix commit:** `c28e746b36cf3f969c091f3e8240c268fe02a8d1`.
+- **Verification status:** compile correction committed to the integration branch. Exact-head CI has not yet been observed for this fix commit; do not claim APK output. Re-run Full/Lite unit tests, all lint variants, R8, APK assembly, size budgets, CycloneDX and OSV on the new exact head.
