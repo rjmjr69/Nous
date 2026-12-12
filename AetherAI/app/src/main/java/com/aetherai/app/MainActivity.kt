@@ -8371,35 +8371,35 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         compact = true
                     )
                 }
-                    if (!isCredentialVaultHealthy()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                "Saved credentials could not be read. Existing data is protected; credential writes are disabled until a secure reload succeeds.",
-                                color = Muted,
-                                fontSize = 11.sp,
-                                modifier = Modifier.weight(1f)
-                            )
-                            OutlinedButton(
-                                onClick = {
-                                    val reloaded = onReloadCredentialVault()
-                                    providerKeys = reloaded.first
-                                    linkedAccounts = reloaded.second
-                                    ghFactoryToken = reloaded.first["github_factory"].orEmpty()
-                                    vaultStatusMsg = if (isCredentialVaultHealthy()) {
-                                        "Credential vault reloaded and authenticated. Normal credential saves are enabled."
-                                    } else {
-                                        "Credential vault is still unreadable. Existing encrypted data remains protected and writes stay disabled."
-                                    }
+                if (!isCredentialVaultHealthy()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            "Saved credentials could not be read. Existing data is protected; credential writes are disabled until a secure reload succeeds.",
+                            color = Muted,
+                            fontSize = 11.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                val reloaded = onReloadCredentialVault()
+                                providerKeys = reloaded.first
+                                linkedAccounts = reloaded.second
+                                ghFactoryToken = reloaded.first["github_factory"].orEmpty()
+                                vaultStatusMsg = if (isCredentialVaultHealthy()) {
+                                    "Credential vault reloaded and authenticated. Normal credential saves are enabled."
+                                } else {
+                                    "Credential vault is still unreadable. Existing encrypted data remains protected and writes stay disabled."
                                 }
-                            ) {
-                                Text("Retry", fontSize = 12.sp)
                             }
+                        ) {
+                            Text("Retry", fontSize = 12.sp)
                         }
                     }
+                }
 
                 Row(
                     modifier = Modifier
