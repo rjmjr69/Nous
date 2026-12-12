@@ -97,6 +97,12 @@ class SecureKeyVaultReadPolicyTest {
         }
     }
 
+    @Test fun portableBackupsRejectDeviceLocalCredentialReplacementAuthorityMarkers() {
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("provider_replacement_authoritative_v1"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("linked_accounts_replacement_authoritative_v1"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("providerReplacementAuthoritativeV1"))
+    }
+
     @Test fun restorablePreferenceKeysRejectLegacyLinkedAccountAliasesCaseInsensitively() {
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("linked_provider_accounts_json"))
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("linkedProviderAccountsJson"))
