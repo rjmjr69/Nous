@@ -337,8 +337,21 @@ class MainActivity : ComponentActivity() {
             guestMode = false
         }
         val store = ConversationStore(filesDir, { ownerDataGate.canAccessOwnerData() }, SecureConversationCipher(this))
+        var startupSystemRestoreRecoveryFailure: String? = null
         if (ownerDataGate.canAccessOwnerData()) {
-            runCatching { SecureKeyVault.recoverPendingSystemRestore(this, store) }.getOrNull()?.let { notice ->
+            val recoveryResult = runCatching {
+                SecureKeyVault.recoverPendingSystemRestoreResult(this, store)
+            }.getOrElse { error ->
+                SecureKeyVault.SystemRestoreRecoveryResult(
+                    notice = "An interrupted system restore could not be verified: " + (error.message ?: "secure storage unavailable") + ".",
+                    incomplete = true
+                )
+            }
+            if (recoveryResult.incomplete) {
+                startupSystemRestoreRecoveryFailure = recoveryResult.notice
+                    ?: "An interrupted system restore could not be verified."
+            }
+            recoveryResult.notice?.let { notice ->
                 android.widget.Toast.makeText(this, notice, android.widget.Toast.LENGTH_LONG).show()
             }
             if (!store.migrateLegacyData() && store.lastReadError != null) {
@@ -366,7 +379,7 @@ class MainActivity : ComponentActivity() {
             mutableMapOf()
         }
         if (linkedAccountsReadFailure == null) linkedAccountsReadFailure = linkedAccountsSnapshot.failure?.message
-        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+        secureVaultReadFailure = startupSystemRestoreRecoveryFailure ?: providerKeysReadFailure ?: linkedAccountsReadFailure
         if (secureVaultReadFailure != null) {
             android.widget.Toast.makeText(
                 this,
@@ -509,7 +522,7 @@ class MainActivity : ComponentActivity() {
                         }.onFailure {
                             linkedAccountsReadFailure = it.message ?: "Linked accounts could not be decoded after recovery."
                         }.getOrDefault(emptyMap())
-                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                        secureVaultReadFailure = startupSystemRestoreRecoveryFailure ?: providerKeysReadFailure ?: linkedAccountsReadFailure
                         freshProviderSnapshot.keys.toMap() to freshLinks
                     },
                     onCredentialVaultRollbackIncomplete = { reason ->
@@ -521,6 +534,7 @@ class MainActivity : ComponentActivity() {
                     isProviderKeysVaultReadable = { providerKeysReadFailure == null },
                     isCredentialVaultHealthy = { secureVaultReadFailure == null },
                     onCredentialVaultRecovered = {
+                        startupSystemRestoreRecoveryFailure = null
                         providerKeysReadFailure = null
                         linkedAccountsReadFailure = null
                         secureVaultReadFailure = null
