@@ -329,7 +329,7 @@ class SecureKeyVaultReadPolicyTest {
     fun oversizedOAuthTransactionJournalIsRejectedBeforeDecryption() {
         val (context, prefs) = oauthTransactionContext()
         val journal = File(context.noBackupFilesDir, "nous_openrouter_oauth_transaction_v1.enc")
-        journal.writeBytes(ByteArray(512 * 1024 + 1) { 0x41 })
+        journal.writeBytes(ByteArray(512 * 1024 + 1) { 0x41.toByte() })
 
         assertThrows(SecureVaultReadException::class.java) {
             SecureKeyVault.recoverPendingOpenRouterOAuthTransactionForTest(
