@@ -40,10 +40,10 @@ object NousEndpointDnsPolicy {
         if (host.isBlank() || '%' in host) return false
         val ipv4Parts = host.split('.')
         if (ipv4Parts.size == 4 && ipv4Parts.all { part ->
-                part.isNotEmpty() && part.length <= 3 && part.all(Char::isDigit) &&
+                part.isNotEmpty() && part.length <= 3 && part.all { it in '0'..'9' } &&
                     part.toIntOrNull()?.let { it in 0..255 } == true
             }) return true
-        return host.contains(':') && host.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' || it == ':' || it == '.' }
+        return host.contains(':') && host.all { it in '0'..'9' || it.lowercaseChar() in 'a'..'f' || it == ':' || it == '.' }
     }
 
     private fun isPermittedAddress(
