@@ -59,12 +59,16 @@ object SecureKeyVault {
         if (clean.isBlank() || clean.length > 256) return false
         val lower = clean.lowercase()
         if (lower in BLOCKED_BACKUP_PREFERENCE_KEYS) return false
-        // Legacy camelCase aliases must not bypass the snake_case blocklist.
+        // Normalize separators so camelCase, snake_case and kebab-case aliases
+        // cannot bypass device-local migration authority or credential policy.
+        val compact = lower.filter { it.isLetterOrDigit() }
+        val blockedCompact = BLOCKED_BACKUP_PREFERENCE_KEYS.map { it.filter(Char::isLetterOrDigit) }.toSet()
+        if (compact in blockedCompact) return false
         // Linked-account identity/token records are restored only through the
         // explicit Credentials category and authenticated encrypted section.
-        if (lower.contains("linked") && (lower.contains("account") || lower.contains("provider"))) return false
-        return listOf("token", "secret", "password", "credential", "api_key", "apikey", "private_key")
-            .none { lower.contains(it) }
+        if ("linked" in compact && ("account" in compact || "provider" in compact)) return false
+        return listOf("token", "secret", "password", "credential", "apikey", "privatekey")
+            .none { compact.contains(it) }
     }
 
     private const val ENCRYPTED_ACCOUNTS_BLOB = "encrypted_linked_accounts_b64"
