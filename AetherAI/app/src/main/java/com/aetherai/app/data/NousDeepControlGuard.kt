@@ -98,7 +98,7 @@ object NousDeepControlGuard {
             .apply()
         // Keep durable scheduled work aligned with the new owner policy.
         // This does not start a resident service or execute a protected action.
-        NousBackgroundLifecycleCoordinator.reconcile(context, policy)
+        NousBackgroundLifecycleCoordinator.reconcileAsync(context, policy)
     }
 
     fun armUiAutomationSession(context: Context, durationMinutes: Int = 15): DeepControlPolicy {
