@@ -25,3 +25,5 @@ The previous `SecureKeyVault.loadProviderKeys` and `loadLinkedAccountsJson` path
 - Verify legacy migration removes plaintext only after encrypted write/read-back succeeds.
 - Verify startup does not auto-restore over unreadable existing credentials.
 - Physical ARM64 validation for Keystore invalidation, device lock/unlock, reboot and restore recovery.
+
+**Build370 final migration-ordering correction:** encrypted provider keys and linked-account JSON are now written while legacy recovery values remain intact, authenticated and compared by direct read-back, and only then are legacy plaintext keys removed in a separate commit. This closes the failure window in the initial draft. Latest code head before this documentation update: `1b320035b49c3133e82aa6a166ce1d2d336acaa1`. Exact-head CI rerun is mandatory.
