@@ -4,7 +4,7 @@
 **Repository:** [rjmjr69/Nous](https://github.com/rjmjr69/Nous)  
 **Default branch:** `main`  
 **Verified main commit:** `df31d810cff13178ae3494082b215d747e786321`  
-**Latest successful main Android CI:** run #2674 (workflow run 48973248439)  
+**Latest successful main Android CI:** [run #2674](https://github.com/rjmjr69/Nous/actions/runs/48973248439)  
 **Latest application build:** Build365 — Android 1.10.322, versionCode 335.
 
 > This README is the current entry point. Historical checkpoint notes formerly mixed into this file are preserved in [the December 12 README history archive](docs/NOUS_README_HISTORICAL_CHECKPOINTS_2026-12-12.md). Use the dated status records as historical evidence, not as current state.
