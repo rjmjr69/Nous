@@ -550,26 +550,36 @@ class MainActivity : ComponentActivity() {
                     isLinkedAccountsVaultReadable = { linkedAccountsReadFailure == null },
                     isCredentialVaultHealthy = { secureVaultReadFailure == null },
                     onReloadCredentialVault = {
-                        val freshKeys = try {
-                            SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
-                                providerKeysReadFailure = null
+                        if (SecureKeyVault.hasUnresolvedSystemRestore(this)) {
+                            val message = "Credential reload is blocked because an earlier system restore has no verified terminal marker. Complete secure restore recovery first."
+                            providerKeysReadFailure = message
+                            linkedAccountsReadFailure = message
+                            secureVaultReadFailure = message
+                            providerKeys to linkedAccounts
+                        } else {
+                            // Reload only the domain that failed. Preserve unsaved edits in any
+                            // healthy domain rather than replacing its draft with an old vault copy.
+                            val freshKeys = if (providerKeysReadFailure == null) providerKeys else try {
+                                SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
+                                    providerKeysReadFailure = null
+                                }
+                            } catch (error: Exception) {
+                                providerKeysReadFailure = error.message ?: "Saved provider credentials could not be reloaded securely."
+                                providerKeys
                             }
-                        } catch (error: Exception) {
-                            providerKeysReadFailure = error.message ?: "Saved provider credentials could not be reloaded securely."
-                            emptyMap()
-                        }
-                        val freshLinked = try {
-                            ProviderAccountLinker.parseLinkedAccountsJson(
-                                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
-                            ).also {
-                                linkedAccountsReadFailure = null
+                            val freshLinked = if (linkedAccountsReadFailure == null) linkedAccounts else try {
+                                ProviderAccountLinker.parseLinkedAccountsJsonStrict(
+                                    SecureKeyVault.loadLinkedAccountsJson(this, prefs)
+                                ).also {
+                                    linkedAccountsReadFailure = null
+                                }
+                            } catch (error: Exception) {
+                                linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
+                                linkedAccounts
                             }
-                        } catch (error: Exception) {
-                            linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
-                            emptyMap()
+                            secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                            freshKeys to freshLinked
                         }
-                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
-                        freshKeys to freshLinked
                     },
                     onRestoreRollbackReadState = { providerFailed, linkedFailed ->
                         providerKeysReadFailure = if (providerFailed) providerKeysReadFailure ?: "Provider credential state could not be verified after restore rollback." else null
