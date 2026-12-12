@@ -439,7 +439,7 @@ class MainActivity : ComponentActivity() {
     var proactiveFollowUps by proactiveFollowUpsState
             val allowAdultContentState = remember { mutableStateOf(prefs.getBoolean("allow_adult_content", false)) }
     var allowAdultContent by allowAdultContentState
-            var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", true)) }
+            var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", false)) }
             var hoverTipVisible by remember { mutableStateOf(false) }
             NousTheme(
                 themeMode = themeModeState,
@@ -3262,6 +3262,7 @@ private fun NousApp(
     var routingMode by remember {
         mutableStateOf(if (initialFreeOnlyMode) "free_only" else "auto")
     }
+    var showRoutingModeMenu by remember { mutableStateOf(false) }
     val fallbackOrderState = remember { mutableStateOf(initialFallbackOrder) }
     var fallbackOrder by fallbackOrderState
     val themeModeState = remember { mutableStateOf(initialThemeMode) }
@@ -4025,7 +4026,7 @@ private fun NousApp(
         }
     }
     var busy by remember { mutableStateOf(false) }
-    var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", true)) }
+    var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", false)) }
     val voiceStyleState = remember { mutableStateOf(prefs.getString("voice_style", "natural") ?: "natural") }
     var voiceStyle by voiceStyleState
     val attitudeStyleState = remember { mutableStateOf(prefs.getString("attitude_style", "balanced") ?: "balanced") }
@@ -6033,33 +6034,46 @@ private fun NousApp(
             }
         }
         if (!chatFocusMode) {
+            val currentModeLabel = when (routingMode) {
+                "free_only" -> "Free Only"
+                "speed" -> "Fastest"
+                "reasoning" -> "Reasoning"
+                else -> "Smart"
+            }
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.End
             ) {
-                val presets = listOf(
-                    "auto" to "Auto / Smart",
-                    "free_only" to "Free Only",
-                    "speed" to "Fastest",
-                    "reasoning" to "Reasoning"
-                )
-                presets.forEach { (modeKey, modeLabel) ->
-                    val isSelected = routingMode == modeKey
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = {
-                            routingMode = modeKey
-                            when (modeKey) {
-                                "free_only" -> freeOnlyMode = true
-                                "auto" -> freeOnlyMode = false
-                            }
-                        },
-                        label = { Text(modeLabel, fontSize = 11.sp, maxLines = 1) }
-                    )
+                Box {
+                    TextButton(
+                        onClick = { showRoutingModeMenu = true },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text("$currentModeLabel  ▾", fontSize = 11.sp, color = Muted)
+                    }
+                    DropdownMenu(
+                        expanded = showRoutingModeMenu,
+                        onDismissRequest = { showRoutingModeMenu = false }
+                    ) {
+                        listOf(
+                            "auto" to "Smart",
+                            "free_only" to "Free Only",
+                            "speed" to "Fastest",
+                            "reasoning" to "Reasoning"
+                        ).forEach { (modeKey, modeLabel) ->
+                            DropdownMenuItem(
+                                text = { Text(modeLabel) },
+                                onClick = {
+                                    routingMode = modeKey
+                                    when (modeKey) {
+                                        "free_only" -> freeOnlyMode = true
+                                        "auto" -> freeOnlyMode = false
+                                    }
+                                    showRoutingModeMenu = false
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
