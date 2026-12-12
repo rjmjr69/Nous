@@ -76,3 +76,8 @@ Build362 established the permanent documentation directive. Every code/configura
 ## Merge order
 Mainline Build320 → Build321 → Builds322–326 → Build327 → Build328 → Build329 → Builds330–331.
 Keep Build321 host proof as an independent security gate before claiming crash recovery. Use merge commits to preserve stacked branch ancestry.
+
+
+## Build373 — December 12, 2026
+
+Security follow-up to Build370/PR #146: ordinary Settings saves now preserve unreadable credential domains; Full System Backup compares visible credentials against fresh authenticated vault snapshots; linked-account records are schema-validated; explicit authenticated backup restore is the only path allowed to replace an unreadable credential domain. PR #149 is open and requires exact-head Full/Lite CI, process-death validation and independent review. No app version or release artifact is claimed.
