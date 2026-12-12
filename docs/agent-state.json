@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T23:58:00Z",
+  "updated_at_utc": "2026-12-12T23:59:59Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -35,7 +35,7 @@
     "pr": 166,
     "url": "https://github.com/rjmjr69/Nous/pull/166",
     "branch": "integration/build377-security-p0",
-    "code_head_before_ledger_commit": "5f7fb846259fc621f3ba33332e3ef00128ec1798",
+    "code_head_before_ledger_commit": "06f1155e74a0dcac749e4d374428c35eb6304245",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
@@ -77,48 +77,49 @@
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
     "status": "BLOCKED",
-    "next_action": "Repair the agent-state schema values and exact-head status evidence, rerun continuity and Android CI, then continue the restore/settings validation and parallel GUI polish. Do not merge until current-head CI, review approval, and combined AppFunctions/MCP validation are green.",
-    "head_sha": "5f7fb846259fc621f3ba33332e3ef00128ec1798",
+    "next_action": "Trigger and complete fresh exact-head continuity, Android Full/Lite CI and Penpot checks for current PR #166 head 06f1155e74a0dcac749e4d374428c35eb6304245. Run Full/Lite tests, lint, R8, size, SBOM/OSV, restore regression tests and artifact checks. Obtain fresh review approval, then combine with PR #169 and reconciled PR #170 before merging.",
+    "head_sha": "06f1155e74a0dcac749e4d374428c35eb6304245",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
-      "ahead": 94,
+      "ahead": 105,
       "behind": 0
     },
     "checks": [
       {
-        "name": "NOUS Agent Continuity Gate #36 / 49039840749",
-        "status": "failure",
-        "head_sha": "5f7fb846259fc621f3ba33332e3ef00128ec1798",
-        "diagnosis": "Ledger enum and check statuses were not accepted by ci/check_agent_state.py; continuity tests were skipped."
+        "name": "Agent Continuity #42 / 49040254412",
+        "status": "success",
+        "head_sha": "00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f",
+        "note": "Prior head only; latest docs and composer commits superseded it."
       },
       {
-        "name": "NOUS Android CI #2938 / 49039840737",
-        "status": "failure",
-        "head_sha": "5f7fb846259fc621f3ba33332e3ef00128ec1798",
-        "diagnosis": "Committed-source verification failed because it invokes the same ledger validator; Full/Lite tests, lint, R8, SBOM/OSV and APK assembly were skipped. This is a governance-ledger validation failure, not an app compile failure."
+        "name": "Penpot Read-Only Bridge #143 / 49040254437",
+        "status": "success",
+        "head_sha": "00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f",
+        "note": "Prior head only; latest docs and composer commits superseded it."
       },
       {
-        "name": "Penpot Read-Only Bridge #137 / 49039840733",
-        "status": "in_progress",
-        "head_sha": "5f7fb846259fc621f3ba33332e3ef00128ec1798"
+        "name": "Android CI #2944 / 49040254670",
+        "status": "failure",
+        "head_sha": "00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f",
+        "diagnosis": "Cancelled after later branch commits superseded its source; it is not a pass or code failure."
+      },
+      {
+        "name": "Current exact-head continuity / Android CI / Penpot",
+        "status": "unverified",
+        "head_sha": "06f1155e74a0dcac749e4d374428c35eb6304245",
+        "note": "No workflow run observed for this current head at ledger update."
       },
       {
         "name": "PR #169 Android CI #2928 / 49036769284",
         "status": "success",
         "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b",
-        "note": "Passes on PR #169 head only; not combined candidate evidence."
+        "note": "Older AppFunctions source head only."
       },
       {
         "name": "PR #169 process-death #250 / 49036769192",
         "status": "success",
         "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b",
-        "note": "Passes on PR #169 head only; not combined candidate evidence."
-      },
-      {
-        "name": "PR #166 Android CI #2927 / 49036726429",
-        "status": "success",
-        "head_sha": "150c9224f68ab963e682a2708e10ec0f668045b1",
-        "note": "Prior head only; superseded."
+        "note": "Older AppFunctions source head only."
       }
     ],
     "owner_gates": [
@@ -273,7 +274,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed and enabled by an authorized owner; do not claim this agent changed them."
   ],
-  "next_action": "Fix the machine-readable ledger to the validator's exact allowed enum/status values and commit the correction to integration/build377-security-p0. Rerun continuity, Android CI and Penpot on that exact head. In parallel inspect PR #166 restore-selection and retry changes, continue PR #169 authorization lifecycle audit, reconcile PR #170, and continue GUI polish without waiting on one track.",
+  "next_action": "Run fresh exact-head continuity, Android Full/Lite CI and Penpot for PR #166 current head 06f1155e74a0dcac749e4d374428c35eb6304245. In parallel run fresh PR #169 Android CI/process-death after owner UI gate and consent-epoch fixes; reconcile PR #170 onto final PR #169 parent; then combine all overlapping app-source changes and run complete integration validation before merge.",
   "mainline_artifacts": {
     "build": "Build376",
     "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
@@ -287,18 +288,20 @@
     "note": "Latest verified integrated app source and CI. Docs-only main commits after source SHA do not have a new APK. Build377 remains branch-only until PR #166 merges and mainline CI passes."
   },
   "last_completed": {
-    "action": "Inspected current PR heads and exact-head CI failures; traced the current failure to invalid agent-state status vocabulary, not Kotlin compilation. Committed Retry/settings-only restore correction and reviewed GUI polish evidence.",
+    "action": "Fixed the PR #166 ledger status vocabulary, completed additional restore/security review fixes, and continued visual polish. Committed AppFunctions process-local owner authorization and consent-generation hardening on PR #169.",
     "evidence": [
-      "PR #166 head 5f7fb846259fc621f3ba33332e3ef00128ec1798; ahead 94 / behind 0 main",
-      "Continuity #36 / 49039840749 failed only at ledger validation",
-      "Android CI #2938 / 49039840737 stopped at committed-source ledger validation; build/test jobs skipped",
-      "PR #169 Android CI #2928 and process-death #250 passed on f5c636893071af18cf2962e0e27488339ecb6b0b"
+      "PR #166 current head 06f1155e74a0dcac749e4d374428c35eb6304245; 105 ahead / 0 behind main",
+      "PR #166 continuity #42 / 49040254412 passed on superseded head 00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f",
+      "PR #166 Penpot #143 / 49040254437 passed on superseded head 00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f",
+      "PR #166 Android CI #2944 / 49040254670 cancelled after later commits; Full/Lite build not validated on current head",
+      "PR #169 AppFunctions process-local owner proof and request generation commits: 24cc26c08de6a6632378212f0a5856a4ad5982df, b0d1f2a537b11e89405cf4785eb14d7f87bb696a, 1334837c6d2faa7d642e615ec87e11bd660d3a73, ee3026bd4c785b5a1ccd2545ba2fcb66623c0227, 2e221354730cfd42fb9a895a7484319357f7f9a3, fcd8c2bc2c82a3369353eb2e17ced3e384d17da1"
     ],
     "pending_verification": [
-      "Commit validator-compatible ledger and rerun exact-head continuity/Android CI/Penpot",
-      "Verify current PR #166 inline findings and obtain fresh approval",
-      "Run combined PR #166 + PR #169 + PR #170 checks",
-      "Physical ARM64 restore, ordinary-question, GUI and Android 16+ AppFunctions acceptance"
+      "Fresh exact-head PR #166 Full/Lite CI, continuity and Penpot",
+      "Fresh exact-head PR #169 Android CI, process-death and security review",
+      "Reconcile PR #170 MCP trust registry onto final PR #169 parent and test combined branch",
+      "Combine #166/#169/#170 into one integration candidate, run complete checks and merge",
+      "Physical ARM64 restore/question/GUI and Android 16+ AppFunctions device acceptance"
     ]
   }
 }
