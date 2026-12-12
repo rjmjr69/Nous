@@ -84,3 +84,13 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **Regression coverage:** ordinary writes rejected after startup read failure; verified restore exception allowed; empty backup cannot replace unreadable credential domains; each failed domain must have corresponding backup data.
 - **Verification:** exact-head Full/Lite CI and independent review are required; physical ARM64/Keystore validation remains outstanding.
 - **Rollback:** revert the MainActivity, SecureKeyVault and test commits together. Do not revert the original fail-closed read changes independently.
+
+## Explicit vault retry and exact-head CI correction
+
+- **Date:** 2026-12-12 UTC
+- **Commit:** `c5357f3518307247a046eebed21921367a16a383`
+- **Review follow-up:** Settings now exposes a Retry action. It independently re-reads provider keys and linked accounts, refreshes the in-memory snapshots, and clears each write barrier only when that domain authenticates and parses successfully. If either domain remains unreadable, its ordinary write barrier remains active. The authenticated backup recovery route remains the separate recovery path.
+- **CI diagnosis:** exact-head run `49015650370` failed during Kotlin compilation because the App Factory save callback referenced the Activity-local `providerKeysReadFailure` from inside `NousApp`, where it was out of scope. This was a compile-time scope error, not a vault test failure.
+- **Correction:** commit `37f804d85616bdc1d39c459d90c6b0135e027f3a` passes an explicit `isProviderKeysVaultReadable` callback into `NousApp`. The explicit Retry UI was then added in `c5357f3518307247a046eebed21921367a16a383`.
+- **Verification:** a fresh exact-head Android CI run is required for the current head; no APK from the failed run is valid.
+- **Rollback:** revert the explicit Retry and callback commits together if the UI behavior is not accepted; keep the write guard and authenticated-recovery boundary intact.
