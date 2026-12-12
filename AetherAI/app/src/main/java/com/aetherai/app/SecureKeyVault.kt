@@ -136,7 +136,7 @@ object SecureKeyVault {
         require(purpose.matches(Regex("[a-z0-9_.-]{1,80}"))) { "Invalid local-data purpose." }
         val maxCiphertextChars = localDataCiphertextLimit(purpose)
         require(ciphertextB64.length <= maxCiphertextChars) { "Encrypted local data exceeds the storage limit." }
-        val aead = getOrInitAead(context) ?: throw IllegalStateException("Secure storage is unavailable.")
+        val aead = getOrInitAead(context)
         val aad = "com.aetherai.app.local_data.v1:$purpose".toByteArray(Charsets.UTF_8)
         val plaintext = aead.decrypt(Base64.decode(ciphertextB64, Base64.NO_WRAP), aad)
         val maxBytes = localDataPlaintextLimit(purpose)
