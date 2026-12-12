@@ -73,3 +73,14 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **Regression coverage:** a valid digest followed by a no-digest manifest for the same URL must fail lookup; a padded URL must resolve under the normalized key.
 - **Verification:** exact-head Full/Lite CI is pending for the resulting head; no install/device acceptance is claimed.
 - **Rollback:** revert the two code/test commits together.
+
+## Follow-up review correction — keep failed vault reads non-writable
+
+- **Date:** 2026-12-12 UTC
+- **Branch/commit:** `security/audit-remediation-p0` / `0dac22663f13e9a7e72e129c4ce8c8ecaea32b40` (vault API: `6de1d5550165df4d2729f8b438505c3e71553a18`; tests: `b46d4c690213882bf9722ef3183ddc2ba3b34933`)
+- **Finding:** a failed provider-key or linked-account startup read could be represented in the UI as an empty map. Ordinary Settings or App Factory writes could then replace authenticated or legacy data; automatic restore also must not run after a failed read.
+- **Change:** provider-key and linked-account read failures are tracked independently. Ordinary writes pass a startup-failure guard and are refused for the affected domain. App Factory writes use the same guard. Automatic launch restore is gated on both domains loading successfully.
+- **Recovery exception:** only the authenticated, owner-selected System Backup restore path may replace an unreadable domain. Before it does so, the authenticated backup must contain at least one record for each unreadable credential domain. The restore-specific writer bypasses authentication of the old unreadable ciphertext only for that explicit recovery path; normal saves continue to authenticate existing ciphertext and preserve intentional deletion after a successful read.
+- **Regression coverage:** ordinary writes rejected after startup read failure; verified restore exception allowed; empty backup cannot replace unreadable credential domains; each failed domain must have corresponding backup data.
+- **Verification:** exact-head Full/Lite CI and independent review are required; physical ARM64/Keystore validation remains outstanding.
+- **Rollback:** revert the MainActivity, SecureKeyVault and test commits together. Do not revert the original fail-closed read changes independently.
