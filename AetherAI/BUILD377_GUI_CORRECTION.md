@@ -133,8 +133,10 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 ## Combined GUI + security integration
 
 - **Integration PR:** #166, branch `integration/build377-security-p0`.
-- **Candidate code head at documentation refresh:** `ea137ce3324385cd4d1da9e5cf05b42ddbb292ed`.
-- **Included security review corrections:** authenticated backup-only record counts are validated before UI mutation; linked-account legacy aliases are blocked from generic settings restore; sensitive preference filtering is case-insensitive; vault warning is outside the Settings header; App Factory token draft refreshes after Retry; rollback guidance retains the compile-required callback.
-- **Combined candidate CI:** Android runs #2815 and #2816 and Penpot runs #78/#79 were started on the candidate. Their results must be checked against the exact current PR head before merging.
-- **Release identity:** versionCode 377 / versionName 1.10.323; Full `com.aetherai.app`; Lite `com.aetherai.app.lite`.
-- **Acceptance:** no claim of merge, production signing, or physical-device acceptance until independently verified on the resulting mainline build.
+- **Exact candidate head at documentation refresh:** `1124607ef2bb3a301efa908e2afc5b3b28e9ca40`.
+- **Included GUI:** compact active-chat header, Chat and Tasks as persistent destinations, specialist destinations under More, compact routing dropdown, chat tips default off, versionCode 377 / versionName 1.10.323.
+- **Included security corrections:** authenticated backup-only record counts validated before UI mutation; legacy linked-account aliases blocked from generic settings restore; sensitive preference filtering case-insensitive; vault warning moved outside Settings header; App Factory token draft refreshed after Retry; rollback guidance retains compile-required callback.
+- **Combined candidate CI:** Android #2832 (run `49023259362`) in progress; Agent Continuity Gate #7 (run `49023259370`) passed; Penpot Read-Only Bridge #89 (run `49023259311`) in progress. Prior #2827 failed on the ledger enum before Gradle; #2828 was cancelled after subsequent docs updates. Only checks on the exact current head count.
+- **Artifact status:** no combined candidate APK has yet been verified. Build377 GUI source run #2810 is branch-only evidence, not integrated release evidence.
+- **Release identity:** Full `com.aetherai.app`; Lite `com.aetherai.app.lite`; versionCode 377 / versionName 1.10.323.
+- **Acceptance:** no claim of merge, production signing or physical-device acceptance until independently verified on the resulting mainline build.
