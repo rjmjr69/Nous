@@ -62,3 +62,10 @@ A further review found that a cold-start rollback failure could remain latched a
 - The same recovery result type is used for App-Lock-disabled startup and App-Lock-enabled owner unlock.
 
 Exact-head Full/Lite CI and independent review are required before merge.
+
+## Additional independent-review corrections — December 12, 2026
+
+- OpenRouter key and OAuth PKCE completion record are now committed together in one encrypted SharedPreferences transaction and read back before the session is activated. This removes the prior partial-write/unchecked-compensation window between the two credential domains.
+- Incomplete system-restore rollback is now applied before the credential reload. The reload returns no provider credentials while rollback health remains unresolved, preventing consumers from using values from a partially restored vault.
+- A successful rollback/recovery clears the prior recovery failure before fresh credential snapshots are reloaded.
+- Backup recovery nonempty counts are sourced from the decrypted backup-only maps (cleanRestoredKeys and restoredLinked), not the merged UI maps. This review item was already satisfied by the current call site and is retained as a regression invariant.
