@@ -34,6 +34,44 @@ class AgentTaskExecutorTest {
         assertTrue(events.any { it.type == AgentExecutionEventType.TASK_COMPLETED })
     }
 
+    @Test fun revokedDispatchAuthorizationBlocksBeforeHandlerInvocation() = runBlocking {
+        var handlerCalls = 0
+        val approvals = AgentApprovalGrantManager({ it == "owner" })
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            approvals,
+            idempotencyJournal = InMemoryAgentActionIdempotencyJournal()
+        ) { it == "owner" }
+        registry.register(
+            AgentToolSpec(
+                "public.read", "Read public data.",
+                mapOf("query" to AgentArgumentType.STRING),
+                setOf("query"),
+                availability = AgentToolAvailability.AVAILABLE,
+                cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler {
+                handlerCalls += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "read")
+            }
+        )
+        val plan = AgentTaskPlan(
+            "task-revoked",
+            "Read public data",
+            listOf(AgentTaskStep("read", "public.read", "Read", mapOf("query" to "status")))
+        )
+        val result = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+            plan,
+            "owner",
+            AgentApprovalRequester { null },
+            AgentToolResultVerifier { _, toolResult -> toolResult.status == AgentToolResultStatus.SUCCEEDED },
+            dispatchAuthorization = { false }
+        )
+        assertEquals(AgentTaskStatus.BLOCKED, result.status)
+        assertEquals(0, handlerCalls)
+        assertTrue(result.failureReason.orEmpty().contains("authorization was revoked"))
+    }
+
     @Test fun exactApprovalGrantIsRequestedAndConsumedForExternalAction() = runBlocking {
         val (registry, approval, validator) = setup()
         val executor = AgentTaskExecutor(registry, validator)
