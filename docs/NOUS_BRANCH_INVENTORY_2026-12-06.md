@@ -1,19 +1,35 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build364 clean-port sync)
+
+> Verified current main: `e42fa507a889a438902f1f105ff852694cd16be8`. Build363 remains the latest application milestone; Android 1.10.321 / versionCode 334. Build364 is documentation and branch-reconciliation work only.
+>
+> Fresh paginated GitHub branch inventory: **248 branches**. Prefix counts: feature 125, security 38, integration 22, docs 17, ui 8, deps 7, test 6, unprefixed 5, fix 4, privacy 3, release 3, research 3, archive 2, chore 2, agent 1, design 1, migration 1.
+>
+> All six open feature PRs (#124–#129) have been selectively rebuilt on current main. Each is **0 commits behind**; #124/#125 are 3 commits ahead and #126–#129 are 2 commits ahead. Exact-head Android CI and process-death workflows are currently running: #124 runs 48929523582/48929523420; #125 48929571063/48929571081; #126 48929460009/48929459995; #127 48929441536/48929441625; #128 48929477840/48929477877; #129 48929612416/48929612466.
+>
+> Current branch heads: #124 `dac4868cbe23035b8a76dc0bf1fc519f7fdae905`; #125 `de0a0018192c73ae07693835d06d573857df2305`; #126 `c264d0da826bfbad40a3cde354c4a1528c9549d3`; #127 `fd17244e4ff95ff6f8cb621ee7b7e3b2fa6d845c`; #128 `6de1620cb36e052e8ad5b2194150fd48d762c0e2`; #129 `ddfca387ef30d9e8dab8a0feb18fd72f8d3a0fdf`.
+>
+> Earlier CI outcomes belong to superseded heads and must not be treated as current validation. In particular, #125 previously exceeded the Lite size limit by 554,821 bytes; the current clean-port run must remeasure it. Physical ARM64 acceptance remains outstanding for Lifecycle, Activity/Core, Ktor, Tink and the minimal GUI.
+>
+> Documentation-only PRs #137 and #138 are merged. No feature PR has been merged. Dropbox's latest verified APK archive remains Build280 Full/Lite run1178; no Build363/364 APK backup is claimed. No branch refs were deleted.
+
 # NOUS Branch Inventory — December 12, 2026 (Build364 cleanup)
 
 **Verified main:** `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`  
 **Engineering milestone:** Build363 (documentation/integration checkpoint); Android version 1.10.321 / code 334.  
 **Branch count:** 252 discovered across three GitHub branch-search pages. This is a live search count, not a permanent repository invariant.
 
-## Current open PRs — all drafts, all 10 commits behind main
+## Current open PRs — all drafts, current-main clean ports
 
-| PR | Branch | Head SHA | Ahead/behind | Exact-head CI | Remaining gate / disposition |
+| PR | Branch | Current head | Ahead / behind | Current exact-head CI | Remaining gate |
 |---|---|---|---:|---|---|
-| #124 Build352 Lifecycle 2.11.1 | `deps/build352-lifecycle-2111-isolated` | `7ba16f5d18843c5f333b8b1768a645741f00f96c` | +3 / -10 | #48876899763 pass | Physical ARM64 smoke test; rebase/port first |
-| #125 Build353 Compose BOM 2026.12.00 | `deps/build353-compose-bom-2026-12-isolated` | `279c711ef4b3e67cf86feef68be2cc3af5f4797e` | +3 / -10 | #48877233999 fail | Lite 29,914,949 B, 554,821 B over 29,360,128 B cap; diagnose/hold |
-| #126 Build354 Activity Compose/Core KTX | `deps/build354-activity-core-stable-refresh` | `bc786a35f018168374244a38514469d13d5c0c26` | +2 / -10 | #48876090263 pass | Physical ARM64 startup/navigation/back/launcher test; rebase/port first |
-| #127 Build355 Ktor 3.6.2 | `deps/build355-ktor-362-clean-mainline` | `46a2ab4aa470ac013fa61a0fef3b696a219240a4` | +2 / -10 | #48876228217 pass | ARM64 streaming/SSE/TLS/cancellation/offline tests; rebase/port first |
-| #128 Build356 Tink R8 narrowing | `security/build356-tink-r8-narrowing-clean-mainline` | `0feae9798be7fd6947f0fe6b80edaa7017aba231` | +2 / -10 | #48876251240 pass | Minified Lite AES-GCM + encrypted-grant persistence/restart test; rebase/port first |
-| #129 Build357 minimal GUI | `ui/build357-minimal-gui-clean-mainline` | `8ce36495e7839c80a8118a9ecfe743ea84ff8b97` | +2 / -10 | #48876506675 pass | Owner phone/ARM64 UI acceptance; rebase/port first |
+| #124 Build352 Lifecycle 2.11.1 | `deps/build352-lifecycle-2111-isolated` | `dac4868cbe23035b8a76dc0bf1fc519f7fdae905` | +3 / 0 | #48929523582 and #48929523420 running | Physical ARM64 smoke test |
+| #125 Build353 Compose BOM 2026.12.00 | `deps/build353-compose-bom-2026-12-isolated` | `de0a0018192c73ae07693835d06d573857df2305` | +3 / 0 | #48929571063 and #48929571081 running | Re-measure Lite size; prior head was 554,821 B over cap |
+| #126 Build354 Activity Compose/Core KTX | `deps/build354-activity-core-stable-refresh` | `c264d0da826bfbad40a3cde354c4a1528c9549d3` | +2 / 0 | #48929460009 and #48929459995 running | Physical ARM64 startup/navigation/back/launcher test |
+| #127 Build355 Ktor 3.6.2 | `deps/build355-ktor-362-clean-mainline` | `fd17244e4ff95ff6f8cb621ee7b7e3b2fa6d845c` | +2 / 0 | #48929441536 and #48929441625 running | Physical ARM64 streaming/SSE/TLS/cancellation/offline test |
+| #128 Build356 Tink R8 narrowing | `security/build356-tink-r8-narrowing-clean-mainline` | `6de1620cb36e052e8ad5b2194150fd48d762c0e2` | +2 / 0 | #48929477840 and #48929477877 running | Minified Lite AES-GCM and encrypted-grant persistence/restart |
+| #129 Build357 minimal GUI | `ui/build357-minimal-gui-clean-mainline` | `ddfca387ef30d9e8dab8a0feb18fd72f8d3a0fdf` | +2 / 0 | #48929612416 and #48929612466 running | Owner phone/ARM64 UI acceptance |
+
+All six branches now have current main as their base; previous old-head CI results are historical only.
 
 ## Branch hygiene decisions
 - Preserve `main`, `archive/*`, milestone source snapshots, release evidence, and branches with active/open PRs.
