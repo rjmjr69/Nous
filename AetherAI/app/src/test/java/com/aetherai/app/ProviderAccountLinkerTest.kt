@@ -103,6 +103,28 @@ class ProviderAccountLinkerTest {
     }
 
     @Test
+    fun restoredLinkedAccountVerificationRejectsOldTokensAndLabels() {
+        val expected = LinkedProviderAccount(
+            providerId = "openrouter",
+            accountLabel = "backup-account",
+            identityBadge = IdentityBadge.GITHUB,
+            authMethod = "OAuth PKCE",
+            linkedAtMillis = 100L,
+            accessToken = "backup-access",
+            refreshToken = "backup-refresh"
+        )
+        assertTrue(ProviderAccountLinker.linkedAccountMapsMatch(mapOf("openrouter" to expected), mapOf("openrouter" to expected)))
+        assertFalse(ProviderAccountLinker.linkedAccountMapsMatch(
+            mapOf("openrouter" to expected),
+            mapOf("openrouter" to expected.copy(accountLabel = "old-account"))
+        ))
+        assertFalse(ProviderAccountLinker.linkedAccountMapsMatch(
+            mapOf("openrouter" to expected),
+            mapOf("openrouter" to expected.copy(accessToken = "old-access", refreshToken = "old-refresh"))
+        ))
+    }
+
+    @Test
     fun oauthStateValidationRejectsMismatchAndMissingState() {
         val session = com.aetherai.app.data.PendingOAuthSession(
             providerId = "openrouter",
