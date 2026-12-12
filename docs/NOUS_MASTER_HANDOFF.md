@@ -1,3 +1,33 @@
+# CANONICAL DIAGNOSIS & PREVENTION — December 12, 2026 (Build376 delivery failure / Build377 correction)
+
+This section is authoritative and must be carried forward into every future roadmap, master handoff, branch inventory, build ledger, cleanup report, and release checklist. Do not repeat the investigations below unless new evidence contradicts them.
+
+## Root-cause diagnoses
+1. **Build376 did not satisfy the GUI acceptance requirement.** Its visible changes were limited to the idle welcome state and navigation simplification; the active chat header remained unchanged. The owner reported that the installed app looked identical. This is an acceptance failure even though the exact main commit CI passed.
+2. **Build376 package identity was stale.** The app Gradle configuration still reported versionCode 335 / versionName 1.10.322 although the delivery was called Build376. Build labels, Android package metadata, source commit and APK artifact must be treated as separate fields and cross-checked before delivery.
+3. **PR-only features are not shipped.** A feature in an open branch/PR is absent from the mainline APK unless its code is merged into main and a new exact-main build includes it. Build numbers in branch names and passing branch CI do not change that.
+4. **Security work is a dependent series, not independent merge candidates.** Builds370/373/374 overlap in SecureKeyVault, restore/recovery and MainActivity. The newest PR (#150) is 89 commits ahead and 2 behind main, and review findings remain unresolved. Do not merge #146/#149/#150 independently or by PR-number order.
+5. **Process-death and background-lifecycle changes are a separate integration stream.** PR #151 is 16 commits ahead and 1 behind main, changes the process-death workflow and lifecycle/trigger code, and needs fresh exact-head Android CI plus process-death validation and review.
+6. **Build377 GUI has a concrete review finding.** More-selection state did not include Research and Tools even though both are now accessed through More. This has been corrected in the navigation policy and regression test; exact-head CI must validate the correction before merge.
+7. **Do not infer physical-device acceptance from CI.** GitHub Actions validates compilation/tests/artifacts; it does not prove the owner’s handset displays the intended layout or that hardware-backed Keystore behavior works on ARM64.
+
+## Mandatory prevention / delivery gates
+- Every APK record must state: build label, versionName, versionCode, exact source SHA, workflow run ID and conclusion, artifact ID, APK filename/variant, byte size, SHA-256, signing type, and device-test status.
+- Before sending a GUI APK, inspect the actual changed source paths and diff, prove the relevant composable is on the active chat path, verify the package metadata, download the exact-head artifact, and compare the APK metadata/checksum. Ask the owner to visually accept the installed UI; do not claim that step for them.
+- For a branch to merge: compare exact head against current main, resolve every review finding, ensure no unrelated commits are lost, run exact-head Full/Lite tests, lint, R8, APK size budgets and relevant process-death/security workflows, then inspect the final merge diff. Re-run mainline CI after merge.
+- For security branches, additionally require independent review of recovery/rollback failure paths, durable persistence, credential snapshot publication, authenticated backup contribution validation, Keystore behavior and physical ARM64 tests. Never describe the app as “hack proof”; report concrete controls and residual risks.
+- No stale CI run, superseded commit, green sibling branch, or artifact from another SHA may be used as evidence for the current branch head.
+- Keep main unchanged until these gates pass. Preserve historical branches and artifacts; no force-moving or deleting refs as a shortcut.
+
+## Current correction checkpoint
+- Build376 main source: 8e55ac3ed4d22be073891e35b7aa8b18297fa292; CI #2742 passed; APK metadata remained 1.10.322 / code 335. Owner reported no meaningful visible GUI change.
+- Build377 GUI PR #155 base is current main 8e55ac3ed4d22be073891e35b7aa8b18297fa292; original head 01151cd5dceabfe718aba4750342b19013f233cf; original CI #2757 was in progress at checkpoint.
+- CodeRabbit finding: Research and Tools did not select More in the overflow state. Corrected NousNavigationPolicy.isOverflowSelected and added Research/Tools/unknown-destination regression assertions in follow-up commits 2d117aa90a6ad522716d4dcfc9f7449540231967 and 14d559e45e70d56a072808f9421797c8dd909938. A fresh exact-head CI result is still required.
+- PR #150 security recovery stream: 89 ahead / 2 behind; unresolved review issues remain. PR #151 lifecycle/process-death stream: 16 ahead / 1 behind. PR #148 dependency refresh: 6 ahead / 2 behind and merge-conflicted. PR #149/#146 are older security layers and must be reconciled into the reviewed #150 sequence, not merged separately.
+- PR #154 is the documentation synchronization branch; these diagnoses are being recorded here so future work starts from evidence rather than repeating the investigation.
+
+---
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build376 GUI merged; Build377 documentation sync)
 
 **Main:** `8e55ac3ed4d22be073891e35b7aa8b18297fa292` — Build376 minimal conversation-first GUI is merged through PR #153.
