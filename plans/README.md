@@ -34,3 +34,9 @@ Plan 003 contains steps that need values only the repository owner holds, or tha
 - Adding `required_linear_history` to `main`: only correct once the merge method is settled to squash-only; deferred rather than guessed.
 - Requiring a review on `main`: with one collaborator (`rjmjr69`) this blocks every merge including good ones. Recorded in 002 as deliberately not enabled.
 - `AetherAI/BUILD*_CHANGELOG.md` files: real drift, but out of scope for the documentation check and for Phase 0; they belong to a release-notes pass.
+
+## Known overlap with open work
+
+Open PR `#156` (`security/audit-remediation-p0`, currently `BLOCKED`) already touches `SecureKeyVault.kt`, `MainActivity.kt`, `.github/workflows/build.yml`, `.github/workflows/penpot-readonly-plugin.yml` and `AetherAI/gradlew`, and adds a `SecureKeyVaultReadPolicyTest`. That overlaps plans 001, 004 and 005.
+
+If `#156` merges first, run each plan's drift check before executing it and treat any in-scope file it changed as a STOP condition: the plan is then either already done, or needs rewriting against the new code. Do not run 001 and `#156` in parallel — both edit the same read path, and a merge conflict there is a security regression waiting to be resolved by whoever resolves it fastest.
