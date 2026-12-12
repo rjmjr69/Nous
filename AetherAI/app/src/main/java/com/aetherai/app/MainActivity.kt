@@ -479,6 +479,13 @@ class MainActivity : ComponentActivity() {
                     },
                     initialProviderKeys = savedKeys,
                     initialLinkedAccounts = savedLinkedAccounts,
+                    initialProviderKeysReadFailure = providerKeysReadFailure,
+                    initialLinkedAccountsReadFailure = linkedAccountsReadFailure,
+                    onCredentialVaultRecovered = {
+                        providerKeysReadFailure = null
+                        linkedAccountsReadFailure = null
+                        secureVaultReadFailure = null
+                    },
                     initialProviderModels = savedModels,
                     initialCustomEndpointUrl = prefs.getString("custom_endpoint_url", "").orEmpty().let { if (it.contains("api.example.com", ignoreCase = true)) "" else it },
                     initialUpdateServiceUrl = prefs.getString("upgrade_service_url", "").orEmpty(),
@@ -3171,6 +3178,9 @@ private fun NousApp(
     initialProvider: String,
     initialProviderKeys: Map<String, String>,
     initialLinkedAccounts: Map<String, LinkedProviderAccount>,
+    initialProviderKeysReadFailure: String?,
+    initialLinkedAccountsReadFailure: String?,
+    onCredentialVaultRecovered: () -> Unit,
     initialProviderModels: Map<String, String>,
     initialCustomEndpointUrl: String,
     initialUpdateServiceUrl: String,
@@ -3968,9 +3978,6 @@ private fun NousApp(
                     "widget_size_preset" to (prefs.getString("widget_size_preset", "normal") ?: "normal"),
                     "widget_scale_pct" to (prefs.getString("widget_scale_pct", "100") ?: "100")
                 )
-                check(providerKeysReadFailure == null && linkedAccountsReadFailure == null) {
-                    "A complete credential backup cannot be created while secure credential storage is unavailable. Existing data was preserved; restore a known-good encrypted backup first."
-                }
                 val verifiedVaultKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                 val verifiedLinkedJson = SecureKeyVault.loadLinkedAccountsJson(context, prefs)
                 val verifiedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(verifiedLinkedJson)
@@ -8829,19 +8836,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     )
                                     if (restoreCredentialsSelected) {
                                         // Only an owner-selected, passphrase-authenticated backup may replace an unreadable credential domain.
-                                        if (providerKeysReadFailure != null) {
-                                            SecureKeyVault.saveProviderKeysFromVerifiedRestore(context, prefs, mergedKeys)
-                                            providerKeysReadFailure = null
-                                        }
-                                        if (linkedAccountsReadFailure != null) {
-                                            SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
-                                                context, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(mergedLinked)
-                                            )
-                                            linkedAccountsReadFailure = null
-                                        }
-                                        if (providerKeysReadFailure == null && linkedAccountsReadFailure == null) {
-                                            secureVaultReadFailure = null
-                                        }
+                                        SecureKeyVault.saveProviderKeysFromVerifiedRestore(context, prefs, mergedKeys)
+                                        SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
+                                            context, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(mergedLinked)
+                                        )
+                                        onCredentialVaultRecovered()
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                                         check(SecureKeyVault.providerKeyMapsMatch(cleanRestoredKeys, persistedProviderKeys)) {
                                             "Backup decrypted, but one or more restored API keys could not be saved securely. No successful credential-restore status was recorded."
