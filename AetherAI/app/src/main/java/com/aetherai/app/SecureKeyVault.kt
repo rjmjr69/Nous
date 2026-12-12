@@ -1147,6 +1147,22 @@ object SecureKeyVault {
         return markerDeleted
     }
 
+    internal fun isSystemRestoreRollbackPending(
+        journalExists: Boolean,
+        terminalMarker: String?
+    ): Boolean = journalExists && terminalMarker !in setOf("COMMITTED", "ROLLED_BACK")
+
+    /** True while a restore journal has no durable terminal marker; credential writes must stay blocked. */
+    fun hasUnresolvedSystemRestoreRollback(context: Context): Boolean {
+        val journal = restoreJournalFile(context)
+        if (!journal.exists()) return false
+        val marker = restoreJournalCommitFile(context)
+        val terminalState = if (marker.exists() && marker.length() <= 32L) {
+            runCatching { marker.readText() }.getOrNull()
+        } else null
+        return isSystemRestoreRollbackPending(journalExists = true, terminalMarker = terminalState)
+    }
+
     fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
