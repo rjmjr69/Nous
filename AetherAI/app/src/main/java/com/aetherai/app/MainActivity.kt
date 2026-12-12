@@ -479,8 +479,6 @@ class MainActivity : ComponentActivity() {
                     },
                     initialProviderKeys = savedKeys,
                     initialLinkedAccounts = savedLinkedAccounts,
-                    initialProviderKeysReadFailure = providerKeysReadFailure,
-                    initialLinkedAccountsReadFailure = linkedAccountsReadFailure,
                     onCredentialVaultRecovered = {
                         providerKeysReadFailure = null
                         linkedAccountsReadFailure = null
@@ -3178,8 +3176,6 @@ private fun NousApp(
     initialProvider: String,
     initialProviderKeys: Map<String, String>,
     initialLinkedAccounts: Map<String, LinkedProviderAccount>,
-    initialProviderKeysReadFailure: String?,
-    initialLinkedAccountsReadFailure: String?,
     onCredentialVaultRecovered: () -> Unit,
     initialProviderModels: Map<String, String>,
     initialCustomEndpointUrl: String,
