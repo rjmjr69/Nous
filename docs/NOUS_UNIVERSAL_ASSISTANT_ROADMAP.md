@@ -844,3 +844,15 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - Finish Build321 v2 host proof and Build337 responsive CI independently.
 - Build338: evaluate Pollinations native BYOP Authorization Code + PKCE while retaining the current device flow and mandatory Quest-only key attestation.
 - Preserve Free Only, zero-price caps, strict privacy, no paid fallback, owner-only authorization and debug-only signing boundaries.
+
+
+## Build367 — custom endpoint DNS rebinding hardening (December 12, 2026)
+
+- [ ] Complete exact-head CI and Full/Lite size checks for `security/build367-custom-endpoint-dns-pinning`.
+- [ ] Confirm DNS hostnames cannot resolve to private, loopback, link-local, reserved or mixed address sets; exact validated answers are used for each connection.
+- [ ] Confirm explicitly configured custom IP-literal private LAN endpoints and localhost continue to work without permitting private DNS hostnames.
+- [ ] Verify provider redirects remain disabled and system proxy resolution cannot bypass endpoint DNS policy.
+- [ ] Expand audit to every network stack: MCP, browser, OAuth, image generation and local endpoints.
+- [ ] Audit SecureKeyVault failure-state UX: distinguish empty credentials from unavailable/corrupt secure storage and preserve recoverable ciphertext/legacy data.
+- [ ] Add exported-component, OAuth callback state/PKCE, backup/restore, diagnostic-redaction and device-side network tests.
+- [ ] Keep Compose Material 3 Adaptive 1.3.0 as a measured isolated experiment only; no dependency addition until Full/Lite APK impact is known.
