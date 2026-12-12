@@ -62,6 +62,11 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
+      - name: Prepare host process-death report
+        run: |
+          mkdir -p AetherAI/app/build/reports
+          printf '%s\n' "Process-death runner startup; a missing test result means emulator setup did not reach the host script." > AetherAI/app/build/reports/agent-process-death-host.log
+
       - name: Run host-controlled Android process-death test
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         # Use the lean AOSP image: the Google APIs image produced GMS/Settings startup ANRs
@@ -76,7 +81,10 @@ jobs:
           arch: x86_64
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 2048 -cores 2 -no-skin -camera-back none -camera-front none
-          disable-animations: true
+          # Hosted TCG emulators can expose the device before the Settings service is stable.
+          # The host script performs its own package-manager readiness probe before install.
+          emulator-boot-timeout: 600
+          disable-animations: false
           script: bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
 
       - name: Upload host process-death test report
