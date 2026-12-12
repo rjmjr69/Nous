@@ -79,3 +79,17 @@ The currently connected GitHub actions support branch search, branch creation an
 2. Close/merge completed PRs only after exact-head CI and review gates.
 3. Move genuinely superseded branches into an archive namespace only if a safe rename/move action becomes available; otherwise preserve until delete-ref access is provided.
 4. Recount branches and update this audit after each authorized cleanup batch.
+
+
+## Strong merged-branch cleanup candidates — December 12, 2026
+
+A second pass compared every branch in the repeated-name families directly with current `main`. Four refs are now strong candidates for pointer cleanup: each is unprotected, has a closed-and-merged PR, and compares as `ahead_by=0` against main (the branch tip is already contained in main). Their unique commits therefore remain reachable through main even if the branch pointer is later removed.
+
+| Branch | Merged PR | Merged at (UTC) | Commits ahead of main | Commits behind main | Protection | Assessment |
+| --- | ---: | --- | ---: | ---: | --- | --- |
+| `integration/build303-mainline-port-v3` | #46 | 2026-12-07 04:58:31 | 0 | 388 | Unprotected | Strong cleanup candidate |
+| `privacy/build320-openrouter-strict-request-policy-v3` | #72 | 2026-12-11 09:43:07 | 0 | 169 | Unprotected | Strong cleanup candidate |
+| `security/build304-workcenter-owner-session-redaction-v2` | #52 | 2026-12-07 05:00:15 | 0 | 378 | Unprotected | Strong cleanup candidate |
+| `security/build334-clean-mainline-port-v3` | #97 | 2026-12-11 15:26:39 | 0 | 81 | Unprotected | Strong cleanup candidate |
+
+Before actual deletion, confirm no release tag, device-acceptance record or external automation depends on the ref. No branch was deleted in this audit because the connected GitHub integration has no delete-ref operation. The other reviewed branches still have unique commits ahead of main and must be preserved pending semantic review.
