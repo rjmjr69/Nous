@@ -24,3 +24,17 @@ This preserves Build368's low-noise behavior for dependency-only and GUI-only ch
 - Confirm both push and pull-request filters include SecureKeyVault and the related tests, while the existing agent/** glob continues to cover durable job and idempotency sources.
 - No new app version or release APK is created by this workflow-only change. The path-triggered Android CI workflow may still assemble and upload Full/Lite debug APK artifacts.
 - Physical-device validation remains required for the actual app persistence/security controls; CI trigger coverage alone does not prove device-side correctness.
+
+
+## Startup ANR finding and correction — December 12, 2026
+
+The latest host process-death run #182 progressed beyond emulator setup, installed the Full debug APK, then timed out starting the debug probe activity. Logcat recorded an ANR for `com.aetherai.app` ("failed to complete startup") while CPU pressure was 93.7%. This is not classified as an emulator-boot-only failure: the test exposed synchronous WorkManager reconciliation in `NousApplication.onCreate`.
+
+Correction:
+- Added a single-threaded daemon reconciliation executor in `NousBackgroundLifecycleCoordinator`.
+- Added `reconcileAsync`, which resolves the current policy and schedules WorkManager work off the application/UI thread. A single ordered executor ensures rapid policy changes are applied in order.
+- `NousApplication.onCreate` now queues reconciliation and returns without waiting for WorkManager initialization or scheduler writes.
+- `NousDeepControlGuard.savePolicy` also queues reconciliation so policy changes do not block the UI thread.
+- The synchronous `reconcile` API remains available for explicit callers/tests.
+
+The prior run #182 failed at the app foreground-probe startup step; Android CI #2708 passed. The updated exact-head Android CI and process-death run are required before merge. No success claim is made until the new process-death test completes.
