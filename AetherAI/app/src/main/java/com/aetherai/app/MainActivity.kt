@@ -584,7 +584,8 @@ class MainActivity : ComponentActivity() {
                         providerKeysReadFailure = freshProviderSnapshot.failure?.message
                         val freshLinkedSnapshot = SecureKeyVault.readLinkedAccountsSnapshot(this, prefs)
                         val freshLinked = try {
-                            ProviderAccountLinker.parseLinkedAccountsJson(freshLinkedSnapshot.json).toMutableMap()
+                            ProviderAccountLinker.parseLinkedAccountsJson(freshLinkedSnapshot.json)
+                                .toMutableMap().also { linkedAccountsReadFailure = null }
                         } catch (error: Exception) {
                             linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
                             mutableMapOf()
