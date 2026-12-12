@@ -169,3 +169,7 @@ Google announced ADK Kotlin 2.0 on 2026-12-09; GA documentation lists graph work
 3. Add explicit server registration, owner-visible full schema review, approval expiry, tool schema pinning and revocation UI.
 4. Add host-authored read-only adapters one connector at a time. Never permit a remote server to register local handlers or invoke arbitrary tool names.
 5. Add SmartThings as a separate OAuth connector after owner creates/approves the SmartThings API Access App and redirect URI.
+
+### SmartThings OAuth deployment constraint
+
+The current SmartThings Service Integration guide's authorization-code exchange uses HTTP Basic authentication with the registered Client ID and Client Secret. That secret must not be embedded in the Android APK. A production SmartThings integration therefore needs a confidential backend or a SmartThings-approved public-client flow with documented PKCE support; no such public-client flow has been verified in the current guide. New Personal Access Tokens are valid for 24 hours and are intended for short-term testing, not ongoing production integration. NOUS must not ship a client secret or silently switch to long-lived PATs. Until a safe backend/client registration exists, keep SmartThings as a researched connector and, if ever offered for owner testing, use a manually pasted, narrow-scope, short-lived token with explicit warning and encrypted local storage.
