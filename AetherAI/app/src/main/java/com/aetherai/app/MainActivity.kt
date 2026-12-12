@@ -977,6 +977,13 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                                         }
                                     } else {
                                         appFunctionsEnabled = false
+                                        if (!enabled && !availabilityUpdated) {
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                "NOUS blocked connected-assistant calls in this session and attempted to disable Android registrations, but could not verify durable opt-out. Keep the feature off and check device storage before restarting.",
+                                                android.widget.Toast.LENGTH_LONG
+                                            ).show()
+                                        }
                                     }
                                 }
                             }
