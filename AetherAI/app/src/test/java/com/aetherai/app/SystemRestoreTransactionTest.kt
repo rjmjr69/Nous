@@ -71,11 +71,26 @@ class SystemRestoreTransactionTest {
         snapshot = SecureKeyVault.recordRestoreConversationIntent(context, snapshot, importedId)
         store.save(importedId, listOf(ChatMessage(text = "Interrupted imported chat", fromUser = true)))
         prefs.edit().putString(marker, "partially-restored").commit()
-        val notice = SecureKeyVault.recoverPendingSystemRestore(context, store)
+        val recovery = SecureKeyVault.recoverPendingSystemRestoreResult(context, store)
+        val notice = recovery.notice
+        assertFalse(recovery.incomplete)
         assertTrue(notice?.contains("safely rolled back") == true)
         assertFalse(prefs.contains(marker))
         assertTrue(store.load(importedId).isEmpty())
         assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+    }
+
+    @Test fun unreadableStartupRollbackJournalIsReportedAsIncomplete() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val store = ConversationStore(tmp.newFolder("corrupt-recovery"), { true }, TestConversationCipher())
+        val journal = java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.enc")
+        journal.writeText("not an authenticated encrypted rollback journal")
+
+        val recovery = SecureKeyVault.recoverPendingSystemRestoreResult(context, store)
+
+        assertTrue(recovery.incomplete)
+        assertTrue(recovery.notice?.contains("could not be opened") == true)
+        assertTrue(journal.exists())
     }
 
     @Test fun completedRollbackIsNotReplayedWhenJournalCleanupFails() {
