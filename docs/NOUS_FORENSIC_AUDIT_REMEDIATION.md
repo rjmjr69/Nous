@@ -112,3 +112,7 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 ### OAuth journal input bound
 
 The encrypted OAuth transaction journal is capped at 512 KiB on both write and recovery. Recovery checks the base, `.bak` and `.new` candidates before calling `AtomicFile.readFully()`; an oversized, empty or incomplete journal fails closed and leaves credential loading blocked. Regression coverage creates an oversized journal and verifies rejection before decryption.
+
+### System-restore rollback health gate
+
+The follow-up also consumes `SystemRestoreRecoveryResult` instead of discarding the old nullable notice. An incomplete or unreadable restore rollback journal now blocks legacy migration and conversation-list loading, Settings/App Factory credential writes, OAuth activation, backup export and starting another restore. The owner can use Settings → Retry to attempt recovery; successful recovery refreshes credential snapshots, while an incomplete rollback keeps the write barrier and hides potentially inconsistent conversation state. The rollback-failure path is recorded separately from ordinary credential-read failures.
