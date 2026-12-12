@@ -74,7 +74,8 @@ class AgentTaskExecutor(
         resultVerifier: AgentToolResultVerifier,
         trustedIntent: AgentTrustedTaskIntent? = null,
         onEvent: suspend (AgentExecutionEvent) -> Unit = {},
-        dispatchAuthorization: () -> Boolean = { true }
+        dispatchAuthorization: () -> Boolean = { true },
+        recordCheckpoints: Boolean = true
     ): AgentTaskExecutionResult {
         val state = AgentTaskStateMachine(plan.taskId, clock)
         val events = mutableListOf<AgentExecutionEvent>()
@@ -97,7 +98,7 @@ class AgentTaskExecutor(
             AgentTaskExecutionResult(plan.taskId, status, results.toList(), events.toList(), reason)
         fun move(status: AgentTaskStatus, detail: String = "") {
             state.transition(status, detail)
-            checkpointRecorder?.record(plan.taskId, trustedIntent?.originalIntent ?: plan.goal, status, results.filter { it.verified }.map { it.stepId })
+            if (recordCheckpoints) checkpointRecorder?.record(plan.taskId, trustedIntent?.originalIntent ?: plan.goal, status, results.filter { it.verified }.map { it.stepId })
         }
         suspend fun block(stepId: String?, reason: String): AgentTaskExecutionResult {
             val target = if (results.any { it.verified }) AgentTaskStatus.PARTIALLY_COMPLETED else AgentTaskStatus.BLOCKED
@@ -228,7 +229,7 @@ class AgentTaskExecutor(
                     return fail(step.id, "The action journal could not confirm the independently verified result.")
                 }
                 activeStepForOutcome = null
-                checkpointRecorder?.record(
+                if (recordCheckpoints) checkpointRecorder?.record(
                     plan.taskId,
                     trustedIntent?.originalIntent ?: plan.goal,
                     state.status(),
