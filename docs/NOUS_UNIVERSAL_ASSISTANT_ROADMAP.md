@@ -937,3 +937,15 @@ Keep the current conversation-first structure. Improve perceived quality through
 ### Release truth
 
 No new mainline Build377 APK exists until the combined candidate is merged and the resulting `main` SHA passes release CI. The previously archived Build377 PR #155 APKs are branch-preview artifacts, not a release of the current integration candidate. Dropbox is not current for this candidate; archive only exact merged-main artifacts with verified package identity and SHA-256.
+
+
+### December 12 late update — restore, updater and header corrections
+
+- `a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72`: Retry now catches unresolved rollback errors at the Settings UI boundary and preserves drafts; settings-only restore skips protected credential writes when Credentials is unselected.
+- `6f7ce4419b2e5e7a32fcd512f40428d6468a4723`: animated logo halo and gradient/glass header polish.
+- `02dc43457d29f5b6f0b718548394e696093691c9`: corrected the ordinary Settings Save call to pass the explicit credential-save selection.
+- `5c86e2dc2e70ff15ca8afb6236631355e046099b`: Install Upgrade now remains disabled unless the latest check reports a newer version and a valid published SHA-256 is available for that exact URL; changing/clearing the URL clears eligibility.
+- `cd81860c996ca04515e44c75f50c3e200e688d7f`: remediation notes corrected to describe the install eligibility gate.
+- `6ee0b0910999710c928a265c8159561519176b91`: refreshed machine-readable resume evidence and next actions.
+- PR #166 now compares 92 commits ahead / 0 behind `main` at the observed compare; latest PR #166 head is `6ee0b0910999710c928a265c8159561519176b91`. Fresh exact-head workflow runs must be observed for this head; earlier #2927, #2929, #2934 and continuity #27 belong to earlier heads and cannot be reused as current validation.
+- Review threads still show the original Retry/settings-only restore comments as unresolved. Recheck current code and fresh review state after exact-head CI before resolving; the docs findings should also be re-evaluated.
