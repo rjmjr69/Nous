@@ -18,7 +18,7 @@
 - Build372 PR #148 exact-head CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - Build370 PR #146 CI #2681 passed but review identified recovery-integrity gaps; Build373 and Build374 are follow-up hardening, not merged releases.
 - Eleven pull requests are open: #125, #128, #129, #145, #146, #148, #149, #150, #151, #152 and #153. Exact-head CI, independent review and device gates remain authoritative.
-- Latest verified Dropbox Full/Lite APK archive remains Build280 run1178. Build365 and Build373 GitHub artifacts are not yet uploaded and independently verified in Dropbox.
+- Latest verified Dropbox Full/Lite APK archive remains Build280 run1178. Build373 and Build376 Full/Lite debug ZIPs are checksum-verified for owner testing but not uploaded to Dropbox; Build365 artifacts also remain outside Dropbox.
 
 ## Cleanup and branch safety
 
