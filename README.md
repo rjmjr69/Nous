@@ -1,6 +1,6 @@
 # CURRENT CHECKPOINT — December 11, 2026
 
-> **Build363 integration checkpoint.** Eight validated PRs have been merged into main. Feature integration head: `a4cdaf5c66979e3bad7f026a2ef003c6d7f52d42` (after the eight validated feature merges). Documentation-only PR #135 then synchronized the README, branch inventory and Build363 ledger, merging as `60a8ce3515db38eace5230c4ce39b2320cd0b557`. This separates the feature integration point from the subsequent documentation-only commit. The Android app remains version 1.10.321 / versionCode 334; Build363 is an engineering/documentation milestone, not an APK version bump.
+> **Build363 integration checkpoint.** Seven validated feature PRs have been merged into main. Feature integration head: `6a141677bc83dc10b810ab6c2d8fe91e23384bdf`. Documentation-only PR #134 then merged as `a4cdaf5c66979e3bad7f026a2ef003c6d7f52d42`; documentation-only PR #135 synchronized the README, branch inventory and Build363 ledger as `60a8ce3515db38eace5230c4ce39b2320cd0b557`. The Android app remains version 1.10.321 / versionCode 334; Build363 is an engineering/documentation milestone, not an APK version bump.
 
 ## Verified integration
 
