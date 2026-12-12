@@ -3,7 +3,7 @@
 **Repository:** `rjmjr69/Nous`  
 **Audited main:** `df31d810cff13178ae3494082b215d747e786321`  
 **Branch count at Build371 audit time:** 257 refs across three complete search pages. The live inventory is now 258 after creation of the Build373 security follow-up branch.  
-**Open PRs at audit:** #125, #126, #128, #129, #145, #146 and this audit PR #147 (seven total).
+**Open PRs at audit:** #125, #126, #128, #129, #145, #146 and this audit PR #147 (seven total). Current open PR count is nine after #148 Build372 and #149 Build373 were opened.
 
 ## Findings
 
@@ -58,7 +58,7 @@ The following comparisons were run against the branch pairs listed above. Every 
 | Build334 clean port v2 → v3 | 7 | 7 | 6 | 355 | Diverged; retain both |
 | CodeRabbit test → -2 | 1 | 2 | 1 | 11 | Diverged; retain both pending PR/usage review |
 
-**Conclusion:** zero branches from these pairs are currently cleared for deletion. The CodeRabbit experiment pair is the smallest diff, but it still has divergent commits and requires checking workflow references and test value before any removal. Current open PR count is seven, including this audit PR #147.
+**Conclusion:** no branch is yet cleared for deletion. Four merged, unprotected refs are strong cleanup candidates, but tag, device-evidence and external-reference checks remain outstanding. The CodeRabbit experiment pair still has divergent commits and requires workflow-reference and test-value review. The audit recorded seven open PRs; the live repository now has nine.
 
 ## Deletion gate
 
