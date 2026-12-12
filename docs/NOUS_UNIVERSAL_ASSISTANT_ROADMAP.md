@@ -1,3 +1,19 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build365 test-fix sync)
+
+> Verified current main: `2082fb4883b15a2755dec09c387f301c658ae086`. Build363 remains the latest application milestone; Android 1.10.321 / versionCode 334. Build364 was documentation-only. Build365 is a test-only DataStore file-lock synchronization fix; no APK or app version bump.
+>
+> Fresh GitHub branch inventory: **250 branches**. Prefix counts: feature 125, security 38, integration 22, docs 18, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, archive 2, chore 2, agent 1, design 1, migration 1.
+>
+> Six open feature PRs (#124–#129) were selectively rebuilt on main commit `e42fa507a889a438902f1f105ff852694cd16be8`. They are 1 commit behind current main solely because docs PR #139 merged afterward; no application code conflict is reported. #124/#125 are 3 commits ahead; #126–#129 are 2 ahead. These branches must be updated after the Build365 test fix merges.
+>
+> Current exact-head workflows: #124 CI #2631 failed one DataStore journal restart test (missing scope Job join before reopening file); process-death #138 still running. #125 CI #2632 and process-death #139 running. #126 CI #2629/process #136 running. #127 CI #2628/process #135 running. #128 CI #2630/process #137 running. #129 CI #2633/process #140 running.
+>
+> Test-only PR #140, branch `test/build365-datastore-file-lock-release`, head `73ec9567d90623a586d2a6cfd10b42d5ca83211f`, adds `firstScope.coroutineContext[Job]?.join()` after cancellation in the restart test, matching the existing process-restart test. Its CI #2634 and process-death #141 are running.
+>
+> Earlier PR #125 head exceeded the Lite APK size ceiling by 554,821 bytes. The current clean-port run must remeasure. Physical ARM64 acceptance remains outstanding for Lifecycle, Activity/Core, Ktor, Tink and the minimal GUI.
+>
+> Documentation PRs #137–#139 are merged; no feature PR has been merged. Dropbox's latest verified APK archive remains Build280 Full/Lite run1178. No Build363/364/365 APK backup is claimed. No branch refs were deleted; the GitHub connector exposes no branch-delete operation.
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build364 clean-port sync)
 
 > Verified current main: `e42fa507a889a438902f1f105ff852694cd16be8`. Build363 remains the latest application milestone; Android 1.10.321 / versionCode 334. Build364 is documentation and branch-reconciliation work only.
