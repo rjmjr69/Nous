@@ -494,6 +494,8 @@ class MainActivity : ComponentActivity() {
                                 this, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(restoredLinks)
                             )
                         }
+                    },
+                    onCredentialVaultRecovered = {
                         providerKeysReadFailure = null
                         linkedAccountsReadFailure = null
                         secureVaultReadFailure = null
@@ -3190,6 +3192,7 @@ private fun NousApp(
     initialProvider: String,
     initialProviderKeys: Map<String, String>,
     initialLinkedAccounts: Map<String, LinkedProviderAccount>,
+    onCredentialVaultRecovered: () -> Unit,
     initialProviderModels: Map<String, String>,
     initialCustomEndpointUrl: String,
     initialUpdateServiceUrl: String,
@@ -8755,6 +8758,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         chats = store.list()
                                         check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Legacy restore could not be marked committed." }
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                     if (restoreCredentialsSelected) onCredentialVaultRecovered()
                                         vaultPendingRestoreJson = null
                                         vaultPassphrase = ""
                                         restoreCredentialsSelected = true
