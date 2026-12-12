@@ -119,21 +119,24 @@ Latest verified APK archive in `/NOUS/Builds/APK` is Build280 Full/Lite run1178.
 - Build364 is documentation-only. It does not change Android source, app version, permissions, signing, provider behavior or release artifacts.
 - GitHub branch search returned 248 branches over three pages. The count is a point-in-time observation.
 
-## Open pull requests
+## Open pull requests — current state
 
-Six open feature PRs #124–#129 remain drafts. They were selectively rebuilt on main e42fa507, and are now 1 commit behind current main solely because documentation PR #139 merged afterward. They must be rebased after Build365 PR #140 merges. Current exact heads and run IDs are in the latest checkpoint at the top of this document.
+Six feature PRs #124–#129 remain drafts. Their branches are 1 commit behind main only because Build367 PR #143 merged after the last feature-branch synchronization. Re-sync them after Build368 PR #144 merges. Current heads and validation:
 
-| PR | Current head | Ahead / behind | Current CI |
+| PR | Current head | Ahead / behind | Current validation |
 |---|---|---:|---|
-| #124 Lifecycle | dac4868cbe23035b8a76dc0bf1fc519f7fdae905 | +3 / -1 | #2631 failed DataStore file-lock test; process #138 running |
-| #125 Compose BOM | de0a0018192c73ae07693835d06d573857df2305 | +3 / -1 | #2632 / process #139 running; prior head exceeded Lite size cap |
-| #126 Activity/Core | c264d0da826bfbad40a3cde354c4a1528c9549d3 | +2 / -1 | #2629 / process #136 running |
-| #127 Ktor | fd17244e4ff95ff6f8cb621ee7b7e3b2fa6d845c | +2 / -1 | #2628 / process #135 running |
-| #128 Tink R8 | 6de1620cb36e052e8ad5b2194150fd48d762c0e2 | +2 / -1 | #2630 / process #137 running |
-| #129 Minimal GUI | ddfca387ef30d9e8dab8a0feb18fd72f8d3a0fdf | +2 / -1 | #2633 / process #140 running |
+| #124 Lifecycle | 3b8b13ba09ba796cfe9c3522f95e3b94b7275de6 | +5 / -1 | Android CI #48949505797 passed; process-death #48949505782 failed before app test (ADB exit 224 / Broken pipe) |
+| #125 Compose BOM 2025.06.01 | 0ad9e0a769b3a86be3d046120f6f30ada56f8cac | +7 / -1 | Android CI #48950871845 passed; Lite 28,572,334 B (787,794 B under cap); process-death #48950871830 running |
+| #126 Activity/Core | e006b18ca8c3c741fd9c8258023f737b954cc796 | +4 / -1 | Android CI #48949528720 passed; process-death #48949528757 failed before app test (ADB exit 224 / Broken pipe) |
+| #127 Ktor | 145a5e8f9ca5fa8caf24aeaf8a445221257b0e7b | +4 / -1 | Android CI #48949540806 and process-death #48949540762 passed |
+| #128 Tink/R8 | 605a3e8956f12cb571695541e43429eb8de4ca22 | +4 / -1 | Android CI #48949552567 and process-death #48949552585 passed |
+| #129 Minimal GUI | 64a9412dba45680de998b1e0e403d738cd0a03f0 | +4 / -1 | Android CI #48949567669 and process-death #48949567636 passed |
 
-### Build365 test-only fix
-PR #140 (test/build365-datastore-file-lock-release) adds firstScope.coroutineContext[Job]?.join() after cancellation in dispatchStartedSurvivesStoreRecreationAndRequiresReview, preventing a second DataStore instance from racing the first instance's file-lock release. CI #2634 and process-death #141 are running. No production behavior changed.
+### Build367 security hardening — merged
+PR #143 merged as 0a02749827022ac1c217cc0121b3a3da07168f72. Connection-time DNS policy and regression tests passed Android CI #48950057769 and process-death #48950057751. Lite 28,054,882 B, Full 50,884,868 B; both under budget.
+
+### Build368 workflow cleanup — pending
+PR #144 narrows stale branch triggers, pins workflow actions, scopes process-death emulation to agent/grant recovery sources, and restricts Penpot Pages publishing to main pushes. Android CI #48951449743 and process-death #48951449802 are running; Penpot validation #48951449742 passed and its publish job was correctly skipped on the PR.
 
 ## Integration and branch strategy
 
