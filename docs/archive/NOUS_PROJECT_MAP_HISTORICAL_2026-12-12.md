@@ -145,13 +145,13 @@ PR #7 is the current source-tree integration review. It remains a draft and is n
 
 ## Active documents
 
-- [Current status](../README.md)
+- [Current status](../../README.md)
 - [Universal Assistant roadmap](NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
 - [Master handoff](NOUS_MASTER_HANDOFF.md)
-- [Start here](NOUS_START_HERE.md)
-- [Build280 migration record](NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
-- [Build history](NOUS_BUILD_HISTORY.md)
-- [Research standards](NOUS_RESEARCH_STANDARDS.md)
+- [Start here](../NOUS_START_HERE.md)
+- [Build280 migration record](../NOUS_BUILD280_SOURCE_TREE_MIGRATION.md)
+- [Build history](../NOUS_BUILD_HISTORY.md)
+- [Research standards](../NOUS_RESEARCH_STANDARDS.md)
 - [Branch inventory](NOUS_BRANCH_INVENTORY_2026-12-06.md)
 - [Build281 Pollinations implementation](https://github.com/rjmjr69/Nous/blob/feature/build281-pollinations-quest-only-image-fallback/docs/NOUS_BUILD281_POLLINATIONS_QUEST_ONLY_IMAGE_ROUTING_2026-12-06.md)
 - [Current status report](NOUS_STATUS_2026-12-06_BUILD281.md)

@@ -86,7 +86,7 @@ def violations(docs: Path) -> list[str]:
             )
         elif ROADMAP.search(path.name) and rel != ROADMAP_KEEP:
             problems.append(f"{rel}: second roadmap; keep docs/{ROADMAP_KEEP} only")
-        elif path.stem.lower() == "readme":
+        elif rel == "README.md":
             problems.append(f"{rel}: competing README; keep the repository-root README.md only")
         elif "PROJECT_MAP" in path.stem.upper() and rel != "NOUS_PROJECT_MAP.md":
             problems.append(f"{rel}: competing project map; keep docs/NOUS_PROJECT_MAP.md only")

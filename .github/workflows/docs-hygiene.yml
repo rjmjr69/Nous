@@ -1,25 +1,14 @@
 name: Docs hygiene
 
+# Runs on every PR and main push so the docs check is always available as a stable required check.
 # Keeps superseded documentation families from reappearing outside docs/archive/.
 # See docs/ROADMAP.md, "Documentation system".
 
 on:
   pull_request:
-    paths:
-      - 'docs/**'
-      - 'README.md'
-      - 'ci/check_docs_hygiene.py'
-      - 'ci/test_check_docs_hygiene.py'
-      - '.github/workflows/docs-hygiene.yml'
   push:
     branches:
       - main
-    paths:
-      - 'docs/**'
-      - 'README.md'
-      - 'ci/check_docs_hygiene.py'
-      - 'ci/test_check_docs_hygiene.py'
-      - '.github/workflows/docs-hygiene.yml'
   workflow_dispatch:
 
 permissions:
@@ -31,7 +20,7 @@ concurrency:
 
 jobs:
   check:
-    name: Reject superseded documentation families
+    name: NOUS docs hygiene
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

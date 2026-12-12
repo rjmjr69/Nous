@@ -111,6 +111,15 @@ class DocsHygieneTest(unittest.TestCase):
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
 
+    def test_nested_decision_readme_is_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            decisions = docs / "decisions"
+            decisions.mkdir()
+            (decisions / "README.md").write_text("# decisions index\\n")
+            problems = violations(docs)
+            self.assertFalse(any("competing README" in p for p in problems), problems)
+
     def test_archive_is_exempt_at_any_depth(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
