@@ -1,9 +1,23 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
-**Status:** proposed replacement for `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md` and the status sections of `README.md`
-**Written against:** `8e55ac3e` (2026-12-12), following the forensic audit of the same date
+**Status:** active operating roadmap; historical checkpoint claims are labeled and must be revalidated against live GitHub state
+**Last reconciled:** 2026-12-12; main SHA `b46f8ec9cadc510c4449cce568f09da967754a20`. Re-query PR heads and workflow runs before every merge or status claim.
 **Owner:** repository owner
-**Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
+**Rule of this document:** a rule without a named owner, evidence source and enforcement path is marked proposed or blocked, never described as implemented.
+
+---
+
+## Current verified checkpoint — 2026-12-12
+
+- **main:** b46f8ec9cadc510c4449cce568f09da967754a20. The latest successful Android mainline CI #2742 was on the previous SHA 8e55ac3ed4d22be073891e35b7aa8b18297fa292. The current main commit was documentation-only and has no Android check-runs; do not call #2742 a fresh build of b46f8ec9.
+- **PR #155 GUI Build377:** current head abd10e40af673501eab6743e12189eb26009ca98; Android CI #2804 is in progress after #2803 exposed a Kotlin named-argument compile error. The branch moved repeatedly during earlier runs, cancelling exact-head checks. No Build377 APK is a mainline deliverable.
+- **PR #156 security P0:** head 48409d7a5d786b294898586ae373986ffff567a7; Android CI #2795 and CodeRabbit review are in progress. Architectural findings remain open; do not merge yet.
+- **PR #160 documentation archive/hygiene:** head 3227dd9264d0937123062bb97e396c8eed68c58f; docs-hygiene #7 failed because the checker incorrectly classified docs/decisions/README.md as a duplicate README; Android CI #2797 is in progress. This failure is being corrected.
+- **PR #159 implementation plans:** current plan documents have been revised to block branch-protection setup until an always-running integration gate is proven on docs-only and app-code PRs. Documentation CI is pending the merge of PR #160.
+- **PR #161:** this roadmap correction. **PR #162:** agent governance and GUI research; its branch has advanced beyond its initial head and is under review.
+- PR #155 and #156 both edit MainActivity/build configuration. Integrate their unique changes on a tested feature-integration branch rather than merging overlapping branches independently. Reconcile #146/#149/#150 against #156 before closing them.
+
+This is a point-in-time checkpoint, not a substitute for re-querying live PR heads and checks. No feature is delivered until merged and post-merge mainline validation passes.
 
 ---
 
@@ -13,11 +27,11 @@ Five root causes. Each one is a design error in the process, not a lapse in effo
 
 | # | Root cause | Evidence | What it produced |
 |---|---|---|---|
-| R1 | Rules were obligations in prose, not gates in machines | Branch protection has no required checks; PRs #139/#141/#142 each merged 6–8 s after opening | "Verified" claims that nothing verified |
+| R1 | Rules were obligations in prose, not gates in machines | Historical audit at 8e55ac3e: no required checks; current main b46f8ec9 still has no verified required integration gate | "Verified" claims that nothing verified |
 | R2 | `main` was declared documentation-only, so code lived on branches | Old roadmap: "Main owns documentation and coordination only"; 264 branches besides main, 22 with zero commits ahead | 253–265 branch inventories, rebase/port cycle, no releasable trunk |
 | R3 | Status was hand-written per build | 99 of last 300 commits are `docs:`; README wrong in 4 measurable ways within hours | Documentation churn that consumed the time it was meant to protect |
-| R4 | No immutable artifacts | No tags, no releases; artifacts expire in 30–90 days; `versionCode` fixed at 335 while labels reached Build377 | Build numbers that resolve to nothing; evidence that evaporates |
-| R5 | One file held the whole app | `MainActivity.kt` 11,441 lines; every open security PR edits it | Guaranteed conflicts, untestable logic, three competing vault fixes |
+| R4 | No immutable artifacts | Historical audit: no tags/releases; main still needs a verified release/tag and artifact-to-source binding; Build377 remains branch work | Build labels that resolve to nothing; evidence that evaporates |
+| R5 | One file held the whole app | Main's `MainActivity.kt` was 11,441 lines at the audit; GUI and security branches both edit it | Guaranteed conflicts, untestable logic, overlapping vault fixes |
 
 The old roadmap also carried good ideas — Free Only, owner authorization, evidence over assertion, device acceptance separate from CI. Those survive below. What does not survive is the checkpoint-preparation habit, the branch-per-build model, and documentation as the source of truth.
 
@@ -31,9 +45,9 @@ Four decisions replace the old process. Everything in Section 3 follows from the
 
 **M2 — Releases are the source of truth.** Every shipped state is a signed tag `vX.Y.Z` with `versionCode` bumped, plus a release carrying the APK, its SHA-256, the SBOM and the source archive. Anything not in a release is not claimed. Prose never describes a build that has no tag.
 
-**M3 — Status is generated, not written.** CI publishes: latest green commit on `main`, current `versionCode`, open PR queue, check status, branch count. Nobody hand-writes current state. Hand-written status files are deleted.
+**M3 — Status is derived from evidence, not guessed.** Live GitHub refs, exact-head checks and artifact metadata are authoritative. Handoffs may record durable decisions and verified milestones, but branch counts, open-PR queues and current build status must be re-queried before being repeated.
 
-**M4 — Decisions are recorded once, in one place.** Durable trade-offs go to `docs/decisions/NNNN-slug.md`. Change notes go in release bodies. The repo keeps a small number of documents and keeps them true.
+**M4 — Decisions are recorded once, in one place.** Durable trade-offs go to `docs/decisions/NNNN-slug.md`. Change notes go in release bodies. The repo keeps a small number of canonical documents and keeps them true.
 
 Corollary: **the documentation rule ("every change updates six documents") is repealed.** It is replaced by: every merge updates code and tests; every release updates the release body and, if a trade-off was decided, one decision record.
 
@@ -45,27 +59,27 @@ Corollary: **the documentation rule ("every change updates six documents") is re
 
 | Rule | Enforced by | Current state |
 |---|---|---|
-| `main` requires the `build` and `process-death` checks, up to date, no bypass for routine merges | Branch protection / ruleset | Missing — add |
+| `main` requires an always-running integration gate, strict up-to-date checks and no admin bypass | Owner-managed branch protection + `NOUS integration gate` | Missing — gate implementation and owner settings required; raw build workflow is path-filtered |
 | Reviews are dismissed on new pushes; conversations must resolve | Branch protection | Missing — add |
-| CI runs the repo's own entry point (`./gradlew`), not ambient `gradle` | `build.yml` uses `./gradlew`; commit `gradle-wrapper.jar` or document the bootstrap | Missing — fix |
-| No workflow may push to `main` | Remove `publish` job's `git push` in `penpot-readonly-plugin.yml`; review any workflow with `contents: write` | Violated |
-| Default workflow token is read-only and cannot approve PRs | Org/repo Actions settings | Violated (`write`, approve allowed) |
-| Actions must be SHA-pinned and restricted to an allowlist | `sha_pinning_required: true`, `allowed_actions` reduced | Unenforced |
-| Every push to `main` produces a green build or is reverted | Branch protection + a revert-by-default habit | Not enforced |
+| CI runs the checksum-verified repository Gradle bootstrap, never ambient system Gradle | `build.yml` bootstrap + wrapper verification | Present in current main workflow; exact-head CI remains required for every application change |
+| No workflow may push to `main` | Remove Penpot publish job and review workflow write permissions | Still violated on main; PR #156 is the candidate removal, not yet merged |
+| Default workflow token is read-only and cannot approve PRs | Owner-managed org/repo Actions settings | Last observed as write/approve-enabled at 8e55ac3e; current settings require owner re-read |
+| Actions must be SHA-pinned and restricted to an allowlist | Owner-managed Actions settings + workflow review | Last observed unenforced at 8e55ac3e; current settings require owner re-read |
+| Every merge receives applicable mainline validation on its merge SHA | Always-running gate + post-merge workflow evidence | Not enforced until the gate is merged and owner configures branch protection |
 | No check may assert on literal source text | Ban patterns like `ci/verify_committed_source.py`'s composable-name and AGP-version greps; assertions test behaviour | Violated |
 
 ### 3.2 Security
 
 | Rule | Enforced by | Current state |
 |---|---|---|
-| Fail closed on unreadable credential, journal or backup state | A test per store: init failure, decrypt failure, truncation, wrong AAD — each must throw, never return empty | Violated (`loadProviderKeys`) |
-| Every security invariant names its test | `docs/decisions/` invariant list links test path; PR template requires it | Missing |
-| Signing material and third-party tokens are environment-scoped, never repo-scoped | Actions environments with required reviewers; delete unused secrets | Violated (7 repo secrets, 3 orphaned Dropbox) |
+| Fail closed on unreadable credential, journal or backup state | A test per store: init failure, decrypt failure, truncation, wrong AAD — each must throw, never return empty | Still a mainline risk; PR #156 is the candidate remediation and is not merged |
+| Every security invariant names its test | `docs/decisions/` record links test path; PR template requires it | No numbered decision records exist yet; index is planned |
+| Signing material and third-party tokens are environment-scoped, never repo-scoped | Actions environments with required reviewers; delete unused secrets | Historical audit found 7 repo secrets and 3 possible orphaned Dropbox secrets; owner must re-inventory before changes |
 | A secret with no consumer is deleted within one week | Monthly secret inventory check; CI job lists secret names and fails on allowlist mismatch | Missing |
 | Credential-bearing HTTP has one policy object | Single client factory; no second HTTP stack without the same redirect/credential policy | Two stacks (OkHttp + Ktor) |
-| Update installs require a published digest | `AppUpdateManager` rejects no-digest unless owner explicitly overrides | Not required |
+| Update installs require a digest bound to the selected release result | `AppUpdateManager` carries and verifies the selected asset digest | PR #156 candidate; not yet verified on main |
 | Untrusted content is data, never instruction | Tool calls authorized by app policy, not model text; injection trajectory tests for web/screen content | Partially designed, untested |
-| High-consequence modules have tests before feature work resumes | `PhoneCommandExecutor`, `NousAccessibilityControlService`, install path | Zero tests today |
+| High-consequence modules have tests before feature work resumes | `PhoneCommandExecutor`, `NousAccessibilityControlService`, install path | Coverage gap remains; re-audit after current security PR and add behavior tests before claiming closure |
 
 ### 3.3 Code shape
 
@@ -83,9 +97,9 @@ Corollary: **the documentation rule ("every change updates six documents") is re
 | Rule | Enforced by | Current state |
 |---|---|---|
 | No dated status documents; no per-build handoffs | Delete the families listed in Section 8; a `docs` CI check rejects `*_STATUS_*`, `*_HANDOFF_*BUILD*`, `*_BRANCH_INVENTORY_*`, `RESUME_READ_ORDER*` | ~100 files in `docs/` |
-| At most one roadmap, one README, one project map, one security checklist | Same check: fail on a second file matching those roles | Duplicated |
+| At most one roadmap, one root README, one project map, one security checklist | `ci/check_docs_hygiene.py` in PR #160 | Checker is branch-only and its current run exposed a README-role false positive; not merged or green yet |
 | Release body is the only changelog | Release workflow template | No releases |
-| Decision records are append-only | `docs/decisions/` numbering check | None exist |
+| Decision records are append-only | `docs/decisions/README.md` index; numbering check is future work | No numbered records exist; manual review until automated check is added |
 
 ---
 
@@ -98,18 +112,18 @@ Each phase has a hard entry condition and measurable exit criteria. Do not start
 Goal: `main` becomes trustworthy and nothing unverified ships.
 
 Work:
-1. Land one coherent current-mainline P0 vault/security remediation. PR #156 (`security/audit-remediation-p0`) is the active candidate: it carries fail-closed reads, per-domain write barriers, authenticated backup recovery, update-digest enforcement, Gradle bootstrap hardening and removal of the Penpot workflow's branch-push job. Do not merge #146, #149 and #150 independently; compare their unique tests and invariants against #156, port anything still missing, then close superseded branches only after reconciliation. Exact-head CI and all review findings must pass before merge. Physical ARM64/Keystore acceptance remains a separate gate.
-2. Add required checks, stale-review dismissal and conversation resolution.
+1. Land one coherent P0 vault/security remediation. PR #156 (`security/audit-remediation-p0`) is the active candidate at head 48409d7a5d786b294898586ae373986ffff567a7. Android CI #2795 and CodeRabbit review are in progress. It is not merge-ready: verify credential-only recovery from permanently unreadable ciphertext, atomic legacy migration, exact linked-account values, first-launch restore retry state and update-digest/result binding. Do not merge #146, #149 or #150 independently; compare unique tests/invariants against #156 and preserve anything missing. Exact-head CI, review findings, combined GUI/security integration and post-merge mainline CI must pass. Physical ARM64/Keystore acceptance remains separate.
+2. Implement and merge an always-running integration gate that runs on every PR and main push. It must always require docs hygiene, require Android CI for application/build changes, and require process-death validation for the paths it covers. Prove it on docs-only and app-code PRs before the owner configures branch protection, strict branch freshness, stale-review dismissal, conversation resolution and no admin bypass.
 3. Set the workflow token default to read-only, disable approval of pull requests by workflows, require SHA-pinned actions and reduce the allowed-actions set.
 4. Have the owner remove the three unused Dropbox secrets and move signing secrets to a `release` environment. These are owner-only secret operations; an executor must stop rather than guess or delete values.
-5. Remove every workflow path that can push to `main`. Use the repository's checksum-verified Gradle bootstrap (`bash ./gradlew` from `AetherAI/`), not an ambient system Gradle installation. Restore caching only through the separately reviewed plan; do not introduce a second Gradle version pin.
+5. Remove every workflow path that can push to `main`; PR #156 is the candidate Penpot cleanup, not yet merged. Keep the checksum-verified Gradle bootstrap (`bash ./gradlew` from `AetherAI/`), not ambient system Gradle. Restore caching only through the separately reviewed plan; do not introduce a second Gradle version pin.
 6. Tag the current known-good commit and publish the release with APK hashes and an SBOM.
 
 Exit criteria:
-- A red or missing check blocks merge without an explicit bypass.
-- `loadProviderKeys` has no path returning empty on failure, proven by tests.
-- No workflow holds `contents: write` on `main`.
-- One release exists with a verifiable asset.
+- The always-running gate is required by branch protection; a red, missing, stale or cancelled applicable check blocks merge without admin bypass.
+- `loadProviderKeys` has no path returning empty on failure, proven by exact-head tests and post-merge mainline validation.
+- No workflow holds an unnecessary `contents: write` permission or can push to `main`.
+- One release exists with a verifiable APK, source SHA, metadata, SHA-256 and SBOM.
 
 ### Phase 1 — Trust floor (weeks 2–3)
 
@@ -213,11 +227,13 @@ Collected by CI into one generated status page. Breach is a review trigger, not 
 
 ## 8. Documentation system
 
-**Keep** (four roles, one file each):
+**Keep** (one canonical file per role; no duplicate dated status or handoff snapshots):
 - `README.md` — what it is, how to build and test, where decisions live, distribution status. Under 150 lines.
 - `docs/ROADMAP.md` — this document.
-- `docs/PROJECT_MAP.md` — module boundaries and ownership. Regenerated when structure changes.
-- `docs/SECURITY.md` and `docs/decisions/` — invariants, threat model, one file per trade-off.
+- `docs/NOUS_PROJECT_MAP.md` — module boundaries and ownership. Update only when structure changes.
+- `docs/NOUS_SECURITY_REVIEW_CHECKLIST.md` — security invariants and review coverage.
+- `docs/decisions/README.md` plus numbered decision records — append-only trade-offs; no numbered records have been migrated yet.
+- Root `SECURITY.md` is the vulnerability-reporting policy, not the security checklist.
 
 **Delete or archive to a single `docs/archive/` folder, then stop referencing:**
 - `NOUS_BUILD*_STATUS*.md`, `NOUS_STATUS_*`, `NOUS_BUILD239/240/241_STATUS.md`
@@ -227,7 +243,7 @@ Collected by CI into one generated status page. Breach is a review trigger, not 
 - `NOUS_README_HISTORICAL_CHECKPOINTS_*` and the checkpoint stack at the top of the old roadmap
 - `NOUS_DOCUMENTATION_COMPLETENESS_DIRECTIVE_*` (superseded by Section 3.4)
 
-**Convert** design/research docs worth keeping into decision records or delete them; a research note that changed no decision is not a durable artifact.
+**Keep** the active GUI direction/research note while it governs product implementation; archive superseded design drafts. A research note that changed no decision is not a decision record.
 
 **Rule:** if deleting a document would lose information someone needs, that information belonged in a test, a decision record or a release body.
 
@@ -237,14 +253,14 @@ Collected by CI into one generated status page. Breach is a review trigger, not 
 
 Ordered; each step is independently verifiable.
 
-1. Land Phase 0 items 1–5 as five small PRs, each with green required checks (the first merges will need a temporary owner bypass — record them).
+1. Land the coherent Phase 0 remediation PRs only after exact-head checks, review resolution and branch-freshness gates pass. Do not plan a temporary owner bypass; any emergency exception must be explicitly authorized, narrowly scoped and recorded.
 2. Create the release tag and publish the first release.
-3. Move surviving documents into the four roles; archive the rest in one commit; add the `docs` filename check.
+3. Keep the canonical docs at the paths listed in Section 8; archive superseded material without deleting evidence; require docs-hygiene on every PR and main push.
 4. Add `LICENSE`, `SECURITY.md`, `CODEOWNERS`, PR template, issue templates.
 5. Add Dependabot, CodeQL, dependency-review, SBOM scan.
 6. Prune branches: zero commits ahead of `main`, no open PR, older than 14 days. Do it from the CLI; keep `archive/build178-*` and any branch with unmerged unique commits until ported or explicitly abandoned.
 7. Close the PRs superseded by Phase 0 work, with a one-line reason (they are preserved by branch, not by prose).
-8. Publish the generated status page and remove status updates from PR bodies.
+8. Defer a generated status page until it can be generated from live GitHub checks and artifact metadata; never substitute hand-written status for evidence.
 
 ---
 
@@ -255,9 +271,9 @@ Ordered; each step is independently verifiable.
 | Accessibility + SMS + install permissions | Root-equivalent surface; store-incompatible | Phase 3 gate |
 | Untrusted web/screen content driving tools | Injection, exfiltration | Phase 1 trajectory tests |
 | Signing key in repo-scoped secret | Any workflow can read it | Phase 0 item 4 |
-| Vault silent-empty on main today | Credential loss, overwrite of recoverable state | Phase 0 item 1 |
-| God file blocking every security fix | Conflicts, no tests | Phase 2 |
-| Distribution undecided | Roadmap and permissions contradict | Phase 3 |
+| Vault silent-empty risk on main until PR #156 is merged | Credential loss, overwrite of recoverable state | Phase 0 item 1; exact-head review and post-merge tests |
+| MainActivity remains a large shared edit surface; PR #155 and #156 overlap it | Conflicts, accidental regressions | Integrate branches on a tested feature-integration branch before main merge; Phase 2 modularization |
+| Distribution and release signing remain unverified | Roadmap and permissions contradict | Phase 3; owner decision and release-environment setup |
 | No licence | "Free" unenforceable, contributions unclear | Phase 0/section 6 |
 
 ---
