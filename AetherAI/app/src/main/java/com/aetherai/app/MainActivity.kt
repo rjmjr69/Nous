@@ -8969,9 +8969,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         }) {
                                             "Backup decrypted, but one or more linked provider accounts did not match the authenticated backup after saving. No successful credential-restore status was recorded."
                                         }
-                                        // Publish the App Factory token only after the encrypted provider map
-                                        // has been verified and the restore transaction is still successful.
-                                        ghFactoryToken = persistedProviderKeys["github_factory"].orEmpty()
                                     }
                                     if (restoreSettingsSelected) prefs.edit().apply {
                                         restored.settings.forEach { (key, value) ->
@@ -9018,6 +9015,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     }
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
+                                    // Publish credential-backed UI state only after the durable COMMITTED marker.
+                                    if (restoreCredentialsSelected) {
+                                        ghFactoryToken = SecureKeyVault.loadProviderKeys(context, prefs)["github_factory"].orEmpty()
+                                    }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
