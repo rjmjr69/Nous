@@ -9126,7 +9126,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             startupReadFailureActive = !isProviderKeysVaultReadable()
                                         )
                                         providerKeys = updatedKeys
-                                        appFactoryStatus = "Saved GitHub App Factory settings and verified the encrypted token."
+                                        appFactoryStatus = "Saved GitHub App Factory configuration and verified encrypted provider-key storage."
                                     }.onFailure { err ->
                                         appFactoryStatus = err.message ?: "Encryption unavailable; token not saved."
                                     }
@@ -9891,8 +9891,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     if (recoveryNotice?.contains("could not be fully rolled back", ignoreCase = true) == true ||
                         recoveryNotice?.contains("needs recovery", ignoreCase = true) == true) {
                         onCredentialVaultRollbackIncomplete(recoveryNotice.orEmpty())
+                        error = recoveryNotice
+                    } else if (!recoveryNotice.isNullOrBlank()) {
+                        android.widget.Toast.makeText(context, recoveryNotice, android.widget.Toast.LENGTH_LONG).show()
                     }
-                    if (!recoveryNotice.isNullOrBlank()) error = recoveryNotice
                     if (store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
                         if (store.lastReadError == null && store.list().isEmpty() && legacy.isNotEmpty()) {
