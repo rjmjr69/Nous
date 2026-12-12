@@ -189,19 +189,17 @@ object SecureKeyVault {
         }.toString()
 
         val aead = getOrInitAead(context)
+        val existingBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        if (existingBlob.isNotBlank()) decodeProviderKeysBlob(aead, existingBlob)
+        val encrypted = aead.encrypt(
+            jsonPayload.toByteArray(Charsets.UTF_8),
+            ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
+        )
         val editor = prefs.edit()
-        if (aead != null) {
-            val encrypted = aead.encrypt(
-                jsonPayload.toByteArray(Charsets.UTF_8),
-                ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
-            )
-            editor.putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-            editor.remove("provider_keys_json")
-            editor.remove("gemini_key")
-            editor.remove("openai_key")
-        } else {
-            throw IllegalStateException("Secure storage is unavailable. Provider keys were not saved.")
-        }
+            .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .remove("provider_keys_json")
+            .remove("gemini_key")
+            .remove("openai_key")
         check(editor.commit()) { "Android could not persist encrypted provider credentials." }
         val persisted = loadProviderKeys(context, prefs)
         check(providerKeyMapsMatch(cleanMap, persisted)) {
@@ -232,17 +230,20 @@ object SecureKeyVault {
     fun saveLinkedAccountsJson(context: Context, prefs: SharedPreferences, accountsJson: String) {
         val cleanJson = accountsJson.trim().ifBlank { "{}" }
         val aead = getOrInitAead(context)
-        val editor = prefs.edit()
-        if (aead != null) {
-            val encrypted = aead.encrypt(
-                cleanJson.toByteArray(Charsets.UTF_8),
-                ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
-            )
-            editor.putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-            editor.remove(LEGACY_ACCOUNTS_JSON)
-        } else {
-            throw IllegalStateException("Secure storage is unavailable. Linked accounts were not saved.")
+        val existingBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        if (existingBlob.isNotBlank()) decodeLinkedAccountsBlob(aead, existingBlob)
+        try {
+            JSONObject(cleanJson)
+        } catch (error: Exception) {
+            throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
         }
+        val encrypted = aead.encrypt(
+            cleanJson.toByteArray(Charsets.UTF_8),
+            ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)
+        )
+        val editor = prefs.edit()
+            .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .remove(LEGACY_ACCOUNTS_JSON)
         check(editor.commit()) { "Android could not persist encrypted linked-account credentials." }
         val persisted = loadLinkedAccountsJson(context, prefs).trim().ifBlank { "{}" }
         check(persisted == cleanJson) {
