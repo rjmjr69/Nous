@@ -337,7 +337,7 @@ class MainActivity : ComponentActivity() {
             guestMode = false
         }
         val store = ConversationStore(filesDir, { ownerDataGate.canAccessOwnerData() }, SecureConversationCipher(this))
-        var startupSystemRestoreRecoveryFailure: String? = null
+        var systemRestoreRollbackFailure: String? = null
         if (ownerDataGate.canAccessOwnerData()) {
             val recoveryResult = runCatching {
                 SecureKeyVault.recoverPendingSystemRestoreResult(this, store)
@@ -348,7 +348,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
             if (recoveryResult.incomplete) {
-                startupSystemRestoreRecoveryFailure = recoveryResult.notice
+                systemRestoreRollbackFailure = recoveryResult.notice
                     ?: "An interrupted system restore could not be verified."
             }
             recoveryResult.notice?.let { notice ->
@@ -379,7 +379,7 @@ class MainActivity : ComponentActivity() {
             mutableMapOf()
         }
         if (linkedAccountsReadFailure == null) linkedAccountsReadFailure = linkedAccountsSnapshot.failure?.message
-        secureVaultReadFailure = startupSystemRestoreRecoveryFailure ?: providerKeysReadFailure ?: linkedAccountsReadFailure
+        secureVaultReadFailure = systemRestoreRollbackFailure ?: providerKeysReadFailure ?: linkedAccountsReadFailure
         if (secureVaultReadFailure != null) {
             android.widget.Toast.makeText(
                 this,
@@ -522,23 +522,22 @@ class MainActivity : ComponentActivity() {
                         }.onFailure {
                             linkedAccountsReadFailure = it.message ?: "Linked accounts could not be decoded after recovery."
                         }.getOrDefault(emptyMap())
-                        secureVaultReadFailure = startupSystemRestoreRecoveryFailure ?: providerKeysReadFailure ?: linkedAccountsReadFailure
+                        secureVaultReadFailure = systemRestoreRollbackFailure ?: providerKeysReadFailure ?: linkedAccountsReadFailure
                         freshProviderSnapshot.keys.toMap() to freshLinks
                     },
                     onCredentialVaultRollbackIncomplete = { reason ->
                         val message = "System restore rollback was incomplete: $reason"
-                        providerKeysReadFailure = message
-                        linkedAccountsReadFailure = message
+                        systemRestoreRollbackFailure = message
                         secureVaultReadFailure = message
                     },
                     onSystemRestoreRecoveryCompleted = {
-                        startupSystemRestoreRecoveryFailure = null
+                        systemRestoreRollbackFailure = null
                         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
                     },
-                    isProviderKeysVaultReadable = { providerKeysReadFailure == null },
+                    isProviderKeysVaultReadable = { providerKeysReadFailure == null && systemRestoreRollbackFailure == null },
                     isCredentialVaultHealthy = { secureVaultReadFailure == null },
                     onCredentialVaultRecovered = {
-                        startupSystemRestoreRecoveryFailure = null
+                        systemRestoreRollbackFailure = null
                         providerKeysReadFailure = null
                         linkedAccountsReadFailure = null
                         secureVaultReadFailure = null
@@ -621,20 +620,24 @@ class MainActivity : ComponentActivity() {
                     },
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList ->
                         val credentialSaveErrors = mutableListOf<String>()
-                        if (providerKeysReadFailure == null) {
+                        if (providerKeysReadFailure == null && systemRestoreRollbackFailure == null) {
                             runCatching {
                                 SecureKeyVault.saveProviderKeys(
                                     this, prefs, keysMap, startupReadFailureActive = providerKeysReadFailure != null
                                 )
                             }
                                 .onFailure { credentialSaveErrors += it.message ?: "Provider credentials could not be saved." }
+                        } else if (systemRestoreRollbackFailure != null) {
+                            credentialSaveErrors += "Provider credentials were not changed because system restore rollback recovery is incomplete."
                         } else {
                             credentialSaveErrors += "Provider credentials were not changed because the saved vault could not be read. Use an authenticated System Backup restore to recover them."
                         }
-                        if (linkedAccountsReadFailure == null) {
+                        if (linkedAccountsReadFailure == null && systemRestoreRollbackFailure == null) {
                             runCatching {
                                 SecureKeyVault.saveLinkedAccountsJson(this, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap))
                             }.onFailure { credentialSaveErrors += it.message ?: "Linked accounts could not be saved." }
+                        } else if (systemRestoreRollbackFailure != null) {
+                            credentialSaveErrors += "Linked accounts were not changed because system restore rollback recovery is incomplete."
                         } else {
                             credentialSaveErrors += "Linked accounts were not changed because the saved vault could not be read. Use an authenticated System Backup restore to recover them."
                         }
@@ -9917,15 +9920,18 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             incomplete = true
                         )
                     }
-                    val reloadedCredentials = onReloadCredentialVault()
-                    providerKeys = reloadedCredentials.first
-                    linkedAccounts = reloadedCredentials.second
                     if (recoveryResult.incomplete) {
                         val recoveryNotice = recoveryResult.notice ?: "Interrupted restore recovery could not be verified."
                         onCredentialVaultRollbackIncomplete(recoveryNotice)
+                        val reloadedCredentials = onReloadCredentialVault()
+                        providerKeys = reloadedCredentials.first
+                        linkedAccounts = reloadedCredentials.second
                         error = recoveryNotice
                     } else {
                         onSystemRestoreRecoveryCompleted()
+                        val reloadedCredentials = onReloadCredentialVault()
+                        providerKeys = reloadedCredentials.first
+                        linkedAccounts = reloadedCredentials.second
                         if (!recoveryResult.notice.isNullOrBlank()) {
                             android.widget.Toast.makeText(context, recoveryResult.notice, android.widget.Toast.LENGTH_LONG).show()
                         }
