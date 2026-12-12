@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T23:20:00Z",
+  "updated_at_utc": "2026-12-12T23:34:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -35,7 +35,7 @@
     "pr": 166,
     "url": "https://github.com/rjmjr69/Nous/pull/166",
     "branch": "integration/build377-security-p0",
-    "code_head_before_ledger_commit": "6f7ce4419b2e5e7a32fcd512f40428d6468a4723",
+    "code_head_before_ledger_commit": "5c86e2dc2e70ff15ca8afb6236631355e046099b",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
@@ -76,12 +76,12 @@
       "App Factory token draft refresh after successful vault retry",
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
-    "status": "BLOCKED_FINAL_HEAD_VALIDATION_AND_REVIEW",
-    "next_action": "Validate exact current PR #166 head after the Retry/settings-only restore and animated chat-header commits; inspect CI #2929 (prior head) and require fresh Android CI/continuity/Penpot for the current head. Resolve the two code review findings and two documentation findings only after verifying current source; then combine PR #169 and PR #170 changes without losing shared MainActivity work. Do not merge until fresh review, all required checks, and the Full/Lite artifacts pass.",
-    "head_sha": "477bb90f669c2e0f67d172097adb7d6b0d4bff9c",
+    "status": "BLOCKED_FINAL_HEAD_CI_AND_FRESH_REVIEW",
+    "next_action": "Require fresh Android CI, continuity and Penpot runs for current PR #166 head cd81860c996ca04515e44c75f50c3e200e688d7f. Inspect Full/Lite tests, lint, R8, size, SBOM/OSV and artifact metadata. Confirm the two MainActivity review fixes and the updater install-eligibility gate on exact source; re-review and resolve only after verification. Then combine PR #169 and PR #170 into one candidate, reconcile MainActivity overlap, and merge only after full combined validation.",
+    "head_sha": "cd81860c996ca04515e44c75f50c3e200e688d7f",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
-      "ahead": 87,
+      "ahead": 92,
       "behind": 0
     },
     "checks": [
@@ -91,12 +91,12 @@
         "head_sha": "150c9224f68ab963e682a2708e10ec0f668045b1"
       },
       {
-        "name": "Process-death recovery #250 / 49036769192",
+        "name": "Android CI #2928 / 49036769284",
         "status": "success",
         "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b"
       },
       {
-        "name": "Android CI #2928 / 49036769284",
+        "name": "Process-death recovery #250 / 49036769192",
         "status": "success",
         "head_sha": "f5c636893071af18cf2962e0e27488339ecb6b0b"
       },
@@ -107,20 +107,25 @@
       },
       {
         "name": "Android CI #2929 / 49039437343",
-        "status": "in_progress_prior_code_head_at_last_observation",
+        "status": "cancelled_superseded_by_later_commits",
         "head_sha": "a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72"
       },
       {
-        "name": "Current exact-head checks",
-        "status": "pending_after_latest_code_and_docs_commits",
-        "head_sha": "477bb90f669c2e0f67d172097adb7d6b0d4bff9c"
+        "name": "Android CI #2934 / 49039673836",
+        "status": "superseded_by_later_commits",
+        "head_sha": "02dc43457d29f5b6f0b718548394e696093691c9"
+      },
+      {
+        "name": "Current exact-head CI/continuity/Penpot",
+        "status": "not_yet_observed_for_current_head",
+        "head_sha": "cd81860c996ca04515e44c75f50c3e200e688d7f"
       }
     ],
     "owner_gates": [
-      "Resolve the Retry exception and settings-only restore findings with exact-head tests; review current inline threads before resolving.",
-      "Fresh current-head Full/Lite tests, lint, R8, APK size, SBOM/OSV, process-death and artifact provenance checks must pass.",
-      "After merge, owner must install exact mainline APK on physical ARM64 device and verify active-chat GUI, questions, backup import/export and settings persistence.",
-      "Android 16+ AppFunctions listing/execution, lock/expiry, disable-during-call and process-death acceptance remains an owner/device gate.",
+      "Fresh current-head Full/Lite tests, lint, R8, APK size, SBOM/OSV, process-death, restore transaction and artifact provenance checks.",
+      "Fresh review approval after current findings are verified and addressed; stale CHANGES_REQUESTED review status is not approval.",
+      "Physical ARM64 install and acceptance: active chat GUI, ordinary questions, restore contents and settings persistence after restart, updater eligibility and UI accessibility.",
+      "Android 16+ AppFunctions listing/execution, default-off, owner lock/expiry, disable-during-call and process-death acceptance.",
       "Owner-admin GitHub branch-protection settings remain unverified."
     ]
   },
@@ -259,14 +264,16 @@
     "PR #166 Retry callback could throw when restore rollback was still nonterminal; the UI now catches the rejection, preserves drafts and leaves credential writes disabled.",
     "PR #166 settings-only backup restore previously attempted protected credential writes even when Credentials was unselected; onSaveSettings now takes an explicit saveCredentials flag and skips both secure credential domains for settings-only restore.",
     "PR #166 direct APK documentation previously overstated install-button behavior; digestless check rejects installation before network I/O, but UI button can remain enabled. Binding button enablement to trusted update eligibility remains a follow-up.",
-    "PR #166 chat header polish adds a subtle gradient edge and 2.4-second breathing glow behind the existing logo. Reduced-motion preference handling and device performance/accessibility checks remain pending."
+    "PR #166 chat header polish adds a subtle gradient edge and 2.4-second breathing glow behind the existing logo. Reduced-motion preference handling and device performance/accessibility checks remain pending.",
+    "PR #166 Save Settings (not only Save & Exit) must pass the new saveCredentials Boolean to onSaveSettings; commit 02dc43457d29f5b6f0b718548394e696093691c9 fixes the missing argument.",
+    "PR #166 updater Install Upgrade was enabled solely by a nonblank URL. Commit 5c86e2dc2e70ff15ca8afb6236631355e046099b now requires a newer update plus a trusted cached SHA-256 and clears eligibility when the URL changes."
   ],
   "owner_gates": [
     "Install the exact PR #166 integrated mainline Full/Lite APK after merge; verify active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, keyboard/landscape/resizing and accessibility.",
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed and enabled by an authorized owner; do not claim this agent changed them."
   ],
-  "next_action": "Inspect current PR #166 exact-head checks after the latest code/docs commits and fix any compile/test failures. In parallel, update the remaining GUI polish with accessible motion and smoother navigation transitions; reconcile PR #170 with the latest PR #169 head, then create one integration candidate and merge only after fresh review, all required checks, and device owner gates are explicitly recorded.",
+  "next_action": "Run and inspect exact-current-head CI, continuity and Penpot for PR #166. While checks execute, prepare the single combined integration candidate by reconciling PR #169 AppFunctions changes and PR #170 MCP trust registry; do not let a review or workflow delay stop parallel GUI/accessibility and restore test preparation.",
   "mainline_artifacts": {
     "build": "Build376",
     "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
@@ -280,19 +287,20 @@
     "note": "Latest verified integrated app source and CI. Docs-only main commits after source SHA do not have a new APK. Build377 remains branch-only until PR #166 merges and mainline CI passes."
   },
   "last_completed": {
-    "action": "Fixed Retry exception handling and settings-only restore credential writes; added subtle animated logo/header treatment; corrected direct-APK UX documentation.",
+    "action": "Completed Retry UI exception handling, explicit credential-selection for restore, animated chat-header polish, and strict update-install eligibility; refreshed remediation notes.",
     "evidence": [
-      "Retry + settings-only restore source commit a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72",
-      "Chat header animated glow commit 6f7ce4419b2e5e7a32fcd512f40428d6468a4723",
-      "Remediation documentation commit 477bb90f669c2e0f67d172097adb7d6b0d4bff9c",
-      "Continuity #27 / 49039437291 passed on code head a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72",
-      "Android CI #2929 / 49039437343 was in progress on code head a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72 at last observation; it does not validate later GUI/docs commits."
+      "Retry/settings-only restore commit a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72",
+      "Chat header gradient and logo glow commit 6f7ce4419b2e5e7a32fcd512f40428d6468a4723",
+      "Settings callback argument fix commit 02dc43457d29f5b6f0b718548394e696093691c9",
+      "Updater install eligibility gate commit 5c86e2dc2e70ff15ca8afb6236631355e046099b",
+      "Remediation docs commit cd81860c996ca04515e44c75f50c3e200e688d7f",
+      "PR #166 compares 92 ahead / 0 behind main; latest exact-head workflow runs not yet observed at the time of ledger update."
     ],
     "pending_verification": [
-      "Fresh exact-head Android CI, continuity and Penpot after latest branch head 477bb90f669c2e0f67d172097adb7d6b0d4bff9c",
-      "Current PR #166 review findings and fresh reviewer state",
-      "Reduced-motion handling and physical-device GUI/restore acceptance",
-      "PR #169 + #170 combined integration and Android 16+ device acceptance"
+      "Fresh exact-head Full/Lite Android CI, continuity and Penpot for cd81860c996ca04515e44c75f50c3e200e688d7f",
+      "Re-review unresolved PR #166 threads after current code and docs changes",
+      "Run combined PR #166 + #169 + #170 validation",
+      "Physical ARM64 and Android 16+ owner/device acceptance"
     ]
   }
 }
