@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T20:40:00Z",
+  "updated_at_utc": "2026-12-12T21:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -35,34 +35,25 @@
     "pr": 166,
     "url": "https://github.com/rjmjr69/Nous/pull/166",
     "branch": "integration/build377-security-p0",
-    "code_head_before_ledger_commit": "8dbca209209318b95ad01fb07b2e4fa20d17e25c",
+    "code_head_before_ledger_commit": "5a01b8b84462ae5df63de7a8ce854134605634eb",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Single integration candidate combining Build377 active-chat GUI and P0 security remediation plus review fixes.",
     "android_ci": [
       {
-        "run_number": 2815,
-        "run_id": "49022107053",
-        "head_at_start": "ea137ce3324385cd4d1da9e5cf05b42ddbb292ed",
-        "status": "in_progress"
-      },
-      {
-        "run_number": 2816,
-        "run_id": "49022125040",
-        "head_at_start": "ea137ce3324385cd4d1da9e5cf05b42ddbb292ed",
-        "status": "in_progress"
+        "run_number": 2827,
+        "run_id": "49022971371",
+        "head_sha": "5a01b8b84462ae5df63de7a8ce854134605634eb",
+        "status": "failed",
+        "diagnosis": "Continuity validator rejected invalid ledger status string before Gradle; fix status and rerun."
       }
     ],
     "penpot_ci": [
       {
-        "run_number": 78,
-        "run_id": "49022107068",
-        "status": "in_progress"
-      },
-      {
-        "run_number": 79,
-        "run_id": "49022125178",
+        "run_number": 84,
+        "run_id": "49022971413",
+        "head_sha": "5a01b8b84462ae5df63de7a8ce854134605634eb",
         "status": "in_progress"
       }
     ],
@@ -78,7 +69,8 @@
       "App Factory token draft refresh after successful vault retry",
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING; not merged, not device accepted, not production signed"
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "next_action": "Fix the agent-state evidence status and re-run continuity plus Android CI on the new exact PR #166 head. Confirm Gradle tests, lint, R8, APK assembly, SBOM and OSV; inspect fresh reviews. After all checks pass, merge PR #166 with expected head SHA, verify exact merge commit on main, build Full/Lite APKs from main, extract and inspect metadata and SHA-256, archive exact artifacts in Dropbox, then start the dedicated AppFunctions/Android system-agent integration branch using the official Android skill. Keep Gemini Connected Apps preview enrollment as an external owner/admin gate."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
