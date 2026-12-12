@@ -546,6 +546,7 @@ class MainActivity : ComponentActivity() {
                         allowAdultContent = allowed
                         prefs.edit().putBoolean("allow_adult_content", allowed).apply()
                     },
+                    isProviderKeysVaultReadable = { providerKeysReadFailure == null },
                     showChatTips = tipsEnabled,
                     onToggleChatTips = { enabled ->
                         tipsEnabled = enabled
@@ -3217,6 +3218,7 @@ private fun NousApp(
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
     onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean) -> Unit,
+    isProviderKeysVaultReadable: () -> Boolean = { true },
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
     voiceStyle: String = "natural",
@@ -9045,7 +9047,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 runCatching {
                                     SecureKeyVault.saveProviderKeys(
                                         context, prefs, updatedKeys,
-                                        startupReadFailureActive = providerKeysReadFailure != null
+                                        startupReadFailureActive = !isProviderKeysVaultReadable()
                                     )
                                     providerKeys = updatedKeys
                                     appFactoryStatus = "Saved GitHub App Factory settings."
