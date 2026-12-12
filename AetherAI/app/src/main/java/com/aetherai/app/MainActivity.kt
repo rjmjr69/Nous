@@ -561,7 +561,7 @@ class MainActivity : ComponentActivity() {
                     },
                     onSystemRestoreRecoveryCompleted = {
                         systemRestoreRollbackFailure = null
-                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                        secureVaultReadFailure = systemRestoreRollbackFailure ?: providerKeysReadFailure ?: linkedAccountsReadFailure
                     },
                     onCredentialVaultRecovered = {
                         systemRestoreRollbackFailure = null
@@ -652,6 +652,9 @@ class MainActivity : ComponentActivity() {
                                 linkedReadFailureActive = linkedAccountsReadFailure != null
                             )
                         }
+                        if (systemRestoreRollbackFailure != null) {
+                            credentialSaveErrors += systemRestoreRollbackFailure ?: "System restore rollback is incomplete."
+                        } else {
                         runCatching {
                             if (allowVerifiedCredentialRecovery && providerKeysReadFailure != null) {
                                 SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, keysMap)
@@ -663,7 +666,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }.onSuccess {
                             providerKeysReadFailure = null
-                            secureVaultReadFailure = linkedAccountsReadFailure
+                            secureVaultReadFailure = systemRestoreRollbackFailure ?: linkedAccountsReadFailure
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
                         }
@@ -682,6 +685,7 @@ class MainActivity : ComponentActivity() {
                             secureVaultReadFailure = providerKeysReadFailure
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
+                        }
                         }
                         if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
