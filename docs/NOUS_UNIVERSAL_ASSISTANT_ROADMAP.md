@@ -970,3 +970,12 @@ The previous checkpoint above is superseded. The current inspected PR #169 head 
 - Android 16+ handset discovery/invocation, caller authorization in real platform execution, default-off behavior, revocation after restart, and process-death no-replay remain separate device acceptance gates. Host tests do not satisfy them.
 
 **Current next action:** finish runs #2908/#239, refresh the review on the current head, then reconcile the shared `MainActivity.kt` changes with PRs #155/#156 before merging any app-source integration. Build and verify Full/Lite APKs from the resulting exact main commit.
+
+
+## Build378 — new-request tool transcript isolation and restore verification investigation (December 12, 2026)
+
+- Screenshot-confirmed question failure: `No eligible provider route remained for the tool transcript.` Root cause identified in `OpenRouterChatToolLoopCoordinator`: `initialHistory` was copied verbatim, and any stale `protocolRole` message forced the next request to use `toolCapableRoutes`, even when the current request had no tools and that route list was empty.
+- Fix on the existing Android agent bridge branch: strip orphaned tool-result messages and assistant tool-call protocol messages from the initial history of each new coordinator execution. Tool transcript remains available only inside the current in-memory execution loop; this does not relax caller authorization, owner-session checks, model pinning or tool-call validation.
+- Added regression test `orphanedPriorToolTranscriptDoesNotBlockOrdinaryQuestionRoutes`: stale protocol messages are removed, ordinary Gemini route is used, and no old tool handler is replayed.
+- Status: source/test patch committed to branch; exact-head CI is required before calling the repair validated or delivering an APK. The GUI branch remains separate; polish target is subtle luminous accents, stronger contrast, layered surfaces and restrained edge highlights, not extra controls.
+- Backup restore is under forensic review. A displayed “finished” message is not accepted as proof; validation must cover actual record writes, durable commits, read-back verification, restored counts, and rollback behavior for each selected category.
