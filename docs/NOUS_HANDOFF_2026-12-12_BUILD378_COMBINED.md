@@ -47,3 +47,36 @@ PR #172 (branch feature/gui-fluid-transitions-build378) adds a 170ms crossfade b
 
 ## Mandatory resume instructions
 Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json and docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md before making changes. Use this handoff for exact current context. Never claim branch work is merged, never reuse checks from superseded heads, and never claim an APK is current without exact main-SHA provenance.
+
+
+## Late continuation update — exact-head integration and GUI motion
+
+**Current combined source head before this handoff update:** `7653c410b6e424a88ce6ddeed58373b7a2f3f69a` on `integration/build377-appfunctions-mcp`, PR #171. Compare to main `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`: 116 ahead / 0 behind. GitHub reports mergeable, but merge state is blocked by required checks/review. Main remains Build376 (1.10.322 / code 335); no Build378 APK is yet validated.
+
+### Current workflows and process inventory
+- Android CI #2965 / run `49041805990`: in progress on exact source head `7653c410b6e424a88ce6ddeed58373b7a2f3f69a`.
+- Process-death #264 / run `49041806019`: in progress on the same exact source head.
+- Agent Continuity #56 / run `49041805997`: passed on the same exact source head.
+- Penpot Read-Only Bridge #157 / run `49041806005`: pending on the same exact source head.
+- Older Android CI #2960 and earlier candidate runs are superseded; do not treat them as exact-head release evidence. Separate PR #166 workflow #2956 failed one unit test, described below. Multiple queued/running workflows were visible; do not cancel healthy validation jobs just because a newer run exists unless they are confirmed redundant and no unique result would be lost.
+
+### Defects fixed and ported into PR #171
+- PR #166 Android CI #2956 completed 787 tests and failed exactly one test: `portableBackupsRejectDeviceLocalCredentialReplacementAuthorityMarkers`. The filter lowercased keys but did not normalize camelCase separators, allowing `providerReplacementAuthoritativeV1`. PR #171 now strips non-alphanumeric separators before comparing blocked keys and sensitive aliases. The regression assertions remain in the test suite.
+- Retry UI previously trusted the callback's returned empty maps even when a vault domain remained unreadable. The combined candidate now rechecks provider and linked-account readability independently before publishing either map, preserving unsaved drafts when the corresponding domain still fails.
+- PR #172's 170ms primary-destination Crossfade and truthful Connected Assistants copy were ported to PR #171. The Crossfade uses zero duration when Android reports system animations disabled. This is now part of the combined candidate; PR #172 is a dependent duplicate and must not be merged independently.
+
+### Latest source commits in this continuation
+- `74dc1756b464f219381affd91a56ceec254e4ca9`: ported reduced-motion-aware destination Crossfade and corrected assistant compatibility copy.
+- `067a24f957d08955c7ac51635f538092e1d25333`: normalized sensitive preference aliases and device-local backup markers.
+- `7653c410b6e424a88ce6ddeed58373b7a2f3f69a`: preserve credential drafts until each vault domain independently verifies readable after Retry.
+- `585c154c8b7da11560f8e8a77452a610f0ec731e`: refreshed machine-readable agent state; this is a documentation-only follow-up commit and will trigger/advance exact-head validation.
+
+### Next actions
+1. Refresh the PR #171 head after this documentation commit, then inspect its new exact-head Android CI, continuity, process-death and Penpot runs.
+2. Inspect test reports, lint, R8, APK metadata/size, CycloneDX SBOM and OSV evidence; a green build alone is not enough if supply-chain stages are skipped.
+3. Obtain a fresh independent review on PR #171. Review state is currently empty; no new approval has been recorded.
+4. Continue parallel review of backup restore correctness, question routing and AppFunctions owner-session/revocation behavior. Verify data persistence after app restart on a physical ARM64 device; CI cannot substitute for this.
+5. Merge PR #171 only after exact-head gates and review are green. Then verify main SHA, run release CI on main, inspect Full/Lite APK metadata, hashes and signature, and upload/share the exact artifacts through Dropbox.
+6. Close/mark PRs #166, #169, #170 and #172 superseded only after the successful PR #171 merge; retain their unique historical evidence.
+
+**Handoff rule:** no agent may claim a branch-only feature is integrated, a workflow passed on a different SHA, a backup import succeeded merely because a toast appeared, or an APK is current without matching merged-main provenance.
