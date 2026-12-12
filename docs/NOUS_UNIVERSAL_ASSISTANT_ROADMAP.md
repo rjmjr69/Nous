@@ -1,11 +1,11 @@
-## Current engineering checkpoint — December 12, 2026 (17:31 UTC evidence snapshot)
+## Current engineering checkpoint — December 12, 2026 (17:39 UTC evidence snapshot)
 
 **Verified main:** `8175f20c092e2967199da545df99a7dbee99cccc` (Build371 documentation cleanup merged). **Latest app on main:** Build365 / Android 1.10.322 / versionCode 335. **Latest successful main Android CI:** run #2674 (`48973248439`). Builds369, 370, 372, 373 and 374 remain unmerged workstreams; no PR-only code is represented as shipped.
 
 ### Active pull requests and validation
 
-- **#151 / Build369 mainline sync:** Android CI #2708 and process-death run #182 are in progress. CodeRabbit approved the latest workflow head. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe before the host test script); workflow now skips early animation settings, extends boot allowance and creates a neutral diagnostic artifact.
-- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2705 is in progress; CodeRabbit re-review is in progress. Backup-only recovery counts are checked before merging local credentials, and backup export is blocked during incomplete aggregate vault/rollback state. Regression coverage added.
+- **#151 / Build369 mainline sync:** Android CI #2708 passed and process-death run #182 is in progress. CodeRabbit approved the latest workflow head. Previous run #180 failed during hosted emulator startup (ADB offline/Broken pipe before the host test script); workflow now skips early animation settings, extends boot allowance and creates a neutral diagnostic artifact.
+- **#150 / Build374 vault recovery atomicity:** exact-head Full/Lite CI #2721 is in progress; CodeRabbit re-review is in progress. Backup-only recovery counts are checked before merging local credentials, and backup export is blocked during incomplete aggregate vault/rollback state. Regression coverage added.
 - **#149 / Build373 credential recovery integrity:** exact-head Full/Lite CI #2694 passed. The verified debug APKs are available for owner testing, but this PR remains unmerged and Build374 adds follow-up protections.
 - **#148 / Build372 Activity/Core refresh:** exact-head Android CI #2682 passed and CodeRabbit approved; physical ARM64 lifecycle acceptance remains.
 - **#146 / Build370 fail-closed vault:** CI #2681 passed; independent review identified recovery-integrity work now addressed by #149/#150.
