@@ -105,6 +105,14 @@ class SecureKeyVaultReadPolicyTest {
         assertTrue(SecureKeyVault.isRestorableBackupPreferenceKey("theme_mode"))
     }
 
+    @Test fun credentialWritesRemainBlockedUntilRestoreJournalHasTerminalMarker() {
+        assertTrue(SecureKeyVault.isSystemRestoreRollbackPending(journalExists = true, terminalMarker = null))
+        assertTrue(SecureKeyVault.isSystemRestoreRollbackPending(journalExists = true, terminalMarker = "UNKNOWN"))
+        assertFalse(SecureKeyVault.isSystemRestoreRollbackPending(journalExists = true, terminalMarker = "ROLLED_BACK"))
+        assertFalse(SecureKeyVault.isSystemRestoreRollbackPending(journalExists = true, terminalMarker = "COMMITTED"))
+        assertFalse(SecureKeyVault.isSystemRestoreRollbackPending(journalExists = false, terminalMarker = null))
+    }
+
     @Test fun successfulRestoreRollbackPreservesPreviousCredentialReadBarriers() {
         val state = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
             previousProviderFailureActive = true,
