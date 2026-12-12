@@ -10,39 +10,31 @@ class ChatTipsRestorePolicyTest {
         assertNull(
             ChatTipsRestorePolicy.restoredValue(
                 settingsSelected = false,
-                settings = mapOf("show_chat_tips" to true)
+                committedPreferenceValue = true
             )
         )
     }
 
     @Test
-    fun selectedSettingsPreserveExplicitDisabledValue() {
+    fun selectedSettingsPublishTheFinalCommittedDisabledValue() {
+        // The workspace preference copy may differ from the top-level settings
+        // copy. The caller supplies the value read after all restore writes.
         assertEquals(
             false,
             ChatTipsRestorePolicy.restoredValue(
                 settingsSelected = true,
-                settings = mapOf("show_chat_tips" to false)
+                committedPreferenceValue = false
             )
         )
     }
 
     @Test
-    fun selectedSettingsPreserveExplicitEnabledValue() {
+    fun selectedSettingsPublishTheFinalCommittedEnabledValue() {
         assertEquals(
             true,
             ChatTipsRestorePolicy.restoredValue(
                 settingsSelected = true,
-                settings = mapOf("show_chat_tips" to true)
-            )
-        )
-    }
-
-    @Test
-    fun missingChatTipPreferenceDoesNotPublishAValue() {
-        assertNull(
-            ChatTipsRestorePolicy.restoredValue(
-                settingsSelected = true,
-                settings = emptyMap()
+                committedPreferenceValue = true
             )
         )
     }
