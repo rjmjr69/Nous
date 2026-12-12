@@ -96,7 +96,7 @@ class AgentTaskExecutorTest {
             AgentToolResultVerifier { _, toolResult -> toolResult.status == AgentToolResultStatus.SUCCEEDED },
             dispatchAuthorization = { false }
         )
-        assertEquals(AgentTaskStatus.FAILED, result.status)
+        assertEquals(AgentTaskStatus.BLOCKED, result.status)
         assertEquals(0, handlerCalls)
         assertTrue(result.failureReason.orEmpty().contains("caller authorization"))
     }
