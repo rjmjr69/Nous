@@ -61,9 +61,40 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
         errors.append("main_checkpoint.latest_observed_main_sha must be a 40-character commit SHA")
     if not SHA40.fullmatch(str(main.get("app_source_sha", ""))):
         errors.append("main_checkpoint.app_source_sha must be a 40-character commit SHA")
+    if not isinstance(main.get("latest_integrated_app_build"), str) or not main["latest_integrated_app_build"].strip():
+        errors.append("main_checkpoint.latest_integrated_app_build is required")
+    if not isinstance(main.get("version_name"), str) or not main["version_name"].strip():
+        errors.append("main_checkpoint.version_name is required")
+    if not isinstance(main.get("version_code"), int) or main["version_code"] <= 0:
+        errors.append("main_checkpoint.version_code must be a positive integer")
     ci = main.get("latest_successful_android_ci")
-    if not isinstance(ci, dict) or not ci.get("run_id") or ci.get("conclusion") != "success":
-        errors.append("main_checkpoint must identify the latest successful main Android CI run")
+    if (
+        not isinstance(ci, dict)
+        or not ci.get("run_id")
+        or ci.get("conclusion") != "success"
+        or not SHA40.fullmatch(str(ci.get("source_sha", "")))
+    ):
+        errors.append("main_checkpoint must identify the latest successful main Android CI run and its source SHA")
+
+    artifacts = state.get("mainline_artifacts")
+    if not isinstance(artifacts, dict):
+        errors.append("mainline_artifacts object is required")
+        artifacts = {}
+    if not isinstance(artifacts.get("build"), str) or not artifacts["build"].strip():
+        errors.append("mainline_artifacts.build is required")
+    if not SHA40.fullmatch(str(artifacts.get("source_commit", ""))):
+        errors.append("mainline_artifacts.source_commit must be a 40-character SHA")
+    if not artifacts.get("workflow_run_id"):
+        errors.append("mainline_artifacts.workflow_run_id is required")
+    artifact_ids = artifacts.get("artifact_ids")
+    if not isinstance(artifact_ids, dict):
+        errors.append("mainline_artifacts.artifact_ids must be an object")
+    else:
+        for key in ("full_lite_apk_archive", "source_archive", "diagnostics", "supply_chain_evidence"):
+            if key not in artifact_ids:
+                errors.append(f"mainline_artifacts.artifact_ids must include {key} (use null when unknown)")
+            elif artifact_ids[key] is not None and not str(artifact_ids[key]).strip():
+                errors.append(f"mainline_artifacts.artifact_ids.{key} must be non-empty or null")
 
     candidate = state.get("active_integration_candidate")
     if not isinstance(candidate, dict):
@@ -85,6 +116,26 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
         "MAINLINE_VERIFIED",
     }:
         errors.append("active_integration_candidate.status must use an allowed evidence state")
+    if not SHA40.fullmatch(str(candidate.get("head_sha", ""))):
+        errors.append("active_integration_candidate.head_sha must be a 40-character SHA")
+    if not SHA40.fullmatch(str(candidate.get("base_sha", ""))):
+        errors.append("active_integration_candidate.base_sha must be a 40-character SHA")
+    ahead_behind = candidate.get("ahead_behind")
+    if not isinstance(ahead_behind, dict) or any(
+        not isinstance(ahead_behind.get(key), int) or ahead_behind[key] < 0 for key in ("ahead", "behind")
+    ):
+        errors.append("active_integration_candidate.ahead_behind must include non-negative ahead and behind counts")
+    checks = candidate.get("checks")
+    if not isinstance(checks, list) or not checks:
+        errors.append("active_integration_candidate.checks must list exact-head check evidence")
+    else:
+        for index, check_item in enumerate(checks):
+            if not isinstance(check_item, dict) or not check_item.get("name") or check_item.get("status") not in {
+                "success", "failure", "in_progress", "queued", "pending", "unverified", "not_required"
+            }:
+                errors.append(f"active_integration_candidate.checks[{index}] needs name and an allowed status")
+    if not isinstance(candidate.get("owner_gates"), list):
+        errors.append("active_integration_candidate.owner_gates must be a list")
 
     next_action = state.get("next_action")
     if not isinstance(next_action, str) or len(next_action.strip()) < 30:
@@ -100,6 +151,27 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
                 continue
             if not workstream.get("status") or not workstream.get("next"):
                 errors.append(f"other_workstreams[{index}] needs status and next action")
+            for required in ("branch", "pr", "head", "base_sha", "ahead_behind", "checks", "owner_gates"):
+                if required not in workstream:
+                    errors.append(f"other_workstreams[{index}] must include {required} (explicit null is allowed)")
+            if workstream.get("head") is not None and not SHA40.fullmatch(str(workstream["head"])):
+                errors.append(f"other_workstreams[{index}].head must be a SHA or null")
+            if workstream.get("base_sha") is not None and not SHA40.fullmatch(str(workstream["base_sha"])):
+                errors.append(f"other_workstreams[{index}].base_sha must be a SHA or null")
+            if workstream.get("ahead_behind") is not None:
+                counts = workstream["ahead_behind"]
+                if not isinstance(counts, dict) or any(
+                    not isinstance(counts.get(key), int) or counts[key] < 0 for key in ("ahead", "behind")
+                ):
+                    errors.append(f"other_workstreams[{index}].ahead_behind must be counts or null")
+            if not isinstance(workstream.get("checks"), list) or not isinstance(workstream.get("owner_gates"), list):
+                errors.append(f"other_workstreams[{index}] checks and owner_gates must be lists")
+
+    completed = state.get("last_completed")
+    if not isinstance(completed, dict) or not isinstance(completed.get("action"), str) or not completed["action"].strip():
+        errors.append("last_completed.action is required")
+    elif not isinstance(completed.get("evidence"), list) or not completed["evidence"]:
+        errors.append("last_completed.evidence must list an exact commit, run or artifact reference")
 
     if repo_root is not None:
         for relative in REQUIRED_READS:
