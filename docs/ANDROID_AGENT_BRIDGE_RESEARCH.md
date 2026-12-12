@@ -1,0 +1,124 @@
+# NOUS Universal Intelligence & Android Agent Bridge
+
+**Date:** 2026-12-12 UTC  
+**Workstream:** `feature/android-agent-bridge-20261212`  
+**Base:** `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`  
+**Status:** Research and implementation contract; runtime adapter work is in progress, not yet delivered.
+
+## Objective
+
+Make NOUS interoperable in both directions:
+
+1. **Outbound:** NOUS can use its existing provider router, public web research and approved remote MCP/API connectors to answer questions, compare sources, and perform authorized tasks.
+2. **Inbound:** Other assistants and Android system integrations can discover a small, explicit set of NOUS functions and invoke them on-device through Android AppFunctions / Android MCP.
+3. **Native Android:** NOUS can use legitimate intents and scoped Android APIs for device tasks, without requesting privileged system-assistant permissions or bypassing Android's permission model.
+
+The goal is capability interoperability, not installing a second autonomous agent inside NOUS.
+
+## Verified existing foundation (main @ d4e5adbcf14ac20e2be0045ac2134fd35b4acea0)
+
+- Android app uses `compileSdk = 37`, `targetSdk = 37`, `minSdk = 26`, AGP 9.1.1, Kotlin 2.4.21, KSP 2.3.15, Gradle 9.3.1, and Java 21 CI.
+- App module already declares `androidx.appfunctions:appfunctions:1.0.0`, its KSP compiler and test artifact. This is a compile-time foundation, not proof that a service is registered.
+- App module already declares `io.modelcontextprotocol:kotlin-sdk-client:0.16.0` and Ktor OkHttp. Do not add a duplicate MCP client.
+- `NousAppFunctionExposurePolicy` and tests already exist. It permits only explicitly allowlisted, executable, free, read-only tools with no capability requirements, permissions or external connections, and requires API 36+, enabled feature, owner-unlocked and non-guest state.
+- `AgentToolRegistry` is the app-owned execution authority. It requires registered handlers, current owner session, capability checks, argument validation, paid-use authorization, approvals and final pre-dispatch revalidation.
+- `NousAgentToolRuntime` already registers `nous.web_search` and `nous.fetch_source_preview`; search results are bounded and are explicitly not described as independently fact-verified.
+- `OwnerAccessController` supplies an expiring owner session ID and active-session check. The runtime uses that identity for tool dispatch.
+- `NousApplication` currently reconciles scheduled background lifecycle work; it does not start a resident agent loop.
+
+## Architecture decision
+
+### Reuse, do not duplicate
+
+| Need | Existing / selected foundation | Decision |
+|---|---|---|
+| Android assistant discovery | Jetpack AppFunctions 1.0.0 + KSP | Use the already-pinned SDK. Add a generated AppFunction service only after runtime gating and test coverage are in place. |
+| Remote tool interoperability | Kotlin MCP SDK client 0.16.0 + Ktor | Reuse existing client and endpoint validation. Do not add a second MCP stack. |
+| Internal tool execution | AgentToolRegistry + NousAgentToolRuntime | All inbound and outbound tool calls must route through this registry/runtime; no direct handler calls that bypass it. |
+| General web answers | Existing `nous.web_search` and source preview | Reuse, preserve HTTPS/private-network/redirect protections, source provenance and output bounds. |
+| Multi-agent orchestration | Existing deterministic task planner/executor | Keep host policy authoritative. Evaluate ADK Kotlin 2.0 only as an optional research adapter; do not add it as a runtime dependency until a measured gap justifies its APK, memory and complexity cost. |
+| Android device functions | Explicit Android intents and permission-gated APIs | Use platform intents first (alarm, dial, share, open settings). Ask at the point of use for dangerous or sensitive permissions. |
+| SmartThings | Official SmartThings REST API with OAuth 2.0 scoped authorization | Separate optional connector; use production OAuth/service integration, never long-lived personal access tokens. |
+| Gemini Connected Apps | Android MCP / AppFunctions + Google Connected Apps Platform | Preview enrollment, Play app linking, app metadata, AAB upload and tester enrollment are external owner gates. No availability claim until tested. |
+| Samsung Bixby | Official public Samsung developer surface only | Research and document supported public integrations. Do not rely on private Bixby APIs or undocumented intents. |
+
+## Capability roadmap
+
+### Phase A — safe local AppFunctions (first implementation target)
+
+- Register a generated `AppFunctionService` only for API 36+ devices.
+- Start with read-only, no-connection, zero-cost functions: public web search and bounded public source preview, plus a minimal capability/status function that reveals no private state.
+- Gate exposure and every invocation on: feature enabled, active owner session, no guest session, explicit allowlist, executable registry handler, current availability, zero cost and read-only risk.
+- Do not expose notes, chat history, private files, contacts, messages, calls, settings writes, linked accounts or task execution in this first release.
+- Add a dedicated owner-facing setting to enable/disable inbound assistant integration. Default OFF. Turning it off must immediately stop exposure; owner lock/expiry must stop execution.
+- Add KSP-generated manifest service metadata only after compile and AppFunctionTestRule tests pass. Service is exported only as required by Android AppFunctions and protected with `android.permission.BIND_APP_FUNCTION_SERVICE`; never request `EXECUTE_APP_FUNCTIONS` as an ordinary app.
+- Verify generated schema and registration using `adb shell cmd app_function list-app-functions --package com.aetherai.app` on API 36+; exercise every function with the platform command and Android AppFunctions test agent.
+
+### Phase B — outbound research and AI collaboration
+
+- Provide a single research task contract: query, scope, allowed providers, data sensitivity, deadline, budget, and expected evidence.
+- Route through existing free-only provider routing and existing web search; ask before sending private/user-provided content to a cloud provider.
+- Add optional second-opinion providers behind existing explicit provider enablement and quota policy. Compare answers with source citations and identify disagreement; do not treat model consensus as proof.
+- Support remote MCP servers only through HTTPS, endpoint allowlisting, OAuth/PKCE where applicable, strict redirect/DNS/SSRF protections, bounded tool schemas, provenance and the existing owner approval executor.
+- Never let a remote MCP server register its own handlers or change the local capability registry.
+
+### Phase C — native Android and connected services
+
+- Use intents for low-risk handoffs and Android permission-gated APIs for direct actions.
+- Add SmartThings as an optional OAuth 2.0 connector with narrowly scoped device capabilities, revocable tokens, no broad scopes by default, and per-action confirmation for physical state changes.
+- Explore official Samsung-supported integrations; keep Bixby-specific work blocked until supported public API and device requirements are verified.
+- Add mail/calendar/files only through explicit connectors and per-data-category grants. No blanket account access.
+
+### Phase D — optional Gemini / external assistant reach
+
+- Apply for Google Connected Apps Platform developer preview.
+- Create Android MCP Connected App and link the Play app only after owner confirms the intended Play developer account and app listing.
+- Provide three or more accurate capability descriptions and example prompts; publish privacy/terms URLs before bundle submission.
+- Use a draft/internal testing track first; match exact AAB versionCode and connected-app tester list. Do not publish or submit production release automatically.
+- Gemini's Android MCP connected app is distinct from Gemini's web Developer Mode remote MCP path.
+
+## Security contract (must be enforced in code and tests)
+
+- Owner-only, default-off inbound integration; guest mode, lock, expired owner session, or revoked setting disables discovery/execution.
+- A caller identity is not an authorization grant. Do not grant trust based on package name or model-supplied metadata.
+- No external caller can execute writes in Phase A. All writes remain behind exact-intent, exact-target, exact-destination owner approval and durable idempotency.
+- Never expose secrets, private notes, chat history, credentials, personal files, contacts, messages, notification contents, location or account data in function schemas or outputs by default.
+- Any cloud/network egress must be disclosed and bounded. No paid request unless the existing owner-paid-use gate explicitly permits it.
+- Enforce argument allowlists, strict maximum lengths, deadlines, cancellation, output bounds, safe errors and independent result verification.
+- Preserve redirect denial, DNS/IP destination checks, TLS, SSRF controls and secret redaction for all outbound HTTP/MCP.
+- Do not request privileged `EXECUTE_APP_FUNCTIONS` permission; it is intended for authorized system assistants/callers. Do not assume a normal app can invoke other apps' AppFunctions.
+- No “hack-proof” claim. Threat-model, test and report concrete residual risks.
+
+## Required tests and acceptance
+
+1. Unit: exposure allowlist, default-off, owner expiry, guest state, registry handler missing, unavailable tool, duplicate registration, paid/unknown cost, permission/connection/capability required, invalid args and output bounds.
+2. Runtime: lock or disable while a call is queued; ensure final dispatch is denied. Cancellation must not cause replay.
+3. Android API 36+ device: generated service registration, function list, function execution, owner lock, guest session, toggle off, app process death and re-open.
+4. Full/Lite: KSP compile, tests, lint, R8, APK/AAB assembly, SBOM/OSV, strict Lite size budget, no new permissions beyond the exact manifest review.
+5. Security review: exported service surface, caller access, data minimization, privacy notice, remote server trust, OAuth token storage/refresh/revocation.
+6. Owner acceptance: verify in Gemini Connected Apps preview only after enrollment; otherwise use Android's AppFunctions test agent and command-line tests.
+
+## Owner-only gates (not performed by an agent)
+
+- Google Connected Apps Platform developer preview enrollment and acceptance of developer terms.
+- Google Play developer account access, app listing/linking, privacy policy and terms URLs, and tester account selection.
+- SmartThings OAuth app registration/redirect URI configuration and account authorization.
+- Samsung developer portal access if a supported public Bixby integration is found.
+- Final device acceptance on the owner's Android 16+ handset. CI cannot substitute for this.
+
+## Official and primary research sources
+
+- Android AppFunctions overview: https://developer.android.com/ai/appfunctions
+- Add AppFunctions / API requirements / test commands: https://developer.android.com/ai/appfunctions/add-appfunctions
+- Jetpack AppFunctions release notes: https://developer.android.com/jetpack/androidx/releases/appfunctions
+- Android AppFunctions sample: https://github.com/android/appfunctions
+- Google Connected Apps Platform: https://developers.google.com/connected-apps
+- Connected Apps Android MCP registration and tester workflow: https://developer.android.com/ai/appfunctions/create-manage-connected-apps
+- ADK Kotlin repository: https://github.com/google/adk-kotlin
+- ADK Kotlin 2.0 announcement: https://developers.googleblog.com/announcing-adk-for-kotlin-20-graph-based-workflows-and-production-ready-agents-for-the-jvm/
+- SmartThings OAuth authorization and scope guidance: https://developer.smartthings.com/docs/getting-started/authorization-and-permissions
+- SmartThings OAuth quickstart: https://developer.smartthings.com/docs/getting-started/quickstart
+
+## Change record
+
+- 2026-12-12: Created this architecture and research contract on `feature/android-agent-bridge-20261212`, based on verified main `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`. No permissions, manifest entries, services, paid providers or external accounts were changed by this documentation commit.
