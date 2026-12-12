@@ -30,6 +30,27 @@ internal class AppFunctionAvailabilityGeneration {
 
     @Synchronized
     fun isCurrent(generation: Long): Boolean = current == generation
+
+    @Synchronized
+    fun snapshot(): Long = current
+}
+
+/** A cold AppFunctions process cannot inherit an Activity's persisted owner session. */
+internal class AppFunctionOwnerUiSessionGate {
+    @Volatile private var unlockedSessionId: String? = null
+
+    @Synchronized
+    fun markUnlocked(sessionId: String) {
+        unlockedSessionId = sessionId.takeIf { it.matches(Regex("^[0-9a-fA-F-]{36}$")) }
+    }
+
+    @Synchronized
+    fun clear() {
+        unlockedSessionId = null
+    }
+
+    fun allows(sessionId: String): Boolean =
+        sessionId.isNotBlank() && unlockedSessionId == sessionId
 }
 
 /** A deliberately small, public-only search result suitable for an external assistant. */
@@ -85,6 +106,13 @@ internal object NousAppFunctionRuntimeBridge {
     private val availabilityMutex = Mutex()
     private val availabilityRequests = AppFunctionAvailabilityGeneration()
     @Volatile private var forceDisabledUntilEnableCommit = false
+    private val ownerUiSessionGate = AppFunctionOwnerUiSessionGate()
+
+    fun markOwnerUiUnlocked(sessionId: String) = ownerUiSessionGate.markUnlocked(sessionId)
+
+    fun clearOwnerUiAuthorization() = ownerUiSessionGate.clear()
+
+    fun currentAvailabilityGeneration(): Long = availabilityRequests.snapshot()
 
     @Synchronized
     fun install(value: NousAgentToolRuntime, guestSessionManager: GuestSessionManager) {
@@ -255,12 +283,19 @@ internal object NousAppFunctionRuntimeBridge {
         }
     }
 
-    fun authorizedRuntime(context: Context): Pair<NousAgentToolRuntime, String>? {
+    fun authorizedRuntime(
+        context: Context,
+        expectedAvailabilityGeneration: Long? = null
+    ): Pair<NousAgentToolRuntime, String>? {
         if (Build.VERSION.SDK_INT < 36 || !isEnabled(context)) return null
+        if (expectedAvailabilityGeneration != null &&
+            !availabilityRequests.isCurrent(expectedAvailabilityGeneration)
+        ) return null
         val activeRuntime = getOrCreate(context.applicationContext)
         val owner = OwnerAccessController.currentOwnerSessionId(context.applicationContext)
         if (owner.isBlank() ||
             !OwnerAccessController.isOwnerSessionActive(context.applicationContext) ||
+            !ownerUiSessionGate.allows(owner) ||
             activeRuntime.currentOwnerSessionId() != owner
         ) return null
         val guestDecision = guestSessions?.authorize(GuestOperation.EXECUTE_AGENT_TOOL)?.decision
@@ -277,6 +312,9 @@ internal object NousAppFunctionRuntimeBridge {
             featureEnabled = true
         ).map { it.name }.toSet()
         if (!eligible.containsAll(allowlist)) return null
+        if (expectedAvailabilityGeneration != null &&
+            !availabilityRequests.isCurrent(expectedAvailabilityGeneration)
+        ) return null
         return activeRuntime to owner
     }
 }
