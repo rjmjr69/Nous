@@ -51,25 +51,52 @@ object NousTriggerEngine {
         return out
     }
 
-    fun saveRules(context: Context, rules: List<NousTriggerRule>) {
+    private fun serializeRules(rules: List<NousTriggerRule>): String {
         val arr = JSONArray()
         rules.forEach { r ->
-            arr.put(
-                JSONObject().apply {
-                    put("id", r.id)
-                    put("name", r.name)
-                    put("triggerType", r.triggerType)
-                    put("matchPattern", r.matchPattern)
-                    put("promptOrReplyTemplate", r.promptOrReplyTemplate)
-                    put("autoExecute", r.autoExecute)
-                    put("enabled", r.enabled)
-                }
-            )
+            arr.put(JSONObject().apply {
+                put("id", r.id)
+                put("name", r.name)
+                put("triggerType", r.triggerType)
+                put("matchPattern", r.matchPattern)
+                put("promptOrReplyTemplate", r.promptOrReplyTemplate)
+                put("autoExecute", r.autoExecute)
+                put("enabled", r.enabled)
+            })
         }
+        return arr.toString()
+    }
+
+    fun saveRules(context: Context, rules: List<NousTriggerRule>) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_RULES_JSON, arr.toString())
-            .apply()
+            .edit().putString(KEY_RULES_JSON, serializeRules(rules)).apply()
+    }
+
+    fun addRuleDurably(
+        context: Context,
+        name: String,
+        triggerType: String,
+        matchPattern: String,
+        promptOrReplyTemplate: String,
+        autoExecute: Boolean = false
+    ): NousTriggerRule? {
+        val cleanName = name.trim().ifBlank { "Custom Trigger" }
+        val cleanType = triggerType.trim().ifBlank { "notification" }
+        val rule = NousTriggerRule(
+            id = UUID.randomUUID().toString().take(8),
+            name = cleanName,
+            triggerType = cleanType,
+            matchPattern = matchPattern.trim(),
+            promptOrReplyTemplate = promptOrReplyTemplate.trim(),
+            autoExecute = autoExecute,
+            enabled = true
+        )
+        val updated = loadRules(context).filterNot {
+            it.name.equals(cleanName, ignoreCase = true) && it.triggerType.equals(cleanType, ignoreCase = true)
+        } + rule
+        val committed = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_RULES_JSON, serializeRules(updated)).commit()
+        return rule.takeIf { committed }
     }
 
     fun addRule(
