@@ -22,5 +22,5 @@ This preserves Build368's low-noise behavior for dependency-only and GUI-only ch
 
 - PR must pass Android committed-source CI and the emulator process-death workflow on its exact final head.
 - Confirm both push and pull-request filters include SecureKeyVault and the related tests, while the existing agent/** glob continues to cover durable job and idempotency sources.
-- No app build/version or APK artifact is produced by this workflow-only change.
+- No new app version or release APK is created by this workflow-only change. The path-triggered Android CI workflow may still assemble and upload Full/Lite debug APK artifacts.
 - Physical-device validation remains required for the actual app persistence/security controls; CI trigger coverage alone does not prove device-side correctness.
