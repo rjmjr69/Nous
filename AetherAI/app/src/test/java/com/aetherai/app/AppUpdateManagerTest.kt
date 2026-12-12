@@ -69,6 +69,20 @@ class AppUpdateManagerTest {
         assertEquals(hash, AppUpdateManager.requirePublishedHash(parsed.downloadUrl))
     }
 
+
+    @Test
+    fun directApkEndpointWithoutManifestDigestIsDiscoveredButNotOfferedForInstall() {
+        val parsed = AppUpdateManager.parseManifestBody(
+            "APK endpoint",
+            "https://example.com/releases/app-debug.apk",
+            "1.10.30",
+            76
+        )
+        assertFalse(parsed.isUpdateAvailable)
+        assertTrue(parsed.summaryMessage.contains("not installable"))
+        assertThrows(IOException::class.java) { AppUpdateManager.requirePublishedHash(parsed.downloadUrl) }
+    }
+
     @Test
     fun rejectsAnUpdateWhenManifestOmitsSha256() {
         val json = AppUpdateManager.generateReleaseManifestJson(
