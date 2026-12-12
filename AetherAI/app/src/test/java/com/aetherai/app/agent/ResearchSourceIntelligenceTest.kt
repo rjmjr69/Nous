@@ -25,6 +25,7 @@ class ResearchSourceIntelligenceTest {
     @Test fun fetchPolicyRejectsCredentialsUnsupportedPortsAndNonWebSchemes() {
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://user:pass@example.com/"))
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://example.com:8443/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://example.com:80/"))
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("file:///etc/passwd"))
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("javascript:alert(1)"))
     }
