@@ -1188,6 +1188,18 @@ object SecureKeyVault {
         return markerDeleted
     }
 
+    /**
+     * True while a restore journal exists without a durable COMMITTED/ROLLED_BACK marker.
+     * A valid terminal marker makes credential writes safe even if journal cleanup is pending.
+     */
+    fun hasUnresolvedSystemRestore(context: Context): Boolean {
+        val journal = restoreJournalFile(context)
+        if (!journal.exists()) return false
+        val marker = restoreJournalCommitFile(context)
+        val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
+        return terminalState !in setOf("COMMITTED", "ROLLED_BACK")
+    }
+
     fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
