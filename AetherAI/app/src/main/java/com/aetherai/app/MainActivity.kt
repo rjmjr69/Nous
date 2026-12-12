@@ -8758,7 +8758,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         chats = store.list()
                                         check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Legacy restore could not be marked committed." }
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
-                                     if (restoreCredentialsSelected) onCredentialVaultRecovered()
                                         vaultPendingRestoreJson = null
                                         vaultPassphrase = ""
                                         restoreCredentialsSelected = true
@@ -8893,6 +8892,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    if (restoreCredentialsSelected) onCredentialVaultRecovered()
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
                                     markRestorePromptHandled()
