@@ -1,22 +1,3 @@
-# CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup)
-
-**Current main:** `12cb099a903089acd71c57bee85b041938cf406b`  
-**Latest app build:** Build365; Android 1.10.322 / versionCode 335.  
-**Build365 validation:** Full/Lite tests, Android Lint, R8, APK assembly, SBOM, supply-chain evidence and process-death recovery passed. Lite APK 28,054,882 bytes (SHA-256 `330ffc5fd6d6fc0d7342cc2a0a82041fa3570460a9877a0e7187ed4d208d70b2`), 1,305,246 bytes below the 29,360,128-byte budget. Full APK 50,884,868 bytes (SHA-256 `31ed04877975a32510c1e8ee3a1362186758b5278b6c064e7b121602d83ff134`), below 57,671,680 bytes. GitHub APK artifact ID 16598446868; source 16597543776; diagnostics 16597309174; supply-chain 16596949653 (run #48929901822).
-
-## Current GitHub state
-- Fresh branch inventory: **253 branches**. Prefix counts: feature 125, security 39, integration 22, docs 19, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, chore 3, archive 2, agent 1, design 1, migration 1.
-- Documentation PRs #137–#142 are merged; Build365 test-only PR #140 merged. No feature PR merged.
-- Six feature PRs #124–#129 remain open drafts, each has current main as an actual ancestor and was 0 commits behind before this documentation PR. Current branch heads: #124 `3b8b13ba09ba796cfe9c3522f95e3b94b7275de6`; #125 `08f2a566c87971b8f5cb03909ad6a4858339d16b`; #126 `e006b18ca8c3c741fd9c8258023f737b954cc796`; #127 `145a5e8f9ca5fa8caf24aeaf8a445221257b0e7b`; #128 `605a3e8956f12cb571695541e43429eb8de4ca22`; #129 `64a9412dba45680de998b1e0e403d738cd0a03f0`.
-- Their latest exact-head CI runs #48949505797, #48949520033, #48949528720, #48949540806, #48949552567, #48949567669 and process-death runs #48949505782, #48949520050, #48949528757, #48949540762, #48949552585, #48949567636 were still running at the latest poll. These are source-identical commits; docs-only sync commits followed. Recheck final status before merge.
-- Build367 PR #143 adds custom endpoint DNS rebinding/SSRF hardening; current head `c323f9a51819cea75742dd1937484d665fef03c0`; Android CI #48950057769 and process-death #48950057751 are running. No merge until exact-head tests pass.
-- Build368 PR in preparation: simplify CI triggers to main/main-targeting PRs, pin process-death workflow actions, and ensure Penpot Pages publishing is main-push-only.
-- Physical ARM64 acceptance remains required for Lifecycle, Activity/Core, Ktor, Tink and minimal GUI. No release APK or physical-device acceptance claim.
-
-## Dropbox artifact state
-- Dropbox Paper roadmap, master handoff, build history and project map have Build366/Build367 updates.
-- Latest verified Dropbox APK archive remains Build280 Full/Lite run1178. Build365 artifacts are verified on GitHub Actions but not yet verified in Dropbox; do not claim otherwise.
-
 # CURRENT CHECKPOINT — December 12, 2026 (Build366 clean-branch validation)
 
 **Current main:** `6f545988e451230bb294f8149698a59f92ccbb56`  
@@ -35,13 +16,13 @@
 - All twelve exact-head workflows were observed in progress at the checkpoint. Old-head outcomes are superseded. No feature PR merged.
 - #125 historical prior head exceeded the Lite APK ceiling by 554,821 bytes; current-head CI must provide a fresh size measurement before acceptance.
 - Physical ARM64 acceptance remains required for Lifecycle, Activity/Core, Ktor, Tink and GUI. Do not infer device acceptance from CI.
-- 253 branches remain preserved; no branch deletion. Latest verified Dropbox APK archive before this new Build365 CI artifact remains Build280 Full/Lite run1178; verify and separately archive new artifacts before claiming backup.
+- 250 branches remain preserved; no branch deletion. Latest verified Dropbox APK archive before this new Build365 CI artifact remains Build280 Full/Lite run1178; verify and separately archive new artifacts before claiming backup.
 
 # CURRENT CHECKPOINT — December 12, 2026 (Build365 test-fix sync)
 
 > Verified current main: `2082fb4883b15a2755dec09c387f301c658ae086`. Build363 remains the latest application milestone; Android 1.10.321 / versionCode 334. Build364 was documentation-only. Build365 is a test-only DataStore file-lock synchronization fix; no APK or app version bump.
 >
-> Fresh GitHub branch inventory: **253 branches**. Prefix counts: feature 125, security 38, integration 22, docs 18, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, archive 2, chore 2, agent 1, design 1, migration 1.
+> Fresh GitHub branch inventory: **250 branches**. Prefix counts: feature 125, security 38, integration 22, docs 18, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, archive 2, chore 2, agent 1, design 1, migration 1.
 >
 > Six open feature PRs (#124–#129) were selectively rebuilt on main commit `e42fa507a889a438902f1f105ff852694cd16be8`. They are 1 commit behind current main solely because docs PR #139 merged afterward; no application code conflict is reported. #124/#125 are 3 commits ahead; #126–#129 are 2 ahead. These branches must be updated after the Build365 test fix merges.
 >
@@ -863,3 +844,15 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - Finish Build321 v2 host proof and Build337 responsive CI independently.
 - Build338: evaluate Pollinations native BYOP Authorization Code + PKCE while retaining the current device flow and mandatory Quest-only key attestation.
 - Preserve Free Only, zero-price caps, strict privacy, no paid fallback, owner-only authorization and debug-only signing boundaries.
+
+
+## Build367 — custom endpoint DNS rebinding hardening (December 12, 2026)
+
+- [ ] Complete exact-head CI and Full/Lite size checks for `security/build367-custom-endpoint-dns-pinning`.
+- [ ] Confirm DNS hostnames cannot resolve to private, loopback, link-local, reserved or mixed address sets; exact validated answers are used for each connection.
+- [ ] Confirm explicitly configured custom IP-literal private LAN endpoints and localhost continue to work without permitting private DNS hostnames.
+- [ ] Verify provider redirects remain disabled and system proxy resolution cannot bypass endpoint DNS policy.
+- [ ] Expand audit to every network stack: MCP, browser, OAuth, image generation and local endpoints.
+- [ ] Audit SecureKeyVault failure-state UX: distinguish empty credentials from unavailable/corrupt secure storage and preserve recoverable ciphertext/legacy data.
+- [ ] Add exported-component, OAuth callback state/PKCE, backup/restore, diagnostic-redaction and device-side network tests.
+- [ ] Keep Compose Material 3 Adaptive 1.3.0 as a measured isolated experiment only; no dependency addition until Full/Lite APK impact is known.

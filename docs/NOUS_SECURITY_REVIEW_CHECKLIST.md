@@ -39,7 +39,7 @@ Use this checklist for every substantive NOUS change. If an item is not applicab
 
 ## 5. Browser, WebView and network
 - [ ] Network destinations are HTTPS and allowlisted where the feature requires it.
-- [ ] DNS answers are validated and pinned to the actual connection; mixed/private/reserved answers are rejected, and every redirect is independently validated and pinned.
+- [ ] DNS answers are validated and pinned at the actual connection boundary; mixed/private/reserved answers are rejected for hostnames, with private IP literals allowed only for explicitly configured custom LAN endpoints; loopback is narrowly scoped; proxy and redirect paths cannot bypass validation.
 - [ ] Source previews have an overall call timeout and cannot use a proxy to bypass validated target DNS.
 - [ ] WebViews do not expose JavaScript bridges to remote content.
 - [ ] File/content access, mixed content, unsafe navigation and third-party cookies are disabled unless specifically justified.
