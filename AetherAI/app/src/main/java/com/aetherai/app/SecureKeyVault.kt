@@ -214,6 +214,29 @@ object SecureKeyVault {
         }
     }
 
+    internal data class CredentialReadFailureState(
+        val providerKeys: Boolean,
+        val linkedAccounts: Boolean
+    )
+
+    internal fun credentialReadFailureStateAfterRestoreRollback(
+        previousProviderFailureActive: Boolean,
+        previousLinkedAccountsFailureActive: Boolean,
+        rollbackFailures: List<String>
+    ): CredentialReadFailureState {
+        val credentialStateUnverified = rollbackFailures.any {
+            it == "aether_settings" || it == "restore_terminal_marker" || it == "restore_journal_cleanup"
+        }
+        return if (credentialStateUnverified) {
+            CredentialReadFailureState(providerKeys = true, linkedAccounts = true)
+        } else {
+            CredentialReadFailureState(
+                providerKeys = previousProviderFailureActive,
+                linkedAccounts = previousLinkedAccountsFailureActive
+            )
+        }
+    }
+
     fun saveProviderKeys(
         context: Context,
         prefs: SharedPreferences,

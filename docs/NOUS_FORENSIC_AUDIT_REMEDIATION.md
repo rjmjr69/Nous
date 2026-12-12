@@ -123,3 +123,14 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **Rollback documentation:** corrected the rollback instruction to retain the callback commit required for compilation.
 - **Verification:** fresh exact-head Full/Lite unit tests, lint, R8, APK size checks, SBOM and OSV scan required. Previous run #2808 validates only the prior branch head and does not validate these follow-up changes.
 - **Device acceptance:** pending, including vault retry, backup restore with empty credential domains, linked-account category exclusion, and App Factory token preservation.
+
+
+## Restore rollback read-barrier preservation — 2026-12-12
+
+- **Finding:** the restore transaction restored the UI snapshot after a failure but did not restore the pre-restore provider-key and linked-account read-failure flags. If a verified restore had temporarily cleared those flags and a later transaction step failed, the rollback could restore the old encrypted preferences while leaving the UI believing both domains were readable.
+- **Correction:** capture provider-key and linked-account readability before the restore starts. After rollback, restore those prior flags. If rollback cannot verify `aether_settings`, the restore terminal marker, or journal cleanup, mark both credential domains unreadable and keep their write barriers active. A conversation-history-only rollback failure does not unnecessarily invalidate credential stores.
+- **Implementation:** `SecureKeyVault.credentialReadFailureStateAfterRestoreRollback` is a pure policy helper; MainActivity applies the result through an explicit callback to the Activity-owned vault failure state.
+- **Regression tests:** successful rollback preserves the previous per-domain read state; incomplete settings rollback reactivates both barriers; unrelated conversation rollback preserves a healthy credential state.
+- **Dependency verification:** Android CI #2808 passed on prior PR #156 head `9d8af32aace3916721eca29800dd9e8593268ab7`. Its 285-component SBOM includes Guava `33.7.2-android` / `33.7.2-jre` and JSON-java `20260719`; OSV returned zero findings. This proves dependency remediation only for that head.
+- **Exact-head verification:** the current PR branch now contains the restore read-barrier correction plus current main. Run Full/Lite unit tests, lint, R8, APK size, SBOM/OSV and process-death/restore checks on the new exact head before merge.
+- **Device acceptance:** pending; explicitly test failure after credentials are written but before the restore journal commits, then verify both encrypted credential domains remain protected and Retry reloads the restored state.

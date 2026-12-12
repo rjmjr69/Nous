@@ -105,6 +105,36 @@ class SecureKeyVaultReadPolicyTest {
         assertTrue(SecureKeyVault.isRestorableBackupPreferenceKey("theme_mode"))
     }
 
+    @Test fun successfulRestoreRollbackPreservesPreviousCredentialReadBarriers() {
+        val state = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
+            previousProviderFailureActive = true,
+            previousLinkedAccountsFailureActive = false,
+            rollbackFailures = emptyList()
+        )
+        assertTrue(state.providerKeys)
+        assertFalse(state.linkedAccounts)
+    }
+
+    @Test fun incompleteSettingsRollbackReactivatesBothCredentialWriteBarriers() {
+        val state = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
+            previousProviderFailureActive = false,
+            previousLinkedAccountsFailureActive = false,
+            rollbackFailures = listOf("aether_settings")
+        )
+        assertTrue(state.providerKeys)
+        assertTrue(state.linkedAccounts)
+    }
+
+    @Test fun unrelatedConversationRollbackFailurePreservesHealthyCredentialState() {
+        val state = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
+            previousProviderFailureActive = false,
+            previousLinkedAccountsFailureActive = false,
+            rollbackFailures = listOf("conversation_history")
+        )
+        assertFalse(state.providerKeys)
+        assertFalse(state.linkedAccounts)
+    }
+
     @Test fun legacyLinkedAccountsAreMergedWithoutOverwritingEncryptedRecords() {
         val merged = org.json.JSONObject(SecureKeyVault.mergeLinkedAccountsJson(
             """{"gemini":{"accountLabel":"encrypted"}}""",

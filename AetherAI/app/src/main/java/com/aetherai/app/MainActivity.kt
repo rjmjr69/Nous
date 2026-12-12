@@ -571,6 +571,11 @@ class MainActivity : ComponentActivity() {
                         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
                         freshKeys to freshLinked
                     },
+                    onRestoreRollbackReadState = { providerFailed, linkedFailed ->
+                        providerKeysReadFailure = if (providerFailed) providerKeysReadFailure ?: "Provider credential state could not be verified after restore rollback." else null
+                        linkedAccountsReadFailure = if (linkedFailed) linkedAccountsReadFailure ?: "Linked-account credential state could not be verified after restore rollback." else null
+                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                    },
                     showChatTips = tipsEnabled,
                     onToggleChatTips = { enabled ->
                         tipsEnabled = enabled
@@ -3242,6 +3247,7 @@ private fun NousApp(
     onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>> = {
         emptyMap<String, String>() to emptyMap()
     },
+    onRestoreRollbackReadState: (Boolean, Boolean) -> Unit = { _, _ -> },
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
     voiceStyle: String = "natural",
@@ -8778,6 +8784,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     automaticFallback, allowPaidApi, fallbackOrder, themeMode,
                                     textScale, accentColor
                                 )
+                                val providerReadFailureBeforeRestore = !isProviderKeysVaultReadable()
+                                val linkedReadFailureBeforeRestore = !isLinkedAccountsVaultReadable()
                                 var restoreMutationStarted = false
                                 runCatching {
                                     val selectedRaw = vaultPendingRestoreJson.orEmpty()
@@ -8982,6 +8990,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
+                                        val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
+                                            previousProviderFailureActive = providerReadFailureBeforeRestore,
+                                            previousLinkedAccountsFailureActive = linkedReadFailureBeforeRestore,
+                                            rollbackFailures = rollbackFailures
+                                        )
+                                        onRestoreRollbackReadState(restoredReadState.providerKeys, restoredReadState.linkedAccounts)
                                         providerKeys = rollbackUiSnapshot.providerKeys
                                         linkedAccounts = rollbackUiSnapshot.linkedAccounts
                                         selectedProvider = rollbackUiSnapshot.selectedProvider

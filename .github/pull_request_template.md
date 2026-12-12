@@ -1,20 +1,43 @@
-## Purpose
-<!-- What user-visible or engineering problem does this solve? -->
+## Outcome
+What user-visible or engineering outcome does this PR deliver?
+
+## Workstream continuity
+- Existing issue / PR / branch resumed:
+- Branch:
+- Exact head SHA:
+- Base SHA:
+- Unique commits preserved:
 
 ## Scope
-- [ ] Focused change; unrelated work is in separate PRs.
-- [ ] Current main ancestry and exact head commit are stated.
-- [ ] No secrets, tokens, signing material, or personal data are included.
+- Files/modules changed:
+- Explicitly out of scope:
 
-## Verification
-- [ ] Relevant unit tests added/updated and run.
-- [ ] Full/Lite tests, lint, R8 and APK size checks pass where applicable.
-- [ ] Specialized security/process-death checks pass where applicable.
-- [ ] APK metadata and digest recorded where applicable.
-- [ ] Physical-device acceptance is recorded separately from CI.
+## Security and privacy
+- Security invariants touched:
+- Threats considered:
+- Tests proving the boundary:
+- Permissions / network / data migration impact:
 
-## Security and rollback
-- [ ] Authorization, credential handling, network behavior, and permissions reviewed.
-- [ ] Failure and rollback behavior considered.
-- [ ] Rollback steps documented.
-- [ ] Roadmap / decision record updated for durable decisions.
+## Verification on this exact head
+- [ ] Full tests
+- [ ] Lite tests
+- [ ] Android lint
+- [ ] R8 / minified build
+- [ ] Full and Lite APK assembly
+- [ ] APK size budgets
+- [ ] Process-death / durable-state tests (when relevant)
+- [ ] Secret / artifact inspection
+- [ ] GUI responsive/accessibility tests (when relevant)
+- Exact workflow run IDs:
+- Exact commit SHA tested:
+
+## Integration and delivery
+- [ ] PR diff reviewed; no unrelated work lost
+- [ ] No stale-head checks
+- [ ] Merge SHA recorded after merge
+- [ ] Resulting main CI passed
+- [ ] Artifact source SHA, IDs, package/versionCode and SHA-256 recorded
+- [ ] Device acceptance recorded or explicitly owner-gated
+
+## Rollback
+How to revert safely, including data/schema compatibility.
