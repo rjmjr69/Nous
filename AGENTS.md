@@ -26,7 +26,7 @@ A feature is not integrated until it is merged and mainline verification passes.
 
 ## 3. Mandatory merge-to-main sequence
 
-For every application, security, dependency, UI, runtime, or workflow change:
+For every application, security, dependency, UI, runtime, workflow, or documentation-only change:
 
 1. Compare the exact PR head with the current live main; identify ahead/behind counts, merge base, changed files, overlapping PRs, and dependencies.
 2. Resolve conflicts by preserving unique work. Never merge overlapping security/state-machine branches independently or by PR number.
