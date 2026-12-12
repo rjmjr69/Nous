@@ -13,6 +13,11 @@ import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import com.aetherai.app.data.ChatOptions
 import android.content.Intent
 import android.webkit.CookieManager
@@ -10163,11 +10168,51 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
     val ui = LocalNousUi.current
     var menu by remember { mutableStateOf(false) }
+    val logoMotion = rememberInfiniteTransition(label = "nous-logo-glow")
+    val logoGlow = logoMotion.animateFloat(
+        initialValue = 0.42f,
+        targetValue = 0.88f,
+        animationSpec = infiniteRepeatable(animation = tween(2400), repeatMode = RepeatMode.Reverse),
+        label = "logo-glow-alpha"
+    )
+    val barShape = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp)
     Row(
-        modifier = Modifier.fillMaxWidth().background(ui.bgColor).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    listOf(ui.panelColor.copy(alpha = 0.98f), ui.bgColor, ui.bgColor)
+                ),
+                barShape
+            )
+            .border(
+                1.dp,
+                Brush.horizontalGradient(
+                    listOf(ui.accentColor.copy(alpha = 0.12f), ui.primaryColor.copy(alpha = 0.34f), ui.accentColor.copy(alpha = 0.12f))
+                ),
+                barShape
+            )
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NousLogoMark(size = 34.dp)
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        listOf(ui.accentColor.copy(alpha = logoGlow.value), ui.primaryColor.copy(alpha = 0.10f), Color.Transparent)
+                    )
+                )
+                .border(
+                    1.dp,
+                    Brush.linearGradient(listOf(ui.accentColor.copy(alpha = 0.42f), ui.primaryColor.copy(alpha = 0.16f))),
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            NousLogoMark(size = 34.dp)
+        }
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
             Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
