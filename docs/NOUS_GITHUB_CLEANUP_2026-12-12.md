@@ -5,7 +5,7 @@
 **Latest main application build:** Build365 — Android 1.10.322 / versionCode 335  
 **Latest successful main Android CI:** run #2674 (48973248439)  
 **Branch count at Build371 audit time:** 257  
-**Current open PRs (9):** #125, #128, #129, #145, #146, #148, #149, #150, #151
+**Current open PRs (10):** #125, #128, #129, #145, #146, #148, #149, #150, #151, #152
 
 > This is the current cleanup summary. Superseded checkpoint snapshots are preserved in [the historical cleanup report archive](NOUS_GITHUB_CLEANUP_HISTORICAL_2026-12-12.md). Do not treat archived counts, SHAs or workflow statuses as current.
 
@@ -49,6 +49,7 @@ Total: **261 refs** (includes main and five unprefixed refs).
 - #149 Build373 credential recovery integrity — exact-head Full/Lite CI #2694 passed; follow-up review findings are addressed in Build374 PR #150.
 - #150 Build374 credential recovery atomicity — exact-head Full/Lite CI #2703 is running; new backup-only recovery-count and incomplete-rollback export guards added; CodeRabbit re-review requested.
 - #151 Build369 process-death workflow mainline sync — Android CI #2704 and process-death run #181 are running. Prior run #180 failed during emulator startup before the test script executed; workflow startup/diagnostics were hardened.
+- #152 Build375 documentation refresh — README, handoff, roadmap, project map, branch inventory, cleanup report and build history synchronized; documentation-only, no application changes.
 
 ## Mainline and backup status
 
