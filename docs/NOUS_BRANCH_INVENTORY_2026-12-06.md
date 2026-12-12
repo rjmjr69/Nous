@@ -1,6 +1,6 @@
 # NOUS Branch Inventory — December 12, 2026 (Build364 cleanup)
 
-**Verified main:** `ebb813487bf3cc402b46d33a82598857d324b6bf`  
+**Verified main:** `aad1162e81ec0a36c5eed678a0fb1f1043f0b090`  
 **Engineering milestone:** Build363 (documentation/integration checkpoint); Android version 1.10.321 / code 334.  
 **Branch count:** 252 discovered across three GitHub branch-search pages. This is a live search count, not a permanent repository invariant.
 
@@ -26,7 +26,7 @@
 
 ## Mainline integration ledger
 - Build363 feature integrations: PRs #132, #133, #123, #130, #121, #131, #122; documentation PR #134; README/inventory/ledger sync PR #135.
-- Current main head at this checkpoint: `ebb813487bf3cc402b46d33a82598857d324b6bf` (documentation clarification after Build363 sync).
+- Current main head at this checkpoint: `aad1162e81ec0a36c5eed678a0fb1f1043f0b090` (Build364 documentation cleanup PR #137).
 
 ---
 
