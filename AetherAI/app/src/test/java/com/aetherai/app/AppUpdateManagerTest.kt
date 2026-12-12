@@ -1,7 +1,9 @@
 package com.aetherai.app
 
+import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,38 +19,35 @@ class AppUpdateManagerTest {
             sha256Hex = sampleHash,
             releaseNotes = "Bug fixes and local model improvements"
         )
-
-        val parsed = AppUpdateManager.parseManifestBody(
-            body = json,
-            sourceUrl = "https://example.com/nous-update.json",
-            curName = "1.10.30",
-            curCode = 76
-        )
-
+        val parsed = AppUpdateManager.parseManifestBody(json, "https://example.com/nous-update.json", "1.10.30", 76)
         assertTrue(parsed.isUpdateAvailable)
         assertEquals("1.10.31", parsed.remoteVersionName)
         assertEquals(77, parsed.remoteVersionCode)
         assertEquals("https://example.com/releases/app-release.apk", parsed.downloadUrl)
         assertEquals("Bug fixes and local model improvements", parsed.releaseNotes)
+        assertEquals(sampleHash, AppUpdateManager.requirePublishedHash(parsed.downloadUrl))
     }
 
     @Test
     fun reportsNoUpgradeWhenVersionCodeMatchesInstalledBuild() {
         val json = AppUpdateManager.generateReleaseManifestJson(
-            versionName = "1.10.30",
-            versionCode = 76,
+            versionName = "1.10.30", versionCode = 76,
             apkUrl = "https://example.com/releases/app-release.apk",
-            sha256Hex = "",
-            releaseNotes = "Current build"
+            sha256Hex = "", releaseNotes = "Current build"
         )
-
-        val parsed = AppUpdateManager.parseManifestBody(
-            body = json,
-            sourceUrl = "https://example.com/nous-update.json",
-            curName = "1.10.30",
-            curCode = 76
-        )
-
+        val parsed = AppUpdateManager.parseManifestBody(json, "https://example.com/nous-update.json", "1.10.30", 76)
         assertFalse(parsed.isUpdateAvailable)
+    }
+
+    @Test
+    fun rejectsAnUpdateWhenManifestOmitsSha256() {
+        val json = AppUpdateManager.generateReleaseManifestJson(
+            versionName = "1.10.32", versionCode = 78,
+            apkUrl = "https://example.com/releases/no-digest.apk",
+            sha256Hex = "", releaseNotes = "Missing digest"
+        )
+        val parsed = AppUpdateManager.parseManifestBody(json, "https://example.com/nous-update.json", "1.10.30", 76)
+        assertTrue(parsed.isUpdateAvailable)
+        assertThrows(IOException::class.java) { AppUpdateManager.requirePublishedHash(parsed.downloadUrl) }
     }
 }
