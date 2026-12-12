@@ -372,12 +372,14 @@ object SecureKeyVault {
         val cleanJson = accountsJson.trim().ifBlank { "{}" }
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        requireEncryptedBlobPresenceIsValid(prefs.contains(ENCRYPTED_ACCOUNTS_BLOB), existingBlob, allowUnreadableExisting)
+        com.aetherai.app.data.ProviderAccountLinker.parseLinkedAccountsJsonStrict(cleanJson)
         if (existingBlob.isNotBlank() && !allowUnreadableExisting) decodeLinkedAccountsBlob(aead, existingBlob)
-        try { JSONObject(cleanJson) } catch (error: Exception) {
-            throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
-        }
         val encrypted = aead.encrypt(cleanJson.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit().putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP)).commit()) {
+        check(prefs.edit()
+            .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .putBoolean(LINKED_ACCOUNTS_REPLACEMENT_MARKER, true)
+            .commit()) {
             "Android could not persist encrypted linked-account credentials."
         }
         val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
