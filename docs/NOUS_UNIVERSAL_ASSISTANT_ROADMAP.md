@@ -956,3 +956,17 @@ A subsequent CodeRabbit review exposed a stale enable-completion race: an older 
 Exact code/test commits include `89fa2bdba245715d3027309c421a42faf50e1d54`, `6873c99cfc6854cbc75f8d0f7ff0570fe47570b7`, `58ce1136b9750d269b03d6d04739a373e7cd69c9`, `e510c291a7164592a4b946eb6106060cfd27566b`, `33a669bbcb3ba90114a84f7cd3129ece96d8bdb8`, and `d6cae85060bb7720ab837293646b0ae41566d5ac`.
 
 Earlier CI runs #2872, #2875 and #2878 were cancelled when the branch advanced; none is a pass. The newest code-head run #2884 / process-death #234 were started before the final documentation commits and are not the final exact-head evidence. Wait for the run on the final PR head before merge.
+
+
+### Exact-head reconciliation — December 12, 2026, 21:55 UTC
+
+The previous checkpoint above is superseded. The current inspected PR #169 head is `c3022f25c97f8841e9d724cf691906a443d323b8`; it includes the final-registry revocation assertion correction (`04e1d2a10831d1f12c0ad9ab1dde87b94a3d06ef`) and a refreshed machine-readable resume ledger. PR base is current `main` at `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; compare reports 65 commits ahead / 0 behind (65 commits in the branch history; this is not a claim of 65 distinct product features).
+
+- Exact-head Android CI #2908, run ID `49031152522`: pending/in progress; not a pass.
+- Exact-head process-death recovery #239, run ID `49031152519`: in progress; not a pass.
+- The earlier process-death run #238 / Android CI #2907 and prior #2872/#222 checkpoints are superseded; do not cite them as current-head evidence.
+- The two latest ledger review threads were corrected and resolved: exact source head, active run IDs, verified divergence, and explicit Android 16+ owner/device acceptance gates are now recorded in `docs/agent-state.json`.
+- PR #169 still overlaps `MainActivity.kt` with PR #155 (GUI) and PR #156 (security). Do not merge it independently until those changes are reconciled in one integration candidate and exact-head tests pass.
+- Android 16+ handset discovery/invocation, caller authorization in real platform execution, default-off behavior, revocation after restart, and process-death no-replay remain separate device acceptance gates. Host tests do not satisfy them.
+
+**Current next action:** finish runs #2908/#239, refresh the review on the current head, then reconcile the shared `MainActivity.kt` changes with PRs #155/#156 before merging any app-source integration. Build and verify Full/Lite APKs from the resulting exact main commit.
