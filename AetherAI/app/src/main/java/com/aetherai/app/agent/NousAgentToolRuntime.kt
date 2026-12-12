@@ -401,7 +401,8 @@ class NousAgentToolRuntime private constructor(
                     risk = AgentActionRisk.READ_ONLY,
                     availability = AgentToolAvailability.AVAILABLE,
                     capabilityTags = setOf("web", "research", "read_only"),
-                    cost = CapabilityCost.FREE
+                    cost = CapabilityCost.FREE,
+                    estimatedCostMicros = 0L
                 ),
                 AgentToolHandler { arguments ->
                     val query = (arguments["query"] as? String).orEmpty().trim()
@@ -446,7 +447,8 @@ class NousAgentToolRuntime private constructor(
                     risk = AgentActionRisk.READ_ONLY,
                     availability = AgentToolAvailability.AVAILABLE,
                     capabilityTags = setOf("web", "research", "source_preview", "read_only"),
-                    cost = CapabilityCost.FREE
+                    cost = CapabilityCost.FREE,
+                    estimatedCostMicros = 0L
                 ),
                 AgentToolHandler { arguments ->
                     val url = (arguments["url"] as? String).orEmpty().trim()
