@@ -9295,7 +9295,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                 "Enter an upgrade service URL (JSON manifest with apkUrl/versionCode or direct .apk URL) and check for upgrades."
             )
         }
-        var pendingDownloadUrl by remember { mutableStateOf<String?>(null) }
+        var pendingUpdateResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
 
         AlertDialog(
             onDismissRequest = { if (!checkingUpdate && !installingUpdate) showUpdateChecker = false },
@@ -9350,7 +9350,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         onValueChange = {
                             serviceUrlInput = it
                             upgradeServiceUrl = it
-                            pendingDownloadUrl = null
+                            pendingUpdateResult = null
                         },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -9362,7 +9362,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     onClick = {
                                         serviceUrlInput = ""
                                         upgradeServiceUrl = ""
-                                        pendingDownloadUrl = null
+                                        pendingUpdateResult = null
                                         statusText = "Upgrade URL cleared. Enter a manifest or APK URL to check."
                                     }
                                 ) {
@@ -9414,9 +9414,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     runCatching {
                                         AppUpdateManager.checkUpgradeService(context, serviceUrlInput)
                                     }.onSuccess { res ->
-                                        pendingDownloadUrl = res.downloadUrl
+                                        pendingUpdateResult = res
                                         statusText = buildString {
                                             append(res.summaryMessage)
+                                            if (res.isUpdateAvailable && res.expectedSha256 == null) {
+                                                append("\n\nInstallation is blocked: this exact check result did not include a valid SHA-256 digest.")
+                                            }
                                             if (res.releaseNotes.isNotBlank()) {
                                                 append("\n\n")
                                                 append(res.releaseNotes)
@@ -9433,19 +9436,24 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
 
                         Button(
-                            enabled = !checkingUpdate && !installingUpdate && serviceUrlInput.isNotBlank(),
+                            enabled = !checkingUpdate && !installingUpdate &&
+                                pendingUpdateResult?.let { it.isUpdateAvailable && it.expectedSha256 != null } == true,
                             modifier = Modifier.weight(1f),
                             onClick = {
+                                val update = pendingUpdateResult
+                                if (update == null || !update.isUpdateAvailable || update.expectedSha256 == null) {
+                                    statusText = "Run a new upgrade check that supplies a valid SHA-256 digest before installation."
+                                    return@Button
+                                }
                                 if (!AppUpdateManager.canRequestPackageInstalls(context)) {
                                     statusText = "Enable 'Install unknown apps' for NOUS first so Android can upgrade in-place."
                                     AppUpdateManager.openUnknownSourcesSettings(context)
                                     return@Button
                                 }
-                                val targetUrl = pendingDownloadUrl ?: serviceUrlInput.trim()
                                 installingUpdate = true
                                 scope.launch {
                                     runCatching {
-                                        AppUpdateManager.downloadAndTriggerInstall(context, targetUrl) { progressMsg ->
+                                        AppUpdateManager.downloadAndTriggerInstall(context, update.downloadUrl, update.expectedSha256) { progressMsg ->
                                             statusText = progressMsg
                                         }
                                     }.onSuccess {
