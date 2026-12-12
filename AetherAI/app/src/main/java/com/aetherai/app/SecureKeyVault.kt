@@ -401,6 +401,92 @@ object SecureKeyVault {
         }
     }
 
+    /**
+     * Saves provider keys and linked accounts as one credential transaction. This prevents
+     * OAuth from persisting one half of a credential pair when the other vault domain is blocked.
+     */
+    fun saveCredentialPair(
+        context: Context,
+        prefs: SharedPreferences,
+        keysMap: Map<String, String>,
+        accountsJson: String,
+        providerReadFailureActive: Boolean = false,
+        linkedReadFailureActive: Boolean = false,
+        allowVerifiedRestore: Boolean = false
+    ) {
+        requireProviderKeyWriteAllowed(providerReadFailureActive, allowVerifiedRestore)
+        requireProviderKeyWriteAllowed(linkedReadFailureActive, allowVerifiedRestore)
+        val cleanKeys = keysMap.filterValues { it.isNotBlank() }
+        val cleanAccounts = accountsJson.trim().ifBlank { "{}" }
+        try { JSONObject(cleanAccounts) } catch (error: Exception) {
+            throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
+        }
+        val aead = getOrInitAead(context)
+        val oldProviderBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, null)
+        val oldLinkedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, null)
+        val oldLegacyProvider = mapOf(
+            "provider_keys_json" to prefs.getString("provider_keys_json", null),
+            "gemini_key" to prefs.getString("gemini_key", null),
+            "openai_key" to prefs.getString("openai_key", null)
+        )
+        val oldLegacyLinked = prefs.getString(LEGACY_ACCOUNTS_JSON, null)
+        if (!oldProviderBlob.isNullOrBlank() && !allowVerifiedRestore) decodeProviderKeysBlob(aead, oldProviderBlob)
+        if (!oldLinkedBlob.isNullOrBlank() && !allowVerifiedRestore) decodeLinkedAccountsBlob(aead, oldLinkedBlob)
+        val providerPayload = JSONObject().apply { cleanKeys.forEach { (key, value) -> put(key, value) } }.toString()
+        val encryptedProvider = Base64.encodeToString(
+            aead.encrypt(providerPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)),
+            Base64.NO_WRAP
+        )
+        val encryptedLinked = Base64.encodeToString(
+            aead.encrypt(cleanAccounts.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8)),
+            Base64.NO_WRAP
+        )
+        val committed = prefs.edit()
+            .putString(ENCRYPTED_KEYS_BLOB, encryptedProvider)
+            .putString(ENCRYPTED_ACCOUNTS_BLOB, encryptedLinked)
+            .remove("provider_keys_json")
+            .remove("gemini_key")
+            .remove("openai_key")
+            .remove(LEGACY_ACCOUNTS_JSON)
+            .commit()
+        if (!committed) {
+            restoreCredentialPairSnapshot(prefs, oldProviderBlob, oldLinkedBlob, oldLegacyProvider, oldLegacyLinked)
+            throw IllegalStateException("Android could not atomically persist both encrypted credential domains.")
+        }
+        try {
+            val persistedKeys = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
+            val persistedLinked = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty())
+            val exactKeys = cleanKeys.keys == persistedKeys.keys && cleanKeys.all { (key, value) -> persistedKeys[key] == value }
+            check(exactKeys && persistedLinked == cleanAccounts) {
+                "Encrypted credential pair failed exact read-back verification."
+            }
+        } catch (error: Exception) {
+            restoreCredentialPairSnapshot(prefs, oldProviderBlob, oldLinkedBlob, oldLegacyProvider, oldLegacyLinked)
+            throw SecureVaultReadException(
+                "Encrypted credential pair failed verification; the previous credential snapshot was restored where possible.",
+                error
+            )
+        }
+    }
+
+    private fun restoreCredentialPairSnapshot(
+        prefs: SharedPreferences,
+        providerBlob: String?,
+        linkedBlob: String?,
+        legacyProvider: Map<String, String?>,
+        legacyLinked: String?
+    ) {
+        val editor = prefs.edit()
+        if (providerBlob == null) editor.remove(ENCRYPTED_KEYS_BLOB) else editor.putString(ENCRYPTED_KEYS_BLOB, providerBlob)
+        if (linkedBlob == null) editor.remove(ENCRYPTED_ACCOUNTS_BLOB) else editor.putString(ENCRYPTED_ACCOUNTS_BLOB, linkedBlob)
+        for (key in listOf("provider_keys_json", "gemini_key", "openai_key")) {
+            val value = legacyProvider[key]
+            if (value == null) editor.remove(key) else editor.putString(key, value)
+        }
+        if (legacyLinked == null) editor.remove(LEGACY_ACCOUNTS_JSON) else editor.putString(LEGACY_ACCOUNTS_JSON, legacyLinked)
+        editor.commit()
+    }
+
     fun serializeWorkspaceData(context: Context): String = JSONObject().apply {
         put("triggerRules", JSONArray().apply {
             com.aetherai.app.data.NousTriggerEngine.loadRules(context).forEach { r ->
