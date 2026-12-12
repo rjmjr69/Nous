@@ -42,7 +42,7 @@ This is an acceptance and release-identity failure, not a Gradle compile failure
 - Routing controls consolidated into a single dropdown; chat tips default off.
 - Earlier run #2757 (49010993818) was cancelled after follow-up commits triggered same-branch concurrency; this was not a test failure and produced no APK.
 - Earlier run #2758 (49011651614) was superseded by further GUI simplification; do not use its result or artifacts as current-head evidence.
-- **Current exact-head CI:** run #2763 (49011991763) on 0996ee544d233b1597d80741b334d498ee2df6a6. Pending at documentation update. Full/Lite tests, lint, R8, APK assembly, size budgets, artifact inspection and checksums must pass before delivery.
+- **GUI branch exact-head CI:** run #2810 (`49020482055`) passed on head `29843d2ab7e0ce58c3480d018985c3730ba8c614`, including Full/Lite tests, lint, R8, APK assembly, size budgets, SBOM/OSV and artifact upload. This validates the GUI branch only; the integrated security+GUI candidate requires its own checks.
 - **Owner device acceptance:** pending. CI success alone is not device acceptance.
 
 ## Security and behavior
@@ -128,3 +128,13 @@ Revert the Build377 GUI commits on this feature branch, or close the pull reques
 - **Finding:** the active Build377 UI rendered only Chat and Tasks persistently, but the navigation policy and its unit test still described Research and Tools as primary destinations. The UI hid them behind More, so the policy/test labels were stale and could mislead future layout changes.
 - **Correction:** the policy now defines exactly two primary destinations (Chat, Tasks) and five More destinations (Research, Tools, Explore, History, Work Center). Regression tests assert this exact grouping and More-selection behavior.
 - **Verification:** prior run #2807 passed on the previous head; this correction invalidates that exact-head check. Run #2810 (or the next exact-head run) must pass before the corrected policy is accepted. No APK from a prior head is proof of this latest commit.
+
+
+## Combined GUI + security integration
+
+- **Integration PR:** #166, branch `integration/build377-security-p0`.
+- **Candidate code head at documentation refresh:** `ea137ce3324385cd4d1da9e5cf05b42ddbb292ed`.
+- **Included security review corrections:** authenticated backup-only record counts are validated before UI mutation; linked-account legacy aliases are blocked from generic settings restore; sensitive preference filtering is case-insensitive; vault warning is outside the Settings header; App Factory token draft refreshes after Retry; rollback guidance retains the compile-required callback.
+- **Combined candidate CI:** Android runs #2815 and #2816 and Penpot runs #78/#79 were started on the candidate. Their results must be checked against the exact current PR head before merging.
+- **Release identity:** versionCode 377 / versionName 1.10.323; Full `com.aetherai.app`; Lite `com.aetherai.app.lite`.
+- **Acceptance:** no claim of merge, production signing, or physical-device acceptance until independently verified on the resulting mainline build.
