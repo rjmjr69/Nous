@@ -27,7 +27,8 @@ data class UpdateCheckResult(
     val downloadUrl: String,
     val releaseNotes: String,
     val isUpdateAvailable: Boolean,
-    val summaryMessage: String
+    val summaryMessage: String,
+    val isInstallable: Boolean = false
 )
 
 object AppUpdateManager {
@@ -45,6 +46,9 @@ object AppUpdateManager {
             publishedHashes.remove(normalizedUrl)
         }
     }
+
+    internal fun hasPublishedHash(url: String): Boolean =
+        !publishedHashes[url.trim()].isNullOrBlank()
 
     internal fun requirePublishedHash(url: String): String {
         val hash = publishedHashes[url.trim()]
@@ -154,6 +158,7 @@ object AppUpdateManager {
                 "GitHub release '$tagName' has no .apk asset attached."
             }
             val available = tagName.isNotBlank() && tagName != curName
+            val installable = available && hasPublishedHash(apkDownloadUrl)
             return UpdateCheckResult(
                 currentVersionName = curName,
                 currentVersionCode = curCode,
@@ -162,11 +167,14 @@ object AppUpdateManager {
                 downloadUrl = apkDownloadUrl,
                 releaseNotes = notes,
                 isUpdateAvailable = available,
-                summaryMessage = if (available) {
+                summaryMessage = if (available && !installable) {
+                    "GitHub Release $tagName found, but its APK asset has no valid SHA-256 digest. Installation is disabled; publish a digest-bearing release asset."
+                } else if (available) {
                     "GitHub Release $tagName found (installed: $curName / build $curCode)."
                 } else {
                     "Installed version $curName ($curCode) matches GitHub release $tagName."
-                }
+                },
+                isInstallable = installable
             )
         } else if (jsonObj != null && (jsonObj.has("versionCode") || jsonObj.has("apkUrl") || jsonObj.has("url") || jsonObj.has("versionName"))) {
             val remoteCode = if (jsonObj.has("versionCode")) jsonObj.optInt("versionCode", -1) else null
@@ -179,7 +187,10 @@ object AppUpdateManager {
                 remoteName != null && remoteName != curName -> true
                 else -> true
             }
-            val msg = if (available) {
+            val installable = available && hasPublishedHash(apkUrl)
+            val msg = if (available && !installable) {
+                "Upgrade found (${remoteName ?: "remote"} / code ${remoteCode ?: "?"}), but no valid SHA-256 digest was published. Installation is disabled; publish a digest-bearing manifest."
+            } else if (available) {
                 "Upgrade available (${remoteName ?: "remote"} / code ${remoteCode ?: "?"}) over installed $curName ($curCode)."
             } else {
                 "Installed version $curName ($curCode) matches ${remoteName ?: "remote"} (${remoteCode ?: curCode})."
@@ -192,7 +203,8 @@ object AppUpdateManager {
                 downloadUrl = apkUrl,
                 releaseNotes = notes,
                 isUpdateAvailable = available,
-                summaryMessage = msg
+                summaryMessage = msg,
+                isInstallable = installable
             )
         } else {
             require(!trimmedBody.startsWith("<!DOCTYPE", ignoreCase = true) && !trimmedBody.startsWith("<html", ignoreCase = true)) {
@@ -206,7 +218,12 @@ object AppUpdateManager {
                 downloadUrl = sourceUrl,
                 releaseNotes = "Direct APK download URL configured.",
                 isUpdateAvailable = true,
-                summaryMessage = "Direct upgrade APK endpoint ready to download and install over $curName ($curCode)."
+                summaryMessage = if (hasPublishedHash(sourceUrl)) {
+                    "Direct APK endpoint found with a previously verified digest."
+                } else {
+                    "Direct APK URL found, but no SHA-256 digest is available in this process. Installation is disabled. Configure a JSON manifest or GitHub release that publishes the APK digest."
+                },
+                isInstallable = hasPublishedHash(sourceUrl)
             )
         }
     }
