@@ -4,7 +4,7 @@
 >
 > **This plan assumes PR #156 has merged.** It replaces an earlier version that switched CI from `gradle -p .` to the committed wrapper. #156 already did that, so the switch is out of scope here; what remains is what the switch removed along with it.
 >
-> **Drift check (run first)**: `git diff --stat 785843d4..HEAD -- .github/workflows/build.yml`
+> **Drift check (run first)**: `git diff --stat 48409d7a..HEAD -- .github/workflows/build.yml`
 > If `build.yml` changed since #156's head, compare the "Current state" excerpts against the live file before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
@@ -12,9 +12,9 @@
 - **Priority**: P3
 - **Effort**: S
 - **Risk**: LOW
-- **Depends on**: no other plan; requires PR #156 merged (planned against its head `785843d4`)
+- **Depends on**: no other plan; requires PR #156 merged (planned against its head `48409d7a`)
 - **Category**: dx
-- **Planned at**: commit `785843d4`, 2026-12-12
+- **Planned at**: commit `48409d7a`, 2026-12-12
 
 ## Why this matters
 
@@ -26,7 +26,7 @@ If the maintainer prefers no caching action at all, this plan can be marked REJE
 
 ## Current state
 
-Verified on `785843d4`. `.github/workflows/build.yml` after the Java step, with no Gradle setup step in between:
+Verified on `48409d7a`. `.github/workflows/build.yml` after the Java step, with no Gradle setup step in between:
 
 ```yaml
       - name: Set up Java 21
@@ -59,7 +59,7 @@ The build step invokes the wrapper, from inside `AetherAI`:
 
 Facts that shape this plan:
 
-- `grep -n "setup-gradle\|gradle-version" .github/workflows/build.yml` on `785843d4` returns nothing: the step and its version input are both gone.
+- `grep -n "setup-gradle\|gradle-version" .github/workflows/build.yml` on `48409d7a` returns nothing: the step and its version input are both gone.
 - No other workflow or `ci/` script invokes an ambient `gradle` binary (`git grep` over `.github/workflows` and `ci/` finds only `gradlew` paths and Gradle file names). The wrapper is currently the only entry point — keep it that way.
 - The SHA to reuse is the one this repo already ran: `gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a` (`v4.4.3`). Using the previously exercised pin is deliberate: plan 003 requires SHA pinning, and this is a version this workflow has already run.
 - `AetherAI/gradlew` refuses any distribution URL outside `https://services.gradle.org/distributions/gradle-*-bin.zip`, so caching cannot be used to smuggle a different distribution.
@@ -68,11 +68,11 @@ Facts that shape this plan:
 
 | Purpose | Command | Expected on success |
 |---------|---------|---------------------|
-| Confirm no Gradle setup today | `grep -n "setup-gradle\|gradle-version" .github/workflows/build.yml` | no match (exit 1) |
+| Confirm no Gradle setup today | See Step 1 command block | no match (exit 1) |
 | Confirm wrapper is the entry point | `grep -n "bash ./gradlew" .github/workflows/build.yml` | one match |
-| Confirm no ambient gradle anywhere | `git grep -n -E "gradle -p\|(^|[^./[:alnum:]_-])gradle " -- .github/workflows ci \| grep -v "gradlew\|gradle-wrapper"` | no output |
+| Confirm no ambient gradle anywhere | See Step 3 command block | no output |
 | Verify YAML parses | `python3 -c "import yaml;d=yaml.safe_load(open('.github/workflows/build.yml'));print(sorted(d['jobs']))"` | `['build']` |
-| Local wrapper sanity | `cd AetherAI && ./gradlew --version` | prints `Gradle 9.3.1` |
+| Local wrapper sanity | `(cd AetherAI && ./gradlew --version)` | prints `Gradle 9.3.1` |
 
 If PyYAML is missing, skip that command and note it; the greps plus a CI run remain the verification. Do not install packages.
 
@@ -81,6 +81,7 @@ If PyYAML is missing, skip that command and note it; the greps plus a CI run rem
 **In scope** (the only file you should modify):
 
 - `.github/workflows/build.yml` — one new step between `Set up Java 21` and `Verify repository Gradle bootstrap`.
+- `plans/README.md` — update this plan's status row after a later mainline cache hit is observed.
 
 **Out of scope** (do NOT touch, even though they look related):
 
@@ -100,9 +101,14 @@ If PyYAML is missing, skip that command and note it; the greps plus a CI run rem
 
 ### Step 1: Confirm the starting state
 
-Run the first three commands in the table.
+Run these checks from the repository root:
 
-**Verify**: no `setup-gradle`/`gradle-version` match; exactly one `bash ./gradlew`; no ambient `gradle` invocation.
+```bash
+grep -n -E 'setup-gradle|gradle-version' .github/workflows/build.yml
+grep -n 'bash ./gradlew' .github/workflows/build.yml
+```
+
+**Verify**: the first command returns no match (exit 1), and the second returns exactly one wrapper invocation.
 
 If any check differs, #156 is not the base you think it is: STOP.
 
@@ -133,7 +139,7 @@ git grep -n -E "gradle -p|(^|[^./[:alnum:]_-])gradle " -- .github/workflows ci |
 
 ### Step 4: Validate the file and the wrapper
 
-**Verify**: `python3 -c "import yaml;d=yaml.safe_load(open('.github/workflows/build.yml'));print(sorted(d['jobs']))"` → `['build']` (or note that PyYAML is unavailable), and `cd AetherAI && ./gradlew --version` → `Gradle 9.3.1`.
+**Verify**: `python3 -c "import yaml;d=yaml.safe_load(open('.github/workflows/build.yml'));print(sorted(d['jobs']))"` → `['build']` (or note that PyYAML is unavailable), and `(cd AetherAI && ./gradlew --version)` → `Gradle 9.3.1`.
 
 ### Step 5: Review the diff scope
 
@@ -143,7 +149,7 @@ git grep -n -E "gradle -p|(^|[^./[:alnum:]_-])gradle " -- .github/workflows ci |
 
 No unit tests: this is a workflow configuration change and the meaningful check is that the job still passes.
 
-- Local: `cd AetherAI && ./gradlew --version` → `Gradle 9.3.1`, proving the wrapper still resolves the pinned distribution.
+- Local: `(cd AetherAI && ./gradlew --version)` → `Gradle 9.3.1`, proving the wrapper still resolves the pinned distribution.
 - CI after merge (reviewer or operator): the `Verify source, test, lint and build Full/Lite APKs` job must stay green, and the `Cache Gradle user home and wrapper distribution` step must report a cache miss on the first run and a hit on a later run. If the step fails, it is removed rather than worked around.
 - Expected but not asserted here: subsequent runs skip the ~130 MB distribution download. Do not claim a measured improvement unless someone reads the step timings.
 
@@ -154,7 +160,7 @@ Machine-checkable. ALL must hold:
 - [ ] `grep -n "setup-gradle" .github/workflows/build.yml` → exactly one match, with a 40-character SHA and no `with:` block
 - [ ] `grep -n "gradle-version" .github/workflows/build.yml` → no match
 - [ ] `grep -n "bash ./gradlew" .github/workflows/build.yml` → one match
-- [ ] `git grep` for ambient `gradle` in `.github/workflows` and `ci` → no output
+- [ ] Step 3's workflow/shell-only ambient Gradle command scan → no output
 - [ ] `git diff --stat` touches only `.github/workflows/build.yml`
 - [ ] `AetherAI/gradlew` and `gradle-wrapper.properties` unchanged
 - [ ] `plans/README.md` status row updated

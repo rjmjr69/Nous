@@ -2,8 +2,9 @@
 
 > **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md` — unless a reviewer dispatched you and told you they maintain the index.
 >
-> **Drift check (run first)**: `git diff --stat 8e55ac3e..HEAD -- .github/workflows/penpot-readonly-plugin.yml penpot-readonly-plugin/README.md`
-> If either file changed, re-read the excerpts in "Current state" before editing; on a mismatch, treat it as a STOP condition.
+> **Supersession check (run before the drift check):** If PR #156 has merged and the live Penpot workflow has only the build job, no publish job, no git push, no write permissions, and the plugin README says it only uploads an artifact, mark Plan 004 REJECTED in plans/README.md and stop. This is the intended outcome; do not treat the expected #156 change as drift.
+>
+> **Drift check (only if not superseded):** compare the live main workflow and plugin README with the current PR #156 merge base. If either differs for another reason, re-read the excerpts and treat that mismatch as STOP.
 
 ## Status
 
@@ -75,11 +76,11 @@ Downstream facts that make removal safe:
 
 | Purpose | Command | Expected on success |
 |---------|---------|---------------------|
-| Locate job boundary | `grep -n "^  [a-z-]*:" .github/workflows/penpot-readonly-plugin.yml` | lists `build:` and `publish:` before the edit; only `build:` after |
+| Locate job boundary | `awk '/^jobs:/{f=1} f && /^  [a-z-]*:/' .github/workflows/penpot-readonly-plugin.yml` | lists `build:` and `publish:` before the edit; only `build:` after |
 | No write paths remain | `grep -rn "git push\|contents: write\|pages: write\|id-token: write" .github/workflows/` | no matches |
 | No Pages leftovers | `grep -rn "deploy-pages\|upload-pages-artifact\|configure-pages\|github-pages" .github/workflows/` | no matches |
 | Validate YAML | `python3 -c "import yaml,sys;d=yaml.safe_load(open('.github/workflows/penpot-readonly-plugin.yml'));print(sorted(d['jobs']))"` | `['build']` |
-| Build job still builds | `cd AetherAI && ./gradlew :app:compileFullDebugKotlin` | `BUILD SUCCESSFUL` (sanity only; this plan changes no Kotlin) |
+| Build job still builds | `(cd AetherAI && ./gradlew :app:compileFullDebugKotlin)` | `BUILD SUCCESSFUL` (sanity only; this plan changes no Kotlin) |
 
 If `import yaml` raises `ModuleNotFoundError`, do not install packages. Instead run the two `grep` verifications plus `git diff --stat` (expect only deletions in the workflow, roughly 73 lines) and note in your report that YAML parsing was unavailable.
 
@@ -89,6 +90,7 @@ If `import yaml` raises `ModuleNotFoundError`, do not install packages. Instead 
 
 - `.github/workflows/penpot-readonly-plugin.yml` — delete the `publish` job only.
 - `penpot-readonly-plugin/README.md` — correct the sentence that claims the workflow commits `dist/`.
+- `plans/README.md` — mark Plan 004 REJECTED if the supersession check passes; otherwise record its verified completion.
 
 **Out of scope** (do NOT touch, even though they look related):
 

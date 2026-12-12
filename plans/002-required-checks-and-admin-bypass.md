@@ -1,4 +1,4 @@
-# Plan 002: Make `main` require the build check and block admin bypass
+# Plan 002: Make `main` require the always-running integration gate and block admin bypass
 
 > **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md` — unless a reviewer dispatched you and told you they maintain the index.
 >
@@ -16,9 +16,9 @@
 
 ## Why this matters
 
-Branch protection on `main` currently requires a pull-request review but no status check, and administrators are exempt. The practical effect: the only enforcement is a human clicking through, and the one automated signal the repo has — a job that runs Full and Lite unit tests, lint and R8 — cannot stop a merge. Every other control in this plan set assumes a red build blocks `main`; without that, a bad workflow edit or a wrapper change lands and the next person discovers it days later.
+The settings described below are a historical snapshot from commit 8e55ac3e, not verified current state. Main has since advanced to b46f8ec9. Re-read all settings before any write. The Android build workflow has a path filter, so docs-only PRs do not run the Android build check. This plan is BLOCKED until an always-running integration gate is merged and verified on both docs-only and application-code PRs. Never require the path-filtered Android job directly. The practical effect: the only enforcement is a human clicking through, and the one automated signal the repo has — a job that runs Full and Lite unit tests, lint and R8 — cannot stop a merge. Every other control in this plan set assumes a red build blocks `main`; without that, a bad workflow edit or a wrapper change lands and the next person discovers it days later.
 
-This plan is settings-only. It changes no repository file, so it cannot break the build itself, but it can block merges if configured carelessly — hence the exact payload and the pre-flight name check.
+Once the always-running gate exists, this is an owner-admin settings operation. Do not improvise around missing admin access.
 
 ## Current state
 
@@ -47,7 +47,7 @@ The second job currently fails on at least one open PR (`#151`), so it is **not*
 
 Design decisions baked into this plan, so the executor does not have to re-litigate them:
 
-- Required check context: only `Verify source, test, lint and build Full/Lite APKs`. Adding a failing job to required contexts blocks every merge and gets the protection removed again by hand.
+- Required check context: the exact always-running integration-gate context observed on main after that workflow is merged. Never require the path-filtered Android build job directly. Adding a failing job to required contexts blocks every merge and gets the protection removed again by hand.
 - `required_approving_review_count: 0` deliberately. With one collaborator, requiring one approval means nobody can merge anything. Losing the checkbox is better than losing the ability to merge, and the required check is the real gate. Record this in the PR description so it is not "fixed" later by someone reading the old setting.
 - `enforce_admins: true`: the point is that the owner cannot merge red either. If the owner needs an exception, they disable the check explicitly and visibly, which is the audit trail we want.
 
@@ -56,7 +56,7 @@ Design decisions baked into this plan, so the executor does not have to re-litig
 | Purpose | Command | Expected on success |
 |---------|---------|---------------------|
 | Read current protection | `gh api repos/rjmjr69/nous/branches/main/protection` | JSON, exit 0 |
-| Read check-run names on `main` | `gh api "repos/rjmjr69/nous/commits/main/check-runs?per_page=100" --jq '.check_runs[].name'` | one name per line, includes `Verify source, test, lint and build Full/Lite APKs` |
+| Read check-run names on `main` | `gh api "repos/rjmjr69/nous/commits/main/check-runs?per_page=100" --jq '.check_runs[].name'` | one name per line, includes `NOUS integration gate` |
 | Apply protection | `gh api -X PUT repos/rjmjr69/nous/branches/main/protection --input /tmp/protection.json` | JSON echoes the new settings, exit 0 |
 | Verify after write | `gh api repos/rjmjr69/nous/branches/main/protection --jq '{checks: .required_status_checks, admins: .enforce_admins.enabled, reviews: .required_pull_request_reviews.required_approving_review_count}'` | see step 3 |
 
@@ -67,7 +67,8 @@ All commands need `gh` authenticated with admin rights on `rjmjr69/nous`. Do not
 **In scope** (the only things you should change):
 
 - Repository branch-protection settings for `main` via the API.
-- `/tmp/protection.json` (scratch file, not committed).
+- `/tmp/protection.json` and `/tmp/protection-rollback.json` (scratch files, not committed).
+- `plans/README.md` — update this plan's status row after owner-side settings are read back.
 
 **Out of scope** (do NOT touch, even though they look related):
 
@@ -82,7 +83,7 @@ No repository files change, so no branch and no commit are required. If the oper
 
 ## Steps
 
-### Step 1: Confirm the check name exists on `main`
+### Step 1: Verify the always-running gate before touching settings
 
 ```bash
 gh api "repos/rjmjr69/nous/commits/main/check-runs?per_page=100" --jq '.check_runs[].name' | sort -u
@@ -136,6 +137,40 @@ gh api -X PUT repos/rjmjr69/nous/branches/main/protection --input /tmp/protectio
 
 ### Step 4: Verify the resulting state, from a fresh read
 
+If rollback is needed, do not send the GET response directly to PUT: fields such as enforce_admins and allow_force_pushes are objects in GET responses but booleans in PUT payloads. Convert the saved response with this deterministic procedure:
+
+```bash
+python3 - <<'PY'
+import json
+src = json.load(open("/tmp/protection-before.json"))
+checks = src.get("required_status_checks")
+reviews = src.get("required_pull_request_reviews")
+restrictions = src.get("restrictions")
+payload = {
+    "required_status_checks": None if checks is None else {"strict": bool(checks.get("strict", False)), "contexts": checks.get("contexts", [])},
+    "enforce_admins": bool(src.get("enforce_admins", {}).get("enabled", False)),
+    "required_pull_request_reviews": None if reviews is None else {
+        "dismiss_stale_reviews": bool(reviews.get("dismiss_stale_reviews", False)),
+        "require_code_owner_reviews": bool(reviews.get("require_code_owner_reviews", False)),
+        "required_approving_review_count": int(reviews.get("required_approving_review_count", 0)),
+        "require_last_push_approval": bool(reviews.get("require_last_push_approval", False)),
+    },
+    "restrictions": None if restrictions is None else {
+        "users": [x["login"] for x in restrictions.get("users", [])],
+        "teams": [x["slug"] for x in restrictions.get("teams", [])],
+        "apps": [x["slug"] for x in restrictions.get("apps", [])],
+    },
+    "required_conversation_resolution": bool(src.get("required_conversation_resolution", {}).get("enabled", False)),
+    "allow_force_pushes": bool(src.get("allow_force_pushes", {}).get("enabled", False)),
+    "allow_deletions": bool(src.get("allow_deletions", {}).get("enabled", False)),
+}
+json.dump(payload, open("/tmp/protection-rollback.json", "w"), indent=2)
+PY
+gh api -X PUT repos/rjmjr69/nous/branches/main/protection --input /tmp/protection-rollback.json
+```
+
+Then perform a fresh GET and compare every restored value with the original snapshot. If conversion or PUT fails, stop and ask the owner.
+
 ```bash
 gh api repos/rjmjr69/nous/branches/main/protection \
   --jq '{contexts: .required_status_checks.contexts, strict: .required_status_checks.strict, admins: .enforce_admins.enabled, reviews: .required_pull_request_reviews.required_approving_review_count, conversation: .required_conversation_resolution.enabled, force: .allow_force_pushes.enabled, deletions: .allow_deletions.enabled}'
@@ -158,10 +193,11 @@ If any value differs, re-read `/tmp/protection-before.json`. Decide with the ope
 Do not merge anything. Instead confirm the gate is wired, not just stored:
 
 ```bash
-gh pr view 157 -R rjmjr69/nous --json number,mergeStateStatus,statusCheckRollup
+gh pr view <DOCS_ONLY_PR_NUMBER> -R rjmjr69/nous --json number,mergeStateStatus,statusCheckRollup
+gh pr view <APPLICATION_PR_NUMBER> -R rjmjr69/nous --json number,mergeStateStatus,statusCheckRollup
 ```
 
-**Verify**: the command returns JSON. For a PR whose head has not run the build job, `mergeStateStatus` should not be `CLEAN`; if it still reports `CLEAN` while the required check is missing, STOP and report — protection is not being enforced as written.
+**Verify**: the command returns JSON. Both PRs must show the integration-gate context successful. The app PR must also show exact-head Android CI success; a docs-only PR must not remain pending.
 
 ## Test plan
 

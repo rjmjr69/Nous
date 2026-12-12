@@ -1,49 +1,56 @@
 # Implementation Plans — Phase 0
 
-Generated 2026-12-12 from the forensic audit of `rjmjr69/Nous` at commit `8e55ac3e`. These are the five items that make the rest of the roadmap safe to follow: one correctness issue in the credential vault, and four controls that let a mistake be caught by the repository instead of by a person reading it.
+Reviewed: 2026-12-12
+Repository main at review: b46f8ec9cadc510c4449cce568f09da967754a20
+Source audit: forensic audit at 8e55ac3e, retained as historical evidence. These plans are not permission to run destructive owner-only steps.
 
-Execution gate, 2026-12-12: PR #156 (`security/audit-remediation-p0`) is still open and has not merged. These plans describe residual work only after the current security branch has passed exact-head CI and review and is integrated into main. Current branch head at the last audit: `37f804d85616bdc1d39c459d90c6b0135e027f3a`; the preceding exact-head CI failed on an out-of-scope App Factory callback reference, which was corrected in that commit. A new exact-head run is required. Do not execute plans 001 or 005 against main before #156 is integrated. Plan 004 is likely superseded by #156's Penpot workflow change; verify on main after merge before doing any work.
+The five plans are residual work only after checking the current repository state. Do not execute from stale line numbers or a stale branch head. Every plan must run its drift check against live main and the current PR #156 merge commit before editing.
 
-Execute in the order below. 002 is what gives the other plans teeth — do not skip it because it is "just settings".
+## Current execution gate
 
-## Execution order & status
+PR #156 (security/audit-remediation-p0) is still open at exact head 48409d7a5d786b294898586ae373986ffff567a7. Android CI #2795 is running and the latest CodeRabbit review is still in progress. The branch has not merged and is not merge-ready: architecture findings remain under review, including credential-only recovery semantics, migration atomicity, linked-account value verification, first-launch restore retry state, and binding the update digest to the selected update-check result. Do not execute plans 001 or 005 against main until #156 is fully reviewed, merged, and mainline-verified.
 
-| Plan | Title | Priority | Effort | Depends on | Status |
-|------|-------|----------|--------|------------|--------|
-| 001 | A failed legacy migration must not discard credentials that were read successfully | P2 | S | #156 merged | TODO — blocked pending #156 |
-| 002 | Make `main` require the build check and block admin bypass | P1 | S | — | TODO |
-| 003 | Cut the token and secret blast radius | P1 | S | 002 | TODO |
-| 004 | Remove the workflow that can push to `main` | P2 | S | #156 / 002 | BLOCKED — verify after #156 merges; reject if already satisfied |
-| 005 | Restore Gradle caching after the wrapper switch, without a second version pin | P3 | S | #156 merged | TODO — blocked pending #156 |
+## Execution order and status
 
-Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale — finding fixed independently or approach abandoned)
+Plan 002 is independent of #156 and must be addressed before changing repository-wide settings. However, Plan 002 is BLOCKED until an always-running integration gate exists on main and is verified on both docs-only and app-code PRs. Do not set branch protection to require the path-filtered Android build job directly.
 
-## Dependency notes
+| Order | Plan | Priority | Depends on | Status |
+|---:|---|---|---|---|
+| 1 | 002 — Make main require the always-running integration gate and block admin bypass | P1 | Always-running gate merged and proven | BLOCKED — gate not implemented/verified |
+| 2 | 003 — Cut the token and secret blast radius | P1 | 002 | TODO — owner-admin settings; wait for 002 |
+| 3 | 004 — Remove the Penpot workflow that can push to main | P2 | #156 / 002 | BLOCKED — run supersession check after #156 merge |
+| 4 | 001 — Preserve credentials when legacy migration fails | P2 | #156 merged | TODO — blocked pending #156 |
+| 5 | 005 — Restore Gradle caching after wrapper switch | P3 | #156 merged | TODO — blocked pending #156 |
 
-- 003 depends on 002: with `enforce_admins` and a required status check in place, a settings change that breaks CI is visible immediately rather than merged silently.
-- 004 was written before the latest #156 change. That branch removes the Penpot publish job, its `git push`, and its `contents: write` permission. Until #156 merges, main still has the old workflow. After merge, run the plan's drift check and mark 004 REJECTED if the write path and stale README claim are both gone.
-- 005's wrapper switch exists only on the open #156 branch. After #156 merges, this plan covers caching only; do not introduce another Gradle version pin. Still observe it as a required check if 002 has landed.
-- 001 must wait until #156 merges. It changes runtime behaviour on one migration-failure path, so land it alone and retain the existing fail-closed read and write-barrier behaviour.
+Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale).
 
-## Owner-only steps (not executable by an agent)
+## Dependency and safety notes
 
-Plan 003 contains steps that need values only the repository owner holds, or that destroy data (`DROPBOX_*`, `NOUS_DEV_SIGNING_*`). Those steps are marked **OWNER**. An executor must stop at them and report, not improvise. No plan in this set contains a secret value, and none should ever gain one.
+- Plan 002 must not be applied until the stable integration gate is merged and proven on both docs-only and app-code PRs. The required context must be the always-running gate, not a path-filtered Android build job.
+- Plan 003 is an owner-admin settings operation. Capture before-state, apply only after 002, read back every setting, and preserve a rollback payload. Never inspect or print secret values.
+- Plan 004 must test whether #156 already removed the publish/write path before its drift check. If all supersession conditions are true, mark it REJECTED rather than attempting the old deletion.
+- Plans 001 and 005 must wait for #156 to merge and pass post-merge mainline verification. Re-read the live merge SHA and all in-scope files before acting.
+- Do not run two authors against SecureKeyVault/MainActivity simultaneously. Security remediation and any residual vault migration fix must be sequenced.
+- Owner-only actions include secret deletion/rotation, repository settings, signing material changes, and any irreversible operation. Stop and report instead of guessing.
 
-## Findings considered and rejected
+## Historical findings and rejected approaches
 
-- Rewriting the cross-links that still point at `docs/archive/` paths: accurate as written, zero functional cost, and it would collide with the open document PRs. Deferred.
-- Deleting archive contents outright: `git mv` preserves history and reviewer sanity; deletion can happen later by family once nothing links to it.
-- Adding `required_linear_history` to `main`: only correct once the merge method is settled to squash-only; deferred rather than guessed.
-- Requiring a review on `main`: with one collaborator (`rjmjr69`) this blocks every merge including good ones. Recorded in 002 as deliberately not enabled.
-- `AetherAI/BUILD*_CHANGELOG.md` files: real drift, but out of scope for the documentation check and for Phase 0; they belong to a release-notes pass.
+- The original audit proposed a ProviderKeyReadState enum and readProviderKeys result type. PR #156 took an exception-based approach; Plan 001 explicitly does not reintroduce the withdrawn API.
+- Rewriting historical archive cross-links is not required for correctness; update only links that are broken or actively misleading.
+- Deleting historical documentation outright is rejected; git mv into docs/archive preserves evidence.
+- Requiring an approving review is not viable with one write collaborator. Keep the approval count at zero until a second independent reviewer exists; require successful checks and conversation resolution instead.
+- A linear-history rule should wait until the merge strategy is decided.
+- BUILD*_CHANGELOG files require a separate release-notes pass.
 
-## Overlap with PR #156
+## PR #156 overlap
 
-PR #156 (`security/audit-remediation-p0`, open; not yet merge-ready) changes more than the audit first assumed. Its initial audited head was `785843d4`; follow-up review fixes now include digest-cache revocation/normalization/preflight and per-domain vault write barriers. Verify the live head and exact-head CI before using this plan:
+The current #156 branch has changed beyond its original audit head. Its latest exact head and CI/review state are in the live PR; the snapshot below is a point-in-time description only.
 
-- `SecureKeyVault.kt` is rewritten: `decodeProviderKeysBlob` throws `SecureVaultReadException` instead of returning empty, and `getOrInitAead` no longer returns null. The original plan 001 (a `ProviderKeyReadState` enum plus a `readProviderKeys` result type) is withdrawn — #156 took the exception route. Plan 001 now covers only the case where a legacy migration failure discards keys that were already read.
-- `MainActivity.kt` catches provider-key and linked-account read failures independently, warns the owner, pauses automatic launch restore, blocks ordinary Settings/App Factory writes, and allows replacement only through an authenticated owner-selected backup restore with non-empty data for each unreadable domain. Plan 001 explicitly does not weaken this barrier.
-- `build.yml` drops `gradle/actions/setup-gradle` and runs `bash ./gradlew`; `gradlew` gains a `services.gradle.org` URL allowlist and checksum verification. These changes are still on the open #156 branch. Plan 005's original switch is implemented there; the residual plan only restores caching after merge.
-- `penpot-readonly-plugin.yml` shrinks from 150 to 77 lines with no `publish:` job, no `git push` and no `contents: write`. That is what plan 004 was going to do. It is not yet true on main. After #156 merges, verify with `grep -n "^  publish:\|git push\|contents: write" .github/workflows/penpot-readonly-plugin.yml` and check `penpot-readonly-plugin/README.md`; mark 004 REJECTED only if both are already correct.
+- SecureKeyVault now throws on unreadable provider/linked-account data and uses per-domain write barriers. The backup recovery path must be independently verified for the case where existing device ciphertext is permanently unreadable.
+- AppUpdateManager currently has a process-wide URL-to-digest cache. The selected update result must carry its own validated digest to the install call; an earlier manifest's digest must never authorize a later selected release.
+- Vault migration must not publish replacement ciphertext and then separately remove legacy data without an unambiguous crash-recovery marker or atomicity proof.
+- Restore success must verify exact linked-account values, not just that provider IDs exist.
+- A fresh-install restore prompt must remain pending if vault read failure prevented automatic restore.
+- The Penpot workflow has been shortened on the PR branch, but main remains unchanged until the PR is merged and mainline-verified.
 
-Rule for all plans: run the plan's drift check first. If an in-scope file was changed by #156 after that point, treat it as a STOP condition and rewrite rather than forcing the edit. Do not run 001 and #156 in parallel on the vault — one read path, two authors.
+Rule for all plans: run the live drift check first. If an in-scope file has changed since the plan's last reviewed state, stop and rewrite the plan; never force an old patch onto new code.

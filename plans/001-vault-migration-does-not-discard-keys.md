@@ -2,9 +2,9 @@
 
 > **Executor instructions**: Follow this plan step by step. Run every verification command and confirm the expected result before moving to the next step. If anything in the "STOP conditions" section occurs, stop and report — do not improvise. When done, update the status row for this plan in `plans/README.md` — unless a reviewer dispatched you and told you they maintain the index.
 >
-> **This plan assumes PR #156 has merged.** It was rewritten against `security/audit-remediation-p0` at `785843d4`. The earlier version of this plan proposed a new `ProviderKeyReadState` enum and a `readProviderKeys` result type; #156 solved that differently (a `SecureVaultReadException` thrown from the decode helper), so that design is withdrawn. Do not reintroduce it.
+> **This plan assumes PR #156 has merged.** It was rewritten against `security/audit-remediation-p0` at `48409d7a`. The earlier version of this plan proposed a new `ProviderKeyReadState` enum and a `readProviderKeys` result type; #156 solved that differently (a `SecureVaultReadException` thrown from the decode helper), so that design is withdrawn. Do not reintroduce it.
 >
-> **Drift check (run first)**: `git diff --stat 785843d4..HEAD -- AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultReadPolicyTest.kt`
+> **Drift check (run first)**: `git diff --stat 48409d7a..HEAD -- AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultReadPolicyTest.kt`
 > If either file changed since #156's head, compare the "Current state" excerpts against the live code before proceeding; on a mismatch, treat it as a STOP condition.
 
 ## Status
@@ -12,9 +12,9 @@
 - **Priority**: P2
 - **Effort**: S
 - **Risk**: LOW
-- **Depends on**: no other plan; requires PR #156 merged (planned against its head `785843d4`)
+- **Depends on**: no other plan; requires PR #156 merged (planned against its head `48409d7a`)
 - **Category**: security
-- **Planned at**: commit `785843d4`, 2026-12-12
+- **Planned at**: commit `48409d7a`, 2026-12-12
 
 ## Why this matters
 
@@ -26,7 +26,7 @@ The cost is a device that cannot use its own credentials and a message that poin
 
 ## Current state
 
-All line numbers verified on `785843d4`.
+All line numbers verified on `48409d7a`.
 
 `AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt:155-177` — the read and the migration call:
 
@@ -91,9 +91,9 @@ Supporting facts:
 
 | Purpose | Command | Expected on success |
 |---------|---------|---------------------|
-| Compile | `cd AetherAI && ./gradlew :app:compileFullDebugKotlin` | `BUILD SUCCESSFUL` |
-| Run the vault policy tests | `cd AetherAI && ./gradlew :app:testFullDebugUnitTest --tests "com.aetherai.app.SecureKeyVaultReadPolicyTest"` | `BUILD SUCCESSFUL`, tests executed |
-| Run the related suites | `cd AetherAI && ./gradlew :app:testFullDebugUnitTest --tests "com.aetherai.app.ProviderKeyRestoreVerificationTest" --tests "com.aetherai.app.SystemBackupCredentialRoundTripTest" --tests "com.aetherai.app.SystemRestoreTransactionTest" --tests "com.aetherai.app.BackupRestoreReportTest"` | `BUILD SUCCESSFUL` |
+| Compile | `(cd AetherAI && ./gradlew :app:compileFullDebugKotlin)` | `BUILD SUCCESSFUL` |
+| Run the vault policy tests | `(cd AetherAI && ./gradlew :app:testFullDebugUnitTest --tests "com.aetherai.app.SecureKeyVaultReadPolicyTest")` | `BUILD SUCCESSFUL`, tests executed |
+| Run the related suites | `(cd AetherAI && ./gradlew :app:testFullDebugUnitTest --tests "com.aetherai.app.ProviderKeyRestoreVerificationTest" --tests "com.aetherai.app.SystemBackupCredentialRoundTripTest" --tests "com.aetherai.app.SystemRestoreTransactionTest" --tests "com.aetherai.app.BackupRestoreReportTest")` | `BUILD SUCCESSFUL` |
 | Confirm no empty-map fallback returned | `grep -n "return mutableMapOf()" AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt` | exactly one match, the `encryptedBlob.isBlank() && !hasLegacy` early return |
 
 If Gradle cannot start (`SDK location not found`, missing distribution and no network), STOP and report. Do not edit `local.properties`, `gradle.properties` or the wrapper.
@@ -104,6 +104,7 @@ If Gradle cannot start (`SDK location not found`, missing distribution and no ne
 
 - `AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt` — the tail of `loadProviderKeys`, plus one small `internal` helper next to `decodeProviderKeysBlob`.
 - `AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultReadPolicyTest.kt` — add tests for the helper.
+- `plans/README.md` — update this plan's status row after verification.
 
 **Out of scope** (do NOT touch, even though they look related):
 
@@ -145,7 +146,7 @@ internal fun providerKeyReadOutcome(
 }
 ```
 
-**Verify**: `cd AetherAI && ./gradlew :app:compileFullDebugKotlin` → `BUILD SUCCESSFUL`.
+**Verify**: `(cd AetherAI && ./gradlew :app:compileFullDebugKotlin)` → `BUILD SUCCESSFUL`.
 
 ### Step 2: Route the migration through it
 
@@ -203,7 +204,7 @@ In `SecureKeyVaultReadPolicyTest.kt`, add three tests using the existing imports
 
 Do not add a test that calls `loadProviderKeys` itself: under Robolectric `getOrInitAead` cannot be given a fake `Aead`, so such a test would assert on Tink/Keystore behaviour rather than on this policy.
 
-**Verify**: `cd AetherAI && ./gradlew :app:testFullDebugUnitTest --tests "com.aetherai.app.SecureKeyVaultReadPolicyTest"` → `BUILD SUCCESSFUL`, 9 tests (6 existing + 3 new), no failures.
+**Verify**: `(cd AetherAI && ./gradlew :app:testFullDebugUnitTest --tests "com.aetherai.app.SecureKeyVaultReadPolicyTest")` → `BUILD SUCCESSFUL`, 9 tests (6 existing + 3 new), no failures.
 
 ## Test plan
 
@@ -216,7 +217,7 @@ Do not add a test that calls `loadProviderKeys` itself: under Robolectric `getOr
 
 Machine-checkable. ALL must hold:
 
-- [ ] `cd AetherAI && ./gradlew :app:compileFullDebugKotlin` exits 0
+- [ ] `(cd AetherAI && ./gradlew :app:compileFullDebugKotlin)` exits 0
 - [ ] `SecureKeyVaultReadPolicyTest` passes with 9 tests
 - [ ] The four related suites in the commands table pass
 - [ ] `grep -n "providerKeyReadOutcome" AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt` → 1 definition + 1 call site in `loadProviderKeys`

@@ -28,7 +28,7 @@ This plan narrows the defaults and the pinning rule. It does not delete or rotat
 
 ## Current state
 
-Observed via the GitHub API on 2026-12-12 at `8e55ac3e`:
+Historical snapshot observed via the GitHub API on 2026-12-12 at `8e55ac3e`. Main has since advanced to `b46f8ec9`; re-read live settings before any write and do not assume these values remain current.
 
 - `actions/permissions/workflow`: `default_workflow_permissions: "write"`, `can_approve_pull_request_reviews: true`.
 - `actions/permissions`: `enabled: true`, `allowed_actions: "all"`, `sha_pinning_required: false`.
@@ -71,6 +71,7 @@ Job-level `permissions:` overrides the repository default, so switching the defa
 
 - Repository-level Actions settings via the API (workflow token defaults, SHA-pinning requirement).
 - `/tmp/actions-permissions.json` (scratch, not committed).
+- `plans/README.md` — update this plan's status row after owner-side settings are read back.
 
 **Out of scope** (do NOT touch, even though they look related):
 
