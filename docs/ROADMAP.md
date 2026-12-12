@@ -98,12 +98,12 @@ Each phase has a hard entry condition and measurable exit criteria. Do not start
 Goal: `main` becomes trustworthy and nothing unverified ships.
 
 Work:
-1. Merge one vault fix (#146), close #149/#150, carry their extra assertions forward as issues. Add the four fail-closed tests.
-2. Add required checks, stale-review dismissal, conversation resolution.
-3. Read-only default token, approve-reviews off, SHA pinning required, allowed-actions reduced.
-4. Delete the three Dropbox secrets; move signing secrets to a `release` environment.
-5. Remove the workflow push to `main`; switch CI to `./gradlew`.
-6. Tag the current known-good commit and publish the release with APK hashes and SBOM.
+1. Land one coherent current-mainline P0 vault/security remediation. PR #156 (`security/audit-remediation-p0`) is the active candidate: it carries fail-closed reads, per-domain write barriers, authenticated backup recovery, update-digest enforcement, Gradle bootstrap hardening and removal of the Penpot workflow's branch-push job. Do not merge #146, #149 and #150 independently; compare their unique tests and invariants against #156, port anything still missing, then close superseded branches only after reconciliation. Exact-head CI and all review findings must pass before merge. Physical ARM64/Keystore acceptance remains a separate gate.
+2. Add required checks, stale-review dismissal and conversation resolution.
+3. Set the workflow token default to read-only, disable approval of pull requests by workflows, require SHA-pinned actions and reduce the allowed-actions set.
+4. Have the owner remove the three unused Dropbox secrets and move signing secrets to a `release` environment. These are owner-only secret operations; an executor must stop rather than guess or delete values.
+5. Remove every workflow path that can push to `main`. Use the repository's checksum-verified Gradle bootstrap (`bash ./gradlew` from `AetherAI/`), not an ambient system Gradle installation. Restore caching only through the separately reviewed plan; do not introduce a second Gradle version pin.
+6. Tag the current known-good commit and publish the release with APK hashes and an SBOM.
 
 Exit criteria:
 - A red or missing check blocks merge without an explicit bypass.
