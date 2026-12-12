@@ -9319,7 +9319,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         var installingUpdate by remember { mutableStateOf(false) }
         var statusText by remember {
             mutableStateOf(
-                "Enter an upgrade service URL (JSON manifest with apkUrl/versionCode or direct .apk URL) and check for upgrades."
+                "Enter a JSON manifest or GitHub release URL that publishes the exact APK SHA-256 digest, then check for upgrades."
             )
         }
         var pendingDownloadUrl by remember { mutableStateOf<String?>(null) }
@@ -9439,6 +9439,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             modifier = Modifier.weight(1f),
                             onClick = {
                                 checkingUpdate = true
+                                pendingDownloadUrl = null
+                                pendingInstallable = false
                                 statusText = "Contacting upgrade service…"
                                 scope.launch {
                                     runCatching {
@@ -9476,7 +9478,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     AppUpdateManager.openUnknownSourcesSettings(context)
                                     return@Button
                                 }
-                                val targetUrl = pendingDownloadUrl ?: serviceUrlInput.trim()
+                                val targetUrl = requireNotNull(pendingDownloadUrl) {
+                                    "No digest-verified APK URL is available. Check a signed manifest or GitHub release first."
+                                }
                                 installingUpdate = true
                                 scope.launch {
                                     runCatching {
