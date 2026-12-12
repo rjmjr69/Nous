@@ -1,3 +1,25 @@
+# CURRENT CHECKPOINT — December 12, 2026 (Build365 test-fix sync)
+
+**Main:** 2082fb4883b15a2755dec09c387f301c658ae086  
+**Application milestone:** Build363; Android 1.10.321 / versionCode 334.  
+**Build364:** documentation-only. **Build365:** test-only DataStore file-lock synchronization fix; no APK or app version bump.
+
+## Verified GitHub state
+- 250 branches across three paginated searches. Prefix counts: feature 125, security 38, integration 22, docs 18, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, archive 2, chore 2, agent 1, design 1, migration 1.
+- Documentation-only PRs #137–#139 merged; no feature PR merged.
+- Six open feature PRs #124–#129 are clean ports based on main e42fa507, now 1 commit behind current main solely because documentation PR #139 merged afterward. Rebase after PR #140 merges.
+- #124 exact-head CI #2631 failed one DataStore journal restart test. The failure is the test canceling its first DataStore scope and reopening the same file before its file lock is released.
+- Test-only PR #140, head 73ec9567d90623a586d2a6cfd10b42d5ca83211f, adds a Job join after cancellation, matching the already-correct process-restart test. CI #2634 and process-death #141 are running.
+- Other feature workflows remain running: #125 #2632/process #139; #126 #2629/process #136; #127 #2628/process #135; #128 #2630/process #137; #129 #2633/process #140.
+- #125 prior head exceeded Lite APK size by 554,821 bytes; current head must remeasure.
+- Physical ARM64 acceptance remains for Lifecycle, Activity/Core, Ktor, Tink and GUI.
+- No branch refs deleted or force-moved. GitHub connector has no branch-delete operation.
+
+## Dropbox
+Latest verified APK archive remains Build280 Full/Lite run1178. No Build363/364/365 APK backup is claimed. Connected Dropbox uploads are assistant-side; no unattended GitHub Actions uploader has been verified.
+
+---
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build364 clean-port sync)
 
 **Main:** `e42fa507a889a438902f1f105ff852694cd16be8`  
@@ -39,16 +61,19 @@ Latest verified APK archive in `/NOUS/Builds/APK` is Build280 Full/Lite run1178.
 
 ## Open pull requests
 
-All six open feature PRs are drafts targeting main and have been selectively rebuilt from current main `e42fa507a889a438902f1f105ff852694cd16be8`. Each is 0 commits behind. Their exact current heads and run IDs are recorded in the latest checkpoint at the top of this document. Previous old-head CI results are historical and not current.
+Six open feature PRs #124–#129 remain drafts. They were selectively rebuilt on main e42fa507, and are now 1 commit behind current main solely because documentation PR #139 merged afterward. They must be rebased after Build365 PR #140 merges. Current exact heads and run IDs are in the latest checkpoint at the top of this document.
 
-| PR | Branch | Current head | Ahead / behind | Current CI |
-|---|---|---|---:|---|
-| #124 Lifecycle | deps/build352-lifecycle-2111-isolated | dac4868cbe23035b8a76dc0bf1fc519f7fdae905 | +3 / 0 | #48929523582 / #48929523420 running |
-| #125 Compose BOM | deps/build353-compose-bom-2026-12-isolated | de0a0018192c73ae07693835d06d573857df2305 | +3 / 0 | #48929571063 / #48929571081 running |
-| #126 Activity/Core | deps/build354-activity-core-stable-refresh | c264d0da826bfbad40a3cde354c4a1528c9549d3 | +2 / 0 | #48929460009 / #48929459995 running |
-| #127 Ktor | deps/build355-ktor-362-clean-mainline | fd17244e4ff95ff6f8cb621ee7b7e3b2fa6d845c | +2 / 0 | #48929441536 / #48929441625 running |
-| #128 Tink R8 | security/build356-tink-r8-narrowing-clean-mainline | 6de1620cb36e052e8ad5b2194150fd48d762c0e2 | +2 / 0 | #48929477840 / #48929477877 running |
-| #129 Minimal GUI | ui/build357-minimal-gui-clean-mainline | ddfca387ef30d9e8dab8a0feb18fd72f8d3a0fdf | +2 / 0 | #48929612416 / #48929612466 running |
+| PR | Current head | Ahead / behind | Current CI |
+|---|---|---:|---|
+| #124 Lifecycle | dac4868cbe23035b8a76dc0bf1fc519f7fdae905 | +3 / -1 | #2631 failed DataStore file-lock test; process #138 running |
+| #125 Compose BOM | de0a0018192c73ae07693835d06d573857df2305 | +3 / -1 | #2632 / process #139 running; prior head exceeded Lite size cap |
+| #126 Activity/Core | c264d0da826bfbad40a3cde354c4a1528c9549d3 | +2 / -1 | #2629 / process #136 running |
+| #127 Ktor | fd17244e4ff95ff6f8cb621ee7b7e3b2fa6d845c | +2 / -1 | #2628 / process #135 running |
+| #128 Tink R8 | 6de1620cb36e052e8ad5b2194150fd48d762c0e2 | +2 / -1 | #2630 / process #137 running |
+| #129 Minimal GUI | ddfca387ef30d9e8dab8a0feb18fd72f8d3a0fdf | +2 / -1 | #2633 / process #140 running |
+
+### Build365 test-only fix
+PR #140 (test/build365-datastore-file-lock-release) adds firstScope.coroutineContext[Job]?.join() after cancellation in dispatchStartedSurvivesStoreRecreationAndRequiresReview, preventing a second DataStore instance from racing the first instance's file-lock release. CI #2634 and process-death #141 are running. No production behavior changed.
 
 ## Integration and branch strategy
 
