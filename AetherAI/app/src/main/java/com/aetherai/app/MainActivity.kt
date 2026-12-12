@@ -683,7 +683,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }.onSuccess {
                             linkedAccountsReadFailure = null
-                            secureVaultReadFailure = providerKeysReadFailure
+                            secureVaultReadFailure = systemRestoreRollbackFailure ?: providerKeysReadFailure
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
                         }
