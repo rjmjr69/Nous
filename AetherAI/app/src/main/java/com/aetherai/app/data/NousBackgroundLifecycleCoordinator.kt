@@ -3,6 +3,7 @@ package com.aetherai.app.data
 import android.content.Context
 import android.util.Log
 import androidx.work.WorkManager
+import java.util.concurrent.Executors
 
 /**
  * Reconciles NOUS's persisted background policy with Android's durable scheduler.
@@ -14,6 +15,22 @@ import androidx.work.WorkManager
 object NousBackgroundLifecycleCoordinator {
 
     private const val TAG = "NousBackground"
+
+    private val reconciliationExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "NOUS-background-reconcile").apply { isDaemon = true }
+    }
+
+    /**
+     * Queue scheduler reconciliation off the application/UI thread. A single ordered executor
+     * ensures rapid owner-policy changes are applied in order and the last policy wins.
+     */
+    fun reconcileAsync(context: Context, policy: DeepControlPolicy? = null) {
+        val appContext = context.applicationContext
+        reconciliationExecutor.execute {
+            val resolvedPolicy = policy ?: NousDeepControlGuard.loadPolicy(appContext)
+            reconcile(appContext, resolvedPolicy)
+        }
+    }
 
     /**
      * Idempotently bring the scheduled heartbeat into line with the latest owner policy.
