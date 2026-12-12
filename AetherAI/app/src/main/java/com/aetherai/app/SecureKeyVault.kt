@@ -211,7 +211,7 @@ object SecureKeyVault {
         return encryptedKeys
     }
 
-    fun readProviderKeysSnapshot(context: Context, prefs: SharedPreferences): ProviderKeysReadSnapshot {
+    internal fun readProviderKeysSnapshot(context: Context, prefs: SharedPreferences): ProviderKeysReadSnapshot {
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         val legacyJson = prefs.getString("provider_keys_json", "").orEmpty()
         val legacyGemini = prefs.getString("gemini_key", "").orEmpty()
@@ -348,7 +348,7 @@ object SecureKeyVault {
         ) { "Encrypted provider credentials were verified, but legacy cleanup could not be committed." }
     }
 
-    fun readLinkedAccountsSnapshot(context: Context, prefs: SharedPreferences): LinkedAccountsReadSnapshot {
+    internal fun readLinkedAccountsSnapshot(context: Context, prefs: SharedPreferences): LinkedAccountsReadSnapshot {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         val legacyRaw = prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
         if (encryptedBlob.isBlank() && legacyRaw.isBlank()) return LinkedAccountsReadSnapshot("{}")
