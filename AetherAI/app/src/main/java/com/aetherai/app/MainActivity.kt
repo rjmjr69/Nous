@@ -9888,11 +9888,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     val reloadedCredentials = onReloadCredentialVault()
                     providerKeys = reloadedCredentials.first
                     linkedAccounts = reloadedCredentials.second
-                    if (recoveryNotice.contains("could not be fully rolled back", ignoreCase = true) ||
-                        recoveryNotice.contains("needs recovery", ignoreCase = true)) {
-                        onCredentialVaultRollbackIncomplete(recoveryNotice)
+                    if (recoveryNotice?.contains("could not be fully rolled back", ignoreCase = true) == true ||
+                        recoveryNotice?.contains("needs recovery", ignoreCase = true) == true) {
+                        onCredentialVaultRollbackIncomplete(recoveryNotice.orEmpty())
                     }
-                    if (recoveryNotice.isNotBlank()) error = recoveryNotice
+                    if (!recoveryNotice.isNullOrBlank()) error = recoveryNotice
                     if (store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
                         if (store.lastReadError == null && store.list().isEmpty() && legacy.isNotEmpty()) {
