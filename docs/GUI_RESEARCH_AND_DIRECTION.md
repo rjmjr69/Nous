@@ -62,3 +62,17 @@ Do not add a second navigation framework or a large dependency merely to reprodu
 - Android window size classes: https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes
 - Android mobile layout and navigation patterns: https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns
 - Android adaptive layout guidance: https://developer.android.com/design/ui/mobile/guides/layout-and-content/adapt-layout
+
+## Accessibility and text-scaling requirements
+
+- **Response-only zoom:** NOUS should offer pinch-to-zoom for assistant response text, not scale the entire application chrome. Keep the composer, navigation, controls and safety approvals at their normal layout size. Reflow text to the available width rather than requiring horizontal panning. Persist the selected response-text scale and restore it across navigation/relaunch.
+- Android's current Compose guidance explicitly identifies messaging apps as reading-intensive layouts and recommends font scaling as a suitable strategy when only text should grow. It documents `Modifier.transformable` as the gesture detector and notes that the app must apply the resulting scale state and reflow content. Do not apply density scaling to the whole screen for this requirement.
+- The existing 390dp/600dp/840dp tests are representative widths, not a substitute for current window-size classes. Keep tests around the compact/medium/expanded boundaries and verify split-screen, fold/unfold and resizable windows using the app's current window bounds.
+- Every interactive target must have at least a 48dp × 48dp touch area. Compose components often provide this automatically, but custom icons, overflow rows and compact controls must be checked for overlap and minimum bounds.
+- Use meaningful semantics/content descriptions and test with TalkBack and Switch Access. Accessibility Scanner is useful but does not replace manual assistive-technology testing.
+
+Additional official references:
+- Compose scalable content and font-only scaling: https://developer.android.com/develop/ui/compose/accessibility/scalable-content
+- Compose accessibility API defaults and 48dp minimum interactive targets: https://developer.android.com/develop/ui/compose/accessibility/api-defaults
+- Android app accessibility guidance: https://developer.android.com/guide/topics/ui/accessibility/apps
+- Compose accessibility testing and TalkBack: https://developer.android.com/codelabs/jetpack-compose-accessibility
