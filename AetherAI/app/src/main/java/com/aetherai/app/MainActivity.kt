@@ -3574,7 +3574,9 @@ private fun NousApp(
                 oauthStatusBanner = "Completing OpenRouter OAuth PKCE sign-in…"
                 val exchangeResult = ProviderAccountLinker.exchangeOpenRouterPkceCode(code, session.codeVerifier)
                 exchangeResult.onSuccess { mintedKey ->
-                    val updatedKeys = providerKeys + ("openrouter" to mintedKey)
+                    val previousKeys = providerKeys
+                    val previousLinks = linkedAccounts
+                    val updatedKeys = previousKeys + ("openrouter" to mintedKey)
                     val acct = LinkedProviderAccount(
                         providerId = "openrouter",
                         accountLabel = "OpenRouter OAuth Session",
@@ -3582,13 +3584,10 @@ private fun NousApp(
                         authMethod = "OAuth PKCE",
                         linkedAtMillis = System.currentTimeMillis()
                     )
-                    val updatedLinks = linkedAccounts + ("openrouter" to acct)
-                    providerKeys = updatedKeys
-                    linkedAccounts = updatedLinks
+                    val updatedLinks = previousLinks + ("openrouter" to acct)
                     pendingOAuthSession = null
-                    oauthStatusBanner = "OpenRouter signed in via OAuth PKCE and key saved."
                     showSettings = true
-                    onSaveSettings(
+                    val credentialsPersisted = onSaveSettings(
                         selectedProvider,
                         updatedKeys,
                         updatedLinks,
@@ -3602,6 +3601,30 @@ private fun NousApp(
                         allowPaidApi,
                         fallbackOrder
                     )
+                    if (credentialsPersisted) {
+                        providerKeys = updatedKeys
+                        linkedAccounts = updatedLinks
+                        oauthStatusBanner = "OpenRouter signed in via OAuth PKCE; encrypted credentials were saved and verified."
+                    } else {
+                        // Roll back any healthy credential domain that may have saved before the other failed.
+                        onSaveSettings(
+                            selectedProvider,
+                            previousKeys,
+                            previousLinks,
+                            providerModels,
+                            customEndpointUrl,
+                            upgradeServiceUrl,
+                            instructions,
+                            webSearch,
+                            freeOnlyMode,
+                            automaticFallback,
+                            allowPaidApi,
+                            fallbackOrder
+                        )
+                        providerKeys = previousKeys
+                        linkedAccounts = previousLinks
+                        oauthStatusBanner = "OpenRouter authorization completed, but credentials were not durably saved. The session was not activated; repair or restore the secure vault and try again."
+                    }
                 }.onFailure { err ->
                     pendingOAuthSession = null
                     oauthStatusBanner = err.message ?: "OAuth sign-in failed."
@@ -8334,7 +8357,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             keyboardController?.hide()
                             val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                             selectedProvider = chosenProviderId
-                            onSaveSettings(
+                            val saved = onSaveSettings(
                                 chosenProviderId,
                                 providerKeys,
                                 linkedAccounts,
@@ -8350,8 +8373,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             )
                             android.widget.Toast.makeText(
                                 context,
-                                "Saved · Provider: ${ProviderCatalog.byId(chosenProviderId).displayName}",
-                                android.widget.Toast.LENGTH_SHORT
+                                if (saved) "Saved · Provider: ${ProviderCatalog.byId(chosenProviderId).displayName}"
+                                else "Settings saved with warnings; one or more credential domains were not persisted. Review the vault warning.",
+                                android.widget.Toast.LENGTH_LONG
                             ).show()
                             showSettings = false
                         },
@@ -9089,12 +9113,19 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 } else {
                                     providerKeys + ("github_factory" to ghFactoryToken.trim())
                                 }
-                                runCatching {
-                                    SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
-                                    providerKeys = updatedKeys
-                                    appFactoryStatus = "Saved GitHub App Factory settings."
-                                }.onFailure { err ->
-                                    appFactoryStatus = err.message ?: "Encryption unavailable; token not saved."
+                                if (!isProviderKeysVaultReadable()) {
+                                    appFactoryStatus = "GitHub App Factory preferences were saved, but the token was not changed because the provider-key vault could not be read. Restore a known-good encrypted backup first."
+                                } else {
+                                    runCatching {
+                                        SecureKeyVault.saveProviderKeys(
+                                            context, prefs, updatedKeys,
+                                            startupReadFailureActive = !isProviderKeysVaultReadable()
+                                        )
+                                        providerKeys = updatedKeys
+                                        appFactoryStatus = "Saved GitHub App Factory settings and verified the encrypted token."
+                                    }.onFailure { err ->
+                                        appFactoryStatus = err.message ?: "Encryption unavailable; token not saved."
+                                    }
                                 }
                             },
                             modifier = Modifier.weight(1f)
