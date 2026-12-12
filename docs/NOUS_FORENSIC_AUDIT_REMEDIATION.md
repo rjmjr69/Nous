@@ -134,3 +134,14 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **Dependency verification:** Android CI #2808 passed on prior PR #156 head `9d8af32aace3916721eca29800dd9e8593268ab7`. Its 285-component SBOM includes Guava `33.7.2-android` / `33.7.2-jre` and JSON-java `20260719`; OSV returned zero findings. This proves dependency remediation only for that head.
 - **Exact-head verification:** the current PR branch now contains the restore read-barrier correction plus current main. Run Full/Lite unit tests, lint, R8, APK size, SBOM/OSV and process-death/restore checks on the new exact head before merge.
 - **Device acceptance:** pending; explicitly test failure after credentials are written but before the restore journal commits, then verify both encrypted credential domains remain protected and Retry reloads the restored state.
+
+
+## Final P0 merge-gate follow-ups — 2026-12-12
+
+- **Credential save propagation:** the Settings save callback now returns whether both secure credential domains and the noncredential settings commit succeeded. Save & Exit and OpenRouter OAuth no longer report success or close the screen after a rejected credential save. Backup restore treats a failed selected-domain save as a transaction failure.
+- **Restore terminal state:** a successful rollback writes the durable `ROLLED_BACK` marker before cleanup. Credential reload first attempts pending recovery and remains blocked while a nonterminal journal exists.
+- **Restore verification:** after restore, the complete parsed linked-account map (including labels and metadata) must equal the selected merged backup map. The App Factory token draft is refreshed only after successful verification.
+- **Retry preservation:** retry reloads only the credential domain that was unreadable; unsaved edits in an already healthy domain are retained.
+- **Legacy migration interruption:** encrypted provider/account replacement and an authoritative-replacement marker are now committed together. If legacy plaintext cleanup is interrupted, loaders ignore stale legacy records rather than resurrecting keys/accounts intentionally omitted from the encrypted replacement.
+- **Direct APK update UX:** a discovered direct APK endpoint without a trusted SHA-256 manifest is no longer advertised as installable. The owner is directed to publish a versioned manifest with a valid digest or use a GitHub Release asset.
+- **Verification:** PR #166 exact-head Android CI run #2926 / 49036589897 is pending at the time of this update; continuity #25 / 49036589903 and Penpot #126 / 49036589972 are running. Do not merge or deliver an APK until the final exact-head checks complete successfully.
