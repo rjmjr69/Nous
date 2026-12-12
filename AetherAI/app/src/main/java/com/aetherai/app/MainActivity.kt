@@ -531,6 +531,10 @@ class MainActivity : ComponentActivity() {
                         linkedAccountsReadFailure = message
                         secureVaultReadFailure = message
                     },
+                    onSystemRestoreRecoveryCompleted = {
+                        startupSystemRestoreRecoveryFailure = null
+                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                    },
                     isProviderKeysVaultReadable = { providerKeysReadFailure == null },
                     isCredentialVaultHealthy = { secureVaultReadFailure == null },
                     onCredentialVaultRecovered = {
@@ -3236,6 +3240,7 @@ private fun NousApp(
     onCredentialVaultRecovered: () -> Unit,
     onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>>,
     onCredentialVaultRollbackIncomplete: (String) -> Unit,
+    onSystemRestoreRecoveryCompleted: () -> Unit,
     isProviderKeysVaultReadable: () -> Boolean,
     isCredentialVaultHealthy: () -> Boolean,
     initialProviderModels: Map<String, String>,
@@ -9919,8 +9924,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         val recoveryNotice = recoveryResult.notice ?: "Interrupted restore recovery could not be verified."
                         onCredentialVaultRollbackIncomplete(recoveryNotice)
                         error = recoveryNotice
-                    } else if (!recoveryResult.notice.isNullOrBlank()) {
-                        android.widget.Toast.makeText(context, recoveryResult.notice, android.widget.Toast.LENGTH_LONG).show()
+                    } else {
+                        onSystemRestoreRecoveryCompleted()
+                        if (!recoveryResult.notice.isNullOrBlank()) {
+                            android.widget.Toast.makeText(context, recoveryResult.notice, android.widget.Toast.LENGTH_LONG).show()
+                        }
                     }
                     if (store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
