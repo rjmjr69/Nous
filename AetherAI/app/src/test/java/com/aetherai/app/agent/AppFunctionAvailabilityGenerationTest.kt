@@ -47,6 +47,40 @@ class AppFunctionAvailabilityGenerationTest {
         assertTrue(requests.isDenied())
     }
 
+    @Test fun availabilityReadersDoNotWaitForDurableEnableCommit() {
+        val requests = AppFunctionAvailabilityGeneration()
+        val generation = requests.begin()
+        val enteredCommit = java.util.concurrent.CountDownLatch(1)
+        val releaseCommit = java.util.concurrent.CountDownLatch(1)
+        val readCompleted = java.util.concurrent.CountDownLatch(1)
+        var observedSnapshot = -1L
+        var observedDenied = false
+        val enableThread = kotlin.concurrent.thread {
+            requests.enableIfCurrent(generation) {
+                enteredCommit.countDown()
+                releaseCommit.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                true
+            }
+        }
+        var readerThread: Thread? = null
+        try {
+            assertTrue(enteredCommit.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            readerThread = kotlin.concurrent.thread {
+                observedSnapshot = requests.snapshot()
+                observedDenied = requests.isDenied()
+                readCompleted.countDown()
+            }
+            assertTrue(readCompleted.await(1, java.util.concurrent.TimeUnit.SECONDS))
+        } finally {
+            releaseCommit.countDown()
+            enableThread.join(5_000)
+            readerThread?.join(5_000)
+        }
+        assertFalse(enableThread.isAlive)
+        assertFalse(readerThread?.isAlive ?: false)
+        assertEquals(generation, observedSnapshot)
+        assertTrue(observedDenied)
+    }
     @Test fun concurrentDisableCannotBeOverwrittenByAnOlderEnableCommit() {
         val requests = AppFunctionAvailabilityGeneration()
         val enable = requests.begin()
