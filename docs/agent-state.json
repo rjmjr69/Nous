@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T01:45:00Z",
+  "updated_at_utc": "2026-12-13T03:06:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -36,24 +36,24 @@
     "pr": 171,
     "url": "https://github.com/rjmjr69/Nous/pull/171",
     "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "f3a52769aac7fac8978bdf363e8bb096ec757291",
+    "code_head_before_ledger_commit": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
     "base": "main",
     "main_is_ancestor": true,
-    "mergeable_at_last_check": true,
+    "mergeable_at_last_check": false,
     "purpose": "Single Build378 integration candidate combining Build377 GUI, P0 restore/security remediation, Android AppFunctions interoperability and MCP owner-reviewed tool trust registry.",
     "android_ci": [
       {
-        "run_number": 3014,
-        "run_id": "49051807623",
-        "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291",
-        "status": "pending"
+        "run_number": 3034,
+        "run_id": "49059748874",
+        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
+        "status": "in_progress"
       }
     ],
     "penpot_ci": [
       {
-        "run_number": 190,
-        "run_id": "49051807664",
-        "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291",
+        "run_number": 210,
+        "run_id": "49059748925",
+        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
         "status": "in_progress"
       }
     ],
@@ -70,8 +70,8 @@
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Wait for exact-head Android CI, continuity, Penpot and process-death workflows after the ledger correction. Inspect all jobs and Full/Lite artifacts; obtain fresh CodeRabbit review; resolve verified findings; verify owner-admin branch protection; merge PR #171 only after gates are satisfied.",
-    "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291",
+    "next_action": "Wait for exact-head Android CI #3034, process-death #317 and Penpot #210. Inspect test/lint/R8/size/APK/SBOM/OSV/artifacts, refresh CodeRabbit review and resolve all valid findings. Do not merge until checks and owner-admin branch protection requirements are verified; then merge only PR #171, rerun exact-main CI, validate release assets and archive them.",
+    "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
       "ahead": 156,
@@ -79,51 +79,50 @@
     },
     "checks": [
       {
-        "name": "Android CI #3014 / 49051807623",
-        "status": "pending",
-        "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291"
-      },
-      {
-        "name": "Agent Continuity #89 / 49051807570",
-        "status": "failure",
-        "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291",
-        "note": "Failure was caused by this ledger using an unsupported status value; corrected in this commit and will rerun."
-      },
-      {
-        "name": "Penpot Read-Only Bridge #190 / 49051807664",
+        "name": "Android CI #3034 / 49059748874",
         "status": "in_progress",
-        "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291"
+        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
       },
       {
-        "name": "Process-death recovery #297 / 49051807648",
-        "status": "pending",
-        "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291"
-      },
-      {
-        "name": "Release workflow validation #24 / 49051807625",
+        "name": "Agent Continuity #109 / 49059748861",
         "status": "success",
-        "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291"
+        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
+      },
+      {
+        "name": "Penpot Read-Only Bridge #210 / 49059748925",
+        "status": "in_progress",
+        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
+      },
+      {
+        "name": "Process-death recovery #317 / 49059748849",
+        "status": "in_progress",
+        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
+      },
+      {
+        "name": "Release workflow validation #44 / 49059748869",
+        "status": "success",
+        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
       }
     ],
     "owner_gates": [
-      "Exact-head Android CI #3014 and process-death #297 are pending; Penpot #190 is in progress; release workflow validation #24 passed. Agent Continuity #89 failed only because this ledger used an unsupported status value; corrected status is INTEGRATION_CANDIDATE_CHECKS_RUNNING and must be revalidated.",
-      "Fresh CodeRabbit review after the latest security, restore-journal, AppFunctions, HTML and release-pipeline fixes; independently inspect any new findings.",
-      "Owner-admin branch protection remains UNVERIFIED because the current GitHub integration returns 403 for protection reads. Verify required exact-head checks, conversation resolution, approval count policy and admin enforcement.",
-      "Physical ARM64 owner-device acceptance for backup/restore persistence, active-chat layout/accessibility, AppFunctions consent/lock/revocation; CI is not device acceptance."
+      "Main branch metadata now reports protection enforcement_level=non_admins, but required_status_checks.contexts and checks are both empty. The detailed protection endpoint still returns 403; required CI checks are therefore not verified as configured.",
+      "Fresh CodeRabbit review is required after the two new fixes; two latest unresolved comments were addressed in commits on this candidate, but review must be refreshed against the current exact head.",
+      "Full/Lite Android CI #3034, process-death #317 and Penpot #210 are still running; release validation #44 and Agent Continuity #109 passed on exact head.",
+      "Physical ARM64 owner-device acceptance remains separate: install/launch, chat layout, backup/restore, keyboard, accessibility and AppFunctions default-off/owner-lock/revocation."
     ],
     "process_death_ci": [
       {
-        "run_number": 297,
-        "run_id": "49051807648",
-        "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291",
-        "status": "pending"
+        "run_number": 317,
+        "run_id": "49059748849",
+        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
+        "status": "in_progress"
       }
     ],
     "release_validation_ci": [
       {
-        "run_number": 24,
-        "run_id": "49051807625",
-        "head_sha": "f3a52769aac7fac8978bdf363e8bb096ec757291",
+        "run_number": 44,
+        "run_id": "49059748869",
+        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
         "status": "success"
       }
     ]
@@ -166,16 +165,20 @@
       "MCP fingerprints reject unpaired surrogates, failed SharedPreferences commits poison the registry until verified recovery/process reload, and registry read-modify-write is serialized across instances.",
       "HTML active-content stripping uses monotonic bounded scans and has a hostile unclosed-tag regression test.",
       "Agent dispatch regression test now revokes caller authorization after DISPATCH_STARTED is journaled and asserts zero handler calls plus CONFIRMED_NOT_APPLIED.",
-      "Agent continuity validator now requires explicit Full/Lite APK hashes and package identity, allowing null hashes only when unknown."
+      "Agent continuity validator now requires explicit Full/Lite APK hashes and package identity, allowing null hashes only when unknown.",
+      "AppFunctions begin-generation, durable disable-marker write and consent clear now execute under the same writer lock as enable commits, preventing stale fallback persistence from undoing a successful retry.",
+      "HTML active-content token scanning now skips HTML comments; regression coverage verifies commented <script/> and closing-tag tokens cannot truncate visible page text."
     ],
     "regression_tests_added": [
       "Legacy linked-account key aliases",
       "Owner-lock casing",
       "Ordinary restorable setting",
-      "Chat Tips restore selection and malformed/missing values"
+      "Chat Tips restore selection and malformed/missing values",
+      "AppFunctions initial revocation persistence contending with an in-flight enable commit",
+      "HTML comments containing script-like opening and closing tokens"
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "The latest CodeRabbit review on f04d28a is stale relative to fbc2851. New fixes cover invalid HTML tag-prefix parsing and release workflow trust boundaries, exact successful-main artifact reuse, existing-tag validation, and publication of source archive/SBOM evidence. Fresh review is pending."
+    "outstanding": "Fresh CodeRabbit review is required on 648b5593c4c07b2cbd280f2646dfd971a4ef9bde. The latest two unresolved findings have been addressed and regression tests added; exact-head Android CI, process-death and Penpot checks are still running. Main protection reports non_admins but has an empty required-check list; detailed protection read remains unavailable."
   },
   "other_workstreams": [
     {
