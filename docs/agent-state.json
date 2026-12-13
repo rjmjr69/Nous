@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T00:20:00Z",
+  "updated_at_utc": "2026-12-13T01:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -36,33 +36,26 @@
     "pr": 171,
     "url": "https://github.com/rjmjr69/Nous/pull/171",
     "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "0ccf3c8616c053cb04936ce71ffbd178096ca41e",
+    "code_head_before_ledger_commit": "e71192b21381f7455efa81a43a7575a074755452",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Single Build378 integration candidate combining Build377 GUI, P0 restore/security remediation, Android AppFunctions interoperability and MCP owner-reviewed tool trust registry.",
     "android_ci": [
       {
-        "run_number": 2827,
-        "run_id": "49022971371",
-        "head_sha": "5a01b8b84462ae5df63de7a8ce854134605634eb",
-        "status": "failed_superseded",
-        "diagnosis": "Agent-state enum string included prose; corrected."
-      },
-      {
-        "run_number": 2828,
-        "run_id": "49023062682",
-        "head_sha": "16eb02fc94fe86ac62978b7b17017fab6c525146",
-        "status": "superseded",
-        "note": "Continuity passed; build was in progress when roadmap restoration updated candidate."
+        "run_number": 3000,
+        "run_id": "49045126099",
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452",
+        "status": "in_progress",
+        "note": "Fresh after source-verifier correction; not yet a passing build."
       }
     ],
     "penpot_ci": [
       {
-        "run_number": 85,
-        "run_id": "49023062686",
-        "head_sha": "16eb02fc94fe86ac62978b7b17017fab6c525146",
-        "status": "superseded_by_roadmap_restore"
+        "run_number": 176,
+        "run_id": "49045125998",
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452",
+        "status": "in_progress"
       }
     ],
     "code_scope": [
@@ -78,50 +71,68 @@
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
     "status": "BLOCKED",
-    "next_action": "Refresh PR #171 live head after the release-workflow and governance commits; inspect exact-head Android CI, continuity, Penpot and process-death checks, disposition all valid security findings, then verify owner-admin branch protection before merge.",
-    "head_sha": "0ccf3c8616c053cb04936ce71ffbd178096ca41e",
+    "next_action": "Wait for exact-head Android CI #3000, Penpot #176 and process-death #283 on this code head; inspect every job and APK artifact. Then obtain fresh CodeRabbit review, dismiss the superseded e47ddea review after its findings are dispositioned, verify owner-admin protection settings, and merge only the validated PR #171.",
+    "head_sha": "e71192b21381f7455efa81a43a7575a074755452",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
-      "ahead": 122,
+      "ahead": 135,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android CI #2970 / 49041911417",
-        "status": "success",
-        "head_sha": "e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9",
-        "note": "Exact prior head; superseded by release-pipeline commits."
+        "name": "Android CI #3000 / 49045126099",
+        "status": "in_progress",
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452",
+        "note": "Fresh candidate head; prior #2998/#2999 failed before Gradle due obsolete Compose verifier check; corrected in e71192b."
       },
       {
-        "name": "Agent Continuity #61 / 49041911406",
+        "name": "Agent Continuity #75 / 49045125992",
         "status": "success",
-        "head_sha": "e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9",
-        "note": "Exact prior head; superseded by release-pipeline commits."
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452"
       },
       {
-        "name": "Penpot Read-Only Bridge #162 / 49041911387",
-        "status": "success",
-        "head_sha": "e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9",
-        "note": "Exact prior head; superseded by release-pipeline commits."
+        "name": "Penpot Read-Only Bridge #176 / 49045125998",
+        "status": "in_progress",
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452"
       },
       {
-        "name": "Process-death recovery #269 / 49041911381",
+        "name": "Process-death recovery #283 / 49045126048",
+        "status": "in_progress",
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452"
+      },
+      {
+        "name": "Release workflow validation #10 / 49045126044",
         "status": "success",
-        "head_sha": "e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9",
-        "note": "Exact prior head; superseded by release-pipeline commits."
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452"
       },
       {
         "name": "CodeRabbit review",
-        "status": "success",
-        "head_sha": "e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9",
-        "note": "Check completed successfully; review state was CHANGES_REQUESTED with 16 inline findings. New config makes future reviews advisory; findings still require disposition."
+        "status": "unverified",
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452",
+        "note": "Old CHANGES_REQUESTED review is on superseded e47ddea; configuration was corrected to remove invalid instructions property and request_changes_workflow=false. Await fresh review."
       }
     ],
     "owner_gates": [
-      "Fresh exact-head Android CI, Agent Continuity, Penpot and process-death checks after pipeline commit.",
-      "Disposition valid CodeRabbit findings, including backup/vault integrity, AppFunctions session refresh, Compose layout, MCP persistence/fingerprints and HTML parsing resource limits.",
-      "Owner-admin verification of branch protection: required exact-head build checks, required conversation resolution, zero approving reviews for solo-maintainer workflow, admin enforcement. Current integration cannot read/mutate protection settings (403).",
-      "Physical ARM64 device acceptance for backup/restore persistence, active-chat GUI and AppFunctions behavior; CI cannot substitute."
+      "Exact-head Android CI #3000, Agent Continuity #75, Penpot #176, process-death #283 and release workflow validation #10; only #75 and #10 are currently successful.",
+      "Fresh CodeRabbit review after configuration correction. Old review CHANGES_REQUESTED is tied to superseded e47ddea and must be dismissed only after all 16 findings have a verified fix or written disposition.",
+      "Owner-admin branch protection remains UNVERIFIED: current GitHub integration returns 403 for protection reads and exposes no administration mutation action. Verify zero approvals for solo maintainer, required exact-head build checks, conversation resolution and admin enforcement.",
+      "Physical ARM64 owner-device acceptance for backup/restore persistence, active-chat layout/accessibility, AppFunctions consent/lock/revocation; CI cannot substitute."
+    ],
+    "process_death_ci": [
+      {
+        "run_number": 283,
+        "run_id": "49045126048",
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452",
+        "status": "in_progress"
+      }
+    ],
+    "release_validation_ci": [
+      {
+        "run_number": 10,
+        "run_id": "49045126044",
+        "head_sha": "e71192b21381f7455efa81a43a7575a074755452",
+        "status": "success"
+      }
     ]
   },
   "component_branch_evidence": {
@@ -151,12 +162,18 @@
   },
   "review_remediation": {
     "findings_fixed": [
-      "Recovery record counts now come from decrypted authenticated backup records, not merged UI state.",
-      "Linked-account preference aliases, including camelCase, are denied by a case-insensitive preference policy.",
-      "Top-level settings restore now applies the same sensitive preference-key policy as workspace restore.",
-      "Unhealthy-vault warning and Retry moved below Settings header to preserve Save & Exit width.",
-      "Successful vault Retry refreshes the App Factory token draft.",
-      "Rollback guidance keeps the callback commit required for compilation."
+      "Full backup now refuses to claim completeness when either credential domain is unreadable or a restore journal remains unresolved; healthy empty vaults remain exportable.",
+      "Connected assistants consent key is excluded from portable backup import/export; local destination consent remains device-local.",
+      "Conversation rollback failure now marks credential state unverified; unresolved rollback journals block credential reads/writes and keep recovery available.",
+      "Malformed legacy linked-account root JSON is handled by the tolerant production merger so authenticated encrypted accounts remain readable; duplicate test-only merger removed.",
+      "AppFunctions owner proof refreshes when ON_START renews the owner session; startup initialization respects the durable disabled marker so automatic reconciliation cannot silently undo opt-out.",
+      "Chat destination now has a full-height Crossfade and its own Column scope so weighted message content reserves space for the composer.",
+      "Provider-vault Retry merges the verified disk state with the in-memory provider draft instead of discarding the draft.",
+      "AppFunctions durable marker and consent writes moved to Dispatchers.IO; cancellation propagates through web search rather than falling through to synchronous HTTP fallback.",
+      "MCP fingerprints reject unpaired surrogates, failed SharedPreferences commits poison the registry until verified recovery/process reload, and registry read-modify-write is serialized across instances.",
+      "HTML active-content stripping uses monotonic bounded scans and has a hostile unclosed-tag regression test.",
+      "Agent dispatch regression test now revokes caller authorization after DISPATCH_STARTED is journaled and asserts zero handler calls plus CONFIRMED_NOT_APPLIED.",
+      "Agent continuity validator now requires explicit Full/Lite APK hashes and package identity, allowing null hashes only when unknown."
     ],
     "regression_tests_added": [
       "Legacy linked-account key aliases",
@@ -165,7 +182,7 @@
       "Chat Tips restore selection and malformed/missing values"
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "Fresh review on PR #166; inspect any new findings against current head."
+    "outstanding": "Fresh exact-head CodeRabbit review on the post-fix PR #171 head; inspect any remaining findings. The previous 16-finding review belongs to e47ddea and is stale after the verified fixes."
   },
   "other_workstreams": [
     {
@@ -195,7 +212,7 @@
       "status": "open_stale",
       "branch": "docs/roadmap-phase0-current-security-stream",
       "head": "b78167c9788258a9aef81b95312cec14632a00da",
-      "next": "Reconcile after PR #166 merges.",
+      "next": "Reconcile roadmap plans against the merged PR #171 security baseline; do not duplicate the combined candidate.",
       "base_sha": null,
       "ahead_behind": null,
       "checks": [],
@@ -217,7 +234,7 @@
       "status": "draft_dependency",
       "branch": "security/openrouter-oauth-atomic-persistence",
       "head": "e0fb1278956a8cefdc26afcf0e015d1ba6747d38",
-      "next": "Rebase/review unique OAuth atomicity after PR #166 security line is merged.",
+      "next": "Rebase/review unique OAuth atomicity after PR #171 security line is merged.",
       "base_sha": null,
       "ahead_behind": null,
       "checks": [],
@@ -236,7 +253,7 @@
     },
     {
       "pr": 166,
-      "status": "superseded_by_combined_candidate_validation_pending",
+      "status": "superseded_by_pr171",
       "branch": "integration/build377-security-p0",
       "head": "abf8c58dfce2b9860622bba4ca232f30356ad510",
       "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
@@ -255,7 +272,7 @@
       "owner_gates": [
         "Do not merge separately; PR #171 is the combined candidate."
       ],
-      "next": "Do not merge separately; PR #171 is the combined candidate and carries the current fixes."
+      "next": "Do not merge separately; PR #171 is the sole combined candidate containing the relevant GUI/security changes."
     },
     {
       "pr": 169,
@@ -300,7 +317,7 @@
     },
     {
       "pr": 172,
-      "status": "gui_changes_ported_to_pr171_validation_pending",
+      "status": "superseded_by_pr171",
       "branch": "feature/gui-fluid-transitions-build378",
       "head": "279a3626f2589d9b21bdb2cbc0c085995e53b713",
       "base_sha": "1f0f3eaa85e3386ce8c8dac6a1be33f97338c30d",
@@ -312,7 +329,7 @@
       "owner_gates": [
         "170ms primary-destination Crossfade and truthful Connected Assistants copy were ported to PR #171; validate exact combined source and accessibility before closing PR #172."
       ],
-      "next": "GUI crossfade and assistant compatibility copy are ported into PR #171; validate there and close this dependent branch only after merge."
+      "next": "Crossfade is already integrated in PR #171. Validate it on the exact PR #171 head and close PR #172 after successful mainline merge; do not merge separately."
     }
   ],
   "dropbox": {
@@ -344,11 +361,11 @@
     "PR #166 updater Install Upgrade was enabled solely by a nonblank URL. Commit 5c86e2dc2e70ff15ca8afb6236631355e046099b now requires a newer update plus a trusted cached SHA-256 and clears eligibility when the URL changes."
   ],
   "owner_gates": [
-    "Install the exact PR #166 integrated mainline Full/Lite APK after merge; verify active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, keyboard/landscape/resizing and accessibility.",
+    "Install the exact PR #171 integrated mainline Full/Lite APK after merge; verify active-chat header, Chat/Tasks/More destinations, routing dropdown, backup/restore, keyboard/landscape/resizing and accessibility.",
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
-    "Owner-admin GitHub branch protection/ruleset settings must be reviewed and enabled by an authorized owner; do not claim this agent changed them."
+    "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Refresh PR #171 live head after the release-workflow and governance commits; inspect exact-head Android CI, continuity, Penpot and process-death checks, disposition all valid security findings, then verify owner-admin branch protection before merge.",
+  "next_action": "Wait for exact-head Android CI #3000, Penpot #176 and process-death #283 on this code head; inspect every job and APK artifact. Then obtain fresh CodeRabbit review, dismiss the superseded e47ddea review after its findings are dispositioned, verify owner-admin protection settings, and merge only the validated PR #171.",
   "mainline_artifacts": {
     "build": "Build376",
     "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
@@ -359,7 +376,7 @@
       "diagnostics": "16630893074",
       "supply_chain_evidence": "16631550613"
     },
-    "note": "Latest verified integrated app source and CI. Docs-only main commits after source SHA do not have a new APK. Build377 remains branch-only until PR #166 merges and mainline CI passes.",
+    "note": "Latest verified integrated app source remains Build376 on source SHA 8e55ac3ed4d22be073891e35b7aa8b18297fa292. Full/Lite archive IDs are retained; APK hashes are explicitly null because the historical archive has not been extracted and independently hashed. Package IDs are recorded. Build378 and its new release workflow remain branch-only until PR #171 merges and successful mainline CI publishes a tagged prerelease.",
     "apk_sha256": {
       "full": null,
       "lite": null
@@ -370,12 +387,13 @@
     }
   },
   "last_completed": {
-    "action": "Added versioned Full/Lite GitHub prerelease workflow and configured CodeRabbit as advisory on the Build378 integration candidate.",
+    "action": "Committed delivery, governance, backup/restore, AppFunctions, MCP, GUI layout, HTML parsing and continuity-provenance fixes to the single Build378 candidate.",
     "evidence": [
-      "commit:0ccf3c8616c053cb04936ce71ffbd178096ca41e",
-      "path:.github/workflows/release.yml",
-      "path:.coderabbit.yaml",
-      "prior exact-head CI:49041911417"
+      "commit:e71192b21381f7455efa81a43a7575a074755452",
+      "PR:#171",
+      "Android CI run:49045126099",
+      "Release validation run:49045126044",
+      "Continuity run:49045125992"
     ]
   }
 }

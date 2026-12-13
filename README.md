@@ -1,6 +1,6 @@
 # NOUS — Current Project Status
 
-**Status date:** December 12, 2026  
+**Status date:** December 13, 2026  
 **Repository:** [rjmjr69/Nous](https://github.com/rjmjr69/Nous)  
 **Default branch:** `main`  
 **Latest integrated app milestone:** Build376 — minimal welcome/navigation GUI merged through PR #153; Android version 1.10.322 / versionCode 335  
@@ -10,14 +10,14 @@
 
 ## Current verified state
 
-- Main remains at `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; latest integrated app source is Build376 at `8e55ac3ed4d22be073891e35b7aa8b18297fa292`, version 1.10.322 / versionCode 335. Mainline Android CI #2742 passed on that app source.
-- Build376 did not change the active-chat header. This explains the owner's report that the installed GUI appeared unchanged. Do not repeat this diagnosis.
-- **Combined Build377 + P0 security candidate:** PR #166, branch `integration/build377-security-p0`, exact head `1124607ef2bb3a301efa908e2afc5b3b28e9ca40`. It includes the new compact active-chat GUI, Chat/Tasks primary navigation, More destinations, routing dropdown, chat tips default off, versionCode 377 / versionName 1.10.323, vault security remediation and dependency upgrades.
-- Exact-head Android CI #2832 (run `49023259362`) is still running Full/Lite tests, lint and APK assembly. Agent Continuity Gate #7 (run `49023259370`) passed. Penpot Read-Only Bridge #89 (run `49023259311`) is running. No combined candidate APK has been verified or delivered yet.
-- Prior #2827 failed before Gradle because the machine-readable ledger had an invalid status enum value. This was corrected; #2828 was cancelled after subsequent documentation changes. #2832 is the current exact-head Android run.
-- Original GUI PR #155 is closed unmerged/superseded; security PR #156 remains open but must not merge separately. PR #167 is an exact-content validation alias and must not merge separately. PR #166 is the sole integration candidate.
-- Android AI bridge status: AppFunctions 1.0.0/KSP dependency and default-deny exposure policy are present, and NOUS has an Android assistant-role controller. No AppFunction service/metadata is registered yet. Gemini Connected Apps requires developer-preview enrollment. Samsung Automation Studio exposes Bixby/SmartThings/third-party API flows but is not a general Galaxy AI model API.
-- Dropbox's latest archived APK set remains Build376. Build377 GUI branch artifacts and combined PR #166 artifacts are not yet archived/verified as a mainline release.
+- Main remains at `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; latest integrated app is Build376, version 1.10.322 / versionCode 335, source SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`. Android mainline CI #2742 passed on that source. The historical Full/Lite artifact archive IDs are recorded in the state ledger; APK hashes remain explicitly unknown until the archive is extracted and independently hashed.
+- **Single Build378 integration candidate:** [PR #171](https://github.com/rjmjr69/Nous/pull/171), branch `integration/build377-appfunctions-mcp`, code head before this ledger update `e71192b21381f7455efa81a43a7575a074755452`, based on main, 135 commits ahead / 0 behind. Do not merge PR #166, #169 or #170 separately. PR #172's crossfade is already included in #171 and must not be merged separately.
+- Build378 is version 1.10.324 / versionCode 378. The candidate combines the active-chat GUI, restore/vault security, Android AppFunctions read-only research bridge, encrypted MCP trust registry, and the CI/release pipeline.
+- **Current exact-head checks:** Agent Continuity #75 passed; Release workflow validation #10 passed; Android CI #3000, Penpot #176 and process-death #283 are running. Earlier Android CI #2998/#2999 failed before Gradle because `ci/verify_committed_source.py` still expected the old direct ChatTabContent call. The verifier was corrected to require the current full-height Crossfade plus Column layout; #3000 is the fresh validation. Do not call those earlier failures compile failures.
+- The release workflow is branch-only. It is configured to publish tagged Full/Lite installable preview APKs after successful committed-source CI on main, with package/version/signature checks, checksums and provenance. Release workflow syntax/action-pin validation #10 passed. No GitHub Release or permanent Build378 APK download exists until the candidate merges and main CI triggers the release workflow.
+- CodeRabbit is configured as advisory with `reviews.request_changes_workflow: false`. Its previous 16-finding review belongs to superseded head `e47ddea`; the valid findings have been fixed or covered with tests, and a fresh review is still required. The prior config warning was caused by an unsupported `instructions` property, which has been removed.
+- The connected GitHub integration cannot read or change branch protection (administration endpoint returns 403; no admin mutation tool is available). Required approvals, required checks, conversation resolution and admin enforcement remain owner-admin settings and are **not claimed as changed**.
+- Dropbox's latest verified APK archive remains Build376. No Build378 APK has been archived or delivered to Dropbox yet. Physical ARM64 device acceptance remains a separate owner gate.
 
 ## Agent continuity and delivery rules
 
