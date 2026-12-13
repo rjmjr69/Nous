@@ -26,45 +26,68 @@ jobs:
     if: >-
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main') ||
-      github.event_name == 'workflow_dispatch'
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Resolve exact successful main CI run
+        id: source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_run" ]]; then
+            echo "sha=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
+            echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
+            echo "run_number=${{ github.event.workflow_run.run_number }}" >> "$GITHUB_OUTPUT"
+          else
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "Manual release publication is allowed only from main." >&2
+              exit 1
+            fi
+            runs="$(gh run list --workflow build.yml --branch main --commit "$GITHUB_SHA" \
+              --json databaseId,headSha,event,conclusion,number --limit 100)"
+            selected="$(jq -cer --arg sha "$GITHUB_SHA" \
+              '[.[] | select(.headSha == $sha and .event == "push" and .conclusion == "success")] | sort_by(.databaseId) | last' \
+              <<< "$runs")"
+            echo "sha=$(jq -r '.headSha' <<< "$selected")" >> "$GITHUB_OUTPUT"
+            echo "run_id=$(jq -r '.databaseId' <<< "$selected")" >> "$GITHUB_OUTPUT"
+            echo "run_number=$(jq -r '.number' <<< "$selected")" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Check out the exact validated main source
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-
-      - name: Set up Java 21
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
-        with:
-          distribution: temurin
-          java-version: '21'
+          ref: ${{ steps.source.outputs.sha }}
 
       - name: Download APKs from the successful main CI run
-        if: github.event_name == 'workflow_run'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: nous-source-build-full-lite-apks-run-${{ github.event.workflow_run.run_number }}
-          run-id: ${{ github.event.workflow_run.id }}
+          name: nous-source-build-full-lite-apks-run-${{ steps.source.outputs.run_number }}
+          run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: release-input
 
-      - name: Build and test APKs for manual publication
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          set -euo pipefail
-          cd AetherAI
-          bash ./gradlew \
-            testFullDebugUnitTest testLiteDebugUnitTest \
-            lintFullDebug lintLiteDebug \
-            assembleFullDebug assembleLiteDebug \
-            --no-daemon --console=plain
-          mkdir -p ../release-input
-          cp app/build/outputs/apk/full/debug/*.apk ../release-input/
-          cp app/build/outputs/apk/lite/debug/*.apk ../release-input/
+      - name: Download committed source archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: nous-source-archive-run-${{ steps.source.outputs.run_number }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-input/source-archive
+
+      - name: Download SBOM and supply-chain evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: nous-supply-chain-evidence-run-${{ steps.source.outputs.run_number }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-input/supply-chain
 
       - name: Apply owner development signing identity when configured
         id: signing
@@ -114,9 +137,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_sha="${{ github.event.workflow_run.head_sha || github.sha }}"
-          run_id="${{ github.event.workflow_run.id || github.run_id }}"
-          run_number="${{ github.event.workflow_run.run_number || github.run_number }}"
+          source_sha="${{ steps.source.outputs.sha }}"
+          run_id="${{ steps.source.outputs.run_id }}"
+          run_number="${{ steps.source.outputs.run_number }}"
           signing_mode="${{ steps.signing.outputs.signing_mode }}"
           version_name="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
           version_code="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
@@ -192,9 +215,9 @@ jobs:
           tag="${{ steps.package.outputs.tag }}"
           source_sha="${{ steps.package.outputs.source_sha }}"
           title="NOUS v${{ steps.package.outputs.version_name }} — Build ${{ steps.package.outputs.version_code }}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            tag_type="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.type')"
-            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')"
+          if tag_ref="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" 2>/dev/null)"; then
+            tag_type="$(jq -r '.object.type' <<< "$tag_ref")"
+            tag_sha="$(jq -r '.object.sha' <<< "$tag_ref")"
             if [[ "$tag_type" == "tag" ]]; then
               tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_sha" --jq '.object.sha')"
             fi
@@ -202,12 +225,27 @@ jobs:
               echo "Existing tag $tag points to $tag_sha, not validated source $source_sha."
               exit 1
             fi
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              gh release create "$tag" --title "$title" \
+                --notes-file release-assets/RELEASE-NOTES.md --prerelease --verify-tag
+            fi
           else
             gh release create "$tag" --target "$source_sha" --title "$title" \
               --notes-file release-assets/RELEASE-NOTES.md --prerelease
           fi
+          source_archive="release-input/source-archive/NOUS-source-run-${{ steps.source.outputs.run_number }}.zip"
+          test -s "$source_archive"
+          test -s "$source_archive.sha256"
+          test -s release-input/supply-chain/cyclonedx-bom.json
+          test -s release-input/supply-chain/build-evidence.json
+          test -s release-input/supply-chain/SHA256SUMS
           gh release upload "$tag" release-assets/*.apk \
             release-assets/SHA256SUMS.txt release-assets/BUILD-MANIFEST.txt \
             release-assets/full-signature.txt release-assets/lite-signature.txt \
+            "$source_archive" "$source_archive.sha256" \
+            release-input/source-archive/build-manifest.txt \
+            release-input/supply-chain/cyclonedx-bom.json \
+            release-input/supply-chain/build-evidence.json \
+            release-input/supply-chain/SHA256SUMS \
             --clobber
           gh release view "$tag" --json url,name,tagName,isPrerelease,assets
