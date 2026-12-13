@@ -135,11 +135,21 @@ $sourceLines
         var index = fromIndex.coerceAtLeast(0)
         val lastStart = html.length - token.length
         while (index <= lastStart) {
-            if (html.regionMatches(index, token, 0, token.length, ignoreCase = true)) {
-                val boundary = html.getOrNull(index + token.length)
-                if (boundary == null || boundary == '>' || boundary == '/' || boundary.isWhitespace()) return index
+            val commentStart = html.indexOf("<!--", index)
+            val tokenStart = html.indexOf(token, index, ignoreCase = true)
+            if (tokenStart < 0) return -1
+            // Tag-like text inside comments is inert HTML and must not affect stripping.
+            if (commentStart >= 0 && commentStart < tokenStart) {
+                val commentEnd = html.indexOf("-->", commentStart + 4)
+                if (commentEnd < 0) return -1
+                index = commentEnd + 3
+                continue
             }
-            index++
+            val boundary = html.getOrNull(tokenStart + token.length)
+            if (boundary == null || boundary == '>' || boundary == '/' || boundary.isWhitespace()) {
+                return tokenStart
+            }
+            index = tokenStart + 1
         }
         return -1
     }
