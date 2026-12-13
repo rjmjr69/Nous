@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-12T20:25:00Z",
+  "updated_at_utc": "2026-12-13T00:03:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
-    "last_observed_commit_before_this_ledger_update": "e0ea4c4bbf43e6b46e7c42fd8079d8b76c9e7f5e",
+    "last_observed_commit_before_this_ledger_update": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "main_is_documentation_governance_only_after_app_source": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
     "latest_integrated_app_milestone": "Build376",
     "app_version_name": "1.10.322",
@@ -15,7 +15,7 @@
       "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
       "conclusion": "success"
     },
-    "note": "The current main docs/governance head includes the roadmap refresh at e0ea4c4; this ledger commit will follow it. No Android build exists for docs-only commits. Run #2742 validates the integrated Build376 app source only."
+    "note": "Live main at 2026-12-13T00:03Z is d4e5adbcf14ac20e2be0045ac2134fd35b4acea0. Latest integrated app remains Build376, Android 1.10.322 / versionCode 335. Android CI #2742 validates app source SHA 8e55ac3; subsequent main commits are documentation/governance only."
   },
   "mainline_artifacts": {
     "build": "Build376",
@@ -169,6 +169,27 @@
       "head": "e0fb1278956a8cefdc26afcf0e015d1ba6747d38",
       "status": "DRAFT / DEPENDENT ON PR #156",
       "next_action": "Review unique OAuth changes only after #156 security review and integration dependency are resolved."
+    },
+    {
+      "name": "Mainline-to-installable APK delivery",
+      "pr": 173,
+      "branch": "fix/reliable-main-release-delivery-20261212",
+      "head": "539aea95bb57132d1212e69c293464fe947e9eb3",
+      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
+      "workflow_validation": {
+        "run": 3,
+        "id": "49043496152",
+        "conclusion": "success",
+        "note": "PR validation workflow; release/publish job is intentionally skipped."
+      },
+      "android_ci": {
+        "run": 2982,
+        "id": "49043496183",
+        "status": "pending",
+        "head_sha": "539aea95bb57132d1212e69c293464fe947e9eb3"
+      },
+      "status": "OPEN PR; workflow validation passed; exact-head Android CI pending; NOT MERGED; NO RELEASE PUBLISHED",
+      "next_action": "Wait for Android CI #2982 on exact head 539aea95bb57132d1212e69c293464fe947e9eb3. Inspect both YAML parser steps and Full/Lite tests, lint, R8, size, SBOM and diagnostics. Review final diff; merge only after applicable review/security policy is satisfied. Verify the exact-main release and assets after merge."
     }
   ],
   "known_diagnoses_do_not_repeat_without_new_evidence": [
@@ -178,7 +199,10 @@
     "Build377 run #2804 passed on abd10e40 but was superseded by later transaction-safety fix and current run #2807.",
     "PR #155 and #156 both modify MainActivity/build configuration and must be integrated together through a reviewed candidate.",
     "PRs #146/#149/#150 overlap in vault/restore and must not be merged independently.",
-    "PR #2795 OSV failure exposed vulnerable Guava 32.0.1-android and JSON-java 20240303; PR #156 upgrades them. Verify SBOM/OSV; do not skip scan."
+    "PR #2795 OSV failure exposed vulnerable Guava 32.0.1-android and JSON-java 20240303; PR #156 upgrades them. Verify SBOM/OSV; do not skip scan.",
+    "The mainline Android build workflow uploaded 30-day debug APK artifacts but created no persistent GitHub Release. Fix is PR #173, not complete until merged and exact-main release run/assets are verified.",
+    "The existing Android CI concurrency group used cancel-in-progress: true and same-ref pushes cancelled earlier builds. PR #173 changes this to false; exact-head run #2982 must validate it.",
+    "The connected GitHub API reports main protected but required status-check enforcement off with no required contexts. The complete protection endpoint returns 403; approval count, conversation resolution and admin enforcement remain UNVERIFIED and require owner-admin settings."
   ],
   "dropbox": {
     "latest_archived_apk_set": "Build376 through run #2724",
@@ -192,7 +216,10 @@
       "Updated README and roadmap with continuity, current integration state and links",
       "Compared active PR heads against main and identified exact divergence",
       "Verified PR #155 exact-head Android CI #2807 passed",
-      "Downloaded and extracted Build377 PR preview Full/Lite APKs; independently calculated both APK SHA-256 hashes and sizes"
+      "Downloaded and extracted Build377 PR preview Full/Lite APKs; independently calculated both APK SHA-256 hashes and sizes",
+      "Created PR #173 from exact main d4e5adbcf14ac20e2be0045ac2134fd35b4acea0 for mainline Full/Lite release delivery, CodeRabbit advisory mode and non-cancelling exact-ref CI.",
+      "PR #173 workflow validation run #3 / 49043496152 passed; final-head Android CI #2982 / 49043496183 is pending.",
+      "Updated Dropbox roadmap, master handoff, continuation handoff, build history and Project Control Center with the verified delivery-pipeline diagnosis and exact next action."
     ],
     "not_completed": [
       "No Build377 GUI/security integration merge occurred",
@@ -200,13 +227,17 @@
       "No new APK was built from the integrated current main commit",
       "No owner device acceptance occurred",
       "Dropbox was not updated",
-      "GitHub branch protection was not changed or verified"
+      "GitHub branch protection was not changed or verified",
+      "PR #173 has not merged; no new GitHub Release or exact-main APK is published.",
+      "Main branch protection cannot be changed through the connected GitHub integration; owner-admin configuration remains required.",
+      "Dropbox APK archive remains Build376 run #2724; newer mainline APK artifacts have not been archived or checksum-verified in Dropbox."
     ]
   },
-  "next_action": "Wait for PR #156 run #2808, verify OSV/SBOM and review findings; rebase/port PR #155 and #156 onto current main, create a single integration candidate, run exact-head Full/Lite/lint/R8/size/OSV/process-death/security tests, then merge only after review. Build and verify the resulting mainline APKs. The Build377 PR #155 preview APKs are available for owner testing but are not integrated or device accepted.",
+  "next_action": "Monitor Android CI #2982 / 49043496183 on PR #173 exact head 539aea95bb57132d1212e69c293464fe947e9eb3. If all checks pass, inspect the final diff and review state, merge only under the owner-approved protection/review policy, then verify the resulting main SHA's release workflow and Full/Lite release assets, manifest and SHA-256 before archiving to Dropbox.",
   "owner_gates": [
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
-    "Owner-admin GitHub settings are required to configure and verify branch protection, required checks, strict freshness, stale-review dismissal, conversation resolution and bypass policy."
+    "Owner-admin GitHub settings are required to configure and verify branch protection, required checks, strict freshness, stale-review dismissal, conversation resolution and bypass policy.",
+    "Owner-admin GitHub settings: configure strict required status checks and conversation resolution; verify required review count and admin enforcement. Connected integration cannot mutate/read the full protection rule."
   ]
 }
