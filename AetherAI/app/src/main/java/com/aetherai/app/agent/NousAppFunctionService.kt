@@ -228,8 +228,10 @@ internal object NousAppFunctionRuntimeBridge {
             if (enabled) {
                 if (!persistEnableIfCurrent(appContext, preferences, generation)) {
                     if (isCurrentAvailabilityRequest(generation)) {
-                        persistDisabledMarker(appContext)
-                        preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                        withContext(Dispatchers.IO) {
+                            persistDisabledMarker(appContext)
+                            preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                        }
                         disableAllFunctions(manager)
                     }
                     return@withLock false

@@ -295,7 +295,7 @@ class AgentTaskExecutorTest {
                 destinationArgument = "to",
                 cost = CapabilityCost.FREE
             ),
-            AgentToolHandler {
+            AgentToolHandler { _ ->
                 handlerCalls += 1
                 AgentToolResult(AgentToolResultStatus.SUCCEEDED, "sent")
             }
