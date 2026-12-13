@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T15:04:30Z",
+  "updated_at_utc": "2026-12-13T16:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -294,22 +294,25 @@
       "No process-death or OAuth atomic-persistence port; both source PRs are diverged and require selective porting."
     ]
   },
-  "next_action": "Verify PR #175 process-death workflow and PR #168 exact-head docs/Android checks; continue selective OAuth atomic persistence review without waiting for PR #171.",
+  "next_action": "Resume PR #171 at exact head 0b057d057f8f41ba610b62f19b32c60b4f5459a4: inspect Android CI, process-death and CodeRabbit results; fix the first verified outstanding correctness/security finding and rerun exact-head checks. Continue PR #175 emulator diagnosis independently.",
   "owner_gates": [
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
     "Owner-admin GitHub settings are required to configure and verify branch protection, required checks, strict freshness, stale-review dismissal, conversation resolution and bypass policy."
   ],
   "active_handoff": {
-    "status": "PENDING_MAIN_POINTER_MERGE_NOT_YET_HANDOFF_READY",
+    "status": "CANDIDATE_POINTER_NOT_MERGED_TO_MAIN",
     "pointer_path": "docs/ACTIVE_HANDOFF.md",
     "active_branch": "integration/build377-appfunctions-mcp",
     "active_pr": 171,
-    "remote_head_sha": "e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9",
+    "remote_head_sha": "0b057d057f8f41ba610b62f19b32c60b4f5459a4",
     "base_branch": "main",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-    "next_exact_action": "Refresh PR #171 and inspect exact-head Android CI #2970 and process-death #269; fix the first causal failure or, if all gates pass, complete review and merge PR #171.",
+    "next_exact_action": "Resume PR #171 at exact head 0b057d057f8f41ba610b62f19b32c60b4f5459a4: inspect Android CI, process-death and CodeRabbit results; fix the first verified outstanding correctness/security finding and rerun exact-head checks. Continue PR #175 emulator diagnosis independently.",
     "dropbox_mirror": "PENDING",
-    "note": "The pointer file is committed to PR #168's remote branch but is not on main yet. Successors must not treat it as the central handoff until PR #168 merges."
+    "note": "Candidate pointer branch #168 is not merged to main. It identifies PR #171 as the workstream to resume; candidate handoff text is not independent proof of owner authorization. Verify owner approval independently per AGENT_CONTINUITY_PROTOCOL.",
+    "pointer_branch": "chore/archive-legacy-docs-merge-ready",
+    "pointer_pr": 168,
+    "pointer_commit": "d698e823d679771e0aefc101b4945936f615e44e"
   }
 }
