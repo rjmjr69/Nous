@@ -94,4 +94,47 @@ class AppUpdateManagerTest {
         assertTrue(parsed.isUpdateAvailable)
         assertThrows(IOException::class.java) { AppUpdateManager.requirePublishedHash(parsed.downloadUrl) }
     }
+    @Test
+    fun githubReleaseSelectsApkForInstalledEditionAndUsesItsDigest() {
+        val fullUrl = "https://github.com/rjmjr69/Nous/releases/download/v1.10.325/NOUS-Full-v1.10.325-build379.apk"
+        val liteUrl = "https://github.com/rjmjr69/Nous/releases/download/v1.10.325/NOUS-Lite-v1.10.325-build379.apk"
+        val fullHash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val liteHash = "b1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val release = """{"tag_name":"v1.10.325","body":"Build 379","assets":[
+            {"name":"NOUS-Full-v1.10.325-build379.apk","browser_download_url":"$fullUrl","digest":"sha256:$fullHash"},
+            {"name":"NOUS-Lite-v1.10.325-build379.apk","browser_download_url":"$liteUrl","digest":"sha256:$liteHash"}
+        ]}"""
+
+        val full = AppUpdateManager.parseManifestBody(
+            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+            "1.10.324", 378, "com.aetherai.app"
+        )
+        assertTrue(full.isUpdateAvailable)
+        assertEquals(fullUrl, full.downloadUrl)
+        assertEquals(fullHash, AppUpdateManager.requirePublishedHash(full.downloadUrl))
+
+        val lite = AppUpdateManager.parseManifestBody(
+            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+            "1.10.324-lite", 378, "com.aetherai.app.lite"
+        )
+        assertTrue(lite.isUpdateAvailable)
+        assertEquals(liteUrl, lite.downloadUrl)
+        assertEquals(liteHash, AppUpdateManager.requirePublishedHash(lite.downloadUrl))
+    }
+
+    @Test
+    fun githubReleaseWithoutSelectedAssetDigestIsNotOfferedForInstall() {
+        val url = "https://github.com/rjmjr69/Nous/releases/download/v1.10.325/NOUS-Lite-v1.10.325-build379.apk"
+        val release = """{"tag_name":"v1.10.325","assets":[
+            {"name":"NOUS-Lite-v1.10.325-build379.apk","browser_download_url":"$url"}
+        ]}"""
+        val parsed = AppUpdateManager.parseManifestBody(
+            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+            "1.10.324-lite", 378, "com.aetherai.app.lite"
+        )
+        assertFalse(parsed.isUpdateAvailable)
+        assertTrue(parsed.summaryMessage.contains("no valid SHA-256 digest"))
+        assertThrows(IOException::class.java) { AppUpdateManager.requirePublishedHash(url) }
+    }
+
 }
