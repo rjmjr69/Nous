@@ -998,3 +998,19 @@ No new mainline Build377 APK exists until the combined candidate is merged and t
 - PR #166/#169/#170/#172 are source/dependency evidence only; the combined candidate is PR #171. Do not merge those overlapping/dependent PRs separately. PR #171 still requires current-head Full/Lite tests, lint, R8, size, SBOM/OSV, process-death, restore regression, fresh review and owner device acceptance before merge.
 - The last run inventory showed multiple queued/running jobs across superseded heads. Preserve useful independent process-death/CI evidence; avoid cancelling running jobs indiscriminately. Record exact head SHA for every result.
 - Immediate next: inspect current PR #171 runs and test reports; fix first causal failures; get fresh review; merge PR #171 only after all gates pass; verify resulting main SHA and release Full/Lite artifacts from main. Then archive exact APKs and checksums in Dropbox and update this roadmap/agent-state/handoff again.
+
+
+## Delivery-path remediation — 2026-12-13 UTC
+
+The single Build378 integration candidate is PR #171, branch `integration/build377-appfunctions-mcp`; do not resurrect PR #166/#169/#170/#172 as parallel merge targets. Live main is `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0` (Build376 / 1.10.322 / code 335). Exact PR head `e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9` passed Android CI #2970 (run 49041911417), Agent Continuity #61 (49041911406), Penpot #162 (49041911387) and process-death #269 (49041911381). Subsequent delivery-pipeline changes are a new head and require fresh validation.
+
+### Implemented on the candidate branch
+- `.github/workflows/release.yml` publishes a tagged GitHub prerelease only after successful committed-source CI on main. It takes APKs from that exact successful workflow run, validates Full/Lite package IDs and version metadata, verifies signatures with apksigner, and attaches APKs, SHA-256 checksums, signing-certificate evidence and a provenance manifest. `workflow_dispatch` provides a manual test/build route.
+- The release workflow labels outputs as debug-variant previews unless the signing evidence proves a configured owner signing identity; it never claims Play Store production signing. The tag includes version/build and the exact source SHA.
+- `.coderabbit.yaml` explicitly sets `reviews.request_changes_workflow: false`; CodeRabbit remains advisory. Review findings must still be independently examined and valid security/data-integrity findings fixed before merge.
+- Android CI now includes the release workflow in its path filters and validates its YAML syntax and immutable action pins.
+
+### Current blockers and exact next action
+The prior candidate SHA `e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9` has green exact-head checks, but the new commits invalidate those results. The new head must pass Android CI, continuity, Penpot and process-death checks before merge. CodeRabbit's prior review contains 16 inline findings, including backup/vault integrity, owner-session renewal, UI composition, MCP fingerprint persistence and a pre-existing HTML parsing ReDoS exposure; each finding must be checked against current source and either fixed or explicitly dispositioned. Do not dismiss valid security findings as mere bot noise.
+
+Branch protection cannot be changed through the current connected GitHub integration: the protection read endpoint returns 403 and no admin mutation action is available. Owner-admin settings remain a gate; no one should claim that CI is a required merge check until the settings are verified. Do not delete branches as part of this remediation. A dry-run inventory is required first.

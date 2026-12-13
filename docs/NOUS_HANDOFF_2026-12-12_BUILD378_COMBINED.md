@@ -80,3 +80,18 @@ Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_P
 6. Close/mark PRs #166, #169, #170 and #172 superseded only after the successful PR #171 merge; retain their unique historical evidence.
 
 **Handoff rule:** no agent may claim a branch-only feature is integrated, a workflow passed on a different SHA, a backup import succeeded merely because a toast appeared, or an APK is current without matching merged-main provenance.
+
+
+## Authoritative delivery remediation update — 2026-12-13 UTC
+
+This section supersedes older status paragraphs above where they disagree with live GitHub.
+
+- **Main:** `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; latest integrated app remains Build376 / 1.10.322 / versionCode 335.
+- **One candidate:** PR #171, `integration/build377-appfunctions-mcp`. Exact prior head `e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9` passed Android CI #2970 (49041911417), continuity #61 (49041911406), Penpot #162 (49041911387), and process-death #269 (49041911381). These are not evidence for later commits.
+- **Commit just added to candidate:** `0ccf3c8616c053cb04936ce71ffbd178096ca41e` adds `.github/workflows/release.yml` and `.coderabbit.yaml`. Release workflow publishes versioned Full/Lite installable APK preview assets only after successful main Android CI; it verifies APK identity/signatures, emits checksums and provenance, and uses a source-bound version/build/SHA tag. Manual dispatch builds and tests the same debug variants. No permanent release exists until this workflow runs successfully on main.
+- CodeRabbit is now configured as advisory with `reviews.request_changes_workflow: false`; findings remain engineering input and must be independently dispositioned. The previous review included multiple major backup/security/UI findings and one external-input ReDoS observation. Do not dismiss a valid finding without a fix or written rationale.
+- Android CI path filters and a syntax/action-pin validation step were added for the new release workflow in the follow-up commit; its exact-head run must be inspected after the commit lands.
+- Branch protection is still an owner-admin gate. The connected GitHub integration returns 403 for the protection endpoint and exposes no protection mutation action. Required check enforcement, zero approval count for the solo-maintainer workflow, conversation resolution and admin enforcement remain **UNVERIFIED**. Do not state these settings were changed.
+
+### Next exact action
+Refresh PR #171's live head after the follow-up commit, inspect the exact-head Android CI, continuity, Penpot and process-death runs, then review and fix the valid CodeRabbit findings. Only merge after exact-head checks pass and the owner-admin protection configuration is verified. After merge, verify the new main SHA and successful main CI, confirm the automated GitHub prerelease and both APK assets, inspect manifest/checksums/signatures, then archive those exact assets in Dropbox. Physical device acceptance remains separate.

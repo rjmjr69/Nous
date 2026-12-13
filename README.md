@@ -52,3 +52,15 @@
 Build376 is the latest integrated app milestone recorded here; its CI validates source SHA `8e55ac3`, not later docs-only commits. Build377 remains a PR candidate. Build from the resulting integrated main SHA after the GUI/security integration gates pass. Record source SHA, workflow run, artifact ID, package identity, versionCode, Full/Lite variant, size and SHA-256. Physical ARM64 acceptance is separate from CI.
 
 Historical checkpoints are historical evidence, not current status. Update canonical records rather than creating another competing status document.
+
+
+## Delivery pipeline remediation — Build378 integration
+
+**Live audit: 2026-12-13 UTC.** Main remains `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0` with Build376 (1.10.322 / code 335) as its latest integrated app source. PR [#171](https://github.com/rjmjr69/Nous/pull/171) is the single Build378 candidate on `integration/build377-appfunctions-mcp`. Its prior exact-head SHA `e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9` passed Android CI #2970, Agent Continuity #61, Penpot #162 and process-death #269. Those results do not validate later commits.
+
+- Added `.github/workflows/release.yml`: after successful committed-source Android CI on main, it downloads that run's Full/Lite APKs, verifies package/version identity and APK signatures, writes SHA-256 and build provenance, and publishes a tagged GitHub prerelease. A manual dispatch builds/tests Full/Lite debug variants and publishes the same evidence.
+- Release assets are explicitly labelled installable debug-variant previews unless a configured owner signing identity is present; they are not represented as Play Store production releases. The release tag binds the app version/build and source SHA. Existing tags are checked before assets are replaced on rerun.
+- Added `.coderabbit.yaml` with `reviews.request_changes_workflow: false`. CodeRabbit continues to comment, but its review state is advisory. Findings still require independent disposition; CI and security acceptance remain mandatory.
+- The connected GitHub integration cannot read or mutate branch-protection settings (the protection endpoint returns 403). No protection setting was silently changed. The owner must verify required exact-head CI checks, required conversation resolution, approval count zero for the solo-maintainer workflow, and admin enforcement in repository settings.
+
+The release workflow is still branch-only until PR #171 merges. No GitHub Release or permanent APK download is claimed until the workflow runs successfully on a validated main commit.
