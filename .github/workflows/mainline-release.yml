@@ -129,9 +129,9 @@ jobs:
           set -euo pipefail
           cd AetherAI
           if [[ "${{ steps.signing.outputs.build_mode }}" == "release" ]]; then
-            gradle -p . testFullDebugUnitTest testLiteDebugUnitTest lintFullRelease lintLiteRelease assembleFullRelease assembleLiteRelease --no-daemon --console=plain
+            gradle -p . testFullDebugUnitTest testLiteDebugUnitTest lintFullRelease lintLiteRelease assembleFullRelease assembleLiteRelease cyclonedxBom --no-daemon --console=plain
           else
-            gradle -p . testFullDebugUnitTest testLiteDebugUnitTest lintFullDebug lintLiteDebug assembleFullDebug assembleLiteDebug --no-daemon --console=plain
+            gradle -p . testFullDebugUnitTest testLiteDebugUnitTest lintFullDebug lintLiteDebug assembleFullDebug assembleLiteDebug cyclonedxBom --no-daemon --console=plain
           fi
 
       - name: Inspect APKs, enforce size budgets and create provenance manifest
@@ -146,6 +146,9 @@ jobs:
           python3 ci/analyze_apk_size.py --apk "$lite_apk" --max-bytes 29360128 --output release/lite-size.json
           cp "$full_apk" release/NOUS-Full.apk
           cp "$lite_apk" release/NOUS-Lite.apk
+          test -s AetherAI/build/reports/cyclonedx/bom.json
+          cp AetherAI/build/reports/cyclonedx/bom.json release/NOUS-SBOM.cdx.json
+          git archive --format=zip --prefix="NOUS-source-${GITHUB_SHA:0:8}/" HEAD > "release/NOUS-source-${GITHUB_SHA:0:8}.zip"
           version_name="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
           version_code="$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\).*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
           test -n "$version_name" && test -n "$version_code"
@@ -164,11 +167,13 @@ jobs:
             echo "lite_application_id=com.aetherai.app.lite"
             echo "full_file=NOUS-Full.apk"
             echo "lite_file=NOUS-Lite.apk"
+            echo "sbom_file=NOUS-SBOM.cdx.json"
+            echo "source_archive=NOUS-source-${GITHUB_SHA:0:8}.zip"
             echo "full_bytes=$(stat -c%s release/NOUS-Full.apk)"
             echo "lite_bytes=$(stat -c%s release/NOUS-Lite.apk)"
             echo "tag=$tag"
           } > release/build-manifest.txt
-          (cd release && sha256sum NOUS-Full.apk NOUS-Lite.apk build-manifest.txt > SHA256SUMS)
+          (cd release && sha256sum NOUS-Full.apk NOUS-Lite.apk NOUS-SBOM.cdx.json NOUS-source-*.zip build-manifest.txt > SHA256SUMS)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
           echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
@@ -188,7 +193,7 @@ jobs:
           fi
           if ! gh release view "$tag" >/dev/null 2>&1; then
             if [[ "${{ steps.signing.outputs.channel }}" == "stable" ]]; then
-              gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+              gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/NOUS-SBOM.cdx.json release/NOUS-source-*.zip release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes"
             else
               gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes" --prerelease
             fi
