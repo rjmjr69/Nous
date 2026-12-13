@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 import sys
 
+from chat_compose_contract import has_chat_content_invocation
+
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path("AetherAI").resolve()
 required = [
     root / "settings.gradle.kts",
@@ -60,8 +62,7 @@ for flavor in ('create("full")', 'create("lite")'):
 
 if (
     "fun ColumnScope.ChatTabContent()" not in activity
-    or '"Chat" -> Column(Modifier.fillMaxSize()) {' not in activity
-    or "ChatTabContent()" not in activity
+    or not has_chat_content_invocation(activity)
     or "modifier = Modifier.weight(1f).fillMaxWidth()" not in activity
 ):
     raise SystemExit("The current Chat Compose extraction must own a weighted Column inside a full-height Crossfade.")
