@@ -100,7 +100,7 @@ class AppUpdateManagerTest {
         val liteUrl = "https://github.com/rjmjr69/Nous/releases/download/v1.10.325/NOUS-Lite-v1.10.325-build379.apk"
         val fullHash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
         val liteHash = "b1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
-        val release = """{"tag_name":"v1.10.325","body":"Build 379","assets":[
+        val release = """{"tag_name":"nous-v1.10.325-build379-abcdef12","body":"Build 379","assets":[
             {"name":"NOUS-Full-v1.10.325-build379.apk","browser_download_url":"$fullUrl","digest":"sha256:$fullHash"},
             {"name":"NOUS-Lite-v1.10.325-build379.apk","browser_download_url":"$liteUrl","digest":"sha256:$liteHash"}
         ]}"""
@@ -120,6 +120,24 @@ class AppUpdateManagerTest {
         assertTrue(lite.isUpdateAvailable)
         assertEquals(liteUrl, lite.downloadUrl)
         assertEquals(liteHash, AppUpdateManager.requirePublishedHash(lite.downloadUrl))
+        assertEquals("1.10.325", lite.remoteVersionName)
+        assertEquals(379, lite.remoteVersionCode)
+    }
+
+    @Test
+    fun installedLiteReleaseBuildIsNotAdvertisedAsAnUpdateAgain() {
+        val url = "https://github.com/rjmjr69/Nous/releases/download/nous-v1.10.324-build378-abcdef12/NOUS-Lite-v1.10.324-build378.apk"
+        val hash = "c1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val release = """{"tag_name":"nous-v1.10.324-build378-abcdef12","assets":[
+            {"name":"NOUS-Lite-v1.10.324-build378.apk","browser_download_url":"$url","digest":"sha256:$hash"}
+        ]}"""
+        val parsed = AppUpdateManager.parseManifestBody(
+            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+            "1.10.324-lite", 378, "com.aetherai.app.lite"
+        )
+        assertFalse(parsed.isUpdateAvailable)
+        assertEquals("1.10.324", parsed.remoteVersionName)
+        assertEquals(378, parsed.remoteVersionCode)
     }
 
     @Test
