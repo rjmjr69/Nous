@@ -5,7 +5,7 @@ import shutil
 import tempfile
 import unittest
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 from optimize_android_brand_assets import ASSETS, optimize_assets
 
