@@ -145,6 +145,7 @@ object AppUpdateManager {
             val assets = jsonObj.optJSONArray("assets")
             val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
             val eligibleAssets = mutableListOf<Triple<String, String, String>>()
+            val matchingAssets = mutableListOf<Pair<String, String>>()
             var matchingAssetWithoutDigest = false
             if (assets != null) {
                 for (i in 0 until assets.length()) {
@@ -155,6 +156,7 @@ object AppUpdateManager {
                         !assetName.contains(expectedEdition, ignoreCase = true) ||
                         browserUrl.isBlank()
                     ) continue
+                    matchingAssets += assetName to browserUrl
                     val digest = asset.optString("digest", "")
                         .removePrefix("sha256:")
                         .trim()
@@ -166,12 +168,25 @@ object AppUpdateManager {
                     }
                 }
             }
+            if (eligibleAssets.isEmpty() && matchingAssetWithoutDigest) {
+                // A digest-less release is a normal, non-installable update state, not a parser crash.
+                // Revoke any previously cached digest for every matching URL before returning.
+                matchingAssets.forEach { (_, url) -> rememberHash(url, "") }
+                val candidateUrl = matchingAssets.singleOrNull()?.second ?: sourceUrl
+                return UpdateCheckResult(
+                    currentVersionName = curName,
+                    currentVersionCode = curCode,
+                    remoteVersionName = releaseVersionName.ifBlank { "GitHub Release" },
+                    remoteVersionCode = releaseBuildCode,
+                    downloadUrl = candidateUrl,
+                    releaseNotes = notes,
+                    isUpdateAvailable = false,
+                    summaryMessage = "GitHub Release $releaseVersionName has $expectedEdition APK assets, but none has a valid SHA-256 digest. The update is not installable until its digest is published.",
+                    publishedSha256 = null
+                )
+            }
             require(eligibleAssets.isNotEmpty()) {
-                if (matchingAssetWithoutDigest) {
-                    "GitHub release '$tagName' has $expectedEdition APK assets, but none has a valid SHA-256 digest."
-                } else {
-                    "GitHub release '$tagName' has no $expectedEdition APK asset for this installation."
-                }
+                "GitHub release '$tagName' has no $expectedEdition APK asset for this installation."
             }
             require(eligibleAssets.size == 1) {
                 "GitHub release '$tagName' has multiple digest-verified $expectedEdition APK assets; refusing ambiguous selection."
