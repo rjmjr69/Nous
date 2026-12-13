@@ -27,7 +27,8 @@ data class UpdateCheckResult(
     val downloadUrl: String,
     val releaseNotes: String,
     val isUpdateAvailable: Boolean,
-    val summaryMessage: String
+    val summaryMessage: String,
+    val publishedSha256: String? = null
 )
 
 object AppUpdateManager {
@@ -185,7 +186,8 @@ object AppUpdateManager {
                 downloadUrl = apkDownloadUrl,
                 releaseNotes = notes,
                 isUpdateAvailable = available,
-                summaryMessage = summary
+                summaryMessage = summary,
+                publishedSha256 = runCatching { requirePublishedHash(apkDownloadUrl) }.getOrNull()
             )
         } else if (jsonObj != null && (jsonObj.has("versionCode") || jsonObj.has("apkUrl") || jsonObj.has("url") || jsonObj.has("versionName"))) {
             val remoteCode = if (jsonObj.has("versionCode")) jsonObj.optInt("versionCode", -1) else null
@@ -211,7 +213,8 @@ object AppUpdateManager {
                 downloadUrl = apkUrl,
                 releaseNotes = notes,
                 isUpdateAvailable = available,
-                summaryMessage = msg
+                summaryMessage = msg,
+                publishedSha256 = runCatching { requirePublishedHash(apkUrl) }.getOrNull()
             )
         } else {
             require(!trimmedBody.startsWith("<!DOCTYPE", ignoreCase = true) && !trimmedBody.startsWith("<html", ignoreCase = true)) {
@@ -311,6 +314,7 @@ object AppUpdateManager {
     suspend fun downloadAndTriggerInstall(
         context: Context,
         apkUrl: String,
+        expectedSha256: String? = null,
         onProgress: (String) -> Unit = {}
     ): File = withContext(Dispatchers.IO) {
         val trimmed = apkUrl.trim()
@@ -318,7 +322,11 @@ object AppUpdateManager {
             "Upgrade download URL must start with https://."
         }
         // Reject a missing or revoked digest before progress UI, disk writes or network I/O.
-        val expectedHash = requirePublishedHash(trimmed)
+        val expectedHash = expectedSha256?.trim()?.lowercase()?.also { hash ->
+            require(hash.length == 64 && hash.all { it in "0123456789abcdef" }) {
+                "The accepted update result has no valid SHA-256 digest."
+            }
+        } ?: requirePublishedHash(trimmed)
         onProgress("Downloading upgrade APK…")
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
         val apkFile = File(updatesDir, "nous-upgrade.apk")
