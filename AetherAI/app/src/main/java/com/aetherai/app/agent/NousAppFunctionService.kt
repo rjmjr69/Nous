@@ -22,40 +22,34 @@ internal fun appFunctionConsentAllowsInvocation(
 
 /** Monotonic request gate: a newer owner choice invalidates every older async completion. */
 internal class AppFunctionAvailabilityGeneration {
-    @Volatile private var current = 0L
-    private var denied = true
+    private val writerLock = Any()
+    private val current = java.util.concurrent.atomic.AtomicLong(0L)
+    private val denied = java.util.concurrent.atomic.AtomicBoolean(true)
 
-    @Synchronized
-    fun begin(): Long {
-        // Install the deny state before publishing the newer generation. Both happen under
-        // the same monitor used by enable commits, so an older enable cannot undo a disable.
-        denied = true
-        current += 1L
-        return current
+    fun begin(): Long = synchronized(writerLock) {
+        // Publish denial before the newer generation. Readers use atomics and never wait
+        // behind the durable enable operation; writers remain serialized as one transition.
+        denied.set(true)
+        current.incrementAndGet()
     }
 
-    @Synchronized
-    fun isCurrent(generation: Long): Boolean = current == generation
+    fun isCurrent(generation: Long): Boolean = current.get() == generation
 
-    @Synchronized
-    fun snapshot(): Long = current
+    fun snapshot(): Long = current.get()
 
-    @Synchronized
-    fun isDenied(): Boolean = denied
+    fun isDenied(): Boolean = denied.get()
 
     /** The durable enable operation and in-process gate transition are one serialized change. */
-    @Synchronized
-    fun enableIfCurrent(generation: Long, persist: () -> Boolean): Boolean {
-        if (current != generation || !persist()) return false
-        denied = false
-        return true
+    fun enableIfCurrent(generation: Long, persist: () -> Boolean): Boolean = synchronized(writerLock) {
+        if (current.get() != generation || !persist()) return@synchronized false
+        denied.set(false)
+        true
     }
 
-    @Synchronized
-    fun denyIfCurrent(generation: Long): Boolean {
-        if (current != generation) return false
-        denied = true
-        return true
+    fun denyIfCurrent(generation: Long): Boolean = synchronized(writerLock) {
+        if (current.get() != generation) return@synchronized false
+        denied.set(true)
+        true
     }
 }
 
@@ -169,15 +163,19 @@ internal object NousAppFunctionRuntimeBridge {
         !marker.exists() || marker.delete()
     }.getOrDefault(false)
 
-    fun isEnabled(context: Context): Boolean {
-        val persistedConsent = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(PREF_ENABLED, false)
-        return appFunctionConsentAllowsInvocation(
-            persistedConsent = persistedConsent,
-            processDisabled = availabilityRequests.isDenied(),
-            durableDisableMarkerExists = disabledMarker(context).exists()
-        )
+    /** Saved owner intent for the Settings control; deliberately independent of process authorization. */
+    fun isRequestedEnabled(context: Context): Boolean {
+        val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return preferences.getBoolean(PREF_ENABLED, false) && !disabledMarker(context).exists()
     }
+
+    /** Invocation remains denied until this process completes owner authorization and enablement. */
+    fun isEnabled(context: Context): Boolean = appFunctionConsentAllowsInvocation(
+        persistedConsent = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(PREF_ENABLED, false),
+        processDisabled = availabilityRequests.isDenied(),
+        durableDisableMarkerExists = disabledMarker(context).exists()
+    )
 
     suspend fun beginAvailabilityRequest(context: Context, enabled: Boolean): Long? {
         val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
