@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T23:08:00Z",
+  "updated_at_utc": "2026-12-13T23:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -36,7 +36,7 @@
     "pr": 171,
     "url": "https://github.com/rjmjr69/Nous/pull/171",
     "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "a2780d05484d85cf04127e2b6516c2b6d30f7d36",
+    "code_head_before_ledger_commit": "8b2c15fe647543ed5bba2c8662d6bf067702d33c",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
@@ -76,42 +76,42 @@
     ],
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "next_action": "Make docs/ROADMAP.md the sole canonical roadmap across continuity validation, move the superseded NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md to archive, then rerun all exact-head gates. Resolve current review findings and pass Full/Lite unit tests, lint, R8, APK size and provenance before merge.",
-    "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36",
+    "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c",
     "base_sha": "4c2df125f0e1ed56094f3d02ac27bb633f311ec5",
     "ahead_behind": {
-      "ahead": 258,
+      "ahead": 259,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
-        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
+        "status": "queued",
+        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
       },
       {
         "name": "Agent Continuity",
-        "status": "success",
-        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
+        "status": "queued",
+        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
       },
       {
         "name": "Process-death recovery",
-        "status": "in_progress",
-        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
+        "status": "queued",
+        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
       },
       {
         "name": "Docs hygiene",
-        "status": "failure",
-        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
+        "status": "queued",
+        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
       },
       {
         "name": "Release workflow validation",
-        "status": "success",
-        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
+        "status": "queued",
+        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
       },
       {
         "name": "CodeRabbit review",
-        "status": "in_progress",
-        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
+        "status": "queued",
+        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
       }
     ],
     "owner_gates": [
