@@ -155,4 +155,29 @@ class AppUpdateManagerTest {
         assertThrows(IOException::class.java) { AppUpdateManager.requirePublishedHash(url) }
     }
 
+
+    @Test
+    fun acceptedUpdateResultKeepsItsDigestWhenLaterCheckChangesSameUrl() {
+        val url = "https://example.com/releases/racing.apk"
+        val firstHash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val secondHash = "b1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val firstManifest = AppUpdateManager.generateReleaseManifestJson(
+            versionName = "1.10.32", versionCode = 78,
+            apkUrl = url, sha256Hex = firstHash, releaseNotes = "First check"
+        )
+        val accepted = AppUpdateManager.parseManifestBody(
+            firstManifest, "https://example.com/manifest.json", "1.10.30", 76
+        )
+        val laterManifest = AppUpdateManager.generateReleaseManifestJson(
+            versionName = "1.10.33", versionCode = 79,
+            apkUrl = url, sha256Hex = secondHash, releaseNotes = "Later check"
+        )
+        AppUpdateManager.parseManifestBody(
+            laterManifest, "https://example.com/manifest.json", "1.10.30", 76
+        )
+
+        assertEquals(firstHash, accepted.publishedSha256)
+        assertEquals(secondHash, AppUpdateManager.requirePublishedHash(url))
+    }
+
 }
