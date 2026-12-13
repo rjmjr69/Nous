@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T04:36:00Z",
+  "updated_at_utc": "2026-12-13T04:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -36,25 +36,25 @@
     "pr": 171,
     "url": "https://github.com/rjmjr69/Nous/pull/171",
     "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "6da67209c5d65bbfa281c3a554ead306d090818f",
+    "code_head_before_ledger_commit": "7bc4fd508c587edf799cc18262865d0ba27e721d",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Single Build378 integration candidate combining Build377 GUI, P0 restore/security remediation, Android AppFunctions interoperability and MCP owner-reviewed tool trust registry.",
     "android_ci": [
       {
-        "run_number": 3066,
-        "run_id": "49064884231",
-        "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f",
-        "status": "in_progress"
+        "run_number": 3067,
+        "run_id": "49064939677",
+        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
+        "status": "pending"
       }
     ],
     "penpot_ci": [
       {
-        "run_number": 242,
-        "run_id": "49064884214",
-        "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f",
-        "status": "pending"
+        "run_number": 243,
+        "run_id": "49064939695",
+        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
+        "status": "in_progress"
       }
     ],
     "code_scope": [
@@ -75,42 +75,42 @@
       "Tink broad keep rule removed in favor of bundled consumer rules; Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported"
     ],
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Wait for exact-head Android CI #3066, process-death #349, Penpot #242 and release validation #76. Review the fresh CodeRabbit result, resolve any remaining valid thread, then merge only after owner verifies branch protection. After #171 is mainline-verified, port unique PR #163 OAuth atomicity and review #151/#159/#168.",
-    "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f",
+    "next_action": "Wait for exact-head Android CI #3067, process-death #350 and Penpot #243. Release validation #77 and continuity #142 have passed. Obtain fresh CodeRabbit review, disposition the remaining current thread, then merge only after owner verifies branch protection. Preserve unique PRs #168, #163, #159 and #151 for separate review/port.",
+    "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
-      "ahead": 228,
+      "ahead": 229,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android CI #3066 / 49064884231",
-        "status": "in_progress",
-        "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f"
-      },
-      {
-        "name": "Agent Continuity #141 / 49064884241",
-        "status": "success",
-        "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f"
-      },
-      {
-        "name": "Penpot Read-Only Bridge #242 / 49064884214",
+        "name": "Android CI #3067 / 49064939677",
         "status": "pending",
-        "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f"
+        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d"
       },
       {
-        "name": "Process-death recovery #349 / 49064884152",
+        "name": "Agent Continuity #142 / 49064939667",
+        "status": "success",
+        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d"
+      },
+      {
+        "name": "Penpot Read-Only Bridge #243 / 49064939695",
         "status": "in_progress",
-        "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f"
+        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d"
       },
       {
-        "name": "Release workflow validation #76 / 49064884215",
-        "status": "queued",
-        "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f"
+        "name": "Process-death recovery #350 / 49064939669",
+        "status": "in_progress",
+        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d"
+      },
+      {
+        "name": "Release workflow validation #77 / 49064939665",
+        "status": "success",
+        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d"
       }
     ],
     "owner_gates": [
-      "PR #171 has six unresolved review threads: five outdated and one current AppFunctions expiry thread. The latest source now schedules/reschedules expiry and unconditionally disables registrations; exact-head CI and fresh review must confirm before merge.",
+      "PR #171 has six unresolved review threads: five outdated and one current AppFunctions expiry thread. The latest code includes session-identity/expiry keyed revocation and a renewal regression test; fresh review and exact-head validation are pending.",
       "Main branch-protection endpoint remains unreadable to the connected integration; required-check contexts were previously empty in exposed metadata. Owner must verify in GitHub settings.",
       "Physical ARM64 owner-device acceptance remains pending.",
       "No Build378 release or Dropbox archive is published; prior Build378 artifacts are from older candidate heads.",
@@ -119,18 +119,18 @@
     ],
     "process_death_ci": [
       {
-        "run_number": 349,
-        "run_id": "49064884152",
-        "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f",
+        "run_number": 350,
+        "run_id": "49064939669",
+        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
         "status": "in_progress"
       }
     ],
     "release_validation_ci": [
       {
-        "run_number": 76,
-        "run_id": "49064884215",
-        "head_sha": "6da67209c5d65bbfa281c3a554ead306d090818f",
-        "status": "queued"
+        "run_number": 77,
+        "run_id": "49064939665",
+        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
+        "status": "success"
       }
     ]
   },
@@ -205,7 +205,7 @@
       "Continuity validator tests reject missing and stale completed-check head SHAs."
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "At candidate code head 6da67209c5d65bbfa281c3a554ead306d090818f, PR #171 has 53 review threads: 47 resolved, 6 unresolved (5 outdated, 1 current). The current AppFunctions expiry finding has now been fixed by keying the effect to owner-session identity/expiry and looping across renewal; regression test covers renewal beyond the previous deadline. Exact-head Android CI #3066 and process-death #349 are in progress; continuity #141 passed; Penpot #242 is pending; release validation #76 is queued. Fresh CodeRabbit review requested."
+    "outstanding": "At candidate code head 7bc4fd508c587edf799cc18262865d0ba27e721d, PR #171 has 53 review threads: 47 resolved, 6 unresolved (5 outdated, 1 current). The current AppFunctions expiry finding is addressed by keying the effect to owner-session identity/expiry, looping across session renewal and always submitting revocation at expiry; a renewal regression test is included. Exact-head Android CI #3067 is pending, process-death #350 and Penpot #243 are in progress, continuity #142 and release validation #77 passed. Fresh CodeRabbit review requested."
   },
   "other_workstreams": [
     {
@@ -583,7 +583,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Re-query the post-ledger-commit PR #171 head and exact-head workflow runs. Inspect Android Full/Lite tests, lint, R8, APKs, process-death, Penpot and release validation; then disposition the remaining review threads. Do not merge or publish before the exact head passes and owner branch-protection/device gates are verified.",
+  "next_action": "After this ledger-only commit, re-query the latest PR head and workflow runs. Inspect Android CI Full/Lite unit tests, lint, R8 and APK artifacts, process-death and Penpot. Resolve the remaining current review thread after verification. Do not merge/publish until exact-head checks pass and owner-managed branch protection/device acceptance are verified.",
   "mainline_artifacts": {
     "build": "Build376",
     "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
@@ -605,13 +605,12 @@
     }
   },
   "last_completed": {
-    "action": "Closed the final current AppFunctions expiry review gap and refreshed the evidence ledger for the latest Build378 source head.",
+    "action": "Updated the final Build378 evidence ledger after the owner-session renewal/revocation fix and exact-head CI dispatch.",
     "evidence": [
-      "PR #171 code head 6da67209c5d65bbfa281c3a554ead306d090818f; undefined commits ahead of main and undefined behind.",
-      "Owner-session expiry effect is keyed by owner session identity and persisted expiry; it loops after renewal and always submits revocation at expiry.",
-      "Added a regression test for a renewed session remaining active after the previous expiry deadline.",
-      "Exact-head Android CI #3066 and process-death #349 in progress; continuity #141 passed; Penpot #242 pending; release validation #76 queued.",
-      "Repository has 283 branch refs, five open PRs and 16 newly closed superseded PRs; branch deletion is not available through this connector."
+      "PR #171 code head 7bc4fd508c587edf799cc18262865d0ba27e721d; 229 commits ahead of main, 0 behind.",
+      "Latest exact-head checks: Android CI #3067 pending; continuity #142 success; Penpot #243 in progress; process-death #350 in progress; release validation #77 success.",
+      "Review state: 53 threads, 47 resolved, 6 unresolved (5 outdated, 1 current).",
+      "Repository branch inventory: 283 refs; five open PRs; 16 superseded PRs closed in this cleanup; branch refs remain because no delete-ref operation is available in the connected GitHub tools."
     ]
   }
 }
