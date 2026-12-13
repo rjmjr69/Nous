@@ -73,3 +73,11 @@ Do not add a second navigation framework or a large dependency merely to reprodu
 ## Response-only zoom
 
 NOUS should offer pinch-to-zoom for assistant response text, not scale the entire application chrome. Keep the composer, navigation, controls and safety approvals at their normal layout size. Reflow text to the available width rather than requiring horizontal panning. Persist the selected response-text scale and restore it across navigation/relaunch. Compose guidance identifies messaging apps as reading-intensive layouts and recommends scalable text content. Do not apply density scaling to the whole screen for this requirement.
+
+
+## Explicit accessibility implementation checks
+
+- Every custom interactive target must expose at least 48dp × 48dp of touch area; inspect compact overflow rows, icon-only actions and custom composer controls for overlap.
+- Test TalkBack and Switch Access, meaningful semantics/content descriptions, keyboard focus order, Android font scaling, high contrast and reduced-motion behavior. Accessibility Scanner is supplementary, not a replacement for manual testing.
+- For response-only pinch zoom, use a text-only transform (for example Compose `Modifier.transformable`) and reflow to the available width. Do not scale the composer, navigation, approvals or the entire window.
+- The 390dp/600dp/840dp policy tests are representative widths; also test around current window-size-class boundaries, split-screen, fold/unfold, landscape and keyboard-open states.

@@ -1,56 +1,53 @@
-# NOUS — Current Project Status
+# NOUS
 
-**Status date:** December 12, 2026  
-**Repository:** [rjmjr69/Nous](https://github.com/rjmjr69/Nous)  
-**Default branch:** `main`  
-**Latest integrated app milestone:** Build376 — minimal welcome/navigation GUI merged through PR #153; Android version 1.10.322 / versionCode 335  
-**Latest successful Android mainline CI:** [run #2742](https://github.com/rjmjr69/Nous/actions/runs/49006859064), on app source SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`
+NOUS is a local-first, free-first Android assistant that combines conversational help with owner-authorized task execution. Its priorities are privacy, least privilege, transparent tool use, reliable recovery and a minimal conversation-first interface.
 
-> **Mandatory agent entry point:** Read [AGENTS.md](AGENTS.md), then [the Agent Continuity Protocol](docs/AGENT_CONTINUITY_PROTOCOL.md), [the Integration and Acceptance Policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md), and [the machine-readable resume ledger](docs/agent-state.json) before any work. The state ledger is the resume pointer; always reconcile it with live GitHub before acting.
+## Mandatory agent entry point
 
-## Current verified state
+Every human and AI agent must read these files before editing:
 
-- Build376 is integrated, but it did not deliver the intended active-chat header. The owner reported that the installed app looked unchanged. The active-chat redesign is PR #155 / Build377, not yet integrated.
-- Build376 reuses versionCode 335 / versionName 1.10.322. Build labels and Android package identity are separate facts.
-- PR #155 current head `f802574cd81ec1668e93aea99a704c944d78d720`; exact-head Android CI #2807 is in progress. Prior run #2804 passed on an older head and is superseded.
-- PR #156 current security P0 head `9d8af32aace3916721eca29800dd9e8593268ab7`; Android CI #2808 is in progress. Penpot bridge #74 passed. OSV previously found vulnerable Guava and JSON-java versions; verify the current SBOM/OSV result.
-- PR #160 documentation archive/hygiene: Docs hygiene #8 passed; Android CI #2805 is in progress.
-- PR #162 governance/GUI research overlaps with the governance files now committed on main. Preserve unique research and acceptance policy; do not duplicate or blindly merge.
-- PRs #155 and #156 both edit MainActivity/build configuration. They must be reconciled in a tested integration candidate, not merged independently.
-- Current main has documentation-only changes after app source SHA `8e55ac3`; no Android build is claimed for the current docs-only main head.
-- Build376 GitHub Actions artifacts exist: Full/Lite APK archive #16630853316, source archive #16631131578, diagnostics #16630893074 and supply-chain evidence #16631550613. The APK archive is CI-verified but has not been downloaded and independently inspected in this session.
-- Dropbox is not current: its latest verified archive set remains Build376 through run #2724. Run #2742 and Build377 run #2807 are not yet archived.
+1. [Repository instructions](AGENTS.md)
+2. [Agent continuity and delivery protocol](docs/AGENT_CONTINUITY_PROTOCOL.md)
+3. [Integration and acceptance policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md)
+4. [Machine-readable agent state and exact next action](docs/agent-state.json)
+5. [Current roadmap](docs/ROADMAP.md)
+6. [Project map](docs/NOUS_PROJECT_MAP.md)
+7. [Security review checklist](docs/NOUS_SECURITY_REVIEW_CHECKLIST.md)
+8. [GUI research and product direction](docs/GUI_RESEARCH_AND_DIRECTION.md)
+9. [Historical archive index](docs/archive/README.md)
 
-## Agent continuity and delivery rules
+`docs/agent-state.json` is the compact resume pointer. Reconcile it against live GitHub branches, pull requests, checks and artifacts before acting. Dropbox is a verified backup/mirror, not a substitute for source-of-truth repository state.
 
-- Every agent must follow [AGENTS.md](AGENTS.md), [the continuity protocol](docs/AGENT_CONTINUITY_PROTOCOL.md), and [the integration acceptance policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md).
-- [docs/agent-state.json](docs/agent-state.json) records the exact resume point, active PR heads, evidence gaps, owner gates and next action.
-- A feature is delivered only after integration into `main`, exact-main CI, artifact provenance and applicable device acceptance.
-- Never report a PR branch, stale CI, artifact filename, or planned action as a completed release.
-- Every session ends with an updated state ledger and living handoff containing exact commit SHAs, evidence, unresolved issues and one executable next action.
+## Delivery definition
+
+A feature is not delivered because it was coded, committed, documented, or passed CI on a feature branch. It must be merged into `main`, pass the applicable workflow on the exact main merge SHA, produce artifacts whose provenance and checksums match that SHA, and receive physical-device acceptance when user-visible behavior is involved.
+
+The latest integrated application milestone and current branch/PR status are maintained in `docs/agent-state.json`; do not duplicate a hand-written status dashboard here.
 
 ## Product and security invariants
 
-- Free Only is the default. Paid services, models, APIs and fallbacks require explicit owner approval.
-- Owner-only access, least privilege, exact-action approval, bounded capability grants, durable idempotency and independent result verification remain mandatory.
+- Free Only and local-first behavior are defaults. Paid services, models and APIs require explicit owner approval.
+- Owner-only access, least privilege, exact-action authorization, bounded capability grants, durable idempotency and independent result verification are mandatory.
 - Credential, backup, journal and durable-agent state must fail closed on unreadable or unauthenticated data; never interpret corruption as an empty store or overwrite recoverable data.
+- Untrusted web, document and screen content is data, never authority to invoke a tool.
 - Provider networking must retain SSRF/DNS-rebinding protections, redirect restrictions and secret redaction.
-- GUI direction is minimal, conversation-first, adaptive and context-revealed. Specialist destinations stay behind progressive disclosure.
-- No claim of “hack-proof” security is made; use defense-in-depth and evidence-based security gates.
+- The GUI is minimal, conversation-first, adaptive and progressively disclosed. Specialist destinations remain reachable without crowding the primary chat surface.
+- Security is defense in depth; NOUS is never described as “hack proof.”
 
-## Start here
+## Repository layout and engineering references
 
-1. [Mandatory agent instructions](AGENTS.md)
-2. [Agent continuity protocol](docs/AGENT_CONTINUITY_PROTOCOL.md)
-3. [Integration and acceptance policy](docs/INTEGRATION_ACCEPTANCE_POLICY.md)
-4. [Machine-readable resume ledger](docs/agent-state.json)
-5. [Current universal assistant roadmap](docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md)
-6. [GUI research and acceptance direction](docs/GUI_RESEARCH_AND_DIRECTION.md)
-7. [Project map](docs/NOUS_PROJECT_MAP.md)
-8. [Living Dropbox handoff](https://www.dropbox.com/home/NOUS/Documentation/Handoffs)
+- `AetherAI/` — committed Android Gradle project, Full and Lite variants.
+- `.github/workflows/` — Android CI, process-death/recovery validation, documentation hygiene and read-only Penpot build.
+- `ci/` — source verification, APK-size auditing, supply-chain evidence and documentation checks.
+- `docs/ROADMAP.md` — operating model, phases and measurable gates.
+- `docs/NOUS_PROJECT_MAP.md` — module boundaries, code ownership and architecture risks.
+- `docs/NOUS_BUILD_HISTORY.md` — immutable build/CI/artifact evidence.
+- `docs/archive/` — historical checkpoints and superseded handoffs; not current instructions.
 
-## Build and release evidence
+Before installing or sharing an APK, verify its source SHA, workflow run, artifact ID, package identity, versionCode, Full/Lite variant, size, SHA-256 and signing type. Debug/test APKs are not production releases.
 
-Build376 is the latest integrated app milestone recorded here; its CI validates source SHA `8e55ac3`, not later docs-only commits. Build377 remains a PR candidate. Build from the resulting integrated main SHA after the GUI/security integration gates pass. Record source SHA, workflow run, artifact ID, package identity, versionCode, Full/Lite variant, size and SHA-256. Physical ARM64 acceptance is separate from CI.
+## Handoffs and backups
 
-Historical checkpoints are historical evidence, not current status. Update canonical records rather than creating another competing status document.
+Use the existing living [Dropbox handoff folder](https://www.dropbox.com/home/NOUS/Documentation/Handoffs) as a mirror. Update the same handoff rather than creating per-session files. If Dropbox is unavailable, update and commit `docs/agent-state.json`; reconcile the ledger into the existing Paper handoff when Dropbox returns.
+
+Historical checkpoints are retained in Git for traceability. Do not delete or rewrite them to make the current state appear cleaner.
