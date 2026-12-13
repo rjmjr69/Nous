@@ -38,6 +38,15 @@ class AndroidBrandAssetOptimizationTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 optimize_assets(Path(temporary))
 
+    def test_damaged_source_artwork_fails_before_conversion(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            damaged = target / f"{ASSETS[0]}.png"
+            shutil.copy2(SOURCE / f"{ASSETS[0]}.png", damaged)
+            damaged.write_bytes(damaged.read_bytes()[:-1])
+            with self.assertRaises(RuntimeError):
+                optimize_assets(target)
+
     def test_duplicate_resource_names_fail_closed(self):
         with tempfile.TemporaryDirectory() as temporary:
             target = Path(temporary)
