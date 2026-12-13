@@ -33,7 +33,7 @@
     "build": "Build377",
     "pr": 155,
     "branch": "ui/build377-real-minimal-conversation-redesign",
-    "source_commit": "6110dd642a6289a95e331e9ec5203b5b7f530a50",
+    "source_commit": "29843d2ab7e0ce58c3480d018985c3730ba8c614",
     "latest_verified_run": {
       "run_number": 2817,
       "run_id": "49022136245",
