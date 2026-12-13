@@ -197,6 +197,21 @@ class DocsHygieneTest(unittest.TestCase):
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
 
+    def test_tilde_fence_info_may_contain_backticks(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            readme = docs.parent / "README.md"
+            readme.write_text(
+                "# NOUS\\n"
+                "~~~\x60example-info\\n"
+                "[Hidden](docs/missing-hidden.md)\\n"
+                "~~~\\n"
+                "[Visible](docs/missing-visible.md)\\n"
+            )
+            problems = violations(docs)
+            self.assertFalse(any("missing-hidden.md" in p for p in problems), problems)
+            self.assertTrue(any("missing-visible.md" in p for p in problems), problems)
+
     def test_same_link_outside_code_is_still_checked(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
