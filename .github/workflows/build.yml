@@ -9,13 +9,7 @@ on:
     paths:
       - 'AetherAI/**'
       - 'ci/**'
-      - 'docs/**'
-      - 'README.md'
-      - 'AGENTS.md'
-      - '.coderabbit.yaml'
       - '.github/workflows/build.yml'
-      - '.github/workflows/release.yml'
-      - '.github/workflows/release-validation.yml'
   pull_request:
     branches:
       - main
