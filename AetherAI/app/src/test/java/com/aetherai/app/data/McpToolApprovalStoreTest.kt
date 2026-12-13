@@ -98,7 +98,7 @@ class McpToolApprovalStoreTest {
     @Test
     fun unpairedSurrogatesAreRejectedButValidEmojiRemainAccepted() {
         assertThrows(IllegalArgumentException::class.java) {
-            McpToolTrustFingerprint.compute(definition(description = "\\uD800"))
+            McpToolTrustFingerprint.compute(definition(description = "\uD800"))
         }
         val valid = McpToolTrustFingerprint.compute(definition(description = "Search docs 😀"))
         assertTrue(valid.matches(Regex("[a-f0-9]{64}")))

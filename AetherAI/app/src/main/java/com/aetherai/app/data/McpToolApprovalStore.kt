@@ -182,7 +182,6 @@ class McpToolApprovalStore(
     @Synchronized
     private fun persist(values: Map<String, Approval>): Boolean {
         if (!ownerDataGate.canAccessOwnerData() || values.size > MAX_APPROVALS) return false
-        registryWriteUnverified = true
         val payload = JSONObject().put("approvals", JSONArray().apply {
             values.values.sortedWith(compareBy<Approval> { it.serverId }.thenBy { it.toolName }).forEach { item ->
                 put(JSONObject()
@@ -197,6 +196,7 @@ class McpToolApprovalStore(
         val encrypted = runCatching {
             SecureKeyVault.encryptLocalData(appContext, PURPOSE, payload)
         }.getOrNull() ?: return false
+        registryWriteUnverified = true
         val committed = runCatching { preferences.edit().putString(KEY, encrypted).commit() }.getOrDefault(false)
         if (!committed) return false
         val readBack = preferences.getString(KEY, null) ?: return false
