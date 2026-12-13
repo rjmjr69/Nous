@@ -7,6 +7,12 @@ on:
       - 'AetherAI/**'
       - 'ci/**'
       - '.github/workflows/mainline-release.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'AetherAI/**'
+      - 'ci/**'
+      - '.github/workflows/mainline-release.yml'
   workflow_dispatch:
     inputs:
       release_channel:
@@ -25,6 +31,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-workflow:
+    name: Validate release workflow syntax
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out proposed workflow
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Parse workflow YAML
+        run: ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mainline-release.yml"); puts "Workflow YAML parsed successfully"'
+
   build-and-publish:
     name: Verify mainline and publish Full/Lite APKs
     if: github.ref == 'refs/heads/main'
