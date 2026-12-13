@@ -11,6 +11,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AgentTaskExecutorTest {
+    private class RevokingJournal(
+        private val delegate: AgentActionIdempotencyJournal,
+        private val onDispatchStarted: () -> Unit
+    ) : AgentActionIdempotencyJournal by delegate {
+        override suspend fun transition(
+            idempotencyKey: String,
+            expectedState: AgentActionDispatchState,
+            nextState: AgentActionDispatchState,
+            updatedAtMillis: Long
+        ): Boolean {
+            val changed = delegate.transition(idempotencyKey, expectedState, nextState, updatedAtMillis)
+            if (changed && nextState == AgentActionDispatchState.DISPATCH_STARTED) onDispatchStarted()
+            return changed
+        }
+    }
+
     private fun setup(): Triple<AgentToolRegistry, AgentApprovalGrantManager, AgentTaskPlanValidator> {
         val approval = AgentApprovalGrantManager({ it == "owner" })
         val registry = AgentToolRegistry(GuestSessionManager(), approval, idempotencyJournal = InMemoryAgentActionIdempotencyJournal()) { it == "owner" }
@@ -608,6 +624,55 @@ class AgentTaskExecutorTest {
         val replay = registry.execute("mail.send", args, "owner", "task-cancel-verifier", "send", freshGrant, "Send one message")
         assertEquals(AgentToolResultStatus.UNAVAILABLE, replay.status)
         assertEquals(1, handlerCalls)
+    }
+
+
+    @Test fun revokedCallerAuthorizationAfterJournalPreparationPreventsHandlerEntry() = runBlocking {
+        var callerAuthorized = true
+        var handlerCalls = 0
+        val approvals = AgentApprovalGrantManager({ it == "owner" })
+        val journal = RevokingJournal(InMemoryAgentActionIdempotencyJournal()) {
+            callerAuthorized = false
+        }
+        val registry = AgentToolRegistry(
+            GuestSessionManager(),
+            approvals,
+            idempotencyJournal = journal
+        ) { it == "owner" }
+        registry.register(
+            AgentToolSpec(
+                "mail.send", "Send one message.",
+                mapOf("to" to AgentArgumentType.STRING),
+                setOf("to"),
+                AgentActionRisk.EXTERNAL_WRITE,
+                AgentToolAvailability.AVAILABLE,
+                targetArgument = "to",
+                destinationArgument = "to",
+                cost = CapabilityCost.FREE
+            ),
+            AgentToolHandler {
+                handlerCalls += 1
+                AgentToolResult(AgentToolResultStatus.SUCCEEDED, "sent")
+            }
+        )
+        val plan = AgentTaskPlan(
+            "task-revoked-after-journal",
+            "Send one message",
+            listOf(AgentTaskStep("send", "mail.send", "Send", mapOf("to" to "owner@example.com")))
+        )
+        val result = AgentTaskExecutor(registry, AgentTaskPlanValidator(registry)).execute(
+            plan,
+            "owner",
+            AgentApprovalRequester { request -> approvals.issueAfterOwnerConfirmation(request, "owner") },
+            AgentToolResultVerifier { _, toolResult -> toolResult.status == AgentToolResultStatus.SUCCEEDED },
+            dispatchAuthorization = { callerAuthorized }
+        )
+        assertEquals(AgentTaskStatus.BLOCKED, result.status)
+        assertEquals(0, handlerCalls)
+        assertEquals(
+            AgentActionDispatchState.CONFIRMED_NOT_APPLIED,
+            journal.findLatestForStep("task-revoked-after-journal", "send")?.state
+        )
     }
 
 }

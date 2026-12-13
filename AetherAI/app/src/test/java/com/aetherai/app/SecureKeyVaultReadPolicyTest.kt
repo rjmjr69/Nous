@@ -160,10 +160,12 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test fun legacyLinkedAccountsAreMergedWithoutOverwritingEncryptedRecords() {
-        val merged = org.json.JSONObject(SecureKeyVault.mergeLinkedAccountsJson(
-            """{"gemini":{"accountLabel":"encrypted"}}""",
+        val (mergedJson, rejected) = SecureKeyVault.mergeLinkedAccountsJsonPreservingInvalid(
+            """{"gemini":{"providerId":"gemini","accountLabel":"encrypted"}}""",
             """{"gemini":{"providerId":"gemini","accountLabel":"legacy"},"openai":{"providerId":"openai","accountLabel":"legacy-openai"}}"""
-        ))
+        )
+        assertEquals(false, rejected)
+        val merged = org.json.JSONObject(mergedJson)
         assertEquals("encrypted", merged.getJSONObject("gemini").getString("accountLabel"))
         assertEquals("legacy-openai", merged.getJSONObject("openai").getString("accountLabel"))
     }

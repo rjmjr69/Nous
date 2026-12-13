@@ -39,6 +39,8 @@ VALID = {
             "diagnostics": None,
             "supply_chain_evidence": None,
         },
+        "apk_sha256": {"full": None, "lite": None},
+        "package_identity": {"full": "com.aetherai.app", "lite": "com.aetherai.app.lite"},
     },
     "active_integration_candidate": {
         "pr": 166,
@@ -99,6 +101,20 @@ class AgentStateValidationTest(unittest.TestCase):
         state = dict(VALID)
         state["other_workstreams"] = [{"status": "open"}]
         self.assertTrue(any("needs status and next action" in error for error in validate_state(state)))
+
+
+    def test_missing_apk_hash_or_package_identity_fails(self):
+        state = {**VALID, "mainline_artifacts": {**VALID["mainline_artifacts"]}}
+        state["mainline_artifacts"].pop("apk_sha256")
+        self.assertTrue(any("apk_sha256" in error for error in validate_state(state)))
+        state = {**VALID, "mainline_artifacts": {**VALID["mainline_artifacts"]}}
+        state["mainline_artifacts"].pop("package_identity")
+        self.assertTrue(any("package_identity" in error for error in validate_state(state)))
+
+    def test_invalid_apk_digest_fails_but_explicit_unknown_is_valid(self):
+        state = {**VALID, "mainline_artifacts": {**VALID["mainline_artifacts"]}}
+        state["mainline_artifacts"]["apk_sha256"] = {"full": "bad", "lite": None}
+        self.assertTrue(any("64-character lowercase SHA-256" in error for error in validate_state(state)))
 
 
 if __name__ == "__main__":

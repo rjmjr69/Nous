@@ -359,7 +359,15 @@
       "diagnostics": "16630893074",
       "supply_chain_evidence": "16631550613"
     },
-    "note": "Latest verified integrated app source and CI. Docs-only main commits after source SHA do not have a new APK. Build377 remains branch-only until PR #166 merges and mainline CI passes."
+    "note": "Latest verified integrated app source and CI. Docs-only main commits after source SHA do not have a new APK. Build377 remains branch-only until PR #166 merges and mainline CI passes.",
+    "apk_sha256": {
+      "full": null,
+      "lite": null
+    },
+    "package_identity": {
+      "full": "com.aetherai.app",
+      "lite": "com.aetherai.app.lite"
+    }
   },
   "last_completed": {
     "action": "Added versioned Full/Lite GitHub prerelease workflow and configured CodeRabbit as advisory on the Build378 integration candidate.",

@@ -96,6 +96,28 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
             elif artifact_ids[key] is not None and not str(artifact_ids[key]).strip():
                 errors.append(f"mainline_artifacts.artifact_ids.{key} must be non-empty or null")
 
+    apk_hashes = artifacts.get("apk_sha256")
+    if not isinstance(apk_hashes, dict):
+        errors.append("mainline_artifacts.apk_sha256 must include explicit Full/Lite values")
+    else:
+        for key in ("full", "lite"):
+            if key not in apk_hashes:
+                errors.append(f"mainline_artifacts.apk_sha256 must include {key} (use null when unknown)")
+            elif apk_hashes[key] is not None and not re.fullmatch(r"[0-9a-f]{64}", str(apk_hashes[key])):
+                errors.append(f"mainline_artifacts.apk_sha256.{key} must be a 64-character lowercase SHA-256 or null")
+
+    package_identity = artifacts.get("package_identity")
+    if not isinstance(package_identity, dict):
+        errors.append("mainline_artifacts.package_identity must include explicit Full/Lite values")
+    else:
+        for key in ("full", "lite"):
+            if key not in package_identity:
+                errors.append(f"mainline_artifacts.package_identity must include {key} (use null when unknown)")
+            elif package_identity[key] is not None and (
+                not isinstance(package_identity[key], str) or not package_identity[key].strip()
+            ):
+                errors.append(f"mainline_artifacts.package_identity.{key} must be a non-empty string or null")
+
     candidate = state.get("active_integration_candidate")
     if not isinstance(candidate, dict):
         errors.append("active_integration_candidate object is required")

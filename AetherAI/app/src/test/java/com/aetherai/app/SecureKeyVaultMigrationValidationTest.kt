@@ -48,19 +48,21 @@ class SecureKeyVaultMigrationValidationTest {
     }
 
     @Test fun migrationCopiesOnlyValidatedLegacyAccountRecords() {
-        val merged = SecureKeyVault.mergeLinkedAccountsJson(
+        val (merged, rejected) = SecureKeyVault.mergeLinkedAccountsJsonPreservingInvalid(
             "{}",
             JSONObject().put("google", account()).toString()
         )
+        assertEquals(false, rejected)
         assertEquals("google", JSONObject(merged).getJSONObject("google").getString("providerId"))
         assertEquals("Personal", JSONObject(merged).getJSONObject("google").getString("accountLabel"))
     }
 
     @Test fun existingEncryptedRecordRemainsAuthoritativeOverLegacyValue() {
-        val merged = SecureKeyVault.mergeLinkedAccountsJson(
+        val (merged, rejected) = SecureKeyVault.mergeLinkedAccountsJsonPreservingInvalid(
             JSONObject().put("google", account(label = "Encrypted")).toString(),
             JSONObject().put("google", account(label = "Legacy")).toString()
         )
+        assertEquals(false, rejected)
         assertEquals("Encrypted", JSONObject(merged).getJSONObject("google").getString("accountLabel"))
     }
 
