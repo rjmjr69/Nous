@@ -223,10 +223,10 @@ class DocsHygieneTest(unittest.TestCase):
     def test_backticks_inside_link_destination_are_preserved(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
-            target = docs / "\`draft\`.md"
+            target = docs / "`draft`.md"
             target.write_text("# Draft guide\n")
             readme = docs.parent / "README.md"
-            readme.write_text("# NOUS\n[Guide](docs/\`draft\`.md)\n")
+            readme.write_text("# NOUS\n[Guide](docs/`draft`.md)\n")
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
 
