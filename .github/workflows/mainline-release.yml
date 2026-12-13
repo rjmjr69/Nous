@@ -164,9 +164,18 @@ jobs:
           set -euo pipefail
           tag="${{ steps.package.outputs.tag }}"
           title="NOUS ${{ steps.package.outputs.version_name }} (Build/versionCode ${{ steps.package.outputs.version_code }})"
-          notes="Automated ${{ steps.signing.outputs.channel }} build from exact main commit $GITHUB_SHA. See build-manifest.txt and SHA256SUMS for source and artifact provenance. Preview APKs are debug/development signed and are not production releases."
+          notes="Automated ${{ steps.signing.outputs.channel }} build from exact main commit $GITHUB_SHA. See build-manifest.txt and SHA256SUMS for source and artifact provenance."
+          if [[ "${{ steps.signing.outputs.channel }}" == "stable" ]]; then
+            notes="$notes Production-keystore-signed stable release."
+          else
+            notes="$notes Preview only; debug/development signing is not a production release."
+          fi
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes" --prerelease
+            if [[ "${{ steps.signing.outputs.channel }}" == "stable" ]]; then
+              gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+            else
+              gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes" --prerelease
+            fi
           else
             gh release upload "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --clobber
           fi
