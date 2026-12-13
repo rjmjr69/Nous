@@ -30,13 +30,14 @@ PR #171 contains `.github/workflows/release.yml` and `.github/workflows/release-
 
 ## Required post-merge proof
 
-1. Record PR #171 merge commit and verify it is reachable from `main`.
-2. Require Android CI to pass on that exact main SHA.
-3. Inspect the exact run's Full/Lite APK artifact, source archive, diagnostics and supply-chain evidence.
-4. For an owner-authorized publication, manually dispatch the release workflow on `main`, explicitly confirm, and provide the existing verified signed tag.
-5. Verify the GitHub Release assets, package IDs, versionCode, signing certificate, manifest and SHA-256.
-6. Upload only those verified exact-main artifacts to Dropbox. Re-download or independently hash each upload and compare it with the manifest.
-7. Mark device acceptance separately; CI and release publication do not prove physical-device behavior.
+1. Record the merge commit SHA and verify it is reachable from `main`.
+2. Require Android CI to pass with `head_sha` equal to that exact merge SHA.
+3. If the shared main concurrency group replaces a pending run, do not accept a later main run as a substitute. Create a temporary recovery branch at the exact merge SHA (for example, `ci/recover-main-<short-sha>`), dispatch **NOUS Android CI — committed source** against that branch, and verify the resulting run's `head_sha` equals the merge SHA. Keep the run/artifact IDs in the ledger, then delete the temporary branch only after the evidence is recorded.
+4. Inspect the exact run's Full/Lite APK artifact, source archive, diagnostics and supply-chain evidence.
+5. For an owner-authorized publication, manually dispatch the release workflow on `main`, explicitly confirm, and provide the existing verified signed tag.
+6. Verify the GitHub Release assets, package IDs, versionCode, signing certificate, manifest and SHA-256.
+7. Upload only those verified exact-main artifacts to Dropbox. Re-download or independently hash each upload and compare it with the manifest.
+8. Mark device acceptance separately; CI and release publication do not prove physical-device behavior.
 
 ## Governance and unresolved owner gates
 
