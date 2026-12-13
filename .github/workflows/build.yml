@@ -99,7 +99,7 @@ jobs:
             assembleFullDebug \
             assembleLiteDebug \
             cyclonedxBom \
-            --no-daemon --console=plain --stacktrace \
+            --no-daemon --max-workers=2 --console=plain --stacktrace \
             2>&1 | tee ../diagnostics/gradle-build.log
           result=${PIPESTATUS[0]}
           set -e
