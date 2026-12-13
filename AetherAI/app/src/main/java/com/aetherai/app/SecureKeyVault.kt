@@ -401,13 +401,15 @@ object SecureKeyVault {
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_ACCOUNTS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "linked-account")
         val encryptedReplacementIsAuthoritative = prefs.getBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, false)
+        if (encryptedReplacementIsAuthoritative && prefs.contains(LEGACY_ACCOUNTS_JSON)) {
+            // Run before the empty-domain fast path: an authoritative marker with a
+            // leftover plaintext key must verify the encrypted replacement and finish cleanup.
+            resumeLegacyLinkedAccountCleanupIfNeeded(prefs, getOrInitAead(context))
+        }
         val legacyRaw = if (encryptedReplacementIsAuthoritative) "" else prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
         if (!hasEncryptedBlob && legacyRaw.isBlank()) return "{}"
         val aead = getOrInitAead(context)
         val decryptedJson = if (hasEncryptedBlob) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
-        if (encryptedReplacementIsAuthoritative) {
-            resumeLegacyLinkedAccountCleanupIfNeeded(prefs, aead)
-        }
         if (legacyRaw.isNotBlank()) {
             // The tolerant merger distinguishes malformed legacy residue from the
             // authenticated encrypted collection. Do not pre-parse and fail early.
