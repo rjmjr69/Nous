@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T04:08:00Z",
+  "updated_at_utc": "2026-12-13T04:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -36,24 +36,24 @@
     "pr": 171,
     "url": "https://github.com/rjmjr69/Nous/pull/171",
     "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
+    "code_head_before_ledger_commit": "2940955ff19e384fe39a738129f3094dcd768b18",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Single Build378 integration candidate combining Build377 GUI, P0 restore/security remediation, Android AppFunctions interoperability and MCP owner-reviewed tool trust registry.",
     "android_ci": [
       {
-        "run_number": 3050,
-        "run_id": "49064012425",
-        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
-        "status": "pending"
+        "run_number": 3060,
+        "run_id": "49064309576",
+        "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18",
+        "status": "queued"
       }
     ],
     "penpot_ci": [
       {
-        "run_number": 226,
-        "run_id": "49064012412",
-        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
+        "run_number": 236,
+        "run_id": "49064309545",
+        "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18",
         "status": "queued"
       }
     ],
@@ -75,61 +75,61 @@
       "Tink broad keep rule removed in favor of bundled consumer rules; Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported"
     ],
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Re-query the post-ledger-commit PR #171 head and its exact-head workflows; complete Android CI, process-death and Penpot validation; disposition the 11 current review findings; verify owner-managed branch protection; only then merge. The ledger commit itself is documentation-only and triggers fresh workflow runs.",
-    "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
+    "next_action": "Wait for exact-head Android CI #3060, continuity #135, Penpot #236, process-death #343 and release validation #70. If green, inspect artifacts and resolve the 11 current review threads. Merge only after owner verifies branch-protection settings. Then port unique PR #163 OAuth atomicity onto the current vault baseline.",
+    "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
-      "ahead": 203,
+      "ahead": 222,
       "behind": 0
     },
     "checks": [
       {
-        "name": "Android CI #3050 / 49064012425",
-        "status": "pending",
-        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
-      },
-      {
-        "name": "Agent Continuity #125 / 49064012439",
-        "status": "success",
-        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
-      },
-      {
-        "name": "Penpot Read-Only Bridge #226 / 49064012412",
+        "name": "Android CI #3060 / 49064309576",
         "status": "queued",
-        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
+        "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18"
       },
       {
-        "name": "Process-death recovery #333 / 49064012410",
-        "status": "pending",
-        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
-      },
-      {
-        "name": "Release workflow validation #60 / 49064012394",
+        "name": "Agent Continuity #135 / 49064309537",
         "status": "queued",
-        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
+        "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18"
+      },
+      {
+        "name": "Penpot Read-Only Bridge #236 / 49064309545",
+        "status": "queued",
+        "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18"
+      },
+      {
+        "name": "Process-death recovery #343 / 49064309518",
+        "status": "pending",
+        "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18"
+      },
+      {
+        "name": "Release workflow validation #70 / 49064309507",
+        "status": "pending",
+        "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18"
       }
     ],
     "owner_gates": [
-      "PR #171 has 15 unresolved review threads: 11 current and 4 outdated; 38 of 53 total threads are resolved. Disposition all current findings before merge.",
-      "Main branch-protection endpoint remains unreadable to the connected integration; exposed metadata previously showed required-check contexts empty. Do not claim CI is a required merge barrier.",
-      "Physical ARM64 owner-device acceptance remains separate and pending.",
-      "Build378 artifacts from older candidate heads are not evidence for this current head; no release or Dropbox archive has been published.",
-      "Android 16+ AppFunctions device test and Google Connected Apps preview enrollment remain external owner/platform gates."
+      "PR #171 has 14 unresolved review threads: 11 current and 3 outdated; verify all current fixes and resolve each thread after exact-head CI.",
+      "Main branch-protection endpoint remains unreadable to the connected integration; required-check contexts were previously empty in exposed metadata. Owner must verify in GitHub settings.",
+      "Physical ARM64 owner-device acceptance remains pending.",
+      "No Build378 release or Dropbox archive is published; prior Build378 artifacts are from older candidate heads.",
+      "Google Connected Apps preview enrollment and Android 16+ AppFunctions acceptance remain separate owner/platform gates."
     ],
     "process_death_ci": [
       {
-        "run_number": 333,
-        "run_id": "49064012410",
-        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
+        "run_number": 343,
+        "run_id": "49064309518",
+        "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18",
         "status": "pending"
       }
     ],
     "release_validation_ci": [
       {
-        "run_number": 60,
-        "run_id": "49064012394",
-        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
-        "status": "queued"
+        "run_number": 70,
+        "run_id": "49064309507",
+        "head_sha": "2940955ff19e384fe39a738129f3094dcd768b18",
+        "status": "pending"
       }
     ]
   },
@@ -179,7 +179,15 @@
       "HTML active-content scanning no longer performs a remaining-document comment search for every token; raw-text closing-tag scans ignore comment-like strings inside script/style bodies.",
       "Release workflow publication is no longer automatic on main CI completion; explicit manual confirmation and a verified annotated tag bound to the exact source SHA are required.",
       "Release APK selection excludes the supply-chain evidence copies, preserving the hashes recorded in the evidence bundle.",
-      "Tink keep rules narrowed to use Tink 1.24.0 bundled consumer rules; Activity Compose/Core stable dependency upgrades ported and pending R8 validation."
+      "Tink keep rules narrowed to use Tink 1.24.0 bundled consumer rules; Activity Compose/Core stable dependency upgrades ported and pending R8 validation.",
+      "Credential Retry now publishes recovered provider and linked-account maps whenever the recovered vault is healthy, even if the pre-recovery maps were readable; CredentialDraftMergePolicy reapplies only explicit unsaved additions, replacements and removals relative to the last verified disk snapshot.",
+      "Settings Retry displays the current recovery result beside the control, including repeated failure.",
+      "Upgrade-check completions are tied to a monotonically increasing request generation and exact checked URL; editing or clearing the URL invalidates stale completions.",
+      "Encrypted replacement authority now triggers a retry of interrupted plaintext credential cleanup on the next read; cleanup verifies the encrypted replacement first and fails closed if cleanup cannot commit.",
+      "Continuity gate now triggers for CODEOWNERS, issue templates, Dependabot, CodeRabbit and workflow governance changes.",
+      "Continuity validator rejects completed or pending check evidence whose head SHA is missing or differs from the recorded candidate; tests cover stale and missing hashes.",
+      "AppFunctions contention tests block persistence until the test releases the latch; timeouts remain on the test thread.",
+      "AppFunctions digest is documented as the SHA-256 of the returned excerpt bytes."
     ],
     "regression_tests_added": [
       "Legacy linked-account key aliases",
@@ -190,10 +198,13 @@
       "HTML comments containing script-like opening and closing tokens",
       "Owner session remaining-time calculation clamps at zero and is tested.",
       "HTML raw-text script body with comment-like content still strips active content and preserves visible text.",
-      "HTML conversion handles 8,000 paired active-content blocks within the bounded-time budget."
+      "HTML conversion handles 8,000 paired active-content blocks within the bounded-time budget.",
+      "CredentialDraftMergePolicy tests cover recovered base values, explicit replacements/additions and explicit removals.",
+      "Interrupted provider/linked-account plaintext migration cleanup tests verify cleanup only after encrypted replacement authentication.",
+      "Continuity validator tests reject missing and stale completed-check head SHAs."
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "At code head d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c, PR #171 has 53 review threads: 38 resolved, 15 unresolved (11 current, 4 outdated). Exact-head continuity #125 passed; Android CI #3050 and process-death #333 are pending; Penpot #226 and release validation #60 are queued. Re-query the next head after this ledger commit."
+    "outstanding": "At candidate code head 2940955ff19e384fe39a738129f3094dcd768b18, PR #171 has 53 review threads: 39 resolved, 14 unresolved (11 current, 3 outdated). Current code addresses the 11 current findings; exact-head Android CI #3060, continuity #135, Penpot #236, process-death #343 and release validation #70 are queued/pending. Do not resolve review threads or merge until these checks confirm the fixes."
   },
   "other_workstreams": [
     {
@@ -557,7 +568,7 @@
     "The first roadmap update accidentally truncated the roadmap; the full 104,987-character mainline roadmap was restored and the live checkpoint patched while preserving historical sections.",
     "AGENTS.md's prior No false progress heading was malformed by a previous insertion; repaired formatting and added AppFunctions governance on the integration branch. Main remains unchanged until the PR merges.",
     "PR #166 run #2869 failed at the committed-source verification step because docs/agent-state.json omitted mainline_artifacts and required exact-head/base/divergence/check/owner-gate fields; Full/Lite tests and APK assembly were skipped. Do not call this an application compile failure.",
-    "Backup import currently risks false success: MainActivity.onSaveSettings catches credential persistence failures and only shows a toast; restore then verifies linked-account key presence rather than exact restored account values/labels. This must be fixed before restore can claim success.",
+    "Backup restore false-success diagnosis corrected in Build378 candidate: onSaveSettings returns credential persistence failure; restore compares complete persisted linked-account maps; recovered vault maps now publish after journal recovery and Retry rebases only explicit unsaved drafts. Keep exact-head CI and owner-device acceptance pending; do not repeat the old key-presence-only diagnosis.",
     "The ordinary-question regression on PR #169 removes orphaned assistant toolCalls and tool-role messages from previous interrupted turns before sending the next question; exact-head CI and Android 16 device acceptance remain pending.",
     "PR #166 Retry callback could throw when restore rollback was still nonterminal; the UI now catches the rejection, preserves drafts and leaves credential writes disabled.",
     "PR #166 settings-only backup restore previously attempted protected credential writes even when Credentials was unselected; onSaveSettings now takes an explicit saveCredentials flag and skips both secure credential domains for settings-only restore.",
@@ -571,7 +582,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Monitor PR #171 exact-head Android CI #3047, Penpot #223 and process-death #330. Resolve all 11 current review threads; verify branch protection in GitHub settings; merge #171 only after exact-head checks and review are clean. Then selectively port #163 OAuth atomic persistence and reconcile #168/#159/#151 unique workstreams.",
+  "next_action": "Re-query the head after this ledger commit, wait for all exact-head checks, inspect any failing jobs/logs, then resolve the 11 current review threads and merge only after review and owner branch-protection verification. Keep #163, #151, #159 and #168 as unique open workstreams.",
   "mainline_artifacts": {
     "build": "Build376",
     "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
@@ -593,14 +604,13 @@
     }
   },
   "last_completed": {
-    "action": "Consolidated GitHub cleanup and Build378 source remediation: 16 superseded PRs closed with evidence-based comments; unique workstreams preserved; AppFunctions lifecycle, HTML scanner, release governance, dependency and R8 fixes committed; current machine ledger refreshed.",
+    "action": "Implemented the remaining high-priority PR #171 review fixes for credential recovery, plaintext migration cleanup, updater request races, AppFunctions contract/lifecycle, HTML parsing, governance triggers and exact-head evidence validation.",
     "evidence": [
-      "PR #171 current code head 4066cfa650b76d44392479d6474182570252ddc7; 203 commits ahead of main, 0 behind.",
-      "Exact-head workflows: Android CI #3047 / 49063879511 in progress; Penpot #223 / 49063879536 in progress; process-death #330 / 49063879530 in progress; continuity #122 / 49063879501 success; release validation #57 / 49063879525 success.",
-      "PR #171 review: 53 threads, 38 resolved, 15 unresolved (11 current, 4 outdated).",
-      "Closed as superseded: #128, #129, #146, #148, #149, #150, #156, #161, #165, #166, #167, #169, #170, #172, #173, #174.",
-      "Unique open workstreams retained: #168 docs hygiene, #151 background lifecycle, #159 Phase 0 plans, #163 OpenRouter OAuth atomic persistence.",
-      "Build378 CI artifacts from prior exact head are not represented as current-head release artifacts; Dropbox remains Build376 until a verified upload."
+      "PR #171 code head 2940955ff19e384fe39a738129f3094dcd768b18; compare to main: undefined ahead / undefined behind.",
+      "CredentialDraftMergePolicy and tests committed; MainActivity Retry publishes recovered maps and preserves only explicit drafts.",
+      "SecureKeyVault interrupted plaintext cleanup resumed and tested; update-check generation race fixed.",
+      "Continuity validator now checks exact candidate head SHA and includes stale/missing SHA regression tests.",
+      "Current exact-head workflows queued/pending: Android #3060, continuity #135, Penpot #236, process-death #343, release validation #70."
     ]
   }
 }
