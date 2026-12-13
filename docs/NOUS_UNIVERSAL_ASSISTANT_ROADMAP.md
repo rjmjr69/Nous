@@ -1033,3 +1033,19 @@ Five workflows were queued on this precise head: Android CI #3010 (49051533439),
 
 ### Merge gates still open
 PR #171 is mergeable at Git level but GitHub reports merge state `blocked`. The older CodeRabbit CHANGES_REQUESTED review is on a superseded SHA; latest comments have been examined and valid HTML/release findings fixed, but a fresh review is required. Do not dismiss old review state until all its findings are dispositioned and owner authorization is clear. Branch protection is not verified: the connected integration returns 403 for protection reads. Do not claim the protection settings were changed. Physical-device acceptance and Dropbox archival of exact merged-main artifacts remain outstanding.
+
+
+## Further review remediation — 2026-12-13 UTC
+
+The latest exact source before this ledger refresh is `f3a52769aac7fac8978bdf363e8bb096ec757291` (PR #171, 156 commits ahead of main, zero behind). Main remains `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`.
+
+- AppFunctions availability state now stores the deny flag and generation under one synchronized transition. A new request denies first; a successful enable can clear the deny state only while its generation is current, and the durable commit runs on Dispatchers.IO. Added a concurrent stale-enable-versus-disable regression test.
+- Ordinary provider-key and linked-account writes now fail closed while an unresolved restore journal can replay old preferences. The authenticated restore path can write during its own transaction; tests cover both paths and terminal-journal recovery.
+- MainActivity credential-read callbacks now report actual vault read failures only; unresolved journal state remains a separate overall health condition. This avoids rejecting a valid authenticated backup merely because a rollback journal is active during the restore itself.
+- Android CI path filters no longer rebuild Full/Lite APKs for documentation-only changes. The continuity workflow remains responsible for docs/ledger validation.
+- The source verifier now requires the ChatTabContent invocation inside the Chat destination, not just a declaration anywhere in MainActivity. A standalone regression test is run by Android CI.
+
+### Exact-head checks
+At the time of this update, Android CI #3014 (49051807623) and process-death #297 (49051807648) were pending; Penpot #190 (49051807664) was in progress; release validation #24 (49051807625) passed. Continuity #89 failed because the state ledger used an unsupported status string; the allowed value `INTEGRATION_CANDIDATE_CHECKS_RUNNING` is now recorded and must be rechecked on the refreshed ledger commit. Do not use stale run results as exact-head evidence.
+
+The PR is still GitHub-blocked. CodeRabbit findings have been checked against current source, but fresh review and owner-admin branch protection verification remain outstanding. No branch deletion, review dismissal, protection bypass or main merge is claimed in this checkpoint.

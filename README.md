@@ -69,3 +69,8 @@ The release workflow is still branch-only until PR #171 merges. No GitHub Releas
 ### Current Build378 integration checkpoint (2026-12-13 UTC)
 
 PR #171 is the single integration candidate; current exact head `fbc28518870ec37262830670446c9e6c46c94e53` is not yet merged. The release workflow is hardened to accept only same-repository successful pushes to main, and manual publication requires an exact-SHA successful main CI run. Full/Lite APKs, source archive, CycloneDX SBOM and supply-chain evidence are published together with checksums and provenance. Current exact-head validation runs: Android CI #3010, continuity #85, Penpot #186, process-death #293, release validation #20. Check their exact SHA before claiming success. See the Build378 combined handoff and universal roadmap for blockers and owner gates.
+
+
+### Build378 security follow-up — 2026-12-13 UTC
+
+PR #171 remains the sole integration candidate. Latest source before the ledger refresh is `f3a52769aac7fac8978bdf363e8bb096ec757291`. Additional fixes serialize AppFunctions revocation and enable commits, block ordinary credential writes while restore rollback can replay, correct credential-read versus journal-health reporting, avoid documentation-only Android rebuilds, and structurally verify the active Chat destination. Fresh exact-head CI is required after every commit; see the combined handoff and roadmap for run IDs and merge gates.
