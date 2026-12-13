@@ -554,10 +554,10 @@ class MainActivity : ComponentActivity() {
                         prefs.edit().putBoolean("allow_adult_content", allowed).apply()
                     },
                     isProviderKeysVaultReadable = {
-                        providerKeysReadFailure == null && !SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
+                        providerKeysReadFailure == null
                     },
                     isLinkedAccountsVaultReadable = {
-                        linkedAccountsReadFailure == null && !SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
+                        linkedAccountsReadFailure == null
                     },
                     isCredentialVaultHealthy = {
                         secureVaultReadFailure == null && !SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
