@@ -55,6 +55,19 @@ class SecureKeyVaultReadPolicyTest {
         assertTrue(prefs.contains("gemini_key"))
     }
 
+    @Test fun authoritativeLinkedAccountMarkerWithoutEncryptedBlobFailsClosed() {
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("linked-cleanup-missing-blob-test", 0)
+        prefs.edit().clear()
+            .putBoolean("linked_accounts_replacement_authoritative_v1", true)
+            .putString("linked_provider_accounts_json", """{"openrouter":{"providerId":"openrouter"}}""")
+            .commit()
+
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.resumeLegacyLinkedAccountCleanupIfNeeded(prefs, FixedAead("{}".toByteArray()))
+        }
+        assertTrue(prefs.contains("linked_provider_accounts_json"))
+    }
+
     @Test fun interruptedLinkedAccountMigrationResumesPlaintextCleanupAfterAuthenticatedReplacement() {
         val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("linked-cleanup-test", 0)
         prefs.edit().clear()
