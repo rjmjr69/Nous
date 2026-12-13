@@ -214,7 +214,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          tag="${{ github.event.inputs.release_tag }}"
+          RELEASE_TAG: ${{ github.event.inputs.release_tag }}
+          tag="$RELEASE_TAG"
           expected_tag="${{ steps.package.outputs.tag }}"
           source_sha="${{ steps.package.outputs.source_sha }}"
           title="NOUS v${{ steps.package.outputs.version_name }} — Build ${{ steps.package.outputs.version_code }}"
