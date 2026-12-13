@@ -1,0 +1,4 @@
+# Keep automated review advisory. CI and security review remain authoritative.
+reviews:
+  request_changes_workflow: false
+  profile: chill
