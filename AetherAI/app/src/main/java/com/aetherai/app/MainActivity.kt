@@ -9524,6 +9524,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     if (showUpdateChecker) {
         var serviceUrlInput by remember(upgradeServiceUrl) { mutableStateOf(upgradeServiceUrl) }
         var checkingUpdate by remember { mutableStateOf(false) }
+        var updateCheckGeneration by remember { mutableStateOf(0L) }
         var installingUpdate by remember { mutableStateOf(false) }
         var statusText by remember {
             mutableStateOf(
@@ -9584,6 +9585,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     OutlinedTextField(
                         value = serviceUrlInput,
                         onValueChange = {
+                            updateCheckGeneration += 1L
+                            checkingUpdate = false
                             serviceUrlInput = it
                             upgradeServiceUrl = it
                             pendingDownloadUrl = null
@@ -9597,6 +9600,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             if (serviceUrlInput.isNotEmpty()) {
                                 IconButton(
                                     onClick = {
+                                        updateCheckGeneration += 1L
+                                        checkingUpdate = false
                                         serviceUrlInput = ""
                                         upgradeServiceUrl = ""
                                         pendingDownloadUrl = null
@@ -9646,12 +9651,24 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             enabled = !checkingUpdate && !installingUpdate && serviceUrlInput.isNotBlank(),
                             modifier = Modifier.weight(1f),
                             onClick = {
+                                val requestedUrl = serviceUrlInput.trim()
+                                val requestGeneration = updateCheckGeneration + 1L
+                                updateCheckGeneration = requestGeneration
                                 checkingUpdate = true
+                                pendingDownloadUrl = null
+                                canInstallVerifiedUpdate = false
                                 statusText = "Contacting upgrade service…"
                                 scope.launch {
-                                    runCatching {
-                                        AppUpdateManager.checkUpgradeService(context, serviceUrlInput)
-                                    }.onSuccess { res ->
+                                    val result = runCatching {
+                                        AppUpdateManager.checkUpgradeService(context, requestedUrl)
+                                    }
+                                    // A result is eligible only for the exact URL and request
+                                    // generation that the owner checked. Editing/clearing the field
+                                    // invalidates every outstanding completion.
+                                    if (requestGeneration != updateCheckGeneration ||
+                                        serviceUrlInput.trim() != requestedUrl
+                                    ) return@launch
+                                    result.onSuccess { res ->
                                         pendingDownloadUrl = res.downloadUrl
                                         canInstallVerifiedUpdate = res.isUpdateAvailable &&
                                             runCatching { AppUpdateManager.requirePublishedHash(res.downloadUrl) }.isSuccess
