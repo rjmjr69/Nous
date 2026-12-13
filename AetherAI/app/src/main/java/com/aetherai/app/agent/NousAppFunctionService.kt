@@ -108,7 +108,7 @@ data class NousPublicSourcePreview(
     val title: String,
     /** Bounded text excerpt. */
     val excerpt: String,
-    /** SHA-256 digest of the retrieved content. */
+    /** SHA-256 digest of the UTF-8 bytes of the returned excerpt, not the full HTTP response. */
     val contentSha256: String,
     /** Whether retrieval completed successfully. */
     val succeeded: Boolean,
