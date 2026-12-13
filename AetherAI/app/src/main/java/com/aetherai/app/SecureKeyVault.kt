@@ -270,6 +270,15 @@ object SecureKeyVault {
         }
     }
 
+    internal fun requireCredentialWriteAllowedDuringRestore(
+        allowVerifiedCredentialRecovery: Boolean,
+        restoreJournalUnresolved: Boolean
+    ) {
+        require(allowVerifiedCredentialRecovery || !restoreJournalUnresolved) {
+            "Credential writes are blocked while a backup restore rollback is unresolved. Retry secure vault recovery first."
+        }
+    }
+
     internal data class CredentialReadFailureState(
         val providerKeys: Boolean,
         val linkedAccounts: Boolean
@@ -321,6 +330,10 @@ object SecureKeyVault {
         startupReadFailureActive: Boolean
     ) {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
+        requireCredentialWriteAllowedDuringRestore(
+            allowVerifiedCredentialRecovery = allowUnreadableExisting,
+            restoreJournalUnresolved = hasUnresolvedSystemRestoreRollback(context)
+        )
         val cleanMap = keysMap.filterValues { it.isNotBlank() }
         val jsonPayload = JSONObject().apply { cleanMap.forEach { (k, v) -> put(k, v) } }.toString()
         val aead = getOrInitAead(context)
@@ -406,6 +419,10 @@ object SecureKeyVault {
         startupReadFailureActive: Boolean
     ) {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
+        requireCredentialWriteAllowedDuringRestore(
+            allowVerifiedCredentialRecovery = allowUnreadableExisting,
+            restoreJournalUnresolved = hasUnresolvedSystemRestoreRollback(context)
+        )
         val cleanJson = accountsJson.trim().ifBlank { "{}" }
         val aead = getOrInitAead(context)
         val existingBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
