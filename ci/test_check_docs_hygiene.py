@@ -202,11 +202,11 @@ class DocsHygieneTest(unittest.TestCase):
             docs = self._docs_with_entry_points(temp)
             readme = docs.parent / "README.md"
             readme.write_text(
-                "# NOUS\\n"
-                "~~~\x60example-info\\n"
-                "[Hidden](docs/missing-hidden.md)\\n"
-                "~~~\\n"
-                "[Visible](docs/missing-visible.md)\\n"
+                "# NOUS\n"
+                "~~~\x60example-info\n"
+                "[Hidden](docs/missing-hidden.md)\n"
+                "~~~\n"
+                "[Visible](docs/missing-visible.md)\n"
             )
             problems = violations(docs)
             self.assertFalse(any("missing-hidden.md" in p for p in problems), problems)
