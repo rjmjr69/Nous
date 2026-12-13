@@ -66,6 +66,49 @@ jobs:
           cp app/build/outputs/apk/full/debug/*.apk ../release-input/
           cp app/build/outputs/apk/lite/debug/*.apk ../release-input/
 
+      - name: Apply owner development signing identity when configured
+        id: signing
+        shell: bash
+        env:
+          NOUS_DEV_SIGNING_KEYSTORE_BASE64: ${{ secrets.NOUS_DEV_SIGNING_KEYSTORE_BASE64 }}
+          NOUS_DEV_SIGNING_STORE_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_STORE_PASSWORD }}
+          NOUS_DEV_SIGNING_KEY_ALIAS: ${{ secrets.NOUS_DEV_SIGNING_KEY_ALIAS }}
+          NOUS_DEV_SIGNING_KEY_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          provided=0
+          for value in "$NOUS_DEV_SIGNING_KEYSTORE_BASE64" "$NOUS_DEV_SIGNING_STORE_PASSWORD" "$NOUS_DEV_SIGNING_KEY_ALIAS" "$NOUS_DEV_SIGNING_KEY_PASSWORD"; do
+            if [[ -n "$value" ]]; then provided=$((provided + 1)); fi
+          done
+          if [[ "$provided" -eq 0 ]]; then
+            echo "signing_mode=debug-variant" >> "$GITHUB_OUTPUT"
+            echo "No NOUS_DEV_SIGNING_* secrets are configured; retaining the debug-signed preview APKs."
+            exit 0
+          fi
+          if [[ "$provided" -ne 4 ]]; then
+            echo "Incomplete NOUS_DEV_SIGNING_* secret set; refusing to publish a partially configured signing result." >&2
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/nous-dev-signing.jks"
+          full_signed="$RUNNER_TEMP/nous-full-signed.apk"
+          lite_signed="$RUNNER_TEMP/nous-lite-signed.apk"
+          printf '%s' "$NOUS_DEV_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)"
+          test -x "$apksigner"
+          full_source="$(find release-input -type f -name '*.apk' | grep -Ei '(/full/debug/|full.*debug)' | head -n1 || true)"
+          lite_source="$(find release-input -type f -name '*.apk' | grep -Ei '(/lite/debug/|lite.*debug)' | head -n1 || true)"
+          test -n "$full_source" && test -n "$lite_source"
+          "$apksigner" sign --ks "$keystore" --ks-key-alias "$NOUS_DEV_SIGNING_KEY_ALIAS" \
+            --ks-pass env:NOUS_DEV_SIGNING_STORE_PASSWORD --key-pass env:NOUS_DEV_SIGNING_KEY_PASSWORD \
+            --out "$full_signed" "$full_source"
+          "$apksigner" sign --ks "$keystore" --ks-key-alias "$NOUS_DEV_SIGNING_KEY_ALIAS" \
+            --ks-pass env:NOUS_DEV_SIGNING_STORE_PASSWORD --key-pass env:NOUS_DEV_SIGNING_KEY_PASSWORD \
+            --out "$lite_signed" "$lite_source"
+          cp "$full_signed" "$full_source"
+          cp "$lite_signed" "$lite_source"
+          rm -f "$keystore" "$full_signed" "$lite_signed"
+          echo "signing_mode=owner-development-keystore" >> "$GITHUB_OUTPUT"
+
       - name: Verify APK identity, signature and checksums
         id: package
         shell: bash
@@ -74,6 +117,7 @@ jobs:
           source_sha="${{ github.event.workflow_run.head_sha || github.sha }}"
           run_id="${{ github.event.workflow_run.id || github.run_id }}"
           run_number="${{ github.event.workflow_run.run_number || github.run_number }}"
+          signing_mode="${{ steps.signing.outputs.signing_mode }}"
           version_name="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
           version_code="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
           test -n "$version_name" && test -n "$version_code"
@@ -118,6 +162,7 @@ jobs:
             echo "full_package=com.aetherai.app"
             echo "lite_package=com.aetherai.app.lite"
             echo "apk_type=debug-variant; installable test/preview build"
+            echo "signing_mode=$signing_mode"
             echo "signing=verified with apksigner; certificate details in signature files"
             echo "production_signing=not asserted"
           } > release-assets/BUILD-MANIFEST.txt
@@ -128,6 +173,7 @@ jobs:
             echo "- Workflow run: $run_id"
             echo "- Full: $full_apk"
             echo "- Lite: $lite_apk"
+            echo "- Signing mode: $signing_mode"
             echo "- Both APKs passed package/version checks and apksigner verification."
             echo "- SHA-256 checksums and signing-certificate evidence are attached."
             echo
