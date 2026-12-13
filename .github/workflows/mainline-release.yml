@@ -195,10 +195,10 @@ jobs:
             if [[ "${{ steps.signing.outputs.channel }}" == "stable" ]]; then
               gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/NOUS-SBOM.cdx.json release/NOUS-source-*.zip release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes"
             else
-              gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes" --prerelease
+              gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/NOUS-SBOM.cdx.json release/NOUS-source-*.zip release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes" --prerelease
             fi
           else
-            gh release upload "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --clobber
+            gh release upload "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/NOUS-SBOM.cdx.json release/NOUS-source-*.zip release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --clobber
           fi
           gh release view "$tag" --json url,tagName,isPrerelease,assets
 
