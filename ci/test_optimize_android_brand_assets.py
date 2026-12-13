@@ -29,8 +29,8 @@ class AndroidBrandAssetOptimizationTests(unittest.TestCase):
                 self.assertLess(webp.stat().st_size, (SOURCE / f"{name}.png").stat().st_size)
                 with Image.open(SOURCE / f"{name}.png") as original, Image.open(webp) as optimized:
                     self.assertEqual(original.size, optimized.size)
-                    self.assertIsNone(
-                        ImageChops.difference(original.convert("RGBA"), optimized.convert("RGBA")).getbbox()
+                    self.assertTrue(
+                        original.convert("RGBA").tobytes() == optimized.convert("RGBA").tobytes()
                     )
 
     def test_missing_asset_fails_closed(self):
