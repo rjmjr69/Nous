@@ -51,6 +51,7 @@ jobs:
               exit 1
             fi
             runs="$(gh run list --workflow build.yml --branch main --commit "$GITHUB_SHA" \
+              --repo "$GITHUB_REPOSITORY" \
               --json databaseId,headSha,event,conclusion,number --limit 100)"
             selected="$(jq -cer --arg sha "$GITHUB_SHA" \
               '[.[] | select(.headSha == $sha and .event == "push" and .conclusion == "success")] | sort_by(.databaseId) | last' \
@@ -239,8 +240,12 @@ jobs:
           test -s release-input/supply-chain/cyclonedx-bom.json
           test -s release-input/supply-chain/build-evidence.json
           test -s release-input/supply-chain/SHA256SUMS
+          # Preserve the complete evidence directory so its internal SHA256SUMS
+          # remains verifiable against the exact APKs and SBOM it names.
+          ( cd release-input && zip -qr ../release-assets/supply-chain-evidence.zip supply-chain )
           gh release upload "$tag" release-assets/*.apk \
-            release-assets/SHA256SUMS.txt release-assets/BUILD-MANIFEST.txt \
+            release-assets/SHA256SUMS.txt release-assets/supply-chain-evidence.zip \
+            release-assets/BUILD-MANIFEST.txt \
             release-assets/full-signature.txt release-assets/lite-signature.txt \
             "$source_archive" "$source_archive.sha256" \
             release-input/source-archive/build-manifest.txt \
