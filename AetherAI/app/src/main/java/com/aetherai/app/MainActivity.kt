@@ -569,6 +569,10 @@ class MainActivity : ComponentActivity() {
                         check(!SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)) {
                             "A previous backup restore still has an unresolved rollback. Credential writes remain disabled until rollback is durably finalized."
                         }
+                        // Keep the provider write barrier until the recovered provider map can
+                        // be published together with the linked-account map. Clearing it here would
+                        // let Save & Exit persist the still-empty startup draft if the second read fails.
+                        val priorProviderReadFailure = providerKeysReadFailure
                         val freshKeys = try {
                             SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
                                 providerKeysReadFailure = null
@@ -586,6 +590,11 @@ class MainActivity : ComponentActivity() {
                         } catch (error: Exception) {
                             linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
                             emptyMap()
+                        }
+                        if (priorProviderReadFailure != null && linkedAccountsReadFailure != null) {
+                            // The UI publishes both recovered snapshots atomically. Keep the
+                            // provider write barrier active until that publication can happen.
+                            providerKeysReadFailure = priorProviderReadFailure
                         }
                         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
                         freshKeys to freshLinked
