@@ -153,20 +153,31 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
         if (currentPreviewAuthorization?.let { it.first === runtime && it.second == owner } != true) {
             return@withContext unavailablePreview()
         }
+        val succeeded = result.status == AgentToolResultStatus.SUCCEEDED
+        val finalUrl = (result.output["finalUrl"] as? String).orEmpty()
+        if (succeeded && (
+                finalUrl.isBlank() ||
+                    finalUrl.length > MAX_PUBLIC_URL_CHARS ||
+                    NousAppFunctionInputPolicy.normalizePublicHttpsUrl(finalUrl) == null
+                )
+        ) {
+            return@withContext NousPublicSourcePreview(
+                "", "", "", "", false,
+                "The retrieved page returned an invalid or oversized final URL."
+            )
+        }
         NousPublicSourcePreview(
-            finalUrl = (result.output["finalUrl"] as? String).orEmpty().take(2_048),
+            finalUrl = finalUrl,
             title = (result.output["title"] as? String).orEmpty().take(300),
             excerpt = (result.output["excerpt"] as? String).orEmpty().take(6_000),
             contentSha256 = (result.output["contentSha256"] as? String).orEmpty().take(64),
-            succeeded = result.status == AgentToolResultStatus.SUCCEEDED,
+            succeeded = succeeded,
             status = result.message.take(500)
         )
     }
 
-    private fun unavailableJson(): String =
-        JSONObject().put("status", "unavailable")
-            .put("message", "NOUS connected-assistant access is disabled or requires an active owner session.")
-            .toString()
+    // AppFunction declaration is a JSON-array contract; denial must preserve its shape.
+    private fun unavailableJson(): String = JSONArray().toString()
 
     private fun unavailableSearch(query: String) = NousPublicSearchResult(
         query, "", "", "", "[]", false,
@@ -182,6 +193,7 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
         const val WEB_SEARCH_TOOL = "nous.web_search"
         const val SOURCE_PREVIEW_TOOL = "nous.fetch_source_preview"
         const val MAX_RESULT_CHARS = 12_000
+        const val MAX_PUBLIC_URL_CHARS = 2_048
         val ALLOWLIST = setOf(WEB_SEARCH_TOOL, SOURCE_PREVIEW_TOOL)
     }
 }
