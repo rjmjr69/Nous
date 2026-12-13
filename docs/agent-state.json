@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T15:03:00Z",
+  "updated_at_utc": "2026-12-13T15:04:30Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -209,7 +209,13 @@
       "head": "7816241e9eb30b1c8960ae32bc35d0f76f1a9103",
       "base": "main",
       "status": "BLOCKED / DIVERGED — 20 ahead / 18 behind; Android CI passed on old branch head but process-death workflow was cancelled; PR currently reports merge conflicts.",
-      "next_action": "Port only the unique scheduler/lifecycle/trigger improvements and tests onto a fresh current-mainline candidate after reviewing exact API differences; do not merge PR #151 wholesale."
+      "next_action": "Port only the unique scheduler/lifecycle/trigger improvements and tests onto a fresh current-mainline candidate after reviewing exact API differences; do not merge PR #151 wholesale.",
+      "related_pr": 175,
+      "coverage_pr": {
+        "branch": "ci/process-death-coverage-paths",
+        "head": "b5ffac87a280cd44b168814516f2867da19e9714",
+        "status": "OPEN; exact-head process-death check queued"
+      }
     },
     {
       "name": "Phase 0 implementation plans",
@@ -219,6 +225,15 @@
       "base": "main",
       "status": "STALE / DIVERGED — 8 ahead / 17 behind; plan docs still reference old PR #156 and old snapshot commits; review findings include major branch-protection gate correctness issues.",
       "next_action": "Refresh the plan index and drift checks against current main and PR #171 before reusing any plan; owner-admin settings remain gated."
+    },
+    {
+      "name": "Process-death workflow path coverage",
+      "pr": 175,
+      "branch": "ci/process-death-coverage-paths",
+      "head": "b5ffac87a280cd44b168814516f2867da19e9714",
+      "base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
+      "status": "IN PROGRESS — workflow-only PR; process-death check queued on exact head.",
+      "next_action": "Verify queued process-death emulator test and Android CI; merge only if both pass and the path filters are confirmed for push and PR events."
     }
   ],
   "known_diagnoses_do_not_repeat_without_new_evidence": [
@@ -264,7 +279,8 @@
       "Closed PR #155 as superseded by combined PR #156 after verifying all GUI-specific source, policy and tests are present byte-for-byte in the combined branch.",
       "Continued parallel work on documentation hygiene PR #168; fixed mixed-character fenced-code parsing and added regression coverage.",
       "Updated agent continuity protocol to detect newer owner-directed handoffs even when the main pointer SHA remains reachable.",
-      "Verified docs hygiene workflow #49125083878 passed on commit c0831dc8104c2f4b0ff7f63d9e47d35199a476a0; Android CI for that head remains pending/in progress."
+      "Verified docs hygiene workflow #49125083878 passed on commit c0831dc8104c2f4b0ff7f63d9e47d35199a476a0; Android CI for that head remains pending/in progress.",
+      "Opened PR #175 with a minimal workflow-only change expanding process-death test triggers to cover SecureKeyVault, NousApplication, MainActivity, background lifecycle, heartbeat, trigger engine and deep-control guard; exact-head process-death check queued."
     ],
     "not_completed": [
       "No Build377 GUI/security integration merge occurred",
@@ -278,7 +294,7 @@
       "No process-death or OAuth atomic-persistence port; both source PRs are diverged and require selective porting."
     ]
   },
-  "next_action": "Continue parallel NOUS streams without waiting on PR #171: verify PR #168 exact-head checks after the continuity-protocol update; inspect and selectively port one isolated, testable process-death or OAuth transaction improvement to a fresh branch; keep PR #171 size/build work progressing independently.",
+  "next_action": "Verify PR #175 process-death workflow and PR #168 exact-head docs/Android checks; continue selective OAuth atomic persistence review without waiting for PR #171.",
   "owner_gates": [
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
