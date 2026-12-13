@@ -135,8 +135,12 @@ object AppUpdateManager {
         val trimmedBody = body.trim()
         val jsonObj = runCatching { JSONObject(trimmedBody) }.getOrNull()
         if (jsonObj != null && jsonObj.has("assets") && jsonObj.has("tag_name")) {
-            val tagName = jsonObj.optString("tag_name", "").removePrefix("v").trim()
-            val notes = jsonObj.optString("body", "GitHub Release $tagName").trim()
+            val tagName = jsonObj.optString("tag_name", "").trim()
+            val releaseVersionName = Regex("""(?:^|[-_])v?(\d+\.\d+\.\d+)(?:[-_]|$)""")
+                .find(tagName)?.groupValues?.get(1) ?: tagName.removePrefix("v")
+            val releaseBuildCode = Regex("""(?:^|[-_])build(\d+)(?:[-_]|$)""", RegexOption.IGNORE_CASE)
+                .find(tagName)?.groupValues?.get(1)?.toIntOrNull()
+            val notes = jsonObj.optString("body", "GitHub Release $releaseVersionName").trim()
             val assets = jsonObj.optJSONArray("assets")
             val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
             var apkDownloadUrl = ""
@@ -161,18 +165,23 @@ object AppUpdateManager {
                 "GitHub release '$tagName' has no $expectedEdition APK asset for this installation."
             }
             val hasUsableDigest = runCatching { requirePublishedHash(apkDownloadUrl) }.isSuccess
-            val newerVersion = tagName.isNotBlank() && tagName != curName
+            val installedComparableName = curName.removeSuffix("-lite")
+            val newerVersion = when {
+                releaseBuildCode != null -> releaseBuildCode > curCode
+                releaseVersionName.isNotBlank() -> releaseVersionName != installedComparableName
+                else -> false
+            }
             val available = newerVersion && hasUsableDigest
             val summary = when {
-                !hasUsableDigest -> "GitHub Release $tagName contains $selectedAssetName, but that asset has no valid SHA-256 digest. The update is not installable until its digest is published."
-                available -> "GitHub Release $tagName found for the $expectedEdition edition (installed: $curName / build $curCode)."
-                else -> "Installed version $curName ($curCode) matches GitHub release $tagName."
+                !hasUsableDigest -> "GitHub Release $releaseVersionName contains $selectedAssetName, but that asset has no valid SHA-256 digest. The update is not installable until its digest is published."
+                available -> "GitHub Release $releaseVersionName (build $releaseBuildCode) found for the $expectedEdition edition (installed: $curName / build $curCode)."
+                else -> "Installed version $curName ($curCode) matches GitHub release $releaseVersionName (build $releaseBuildCode)."
             }
             return UpdateCheckResult(
                 currentVersionName = curName,
                 currentVersionCode = curCode,
-                remoteVersionName = tagName.ifBlank { "GitHub Release" },
-                remoteVersionCode = null,
+                remoteVersionName = releaseVersionName.ifBlank { "GitHub Release" },
+                remoteVersionCode = releaseBuildCode,
                 downloadUrl = apkDownloadUrl,
                 releaseNotes = notes,
                 isUpdateAvailable = available,
