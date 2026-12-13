@@ -65,6 +65,7 @@ jobs:
           python3 ci/test_chat_compose_contract.py
           python3 ci/check_agent_state.py
           python3 ci/test_check_agent_state.py
+          python3 ci/test_build378_acceptance_contract.py
           python3 ci/test_apk_size_audit.py
           {
             echo "## Source identity"
