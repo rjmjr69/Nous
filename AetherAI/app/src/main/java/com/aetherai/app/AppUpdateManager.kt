@@ -146,7 +146,6 @@ object AppUpdateManager {
             val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
             val eligibleAssets = mutableListOf<Triple<String, String, String>>()
             val matchingAssets = mutableListOf<Pair<String, String>>()
-            var matchingAssetWithoutDigest = false
             if (assets != null) {
                 for (i in 0 until assets.length()) {
                     val asset = assets.optJSONObject(i) ?: continue
@@ -163,8 +162,6 @@ object AppUpdateManager {
                         .lowercase()
                     if (digest.length == 64 && digest.all { it in "0123456789abcdef" }) {
                         eligibleAssets += Triple(assetName, browserUrl, digest)
-                    } else {
-                        matchingAssetWithoutDigest = true
                     }
                 }
             }
