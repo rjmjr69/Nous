@@ -1,3 +1,13 @@
+## Current integrated and preview evidence — 2026-12-12
+
+- **Integrated main:** Build376, Android 1.10.322 / versionCode 335. Latest successful mainline Android CI #2742 validates app source SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`; current main docs head `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0` has no Android build. No Build378 feature is merged yet.
+- **Build377 standalone GUI preview:** PR #155 run #2817 passed on branch head `6110dd642a6289a95e331e9ec5203b5b7f530a50` (run ID `49022136245`). Full/Lite APK archive artifact #16637428808; source archive #16637034427; diagnostics #16638145424; supply-chain evidence #16638175264. Full APK 51,989,024 bytes, SHA-256 `f6ac2262d37b7639d57fe32aa0b40d45b705e542faf412abf04582e673b35318`; Lite APK 29,142,650 bytes, SHA-256 `25ae8373a96a27b3113381f257fc0e33c47d6f2fe618f9a14c9e118833bc73bc`. VersionCode 377 / versionName 1.10.323; debug/test-only, not production-signed. This is a branch preview, not mainline.
+- **Build378 combined candidate:** PR #171, branch `integration/build377-appfunctions-mcp`, source head `e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9`, 116 ahead / 0 behind main at last compare. Android CI #2970 is in progress; process-death #269 is pending; continuity #61 and Penpot #162 passed on that exact head. The candidate includes Build377 GUI, restore/vault fixes, Android AppFunctions bridge, MCP tool trust registry, backup policy fixes and reduced-motion-aware navigation transition. No Build378 APK is validated yet.
+- **Device acceptance:** Build377 preview has not been confirmed installed/accepted by the owner. Build378 acceptance must be repeated on the exact merged-main Full/Lite artifacts; CI is not physical-device acceptance.
+
+
+---
+
 # CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup; Build367 merged)
 
 **Current main:** `0a02749827022ac1c217cc0121b3a3da07168f72`  
@@ -521,3 +531,33 @@ Clean main-based PR #44 is now the integration candidate. Exact head `81fad346e2
 - Build337 PR #101 ports the Work Center responsive configuration matrix to current main; PR CI #2536 in progress.
 - Build321 PR #102 is a fresh current-main v2 port. Host #100 and Android PR #2541 in progress. Superseded PR #99 host #95 failed before assertions because the debug service required DUMP permission from its own app UID; v2 makes the internal service non-exported and removes that requirement.
 - Main CI #2533 running after Build335 merge; earlier #2532 cancelled and is not a pass.
+
+## Docs hygiene exact-head failure diagnosis — run #9
+
+- **Run:** Docs hygiene #9 (`49021083618`) on PR #164 merge-test source `8a50e94d573f50d6341bee073bb3eafdc0772f73`.
+- **Result:** 15 of 16 tests passed. The Markdown parser correctly unescaped a single backslash, but the new escaped-parentheses test fixture accidentally wrote two runtime backslashes (`\\(`) and literal `\\n` sequences, so the fixture path did not match the real filename. This was a test-fixture escaping error, not a parser defect.
+- **Correction:** rewrite the fixture with one escaped backslash before each parenthesis and real Python newline escapes. The balanced-parentheses, nested-parentheses and optional-title tests remain unchanged.
+- **Verification required:** next exact-head Docs hygiene run must pass all 16 tests and the docs-tree checker; do not treat run #9 as success.
+
+
+## Build377 exact-head GUI and security integration checkpoint — 2026-12-12
+
+- **GUI run #2810:** passed on PR #155 head `29843d2ab7e0ce58c3480d018985c3730ba8c614`. Full/Lite tests, lint, R8, APK assembly, size budgets and CycloneDX SBOM passed. APK artifact #16637111016. Full APK 51,989,024 bytes, SHA-256 `a0c9c566e128a400f05e253d2fa1d9055fcbe78531bee32947849474c7b46029`; Lite APK 29,142,650 bytes, SHA-256 `49f7af0bdefb651c2d0ba862667b037e04cdd89032c1c9d22e77850487f8d2e0`. VersionCode 377 / versionName 1.10.323. `DEBUG_TEST_ONLY`; not production-signed. These APKs are standalone GUI preview artifacts, not the combined integration output.
+- **Security run #2808:** passed on earlier PR #156 head `9d8af32aace3916721eca29800dd9e8593268ab7`. CycloneDX 1.6 SBOM has 285 components; Guava 33.7.2 Android/JRE and JSON-java 20260719; OSV results empty. This verifies the dependency upgrades on that exact head only.
+- **Transient failure #2812:** failed before Kotlin compilation because Gradle could not resolve CycloneDX plugin 3.6.1 from configured repositories. The version exists on the Gradle Plugin Portal; this was a dependency-resolution failure, not a code/test failure. The retry was superseded by the combined integration commit.
+- **Combined candidate:** PR #156 and `integration/build377-security-p0` now point to `ea137ce3324385cd4d1da9e5cf05b42ddbb292ed`, which contains both the Build377 GUI and Security P0 changes. Android CI #2815 and #2816 are running; Penpot #78/#79 passed. All previous CodeRabbit threads are resolved; fresh review on this exact head remains required.
+- **Next:** do not merge until #2815/#2816 and fresh review pass. After merge, require mainline CI on the merge SHA and inspect the new Full/Lite artifacts. The #2810 APKs are not substitutes for the combined mainline build.
+
+
+## Documentation hygiene validation #10 — 2026-12-12
+
+- **Run:** Docs hygiene #10 (`49022413200`) passed on PR #165 source head `a29156bac4c51e6c432f33a33b69d1e97dd03f7c`; all 16 unit tests and the docs-tree/link checker passed.
+- **State-only follow-up:** PR #165 head then advanced to `e26ef80855ec54b8948796b9f39807bac79e81e2` to refresh `docs/agent-state.json`. The documentation checker source and Markdown content were unchanged by that state-only commit. Android CI #2818 is running on `a29156` and is not exact-head proof for `e26ef`.
+- **Next:** this entry is a documentation change, so require fresh Docs hygiene and Android CI on the new exact head before merge.
+
+
+## PR #155 superseded by combined integration PR #156 — 2026-12-12
+
+- PR #155 was closed after verifying that its GUI navigation policy, Chat Tips restore policy, tests and Build377 correction document are byte-for-byte present in PR #156's combined Build377 GUI + Security P0 candidate.
+- PR #156 head `ea137ce3324385cd4d1da9e5cf05b42ddbb292ed` is the sole integration candidate; Android CI #2815 and #2816 are still running, Penpot #78/#79 passed, and fresh CodeRabbit review remains required.
+- Do not reopen or merge PR #155 separately. After #156 merges, run mainline CI and verify the integrated APKs before device acceptance.

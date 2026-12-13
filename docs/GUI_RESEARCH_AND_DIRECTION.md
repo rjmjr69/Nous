@@ -74,24 +74,10 @@ Do not add a second navigation framework or a large dependency merely to reprodu
 
 NOUS should offer pinch-to-zoom for assistant response text, not scale the entire application chrome. Keep the composer, navigation, controls and safety approvals at their normal layout size. Reflow text to the available width rather than requiring horizontal panning. Persist the selected response-text scale and restore it across navigation/relaunch. Compose guidance identifies messaging apps as reading-intensive layouts and recommends scalable text content. Do not apply density scaling to the whole screen for this requirement.
 
-## December 12 visual refinement implementation checkpoint
 
-The active-chat header has moved from a flat strip to a restrained rounded glass treatment: 22dp corner radius, low-contrast gradient edge, a slow 2.8-second logo halo, and two tiny static glints. The animation checks Android's system animator setting and uses a stable non-animated glow when system animations are disabled. It is identity decoration only, not a fake runtime/progress signal.
+## Explicit accessibility implementation checks
 
-The composer now uses a 22dp compact / 26dp regular rounded shell with a soft cyan-to-violet edge highlight. Assistant replies use a more rounded 18dp surface with a very low-alpha panel fill and thin gradient edge; user bubbles remain distinct at 22dp. The treatment is intentionally subtle so the transcript stays readable and does not become a dashboard of cards.
-
-Next visual pass should focus on:
-- smoother enter/exit transitions for menus, More destinations and task panels, using short fades/scale only where state changes are real;
-- consistent pressed, focused, disabled and selected states across primary controls;
-- verifying text contrast, TalkBack names, 48dp touch targets and large font sizes after the surface changes;
-- measuring frame stability and battery impact on a physical ARM64 handset;
-- preserving a static state whenever Android animator motion is disabled.
-
-No new UI framework or dependency is introduced. These changes remain branch-only until the integration candidate is merged and the resulting mainline APK is installed and accepted.
-
-
-## Build378 continuation — fluid destination changes
-
-The 170ms Crossfade between Chat, Tasks and specialist destinations is now ported into the combined PR #171 source. It uses `ValueAnimator.areAnimatorsEnabled()` to collapse to zero duration when system animations are disabled. This preserves a fluid sense of continuity without making navigation feel sluggish or implying background progress. The assistant compatibility description now says “compatible Android assistants, including Gemini where supported by your device” rather than promising direct Gemini integration on every handset.
-
-Release validation: confirm no state reset during the transition; check navigation rapid-tap behavior, focus restoration, TalkBack announcements, 200% font scaling, landscape/resizing, reduced-motion setting and frame stability on physical ARM64 hardware. Avoid adding particle effects, large blur layers or another animation framework. Current main remains Build376; these refinements are candidate-only until PR #171 merges and a mainline APK is verified.
+- Every custom interactive target must expose at least 48dp × 48dp of touch area; inspect compact overflow rows, icon-only actions and custom composer controls for overlap.
+- Test TalkBack and Switch Access, meaningful semantics/content descriptions, keyboard focus order, Android font scaling, high contrast and reduced-motion behavior. Accessibility Scanner is supplementary, not a replacement for manual testing.
+- For response-only pinch zoom, use a text-only transform (for example Compose `Modifier.transformable`) and reflow to the available width. Do not scale the composer, navigation, approvals or the entire window.
+- The 390dp/600dp/840dp policy tests are representative widths; also test around current window-size-class boundaries, split-screen, fold/unfold, landscape and keyboard-open states.

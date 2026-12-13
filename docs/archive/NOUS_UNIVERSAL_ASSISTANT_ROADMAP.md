@@ -1,34 +1,35 @@
 > **Mandatory continuity rule (effective 2026-12-12):** All agents must read root [AGENTS.md](../AGENTS.md), follow [the Agent Continuity and Delivery Protocol](AGENT_CONTINUITY_PROTOCOL.md), and resume from [the machine-readable state ledger](agent-state.json). Live GitHub refs, exact-head checks and artifact provenance outrank stale checkpoint prose. A feature is not delivered until merged into main and verified there; APK and device acceptance are separate gates. Every session must leave an exact executable next action. Do not repeat completed work or claim unverified progress.
 
-# Live Resume Checkpoint — 2026-12-13 UTC
+# Live Resume Checkpoint — 2026-12-12 20:15 UTC
 
-**Authority:** [agent-state.json](agent-state.json) is the machine-readable resume pointer. Re-query live GitHub refs/checks before acting; never reuse stale statuses.
+**Authority:** [agent-state.json](agent-state.json) is the machine-readable resume pointer. Re-query live GitHub before acting; the details below are the latest reconciled snapshot, not permission to reuse stale checks.
 
-- **Mainline app:** Build376 remains the last integrated app source, SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`, version 1.10.322 / versionCode 335. Main head is `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`.
-- **One combined candidate:** PR #171, branch `integration/build377-appfunctions-mcp`, current code head before this ledger commit `e71192b21381f7455efa81a43a7575a074755452`, 135 ahead / 0 behind main. It contains the Build378 GUI, P0 restore/security remediation, Android AppFunctions read-only bridge, MCP owner-reviewed trust registry and delivery-pipeline fixes. Do not merge PR #166, #169 or #170 separately.
-- PR #172's 170ms Crossfade is already integrated into PR #171; validate it in the combined candidate and do not merge PR #172 separately.
-- **Build378 identity:** versionName 1.10.324 / versionCode 378. Mainline remains Build376 until #171 merges and exact-main CI passes.
-- **Current exact-head evidence on `e71192b21381f7455efa81a43a7575a074755452`:** Agent Continuity #75 (run 49045125992) passed; release workflow validation #10 (49045126044) passed; Android CI #3000 (49045126099), Penpot #176 (49045125998) and process-death #283 (49045126048) are in progress.
-- Android CI #2998/#2999 failed before Gradle because `ci/verify_committed_source.py` still required the old `"Chat" -> ChatTabContent()` branch. The app now correctly wraps `ChatTabContent()` in a full-size Column inside the full-height Crossfade; verifier updated to test the new layout. Run #3000 is the first fresh build attempt after that fix. Do not repeat the stale verifier diagnosis.
-- The release workflow is branch-only and validated syntactically/action-pinned. It publishes a tagged prerelease only after successful mainline Android CI, verifies Full/Lite package/version/signature, and attaches APKs, SHA-256 checksums and provenance. It labels outputs as debug-variant previews unless owner signing identity is configured. No permanent release exists yet.
-- CodeRabbit is advisory: `.coderabbit.yaml` sets `request_changes_workflow: false`; unsupported `instructions` was removed. The previous 16-finding review is tied to superseded `e47ddea`; source fixes/tests address the material findings, and a fresh review on the current head remains required.
-- Branch protection cannot be read or mutated by the connected GitHub integration (403/no admin mutation action). Owner-admin must verify zero approvals for solo-maintainer flow, required exact-head CI, conversation resolution and admin enforcement. No branch-protection setting is claimed as changed.
-- Dropbox's latest verified APK archive remains Build376; Build378 is not yet archived. Physical ARM64 acceptance remains separate.
-
+- **Integrated app state:** Build376 minimal welcome/navigation GUI merged through PR #153. Android version remains 1.10.322 / versionCode 335. Its successful mainline Android CI #2742 (run 49006859064) validated source SHA `8e55ac3ed4d22be073891e35b7aa8b18297fa292`. Subsequent main commits are documentation/governance only; no Android run exists for those later docs-only commits.
+- **Build376 failure diagnosis:** owner reported the installed app looked unchanged because the active-chat header remained unchanged. Build376 changed idle welcome/navigation only. It also retained stale package identity 335 / 1.10.322. Do not repeat this investigation without new evidence.
+- **PR #155 — Build377 active-chat GUI:** branch `ui/build377-real-minimal-conversation-redesign`, head `f802574cd81ec1668e93aea99a704c944d78d720`, Android CI #2807 (run 49018995056) PASSED on exact head. Full/Lite preview APK archive #16636785376 is extracted and SHA-256 verified; branch-only, debug/test-only, not merged or device accepted. Prior run #2804 is superseded.
+- **PR #156 — security P0:** branch `security/audit-remediation-p0`, head `9d8af32aace3916721eca29800dd9e8593268ab7`, Android CI #2808 (run 49019440805) in progress; Penpot bridge #74 passed. Prior OSV failure found vulnerable Guava and JSON-java versions; current head upgrades them. Verify the current SBOM and OSV result.
+- **PR #160 — docs archive/hygiene:** head `1574e4f0f9e41281e8484ba9f82b5b7afb768e92`; Docs hygiene #8 passed and Android CI #2805 (run 49018321608) PASSED on that PR head. Review archive safety before merge.
+- **PR #162 — governance/GUI research:** head `ea90b5c7b8be0c0caa6aebf8afa0b19af87b6346`. Core agent continuity and integration acceptance rules have now been committed to main in `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, and `.github/pull_request_template.md`. GUI research was also preserved as `docs/GUI_RESEARCH_AND_DIRECTION.md`. Compare PR #162 for unique content; do not blindly merge duplicate files.
+- **Dependencies:** PRs #155 and #156 both modify MainActivity/build configuration and must be combined through a reviewed integration candidate. PRs #146/#149/#150 are an overlapping vault/recovery series and must not be merged independently. PR #163 depends on the #156 security line.
+- **Dropbox:** Build376 artifacts through run #2724 are the latest archived set. Run #2742 and current Build377 artifacts are not yet archived and verified. Do not mark Dropbox current.
+- **Owner gates:** physical ARM64 acceptance of the exact resulting mainline APK; GitHub owner-admin branch-protection settings (required checks, strict freshness, stale-review dismissal, conversation resolution, bypass policy). No hack-proof claim.
 
 ## Required integration order
 
-1. Wait for exact-head Android CI #3000, Penpot #176 and process-death #283 on PR #171; inspect every job. Agent Continuity #75 and release-workflow validation #10 already passed on the same candidate head.
-2. Verify Full/Lite unit tests, lint, R8, APK assembly, size budgets, CycloneDX SBOM, OSV scan, artifact upload, package identity and signature evidence. A prior run failing at source verification before Gradle is not an application compile failure.
-3. Obtain fresh CodeRabbit review on the current head. Its status is advisory; independently inspect every material finding. Dismiss the old `e47ddea` review only after the findings are fixed or explicitly dispositioned.
-4. Confirm owner-admin branch protection settings. The connected GitHub integration cannot read/change them. Preserve exact-head CI and conversation resolution; the solo-maintainer review-count setting must not create an impossible self-approval gate.
-5. If exact-head checks and owner/security gates are satisfied, merge only PR #171. Do not merge PR #166, #169, #170 or #172 separately.
-6. Verify the merge SHA is reachable from main and run Android CI on that exact main SHA.
-7. Confirm the automated versioned GitHub prerelease appears after successful main CI. Download Full/Lite assets; verify package IDs, versionName/versionCode, signature, sizes, SHA-256, build manifest and source-commit provenance.
-8. Archive exact mainline APKs, source, SBOM/checksums and release manifest in Dropbox; re-read uploaded metadata/checksums. Update state, roadmap, README and handoff.
-9. Owner installs the exact mainline APK and records device model, Android version, APK SHA and results for active-chat GUI, Chat/Tasks/More, routing, backup/restore, keyboard, landscape, resizing, accessibility and AppFunctions default-off/owner-lock/revocation.
-10. Reconcile PRs #159/#161 and dependent #163 against the merged baseline; preserve independent work. Do not delete branches until a dry-run inventory records unique commits and artifacts.
+1. Preserve #2807 GUI and #2805 docs-hygiene pass evidence; refresh current PR heads and review state. Wait for #2808 security CI and verify its SBOM/OSV result.
+2. Review and integrate #160 only after its docs hygiene and Android checks pass; verify the merge SHA and applicable checks.
+3. Reconcile PR #162 unique research/policy content with the governance files already on main. Preserve GUI research and any unique requirements; do not duplicate.
+4. Resolve #156 security review findings and coordinate #163; reconcile unique #146/#149/#150 commits before closing/superseding any branch.
+5. Once #155 and #156 are independently review-ready, create a dedicated integration candidate that combines both; resolve MainActivity/build configuration overlaps and run exact-head Full/Lite tests, lint, R8, OSV, size budgets, SBOM, process-death/security tests and review.
+6. Merge only the fully validated integration candidate. Run Android CI on the exact resulting main merge SHA.
+7. Inspect the Full/Lite APKs: source manifest SHA, package ID, versionName/versionCode, variant, size, SHA-256 and debug/release signing. Upload exact verified artifacts to Dropbox and verify metadata/checksums.
+8. Owner installs the exact APK and accepts the active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility behavior.
 
+# CURRENT CHECKPOINT — December 12, 2026 (Build368 workflow cleanup; Build367 merged)
+
+**Current main:** `0a02749827022ac1c217cc0121b3a3da07168f72`  
+**Latest app build:** Build365; Android 1.10.322 / versionCode 335.  
+**Build365 validation:** Full/Lite tests, Android Lint, R8, APK assembly, SBOM, supply-chain evidence and process-death recovery passed. Lite APK 28,054,882 bytes (SHA-256 `330ffc5fd6d6fc0d7342cc2a0a82041fa3570460a9877a0e7187ed4d208d70b2`), 1,305,246 bytes below the 29,360,128-byte budget. Full APK 50,884,868 bytes (SHA-256 `31ed04877975a32510c1e8ee3a1362186758b5278b6c064e7b121602d83ff134`), below 57,671,680 bytes. GitHub APK artifact ID 16598446868; source 16597543776; diagnostics 16597309174; supply-chain 16596949653 (run #48929901822).
 
 ## Current GitHub state
 - Fresh branch inventory: **253 branches**. Prefix counts: feature 125, security 39, integration 22, docs 19, ui 8, deps 7, test 7, unprefixed 5, fix 4, privacy 3, release 3, research 3, chore 3, archive 2, agent 1, design 1, migration 1.
@@ -903,149 +904,3 @@ Build289/291 encrypted private-note functionality is not included in Build293 an
 - [ ] Audit SecureKeyVault failure-state UX: distinguish empty credentials from unavailable/corrupt secure storage and preserve recoverable ciphertext/legacy data.
 - [ ] Add exported-component, OAuth callback state/PKCE, backup/restore, diagnostic-redaction and device-side network tests.
 - [ ] Keep Compose Material 3 Adaptive 1.3.0 as a measured isolated experiment only; no dependency addition until Full/Lite APK impact is known.
-
-
-## December 12, 2026 — Build377 integration and GUI polish checkpoint
-
-**Mainline remains Build376 / 1.10.322 / versionCode 335** at the last verified application-source checkpoint. Build377 is still a PR candidate; do not treat its branch APKs or checks as a mainline release.
-
-### Active integration topology and exact evidence
-
-- **PR #166** `integration/build377-security-p0` targets `main`; before the latest documentation commit it was 87 commits ahead / 0 behind main. It combines the Build377 conversation-first GUI with P0 vault/update security work. Previous exact-head Android CI #2927 (run ID `49036726429`), continuity #26 (`49036726425`) and Penpot #127 (`49036726474`) passed on head `150c9224f68ab963e682a2708e10ec0f668045b1`. These are prior-head checks, not evidence for later changes.
-- **PR #169** `feature/android-agent-bridge-20261212` targets `main`; observed 80 commits ahead / 0 behind. Exact-head Android CI #2928 (`49036769284`) and process-death #250 (`49036769192`) passed on `f5c636893071af18cf2962e0e27488339ecb6b0b`. Android 16+ physical-device acceptance remains pending.
-- **PR #170** `feature/mcp-tool-trust-registry-20261212` is a dependent PR targeting PR #169's branch. It is 14 commits ahead / 0 behind its parent at `f5c636893071af18cf2962e0e27488339ecb6b0b`. It has no independent exact-head CI run; validate after reconciling it with the latest PR #169 head.
-
-### Latest code and documentation changes on PR #166
-
-- Commit `a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72`: Retry catches unresolved restore rollback at the Settings UI boundary and preserves in-memory drafts on failure. The callback does not clear credential read barriers when recovery rejects. The Settings save callback now receives an explicit credential-write selection; a Settings-only restore skips provider-key and linked-account writes, while selected credential writes remain mandatory.
-- Commit `6f7ce4419b2e5e7a32fcd512f40428d6468a4723`: Chat header receives a restrained gradient/glass edge and a subtle 2.4-second breathing halo behind the existing NOUS logo. Navigation and assistant behavior are unchanged. Reduced-motion preference support and physical-device performance/accessibility review are still pending.
-- Commit `477bb90f669c2e0f67d172097adb7d6b0d4bff9c`: remediation documentation corrected to state that digestless direct APK discovery sets `isUpdateAvailable=false`, but the Install Upgrade control may remain enabled; the installer rejects the untrusted/empty URL before download. Binding the control to verified install eligibility remains a UI follow-up.
-- Commit `828c3009d71025d917c6a7ad187f4237d1d97089`: machine-readable resume ledger refreshed with current workstream topology, check provenance, pending device gates and next actions.
-- Continuity #27 (`49039437291`) passed on code head `a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72`. Android CI #2929 (`49039437343`) was in progress on that code head when last inspected. Neither run validates the later logo or documentation commits. Require fresh exact-head CI, continuity and Penpot checks for the current branch head before merge.
-
-### Remaining PR #166 review and validation gates
-
-- Four inline findings remained unresolved at the last review inspection: Retry exception handling, settings-only restore credential-write selection, stale machine-readable next actions, and an overstatement about digestless APK install-button behavior. The first two code issues and the latter documentation issue have now been patched; re-read the current review threads and verify against the latest head before resolving them. The ledger next action has also been updated.
-- Require exact-current-head Full/Lite unit tests, lint, R8, APK assembly and size budgets, CycloneDX SBOM, OSV scan, restore transaction coverage, process-death checks and artifact provenance/checksums.
-- Do not merge PR #166 and PR #169 independently: both modify `MainActivity.kt`. Build one combined integration candidate, preserve all unique changes, and run the full suite on that exact combined head.
-- Do not merge PR #170 separately to main while it depends on PR #169. Reconcile it onto the final AppFunctions parent and validate the complete MCP trust registry in the combined candidate.
-- Device gates remain separate from CI: verify backup import changes actual provider/account/settings/conversation data and survives process restart; verify ordinary questions after interrupted tool transcripts; verify AppFunctions default-off, owner lock/expiry, revocation during an in-flight request, process death and API 36+ function listing/execution.
-
-### GUI direction
-
-Keep the current conversation-first structure. Improve perceived quality through restrained lighting, gradients, border highlights, softer shapes and consistent pressed/focused/disabled states. Prefer short, low-amplitude transitions and a slow logo breathing effect over constant particle effects or expensive blur. Add reduced-motion handling before release. Avoid changing navigation architecture or adding heavyweight adaptive dependencies just for visual effect.
-
-### Release truth
-
-No new mainline Build377 APK exists until the combined candidate is merged and the resulting `main` SHA passes release CI. The previously archived Build377 PR #155 APKs are branch-preview artifacts, not a release of the current integration candidate. Dropbox is not current for this candidate; archive only exact merged-main artifacts with verified package identity and SHA-256.
-
-
-### December 12 late update — restore, updater and header corrections
-
-- `a4e4babb9e2aecfc1a50d23ec2649b0c64d3ea72`: Retry now catches unresolved rollback errors at the Settings UI boundary and preserves drafts; settings-only restore skips protected credential writes when Credentials is unselected.
-- `6f7ce4419b2e5e7a32fcd512f40428d6468a4723`: animated logo halo and gradient/glass header polish.
-- `02dc43457d29f5b6f0b718548394e696093691c9`: corrected the ordinary Settings Save call to pass the explicit credential-save selection.
-- `5c86e2dc2e70ff15ca8afb6236631355e046099b`: Install Upgrade now remains disabled unless the latest check reports a newer version and a valid published SHA-256 is available for that exact URL; changing/clearing the URL clears eligibility.
-- `cd81860c996ca04515e44c75f50c3e200e688d7f`: remediation notes corrected to describe the install eligibility gate.
-- `6ee0b0910999710c928a265c8159561519176b91`: refreshed machine-readable resume evidence and next actions.
-- PR #166 now compares 92 commits ahead / 0 behind `main` at the observed compare; latest PR #166 head is `6ee0b0910999710c928a265c8159561519176b91`. Fresh exact-head workflow runs must be observed for this head; earlier #2927, #2929, #2934 and continuity #27 belong to earlier heads and cannot be reused as current validation.
-- Review threads still show the original Retry/settings-only restore comments as unresolved. Recheck current code and fresh review state after exact-head CI before resolving; the docs findings should also be re-evaluated.
-
-## December 12 final integration checkpoint — restore, visual polish and exact-head gates
-
-### PR #166 latest implementation
-- Backup preference export and import now share the same restorable-key policy. Device-local provider/linked-account replacement-authority markers are excluded from portable backups.
-- Linked-account migration tolerates malformed legacy residue only when an encrypted collection authenticates. Valid legacy records may be merged; malformed entries remain preserved and cannot disable the authenticated encrypted collection. Legacy-only malformed data stays fail-closed.
-- GitHub App Factory's separate token draft is updated only after the restore COMMITTED marker is durable and rollback snapshot cleanup has run.
-- Retry and Settings-only restore corrections remain in place: Retry catches rollback rejection and preserves drafts; settings-only restore does not attempt credential writes when Credentials is unselected.
-- GUI now has a rounded 22dp header, 2.8-second breathing halo, subtle glints, reduced system-motion handling, gradient composer edge, and softly elevated rounded assistant reply surfaces. No new UI dependency was added.
-- Relevant commits: ac98232bb9823e6f7a2805482cb5eb1b3b67ddd7, c73725240fa2ddfb449ba6449517ce30b8c44387, 5500c0651590b3a600e93e6130ac749bad9d728f, c43737a3054176459a72b1b5797c871ca551ab59, f8500ccd6499e285013566941be12ecfc4ec2642, 00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f, 7c50b0a807f1cf8ebbd7c638aae3d45711d9ecad.
-- Latest observed PR #166 code head before the documentation updates was 7c50b0a807f1cf8ebbd7c638aae3d45711d9ecad; compare showed 102 ahead / 0 behind main. Continuity #42 and Penpot #143 passed on earlier head 00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f; Android CI #2944 was still in progress on that earlier head. Do not use these checks as exact-head proof for the later composer, remediation and roadmap commits.
-- PR #166 still requires a fresh exact-head Full/Lite build, lint, R8, size, SBOM/OSV, restore tests, artifact metadata and fresh review approval. Physical ARM64 acceptance remains pending.
-
-### PR #169 AppFunctions security
-- The AppFunctions bridge now requires a process-local owner UI unlock proof matching the active persisted owner-session ID. A cold service process starts without that proof and cannot resurrect an old persisted session by itself.
-- Each AppFunctions request captures the availability generation and must retain it at initial authorization, before handler dispatch and after result generation. A disable/re-enable cycle invalidates every older request; capability listing rechecks before returning.
-- Tests cover cold service owner-session isolation and off/on request invalidation. Research and handoff documents were updated on the feature branch.
-- Exact-head Android CI, process-death and fresh review must run on the latest PR #169 head. Earlier #2928/#250 validate only the old code head and cannot be reused.
-
-### Integration order
-1. Finish PR #166 current-head Full/Lite and security review.
-2. Finish PR #169 exact-head Android CI/process-death/security review.
-3. Reconcile dependent PR #170's 14 MCP trust-registry commits onto the final PR #169 parent; preserve MCP store/tests/research and validate the combined tree.
-4. Combine #166 + #169 + #170 because MainActivity changes overlap. Run one complete exact-head build/security matrix and fresh review.
-5. Merge only after green checks and review approval. Verify the new main SHA, then build Full/Lite from main, inspect package/version/signature/hash, and archive exact release artifacts in Dropbox.
-
-## Build378 combined integration candidate — December 12, 2026
-
-- **Candidate branch:** integration/build377-appfunctions-mcp. It is based on the current PR #166 security/GUI integration branch and ports the PR #169 Android AppFunctions bridge plus PR #170 owner-reviewed MCP trust registry into one source tree. This avoids independently merging overlapping MainActivity changes.
-- **AppFunctions GUI:** the connected-assistant setting is integrated in Provider Settings, defaults off, requires an active owner session and Android 16+ platform support, and exposes only free read-only public research functions. The runtime is installed in MainActivity; a process-local owner unlock proof and per-request consent generation gate cold service startup, lock/guest transitions and off/on races.
-- **Question routing:** the Build378 coordinator filters orphaned tool transcript messages from previous interrupted requests; ordinary questions no longer inherit a stale tool-only routing requirement.
-- **MCP trust registry:** the combined tree includes encrypted owner-reviewed tool-definition pins, endpoint/schema/description/annotation fingerprints, owner lock/revocation and corruption fail-closed behavior. Approval remains a review record only; generic remote MCP execution remains disabled.
-- **Build identity:** Build378, versionName 1.10.324, versionCode 378. Full/Lite CI artifacts must be built from this combined candidate and then again from the exact merged main SHA. No Build378 APK is yet validated.
-- **Integration approach:** PR #166, #169 and #170 are not to be merged independently. This candidate ports the required source/tests and merges the MCP research additions into the current GUI/security baseline. Preserve the original PRs as evidence until the combined PR passes.
-- **Validation gates:** continuity ledger; exact-head Full/Lite unit tests; lint; R8; APK size; SBOM/OSV; process-death; restore/rollback; AppFunctions KSP metadata and owner authorization; MCP encrypted-store tests; fresh review; artifact metadata and SHA-256. Owner device acceptance on Android 16+ remains separate.
-- **GUI polish:** rounded active-chat header, subtle logo halo/glints with Android system animation respect, gradient composer edge and softly rounded assistant reply surfaces are included. Next pass: short state-change transitions, consistent focus/pressed/disabled states, TalkBack and large-font checks, and frame/battery measurement.
-- **Next action:** create/verify the combined PR, obtain exact-head workflows and fresh review, fix any compile/test failures in parallel with GUI refinement, then merge only after all gates pass and verify the resulting main SHA and APK provenance.
-
-
-## December 12, 2026 — Build378 integration continuation
-
-- Active candidate is PR #171, branch `integration/build377-appfunctions-mcp`; source head before this roadmap update: `7653c410b6e424a88ce6ddeed58373b7a2f3f69a`, 116 commits ahead / 0 behind main `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`. Main remains Build376 / 1.10.322 / versionCode 335. No Build378 release APK exists yet.
-- Exact-head checks observed on that source: Android CI #2965 (`49041805990`) in progress; process-death #264 (`49041806019`) in progress; continuity #56 (`49041805997`) passed; Penpot #157 (`49041806005`) pending. Refresh after this documentation commit; never reuse older run results as current-head evidence.
-- PR #166 CI #2956 exposed a test failure in backup preference policy: camelCase device-local vault authority aliases were not normalized. The combined PR #171 now canonicalizes key names before blocklist/sensitive-key checks and retains the regression assertions.
-- Credential Retry now publishes each credential domain only after that domain's readability flag is rechecked. If the callback returns empty fallback data while a vault domain is still unreadable, unsaved drafts remain intact.
-- PR #172's 170ms destination Crossfade and compatibility-accurate Connected Assistants description were ported into PR #171. The transition collapses to zero duration when Android system animator motion is disabled. Keep motion subtle and validate TalkBack, large fonts, frame stability and battery on hardware.
-- PR #166/#169/#170/#172 are source/dependency evidence only; the combined candidate is PR #171. Do not merge those overlapping/dependent PRs separately. PR #171 still requires current-head Full/Lite tests, lint, R8, size, SBOM/OSV, process-death, restore regression, fresh review and owner device acceptance before merge.
-- The last run inventory showed multiple queued/running jobs across superseded heads. Preserve useful independent process-death/CI evidence; avoid cancelling running jobs indiscriminately. Record exact head SHA for every result.
-- Immediate next: inspect current PR #171 runs and test reports; fix first causal failures; get fresh review; merge PR #171 only after all gates pass; verify resulting main SHA and release Full/Lite artifacts from main. Then archive exact APKs and checksums in Dropbox and update this roadmap/agent-state/handoff again.
-
-
-## Delivery-path remediation — 2026-12-13 UTC
-
-The single Build378 integration candidate is PR #171, branch `integration/build377-appfunctions-mcp`; do not resurrect PR #166/#169/#170/#172 as parallel merge targets. Live main is `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0` (Build376 / 1.10.322 / code 335). Exact PR head `e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9` passed Android CI #2970 (run 49041911417), Agent Continuity #61 (49041911406), Penpot #162 (49041911387) and process-death #269 (49041911381). Subsequent delivery-pipeline changes are a new head and require fresh validation.
-
-### Implemented on the candidate branch
-- `.github/workflows/release.yml` publishes a tagged GitHub prerelease only after successful committed-source CI on main. It takes APKs from that exact successful workflow run, validates Full/Lite package IDs and version metadata, verifies signatures with apksigner, and attaches APKs, SHA-256 checksums, signing-certificate evidence and a provenance manifest. `workflow_dispatch` provides a manual test/build route.
-- The release workflow labels outputs as debug-variant previews unless the signing evidence proves a configured owner signing identity; it never claims Play Store production signing. The tag includes version/build and the exact source SHA.
-- `.coderabbit.yaml` explicitly sets `reviews.request_changes_workflow: false`; CodeRabbit remains advisory. Review findings must still be independently examined and valid security/data-integrity findings fixed before merge.
-- Android CI now includes the release workflow in its path filters and validates its YAML syntax and immutable action pins.
-
-### Current blockers and exact next action
-The prior candidate SHA `e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9` has green exact-head checks, but the new commits invalidate those results. The new head must pass Android CI, continuity, Penpot and process-death checks before merge. CodeRabbit's prior review contains 16 inline findings, including backup/vault integrity, owner-session renewal, UI composition, MCP fingerprint persistence and a pre-existing HTML parsing ReDoS exposure; each finding must be checked against current source and either fixed or explicitly dispositioned. Do not dismiss valid security findings as mere bot noise.
-
-Branch protection cannot be changed through the current connected GitHub integration: the protection read endpoint returns 403 and no admin mutation action is available. Owner-admin settings remain a gate; no one should claim that CI is a required merge check until the settings are verified. Do not delete branches as part of this remediation. A dry-run inventory is required first.
-
-
-## Delivery and security follow-up — 2026-12-13 UTC
-
-**Current candidate head:** `fbc28518870ec37262830670446c9e6c46c94e53` on PR #171. Main remains `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; this is not integrated yet.
-
-### Verified code changes in this update
-- Release automation now rejects successful workflow runs unless the source event is a same-repository `push` to `main`. This closes the fork PR named `main` path that could otherwise feed untrusted APKs into a privileged `workflow_run` release job.
-- Manual release dispatch is restricted to the `main` ref and resolves a successful Android CI push for that exact SHA. It reuses that run's APKs, committed source archive and supply-chain/SBOM evidence; it no longer provides a reduced validation route that skips R8/SBOM/OSV.
-- Existing tag target SHA is checked independently of release existence. A stale/mismatched tag is rejected before assets are uploaded.
-- Release assets now include source archive and checksum, build manifest, CycloneDX SBOM, supply-chain build evidence and evidence checksums alongside Full/Lite APKs and APK signature/checksum evidence.
-- HTML active-content stripping now validates full tag-name boundaries during token search. Prefix lookalikes such as `<script-widget>` and false closing prefixes such as `</scripture>` no longer corrupt readable text or terminate script removal. Regression tests cover both.
-
-### Exact-head validation
-Five workflows were queued on this precise head: Android CI #3010 (49051533439), Agent Continuity #85 (49051533465), Penpot #186 (49051533404), process-death #293 (49051533411), and release validation #20 (49051533427). They were in progress when this handoff was written; do not infer success from earlier Build378 heads.
-
-### Merge gates still open
-PR #171 is mergeable at Git level but GitHub reports merge state `blocked`. The older CodeRabbit CHANGES_REQUESTED review is on a superseded SHA; latest comments have been examined and valid HTML/release findings fixed, but a fresh review is required. Do not dismiss old review state until all its findings are dispositioned and owner authorization is clear. Branch protection is not verified: the connected integration returns 403 for protection reads. Do not claim the protection settings were changed. Physical-device acceptance and Dropbox archival of exact merged-main artifacts remain outstanding.
-
-
-## Further review remediation — 2026-12-13 UTC
-
-The latest exact source before this ledger refresh is `f3a52769aac7fac8978bdf363e8bb096ec757291` (PR #171, 156 commits ahead of main, zero behind). Main remains `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`.
-
-- AppFunctions availability state now stores the deny flag and generation under one synchronized transition. A new request denies first; a successful enable can clear the deny state only while its generation is current, and the durable commit runs on Dispatchers.IO. Added a concurrent stale-enable-versus-disable regression test.
-- Ordinary provider-key and linked-account writes now fail closed while an unresolved restore journal can replay old preferences. The authenticated restore path can write during its own transaction; tests cover both paths and terminal-journal recovery.
-- MainActivity credential-read callbacks now report actual vault read failures only; unresolved journal state remains a separate overall health condition. This avoids rejecting a valid authenticated backup merely because a rollback journal is active during the restore itself.
-- Android CI path filters no longer rebuild Full/Lite APKs for documentation-only changes. The continuity workflow remains responsible for docs/ledger validation.
-- The source verifier now requires the ChatTabContent invocation inside the Chat destination, not just a declaration anywhere in MainActivity. A standalone regression test is run by Android CI.
-
-### Exact-head checks
-At the time of this update, Android CI #3014 (49051807623) and process-death #297 (49051807648) were pending; Penpot #190 (49051807664) was in progress; release validation #24 (49051807625) passed. Continuity #89 failed because the state ledger used an unsupported status string; the allowed value `INTEGRATION_CANDIDATE_CHECKS_RUNNING` is now recorded and must be rechecked on the refreshed ledger commit. Do not use stale run results as exact-head evidence.
-
-The PR is still GitHub-blocked. CodeRabbit findings have been checked against current source, but fresh review and owner-admin branch protection verification remain outstanding. No branch deletion, review dismissal, protection bypass or main merge is claimed in this checkpoint.

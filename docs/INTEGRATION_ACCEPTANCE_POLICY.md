@@ -22,9 +22,6 @@ The word **integrated** is reserved for merged code whose post-merge mainline va
 
 ## Required evidence before merge
 
-- Governance/docs PRs must pass the `NOUS Agent Continuity Gate`, including machine-readable state validation and its regression tests. Application PRs must also pass the same continuity validator inside Android CI. A prose-only handoff is not a substitute.
-## Required evidence before merge
-
 - Live comparison to current main, including ahead/behind, merge base, unique commits, changed files, and overlapping PRs.
 - Dependency order and conflict review. Never merge overlapping vault, authorization, backup, persistence, or other state-machine work as independent PRs.
 - All blocking review comments resolved or explicitly dispositioned with rationale.
@@ -59,7 +56,7 @@ The word **integrated** is reserved for merged code whose post-merge mainline va
 
 ## Documentation and handoff
 
-Every material change must have one durable record containing UTC date/time, branch, exact SHA, requester/author, what/why, affected paths, verification evidence, state reached, security impact, and rollback. Use one living Dropbox Paper continuation handoff, not one new handoff per agent/session. The handoff must begin with live main SHA and UTC audit time, list actual open/queued/running work, exact branch heads and last valid checks, unresolved blockers, failure diagnoses and the single next concrete action per workstream. Update the Project Control Center's top summary and Build History only when a verified build/integration state changes. A new agent resumes from that pointer and must not repeat settled investigations unless live evidence contradicts them.
+Every material change must have one durable record containing UTC date/time, branch, exact SHA, requester/author, what/why, affected paths, verification evidence, state reached, security impact, and rollback. Use one living Dropbox Paper continuation handoff, not one new handoff per agent/session. The handoff must begin with live main SHA and UTC audit time, list actual open/queued/running work, exact branch heads and last valid checks, unresolved blockers, failure diagnoses and the single next concrete action per workstream. Update the Project Control Center's top summary and Build History only when a verified build/integration state changes. A new agent resumes from that pointer and must not repeat settled investigations unless live evidence contradicts them. An explicit owner reprioritization supersedes the previous next action; preserve the old action in the queue and update `docs/agent-state.json` before switching. If Dropbox is unavailable, the GitHub state ledger is the durable fallback; commit it and reconcile it into the existing Paper handoff when Dropbox returns. Do not create competing handoff files.
 
 ## Release and backup gate
 
