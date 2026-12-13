@@ -1,0 +1,167 @@
+name: NOUS Versioned APK Release
+
+# Publish only after the committed-source Android CI has passed on main.
+# The release contains installable Full/Lite debug-variant APKs unless the CI
+# environment supplies the configured owner signing identity. It is not a
+# Play Store production release.
+
+on:
+  workflow_run:
+    workflows: ["NOUS Android CI — committed source"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: nous-versioned-release-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify and publish versioned Full/Lite APKs
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the exact validated main source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Set up Java 21
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download APKs from the successful main CI run
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: nous-source-build-full-lite-apks-run-${{ github.event.workflow_run.run_number }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-input
+
+      - name: Build and test APKs for manual publication
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          cd AetherAI
+          bash ./gradlew \
+            testFullDebugUnitTest testLiteDebugUnitTest \
+            lintFullDebug lintLiteDebug \
+            assembleFullDebug assembleLiteDebug \
+            --no-daemon --console=plain
+          mkdir -p ../release-input
+          cp app/build/outputs/apk/full/debug/*.apk ../release-input/
+          cp app/build/outputs/apk/lite/debug/*.apk ../release-input/
+
+      - name: Verify APK identity, signature and checksums
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha="${{ github.event.workflow_run.head_sha || github.sha }}"
+          run_id="${{ github.event.workflow_run.id || github.run_id }}"
+          run_number="${{ github.event.workflow_run.run_number || github.run_number }}"
+          version_name="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
+          version_code="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
+          test -n "$version_name" && test -n "$version_code"
+          full_source="$(find release-input -type f -name '*.apk' | grep -Ei '(/full/debug/|full.*debug)' | head -n1 || true)"
+          lite_source="$(find release-input -type f -name '*.apk' | grep -Ei '(/lite/debug/|lite.*debug)' | head -n1 || true)"
+          if [[ -z "$full_source" || -z "$lite_source" ]]; then
+            echo "Could not identify both Full and Lite debug APKs in the validated artifact."
+            find release-input -type f -maxdepth 5 -print
+            exit 1
+          fi
+          mkdir -p release-assets
+          full_apk="NOUS-Full-v${version_name}-build${version_code}.apk"
+          lite_apk="NOUS-Lite-v${version_name}-build${version_code}.apk"
+          cp "$full_source" "release-assets/$full_apk"
+          cp "$lite_source" "release-assets/$lite_apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n1)"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)"
+          test -x "$aapt" && test -x "$apksigner"
+          full_badging="$("$aapt" dump badging "release-assets/$full_apk")"
+          lite_badging="$("$aapt" dump badging "release-assets/$lite_apk")"
+          grep -q "name='com.aetherai.app'" <<< "$full_badging"
+          grep -q "name='com.aetherai.app.lite'" <<< "$lite_badging"
+          grep -q "versionCode='$version_code'" <<< "$full_badging"
+          grep -q "versionCode='$version_code'" <<< "$lite_badging"
+          grep -q "versionName='$version_name'" <<< "$full_badging"
+          grep -q "versionName='$version_name-lite'" <<< "$lite_badging"
+          "$apksigner" verify --verbose "release-assets/$full_apk"
+          "$apksigner" verify --verbose "release-assets/$lite_apk"
+          "$apksigner" verify --print-certs "release-assets/$full_apk" > release-assets/full-signature.txt
+          "$apksigner" verify --print-certs "release-assets/$lite_apk" > release-assets/lite-signature.txt
+          (
+            cd release-assets
+            sha256sum "$full_apk" "$lite_apk" > SHA256SUMS.txt
+          )
+          {
+            echo "repository=rjmjr69/Nous"
+            echo "source_commit=$source_sha"
+            echo "workflow_run_id=$run_id"
+            echo "workflow_run_number=$run_number"
+            echo "version_name=$version_name"
+            echo "version_code=$version_code"
+            echo "full_package=com.aetherai.app"
+            echo "lite_package=com.aetherai.app.lite"
+            echo "apk_type=debug-variant; installable test/preview build"
+            echo "signing=verified with apksigner; certificate details in signature files"
+            echo "production_signing=not asserted"
+          } > release-assets/BUILD-MANIFEST.txt
+          {
+            echo "# NOUS v$version_name — Build $version_code"
+            echo
+            echo "- Source commit: $source_sha"
+            echo "- Workflow run: $run_id"
+            echo "- Full: $full_apk"
+            echo "- Lite: $lite_apk"
+            echo "- Both APKs passed package/version checks and apksigner verification."
+            echo "- SHA-256 checksums and signing-certificate evidence are attached."
+            echo
+            echo "These are installable debug-variant preview APKs, not a Play Store production release."
+          } > release-assets/RELEASE-NOTES.md
+          echo "tag=nous-v${version_name}-build${version_code}-${source_sha:0:8}" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update the immutable-source prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${{ steps.package.outputs.tag }}"
+          source_sha="${{ steps.package.outputs.source_sha }}"
+          title="NOUS v${{ steps.package.outputs.version_name }} — Build ${{ steps.package.outputs.version_code }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            tag_type="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.type')"
+            tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')"
+            if [[ "$tag_type" == "tag" ]]; then
+              tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_sha" --jq '.object.sha')"
+            fi
+            if [[ "$tag_sha" != "$source_sha" ]]; then
+              echo "Existing tag $tag points to $tag_sha, not validated source $source_sha."
+              exit 1
+            fi
+          else
+            gh release create "$tag" --target "$source_sha" --title "$title" \
+              --notes-file release-assets/RELEASE-NOTES.md --prerelease
+          fi
+          gh release upload "$tag" release-assets/*.apk \
+            release-assets/SHA256SUMS.txt release-assets/BUILD-MANIFEST.txt \
+            release-assets/full-signature.txt release-assets/lite-signature.txt \
+            --clobber
+          gh release view "$tag" --json url,name,tagName,isPrerelease,assets
