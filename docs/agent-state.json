@@ -454,13 +454,13 @@
     {
       "pr": 156,
       "branch": "security/audit-remediation-p0",
-      "head": "b293",
+      "head": null,
       "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
       "ahead_behind": null,
       "checks": [],
       "owner_gates": [],
       "status": "closed_unmerged_superseded",
-      "next": "Superseded by newer vault, updater and restore implementation in #171; only redundant linked-account equality helper remained. Branch ref retained; no deletion."
+      "next": "Superseded by newer vault/updater/restore implementation in #171; only redundant linked-account equality helper remained. Branch ref retained; no deletion."
     },
     {
       "pr": 173,
