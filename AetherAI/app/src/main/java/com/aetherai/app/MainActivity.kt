@@ -3543,11 +3543,14 @@ private fun NousApp(
     }
     // Keep AppFunctions discoverability aligned with the live owner/guest boundary.
     // A persisted opt-in never survives an owner lock or guest session as active exposure.
-    LaunchedEffect(ownerUnlocked, guestMode) {
+    val ownerSessionIdForAppFunctions = if (ownerUnlocked && !guestMode &&
+        com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+    ) com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) else ""
+    val ownerSessionExpiryForAppFunctions =
+        com.aetherai.app.data.OwnerAccessController.ownerSessionExpiryMillis(context)
+    LaunchedEffect(ownerUnlocked, guestMode, ownerSessionIdForAppFunctions, ownerSessionExpiryForAppFunctions) {
         val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
-        val ownerSessionId = if (ownerUnlocked && !guestMode &&
-            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
-        ) com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) else ""
+        val ownerSessionId = ownerSessionIdForAppFunctions
         if (ownerSessionId.isNotBlank()) bridge.markOwnerUiUnlocked(ownerSessionId)
         else bridge.clearOwnerUiAuthorization()
 
@@ -3584,21 +3587,23 @@ private fun NousApp(
             }
         }
         // Keep the owner-session expiry as a real revocation event even when the Activity
-        // remains visible and no Compose state changes at the 12-hour boundary.
+        // remains visible. If a session is renewed without a Compose state change, loop
+        // against the new persisted expiry instead of abandoning the original timer.
         if (ownerSessionId.isNotBlank()) {
-            val expiresAt = com.aetherai.app.data.OwnerAccessController.ownerSessionExpiryMillis(context)
-            val remaining = com.aetherai.app.data.OwnerAccessPolicy.remainingSessionMillis(
-                expiresAt, System.currentTimeMillis()
-            )
-            if (remaining > 0L) kotlinx.coroutines.delay(remaining)
-            if (!com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
-                bridge.clearOwnerUiAuthorization()
-                if (appFunctionsEnabledState.value) {
+            while (true) {
+                val expiresAt = com.aetherai.app.data.OwnerAccessController.ownerSessionExpiryMillis(context)
+                val remaining = com.aetherai.app.data.OwnerAccessPolicy.remainingSessionMillis(
+                    expiresAt, System.currentTimeMillis()
+                )
+                if (remaining > 0L) kotlinx.coroutines.delay(remaining)
+                if (!com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
+                    bridge.clearOwnerUiAuthorization()
                     appFunctionsEnabledState.value = false
                     val expiryGeneration = bridge.beginAvailabilityRequest(context, false)
                     if (expiryGeneration != null) {
                         bridge.applyFunctionAvailability(context, false, expiryGeneration)
                     }
+                    break
                 }
             }
         }
