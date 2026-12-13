@@ -69,7 +69,7 @@
       "Encrypted MCP owner-reviewed tool-definition fingerprints; generic remote MCP execution remains disabled",
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
-    "status": "EXACT_HEAD_CI_PASSED_REVIEW_REMEDIATION_PENDING",
+    "status": "PASSING / NOT COMPLETE",
     "next_action": "Resolve valid current-head review findings, fold in the focused AppFunctions/search fixes from PR #174 after its exact-head checks pass, then revalidate PR #171 and only merge after review/protection gates are satisfied.",
     "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
