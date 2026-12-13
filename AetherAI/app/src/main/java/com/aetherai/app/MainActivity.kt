@@ -9548,6 +9548,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             )
         }
         var pendingDownloadUrl by remember { mutableStateOf<String?>(null) }
+        var pendingDownloadSha256 by remember { mutableStateOf<String?>(null) }
         var canInstallVerifiedUpdate by remember { mutableStateOf(false) }
 
         AlertDialog(
@@ -9606,6 +9607,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             serviceUrlInput = it
                             upgradeServiceUrl = it
                             pendingDownloadUrl = null
+                            pendingDownloadSha256 = null
                             canInstallVerifiedUpdate = false
                         },
                         singleLine = true,
@@ -9621,6 +9623,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         serviceUrlInput = ""
                                         upgradeServiceUrl = ""
                                         pendingDownloadUrl = null
+                                        pendingDownloadSha256 = null
                                         canInstallVerifiedUpdate = false
                                         statusText = "Upgrade URL cleared. Enter a manifest or APK URL to check."
                                     }
@@ -9672,6 +9675,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 updateCheckGeneration = requestGeneration
                                 checkingUpdate = true
                                 pendingDownloadUrl = null
+                                pendingDownloadSha256 = null
                                 canInstallVerifiedUpdate = false
                                 statusText = "Contacting upgrade service…"
                                 scope.launch {
@@ -9686,8 +9690,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     ) return@launch
                                     result.onSuccess { res ->
                                         pendingDownloadUrl = res.downloadUrl
-                                        canInstallVerifiedUpdate = res.isUpdateAvailable &&
-                                            runCatching { AppUpdateManager.requirePublishedHash(res.downloadUrl) }.isSuccess
+                                        pendingDownloadSha256 = res.publishedSha256
+                                        canInstallVerifiedUpdate = res.isUpdateAvailable && !res.publishedSha256.isNullOrBlank()
                                         statusText = buildString {
                                             append(res.summaryMessage)
                                             if (res.isUpdateAvailable && !canInstallVerifiedUpdate) {
@@ -9721,7 +9725,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 installingUpdate = true
                                 scope.launch {
                                     runCatching {
-                                        AppUpdateManager.downloadAndTriggerInstall(context, targetUrl) { progressMsg ->
+                                        AppUpdateManager.downloadAndTriggerInstall(
+                                            context = context,
+                                            apkUrl = targetUrl,
+                                            expectedSha256 = pendingDownloadSha256
+                                        ) { progressMsg ->
                                             statusText = progressMsg
                                         }
                                     }.onSuccess {
