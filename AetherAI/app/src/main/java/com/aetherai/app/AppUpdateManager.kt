@@ -178,7 +178,7 @@ object AppUpdateManager {
                     downloadUrl = candidateUrl,
                     releaseNotes = notes,
                     isUpdateAvailable = false,
-                    summaryMessage = "GitHub Release $releaseVersionName has $expectedEdition APK assets, but none has a valid SHA-256 digest. The update is not installable until its digest is published.",
+                    summaryMessage = "GitHub Release $releaseVersionName has $expectedEdition APK assets, but no valid SHA-256 digest is published for any matching asset. The update is not installable until its digest is published.",
                     publishedSha256 = null
                 )
             }
