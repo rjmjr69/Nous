@@ -13,7 +13,7 @@ for attempt in $(seq 1 60); do
   # A package-manager Binder call can hang while StorageManager is starting.
   # Bound every probe so the readiness loop itself always makes progress.
   if last_install_session_output="$(timeout --signal=TERM --kill-after=2s 5s adb shell pm install-create 2>&1)" && [[ "$last_install_session_output" == *Success* ]]; then
-    session_id="${last_install_session_output#*[}"; session_id="${session_id%%]*}"
+    session_id="$(sed -nE 's/.*\\[([0-9]+)\\].*/\\1/p' <<<"$last_install_session_output")"
     if [[ -n "$session_id" ]]; then
       timeout --signal=TERM --kill-after=2s 5s adb shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
       storage_ready=true
