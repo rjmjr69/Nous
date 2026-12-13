@@ -256,5 +256,15 @@ class DocsHygieneTest(unittest.TestCase):
             problems = violations(docs)
             self.assertFalse(any("broken local link" in p for p in problems), problems)
 
+
+    def test_angle_bracket_destination_ignores_parentheses_and_backticks(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            (docs / "`guide (draft)`.md").write_text("# Guide\\n")
+            readme = docs.parent / "README.md"
+            readme.write_text("# NOUS\\n[Guide](<docs/`guide (draft)`.md>)\\n")
+            problems = violations(docs)
+            self.assertFalse(any("broken local link" in p for p in problems), problems)
+
 if __name__ == "__main__":
     unittest.main()
