@@ -53,5 +53,10 @@ jobs:
           missing = [item for item in required if item not in workflow]
           if missing:
               raise SystemExit("Release workflow is missing required safety behavior: " + ", ".join(missing))
+          publish_gate = workflow.split("jobs:", 1)[1].split("runs-on:", 1)[0]
+          if "github.event_name == 'workflow_run'" in publish_gate:
+              raise SystemExit("A workflow_run event must never publish a release automatically.")
+          if "gh release create" in workflow and "--verify-tag" not in workflow:
+              raise SystemExit("Release creation must require an existing verified tag.")
           print(f"Release workflow policy passed ({len(action_lines)} pinned actions).")
           PY
