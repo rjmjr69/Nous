@@ -3361,7 +3361,7 @@ private fun NousApp(
         mutableStateOf(ownerPrefs.getBoolean("owner_app_lock_enabled", com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(context))))
     }
     val appFunctionsEnabledState = remember {
-        mutableStateOf(ownerPrefs.getBoolean("android_assistant_bridge_enabled", false))
+        mutableStateOf(com.aetherai.app.agent.NousAppFunctionRuntimeBridge.isEnabled(context))
     }
     var ownerAppLockEnabled by ownerAppLockEnabledState
     var ownerConfigured by remember { mutableStateOf(com.aetherai.app.data.OwnerAccessController.isConfigured(context)) }
@@ -8559,8 +8559,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     val providerReloadVerified = !providerDomainNeededReload || isProviderKeysVaultReadable()
                                     val linkedReloadVerified = !linkedDomainNeededReload || isLinkedAccountsVaultReadable()
                                     if (providerDomainNeededReload && providerReloadVerified) {
-                                        providerKeys = reloaded.first
-                                        ghFactoryToken = reloaded.first["github_factory"].orEmpty()
+                                        // The verified disk map is the base; preserve the current
+                                        // in-memory draft on top so OAuth/key edits made during a
+                                        // vault outage are not silently discarded by Retry.
+                                        val providerDraft = providerKeys.toMap()
+                                        providerKeys = reloaded.first + providerDraft
+                                        ghFactoryToken = providerKeys["github_factory"].orEmpty()
                                     }
                                     if (linkedDomainNeededReload && linkedReloadVerified) {
                                         linkedAccounts = reloaded.second

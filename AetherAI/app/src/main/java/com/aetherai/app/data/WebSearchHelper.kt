@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -647,7 +648,10 @@ $sourceLines
                     citations = rawCitations
                 )
             }
-        }.getOrNull()
+        }.getOrElse { error ->
+            if (error is CancellationException) throw error
+            null
+        }
         if (liveSearchResult != null) return@withContext liveSearchResult
 
         runCatching {

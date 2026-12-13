@@ -8,8 +8,3 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
-  instructions: |
-    Treat review findings as advisory engineering feedback, not merge authorization.
-    Focus on reproducible correctness, security, data integrity, privacy, and tests.
-    Do not claim that a review status is a required repository check.
-    The repository's exact-head CI, security policy, and owner review determine merge readiness.

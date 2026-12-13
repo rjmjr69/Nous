@@ -102,49 +102,46 @@ class McpToolApprovalStore(
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 ) {
     private val appContext = context.applicationContext
-    @Volatile private var registryWriteUnverified = false
-
-    @Synchronized
-    fun approve(snapshot: McpToolDefinitionSnapshot, ownerConfirmed: Boolean): Boolean {
-        if (!ownerConfirmed || !ownerDataGate.canAccessOwnerData()) return false
-        val digest = runCatching { McpToolTrustFingerprint.compute(snapshot) }.getOrNull() ?: return false
-        val existing = readRegistry() ?: return false
-        if (existing.size >= MAX_APPROVALS && approvalKey(snapshot) !in existing) return false
-        val updated = existing.toMutableMap()
-        updated[approvalKey(snapshot)] = Approval(
-            serverId = snapshot.serverId,
-            endpointUrl = snapshot.endpointUrl,
-            toolName = snapshot.toolName,
-            definitionSha256 = digest,
-            approvedAtMillis = System.currentTimeMillis()
-        )
-        return persist(updated)
-    }
-
-    @Synchronized
-    fun isApproved(snapshot: McpToolDefinitionSnapshot): Boolean {
-        if (!ownerDataGate.canAccessOwnerData()) return false
-        val digest = runCatching { McpToolTrustFingerprint.compute(snapshot) }.getOrNull() ?: return false
-        val approval = readRegistry()?.get(approvalKey(snapshot)) ?: return false
-        val now = System.currentTimeMillis()
-        return approval.approvedAtMillis in (now - MAX_APPROVAL_AGE_MILLIS)..now &&
-            approval.endpointUrl == snapshot.endpointUrl &&
-            approval.toolName == snapshot.toolName &&
-            MessageDigest.isEqual(
-                approval.definitionSha256.toByteArray(StandardCharsets.US_ASCII),
-                digest.toByteArray(StandardCharsets.US_ASCII)
+    fun approve(snapshot: McpToolDefinitionSnapshot, ownerConfirmed: Boolean): Boolean =
+        synchronized(REGISTRY_LOCK) {
+            if (!ownerConfirmed || !ownerDataGate.canAccessOwnerData()) return@synchronized false
+            val digest = runCatching { McpToolTrustFingerprint.compute(snapshot) }.getOrNull() ?: return@synchronized false
+            val existing = readRegistry() ?: return@synchronized false
+            if (existing.size >= MAX_APPROVALS && approvalKey(snapshot) !in existing) return@synchronized false
+            val updated = existing.toMutableMap()
+            updated[approvalKey(snapshot)] = Approval(
+                serverId = snapshot.serverId,
+                endpointUrl = snapshot.endpointUrl,
+                toolName = snapshot.toolName,
+                definitionSha256 = digest,
+                approvedAtMillis = System.currentTimeMillis()
             )
-    }
+            persist(updated)
+        }
 
-    @Synchronized
-    fun revokeServer(serverId: String): Boolean {
-        if (!ownerDataGate.canAccessOwnerData() || !serverId.matches(Regex("[a-z0-9][a-z0-9._-]{0,63}"))) return false
-        val existing = readRegistry() ?: return false
-        val updated = existing.filterValues { it.serverId != serverId }
-        return persist(updated)
-    }
+    fun isApproved(snapshot: McpToolDefinitionSnapshot): Boolean =
+        synchronized(REGISTRY_LOCK) {
+            if (!ownerDataGate.canAccessOwnerData()) return@synchronized false
+            val digest = runCatching { McpToolTrustFingerprint.compute(snapshot) }.getOrNull() ?: return@synchronized false
+            val approval = readRegistry()?.get(approvalKey(snapshot)) ?: return@synchronized false
+            val now = System.currentTimeMillis()
+            approval.approvedAtMillis in (now - MAX_APPROVAL_AGE_MILLIS)..now &&
+                approval.endpointUrl == snapshot.endpointUrl &&
+                approval.toolName == snapshot.toolName &&
+                MessageDigest.isEqual(
+                    approval.definitionSha256.toByteArray(StandardCharsets.US_ASCII),
+                    digest.toByteArray(StandardCharsets.US_ASCII)
+                )
+        }
 
-    @Synchronized
+    fun revokeServer(serverId: String): Boolean =
+        synchronized(REGISTRY_LOCK) {
+            if (!ownerDataGate.canAccessOwnerData() || !serverId.matches(Regex("[a-z0-9][a-z0-9._-]{0,63}"))) return@synchronized false
+            val existing = readRegistry() ?: return@synchronized false
+            val updated = existing.filterValues { it.serverId != serverId }
+            persist(updated)
+        }
+
     private fun readRegistry(): Map<String, Approval>? {
         // SharedPreferences may retain a failed commit in its process cache. Once a write
         // is unverified, do not treat that cached approval as durable until process reload.
@@ -179,7 +176,6 @@ class McpToolApprovalStore(
         }.getOrNull()
     }
 
-    @Synchronized
     private fun persist(values: Map<String, Approval>): Boolean {
         if (!ownerDataGate.canAccessOwnerData() || values.size > MAX_APPROVALS) return false
         val payload = JSONObject().put("approvals", JSONArray().apply {
@@ -220,6 +216,8 @@ class McpToolApprovalStore(
     )
 
     private companion object {
+        val REGISTRY_LOCK = Any()
+        @Volatile var registryWriteUnverified = false
         const val PREFS_NAME = "mcp_tool_trust_v1"
         const val KEY = "encrypted_approval_registry"
         const val PURPOSE = "mcp_tool_trust_registry_v1"

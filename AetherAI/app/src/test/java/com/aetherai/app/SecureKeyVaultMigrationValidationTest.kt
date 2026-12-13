@@ -13,16 +13,19 @@ class SecureKeyVaultMigrationValidationTest {
         .put("authMethod", "OAuth")
         .put("linkedAtMillis", 123L)
 
-    @Test fun migrationRejectsLegacyEntriesThatAreNotAccountObjects() {
-        assertThrows(SecureVaultReadException::class.java) {
-            SecureKeyVault.mergeLinkedAccountsJson("{}", JSONObject().put("google", "not-an-object").toString())
-        }
+    @Test fun malformedLegacyRootIsRejectedWithoutDiscardingAuthenticatedAccounts() {
+        val encrypted = JSONObject().put("google", account(label = "Encrypted")).toString()
+        val (merged, rejected) = SecureKeyVault.mergeLinkedAccountsJsonPreservingInvalid(encrypted, "{broken")
+        assertEquals(true, rejected)
+        assertEquals(encrypted, merged)
     }
 
-    @Test fun migrationRejectsLegacyAccountWithMismatchedProviderIdentifier() {
-        assertThrows(SecureVaultReadException::class.java) {
-            SecureKeyVault.mergeLinkedAccountsJson("{}", JSONObject().put("google", account("github")).toString())
-        }
+    @Test fun mismatchedLegacyProviderIdentifierIsRejectedWhileAuthenticatedRecordRemains() {
+        val encrypted = JSONObject().put("google", account(label = "Encrypted")).toString()
+        val legacy = JSONObject().put("google", account("github")).toString()
+        val (merged, rejected) = SecureKeyVault.mergeLinkedAccountsJsonPreservingInvalid(encrypted, legacy)
+        assertEquals(true, rejected)
+        assertEquals(encrypted, merged)
     }
 
     @Test fun malformedLegacyResidueDoesNotTakeAuthenticatedAccountsOffline() {
