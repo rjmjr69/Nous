@@ -85,21 +85,35 @@ def _mask_markdown_code(content: str) -> str:
                     label_open = content.rfind("[", offset, link_open)
                     destination_close = -1
                     if label_open >= offset:
-                        depth = 0
                         probe = link_open + 2
-                        while probe < line_end:
-                            char = content[probe]
-                            if char == "\\\\" and probe + 1 < line_end:
-                                probe += 2
-                                continue
-                            if char == "(":
-                                depth += 1
-                            elif char == ")":
-                                if depth == 0:
+                        while probe < line_end and content[probe].isspace():
+                            probe += 1
+                        if probe < line_end and content[probe] == "<":
+                            probe += 1
+                            while probe < line_end:
+                                char = content[probe]
+                                if char == "\\" and probe + 1 < line_end:
+                                    probe += 2
+                                    continue
+                                if char == ">":
                                     destination_close = probe
                                     break
-                                depth -= 1
-                            probe += 1
+                                probe += 1
+                        else:
+                            depth = 0
+                            while probe < line_end:
+                                char = content[probe]
+                                if char == "\\" and probe + 1 < line_end:
+                                    probe += 2
+                                    continue
+                                if char == "(":
+                                    depth += 1
+                                elif char == ")":
+                                    if depth == 0:
+                                        destination_close = probe
+                                        break
+                                    depth -= 1
+                                probe += 1
                     if destination_close > index:
                         index = run_end
                         continue
