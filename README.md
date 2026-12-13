@@ -54,3 +54,7 @@
 Build376 is the latest integrated app milestone recorded here; its CI validates source SHA `8e55ac3`, not later docs-only commits. Build377 remains a PR candidate. Build from the resulting integrated main SHA after the GUI/security integration gates pass. Record source SHA, workflow run, artifact ID, package identity, versionCode, Full/Lite variant, size and SHA-256. Physical ARM64 acceptance is separate from CI.
 
 Historical checkpoints are historical evidence, not current status. Update canonical records rather than creating another competing status document.
+
+## Delivery pipeline recovery — in progress
+
+PR [#173](https://github.com/rjmjr69/Nous/pull/173) adds exact-main Full/Lite APK release delivery, provenance manifests and SHA-256 checksums, CodeRabbit advisory mode, and non-cancelling same-ref CI. Workflow validation passed on the PR; Android CI #2982 is pending on exact head `539aea95bb57132d1212e69c293464fe947e9eb3`. This is not merged and no new release/APK is published yet. Main remains `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; latest integrated app is Build376 / 1.10.322 / versionCode 335. See [delivery recovery record](docs/DELIVERY_PIPELINE_RECOVERY.md) and [agent state](docs/agent-state.json).
