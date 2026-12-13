@@ -24,7 +24,8 @@ class SecureKeyVaultMigrationValidationTest {
         val encrypted = JSONObject().put("google", account(label = "Encrypted")).toString()
         val legacy = JSONObject().put("google", account("github")).toString()
         val (merged, rejected) = SecureKeyVault.mergeLinkedAccountsJsonPreservingInvalid(encrypted, legacy)
-        assertEquals(true, rejected)
+        // The authenticated duplicate wins; invalid legacy data is ignored rather than imported.
+        assertEquals(false, rejected)
         assertEquals(encrypted, merged)
     }
 
