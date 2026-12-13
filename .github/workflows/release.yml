@@ -91,6 +91,16 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: release-input/supply-chain
 
+      - name: Verify downloaded supply-chain evidence before signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s release-input/supply-chain/SHA256SUMS
+          (
+            cd release-input/supply-chain
+            sha256sum --check SHA256SUMS
+          )
+
       - name: Apply owner development signing identity when configured
         id: signing
         shell: bash
@@ -121,7 +131,7 @@ jobs:
           apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n1)"
           test -x "$apksigner"
           full_source="$(find release-input -type f -name '*.apk' ! -path '*/supply-chain/*' | grep -Ei '(/full/debug/|full.*debug)' | head -n1 || true)"
-          lite_source="$(find release-input -type f -name '*.apk' | grep -Ei '(/lite/debug/|lite.*debug)' | head -n1 || true)"
+          lite_source="$(find release-input -type f -name '*.apk' ! -path '*/supply-chain/*' | grep -Ei '(/lite/debug/|lite.*debug)' | head -n1 || true)"
           test -n "$full_source" && test -n "$lite_source"
           "$apksigner" sign --ks "$keystore" --ks-key-alias "$NOUS_DEV_SIGNING_KEY_ALIAS" \
             --ks-pass env:NOUS_DEV_SIGNING_STORE_PASSWORD --key-pass env:NOUS_DEV_SIGNING_KEY_PASSWORD \
@@ -146,8 +156,8 @@ jobs:
           version_name="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
           version_code="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
           test -n "$version_name" && test -n "$version_code"
-          full_source="$(find release-input -type f -name '*.apk' | grep -Ei '(/full/debug/|full.*debug)' | head -n1 || true)"
-          lite_source="$(find release-input -type f -name '*.apk' | grep -Ei '(/lite/debug/|lite.*debug)' | head -n1 || true)"
+          full_source="$(find release-input -type f -name '*.apk' ! -path '*/supply-chain/*' | grep -Ei '(/full/debug/|full.*debug)' | head -n1 || true)"
+          lite_source="$(find release-input -type f -name '*.apk' ! -path '*/supply-chain/*' | grep -Ei '(/lite/debug/|lite.*debug)' | head -n1 || true)"
           if [[ -z "$full_source" || -z "$lite_source" ]]; then
             echo "Could not identify both Full and Lite debug APKs in the validated artifact."
             find release-input -type f -maxdepth 5 -print
