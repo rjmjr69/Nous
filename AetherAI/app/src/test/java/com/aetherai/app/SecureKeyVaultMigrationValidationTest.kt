@@ -76,4 +76,27 @@ class SecureKeyVaultMigrationValidationTest {
             SecureKeyVault.requireValidEncryptedBlobPresence(true, "   ", "linked-account")
         }
     }
+    @Test fun ordinaryCredentialWritesAreBlockedWhileRestoreJournalCanReplay() {
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.requireCredentialWriteAllowedDuringRestore(
+                allowVerifiedCredentialRecovery = false,
+                restoreJournalUnresolved = true
+            )
+        }
+    }
+
+    @Test fun authenticatedOwnerRestoreMayWriteWhileItsOwnJournalIsActive() {
+        SecureKeyVault.requireCredentialWriteAllowedDuringRestore(
+            allowVerifiedCredentialRecovery = true,
+            restoreJournalUnresolved = true
+        )
+    }
+
+    @Test fun ordinaryCredentialWritesResumeAfterRestoreJournalIsTerminal() {
+        SecureKeyVault.requireCredentialWriteAllowedDuringRestore(
+            allowVerifiedCredentialRecovery = false,
+            restoreJournalUnresolved = false
+        )
+    }
+
 }
