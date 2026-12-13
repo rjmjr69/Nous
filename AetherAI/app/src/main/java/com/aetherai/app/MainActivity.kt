@@ -610,7 +610,10 @@ class MainActivity : ComponentActivity() {
                         val credentialSaveErrors = mutableListOf<String>()
                         if (saveCredentials) runCatching {
                             if (allowVerifiedCredentialRecovery) {
-                                SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, keysMap)
+                                SecureKeyVault.saveProviderKeysFromVerifiedRestore(
+                                    this, prefs, keysMap,
+                                    replaceUnreadableExisting = providerKeysReadFailure != null
+                                )
                             } else {
                                 SecureKeyVault.saveProviderKeys(
                                     this, prefs, keysMap,
@@ -626,7 +629,10 @@ class MainActivity : ComponentActivity() {
                         if (saveCredentials) runCatching {
                             val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
                             if (allowVerifiedCredentialRecovery) {
-                                SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(this, prefs, linkedJson)
+                                SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
+                                    this, prefs, linkedJson,
+                                    replaceUnreadableExisting = linkedAccountsReadFailure != null
+                                )
                             } else {
                                 SecureKeyVault.saveLinkedAccountsJson(
                                     this, prefs, linkedJson,
