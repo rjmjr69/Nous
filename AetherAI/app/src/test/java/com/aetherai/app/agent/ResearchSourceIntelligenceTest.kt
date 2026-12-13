@@ -90,6 +90,14 @@ class ResearchSourceIntelligenceTest {
         assertTrue(readable.contains("after"))
     }
 
+    @Test fun htmlConversionStripsSelfClosingActiveContentOpeningTag() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<script/>secret()</script><p>visible</p>"
+        )
+        assertFalse(readable.contains("secret()"))
+        assertTrue(readable.contains("visible"))
+    }
+
     @Test fun htmlConversionDoesNotTreatLongerClosingTagAsActiveContentTerminator() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<script>const value = \"</scripture>\"; hidden()</script><p>after</p>"
