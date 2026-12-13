@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
-**Status:** PENDING MAIN MERGE — this candidate pointer is on PR #168 and is not yet the central successor handoff.
-**Updated:** 2026-12-13 15:03 UTC
+**Status:** CANDIDATE POINTER — committed on PR #168; not central until merged to main. The direction checkpoint and resume target are distinct fields below.
+**Updated:** 2026-12-13 16:10 UTC
 **Authority:** Latest owner direction: continue all active NOUS workstreams in parallel; do not let one blocked build stop progress elsewhere.
 **Dropbox mirror:** PENDING. GitHub is the current remote source of truth; Dropbox status must not be represented as current until independently verified.
 
@@ -15,7 +15,7 @@
 ## Latest owner direction checkpoint
 
 - Branch: `chore/archive-legacy-docs-merge-ready`
-- Commit carrying this direction: `d8db0e348f769bedc021cd3304be5a747fde992f`
+- Direction record: owner instructions in this conversation on 2026-12-13 to continue fixes and merge verified work; this branch-local candidate does not independently authenticate owner approval. Successors must verify the approval source independently under the continuity protocol.
 - PR: [#168](https://github.com/rjmjr69/Nous/pull/168)
 - This checkpoint records the instruction to progress other branches/projects while PR #171 continues independently.
 
@@ -23,8 +23,8 @@
 
 | Workstream | PR / branch | Verified state | Next action |
 |---|---|---|---|
-| Build378 integration | [#171](https://github.com/rjmjr69/Nous/pull/171) / `integration/build377-appfunctions-mcp` | Head `9c0a583343787fe9d6e2a61f9d7247ba9af7572b`; Android CI #49124188724 and process-death #49124188806 were still running at last observation; release validation, continuity and Penpot passed. Not merged. | Inspect exact-head build, size report, artifacts and fresh review; keep moving other streams meanwhile. |
-| Docs archive/hygiene | [#168](https://github.com/rjmjr69/Nous/pull/168) / `chore/archive-legacy-docs-merge-ready` | Docs hygiene #49125083878 passed on `c0831dc`; latest protocol/ledger commits are newer and require fresh exact-head checks. | Verify latest docs and Android checks, resolve valid review findings, then integrate. |
+| Build378 integration | [#171](https://github.com/rjmjr69/Nous/pull/171) / `integration/build377-appfunctions-mcp` | Head `0b057d057f8f41ba610b62f19b32c60b4f5459a4`; Android CI and process-death checks in progress; build and release validation passed. Not merged. | Resolve remaining review findings; validate Full/Lite size and artifacts on exact head; merge only after all gates pass. |
+| Docs archive/hygiene | [#168](https://github.com/rjmjr69/Nous/pull/168) / `chore/archive-legacy-docs-merge-ready` | Head `ca9818cb67a7d3b1ed9139aa41d61c44cbada8ff`; docs hygiene passed, Android CI in progress. | Verify Android CI, finish handoff consistency and obtain fresh review before merge. |
 | Process-death recovery | [#151](https://github.com/rjmjr69/Nous/pull/151) / `security/build369-process-death-mainline-sync` | 20 ahead / 18 behind; merge conflicts; Android CI passed on old head, process-death test was cancelled. | Selectively port unique scheduler/lifecycle/trigger changes onto a fresh current-mainline branch with tests. |
 | Process-death workflow coverage | [#175](https://github.com/rjmjr69/Nous/pull/175) / `ci/process-death-coverage-paths` | Workflow-only path-filter expansion; exact-head emulator process-death check queued. | Verify process-death and Android CI; merge only on exact-head success. |
 | OpenRouter OAuth atomic persistence | [#163](https://github.com/rjmjr69/Nous/pull/163) / `security/openrouter-oauth-atomic-persistence` | 54 ahead / 17 behind; stale Android build failed against changed vault API. AtomicFile credential-pair journal is not in #171. | Port only the journal and atomic credential-pair behavior/tests onto the current vault API; do not merge the stale PR wholesale. |
@@ -48,9 +48,9 @@
 - Keep owner-device acceptance explicit; no GUI, backup/restore or Android platform feature is device-accepted without testing the exact APK on the owner's phone.
 - Keep owner-only settings, signing material, secret deletion/rotation and irreversible actions gated.
 
-## Next exact action
+## Resume target (workstream)
 
-Continue parallel execution: verify PR #175's exact-head process-death emulator check and PR #168's latest docs/Android runs; then review the isolated OAuth transaction code from PR #163 for a bounded port onto the current vault API. Keep #171 size/build validation running independently. Do not wait for one workflow to finish before advancing another safe workstream.
+Resume PR #171 (`integration/build377-appfunctions-mcp`) at exact head `0b057d057f8f41ba610b62f19b32c60b4f5459a4`: inspect the current Android CI, process-death and CodeRabbit results, fix the first verified outstanding correctness/security finding, and rerun exact-head checks. PR #168 is the candidate pointer publication branch, not the workstream to resume. Continue #175 emulator diagnosis independently.
 
 ## Resume procedure
 
