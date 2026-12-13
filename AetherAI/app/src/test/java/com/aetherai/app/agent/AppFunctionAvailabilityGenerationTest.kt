@@ -34,6 +34,45 @@ class AppFunctionAvailabilityGenerationTest {
         assertFalse(requests.isCurrent(disable))
         assertTrue(requests.isCurrent(enable))
     }
+    @Test fun initialRevocationPersistenceIsSerializedWithEnableCommit() {
+        val requests = AppFunctionAvailabilityGeneration()
+        val generation = requests.begin()
+        val enteredCommit = java.util.concurrent.CountDownLatch(1)
+        val releaseCommit = java.util.concurrent.CountDownLatch(1)
+        val fallbackStarted = java.util.concurrent.CountDownLatch(1)
+        val fallbackWrites = java.util.concurrent.atomic.AtomicBoolean(false)
+        val enableThread = kotlin.concurrent.thread {
+            requests.enableIfCurrent(generation) {
+                enteredCommit.countDown()
+                releaseCommit.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                true
+            }
+        }
+        var fallbackThread: Thread? = null
+        try {
+            assertTrue(enteredCommit.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            fallbackThread = kotlin.concurrent.thread {
+                fallbackStarted.countDown()
+                requests.beginWithPersistence { fallbackWrites.set(true) }
+            }
+            assertTrue(fallbackStarted.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5)
+            while (fallbackThread.state != Thread.State.BLOCKED &&
+                fallbackThread.isAlive && System.nanoTime() < deadline
+            ) Thread.yield()
+            assertTrue("Initial fallback writes must wait behind the in-flight enable commit.",
+                fallbackThread.state == Thread.State.BLOCKED)
+        } finally {
+            releaseCommit.countDown()
+            enableThread.join(5_000)
+            fallbackThread?.join(5_000)
+        }
+        assertFalse(enableThread.isAlive)
+        assertFalse(fallbackThread?.isAlive ?: false)
+        assertTrue(fallbackWrites.get())
+        assertTrue(requests.isDenied())
+    }
+
     @Test fun enableCommitClearsDenyOnlyForTheCurrentGeneration() {
         val requests = AppFunctionAvailabilityGeneration()
         val enable = requests.begin()
