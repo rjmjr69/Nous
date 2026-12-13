@@ -52,20 +52,41 @@ class AppFunctionAvailabilityGenerationTest {
         val enable = requests.begin()
         val enteredCommit = java.util.concurrent.CountDownLatch(1)
         val releaseCommit = java.util.concurrent.CountDownLatch(1)
+        val disableStarted = java.util.concurrent.CountDownLatch(1)
         val enableThread = kotlin.concurrent.thread {
             requests.enableIfCurrent(enable) {
                 enteredCommit.countDown()
                 releaseCommit.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                true
             }
         }
-        assertTrue(enteredCommit.await(5, java.util.concurrent.TimeUnit.SECONDS))
-        val disableThread = kotlin.concurrent.thread { requests.begin() }
-        releaseCommit.countDown()
-        enableThread.join(5_000)
-        disableThread.join(5_000)
+        var disableThread: Thread? = null
+        try {
+            assertTrue(enteredCommit.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            disableThread = kotlin.concurrent.thread {
+                disableStarted.countDown()
+                requests.begin()
+            }
+            assertTrue(disableStarted.await(5, java.util.concurrent.TimeUnit.SECONDS))
+            val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5)
+            while (disableThread.state != Thread.State.BLOCKED &&
+                disableThread.isAlive && System.nanoTime() < deadline
+            ) {
+                Thread.yield()
+            }
+            assertTrue(
+                "Disable must be contending for the generation monitor before enable is released.",
+                disableThread.state == Thread.State.BLOCKED
+            )
+        } finally {
+            // Never strand the enable worker if a bounded assertion fails.
+            releaseCommit.countDown()
+            enableThread.join(5_000)
+            disableThread?.join(5_000)
+        }
 
         assertFalse(enableThread.isAlive)
-        assertFalse(disableThread.isAlive)
+        assertFalse(disableThread?.isAlive ?: false)
         assertFalse(requests.isCurrent(enable))
         assertTrue(requests.isDenied())
     }
