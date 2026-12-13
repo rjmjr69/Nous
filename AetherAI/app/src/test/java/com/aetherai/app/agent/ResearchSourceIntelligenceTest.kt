@@ -98,6 +98,24 @@ class ResearchSourceIntelligenceTest {
         assertFalse(readable.contains("script"))
     }
 
+    @Test fun htmlConversionFindsScriptEndAfterCommentLikeScriptText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<script>const marker = \"<!--\"; secret()</script><p>visible</p>"
+        )
+        assertFalse(readable.contains("secret()"))
+        assertTrue(readable.contains("visible"))
+    }
+
+    @Test fun htmlConversionHandlesManyPairedActiveContentBlocksInBoundedTime() {
+        val hostileHtml = "<script>secret()</script>".repeat(8_000) + "<p>visible</p>"
+        val started = System.nanoTime()
+        val readable = WebSearchHelper.htmlToReadableText(hostileHtml)
+        val elapsedNanos = System.nanoTime() - started
+        assertFalse(readable.contains("secret()"))
+        assertTrue(readable.contains("visible"))
+        assertTrue("HTML conversion exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 2_000_000_000L)
+    }
+
     @Test fun htmlConversionStripsSelfClosingActiveContentOpeningTag() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<script/>secret()</script><p>visible</p>"
