@@ -45,14 +45,14 @@ def optimize_assets(resource_dir: Path) -> dict:
                 raise ValueError(f"Expected PNG source for {name}")
             original = source.convert("RGBA")
             original_bytes = png.stat().st_size
-            original.save(webp, format="WEBP", lossless=True, method=6)
+            original.save(webp, format="WEBP", lossless=True, exact=True, method=6)
         with Image.open(webp) as encoded:
             encoded.load()
             if encoded.format != "WEBP" or encoded.size != original.size:
                 webp.unlink(missing_ok=True)
                 raise RuntimeError(f"WebP validation failed for {name}")
             decoded = encoded.convert("RGBA")
-            if ImageChops.difference(original, decoded).getbbox() is not None:
+            if original.tobytes() != decoded.tobytes():
                 webp.unlink(missing_ok=True)
                 raise RuntimeError(f"Lossless pixel verification failed for {name}")
         optimized_bytes = webp.stat().st_size
@@ -85,7 +85,7 @@ def main() -> None:
     print(rendered)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(rendered + "\\n", encoding="utf-8")
+        args.report.write_text(rendered + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
