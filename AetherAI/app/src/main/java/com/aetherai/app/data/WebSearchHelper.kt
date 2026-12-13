@@ -135,7 +135,10 @@ $sourceLines
         var index = fromIndex.coerceAtLeast(0)
         val lastStart = html.length - token.length
         while (index <= lastStart) {
-            if (html.regionMatches(index, token, 0, token.length, ignoreCase = true)) return index
+            if (html.regionMatches(index, token, 0, token.length, ignoreCase = true)) {
+                val boundary = html.getOrNull(index + token.length)
+                if (boundary == null || boundary == '>' || boundary.isWhitespace()) return index
+            }
             index++
         }
         return -1
@@ -153,25 +156,14 @@ $sourceLines
                 output.append(html, cursor, html.length)
                 break
             }
-            val openingBoundary = opening + openingToken.length
-            val boundaryChar = html.getOrNull(openingBoundary)
-            if (boundaryChar != null && boundaryChar != '>' && !boundaryChar.isWhitespace()) {
-                cursor = openingBoundary
-                continue
-            }
-
             output.append(html, cursor, opening)
+            val openingBoundary = opening + openingToken.length
             val openingEnd = html.indexOf('>', openingBoundary)
             if (openingEnd < 0) break
 
             val closing = findTagToken(html, closingToken, openingEnd + 1)
             if (closing < 0) break
             val closingBoundary = closing + closingToken.length
-            val closingChar = html.getOrNull(closingBoundary)
-            if (closingChar != null && closingChar != '>' && !closingChar.isWhitespace()) {
-                cursor = closingBoundary
-                continue
-            }
             val closingEnd = html.indexOf('>', closingBoundary)
             if (closingEnd < 0) break
 
