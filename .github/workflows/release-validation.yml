@@ -36,12 +36,12 @@ jobs:
           action_lines = [line.strip() for line in workflow.splitlines() if line.lstrip().startswith("uses:")]
           if not action_lines:
               raise SystemExit("No GitHub Actions dependencies were found.")
-          unpinned = [line for line in action_lines if not re.search(r"@[0-9a-f]{40}(?:\\s|$)", line)]
+          unpinned = [line for line in action_lines if not re.search(r"@[0-9a-f]{40}(?:\s|$)", line)]
           if unpinned:
               raise SystemExit("Actions must be pinned to immutable 40-character commit SHAs: " + "; ".join(unpinned))
           required = [
               "workflow_run:",
-              "workflows: [\\"NOUS Android CI — committed source\\"]",
+              '"NOUS Android CI — committed source"',
               "branches: [main]",
               "contents: write",
               "actions: read",
