@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T03:06:00Z",
+  "updated_at_utc": "2026-12-13T03:42:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -36,25 +36,25 @@
     "pr": 171,
     "url": "https://github.com/rjmjr69/Nous/pull/171",
     "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
+    "code_head_before_ledger_commit": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
     "base": "main",
     "main_is_ancestor": true,
-    "mergeable_at_last_check": false,
+    "mergeable_at_last_check": true,
     "purpose": "Single Build378 integration candidate combining Build377 GUI, P0 restore/security remediation, Android AppFunctions interoperability and MCP owner-reviewed tool trust registry.",
     "android_ci": [
       {
-        "run_number": 3034,
-        "run_id": "49059748874",
-        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
-        "status": "in_progress"
+        "run_number": 3035,
+        "run_id": "49059813161",
+        "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
+        "status": "success"
       }
     ],
     "penpot_ci": [
       {
-        "run_number": 210,
-        "run_id": "49059748925",
-        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
-        "status": "in_progress"
+        "run_number": 211,
+        "run_id": "49059813155",
+        "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
+        "status": "success"
       }
     ],
     "code_scope": [
@@ -69,9 +69,9 @@
       "Encrypted MCP owner-reviewed tool-definition fingerprints; generic remote MCP execution remains disabled",
       "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled"
     ],
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Wait for exact-head Android CI #3034, process-death #317 and Penpot #210. Inspect test/lint/R8/size/APK/SBOM/OSV/artifacts, refresh CodeRabbit review and resolve all valid findings. Do not merge until checks and owner-admin branch protection requirements are verified; then merge only PR #171, rerun exact-main CI, validate release assets and archive them.",
-    "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
+    "status": "EXACT_HEAD_CI_PASSED_REVIEW_REMEDIATION_PENDING",
+    "next_action": "Resolve valid current-head review findings, fold in the focused AppFunctions/search fixes from PR #174 after its exact-head checks pass, then revalidate PR #171 and only merge after review/protection gates are satisfied.",
+    "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
       "ahead": 156,
@@ -79,50 +79,50 @@
     },
     "checks": [
       {
-        "name": "Android CI #3034 / 49059748874",
-        "status": "in_progress",
-        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
-      },
-      {
-        "name": "Agent Continuity #109 / 49059748861",
+        "name": "Android CI #3035 / 49059813161",
         "status": "success",
-        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
+        "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3"
       },
       {
-        "name": "Penpot Read-Only Bridge #210 / 49059748925",
-        "status": "in_progress",
-        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
-      },
-      {
-        "name": "Process-death recovery #317 / 49059748849",
-        "status": "in_progress",
-        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
-      },
-      {
-        "name": "Release workflow validation #44 / 49059748869",
+        "name": "Agent Continuity #110 / 49059813101",
         "status": "success",
-        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde"
+        "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3"
+      },
+      {
+        "name": "Penpot Read-Only Bridge #211 / 49059813155",
+        "status": "success",
+        "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3"
+      },
+      {
+        "name": "Process-death recovery #318 / 49059813153",
+        "status": "success",
+        "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3"
+      },
+      {
+        "name": "Release workflow validation #45 / 49059813145",
+        "status": "success",
+        "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3"
       }
     ],
     "owner_gates": [
-      "Main branch metadata now reports protection enforcement_level=non_admins, but required_status_checks.contexts and checks are both empty. The detailed protection endpoint still returns 403; required CI checks are therefore not verified as configured.",
-      "Fresh CodeRabbit review is required after the two new fixes; two latest unresolved comments were addressed in commits on this candidate, but review must be refreshed against the current exact head.",
-      "Full/Lite Android CI #3034, process-death #317 and Penpot #210 are still running; release validation #44 and Agent Continuity #109 passed on exact head.",
-      "Physical ARM64 owner-device acceptance remains separate: install/launch, chat layout, backup/restore, keyboard, accessibility and AppFunctions default-off/owner-lock/revocation."
+      "PR #171 has 20 unresolved review threads (some are stale/outdated); inspect and disposition all current findings before merge.",
+      "Required branch-protection check contexts remain empty/unverified; do not imply CI is a merge barrier.",
+      "Physical ARM64 owner-device acceptance remains separate and pending.",
+      "Build378 CI artifacts exist but are not published, Dropbox-archived or device-installed."
     ],
     "process_death_ci": [
       {
-        "run_number": 317,
-        "run_id": "49059748849",
-        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
-        "status": "in_progress"
+        "run_number": 318,
+        "run_id": "49059813153",
+        "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
+        "status": "success"
       }
     ],
     "release_validation_ci": [
       {
-        "run_number": 44,
-        "run_id": "49059748869",
-        "head_sha": "648b5593c4c07b2cbd280f2646dfd971a4ef9bde",
+        "run_number": 45,
+        "run_id": "49059813145",
+        "head_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
         "status": "success"
       }
     ]
@@ -178,7 +178,7 @@
       "HTML comments containing script-like opening and closing tokens"
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "Fresh CodeRabbit review is required on 648b5593c4c07b2cbd280f2646dfd971a4ef9bde. The latest two unresolved findings have been addressed and regression tests added; exact-head Android CI, process-death and Penpot checks are still running. Main protection reports non_admins but has an empty required-check list; detailed protection read remains unavailable."
+    "outstanding": "PR #171 head 4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3 has 53 review threads: 33 resolved, 20 unresolved (including outdated threads). Fresh review and disposition of all current findings remain pending. Focused fixes for AppFunctions list response shape, preview URL truncation, excerpt digest documentation and direct-URL citations are committed on PR #174 at 62894c8ac3762cc244ccdee57004605ec8470615; exact-head CI is running."
   },
   "other_workstreams": [
     {
@@ -326,6 +326,71 @@
         "170ms primary-destination Crossfade and truthful Connected Assistants copy were ported to PR #171; validate exact combined source and accessibility before closing PR #172."
       ],
       "next": "Crossfade is already integrated in PR #171. Validate it on the exact PR #171 head and close PR #172 after successful mainline merge; do not merge separately."
+    },
+    {
+      "pr": 165,
+      "branch": "chore/archive-legacy-docs-final",
+      "head": "5ff1ae5041dde933cf13c23ed9b38725140a2e96",
+      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": [],
+      "status": "closed_unmerged_superseded",
+      "next": "Closed after live comparison proved PR #168 is a direct descendant (10 commits ahead, 0 behind); retain branch history, do not merge or delete."
+    },
+    {
+      "pr": 167,
+      "branch": "integration/build377-security-final-validation",
+      "head": "d516e9edd51fa0cc83d25016f9d079bca8d25470",
+      "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
+      "ahead_behind": null,
+      "checks": [],
+      "owner_gates": [],
+      "status": "closed_unmerged_superseded",
+      "next": "Closed because PR #167 head is an ancestor of consolidated PR #171 (139 commits ahead, 0 behind); retain branch history, do not merge or delete."
+    },
+    {
+      "pr": 174,
+      "status": "open_followup_checks_running",
+      "branch": "fix/build378-appfunctions-contracts",
+      "head": "62894c8ac3762cc244ccdee57004605ec8470615",
+      "base_sha": "4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
+      "ahead_behind": {
+        "ahead": 2,
+        "behind": 0
+      },
+      "checks": [
+        {
+          "name": "Android CI #3036 / 49062589927",
+          "status": "in_progress",
+          "head_sha": "62894c8ac3762cc244ccdee57004605ec8470615"
+        },
+        {
+          "name": "Agent Continuity #111 / 49062589935",
+          "status": "success",
+          "head_sha": "62894c8ac3762cc244ccdee57004605ec8470615"
+        },
+        {
+          "name": "Penpot #212 / 49062589910",
+          "status": "success",
+          "head_sha": "62894c8ac3762cc244ccdee57004605"
+        },
+        {
+          "name": "Process-death #319 / 49062589917",
+          "status": "in_progress",
+          "head_sha": "62894c8ac3762cc244ccdee57004605"
+        },
+        {
+          "name": "Release validation #46 / 49062589886",
+          "status": "success",
+          "head_sha": "62894c8ac3762cc244ccdee57004605"
+        }
+      ],
+      "owner_gates": [
+        "PR #174 targets PR #171 integration branch and must not be merged independently to main.",
+        "Review the exact two-file diff and exact-head CI before integrating into PR #171."
+      ],
+      "next": "Wait for Android CI #3036 and process-death #319; inspect exact-head jobs and then port or merge the two focused fixes into PR #171."
     }
   ],
   "dropbox": {
@@ -361,7 +426,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Wait for exact-head Android CI, continuity, Penpot and process-death workflows after the ledger correction. Inspect all jobs and Full/Lite artifacts; obtain fresh CodeRabbit review; resolve verified findings; verify owner-admin branch protection; merge PR #171 only after gates are satisfied.",
+  "next_action": "Inspect PR #174 exact-head Android/process-death results; resolve verified PR #171 review findings; reconcile remaining duplicate/obsolete PRs against exact commit ancestry and unique diffs; continue integrating unique OpenRouter OAuth work from PR #163 without replacing the newer vault baseline.",
   "mainline_artifacts": {
     "build": "Build376",
     "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
@@ -383,22 +448,13 @@
     }
   },
   "last_completed": {
-    "action": "Committed release-workflow trust-boundary and provenance fixes, bounded HTML parser boundary fixes, atomic AppFunctions enable/disable gating with concurrency regression tests, unresolved restore-journal credential write barriers, credential-read callback correction, documentation-only CI path filtering, and structural Chat destination verification tests.",
+    "action": "Rechecked GitHub permissions, exact-head Build378 workflows and artifacts; opened focused AppFunctions/search contract follow-up; closed two proven superseded PRs; refreshed machine-readable work ledger.",
     "evidence": [
-      "commit:65164cf42a4f7b476d28a27bcab6d792107cbaa1",
-      "commit:edcf85731ddb5157457aef56cd2603146c6a74c0",
-      "commit:fbc28518870ec37262830670446c9e6c46c94e53",
-      "commit:8e0003cdd5ab6f82d572d913292d3b43fdfcb447",
-      "commit:adc26cdb01d8d9f77f0d28b47d886da342d22cbe",
-      "commit:478cd9352115c6a1fc8d5b31b0b185d9fe5eab9d",
-      "commit:378c5c249f784bccb9d1beb8482873a4247fb1bc",
-      "commit:0db63b69227785f46f85eb06f4dd2ab6fbcdc865",
-      "commit:825a3edce78ae0b9190b55dc72ac60e2a4e4bb8a",
-      "commit:884849957ce71fa63dd9205b74c825f6517b9f2b",
-      "commit:f3a52769aac7fac8978bdf363e8bb096ec757291",
-      "PR:#171",
-      "Android CI run:49051807623",
-      "Release validation run:49051807625"
+      "PR #171 exact head 4f7b78f7a687bd5fbc2835568c19f8ef4c29f2f3",
+      "Android CI run 49059813161 success; process-death 49059813153 success; Penpot 49059813155 success; continuity 49059813101 success; release validation 49059813145 success",
+      "PR #174 commits 997ab20d7aab26b44ea17c03cc7c71c425e68e22 and 62894c8ac3762cc244ccdee57004605ec8470615",
+      "PR #165 closed as superseded by #168 after direct ancestry comparison",
+      "PR #167 closed as superseded by #171 after direct ancestry comparison"
     ]
   }
 }
