@@ -79,7 +79,7 @@ class SecureKeyVaultMigrationValidationTest {
     @Test fun ordinaryCredentialWritesAreBlockedWhileRestoreJournalCanReplay() {
         assertThrows(IllegalArgumentException::class.java) {
             SecureKeyVault.requireCredentialWriteAllowedDuringRestore(
-                allowVerifiedCredentialRecovery = false,
+                allowAuthenticatedRestoreTransaction = false,
                 restoreJournalUnresolved = true
             )
         }
@@ -87,7 +87,7 @@ class SecureKeyVaultMigrationValidationTest {
 
     @Test fun authenticatedOwnerRestoreMayWriteWhileItsOwnJournalIsActive() {
         SecureKeyVault.requireCredentialWriteAllowedDuringRestore(
-            allowVerifiedCredentialRecovery = true,
+            allowAuthenticatedRestoreTransaction = true,
             restoreJournalUnresolved = true
         )
     }
