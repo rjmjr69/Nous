@@ -90,6 +90,14 @@ class ResearchSourceIntelligenceTest {
         assertTrue(readable.contains("after"))
     }
 
+    @Test fun htmlConversionIgnoresActiveContentTokensInsideHtmlComments() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<!-- <script/> --><p>Important text</p><!-- </script> -->"
+        )
+        assertTrue(readable.contains("Important text"))
+        assertFalse(readable.contains("script"))
+    }
+
     @Test fun htmlConversionStripsSelfClosingActiveContentOpeningTag() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<script/>secret()</script><p>visible</p>"
