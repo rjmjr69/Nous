@@ -1,5 +1,6 @@
 package com.aetherai.app.agent
 
+import com.aetherai.app.data.WebSearchHelper
 import java.net.InetAddress
 import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
@@ -58,6 +59,25 @@ class ResearchSourceIntelligenceTest {
             resolved.addresses,
             ResearchSourceIntelligence.pinnedDns(resolved.host, resolved.addresses).lookup(resolved.host)
         )
+    }
+
+    @Test fun htmlConversionPreservesReadableTextAndRemovesActiveContent() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<p>before</p><script>secret()</script><style>.secret{}</style><noscript>fallback</noscript><p>after</p>"
+        )
+        assertTrue(readable.contains("before"))
+        assertTrue(readable.contains("after"))
+        assertFalse(readable.contains("secret"))
+        assertFalse(readable.contains("fallback"))
+    }
+
+    @Test fun manyUnclosedActiveContentTagsAreStrippedInBoundedTime() {
+        val hostileHtml = "<script>".repeat(20_000) + "attacker-controlled-payload"
+        val started = System.nanoTime()
+        val readable = WebSearchHelper.htmlToReadableText(hostileHtml)
+        val elapsedNanos = System.nanoTime() - started
+        assertFalse(readable.contains("attacker-controlled-payload"))
+        assertTrue("HTML conversion exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 2_000_000_000L)
     }
 
 }

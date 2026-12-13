@@ -130,12 +130,56 @@ $sourceLines
         return ""
     }
 
+    private fun stripElementContents(html: String, tagName: String): String {
+        val lower = html.lowercase(Locale.ROOT)
+        val openingToken = "<$tagName"
+        val closingToken = "</$tagName"
+        val output = StringBuilder(html.length)
+        var cursor = 0
+
+        while (cursor < html.length) {
+            val opening = lower.indexOf(openingToken, cursor)
+            if (opening < 0) {
+                output.append(html, cursor, html.length)
+                break
+            }
+            val openingBoundary = opening + openingToken.length
+            val boundaryChar = lower.getOrNull(openingBoundary)
+            if (boundaryChar != null && boundaryChar != '>' && !boundaryChar.isWhitespace()) {
+                cursor = openingBoundary
+                continue
+            }
+
+            output.append(html, cursor, opening)
+            val openingEnd = html.indexOf('>', openingBoundary)
+            if (openingEnd < 0) break
+
+            val closing = lower.indexOf(closingToken, openingEnd + 1)
+            if (closing < 0) break
+            val closingBoundary = closing + closingToken.length
+            val closingChar = lower.getOrNull(closingBoundary)
+            if (closingChar != null && closingChar != '>' && !closingChar.isWhitespace()) {
+                cursor = closingBoundary
+                continue
+            }
+            val closingEnd = html.indexOf('>', closingBoundary)
+            if (closingEnd < 0) break
+
+            output.append(' ')
+            cursor = closingEnd + 1
+        }
+        return output.toString()
+    }
+
     fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
         val metaDesc = extractMetaDescription(html)
-        val withoutScripts = html
-            .replace(Regex("(?is)<script[^>]*>.*?</script>"), " ")
-            .replace(Regex("(?is)<style[^>]*>.*?</style>"), " ")
-            .replace(Regex("(?is)<noscript[^>]*>.*?</noscript>"), " ")
+        val withoutScripts = stripElementContents(
+            stripElementContents(
+                stripElementContents(html, "script"),
+                "style"
+            ),
+            "noscript"
+        )
             .replace(Regex("(?is)<(br|p|div|li|tr|h[1-6]|section|article)[^>]*>"), "\n")
             .replace(Regex("<[^>]+>"), " ")
             .replace("&amp;", "&")
