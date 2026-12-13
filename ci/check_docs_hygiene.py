@@ -79,8 +79,30 @@ def _mask_markdown_code(content: str) -> str:
                 link_open = content.rfind("](", offset, index)
                 link_close = content.rfind(")", offset, index)
                 if link_open > link_close:
-                    index = run_end
-                    continue
+                    # Exempt this run only when a real, balanced inline-link
+                    # destination begins before it and closes after it. A stray
+                    # literal "](" must not disable inline-code masking.
+                    label_open = content.rfind("[", offset, link_open)
+                    destination_close = -1
+                    if label_open >= offset:
+                        depth = 0
+                        probe = link_open + 2
+                        while probe < line_end:
+                            char = content[probe]
+                            if char == "\\\\" and probe + 1 < line_end:
+                                probe += 2
+                                continue
+                            if char == "(":
+                                depth += 1
+                            elif char == ")":
+                                if depth == 0:
+                                    destination_close = probe
+                                    break
+                                depth -= 1
+                            probe += 1
+                    if destination_close > index:
+                        index = run_end
+                        continue
                 run_length = run_end - index
                 search = run_end
                 closing_start = -1
