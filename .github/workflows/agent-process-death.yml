@@ -31,7 +31,7 @@ permissions:
 
 concurrency:
   group: nous-agent-process-death-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   process-death:
