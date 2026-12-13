@@ -50,7 +50,7 @@ VALID = {
         "base": "main",
         "base_sha": "a" * 40,
         "ahead_behind": {"ahead": 2, "behind": 0},
-        "checks": [{"name": "Android CI", "status": "in_progress"}],
+        "checks": [{"name": "Android CI", "status": "in_progress", "head_sha": "c" * 40}],
         "owner_gates": ["physical device acceptance pending"],
         "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     },
@@ -96,6 +96,20 @@ class AgentStateValidationTest(unittest.TestCase):
         state = dict(VALID)
         state["updated_at_utc"] = "2026-12-12T20:40:00"
         self.assertTrue(any("UTC offset" in error for error in validate_state(state)))
+
+    def test_stale_completed_check_sha_fails(self):
+        state = {**VALID, "active_integration_candidate": {**VALID["active_integration_candidate"]}}
+        state["active_integration_candidate"]["checks"] = [
+            {"name": "Android CI", "status": "success", "head_sha": "d" * 40}
+        ]
+        self.assertTrue(any("exact candidate head SHA" in error for error in validate_state(state)))
+
+    def test_completed_check_without_head_sha_fails(self):
+        state = {**VALID, "active_integration_candidate": {**VALID["active_integration_candidate"]}}
+        state["active_integration_candidate"]["checks"] = [
+            {"name": "Android CI", "status": "success"}
+        ]
+        self.assertTrue(any("exact candidate head SHA" in error for error in validate_state(state)))
 
     def test_workstream_without_next_action_fails(self):
         state = dict(VALID)
