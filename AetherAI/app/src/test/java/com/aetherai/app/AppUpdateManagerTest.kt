@@ -180,4 +180,41 @@ class AppUpdateManagerTest {
         assertEquals(secondHash, AppUpdateManager.requirePublishedHash(url))
     }
 
+
+    @Test
+    fun githubReleaseSkipsUndigestedAssetWhenOneVerifiedEditionAssetExists() {
+        val unverifiedUrl = "https://github.com/rjmjr69/Nous/releases/download/v1/NOUS-Lite-first.apk"
+        val verifiedUrl = "https://github.com/rjmjr69/Nous/releases/download/v1/NOUS-Lite-second.apk"
+        val hash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val release = """{"tag_name":"v1.10.325","assets":[
+            {"name":"NOUS-Lite-first.apk","browser_download_url":"$unverifiedUrl"},
+            {"name":"NOUS-Lite-second.apk","browser_download_url":"$verifiedUrl","digest":"sha256:$hash"}
+        ]}"""
+        val parsed = AppUpdateManager.parseManifestBody(
+            release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+            "1.10.324-lite", 378, "com.aetherai.app.lite"
+        )
+        assertTrue(parsed.isUpdateAvailable)
+        assertEquals(verifiedUrl, parsed.downloadUrl)
+        assertEquals(hash, parsed.publishedSha256)
+    }
+
+    @Test
+    fun githubReleaseRejectsMultipleDigestVerifiedAssetsForSameEdition() {
+        val firstUrl = "https://github.com/rjmjr69/Nous/releases/download/v1/NOUS-Lite-first.apk"
+        val secondUrl = "https://github.com/rjmjr69/Nous/releases/download/v1/NOUS-Lite-second.apk"
+        val firstHash = "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val secondHash = "b1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+        val release = """{"tag_name":"v1.10.325","assets":[
+            {"name":"NOUS-Lite-first.apk","browser_download_url":"$firstUrl","digest":"sha256:$firstHash"},
+            {"name":"NOUS-Lite-second.apk","browser_download_url":"$secondUrl","digest":"sha256:$secondHash"}
+        ]}"""
+        assertThrows(IllegalArgumentException::class.java) {
+            AppUpdateManager.parseManifestBody(
+                release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
+                "1.10.324-lite", 378, "com.aetherai.app.lite"
+            )
+        }
+    }
+
 }
