@@ -589,7 +589,8 @@ $sourceLines
                     query = trimmed,
                     summary = combined,
                     sourceUrl = pages.first().sourceUrl,
-                    sourceTitle = pages.first().sourceTitle
+                    sourceTitle = pages.first().sourceTitle,
+                    citations = buildCitationsFromResults(pages)
                 )
             }
         }
