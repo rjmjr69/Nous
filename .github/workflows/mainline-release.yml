@@ -1,0 +1,181 @@
+name: NOUS Mainline APK Delivery
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'AetherAI/**'
+      - 'ci/**'
+      - '.github/workflows/mainline-release.yml'
+  workflow_dispatch:
+    inputs:
+      release_channel:
+        description: 'Preview is always safe; stable requires production AETHER signing secrets.'
+        type: choice
+        options: [preview, stable]
+        default: preview
+        required: true
+
+permissions:
+  contents: write
+
+# Never cancel an in-flight mainline delivery because another commit was pushed.
+concurrency:
+  group: nous-mainline-delivery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Verify mainline and publish Full/Lite APKs
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: bash
+    env:
+      AETHER_KEYSTORE_BASE64: ${{ secrets.AETHER_KEYSTORE_BASE64 }}
+      AETHER_STORE_PASSWORD: ${{ secrets.AETHER_STORE_PASSWORD }}
+      AETHER_KEY_ALIAS: ${{ secrets.AETHER_KEY_ALIAS }}
+      AETHER_KEY_PASSWORD: ${{ secrets.AETHER_KEY_PASSWORD }}
+      NOUS_DEV_KEYSTORE_BASE64: ${{ secrets.NOUS_DEV_KEYSTORE_BASE64 }}
+      NOUS_DEV_SIGNING_STORE_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_STORE_PASSWORD }}
+      NOUS_DEV_SIGNING_KEY_ALIAS: ${{ secrets.NOUS_DEV_SIGNING_KEY_ALIAS }}
+      NOUS_DEV_SIGNING_KEY_PASSWORD: ${{ secrets.NOUS_DEV_SIGNING_KEY_PASSWORD }}
+      REQUESTED_CHANNEL: ${{ inputs.release_channel || 'preview' }}
+
+    steps:
+      - name: Check out exact mainline commit
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Select signing mode and build channel
+        id: signing
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/nous-signing" release
+          aether_ready=false
+          dev_ready=false
+          if [[ -n "$AETHER_KEYSTORE_BASE64" && -n "$AETHER_STORE_PASSWORD" && -n "$AETHER_KEY_ALIAS" && -n "$AETHER_KEY_PASSWORD" ]]; then
+            printf '%s' "$AETHER_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nous-signing/release.p12"
+            test -s "$RUNNER_TEMP/nous-signing/release.p12"
+            echo "AETHER_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/release.p12" >> "$GITHUB_ENV"
+            aether_ready=true
+          elif [[ -n "$NOUS_DEV_KEYSTORE_BASE64" && -n "$NOUS_DEV_SIGNING_STORE_PASSWORD" && -n "$NOUS_DEV_SIGNING_KEY_ALIAS" && -n "$NOUS_DEV_SIGNING_KEY_PASSWORD" ]]; then
+            printf '%s' "$NOUS_DEV_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nous-signing/development.p12"
+            test -s "$RUNNER_TEMP/nous-signing/development.p12"
+            echo "NOUS_DEV_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/development.p12" >> "$GITHUB_ENV"
+            dev_ready=true
+          fi
+          if [[ "$REQUESTED_CHANNEL" == "stable" ]]; then
+            if [[ "$aether_ready" != true ]]; then
+              echo "Stable releases require all four AETHER production signing secrets and AETHER_KEYSTORE_BASE64." >&2
+              exit 1
+            fi
+            echo "build_mode=release" >> "$GITHUB_OUTPUT"
+            echo "channel=stable" >> "$GITHUB_OUTPUT"
+            echo "signing=production-keystore" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_mode=debug" >> "$GITHUB_OUTPUT"
+            echo "channel=preview" >> "$GITHUB_OUTPUT"
+            if [[ "$aether_ready" == true ]]; then
+              echo "signing=production-keystore" >> "$GITHUB_OUTPUT"
+            elif [[ "$dev_ready" == true ]]; then
+              echo "signing=development-keystore" >> "$GITHUB_OUTPUT"
+            else
+              echo "signing=Android-debug-keystore" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Verify source and APK size policy
+        run: |
+          set -euo pipefail
+          test -f AetherAI/settings.gradle.kts
+          test -f AetherAI/app/build.gradle.kts
+          python3 ci/verify_committed_source.py AetherAI
+          python3 ci/test_apk_size_audit.py
+
+      - name: Run Full/Lite tests, lint, R8 and assemble exact variants
+        run: |
+          set -euo pipefail
+          cd AetherAI
+          if [[ "${{ steps.signing.outputs.build_mode }}" == "release" ]]; then
+            gradle -p . testFullDebugUnitTest testLiteDebugUnitTest lintFullRelease lintLiteRelease assembleFullRelease assembleLiteRelease --no-daemon --console=plain
+          else
+            gradle -p . testFullDebugUnitTest testLiteDebugUnitTest lintFullDebug lintLiteDebug assembleFullDebug assembleLiteDebug --no-daemon --console=plain
+          fi
+
+      - name: Inspect APKs, enforce size budgets and create provenance manifest
+        id: package
+        run: |
+          set -euo pipefail
+          mode="${{ steps.signing.outputs.build_mode }}"
+          full_apk="$(find "AetherAI/app/build/outputs/apk/full/$mode" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          lite_apk="$(find "AetherAI/app/build/outputs/apk/lite/$mode" -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$full_apk" && test -n "$lite_apk"
+          python3 ci/analyze_apk_size.py --apk "$full_apk" --max-bytes 57671680 --output release/full-size.json
+          python3 ci/analyze_apk_size.py --apk "$lite_apk" --max-bytes 29360128 --output release/lite-size.json
+          cp "$full_apk" release/NOUS-Full.apk
+          cp "$lite_apk" release/NOUS-Lite.apk
+          version_name="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
+          version_code="$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\).*/\1/p' AetherAI/app/build.gradle.kts | head -n1)"
+          test -n "$version_name" && test -n "$version_code"
+          tag="nous-${version_name}-vc${version_code}-${GITHUB_SHA:0:8}-run${GITHUB_RUN_NUMBER}"
+          {
+            echo "repository=$GITHUB_REPOSITORY"
+            echo "source_sha=$GITHUB_SHA"
+            echo "workflow_run_id=$GITHUB_RUN_ID"
+            echo "workflow_run_number=$GITHUB_RUN_NUMBER"
+            echo "build_channel=${{ steps.signing.outputs.channel }}"
+            echo "build_mode=$mode"
+            echo "signing=${{ steps.signing.outputs.signing }}"
+            echo "version_name=$version_name"
+            echo "version_code=$version_code"
+            echo "full_application_id=com.aetherai.app"
+            echo "lite_application_id=com.aetherai.app.lite"
+            echo "full_file=NOUS-Full.apk"
+            echo "lite_file=NOUS-Lite.apk"
+            echo "full_bytes=$(stat -c%s release/NOUS-Full.apk)"
+            echo "lite_bytes=$(stat -c%s release/NOUS-Lite.apk)"
+            echo "tag=$tag"
+          } > release/build-manifest.txt
+          (cd release && sha256sum NOUS-Full.apk NOUS-Lite.apk build-manifest.txt > SHA256SUMS)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update versioned GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ steps.package.outputs.tag }}"
+          title="NOUS ${{ steps.package.outputs.version_name }} (Build/versionCode ${{ steps.package.outputs.version_code }})"
+          notes="Automated ${{ steps.signing.outputs.channel }} build from exact main commit $GITHUB_SHA. See build-manifest.txt and SHA256SUMS for source and artifact provenance. Preview APKs are debug/development signed and are not production releases."
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --target "$GITHUB_SHA" --title "$title" --notes "$notes" --prerelease
+          else
+            gh release upload "$tag" release/NOUS-Full.apk release/NOUS-Lite.apk release/build-manifest.txt release/SHA256SUMS release/full-size.json release/lite-size.json --clobber
+          fi
+          gh release view "$tag" --json url,tagName,isPrerelease,assets
+
+      - name: Upload immutable run evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nous-mainline-delivery-${{ github.run_number }}-${{ github.sha }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 90
