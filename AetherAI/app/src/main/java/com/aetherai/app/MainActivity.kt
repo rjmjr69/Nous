@@ -609,7 +609,7 @@ class MainActivity : ComponentActivity() {
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery, saveCredentials ->
                         val credentialSaveErrors = mutableListOf<String>()
                         if (saveCredentials) runCatching {
-                            if (allowVerifiedCredentialRecovery && providerKeysReadFailure != null) {
+                            if (allowVerifiedCredentialRecovery) {
                                 SecureKeyVault.saveProviderKeysFromVerifiedRestore(this, prefs, keysMap)
                             } else {
                                 SecureKeyVault.saveProviderKeys(
@@ -625,7 +625,7 @@ class MainActivity : ComponentActivity() {
                         }
                         if (saveCredentials) runCatching {
                             val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
-                            if (allowVerifiedCredentialRecovery && linkedAccountsReadFailure != null) {
+                            if (allowVerifiedCredentialRecovery) {
                                 SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(this, prefs, linkedJson)
                             } else {
                                 SecureKeyVault.saveLinkedAccountsJson(
