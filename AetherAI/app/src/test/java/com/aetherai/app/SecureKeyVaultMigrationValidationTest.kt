@@ -94,7 +94,7 @@ class SecureKeyVaultMigrationValidationTest {
 
     @Test fun ordinaryCredentialWritesResumeAfterRestoreJournalIsTerminal() {
         SecureKeyVault.requireCredentialWriteAllowedDuringRestore(
-            allowVerifiedCredentialRecovery = false,
+            allowAuthenticatedRestoreTransaction = false,
             restoreJournalUnresolved = false
         )
     }
