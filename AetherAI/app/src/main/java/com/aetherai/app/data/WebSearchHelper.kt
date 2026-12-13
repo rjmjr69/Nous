@@ -201,6 +201,9 @@ $sourceLines
             ),
             "noscript"
         )
+            // Active-content elements were stripped above. Remove complete remaining
+            // comments before generic tag removal so commented-out markup cannot leak text.
+            .replace(Regex("(?s)<!--.*?-->"), " ")
             .replace(Regex("(?is)<(br|p|div|li|tr|h[1-6]|section|article)[^>]*>"), "\n")
             .replace(Regex("<[^>]+>"), " ")
             .replace("&amp;", "&")
