@@ -73,6 +73,14 @@ def _mask_markdown_code(content: str) -> str:
                 run_end = index
                 while run_end < line_end and content[run_end] == tick:
                     run_end += 1
+                # Backticks are legal literal characters in a Markdown link
+                # destination. Do not mistake them for an inline-code delimiter
+                # while scanning the text between ]( and its closing ).
+                link_open = content.rfind("](", offset, index)
+                link_close = content.rfind(")", offset, index)
+                if link_open > link_close:
+                    index = run_end
+                    continue
                 run_length = run_end - index
                 search = run_end
                 closing_start = -1
