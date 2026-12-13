@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T04:02:00Z",
+  "updated_at_utc": "2026-12-13T04:08:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -36,25 +36,25 @@
     "pr": 171,
     "url": "https://github.com/rjmjr69/Nous/pull/171",
     "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "4066cfa650b76d44392479d6474182570252ddc7",
+    "code_head_before_ledger_commit": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Single Build378 integration candidate combining Build377 GUI, P0 restore/security remediation, Android AppFunctions interoperability and MCP owner-reviewed tool trust registry.",
     "android_ci": [
       {
-        "run_number": 3047,
-        "run_id": "49063879511",
-        "head_sha": "4066cfa650b76d44392479d6474182570252ddc7",
-        "status": "in_progress"
+        "run_number": 3050,
+        "run_id": "49064012425",
+        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
+        "status": "pending"
       }
     ],
     "penpot_ci": [
       {
-        "run_number": 223,
-        "run_id": "49063879536",
-        "head_sha": "4066cfa650b76d44392479d6474182570252ddc7",
-        "status": "in_progress"
+        "run_number": 226,
+        "run_id": "49064012412",
+        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
+        "status": "queued"
       }
     ],
     "code_scope": [
@@ -75,8 +75,8 @@
       "Tink broad keep rule removed in favor of bundled consumer rules; Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported"
     ],
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Wait for exact-head Android CI #3047, process-death #330 and Penpot #223; inspect their jobs/artifacts, disposition the 11 current review findings, then merge only after review and owner-managed branch-protection gates are satisfied. After PR #171 is mainline-verified, port the unique OpenRouter OAuth transaction journal from PR #163 onto the newer vault baseline.",
-    "head_sha": "4066cfa650b76d44392479d6474182570252ddc7",
+    "next_action": "Re-query the post-ledger-commit PR #171 head and its exact-head workflows; complete Android CI, process-death and Penpot validation; disposition the 11 current review findings; verify owner-managed branch protection; only then merge. The ledger commit itself is documentation-only and triggers fresh workflow runs.",
+    "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "ahead_behind": {
       "ahead": 203,
@@ -84,29 +84,29 @@
     },
     "checks": [
       {
-        "name": "Android CI #3047 / 49063879511",
-        "status": "in_progress",
-        "head_sha": "4066cfa650b76d44392479d6474182570252ddc7"
+        "name": "Android CI #3050 / 49064012425",
+        "status": "pending",
+        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
       },
       {
-        "name": "Agent Continuity #122 / 49063879501",
+        "name": "Agent Continuity #125 / 49064012439",
         "status": "success",
-        "head_sha": "4066cfa650b76d44392479d6474182570252ddc7"
+        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
       },
       {
-        "name": "Penpot Read-Only Bridge #223 / 49063879536",
-        "status": "in_progress",
-        "head_sha": "4066cfa650b76d44392479d6474182570252ddc7"
+        "name": "Penpot Read-Only Bridge #226 / 49064012412",
+        "status": "queued",
+        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
       },
       {
-        "name": "Process-death recovery #330 / 49063879530",
-        "status": "in_progress",
-        "head_sha": "4066cfa650b76d44392479d6474182570252ddc7"
+        "name": "Process-death recovery #333 / 49064012410",
+        "status": "pending",
+        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
       },
       {
-        "name": "Release workflow validation #57 / 49063879525",
-        "status": "success",
-        "head_sha": "4066cfa650b76d44392479d6474182570252ddc7"
+        "name": "Release workflow validation #60 / 49064012394",
+        "status": "queued",
+        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c"
       }
     ],
     "owner_gates": [
@@ -118,18 +118,18 @@
     ],
     "process_death_ci": [
       {
-        "run_number": 330,
-        "run_id": "49063879530",
-        "head_sha": "4066cfa650b76d44392479d6474182570252ddc7",
-        "status": "in_progress"
+        "run_number": 333,
+        "run_id": "49064012410",
+        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
+        "status": "pending"
       }
     ],
     "release_validation_ci": [
       {
-        "run_number": 57,
-        "run_id": "49063879525",
-        "head_sha": "4066cfa650b76d44392479d6474182570252ddc7",
-        "status": "success"
+        "run_number": 60,
+        "run_id": "49064012394",
+        "head_sha": "d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c",
+        "status": "queued"
       }
     ]
   },
@@ -193,7 +193,7 @@
       "HTML conversion handles 8,000 paired active-content blocks within the bounded-time budget."
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "PR #171 current head 4066cfa650b76d44392479d6474182570252ddc7 has 53 review threads: 38 resolved, 15 unresolved (11 current, 4 outdated). Exact-head Android CI #3047, Penpot #223 and process-death #330 are in progress; release validation #57 and continuity #122 passed. PR #174's focused AppFunctions/search fixes were ported into #171 and #174 closed as superseded."
+    "outstanding": "At code head d7119f03889465a9313ab8ecd6a8cc5ed08b0d6c, PR #171 has 53 review threads: 38 resolved, 15 unresolved (11 current, 4 outdated). Exact-head continuity #125 passed; Android CI #3050 and process-death #333 are pending; Penpot #226 and release validation #60 are queued. Re-query the next head after this ledger commit."
   },
   "other_workstreams": [
     {
