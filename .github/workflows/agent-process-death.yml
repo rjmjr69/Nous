@@ -33,6 +33,12 @@ concurrency:
   group: nous-agent-process-death-${{ github.ref }}
   cancel-in-progress: false
 
+# Superseded PR emulator runs must not occupy a runner ahead of the latest head.
+# Mainline process-death evidence is preserved and never cancelled by this rule.
+concurrency:
+  group: nous-agent-process-death-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   process-death:
     name: Force-stop app process and verify no replay
