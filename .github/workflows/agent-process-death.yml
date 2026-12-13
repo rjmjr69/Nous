@@ -29,10 +29,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: nous-agent-process-death-${{ github.ref }}
-  cancel-in-progress: false
-
 # Superseded PR emulator runs must not occupy a runner ahead of the latest head.
 # Mainline process-death evidence is preserved and never cancelled by this rule.
 concurrency:
