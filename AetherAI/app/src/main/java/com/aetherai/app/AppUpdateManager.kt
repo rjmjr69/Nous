@@ -129,7 +129,8 @@ object AppUpdateManager {
         body: String,
         sourceUrl: String,
         curName: String,
-        curCode: Int
+        curCode: Int,
+        installedPackageName: String? = null
     ): UpdateCheckResult {
         val trimmedBody = body.trim()
         val jsonObj = runCatching { JSONObject(trimmedBody) }.getOrNull()
@@ -137,23 +138,36 @@ object AppUpdateManager {
             val tagName = jsonObj.optString("tag_name", "").removePrefix("v").trim()
             val notes = jsonObj.optString("body", "GitHub Release $tagName").trim()
             val assets = jsonObj.optJSONArray("assets")
+            val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
             var apkDownloadUrl = ""
+            var selectedAssetName = ""
             if (assets != null) {
                 for (i in 0 until assets.length()) {
                     val asset = assets.optJSONObject(i) ?: continue
                     val assetName = asset.optString("name", "")
                     val browserUrl = asset.optString("browser_download_url", "")
-                    if (assetName.endsWith(".apk", ignoreCase = true) && browserUrl.isNotBlank()) {
+                    if (assetName.endsWith(".apk", ignoreCase = true) &&
+                        assetName.contains(expectedEdition, ignoreCase = true) &&
+                        browserUrl.isNotBlank()
+                    ) {
                         apkDownloadUrl = browserUrl
+                        selectedAssetName = assetName
                         rememberHash(browserUrl, asset.optString("digest", ""))
-                        if (assetName.contains("release", ignoreCase = true)) break
+                        break
                     }
                 }
             }
             require(apkDownloadUrl.isNotBlank()) {
-                "GitHub release '$tagName' has no .apk asset attached."
+                "GitHub release '$tagName' has no $expectedEdition APK asset for this installation."
             }
-            val available = tagName.isNotBlank() && tagName != curName
+            val hasUsableDigest = runCatching { requirePublishedHash(apkDownloadUrl) }.isSuccess
+            val newerVersion = tagName.isNotBlank() && tagName != curName
+            val available = newerVersion && hasUsableDigest
+            val summary = when {
+                !hasUsableDigest -> "GitHub Release $tagName contains $selectedAssetName, but that asset has no valid SHA-256 digest. The update is not installable until its digest is published."
+                available -> "GitHub Release $tagName found for the $expectedEdition edition (installed: $curName / build $curCode)."
+                else -> "Installed version $curName ($curCode) matches GitHub release $tagName."
+            }
             return UpdateCheckResult(
                 currentVersionName = curName,
                 currentVersionCode = curCode,
@@ -162,11 +176,7 @@ object AppUpdateManager {
                 downloadUrl = apkDownloadUrl,
                 releaseNotes = notes,
                 isUpdateAvailable = available,
-                summaryMessage = if (available) {
-                    "GitHub Release $tagName found (installed: $curName / build $curCode)."
-                } else {
-                    "Installed version $curName ($curCode) matches GitHub release $tagName."
-                }
+                summaryMessage = summary
             )
         } else if (jsonObj != null && (jsonObj.has("versionCode") || jsonObj.has("apkUrl") || jsonObj.has("url") || jsonObj.has("versionName"))) {
             val remoteCode = if (jsonObj.has("versionCode")) jsonObj.optInt("versionCode", -1) else null
@@ -285,7 +295,7 @@ object AppUpdateManager {
                 }
 
                 val body = response.body?.string().orEmpty().trim()
-                parseManifestBody(body, trimmed, curName, curCode)
+                parseManifestBody(body, trimmed, curName, curCode, context.packageName)
             }
         }
 
