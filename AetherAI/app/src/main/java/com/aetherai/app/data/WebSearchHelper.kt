@@ -131,21 +131,30 @@ $sourceLines
         return ""
     }
 
+    private fun findTagToken(html: String, token: String, fromIndex: Int): Int {
+        var index = fromIndex.coerceAtLeast(0)
+        val lastStart = html.length - token.length
+        while (index <= lastStart) {
+            if (html.regionMatches(index, token, 0, token.length, ignoreCase = true)) return index
+            index++
+        }
+        return -1
+    }
+
     private fun stripElementContents(html: String, tagName: String): String {
-        val lower = html.lowercase(Locale.ROOT)
         val openingToken = "<$tagName"
         val closingToken = "</$tagName"
         val output = StringBuilder(html.length)
         var cursor = 0
 
         while (cursor < html.length) {
-            val opening = lower.indexOf(openingToken, cursor)
+            val opening = findTagToken(html, openingToken, cursor)
             if (opening < 0) {
                 output.append(html, cursor, html.length)
                 break
             }
             val openingBoundary = opening + openingToken.length
-            val boundaryChar = lower.getOrNull(openingBoundary)
+            val boundaryChar = html.getOrNull(openingBoundary)
             if (boundaryChar != null && boundaryChar != '>' && !boundaryChar.isWhitespace()) {
                 cursor = openingBoundary
                 continue
@@ -155,10 +164,10 @@ $sourceLines
             val openingEnd = html.indexOf('>', openingBoundary)
             if (openingEnd < 0) break
 
-            val closing = lower.indexOf(closingToken, openingEnd + 1)
+            val closing = findTagToken(html, closingToken, openingEnd + 1)
             if (closing < 0) break
             val closingBoundary = closing + closingToken.length
-            val closingChar = lower.getOrNull(closingBoundary)
+            val closingChar = html.getOrNull(closingBoundary)
             if (closingChar != null && closingChar != '>' && !closingChar.isWhitespace()) {
                 cursor = closingBoundary
                 continue

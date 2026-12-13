@@ -4138,9 +4138,9 @@ private fun NousApp(
         if (uri != null) {
             runCatching {
                 SecureKeyVault.requireFullBackupCredentialState(
-                    providerReadFailureActive = providerKeysReadFailure != null,
-                    linkedReadFailureActive = linkedAccountsReadFailure != null,
-                    restoreJournalUnresolved = SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)
+                    providerReadFailureActive = !isProviderKeysVaultReadable(),
+                    linkedReadFailureActive = !isLinkedAccountsVaultReadable(),
+                    restoreJournalUnresolved = !isCredentialVaultHealthy()
                 )
                 val settingsSnapshot = mapOf(
                     "provider" to selectedProvider,

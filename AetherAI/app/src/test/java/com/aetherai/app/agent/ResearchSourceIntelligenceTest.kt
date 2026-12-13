@@ -63,8 +63,9 @@ class ResearchSourceIntelligenceTest {
 
     @Test fun htmlConversionPreservesReadableTextAndRemovesActiveContent() {
         val readable = WebSearchHelper.htmlToReadableText(
-            "<p>before</p><script>secret()</script><style>.secret{}</style><noscript>fallback</noscript><p>after</p>"
+            "İ<p>before</p><script>secret()</script><style>.secret{}</style><noscript>fallback</noscript><p>after</p>"
         )
+        assertTrue(readable.contains("İ"))
         assertTrue(readable.contains("before"))
         assertTrue(readable.contains("after"))
         assertFalse(readable.contains("secret"))
