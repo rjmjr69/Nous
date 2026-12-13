@@ -220,6 +220,14 @@ class DocsHygieneTest(unittest.TestCase):
             problems = violations(docs)
             self.assertTrue(any("docs/missing.md" in p for p in problems), problems)
 
+    def test_unmatched_link_marker_does_not_disable_inline_code_masking(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            docs = self._docs_with_entry_points(temp)
+            readme = docs.parent / "README.md"
+            readme.write_text("# NOUS\\nStray ]( marker: `[Example](docs/missing.md)`\\n")
+            problems = violations(docs)
+            self.assertFalse(any("broken local link" in p for p in problems), problems)
+
     def test_backticks_inside_link_destination_are_preserved(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             docs = self._docs_with_entry_points(temp)
