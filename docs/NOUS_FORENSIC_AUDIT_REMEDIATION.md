@@ -165,3 +165,21 @@ The uploaded audit explicitly states it did not run builds/tests/emulator, inspe
 - **Exact implementation commits:** vault migration ac98232bb9823e6f7a2805482cb5eb1b3b67ddd7 / c73725240fa2ddfb449ba6449517ce30b8c44387; restore commit boundary 5500c0651590b3a600e93e6130ac749bad9d728f; regression tests c43737a3054176459a72b1b5797c871ca551ab59 / f8500ccd6499e285013566941be12ecfc4ec2642; GUI header 00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f; composer/reply surfaces 7c50b0a807f1cf8ebbd7c638aae3d45711d9ecad.
 - **Validation:** continuity #42 / 49040254412 passed and Penpot #143 / 49040254437 passed on earlier head 00f3bae4ed988b820484efb9ca9e3c7ecac7ca0f. Android CI #2944 / 49040254670 is still running on that earlier head; it does not include the latest composer/reply surface commit or this documentation. Current PR head must receive fresh exact-head CI before merge.
 - **Device acceptance:** pending. Explicitly verify settings-only restore with unreadable credential vaults, selected credential restore read-back, malformed legacy account migration, App Factory token rollback/commit, UI motion disabled, TalkBack and frame stability.
+
+
+## Delivery and security follow-up — 2026-12-13 UTC
+
+**Current candidate head:** `fbc28518870ec37262830670446c9e6c46c94e53` on PR #171. Main remains `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; this is not integrated yet.
+
+### Verified code changes in this update
+- Release automation now rejects successful workflow runs unless the source event is a same-repository `push` to `main`. This closes the fork PR named `main` path that could otherwise feed untrusted APKs into a privileged `workflow_run` release job.
+- Manual release dispatch is restricted to the `main` ref and resolves a successful Android CI push for that exact SHA. It reuses that run's APKs, committed source archive and supply-chain/SBOM evidence; it no longer provides a reduced validation route that skips R8/SBOM/OSV.
+- Existing tag target SHA is checked independently of release existence. A stale/mismatched tag is rejected before assets are uploaded.
+- Release assets now include source archive and checksum, build manifest, CycloneDX SBOM, supply-chain build evidence and evidence checksums alongside Full/Lite APKs and APK signature/checksum evidence.
+- HTML active-content stripping now validates full tag-name boundaries during token search. Prefix lookalikes such as `<script-widget>` and false closing prefixes such as `</scripture>` no longer corrupt readable text or terminate script removal. Regression tests cover both.
+
+### Exact-head validation
+Five workflows were queued on this precise head: Android CI #3010 (49051533439), Agent Continuity #85 (49051533465), Penpot #186 (49051533404), process-death #293 (49051533411), and release validation #20 (49051533427). They were in progress when this handoff was written; do not infer success from earlier Build378 heads.
+
+### Merge gates still open
+PR #171 is mergeable at Git level but GitHub reports merge state `blocked`. The older CodeRabbit CHANGES_REQUESTED review is on a superseded SHA; latest comments have been examined and valid HTML/release findings fixed, but a fresh review is required. Do not dismiss old review state until all its findings are dispositioned and owner authorization is clear. Branch protection is not verified: the connected integration returns 403 for protection reads. Do not claim the protection settings were changed. Physical-device acceptance and Dropbox archival of exact merged-main artifacts remain outstanding.

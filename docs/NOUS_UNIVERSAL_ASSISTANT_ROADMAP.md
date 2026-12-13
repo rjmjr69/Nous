@@ -1015,3 +1015,21 @@ The single Build378 integration candidate is PR #171, branch `integration/build3
 The prior candidate SHA `e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9` has green exact-head checks, but the new commits invalidate those results. The new head must pass Android CI, continuity, Penpot and process-death checks before merge. CodeRabbit's prior review contains 16 inline findings, including backup/vault integrity, owner-session renewal, UI composition, MCP fingerprint persistence and a pre-existing HTML parsing ReDoS exposure; each finding must be checked against current source and either fixed or explicitly dispositioned. Do not dismiss valid security findings as mere bot noise.
 
 Branch protection cannot be changed through the current connected GitHub integration: the protection read endpoint returns 403 and no admin mutation action is available. Owner-admin settings remain a gate; no one should claim that CI is a required merge check until the settings are verified. Do not delete branches as part of this remediation. A dry-run inventory is required first.
+
+
+## Delivery and security follow-up — 2026-12-13 UTC
+
+**Current candidate head:** `fbc28518870ec37262830670446c9e6c46c94e53` on PR #171. Main remains `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; this is not integrated yet.
+
+### Verified code changes in this update
+- Release automation now rejects successful workflow runs unless the source event is a same-repository `push` to `main`. This closes the fork PR named `main` path that could otherwise feed untrusted APKs into a privileged `workflow_run` release job.
+- Manual release dispatch is restricted to the `main` ref and resolves a successful Android CI push for that exact SHA. It reuses that run's APKs, committed source archive and supply-chain/SBOM evidence; it no longer provides a reduced validation route that skips R8/SBOM/OSV.
+- Existing tag target SHA is checked independently of release existence. A stale/mismatched tag is rejected before assets are uploaded.
+- Release assets now include source archive and checksum, build manifest, CycloneDX SBOM, supply-chain build evidence and evidence checksums alongside Full/Lite APKs and APK signature/checksum evidence.
+- HTML active-content stripping now validates full tag-name boundaries during token search. Prefix lookalikes such as `<script-widget>` and false closing prefixes such as `</scripture>` no longer corrupt readable text or terminate script removal. Regression tests cover both.
+
+### Exact-head validation
+Five workflows were queued on this precise head: Android CI #3010 (49051533439), Agent Continuity #85 (49051533465), Penpot #186 (49051533404), process-death #293 (49051533411), and release validation #20 (49051533427). They were in progress when this handoff was written; do not infer success from earlier Build378 heads.
+
+### Merge gates still open
+PR #171 is mergeable at Git level but GitHub reports merge state `blocked`. The older CodeRabbit CHANGES_REQUESTED review is on a superseded SHA; latest comments have been examined and valid HTML/release findings fixed, but a fresh review is required. Do not dismiss old review state until all its findings are dispositioned and owner authorization is clear. Branch protection is not verified: the connected integration returns 403 for protection reads. Do not claim the protection settings were changed. Physical-device acceptance and Dropbox archival of exact merged-main artifacts remain outstanding.

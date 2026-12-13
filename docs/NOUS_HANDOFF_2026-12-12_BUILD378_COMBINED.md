@@ -114,3 +114,21 @@ Refresh PR #171's live head after the follow-up commit, inspect the exact-head A
 - APK provenance ledger now requires Full/Lite package identity and explicit SHA-256 values or null when unknown. Build376 historical hashes remain null until its archive is extracted and hashed.
 - Current candidate head before the ledger commit: `e71192b21381f7455efa81a43a7575a074755452`. Exact-head Android CI #3000, Penpot #176 and process-death #283 are in progress; continuity #75 and release validation #10 passed.
 - Branch protection remains owner-admin only; current connected integration cannot read/change it. No branch deletion has been performed; pruning requires a dry-run inventory first.
+
+
+## Delivery and security follow-up — 2026-12-13 UTC
+
+**Current candidate head:** `fbc28518870ec37262830670446c9e6c46c94e53` on PR #171. Main remains `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`; this is not integrated yet.
+
+### Verified code changes in this update
+- Release automation now rejects successful workflow runs unless the source event is a same-repository `push` to `main`. This closes the fork PR named `main` path that could otherwise feed untrusted APKs into a privileged `workflow_run` release job.
+- Manual release dispatch is restricted to the `main` ref and resolves a successful Android CI push for that exact SHA. It reuses that run's APKs, committed source archive and supply-chain/SBOM evidence; it no longer provides a reduced validation route that skips R8/SBOM/OSV.
+- Existing tag target SHA is checked independently of release existence. A stale/mismatched tag is rejected before assets are uploaded.
+- Release assets now include source archive and checksum, build manifest, CycloneDX SBOM, supply-chain build evidence and evidence checksums alongside Full/Lite APKs and APK signature/checksum evidence.
+- HTML active-content stripping now validates full tag-name boundaries during token search. Prefix lookalikes such as `<script-widget>` and false closing prefixes such as `</scripture>` no longer corrupt readable text or terminate script removal. Regression tests cover both.
+
+### Exact-head validation
+Five workflows were queued on this precise head: Android CI #3010 (49051533439), Agent Continuity #85 (49051533465), Penpot #186 (49051533404), process-death #293 (49051533411), and release validation #20 (49051533427). They were in progress when this handoff was written; do not infer success from earlier Build378 heads.
+
+### Merge gates still open
+PR #171 is mergeable at Git level but GitHub reports merge state `blocked`. The older CodeRabbit CHANGES_REQUESTED review is on a superseded SHA; latest comments have been examined and valid HTML/release findings fixed, but a fresh review is required. Do not dismiss old review state until all its findings are dispositioned and owner authorization is clear. Branch protection is not verified: the connected integration returns 403 for protection reads. Do not claim the protection settings were changed. Physical-device acceptance and Dropbox archival of exact merged-main artifacts remain outstanding.

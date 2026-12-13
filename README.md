@@ -64,3 +64,8 @@ Historical checkpoints are historical evidence, not current status. Update canon
 - The connected GitHub integration cannot read or mutate branch-protection settings (the protection endpoint returns 403). No protection setting was silently changed. The owner must verify required exact-head CI checks, required conversation resolution, approval count zero for the solo-maintainer workflow, and admin enforcement in repository settings.
 
 The release workflow is still branch-only until PR #171 merges. No GitHub Release or permanent APK download is claimed until the workflow runs successfully on a validated main commit.
+
+
+### Current Build378 integration checkpoint (2026-12-13 UTC)
+
+PR #171 is the single integration candidate; current exact head `fbc28518870ec37262830670446c9e6c46c94e53` is not yet merged. The release workflow is hardened to accept only same-repository successful pushes to main, and manual publication requires an exact-SHA successful main CI run. Full/Lite APKs, source archive, CycloneDX SBOM and supply-chain evidence are published together with checksums and provenance. Current exact-head validation runs: Android CI #3010, continuity #85, Penpot #186, process-death #293, release validation #20. Check their exact SHA before claiming success. See the Build378 combined handoff and universal roadmap for blockers and owner gates.
