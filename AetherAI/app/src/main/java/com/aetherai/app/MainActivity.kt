@@ -3367,7 +3367,7 @@ private fun NousApp(
         mutableStateOf(ownerPrefs.getBoolean("owner_app_lock_enabled", com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(context))))
     }
     val appFunctionsEnabledState = remember {
-        mutableStateOf(com.aetherai.app.agent.NousAppFunctionRuntimeBridge.isEnabled(context))
+        mutableStateOf(com.aetherai.app.agent.NousAppFunctionRuntimeBridge.isRequestedEnabled(context))
     }
     var ownerAppLockEnabled by ownerAppLockEnabledState
     var ownerConfigured by remember { mutableStateOf(com.aetherai.app.data.OwnerAccessController.isConfigured(context)) }
