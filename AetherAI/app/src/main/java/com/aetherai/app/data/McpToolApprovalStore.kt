@@ -145,7 +145,7 @@ class McpToolApprovalStore(
     private fun readRegistry(): Map<String, Approval>? {
         // SharedPreferences may retain a failed commit in its process cache. Once a write
         // is unverified, do not treat that cached approval as durable until process reload.
-        if (registryWriteUnverified) return null
+        if (UNVERIFIED_PREFERENCES[preferences] == true) return null
         val encrypted = preferences.getString(KEY, null) ?: return emptyMap()
         return runCatching {
             val plaintext = SecureKeyVault.decryptLocalData(appContext, PURPOSE, encrypted)
@@ -192,7 +192,7 @@ class McpToolApprovalStore(
         val encrypted = runCatching {
             SecureKeyVault.encryptLocalData(appContext, PURPOSE, payload)
         }.getOrNull() ?: return false
-        registryWriteUnverified = true
+        UNVERIFIED_PREFERENCES[preferences] = true
         val committed = runCatching { preferences.edit().putString(KEY, encrypted).commit() }.getOrDefault(false)
         if (!committed) return false
         val readBack = preferences.getString(KEY, null) ?: return false
@@ -200,7 +200,7 @@ class McpToolApprovalStore(
             SecureKeyVault.decryptLocalData(appContext, PURPOSE, readBack)
         }.getOrNull() ?: return false
         if (verified != payload || !ownerDataGate.canAccessOwnerData()) return false
-        registryWriteUnverified = false
+        UNVERIFIED_PREFERENCES.remove(preferences)
         return true
     }
 
@@ -217,7 +217,7 @@ class McpToolApprovalStore(
 
     private companion object {
         val REGISTRY_LOCK = Any()
-        @Volatile var registryWriteUnverified = false
+        val UNVERIFIED_PREFERENCES = java.util.WeakHashMap<SharedPreferences, Boolean>()
         const val PREFS_NAME = "mcp_tool_trust_v1"
         const val KEY = "encrypted_approval_registry"
         const val PURPOSE = "mcp_tool_trust_registry_v1"
