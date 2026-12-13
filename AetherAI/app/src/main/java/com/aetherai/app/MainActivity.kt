@@ -3539,7 +3539,7 @@ private fun NousApp(
     }
     // Keep AppFunctions discoverability aligned with the live owner/guest boundary.
     // A persisted opt-in never survives an owner lock or guest session as active exposure.
-    LaunchedEffect(ownerUnlocked, guestMode, appFunctionsEnabledState.value) {
+    LaunchedEffect(ownerUnlocked, guestMode) {
         val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
         val ownerSessionId = if (ownerUnlocked && !guestMode &&
             com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
@@ -3576,6 +3576,25 @@ private fun NousApp(
                 val disableGeneration = bridge.beginAvailabilityRequest(context, false)
                 if (disableGeneration != null) {
                     bridge.applyFunctionAvailability(context, false, disableGeneration)
+                }
+            }
+        }
+        // Keep the owner-session expiry as a real revocation event even when the Activity
+        // remains visible and no Compose state changes at the 12-hour boundary.
+        if (ownerSessionId.isNotBlank()) {
+            val expiresAt = com.aetherai.app.data.OwnerAccessController.ownerSessionExpiryMillis(context)
+            val remaining = com.aetherai.app.data.OwnerAccessPolicy.remainingSessionMillis(
+                expiresAt, System.currentTimeMillis()
+            )
+            if (remaining > 0L) kotlinx.coroutines.delay(remaining)
+            if (!com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
+                bridge.clearOwnerUiAuthorization()
+                if (appFunctionsEnabledState.value) {
+                    appFunctionsEnabledState.value = false
+                    val expiryGeneration = bridge.beginAvailabilityRequest(context, false)
+                    if (expiryGeneration != null) {
+                        bridge.applyFunctionAvailability(context, false, expiryGeneration)
+                    }
                 }
             }
         }
