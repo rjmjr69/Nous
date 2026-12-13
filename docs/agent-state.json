@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T16:12:00Z",
+  "updated_at_utc": "2026-12-13T22:36:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -27,13 +27,15 @@
       "diagnostics": "16630893074",
       "supply_chain_evidence": "16631550613"
     },
-    "status": "CI_VERIFIED_ARTIFACTS_EXIST; not independently extracted/inspected in this session; Build376 is not the requested active-chat GUI delivery."
+    "status": "CI_VERIFIED_ARTIFACTS_EXIST; not independently extracted/inspected in this session; Build376 is not the requested active-chat GUI delivery.",
+    "apk_sha256": null,
+    "package_identity": null
   },
   "branch_preview": {
     "build": "Build377",
     "pr": 155,
     "branch": "ui/build377-real-minimal-conversation-redesign",
-    "source_commit": "29843d2ab7e0ce58c3480d018985c3730ba8c614",
+    "source_commit": "6110dd642a6289a95e331e9ec5203b5b7f530a50",
     "latest_verified_run": {
       "run_number": 2817,
       "run_id": "49022136245",
@@ -140,9 +142,9 @@
         "tested_head": "e26ef80855ec54b8948796b9f39807bac79e81e2",
         "status": "cancelled after newer doc update"
       },
-      "status": "IN PROGRESS — docs hygiene #49125083878 passed on c0831dc; Android CI #49125083761 pending/in progress on c0831dc; new continuity protocol fix is on d8db0e and needs exact-head checks.",
-      "next_action": "Verify docs hygiene and Android CI on the latest branch head; address remaining valid review findings, then merge only after exact-head checks and review threads are resolved.",
-      "head": "d8db0e348f769bedc021cd3304be5a747fde992f",
+      "status": "IN PROGRESS — docs hygiene passed on 2956960; exact-head Android CI still running; parser regression fixture and continuity protocol updated afterward and require fresh exact-head checks.",
+      "next_action": "Verify docs hygiene and Android CI on the latest branch head; reconcile handoff and ledger; obtain fresh review and resolve all valid threads before merge.",
+      "head": "6ca1607ebb948cd6614c539bedf1a2fc76444e48",
       "base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0"
     },
     {
@@ -188,10 +190,10 @@
       "name": "Build378 integration candidate",
       "pr": 171,
       "branch": "integration/build377-appfunctions-mcp",
-      "head": "9c0a583343787fe9d6e2a61f9d7247ba9af7572b",
+      "head": "02029490b80e98010e6b5af3d87492440c748157",
       "base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "status": "IN PROGRESS — candidate not merged; exact-head Android CI run 49124188724 and process-death run 49124188806 were still in progress at 2026-12-13 15:00 UTC; release validation, Agent Continuity and Penpot passed.",
-      "next_action": "Check exact-head run 49124188724 and 49124188806; inspect size diagnostics and verify Full/Lite artifacts if produced. Do not merge until all gates and fresh review pass."
+      "status": "IN PROGRESS — immutable update digest is now carried from accepted check result to installer; credential recovery publishes independently authenticated domains; HTML-comment excerpt leak fixed. Exact-head Android CI/process-death/release/continuity/Penpot checks pending or running.",
+      "next_action": "Wait for exact-head CI/process-death/release/continuity/Penpot results; inspect any failures and fresh review, then verify artifact sizes and Full/Lite provenance before merge."
     },
     {
       "name": "OpenRouter OAuth atomic persistence",
@@ -232,8 +234,8 @@
       "branch": "ci/process-death-coverage-paths",
       "head": "b5ffac87a280cd44b168814516f2867da19e9714",
       "base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-      "status": "IN PROGRESS — workflow-only PR; process-death check queued on exact head.",
-      "next_action": "Verify queued process-death emulator test and Android CI; merge only if both pass and the path filters are confirmed for push and PR events."
+      "status": "FAILED / INFRASTRUCTURE — prior exact-head emulator run failed after host CPU pressure and com.android.phone startup ANR; retry only after a valid emulator-resource/startup correction.",
+      "next_action": "Compare process-death run on #171 current source with #175; if the same infrastructure failure recurs, adjust emulator startup/resource configuration without weakening assertions and rerun exact head."
     }
   ],
   "known_diagnoses_do_not_repeat_without_new_evidence": [
@@ -280,7 +282,13 @@
       "Continued parallel work on documentation hygiene PR #168; fixed mixed-character fenced-code parsing and added regression coverage.",
       "Updated agent continuity protocol to detect newer owner-directed handoffs even when the main pointer SHA remains reachable.",
       "Verified docs hygiene workflow #49125083878 passed on commit c0831dc8104c2f4b0ff7f63d9e47d35199a476a0; Android CI for that head remains pending/in progress.",
-      "Opened PR #175 with a minimal workflow-only change expanding process-death test triggers to cover SecureKeyVault, NousApplication, MainActivity, background lifecycle, heartbeat, trigger engine and deep-control guard; exact-head process-death check queued."
+      "Opened PR #175 with a minimal workflow-only change expanding process-death test triggers to cover SecureKeyVault, NousApplication, MainActivity, background lifecycle, heartbeat, trigger engine and deep-control guard; exact-head process-death check queued.",
+      "PR #171: carried the accepted update SHA-256 digest in UpdateCheckResult through to the installer, preventing stale concurrent checks from changing install authority; added race regression test (73e7e39, d6dccb9, e695bc9).",
+      "PR #171: changed credential-vault recovery to publish each independently authenticated credential domain even when the other domain remains unreadable (90b9620).",
+      "PR #171: removed complete HTML comments from readable web excerpts and added a regression test (592b9a6, c659d32).",
+      "PR #171: documented exact-merge-SHA CI recovery if a pending main run is replaced (0202949).",
+      "PR #168: fixed escaped/angle-bracket Markdown destination parsing and corrected unmatched-link regression fixture; docs hygiene passed on earlier parser commit (f4312b6, 2956960, 6ca1607).",
+      "PR #168: strengthened start protocol to inspect blockers even when main pointer remains reachable (b91defd)."
     ],
     "not_completed": [
       "No Build377 GUI/security integration merge occurred",
@@ -291,10 +299,14 @@
       "Build378 combined PR #171 is still unmerged; exact-head Android CI #2970 is in progress and process-death #269 is pending on e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9.",
       "Continuity #61 and Penpot #162 passed on e47ddea23d6b7c8ec7ef69bddb77751c6ed468b9; physical owner-device acceptance remains outstanding.",
       "No PR #168 merge; latest protocol edit d8db0e348f769bedc021cd3304be5a747fde992f needs exact-head checks.",
-      "No process-death or OAuth atomic-persistence port; both source PRs are diverged and require selective porting."
+      "No process-death or OAuth atomic-persistence port; both source PRs are diverged and require selective porting.",
+      "PR #171 exact-head Android CI, process-death, release validation and review for head 02029490b80e98010e6b5af3d87492440c748157 are not yet complete.",
+      "PR #168 latest exact-head Android CI and fresh review are pending; candidate pointer is not merged to main.",
+      "PR #175 emulator process-death check failed previously under severe host CPU pressure and Android phone-service startup ANR; no passing rerun yet.",
+      "No PR merged to main in this pass; no new integrated-main APK produced or device accepted; Dropbox mirror remains pending."
     ]
   },
-  "next_action": "Resume PR #171 at exact head 0b057d057f8f41ba610b62f19b32c60b4f5459a4: inspect Android CI, process-death and CodeRabbit results; fix the first verified outstanding correctness/security finding and rerun exact-head checks. Continue PR #175 emulator diagnosis independently.",
+  "next_action": "Continue PR #171 at exact head 02029490b80e98010e6b5af3d87492440c748157: verify exact-head checks and review; then integrate #171, rebase/reconcile #168 documentation pointer and merge it; independently validate #175 emulator path coverage.",
   "owner_gates": [
     "Install and inspect the Build377 PR preview APK if the owner wants to preview the GUI now; final acceptance must be repeated on the integrated mainline APK.",
     "After integrated mainline APK is verified, owner must test active-chat header, More destinations, Tasks, routing dropdown, chat tips, backup/restore, compact/keyboard/landscape/resizing and accessibility.",
@@ -305,14 +317,14 @@
     "pointer_path": "docs/ACTIVE_HANDOFF.md",
     "active_branch": "integration/build377-appfunctions-mcp",
     "active_pr": 171,
-    "remote_head_sha": "0b057d057f8f41ba610b62f19b32c60b4f5459a4",
+    "remote_head_sha": "6ca1607ebb948cd6614c539bedf1a2fc76444e48",
     "base_branch": "main",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
-    "next_exact_action": "Resume PR #171 at exact head 0b057d057f8f41ba610b62f19b32c60b4f5459a4: inspect Android CI, process-death and CodeRabbit results; fix the first verified outstanding correctness/security finding and rerun exact-head checks. Continue PR #175 emulator diagnosis independently.",
+    "next_exact_action": "Continue PR #171 at exact head 02029490b80e98010e6b5af3d87492440c748157: verify exact-head checks and review; then integrate #171, rebase/reconcile #168 documentation pointer and merge it; independently validate #175 emulator path coverage.",
     "dropbox_mirror": "PENDING",
     "note": "Candidate pointer branch #168 is not merged to main. It identifies PR #171 as the workstream to resume; candidate handoff text is not independent proof of owner authorization. Verify owner approval independently per AGENT_CONTINUITY_PROTOCOL.",
     "pointer_branch": "chore/archive-legacy-docs-merge-ready",
     "pointer_pr": 168,
-    "pointer_commit": "d698e823d679771e0aefc101b4945936f615e44e"
+    "pointer_commit": "b91defd8e679c3c2c4884bf58e275bd1538469e3"
   }
 }
