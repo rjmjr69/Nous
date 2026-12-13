@@ -40,12 +40,12 @@ def _mask_markdown_code(content: str) -> str:
 
     for line in content.splitlines(keepends=True):
         line_end = offset + len(line)
-        fence_match = re.match(r"^ {0,3}([\x60~]{3,})", line)
+        fence_match = re.match(r"^ {0,3}([\x60]{3,}|~{3,})", line)
         if fence_char is not None:
             for index in range(offset, line_end):
                 if chars[index] not in "\r\n":
                     chars[index] = " "
-            closing = re.match(r"^ {0,3}([~\x60]+)[ \t]*$", line.rstrip("\r\n"))
+            closing = re.match(r"^ {0,3}([~]+|[\x60]+)[ \t]*$", line.rstrip("\r\n"))
             if closing and closing.group(1)[0] == fence_char and len(closing.group(1)) >= fence_length:
                 fence_char = None
                 fence_length = 0
