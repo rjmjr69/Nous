@@ -156,6 +156,13 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
                 "success", "failure", "in_progress", "queued", "pending", "unverified", "not_required"
             }:
                 errors.append(f"active_integration_candidate.checks[{index}] needs name and an allowed status")
+                continue
+            if check_item["status"] not in {"unverified", "not_required"}:
+                check_sha = check_item.get("head_sha")
+                if not SHA40.fullmatch(str(check_sha or "")) or check_sha != candidate.get("head_sha"):
+                    errors.append(
+                        f"active_integration_candidate.checks[{index}] must identify the exact candidate head SHA"
+                    )
     if not isinstance(candidate.get("owner_gates"), list):
         errors.append("active_integration_candidate.owner_gates must be a list")
 
