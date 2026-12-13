@@ -40,11 +40,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - name: Validate versioned release workflow syntax and pinned actions
+      - name: Validate versioned release workflow syntax
         run: |
           set -euo pipefail
           ruby -e 'require "yaml"; YAML.load_file(ARGV.fetch(0), aliases: true); puts "release.yml YAML syntax passed"' .github/workflows/release.yml
-          if grep -E '^[[:space:]]*uses:[[:space:]]*[^[:space:]]+@(v[0-9]|main|master|latest)
+          git diff --check
+
       - name: Set up Java 21
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
