@@ -26,11 +26,20 @@ internal class AppFunctionAvailabilityGeneration {
     private val current = java.util.concurrent.atomic.AtomicLong(0L)
     private val denied = java.util.concurrent.atomic.AtomicBoolean(true)
 
-    fun begin(): Long = synchronized(writerLock) {
+    fun begin(): Long = beginWithPersistence { }
+
+    /**
+     * Starts a new denied generation and performs its initial durable revocation writes
+     * under the same writer lock as enable commits. A delayed older fallback can therefore
+     * never write a disable marker or clear consent after a newer enable has committed.
+     */
+    fun beginWithPersistence(persist: () -> Unit): Long = synchronized(writerLock) {
         // Publish denial before the newer generation. Readers use atomics and never wait
-        // behind the durable enable operation; writers remain serialized as one transition.
+        // behind durable writes; all writer-side state and persistence remain serialized.
         denied.set(true)
-        current.incrementAndGet()
+        val generation = current.incrementAndGet()
+        persist()
+        generation
     }
 
     fun isCurrent(generation: Long): Boolean = current.get() == generation
@@ -179,17 +188,17 @@ internal object NousAppFunctionRuntimeBridge {
 
     suspend fun beginAvailabilityRequest(context: Context, enabled: Boolean): Long? {
         val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // Keep generation/deny transitions serialized with the final durable enable commit.
-        // The monitor is acquired on IO so SharedPreferences/file sync never blocks composition.
-        val generation = withContext(Dispatchers.IO) { availabilityRequests.begin() }
-        val markerReady = withContext(Dispatchers.IO) { persistDisabledMarker(context) }
-        if (!enabled) {
-            val consentCleared = withContext(Dispatchers.IO) {
-                preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+        // Serialize the generation transition, durable revocation marker, and consent clear
+        // with enable commits. This prevents a delayed stale fallback from undoing a retry.
+        // All disk work stays on IO and outside the UI thread.
+        return withContext(Dispatchers.IO) {
+            availabilityRequests.beginWithPersistence {
+                persistDisabledMarker(context)
+                if (!enabled) {
+                    preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                }
             }
-            if (!markerReady && !consentCleared) return generation
         }
-        return generation
     }
 
     @Synchronized
