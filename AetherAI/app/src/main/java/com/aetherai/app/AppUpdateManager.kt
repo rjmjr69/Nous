@@ -144,28 +144,41 @@ object AppUpdateManager {
             val notes = jsonObj.optString("body", "GitHub Release $releaseVersionName").trim()
             val assets = jsonObj.optJSONArray("assets")
             val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
-            var apkDownloadUrl = ""
-            var selectedAssetName = ""
+            val eligibleAssets = mutableListOf<Triple<String, String, String>>()
+            var matchingAssetWithoutDigest = false
             if (assets != null) {
                 for (i in 0 until assets.length()) {
                     val asset = assets.optJSONObject(i) ?: continue
                     val assetName = asset.optString("name", "")
-                    val browserUrl = asset.optString("browser_download_url", "")
-                    if (assetName.endsWith(".apk", ignoreCase = true) &&
-                        assetName.contains(expectedEdition, ignoreCase = true) &&
-                        browserUrl.isNotBlank()
-                    ) {
-                        apkDownloadUrl = browserUrl
-                        selectedAssetName = assetName
-                        rememberHash(browserUrl, asset.optString("digest", ""))
-                        break
+                    val browserUrl = asset.optString("browser_download_url", "").trim()
+                    if (!assetName.endsWith(".apk", ignoreCase = true) ||
+                        !assetName.contains(expectedEdition, ignoreCase = true) ||
+                        browserUrl.isBlank()
+                    ) continue
+                    val digest = asset.optString("digest", "")
+                        .removePrefix("sha256:")
+                        .trim()
+                        .lowercase()
+                    if (digest.length == 64 && digest.all { it in "0123456789abcdef" }) {
+                        eligibleAssets += Triple(assetName, browserUrl, digest)
+                    } else {
+                        matchingAssetWithoutDigest = true
                     }
                 }
             }
-            require(apkDownloadUrl.isNotBlank()) {
-                "GitHub release '$tagName' has no $expectedEdition APK asset for this installation."
+            require(eligibleAssets.isNotEmpty()) {
+                if (matchingAssetWithoutDigest) {
+                    "GitHub release '$tagName' has $expectedEdition APK assets, but none has a valid SHA-256 digest."
+                } else {
+                    "GitHub release '$tagName' has no $expectedEdition APK asset for this installation."
+                }
             }
-            val hasUsableDigest = runCatching { requirePublishedHash(apkDownloadUrl) }.isSuccess
+            require(eligibleAssets.size == 1) {
+                "GitHub release '$tagName' has multiple digest-verified $expectedEdition APK assets; refusing ambiguous selection."
+            }
+            val (selectedAssetName, apkDownloadUrl, selectedDigest) = eligibleAssets.single()
+            rememberHash(apkDownloadUrl, selectedDigest)
+            val hasUsableDigest = true
             val installedComparableName = curName.removeSuffix("-lite")
             val newerVersion = when {
                 releaseBuildCode != null -> releaseBuildCode > curCode
