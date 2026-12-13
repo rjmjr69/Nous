@@ -12,6 +12,11 @@ on:
       - 'ci/check_agent_state.py'
       - 'ci/test_check_agent_state.py'
       - '.github/pull_request_template.md'
+      - '.github/CODEOWNERS'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.coderabbit.yaml'
+      - '.github/workflows/**'
       - '.github/workflows/agent-continuity.yml'
   pull_request:
     branches: [main]
@@ -24,6 +29,11 @@ on:
       - 'ci/check_agent_state.py'
       - 'ci/test_check_agent_state.py'
       - '.github/pull_request_template.md'
+      - '.github/CODEOWNERS'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.coderabbit.yaml'
+      - '.github/workflows/**'
       - '.github/workflows/agent-continuity.yml'
   workflow_dispatch:
 
