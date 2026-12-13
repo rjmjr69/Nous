@@ -3419,6 +3419,10 @@ private fun NousApp(
     var providerKeys by providerKeysState
     val linkedAccountsState = remember { mutableStateOf(initialLinkedAccounts) }
     var linkedAccounts by linkedAccountsState
+    // Last verified disk maps let Retry distinguish real owner edits from stale in-memory
+    // values that must be replaced by a recovered rollback snapshot.
+    val verifiedProviderKeysSnapshot = remember { mutableStateOf(initialProviderKeys.toMap()) }
+    val verifiedLinkedAccountsSnapshot = remember { mutableStateOf(initialLinkedAccounts.toMap()) }
     val pendingOAuthSessionState = remember { mutableStateOf<PendingOAuthSession?>(null) }
     var pendingOAuthSession by pendingOAuthSessionState
     val oauthStatusBannerState = remember { mutableStateOf<String?>(null) }
@@ -3769,6 +3773,10 @@ private fun NousApp(
                         false,
                         true
                     )
+                    if (credentialsSaved) {
+                        verifiedProviderKeysSnapshot.value = updatedKeys.toMap()
+                        verifiedLinkedAccountsSnapshot.value = updatedLinks.toMap()
+                    }
                     oauthStatusBanner = if (credentialsSaved) {
                         "OpenRouter signed in via OAuth PKCE and key saved."
                     } else {
@@ -8547,6 +8555,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 true
                             )
                             if (settingsSaved) {
+                                verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                 android.widget.Toast.makeText(
                                     context,
                                     "Saved · Provider: ${ProviderCatalog.byId(chosenProviderId).displayName}",
@@ -8575,29 +8585,30 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         )
                         OutlinedButton(
                             onClick = {
-                                val providerDomainNeededReload = !isProviderKeysVaultReadable()
-                                val linkedDomainNeededReload = !isLinkedAccountsVaultReadable()
                                 try {
                                     val reloaded = onReloadCredentialVault()
-                                    // Publish only after recovery has durably finalized and both reads completed.
-                                    // If the callback rejects, leave all in-memory drafts untouched.
-                                    val providerReloadVerified = !providerDomainNeededReload || isProviderKeysVaultReadable()
-                                    val linkedReloadVerified = !linkedDomainNeededReload || isLinkedAccountsVaultReadable()
-                                    if (providerDomainNeededReload && providerReloadVerified) {
-                                        // The verified disk map is the base; preserve the current
-                                        // in-memory draft on top so OAuth/key edits made during a
-                                        // vault outage are not silently discarded by Retry.
-                                        val providerDraft = providerKeys.toMap()
-                                        providerKeys = reloaded.first + providerDraft
+                                    // The callback may finalize a rollback even when the old maps were
+                                    // readable. Always publish the recovered base when both domains
+                                    // verify, then reapply only explicit UI edits made since that base.
+                                    if (isCredentialVaultHealthy()) {
+                                        val mergedProviderDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
+                                            verifiedProviderKeysSnapshot.value,
+                                            providerKeys,
+                                            reloaded.first
+                                        )
+                                        val mergedLinkedDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
+                                            verifiedLinkedAccountsSnapshot.value,
+                                            linkedAccounts,
+                                            reloaded.second
+                                        )
+                                        verifiedProviderKeysSnapshot.value = reloaded.first.toMap()
+                                        verifiedLinkedAccountsSnapshot.value = reloaded.second.toMap()
+                                        providerKeys = mergedProviderDraft
+                                        linkedAccounts = mergedLinkedDraft
                                         ghFactoryToken = providerKeys["github_factory"].orEmpty()
-                                    }
-                                    if (linkedDomainNeededReload && linkedReloadVerified) {
-                                        linkedAccounts = reloaded.second
-                                    }
-                                    vaultStatusMsg = if (isCredentialVaultHealthy()) {
-                                        "Credential vault reloaded and authenticated. Normal credential saves are enabled."
+                                        vaultStatusMsg = "Credential vault recovered and authenticated. Recovered values are active; unsaved owner edits were preserved. Normal credential saves are enabled."
                                     } else {
-                                        "Credential vault is still unreadable. Existing encrypted data remains protected and writes stay disabled."
+                                        vaultStatusMsg = "Credential recovery is still incomplete. Existing encrypted data remains protected and credential writes stay disabled."
                                     }
                                 } catch (error: Exception) {
                                     vaultStatusMsg = error.message
@@ -8606,6 +8617,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             }
                         ) {
                             Text("Retry", fontSize = 12.sp)
+                        }
+                        if (!vaultStatusMsg.isNullOrBlank()) {
+                            Text(
+                                vaultStatusMsg.orEmpty(),
+                                color = if (isCredentialVaultHealthy()) Cyan else Muted,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
                         }
                     }
                 }
@@ -9197,6 +9216,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    if (restoreCredentialsSelected) {
+                                        verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
+                                        verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
+                                    }
                                     // The App Factory has a separate in-memory token draft. Publish the
                                     // imported value only after the durable restore commit, so a later
                                     // rollback can never leave an uncommitted token active in this session.
@@ -9388,6 +9411,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         startupReadFailureActive = !isProviderKeysVaultReadable()
                                     )
                                     providerKeys = updatedKeys
+                                    verifiedProviderKeysSnapshot.value = updatedKeys.toMap()
                                     appFactoryStatus = "Saved GitHub App Factory settings."
                                 }.onFailure { err ->
                                     appFactoryStatus = err.message ?: "Encryption unavailable; token not saved."
