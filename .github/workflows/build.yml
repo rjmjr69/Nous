@@ -22,8 +22,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: nous-source-tree-${{ github.ref }}
-  cancel-in-progress: false
+  # Superseded PR-head builds must not hold the latest exact-head validation in queue.
+  # Main pushes and manual main builds remain non-cancelling release evidence.
+  group: nous-source-tree-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
