@@ -168,7 +168,7 @@ object AppUpdateManager {
                     }
                 }
             }
-            if (eligibleAssets.isEmpty() && matchingAssetWithoutDigest) {
+            if (eligibleAssets.isEmpty() && matchingAssets.isNotEmpty()) {
                 // A digest-less release is a normal, non-installable update state, not a parser crash.
                 // Revoke any previously cached digest for every matching URL before returning.
                 matchingAssets.forEach { (_, url) -> rememberHash(url, "") }
