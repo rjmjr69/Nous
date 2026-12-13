@@ -26,6 +26,7 @@
 | Build378 integration | [#171](https://github.com/rjmjr69/Nous/pull/171) / `integration/build377-appfunctions-mcp` | Head `9c0a583343787fe9d6e2a61f9d7247ba9af7572b`; Android CI #49124188724 and process-death #49124188806 were still running at last observation; release validation, continuity and Penpot passed. Not merged. | Inspect exact-head build, size report, artifacts and fresh review; keep moving other streams meanwhile. |
 | Docs archive/hygiene | [#168](https://github.com/rjmjr69/Nous/pull/168) / `chore/archive-legacy-docs-merge-ready` | Docs hygiene #49125083878 passed on `c0831dc`; latest protocol/ledger commits are newer and require fresh exact-head checks. | Verify latest docs and Android checks, resolve valid review findings, then integrate. |
 | Process-death recovery | [#151](https://github.com/rjmjr69/Nous/pull/151) / `security/build369-process-death-mainline-sync` | 20 ahead / 18 behind; merge conflicts; Android CI passed on old head, process-death test was cancelled. | Selectively port unique scheduler/lifecycle/trigger changes onto a fresh current-mainline branch with tests. |
+| Process-death workflow coverage | [#175](https://github.com/rjmjr69/Nous/pull/175) / `ci/process-death-coverage-paths` | Workflow-only path-filter expansion; exact-head emulator process-death check queued. | Verify process-death and Android CI; merge only on exact-head success. |
 | OpenRouter OAuth atomic persistence | [#163](https://github.com/rjmjr69/Nous/pull/163) / `security/openrouter-oauth-atomic-persistence` | 54 ahead / 17 behind; stale Android build failed against changed vault API. AtomicFile credential-pair journal is not in #171. | Port only the journal and atomic credential-pair behavior/tests onto the current vault API; do not merge the stale PR wholesale. |
 | Phase 0 implementation plans | [#159](https://github.com/rjmjr69/Nous/pull/159) / `docs/phase-0-plans` | 8 ahead / 17 behind; docs reference stale PR #156 and old source snapshots; major review findings require correction. | Refresh the index and plan drift checks against current main and #171 before reusing any plan. |
 | GUI / Compose | [#171](https://github.com/rjmjr69/Nous/pull/171) plus historical GUI branches | Build378 candidate contains current conversation-header polish, rounded surfaces, logo halo/glints and reduced-motion handling. Older Build279 prototype branch is heavily diverged and must not be merged wholesale. | Continue on the current candidate; review older GUI work only for isolated, still-useful concepts. |
@@ -49,7 +50,7 @@
 
 ## Next exact action
 
-Continue parallel execution: first check the latest PR #168 exact-head docs/Android runs after commit `33e512d7`; then create a short-lived branch from current main for one isolated process-death improvement from PR #151, with its associated tests. Keep #171 size/build validation running independently. Do not wait for one workflow to finish before advancing another safe workstream.
+Continue parallel execution: verify PR #175's exact-head process-death emulator check and PR #168's latest docs/Android runs; then review the isolated OAuth transaction code from PR #163 for a bounded port onto the current vault API. Keep #171 size/build validation running independently. Do not wait for one workflow to finish before advancing another safe workstream.
 
 ## Resume procedure
 
