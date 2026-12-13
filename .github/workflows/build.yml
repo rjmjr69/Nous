@@ -10,6 +10,8 @@ on:
       - 'AetherAI/**'
       - 'ci/**'
       - '.github/workflows/build.yml'
+      - '.github/workflows/mainline-release.yml'
+      - '.coderabbit.yaml'
   pull_request:
     branches:
       - main
@@ -37,6 +39,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Validate release workflow and review policy syntax
+        run: |
+          set -euo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/mainline-release.yml"); puts "Mainline release workflow YAML parsed successfully"'
+          ruby -e 'require "yaml"; YAML.load_file(".coderabbit.yaml"); puts "CodeRabbit policy YAML parsed successfully"'
 
       - name: Set up Java 21
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
