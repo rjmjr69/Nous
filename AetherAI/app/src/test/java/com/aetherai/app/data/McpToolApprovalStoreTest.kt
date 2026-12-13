@@ -1,10 +1,12 @@
 package com.aetherai.app.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.aetherai.app.OwnerDataAccessGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -26,6 +28,21 @@ class McpToolApprovalStoreTest {
         RuntimeEnvironment.getApplication()
             .getSharedPreferences(name, Context.MODE_PRIVATE)
             .also { it.edit().clear().commit() }
+
+    private class CommitFailureAfterCacheUpdate(
+        private val delegate: SharedPreferences
+    ) : SharedPreferences by delegate {
+        override fun edit(): SharedPreferences.Editor {
+            val editor = delegate.edit()
+            return object : SharedPreferences.Editor by editor {
+                override fun commit(): Boolean {
+                    editor.commit()
+                    return false
+                }
+            }
+        }
+    }
+
 
     @Test
     fun approvalRequiresUnlockedOwnerAndIsRevokedByOwnerLock() {
@@ -78,4 +95,30 @@ class McpToolApprovalStoreTest {
         assertFalse(store.revokeServer("docs-server"))
         assertEquals(original, prefs.getString("encrypted_approval_registry", null))
     }
+    @Test
+    fun unpairedSurrogatesAreRejectedButValidEmojiRemainAccepted() {
+        assertThrows(IllegalArgumentException::class.java) {
+            McpToolTrustFingerprint.compute(definition(description = "\\uD800"))
+        }
+        val valid = McpToolTrustFingerprint.compute(definition(description = "Search docs 😀"))
+        assertTrue(valid.matches(Regex("[a-f0-9]{64}")))
+    }
+
+    @Test
+    fun failedApprovalCommitCannotBeReadAsDurableFromSharedPreferencesCache() {
+        val gate = OwnerDataAccessGate().apply { ownerUnlocked = true }
+        val delegate = preferences("mcp_trust_failed_commit_test")
+        val store = McpToolApprovalStore(
+            RuntimeEnvironment.getApplication(),
+            gate,
+            CommitFailureAfterCacheUpdate(delegate)
+        )
+
+        assertFalse(store.approve(definition(), ownerConfirmed = true))
+        // The delegate deliberately wrote to its cache before returning false.
+        assertTrue(delegate.contains("encrypted_approval_registry"))
+        assertFalse(store.isApproved(definition()))
+    }
+
+
 }

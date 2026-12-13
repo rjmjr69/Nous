@@ -34,6 +34,12 @@ object McpToolTrustFingerprint {
             "MCP tool approval requires a credential-free HTTPS endpoint."
         }
         require(snapshot.toolName.matches(TOOL_NAME_PATTERN)) { "Invalid MCP tool name." }
+        require(
+            listOf(
+                snapshot.serverId, snapshot.endpointUrl, snapshot.toolName, snapshot.description,
+                snapshot.inputSchemaJson, snapshot.outputSchemaJson, snapshot.annotationsJson
+            ).all(::hasWellFormedUnicode)
+        ) { "MCP tool definitions must contain well-formed Unicode." }
         require(snapshot.description.length <= MAX_DESCRIPTION_CHARS)
         require(snapshot.inputSchemaJson.length in 2..MAX_SCHEMA_CHARS)
         require(snapshot.outputSchemaJson.length in 2..MAX_SCHEMA_CHARS)
@@ -58,6 +64,22 @@ object McpToolTrustFingerprint {
         return digest.joinToString("") { "%02x".format(it) }
     }
 
+    private fun hasWellFormedUnicode(value: String): Boolean {
+        var index = 0
+        while (index < value.length) {
+            val current = value[index]
+            when {
+                Character.isHighSurrogate(current) -> {
+                    if (index + 1 >= value.length || !Character.isLowSurrogate(value[index + 1])) return false
+                    index += 2
+                }
+                Character.isLowSurrogate(current) -> return false
+                else -> index++
+            }
+        }
+        return true
+    }
+
     private val SERVER_ID_PATTERN = Regex("[a-z0-9][a-z0-9._-]{0,63}")
     private val TOOL_NAME_PATTERN = Regex("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
     private const val MAX_DESCRIPTION_CHARS = 2_000
@@ -80,7 +102,9 @@ class McpToolApprovalStore(
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 ) {
     private val appContext = context.applicationContext
+    @Volatile private var registryWriteUnverified = false
 
+    @Synchronized
     fun approve(snapshot: McpToolDefinitionSnapshot, ownerConfirmed: Boolean): Boolean {
         if (!ownerConfirmed || !ownerDataGate.canAccessOwnerData()) return false
         val digest = runCatching { McpToolTrustFingerprint.compute(snapshot) }.getOrNull() ?: return false
@@ -97,6 +121,7 @@ class McpToolApprovalStore(
         return persist(updated)
     }
 
+    @Synchronized
     fun isApproved(snapshot: McpToolDefinitionSnapshot): Boolean {
         if (!ownerDataGate.canAccessOwnerData()) return false
         val digest = runCatching { McpToolTrustFingerprint.compute(snapshot) }.getOrNull() ?: return false
@@ -111,6 +136,7 @@ class McpToolApprovalStore(
             )
     }
 
+    @Synchronized
     fun revokeServer(serverId: String): Boolean {
         if (!ownerDataGate.canAccessOwnerData() || !serverId.matches(Regex("[a-z0-9][a-z0-9._-]{0,63}"))) return false
         val existing = readRegistry() ?: return false
@@ -118,7 +144,11 @@ class McpToolApprovalStore(
         return persist(updated)
     }
 
+    @Synchronized
     private fun readRegistry(): Map<String, Approval>? {
+        // SharedPreferences may retain a failed commit in its process cache. Once a write
+        // is unverified, do not treat that cached approval as durable until process reload.
+        if (registryWriteUnverified) return null
         val encrypted = preferences.getString(KEY, null) ?: return emptyMap()
         return runCatching {
             val plaintext = SecureKeyVault.decryptLocalData(appContext, PURPOSE, encrypted)
@@ -149,8 +179,10 @@ class McpToolApprovalStore(
         }.getOrNull()
     }
 
+    @Synchronized
     private fun persist(values: Map<String, Approval>): Boolean {
         if (!ownerDataGate.canAccessOwnerData() || values.size > MAX_APPROVALS) return false
+        registryWriteUnverified = true
         val payload = JSONObject().put("approvals", JSONArray().apply {
             values.values.sortedWith(compareBy<Approval> { it.serverId }.thenBy { it.toolName }).forEach { item ->
                 put(JSONObject()
@@ -165,12 +197,15 @@ class McpToolApprovalStore(
         val encrypted = runCatching {
             SecureKeyVault.encryptLocalData(appContext, PURPOSE, payload)
         }.getOrNull() ?: return false
-        if (!preferences.edit().putString(KEY, encrypted).commit()) return false
+        val committed = runCatching { preferences.edit().putString(KEY, encrypted).commit() }.getOrDefault(false)
+        if (!committed) return false
         val readBack = preferences.getString(KEY, null) ?: return false
         val verified = runCatching {
             SecureKeyVault.decryptLocalData(appContext, PURPOSE, readBack)
         }.getOrNull() ?: return false
-        return verified == payload && ownerDataGate.canAccessOwnerData()
+        if (verified != payload || !ownerDataGate.canAccessOwnerData()) return false
+        registryWriteUnverified = false
+        return true
     }
 
     private fun approvalKey(snapshot: McpToolDefinitionSnapshot): String =

@@ -108,6 +108,8 @@ class SecureKeyVaultReadPolicyTest {
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("linkedProviderAccountsJson"))
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("encryptedLinkedAccountsB64"))
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("OWNER_APP_LOCK_ENABLED"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("android_assistant_bridge_enabled"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("androidAssistantBridgeEnabled"))
         assertTrue(SecureKeyVault.isRestorableBackupPreferenceKey("theme_mode"))
     }
 
@@ -131,14 +133,30 @@ class SecureKeyVaultReadPolicyTest {
         assertTrue(state.linkedAccounts)
     }
 
-    @Test fun unrelatedConversationRollbackFailurePreservesHealthyCredentialState() {
+    @Test fun conversationRollbackFailureBlocksCredentialWritesUntilJournalRecovery() {
         val state = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
             previousProviderFailureActive = false,
             previousLinkedAccountsFailureActive = false,
             rollbackFailures = listOf("conversation_history")
         )
-        assertFalse(state.providerKeys)
-        assertFalse(state.linkedAccounts)
+        assertTrue(state.providerKeys)
+        assertTrue(state.linkedAccounts)
+    }
+
+    @Test fun fullBackupIsBlockedWhenEitherCredentialDomainIsUnreadableOrRollbackIsPending() {
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.requireFullBackupCredentialState(true, false, false)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.requireFullBackupCredentialState(false, true, false)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            SecureKeyVault.requireFullBackupCredentialState(false, false, true)
+        }
+    }
+
+    @Test fun healthyEmptyCredentialDomainsRemainEligibleForFullBackup() {
+        SecureKeyVault.requireFullBackupCredentialState(false, false, false)
     }
 
     @Test fun legacyLinkedAccountsAreMergedWithoutOverwritingEncryptedRecords() {

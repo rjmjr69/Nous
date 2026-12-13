@@ -48,7 +48,9 @@ object SecureKeyVault {
         // Device-local migration authority is not portable backup state.
         "provider_replacement_authoritative_v1", "linked_accounts_replacement_authoritative_v1",
         // Device-local owner access controls must never be imported from a backup.
-        "owner_app_lock_enabled"
+        "owner_app_lock_enabled",
+        // Connected-assistant consent is device-local and must be granted again after restore.
+        "android_assistant_bridge_enabled"
     )
 
     internal fun isRestorableBackupPreferenceFile(fileName: String): Boolean =
@@ -275,6 +277,16 @@ object SecureKeyVault {
         }
     }
 
+    internal fun requireFullBackupCredentialState(
+        providerReadFailureActive: Boolean,
+        linkedReadFailureActive: Boolean,
+        restoreJournalUnresolved: Boolean
+    ) {
+        require(!providerReadFailureActive && !linkedReadFailureActive && !restoreJournalUnresolved) {
+            "Full System Backup refused because saved credentials or restore rollback state could not be verified. Retry secure vault recovery before exporting."
+        }
+    }
+
     internal data class CredentialReadFailureState(
         val providerKeys: Boolean,
         val linkedAccounts: Boolean
@@ -286,7 +298,7 @@ object SecureKeyVault {
         rollbackFailures: List<String>
     ): CredentialReadFailureState {
         val credentialStateUnverified = rollbackFailures.any {
-            it == "aether_settings" || it == "restore_terminal_marker" || it == "restore_journal_cleanup"
+            it == "aether_settings" || it == "restore_terminal_marker" || it == "restore_journal_cleanup" || it == "conversation_history"
         }
         return if (credentialStateUnverified) {
             CredentialReadFailureState(providerKeys = true, linkedAccounts = true)
@@ -360,9 +372,8 @@ object SecureKeyVault {
         val aead = getOrInitAead(context)
         val decryptedJson = if (hasEncryptedBlob) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
         if (legacyRaw.isNotBlank()) {
-            try { JSONObject(legacyRaw) } catch (error: Exception) {
-                throw SecureVaultReadException("Legacy linked provider accounts could not be decoded. The original values were preserved.", error)
-            }
+            // The tolerant merger distinguishes malformed legacy residue from the
+            // authenticated encrypted collection. Do not pre-parse and fail early.
             val (merged, rejectedLegacyRecords) =
                 mergeLinkedAccountsJsonPreservingInvalid(decryptedJson, legacyRaw)
             if (rejectedLegacyRecords) {

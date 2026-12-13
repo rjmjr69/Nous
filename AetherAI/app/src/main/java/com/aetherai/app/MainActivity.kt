@@ -553,9 +553,15 @@ class MainActivity : ComponentActivity() {
                         allowAdultContent = allowed
                         prefs.edit().putBoolean("allow_adult_content", allowed).apply()
                     },
-                    isProviderKeysVaultReadable = { providerKeysReadFailure == null },
-                    isLinkedAccountsVaultReadable = { linkedAccountsReadFailure == null },
-                    isCredentialVaultHealthy = { secureVaultReadFailure == null },
+                    isProviderKeysVaultReadable = {
+                        providerKeysReadFailure == null && !SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
+                    },
+                    isLinkedAccountsVaultReadable = {
+                        linkedAccountsReadFailure == null && !SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
+                    },
+                    isCredentialVaultHealthy = {
+                        secureVaultReadFailure == null && !SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
+                    },
                     onReloadCredentialVault = {
                         // A readable ciphertext is not sufficient while a nonterminal restore
                         // journal can still replay the old preferences over a newly saved key.
@@ -3497,6 +3503,12 @@ private fun NousApp(
                 if (!ownerAppLockEnabled) com.aetherai.app.data.OwnerAccessController.startOwnerSession(context)
             } else if (event == androidx.lifecycle.Lifecycle.Event.ON_START && !ownerAppLockEnabled && ownerUnlocked && !guestMode) {
                 com.aetherai.app.data.OwnerAccessController.startOwnerSession(context)
+                val renewedOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
+                if (renewedOwnerSessionId.isNotBlank()) {
+                    // The lifecycle renewal changes the session ID without changing the
+                    // LaunchedEffect keys; refresh the process-local AppFunctions proof here.
+                    com.aetherai.app.agent.NousAppFunctionRuntimeBridge.markOwnerUiUnlocked(renewedOwnerSessionId)
+                }
                 ownerDataGate.ownerUnlocked = true
                 ownerDataGate.guestMode = false
                 ownerUnlocked = true
@@ -4125,6 +4137,11 @@ private fun NousApp(
     val exportVaultLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri != null) {
             runCatching {
+                SecureKeyVault.requireFullBackupCredentialState(
+                    providerReadFailureActive = providerKeysReadFailure != null,
+                    linkedReadFailureActive = linkedAccountsReadFailure != null,
+                    restoreJournalUnresolved = SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)
+                )
                 val settingsSnapshot = mapOf(
                     "provider" to selectedProvider,
                     "provider_models_json" to serializeStringMap(providerModels),
@@ -6675,13 +6692,16 @@ private fun NousApp(
             }
             androidx.compose.animation.Crossfade(
                 targetState = selectedTab,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
                 animationSpec = androidx.compose.animation.core.tween(
                     durationMillis = if (ValueAnimator.areAnimatorsEnabled()) 170 else 0
                 ),
                 label = "nous-primary-navigation"
             ) { destination ->
                 when (destination) {
-                "Chat" -> ChatTabContent()
+                "Chat" -> Column(Modifier.fillMaxSize()) {
+                    ChatTabContent()
+                }
                 "Tasks" -> AgentTasksScreen(
                     tasks = recoveredAgentTasks,
                     loading = recoveredAgentTasksLoading,
