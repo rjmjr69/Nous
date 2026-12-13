@@ -58,8 +58,13 @@ for flavor in ('create("full")', 'create("lite")'):
     if flavor not in app_gradle:
         raise SystemExit(f"Required Full/Lite product flavor missing: {flavor}")
 
-if "fun ColumnScope.ChatTabContent()" not in activity or '"Chat" -> ChatTabContent()' not in activity:
-    raise SystemExit("The Build178 Compose method-size extraction is not present in committed MainActivity.kt.")
+if (
+    "fun ColumnScope.ChatTabContent()" not in activity
+    or '"Chat" -> Column(Modifier.fillMaxSize()) {' not in activity
+    or "ChatTabContent()" not in activity
+    or "modifier = Modifier.weight(1f).fillMaxWidth()" not in activity
+):
+    raise SystemExit("The current Chat Compose extraction must own a weighted Column inside a full-height Crossfade.")
 
 for marker in (
     "openrouter_free_tier_per_minute",
@@ -88,7 +93,7 @@ print("Committed NOUS source tree verified; legacy root ZIP and patcher build pa
 print(f"Application: {application_id.group(1)}")
 print(f"Version: {version_name.group(1)} / Build {version_code.group(1)}")
 print("Full/Lite flavors: present")
-print("Compose ChatTabContent extraction: present")
+print("Compose ChatTabContent extraction and Crossfade height contract: present")
 print("OpenRouter limit_source classification and regression tests: present")
 print("Legacy root ZIP inputs and ZIP/patcher workflows: absent")
 print("AGP 9.1.1 / Compose plugin 2.4.21 / Gradle 9.3.1: pinned")

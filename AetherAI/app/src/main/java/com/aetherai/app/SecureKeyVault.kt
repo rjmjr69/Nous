@@ -151,23 +151,6 @@ object SecureKeyVault {
         return mergedObject.toString() to rejected
     }
 
-    internal fun mergeLinkedAccountsJson(encryptedJson: String, legacyJson: String): String {
-        val mergedObject = if (encryptedJson.isBlank() || encryptedJson == "{}") JSONObject() else JSONObject(encryptedJson)
-        val legacyObject = JSONObject(legacyJson)
-        legacyObject.keys().forEach { key ->
-            if (!mergedObject.has(key)) {
-                val legacyRecord = legacyObject.optJSONObject(key)
-                    ?: throw SecureVaultReadException("Legacy linked provider account '$key' is not a valid account object; the original values were preserved.")
-                val account = LinkedProviderAccount.fromJson(legacyRecord)
-                    ?: throw SecureVaultReadException("Legacy linked provider account '$key' failed validation; the original values were preserved.")
-                if (account.providerId != key) {
-                    throw SecureVaultReadException("Legacy linked provider account '$key' does not match its provider identifier; the original values were preserved.")
-                }
-                mergedObject.put(key, account.toJson())
-            }
-        }
-        return mergedObject.toString()
-    }
 
     internal fun requireValidEncryptedBlobPresence(isPresent: Boolean, encryptedBlob: String, domain: String) {
         if (isPresent && encryptedBlob.isBlank()) {
