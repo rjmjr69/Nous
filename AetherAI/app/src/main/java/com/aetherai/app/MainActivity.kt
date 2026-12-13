@@ -569,10 +569,6 @@ class MainActivity : ComponentActivity() {
                         check(!SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)) {
                             "A previous backup restore still has an unresolved rollback. Credential writes remain disabled until rollback is durably finalized."
                         }
-                        // Keep the provider write barrier until the recovered provider map can
-                        // be published together with the linked-account map. Clearing it here would
-                        // let Save & Exit persist the still-empty startup draft if the second read fails.
-                        val priorProviderReadFailure = providerKeysReadFailure
                         val freshKeys = try {
                             SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
                                 providerKeysReadFailure = null
@@ -590,11 +586,6 @@ class MainActivity : ComponentActivity() {
                         } catch (error: Exception) {
                             linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
                             emptyMap()
-                        }
-                        if (priorProviderReadFailure != null && linkedAccountsReadFailure != null) {
-                            // The UI publishes both recovered snapshots atomically. Keep the
-                            // provider write barrier active until that publication can happen.
-                            providerKeysReadFailure = priorProviderReadFailure
                         }
                         secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
                         freshKeys to freshLinked
@@ -8603,28 +8594,37 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 try {
                                     val reloaded = onReloadCredentialVault()
-                                    // The callback may finalize a rollback even when the old maps were
-                                    // readable. Always publish the recovered base when both domains
-                                    // verify, then reapply only explicit UI edits made since that base.
-                                    if (isCredentialVaultHealthy()) {
+                                    // Publish each independently authenticated domain even if the other
+                                    // domain remains unreadable. A global health gate here would discard
+                                    // the successful map after its per-domain write barrier is cleared.
+                                    val providerReadable = isProviderKeysVaultReadable()
+                                    val linkedReadable = isLinkedAccountsVaultReadable()
+                                    if (providerReadable) {
                                         val mergedProviderDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
                                             verifiedProviderKeysSnapshot.value,
                                             providerKeys,
                                             reloaded.first
                                         )
+                                        verifiedProviderKeysSnapshot.value = reloaded.first.toMap()
+                                        providerKeys = mergedProviderDraft
+                                        ghFactoryToken = providerKeys["github_factory"].orEmpty()
+                                    }
+                                    if (linkedReadable) {
                                         val mergedLinkedDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
                                             verifiedLinkedAccountsSnapshot.value,
                                             linkedAccounts,
                                             reloaded.second
                                         )
-                                        verifiedProviderKeysSnapshot.value = reloaded.first.toMap()
                                         verifiedLinkedAccountsSnapshot.value = reloaded.second.toMap()
-                                        providerKeys = mergedProviderDraft
                                         linkedAccounts = mergedLinkedDraft
-                                        ghFactoryToken = providerKeys["github_factory"].orEmpty()
-                                        vaultStatusMsg = "Credential vault recovered and authenticated. Recovered values are active; unsaved owner edits were preserved. Normal credential saves are enabled."
-                                    } else {
-                                        vaultStatusMsg = "Credential recovery is still incomplete. Existing encrypted data remains protected and credential writes stay disabled."
+                                    }
+                                    vaultStatusMsg = when {
+                                        isCredentialVaultHealthy() ->
+                                            "Credential vault recovered and authenticated. Recovered values are active; unsaved owner edits were preserved. Normal credential saves are enabled."
+                                        providerReadable || linkedReadable ->
+                                            "Part of the credential vault recovered. Verified values were restored; the unreadable domain remains protected and cannot be overwritten."
+                                        else ->
+                                            "Credential recovery is still incomplete. Existing encrypted data remains protected and credential writes stay disabled."
                                     }
                                 } catch (error: Exception) {
                                     vaultStatusMsg = error.message
