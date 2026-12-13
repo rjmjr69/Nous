@@ -1,6 +1,6 @@
 # NOUS Roadmap v2 — Build System That Cannot Drift
 
-**Status:** proposed replacement for `docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md` and the status sections of `README.md`
+**Status:** canonical roadmap; it supersedes the archived `NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md` checkpoint stack and coordinates with `README.md`
 **Written against:** `8e55ac3e` (2026-12-12), following the forensic audit of the same date
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.

@@ -17,7 +17,7 @@ VALID = {
             "docs/INTEGRATION_ACCEPTANCE_POLICY.md",
             "docs/GUI_RESEARCH_AND_DIRECTION.md",
             "docs/agent-state.json",
-            "docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md",
+            "docs/ROADMAP.md",
         ],
         "rule": "Resume from the exact ledger action after checking live refs.",
     },

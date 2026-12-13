@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T23:04:00Z",
+  "updated_at_utc": "2026-12-13T23:08:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -10,7 +10,7 @@
       "docs/INTEGRATION_ACCEPTANCE_POLICY.md",
       "docs/GUI_RESEARCH_AND_DIRECTION.md",
       "docs/agent-state.json",
-      "docs/NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md",
+      "docs/ROADMAP.md",
       "README.md",
       "Dropbox living engineering handoff",
       "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md"
@@ -30,13 +30,13 @@
       "source_sha": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
       "conclusion": "success"
     },
-    "note": "PR #168 documentation archive and hygiene changes merged to main at 4c2df125. Build376 remains the latest integrated app source; Build378 remains under exact-head validation in PR #171."
+    "note": "PR #168 docs cleanup merged at 4c2df125. docs/ROADMAP.md is the sole canonical roadmap. Build376 remains the latest integrated app source while Build378 PR #171 validation continues."
   },
   "active_integration_candidate": {
     "pr": 171,
     "url": "https://github.com/rjmjr69/Nous/pull/171",
     "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "75d88214ce2d6bcf22435d638bcd6f047cd08938",
+    "code_head_before_ledger_commit": "a2780d05484d85cf04127e2b6516c2b6d30f7d36",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
@@ -75,43 +75,43 @@
       "Tink broad keep rule removed in favor of bundled consumer rules; Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported"
     ],
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Re-run and pass exact-head Full/Lite unit tests, lint, R8, APK size and artifact provenance after the digest-less release parser fix; pass continuity/docs hygiene and process-death checks; resolve all current review findings before merge. After merge, verify main CI artifacts and device acceptance.",
-    "head_sha": "75d88214ce2d6bcf22435d638bcd6f047cd08938",
+    "next_action": "Make docs/ROADMAP.md the sole canonical roadmap across continuity validation, move the superseded NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md to archive, then rerun all exact-head gates. Resolve current review findings and pass Full/Lite unit tests, lint, R8, APK size and provenance before merge.",
+    "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36",
     "base_sha": "4c2df125f0e1ed56094f3d02ac27bb633f311ec5",
     "ahead_behind": {
-      "ahead": 257,
+      "ahead": 258,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "queued",
-        "head_sha": "75d88214ce2d6bcf22435d638bcd6f047cd08938"
+        "status": "in_progress",
+        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
       },
       {
         "name": "Agent Continuity",
-        "status": "queued",
-        "head_sha": "75d88214ce2d6bcf22435d638bcd6f047cd08938"
+        "status": "success",
+        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
       },
       {
         "name": "Process-death recovery",
         "status": "in_progress",
-        "head_sha": "75d88214ce2d6bcf22435d638bcd6f047cd08938"
+        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
       },
       {
         "name": "Docs hygiene",
-        "status": "queued",
-        "head_sha": "75d88214ce2d6bcf22435d638bcd6f047cd08938"
+        "status": "failure",
+        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
       },
       {
         "name": "Release workflow validation",
         "status": "success",
-        "head_sha": "75d88214ce2d6bcf22435d638bcd6f047cd08938"
+        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
       },
       {
         "name": "CodeRabbit review",
         "status": "in_progress",
-        "head_sha": "75d88214ce2d6bcf22435d638bcd6f047cd08938"
+        "head_sha": "a2780d05484d85cf04127e2b6516c2b6d30f7d36"
       }
     ],
     "owner_gates": [
