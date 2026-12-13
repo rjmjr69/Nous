@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T22:36:00Z",
+  "updated_at_utc": "2026-12-13T22:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "main_checkpoint": {
@@ -144,7 +144,7 @@
       },
       "status": "IN PROGRESS — docs hygiene passed on 2956960; exact-head Android CI still running; parser regression fixture and continuity protocol updated afterward and require fresh exact-head checks.",
       "next_action": "Verify docs hygiene and Android CI on the latest branch head; reconcile handoff and ledger; obtain fresh review and resolve all valid threads before merge.",
-      "head": "6ca1607ebb948cd6614c539bedf1a2fc76444e48",
+      "head": "9a26bb0b8819217380c2096a00ed2ea443d06491",
       "base": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0"
     },
     {
@@ -317,7 +317,7 @@
     "pointer_path": "docs/ACTIVE_HANDOFF.md",
     "active_branch": "integration/build377-appfunctions-mcp",
     "active_pr": 171,
-    "remote_head_sha": "6ca1607ebb948cd6614c539bedf1a2fc76444e48",
+    "remote_head_sha": "9a26bb0b8819217380c2096a00ed2ea443d06491",
     "base_branch": "main",
     "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
     "next_exact_action": "Continue PR #171 at exact head 02029490b80e98010e6b5af3d87492440c748157: verify exact-head checks and review; then integrate #171, rebase/reconcile #168 documentation pointer and merge it; independently validate #175 emulator path coverage.",
