@@ -1,6 +1,7 @@
 package com.aetherai.app
 
 import android.util.Base64
+import org.robolectric.RuntimeEnvironment
 import com.google.crypto.tink.Aead
 import java.security.GeneralSecurityException
 import org.junit.Assert.assertEquals
@@ -22,6 +23,52 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     private fun blob(): String = Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
+
+    @Test fun interruptedProviderMigrationResumesPlaintextCleanupAfterAuthenticatedReplacement() {
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("provider-cleanup-test", 0)
+        prefs.edit().clear()
+            .putBoolean("provider_replacement_authoritative_v1", true)
+            .putString("encrypted_provider_keys_b64", blob())
+            .putString("provider_keys_json", """{"gemini":"legacy"}""")
+            .putString("gemini_key", "legacy")
+            .commit()
+
+        SecureKeyVault.resumeLegacyProviderCredentialCleanupIfNeeded(
+            prefs, FixedAead("""{"gemini":"encrypted"}""".toByteArray())
+        )
+
+        assertFalse(prefs.contains("provider_keys_json"))
+        assertFalse(prefs.contains("gemini_key"))
+    }
+
+    @Test fun providerMigrationDoesNotDeletePlaintextWhenEncryptedReplacementCannotAuthenticate() {
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("provider-cleanup-auth-fail-test", 0)
+        prefs.edit().clear()
+            .putBoolean("provider_replacement_authoritative_v1", true)
+            .putString("encrypted_provider_keys_b64", blob())
+            .putString("gemini_key", "legacy")
+            .commit()
+
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.resumeLegacyProviderCredentialCleanupIfNeeded(prefs, FixedAead(null, fail = true))
+        }
+        assertTrue(prefs.contains("gemini_key"))
+    }
+
+    @Test fun interruptedLinkedAccountMigrationResumesPlaintextCleanupAfterAuthenticatedReplacement() {
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("linked-cleanup-test", 0)
+        prefs.edit().clear()
+            .putBoolean("linked_accounts_replacement_authoritative_v1", true)
+            .putString("encrypted_linked_accounts_b64", blob())
+            .putString("linked_provider_accounts_json", """{"openrouter":{"providerId":"openrouter"}}""")
+            .commit()
+
+        SecureKeyVault.resumeLegacyLinkedAccountCleanupIfNeeded(
+            prefs, FixedAead("{}".toByteArray())
+        )
+
+        assertFalse(prefs.contains("linked_provider_accounts_json"))
+    }
 
     @Test fun providerCredentialAuthenticationFailureIsNotConvertedToEmptyMap() {
         val error = assertThrows(SecureVaultReadException::class.java) {
