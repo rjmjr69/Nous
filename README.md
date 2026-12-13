@@ -74,3 +74,8 @@ PR #171 is the single integration candidate; current exact head `fbc28518870ec37
 ### Build378 security follow-up — 2026-12-13 UTC
 
 PR #171 remains the sole integration candidate. Latest source before the ledger refresh is `f3a52769aac7fac8978bdf363e8bb096ec757291`. Additional fixes serialize AppFunctions revocation and enable commits, block ordinary credential writes while restore rollback can replay, correct credential-read versus journal-health reporting, avoid documentation-only Android rebuilds, and structurally verify the active Chat destination. Fresh exact-head CI is required after every commit; see the combined handoff and roadmap for run IDs and merge gates.
+
+
+## GitHub integration and cleanup — 2026-12-13
+
+Build378 work is consolidated in [PR #171](https://github.com/rjmjr69/Nous/pull/171). Sixteen superseded PRs have been closed after their changes were verified as ported, superseded or redundant. Five unique workstreams remain open: #171 integration, #168 docs hygiene, #163 OpenRouter OAuth atomicity, #159 Phase 0 plans and #151 background lifecycle. See [the cleanup and active-workstream audit](docs/NOUS_GITHUB_CLEANUP_2026-12-13.md) and [the machine-readable agent state](docs/agent-state.json). Closed PR branches are retained; branch-ref deletion requires a separate maintainer action after dependency review.
