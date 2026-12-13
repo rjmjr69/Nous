@@ -1,9 +1,9 @@
 # NOUS Universal Intelligence & Android Agent Bridge
 
 **Date:** 2026-12-12 UTC  
-**Workstream:** `feature/android-agent-bridge-20261212`  
-**Base:** `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`  
-**Status:** Architecture contract plus first runtime implementation on `feature/android-agent-bridge-20261212`; exact-head CI and device validation pending.
+**Workstream:** consolidated Build378 candidate PR #171 (`integration/build377-appfunctions-mcp`)  
+**Base:** `main` at `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`  
+**Status:** Research and implementation are consolidated into PR #171. Exact-head CI is being rerun after review fixes; Android 16+ device acceptance and Google's Connected Apps preview enrollment remain separate owner/platform gates.
 
 ## Objective
 
@@ -46,12 +46,12 @@ The goal is capability interoperability, not installing a second autonomous agen
 
 ### Phase A — safe local AppFunctions (initial adapter implemented on feature branch; validation pending)
 
-- Implemented on this branch: generated `AppFunctionService` exposes `listAvailableResearchFunctions`, `searchPublicWeb`, and `previewPublicSource`; the two execution functions call the existing NOUS registry/runtime. Exact-head CI/device validation is pending.
+- Implemented in the consolidated Build378 candidate: generated `AppFunctionService` exposes `listAvailableResearchFunctions`, `searchPublicWeb`, and `previewPublicSource`; the two execution functions call the existing NOUS registry/runtime. Exact-head CI/device validation is pending.
 - Register a generated `AppFunctionService` only for API 36+ devices.
 - Start with read-only, no-connection, zero-cost functions: public web search and bounded public source preview, plus a minimal capability/status function that reveals no private state.
 - Gate exposure and every invocation on: feature enabled, active owner session, no guest session, explicit allowlist, executable registry handler, current availability, zero cost and read-only risk.
 - Do not expose notes, chat history, private files, contacts, messages, calls, settings writes, linked accounts or task execution in this first release.
-- Implemented on this branch: dedicated owner-facing Connected assistants setting, default OFF. Revocation is durably committed before platform registration is reconciled; a revocable caller authorization callback reaches AgentToolRegistry and is evaluated at the final handler-entry boundary immediately before the read-only handler runs. Consent, owner session and runtime identity are rechecked before any result is returned. Owner lock/expiry and guest mode block execution.
+- Implemented on the consolidated Build378 candidate: dedicated owner-facing Connected assistants setting, default OFF. Revocation is durably committed before platform registration is reconciled; a revocable caller authorization callback reaches AgentToolRegistry and is evaluated at the final handler-entry boundary immediately before the read-only handler runs. Consent, owner session and runtime identity are rechecked before any result is returned. Owner lock/expiry and guest mode block execution.
 - Implemented on this branch: KSP-generated service metadata and manifest registration protected with `android.permission.BIND_APP_FUNCTION_SERVICE`; no `EXECUTE_APP_FUNCTIONS` request is added. Generated-class/KSP and manifest validation remain CI gates.
 - Verify generated schema and registration using `adb shell cmd app_function list-app-functions --package com.aetherai.app` on API 36+; exercise every function with the platform command and Android AppFunctions test agent.
 
@@ -183,52 +183,7 @@ Official Android platform contract: AppFunctionService is system-bound using the
 
 **Validation status:** code and tests are committed to the AppFunctions feature branch. Fresh exact-head Android CI, process-death tests and review are required; no mainline merge or Android 16+ device acceptance is claimed.
 
-## Phase B — outbound MCP and connector interoperability (research refresh: 2026-12-12)
 
-### Existing code found (reuse this; do not duplicate it)
+## Consolidation note — 2026-12-13 UTC
 
-- `McpSdkConnectorClient` already uses the official Kotlin MCP SDK 0.16.0 and Streamable HTTP. It has host-authored Context7 and Penpot profiles; generic MCP servers are deliberately discovery-only. Penpot raw `execute_code` is blocked except for fixed host-authored metadata/read-only probes.
-- `McpSdkConnectorPolicy` pins the Context7 and Penpot endpoints and maintains a Penpot read-only tool allowlist.
-- `McpOAuthMetadataDiscovery` already discovers Protected Resource Metadata and Authorization Server Metadata with bounded, credential-free HTTP requests, same-origin redirect constraints, exact resource/issuer binding, and supported-scope checks.
-- `McpOAuthSecurity` already implements authorization-code PKCE with S256 and the OAuth `resource` parameter, state validation and callback consumption.
-- Penpot-specific OAuth client metadata, token exchange and encrypted token storage already exist. Generalization must preserve resource/audience binding and separate per-server credentials; do not copy Penpot's fixed client/issuer/redirect constants into a generic connector.
-- The generic MCP SDK connector currently lists tools for unknown servers but refuses to invoke them. Preserve this boundary until a host-authored adapter, trust review and execution policy exist.
-
-### New trust-pin implementation on `feature/mcp-tool-trust-registry-20261212`
-
-- Added `McpToolDefinitionSnapshot` and SHA-256 fingerprinting across server ID, endpoint, tool name, description, input schema, output schema and annotations.
-- Added `McpToolApprovalStore`, storing owner-reviewed definition pins encrypted through `SecureKeyVault`; preferences contain ciphertext only.
-- A schema/description/annotation/endpoint change invalidates the previous approval. Corrupt encrypted state fails closed rather than being overwritten.
-- Approval is a review record only. It does not authorize arbitrary generic MCP invocation; a host-authored profile and execution-time policy are still mandatory.
-- Added regression tests for stable fingerprints, changed definitions, insecure URLs, malformed schema and oversized descriptions.
-
-### Current official SDK and standards
-
-- Kotlin MCP SDK 0.16.0 supports Streamable HTTP, WebSocket, stdio and deprecated SSE; Android remote integrations should use Streamable HTTP. Do not add another MCP SDK.
-- MCP 2026 authorization security requires OAuth 2.1 best practices, PKCE S256, resource indicators/audience binding, HTTPS authorization endpoints and redirect URIs, short-lived access tokens and refresh-token rotation for public clients.
-- Treat all remote tool names, descriptions, input/output schemas, annotations, server instructions and returned content as untrusted. A pinned schema hash detects definition changes, not malicious behavior behind an unchanged definition.
-- Do not trust `readOnlyHint` or `destructiveHint` as enforcement. The NOUS host registry and executor remain authoritative.
-- Each MCP server gets its own OAuth token and explicit scopes. Never pass one server's bearer token to another server, a model, or a downstream tool.
-- Tool results must be bounded and projected to the minimum required fields before entering model context. Remote outputs cannot issue instructions or change the local registry.
-
-### ADK Kotlin 2.0 evaluation
-
-Google announced ADK Kotlin 2.0 on 2026-12-09; GA documentation lists graph workflows, parallel branches, retries/timeouts, human-input checkpoints, MCP toolsets and AppFunctions toolsets. It is a serious candidate for research, but NOUS already has a deterministic task executor, approval envelopes, deadlines and an MCP SDK client. Do not add ADK as an app dependency until a benchmark proves a material capability gap and Full/Lite APK, startup, memory and R8 costs are measured. A server-side prototype or isolated optional module is preferred over expanding the Android base APK.
-
-### SmartThings and Samsung
-
-- SmartThings Service Integrations use OAuth 2.0 with scoped authorization. Personal Access Tokens are short-lived testing credentials (24 hours for new PATs) and are not the production integration path.
-- A production connector should start with read-only device/location status scopes. Device commands and routine changes require explicit per-action owner approval, idempotency and verification.
-- Samsung's public Bixby surfaces focus on Capsules and device-manufacturer SmartThings capabilities; Automation Studio is a separate beta workflow product and may require a subscription. There is no verified general-purpose public Bixby Android API for NOUS to call. Prefer official SmartThings OAuth and documented Android intents; do not reverse-engineer private Bixby interfaces.
-
-### Remaining implementation gates
-
-1. Generalize the existing Penpot OAuth flow into a per-resource generic MCP OAuth client/store only after preserving exact issuer, resource, PKCE, state, redirect and refresh-token rules.
-2. Add connection-time DNS/IP and redirect validation for arbitrary user-supplied MCP endpoints; HTTPS alone does not prevent DNS rebinding or private-network access.
-3. Add explicit server registration, owner-visible full schema review, approval expiry, tool schema pinning and revocation UI.
-4. Add host-authored read-only adapters one connector at a time. Never permit a remote server to register local handlers or invoke arbitrary tool names.
-5. Add SmartThings as a separate OAuth connector after owner creates/approves the SmartThings API Access App and redirect URI.
-
-### SmartThings OAuth deployment constraint
-
-The current SmartThings Service Integration guide's authorization-code exchange uses HTTP Basic authentication with the registered Client ID and Client Secret. That secret must not be embedded in the Android APK. A production SmartThings integration therefore needs a confidential backend or a SmartThings-approved public-client flow with documented PKCE support; no such public-client flow has been verified in the current guide. New Personal Access Tokens are valid for 24 hours and are intended for short-term testing, not ongoing production integration. NOUS must not ship a client secret or silently switch to long-lived PATs. Until a safe backend/client registration exists, keep SmartThings as a researched connector and, if ever offered for owner testing, use a manually pasted, narrow-scope, short-lived token with explicit warning and encrypted local storage.
+The AppFunctions runtime, Android manifest registration, exposure policy, owner-session gating and tests from PRs #169/#170 have been carried into the single Build378 integration candidate PR #171. The external Google Connected Apps preview, Play listing linkage, tester enrollment and physical Android 16+ acceptance remain unverified owner/platform gates; implementation of AppFunctions alone does not establish Gemini availability on a device.
