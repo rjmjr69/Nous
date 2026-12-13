@@ -12,6 +12,8 @@ on:
       - '.github/workflows/build.yml'
       - '.github/workflows/mainline-release.yml'
       - '.coderabbit.yaml'
+      - 'README.md'
+      - 'docs/**'
   pull_request:
     branches:
       - main
@@ -21,6 +23,8 @@ on:
       - '.github/workflows/build.yml'
       - '.github/workflows/mainline-release.yml'
       - '.coderabbit.yaml'
+      - 'README.md'
+      - 'docs/**'
   workflow_dispatch:
 permissions:
   contents: read
