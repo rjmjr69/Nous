@@ -44,7 +44,7 @@ class AppFunctionAvailabilityGenerationTest {
         val enableThread = kotlin.concurrent.thread {
             requests.enableIfCurrent(generation) {
                 enteredCommit.countDown()
-                releaseCommit.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                releaseCommit.await()
                 true
             }
         }
@@ -98,7 +98,7 @@ class AppFunctionAvailabilityGenerationTest {
         val enableThread = kotlin.concurrent.thread {
             requests.enableIfCurrent(generation) {
                 enteredCommit.countDown()
-                releaseCommit.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                releaseCommit.await()
                 true
             }
         }
@@ -130,7 +130,7 @@ class AppFunctionAvailabilityGenerationTest {
         val enableThread = kotlin.concurrent.thread {
             requests.enableIfCurrent(enable) {
                 enteredCommit.countDown()
-                releaseCommit.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                releaseCommit.await()
                 true
             }
         }
