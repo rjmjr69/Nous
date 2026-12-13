@@ -271,10 +271,10 @@ object SecureKeyVault {
     }
 
     internal fun requireCredentialWriteAllowedDuringRestore(
-        allowVerifiedCredentialRecovery: Boolean,
+        allowAuthenticatedRestoreTransaction: Boolean,
         restoreJournalUnresolved: Boolean
     ) {
-        require(allowVerifiedCredentialRecovery || !restoreJournalUnresolved) {
+        require(allowAuthenticatedRestoreTransaction || !restoreJournalUnresolved) {
             "Credential writes are blocked while a backup restore rollback is unresolved. Retry secure vault recovery first."
         }
     }
@@ -316,10 +316,12 @@ object SecureKeyVault {
     fun saveProviderKeysFromVerifiedRestore(
         context: Context,
         prefs: SharedPreferences,
-        keysMap: Map<String, String>
+        keysMap: Map<String, String>,
+        replaceUnreadableExisting: Boolean = false
     ) = saveProviderKeysInternal(
-        context, prefs, keysMap, allowUnreadableExisting = true,
-        startupReadFailureActive = false
+        context, prefs, keysMap, allowUnreadableExisting = replaceUnreadableExisting,
+        startupReadFailureActive = false,
+        allowAuthenticatedRestoreTransaction = true
     )
 
     private fun saveProviderKeysInternal(
@@ -327,11 +329,12 @@ object SecureKeyVault {
         prefs: SharedPreferences,
         keysMap: Map<String, String>,
         allowUnreadableExisting: Boolean,
-        startupReadFailureActive: Boolean
+        startupReadFailureActive: Boolean,
+        allowAuthenticatedRestoreTransaction: Boolean = false
     ) {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         requireCredentialWriteAllowedDuringRestore(
-            allowVerifiedCredentialRecovery = allowUnreadableExisting,
+            allowAuthenticatedRestoreTransaction = allowAuthenticatedRestoreTransaction,
             restoreJournalUnresolved = hasUnresolvedSystemRestoreRollback(context)
         )
         val cleanMap = keysMap.filterValues { it.isNotBlank() }
@@ -405,10 +408,12 @@ object SecureKeyVault {
     fun saveLinkedAccountsJsonFromVerifiedRestore(
         context: Context,
         prefs: SharedPreferences,
-        accountsJson: String
+        accountsJson: String,
+        replaceUnreadableExisting: Boolean = false
     ) = saveLinkedAccountsJsonInternal(
-        context, prefs, accountsJson, allowUnreadableExisting = true,
-        startupReadFailureActive = false
+        context, prefs, accountsJson, allowUnreadableExisting = replaceUnreadableExisting,
+        startupReadFailureActive = false,
+        allowAuthenticatedRestoreTransaction = true
     )
 
     private fun saveLinkedAccountsJsonInternal(
@@ -416,11 +421,12 @@ object SecureKeyVault {
         prefs: SharedPreferences,
         accountsJson: String,
         allowUnreadableExisting: Boolean,
-        startupReadFailureActive: Boolean
+        startupReadFailureActive: Boolean,
+        allowAuthenticatedRestoreTransaction: Boolean = false
     ) {
         requireProviderKeyWriteAllowed(startupReadFailureActive, allowUnreadableExisting)
         requireCredentialWriteAllowedDuringRestore(
-            allowVerifiedCredentialRecovery = allowUnreadableExisting,
+            allowAuthenticatedRestoreTransaction = allowAuthenticatedRestoreTransaction,
             restoreJournalUnresolved = hasUnresolvedSystemRestoreRollback(context)
         )
         val cleanJson = accountsJson.trim().ifBlank { "{}" }
