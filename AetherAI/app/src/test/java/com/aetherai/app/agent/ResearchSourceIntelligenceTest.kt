@@ -81,4 +81,21 @@ class ResearchSourceIntelligenceTest {
         assertTrue("HTML conversion exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 2_000_000_000L)
     }
 
+    @Test fun htmlConversionIgnoresTagNamesThatOnlyShareAnActiveContentPrefix() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<p>before</p><script-widget>widget content</script-widget><p>after</p>"
+        )
+        assertTrue(readable.contains("before"))
+        assertTrue(readable.contains("widget content"))
+        assertTrue(readable.contains("after"))
+    }
+
+    @Test fun htmlConversionDoesNotTreatLongerClosingTagAsActiveContentTerminator() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<script>const value = \"</scripture>\"; hidden()</script><p>after</p>"
+        )
+        assertFalse(readable.contains("hidden()"))
+        assertTrue(readable.contains("after"))
+    }
+
 }
