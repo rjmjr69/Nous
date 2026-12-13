@@ -198,6 +198,38 @@ object SecureKeyVault {
         return String(plaintext, Charsets.UTF_8)
     }
 
+    internal fun resumeLegacyProviderCredentialCleanupIfNeeded(prefs: SharedPreferences, aead: Aead) {
+        val hasLegacy = prefs.contains("provider_keys_json") ||
+            prefs.contains("gemini_key") || prefs.contains("openai_key")
+        if (!prefs.getBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, false) || !hasLegacy) return
+        val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
+        if (!prefs.contains(ENCRYPTED_KEYS_BLOB) || encryptedBlob.isBlank()) {
+            throw SecureVaultReadException("Provider plaintext residue cannot be removed without an authoritative encrypted replacement.")
+        }
+        decodeProviderKeysBlob(aead, encryptedBlob)
+        if (!prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
+            throw SecureVaultReadException(
+                "Encrypted provider credentials are authoritative, but leftover plaintext cleanup could not be committed. Retry secure vault recovery."
+            )
+        }
+    }
+
+    internal fun resumeLegacyLinkedAccountCleanupIfNeeded(prefs: SharedPreferences, aead: Aead) {
+        if (!prefs.getBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, false) ||
+            !prefs.contains(LEGACY_ACCOUNTS_JSON)
+        ) return
+        val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
+        if (!prefs.contains(ENCRYPTED_ACCOUNTS_BLOB) || encryptedBlob.isBlank()) {
+            throw SecureVaultReadException("Linked-account plaintext residue cannot be removed without an authoritative encrypted replacement.")
+        }
+        decodeLinkedAccountsBlob(aead, encryptedBlob)
+        if (!prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
+            throw SecureVaultReadException(
+                "Encrypted linked accounts are authoritative, but leftover plaintext cleanup could not be committed. Retry secure vault recovery."
+            )
+        }
+    }
+
     fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_KEYS_BLOB)
@@ -205,18 +237,8 @@ object SecureKeyVault {
         // Once an encrypted replacement and this marker are committed atomically,
         // any leftover plaintext is cleanup residue, never a source to resurrect.
         val encryptedReplacementIsAuthoritative = prefs.getBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, false)
-        if (encryptedReplacementIsAuthoritative &&
-            (prefs.contains("provider_keys_json") || prefs.contains("gemini_key") || prefs.contains("openai_key"))
-        ) {
-            // A crash may occur after encrypted replacement authority is committed but
-            // before the second plaintext-removal commit. Decrypt/verify first, then resume
-            // cleanup before exposing a healthy credential read.
-            if (hasEncryptedBlob) decodeProviderKeysBlob(getOrInitAead(context), encryptedBlob)
-            if (!prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
-                throw SecureVaultReadException(
-                    "Encrypted provider credentials are authoritative, but leftover plaintext cleanup could not be committed. Retry secure vault recovery."
-                )
-            }
+        if (encryptedReplacementIsAuthoritative) {
+            resumeLegacyProviderCredentialCleanupIfNeeded(prefs, getOrInitAead(context))
         }
         val legacyJson = if (encryptedReplacementIsAuthoritative) "" else prefs.getString("provider_keys_json", "").orEmpty()
         val legacyGemini = if (encryptedReplacementIsAuthoritative) "" else prefs.getString("gemini_key", "").orEmpty()
@@ -383,14 +405,8 @@ object SecureKeyVault {
         if (!hasEncryptedBlob && legacyRaw.isBlank()) return "{}"
         val aead = getOrInitAead(context)
         val decryptedJson = if (hasEncryptedBlob) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
-        if (encryptedReplacementIsAuthoritative && prefs.contains(LEGACY_ACCOUNTS_JSON)) {
-            // Resume the cleanup half of a migration interrupted after the authenticated
-            // encrypted blob became authoritative. Never fall back to plaintext residue.
-            if (!prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
-                throw SecureVaultReadException(
-                    "Encrypted linked accounts are authoritative, but leftover plaintext cleanup could not be committed. Retry secure vault recovery."
-                )
-            }
+        if (encryptedReplacementIsAuthoritative) {
+            resumeLegacyLinkedAccountCleanupIfNeeded(prefs, aead)
         }
         if (legacyRaw.isNotBlank()) {
             // The tolerant merger distinguishes malformed legacy residue from the
