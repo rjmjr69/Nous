@@ -23,9 +23,13 @@ internal fun appFunctionConsentAllowsInvocation(
 /** Monotonic request gate: a newer owner choice invalidates every older async completion. */
 internal class AppFunctionAvailabilityGeneration {
     @Volatile private var current = 0L
+    private var denied = true
 
     @Synchronized
     fun begin(): Long {
+        // Install the deny state before publishing the newer generation. Both happen under
+        // the same monitor used by enable commits, so an older enable cannot undo a disable.
+        denied = true
         current += 1L
         return current
     }
@@ -35,6 +39,24 @@ internal class AppFunctionAvailabilityGeneration {
 
     @Synchronized
     fun snapshot(): Long = current
+
+    @Synchronized
+    fun isDenied(): Boolean = denied
+
+    /** The durable enable operation and in-process gate transition are one serialized change. */
+    @Synchronized
+    fun enableIfCurrent(generation: Long, persist: () -> Boolean): Boolean {
+        if (current != generation || !persist()) return false
+        denied = false
+        return true
+    }
+
+    @Synchronized
+    fun denyIfCurrent(generation: Long): Boolean {
+        if (current != generation) return false
+        denied = true
+        return true
+    }
 }
 
 /** A cold AppFunctions process cannot inherit an Activity's persisted owner session. */
@@ -107,7 +129,6 @@ internal object NousAppFunctionRuntimeBridge {
     @Volatile private var guestSessions: GuestSessionManager? = null
     private val availabilityMutex = Mutex()
     private val availabilityRequests = AppFunctionAvailabilityGeneration()
-    @Volatile private var forceDisabledUntilEnableCommit = false
     private val ownerUiSessionGate = AppFunctionOwnerUiSessionGate()
 
     fun markOwnerUiUnlocked(sessionId: String) = ownerUiSessionGate.markUnlocked(sessionId)
@@ -153,17 +174,16 @@ internal object NousAppFunctionRuntimeBridge {
             .getBoolean(PREF_ENABLED, false)
         return appFunctionConsentAllowsInvocation(
             persistedConsent = persistedConsent,
-            processDisabled = forceDisabledUntilEnableCommit,
+            processDisabled = availabilityRequests.isDenied(),
             durableDisableMarkerExists = disabledMarker(context).exists()
         )
     }
 
     suspend fun beginAvailabilityRequest(context: Context, enabled: Boolean): Long? {
         val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        // Invalidate older requests and install the in-process deny guard immediately.
-        // Durable marker and consent writes run on IO so a settings toggle cannot block rendering.
-        val generation = availabilityRequests.begin()
-        forceDisabledUntilEnableCommit = true
+        // Keep generation/deny transitions serialized with the final durable enable commit.
+        // The monitor is acquired on IO so SharedPreferences/file sync never blocks composition.
+        val generation = withContext(Dispatchers.IO) { availabilityRequests.begin() }
         val markerReady = withContext(Dispatchers.IO) { persistDisabledMarker(context) }
         if (!enabled) {
             val consentCleared = withContext(Dispatchers.IO) {
@@ -204,7 +224,7 @@ internal object NousAppFunctionRuntimeBridge {
                     persistDisabledMarker(appContext)
                     preferences.edit().putBoolean(PREF_ENABLED, false).commit()
                 }
-                forceDisabledUntilEnableCommit = true
+                availabilityRequests.denyIfCurrent(generation)
             }
             return@withLock false
         }
@@ -216,7 +236,7 @@ internal object NousAppFunctionRuntimeBridge {
             }
             if (!markerReady) {
                 withContext(Dispatchers.IO) { preferences.edit().putBoolean(PREF_ENABLED, false).commit() }
-                forceDisabledUntilEnableCommit = true
+                availabilityRequests.denyIfCurrent(generation)
                 disableAllFunctions(manager)
                 return@withLock false
             }
@@ -243,7 +263,7 @@ internal object NousAppFunctionRuntimeBridge {
                     val present = disabledMarker(appContext).exists() || persistDisabledMarker(appContext)
                     cleared to present
                 }
-                forceDisabledUntilEnableCommit = true
+                availabilityRequests.denyIfCurrent(generation)
                 consentCleared && markerPresent
             }
         } catch (cancelled: CancellationException) {
@@ -254,7 +274,7 @@ internal object NousAppFunctionRuntimeBridge {
                     persistDisabledMarker(appContext)
                     preferences.edit().putBoolean(PREF_ENABLED, false).commit()
                 }
-                forceDisabledUntilEnableCommit = true
+                availabilityRequests.denyIfCurrent(generation)
                 disableAllFunctions(manager)
             }
             false
@@ -266,20 +286,17 @@ internal object NousAppFunctionRuntimeBridge {
         preferences: android.content.SharedPreferences,
         generation: Long
     ): Boolean = withContext(Dispatchers.IO) {
-        if (!availabilityRequests.isCurrent(generation)) return@withContext false
-        val committed = preferences.edit().putBoolean(PREF_ENABLED, true).commit()
-        if (!committed || !availabilityRequests.isCurrent(generation)) return@withContext false
-        if (!clearDisabledMarker(context)) {
-            preferences.edit().putBoolean(PREF_ENABLED, false).commit()
-            return@withContext false
+        availabilityRequests.enableIfCurrent(generation) {
+            val committed = preferences.edit().putBoolean(PREF_ENABLED, true).commit()
+            if (!committed) {
+                false
+            } else if (!clearDisabledMarker(context)) {
+                preferences.edit().putBoolean(PREF_ENABLED, false).commit()
+                false
+            } else {
+                true
+            }
         }
-        if (availabilityRequests.isCurrent(generation)) {
-            forceDisabledUntilEnableCommit = false
-            return@withContext true
-        }
-        persistDisabledMarker(context)
-        preferences.edit().putBoolean(PREF_ENABLED, false).commit()
-        false
     }
 
     private suspend fun disableAllFunctions(manager: AppFunctionManager) {
