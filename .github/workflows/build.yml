@@ -19,13 +19,15 @@ on:
       - 'AetherAI/**'
       - 'ci/**'
       - '.github/workflows/build.yml'
+      - '.github/workflows/mainline-release.yml'
+      - '.coderabbit.yaml'
   workflow_dispatch:
 permissions:
   contents: read
 
 concurrency:
   group: nous-source-tree-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
