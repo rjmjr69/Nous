@@ -20,6 +20,7 @@ object OwnerAccessPolicy {
         else -> 0L
     }
     fun isSessionActive(expiresAt: Long, now: Long): Boolean = expiresAt > now
+    fun remainingSessionMillis(expiresAt: Long, now: Long): Long = (expiresAt - now).coerceAtLeast(0L)
 }
 
 /** Owner PIN and recovery verification use a non-exportable Android Keystore HMAC key. */
@@ -146,6 +147,9 @@ object OwnerAccessController {
         val generated = java.util.UUID.randomUUID().toString()
         return if (p.edit().putString(SESSION_ID, generated).commit()) generated else ""
     }
+
+    fun ownerSessionExpiryMillis(context: Context): Long =
+        prefs(context).getLong(SESSION_EXPIRY, 0L)
 
     fun clearSession(context: Context) {
         prefs(context).edit().remove(SESSION_MODE).remove(SESSION_EXPIRY).remove(SESSION_ID).commit()
