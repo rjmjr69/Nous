@@ -1,3 +1,5 @@
+> Historical snapshot archived 2026-12-13. This file is not the live project pointer. Use [ACTIVE_HANDOFF.md](../ACTIVE_HANDOFF.md) and [agent-state.json](../agent-state.json) for current status.
+
 # NOUS Build378 — agent continuation handoff
 **Date:** 2026-12-13 UTC  
 **Repository:** rjmjr69/Nous  
