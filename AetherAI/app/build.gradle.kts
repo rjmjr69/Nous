@@ -121,8 +121,8 @@ android {
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
-    implementation("androidx.activity:activity-compose:1.10.0")
-    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.core:core:1.19.1")
     implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.appfunctions:appfunctions:1.0.0")
     // Keep the Android Guava artifact at the patched version required by OSV GHSA-xxph-c9ww-hj94.
