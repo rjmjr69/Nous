@@ -137,7 +137,7 @@ $sourceLines
         while (index <= lastStart) {
             if (html.regionMatches(index, token, 0, token.length, ignoreCase = true)) {
                 val boundary = html.getOrNull(index + token.length)
-                if (boundary == null || boundary == '>' || boundary.isWhitespace()) return index
+                if (boundary == null || boundary == '>' || boundary == '/' || boundary.isWhitespace()) return index
             }
             index++
         }
