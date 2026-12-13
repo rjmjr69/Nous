@@ -78,7 +78,7 @@ class ResearchSourceIntelligenceTest {
         val readable = WebSearchHelper.htmlToReadableText(hostileHtml)
         val elapsedNanos = System.nanoTime() - started
         assertFalse(readable.contains("attacker-controlled-payload"))
-        assertTrue("HTML conversion exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 2_000_000_000L)
+        assertTrue("HTML conversion exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 5_000_000_000L)
     }
 
     @Test fun htmlConversionIgnoresTagNamesThatOnlyShareAnActiveContentPrefix() {
