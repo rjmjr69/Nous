@@ -8516,6 +8516,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     true
                                 )
                                 if (settingsSaved) {
+                                    verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                    verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                     showSettings = false
                                     if (selectedTab == "Settings") {
                                         selectedTab = if (tabHistory.isNotEmpty()) tabHistory.removeAt(tabHistory.lastIndex) else "Chat"
