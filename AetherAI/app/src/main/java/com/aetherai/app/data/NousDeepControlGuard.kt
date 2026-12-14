@@ -148,7 +148,7 @@ object NousDeepControlGuard {
         synchronized(reconciliationLock) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             if (prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L) != generation) return false
-            return prefs.edit().putBoolean(KEY_RECONCILIATION_PENDING, false).commit()
+            return commitPolicy(prefs.edit().putBoolean(KEY_RECONCILIATION_PENDING, false))
         }
     }
 
