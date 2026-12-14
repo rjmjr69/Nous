@@ -71,6 +71,24 @@ object NousDeepControlGuard {
     private fun commitPolicy(editor: SharedPreferences.Editor): Boolean =
         policyCommitForTests?.invoke(editor) ?: editor.commit()
 
+    private fun restorePolicyPreferenceCache(
+        prefs: SharedPreferences,
+        policyPresent: Boolean,
+        policyJson: String?,
+        generationPresent: Boolean,
+        generation: Long,
+        pendingPresent: Boolean,
+        pending: Boolean
+    ) {
+        val rollback = prefs.edit()
+        if (policyPresent) rollback.putString(KEY_POLICY_JSON, policyJson.orEmpty()) else rollback.remove(KEY_POLICY_JSON)
+        if (generationPresent) rollback.putLong(KEY_RECONCILIATION_GENERATION, generation) else rollback.remove(KEY_RECONCILIATION_GENERATION)
+        if (pendingPresent) rollback.putBoolean(KEY_RECONCILIATION_PENDING, pending) else rollback.remove(KEY_RECONCILIATION_PENDING)
+        // SharedPreferences updates its memory map before disk I/O; the cache rollback
+        // is required even if the device is still unable to commit the corrective write.
+        runCatching { rollback.commit() }
+    }
+
     internal fun resetPolicySnapshotForTests() {
         synchronized(reconciliationLock) {
             confirmedPolicySnapshot = null
@@ -148,7 +166,12 @@ object NousDeepControlGuard {
             // Seed the last confirmed snapshot before SharedPreferences can expose a failed
             // editor's in-memory values through getString().
             loadPolicy(context)
+            val previousPolicyPresent = prefs.contains(KEY_POLICY_JSON)
+            val previousPolicyJson = prefs.getString(KEY_POLICY_JSON, null)
+            val previousGenerationPresent = prefs.contains(KEY_RECONCILIATION_GENERATION)
             val previousGeneration = prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L)
+            val previousPendingPresent = prefs.contains(KEY_RECONCILIATION_PENDING)
+            val previousPending = prefs.getBoolean(KEY_RECONCILIATION_PENDING, false)
             val generation = if (previousGeneration == Long.MAX_VALUE) 1L else previousGeneration + 1L
             val committed = commitPolicy(
                 prefs.edit()
@@ -156,8 +179,20 @@ object NousDeepControlGuard {
                     .putLong(KEY_RECONCILIATION_GENERATION, generation)
                     .putBoolean(KEY_RECONCILIATION_PENDING, true)
             )
-            if (committed) confirmedPolicySnapshot = policy
-            return generation.takeIf { committed }
+            if (committed) {
+                confirmedPolicySnapshot = policy
+                return generation
+            }
+            // A failed SharedPreferences commit still changes its in-memory map. Restore
+            // every policy/handoff key before any audit or unrelated preference write can
+            // accidentally flush the rejected policy to disk.
+            restorePolicyPreferenceCache(
+                prefs,
+                previousPolicyPresent, previousPolicyJson,
+                previousGenerationPresent, previousGeneration,
+                previousPendingPresent, previousPending
+            )
+            return null
         }
     }
 
@@ -174,7 +209,18 @@ object NousDeepControlGuard {
         synchronized(reconciliationLock) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             if (prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L) != generation) return false
-            return commitPolicy(prefs.edit().putBoolean(KEY_RECONCILIATION_PENDING, false))
+            val previousPendingPresent = prefs.contains(KEY_RECONCILIATION_PENDING)
+            val previousPending = prefs.getBoolean(KEY_RECONCILIATION_PENDING, false)
+            val committed = commitPolicy(prefs.edit().putBoolean(KEY_RECONCILIATION_PENDING, false))
+            if (!committed) {
+                restorePolicyPreferenceCache(
+                    prefs,
+                    prefs.contains(KEY_POLICY_JSON), prefs.getString(KEY_POLICY_JSON, null),
+                    prefs.contains(KEY_RECONCILIATION_GENERATION), prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L),
+                    previousPendingPresent, previousPending
+                )
+            }
+            return committed
         }
     }
 
