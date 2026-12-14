@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:54:00Z",
+  "updated_at_utc": "2026-12-14T17:04:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,48 @@
     "pr": 194,
     "url": "https://github.com/rjmjr69/Nous/pull/194",
     "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-    "code_head_before_ledger_commit": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
+    "code_head_before_ledger_commit": "9ad8d465716bcb961c8383101edeb188feef2c1f",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Gradle wrapper/toolchain, parser and credential durability fixes; CycloneDX 3.6.1 strict direct-SBOM task; emulator CPU input aligned.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
+    "head_sha": "9ad8d465716bcb961c8383101edeb188feef2c1f",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 59,
+      "ahead": 61,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
-        "note": "Fresh exact-head Full/Lite tests, lint, R8 and APK assembly required after the final workflow CPU-input correction."
+        "head_sha": "9ad8d465716bcb961c8383101edeb188feef2c1f",
+        "note": "Fresh exact-head validation required after credential rollback regression coverage and emulator CPU alignment."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
-        "note": "Previous emulator logs showed Android system processes failing startup under high CPU pressure. The action's explicit cores input is now 4, matching emulator-options -cores 4 and 4 GB RAM; rerun required."
+        "head_sha": "9ad8d465716bcb961c8383101edeb188feef2c1f",
+        "note": "Fresh exact-head validation required after credential rollback regression coverage and emulator CPU alignment."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
-        "note": "Fresh exact-head validation pending after this state/handoff refresh."
+        "head_sha": "9ad8d465716bcb961c8383101edeb188feef2c1f",
+        "note": "Fresh exact-head validation required after credential rollback regression coverage and emulator CPU alignment."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
-        "note": "Fresh exact-head validation pending after this state/handoff refresh."
+        "head_sha": "9ad8d465716bcb961c8383101edeb188feef2c1f",
+        "note": "Fresh exact-head validation required after credential rollback regression coverage and emulator CPU alignment."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
-        "note": "Fresh review required on the final code and workflow CPU configuration."
+        "head_sha": "9ad8d465716bcb961c8383101edeb188feef2c1f",
+        "note": "Fresh exact-head validation required after credential rollback regression coverage and emulator CPU alignment."
       }
     ],
     "owner_gates": [

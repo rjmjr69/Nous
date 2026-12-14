@@ -127,3 +127,9 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - The first repaired PR #198 process-death run (49336067242) still failed because the emulator action's own input reported Cores: 2 even though emulator-options contained -cores 4. Android ActivityManager logs showed both NOUS and Android system processes failing startup while CPU pressure was extremely high; this was emulator starvation, not proof of an application replay defect.
 - Added the explicit emulator-runner input cores: 4 in all four active repair branches, matching the existing -cores 4 launch option and 4096 MB memory. The prior script-level ADB daemon reset is removed and ADB operations remain bounded.
 - Current source checkpoint for PR #194: 252ddd9ffb7b68c591f03e65b80008132aad0b7c; 59 commits ahead and 0 behind current main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite, emulator process-death/no-replay, docs and continuity checks are required. No process-death pass is claimed yet.
+
+
+## Credential rollback regression coverage — 2026-12-14 17:04 UTC
+
+- Added a dedicated Robolectric test class that verifies failed provider-key writes restore the previously confirmed encrypted blob and authoritative marker, and failed linked-account writes remove blob/marker keys that were previously absent. The production helper restores the SharedPreferences in-memory map before a failed-write exception is returned.
+- The current source checkpoint is 9ad8d465716bcb961c8383101edeb188feef2c1f, 61 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Exact-head Full/Lite and process-death runs must complete after this test addition and emulator CPU-input correction.
