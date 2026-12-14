@@ -198,20 +198,36 @@ object PhoneCommandExecutor {
 
             is PhoneActionCommand.ReplyToText -> {
                 val target = command.targetSenderOrNumber.trim()
+                // Select a notification by sender, never by matching arbitrary message text.
+                // A notification sender label and an inbox number are independent records; do
+                // not combine them unless the notification itself contains the same numeric sender.
                 val liveMatch = TextNotificationListenerService.recentAlerts(15).firstOrNull {
-                    target.isBlank() ||
-                        it.sender.contains(target, ignoreCase = true) ||
-                        it.message.contains(target, ignoreCase = true)
+                    target.isBlank() || it.sender.contains(target, ignoreCase = true)
                 }
-                val inboxMatch = if (DeviceCapabilities.hasReadSmsPermission(context)) {
-                    DeviceCapabilities.readSmsInbox(context, limit = 15, filterQuery = target).firstOrNull()
+                val inboxCandidates = if (DeviceCapabilities.hasReadSmsPermission(context)) {
+                    DeviceCapabilities.readSmsInbox(
+                        context,
+                        limit = 15,
+                        filterQuery = if (liveMatch == null) target else ""
+                    )
                 } else {
-                    null
+                    emptyList()
+                }
+                val notificationReplyId = liveMatch?.takeIf { it.hasDirectReply }?.id
+                val inboxMatch = when {
+                    liveMatch == null -> inboxCandidates.firstOrNull()
+                    notificationReplyId != null -> null
+                    else -> {
+                        val notificationNumber = SmsSendGateway.normalizedRecipient(liveMatch.sender)
+                        inboxCandidates.firstOrNull { message ->
+                            notificationNumber != null &&
+                                SmsSendGateway.normalizedRecipient(message.address) == notificationNumber
+                        }
+                    }
                 }
                 val label = liveMatch?.sender ?: inboxMatch?.address ?: target.ifBlank { "latest text" }
                 val phoneNum = inboxMatch?.address?.trim().orEmpty()
                 val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
-                val notificationReplyId = liveMatch?.takeIf { it.hasDirectReply }?.id
                 val smsNumber = phoneNum.takeIf {
                     it.isNotBlank() && SmsSendGateway.normalizedRecipient(it) != null &&
                         notificationReplyId == null
