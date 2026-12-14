@@ -29,6 +29,7 @@ class CredentialCommitNotDurableException(message: String, val cacheRollbackComm
 object SecureKeyVault {
     @Volatile internal var aeadForTests: Aead? = null
     @Volatile internal var credentialBlobCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+    @Volatile internal var credentialBlobRollbackForTests: ((SharedPreferences.Editor) -> Boolean)? = null
 
     fun shouldRefreshCredentialSnapshotAfterWriteFailure(error: Throwable): Boolean =
         error !is CredentialCommitNotDurableException
@@ -59,7 +60,7 @@ object SecureKeyVault {
         } else {
             rollback.remove(authoritativeKey)
         }
-        return runCatching { rollback.commit() }.getOrDefault(false)
+        return runCatching { credentialBlobRollbackForTests?.invoke(rollback) ?: rollback.commit() }.getOrDefault(false)
     }
 
     private fun persistCredentialBlob(
