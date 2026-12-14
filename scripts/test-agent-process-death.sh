@@ -168,6 +168,7 @@ start_probe cleanup
 cleanup_result="$(wait_for_result "$CLEANUP_FILE")"
 echo "$cleanup_result"
 assert_line "$cleanup_result" "status=CLEANED"
+assert_line "$cleanup_result" "scheduler_restored=true"
 adb shell am force-stop "$PKG"
 adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" 
 if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$FIRST_FILE" >/dev/null 2>&1; then
