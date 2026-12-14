@@ -1,0 +1,11 @@
+# PR #199 HTML parser repair — 2026-12-14
+
+Current code head before this note: `c43f813b66f9864e5923112f88f62f6b2e405bfc`.
+
+- Replaced marker-based CDATA restoration with explicit `HtmlTextSegment` chunks. Literal CDATA text bypasses tag stripping and entity decoding; normal HTML segments are tag-stripped and entity-decoded separately.
+- Malformed/unclosed CDATA and comments preserve only the safe prefix and terminate scanning.
+- Alternate DuckDuckGo result-link extraction now scans `boundedHtml`, not the original unbounded input.
+- Regression coverage includes literal entity references inside CDATA and an alternate-order result link beyond the 1 MiB input bound.
+- Previous CodeRabbit findings were addressed at the source level; fresh exact-head CI and review remain required.
+- Current main continuity-state schema was corrected after an earlier PR merge-commit run failed on an invalid active-candidate status. Trigger a new merge-commit run and verify the exact head and base before relying on it.
+- Do not merge until Full/Lite tests, lint, size, process-death where required, docs hygiene, continuity and CodeRabbit pass.
