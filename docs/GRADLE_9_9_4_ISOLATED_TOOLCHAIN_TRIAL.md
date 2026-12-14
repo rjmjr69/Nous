@@ -28,3 +28,7 @@ The broader PR #194 mixed a toolchain upgrade with many application, dependency,
 ## Decision
 
 This is an isolated validation candidate only. Do not merge based on upstream release notes or an earlier broad-branch build. Accept only the exact-head evidence above.
+
+## CI contract change
+
+The source verifier previously hard-coded the mainline toolchain and rejected the candidate before Gradle could run. This branch replaces that single-version assertion with an exact allowlist containing only the reviewed mainline tuple and this isolated trial tuple. The validator also requires a 64-character wrapper distribution SHA-256. `ci/test_toolchain_contract.py` covers both accepted profiles, rejects mixed/unreviewed tuples, and rejects missing checksums. The build workflow executes this test before Gradle. This is an explicit, bounded trial allowance—not a general relaxation of version checks.
