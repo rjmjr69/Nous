@@ -126,6 +126,50 @@ class WebSearchHelperTest {
         assertTrue(readable.contains("visible"))
     }
 
+    @Test
+    fun cdataMarkersInsideCommentsDoNotHideFollowingVisibleText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<!-- <![CDATA[ --> <p>visible</p> <!-- ]]> -->"
+        )
+
+        assertTrue(readable.contains("visible"))
+    }
+
+    @Test
+    fun malformedCdataWithManyOpenersStopsAtFirstUnterminatedSection() {
+        val malformed = "<p>visible</p>" + "<![CDATA[".repeat(20_000)
+        val startedAt = System.nanoTime()
+        val readable = WebSearchHelper.htmlToReadableText(malformed)
+        val elapsedNanos = System.nanoTime() - startedAt
+
+        assertEquals("visible", readable)
+        assertTrue("CDATA scan exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 5_000_000_000L)
+    }
+
+    @Test
+    fun cdataMarkerLikeInputTextDoesNotExpandPlaceholderContent() {
+        val markerLikeText = "\\uE000NOUSCDATAAMP\\uE001"
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><![CDATA[&lt;x&gt;]]></root><p>${markerLikeText} visible</p>"
+        )
+
+        assertTrue(readable.contains("&lt;x&gt;"))
+        assertTrue(readable.contains(markerLikeText))
+        assertTrue(readable.contains("visible"))
+    }
+
+    @Test
+    fun xmlElementNamesWithUnderscoresAndPeriodsAreNotTreatedAsRawTextElements() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><title_card>visible title card</title_card>" +
+                "<script.widget>visible script widget</script.widget><p>after</p></root>"
+        )
+
+        assertTrue(readable.contains("visible title card"))
+        assertTrue(readable.contains("visible script widget"))
+        assertTrue(readable.contains("after"))
+    }
+
     @Test fun htmlCommentsDoNotLeakCommentedMarkupIntoReadableText() {
         val result = WebSearchHelper.htmlToReadableText(
             "<!-- <script>secret()</script> --><p>visible</p>"
