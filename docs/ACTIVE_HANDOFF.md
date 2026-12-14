@@ -32,18 +32,22 @@ These nine PRs were individually validated on their submitted heads and squash-m
 | #184 | OkHttp 5.5.1 | `ff2dcef586bccb40d0de7dace117df1cadf99036` |
 | #185 | LiteRT-LM 0.20.1 | `553f31733923c71e8be8c25c79f910dff106fe45` |
 
-PR #182 (Gradle wrapper 9.9.4) is intentionally held open. Its Full/Lite workflow failed before Gradle started because `ci/verify_committed_source.py` still requires wrapper 9.3.1. Do not merge until the wrapper policy and verification guard are deliberately updated and a current-mainline Full/Lite build passes.
+PR #182 was superseded by open PR #194 (Gradle wrapper 9.9.4). PR #194's earlier Full/Lite CI passed; process-death was still in progress. The branch now calls the committed `AetherAI/gradlew` from the host script and runs emulator readiness/test inside the emulator action script. Fresh Full/Lite and process-death checks are pending on the updated head; CodeRabbit's Gradle-wrapper and emulator-ordering findings need fresh review. Do not merge until exact-head Full/Lite, process-death and review all pass.
 
 ## Active PR #193 — Build378 post-merge correctness
 
 - PR: [#193](https://github.com/rjmjr69/Nous/pull/193)
 - Branch: `mainline/build378-postmerge-hardening-current`
 - Base: `eef80769a724874aa17d090d006a8c51e9b85cc9`.
-- Code head before ledger/handoff updates: `e06c7a6b5f1ffbffa0ac592d1f751880acc19f64`.
+- Latest app/test code head before continuity-ledger/handoff refresh: `e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad` (22 commits ahead of main, 0 behind at that checkpoint).
+- Ledger refresh commit: `3203c09a69b39457ee839345b1ae93a8333312d2`; the following handoff refresh is documentation-only. Re-query the live PR head before treating checks as exact-head evidence.
 - Scope: persist pending GitHub App Factory token drafts on Settings Save & Exit; bind updater SHA-256 to the accepted response; harden quote-aware HTML comment and active-content parsing; fix Kotlin newline escapes; add regression tests; require `docs/ACTIVE_HANDOFF.md` in the continuity gate.
-- The earlier PR #191 head failed Full/Lite compilation because the new helper was not imported and the newline character literal was malformed. Those defects are fixed in #193.
-- First validation of #193's code head was blocked by the ledger: the active handoff was not listed in required reads and the closed #187 record carried stale exact-head check SHAs. Both records are corrected in the current branch. A fresh exact-head run is required.
-- Do not merge until current exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and review pass.
+- The earlier PR #191 head failed Full/Lite compilation because the new helper was not imported and the newline character literal was malformed. Those defects were fixed in #193.
+- A later Full/Lite run failed one HTML regression: the `<script-widget>` element was misclassified as raw-text `<script>`. The scanner now parses full custom-element names including hyphens and colons.
+- Additional reviewed cases are covered: CSS `<a` text before script removal, CDATA apostrophes and literal tag text, textarea literal markup-like content, and preservation of unsaved provider/linked-account/Factory-token drafts during vault read-back.
+- The process-death workflow now performs emulator readiness and test execution inside the emulator action's script, before the action tears down the emulator.
+- Fresh exact-head Android CI, process-death, docs hygiene and continuity checks were triggered after these fixes; results were pending at handoff. CodeRabbit must re-review the updated head.
+- Do not merge until exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh review pass.
 
 ## Closed or held workstreams — do not treat as merged
 
@@ -80,12 +84,12 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 
 ## Immediate resume order
 
-1. Poll #193 exact-head Full/Lite and process-death runs after the corrected ledger/handoff commit; inspect logs and fix any root cause.
+1. Poll #193 exact-head Full/Lite, process-death, docs hygiene and continuity after the current source/ledger/handoff refresh; inspect logs and fix any root cause.
 2. Obtain fresh CodeRabbit review on the current #193 head, resolve actionable findings and merge only after every required check passes.
-3. Verify resulting main SHA and its own Android CI, process-death, docs and continuity results. Rebuild/re-hash APKs if app source changed.
-4. Port #187's unique scheduler/lifecycle work onto fresh main and validate independently.
-5. Refresh the five #159 Phase 0 plans and port #163 OAuth atomicity as separate focused workstreams.
-6. Keep PR #182 held until wrapper policy, guard and full build are all green.
+3. Poll #194 exact-head Full/Lite and process-death after the committed-wrapper and emulator-script fixes; obtain fresh review and merge only when green.
+4. Verify resulting main SHA and its own Android CI, process-death, docs and continuity results. Rebuild/re-hash APKs if app source changed.
+5. Port unique scheduler/lifecycle behavior from closed #187/#151 onto fresh main and validate independently.
+6. Refresh the five #159 Phase 0 plans and port #163 OAuth atomicity as separate focused workstreams.
 
 ## Owner gates
 
