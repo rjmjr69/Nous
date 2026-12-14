@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T22:20:00Z",
+  "updated_at_utc": "2026-12-14T22:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
+    "latest_observed_main_sha": "cb8b16b155020716c270a409c93c467254fc6ed3",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -31,54 +31,51 @@
       "conclusion": "success",
       "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Mainline app checkpoint cb82bdb passed Full/Lite, process-death/no-replay, docs hygiene and continuity. Later main commits are documentation/ledger-only; Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build. No newer installable artifact is verified."
+    "note": "Mainline app checkpoint remains Build378 / 1.10.324 / versionCode 378. Current main cb8b16b is documentation/ledger-only after the previously validated cb82bdb app checkpoint; no newer installable artifact is verified."
   },
   "active_integration_candidate": {
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
+    "code_head_before_ledger_commit": "ab52a58b45276d22a32f9c26cf42cf104abbb023",
     "base": "main",
     "main_is_ancestor": false,
-    "mergeable_at_last_check": true,
+    "mergeable_at_last_check": false,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
-    "status": "BLOCKED",
-    "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
-    "base_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
+    "status": "REPAIRED_AWAITING_EXACT_HEAD_VALIDATION",
+    "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83",
+    "base_sha": "cb8b16b155020716c270a409c93c467254fc6ed3",
     "ahead_behind": {
-      "ahead": 299,
-      "behind": 0
+      "ahead": 309,
+      "behind": 2
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "unverified",
-        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
-        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
+        "status": "queued_or_unverified",
+        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83",
+        "note": "Previous exact-head failure identified and repaired: explicit Set typing/order and missing permission-helper import. Fresh workflow run required."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "unverified",
-        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
-        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
+        "status": "queued_or_unverified",
+        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83",
+        "note": "Previous run stopped during Full debug compilation. Emulator runner and installer scripts aligned with current mainline; scheduler extended probe remains. Fresh exact-head run required."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
-        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
+        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
-        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
+        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83"
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
-        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
+        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83"
       }
     ],
     "owner_gates": [
@@ -87,7 +84,7 @@
       "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit review must pass.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
     ],
-    "next": "The mainline sync merge is clean and GitHub reports mergeable=true. Obtain fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit clearance. Then resolve any findings and merge; do not merge until all gates pass."
+    "next": "Run fresh exact-head Full/Lite and eight-stage process-death tests. In parallel reconcile only the two remaining mainline commits (currently docs/ledger updates) and review PR #199/#200/#202 gates. Do not merge until fresh exact-head checks and review pass."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -760,7 +757,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "PR #195 is now synchronized to current main (299 ahead / 0 behind, mergeable=true). Continue exact-head CI and review; in parallel validate PR #199 parser, PR #200 credential durability, and PR #202 isolated toolchain. Do not idle while long-running jobs are active.",
+  "next_action": "Continue independent repairs while PR #195 exact-head validation runs. First inspect whether GitHub Actions has started on 7b7c429; if not, trigger via a new code/docs commit only after verifying the current workflow trigger configuration. Keep parser, credential and toolchain PRs separate until each has exact-head validation.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
