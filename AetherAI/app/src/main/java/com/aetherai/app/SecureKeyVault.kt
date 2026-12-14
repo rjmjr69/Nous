@@ -230,6 +230,7 @@ object SecureKeyVault {
         }
     }
 
+    @Synchronized
     fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_KEYS_BLOB)
@@ -363,6 +364,7 @@ object SecureKeyVault {
         runCatching { rollback.commit() }
     }
 
+    @Synchronized
     fun saveProviderKeys(
         context: Context,
         prefs: SharedPreferences,
@@ -374,6 +376,7 @@ object SecureKeyVault {
     )
 
     /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
+    @Synchronized
     fun saveProviderKeysFromVerifiedRestore(
         context: Context,
         prefs: SharedPreferences,
@@ -470,6 +473,7 @@ object SecureKeyVault {
         return decryptedJson
     }
 
+    @Synchronized
     fun saveLinkedAccountsJson(
         context: Context,
         prefs: SharedPreferences,
@@ -481,6 +485,7 @@ object SecureKeyVault {
     )
 
     /** Only call after the owner selects and authenticates a portable System Backup for credential recovery. */
+    @Synchronized
     fun saveLinkedAccountsJsonFromVerifiedRestore(
         context: Context,
         prefs: SharedPreferences,
