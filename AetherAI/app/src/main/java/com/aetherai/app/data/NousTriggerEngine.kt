@@ -303,9 +303,9 @@ object NousTriggerEngine {
 
     private fun loadCompletedOccurrenceIds(context: Context): Set<String> {
         confirmedCompletedOccurrenceIdsSnapshot?.let { return it }
-        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_COMPLETED_OCCURRENCE_IDS_JSON, "[]").orEmpty()
         val parsed = try {
+            val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_COMPLETED_OCCURRENCE_IDS_JSON, "[]").orEmpty()
             val array = JSONArray(raw)
             buildSet {
                 for (index in 0 until array.length()) {
@@ -326,7 +326,9 @@ object NousTriggerEngine {
     }
 
     private fun serializeOccurrenceIds(ids: Set<String>): String =
-        JSONArray().apply { ids.takeLast(MAX_COMPLETED_OCCURRENCE_IDS).forEach(::put) }.toString()
+        JSONArray().apply {
+            ids.takeLast(MAX_COMPLETED_OCCURRENCE_IDS).forEach { id -> put(id) }
+        }.toString()
 
 
     fun savePendingActions(context: Context, list: List<PendingTriggerAction>): Boolean =
