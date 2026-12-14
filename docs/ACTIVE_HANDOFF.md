@@ -166,3 +166,16 @@ The owner explicitly directed that agents must never idle while waiting for a bu
 7. Keep Build378 as the artifact baseline until a new integrated main build is produced, inspected and archived. Update Dropbox only with exact source SHA, workflow/artifact ID and verified checksums.
 
 Do not ask the owner to repeat this operating directive. It is persistent project governance.
+
+
+## Isolated Gradle 9.9.4 security update — 2026-12-14
+
+A clean branch `deps/gradle-9-9-4-security-only` was created from current main to separate the Gradle security patch from PR #194's broader AGP/Kotlin/SDK upgrade.
+
+- Changes in this branch: Gradle Wrapper 9.9.4 with the independently verified official SHA-256; committed-source guard updated to require Gradle 9.9.4; compatibility research recorded in `docs/NOUS_TOOLCHAIN_COMPATIBILITY_RESEARCH_2026-12-14.md`.
+- Intentionally unchanged: AGP 9.1.1, Kotlin Compose plugin 2.4.21, KSP 2.3.15, compileSdk 37, targetSdk 37, versionName 1.10.324, versionCode 378.
+- Reason for isolating: Gradle 9.9.4 fixes a Critical 9.3 Kotlin DSL plugin-accessor code-injection vulnerability and a High 8.9 repository-filter regular-expression vulnerability. The broader PR #194 candidate's AGP 9.4.1/KGP 2.5.0/KSP 2.3.15 combination is not officially documented as supported because KSP 2.3.15 lists KGP 2.3.20–2.4.x. Its Full/Lite build reached APK assembly but failed the Lite size gate at 31,235,371 bytes against the 29,360,128-byte budget (1,875,243 bytes over).
+- Kotlin 2.4.21's fully supported Gradle ceiling is 9.7.0. Kotlin permits newer Gradle versions with a caveat about deprecations/new features, so this isolated 9.9.4 update is a tested compatibility exception, not a claim of fully supported matrix status.
+- No CI run has been observed yet for this new branch because it has not been opened as a PR. Open PR and run exact-head Full/Lite, lint, size, process-death/no-replay, SBOM and review gates. Do not merge on the strength of PR #194's older run.
+- Mainline Build378 remains the last verified integrated APK. Do not bump versionCode or claim a new release until a clean integrated build is verified.
+
