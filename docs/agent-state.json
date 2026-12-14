@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T22:30:00Z",
+  "updated_at_utc": "2026-12-14T22:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "b295a454e8cfdafcc18a7d540e59974063a3f148",
+    "latest_observed_main_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -37,48 +37,48 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "c69e016ad20e7303dfc385f557e8258d9f602709",
+    "code_head_before_ledger_commit": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
     "base": "main",
     "main_is_ancestor": false,
-    "mergeable_at_last_check": false,
+    "mergeable_at_last_check": true,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
     "status": "BLOCKED",
-    "head_sha": "c69e016ad20e7303dfc385f557e8258d9f602709",
+    "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
     "base_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
     "ahead_behind": {
-      "ahead": 298,
+      "ahead": 299,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "c69e016ad20e7303dfc385f557e8258d9f602709",
-        "note": "Mainline sync merge is being validated; no exact-head app CI is claimed yet."
+        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
+        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "c69e016ad20e7303dfc385f557e8258d9f602709",
-        "note": "Mainline sync merge is being validated; no exact-head app CI is claimed yet."
+        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
+        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "c69e016ad20e7303dfc385f557e8258d9f602709",
-        "note": "Mainline sync merge is being validated; no exact-head app CI is claimed yet."
+        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
+        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "c69e016ad20e7303dfc385f557e8258d9f602709",
-        "note": "Mainline sync merge is being validated; no exact-head app CI is claimed yet."
+        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
+        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "c69e016ad20e7303dfc385f557e8258d9f602709",
-        "note": "Mainline sync merge is being validated; no exact-head app CI is claimed yet."
+        "head_sha": "fe6ba1287c3b4dcc10c7aca411cfff926a42228a",
+        "note": "Current mainline sync merge; exact-head Android CI and process-death must run before merge."
       }
     ],
     "owner_gates": [
@@ -87,7 +87,7 @@
       "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit review must pass.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
     ],
-    "next": "Validate the mainline-sync merge commit on this branch. Preserve scheduler, restore, updater, camera, trigger and phone/SMS fixes; do not merge until exact-head CI, process-death, docs, continuity and review pass."
+    "next": "The mainline sync merge is clean and GitHub reports mergeable=true. Obtain fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit clearance. Then resolve any findings and merge; do not merge until all gates pass."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -760,7 +760,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Parallel lanes: inspect PR #199 exact-head parser CI/process-death; inspect PR #200 credential CI/process-death; validate isolated PR #202 toolchain with unchanged runtime dependencies and Lite size cap; reconcile PR #195's 17-commit divergence after independent fixes validate; keep PR #197 draft as restore reference. Do not idle while any lane runs.",
+  "next_action": "PR #195 is now synchronized to current main (299 ahead / 0 behind, mergeable=true). Continue exact-head CI and review; in parallel validate PR #199 parser, PR #200 credential durability, and PR #202 isolated toolchain. Do not idle while long-running jobs are active.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
