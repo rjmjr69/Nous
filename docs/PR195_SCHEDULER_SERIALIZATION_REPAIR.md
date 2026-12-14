@@ -43,3 +43,15 @@ The restore flow was audited against the durable scheduler/trigger snapshot cach
 - PR #197's restore branch still contains useful transaction-finalization work; this PR now carries the critical commit-finality and cache-reload protections. Reconcile remaining restore UI details and keep exact-head tests/review mandatory.
 
 **Current branch head after these changes:** to be recorded in the active handoff/agent-state ledger after exact-head CI starts. No test pass is claimed yet.
+
+
+## Exact-head CI compile and emulator-harness repairs — 2026-12-14
+
+A later exact-head CI run exposed Kotlin compilation defects in the occurrence-ledger integration and a missing package import:
+
+- `buildSet<String>` now declares the element type explicitly for the parsed tombstone ledger.
+- The ledger remains insertion-ordered. Serialization converts the `Set` to a list before applying `takeLast`; enqueue truncation similarly retains the newest bounded IDs in a `LinkedHashSet`.
+- `MainActivity` imports the existing `dispatchPhonePermissionRequests` helper from `com.aetherai.app.data`; no duplicate helper or behavior fork was introduced.
+- The process-death CI workflow and runner script were aligned with current mainline emulator handling: no ADB-server reset, explicit online/boot-complete checks, a bounded unlock attempt, Full debug build after readiness, PackageManager preflight and bounded installation retries. The PR's expanded eight-stage scheduler process-death probe remains intact in `scripts/test-agent-process-death.sh`.
+
+The fixes are committed on the branch, but a new exact-head CI run is still required. The previous process-death failure stopped at the Full debug build due to the same Kotlin compile errors; the earlier emulator-offline/ANR failures on other heads remain a separate infrastructure signal and are not evidence that the app's replay protections failed.
