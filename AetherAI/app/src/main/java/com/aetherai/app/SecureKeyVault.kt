@@ -31,6 +31,27 @@ object SecureKeyVault {
     internal fun isDurableCredentialCleanupFailure(error: Throwable): Boolean =
         error is CredentialCleanupException
 
+    internal fun restoreFailedCredentialBlobCache(
+        prefs: SharedPreferences,
+        blobKey: String,
+        previousBlobPresent: Boolean,
+        previousBlob: String?,
+        authoritativeKey: String,
+        previousAuthoritativePresent: Boolean,
+        previousAuthoritative: Boolean
+    ) {
+        val rollback = prefs.edit()
+        if (previousBlobPresent) rollback.putString(blobKey, previousBlob.orEmpty()) else rollback.remove(blobKey)
+        if (previousAuthoritativePresent) {
+            rollback.putBoolean(authoritativeKey, previousAuthoritative)
+        } else {
+            rollback.remove(authoritativeKey)
+        }
+        // Even when disk I/O still fails, Android updates its in-memory preference map
+        // before returning from commit(). This keeps subsequent writes from flushing the rejected value.
+        runCatching { rollback.commit() }
+    }
+
     private const val KEYSET_NAME = "aether_api_keys_keyset"
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
     private const val MASTER_KEY_URI = "android-keystore://aether_master_key_v1"
