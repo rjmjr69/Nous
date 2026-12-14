@@ -7437,10 +7437,20 @@ private fun NousApp(
                             checked = policy.scheduledHeartbeatEnabled,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(scheduledHeartbeatEnabled = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "HEARTBEAT_OPT_IN", "Cron Worker (${updated.heartbeatIntervalMinutes}m)", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
+                                val saved = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                    statusMsg = if (reconciled) {
+                                        "Background heartbeat schedule updated."
+                                    } else {
+                                        "Policy saved; scheduler reconciliation remains pending and will retry."
+                                    }
+                                }
+                                if (saved) {
+                                    policy = updated
+                                    statusMsg = if (checked) "Background heartbeat saved; applying schedule..." else "Background heartbeat disabled; cancellation queued..."
+                                } else {
+                                    statusMsg = "Could not securely save the heartbeat setting; the previous schedule remains unchanged."
+                                }
+                                NousDeepControlGuard.recordAudit(context, "HEARTBEAT_OPT_IN", "Cron Worker", if (saved && checked) "ENABLED" else if (saved) "LOCKED_OFF" else "SAVE_FAILED")
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
                             }
                         )
@@ -7451,9 +7461,19 @@ private fun NousApp(
                             OutlinedButton(
                                 onClick = {
                                     val updated = policy.copy(heartbeatIntervalMinutes = intervalMins)
-                                    NousDeepControlGuard.savePolicy(context, updated)
-                                    NousHeartbeatWorker.syncSchedule(context, updated)
-                                    policy = updated
+                                    val saved = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                        statusMsg = if (reconciled) {
+                                            "Heartbeat interval updated."
+                                        } else {
+                                            "Interval saved; scheduler reconciliation remains pending and will retry."
+                                        }
+                                    }
+                                    if (saved) {
+                                        policy = updated
+                                        statusMsg = "Heartbeat interval saved; applying schedule..."
+                                    } else {
+                                        statusMsg = "Could not save the heartbeat interval; the previous schedule remains unchanged."
+                                    }
                                 },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(4.dp)
@@ -7477,10 +7497,7 @@ private fun NousApp(
                             onClick = {
                                 scheduleRuleName = "Morning Brief"
                                 scheduleRulePrompt = "Give me a quick morning summary of priorities, alerts, and today's top tasks."
-                                val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 240)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
-                                NousTriggerEngine.addRule(
+                                val savedRule = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = scheduleRuleName,
                                     triggerType = "schedule",
@@ -7488,8 +7505,24 @@ private fun NousApp(
                                     promptOrReplyTemplate = scheduleRulePrompt,
                                     autoExecute = false
                                 )
-                                policy = updated
-                                statusMsg = "Hands-off Morning Brief enabled every 4h."
+                                if (savedRule == null) {
+                                    statusMsg = "Morning Brief could not be saved. The background schedule was not changed."
+                                } else {
+                                    val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 240)
+                                    val savedPolicy = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                        statusMsg = if (reconciled) {
+                                            "Morning Brief saved and the 4-hour schedule is active."
+                                        } else {
+                                            "Morning Brief saved; scheduler reconciliation remains pending and will retry."
+                                        }
+                                    }
+                                    if (savedPolicy) {
+                                        policy = updated
+                                        statusMsg = "Morning Brief saved; applying the 4-hour schedule..."
+                                    } else {
+                                        statusMsg = "Morning Brief rule saved, but the schedule setting could not be committed."
+                                    }
+                                }
                             },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -7500,10 +7533,7 @@ private fun NousApp(
                             onClick = {
                                 scheduleRuleName = "Alert Watch"
                                 scheduleRulePrompt = "Check recent notifications and flag anything needing my attention."
-                                val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 60)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
-                                NousTriggerEngine.addRule(
+                                val savedRule = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = scheduleRuleName,
                                     triggerType = "schedule",
@@ -7511,8 +7541,24 @@ private fun NousApp(
                                     promptOrReplyTemplate = scheduleRulePrompt,
                                     autoExecute = false
                                 )
-                                policy = updated
-                                statusMsg = "Hands-off Alert Watch enabled every 1h."
+                                if (savedRule == null) {
+                                    statusMsg = "Alert Watch could not be saved. The background schedule was not changed."
+                                } else {
+                                    val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 60)
+                                    val savedPolicy = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                        statusMsg = if (reconciled) {
+                                            "Alert Watch saved and the hourly schedule is active."
+                                        } else {
+                                            "Alert Watch saved; scheduler reconciliation remains pending and will retry."
+                                        }
+                                    }
+                                    if (savedPolicy) {
+                                        policy = updated
+                                        statusMsg = "Alert Watch saved; applying the hourly schedule..."
+                                    } else {
+                                        statusMsg = "Alert Watch rule saved, but the schedule setting could not be committed."
+                                    }
+                                }
                             },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -7543,7 +7589,7 @@ private fun NousApp(
                                 run {
                                     val resolvedTaskName = scheduleRuleName.ifBlank { "Morning Brief" }
                                     val resolvedPrompt = scheduleRulePrompt.ifBlank { "Summarize recent alerts and tasks." }
-                                    NousTriggerEngine.addRule(
+                                    val savedRule = NousTriggerEngine.addRuleDurably(
                                         context = context,
                                         name = resolvedTaskName,
                                         triggerType = "schedule",
@@ -7551,9 +7597,13 @@ private fun NousApp(
                                         promptOrReplyTemplate = resolvedPrompt,
                                         autoExecute = false
                                     )
-                                    statusMsg = "Saved '$resolvedTaskName' check-in rule." 
-                                    scheduleRuleName = ""
-                                    scheduleRulePrompt = ""
+                                    if (savedRule != null) {
+                                        statusMsg = "Saved '$resolvedTaskName' check-in rule."
+                                        scheduleRuleName = ""
+                                        scheduleRulePrompt = ""
+                                    } else {
+                                        statusMsg = "Could not persist the check-in rule. Please retry."
+                                    }
                                 }
                             },
                             modifier = Modifier.weight(1f)
@@ -7692,7 +7742,7 @@ private fun NousApp(
                     Button(
                         onClick = {
                             if (newRulePattern.isNotBlank() || newRuleName.isNotBlank()) {
-                                NousTriggerEngine.addRule(
+                                val savedRule = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = newRuleName.ifBlank { "Inbox Rule" },
                                     triggerType = "notification",
@@ -7700,10 +7750,15 @@ private fun NousApp(
                                     promptOrReplyTemplate = newRuleReply.ifBlank { "Got your message, will follow up shortly." },
                                     autoExecute = false
                                 )
-                                rulesList = NousTriggerEngine.loadRules(context)
-                                newRuleName = ""
-                                newRulePattern = ""
-                                newRuleReply = ""
+                                if (savedRule != null) {
+                                    rulesList = NousTriggerEngine.loadRules(context)
+                                    newRuleName = ""
+                                    newRulePattern = ""
+                                    newRuleReply = ""
+                                    android.widget.Toast.makeText(context, "Trigger rule saved.", android.widget.Toast.LENGTH_SHORT).show()
+                                } else {
+                                    android.widget.Toast.makeText(context, "Trigger rule could not be saved. Please retry.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
