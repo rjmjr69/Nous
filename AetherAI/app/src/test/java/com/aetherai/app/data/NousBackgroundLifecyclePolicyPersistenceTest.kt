@@ -16,8 +16,12 @@ class NousBackgroundLifecyclePolicyPersistenceTest {
 
     @Before
     fun clearPreferences() {
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+        NousTriggerEngine.resetInMemorySnapshotsForTests()
+        HeartbeatOccurrenceStore.resetForTests()
         context.getSharedPreferences("nous_deep_control_guard_v1", 0).edit().clear().commit()
         context.getSharedPreferences("nous_triggers_v1", 0).edit().clear().commit()
+        context.getSharedPreferences("nous_heartbeat_occurrences_v1", 0).edit().clear().commit()
     }
 
     @Test
@@ -33,6 +37,40 @@ class NousBackgroundLifecyclePolicyPersistenceTest {
         assertTrue(NousDeepControlGuard.isReconciliationPending(context))
         assertEquals(generation, NousDeepControlGuard.reconciliationGeneration(context))
         assertEquals(policy, NousDeepControlGuard.loadPolicy(context))
+    }
+
+    @Test
+    fun failedPolicyCommitDoesNotPublishRejectedCachedPolicy() {
+        val original = DeepControlPolicy(
+            scheduledHeartbeatEnabled = false,
+            heartbeatIntervalMinutes = 60
+        )
+        val generation = NousDeepControlGuard.persistPolicyForReconciliation(context, original)
+        assertNotNull(generation)
+
+        NousDeepControlGuard.policyCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+        val rejected = original.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 15)
+
+        assertEquals(null, NousDeepControlGuard.persistPolicyForReconciliation(context, rejected))
+        assertEquals(original, NousDeepControlGuard.loadPolicy(context))
+    }
+
+    @Test
+    fun failedCompletionCommitIsNotReportedAsSynchronized() {
+        val generation = NousDeepControlGuard.persistPolicyForReconciliation(
+            context,
+            DeepControlPolicy(scheduledHeartbeatEnabled = false)
+        )
+        assertNotNull(generation)
+        NousDeepControlGuard.policyCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+
+        assertFalse(NousDeepControlGuard.markReconciliationComplete(context, generation!!))
     }
 
     @Test
