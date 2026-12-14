@@ -66,6 +66,8 @@ data class WebLookupResult(
 )
 
 object WebSearchHelper {
+    private const val MAX_EXTERNAL_HTML_CHARS = 1_000_000
+
 
 fun filterCitationsByDomain(citations: List<SearchCitation>, domainFilter: String): List<SearchCitation> {
     val cleanFilter = domainFilter.trim().removePrefix("www.").lowercase(Locale.ROOT)
@@ -111,12 +113,13 @@ $sourceLines
             .toList()
 
     fun extractMetaDescription(html: String): String {
+        val boundedHtml = html.take(MAX_EXTERNAL_HTML_CHARS)
         val patterns = listOf(
             Regex("(?is)<meta[^>]+(?:property|name)=['\"](?:og:description|twitter:description|description)['\"][^>]+content=['\"](.*?)['\"]"),
             Regex("(?is)<meta[^>]+content=['\"](.*?)['\"][^>]+(?:property|name)=['\"](?:og:description|twitter:description|description)['\"]")
         )
         for (pattern in patterns) {
-            val match = pattern.find(html)?.groupValues?.get(1)?.trim()
+            val match = pattern.find(boundedHtml)?.groupValues?.get(1)?.trim()
             if (!match.isNullOrBlank()) {
                 return match
                     .replace("&amp;", "&")
@@ -467,7 +470,7 @@ $sourceLines
 
     fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
         // Bound parser work and intermediate allocations for untrusted public pages.
-        val boundedHtml = html.take(1_000_000)
+        val boundedHtml = html.take(MAX_EXTERNAL_HTML_CHARS)
         val metaDesc = extractMetaDescription(boundedHtml)
         val protected = protectCdataSections(boundedHtml)
         val normalizedWithoutCdata = stripMarkupTagsToReadableText(
@@ -519,10 +522,11 @@ $sourceLines
     }
 
     fun extractDuckDuckGoResultLinks(html: String, maxLinks: Int = 3): List<String> {
+        val boundedHtml = html.take(MAX_EXTERNAL_HTML_CHARS)
         val linkRegex = Regex("<a[^>]+class=['\"][^'\"]*result-link[^'\"]*['\"][^>]+href=['\"](.*?)['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val altLinkRegex = Regex("<a[^>]+href=['\"](.*?)['\"][^>]+class=['\"][^'\"]*result-link[^'\"]*['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        return (linkRegex.findAll(html).map { it.groupValues[1] } +
-            altLinkRegex.findAll(html).map { it.groupValues[1] })
+        return (linkRegex.findAll(boundedHtml).map { it.groupValues[1] } +
+            altLinkRegex.findAll(boundedHtml).map { it.groupValues[1] })
             .map { normalizeTargetUrl(it.replace("&amp;", "&")) }
             .filter { it.startsWith("http://") || it.startsWith("https://") }
             .filterNot { it.contains("duckduckgo.com") }
