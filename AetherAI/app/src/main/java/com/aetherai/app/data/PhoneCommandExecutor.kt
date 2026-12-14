@@ -676,31 +676,38 @@ object PhoneCommandExecutor {
         messageBody: String,
         expectedOwnerSessionId: String
     ): Result<String> {
-        val appContext = context.applicationContext
-        val cleaned = SmsComposerGateway.normalizedRecipient(phoneNumber)
-            ?: return Result.failure(IllegalArgumentException("A valid phone-number recipient is required."))
-        if (messageBody.isBlank() || messageBody.length > 10_000) {
-            return Result.failure(IllegalArgumentException("A non-empty message of at most 10,000 characters is required."))
-        }
-        if (expectedOwnerSessionId.isBlank() ||
-            !OwnerAccessController.isOwnerSessionActive(appContext) ||
-            OwnerAccessController.currentOwnerSessionId(appContext) != expectedOwnerSessionId
-        ) {
-            return Result.failure(SecurityException("The NOUS owner session changed before SMS confirmation."))
-        }
-        val (authorized, reason) = NousDeepControlGuard.authorizeAndRecord(
-            context = appContext,
-            capability = "SMS_SEND",
-            target = "recipient=\${maskedPhoneForAudit(cleaned)}",
-            requiresArmedSession = false
-        )
-        if (!authorized) {
-            return Result.failure(SecurityException("SMS composer launch blocked by NOUS security policy: $reason"))
-        }
-        if (!OwnerAccessController.isOwnerSessionActive(appContext) ||
-            OwnerAccessController.currentOwnerSessionId(appContext) != expectedOwnerSessionId
-        ) {
-            return Result.failure(SecurityException("The NOUS owner session changed immediately before opening the SMS composer."))
+        val (appContext, cleaned) = runCatching {
+            val app = context.applicationContext
+            val recipient = SmsComposerGateway.normalizedRecipient(phoneNumber)
+                ?: throw IllegalArgumentException("A valid phone-number recipient is required.")
+            if (messageBody.isBlank() || messageBody.length > 10_000) {
+                throw IllegalArgumentException("A non-empty message of at most 10,000 characters is required.")
+            }
+            if (expectedOwnerSessionId.isBlank() ||
+                !OwnerAccessController.isOwnerSessionActive(app) ||
+                OwnerAccessController.currentOwnerSessionId(app) != expectedOwnerSessionId
+            ) {
+                throw SecurityException("The NOUS owner session changed before SMS confirmation.")
+            }
+            // Audit persistence is part of authorization. Contain storage failures at this
+            // Result boundary so the confirmation UI can report failure without launching.
+            val (authorized, reason) = NousDeepControlGuard.authorizeAndRecord(
+                context = app,
+                capability = "SMS_SEND",
+                target = "recipient=${maskedPhoneForAudit(recipient)}",
+                requiresArmedSession = false
+            )
+            if (!authorized) {
+                throw SecurityException("SMS composer launch blocked by NOUS security policy: $reason")
+            }
+            if (!OwnerAccessController.isOwnerSessionActive(app) ||
+                OwnerAccessController.currentOwnerSessionId(app) != expectedOwnerSessionId
+            ) {
+                throw SecurityException("The NOUS owner session changed immediately before opening the SMS composer.")
+            }
+            app to recipient
+        }.getOrElse { error ->
+            return Result.failure(error)
         }
         return SmsComposerGateway.openSystemComposer(appContext, cleaned, messageBody)
     }
