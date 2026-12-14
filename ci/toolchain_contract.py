@@ -32,6 +32,7 @@ def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tup
     return agp.group(1), kotlin.group(1), gradle.group(1)
 
 
+# Reject a changed wrapper checksum even when the editable properties file remains syntactically valid.
 def validate_toolchain(root_gradle: str, wrapper_properties: str) -> tuple[str, str, str]:
     versions = extract_toolchain_versions(root_gradle, wrapper_properties)
     checksum = re.search(r"^distributionSha256Sum=([0-9a-fA-F]{64})$", wrapper_properties, re.MULTILINE)
