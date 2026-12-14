@@ -221,6 +221,15 @@ class TextNotificationListenerService : NotificationListenerService() {
             if (OwnerAccessController.currentOwnerSessionId(appContext) != expectedOwnerSessionId) {
                 return Result.failure(SecurityException("Owner session changed before notification reply approval."))
             }
+            val (authorized, reason) = NousDeepControlGuard.authorizeAndRecord(
+                context = appContext,
+                capability = "SMS_REPLY",
+                target = "notification=$alertId",
+                requiresArmedSession = false
+            )
+            if (!authorized) {
+                return Result.failure(SecurityException("Notification reply blocked by NOUS security policy: $reason"))
+            }
             pruneExpiredAlerts()
             if (alerts.none { it.id == alertId }) {
                 replyHandles.remove(alertId)
