@@ -7253,7 +7253,7 @@ private fun NousApp(
                                 statusMsg = if (reconciled) {
                                     "Emergency disarm complete; background schedule cancelled."
                                 } else {
-                                    "Emergency disarm saved; scheduler cancellation remains pending and will retry."
+                                    "Emergency disarm saved; scheduler cancellation remains pending until the next NOUS launch."
                                 }
                             }
                             if (disarmed != null) {
@@ -7341,7 +7341,7 @@ private fun NousApp(
                                             statusMsg = if (reconciled) {
                                                 "Timed UI session armed; scheduler state reconciled."
                                             } else {
-                                                "Timed UI session saved; scheduler reconciliation remains pending and will retry."
+                                                "Timed UI session saved; scheduler reconciliation remains pending until the next NOUS launch."
                                             }
                                         }
                                         if (armed != null) {
@@ -7480,7 +7480,7 @@ private fun NousApp(
                                     statusMsg = if (reconciled) {
                                         "Background heartbeat schedule updated."
                                     } else {
-                                        "Policy saved; scheduler reconciliation remains pending and will retry."
+                                        "Policy saved; scheduler reconciliation remains pending and will retry next time NOUS starts."
                                     }
                                 }
                                 if (saved) {
@@ -7504,7 +7504,7 @@ private fun NousApp(
                                         statusMsg = if (reconciled) {
                                             "Heartbeat interval updated."
                                         } else {
-                                            "Interval saved; scheduler reconciliation remains pending and will retry."
+                                            "Interval saved; scheduler reconciliation remains pending and will retry next time NOUS starts."
                                         }
                                     }
                                     if (saved) {
@@ -7552,7 +7552,7 @@ private fun NousApp(
                                         statusMsg = if (reconciled) {
                                             "Morning Brief saved and the 4-hour schedule is active."
                                         } else {
-                                            "Morning Brief saved; scheduler reconciliation remains pending and will retry."
+                                            "Morning Brief saved; scheduler reconciliation remains pending and will retry next time NOUS starts."
                                         }
                                     }
                                     if (savedPolicy) {
@@ -7588,7 +7588,7 @@ private fun NousApp(
                                         statusMsg = if (reconciled) {
                                             "Alert Watch saved and the hourly schedule is active."
                                         } else {
-                                            "Alert Watch saved; scheduler reconciliation remains pending and will retry."
+                                            "Alert Watch saved; scheduler reconciliation remains pending and will retry next time NOUS starts."
                                         }
                                     }
                                     if (savedPolicy) {
