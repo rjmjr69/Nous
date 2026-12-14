@@ -96,42 +96,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 2048 -cores 2 -no-skin -camera-back none -camera-front none
           emulator-boot-timeout: 900
           disable-animations: false
-          script: |
-            set -euo pipefail
-            ready=false
-            for attempt in $(seq 1 120); do
-              adb reconnect device >/dev/null 2>&1 || true
-              device_state="$(adb devices | awk '$1 == "emulator-5554" {print $2; exit}')"
-              boot_state=""
-              if [[ "$device_state" == "device" ]]; then
-                boot_state="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
-              fi
-              if [[ "$device_state" == "device" && "$boot_state" == "1" ]]; then
-                ready=true
-                break
-              fi
-              sleep 5
-            done
-            if [[ "$ready" != true ]]; then
-              adb devices -l || true
-              adb logcat -d -v time -t 3000 2>/dev/null | tail -n 300 || true
-              echo "Emulator did not become fully online; process-death test not executed." >&2
-              exit 1
-            fi
-            unlocked=false
-            for attempt in $(seq 1 20); do
-              if adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then unlocked=true; break; fi
-              sleep 3
-            done
-            if [[ "$unlocked" != true ]]; then
-              adb logcat -d -v time -t 3000 2>/dev/null | tail -n 300 || true
-              echo "Emulator input service remained unavailable after boot." >&2
-              exit 1
-            fi
-            adb -s emulator-5554 shell settings put global window_animation_scale 0 || true
-            adb -s emulator-5554 shell settings put global transition_animation_scale 0 || true
-            adb -s emulator-5554 shell settings put global animator_duration_scale 0 || true
-            bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
+          script: bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
 
       - name: Upload host process-death test report
         if: always()
