@@ -660,10 +660,10 @@ object PhoneCommandExecutor {
         ) {
             return Result.failure(SecurityException("The NOUS owner session changed immediately before SMS send."))
         }
-        if (!DeviceCapabilities.hasSendSmsPermission(appContext)) {
+        if (!SmsSendGateway.hasSendPermission(appContext)) {
             return Result.failure(SecurityException("SMS permission is not granted."))
         }
-        return DeviceCapabilities.sendDirectSms(appContext, cleaned, messageBody)
+        return SmsSendGateway.sendDirectSms(appContext, cleaned, messageBody)
     }
 
     val contactsPermission: String = Manifest.permission.READ_CONTACTS
