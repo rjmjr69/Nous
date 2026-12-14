@@ -51,16 +51,44 @@ object SecureKeyVault {
         previousBlob: String?,
         authoritativeKey: String,
         previousAuthoritativePresent: Boolean,
-        previousAuthoritative: Boolean
+        previousAuthoritativeValue: Any?
     ): Boolean {
         val rollback = prefs.edit()
         if (previousBlobPresent) rollback.putString(blobKey, previousBlob.orEmpty()) else rollback.remove(blobKey)
         if (previousAuthoritativePresent) {
-            rollback.putBoolean(authoritativeKey, previousAuthoritative)
+            restoreRawPreferenceValue(rollback, authoritativeKey, previousAuthoritativeValue)
         } else {
             rollback.remove(authoritativeKey)
         }
         return runCatching { credentialBlobRollbackForTests?.invoke(rollback) ?: rollback.commit() }.getOrDefault(false)
+    }
+
+    private fun restoreRawPreferenceValue(
+        editor: SharedPreferences.Editor,
+        key: String,
+        value: Any?
+    ) {
+        when (value) {
+            is Boolean -> editor.putBoolean(key, value)
+            is String -> editor.putString(key, value)
+            is Int -> editor.putInt(key, value)
+            is Long -> editor.putLong(key, value)
+            is Float -> editor.putFloat(key, value)
+            is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+            null -> editor.remove(key)
+            else -> throw IllegalStateException("Unsupported SharedPreferences value type for credential authority marker.")
+        }
+    }
+
+    private fun readAuthoritativeMarker(
+        prefs: SharedPreferences,
+        key: String,
+        credentialLabel: String
+    ): Boolean {
+        val raw = prefs.all[key] ?: return false
+        return raw as? Boolean ?: throw SecureVaultReadException(
+            "The $credentialLabel credential authority marker is malformed. Authenticate an owner-selected backup to repair this credential domain."
+        )
     }
 
     private fun persistCredentialBlob(
@@ -73,7 +101,9 @@ object SecureKeyVault {
         val previousBlobPresent = prefs.contains(blobKey)
         val previousBlob = prefs.getString(blobKey, null)
         val previousAuthoritativePresent = prefs.contains(authoritativeKey)
-        val previousAuthoritative = prefs.getBoolean(authoritativeKey, false)
+        // Snapshot the raw value so a malformed marker can be repaired through the
+        // authenticated replacement path and restored with its original type on failure.
+        val previousAuthoritative = prefs.all[authoritativeKey]
         val committed = commitCredentialBlob(
             prefs.edit()
                 .putString(blobKey, encryptedBlob)
@@ -278,7 +308,7 @@ object SecureKeyVault {
     internal fun resumeLegacyProviderCredentialCleanupIfNeeded(prefs: SharedPreferences, aead: Aead) {
         val hasLegacy = prefs.contains("provider_keys_json") ||
             prefs.contains("gemini_key") || prefs.contains("openai_key")
-        if (!prefs.getBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, false) || !hasLegacy) return
+        if (!readAuthoritativeMarker(prefs, PROVIDER_REPLACEMENT_AUTHORITATIVE, "provider") || !hasLegacy) return
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         if (!prefs.contains(ENCRYPTED_KEYS_BLOB) || encryptedBlob.isBlank()) {
             throw SecureVaultReadException("Provider plaintext residue cannot be removed without an authoritative encrypted replacement.")
@@ -292,7 +322,7 @@ object SecureKeyVault {
     }
 
     internal fun resumeLegacyLinkedAccountCleanupIfNeeded(prefs: SharedPreferences, aead: Aead) {
-        if (!prefs.getBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, false) ||
+        if (!readAuthoritativeMarker(prefs, ACCOUNTS_REPLACEMENT_AUTHORITATIVE, "linked-account") ||
             !prefs.contains(LEGACY_ACCOUNTS_JSON)
         ) return
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
@@ -313,7 +343,7 @@ object SecureKeyVault {
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "provider")
         // Once an encrypted replacement and this marker are committed atomically,
         // any leftover plaintext is cleanup residue, never a source to resurrect.
-        val encryptedReplacementIsAuthoritative = prefs.getBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, false)
+        val encryptedReplacementIsAuthoritative = readAuthoritativeMarker(prefs, PROVIDER_REPLACEMENT_AUTHORITATIVE, "provider")
         if (encryptedReplacementIsAuthoritative) {
             resumeLegacyProviderCredentialCleanupIfNeeded(prefs, getOrInitAead(context))
         }
@@ -478,7 +508,7 @@ object SecureKeyVault {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_ACCOUNTS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "linked-account")
-        val encryptedReplacementIsAuthoritative = prefs.getBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, false)
+        val encryptedReplacementIsAuthoritative = readAuthoritativeMarker(prefs, ACCOUNTS_REPLACEMENT_AUTHORITATIVE, "linked-account")
         if (encryptedReplacementIsAuthoritative && prefs.contains(LEGACY_ACCOUNTS_JSON)) {
             // Run before the empty-domain fast path: an authoritative marker with a
             // leftover plaintext key must verify the encrypted replacement and finish cleanup.
