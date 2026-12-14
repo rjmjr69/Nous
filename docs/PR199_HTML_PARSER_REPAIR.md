@@ -11,3 +11,8 @@ Current code head before this note: `c43f813b66f9864e5923112f88f62f6b2e405bfc`.
 - Do not merge until Full/Lite tests, lint, size, process-death where required, docs hygiene, continuity and CodeRabbit pass.
 
 - Follow-up review fix: all raw-text and block-tag scanners now parse complete XML element names, including underscore and period characters. Regression coverage verifies `title_card` and `title.version` preserve their visible content instead of being misclassified as `title`.
+
+- Further review fixes: raw-text closing-tag search now skips CDATA sections so a literal `</title>` or `</textarea>` inside XHTML CDATA cannot terminate the element early. Comment scanning still strips actual HTML comments before interpreting CDATA markers.
+- Ordinary HTML whitespace is normalized independently; CDATA whitespace and entity references remain literal and are not globally trimmed/collapsed. Paragraph separation uses an actual newline replacement, not the letter `n`.
+- The same preservation is carried through ResearchSourceIntelligence and HTML DocumentExtractor/context assembly; downstream `.trim()` and multi-newline normalization no longer mutate literal CDATA.
+- Regression tests now cover repeated spaces/tabs/newlines inside CDATA, paragraph newlines, CDATA markers inside comments, CDATA inside XHTML title/textarea, and HTML attachment context preservation.
