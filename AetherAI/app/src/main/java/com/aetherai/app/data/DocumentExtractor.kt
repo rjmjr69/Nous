@@ -99,11 +99,17 @@ object DocumentExtractor {
             "HTML" -> WebSearchHelper.htmlToReadableText(String(bytes, StandardCharsets.UTF_8), maxChars = maxChars * 2)
             else -> String(bytes, StandardCharsets.UTF_8)
         }
-        val normalized = rawText
-            .replace("\r\n", "\n")
-            .replace("\r", "\n")
-            .replace(multiNewlineRegex, "\n\n")
-            .trim()
+        // WebSearchHelper already normalizes ordinary HTML text while preserving literal
+        // CDATA chunks. A second whole-document trim/collapse would corrupt those chunks.
+        val normalized = if (format == "HTML") {
+            rawText
+        } else {
+            rawText
+                .replace("\r\n", "\n")
+                .replace("\r", "\n")
+                .replace(multiNewlineRegex, "\n\n")
+                .trim()
+        }
         val truncated = normalized.length > maxChars
         val finalContent = if (truncated) {
             normalized.take(maxChars) + "\n...[truncated for context budget]"
