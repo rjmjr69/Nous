@@ -3,6 +3,14 @@ package com.aetherai.app.agent
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import com.aetherai.app.data.DeepControlPolicy
+import com.aetherai.app.data.NousBackgroundLifecycleCoordinator
+import com.aetherai.app.data.NousDeepControlGuard
+import com.aetherai.app.data.NousHeartbeatWorker
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.FileStorage
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +21,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 /**
  * Debug-only probe service running in the app's main process. A host-side emulator script
@@ -36,6 +45,8 @@ class AgentCrashProbeService : Service() {
                 when (action) {
                     ACTION_FIRST_DISPATCH -> executeProbe(runId, replay = false)
                     ACTION_REPLAY_AFTER_RESTART -> executeProbe(runId, replay = true)
+                    ACTION_SCHEDULER_PREPARE -> prepareSchedulerRecovery(runId)
+                    ACTION_SCHEDULER_VERIFY -> verifySchedulerRecovery(runId)
                     ACTION_CLEANUP -> cleanup(runId)
                     else -> error("Unknown process-death probe action.")
                 }
@@ -43,7 +54,8 @@ class AgentCrashProbeService : Service() {
                 mapOf("status" to "ERROR", "error" to error.javaClass.simpleName)
             }
             val resultAction = action.takeIf {
-                it == ACTION_FIRST_DISPATCH || it == ACTION_REPLAY_AFTER_RESTART || it == ACTION_CLEANUP
+                it == ACTION_FIRST_DISPATCH || it == ACTION_REPLAY_AFTER_RESTART ||
+                    it == ACTION_SCHEDULER_PREPARE || it == ACTION_SCHEDULER_VERIFY || it == ACTION_CLEANUP
             } ?: "invalid"
             writeResult(runId, resultAction, result)
             stopSelf(startId)
@@ -108,6 +120,111 @@ class AgentCrashProbeService : Service() {
         )
     }
 
+    /**
+     * Persist a heartbeat policy without touching WorkManager. The host then force-stops the
+     * entire package; NousApplication must reconcile this durable pending marker on next start.
+     */
+    private fun prepareSchedulerRecovery(runId: String): Map<String, String> {
+        val preferences = getSharedPreferences(PROBE_PREFERENCES, MODE_PRIVATE)
+        val originalPolicy = NousDeepControlGuard.loadPolicy(applicationContext)
+        val snapshot = JSONObject().apply {
+            put("accessibilityUiEnabled", originalPolicy.accessibilityUiEnabled)
+            put("requirePerActionConfirm", originalPolicy.requirePerActionConfirm)
+            put("allowedPackages", JSONArray(originalPolicy.allowedPackages))
+            put("blockedPackages", JSONArray(originalPolicy.blockedPackages))
+            put("scheduledHeartbeatEnabled", originalPolicy.scheduledHeartbeatEnabled)
+            put("heartbeatIntervalMinutes", originalPolicy.heartbeatIntervalMinutes)
+            put("assistantLockScreenAllowed", originalPolicy.assistantLockScreenAllowed)
+            put("mediaControlEnabled", originalPolicy.mediaControlEnabled)
+            put("armedUntilMillis", originalPolicy.armedUntilMillis)
+        }.toString()
+        check(preferences.edit().putString(POLICY_SNAPSHOT_PREFIX + runId, snapshot).commit()) {
+            "Original scheduler policy snapshot could not be persisted."
+        }
+        val testPolicy = originalPolicy.copy(
+            scheduledHeartbeatEnabled = true,
+            heartbeatIntervalMinutes = 15
+        )
+        val generation = NousDeepControlGuard.persistPolicyForReconciliation(
+            applicationContext,
+            testPolicy
+        ) ?: error("Scheduler policy and pending marker could not be committed.")
+        return mapOf(
+            "status" to "PENDING",
+            "pending" to NousDeepControlGuard.isReconciliationPending(applicationContext).toString(),
+            "generation" to generation.toString()
+        )
+    }
+
+    /**
+     * Runs in the relaunched process. It deliberately does not enqueue work itself: success
+     * requires the Application.onCreate reconciliation to clear the durable marker and restore
+     * the unique periodic WorkManager request after process death.
+     */
+    private fun verifySchedulerRecovery(runId: String): Map<String, String> {
+        val preferences = getSharedPreferences(PROBE_PREFERENCES, MODE_PRIVATE)
+        val deadline = System.currentTimeMillis() + SCHEDULER_RECOVERY_TIMEOUT_MILLIS
+        var workState: WorkInfo.State? = null
+        while (System.currentTimeMillis() < deadline) {
+            val pending = NousDeepControlGuard.isReconciliationPending(applicationContext)
+            val work = WorkManager.getInstance(applicationContext)
+                .getWorkInfosForUniqueWork(NousHeartbeatWorker.UNIQUE_WORK_NAME)
+                .get(10, TimeUnit.SECONDS)
+            workState = work.firstOrNull {
+                it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING
+            }?.state
+            if (!pending && workState != null) break
+            Thread.sleep(250)
+        }
+        check(!NousDeepControlGuard.isReconciliationPending(applicationContext)) {
+            "Application startup did not clear the durable scheduler reconciliation marker."
+        }
+        check(workState != null) {
+            "Application startup did not recreate the unique periodic heartbeat work."
+        }
+
+        val snapshot = preferences.getString(POLICY_SNAPSHOT_PREFIX + runId, null)
+            ?: error("Original scheduler policy snapshot is missing.")
+        val originalPolicy = parsePolicySnapshot(snapshot)
+        val restoreGeneration = NousDeepControlGuard.persistPolicyForReconciliation(
+            applicationContext,
+            originalPolicy
+        ) ?: error("Original scheduler policy could not be restored.")
+        check(NousBackgroundLifecycleCoordinator.reconcile(applicationContext, originalPolicy)) {
+            "Original scheduler policy could not be reconciled after the probe."
+        }
+        check(NousDeepControlGuard.markReconciliationComplete(applicationContext, restoreGeneration)) {
+            "Restored scheduler policy acknowledgement could not be committed."
+        }
+        check(preferences.edit().remove(POLICY_SNAPSHOT_PREFIX + runId).commit()) {
+            "Scheduler probe snapshot could not be cleaned up."
+        }
+        return mapOf(
+            "status" to "SUCCEEDED",
+            "pending" to NousDeepControlGuard.isReconciliationPending(applicationContext).toString(),
+            "work_state" to workState.name
+        )
+    }
+
+    private fun parsePolicySnapshot(raw: String): DeepControlPolicy {
+        val json = JSONObject(raw)
+        fun stringList(key: String): List<String> {
+            val array = json.optJSONArray(key) ?: JSONArray()
+            return (0 until array.length()).map { array.optString(it) }.filter { it.isNotBlank() }
+        }
+        return DeepControlPolicy(
+            accessibilityUiEnabled = json.optBoolean("accessibilityUiEnabled", false),
+            requirePerActionConfirm = json.optBoolean("requirePerActionConfirm", true),
+            allowedPackages = stringList("allowedPackages"),
+            blockedPackages = stringList("blockedPackages"),
+            scheduledHeartbeatEnabled = json.optBoolean("scheduledHeartbeatEnabled", false),
+            heartbeatIntervalMinutes = json.optInt("heartbeatIntervalMinutes", 60).coerceIn(15, 720),
+            assistantLockScreenAllowed = json.optBoolean("assistantLockScreenAllowed", false),
+            mediaControlEnabled = json.optBoolean("mediaControlEnabled", false),
+            armedUntilMillis = json.optLong("armedUntilMillis", 0L)
+        )
+    }
+
     private fun journalFor(runId: String): DataStoreAgentActionIdempotencyJournal {
         if (activeRunId == runId && journal != null) return journal!!
         require(activeRunId == null || activeRunId == runId) { "A different process-death probe is already active." }
@@ -168,7 +285,12 @@ class AgentCrashProbeService : Service() {
         const val ACTION_FIRST_DISPATCH = "first"
         const val ACTION_REPLAY_AFTER_RESTART = "replay"
         const val ACTION_CLEANUP = "cleanup"
+        const val ACTION_SCHEDULER_PREPARE = "schedule_prepare"
+        const val ACTION_SCHEDULER_VERIFY = "schedule_verify"
         const val KEY_ACTION = "probe_action"
+        private const val PROBE_PREFERENCES = "agent_process_death_probe"
+        private const val POLICY_SNAPSHOT_PREFIX = "scheduler_policy_snapshot_"
+        private const val SCHEDULER_RECOVERY_TIMEOUT_MILLIS = 45_000L
         const val KEY_RUN_ID = "run_id"
         private const val OWNER = "instrumentation-owner"
         private const val TASK_ID = "task-process-death-probe"
