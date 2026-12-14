@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 from chat_compose_contract import has_chat_content_invocation
 
@@ -15,6 +16,7 @@ required = [
     root / "app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt",
     root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaManagerTest.kt",
     root / "gradle/wrapper/gradle-wrapper.properties",
+    root / "app/src/main/AndroidManifest.xml",
 ]
 missing = [str(path) for path in required if not path.is_file()]
 if missing:
@@ -55,6 +57,19 @@ if not version_code or not version_name or not application_id:
     raise SystemExit("Could not establish Android application identity from app/build.gradle.kts.")
 if application_id.group(1) != "com.aetherai.app":
     raise SystemExit("Unexpected applicationId; refusing source migration.")
+
+manifest_root = ET.parse(root / "app/src/main/AndroidManifest.xml").getroot()
+android_name = "{http://schemas.android.com/apk/res/android}name"
+permission_tags = {"uses-permission", "uses-permission-sdk-23"}
+declared_permissions = {
+    element.get(android_name)
+    for element in manifest_root.iter()
+    if element.tag in permission_tags and element.get(android_name)
+}
+if "android.permission.READ_SMS" not in declared_permissions:
+    raise SystemExit("READ_SMS must remain an explicit, owner-authorized capability.")
+if {"android.permission.SEND_SMS", "android.permission.RECEIVE_SMS"} & declared_permissions:
+    raise SystemExit("NOUS must not request direct SMS send/receive permissions; sending uses the system composer.")
 
 for flavor in ('create("full")', 'create("lite")'):
     if flavor not in app_gradle:

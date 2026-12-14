@@ -1,6 +1,7 @@
 package com.aetherai.app
 
 import android.content.Context
+import com.google.crypto.tink.Aead
 import com.aetherai.app.data.ChatMessage
 import org.junit.After
 import org.junit.Assert.*
@@ -15,6 +16,10 @@ import org.junit.rules.TemporaryFolder
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SystemRestoreTransactionTest {
+    private class PassThroughAead : Aead {
+        override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): ByteArray = plaintext
+        override fun decrypt(ciphertext: ByteArray, associatedData: ByteArray): ByteArray = ciphertext
+    }
     @get:Rule val tmp = TemporaryFolder()
 
     @After fun cleanup() {
@@ -29,7 +34,57 @@ class SystemRestoreTransactionTest {
             .remove("build236_restore_rollback_test_set")
             .remove("build236_restore_crash_test")
             .remove("build236_restore_commit_test")
-            .remove("build236_restore_rollback_terminal_test").commit()
+            .remove("build236_restore_rollback_terminal_test")
+            .remove("restore_test_theme_mode")
+            .remove("restore_test_top_level_setting")
+            .remove("provider_keys_json").commit()
+        context.getSharedPreferences("nous_assistant_persona", Context.MODE_PRIVATE)
+            .edit().remove("restore_test_assistant_name").commit()
+    }
+
+    @Test fun topLevelSettingsRestoreWritesOnlyAllowedValuesAndVerifiesReadBack() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        prefs.edit().remove("restore_test_top_level_setting").remove("provider_keys_json").commit()
+        val count = SecureKeyVault.restoreSettingsPreferenceValues(
+            context,
+            mapOf(
+                "restore_test_top_level_setting" to "restored",
+                "provider_keys_json" to "must-not-import"
+            )
+        )
+        assertEquals(1, count)
+        assertEquals("restored", prefs.getString("restore_test_top_level_setting", null))
+        assertFalse(prefs.contains("provider_keys_json"))
+    }
+
+    @Test fun workspacePreferenceRestoreOnlyAppliesSelectedAllowlistedValuesAndVerifiesReadBack() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val settingsPrefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val personaPrefs = context.getSharedPreferences("nous_assistant_persona", Context.MODE_PRIVATE)
+        settingsPrefs.edit().remove("restore_test_theme_mode").remove("provider_keys_json").commit()
+        personaPrefs.edit().remove("restore_test_assistant_name").commit()
+        val workspace = org.json.JSONObject().put("preferenceFiles", org.json.JSONObject()
+            .put("aether_settings", org.json.JSONObject()
+                .put("restore_test_theme_mode", "dark")
+                .put("provider_keys_json", "must-not-import"))
+            .put("nous_assistant_persona", org.json.JSONObject()
+                .put("restore_test_assistant_name", "NOUS")))
+        assertEquals(1, SecureKeyVault.countRestorableWorkspacePreferenceValues(
+            workspace.toString(), restoreSettings = true, restoreAssistantData = false
+        ))
+        SecureKeyVault.restoreWorkspaceData(
+            context = context,
+            rawJson = workspace.toString(),
+            restoreTriggers = false,
+            restoreSettings = true,
+            restoreAssistantData = false,
+            restoreConnectorTokens = false,
+            restoreResearchWorkspace = false
+        )
+        assertEquals("dark", settingsPrefs.getString("restore_test_theme_mode", null))
+        assertFalse(settingsPrefs.contains("provider_keys_json"))
+        assertFalse(personaPrefs.contains("restore_test_assistant_name"))
     }
 
     @Test fun rollbackRestoresExactPreferencesAndRemovesOnlyNewConversations() {
@@ -145,4 +200,74 @@ class SystemRestoreTransactionTest {
         assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
         assertFalse(marker.exists())
     }
+    @Test fun committedRestoreCannotBeRolledBackByLaterFailureHandler() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val markerKey = "build378_restore_committed_finality_test"
+        prefs.edit().putString(markerKey, "previous").commit()
+        val store = ConversationStore(tmp.newFolder("committed-finality"), { true }, TestConversationCipher())
+        val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+
+        prefs.edit().putString(markerKey, "restored").commit()
+        assertTrue(SecureKeyVault.markSystemRestoreCommitted(context))
+
+        val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
+        assertEquals(listOf("restore_already_committed"), failures)
+        assertEquals("restored", prefs.getString(markerKey, null))
+        assertTrue(java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed").exists())
+
+        // Startup cleanup recognizes COMMITTED as terminal and must never restore the old snapshot.
+        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+        assertEquals("restored", prefs.getString(markerKey, null))
+        assertFalse(java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed").exists())
+        prefs.edit().remove(markerKey).commit()
+    }
+
+    @Test fun schedulerGenerationAndPendingMarkersAreNeverPortableBackupPreferences() {
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("scheduler_reconciliation_generation"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("scheduler_reconciliation_pending"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("schedulerReconciliationGeneration"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("scheduler-reconciliation-pending"))
+    }
+
+    @Test fun memoryEnabledPreferenceRestoresWithoutFactsAndMissingFactIdsAreGeneratedOnce() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val memoryPrefs = context.getSharedPreferences("nous_persistent_memory", Context.MODE_PRIVATE)
+        memoryPrefs.edit().clear().commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+        try {
+            val factsWithoutIds = org.json.JSONArray().put(
+                org.json.JSONObject()
+                    .put("category", "Preference")
+                    .put("content", "Keep the memory setting independent of fact count.")
+                    .put("updatedAtMs", 123L)
+            ).toString()
+            val workspace = org.json.JSONObject()
+                .put("persistentMemoryJson", factsWithoutIds)
+                .put("persistentMemoryEnabled", false)
+
+            SecureKeyVault.restoreWorkspaceData(
+                context = context,
+                rawJson = workspace.toString(),
+                restoreTriggers = false,
+                restoreSettings = false,
+                restoreAssistantData = true,
+                restoreConnectorTokens = false,
+                restoreResearchWorkspace = false
+            )
+
+            assertFalse(com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context))
+            val restoredFacts = com.aetherai.app.data.NousMemoryStore.loadFacts(context)
+            assertEquals(1, restoredFacts.size)
+            assertTrue(restoredFacts.single().id.isNotBlank())
+            assertEquals(
+                "Keep the memory setting independent of fact count.",
+                restoredFacts.single().content
+            )
+        } finally {
+            SecureKeyVault.aeadForTests = null
+            memoryPrefs.edit().clear().commit()
+        }
+    }
+
 }
