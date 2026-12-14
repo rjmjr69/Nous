@@ -17,6 +17,7 @@ REQUIRED_READS = {
     "docs/GUI_RESEARCH_AND_DIRECTION.md",
     "docs/agent-state.json",
     "docs/ROADMAP.md",
+    "docs/ACTIVE_HANDOFF.md",
 }
 
 
@@ -65,7 +66,7 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
         errors.append("main_checkpoint.latest_integrated_app_build is required")
     if not isinstance(main.get("version_name"), str) or not main["version_name"].strip():
         errors.append("main_checkpoint.version_name is required")
-    if not isinstance(main.get("version_code"), int) or main["version_code"] <= 0:
+    if type(main.get("version_code")) is not int or main["version_code"] <= 0:
         errors.append("main_checkpoint.version_code must be a positive integer")
     ci = main.get("latest_successful_android_ci")
     if (
@@ -122,7 +123,7 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
     if not isinstance(candidate, dict):
         errors.append("active_integration_candidate object is required")
         candidate = {}
-    if not isinstance(candidate.get("pr"), int) or candidate["pr"] <= 0:
+    if type(candidate.get("pr")) is not int or candidate["pr"] <= 0:
         errors.append("active_integration_candidate.pr must be a positive PR number")
     if not isinstance(candidate.get("branch"), str) or not candidate["branch"].strip():
         errors.append("active_integration_candidate.branch is required")
@@ -144,7 +145,7 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
         errors.append("active_integration_candidate.base_sha must be a 40-character SHA")
     ahead_behind = candidate.get("ahead_behind")
     if not isinstance(ahead_behind, dict) or any(
-        not isinstance(ahead_behind.get(key), int) or ahead_behind[key] < 0 for key in ("ahead", "behind")
+        type(ahead_behind.get(key)) is not int or ahead_behind[key] < 0 for key in ("ahead", "behind")
     ):
         errors.append("active_integration_candidate.ahead_behind must include non-negative ahead and behind counts")
     checks = candidate.get("checks")
@@ -190,11 +191,28 @@ def validate_state(state: dict[str, Any], repo_root: Path | None = None) -> list
             if workstream.get("ahead_behind") is not None:
                 counts = workstream["ahead_behind"]
                 if not isinstance(counts, dict) or any(
-                    not isinstance(counts.get(key), int) or counts[key] < 0 for key in ("ahead", "behind")
+                    type(counts.get(key)) is not int or counts[key] < 0 for key in ("ahead", "behind")
                 ):
                     errors.append(f"other_workstreams[{index}].ahead_behind must be counts or null")
             if not isinstance(workstream.get("checks"), list) or not isinstance(workstream.get("owner_gates"), list):
                 errors.append(f"other_workstreams[{index}] checks and owner_gates must be lists")
+            elif workstream.get("head") is not None and not any(
+                marker in str(workstream.get("status", "")).lower()
+                for marker in ("closed", "superseded")
+            ):
+                for check_index, check_item in enumerate(workstream["checks"]):
+                    if not isinstance(check_item, dict) or not check_item.get("name") or check_item.get("status") not in {
+                        "success", "failure", "in_progress", "queued", "pending", "unverified", "not_required"
+                    }:
+                        errors.append(
+                            f"other_workstreams[{index}].checks[{check_index}] needs name and an allowed status"
+                        )
+                        continue
+                    if check_item["status"] not in {"unverified", "not_required"}:
+                        if check_item.get("head_sha") != workstream["head"]:
+                            errors.append(
+                                f"other_workstreams[{index}].checks[{check_index}] must identify the exact workstream head SHA"
+                            )
 
     completed = state.get("last_completed")
     if not isinstance(completed, dict) or not isinstance(completed.get("action"), str) or not completed["action"].strip():
