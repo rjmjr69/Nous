@@ -10629,19 +10629,20 @@ private fun MessageBubble(
         val bubbleMod = Modifier.fillMaxWidth(if (message.fromUser) 0.90f else 1f).widthIn(max = 780.dp)
         val bubbleShape = RoundedCornerShape(if (message.fromUser) 22.dp else 18.dp)
         val assistantBubbleBorder = if (message.fromUser) null else BorderStroke(
-            0.75.dp,
+            1.dp,
             Brush.horizontalGradient(
                 listOf(
-                    LocalNousUi.current.accentColor.copy(alpha = 0.18f),
-                    LocalNousUi.current.primaryColor.copy(alpha = 0.24f),
-                    LocalNousUi.current.accentColor.copy(alpha = 0.10f)
+                    LocalNousUi.current.accentColor.copy(alpha = 0.30f),
+                    LocalNousUi.current.primaryColor.copy(alpha = 0.38f),
+                    LocalNousUi.current.accentColor.copy(alpha = 0.22f)
                 )
             )
         )
         Surface(
-            color = if (message.fromUser) LocalNousUi.current.userBubbleColor else LocalNousUi.current.panelColor.copy(alpha = 0.16f),
+            color = if (message.fromUser) LocalNousUi.current.userBubbleColor else LocalNousUi.current.panelColor.copy(alpha = 0.22f),
             shape = bubbleShape,
             border = assistantBubbleBorder,
+            shadowElevation = if (message.fromUser) 0.dp else 3.dp,
             modifier = bubbleMod
         ) {
             Column(Modifier.padding(horizontal=if(message.fromUser) 15.dp else 7.dp,vertical=if(message.fromUser) 12.dp else 8.dp)) {
@@ -10870,8 +10871,9 @@ private fun Composer(
     var attachMenuExpanded by remember { mutableStateOf(false) }
     val composerShape = RoundedCornerShape(if (compactMode) 22.dp else 26.dp)
     Surface(
-        color = Panel.copy(alpha = 0.97f),
+        color = Panel.copy(alpha = 0.98f),
         shape = composerShape,
+        shadowElevation = 4.dp,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
