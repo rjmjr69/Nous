@@ -9359,6 +9359,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    // The restore transaction is durable. Replace confirmed in-memory snapshots
+                                    // before any later reader or writer can observe pre-restore state.
+                                    NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                                    com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+                                    val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+                                    com.aetherai.app.data.NousHeartbeatWorker.syncSchedule(context, restoredDeepControlPolicy)
                                     if (restoreCredentialsSelected) {
                                         verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
                                         verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
@@ -9415,6 +9421,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
+                                        if (rollbackFailures.isEmpty()) {
+                                            // Only reload after every rollback write and its terminal journal marker
+                                            // are confirmed. On incomplete rollback, retain the last confirmed snapshots.
+                                            NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                                            com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+                                            val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+                                            com.aetherai.app.data.NousHeartbeatWorker.syncSchedule(context, restoredDeepControlPolicy)
+                                        }
                                         val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
                                             previousProviderFailureActive = providerReadFailureBeforeRestore,
                                             previousLinkedAccountsFailureActive = linkedReadFailureBeforeRestore,
