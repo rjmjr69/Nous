@@ -30,7 +30,7 @@ internal fun dispatchPhonePermissionRequests(
     if (outcome.requestSmsReadPermission) requestSmsRead()
 }
 
-/** Canonicalizes only a verified original recipient; lossy filtering is intentionally forbidden. */
+/** Canonicalizes Unicode decimal digits only after strict validation of the original SMS recipient and body; lossy filtering is forbidden. */
 internal fun normalizedSmsConfirmationRecipient(recipient: String, messageBody: String): String? {
     if (messageBody.isBlank() || messageBody.length > 10_000) return null
     // Validate the original value before normalization. Never strip letters or punctuation
