@@ -737,8 +737,7 @@ object SecureKeyVault {
                         }
                         val legacyFacts = values.optString("facts_json", "")
                         if (legacyFacts.isNotBlank()) {
-                            val restoredFacts = com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, legacyFacts)
-                            memoryFactCount += restoredFacts.size
+                            com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, legacyFacts)
                         }
                     }
                     return@forEach
@@ -772,8 +771,7 @@ object SecureKeyVault {
         if (restoreAssistantData && workspace.has("persistentMemoryJson")) {
             val memoryJson = workspace.optString("persistentMemoryJson", "")
             if (memoryJson.isNotBlank()) {
-                val restoredFacts = com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, memoryJson)
-                memoryFactCount += restoredFacts.size
+                com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, memoryJson)
             }
         }
         // The enabled/disabled preference is independent of whether this backup contains facts.
