@@ -98,6 +98,9 @@ jobs:
           "$sdkmanager_bin" --install "platforms;android-37.2"
           "$sdkmanager_bin" --list_installed | grep -F "platforms;android-37.2"
 
+      - name: Build Full debug APK before emulator boot
+        run: bash AetherAI/gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
+
       - name: Prepare host process-death report
         run: |
           mkdir -p AetherAI/app/build/reports
@@ -115,7 +118,7 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 2048 -cores 2 -no-skin -camera-back none -camera-front none
           emulator-boot-timeout: 900
-          disable-animations: false
+          disable-animations: true
           script: bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
 
       - name: Upload host process-death test report
