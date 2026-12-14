@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T20:18:00Z",
+  "updated_at_utc": "2026-12-14T21:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "34583d96fa4defb2c8d61cec3ba3e49772828cbe",
+    "latest_observed_main_sha": "18e0f7e3490a40c3fd962e8f2881aab7e9da9d24",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -31,61 +31,60 @@
       "conclusion": "success",
       "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Mainline code SHA cb82bdb343488f97c329a5cf49917a461e891f6c passed Full/Lite CI 49373621541, process-death 49373621544, docs hygiene 49373621566 and continuity 49373621522. Main has subsequent documentation-only operating-directive commits. Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build."
+    "note": "Main app code checkpoint cb82bdb343488f97c329a5cf49917a461e891f6c passed Full/Lite CI 49373621541, process-death 49373621544, docs hygiene 49373621566 and continuity 49373621522. The later documentation-only AGENTS operating-rule commit 18e0f7e3490a40c3fd962e8f2881aab7e9da9d24 passed Docs hygiene 49393852976 and Agent Continuity 49393852886. Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build; no newer APK artifact is verified."
   },
   "active_integration_candidate": {
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "9449cf90544c87347f11a0aa1de5b7d2db443399",
+    "code_head_before_ledger_commit": "ca90ecc225234861c1bafda77e7e9202c22c0e59",
     "base": "main",
     "main_is_ancestor": false,
     "mergeable_at_last_check": false,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
-    "status": "BLOCKED",
-    "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399",
-    "base_sha": "34583d96fa4defb2c8d61cec3ba3e49772828cbe",
+    "status": "BLOCKED_RECONCILIATION",
+    "head_sha": "ca90ecc225234861c1bafda77e7e9202c22c0e59",
+    "base_sha": "18e0f7e3490a40c3fd962e8f2881aab7e9da9d24",
     "ahead_behind": {
-      "ahead": 216,
-      "behind": 4
+      "ahead": 225,
+      "behind": 5
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399",
+        "head_sha": "ca90ecc225234861c1bafda77e7e9202c22c0e59",
         "note": "Fresh exact-head validation required after scheduler serialization repair."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399",
+        "head_sha": "ca90ecc225234861c1bafda77e7e9202c22c0e59",
         "note": "Fresh exact-head validation required after scheduler serialization repair."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399"
+        "head_sha": "ca90ecc225234861c1bafda77e7e9202c22c0e59"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399"
+        "head_sha": "ca90ecc225234861c1bafda77e7e9202c22c0e59"
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399"
+        "head_sha": "ca90ecc225234861c1bafda77e7e9202c22c0e59"
       }
     ],
     "owner_gates": [
-      "Reconcile the branch's asynchronous durable scheduler with #198's shared serialization lock and startup read ordering.",
-      "Resolve remaining merge conflicts against current main.",
-      "Fresh exact-head Full/Lite CI and process-death/no-replay must pass.",
-      "Fresh CodeRabbit review must clear all actionable major findings.",
+      "Reconcile the 5-commit mainline divergence without dropping unique PR #195 work or PR #198's scheduler serialization/emulator hardening.",
+      "Fresh exact-head Full/Lite CI, process-death/no-replay, docs hygiene and continuity must pass after reconciliation.",
+      "Fresh CodeRabbit review must clear all actionable findings.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
     ],
-    "next": "Continue parallel work on PRs #199 and #200, then finish the #195 merge reconciliation. Do not wait idle for any running checks."
+    "next": "Continue PR #195 reconciliation without waiting on other lanes; preserve its unique phone/SMS, updater, camera and trigger durability work while retaining the shared scheduler lock. In parallel, complete PR #199/#200 exact-head validation and review PR #194/#197."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -591,6 +590,85 @@
         }
       ],
       "owner_gates": []
+    },
+    {
+      "pr": 199,
+      "branch": "security/html-cdata-linear-parser-20261214",
+      "head": "c13242a4ab5d12925c803bc348796e1e2d68c5ac",
+      "base_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
+      "status": "validation_pending_process_death",
+      "next": "Full/Lite CI, docs hygiene and continuity passed on exact head. Process-death failed due Android emulator PackageManager/system-service instability during APK install; failed job was rerun. Wait for rerun result while continuing independent work. Reconcile with latest main before merge.",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "head_sha": "c13242a4ab5d12925c803bc348796e1e2d68c5ac",
+          "run_id": "49385302420"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "in_progress_rerun",
+          "head_sha": "c13242a4ab5d12925c803bc348796e1e2d68c5ac",
+          "run_id": "49385302376"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "c13242a4ab5d12925c803bc348796e1e2d68c5ac",
+          "run_id": "49385302318"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "c13242a4ab5d12925c803bc348796e1e2d68c5ac",
+          "run_id": "49385302140"
+        }
+      ],
+      "owner_gates": [
+        "Rebase to latest main without losing parser work.",
+        "Exact-head process-death/no-replay must pass.",
+        "Fresh review and unresolved conversations must be cleared."
+      ]
+    },
+    {
+      "pr": 200,
+      "branch": "security/credential-commit-durability-20261214",
+      "head": "6ee704d0a87d904ad5c43501251f4e2bd8133068",
+      "base_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
+      "status": "exact_head_ci_in_progress",
+      "next": "Latest test compile fix uses saveProviderKeysFromVerifiedRestore for authenticated marker repair. Fresh Full/Lite and process-death runs are running on exact head 6ee704d0; inspect results and address any further failures. Reconcile with latest main before merge.",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "in_progress",
+          "head_sha": "6ee704d0a87d904ad5c43501251f4e2bd8133068",
+          "run_id": "49393789505"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "in_progress",
+          "head_sha": "6ee704d0a87d904ad5c43501251f4e2bd8133068",
+          "run_id": "49393789502"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "6ee704d0a87d904ad5c43501251f4e2bd8133068",
+          "run_id": "49393789447"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "6ee704d0a87d904ad5c43501251f4e2bd8133068",
+          "run_id": "49393789536"
+        }
+      ],
+      "owner_gates": [
+        "Fresh exact-head Full/Lite and process-death must pass.",
+        "Reconcile with latest main and fresh review before merge."
+      ]
     }
   ],
   "dropbox": {
@@ -626,7 +704,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Nonblocking parallel queue: (1) reconcile PR #195 with main cb82bdb343488f97c329a5cf49917a461e891f6c, inspect unique commits/conflicts and repair; (2) independently inspect PR #197 backup-restore active-state behavior and process-death evidence; (3) review PR #194 Gradle/Kotlin/AGP compatibility against official release notes/matrices; (4) inspect exact-head runs and review PRs #199/#200 while any pending checks run; (5) audit capability grant enforcement and Android permission paths. Launch long-running checks, then continue independent tasks; do not idle/poll repeatedly. Only merge exact-head green, reviewed, clean PRs. Build378 remains last verified integrated APK.",
+  "next_action": "Nonblocking parallel queue: (1) reconcile PR #195's five-commit divergence with latest main while preserving unique code and scheduler lock; (2) inspect PR #199's rerun of the emulator install failure; (3) validate PR #200's corrected exact-head CI; (4) inspect PR #194 Gradle wrapper 9.9.4 compatibility and PR #197 restore behavior; (5) continue capability-grant enforcement audit. Do not idle while any lane runs. Build378 remains last verified integrated APK.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
@@ -671,7 +749,12 @@
     "process_death_status": "success",
     "docs_hygiene_status": "success",
     "continuity_status": "success",
-    "note": "All four exact-main gates passed on cb82bdb343488f97c329a5cf49917a461e891f6c before the documentation-only operating-directive commits."
+    "latest_docs_commit": "18e0f7e3490a40c3fd962e8f2881aab7e9da9d24",
+    "latest_docs_hygiene_run_id": "49393852976",
+    "latest_docs_hygiene_status": "success",
+    "latest_continuity_run_id": "49393852886",
+    "latest_continuity_status": "success",
+    "note": "All four app gates passed on cb82bdb. The later AGENTS.md operating-directive update was docs-only; its docs hygiene and continuity gates passed on 18e0f7e."
   },
   "dependency_merges": [
     {
