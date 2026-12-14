@@ -182,7 +182,23 @@ object NousTriggerEngine {
                 existing.promptOrReplyTemplate == cleanTemplate &&
                 existing.autoExecute == autoExecute
         }
-        if (identicalRule != null) return@synchronized identicalRule
+        if (identicalRule != null) {
+            if (identicalRule.enabled) return@synchronized identicalRule
+            // Re-selecting a paused preset is an explicit request to reactivate it.
+            // Preserve its stable ID and all other same-named rules.
+            val reactivated = identicalRule.copy(enabled = true)
+            val updated = existingRules.map { existing ->
+                if (existing.id == identicalRule.id) reactivated else existing
+            }
+            return@synchronized reactivated.takeIf {
+                commitRules(
+                    context,
+                    context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        .edit().putString(KEY_RULES_JSON, serializeRules(updated)),
+                    updated
+                )
+            }
+        }
         // Display names are not identities: preserve custom rules that share a name
         // but target different patterns or prompts.
         val updated = existingRules + rule
