@@ -34,6 +34,8 @@ object NousTriggerEngine {
     private val pendingActionsLock = Any()
     @Volatile private var confirmedRulesSnapshot: List<NousTriggerRule>? = null
     @Volatile private var confirmedPendingActionsSnapshot: List<PendingTriggerAction>? = null
+    @Volatile private var rulesStorageUnreadable = false
+    @Volatile private var pendingActionsStorageUnreadable = false
     @Volatile internal var rulesCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
     @Volatile internal var pendingActionsCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
 
@@ -44,18 +46,20 @@ object NousTriggerEngine {
         pendingActionsCommitForTests?.invoke(editor) ?: editor.commit()
 
     internal fun resetInMemorySnapshotsForTests() {
-        synchronized(rulesLock) { confirmedRulesSnapshot = null; rulesCommitForTests = null }
-        synchronized(pendingActionsLock) { confirmedPendingActionsSnapshot = null; pendingActionsCommitForTests = null }
+        synchronized(rulesLock) { confirmedRulesSnapshot = null; rulesStorageUnreadable = false; rulesCommitForTests = null }
+        synchronized(pendingActionsLock) { confirmedPendingActionsSnapshot = null; pendingActionsStorageUnreadable = false; pendingActionsCommitForTests = null }
     }
 
     /** Refresh confirmed snapshots after a successful external restore transaction. */
     fun reloadConfirmedSnapshotsFromStorage(context: Context) {
         synchronized(rulesLock) {
             confirmedRulesSnapshot = null
+            rulesStorageUnreadable = false
             loadRules(context)
         }
         synchronized(pendingActionsLock) {
             confirmedPendingActionsSnapshot = null
+            pendingActionsStorageUnreadable = false
             loadPendingActions(context)
         }
     }
@@ -64,10 +68,19 @@ object NousTriggerEngine {
         confirmedRulesSnapshot?.let { return@synchronized it.toList() }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_RULES_JSON, "[]").orEmpty()
-        val arr = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
+        val arr = try {
+            JSONArray(raw)
+        } catch (_: Exception) {
+            // Preserve unreadable durable state; never reinterpret corruption as an empty rule set.
+            rulesStorageUnreadable = true
+            return@synchronized emptyList()
+        }
         val out = mutableListOf<NousTriggerRule>()
         for (i in 0 until arr.length()) {
-            val obj = arr.optJSONObject(i) ?: continue
+            val obj = arr.optJSONObject(i) ?: run {
+                rulesStorageUnreadable = true
+                return@synchronized emptyList()
+            }
             out.add(
                 NousTriggerRule(
                     id = obj.optString("id", UUID.randomUUID().toString()),
@@ -103,6 +116,7 @@ object NousTriggerEngine {
         synchronized(rulesLock) {
             // Seed confirmed state before a failed commit can poison SharedPreferences' cache.
             loadRules(context)
+            if (rulesStorageUnreadable) return@synchronized false
             val committed = commitRules(
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putString(KEY_RULES_JSON, serializeRules(rules))
@@ -121,8 +135,10 @@ object NousTriggerEngine {
     ): NousTriggerRule? = synchronized(rulesLock) {
         val cleanName = name.trim().ifBlank { "Custom Trigger" }
         val cleanType = triggerType.trim().ifBlank { "notification" }
+        val existingRules = loadRules(context)
+        if (rulesStorageUnreadable) return@synchronized null
         val rule = NousTriggerRule(
-            id = UUID.randomUUID().toString().take(8),
+            id = UUID.randomUUID().toString(),
             name = cleanName,
             triggerType = cleanType,
             matchPattern = matchPattern.trim(),
@@ -130,7 +146,7 @@ object NousTriggerEngine {
             autoExecute = autoExecute,
             enabled = true
         )
-        val updated = loadRules(context).filterNot {
+        val updated = existingRules.filterNot {
             it.name.equals(cleanName, ignoreCase = true) && it.triggerType.equals(cleanType, ignoreCase = true)
         } + rule
         val committed = commitRules(
@@ -170,10 +186,19 @@ object NousTriggerEngine {
         confirmedPendingActionsSnapshot?.let { return@synchronized it.toList() }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_PENDING_JSON, "[]").orEmpty()
-        val arr = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
+        val arr = try {
+            JSONArray(raw)
+        } catch (_: Exception) {
+            // Pending approvals must not disappear or be overwritten after a corrupt read.
+            pendingActionsStorageUnreadable = true
+            return@synchronized emptyList()
+        }
         val out = mutableListOf<PendingTriggerAction>()
         for (i in 0 until arr.length()) {
-            val obj = arr.optJSONObject(i) ?: continue
+            val obj = arr.optJSONObject(i) ?: run {
+                pendingActionsStorageUnreadable = true
+                return@synchronized emptyList()
+            }
             out.add(
                 PendingTriggerAction(
                     id = obj.optString("id", UUID.randomUUID().toString()),
@@ -208,7 +233,7 @@ object NousTriggerEngine {
     fun savePendingActions(context: Context, list: List<PendingTriggerAction>): Boolean =
         synchronized(pendingActionsLock) {
             loadPendingActions(context)
-            if (list.size > MAX_PENDING_ACTIONS) return@synchronized false
+            if (pendingActionsStorageUnreadable || list.size > MAX_PENDING_ACTIONS) return@synchronized false
             val committed = commitPendingActions(
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit()
@@ -226,7 +251,7 @@ object NousTriggerEngine {
         targetAlertId: String? = null
     ): PendingTriggerAction? {
         val item = PendingTriggerAction(
-            id = UUID.randomUUID().toString().take(8),
+            id = UUID.randomUUID().toString(),
             ruleName = ruleName,
             summary = summary,
             draftReply = draftReply,
@@ -247,6 +272,7 @@ object NousTriggerEngine {
         action: PendingTriggerAction
     ): Boolean = synchronized(pendingActionsLock) {
         val current = loadPendingActions(context)
+        if (pendingActionsStorageUnreadable) return@synchronized false
         if (current.any { it.id == action.id }) return@synchronized true
         if (current.size >= MAX_PENDING_ACTIONS) return@synchronized false
         val updated = current + action
@@ -261,6 +287,7 @@ object NousTriggerEngine {
 
     fun approveAndSendReply(context: Context, pendingId: String): Result<String> {
         val current = loadPendingActions(context)
+        if (pendingActionsStorageUnreadable) return Result.failure(IllegalStateException("Pending approvals could not be read safely; no reply was sent."))
         val match = current.firstOrNull { it.id == pendingId }
             ?: return Result.failure(IllegalArgumentException("Pending action not found."))
         val alertId = match.targetAlertId
