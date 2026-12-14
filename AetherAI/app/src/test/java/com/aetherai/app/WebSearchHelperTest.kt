@@ -171,4 +171,13 @@ class WebSearchHelperTest {
         assertEquals("visible", result)
     }
 
+
+    @Test
+    fun alternateResultLinkPatternDoesNotScanPastHtmlInputLimit() {
+        val html = "x".repeat(1_048_576) +
+            "<a href=\"https://example.org/late\" class=\"result-link\">late</a>"
+
+        assertTrue(WebSearchHelper.extractDuckDuckGoResultLinks(html).isEmpty())
+    }
+
 }
