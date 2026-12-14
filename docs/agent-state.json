@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:27:00Z",
+  "updated_at_utc": "2026-12-14T16:28:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,13 +37,13 @@
     "pr": 198,
     "url": "https://github.com/rjmjr69/Nous/pull/198",
     "branch": "fix/forensic-emulator-and-nullability-hardening",
-    "code_head_before_ledger_commit": "6cd193a9f496908660b5df74f30954062c8da360",
+    "code_head_before_ledger_commit": "08e5fa821c8326ab301c3b3201427a9a04985a34",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Forensic repair of process-death emulator stability and Kotlin nullable metadata conversions; reconcile CI host script with bounded ADB operations and keep durable handoff state exact.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
+    "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
       "ahead": 7,
@@ -53,32 +53,32 @@
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
+        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
         "note": "Fresh exact-head run 49334572491 is pending after bounded ADB host-script change; prior head 148458fe Full/Lite CI passed."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
+        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
         "note": "Fresh exact-head run 49334572066 is pending; prior head's emulator test was still running and did not yet prove no replay."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
+        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
         "note": "Fresh exact-head docs validation pending."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
+        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
         "note": "Fresh exact-head continuity validation pending after synchronizing state and handoff."
       },
       {
         "name": "CodeRabbit",
-        "status": "success",
-        "head_sha": "148458fe6ebb176a75a2e7be8762d92fc36fb757",
-        "note": "Review passed on prior code head; docs/ledger synchronization and bounded ADB timeouts are added after that review and require re-review."
+        "status": "unverified",
+        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
+        "note": "Previous CodeRabbit review passed on 148458fe, but subsequent bounded ADB and handoff/ledger changes require a fresh review."
       }
     ],
     "owner_gates": [
