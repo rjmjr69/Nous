@@ -3956,6 +3956,7 @@ private fun NousApp(
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(initialMessages) } }
     var conversationId by remember { mutableStateOf(initialConversationId) }
     var pendingSmsConfirmation by remember { mutableStateOf<PhoneCommandOutcome?>(null) }
+    var pendingSmsOwnerSessionId by remember { mutableStateOf("") }
     var editableSmsBody by remember { mutableStateOf("") }
         val smsReadPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -3970,6 +3971,52 @@ private fun NousApp(
             messages.add(ChatMessage(text = summary, fromUser = false, modelId = "sms"))
         } else {
             error = "SMS read permission was not granted. On sideloaded builds, open App info → ⋮ → Allow restricted settings, then enable SMS permission."
+        }
+    }
+
+    fun sendPendingSmsAfterPermission() {
+        val pending = pendingSmsConfirmation ?: return
+        val expectedOwnerSessionId = pendingSmsOwnerSessionId
+        val notificationId = pending.confirmSmsAlertId
+        val result = if (!notificationId.isNullOrBlank()) {
+            com.aetherai.app.data.TextNotificationListenerService.sendNotificationReply(
+                context = context,
+                alertId = notificationId,
+                replyText = editableSmsBody,
+                expectedOwnerSessionId = expectedOwnerSessionId
+            )
+        } else {
+            PhoneCommandExecutor.sendConfirmedSms(
+                context = context,
+                phoneNumber = pending.confirmSmsNumber.orEmpty(),
+                messageBody = editableSmsBody,
+                expectedOwnerSessionId = expectedOwnerSessionId
+            )
+        }
+        result.onSuccess { sentMessage ->
+            messages.add(
+                ChatMessage(
+                    text = sentMessage,
+                    fromUser = false,
+                    providerName = "NOUS Voice & Phone Tool",
+                    modelId = "sms"
+                )
+            )
+            pendingSmsConfirmation = null
+            pendingSmsOwnerSessionId = ""
+            editableSmsBody = ""
+        }.onFailure { failure ->
+            error = failure.message ?: "The message was not sent. Review the permission and owner security state, then retry."
+        }
+    }
+
+    val smsSendPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            sendPendingSmsAfterPermission()
+        } else {
+            error = "SMS send permission was not granted. No message was sent."
         }
     }
 
@@ -5364,6 +5411,7 @@ private fun NousApp(
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
+                pendingSmsOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                 pendingSmsConfirmation = outcome
             }
             if (outcome.requestLocationPermission) {
@@ -5442,6 +5490,58 @@ private fun NousApp(
         )
     }
 
+    pendingSmsConfirmation?.let { sms ->
+        AlertDialog(
+            onDismissRequest = {
+                pendingSmsConfirmation = null
+                pendingSmsOwnerSessionId = ""
+                editableSmsBody = ""
+            },
+            containerColor = Panel,
+            title = { Text("Review text before sending", color = OnInk, fontWeight = FontWeight.Bold) },
+            text = {
+                Column {
+                    Text(
+                        if (sms.confirmSmsAlertId != null) {
+                            "Reply to ${sms.confirmSmsLabel.ifBlank { "the selected notification" }} through its active notification action."
+                        } else {
+                            "Recipient: ${sms.confirmSmsLabel.ifBlank { sms.confirmSmsNumber.orEmpty() }}\n${sms.confirmSmsNumber.orEmpty()}"
+                        },
+                        color = Muted
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        value = editableSmsBody,
+                        onValueChange = { editableSmsBody = it },
+                        label = { Text("Message") },
+                        minLines = 2,
+                        maxLines = 5,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = editableSmsBody.isNotBlank() &&
+                        (sms.confirmSmsAlertId != null || !sms.confirmSmsNumber.isNullOrBlank()),
+                    onClick = {
+                        if (sms.confirmSmsAlertId == null && !DeviceCapabilities.hasSendSmsPermission(context)) {
+                            smsSendPermissionLauncher.launch(Manifest.permission.SEND_SMS)
+                        } else {
+                            sendPendingSmsAfterPermission()
+                        }
+                    }
+                ) { Text("Send message", color = Cyan) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingSmsConfirmation = null
+                    pendingSmsOwnerSessionId = ""
+                    editableSmsBody = ""
+                }) { Text("Cancel", color = Muted) }
+            }
+        )
+    }
+
     var showPhoneShortcuts by remember { mutableStateOf(false) }
     var showSystemShortcuts by remember { mutableStateOf(false) }
     LaunchedEffect(guestMode) {
@@ -5451,6 +5551,9 @@ private fun NousApp(
             showPhoneShortcuts = false
             showSystemShortcuts = false
             pendingCall = null
+            pendingSmsConfirmation = null
+            pendingSmsOwnerSessionId = ""
+            editableSmsBody = ""
             exportTarget = null
         }
     }
@@ -5459,6 +5562,11 @@ private fun NousApp(
     BackHandler(enabled = !showExitConfirmDialog) {
         when {
             guestMode -> endGuestSession()
+            pendingSmsConfirmation != null -> {
+                pendingSmsConfirmation = null
+                pendingSmsOwnerSessionId = ""
+                editableSmsBody = ""
+            }
             pendingCall != null -> pendingCall = null
             exportTarget != null -> exportTarget = null
             showAppFactoryDialog -> if (!appFactoryBusy) showAppFactoryDialog = false
