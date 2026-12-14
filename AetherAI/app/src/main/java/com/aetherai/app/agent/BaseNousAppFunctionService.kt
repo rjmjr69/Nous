@@ -101,7 +101,7 @@ abstract class BaseNousAppFunctionService : AppFunctionService() {
             return@withContext unavailableSearch(normalized)
         }
         val citations = runCatching {
-            JSONObject.wrap(result.output["citations"] ?: emptyList<Any>()).toString()
+            JSONObject.wrap(result.output["citations"] ?: emptyList<Any>())?.toString().orEmpty()
         }.getOrDefault("[]").take(8_000)
         NousPublicSearchResult(
             query = normalized,
