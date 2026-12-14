@@ -10,6 +10,7 @@ import androidx.work.Operation
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import java.util.concurrent.TimeUnit
 
 class NousHeartbeatWorker(
@@ -18,8 +19,10 @@ class NousHeartbeatWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
+        val manualRunId = inputData.getString(KEY_MANUAL_RUN_ID)
+            ?.takeIf { it.matches(Regex("[0-9a-fA-F-]{36}")) }
         val policy = NousDeepControlGuard.loadPolicy(applicationContext)
-        if (!policy.scheduledHeartbeatEnabled) {
+        if (!policy.scheduledHeartbeatEnabled && manualRunId == null) {
             return Result.success()
         }
         if (HeartbeatOwnerSessionPolicy.shouldSkip(
@@ -84,35 +87,46 @@ class NousHeartbeatWorker(
                 )
                 return Result.success()
             }
-            val reservation = HeartbeatOccurrenceStore.reserve(
-                context = applicationContext,
-                ruleId = rule.id,
-                intervalMillis = intervalMillis,
-                nowMillis = nowMillis
-            )
-            if (!reservation.persistenceSucceeded) {
-                NousDeepControlGuard.recordAudit(
-                    applicationContext,
-                    "HEARTBEAT_CRON",
-                    "Scheduled occurrence identity could not be durably reserved",
-                    "SAVE_FAILED"
+            val occurrenceId = if (manualRunId != null) {
+                // A one-time Run Now request owns a stable unique ID across WorkManager retries,
+                // independent of the periodic interval's already-completed occurrence.
+                "manual_${manualRunId}_${rule.id}"
+            } else {
+                val reservation = HeartbeatOccurrenceStore.reserve(
+                    context = applicationContext,
+                    ruleId = rule.id,
+                    intervalMillis = intervalMillis,
+                    nowMillis = nowMillis
                 )
-                return Result.retry()
+                if (!reservation.persistenceSucceeded) {
+                    NousDeepControlGuard.recordAudit(
+                        applicationContext,
+                        "HEARTBEAT_CRON",
+                        "Scheduled occurrence identity could not be durably reserved",
+                        "SAVE_FAILED"
+                    )
+                    return Result.retry()
+                }
+                reservation.occurrenceId ?: continue
             }
-            val occurrenceId = reservation.occurrenceId ?: continue
             val draft = buildString {
                 append(rule.promptOrReplyTemplate.ifBlank { "Scheduled NOUS check-in" })
                 append("\nContext: ")
                 append(alertDigest)
             }
-            val persisted = NousTriggerEngine.enqueuePendingAction(
+            val persisted = NousTriggerEngine.enqueuePendingActionForOccurrence(
                 context = applicationContext,
                 action = PendingTriggerAction(
                     id = occurrenceId,
-                    ruleName = "Scheduled: " + rule.name,
-                    summary = "Cron heartbeat triggered (" + policy.heartbeatIntervalMinutes + "m interval)",
+                    ruleName = if (manualRunId != null) "Manual: " + rule.name else "Scheduled: " + rule.name,
+                    summary = if (manualRunId != null) {
+                        "Owner-requested Run Now check"
+                    } else {
+                        "Cron heartbeat triggered (" + policy.heartbeatIntervalMinutes + "m interval)"
+                    },
                     draftReply = draft
-                )
+                ),
+                occurrenceId = occurrenceId
             )
             if (!persisted) {
                 val queueFull = NousTriggerEngine.loadPendingActions(applicationContext).size >=
@@ -129,11 +143,15 @@ class NousHeartbeatWorker(
                 )
                 return Result.retry()
             }
-            if (!HeartbeatOccurrenceStore.markCompleted(applicationContext, rule.id, occurrenceId)) {
+            val actionStillPending = NousTriggerEngine.loadPendingActions(applicationContext)
+                .any { it.id == occurrenceId }
+            if (manualRunId == null &&
+                !HeartbeatOccurrenceStore.markCompleted(applicationContext, rule.id, occurrenceId)
+            ) {
                 NousDeepControlGuard.recordAudit(
                     applicationContext,
                     "HEARTBEAT_CRON",
-                    "Approval draft was queued but its occurrence acknowledgement could not be committed",
+                    "Approval draft was queued or already handled but its occurrence acknowledgement could not be committed",
                     "SAVE_FAILED"
                 )
                 return Result.retry()
@@ -141,8 +159,13 @@ class NousHeartbeatWorker(
             NousDeepControlGuard.recordAudit(
                 applicationContext,
                 "HEARTBEAT_CRON",
-                "Queued approval draft for a scheduled rule",
-                "QUEUED_FOR_APPROVAL"
+                if (actionStillPending) {
+                    if (manualRunId != null) "Queued owner-requested Run Now approval draft"
+                    else "Queued approval draft for a scheduled rule"
+                } else {
+                    "Occurrence was already handled; no duplicate approval was recreated"
+                },
+                if (actionStillPending) "QUEUED_FOR_APPROVAL" else "ALREADY_HANDLED"
             )
         }
         return Result.success()
@@ -150,6 +173,7 @@ class NousHeartbeatWorker(
 
     companion object {
         internal const val UNIQUE_WORK_NAME = "nous_scheduled_heartbeat_v1"
+        private const val KEY_MANUAL_RUN_ID = "manual_run_id"
 
         fun syncSchedule(context: Context, policy: DeepControlPolicy): Operation {
             val wm = WorkManager.getInstance(context)
@@ -167,7 +191,11 @@ class NousHeartbeatWorker(
         }
 
         fun runImmediateCheck(context: Context) {
-            val req = OneTimeWorkRequestBuilder<NousHeartbeatWorker>().build()
+            // The generated ID is stored in WorkManager input data and survives retries.
+            // Each explicit owner request is a new occurrence even inside a completed cron bucket.
+            val req = OneTimeWorkRequestBuilder<NousHeartbeatWorker>()
+                .setInputData(workDataOf(KEY_MANUAL_RUN_ID to java.util.UUID.randomUUID().toString()))
+                .build()
             WorkManager.getInstance(context).enqueue(req)
         }
     }
