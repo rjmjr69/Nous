@@ -9,3 +9,5 @@ Current code head before this note: `c43f813b66f9864e5923112f88f62f6b2e405bfc`.
 - Previous CodeRabbit findings were addressed at the source level; fresh exact-head CI and review remain required.
 - Current main continuity-state schema was corrected after an earlier PR merge-commit run failed on an invalid active-candidate status. Trigger a new merge-commit run and verify the exact head and base before relying on it.
 - Do not merge until Full/Lite tests, lint, size, process-death where required, docs hygiene, continuity and CodeRabbit pass.
+
+- Follow-up review fix: all raw-text and block-tag scanners now parse complete XML element names, including underscore and period characters. Regression coverage verifies `title_card` and `title.version` preserve their visible content instead of being misclassified as `title`.
