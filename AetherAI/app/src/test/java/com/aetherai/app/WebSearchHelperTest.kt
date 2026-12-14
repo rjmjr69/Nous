@@ -108,6 +108,17 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun metadataAndSearchLinkRegexesAreBoundedForOversizedExternalMarkup() {
+        val oversizedMeta = "<meta " + "x".repeat(1_000_010) +
+            " name=\"description\" content=\"must-not-be-read\">"
+        val oversizedLinks = "x".repeat(1_000_010) +
+            "<a class=\"result-link\" href=\"https://example.com/late\">late</a>"
+
+        assertEquals("", WebSearchHelper.extractMetaDescription(oversizedMeta))
+        assertTrue(WebSearchHelper.extractDuckDuckGoResultLinks(oversizedLinks).isEmpty())
+    }
+
+    @Test
     fun cdataEntityReferencesRemainLiteral() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<root><![CDATA[&lt;x&gt;]]></root>"
