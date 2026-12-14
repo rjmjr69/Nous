@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:14:00Z",
+  "updated_at_utc": "2026-12-14T00:26:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -33,14 +33,14 @@
     "note": "PR #171 Build378 was squash-merged to main at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Exact PR-head Full/Lite tests, lint, APK assembly, R8/build, SBOM/OSV, process-death, docs hygiene, continuity, release validation, Penpot bridge and CodeRabbit checks passed. Mainline CI is running against the resulting merge SHA."
   },
   "active_integration_candidate": {
-    "pr": 171,
-    "url": "https://github.com/rjmjr69/Nous/pull/171",
-    "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "8b2c15fe647543ed5bba2c8662d6bf067702d33c",
+    "pr": 188,
+    "url": "https://github.com/rjmjr69/Nous/pull/188",
+    "branch": "fix/background-scheduler-reconciliation-mainline",
+    "code_head_before_ledger_commit": "3294caaaf661f7fcc8baa7decd8c6b5028da0cfb",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Single Build378 integration candidate combining Build377 GUI, P0 restore/security remediation, Android AppFunctions interoperability and MCP owner-reviewed tool trust registry.",
+    "purpose": "Focused Build378 follow-up: move WorkManager scheduling off the application/UI thread, persist crash-recoverable owner-policy reconciliation state, and verify durable trigger-rule commits.",
     "android_ci": [
       {
         "run_number": 3067,
@@ -74,51 +74,46 @@
       "Release publication is manual-only with explicit confirmation and a pre-existing verified annotated tag; supply-chain evidence APK copies are excluded from release APK selection",
       "Tink broad keep rule removed in favor of bundled consumer rules; Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported"
     ],
-    "status": "MERGED_MAINLINE_VERIFICATION_PENDING",
-    "next_action": "Verify exact merge-SHA mainline Android CI and process-death checks. Confirm mainline Full/Lite artifacts and hashes. Then reconcile the remaining open PRs: compare #151 against main and port only unique lifecycle behavior; refresh #159 plans against current source; continue #163 OAuth atomicity as an independent security workstream.",
-    "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-    "base_sha": "bd0a011caa6d1d4fb4812d78b81cf45747572e0a",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "next_action": "Run exact-head Full/Lite CI and process-death validation on PR #188. Inspect compile/test failures and emulator host-test report. Reconcile the one-commit mainline difference after checks pass, then merge only with fresh review and all required exact-head gates.",
+    "head_sha": "3294caaaf661f7fcc8baa7decd8c6b5028da0cfb",
+    "base_sha": "d6cdb76ea841139c5bd3018f0869bd7183db4de2",
     "ahead_behind": {
-      "ahead": 0,
-      "behind": 0
+      "ahead": 16,
+      "behind": 1
     },
     "checks": [
       {
-        "name": "Mainline docs hygiene",
-        "status": "success",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136369"
+        "name": "Android Full/Lite CI",
+        "status": "failure",
+        "head_sha": "3294caaaf661f7fcc8baa7decd8c6b5028da0cfb",
+        "run_id": "49184904942",
+        "note": "Stopped at committed-source continuity validation because the active candidate ledger still referenced merged PR #171; no Gradle tests executed."
       },
       {
-        "name": "Mainline Penpot read-only bridge",
-        "status": "success",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136427"
-      },
-      {
-        "name": "Mainline agent continuity",
-        "status": "success",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136433"
-      },
-      {
-        "name": "Mainline Android Full/Lite CI",
+        "name": "Process-death recovery",
         "status": "in_progress",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136360"
+        "head_sha": "3294caaaf661f7fcc8baa7decd8c6b5028da0cfb",
+        "run_id": "49184904975"
       },
       {
-        "name": "Mainline process-death recovery",
-        "status": "in_progress",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136384"
+        "name": "Docs hygiene",
+        "status": "success",
+        "head_sha": "3294caaaf661f7fcc8baa7decd8c6b5028da0cfb",
+        "run_id": "49184904940"
+      },
+      {
+        "name": "Agent continuity",
+        "status": "failure",
+        "head_sha": "3294caaaf661f7fcc8baa7decd8c6b5028da0cfb",
+        "run_id": "49184904944",
+        "note": "Expected ledger candidate pointer mismatch; this update changes the active candidate to PR #188."
       }
     ],
     "owner_gates": [
-      "Physical ARM64 owner-device acceptance remains pending; CI is not device acceptance.",
-      "Verify owner-managed GitHub branch-protection/ruleset settings; connected integration could not read the protected settings.",
-      "Google Connected Apps preview enrollment and Android 16+ AppFunctions acceptance remain separate owner/platform gates.",
-      "Dropbox archive is not verified current; do not claim sync."
+      "Physical ARM64 owner-device acceptance remains pending.",
+      "Mainline base has advanced one commit since this branch was created; reconcile after exact-head gates pass.",
+      "WorkManager emulator process-death run must complete on the current workflow revision; earlier emulator teardown failure is not a test pass."
     ],
     "process_death_ci": [
       {
