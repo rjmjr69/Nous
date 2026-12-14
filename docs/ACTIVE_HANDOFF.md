@@ -24,9 +24,9 @@ This section supersedes the historical checkpoints below. Always re-query GitHub
 | PR | Branch | Candidate code head | State and next gate |
 |---|---|---|---|
 | #194 | `deps/gradle-wrapper-9-9-4-hardened-bootstrap` | `a8ddf01b97dc5663830b73b4231e61cd9454144e` | Gradle 9.9.4, AGP 9.4.1, Kotlin Compose 2.5.0, Compose BOM 2026.12.00, Android compile API 37.2. Exact-head Android CI [49336054666](https://github.com/rjmjr69/Nous/actions/runs/49336054666) is running. Process-death must also pass. Kotlin 2.5.0's fully supported Gradle ceiling is 9.8.1; 9.9.4 is outside that range, so require clean exact-project CI and inspect warnings before merge. |
-| #199 | `security/html-cdata-linear-parser-20261214` | `ac15d0d9b726d45bebfcafa2533e548e8457a135` | Removes quadratic CDATA regex pre-pass and recursive marker restoration, uses one-pass contextual CDATA restoration, and bounds external HTML/search-result input to 1 MiB. Regression tests cover comments, marker payloads, unmatched openers and oversized HTML. Docs hygiene passed; Full/Lite [49335288119](https://github.com/rjmjr69/Nous/actions/runs/49335288119) is running. |
+| #199 | `security/html-cdata-linear-parser-20261214` | `ac15d0d9b726d45bebfcafa2533e548e8457a135` | **Superseded by PR #194**: the toolchain/credential/parser candidate now includes the context-aware CDATA scanner, one-pass marker restoration and 1,000,000-character bounds. Keep this branch only as fallback until #194 passes; close as duplicate after #194 merges. |
 | #195 | `feature/background-scheduler-reconciliation-current-mainline` | code head `4b0040e09cddab097fa067605cc6bb8476759122`; ledger head `2732bd4774fda48ffe19b482bb597115ec7aa62a` | Durable owner-gated scheduler, fail-closed trigger/approval/occurrence persistence, UUID identities, transactional restore, dedicated `SmsSendGateway` separated from READ_SMS capabilities, strict recipient validation, constant-time OAuth state checks, bounded updater promotion, and narrowed FileProvider paths. Branch is 155 commits ahead/0 behind main. Docs hygiene [49336068690](https://github.com/rjmjr69/Nous/actions/runs/49336068690) and continuity [49336069025](https://github.com/rjmjr69/Nous/actions/runs/49336069025) passed. Full/Lite [49336068922](https://github.com/rjmjr69/Nous/actions/runs/49336068922) passed source verification and is running tests/lint/APK assembly; process-death [49336068817](https://github.com/rjmjr69/Nous/actions/runs/49336068817) passed host-script syntax validation and is building before emulator startup. No final pass claimed. |
-| #200 | `security/credential-commit-durability-20261214` | `e0871685b577fefde07787b13da4e3eeba756c37` | Distinguishes failed durable ciphertext commit from post-commit cleanup failure, so cached SharedPreferences values cannot advance verified provider/linked-account snapshots. Docs hygiene passed; Full/Lite [49333793931](https://github.com/rjmjr69/Nous/actions/runs/49333793931) failed compilation because this branch carries PR195 SMS references without its new gateway; process-death [49333794508](https://github.com/rjmjr69/Nous/actions/runs/49333794508) remains running. Rebase after PR195; do not merge this stale head. |
+| #200 | `security/credential-commit-durability-20261214` | `e0871685b577fefde07787b13da4e3eeba756c37` | **Superseded by PR #194**: SecureKeyVault now serializes credential reads/writes, restores the confirmed cache after a false primary commit, and distinguishes durable cleanup failure before MainActivity refreshes snapshots. Keep as fallback until #194 passes; close as duplicate after #194 merges. |
 | #197 | `fix/backup-restore-refresh-active-ui` | `1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4` | Draft backup UI refresh/active-reply guard. Full/Lite passed [49331142394](https://github.com/rjmjr69/Nous/actions/runs/49331142394), process-death [49331142400](https://github.com/rjmjr69/Nous/actions/runs/49331142400) is still running, docs/continuity passed. Keep draft; rebase after #195/#200 to avoid stale restore-state logic. |
 
 ### Forensic hardening completed in the current PR #195 branch
@@ -39,8 +39,8 @@ This section supersedes the historical checkpoints below. Always re-query GitHub
 
 ### Known mainline follow-ups — tracked in active PRs
 
-- The HTML parser's quadratic CDATA regex, recursive marker expansion and comment-context bug are addressed in PR #199; do not claim fixed on main until its exact-head Full/Lite CI passes and it merges.
-- Credential snapshot publication after a false primary ciphertext commit is addressed in PR #200; do not claim fixed on main until exact-head CI passes and it merges.
+- The HTML parser's quadratic CDATA regex, recursive marker expansion and comment-context bug are included in PR #194 with a context-aware scanner, one-pass restoration and 1,000,000-character bounds; not fixed on main until #194 passes and merges.
+- Credential snapshot publication after a false primary ciphertext commit is included in PR #194 with serialized reads/writes, confirmed-cache restoration and cleanup-failure classification; not fixed on main until #194 passes and merges.
 - The scheduler's process-death/no-replay guarantee remains unproven on PR #195 until its fresh exact-head emulator run passes. CI is not owner-device acceptance.
 - The agent capability registry/grant store still needs proof that per-capability allow/deny grants gate real production device actions; do not claim per-permission enforcement until wired through runtime and owner settings.
 - Review dormant manifest permissions, especially microphone and local-network access, and define runtime consent paths for Bluetooth status access.
@@ -57,12 +57,11 @@ This section supersedes the historical checkpoints below. Always re-query GitHub
 
 ### Merge order
 
-1. Finish #194 exact-head Android CI and process-death; merge the toolchain baseline only after both pass.
-2. Merge independent parser security PR #199 after exact-head Full/Lite passes.
-3. Rebase #195 onto the resulting main; require exact-head Full/Lite, scheduler process-death, docs/continuity and fresh review.
-4. Rebase #200 after #195 because both modify MainActivity/SecureKeyVault; require exact-head tests.
-5. Rebase #197 after #200, resolve MainActivity overlap and keep draft until exact-head checks pass.
-6. Verify post-merge main CI, Full/Lite artifact sizes, package/version metadata, signer and SHA-256. Archive exact artifacts to Dropbox; do not claim this until Dropbox confirms the files.
+1. Finish PR #194 exact-head Android CI and process-death; it now carries the toolchain, credential-durability and HTML-parser hardening. Merge only after both pass.
+2. Rebase PR #195 onto the resulting main; resolve SecureKeyVault/MainActivity overlap and require exact-head Full/Lite, scheduler process-death, docs/continuity and fresh review.
+3. Rebase PR #197 after #195, resolve MainActivity overlap and keep draft until exact-head checks pass.
+4. Close PR #199 and #200 as superseded duplicates after #194 merges; retain only as fallback if #194 fails.
+5. Verify post-merge main CI, Full/Lite artifact sizes, package/version metadata, signer and SHA-256. Archive exact artifacts to Dropbox; do not claim this until Dropbox confirms the files.
 
 
 ## Current forensic checkpoint — December 14, 2026
