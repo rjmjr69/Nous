@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:28:00Z",
+  "updated_at_utc": "2026-12-14T16:31:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,46 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "80c7f07fbffd651eae635a278d586062be0354bf",
+    "code_head_before_ledger_commit": "4b0040e09cddab097fa067605cc6bb8476759122",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Cross-cutting NOUS hardening plus owner-gated durable background scheduling: fail-closed trigger/approval/occurrence persistence; full UUID identities; transactional backup/rollback and restore-safe state refresh; least-privilege SMS read/send separation and final-boundary owner reauthorization; constant-time OAuth state validation; bounded atomic updater downloads; narrow FileProvider paths.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "80c7f07fbffd651eae635a278d586062be0354bf",
+    "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 147,
+      "ahead": 152,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "pending",
-        "head_sha": "80c7f07fbffd651eae635a278d586062be0354bf",
-        "note": "Fresh run required after the SMS gateway implementation and nullable restore-settings type fix."
+        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122",
+        "note": "Fresh exact-head run required after adding the dedicated SMS send gateway, strict recipient validation, and nullable restore-settings signature."
       },
       {
         "name": "Process-death scheduler recovery/no-replay",
         "status": "pending",
-        "head_sha": "80c7f07fbffd651eae635a278d586062be0354bf",
-        "note": "Fresh exact-head emulator run required; previous failure was a compile failure before emulator startup."
+        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122",
+        "note": "Fresh exact-head emulator run required; prior run failed at compilation before emulator startup."
       },
       {
         "name": "Docs hygiene",
-        "status": "queued",
-        "head_sha": "80c7f07fbffd651eae635a278d586062be0354bf",
-        "run_id": "49335789037"
+        "status": "pending",
+        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122"
       },
       {
         "name": "Agent continuity",
-        "status": "queued",
-        "head_sha": "80c7f07fbffd651eae635a278d586062be0354bf",
-        "run_id": "49335788962"
+        "status": "pending",
+        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122"
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
-        "head_sha": "80c7f07fbffd651eae635a278d586062be0354bf",
-        "note": "Fresh review required after current cross-cutting security changes."
+        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122",
+        "note": "Fresh review required after SMS gateway compile fix and current cross-cutting security scope."
       }
     ],
     "owner_gates": [
@@ -831,7 +829,9 @@
       "PR #197 candidate 1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4 has Full/Lite CI success 49331142394, but remains draft and its process-death run 49331142400 is still in progress; rebase after #195/#200.",
       "Build378 Full debug APK 49,972,358 bytes, SHA-256 1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1. Lite debug APK 28,936,332 bytes, SHA-256 0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896. Debug-only, not production-signed; Dropbox archive not verified.",
       "PR #195 code head 80c7f07fbffd651eae635a278d586062be0354bf adds a dedicated internal SmsSendGateway so SEND_SMS is separate from DeviceCapabilities' READ_SMS surface; PhoneCommandExecutor rechecks SEND_SMS at the final boundary, and tests cover denial without invoking SmsManager.",
-      "PR #195 compile blockers from the SMS permission split were corrected by implementing the narrow gateway and widening restoreSettingsPreferenceValues to accept nullable decoded settings values. Fresh exact-head compilation is pending."
+      "PR #195 compile blockers from the SMS permission split were corrected by implementing the narrow gateway and widening restoreSettingsPreferenceValues to accept nullable decoded settings values. Fresh exact-head compilation is pending.",
+      "PR #195 code head 4b0040e09cddab097fa067605cc6bb8476759122 adds a dedicated internal SmsSendGateway; DeviceCapabilities remains READ_SMS-only, PhoneCommandExecutor calls the send gateway only after owner authorization, and tests verify permission denial, malformed recipient rejection and no send on denial.",
+      "PR #195 compile blockers from missing SMS send gateway methods and nullable restored settings map were corrected. The prior process-death workflow failed while building the debug APK before emulator startup; a fresh exact-head compile and emulator run are still required."
     ]
   },
   "mainline_validation": {
