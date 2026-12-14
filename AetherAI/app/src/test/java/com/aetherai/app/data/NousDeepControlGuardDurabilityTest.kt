@@ -103,4 +103,19 @@ class NousDeepControlGuardDurabilityTest {
         assertEquals(restored, NousDeepControlGuard.loadPolicy(context))
     }
 
+    @Test
+    fun malformedSchedulerMarkerTypesAreRepairedFailSafeForStartup() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putInt("scheduler_reconciliation_generation", 7)
+            .putString("scheduler_reconciliation_pending", "false")
+            .commit()
+
+        assertTrue(NousDeepControlGuard.ensureReconciliationMarkerTypes(context))
+
+        assertEquals(0L, prefs.getLong("scheduler_reconciliation_generation", -1L))
+        assertTrue(prefs.getBoolean("scheduler_reconciliation_pending", false))
+    }
+
 }
