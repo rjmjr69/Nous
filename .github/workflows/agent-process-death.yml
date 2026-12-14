@@ -7,6 +7,10 @@ on:
     paths:
       - 'AetherAI/app/src/debug/**'
       - 'AetherAI/app/src/main/java/com/aetherai/app/agent/**'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/agent/**'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousCapabilityGrantStoreTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousDeepControlGuardTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousTriggerEngineDurabilityTest.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousCapabilityGrant*.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousBackgroundLifecycleCoordinator.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousHeartbeatWorker.kt'
@@ -26,6 +30,10 @@ on:
     paths:
       - 'AetherAI/app/src/debug/**'
       - 'AetherAI/app/src/main/java/com/aetherai/app/agent/**'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/agent/**'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousCapabilityGrantStoreTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousDeepControlGuardTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousTriggerEngineDurabilityTest.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousCapabilityGrant*.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousBackgroundLifecycleCoordinator.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousHeartbeatWorker.kt'
