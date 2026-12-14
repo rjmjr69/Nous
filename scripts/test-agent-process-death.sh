@@ -6,7 +6,7 @@ adb() {
   local seconds="${ADB_TIMEOUT_SECONDS:-10}"
   timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
 }
-# All poll loops below use wall-clock SECONDS deadlines plus per-command ADB limits.
+# All poll loops use elapsed-time deadlines (30/60/90/120 seconds) plus per-command ADB limits.
 
 PKG="${1:-com.aetherai.app}"
 COMPONENT="$PKG/.agent.AgentCrashProbeService"
