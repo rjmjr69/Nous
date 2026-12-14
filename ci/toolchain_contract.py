@@ -12,9 +12,9 @@ ALLOWED_TOOLCHAIN_PROFILES = {
 
 
 def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tuple[str, str, str]:
-    agp = re.search(r'id\("com\\.android\\.application"\) version "([^"]+)" apply false', root_gradle)
-    kotlin = re.search(r'id\("org\\.jetbrains\\.kotlin\\.plugin\\.compose"\) version "([^"]+)" apply false', root_gradle)
-    gradle = re.search(r"^distributionUrl=.*?/gradle-([0-9][0-9A-Za-z.+-]*)-bin\\.zip$", wrapper_properties, re.MULTILINE)
+    agp = re.search(r'id\("com\.android\.application"\) version "([^"]+)" apply false', root_gradle)
+    kotlin = re.search(r'id\("org\.jetbrains\.kotlin\.plugin\.compose"\) version "([^"]+)" apply false', root_gradle)
+    gradle = re.search(r"^distributionUrl=.*?/gradle-([0-9][0-9A-Za-z.+-]*)-bin\.zip$", wrapper_properties, re.MULTILINE)
     checksum = re.search(r"^distributionSha256Sum=([0-9a-fA-F]{64})$", wrapper_properties, re.MULTILINE)
     if not agp or not kotlin or not gradle:
         raise ValueError("Could not establish exact AGP, Kotlin Compose plugin and Gradle wrapper versions.")
