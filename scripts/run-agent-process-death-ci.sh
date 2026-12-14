@@ -10,12 +10,10 @@ test -f "$ROOT/scripts/test-agent-process-death.sh"
 storage_ready=false
 last_install_session_output=""
 for attempt in $(seq 1 60); do
-  # A package-manager Binder call can hang while StorageManager is starting.
-  # Bound every probe so the readiness loop itself always makes progress.
-  if last_install_session_output="$(timeout --signal=TERM --kill-after=2s 5s adb shell pm install-create 2>&1)" && [[ "$last_install_session_output" == *Success* ]]; then
-    session_id="$(sed -nE 's/.*\[([0-9]+)\].*/\1/p' <<<"$last_install_session_output")"
+  if last_install_session_output="$(adb shell pm install-create 2>&1)" && [[ "$last_install_session_output" == *Success* ]]; then
+    session_id="${last_install_session_output#*[}"; session_id="${session_id%%]*}"
     if [[ -n "$session_id" ]]; then
-      timeout --signal=TERM --kill-after=2s 5s adb shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
+      adb shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
       storage_ready=true
       break
     fi
@@ -32,7 +30,7 @@ if [[ "$storage_ready" != true ]]; then
 fi
 echo "Android package installer and storage services are ready."
 
-gradle -p "$ROOT/AetherAI" installFullDebug -PnousHostEmulator=true --no-daemon --console=plain --stacktrace
+bash "$ROOT/AetherAI/gradlew" installFullDebug -PnousHostEmulator=true --no-daemon --console=plain --stacktrace
 mkdir -p "$ROOT/AetherAI/app/build/reports"
 log_file="$ROOT/AetherAI/app/build/reports/agent-process-death-host.log"
 if ! bash "$ROOT/scripts/test-agent-process-death.sh" com.aetherai.app > "$log_file" 2>&1; then
