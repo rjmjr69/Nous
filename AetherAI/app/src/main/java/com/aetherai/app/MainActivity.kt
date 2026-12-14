@@ -9271,6 +9271,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
                         Button(
                             onClick = {
+                                if (busy || activeReplyJob?.isActive == true) {
+                                    vaultStatusMsg = "Wait for the current reply to finish before restoring a backup. Your active response has been left untouched."
+                                    return@Button
+                                }
                                 var rollbackStorageSnapshot = runCatching {
                                     SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
                                 }.getOrElse {
@@ -9310,10 +9314,22 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val legacyWorkspace = JSONObject().put("triggerRules", legacy.optJSONArray("triggerRules") ?: JSONArray())
                                             .put("pendingTriggerActions", JSONArray())
                                         val legacyRules = SecureKeyVault.restoreWorkspaceData(context, legacyWorkspace.toString(), restoreTriggers = restoreTriggersSelected, restoreSettings = false, restoreAssistantData = false, restoreConnectorTokens = false).first
-                                        val legacyChatsSnapshot = if (legacyRestoreConversationsSelected) store.list() else null
+                                        val legacyChatsSnapshot = if (legacyRestoreConversationsSelected) {
+                                            store.list().also {
+                                                check(store.lastReadError == null) {
+                                                    "Legacy restore was not committed because the restored conversation index could not be read: " + store.lastReadError
+                                                }
+                                            }
+                                        } else null
                                         val legacyActiveMessagesSnapshot = legacyChatsSnapshot
                                             ?.firstOrNull { it.id == conversationId }
-                                            ?.let { store.load(conversationId) }
+                                            ?.let {
+                                                store.load(conversationId).also {
+                                                    check(store.lastReadError == null) {
+                                                        "Legacy restore was not committed because the restored active conversation could not be read: " + store.lastReadError
+                                                    }
+                                                }
+                                            }
                                         check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Legacy restore could not be marked committed." }
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                         postCommitUiRefresh = {
@@ -9474,10 +9490,39 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             "Restored Chat Tips preference could not be normalized safely."
                                         }
                                     }
-                                    val restoredChatsSnapshot = if (restoreConversationsSelected) store.list() else null
+                                    val restoredWorkspacePayloadForUi = JSONObject(restored.workspaceDataJson.ifBlank { "{}" })
+                                    val restoredMemoryPreferences = restoredWorkspacePayloadForUi.optJSONObject("preferenceFiles")
+                                        ?.optJSONObject("nous_persistent_memory")
+                                    val restoredMemoryFactsJson = restoredWorkspacePayloadForUi.optString("persistentMemoryJson", "")
+                                        .takeIf { it.isNotBlank() }
+                                        ?: restoredMemoryPreferences?.optString("facts_json", "")?.takeIf { it.isNotBlank() }
+                                    val memoryFactsWereRestored = restoreAssistantDataSelected && restoredMemoryFactsJson != null
+                                    val memoryEnabledWasRestored = restoreAssistantDataSelected && (
+                                        restoredWorkspacePayloadForUi.has("persistentMemoryEnabled") ||
+                                            restoredMemoryPreferences?.has("memory_enabled") == true
+                                        )
+                                    val refreshedMemoryEnabled = if (memoryEnabledWasRestored) {
+                                        com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context)
+                                    } else null
+                                    val refreshedMemoryFacts = if (memoryFactsWereRestored && ownerUnlocked && !guestMode) {
+                                        com.aetherai.app.data.NousMemoryStore.loadFacts(context)
+                                    } else null
+                                    val restoredChatsSnapshot = if (restoreConversationsSelected) {
+                                        store.list().also {
+                                            check(store.lastReadError == null) {
+                                                "Restore was not committed because the restored conversation index could not be read: " + store.lastReadError
+                                            }
+                                        }
+                                    } else null
                                     val restoredActiveMessagesSnapshot = restoredChatsSnapshot
                                         ?.firstOrNull { it.id == conversationId }
-                                        ?.let { store.load(conversationId) }
+                                        ?.let {
+                                            store.load(conversationId).also {
+                                                check(store.lastReadError == null) {
+                                                    "Restore was not committed because the restored active conversation could not be read: " + store.lastReadError
+                                                }
+                                            }
+                                        }
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                     // Publish only after the durable restore journal is terminal. A panel refresh
@@ -9505,12 +9550,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             ghFactoryToken = mergedKeys["github_factory"].orEmpty()
                                             onRestoreRollbackReadState(false, false)
                                         }
-                                        if (restoreAssistantDataWereSelected) {
-                                            memoryEnabled = com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context)
-                                            memoryFacts = if (ownerUnlocked && !guestMode) {
-                                                com.aetherai.app.data.NousMemoryStore.loadFacts(context)
-                                            } else emptyList()
+                                        refreshedMemoryEnabled?.let { memoryEnabled = it }
+                                        refreshedMemoryFacts?.let {
+                                            memoryFacts = it
                                             memoryStorageNotice = null
+                                        }
+                                        if (restoreAssistantDataWereSelected) {
                                             assistantName = com.aetherai.app.data.NousAssistantPersona.loadAssistantName(context)
                                             voiceProfileId = com.aetherai.app.data.NousAssistantPersona.loadVoiceProfileId(context, voiceStyle)
                                             wakeWordEnabled = com.aetherai.app.data.NousAssistantPersona.isWakeWordEnabled(context)
