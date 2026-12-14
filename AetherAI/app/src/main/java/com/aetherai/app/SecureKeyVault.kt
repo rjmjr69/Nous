@@ -44,6 +44,7 @@ object SecureKeyVault {
      * candidate. A false rollback result still leaves the in-process map restored, but callers
      * must not perform another write to this preference file in the same save operation.
      */
+    /** Restores the exact pre-write preference types and values after a credential commit is not durable. */
     internal fun restoreFailedCredentialBlobCache(
         prefs: SharedPreferences,
         blobKey: String,
