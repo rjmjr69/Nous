@@ -55,3 +55,13 @@ The process-death run `49397282721` failed before the NOUS probe could start: th
 - Added a regression test where a commented Compose 2.5.0 declaration precedes an active mixed 2.4.21 declaration; the validator must reject it.
 - The process-death child script now defines its own timeout-aware adb wrapper; parent-shell functions are not assumed to propagate to child Bash processes.
 - These are review-driven CI hardening changes. Exact-head Full/Lite, process-death, docs hygiene, continuity and renewed review remain required.
+
+
+## Independent distribution checksum allowlist — 2026-12-14
+
+The toolchain contract now pins official binary distribution SHA-256 values independently of the editable wrapper properties:
+
+- Gradle 9.3.1: `b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06`
+- Gradle 9.9.4: `b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`
+
+Source of truth: https://gradle.org/release-checksums/ . The validator rejects a syntactically valid but unrecognized checksum, so changing both the distribution URL and the editable properties checksum cannot silently authorize an unreviewed binary. Regression tests cover both accepted pins and a forged 64-character checksum.
