@@ -16,13 +16,20 @@ class SmsPermissionPolicyTest {
         assertEquals(Manifest.permission.READ_SMS, DeviceCapabilities.smsReadPermission)
         assertFalse(DeviceCapabilities::class.java.methods.any { it.name.startsWith("sendDirectSms") })
         assertFalse(DeviceCapabilities::class.java.methods.any { it.name == "hasSendSmsPermission" })
-        assertTrue(SmsSendGateway::class.java.methods.any { it.name == "sendDirectSms" })
-        assertTrue(SmsSendGateway::class.java.methods.any { it.name.startsWith("hasSendPermission") })
+        assertTrue(SmsSendGateway::class.java.declaredMethods.any { it.name == "sendDirectSms" })
+        assertTrue(SmsSendGateway::class.java.declaredMethods.any { it.name.startsWith("hasSendPermission") })
     }
 }
 
 @RunWith(RobolectricTestRunner::class)
 class SmsSendGatewayPermissionTest {
+    @Test
+    fun recipientValidationRejectsAlphanumericInboxAddressesBeforeNormalization() {
+        assertEquals("+15551234567", SmsSendGateway.normalizedRecipient(" +1 (555) 123-4567 "))
+        assertEquals(null, SmsSendGateway.normalizedRecipient("Customer 555 1234"))
+        assertEquals(null, SmsSendGateway.normalizedRecipient("++15551234567"))
+    }
+
     @Test
     fun sendGatewayRejectsBeforeSmsManagerWhenSendPermissionIsMissing() {
         val application = RuntimeEnvironment.getApplication()
