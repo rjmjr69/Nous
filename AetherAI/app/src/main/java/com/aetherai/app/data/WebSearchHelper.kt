@@ -162,6 +162,15 @@ $sourceLines
         return -1
     }
 
+    private fun isMarkupNameCharacter(character: Char): Boolean =
+        character.isLetterOrDigit() || character == '-' || character == '_' || character == ':' || character == '.'
+
+    private fun cdataAmpersandMarker(html: String): String {
+        var marker = "\uE000NOUSCDATAAMP\uE001"
+        while (html.contains(marker)) marker += "\uE000"
+        return marker
+    }
+
     private val rawTextElementNames = setOf("script", "style", "textarea", "title", "noscript")
 
     /**
@@ -202,7 +211,7 @@ $sourceLines
             val closingTag = html.getOrNull(nameStart) == '/'
             if (closingTag) nameStart++
             var nameEnd = nameStart
-            while (nameEnd < tagEnd && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
+            while (nameEnd < tagEnd && isMarkupNameCharacter(html[nameEnd])) nameEnd++
             val tagName = html.substring(nameStart, nameEnd).lowercase()
             val selfClosing = html.substring(tokenStart, tagEnd).trimEnd().endsWith("/")
             if (!closingTag && !selfClosing && tagName in rawTextElementNames && tagName != targetName) {
@@ -260,7 +269,7 @@ $sourceLines
         return output.toString()
     }
 
-    private fun stripHtmlCommentsOutsideTags(html: String): String {
+    private fun stripHtmlCommentsOutsideTags(html: String, cdataAmpersandMarker: String): String {
         val output = StringBuilder(html.length)
         var index = 0
         while (index < html.length) {
@@ -280,7 +289,9 @@ $sourceLines
                 }
                 // CDATA contents are text, not markup. Escape '<' until the final
                 // entity-decoding pass so embedded tag-like text remains visible.
-                output.append(html.substring(index + 9, end).replace("<", "&lt;"))
+                val cdataText = html.substring(index + 9, end)
+                // Preserve literal entity references inside CDATA after the shared decode pass.
+                output.append(cdataText.replace("&", cdataAmpersandMarker).replace("<", "&lt;").replace(">", "&gt;"))
                 index = end + 3
             } else if (isMarkupTagOpener(html, index)) {
                 val end = findMarkupTagEnd(html, index + 1)
@@ -289,7 +300,7 @@ $sourceLines
                 val closingTag = html.getOrNull(nameStart) == '/'
                 if (closingTag) nameStart++
                 var nameEnd = nameStart
-                while (nameEnd < end && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
+                while (nameEnd < end && isMarkupNameCharacter(html[nameEnd])) nameEnd++
                 val tagName = html.substring(nameStart, nameEnd).lowercase()
                 val selfClosing = html.substring(index, end).trimEnd().endsWith("/")
                 if (!closingTag && !selfClosing && tagName in setOf("textarea", "title")) {
@@ -333,7 +344,7 @@ $sourceLines
                 var nameStart = index + 1
                 if (html.getOrNull(nameStart) == '/') nameStart++
                 var nameEnd = nameStart
-                while (nameEnd < end && html[nameEnd].isLetterOrDigit()) nameEnd++
+                while (nameEnd < end && isMarkupNameCharacter(html[nameEnd])) nameEnd++
                 val name = html.substring(nameStart, nameEnd).lowercase()
                 output.append(if (name in blockTags) '\n' else ' ')
                 index = end + 1
@@ -347,24 +358,17 @@ $sourceLines
 
     fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
         val metaDesc = extractMetaDescription(html)
-        val cdataSegments = mutableListOf<String>()
-        val cdataProtectedHtml = Regex(
-            """<!\[CDATA\[(.*?)\]\]>""",
-            setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
-        ).replace(html) { match ->
-            val index = cdataSegments.size
-            cdataSegments += match.groupValues[1]
-            "\uE000NOUSCDATA${index}\uE001"
-        }
+        val cdataMarker = cdataAmpersandMarker(html)
         val normalizedWithoutCdata = stripMarkupTagsToReadableText(
             stripHtmlCommentsOutsideTags(
                 stripElementContents(
                     stripElementContents(
-                        stripElementContents(cdataProtectedHtml, "script"),
+                        stripElementContents(html, "script"),
                         "style"
                     ),
                     "noscript"
-                )
+                ),
+                cdataMarker
             )
         )
             .replace("&amp;", "&")
@@ -378,11 +382,9 @@ $sourceLines
             .replace(Regex("\\n[ \\t]*\\n+"), "\n")
             .trim()
 
-        // Restore CDATA only after all HTML entity decoding and markup removal.
-        // CDATA is literal character data, so entity-like text inside it must not decode.
-        val withoutScripts = cdataSegments.indices.fold(normalizedWithoutCdata) { text, index ->
-            text.replace("\uE000NOUSCDATA${index}\uE001", cdataSegments[index])
-        }
+        // Restore only ampersands protected inside valid CDATA sections. The marker
+        // is selected to be absent from the original input, preventing placeholder injection.
+        val withoutScripts = normalizedWithoutCdata.replace(cdataMarker, "&")
 
         val combined = buildString {
             if (metaDesc.isNotBlank() && !withoutScripts.contains(metaDesc.take(80))) appendLine("Summary: $metaDesc")
