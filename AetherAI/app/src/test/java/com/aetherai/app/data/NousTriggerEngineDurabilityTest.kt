@@ -493,7 +493,7 @@ class NousTriggerEngineDurabilityTest {
         val context = context()
         val prefs = context.getSharedPreferences("nous_triggers_v1", Context.MODE_PRIVATE)
         val existingIds = (0 until 512).map { "completed-$it" }
-        val ledger = org.json.JSONArray().apply { existingIds.forEach(::put) }
+        val ledger = org.json.JSONArray().apply { existingIds.forEach { put(it) } }
         assertTrue(
             prefs.edit().putString("completed_occurrence_ids_json", ledger.toString()).commit()
         )
