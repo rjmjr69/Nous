@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T19:40:00Z",
+  "updated_at_utc": "2026-12-14T19:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -31,54 +31,54 @@
       "conclusion": "success",
       "note": "858 Full and 858 Lite unit tests passed; lint, R8 release minification tasks, APK assembly, size budgets, CycloneDX SBOM (296 components) and OSV scan (0 findings) passed. Artifacts are DEBUG_TEST_ONLY, not production-signed."
     },
-    "note": "Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build. Main advanced to cb82bdb343488f97c329a5cf49917a461e891f6c by merging PR #198. Docs hygiene and continuity passed on that exact main SHA; Full/Lite and process-death workflows were still running at the last check."
+    "note": "Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build. Main is cb82bdb343488f97c329a5cf49917a461e891f6c after PR #198. Docs hygiene and continuity passed; Full/Lite and process-death checks were still in progress at the last mainline check."
   },
   "active_integration_candidate": {
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "6d37762d523b8ff1e7afb869a522e6990fe6552b",
+    "code_head_before_ledger_commit": "7072787630d13147683093ce4e44f483f820ea01",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": false,
     "purpose": "Integrate durable scheduler/policy snapshots, backup-restore UI reconciliation, credential durability, bounded web metadata/CDATA parsing, and stable emulator process-death validation.",
     "status": "REBASE_AND_EXACT_HEAD_VALIDATION_REQUIRED",
-    "head_sha": "6d37762d523b8ff1e7afb869a522e6990fe6552b",
+    "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
     "base_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
     "ahead_behind": {
-      "ahead": 201,
+      "ahead": 206,
       "behind": 1
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "6d37762d523b8ff1e7afb869a522e6990fe6552b",
-        "note": "No fresh exact-head validation is available for this source checkpoint."
+        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
+        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "6d37762d523b8ff1e7afb869a522e6990fe6552b",
-        "note": "No fresh exact-head validation is available for this source checkpoint."
+        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
+        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "6d37762d523b8ff1e7afb869a522e6990fe6552b",
-        "note": "No fresh exact-head validation is available for this source checkpoint."
+        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
+        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "6d37762d523b8ff1e7afb869a522e6990fe6552b",
-        "note": "No fresh exact-head validation is available for this source checkpoint."
+        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
+        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "6d37762d523b8ff1e7afb869a522e6990fe6552b",
-        "note": "No fresh exact-head validation is available for this source checkpoint."
+        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
+        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
       }
     ],
     "owner_gates": [
@@ -896,7 +896,9 @@
       "Camera capture now writes into a dedicated nous-captures cache directory explicitly allowed by FileProvider, retaining the narrowed cache exposure.",
       "SMS recipients are validated before normalization; malformed alphanumeric inbox addresses cannot be transformed into unintended numeric destinations.",
       "Distinct custom trigger rules with the same display name and trigger type are retained when their match pattern or prompt differs; identical custom rules remain idempotent.",
-      "Phone-command execution refreshes the pending-approval banner from the durable queue so newly queued scroll and system-navigation approvals are visible immediately."
+      "Phone-command execution refreshes the pending-approval banner from the durable queue so newly queued scroll and system-navigation approvals are visible immediately.",
+      "Updater downloads use per-request unique staging files; a late failure cannot delete another download's partial file.",
+      "Verified APK promotion uses same-directory atomic replacement and preserves the last known-good cached APK if promotion fails; regression tests cover replacement and failure preservation."
     ],
     "remaining_high_priority_findings": [
       "NousCapabilityGrantStore/NousCapabilityRegistry currently have no confirmed production call path through PhoneCommandExecutor; the declarative per-capability grant policy must be wired into execution and owner controls before claiming per-permission allow/deny enforcement.",
