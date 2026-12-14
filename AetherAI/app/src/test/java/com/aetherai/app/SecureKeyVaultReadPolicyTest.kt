@@ -58,8 +58,8 @@ class SecureKeyVaultReadPolicyTest {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences("linked-nondurable-commit-test", 0)
         prefs.edit().clear().commit()
-        // The failed commit still exposes an in-memory cache value; use an authenticated
-        // pass-through test AEAD so the assertion measures publication policy, not decryption failure.
+        // SharedPreferences may expose a failed write in memory. Keep test decryption valid so
+        // this regression isolates snapshot-publication policy rather than an AEAD failure.
         SecureKeyVault.aeadForTests = PassThroughAead()
         SecureKeyVault.credentialBlobCommitForTests = { editor ->
             editor.commit()
