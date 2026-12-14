@@ -187,4 +187,10 @@ class WebSearchHelperTest {
         assertEquals("", WebSearchHelper.htmlToReadableText("<p>visible</p>", -1))
     }
 
+    @Test
+    fun metaDescriptionScannerSkipsCommentsAndRawTextAndHandlesAttributeOrder() {
+        val html = """<!-- <meta name="description" content="hidden"> --><script><meta name="description" content="script-hidden"></script><meta content='A &amp; B' name='description'>"""
+        assertEquals("A & B", WebSearchHelper.extractMetaDescription(html))
+    }
+
 }
