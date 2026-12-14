@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:13:00Z",
+  "updated_at_utc": "2026-12-14T00:14:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -630,7 +630,7 @@
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
     },
-    "note": "Artifacts downloaded from exact PR-head CI after successful Full/Lite tests, lint and assembly; PR was then squash-merged with unchanged source tree. Lite is 27.58 MiB and 440,180 bytes below 28 MiB (29,360,128 bytes). The merge-SHA mainline CI remains pending; these are debug APKs, not a signed public release."
+    "note": "Debug APKs were downloaded from PR workflow run 49181146197 on the PR merge ref before final mainline merge validation. They are pre-merge preview artifacts, not yet validated against the final squash-merge tree. Use the exact merge-SHA mainline Android CI artifact for final mainline delivery. Lite preview is 27.58 MiB and 440,180 bytes below the 28 MiB budget. Artifact evidence identifies sourceCommit 5d9c9f4090f8e0fb2a166d914b46c685d3983032 (merge ref based on the older base), so do not equate it with final main SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2."
   },
   "last_completed": {
     "action": "Squash-merged PR #171 Build378 into main after exact-head validation and retrieved verified Full/Lite debug APKs.",
