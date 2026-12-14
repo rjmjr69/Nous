@@ -133,3 +133,11 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 
 - Added a dedicated Robolectric test class that verifies failed provider-key writes restore the previously confirmed encrypted blob and authoritative marker, and failed linked-account writes remove blob/marker keys that were previously absent. The production helper restores the SharedPreferences in-memory map before a failed-write exception is returned.
 - The current source checkpoint is 9ad8d465716bcb961c8383101edeb188feef2c1f, 61 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Exact-head Full/Lite and process-death runs must complete after this test addition and emulator CPU-input correction.
+
+
+## Gradle 9.9.4 / Lite size follow-up — 2026-12-14 21:30 UTC
+
+- Research confirmed Gradle 9.9.4 includes the December security fixes and is recommended by Gradle. Kotlin 2.5.0 fully supports Gradle through 9.8.1 but explicitly permits newer Gradle with possible deprecations/feature gaps; AGP 9.4.1's minimum Gradle is 9.6.0. The exact branch build did execute successfully on 9.9.4, but full compatibility remains conditional on fresh CI.
+- Forensic comparison of exact artifacts: mainline Lite APK was 28,936,332 bytes (budget 29,360,128; headroom 423,796); the candidate at `e7767bd` was 31,235,371 bytes (over budget by 1,875,243). The candidate's DEX increased by 2,223,880 bytes; resources increased by 71,633 bytes. The lossless WebP assets were pixel-identical and already optimized, saving 454,873 bytes. This is not an image-optimization regression.
+- The candidate's Compose BOM jump to `2026.12.00` pulled Compose UI/runtime/Material3 1.13.1/1.5.0 versus mainline's 1.11.0/1.3.1 and caused a large unisolated dependency delta. Do not claim it is the sole cause without a fresh build comparison. As a targeted size experiment, this branch now reverts only the Compose BOM to `2024.12.01`, retaining Gradle 9.9.4, AGP 9.4.1, KGP 2.5.0 and coroutines 1.11.0. Latest source head before the ledger/handoff commit: `facce7ea4797a43e73399f5d974d360afe3cdce4`.
+- Next: trigger exact-head Full/Lite and process-death runs, inspect the new Lite size report, and keep the 28 MiB cap with at least 100 KB headroom. Do not minify debug variants, remove core dependencies, or raise the cap to force green.
