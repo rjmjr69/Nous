@@ -108,6 +108,36 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test
+    fun failedCredentialCommitRestoresMalformedAuthorityMarkerWithoutChangingItsType() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("provider-marker-type-rollback-test", 0)
+        val previousJson = """{"gemini":"previous-secret"}"""
+        val previousBlob = Base64.encodeToString(previousJson.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        prefs.edit().clear()
+            .putString("encrypted_provider_keys_b64", previousBlob)
+            .putString("provider_replacement_authoritative_v1", "legacy-corrupt-marker")
+            .commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+        SecureKeyVault.credentialBlobCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+        try {
+            val error = assertThrows(CredentialCommitNotDurableException::class.java) {
+                SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "rejected-draft"))
+            }
+
+            assertTrue(error.cacheRollbackCommitted)
+            assertEquals(previousBlob, prefs.getString("encrypted_provider_keys_b64", null))
+            assertEquals("legacy-corrupt-marker", prefs.getString("provider_replacement_authoritative_v1", null))
+            assertEquals(mapOf("gemini" to "previous-secret"), SecureKeyVault.loadProviderKeys(context, prefs))
+        } finally {
+            SecureKeyVault.credentialBlobCommitForTests = null
+            SecureKeyVault.aeadForTests = null
+        }
+    }
+
+    @Test
     fun failedCacheRollbackIsReportedAndDoesNotPublishRejectedCredentialValue() {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences("provider-rollback-failure-test", 0)
