@@ -84,7 +84,7 @@ start_probe() {
   local deadline=$((SECONDS + 60))
   local probe_pid=""
   while (( SECONDS < deadline )); do
-    probe_pid="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+    probe_pid="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
     if [[ -n "$probe_pid" ]]; then break; fi
     sleep 1
   done
@@ -128,7 +128,7 @@ assert_line "$first_result" "status=SUCCEEDED"
 assert_line "$first_result" "state=DISPATCH_STARTED"
 assert_line "$first_result" "handler_count=1"
 assert_line "$first_result" "review_count=1"
-FIRST_PID="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+FIRST_PID="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
 if [[ -z "$FIRST_PID" ]]; then
   echo "The first app process exited before the host force-stop." >&2
   exit 1
@@ -157,7 +157,7 @@ assert_line "$replay_result" "state=DISPATCH_STARTED"
 assert_line "$replay_result" "handler_count=1"
 assert_line "$replay_result" "review_count=1"
 assert_line "$replay_result" "replay=true"
-SECOND_PID="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+SECOND_PID="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
 if [[ -z "$SECOND_PID" || "$SECOND_PID" == "$FIRST_PID" ]]; then
   echo "The replay probe did not run in a newly created app process." >&2
   exit 1
@@ -193,7 +193,7 @@ scheduler_prepare_result="$(wait_for_result "$SCHEDULER_PREPARE_FILE")"
 echo "$scheduler_prepare_result"
 assert_line "$scheduler_prepare_result" "status=PENDING"
 assert_line "$scheduler_prepare_result" "pending=true"
-PREPARE_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+PREPARE_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
 if [[ -z "$PREPARE_PID" ]]; then
   echo "The scheduler preparation process exited before force-stop." >&2
   exit 1
@@ -223,7 +223,7 @@ if [[ "$scheduler_verify_result" != *"work_state=ENQUEUED"* && "$scheduler_verif
   echo "$scheduler_verify_result" >&2
   exit 1
 fi
-VERIFY_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+VERIFY_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' || true)"
 if [[ -z "$VERIFY_PID" || "$VERIFY_PID" == "$PREPARE_PID" ]]; then
   echo "Scheduler recovery did not run in a new app process." >&2
   exit 1
