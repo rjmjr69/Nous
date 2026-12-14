@@ -21,12 +21,26 @@ internal object SmsSendGateway {
 
     @SuppressLint("MissingPermission")
     fun sendDirectSms(context: Context, recipient: String, messageBody: String): Result<String> {
-        val cleanedRecipient = recipient.filter { it.isDigit() || it == '+' }
-        if (cleanedRecipient.length < 3 || messageBody.isBlank()) {
+        val candidate = recipient.trim()
+        val digits = candidate.filter { it.isDigit() }
+        val plusCount = candidate.count { it == '+' }
+        val plusIsLeading = plusCount == 0 || candidate.firstOrNull() == '+'
+        val charactersAreValid = candidate.all {
+            it.isDigit() || it in "+ ()-."
+        }
+        if (
+            !charactersAreValid ||
+            plusCount > 1 ||
+            !plusIsLeading ||
+            digits.length !in 3..15 ||
+            messageBody.isBlank() ||
+            messageBody.length > 10_000
+        ) {
             return Result.failure(
-                IllegalArgumentException("A valid recipient and non-empty message are required.")
+                IllegalArgumentException("A valid phone number and non-empty message of at most 10,000 characters are required.")
             )
         }
+        val cleanedRecipient = (if (plusCount == 1) "+" else "") + digits
         if (!hasSendPermission(context)) {
             return Result.failure(SecurityException("SEND_SMS permission is not granted."))
         }
