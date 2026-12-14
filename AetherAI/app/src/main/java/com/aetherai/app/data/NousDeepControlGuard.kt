@@ -160,8 +160,9 @@ object NousDeepControlGuard {
     }.toString()
 
     /** Persist policy and a crash-recoverable scheduler handoff in one preferences commit. */
-    internal fun persistPolicyForReconciliation(context: Context, policy: DeepControlPolicy): Long? {
-        synchronized(reconciliationLock) {
+    internal fun persistPolicyForReconciliation(context: Context, policy: DeepControlPolicy): Long? =
+        NousBackgroundLifecycleCoordinator.withPolicySyncLock {
+            synchronized(reconciliationLock) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             // Seed the last confirmed snapshot before SharedPreferences can expose a failed
             // editor's in-memory values through getString().
