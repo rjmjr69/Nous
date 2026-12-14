@@ -174,8 +174,14 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         assertFalse("Policy writer thread did not finish.", persist.isAlive)
 
         assertTrue("Latest generation did not finish reconciliation.", secondAwaitFinished.await(5, TimeUnit.SECONDS))
-        Shadows.shadowOf(Looper.getMainLooper()).idle()
-        assertTrue("Latest-generation callback was not delivered.", newCallbackDelivered.await(1, TimeUnit.SECONDS))
+        // The worker releases the test latch immediately before posting to the main looper.
+        // Drain/poll briefly so this assertion does not race the background Handler.post.
+        val callbackDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2)
+        while (newCallbackDelivered.count > 0 && System.nanoTime() < callbackDeadline) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
+        assertEquals("Latest-generation callback was not delivered.", 0L, newCallbackDelivered.count)
         assertEquals(true, newCallbackResult.get())
         assertEquals("Superseded generation callback must be suppressed.", 0, oldCallbackCount.get())
         assertEquals(
