@@ -29,6 +29,17 @@ class AppUpdateManagerTest {
     }
 
     @Test
+    fun updateDownloadSizeLimitRejectsOversizedAndInconsistentBodies() {
+        val limit = AppUpdateManager.MAX_UPDATE_APK_BYTES
+        assertTrue(AppUpdateManager.isUpdateSizeWithinLimit(limit, limit))
+        assertTrue(AppUpdateManager.isUpdateSizeWithinLimit(-1L, limit))
+        assertFalse(AppUpdateManager.isUpdateSizeWithinLimit(limit + 1L, 0L))
+        assertFalse(AppUpdateManager.isUpdateSizeWithinLimit(-1L, limit + 1L))
+        assertFalse(AppUpdateManager.isUpdateSizeWithinLimit(1024L, 1025L))
+        assertFalse(AppUpdateManager.isUpdateSizeWithinLimit(-2L, 1L))
+    }
+
+    @Test
     fun reportsNoUpgradeWhenVersionCodeMatchesInstalledBuild() {
         val json = AppUpdateManager.generateReleaseManifestJson(
             versionName = "1.10.30", versionCode = 76,
