@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:09:41.705Z",
+  "updated_at_utc": "2026-12-14T16:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,7 +43,7 @@
     "mergeable_at_last_check": true,
     "purpose": "Owner-gated durable heartbeat scheduling and process-death reconciliation; occurrence deduplication; fail-closed pending-approval persistence and queue capacity; transactional backup/rollback with post-commit UI refresh of active chat, pending approvals, credentials and assistant memory; restore policy rescheduling.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+    "head_sha": "a36ad401bd90c61f3cdf7ba84e6d8642bbb71547",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
       "ahead": 93,
@@ -52,34 +52,34 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "cancelled_pending_rerun",
-        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "status": "unverified",
+        "head_sha": "a36ad401bd90c61f3cdf7ba84e6d8642bbb71547",
         "run_id": "49330562394",
-        "note": "The exact-head run was cancelled while the branch was still receiving updates; no application test failure was reported. Fresh exact-head run required."
+        "note": "Fresh exact-head validation required after latest branch updates; prior run was cancelled during branch updates."
       },
       {
         "name": "Process-death scheduler recovery/no-replay",
-        "status": "unverified_pending_rerun",
-        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "status": "unverified",
+        "head_sha": "a36ad401bd90c61f3cdf7ba84e6d8642bbb71547",
         "run_id": "49330562290",
-        "note": "The exact-head run was cancelled while the branch was still receiving updates. New debug-only probe now verifies the durable pending heartbeat policy is reconciled into WorkManager after a force-stop/relaunch; no pass is claimed yet."
+        "note": "Fresh exact-head process-death/no-replay validation required after latest branch updates; no pass is claimed."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "head_sha": "a36ad401bd90c61f3cdf7ba84e6d8642bbb71547",
         "run_id": "49330562184"
       },
       {
         "name": "Agent continuity",
         "status": "success",
-        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "head_sha": "a36ad401bd90c61f3cdf7ba84e6d8642bbb71547",
         "run_id": "49330562188"
       },
       {
         "name": "CodeRabbit",
-        "status": "queued",
-        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "status": "unverified",
+        "head_sha": "a36ad401bd90c61f3cdf7ba84e6d8642bbb71547",
         "note": "Fresh review queued after queue-overflow, restore UI refresh and scheduler process-death probe additions."
       }
     ],
