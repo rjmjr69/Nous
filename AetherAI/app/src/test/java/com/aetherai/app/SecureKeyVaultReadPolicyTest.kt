@@ -58,7 +58,7 @@ class SecureKeyVaultReadPolicyTest {
             }
 
             assertFalse(SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(error))
-            assertTrue((error as CredentialCommitNotDurableException).cacheRollbackCommitted)
+            assertTrue((error as CredentialCommitNotDurableException).rollbackDiskCommitSucceeded)
             assertEquals(previousBlob, prefs.getString("encrypted_provider_keys_b64", null))
             assertTrue(prefs.getBoolean("provider_replacement_authoritative_v1", false))
             prefs.edit().putBoolean("unrelated_setting", true).commit()
@@ -96,7 +96,7 @@ class SecureKeyVaultReadPolicyTest {
             }
 
             assertFalse(SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(error))
-            assertTrue((error as CredentialCommitNotDurableException).cacheRollbackCommitted)
+            assertTrue((error as CredentialCommitNotDurableException).rollbackDiskCommitSucceeded)
             assertEquals(previousBlob, prefs.getString("encrypted_linked_accounts_b64", null))
             assertFalse(prefs.getBoolean("linked_accounts_replacement_authoritative_v1", false))
             prefs.edit().putBoolean("unrelated_setting", true).commit()
@@ -127,7 +127,7 @@ class SecureKeyVaultReadPolicyTest {
                 SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "rejected-draft"))
             }
 
-            assertTrue(error.cacheRollbackCommitted)
+            assertTrue(error.rollbackDiskCommitSucceeded)
             assertEquals(previousBlob, prefs.getString("encrypted_provider_keys_b64", null))
             assertEquals("legacy-corrupt-marker", prefs.getString("provider_replacement_authoritative_v1", null))
             assertThrows(SecureVaultReadException::class.java) { SecureKeyVault.loadProviderKeys(context, prefs) }
@@ -156,10 +156,44 @@ class SecureKeyVaultReadPolicyTest {
                 SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "rejected-draft"))
             }
 
-            assertFalse(error.cacheRollbackCommitted)
+            assertFalse(error.rollbackDiskCommitSucceeded)
             assertEquals(emptyMap<String, String>(), SecureKeyVault.loadProviderKeys(context, prefs))
             assertFalse(prefs.contains("encrypted_provider_keys_b64"))
             assertFalse(prefs.getBoolean("provider_replacement_authoritative_v1", false))
+        } finally {
+            SecureKeyVault.credentialBlobCommitForTests = null
+            SecureKeyVault.credentialBlobRollbackForTests = null
+            SecureKeyVault.aeadForTests = null
+        }
+    }
+
+    @Test
+    fun failedCredentialCommitRestoresAStringSetAuthorityMarkerWithoutCoercion() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("provider-rollback-set-marker-test", 0)
+        val previousJson = """{"gemini":"previous-secret"}"""
+        val previousBlob = Base64.encodeToString(previousJson.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        val malformedMarker = setOf("legacy-marker", "untrusted")
+        prefs.edit().clear()
+            .putString("encrypted_provider_keys_b64", previousBlob)
+            .putStringSet("provider_replacement_authoritative_v1", malformedMarker)
+            .commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+        SecureKeyVault.credentialBlobCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+        try {
+            val error = assertThrows(CredentialCommitNotDurableException::class.java) {
+                SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "draft-secret"))
+            }
+
+            assertTrue((error as CredentialCommitNotDurableException).rollbackDiskCommitSucceeded)
+            assertEquals(previousBlob, prefs.getString("encrypted_provider_keys_b64", null))
+            assertEquals(malformedMarker, prefs.getStringSet("provider_replacement_authoritative_v1", emptySet()))
+            assertThrows(SecureVaultReadException::class.java) {
+                SecureKeyVault.loadProviderKeys(context, prefs)
+            }
         } finally {
             SecureKeyVault.credentialBlobCommitForTests = null
             SecureKeyVault.credentialBlobRollbackForTests = null
@@ -425,7 +459,7 @@ class SecureKeyVaultReadPolicyTest {
             )
         }
 
-        assertTrue(error.cacheRollbackCommitted)
+        assertTrue(error.rollbackDiskCommitSucceeded)
         assertEquals(previousBlob, prefs.getString("encrypted_provider_keys_b64", null))
         assertEquals("malformed-marker", prefs.all["provider_replacement_authoritative_v1"])
         prefs.edit().putBoolean("unrelated-setting", true).commit()
@@ -478,7 +512,7 @@ class SecureKeyVaultReadPolicyTest {
             )
         }
 
-        assertTrue(error.cacheRollbackCommitted)
+        assertTrue(error.rollbackDiskCommitSucceeded)
         assertEquals(previousBlob, prefs.getString("encrypted_linked_accounts_b64", null))
         assertEquals("malformed-marker", prefs.all["linked_accounts_replacement_authoritative_v1"])
         prefs.edit().putBoolean("unrelated-setting", true).commit()
