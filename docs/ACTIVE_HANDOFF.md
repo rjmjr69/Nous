@@ -298,3 +298,10 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - Fixed both call sites: savePendingActions now passes the exact list being committed; enqueuePendingAction passes the updated list. This keeps confirmed snapshots coupled to the durable commit result and preserves the rollback-on-failure behavior.
 - Current code checkpoint is a3d4d47380ab82418eed20251def4877e15bdf8b, based on main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. The failed run on de5fa is historical and not evidence for the corrected head. Fresh exact-head Android Full/Lite, process-death/no-replay, docs, continuity and CodeRabbit validation are required.
 - Credential durability fix is also present: failed ciphertext commits do not advance verified UI snapshots; only the typed post-commit cleanup failure allows readback publication.
+
+
+## Emulator host-script repair — 2026-12-14 16:47 UTC
+
+- PR #195's previous process-death run failed before emulator boot because the scheduler queue commit call was missing its confirmedActions snapshot. That is fixed on the prior source head.
+- A follow-up audit found PR #195 still reset the ADB daemon after the emulator action had booted the device. Removed kill-server/start-server and the extra sleeps; the action-owned ADB connection is retained, with bounded readiness/unlock/install/logcat operations. Emulator allocation is now 4 GB / 4 cores, matching the other repaired branches.
+- Current source checkpoint: d266edac17e9cddb969b718723ba7b41150466fc, based on main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death checks are required; no emulator pass is claimed yet.

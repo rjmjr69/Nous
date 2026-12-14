@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:43:00Z",
+  "updated_at_utc": "2026-12-14T16:47:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,48 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "a3d4d47380ab82418eed20251def4877e15bdf8b",
+    "code_head_before_ledger_commit": "d266edac17e9cddb969b718723ba7b41150466fc",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Cross-cutting NOUS hardening plus owner-gated durable background scheduling: fail-closed trigger/approval/occurrence persistence; full UUID identities; transactional backup/rollback and restore-safe state refresh; least-privilege SMS read/send separation and final-boundary owner reauthorization; constant-time OAuth state validation; bounded atomic updater downloads; narrow FileProvider paths.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "a3d4d47380ab82418eed20251def4877e15bdf8b",
+    "head_sha": "d266edac17e9cddb969b718723ba7b41150466fc",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 168,
+      "ahead": 170,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "a3d4d47380ab82418eed20251def4877e15bdf8b",
-        "note": "Fresh exact-head Full/Lite build required after the missing confirmedActions argument was corrected; prior head de5fa failed compile."
+        "head_sha": "d266edac17e9cddb969b718723ba7b41150466fc",
+        "note": "Fresh exact-head Full/Lite build is required after scheduler compile and emulator-script repairs; the previous failure was a transient CycloneDX resolution error and has been retried."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "a3d4d47380ab82418eed20251def4877e15bdf8b",
-        "note": "The de5fa attempt failed during pre-emulator APK compilation and did not test no-replay; rerun exact head."
+        "head_sha": "d266edac17e9cddb969b718723ba7b41150466fc",
+        "note": "Earlier attempt failed during pre-emulator compilation; corrected call sites and ADB no-reset/timeout changes now require a fresh exact-head emulator run."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "a3d4d47380ab82418eed20251def4877e15bdf8b",
-        "note": "Run after this atomic ledger/handoff update."
+        "head_sha": "d266edac17e9cddb969b718723ba7b41150466fc",
+        "note": "Fresh exact-head validation pending after this state/handoff update."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "a3d4d47380ab82418eed20251def4877e15bdf8b",
-        "note": "Run after this atomic ledger/handoff update."
+        "head_sha": "d266edac17e9cddb969b718723ba7b41150466fc",
+        "note": "Fresh exact-head validation pending after this state/handoff update."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "a3d4d47380ab82418eed20251def4877e15bdf8b",
-        "note": "Fresh review required after queue snapshot commit fix and credential durability changes."
+        "head_sha": "d266edac17e9cddb969b718723ba7b41150466fc",
+        "note": "Fresh review required after queue commit fix, credential durability fix and emulator host-script changes."
       }
     ],
     "owner_gates": [
@@ -650,19 +650,19 @@
       "pr": 194,
       "status": "open_active",
       "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-      "head": "75158bb4299cf44bcec05efd1c3d7198533b1844",
+      "head": "68d5ba5dd40ceb099d3d6dba92627b9591525603",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "75158bb4299cf44bcec05efd1c3d7198533b1844",
+          "head_sha": "68d5ba5dd40ceb099d3d6dba92627b9591525603",
           "note": "Verify current exact-head CI and review before merge."
         }
       ],
       "owner_gates": [],
-      "next": "Complete focused fixes and exact-head validation, then merge only after all gates pass."
+      "next": "Finish focused repair and exact-head validation, then merge only after all gates pass."
     },
     {
       "pr": 197,
@@ -680,7 +680,7 @@
         }
       ],
       "owner_gates": [],
-      "next": "Complete focused fixes and exact-head validation, then merge only after all gates pass."
+      "next": "Finish focused repair and exact-head validation, then merge only after all gates pass."
     },
     {
       "pr": 198,
@@ -698,7 +698,7 @@
         }
       ],
       "owner_gates": [],
-      "next": "Complete focused fixes and exact-head validation, then merge only after all gates pass."
+      "next": "Finish focused repair and exact-head validation, then merge only after all gates pass."
     }
   ],
   "dropbox": {
