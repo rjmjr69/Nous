@@ -26,6 +26,8 @@ import com.aetherai.app.data.LinkedProviderAccount
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
 
 object SecureKeyVault {
+    @Volatile internal var aeadForTests: Aead? = null
+
     internal class CredentialCleanupException(message: String) : IllegalStateException(message)
 
     internal fun isDurableCredentialCleanupFailure(error: Throwable): Boolean =
@@ -193,8 +195,10 @@ object SecureKeyVault {
     private var cachedAead: Aead? = null
 
     private fun getOrInitAead(context: Context): Aead {
+        aeadForTests?.let { return it }
         cachedAead?.let { return it }
         return synchronized(this) {
+            aeadForTests?.let { return it }
             cachedAead?.let { return it }
             try {
                 AeadConfig.register()
