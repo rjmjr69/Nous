@@ -166,6 +166,7 @@ object NousTriggerEngine {
             it.name.equals(cleanName, ignoreCase = true) && it.triggerType.equals(cleanType, ignoreCase = true)
         } + rule
         val committed = commitRules(
+            context,
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit().putString(KEY_RULES_JSON, serializeRules(updated))
         )
