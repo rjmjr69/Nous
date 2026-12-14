@@ -43,7 +43,7 @@
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Focused post-merge hardening for Build378 review findings: immutable accepted update digests, correct HTML comment parsing, App Factory draft preservation, strict continuity evidence and exact-SHA release recovery.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PENDING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
       "ahead": 7,
       "behind": 0
@@ -571,7 +571,8 @@
         }
       ],
       "owner_gates": [],
-      "next": "Merged as 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Follow-up hardening is tracked in PR #188."
+      "next": "Merged as 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Follow-up hardening is tracked in PR #188.",
+      "ahead_behind": null
     },
     {
       "pr": 186,
@@ -581,7 +582,8 @@
       "base_sha": "d6cdb76ea841139c5bd3018f0869bd7183db4de2",
       "checks": [],
       "owner_gates": [],
-      "next": "Closed as superseded after repeated mainline documentation updates; PR #191 carries the same implementation with current continuity state."
+      "next": "Closed as superseded after repeated mainline documentation updates; PR #191 carries the same implementation with current continuity state.",
+      "ahead_behind": null
     },
     {
       "pr": 190,
