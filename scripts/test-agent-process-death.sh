@@ -115,7 +115,7 @@ assert_line "$first_result" "status=SUCCEEDED"
 assert_line "$first_result" "state=DISPATCH_STARTED"
 assert_line "$first_result" "handler_count=1"
 assert_line "$first_result" "review_count=1"
-FIRST_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+FIRST_PID="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
 if [[ -z "$FIRST_PID" ]]; then
   echo "The first app process exited before the host force-stop." >&2
   exit 1
@@ -124,9 +124,9 @@ echo "First app process PID: $FIRST_PID"
 
 echo "[2/5] Force-stopping the complete app package from the host."
 adb shell am force-stop "$PKG"
-for attempt in $(seq 1 30); do
-  if ! adb shell pidof "$PKG" >/dev/null 2>&1; then
-    break
+stop_deadline=$((SECONDS + 30))
+while (( SECONDS < stop_deadline )); do
+  if ! ADB_TIMEOUT_SECONDS=3 adb shell pidof "$PKG" >/dev/null 2>&1; then    break
   fi
   sleep 1
 done
@@ -144,7 +144,7 @@ assert_line "$replay_result" "state=DISPATCH_STARTED"
 assert_line "$replay_result" "handler_count=1"
 assert_line "$replay_result" "review_count=1"
 assert_line "$replay_result" "replay=true"
-SECOND_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+SECOND_PID="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
 if [[ -z "$SECOND_PID" || "$SECOND_PID" == "$FIRST_PID" ]]; then
   echo "The replay probe did not run in a newly created app process." >&2
   exit 1
