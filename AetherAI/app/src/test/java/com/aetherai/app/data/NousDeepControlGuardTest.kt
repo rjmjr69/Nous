@@ -19,12 +19,13 @@ class NousDeepControlGuardTest {
 
     @Test
     fun defaultsKeepBackgroundSchedulingAndAccessibilityDisabled() {
-        val policy = NousDeepControlGuard.loadPolicy(context())
+        val context = context()
+        val policy = NousDeepControlGuard.loadPolicy(context)
 
         assertFalse(policy.scheduledHeartbeatEnabled)
         assertFalse(policy.accessibilityUiEnabled)
         assertTrue(policy.requirePerActionConfirm)
-        assertFalse(NousDeepControlGuard.isReconciliationPending(context()))
+        assertFalse(NousDeepControlGuard.isReconciliationPending(context))
     }
 
     @Test
