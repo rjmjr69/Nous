@@ -124,7 +124,40 @@ The next agent must start with that exact next action, not another broad audit, 
 - Do not overwrite, delete, archive or force-move user work without verifying ownership, unique commits, dependencies and recoverability.
 - Preserve free-first operation, owner-only authorization, least privilege, no model self-authorization, no paid provider use without explicit owner approval, and fail-closed security behavior.
 
-## 11. Required exit check
+## 11. Nonblocking parallel execution — owner-mandated operating rule
+
+**This section is mandatory and overrides any workflow habit that causes an agent to wait idle.**
+
+The agent must not stop useful NOUS work merely because a build, test, workflow, review, download, artifact upload, connector call or other operation is still running. An in-flight operation is a background dependency to revisit, not a reason to pause all development.
+
+### Required execution loop
+
+1. **Maintain a live work queue.** Track each independent workstream with branch/PR, exact head SHA, objective, current operation/run ID, last observed status, next useful action and acceptance gate.
+2. **Launch, then switch.** Once a long-running operation has been started, immediately select another safe, independent task. Do not repeatedly poll it while there is other productive work available.
+3. **Work in parallel across independent areas.** Examples: inspect and repair a separate PR, review source/tests for a different defect, investigate dependency/security advisories, check upstream release notes, improve test coverage, inspect UI/performance/battery behavior, review build/release provenance, update docs or prepare a clean integration patch.
+4. **Protect shared files.** Do not concurrently edit the same high-conflict file or shared state. Sequence dependent edits, coordinate by branch, or isolate work into separate files. Before applying a patch, fetch the current target file and verify the expected anchor/context is still present.
+5. **Return to pending operations at useful intervals.** Poll after completing a meaningful independent task or when a result is likely ready. On completion, inspect exact logs and artifacts, fix failures, and restart only the affected validation. Do not rerun successful unaffected checks without reason.
+6. **Never wait on a failing lane while other lanes are available.** Mark the failed lane with its concrete blocker and evidence, then continue another workstream. A test failure is a repair task, not a session stop condition.
+7. **Respect dependency ordering without becoming idle.** If task B truly depends on task A, work on C/D/E while A runs. Prepare the analysis, tests, review, documentation, or non-conflicting implementation for B, but do not claim dependent work complete before A's result.
+8. **Use bounded experiments.** When research or diagnosis is uncertain, define a small experiment, expected result and stop condition. Avoid endless broad investigation while actionable code or test work is available.
+9. **Research-to-implementation loop.** For each material workstream: inspect prior diagnoses and code; search current official docs/release notes/advisories/upstream source and relevant practitioner reports; compare against the exact dependency versions in the repo; assess security, compatibility, size, battery, network and maintenance impact; implement a bounded improvement when justified; add regression tests; record sources and decision; validate exact head.
+10. **Continuously reconcile history.** Before coding, check whether a previous branch/commit already fixed the issue, whether the fix reached main, whether a later change regressed it, and whether a newer upstream implementation supersedes it. Do not repeat completed investigations or blindly reapply stale patches.
+11. **No artificial stop at milestones.** A status report is not a reason to stop. After reporting, continue with the next independent task unless the owner explicitly asks to pause or an actual owner-only decision/permission/device action is required.
+12. **Owner escalation is narrow.** Stop only the affected action when an owner decision, explicit authorization, unavailable credential, physical device action, or genuinely blocked external permission is required. Continue all unrelated work. State exactly what is blocked and what continues.
+
+### Minimum concurrency expectation
+
+At any point when a long-running operation is pending and more than one safe independent task exists, the agent should be advancing at least one other task. When practical, keep multiple distinct workstreams active (for example: code repair, security/dependency research, tests/review, and integration/documentation), while respecting repository and tool limits.
+
+### Status and handoff requirements
+
+- Record running operation IDs and their exact source SHAs; never confuse an old run with current-head validation.
+- Distinguish `IN PROGRESS`, `PASSING / NOT COMPLETE`, `FAILED`, `BLOCKED`, `VERIFIED` and `MERGED`.
+- Report the work actually completed during the interval spent waiting on other operations.
+- The handoff must include both pending operations to revisit and independent tasks already advanced. It must not instruct the next agent merely to wait or poll.
+- If all useful work is genuinely blocked, explain why with evidence and identify the smallest owner action that unlocks progress.
+
+## 12. Required exit check
 
 A session is not handoff-ready until:
 - source changes and handoff documents are committed and pushed; a local-only commit is explicitly NOT handoff-ready;
