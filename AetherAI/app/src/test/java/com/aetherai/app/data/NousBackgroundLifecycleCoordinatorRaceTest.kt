@@ -38,6 +38,7 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
 
         val startupRead = CountDownLatch(1)
         val releaseStartup = CountDownLatch(1)
+        val saveStarted = CountDownLatch(1)
         val saveFinished = CountDownLatch(1)
         val enabledPolicyScheduled = CountDownLatch(1)
         val reconciliationCallback = CountDownLatch(1)
@@ -69,6 +70,7 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
 
         val enabled = DeepControlPolicy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 30)
         val save = Thread {
+            saveStarted.countDown()
             runCatching {
                 NousDeepControlGuard.savePolicy(context, enabled) { result ->
                     reconciliationResult.set(result)
@@ -78,6 +80,7 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
             saveFinished.countDown()
         }
         save.start()
+        assertTrue("Policy-save thread did not start.", saveStarted.await(5, TimeUnit.SECONDS))
 
         // The policy writer must wait for startup's read-and-schedule critical section.
         assertFalse(
