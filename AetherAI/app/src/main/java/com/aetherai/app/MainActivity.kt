@@ -7302,9 +7302,14 @@ private fun NousApp(
                                 } else {
                                     policy.copy(accessibilityUiEnabled = false, armedUntilMillis = 0L)
                                 }
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
+                                val saved = NousDeepControlGuard.savePolicy(context, updated)
+                                if (saved) {
+                                    policy = updated
+                                    NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", if (checked) "ENABLED" else "LOCKED_OFF")
+                                } else {
+                                    NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", "SAVE_FAILED")
+                                    android.widget.Toast.makeText(context, "Could not persist the Screen UI Control setting.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
                             }
                         )
@@ -7319,8 +7324,11 @@ private fun NousApp(
                             checked = policy.requirePerActionConfirm,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(requirePerActionConfirm = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                policy = updated
+                                if (NousDeepControlGuard.savePolicy(context, updated)) {
+                                    policy = updated
+                                } else {
+                                    android.widget.Toast.makeText(context, "Could not persist the confirmation setting.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             }
                         )
                     }
@@ -7369,9 +7377,12 @@ private fun NousApp(
                             val clean = newAllowedPkg.trim()
                             if (clean.isNotEmpty() && !policy.allowedPackages.contains(clean)) {
                                 val updated = policy.copy(allowedPackages = policy.allowedPackages + clean)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                policy = updated
-                                newAllowedPkg = ""
+                                if (NousDeepControlGuard.savePolicy(context, updated)) {
+                                    policy = updated
+                                    newAllowedPkg = ""
+                                } else {
+                                    android.widget.Toast.makeText(context, "Could not persist the app allowlist change.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             }
                         }) {
                             Text("Add", color = Cyan, fontSize = 11.sp)
@@ -7399,9 +7410,14 @@ private fun NousApp(
                             checked = policy.mediaControlEnabled,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(mediaControlEnabled = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
+                                val saved = NousDeepControlGuard.savePolicy(context, updated)
+                                if (saved) {
+                                    policy = updated
+                                    NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", if (checked) "ENABLED" else "LOCKED_OFF")
+                                } else {
+                                    NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", "SAVE_FAILED")
+                                    android.widget.Toast.makeText(context, "Could not persist the media-control setting.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
                             }
                         )
