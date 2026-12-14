@@ -387,7 +387,7 @@ class SecureKeyVaultReadPolicyTest {
         SecureKeyVault.credentialBlobCommitForTests = { editor -> editor.commit(); false }
 
         val error = assertThrows(CredentialCommitNotDurableException::class.java) {
-            SecureKeyVault.saveProviderKeys(
+            SecureKeyVault.saveProviderKeysFromVerifiedRestore(
                 context,
                 prefs,
                 mapOf("gemini" to "rejected"),
