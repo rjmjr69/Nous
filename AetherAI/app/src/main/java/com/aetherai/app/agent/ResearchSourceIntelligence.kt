@@ -180,7 +180,7 @@ object ResearchSourceIntelligence {
                             }
                             val excerpt = when {
                                 parsed.text.isNotBlank() && warning != null ->
-                                    ("PARTIAL PREVIEW — $warning\\n\\n" + parsed.text)
+                                    ("PARTIAL PREVIEW — $warning\n\n" + parsed.text)
                                         .take(MAX_EXCERPT_CHARS)
                                 parsed.text.isNotBlank() -> parsed.text
                                 warning != null -> "PARTIAL PREVIEW — No readable safe text was extracted. $warning"
