@@ -305,3 +305,10 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - PR #195's previous process-death run failed before emulator boot because the scheduler queue commit call was missing its confirmedActions snapshot. That is fixed on the prior source head.
 - A follow-up audit found PR #195 still reset the ADB daemon after the emulator action had booted the device. Removed kill-server/start-server and the extra sleeps; the action-owned ADB connection is retained, with bounded readiness/unlock/install/logcat operations. Emulator allocation is now 4 GB / 4 cores, matching the other repaired branches.
 - Current source checkpoint: d266edac17e9cddb969b718723ba7b41150466fc, based on main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death checks are required; no emulator pass is claimed yet.
+
+
+## Emulator runner CPU alignment — 2026-12-14 16:55 UTC
+
+- The process-death failure on PR #198 showed that emulator-options requested -cores 4 while the Android emulator action itself still reported Cores: 2. ActivityManager logged startup failures for both the app and Android system services under severe CPU pressure.
+- PR #195 now explicitly sets the emulator action input cores: 4 as well as -cores 4 and 4096 MB RAM. The ADB server reset remains removed; bounded ADB timeouts remain in place.
+- Current source checkpoint 002135b5820664ee96e4724de691d5fb105bf6f1 is 172 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death/no-replay checks are required; no pass is claimed yet.
