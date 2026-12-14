@@ -7329,7 +7329,19 @@ private fun NousApp(
                             listOf(15, 30, 60).forEach { mins ->
                                 OutlinedButton(
                                     onClick = {
-                                        policy = NousDeepControlGuard.armUiAutomationSession(context, mins)
+                                        val armed = NousDeepControlGuard.armUiAutomationSession(context, mins) { reconciled ->
+                                            statusMsg = if (reconciled) {
+                                                "Timed UI session armed; scheduler state reconciled."
+                                            } else {
+                                                "Timed UI session saved; scheduler reconciliation remains pending and will retry."
+                                            }
+                                        }
+                                        if (armed != null) {
+                                            policy = armed
+                                            statusMsg = "Timed UI session saved; applying scheduler state..."
+                                        } else {
+                                            statusMsg = "Could not persist the timed UI session. The previous policy remains in effect."
+                                        }
                                         auditEntries = NousDeepControlGuard.loadAuditLog(context)
                                     },
                                     modifier = Modifier.weight(1f),
