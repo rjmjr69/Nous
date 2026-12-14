@@ -1,6 +1,7 @@
 package com.aetherai.app
 
 import java.io.IOException
+import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -225,6 +226,40 @@ class AppUpdateManagerTest {
                 release, "https://api.github.com/repos/rjmjr69/Nous/releases/latest",
                 "1.10.324-lite", 378, "com.aetherai.app.lite"
             )
+        }
+    }
+
+
+    @Test
+    fun verifiedApkPromotionAtomicallyReplacesExistingCacheEntry() {
+        val directory = Files.createTempDirectory("nous-update-promotion").toFile()
+        try {
+            val existing = File(directory, "nous-upgrade.apk").apply { writeText("previous-good-apk") }
+            val partial = File(directory, "nous-upgrade-unique.part").apply { writeText("verified-new-apk") }
+
+            AppUpdateManager.promoteVerifiedApk(partial, existing)
+
+            assertEquals("verified-new-apk", existing.readText())
+            assertFalse(partial.exists())
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun failedApkPromotionPreservesPreviousCachedFile() {
+        val directory = Files.createTempDirectory("nous-update-promotion-failure").toFile()
+        try {
+            val existing = File(directory, "nous-upgrade.apk").apply { writeText("previous-good-apk") }
+            val missingPartial = File(directory, "missing.part")
+
+            assertThrows(IllegalArgumentException::class.java) {
+                AppUpdateManager.promoteVerifiedApk(missingPartial, existing)
+            }
+
+            assertEquals("previous-good-apk", existing.readText())
+        } finally {
+            directory.deleteRecursively()
         }
     }
 
