@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T21:20:00Z",
+  "updated_at_utc": "2026-12-14T21:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -591,6 +591,50 @@
         }
       ],
       "owner_gates": []
+    },
+    {
+      "pr": 201,
+      "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+      "branch": "deps/gradle-9-9-4-security-only",
+      "head": "1ec0282b7b53e2000b3ca4e611e07de99403bee9",
+      "base_sha": "f0ea1b3a881de8ab4423daa3dc1e217484a499b8",
+      "ahead_behind": {
+        "ahead": 5,
+        "behind": 0
+      },
+      "checks": [
+        {
+          "name": "Full/Lite Android CI #49379235084",
+          "status": "success",
+          "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
+        },
+        {
+          "name": "Process-death/no-replay #49379235192",
+          "status": "in_progress",
+          "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
+        },
+        {
+          "name": "NOUS docs hygiene",
+          "status": "success",
+          "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
+        },
+        {
+          "name": "CodeRabbit",
+          "status": "success",
+          "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
+        }
+      ],
+      "owner_gates": [
+        "Process-death/no-replay must pass on exact code head 1ec0282b7b53e2000b3ca4e611e07de99403bee9.",
+        "Keep AGP/KGP/KSP versions unchanged until KSP officially supports KGP 2.5.x; do not relax the Lite APK size budget.",
+        "Physical ARM64 owner-device acceptance and Dropbox archive remain separate from CI."
+      ],
+      "next": "Continue other repair lanes while process-death/no-replay runs. Once it passes, merge this isolated wrapper-only security update after review."
     }
   ],
   "dropbox": {
