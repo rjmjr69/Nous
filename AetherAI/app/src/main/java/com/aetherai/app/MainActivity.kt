@@ -3969,7 +3969,7 @@ private fun NousApp(
         if (granted) {
             val msgs = DeviceCapabilities.readSmsInbox(context, limit = 6)
             val summary = if (msgs.isNotEmpty()) {
-                "SMS read permission granted. Recent inbox messages:\\n" + msgs.joinToString("\\n") { "• ${it.address}: ${it.body}" }
+                "SMS read permission granted. Recent inbox messages:\n" + msgs.joinToString("\n") { "• ${it.address}: ${it.body}" }
             } else {
                 "SMS read permission granted. No inbox messages found."
             }
@@ -6229,7 +6229,9 @@ private fun NousApp(
                                 showPhoneShortcuts = false
                                 runCatching {
                                     context.cacheDir.listFiles { f -> f.name.startsWith("nous_capture_") || f.name.startsWith("aether_capture_") }?.forEach { it.delete() }
-                                    val file = File(context.cacheDir, "nous_capture_${System.currentTimeMillis()}.jpg")
+                                    val cameraCacheDir = File(context.cacheDir, "nous-captures").apply { mkdirs() }
+                                    cameraCacheDir.listFiles()?.forEach { it.delete() }
+                                    val file = File(cameraCacheDir, "nous_capture_${System.currentTimeMillis()}.jpg")
                                     val generatedUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                                     cameraUri = generatedUri
                                     cameraPrefs.edit().putString("pending_camera_uri", generatedUri.toString()).apply()
