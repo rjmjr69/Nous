@@ -445,4 +445,47 @@ class NousTriggerEngineDurabilityTest {
         assertEquals(listOf(restoredAction), NousTriggerEngine.loadPendingActions(context))
     }
 
+    @Test
+    fun scheduledOccurrenceTombstoneSurvivesDismissalAndProcessReload() {
+        val context = context()
+        val occurrenceId = "sched_rule_900000_42"
+        val action = PendingTriggerAction(
+            id = occurrenceId,
+            ruleName = "Scheduled: Morning Brief",
+            summary = "Scheduled check",
+            draftReply = "Review this approval."
+        )
+
+        assertTrue(NousTriggerEngine.enqueuePendingActionForOccurrence(context, action, occurrenceId))
+        assertEquals(listOf(action), NousTriggerEngine.loadPendingActions(context))
+        assertNotNull(NousTriggerEngine.dismissPendingAction(context, occurrenceId))
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+
+        NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+        assertTrue(
+            "A retry after dismissal must acknowledge the tombstone, not recreate the approval.",
+            NousTriggerEngine.enqueuePendingActionForOccurrence(context, action, occurrenceId)
+        )
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+    }
+
+    @Test
+    fun failedOccurrenceQueueCommitDoesNotPersistDeduplicationTombstone() {
+        val context = context()
+        val occurrenceId = "sched_rule_900000_43"
+        val action = PendingTriggerAction(
+            id = occurrenceId,
+            ruleName = "Scheduled: Retry",
+            summary = "Retry after failed commit."
+        )
+        NousTriggerEngine.pendingActionsCommitForTests = { false }
+
+        assertFalse(NousTriggerEngine.enqueuePendingActionForOccurrence(context, action, occurrenceId))
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+
+        NousTriggerEngine.pendingActionsCommitForTests = null
+        assertTrue(NousTriggerEngine.enqueuePendingActionForOccurrence(context, action, occurrenceId))
+        assertEquals(listOf(action), NousTriggerEngine.loadPendingActions(context))
+    }
+
 }
