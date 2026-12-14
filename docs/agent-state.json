@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:17:20.281Z",
+  "updated_at_utc": "2026-12-14T16:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -41,7 +41,7 @@
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Owner-gated durable heartbeat scheduling and process-death reconciliation; fail-closed corrupt trigger/occurrence ledgers; idempotent occurrence identity; per-action confirmation for every UI mutation; fail-closed approval persistence; transactional backup/rollback with read-back verification and post-commit UI/state refresh; least-privilege SMS permission flow.",
+    "purpose": "Owner-gated durable heartbeat scheduling and process-death reconciliation; fail-closed corrupt trigger/occurrence ledgers; full UUID identities; per-action confirmation for UI mutations; fail-closed approval persistence; transactional backup/rollback with read-back verification and post-commit UI/state refresh; least-privilege SMS permission flow.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
@@ -52,17 +52,17 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
+        "status": "failure",
         "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
         "run_id": "49332788084",
-        "note": "Full/Lite unit tests, lint, R8, size and supply-chain checks are running on the clean single-copy MainActivity source."
+        "note": "Stopped in committed-source verification before Gradle: continuity-ledger status enum and three truncated SHA fields were invalid. No Kotlin compilation/test result from this run; rerun after ledger correction."
       },
       {
         "name": "Process-death scheduler recovery/no-replay",
         "status": "pending",
         "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
         "run_id": "49332788028",
-        "note": "Exact-head emulator run queued after host-script validation; no pass claimed."
+        "note": "Exact candidate emulator workflow is queued; no pass claimed."
       },
       {
         "name": "Docs hygiene",
@@ -75,17 +75,17 @@
         "status": "failure",
         "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
         "run_id": "49332788029",
-        "note": "Ledger state enum and three truncated exact-head SHAs failed continuity validation; correcting this ledger now."
+        "note": "Failed only on the invalid candidate status enum and truncated check SHAs; this ledger update corrects both."
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
         "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
-        "note": "Fresh review required after corrupt-state fail-closed tests, UUID identity, restore read checks and emulator harness changes."
+        "note": "Fresh review required after the latest fail-closed storage and process-death harness fixes."
       }
     ],
     "owner_gates": [
-      "Do not merge until exact-head Full/Lite CI and scheduler process-death/no-replay both pass and fresh review findings are resolved.",
+      "Do not merge until exact-head Full/Lite CI, scheduler process-death/no-replay and fresh review pass.",
       "Physical ARM64 owner-device acceptance remains separate from CI.",
       "Dropbox archive synchronization remains unverified."
     ]
@@ -164,6 +164,47 @@
     "outstanding": "At candidate code head 7bc4fd508c587edf799cc18262865d0ba27e721d, PR #171 has 53 review threads: 47 resolved, 6 unresolved (5 outdated, 1 current). The current AppFunctions expiry finding is addressed by keying the effect to owner-session identity/expiry, looping across session renewal and always submitting revocation at expiry; a renewal regression test is included. Exact-head Android CI #3067 is pending, process-death #350 and Penpot #243 are in progress, continuity #142 and release validation #77 passed. Fresh CodeRabbit review requested."
   },
   "other_workstreams": [
+    {
+      "pr": 193,
+      "branch": "mainline/build378-postmerge-hardening-current",
+      "head": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+      "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
+      "ahead_behind": {
+        "ahead": 0,
+        "behind": 0
+      },
+      "status": "merged_mainline",
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "success",
+          "head_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+          "run_id": "49322286830"
+        },
+        {
+          "name": "Process-death/no-replay",
+          "status": "success",
+          "head_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+          "run_id": "49322287016"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+          "run_id": "49322286793"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+          "run_id": "49322286951"
+        }
+      ],
+      "owner_gates": [
+        "Physical ARM64 acceptance and Dropbox archival remain separate."
+      ],
+      "next": "Integrated at main SHA 01e5643a; retain this as historical proof, not an active PR."
+    },
     {
       "pr": 160,
       "status": "closed_unmerged_superseded",
@@ -550,7 +591,7 @@
         "ahead": 32,
         "behind": 0
       },
-      "status": "open_toolchain_modernization_checks_running",
+      "status": "open_exact_head_checks_running",
       "checks": [
         {
           "name": "Android Full/Lite CI",
@@ -575,15 +616,12 @@
           "status": "success",
           "head_sha": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31",
           "run_id": "49331512682"
-        },
-        {
-          "name": "CodeRabbit",
-          "status": "pending",
-          "head_sha": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31"
         }
       ],
-      "owner_gates": [],
-      "next": "Wait for exact-head CI and process-death. Candidate upgrades AGP 9.4.1, Kotlin Compose 2.5.0, Gradle 9.9.4, Compose BOM 2026.12.00, coroutines 1.11.0 and compileSdk API 37.2; build workflows install the exact API 37.2 platform."
+      "owner_gates": [
+        "Merge only after both remaining exact-head jobs pass and current CodeRabbit findings are reconciled."
+      ],
+      "next": "If exact-head Android and process-death checks pass, merge toolchain baseline first; then rebase PR #195 onto resulting main."
     },
     {
       "pr": 197,
@@ -594,7 +632,7 @@
         "ahead": 13,
         "behind": 0
       },
-      "status": "draft_superseded_by_pr195_restore_ui_and_safety_port",
+      "status": "draft_requires_rebase_after_pr_195",
       "checks": [
         {
           "name": "Android Full/Lite CI",
@@ -621,8 +659,10 @@
           "run_id": "49331142381"
         }
       ],
-      "owner_gates": [],
-      "next": "Keep draft; its active-chat and memory-aware restore refresh work is ported into PR #195. Do not merge separately; close as superseded only after PR #195 is merged."
+      "owner_gates": [
+        "Keep draft until rebased on PR #195 restore transaction and snapshot-refresh changes; rerun all checks."
+      ],
+      "next": "Do not merge before PR #195. Rebase the UI refresh/active-reply guard onto the integrated restore implementation, resolve overlap in MainActivity, then rerun exact-head checks."
     }
   ],
   "dropbox": {
@@ -651,14 +691,16 @@
     "PR #166 direct APK documentation previously overstated install-button behavior; digestless check rejects installation before network I/O, but UI button can remain enabled. Binding button enablement to trusted update eligibility remains a follow-up.",
     "PR #166 chat header polish adds a subtle gradient edge and 2.4-second breathing glow behind the existing logo. Reduced-motion preference handling and device performance/accessibility checks remain pending.",
     "PR #166 Save Settings (not only Save & Exit) must pass the new saveCredentials Boolean to onSaveSettings; commit 02dc43457d29f5b6f0b718548394e696093691c9 fixes the missing argument.",
-    "PR #166 updater Install Upgrade was enabled solely by a nonblank URL. Commit 5c86e2dc2e70ff15ca8afb6236631355e046099b now requires a newer update plus a trusted cached SHA-256 and clears eligibility when the URL changes."
+    "PR #166 updater Install Upgrade was enabled solely by a nonblank URL. Commit 5c86e2dc2e70ff15ca8afb6236631355e046099b now requires a newer update plus a trusted cached SHA-256 and clears eligibility when the URL changes.",
+    "Mainline WebSearchHelper.htmlToReadableText still globally replaces CDATA blocks before the context-aware comment scanner. CDATA-like text inside HTML comments can therefore be hidden with the comment; track a focused parser regression/fix before calling external HTML parsing fully hardened.",
+    "MainActivity credential-save failure path refreshes and publishes provider/linked-account snapshots even when the encrypted blob commit itself returned false. SharedPreferences may expose failed edits from its in-process cache; distinguish commit-not-durable from post-commit cleanup failure before publishing a verified snapshot."
   ],
   "owner_gates": [
     "Install the exact PR #171 integrated mainline Full/Lite APK after merge; verify active-chat header, Chat/Tasks/More destinations, routing dropdown, backup/restore, keyboard/landscape/resizing and accessibility.",
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "After this ledger correction, verify fresh continuity and docs checks on the resulting exact PR #195 head. Poll Android Full/Lite run 49332788084 and process-death run 49332788028; inspect every failure log. PR #194 remains on head 92fb87befdb9f0c4eb55e07a1287f42ea727ff31 with Android CI 49331512681 and process-death 49331512766 in progress. Keep PR #197 draft/superseded. Merge #194 only after its exact-head CI, process-death and review pass; then reconcile #195 against the resulting main and require its exact-head CI, scheduler process-death, docs/continuity and review before merge. After merges, verify mainline build artifacts, sizes, signer, SHA-256 and Dropbox archive; physical ARM64 acceptance remains separate.",
+  "next_action": "Re-run PR #195 exact-head Android Full/Lite and process-death checks after this ledger correction; inspect failures rather than treating the prior verifier stop as an app compile failure. In parallel, wait for PR #194's exact-head Android and process-death checks. If #194 passes, merge the toolchain baseline first, then rebase #195 onto the new main and rerun all checks. Keep #197 draft until its backup UI refresh is rebased on #195. After merges, retrieve and verify Full/Lite artifacts, sizes, signer and SHA-256, then archive to Dropbox; physical ARM64 acceptance remains separate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
@@ -716,16 +758,15 @@
     }
   },
   "last_completed": {
-    "action": "Completed a deeper forensic pass over Build378 artifact contents and advanced PR #195 with approval-queue integrity, actual scheduler process-death coverage, and safe post-commit restore UI publication. Fixed PR #194's Android API 37.1 compile mismatch.",
+    "action": "Forensic hardening advanced on PR #195: durable trigger and occurrence corruption now fail closed, new rule/approval IDs use full UUIDs, process-death script syntax/handshake checks were repaired, and four regression tests were added. Mainline Build378 baseline is verified.",
     "evidence": [
-      "Main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 passed Full/Lite CI 49322286830, process-death 49322287016, docs hygiene 49322286793 and continuity 49322286951.",
-      "Build378 Lite debug APK is 28,936,332 bytes (SHA-256 0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896), 423,796 bytes under the 28 MiB budget. Full is 49,972,358 bytes (SHA-256 1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1), under the 55 MiB budget.",
-      "APK breakdown: Full native libraries 20,450,464 bytes and DEX 27,917,460 bytes; Lite native libraries 20,472 bytes and DEX 27,353,721 bytes. Lossless WebP reduced two logo assets by 454,873 bytes with pixel identity preserved.",
-      "R8 release usage reports contain 102,044 Full and 99,498 Lite lines of removed-code details; the CI ran R8 minification and resource shrinking. The downloadable APKs are debug artifacts, not signed production release APKs.",
-      "CycloneDX SBOM generated and OSV scan returned an empty findings array for Build378.",
-      "PR #195 current candidate code head c7422a82371532cdd5e3bb38ddebe0f0d6a1a801 is 93 commits ahead and 0 behind main; mergeable at last check. It includes the 25-item approval queue fail-closed behavior, regression test, explicit QUEUE_FULL audit, post-commit restore UI refresh, and a debug-only force-stop/relaunch scheduler recovery probe. Fresh Full/Lite CI and process-death checks are pending after superseded runs were cancelled during active updates.",
-      "PR #194 current head c0418c627c81c2cb2af163b83fb6bc985b4552b7 sets compileSdk API 37.1 (minorApiLevel 1), keeps targetSdk 37, installs the API 37 SDK platform in CI, and pins AGP 9.4.1 / Kotlin Compose 2.5.0 / Gradle 9.9.4. Exact-head Android CI and process-death are in progress.",
-      "PR #197's substantive MainActivity restore/credential/GUI additions have been ported into PR #195; #197 remains a draft and should be closed as superseded only after #195 merges."
+      "Main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 passed Android CI 49322286830, process-death 49322287016, docs hygiene 49322286793 and continuity 49322286951.",
+      "PR #195 code candidate 290a356eb7d4a276d74c0db1e94a232924768db2 is 117 commits ahead and 0 behind main; Full/Lite run 49332788084 and continuity run 49332788029 stopped at ledger validation before Gradle. The invalid status enum and truncated SHAs are being corrected.",
+      "PR #195 adds fail-closed tests for malformed trigger, pending-approval and heartbeat-occurrence JSON, plus UUID identity coverage. Exact-head Android and process-death validation remain pending.",
+      "PR #194 toolchain candidate 92fb87befdb9f0c4eb55e07a1287f42ea727ff31 pins Gradle 9.9.4, AGP 9.4.1, Kotlin Compose 2.5.0 and Android API 37.2; docs hygiene and continuity passed, Android CI and process-death remain in progress.",
+      "PR #197 remains draft at 1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4 and must be rebased after PR #195 to avoid stale restore-state logic.",
+      "Build378 Full debug APK: 49,972,358 bytes; SHA-256 1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1. Lite debug APK: 28,936,332 bytes; SHA-256 0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896. These are debug-only, not production-signed.",
+      "Mainline Build378 APKs have not yet been archived to Dropbox; physical ARM64 owner acceptance is not claimed."
     ]
   },
   "mainline_validation": {
