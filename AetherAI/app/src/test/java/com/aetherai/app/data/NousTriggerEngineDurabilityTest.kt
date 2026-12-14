@@ -88,4 +88,35 @@ class NousTriggerEngineDurabilityTest {
         assertEquals(1, NousTriggerEngine.loadPendingActions(context).size)
     }
 
+
+    @Test
+    fun ruleEnableToggleIsCommittedBeforeReturn() {
+        val context = context()
+        val rule = NousTriggerEngine.addRuleDurably(
+            context, "Quiet Hours", "schedule", "cron", "Check quiet hours.", false
+        )
+        assertNotNull(rule)
+
+        val updated = NousTriggerEngine.toggleRuleEnabled(context, rule!!.id)
+
+        assertNotNull(updated)
+        assertFalse(NousTriggerEngine.loadRules(context).single().enabled)
+    }
+
+    @Test
+    fun pendingApprovalDismissalIsCommittedBeforeReturn() {
+        val context = context()
+        val action = PendingTriggerAction(
+            id = "dismiss-me",
+            ruleName = "Scheduled: Alert Watch",
+            summary = "Review recent alerts."
+        )
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, action))
+
+        val remaining = NousTriggerEngine.dismissPendingAction(context, action.id)
+
+        assertNotNull(remaining)
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+    }
+
 }
