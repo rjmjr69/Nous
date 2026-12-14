@@ -2,6 +2,7 @@ package com.aetherai.app
 
 import java.io.IOException
 import java.io.File
+import java.io.RandomAccessFile
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -262,6 +263,53 @@ class AppUpdateManagerTest {
         } finally {
             directory.deleteRecursively()
         }
+    }
+
+    @Test
+    fun abandonedStagingCleanupDeletesOnlyStaleUnlockedFilesAndPreservesCachedApk() {
+        val directory = Files.createTempDirectory("nous-update-staging-cleanup").toFile()
+        val now = System.currentTimeMillis()
+        val stale = File(directory, "nous-upgrade-stale.apk.part").apply {
+            writeText("abandoned")
+            setLastModified(now - AppUpdateManager.ABANDONED_STAGING_MAX_AGE_MS - 1_000L)
+        }
+        val active = File(directory, "nous-upgrade-active.apk.part").apply {
+            writeText("active")
+            setLastModified(now - AppUpdateManager.ABANDONED_STAGING_MAX_AGE_MS - 1_000L)
+        }
+        val fresh = File(directory, "nous-upgrade-fresh.apk.part").apply { writeText("fresh") }
+        val cached = File(directory, "nous-upgrade.apk").apply { writeText("last-known-good") }
+        val activeChannel = RandomAccessFile(active, "rw").channel
+        val activeLock = activeChannel.lock()
+        try {
+            val deleted = AppUpdateManager.cleanupAbandonedStagingFiles(
+                directory,
+                now,
+                AppUpdateManager.ABANDONED_STAGING_MAX_AGE_MS
+            )
+
+            assertEquals(1, deleted)
+            assertFalse(stale.exists())
+            assertTrue("An active download must not be reclaimed even with an old mtime.", active.exists())
+            assertTrue(fresh.exists())
+            assertEquals("last-known-good", cached.readText())
+        } finally {
+            activeLock.release()
+            activeChannel.close()
+        }
+
+        assertEquals(
+            1,
+            AppUpdateManager.cleanupAbandonedStagingFiles(
+                directory,
+                now,
+                AppUpdateManager.ABANDONED_STAGING_MAX_AGE_MS
+            )
+        )
+        assertFalse(active.exists())
+        assertTrue(fresh.exists())
+        assertEquals("last-known-good", cached.readText())
+        directory.deleteRecursively()
     }
 
 }
