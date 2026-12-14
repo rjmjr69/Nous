@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T15:40:23.953Z",
+  "updated_at_utc": "2026-12-14T15:41:05.305Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -42,7 +42,7 @@
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Durable background scheduling and trigger recovery, including confirmed-state reload after successful restore/complete rollback and the heartbeat occurrence-deduplication regression correction.",
-    "status": "EXACT_HEAD_ANDROID_CI_FAILED_CONTINUITY_LEDGER_REPAIR_REQUIRED",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
@@ -52,32 +52,32 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "failure",
+        "status": "in_progress",
         "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
-        "note": "Run 49324338665 failed at committed source/continuity validation; inspect diagnostics after repairing required ledger fields."
+        "note": "Run 49324732095 is validating the exact current code head after the ledger status repair."
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
-        "note": "Run 49324338722 is still running."
+        "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
+        "note": "Run 49324732085 is validating the exact current code head."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
+        "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
         "note": "Run 49324338629 passed."
       },
       {
         "name": "Agent continuity",
-        "status": "failure",
-        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
-        "note": "Run 49324338684 failed because other_workstreams entries 25 and 26 lacked status and next."
+        "status": "unverified",
+        "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
+        "note": "Run 49324732282 failed only because the candidate status used an unsupported validator value; current ledger entries 25 and 26 now include status and next action. Re-run continuity after this correction."
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
-        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
+        "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
         "note": "Fresh review required after ledger repair."
       }
     ],
