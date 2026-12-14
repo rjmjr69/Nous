@@ -15,6 +15,8 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -33,6 +35,20 @@ data class UpdateCheckResult(
 
 object AppUpdateManager {
     internal const val MAX_UPDATE_APK_BYTES = 100L * 1024L * 1024L
+
+    /** Promote a fully verified APK without deleting the last known-good cached APK first. */
+    internal fun promoteVerifiedApk(partialFile: File, apkFile: File) {
+        require(partialFile.isFile) { "Verified APK staging file is missing." }
+        require(partialFile.parentFile?.canonicalFile == apkFile.parentFile?.canonicalFile) {
+            "APK staging and destination must be on the same filesystem."
+        }
+        Files.move(
+            partialFile.toPath(),
+            apkFile.toPath(),
+            StandardCopyOption.ATOMIC_MOVE,
+            StandardCopyOption.REPLACE_EXISTING
+        )
+    }
 
     internal fun isUpdateSizeWithinLimit(contentLength: Long, downloadedBytes: Long): Boolean =
         contentLength >= -1L &&
@@ -373,8 +389,9 @@ object AppUpdateManager {
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
         require(updatesDir.isDirectory) { "Upgrade cache directory is unavailable." }
         val apkFile = File(updatesDir, "nous-upgrade.apk")
-        val partialFile = File(updatesDir, "nous-upgrade.apk.part")
-        partialFile.delete()
+        // Each concurrent download owns a unique staging file; one cancelled request
+        // can never delete another request's in-flight bytes.
+        val partialFile = File.createTempFile("nous-upgrade-", ".apk.part", updatesDir)
 
         try {
             val request = Request.Builder()
@@ -434,11 +451,10 @@ object AppUpdateManager {
             if (expectedHash != actualHash) {
                 throw IOException("The downloaded APK does not match the published SHA-256 checksum. The partial file was deleted; do not install it.")
             }
-            if (apkFile.exists() && !apkFile.delete()) {
-                throw IOException("The previous cached update APK could not be replaced safely.")
-            }
-            if (!partialFile.renameTo(apkFile)) {
-                throw IOException("The verified APK could not be atomically promoted into the update cache.")
+            try {
+                promoteVerifiedApk(partialFile, apkFile)
+            } catch (error: Exception) {
+                throw IOException("The verified APK could not be atomically promoted; the previous cached APK was preserved.", error)
             }
             val sizeKb = apkFile.length() / 1024
             onProgress("SHA-256 verified ($sizeKb KB). Launching Android package installer…")
