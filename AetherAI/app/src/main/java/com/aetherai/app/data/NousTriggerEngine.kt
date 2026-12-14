@@ -173,9 +173,19 @@ object NousTriggerEngine {
             autoExecute = autoExecute,
             enabled = true
         )
-        val updated = existingRules.filterNot {
-            it.name.equals(cleanName, ignoreCase = true) && it.triggerType.equals(cleanType, ignoreCase = true)
-        } + rule
+        val cleanPattern = matchPattern.trim()
+        val cleanTemplate = promptOrReplyTemplate.trim()
+        val identicalRule = existingRules.firstOrNull { existing ->
+            existing.name.equals(cleanName, ignoreCase = true) &&
+                existing.triggerType.equals(cleanType, ignoreCase = true) &&
+                existing.matchPattern == cleanPattern &&
+                existing.promptOrReplyTemplate == cleanTemplate &&
+                existing.autoExecute == autoExecute
+        }
+        if (identicalRule != null) return@synchronized identicalRule
+        // Display names are not identities: preserve custom rules that share a name
+        // but target different patterns or prompts.
+        val updated = existingRules + rule
         val committed = commitRules(
             context,
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
