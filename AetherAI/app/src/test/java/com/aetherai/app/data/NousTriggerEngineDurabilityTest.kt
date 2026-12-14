@@ -488,4 +488,29 @@ class NousTriggerEngineDurabilityTest {
         assertEquals(listOf(action), NousTriggerEngine.loadPendingActions(context))
     }
 
+    @Test
+    fun occurrenceTombstoneRetentionKeepsNewestIdsInInsertionOrder() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_triggers_v1", Context.MODE_PRIVATE)
+        val existingIds = (0 until 512).map { "completed-$it" }
+        val ledger = org.json.JSONArray().apply { existingIds.forEach(::put) }
+        assertTrue(
+            prefs.edit().putString("completed_occurrence_ids_json", ledger.toString()).commit()
+        )
+        NousTriggerEngine.resetInMemorySnapshotsForTests()
+
+        val newestId = "completed-newest"
+        val newestAction = PendingTriggerAction(
+            id = newestId,
+            ruleName = "Scheduled: newest",
+            summary = "Newest occurrence."
+        )
+        assertTrue(NousTriggerEngine.enqueuePendingActionForOccurrence(context, newestAction, newestId))
+
+        val stored = org.json.JSONArray(prefs.getString("completed_occurrence_ids_json", "[]"))
+        assertEquals(512, stored.length())
+        assertEquals("completed-1", stored.optString(0))
+        assertEquals(newestId, stored.optString(stored.length() - 1))
+    }
+
 }
