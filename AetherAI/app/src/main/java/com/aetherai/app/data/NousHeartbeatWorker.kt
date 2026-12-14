@@ -45,32 +45,70 @@ class NousHeartbeatWorker(
             return Result.success()
         }
 
+        // Recheck immediately before reading private notification previews.
+        if (HeartbeatOwnerSessionPolicy.shouldSkip(
+                OwnerAccessController.isOwnerSessionActive(applicationContext)
+            )
+        ) {
+            NousDeepControlGuard.recordAudit(
+                applicationContext,
+                "HEARTBEAT_CRON",
+                "Scheduled check skipped because the owner session expired before notification access",
+                "SKIPPED"
+            )
+            return Result.success()
+        }
+
         val recentAlerts = TextNotificationListenerService.recentAlerts(5)
         val alertDigest = if (recentAlerts.isEmpty()) {
             "No unread captured notifications."
         } else {
             recentAlerts.joinToString(" | ") { "${it.sender}: ${it.message.take(60)}" }
         }
+        val intervalMillis = policy.heartbeatIntervalMinutes.coerceIn(15, 720).toLong() * 60_000L
+        val intervalBucket = System.currentTimeMillis() / intervalMillis
 
         for (rule in rules) {
+            // Do not persist private notification context after the owner session expires.
+            if (HeartbeatOwnerSessionPolicy.shouldSkip(
+                    OwnerAccessController.isOwnerSessionActive(applicationContext)
+                )
+            ) {
+                NousDeepControlGuard.recordAudit(
+                    applicationContext,
+                    "HEARTBEAT_CRON",
+                    "Scheduled check stopped because the owner session expired",
+                    "SKIPPED"
+                )
+                return Result.success()
+            }
             val draft = buildString {
                 append(rule.promptOrReplyTemplate.ifBlank { "Scheduled NOUS check-in" })
                 append("\nContext: ")
                 append(alertDigest)
             }
-            NousTriggerEngine.enqueuePendingAction(
+            val persisted = NousTriggerEngine.enqueuePendingAction(
                 context = applicationContext,
-                PendingTriggerAction(
-                    id = "sched_${rule.id}_${System.currentTimeMillis() / 60_000L}",
-                    ruleName = "Scheduled: ${rule.name}",
-                    summary = "Cron heartbeat triggered (${policy.heartbeatIntervalMinutes}m interval)",
+                action = PendingTriggerAction(
+                    id = "sched_" + rule.id + "_" + intervalBucket,
+                    ruleName = "Scheduled: " + rule.name,
+                    summary = "Cron heartbeat triggered (" + policy.heartbeatIntervalMinutes + "m interval)",
                     draftReply = draft
                 )
             )
+            if (!persisted) {
+                NousDeepControlGuard.recordAudit(
+                    applicationContext,
+                    "HEARTBEAT_CRON",
+                    "Approval draft could not be durably persisted",
+                    "SAVE_FAILED"
+                )
+                return Result.retry()
+            }
             NousDeepControlGuard.recordAudit(
                 applicationContext,
                 "HEARTBEAT_CRON",
-                "Queued approval draft for rule '${rule.name}'",
+                "Queued approval draft for a scheduled rule",
                 "QUEUED_FOR_APPROVAL"
             )
         }
