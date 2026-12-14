@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:10:00.000Z",
+  "updated_at_utc": "2026-12-14T16:18:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -54,31 +54,31 @@
         "name": "Android Full/Lite CI",
         "status": "in_progress",
         "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
-        "note": "Fresh Android Full/Lite CI required after exact candidate SHA reconciliation."
+        "note": "Run 49325181295 is building and testing Full/Lite from the reconciled PR head; APK metadata and artifacts pending."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
+        "status": "unverified",
         "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
-        "note": "Process-death run for this exact candidate must complete successfully."
+        "note": "Run 49325180786 was externally cancelled during emulator startup; no test assertion failed. Retry after concurrent emulator runs for PR194 and PR197 finish."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
         "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
-        "note": "Docs hygiene passed on the preceding candidate; re-run after ledger repair."
+        "note": "Run 49325180617 passed."
       },
       {
         "name": "Agent continuity",
-        "status": "unverified",
+        "status": "success",
         "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
-        "note": "Re-run continuity gate after matching every check entry to the candidate code SHA."
+        "note": "Run 49325180645 passed after exact candidate SHA reconciliation."
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
         "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
-        "note": "Fresh review required after the ledger correction."
+        "note": "Fresh review required after the latest restore and heartbeat regression fixes."
       }
     ],
     "owner_gates": [
