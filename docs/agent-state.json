@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T01:22:00Z",
+  "updated_at_utc": "2026-12-14T01:33:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Build378 remains the integrated app version 1.10.324/versionCode 378. Current main at this handoff is eef80769a724874aa17d090d006a8c51e9b85cc9 after nine dependency PR merges (#176-181, #183-185). The latest successful main Android CI run 49187546429 is on prior main SHA 1c2f4ea8; integrated post-dependency Full/Lite validation is running in PR #193. Exact Build378 debug APK artifacts remain tied to merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2 and are not rebuilt for the dependency batch."
+    "note": "Build378 is merged at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Exact merge-SHA mainline Android CI run 49183136360 and process-death recovery run 49183136384 both passed. Current main at the dependency checkpoint is eef80769a724874aa17d090d006a8c51e9b85cc9 after nine dependency PR merges; the combined current-mainline Full/Lite build is being validated in PR #193."
   },
   "active_integration_candidate": {
     "pr": 193,
@@ -634,11 +634,12 @@
     "merge_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "android_ci_run_id": "49183136360",
     "process_death_run_id": "49183136384",
-    "android_ci_status": "in_progress",
-    "process_death_status": "in_progress",
+    "android_ci_status": "success",
+    "process_death_status": "success",
     "docs_hygiene_status": "success",
     "penpot_bridge_status": "success",
-    "continuity_status": "success"
+    "continuity_status": "success",
+    "note": "Both exact merge-SHA mainline validations completed successfully: Android CI run 49183136360 and process-death recovery run 49183136384 passed on 186d407fd4a24458b1f9cadb58fdb7493cd984c2. The earlier attempt-1 emulator failure was superseded by the successful retry."
   },
   "dependency_merges": [
     {
