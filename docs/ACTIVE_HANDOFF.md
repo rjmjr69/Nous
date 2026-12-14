@@ -515,3 +515,10 @@ The exact-head Full/Lite run on `6522c6c` exposed three test-source compile issu
 - `NousBackgroundLifecycleCoordinatorRaceTest` imported `android.os.Looper` twice; removed the duplicate import.
 
 These fixes are committed on the PR #195 branch. A fresh exact-head Full/Lite run is required; the prior run remains FAILED and must not be counted as passing. The process-death run on `6522c6c` is still in progress and includes the runtime SMS recipient validation repair.
+
+
+## PR #195 source-verifier and mainline bootstrap alignment — 2026-12-14 23:45 UTC
+
+- The previous branch carried an older committed-source verifier that hard-coded Gradle 9.3.1 and omitted current Compose/Chat and OpenRouter quota checks. Replaced it with the current main verifier, then retained PR #195's security guard: READ_SMS must remain explicit, while SEND_SMS and RECEIVE_SMS must remain absent because sending goes through the owner-confirmed system composer.
+- Ported current main's Gradle bootstrap syntax/integrity checks into the PR build workflow (`sh -n AetherAI/gradlew` and `ci/test_gradle_bootstrap.py`). This keeps the branch from regressing the latest mainline build reliability controls.
+- Exact-head CI is required again after these integration updates; earlier test compilation failures are repaired but not yet revalidated.
