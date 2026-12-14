@@ -9105,6 +9105,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     }
                                     val restoreSettingsWereSelected = restoreSettingsSelected
                                     val restoreAssistantDataWereSelected = restoreAssistantDataSelected
+                                    val restoreCredentialsWereSelected = restoreCredentialsSelected
                                     val enteredPass = vaultPassphrase.trim()
                                     if (enteredPass.isBlank()) {
                                         throw IllegalArgumentException("Enter the passphrase used when this backup was created.")
@@ -9280,6 +9281,16 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             messages.addAll(refreshed)
                                         }
                                         pendingTriggerActions = refreshedPendingActions
+                                        if (restoreCredentialsWereSelected) {
+                                            providerKeys = mergedKeys.toMap()
+                                            linkedAccounts = mergedLinked.toMap()
+                                            verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
+                                            verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
+                                            ghFactoryToken = mergedKeys["github_factory"].orEmpty()
+                                            providerKeysReadFailure = null
+                                            linkedAccountsReadFailure = null
+                                            secureVaultReadFailure = null
+                                        }
                                         refreshedMemoryEnabled?.let { memoryEnabled = it }
                                         refreshedMemoryFacts?.let { memoryFacts = it }
                                         if (restoreAssistantDataWereSelected) {
@@ -9289,16 +9300,6 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             refreshedWakeWordEnabled?.let { wakeWordEnabled = it }
                                             refreshedDirectCallNoConfirm?.let { directCallNoConfirm = it }
                                         }
-                                    }
-                                    if (restoreCredentialsSelected) {
-                                        verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
-                                        verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
-                                    }
-                                    // The App Factory has a separate in-memory token draft. Publish the
-                                    // imported value only after the durable restore commit, so a later
-                                    // rollback can never leave an uncommitted token active in this session.
-                                    if (restoreCredentialsSelected) {
-                                        ghFactoryToken = mergedKeys["github_factory"].orEmpty()
                                     }
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
