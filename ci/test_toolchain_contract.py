@@ -4,6 +4,11 @@ import unittest
 
 from toolchain_contract import validate_toolchain
 
+OFFICIAL_CHECKSUMS = {
+    "9.3.1": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+    "9.9.4": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",
+}
+
 
 def root_gradle(agp: str, kotlin: str) -> str:
     return (
@@ -12,7 +17,8 @@ def root_gradle(agp: str, kotlin: str) -> str:
     )
 
 
-def wrapper(gradle: str, checksum: str = "a" * 64) -> str:
+def wrapper(gradle: str, checksum: str | None = None) -> str:
+    checksum = OFFICIAL_CHECKSUMS[gradle] if checksum is None else checksum
     return (
         f"distributionUrl=https\\://services.gradle.org/distributions/gradle-{gradle}-bin.zip\n"
         f"distributionSha256Sum={checksum}\n"
@@ -43,6 +49,10 @@ class ToolchainContractTest(unittest.TestCase):
     def test_unreviewed_mixed_profile_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
             validate_toolchain(root_gradle("9.4.1", "2.4.21"), wrapper("9.9.4"))
+
+    def test_wrong_but_well_formed_distribution_checksum_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "independently reviewed official checksum"):
+            validate_toolchain(root_gradle("9.4.1", "2.5.0"), wrapper("9.9.4", "a" * 64))
 
     def test_missing_distribution_checksum_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "64-character distribution SHA-256"):
