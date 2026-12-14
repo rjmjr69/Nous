@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -44,6 +45,18 @@ object NousDeepControlGuard {
     private const val KEY_RECONCILIATION_GENERATION = "scheduler_reconciliation_generation"
     // SharedPreferences has no compare-and-set; serialize generation checks and commits.
     private val reconciliationLock = Any()
+    @Volatile private var confirmedPolicySnapshot: DeepControlPolicy? = null
+    @Volatile internal var policyCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+
+    private fun commitPolicy(editor: SharedPreferences.Editor): Boolean =
+        policyCommitForTests?.invoke(editor) ?: editor.commit()
+
+    internal fun resetPolicySnapshotForTests() {
+        synchronized(reconciliationLock) {
+            confirmedPolicySnapshot = null
+            policyCommitForTests = null
+        }
+    }
 
     val defaultBlockedKeywords = listOf(
         "bank", "wallet", "paypal", "venmo", "cashapp", "zelle",
@@ -52,36 +65,42 @@ object NousDeepControlGuard {
         "capitalone", "citibank", "usaa", "fidelity", "schwab"
     )
 
-    fun loadPolicy(context: Context): DeepControlPolicy {
+    fun loadPolicy(context: Context): DeepControlPolicy = synchronized(reconciliationLock) {
+        confirmedPolicySnapshot?.let { return@synchronized it }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_POLICY_JSON, "").orEmpty()
-        if (raw.isBlank()) return DeepControlPolicy()
-        return runCatching {
-            val obj = JSONObject(raw)
-            val allowed = mutableListOf<String>()
-            val aArr = obj.optJSONArray("allowedPackages") ?: JSONArray()
-            for (i in 0 until aArr.length()) {
-                val p = aArr.optString(i).trim()
-                if (p.isNotEmpty()) allowed.add(p)
-            }
-            val blocked = mutableListOf<String>()
-            val bArr = obj.optJSONArray("blockedPackages") ?: JSONArray()
-            for (i in 0 until bArr.length()) {
-                val p = bArr.optString(i).trim()
-                if (p.isNotEmpty()) blocked.add(p)
-            }
-            DeepControlPolicy(
-                accessibilityUiEnabled = obj.optBoolean("accessibilityUiEnabled", false),
-                requirePerActionConfirm = obj.optBoolean("requirePerActionConfirm", true),
-                allowedPackages = allowed,
-                blockedPackages = if (blocked.isEmpty()) DeepControlPolicy().blockedPackages else blocked,
-                scheduledHeartbeatEnabled = obj.optBoolean("scheduledHeartbeatEnabled", false),
-                heartbeatIntervalMinutes = obj.optInt("heartbeatIntervalMinutes", 60).coerceIn(15, 720),
-                assistantLockScreenAllowed = obj.optBoolean("assistantLockScreenAllowed", false),
-                mediaControlEnabled = obj.optBoolean("mediaControlEnabled", false),
-                armedUntilMillis = obj.optLong("armedUntilMillis", 0L)
-            )
-        }.getOrElse { DeepControlPolicy() }
+        val parsed = if (raw.isBlank()) {
+            DeepControlPolicy()
+        } else {
+            runCatching {
+                val obj = JSONObject(raw)
+                val allowed = mutableListOf<String>()
+                val aArr = obj.optJSONArray("allowedPackages") ?: JSONArray()
+                for (i in 0 until aArr.length()) {
+                    val p = aArr.optString(i).trim()
+                    if (p.isNotEmpty()) allowed.add(p)
+                }
+                val blocked = mutableListOf<String>()
+                val bArr = obj.optJSONArray("blockedPackages") ?: JSONArray()
+                for (i in 0 until bArr.length()) {
+                    val p = bArr.optString(i).trim()
+                    if (p.isNotEmpty()) blocked.add(p)
+                }
+                DeepControlPolicy(
+                    accessibilityUiEnabled = obj.optBoolean("accessibilityUiEnabled", false),
+                    requirePerActionConfirm = obj.optBoolean("requirePerActionConfirm", true),
+                    allowedPackages = allowed,
+                    blockedPackages = if (blocked.isEmpty()) DeepControlPolicy().blockedPackages else blocked,
+                    scheduledHeartbeatEnabled = obj.optBoolean("scheduledHeartbeatEnabled", false),
+                    heartbeatIntervalMinutes = obj.optInt("heartbeatIntervalMinutes", 60).coerceIn(15, 720),
+                    assistantLockScreenAllowed = obj.optBoolean("assistantLockScreenAllowed", false),
+                    mediaControlEnabled = obj.optBoolean("mediaControlEnabled", false),
+                    armedUntilMillis = obj.optLong("armedUntilMillis", 0L)
+                )
+            }.getOrElse { DeepControlPolicy() }
+        }
+        confirmedPolicySnapshot = parsed
+        parsed
     }
 
     private fun serializePolicy(policy: DeepControlPolicy): String = JSONObject().apply {
@@ -100,13 +119,18 @@ object NousDeepControlGuard {
     internal fun persistPolicyForReconciliation(context: Context, policy: DeepControlPolicy): Long? {
         synchronized(reconciliationLock) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            // Seed the last confirmed snapshot before SharedPreferences can expose a failed
+            // editor's in-memory values through getString().
+            loadPolicy(context)
             val previousGeneration = prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L)
             val generation = if (previousGeneration == Long.MAX_VALUE) 1L else previousGeneration + 1L
-            val committed = prefs.edit()
-                .putString(KEY_POLICY_JSON, serializePolicy(policy))
-                .putLong(KEY_RECONCILIATION_GENERATION, generation)
-                .putBoolean(KEY_RECONCILIATION_PENDING, true)
-                .commit()
+            val committed = commitPolicy(
+                prefs.edit()
+                    .putString(KEY_POLICY_JSON, serializePolicy(policy))
+                    .putLong(KEY_RECONCILIATION_GENERATION, generation)
+                    .putBoolean(KEY_RECONCILIATION_PENDING, true)
+            )
+            if (committed) confirmedPolicySnapshot = policy
             return generation.takeIf { committed }
         }
     }
