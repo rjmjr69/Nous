@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T22:35:00Z",
+  "updated_at_utc": "2026-12-14T22:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -26,12 +26,12 @@
     "version_name": "1.10.324",
     "version_code": 378,
     "latest_successful_android_ci": {
-      "run_id": "49187546429",
-      "source_sha": "1c2f4ea8b4971a42bc05365c1d4ffac7952d078b",
+      "run_id": "49373621541",
+      "source_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
       "conclusion": "success",
-      "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
+      "note": "Latest successful integrated Android CI on main: Full/Lite tests, lint, APK assembly and release checks passed on cb82bdb. Build378 remains the last verified integrated app build until artifact verification completes."
     },
-    "note": "Mainline app checkpoint remains Build378 / 1.10.324 / versionCode 378. Current main cb8b16b is documentation/ledger-only after the previously validated cb82bdb app checkpoint; no newer installable artifact is verified."
+    "note": "Mainline app checkpoint cb82bdb passed Full/Lite, process-death/no-replay, docs hygiene and continuity. Current main cb8b16b contains later docs/ledger updates; Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build. No newer installable artifact is verified."
   },
   "active_integration_candidate": {
     "pr": 195,
@@ -42,8 +42,8 @@
     "main_is_ancestor": false,
     "mergeable_at_last_check": false,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
-    "status": "REPAIRED_AWAITING_EXACT_HEAD_VALIDATION",
-    "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83",
+    "status": "BLOCKED_AWAITING_EXACT_HEAD_VALIDATION",
+    "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
     "base_sha": "cb8b16b155020716c270a409c93c467254fc6ed3",
     "ahead_behind": {
       "ahead": 309,
@@ -52,30 +52,37 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "queued_or_unverified",
-        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83",
-        "note": "Previous exact-head failure identified and repaired: explicit Set typing/order and missing permission-helper import. Fresh workflow run required."
+        "status": "unverified",
+        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
+        "run_id": "49402955546",
+        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "queued_or_unverified",
-        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83",
-        "note": "Previous run stopped during Full debug compilation. Emulator runner and installer scripts aligned with current mainline; scheduler extended probe remains. Fresh exact-head run required."
+        "status": "unverified",
+        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
+        "run_id": "49402955667",
+        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83"
+        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
+        "run_id": "49402955527",
+        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83"
+        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
+        "run_id": "49402955703",
+        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "7b7c42906ccbff59c1acb2a174eaaec8d7470c83"
+        "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
+        "note": "Latest PR #195 repairs are committed; fresh exact-head CI/review evidence is not yet available."
       }
     ],
     "owner_gates": [
@@ -84,7 +91,7 @@
       "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit review must pass.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
     ],
-    "next": "Run fresh exact-head Full/Lite and eight-stage process-death tests. In parallel reconcile only the two remaining mainline commits (currently docs/ledger updates) and review PR #199/#200/#202 gates. Do not merge until fresh exact-head checks and review pass."
+    "next": "Obtain exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit checks on 0f6c688. Resolve the two-commit divergence and dirty merge state without dropping PR #198 scheduler/emulator fixes. Do not merge until all gates pass."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -609,35 +616,42 @@
     {
       "pr": 199,
       "branch": "security/html-cdata-linear-parser-20261214",
-      "head": "86ea28e589aabe2dfcda9cf8efa342b64e292edf",
-      "base_sha": "e7e5a30a68e43905a20ce7b09fcfb7a923f844ca",
+      "head": "2c31dcde459d7f61882691a0ce6b64c3d7d4aa28",
+      "base_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
       "status": "exact_head_validation_running",
-      "next": "Bounded linear CDATA scanner and bounded alternate link scan. Full/Lite and process-death are running; docs/continuity passed. Merge only after exact-head CI and fresh review.",
-      "ahead_behind": null,
+      "next": "Parser changes and child-process ADB timeout wrapper are on this head; latest Full/Lite/process-death/docs checks running, continuity failure on merge commit traced to stale main active-candidate ledger. Do not merge before exact-head checks and fresh review.",
+      "ahead_behind": {
+        "ahead": 32,
+        "behind": 0
+      },
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "in_progress",
-          "head_sha": "86ea28e589aabe2dfcda9cf8efa342b64e292edf",
-          "run_id": "49399840525"
+          "status": "unverified",
+          "head_sha": "2c31dcde459d7f61882691a0ce6b64c3d7d4aa28",
+          "run_id": "49401287535",
+          "note": "Parser changes and child-process ADB timeout wrapper are on this head; latest Full/Lite/process-death/docs checks running, continuity failure on merge commit traced to stale main active-candidate ledger."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "86ea28e589aabe2dfcda9cf8efa342b64e292edf",
-          "run_id": "49399840543"
+          "status": "unverified",
+          "head_sha": "2c31dcde459d7f61882691a0ce6b64c3d7d4aa28",
+          "run_id": "49401287762",
+          "note": "Parser changes and child-process ADB timeout wrapper are on this head; latest Full/Lite/process-death/docs checks running, continuity failure on merge commit traced to stale main active-candidate ledger."
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "86ea28e589aabe2dfcda9cf8efa342b64e292edf",
-          "run_id": "49399840688"
+          "status": "unverified",
+          "head_sha": "2c31dcde459d7f61882691a0ce6b64c3d7d4aa28",
+          "run_id": "49401287435",
+          "note": "Parser changes and child-process ADB timeout wrapper are on this head; latest Full/Lite/process-death/docs checks running, continuity failure on merge commit traced to stale main active-candidate ledger."
         },
         {
           "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "86ea28e589aabe2dfcda9cf8efa342b64e292edf",
-          "run_id": "49399840498"
+          "status": "unverified",
+          "head_sha": "2c31dcde459d7f61882691a0ce6b64c3d7d4aa28",
+          "run_id": "49401287421",
+          "note": "Parser changes and child-process ADB timeout wrapper are on this head; latest Full/Lite/process-death/docs checks running, continuity failure on merge commit traced to stale main active-candidate ledger."
         }
       ],
       "owner_gates": [
@@ -648,35 +662,42 @@
     {
       "pr": 200,
       "branch": "security/credential-commit-durability-20261214",
-      "head": "7a808272fb1aad31440c975584fcce1e6e9bd61f",
-      "base_sha": "e7e5a30a68e43905a20ce7b09fcfb7a923f844ca",
-      "status": "exact_head_validation_running",
-      "next": "Failed credential commits restore encrypted blobs and raw authority markers; malformed authority state remains fail-closed. Full/Lite and process-death are running; docs/continuity passed. Merge only after exact-head CI and fresh review.",
-      "ahead_behind": null,
+      "head": "44399e8655d78ed80b9c105f59bfbc2f4274c602",
+      "base_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
+      "status": "review_and_process_death_pending",
+      "next": "Credential durability Full/Lite passed on prior code head; process-death previously failed emulator startup. Local ADB timeout wrapper and policy/CI pointer repairs committed; fresh exact-head checks required. Do not merge before exact-head checks and fresh review.",
+      "ahead_behind": {
+        "ahead": 22,
+        "behind": 0
+      },
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "in_progress",
-          "head_sha": "7a808272fb1aad31440c975584fcce1e6e9bd61f",
-          "run_id": "49397558593"
+          "status": "unverified",
+          "head_sha": "44399e8655d78ed80b9c105f59bfbc2f4274c602",
+          "run_id": "49397558593",
+          "note": "Credential durability Full/Lite passed on prior code head; process-death previously failed emulator startup. Local ADB timeout wrapper and policy/CI pointer repairs committed; fresh exact-head checks required."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "7a808272fb1aad31440c975584fcce1e6e9bd61f",
-          "run_id": "49397558724"
+          "status": "unverified",
+          "head_sha": "44399e8655d78ed80b9c105f59bfbc2f4274c602",
+          "run_id": "49397558724",
+          "note": "Credential durability Full/Lite passed on prior code head; process-death previously failed emulator startup. Local ADB timeout wrapper and policy/CI pointer repairs committed; fresh exact-head checks required."
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "7a808272fb1aad31440c975584fcce1e6e9bd61f",
-          "run_id": "49397558496"
+          "status": "unverified",
+          "head_sha": "44399e8655d78ed80b9c105f59bfbc2f4274c602",
+          "run_id": "49397558496",
+          "note": "Credential durability Full/Lite passed on prior code head; process-death previously failed emulator startup. Local ADB timeout wrapper and policy/CI pointer repairs committed; fresh exact-head checks required."
         },
         {
           "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "7a808272fb1aad31440c975584fcce1e6e9bd61f",
-          "run_id": "49397558549"
+          "status": "unverified",
+          "head_sha": "44399e8655d78ed80b9c105f59bfbc2f4274c602",
+          "run_id": "49397558549",
+          "note": "Credential durability Full/Lite passed on prior code head; process-death previously failed emulator startup. Local ADB timeout wrapper and policy/CI pointer repairs committed; fresh exact-head checks required."
         }
       ],
       "owner_gates": [
@@ -687,35 +708,42 @@
     {
       "pr": 202,
       "branch": "deps/gradle-9-9-4-isolated-toolchain-trial",
-      "head": "7e598ba5aacace811557a20ae9031e958481d133",
-      "base_sha": "e7e5a30a68e43905a20ce7b09fcfb7a923f844ca",
-      "status": "isolated_toolchain_validation_running",
-      "next": "Isolated toolchain-only trial: Gradle 9.9.4, AGP 9.4.1, KGP 2.5.0; no Compose BOM/runtime dependency changes. Full/Lite and process-death are running; docs/continuity passed. Require Lite <=28 MiB with >=100 KB headroom and inspect --warning-mode all.",
-      "ahead_behind": null,
+      "head": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
+      "base_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
+      "status": "exact_head_validation_running",
+      "next": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required. Do not merge before exact-head checks and fresh review.",
+      "ahead_behind": {
+        "ahead": 10,
+        "behind": 0
+      },
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "in_progress",
-          "head_sha": "7e598ba5aacace811557a20ae9031e958481d133",
-          "run_id": "49397282795"
+          "status": "unverified",
+          "head_sha": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
+          "run_id": "49401236465",
+          "note": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "7e598ba5aacace811557a20ae9031e958481d133",
-          "run_id": "49397282721"
+          "status": "unverified",
+          "head_sha": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
+          "run_id": "49401236419",
+          "note": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required."
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "7e598ba5aacace811557a20ae9031e958481d133",
-          "run_id": "49397282745"
+          "status": "unverified",
+          "head_sha": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
+          "run_id": "49401236510",
+          "note": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required."
         },
         {
           "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "7e598ba5aacace811557a20ae9031e958481d133",
-          "run_id": "49397282756"
+          "status": "unverified",
+          "head_sha": "e68be974ef2d0fddc7563e4805193a3eca3b2333",
+          "run_id": "49401236393",
+          "note": "Toolchain allowlist now ignores commented declarations and has spoof regression; child ADB timeout fixed. Fresh exact-head Full/Lite/process-death/docs/continuity required."
         }
       ],
       "owner_gates": [
@@ -757,7 +785,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue independent repairs while PR #195 exact-head validation runs. First inspect whether GitHub Actions has started on 7b7c429; if not, trigger via a new code/docs commit only after verifying the current workflow trigger configuration. Keep parser, credential and toolchain PRs separate until each has exact-head validation.",
+  "next_action": "Continue repairs in parallel. PR #195's latest source compiler defects and process-death runner drift are repaired but need exact-head validation. Correct this main ledger's active candidate to the latest PR #195 head; then rerun PR #199/#202 continuity and inspect current Full/Lite/process-death runs. Keep PR #200 credential branch isolated until process-death and review gates pass.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
@@ -796,18 +824,16 @@
     "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
     "android_ci_run_id": "49373621541",
     "process_death_run_id": "49373621544",
-    "docs_hygiene_run_id": "49373621566",
-    "continuity_run_id": "49373621522",
+    "docs_hygiene_run_id": "49400849670",
+    "continuity_run_id": "49400849604",
     "android_ci_status": "success",
     "process_death_status": "success",
     "docs_hygiene_status": "success",
     "continuity_status": "success",
-    "latest_docs_commit": "18e0f7e3490a40c3fd962e8f2881aab7e9da9d24",
-    "latest_docs_hygiene_run_id": "49393852976",
-    "latest_docs_hygiene_status": "success",
-    "latest_continuity_run_id": "49393852886",
-    "latest_continuity_status": "success",
-    "note": "All four app gates passed on cb82bdb. The later AGENTS.md operating-directive update was docs-only; its docs hygiene and continuity gates passed on 18e0f7e."
+    "latest_main_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
+    "latest_process_death_harness_run_id": "49400529060",
+    "latest_process_death_harness_status": "in_progress",
+    "note": "Integrated Build378 app checkpoint passed Full/Lite and process-death. Current main's script-only slow-emulator harness hardening has a fresh process-death run in progress; docs hygiene and continuity passed on 159e."
   },
   "dependency_merges": [
     {
