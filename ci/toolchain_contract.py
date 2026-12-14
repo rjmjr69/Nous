@@ -14,10 +14,10 @@ ALLOWED_TOOLCHAIN_PROFILES = {
 def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tuple[str, str, str]:
     # Inspect active Kotlin DSL lines only. A commented example must never authorize a
     # different active plugin version in the reviewed toolchain allowlist.
-    active_gradle = re.sub(r"/\\*.*?\\*/", "", root_gradle, flags=re.DOTALL)
-    active_gradle = re.sub(r"(?m)^\\s*//.*$", "", active_gradle)
-    agp = re.search(r'(?m)^\\s*id\("com\\.android\\.application"\) version "([^"]+)" apply false', active_gradle)
-    kotlin = re.search(r'(?m)^\\s*id\("org\\.jetbrains\\.kotlin\\.plugin\\.compose"\) version "([^"]+)" apply false', active_gradle)
+    active_gradle = re.sub(r"/\*.*?\*/", "", root_gradle, flags=re.DOTALL)
+    active_gradle = re.sub(r"(?m)^\s*//.*$", "", active_gradle)
+    agp = re.search(r'(?m)^\s*id\("com\.android\.application"\) version "([^"]+)" apply false', active_gradle)
+    kotlin = re.search(r'(?m)^\s*id\("org\.jetbrains\.kotlin\.plugin\.compose"\) version "([^"]+)" apply false', active_gradle)
     gradle = re.search(r"^distributionUrl=.*?/gradle-([0-9][0-9A-Za-z.+-]*)-bin\.zip$", wrapper_properties, re.MULTILINE)
     checksum = re.search(r"^distributionSha256Sum=([0-9a-fA-F]{64})$", wrapper_properties, re.MULTILINE)
     if not agp or not kotlin or not gradle:
