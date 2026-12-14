@@ -47,6 +47,18 @@ object NousTriggerEngine {
         synchronized(pendingActionsLock) { confirmedPendingActionsSnapshot = null; pendingActionsCommitForTests = null }
     }
 
+    /** Refresh confirmed snapshots after a successful external restore transaction. */
+    fun reloadConfirmedSnapshotsFromStorage(context: Context) {
+        synchronized(rulesLock) {
+            confirmedRulesSnapshot = null
+            loadRules(context)
+        }
+        synchronized(pendingActionsLock) {
+            confirmedPendingActionsSnapshot = null
+            loadPendingActions(context)
+        }
+    }
+
     fun loadRules(context: Context): List<NousTriggerRule> = synchronized(rulesLock) {
         confirmedRulesSnapshot?.let { return@synchronized it.toList() }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
