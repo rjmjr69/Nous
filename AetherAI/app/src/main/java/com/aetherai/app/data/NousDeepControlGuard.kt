@@ -42,6 +42,8 @@ object NousDeepControlGuard {
     private const val KEY_AUDIT_JSON = "audit_json"
     private const val KEY_RECONCILIATION_PENDING = "scheduler_reconciliation_pending"
     private const val KEY_RECONCILIATION_GENERATION = "scheduler_reconciliation_generation"
+    // SharedPreferences has no compare-and-set; serialize generation checks and commits.
+    private val reconciliationLock = Any()
 
     val defaultBlockedKeywords = listOf(
         "bank", "wallet", "paypal", "venmo", "cashapp", "zelle",
@@ -96,15 +98,17 @@ object NousDeepControlGuard {
 
     /** Persist policy and a crash-recoverable scheduler handoff in one preferences commit. */
     internal fun persistPolicyForReconciliation(context: Context, policy: DeepControlPolicy): Long? {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val previousGeneration = prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L)
-        val generation = if (previousGeneration == Long.MAX_VALUE) 1L else previousGeneration + 1L
-        val committed = prefs.edit()
-            .putString(KEY_POLICY_JSON, serializePolicy(policy))
-            .putLong(KEY_RECONCILIATION_GENERATION, generation)
-            .putBoolean(KEY_RECONCILIATION_PENDING, true)
-            .commit()
-        return generation.takeIf { committed }
+        synchronized(reconciliationLock) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val previousGeneration = prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L)
+            val generation = if (previousGeneration == Long.MAX_VALUE) 1L else previousGeneration + 1L
+            val committed = prefs.edit()
+                .putString(KEY_POLICY_JSON, serializePolicy(policy))
+                .putLong(KEY_RECONCILIATION_GENERATION, generation)
+                .putBoolean(KEY_RECONCILIATION_PENDING, true)
+                .commit()
+            return generation.takeIf { committed }
+        }
     }
 
     internal fun reconciliationGeneration(context: Context): Long =
@@ -117,9 +121,11 @@ object NousDeepControlGuard {
 
     /** A stale reconciliation may never clear a newer policy's pending marker. */
     internal fun markReconciliationComplete(context: Context, generation: Long): Boolean {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        if (prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L) != generation) return false
-        return prefs.edit().putBoolean(KEY_RECONCILIATION_PENDING, false).commit()
+        synchronized(reconciliationLock) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L) != generation) return false
+            return prefs.edit().putBoolean(KEY_RECONCILIATION_PENDING, false).commit()
+        }
     }
 
     fun savePolicy(
