@@ -4,12 +4,14 @@ import android.app.Application
 import android.os.Process
 import android.util.Log
 import com.aetherai.app.data.NousBackgroundLifecycleCoordinator
+import com.aetherai.app.data.NousDeepControlGuard
 
 /**
  * Minimal process entry point. No resident agent loop is started here.
- * Durable background work is reconciled with Android's scheduler on a short-lived,
- * background-priority thread so WorkManager initialization never blocks first Activity
- * launch. The process remains disposable and can become idle or be reclaimed by Android.
+ * Recovery of an interrupted system restore must complete before the scheduler reads policy:
+ * otherwise startup could enqueue a temporary policy from the interrupted restore before the
+ * rollback snapshot is recovered. Durable background work is then reconciled on a short-lived,
+ * background-priority thread so WorkManager initialization never blocks first Activity launch.
  */
 class NousApplication : Application() {
     override fun onCreate() {
@@ -20,13 +22,30 @@ class NousApplication : Application() {
                     Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
                 }
                 try {
+                    val store = ConversationStore(
+                        filesDir,
+                        { true },
+                        SecureConversationCipher(this)
+                    )
+                    val recoveryNotice = SecureKeyVault.recoverPendingSystemRestore(this, store)
+                    if (recoveryNotice != null) {
+                        Log.w(TAG, recoveryNotice)
+                    }
+
+                    if (!NousDeepControlGuard.ensureReconciliationMarkerTypes(this)) {
+                        Log.w(TAG, "Scheduler marker type repair was not durable; reconciliation is deferred until a later startup.")
+                        return@Thread
+                    }
+                    // Invalidate any policy snapshot that could have been populated during
+                    // recovery and reconcile only the post-recovery durable policy.
+                    NousDeepControlGuard.reloadConfirmedPolicyFromStorage(this)
                     NousBackgroundLifecycleCoordinator.reconcileAsync(this)
                 } catch (error: Exception) {
-                    Log.w(TAG, "Background scheduler reconciliation deferred; it will retry on next startup or policy change.", error)
+                    Log.w(TAG, "Startup restore recovery or background scheduler reconciliation deferred; it will retry on next startup or policy change.", error)
                 }
             }, THREAD_NAME).start()
         } catch (error: RuntimeException) {
-            Log.w(TAG, "Unable to start background scheduler reconciliation; it will retry on next startup or policy change.", error)
+            Log.w(TAG, "Unable to start startup recovery and scheduler reconciliation; it will retry on next startup or policy change.", error)
         }
     }
 
