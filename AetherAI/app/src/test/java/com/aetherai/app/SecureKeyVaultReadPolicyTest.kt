@@ -4,6 +4,7 @@ import android.util.Base64
 import org.robolectric.RuntimeEnvironment
 import com.google.crypto.tink.Aead
 import java.security.GeneralSecurityException
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,6 +29,13 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     private fun blob(): String = Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
+
+    @After
+    fun resetVaultTestHooks() {
+        SecureKeyVault.aeadForTests = null
+        SecureKeyVault.credentialBlobCommitForTests = null
+        SecureKeyVault.credentialBlobRollbackForTests = null
+    }
 
     @Test
     fun failedProviderBlobCommitDoesNotAuthorizeCachedReadbackPublication() {
