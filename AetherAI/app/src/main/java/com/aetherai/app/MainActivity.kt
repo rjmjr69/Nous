@@ -9287,9 +9287,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
                                             verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
                                             ghFactoryToken = mergedKeys["github_factory"].orEmpty()
-                                            providerKeysReadFailure = null
-                                            linkedAccountsReadFailure = null
-                                            secureVaultReadFailure = null
+                                            // The owner-level vault health state lives outside this composable.
+                                            // Both restored credential domains were read successfully above.
+                                            onRestoreRollbackReadState(false, false)
                                         }
                                         refreshedMemoryEnabled?.let { memoryEnabled = it }
                                         refreshedMemoryFacts?.let { memoryFacts = it }
