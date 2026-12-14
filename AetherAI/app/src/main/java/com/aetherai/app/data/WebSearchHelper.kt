@@ -241,6 +241,7 @@ $sourceLines
         return -1
     }
 
+    /** Monotonic raw-text scan; cache the next CDATA opener so near-matches cannot rescan the suffix. */
     private fun findRawTextClosingTag(html: String, token: String, fromIndex: Int): Int {
         var index = fromIndex.coerceAtLeast(0)
         var cdataSearchIndex = index
