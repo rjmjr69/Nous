@@ -30,6 +30,13 @@ internal fun dispatchPhonePermissionRequests(
     if (outcome.requestSmsReadPermission) requestSmsRead()
 }
 
+internal fun normalizedSmsConfirmationRecipient(recipient: String, messageBody: String): String? {
+    if (messageBody.isBlank() || messageBody.length > 10_000) return null
+    // Validate the original value before normalization. Never strip letters or punctuation
+    // into a different number (for example, "Customer 555 1234" -> "5551234").
+    return SmsComposerGateway.normalizedRecipient(recipient)
+}
+
 internal fun matchingInboxMessageForNumericNotificationSender(
     notificationSender: String,
     inboxMessages: List<SmsInboxMessage>
@@ -326,24 +333,21 @@ object PhoneCommandExecutor {
                     resolvedLabel = match.first
                     resolvedRecipient = match.second
                 }
-                val cleanDigits = resolvedRecipient.filter { it.isDigit() || it == '+' }
-                if (cleanDigits.length >= 3 && resolvedBody.isNotBlank()) {
-                    return PhoneCommandOutcome(
+                val verifiedRecipient = normalizedSmsConfirmationRecipient(resolvedRecipient, resolvedBody)
+                    ?: return PhoneCommandOutcome(
                         handled = true,
-                        replyText = "Ready to send SMS to $resolvedLabel ($cleanDigits): \"$resolvedBody\". Confirm on screen to send.",
+                        replyText = "I couldn't verify a valid phone number and message. No SMS was prepared or sent.",
                         modelId = "sms",
-                        shouldSpeak = true,
-                        confirmSmsNumber = cleanDigits,
-                        confirmSmsLabel = resolvedLabel,
-                        confirmSmsBody = resolvedBody
+                        shouldSpeak = true
                     )
-                }
-                val opened = DeviceCapabilities.openSmsComposer(context, resolvedRecipient, resolvedBody)
                 PhoneCommandOutcome(
                     handled = true,
-                    replyText = if (opened) "Opened your SMS text composer." else "Could not open the SMS app.",
+                    replyText = "Ready to send SMS to $resolvedLabel ($verifiedRecipient): \"$resolvedBody\". Confirm on screen to send.",
                     modelId = "sms",
-                    shouldSpeak = true
+                    shouldSpeak = true,
+                    confirmSmsNumber = verifiedRecipient,
+                    confirmSmsLabel = resolvedLabel,
+                    confirmSmsBody = resolvedBody
                 )
             }
 
