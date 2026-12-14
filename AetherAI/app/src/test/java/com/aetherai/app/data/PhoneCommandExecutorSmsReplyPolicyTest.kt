@@ -12,7 +12,7 @@ class PhoneCommandExecutorSmsReplyPolicyTest {
             SmsInboxMessage(2L, "+1 555 010 9876", "Different sender", 9L, false)
         )
 
-        val match = matchingInboxMessageForNumericNotificationSender("15550101234", inbox)
+        val match = matchingInboxMessageForNumericNotificationSender("+1 555 010 1234", inbox)
 
         assertEquals(1L, match?.id)
         assertEquals("+1 (555) 010-1234", match?.address)
