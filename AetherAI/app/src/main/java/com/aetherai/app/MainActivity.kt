@@ -5706,15 +5706,23 @@ private fun NousApp(
                                                 error = "Could not durably retire the approval; connector action was not executed."
                                             } else {
                                                 pendingTriggerActions = remaining
-                                                scope.launch {
-                                                    NousDeepControlGuard.recordAudit(context, "CONNECTOR_APPROVED", conn.name + " (" + conn.method + ")", "EXECUTING")
-                                                    NousSkillPackEngine.executeApprovedConnectorAction(context, conn, queryArg)
-                                                        .onSuccess { out ->
-                                                            messages.add(ChatMessage(text = "[" + conn.name + " Output]\n" + out, fromUser = false, providerName = "NOUS Connector", modelId = "mcp"))
-                                                        }
-                                                        .onFailure { err ->
-                                                            error = err.message ?: "Connector execution failed."
-                                                        }
+                                                val expectedOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
+                                                if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData() ||
+                                                    !com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context) ||
+                                                    expectedOwnerSessionId.isBlank()
+                                                ) {
+                                                    error = "Owner authorization changed after approval; no connector request was dispatched."
+                                                } else {
+                                                    scope.launch {
+                                                        NousDeepControlGuard.recordAudit(context, "CONNECTOR_APPROVED", conn.name + " (" + conn.method + ")", "EXECUTING")
+                                                        NousSkillPackEngine.executeApprovedConnectorAction(context, conn, queryArg, expectedOwnerSessionId)
+                                                            .onSuccess { out ->
+                                                                messages.add(ChatMessage(text = "[" + conn.name + " Output]\n" + out, fromUser = false, providerName = "NOUS Connector", modelId = "mcp"))
+                                                            }
+                                                            .onFailure { err ->
+                                                                error = err.message ?: "Connector execution failed."
+                                                            }
+                                                    }
                                                 }
                                             }
                                         }
