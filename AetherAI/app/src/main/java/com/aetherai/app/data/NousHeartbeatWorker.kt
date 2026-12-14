@@ -115,11 +115,17 @@ class NousHeartbeatWorker(
                 )
             )
             if (!persisted) {
+                val queueFull = NousTriggerEngine.loadPendingActions(applicationContext).size >=
+                    NousTriggerEngine.MAX_PENDING_ACTIONS
                 NousDeepControlGuard.recordAudit(
                     applicationContext,
                     "HEARTBEAT_CRON",
-                    "Approval draft could not be durably persisted",
-                    "SAVE_FAILED"
+                    if (queueFull) {
+                        "Approval queue is full; existing owner approvals were preserved and this occurrence will retry"
+                    } else {
+                        "Approval draft could not be durably persisted"
+                    },
+                    if (queueFull) "QUEUE_FULL" else "SAVE_FAILED"
                 )
                 return Result.retry()
             }
