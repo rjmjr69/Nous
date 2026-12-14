@@ -12,17 +12,20 @@
 - Squash merge: [PR #171](https://github.com/rjmjr69/Nous/pull/171), merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2`.
 - Exact PR-head Android CI passed on `52d10c6200a426103671f97300090f79397d13f8`: Full/Lite unit tests, lint, R8, APK assembly, size budgets, CycloneDX SBOM and OSV scan.
 - Exact PR-head process-death/no-replay test passed. Release workflow validation, CodeRabbit, continuity, docs hygiene and Penpot read-only bridge passed.
-- Mainline validation on the actual merge SHA is still running: Android CI run [49183136360](https://github.com/rjmjr69/Nous/actions/runs/49183136360), process-death run [49183136384](https://github.com/rjmjr69/Nous/actions/runs/49183136384). Mainline continuity, docs hygiene and Penpot bridge have passed.
+- Mainline Android CI passed on the exact merge SHA in run [49183136360](https://github.com/rjmjr69/Nous/actions/runs/49183136360): Full/Lite tests, lint, R8, APK assembly, size budgets, CycloneDX SBOM and OSV scan.
+- Mainline process-death run [49183136384](https://github.com/rjmjr69/Nous/actions/runs/49183136384) attempt 1 failed after emulator boot because the input service returned a broken pipe. Attempt 2 is running. The host-side emulator readiness retry is being validated in PR #187.
+- Mainline continuity, docs hygiene and Penpot bridge have passed.
 - No GitHub Release exists yet. A successful CI artifact is not a published release and is not physical-device acceptance.
 
-## Build378 APK artifacts (PR-head build; exact source head above)
+## Build378 mainline APK artifacts (exact merge SHA)
 
-The exact Build378 CI artifact was downloaded and inspected. Both debug APKs are present:
-- Full: `51,749,938` bytes; SHA-256 `53a968c79b9611b8af310cefe9f2773adf493ffc62fedab302eacda9eaa246a3`.
-- Lite: `28,919,948` bytes; SHA-256 `a899f65ec6ee9315aff2d1934a8e0836287ce3969b71955a8ae58f0c26da48cd`.
-- Lite remains under the 28 MiB limit (`29,360,128` bytes) by `440,180` bytes.
-- Workflow run: [49181146197](https://github.com/rjmjr69/Nous/actions/runs/49181146197); artifact ID `16705126345`.
-- These are debug-variant APKs from the exact PR head. Rebuild and verify the artifact from the merge SHA before claiming mainline artifact provenance. No Android owner-device acceptance is claimed.
+The exact mainline CI artifact was downloaded and inspected from run [49183136360](https://github.com/rjmjr69/Nous/actions/runs/49183136360), source SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2`, artifact ID `16705501427`.
+- Full: `51,749,938` bytes; SHA-256 `205d32f91f1e48b29f36a400d0f6e815ed2105583bd7e830c5ea380fe1d852e3`.
+- Lite: `28,919,948` bytes; SHA-256 `825fcaa138dddc2225ca6e3d2a4de2bb971f8cf9ac51b940585e439cef693b7e`.
+- Lite is `440,180` bytes below the 28 MiB limit (`29,360,128` bytes).
+- Package IDs: Full `com.aetherai.app`; Lite `com.aetherai.app.lite`.
+- Artifact ZIP SHA-256: `e0db576a86b64c703b98cb2a0d0878e65115b9158981396c009e4a51e571ac57`.
+- These are mainline debug APKs built from the exact squash-merge SHA. They are not a signed production release and are not proof of owner-device acceptance.
 
 ## Security and product invariants
 
