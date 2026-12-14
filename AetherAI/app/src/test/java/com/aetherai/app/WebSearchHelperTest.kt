@@ -195,16 +195,16 @@ class WebSearchHelperTest {
 
     @Test
     fun cdataWhitespaceIsPreservedExactly() {
-        val html = "<root><![CDATA[a  b\\tc\\n d]]></root>"
+        val html = "<root><![CDATA[a  b\tc\n d]]></root>"
 
-        assertEquals("a  b\\tc\\n d", WebSearchHelper.htmlToReadableText(html))
+        assertEquals("a  b\tc\n d", WebSearchHelper.htmlToReadableText(html))
     }
 
     @Test
     fun adjacentParagraphsKeepRealNewlineSeparators() {
         val html = "<p>first</p><p>second</p>"
 
-        assertEquals("first\\nsecond", WebSearchHelper.htmlToReadableText(html))
+        assertEquals("first\nsecond", WebSearchHelper.htmlToReadableText(html))
     }
 
     @Test
