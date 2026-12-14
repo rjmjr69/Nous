@@ -26,19 +26,28 @@ GRADLE_BIN="$DIST_DIR/gradle-${GRADLE_VER}/bin/gradle"
 if [ ! -x "$GRADLE_BIN" ]; then
   mkdir -p "$DIST_DIR"
   ZIP_FILE="$DIST_DIR/gradle-${GRADLE_VER}-bin.zip"
-  echo "Downloading Gradle ${GRADLE_VER}..."
+  TMP_ZIP="$DIST_DIR/gradle-${GRADLE_VER}-bin.zip.part.$"
+  cleanup_tmp_zip() { rm -f "$TMP_ZIP"; }
+  trap cleanup_tmp_zip EXIT
+  echo "Downloading Gradle ${GRADLE_VER} with bounded network timeouts..."
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$DIST_URL" -o "$ZIP_FILE"
+    curl --connect-timeout 15 --max-time 300 --retry 2 --retry-all-errors --retry-delay 2 -fsSL "$DIST_URL" -o "$TMP_ZIP"
   elif command -v wget >/dev/null 2>&1; then
-    wget -q "$DIST_URL" -O "$ZIP_FILE"
+    timeout --signal=TERM --kill-after=5s 300s wget --timeout=30 --tries=3 --waitretry=2 -q "$DIST_URL" -O "$TMP_ZIP"
   else
-    python3 -c "import urllib.request; urllib.request.urlretrieve('$DIST_URL', '$ZIP_FILE')"
+    timeout --signal=TERM --kill-after=5s 300s python3 - "$DIST_URL" "$TMP_ZIP" <<'PY'
+import shutil
+import sys
+import urllib.request
+
+with urllib.request.urlopen(sys.argv[1], timeout=30) as response, open(sys.argv[2], "wb") as output:
+    shutil.copyfileobj(response, output)
+PY
   fi
 
   EXPECTED_SHA="$(sed -n 's/^distributionSha256Sum=//p' "$PROPS" | head -n1)"
   if ! printf '%s' "$EXPECTED_SHA" | grep -Eq '^[[:xdigit:]]{64}$'; then
     echo "A valid 64-character distributionSha256Sum is required." >&2
-    rm -f "$ZIP_FILE"
     exit 1
   fi
 
@@ -49,6 +58,7 @@ if [ ! -x "$GRADLE_BIN" ]; then
     exit 1
   fi
 
+  mv -f "$TMP_ZIP" "$ZIP_FILE"
   python3 - "$ZIP_FILE" "$DIST_DIR" <<'PY'
 import pathlib
 import stat
