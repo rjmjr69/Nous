@@ -28,6 +28,7 @@ object NousTriggerEngine {
     private const val PREFS_NAME = "nous_triggers_v1"
     private const val KEY_RULES_JSON = "rules_json"
     private const val KEY_PENDING_JSON = "pending_json"
+    private val rulesLock = Any()
 
     fun loadRules(context: Context): List<NousTriggerRule> {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -79,7 +80,7 @@ object NousTriggerEngine {
         matchPattern: String,
         promptOrReplyTemplate: String,
         autoExecute: Boolean = false
-    ): NousTriggerRule? {
+    ): NousTriggerRule? = synchronized(rulesLock) {
         val cleanName = name.trim().ifBlank { "Custom Trigger" }
         val cleanType = triggerType.trim().ifBlank { "notification" }
         val rule = NousTriggerRule(
@@ -96,7 +97,7 @@ object NousTriggerEngine {
         } + rule
         val committed = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(KEY_RULES_JSON, serializeRules(updated)).commit()
-        return rule.takeIf { committed }
+        rule.takeIf { committed }
     }
 
     fun addRule(
