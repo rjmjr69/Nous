@@ -13,8 +13,8 @@ test -f "$ROOT/scripts/test-agent-process-death.sh"
 # Keep readiness, unlock, installation and test execution inside this single
 # Bash process. The emulator action tears down the device when its script ends.
 # The emulator action owns the ADB server. Do not kill/restart it here:
-# resetting ADB can detach the booted emulator and destabilize Android services.
-# Probe the existing connection and let the bounded readiness loop handle boot.
+# doing so can detach the booted emulator and destabilize Android system services.
+# Wait for the existing emulator connection and completed boot without resetting ADB.
 adb devices -l || true
 ready=false
 for attempt in $(seq 1 120); do
@@ -39,7 +39,7 @@ fi
 
 unlocked=false
 for attempt in $(seq 1 20); do
-  if timeout 30 adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then
+  if ADB_TIMEOUT_SECONDS=10 adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then
     unlocked=true
     break
   fi
@@ -56,8 +56,10 @@ adb -s emulator-5554 shell settings put global window_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global transition_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global animator_duration_scale 0 || true
 
-# The APK is assembled before emulator boot so Gradle cannot starve Android
-# system services during app startup and the process-death probe.
+cd "$ROOT/AetherAI"
+# Assemble separately from device installation. Gradle's install task has no retry
+# boundary if Android's package service drops while the APK is being built.
+bash ./gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
 apk="$(find "$ROOT/AetherAI/app/build/outputs/apk/full/debug" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit)"
 if [[ ! -s "$apk" ]]; then
   echo "Full debug APK was not produced at the expected path: $apk" >&2
