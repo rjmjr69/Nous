@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T15:38:33.646Z",
+  "updated_at_utc": "2026-12-14T15:40:23.953Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -42,8 +42,8 @@
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Durable background scheduling and trigger recovery, including confirmed-state reload after successful restore/complete rollback and the heartbeat occurrence-deduplication regression correction.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "cc44790f03dd33214c7d760f5eb9231d86d45440",
+    "status": "EXACT_HEAD_ANDROID_CI_FAILED_CONTINUITY_LEDGER_REPAIR_REQUIRED",
+    "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
       "ahead": 55,
@@ -52,32 +52,33 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
-        "head_sha": "cc44790f03dd33214c7d760f5eb9231d86d45440",
-        "note": "Run 49323213004 is validating the exact code head; the heartbeat occurrence test now marks the reserved next occurrence complete before checking same-bucket deduplication."
+        "status": "failure",
+        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
+        "note": "Run 49324338665 failed at committed source/continuity validation; inspect diagnostics after repairing required ledger fields."
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
-        "head_sha": "cc44790f03dd33214c7d760f5eb9231d86d45440",
-        "note": "Run 49323213118 is validating the exact code head."
+        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
+        "note": "Run 49324338722 is still running."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "cc44790f03dd33214c7d760f5eb9231d86d45440",
-        "note": "Run 49323213074 passed on this exact code head before the ledger refresh."
+        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
+        "note": "Run 49324338629 passed."
       },
       {
         "name": "Agent continuity",
-        "status": "unverified",
-        "note": "Will be rechecked after the ledger and handoff refresh."
+        "status": "failure",
+        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
+        "note": "Run 49324338684 failed because other_workstreams entries 25 and 26 lacked status and next."
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
-        "head_sha": "cc44790f03dd33214c7d760f5eb9231d86d45440",
-        "note": "Review requested on the updated exact head; prior inline findings are no longer unresolved."
+        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
+        "note": "Fresh review required after ledger repair."
       }
     ],
     "owner_gates": [
@@ -572,7 +573,8 @@
           "note": "Fresh review requested."
         }
       ],
-      "owner_gates": []
+      "owner_gates": [],
+      "next": "Open PR #194 targets current main. Exact-head Android Full/Lite CI and process-death checks are running; docs hygiene passed. Wait for both gates, obtain fresh review, then merge only if all checks pass."
     },
     {
       "pr": 197,
@@ -610,7 +612,8 @@
           "note": "Fresh review requested; PR remains draft until validation and review."
         }
       ],
-      "owner_gates": []
+      "owner_gates": [],
+      "next": "Open draft PR #197 targets current main. Exact-head Android Full/Lite CI and process-death checks are running; docs hygiene passed. Keep draft until #195 durable snapshot reload is integrated and the combined restore UI behavior is validated."
     }
   ],
   "dropbox": {
@@ -646,7 +649,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head Full/Lite CI and process-death recovery for main SHA 01e5643 and PRs #194, #195 and #197. Fix any reproducible failures on the affected branch. Merge #195 only after its heartbeat/restore tests and process-death gate pass; integrate PR #197's UI refresh after the durable trigger snapshots are reloaded post-commit; then merge #194 and verify a fresh mainline build with Gradle 9.9.4. Publish only artifacts built from the final main SHA, with exact APK sizes and SHA-256 values.",
+  "next_action": "Repair the two incomplete other_workstreams ledger records, rerun exact-head continuity and Full/Lite CI on PR #195, inspect process-death result, and reconcile PR #197's restore UI refresh with the confirmed snapshot reload. Merge only after all exact-head checks pass; then merge #194 after its fresh CI/process-death/review gates. Verify resulting main SHA and publish/verify APK artifacts from that exact main SHA.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
