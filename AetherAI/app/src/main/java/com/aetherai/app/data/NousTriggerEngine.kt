@@ -29,6 +29,7 @@ object NousTriggerEngine {
     private const val KEY_RULES_JSON = "rules_json"
     private const val KEY_PENDING_JSON = "pending_json"
     private val rulesLock = Any()
+    private val pendingActionsLock = Any()
 
     fun loadRules(context: Context): List<NousTriggerRule> {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -154,7 +155,7 @@ object NousTriggerEngine {
         return out
     }
 
-    fun savePendingActions(context: Context, list: List<PendingTriggerAction>) {
+    private fun serializePendingActions(list: List<PendingTriggerAction>): String {
         val arr = JSONArray()
         list.takeLast(25).forEach { item ->
             arr.put(
@@ -168,10 +169,16 @@ object NousTriggerEngine {
                 }
             )
         }
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_PENDING_JSON, arr.toString())
-            .apply()
+        return arr.toString()
+    }
+
+    fun savePendingActions(context: Context, list: List<PendingTriggerAction>) {
+        synchronized(pendingActionsLock) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_PENDING_JSON, serializePendingActions(list))
+                .apply()
+        }
     }
 
     fun queuePendingAction(
@@ -192,14 +199,20 @@ object NousTriggerEngine {
         return item
     }
 
+    /**
+     * Durable, idempotent queue path for WorkManager and other process-boundary producers.
+     * The caller may report success only after the pending action has reached disk.
+     */
     fun enqueuePendingAction(
         context: Context,
         action: PendingTriggerAction
-    ): PendingTriggerAction {
+    ): Boolean = synchronized(pendingActionsLock) {
         val current = loadPendingActions(context)
-        if (current.any { it.id == action.id }) return action
-        savePendingActions(context, current + action)
-        return action
+        if (current.any { it.id == action.id }) return@synchronized true
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_PENDING_JSON, serializePendingActions(current + action))
+            .commit()
     }
 
     fun approveAndSendReply(context: Context, pendingId: String): Result<String> {
