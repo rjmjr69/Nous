@@ -64,6 +64,13 @@ data class WebLookupResult(
     val citations: List<SearchCitation> = emptyList()
 )
 
+data class HtmlReadableTextResult(
+    val text: String,
+    val inputTruncated: Boolean,
+    val malformedInput: Boolean,
+    val outputTruncated: Boolean
+)
+
 object WebSearchHelper {
     private const val MAX_HTML_INPUT_CHARS = 1_048_576
 
@@ -245,16 +252,20 @@ $sourceLines
         return -1
     }
 
-    private fun stripElementContents(html: String, tagName: String): String {
+    private data class HtmlSanitizationResult(val text: String, val malformed: Boolean)
+
+    private fun stripElementContents(html: String, tagName: String): HtmlSanitizationResult {
         val openingToken = "<$tagName"
         val closingToken = "</$tagName"
         val output = StringBuilder(html.length)
         var cursor = 0
+        var malformed = false
         while (cursor < html.length) {
             val opening = findTagToken(html, openingToken, cursor)
             if (opening <= -2) {
                 val malformedStart = -opening - 2
                 if (malformedStart > cursor) output.append(html, cursor, malformedStart)
+                malformed = true
                 break
             }
             if (opening < 0) {
@@ -263,20 +274,30 @@ $sourceLines
             }
             output.append(html, cursor, opening)
             val openingEnd = findMarkupTagEnd(html, opening + 1)
-            if (openingEnd < 0) break
+            if (openingEnd < 0) {
+                malformed = true
+                break
+            }
             val closing = findRawTextClosingTag(html, closingToken, openingEnd + 1)
-            if (closing < 0) break
+            if (closing < 0) {
+                malformed = true
+                break
+            }
             val closingEnd = findMarkupTagEnd(html, closing + 1)
-            if (closingEnd < 0) break
+            if (closingEnd < 0) {
+                malformed = true
+                break
+            }
             output.append(' ')
             cursor = closingEnd + 1
         }
-        return output.toString()
+        return HtmlSanitizationResult(output.toString(), malformed)
     }
 
     private data class HtmlTextSegment(val text: String, val isCdata: Boolean = false)
+    private data class HtmlSegmentScanResult(val segments: List<HtmlTextSegment>, val malformed: Boolean)
 
-    private fun stripHtmlCommentsOutsideTags(html: String): List<HtmlTextSegment> {
+    private fun stripHtmlCommentsOutsideTags(html: String): HtmlSegmentScanResult {
         val segments = mutableListOf<HtmlTextSegment>()
         val normal = StringBuilder(html.length)
         fun flushNormal() {
@@ -287,6 +308,7 @@ $sourceLines
         }
 
         var index = 0
+        var malformed = false
         while (index < html.length) {
             if (html.startsWith("<!--", index)) {
                 val end = html.indexOf("-->", index + 4)
