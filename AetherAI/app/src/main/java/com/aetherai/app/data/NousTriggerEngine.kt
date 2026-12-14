@@ -109,20 +109,14 @@ object NousTriggerEngine {
         matchPattern: String,
         promptOrReplyTemplate: String,
         autoExecute: Boolean = false
-    ): NousTriggerRule {
-        val rule = NousTriggerRule(
-            id = UUID.randomUUID().toString().take(8),
-            name = name.trim().ifBlank { "Custom Trigger" },
-            triggerType = triggerType.trim().ifBlank { "notification" },
-            matchPattern = matchPattern.trim(),
-            promptOrReplyTemplate = promptOrReplyTemplate.trim(),
-            autoExecute = autoExecute,
-            enabled = true
-        )
-        val updated = loadRules(context) + rule
-        saveRules(context, updated)
-        return rule
-    }
+    ): NousTriggerRule? = addRuleDurably(
+        context = context,
+        name = name,
+        triggerType = triggerType,
+        matchPattern = matchPattern,
+        promptOrReplyTemplate = promptOrReplyTemplate,
+        autoExecute = autoExecute
+    )
 
     fun matchingRulesForNotification(context: Context, alert: CapturedTextAlert): List<NousTriggerRule> {
         val haystack = "${alert.sender} ${alert.message} ${alert.packageName}"
