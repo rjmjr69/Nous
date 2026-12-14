@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T20:35:00Z",
+  "updated_at_utc": "2026-12-14T21:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -653,12 +653,11 @@
     "note": "Full/Lite debug APKs were downloaded from the mainline Android CI artifact for the exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Lite is 28,919,948 bytes, 440,180 bytes below the 29,360,128-byte 28 MiB budget. These are mainline debug artifacts; release publication, owner-device acceptance and Dropbox archive remain separate."
   },
   "last_completed": {
-    "action": "Implemented mandatory nonblocking parallel execution directive in governance docs; repaired PR195 scheduler startup/write serialization race; fixed PR199 CDATA literal handling and bounded link scanning; implemented rollback containment for failed credential blob commits in PR200.",
+    "action": "Isolated Gradle 9.9.4 security patch on PR201; exact-head Full/Lite build, tests, lint, APK assembly, metadata and size gates passed. Downloaded and verified both APK manifests and SHA-256 hashes.",
     "evidence": [
-      "docs/AGENT_CONTINUITY_PROTOCOL.md section 11 and docs/ACTIVE_HANDOFF.md owner directive are committed to main.",
-      "PR195 scheduler fix commits: 52a16bc77d9af304cb3cd1c08d754cc8e039197a, cccc53b26326556b368089e4db2ec73383c8d310, db57b98d6de102bbed112b4775339530c0c08344, 47f9986a4ffe721047156ee1d09e6c4de4293655, 9449cf90544c87347f11a0aa1de5b7d2db443399.",
-      "PR199 parser fix commits: 66f7f1152e7eec7a6264334e0d7896169a70e697 and c43f813b66f9864e5923112f88f62f6b2e405bfc.",
-      "PR200 credential rollback commits: d4293214adf6d30e750516b7478bc39ea345577c, d4527118f53e1ac664666e17c8583523583a3797, ecd199830af77d15f33a1ab9fa2641b55ebbc0cb, 1d4884a54d1cf804b788c53c74be177dd1b40404, cba975fce7e71bc36f9b74e3115e9a0872c85ab4."
+      "docs/NOUS_TOOLCHAIN_COMPATIBILITY_RESEARCH_2026-12-14.md",
+      "Full/Lite run 49379235084 passed on 1ec0282b7b53e2000b3ca4e611e07de99403bee9.",
+      "Full APK 49,988,742 bytes; Lite APK 28,936,332 bytes; Lite headroom 423,796 bytes."
     ]
   },
   "mainline_validation": {
@@ -749,10 +748,10 @@
   },
   "toolchain_upgrade_candidate": {
     "branch": "deps/gradle-9-9-4-security-only",
-    "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf",
+    "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9",
     "base": "main",
     "base_sha": "f0ea1b3a881de8ab4423daa3dc1e217484a499b8",
-    "status": "READY_FOR_PR_AND_EXACT_HEAD_VALIDATION",
+    "status": "PROCESS_DEATH_VALIDATION_IN_PROGRESS",
     "changes": [
       "Gradle Wrapper 9.3.1 -> 9.9.4",
       "Official distribution SHA-256 pinned and independently checked",
@@ -783,30 +782,49 @@
     "checks": [
       {
         "name": "Full/Lite Android CI",
-        "status": "not_started",
-        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+        "status": "success",
+        "run_id": "49379235084",
+        "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "not_started",
-        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+        "status": "in_progress",
+        "run_id": "49379235192",
+        "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
       },
       {
         "name": "Docs hygiene",
-        "status": "not_started",
-        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+        "status": "success",
+        "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
       },
       {
         "name": "Agent continuity",
-        "status": "not_started",
-        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+        "status": "success",
+        "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
       },
       {
-        "name": "Code review",
-        "status": "not_started",
-        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+        "name": "CodeRabbit",
+        "status": "success",
+        "head_sha": "1ec0282b7b53e2000b3ca4e611e07de99403bee9"
       }
     ],
-    "next": "Open a focused PR to trigger exact-head CI; inspect Gradle/KGP warnings, Full/Lite APK sizes, SBOM and process-death results. Do not alter AGP/Kotlin/KSP versions or relax the Lite size budget in this candidate."
+    "next": "Wait for process-death/no-replay run 49379235192 while continuing PR195/199/200 and PR197 repairs. Do not merge until this gate completes and fresh review remains clear.",
+    "pr": 201,
+    "url": "https://github.com/rjmjr69/Nous/pull/201",
+    "code_head_before_ledger_commit": "1ec0282b7b53e2000b3ca4e611e07de99403bee9",
+    "branch_tip_sha": "c32cc7f2f05c72fbf08fd25035721ccd382c1a90",
+    "artifact": {
+      "id": 16805271500,
+      "name": "nous-source-build-full-lite-apks-run-3437",
+      "zip_sha256": "92fb2b07b5dcdeadf43acc4d7c33541ed747aa2ec5ffda751a10c08e7db05bf8",
+      "full_apk_bytes": 49988742,
+      "full_apk_sha256": "65900bfca67a14aa24f96b8f22a8cdb3ea625dceb080da23edb1b2e90e090515",
+      "lite_apk_bytes": 28936332,
+      "lite_apk_sha256": "5a309dfd2b77a0ba31f171d9038d3b5d31e1bb7b0415a79d8933f7d2c435daee",
+      "lite_budget_bytes": 29360128,
+      "lite_headroom_bytes": 423796,
+      "version_name": "1.10.324",
+      "version_code": 378
+    }
   }
 }
