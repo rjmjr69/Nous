@@ -49,12 +49,12 @@ capture_diagnostics() {
 }
 
 wait_for_launcher() {
-  local attempt
-  # Allow slow Android system services to settle before declaring the probe launcher dead.
-  for attempt in $(seq 1 90); do
-    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1; then
+  local deadline=$((SECONDS + 90))
+  # Use a wall-clock deadline: per-command ADB timeouts must not multiply the poll window.
+  while (( SECONDS < deadline )); do
+    if ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1; then
       local launch_result
-      launch_result="$(adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$LAUNCH_FILE")"
+      launch_result="$(ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$LAUNCH_FILE")"
       echo "$launch_result"
       if ! grep -qx "status=STARTED" <<<"$launch_result"; then
         echo "The foreground launcher could not start the probe service." >&2
@@ -81,10 +81,10 @@ start_probe() {
   fi
   echo "$activity_output"
   wait_for_launcher
-  local attempt
+  local deadline=$((SECONDS + 60))
   local probe_pid=""
-  for attempt in $(seq 1 60); do
-    probe_pid="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+  while (( SECONDS < deadline )); do
+    probe_pid="$(ADB_TIMEOUT_SECONDS=5 adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
     if [[ -n "$probe_pid" ]]; then break; fi
     sleep 1
   done
@@ -97,10 +97,10 @@ start_probe() {
 }
 wait_for_result() {
   local file="$1"
-  local attempt
-  for attempt in $(seq 1 120); do
-    if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
-      adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
+  local deadline=$((SECONDS + 120))
+  while (( SECONDS < deadline )); do
+    if ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
+      ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
       return 0
     fi
     sleep 1
