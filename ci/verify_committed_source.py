@@ -84,9 +84,14 @@ for marker in ("explicitLimitSourceOverridesLegacyProviderCode", "unknownLimitSo
         raise SystemExit(f"OpenRouter limit_source regression coverage missing: {marker}")
 
 if 'id("com.android.application") version "9.4.1" apply false' not in root_gradle:
-    raise SystemExit("Android Gradle Plugin version is not the reviewed 9.1.1 baseline.")
+    raise SystemExit("Android Gradle Plugin version is not the reviewed 9.4.1 baseline.")
 if 'id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false' not in root_gradle:
-    raise SystemExit("Kotlin Compose plugin version is not the reviewed 2.4.21 baseline.")
+    raise SystemExit("Kotlin Compose plugin version is not the reviewed 2.5.0 baseline.")
+if not re.search(
+    r"compileSdk\\s*\\{\\s*version\\s*=\\s*release\\(37\\)\\s*\\{\\s*minorApiLevel\\s*=\\s*1",
+    app_gradle,
+):
+    raise SystemExit("AndroidX Compose 1.13.1 requires compileSdk API 37.1 or later.")
 gradle_distribution = re.search(
     r"^distributionUrl=https\\://services\.gradle\.org/distributions/gradle-([0-9][A-Za-z0-9.+-]*)-bin\.zip$",
     wrapper,
