@@ -346,3 +346,10 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - Full/Lite CI on the prior candidate completed 903 tests with three failures. Two failures were test harness setup: NousDeepControlGuardDurabilityTest called RuntimeEnvironment without a Robolectric runner. Added @RunWith(RobolectricTestRunner::class).
 - The SMS policy failure was a reflection assertion that compared unmangled Java method names exactly. Kotlin internal methods are JVM-mangled, so the gateway test now matches the stable method-name prefix while still asserting that the methods are absent from DeviceCapabilities and present on SmsSendGateway.
 - Current source checkpoint dbb868311682ef7b09c8438bb731225124d85337 is 184 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. The prior three-test failure is not a pass; fresh exact-head Full/Lite and process-death runs are required.
+
+
+## Scheduler startup ordering repair — 2026-12-14 17:38 UTC
+
+- PR #195 now routes application-startup reconciliation through the same single-threaded `reconcileAsync` executor used by owner policy changes. Startup reads persisted policy inside that executor, so its work is ordered with policy changes and cannot leave an older startup snapshot as the final scheduler state.
+- Earlier exact-head CI exposed a missing `confirmedActions` argument at both pending-action commit sites; those calls now pass the exact immutable queue snapshot. The Robolectric runner import omission in the deep-control durability test was also corrected. Fresh CI is running on the updated branch head.
+- Exact-head CI and process-death evidence must complete before merge. This remains branch-only; no main merge is claimed.
