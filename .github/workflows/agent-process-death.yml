@@ -89,6 +89,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         # Run all device interaction inside the action script, before its emulator teardown.
 # The host probe allows 90 seconds for launcher startup on slow Android 15/16 images.
+# Keep the job timeout at 60 minutes so slow emulator recovery cannot mask app assertions.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
