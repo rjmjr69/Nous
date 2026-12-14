@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:57:00Z",
+  "updated_at_utc": "2026-12-14T17:34:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,13 +37,13 @@
     "pr": 198,
     "url": "https://github.com/rjmjr69/Nous/pull/198",
     "branch": "fix/forensic-emulator-and-nullability-hardening",
-    "code_head_before_ledger_commit": "bbcad604e20597612c00f20a905adee49b7a7aab",
+    "code_head_before_ledger_commit": "c1c0cce31209240ebaf99b6c1a3ad4418dbcda4d",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Forensic repair of process-death emulator stability and Kotlin nullable metadata conversions; reconcile CI host script with bounded ADB operations and keep durable handoff state exact.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "bbcad604e20597612c00f20a905adee49b7a7aab",
+    "head_sha": "c1c0cce31209240ebaf99b6c1a3ad4418dbcda4d",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
       "ahead": 13,
@@ -53,32 +53,32 @@
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "bbcad604e20597612c00f20a905adee49b7a7aab",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "c1c0cce31209240ebaf99b6c1a3ad4418dbcda4d",
+        "note": "Fresh exact-head checks required after startup policy serialization repair and concurrency regression test."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "bbcad604e20597612c00f20a905adee49b7a7aab",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "c1c0cce31209240ebaf99b6c1a3ad4418dbcda4d",
+        "note": "Fresh exact-head checks required after startup policy serialization repair and concurrency regression test."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "bbcad604e20597612c00f20a905adee49b7a7aab",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "c1c0cce31209240ebaf99b6c1a3ad4418dbcda4d",
+        "note": "Fresh exact-head checks required after startup policy serialization repair and concurrency regression test."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "bbcad604e20597612c00f20a905adee49b7a7aab",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "c1c0cce31209240ebaf99b6c1a3ad4418dbcda4d",
+        "note": "Fresh exact-head checks required after startup policy serialization repair and concurrency regression test."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "bbcad604e20597612c00f20a905adee49b7a7aab",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "c1c0cce31209240ebaf99b6c1a3ad4418dbcda4d",
+        "note": "Fresh exact-head checks required after startup policy serialization repair and concurrency regression test."
       }
     ],
     "owner_gates": [
@@ -86,7 +86,9 @@
       "Exact-head process-death/no-replay must pass.",
       "Fresh CodeRabbit review must confirm the bounded ADB and handoff-state changes.",
       "Physical ARM64 owner-device acceptance remains separate from CI.",
-      "Dropbox artifact archive is not verified current."
+      "Dropbox artifact archive is not verified current.",
+      "Fresh exact-head Full/Lite CI and process-death/no-replay must pass after startup policy race repair.",
+      "Fresh CodeRabbit review must confirm startup reconciliation is serialized with policy changes."
     ]
   },
   "component_branch_evidence": {
