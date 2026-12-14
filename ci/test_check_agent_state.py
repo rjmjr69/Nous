@@ -18,6 +18,7 @@ VALID = {
             "docs/GUI_RESEARCH_AND_DIRECTION.md",
             "docs/agent-state.json",
             "docs/ROADMAP.md",
+            "docs/ACTIVE_HANDOFF.md",
         ],
         "rule": "Resume from the exact ledger action after checking live refs.",
     },
@@ -110,6 +111,45 @@ class AgentStateValidationTest(unittest.TestCase):
             {"name": "Android CI", "status": "success"}
         ]
         self.assertTrue(any("exact candidate head SHA" in error for error in validate_state(state)))
+
+    def test_boolean_values_are_rejected_for_integer_fields(self):
+        for value in (True, False):
+            state = {**VALID, "main_checkpoint": {**VALID["main_checkpoint"], "version_code": value}}
+            self.assertTrue(any("version_code must be a positive integer" in e for e in validate_state(state)))
+            state = {**VALID, "active_integration_candidate": {**VALID["active_integration_candidate"], "pr": value}}
+            self.assertTrue(any("pr must be a positive PR number" in e for e in validate_state(state)))
+            state = {**VALID, "active_integration_candidate": {
+                **VALID["active_integration_candidate"], "ahead_behind": {"ahead": value, "behind": 0}
+            }}
+            self.assertTrue(any("ahead_behind" in e for e in validate_state(state)))
+
+    def test_active_workstream_checks_must_match_its_exact_head(self):
+        state = {**VALID, "other_workstreams": [{
+            "status": "open_active",
+            "next": "Continue after exact-head checks.",
+            "branch": "feature/active",
+            "pr": 123,
+            "head": "d" * 40,
+            "base_sha": "a" * 40,
+            "ahead_behind": {"ahead": 1, "behind": 0},
+            "checks": [{"name": "Android CI", "status": "success", "head_sha": "c" * 40}],
+            "owner_gates": [],
+        }]}
+        self.assertTrue(any("exact workstream head SHA" in e for e in validate_state(state)))
+
+    def test_closed_workstream_may_keep_historical_check_sha(self):
+        state = {**VALID, "other_workstreams": [{
+            "status": "closed_unmerged_superseded",
+            "next": "Keep historical evidence.",
+            "branch": "feature/closed",
+            "pr": 123,
+            "head": "d" * 40,
+            "base_sha": "a" * 40,
+            "ahead_behind": {"ahead": 1, "behind": 0},
+            "checks": [{"name": "Old Android CI", "status": "success", "head_sha": "c" * 40}],
+            "owner_gates": [],
+        }]}
+        self.assertEqual(validate_state(state), [])
 
     def test_workstream_without_next_action_fails(self):
         state = dict(VALID)

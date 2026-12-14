@@ -192,6 +192,41 @@ $sourceLines
         return output.toString()
     }
 
+    private fun stripHtmlCommentsOutsideTags(html: String): String {
+        val output = StringBuilder(html.length)
+        var index = 0
+        var insideTag = false
+        var quote: Char? = null
+        while (index < html.length) {
+            val current = html[index]
+            if (insideTag) {
+                output.append(current)
+                if (quote != null) {
+                    if (current == quote) quote = null
+                } else {
+                    when (current) {
+                        '\'', '"' -> quote = current
+                        '>' -> insideTag = false
+                    }
+                }
+                index++
+            } else if (html.startsWith("<!--", index)) {
+                val end = html.indexOf("-->", index + 4)
+                if (end < 0) {
+                    output.append(' ')
+                    break
+                }
+                output.append(' ')
+                index = end + 3
+            } else {
+                output.append(current)
+                if (current == '<') insideTag = true
+                index++
+            }
+        }
+        return output.toString()
+    }
+
     fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
         val metaDesc = extractMetaDescription(html)
         val withoutScripts = stripElementContents(
@@ -203,7 +238,7 @@ $sourceLines
         )
             // Active-content elements were stripped above. Remove complete remaining
             // comments before generic tag removal so commented-out markup cannot leak text.
-            .replace(Regex("(?s)<!--.*?-->"), " ")
+            .let(::stripHtmlCommentsOutsideTags)
             .replace(Regex("(?is)<(br|p|div|li|tr|h[1-6]|section|article)[^>]*>"), "\n")
             .replace(Regex("<[^>]+>"), " ")
             .replace("&amp;", "&")

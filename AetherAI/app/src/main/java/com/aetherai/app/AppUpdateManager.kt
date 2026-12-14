@@ -35,11 +35,16 @@ object AppUpdateManager {
     /** SHA-256 values published by the update source, keyed by download URL. */
     private val publishedHashes = ConcurrentHashMap<String, String>()
 
+    private fun normalizedHash(raw: String): String? =
+        raw.removePrefix("sha256:").trim().lowercase().takeIf { hex ->
+            hex.length == 64 && hex.all { it in "0123456789abcdef" }
+        }
+
     private fun rememberHash(url: String, raw: String) {
         val normalizedUrl = url.trim()
         if (normalizedUrl.isBlank()) return
-        val hex = raw.removePrefix("sha256:").trim().lowercase()
-        if (hex.length == 64 && hex.all { it in "0123456789abcdef" }) {
+        val hex = normalizedHash(raw)
+        if (hex != null) {
             publishedHashes[normalizedUrl] = hex
         } else {
             // A later manifest without a valid digest revokes any previously cached value.
@@ -212,14 +217,16 @@ object AppUpdateManager {
                 releaseNotes = notes,
                 isUpdateAvailable = available,
                 summaryMessage = summary,
-                publishedSha256 = runCatching { requirePublishedHash(apkDownloadUrl) }.getOrNull()
+                // Bind the accepted result to this response, not the mutable shared cache.
+                publishedSha256 = selectedDigest
             )
         } else if (jsonObj != null && (jsonObj.has("versionCode") || jsonObj.has("apkUrl") || jsonObj.has("url") || jsonObj.has("versionName"))) {
             val remoteCode = if (jsonObj.has("versionCode")) jsonObj.optInt("versionCode", -1) else null
             val remoteName = jsonObj.optString("versionName", jsonObj.optString("version", "")).takeIf { it.isNotBlank() }
             val apkUrl = jsonObj.optString("apkUrl", jsonObj.optString("url", sourceUrl)).ifBlank { sourceUrl }.trim()
             val notes = jsonObj.optString("notes", jsonObj.optString("changelog", "Upgrade package from configured service.")).trim()
-            rememberHash(apkUrl, jsonObj.optString("sha256", ""))
+            val manifestDigest = normalizedHash(jsonObj.optString("sha256", ""))
+            rememberHash(apkUrl, manifestDigest.orEmpty())
             val available = when {
                 remoteCode != null && remoteCode > 0 -> remoteCode > curCode
                 remoteName != null && remoteName != curName -> true
@@ -239,7 +246,8 @@ object AppUpdateManager {
                 releaseNotes = notes,
                 isUpdateAvailable = available,
                 summaryMessage = msg,
-                publishedSha256 = runCatching { requirePublishedHash(apkUrl) }.getOrNull()
+                // Bind the accepted result to this manifest, not the mutable shared cache.
+                publishedSha256 = manifestDigest
             )
         } else {
             require(!trimmedBody.startsWith("<!DOCTYPE", ignoreCase = true) && !trimmedBody.startsWith("<html", ignoreCase = true)) {

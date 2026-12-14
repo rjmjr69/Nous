@@ -5,6 +5,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WebSearchHelperTest {
+    @Test
+    fun commentMarkersInsideQuotedAttributesDoNotRemoveVisibleText() {
+        val html = """<img alt="<!--"><p>visible</p><img alt="-->">"""
+        val readable = WebSearchHelper.htmlToReadableText(html)
+        assertTrue(readable.contains("visible"))
+    }
+
     @Test fun parsesWeatherQueryAndOpenMeteoJson() {
         assertTrue(WebSearchHelper.isWeatherQuery("What is the weather in Melrose FL right now?"))
         assertEquals("Melrose FL", WebSearchHelper.extractLocationForWeather("What is the weather in Melrose FL right now?"))
