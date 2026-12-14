@@ -353,7 +353,7 @@ $sourceLines
                 var nameStart = index + 1
                 if (html.getOrNull(nameStart) == '/') nameStart++
                 var nameEnd = nameStart
-                while (nameEnd < end && html[nameEnd].isLetterOrDigit()) nameEnd++
+                while (nameEnd < end && isXmlNameCharacter(html[nameEnd])) nameEnd++
                 val name = html.substring(nameStart, nameEnd).lowercase()
                 output.append(if (name in blockTags) '\n' else ' ')
                 index = end + 1
