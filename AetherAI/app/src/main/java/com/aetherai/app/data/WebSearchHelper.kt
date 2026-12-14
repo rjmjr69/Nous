@@ -311,6 +311,7 @@ $sourceLines
             }
         }
 
+        var malformed = false
         fun appendRawTextBody(body: String) {
             var bodyIndex = 0
             while (bodyIndex < body.length) {
@@ -335,7 +336,6 @@ $sourceLines
         }
 
         var index = 0
-        var malformed = false
         while (index < html.length) {
             if (html.startsWith("<!--", index)) {
                 val end = html.indexOf("-->", index + 4)
