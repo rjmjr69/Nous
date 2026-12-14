@@ -114,3 +114,10 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - This branch now includes the credential-write durability repair: failed ciphertext commits do not publish same-instance SharedPreferences readback as verified state; only a typed post-commit legacy-cleanup failure permits a readback refresh after ciphertext verification. Regression coverage checks the distinction for both provider keys and linked accounts.
 - Source checkpoint for this workstream is 6041159929c2ba847058f294a2b95ff8e00cd797; it is 23 commits ahead of current main with zero behind. The ledger records PR #194, #195, #197 and #198 as separate active workstreams with exact heads.
 - Exact-head Full/Lite, process-death/no-replay, docs, continuity and CodeRabbit checks must be rerun after this state/handoff update. No merge, release, Dropbox archive or owner-device acceptance is claimed.
+
+
+## Emulator runner CPU alignment — 2026-12-14 16:56 UTC
+
+- Process-death diagnostics on PR #198 showed that the emulator runner's explicit cores input remained at its default of 2 even though the emulator-options string requested 4. Android ActivityManager reported startup failures for the NOUS process and Android system services under high CPU pressure.
+- PR #197 now explicitly sets the action input cores: 4, matching -cores 4 and 4096 MB RAM. The script retains the action-owned ADB daemon, bounded ADB operations and no server reset.
+- Current source checkpoint 83b78c354900354770290297ca71e0c1989af808 is 26 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death/no-replay validation is required.
