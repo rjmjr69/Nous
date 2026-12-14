@@ -33,7 +33,8 @@ object NousBackgroundLifecycleCoordinator {
     private data class EnqueuedReconciliation(
         val targetGeneration: Long,
         val requestedGeneration: Long?,
-        val operation: Operation?
+        val operation: Operation?,
+        val enqueueSucceeded: Boolean
     )
 
     /**
@@ -70,14 +71,19 @@ object NousBackgroundLifecycleCoordinator {
                     } else {
                         checkNotNull(policy)
                     }
+                    val enqueueAttempt = runCatching { enqueueLocked(appContext, resolvedPolicy) }
+                    enqueueAttempt.exceptionOrNull()?.let { error ->
+                        Log.w(TAG, "Background scheduler operation could not be enqueued; durable retry remains pending.", error)
+                    }
                     EnqueuedReconciliation(
                         targetGeneration = currentGeneration,
                         requestedGeneration = generation,
-                        operation = enqueueLocked(appContext, resolvedPolicy)
+                        operation = enqueueAttempt.getOrNull(),
+                        enqueueSucceeded = enqueueAttempt.isSuccess
                     )
                 }
 
-                val operationSucceeded = awaitEnqueuedOperation(queued.operation)
+                val operationSucceeded = queued.enqueueSucceeded && awaitEnqueuedOperation(queued.operation)
                 val result = withPolicySyncLock {
                     val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
                     // A newer owner commit supersedes this operation. Leave its durable pending
@@ -128,7 +134,8 @@ object NousBackgroundLifecycleCoordinator {
                 EnqueuedReconciliation(
                     targetGeneration = currentGeneration,
                     requestedGeneration = null,
-                    operation = enqueueLocked(appContext, resolvedPolicy)
+                    operation = enqueueLocked(appContext, resolvedPolicy),
+                    enqueueSucceeded = true
                 )
             }
         } catch (error: Exception) {
