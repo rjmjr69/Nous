@@ -362,4 +362,61 @@ class NousTriggerEngineDurabilityTest {
         assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
     }
 
+    @Test
+    fun externalRestoreReloadReplacesConfirmedRuleAndApprovalSnapshots() {
+        val context = context()
+        val previousRule = NousTriggerEngine.addRuleDurably(
+            context, "Previous", "notification", "old", "Old prompt.", false
+        )!!
+        val previousAction = PendingTriggerAction("previous-action", "Previous", "Old approval.")
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, previousAction))
+
+        val restoredRule = NousTriggerRule(
+            id = "restored-rule-id",
+            name = "Restored",
+            triggerType = "schedule",
+            matchPattern = "daily",
+            promptOrReplyTemplate = "Restored prompt.",
+            autoExecute = false,
+            enabled = true
+        )
+        val restoredAction = PendingTriggerAction(
+            id = "restored-action-id",
+            ruleName = "Restored",
+            summary = "Restored approval."
+        )
+        val restoredRulesJson = org.json.JSONArray().put(org.json.JSONObject().apply {
+            put("id", restoredRule.id)
+            put("name", restoredRule.name)
+            put("triggerType", restoredRule.triggerType)
+            put("matchPattern", restoredRule.matchPattern)
+            put("promptOrReplyTemplate", restoredRule.promptOrReplyTemplate)
+            put("autoExecute", restoredRule.autoExecute)
+            put("enabled", restoredRule.enabled)
+        }).toString()
+        val restoredPendingJson = org.json.JSONArray().put(org.json.JSONObject().apply {
+            put("id", restoredAction.id)
+            put("ruleName", restoredAction.ruleName)
+            put("summary", restoredAction.summary)
+            put("draftReply", restoredAction.draftReply)
+            put("targetAlertId", "")
+            put("createdAtMillis", restoredAction.createdAtMillis)
+        }).toString()
+
+        // Simulate the preference files being replaced by the system-restore transaction.
+        context.getSharedPreferences("nous_triggers_v1", Context.MODE_PRIVATE).edit()
+            .putString("rules_json", restoredRulesJson)
+            .putString("pending_json", restoredPendingJson)
+            .commit()
+
+        // Cached confirmed snapshots intentionally remain old until the restore is committed.
+        assertEquals(previousRule, NousTriggerEngine.loadRules(context).single())
+        assertEquals(previousAction, NousTriggerEngine.loadPendingActions(context).single())
+
+        NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+
+        assertEquals(listOf(restoredRule), NousTriggerEngine.loadRules(context))
+        assertEquals(listOf(restoredAction), NousTriggerEngine.loadPendingActions(context))
+    }
+
 }
