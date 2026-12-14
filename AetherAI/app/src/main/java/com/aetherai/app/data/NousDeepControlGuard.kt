@@ -182,18 +182,19 @@ object NousDeepControlGuard {
             )
             if (committed) {
                 confirmedPolicySnapshot = policy
-                return generation
+                generation
+            } else {
+                // A failed SharedPreferences commit still changes its in-memory map. Restore
+                // every policy/handoff key before any audit or unrelated preference write can
+                // accidentally flush the rejected policy to disk.
+                restorePolicyPreferenceCache(
+                    prefs,
+                    previousPolicyPresent, previousPolicyJson,
+                    previousGenerationPresent, previousGeneration,
+                    previousPendingPresent, previousPending
+                )
+                null
             }
-            // A failed SharedPreferences commit still changes its in-memory map. Restore
-            // every policy/handoff key before any audit or unrelated preference write can
-            // accidentally flush the rejected policy to disk.
-            restorePolicyPreferenceCache(
-                prefs,
-                previousPolicyPresent, previousPolicyJson,
-                previousGenerationPresent, previousGeneration,
-                previousPendingPresent, previousPending
-            )
-            return null
         }
     }
 
