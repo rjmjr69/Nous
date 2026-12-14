@@ -24,7 +24,7 @@ A plain rebase or choosing either file wholesale would lose one side of the beha
 3. the completion callback reports success; and
 4. the durable policy remains enabled.
 
-The test waits for the async callback so the single-thread executor cannot leak work into a later test.
+The test uses a save-started latch before asserting the writer is blocked, then waits for the async callback so the single-thread executor cannot leak work into a later test. The process-death harness also bounds emulator unlock input to 30 seconds.
 
 ## Validation
 
