@@ -209,6 +209,15 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun rawTextClosingTagScanDoesNotRescanLargeCdataSuffixForEveryNearMatch() {
+        val nearMatches = "</scriptx>".repeat(15_000)
+        val html = "<script>$nearMatches<![CDATA[</script>literal]]>still hidden</script>" +
+            "<p>visible after raw text</p>"
+
+        assertEquals("visible after raw text", WebSearchHelper.htmlToReadableText(html))
+    }
+
+    @Test
     fun cdataClosingTagsInsideExcludedScriptAndStyleBodiesDoNotLeakOrHideFollowingText() {
         val html = "<root><script><![CDATA[</script><p>script-secret</p>]]>still-secret()</script>" +
             "<style><![CDATA[</style><p>style-secret</p>]]>.secret { display:none }</style>" +
