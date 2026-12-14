@@ -38,11 +38,11 @@ object NousBackgroundLifecycleCoordinator {
             val targetGeneration = generation ?: NousDeepControlGuard.reconciliationGeneration(appContext)
             val resolvedPolicy = policy ?: NousDeepControlGuard.loadPolicy(appContext)
             val operationSucceeded = reconcile(appContext, resolvedPolicy)
-            if (operationSucceeded) {
+            val completionCommitted = operationSucceeded &&
                 NousDeepControlGuard.markReconciliationComplete(appContext, targetGeneration)
-            }
-            val currentPolicySynchronized = operationSucceeded &&
-                !NousDeepControlGuard.isReconciliationPending(appContext)
+            val currentPolicySynchronized = completionCommitted &&
+                !NousDeepControlGuard.isReconciliationPending(appContext) &&
+                NousDeepControlGuard.reconciliationGeneration(appContext) == targetGeneration
             onComplete?.let { callback ->
                 Handler(Looper.getMainLooper()).post { callback(currentPolicySynchronized) }
             }
