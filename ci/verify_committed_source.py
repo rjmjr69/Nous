@@ -83,9 +83,9 @@ for marker in ("explicitLimitSourceOverridesLegacyProviderCode", "unknownLimitSo
     if marker not in tests:
         raise SystemExit(f"OpenRouter limit_source regression coverage missing: {marker}")
 
-if 'id("com.android.application") version "9.1.1" apply false' not in root_gradle:
+if 'id("com.android.application") version "9.4.1" apply false' not in root_gradle:
     raise SystemExit("Android Gradle Plugin version is not the reviewed 9.1.1 baseline.")
-if 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false' not in root_gradle:
+if 'id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false' not in root_gradle:
     raise SystemExit("Kotlin Compose plugin version is not the reviewed 2.4.21 baseline.")
 gradle_distribution = re.search(
     r"^distributionUrl=https\\://services\.gradle\.org/distributions/gradle-([0-9][A-Za-z0-9.+-]*)-bin\.zip$",
@@ -105,4 +105,4 @@ print("Full/Lite flavors: present")
 print("Compose ChatTabContent extraction and Crossfade height contract: present")
 print("OpenRouter limit_source classification and regression tests: present")
 print("Legacy root ZIP inputs and ZIP/patcher workflows: absent")
-print(f"AGP 9.1.1 / Compose plugin 2.4.21 / Gradle {gradle_distribution.group(1)} with SHA-256: pinned")
+print(f"AGP 9.4.1 / Compose plugin 2.5.0 / Gradle {gradle_distribution.group(1)} with SHA-256: pinned")
