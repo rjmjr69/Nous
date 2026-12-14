@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T19:50:00Z",
+  "updated_at_utc": "2026-12-14T19:55:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -816,14 +816,14 @@
     ]
   },
   "mainline_validation": {
-    "merge_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
-    "android_ci_run_id": "49322286830",
-    "process_death_run_id": "49322287016",
-    "android_ci_status": "success",
+    "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
+    "android_ci_run_id": "49373621541",
+    "process_death_run_id": "49373621544",
+    "android_ci_status": "in_progress",
     "process_death_status": "success",
     "docs_hygiene_status": "success",
     "continuity_status": "success",
-    "note": "Exact current main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 passed Android CI 49322286830, process-death recovery 49322287016, docs hygiene 49322286793 and agent continuity 49322286951."
+    "note": "Exact main SHA cb82bdb343488f97c329a5cf49917a461e891f6c passed process-death/no-replay 49373621544, docs hygiene 49373621566 and Agent Continuity 49373621522. Full/Lite Android CI 49373621541 is still running."
   },
   "dependency_merges": [
     {
@@ -916,10 +916,10 @@
       "caveat": "An empty OSV result is not proof of zero vulnerabilities."
     },
     "process_death": {
-      "exact_main_run": "49322287016",
+      "exact_main_run": "49373621544",
       "main_result": "success",
-      "pr195_current_run": "49332531152",
-      "pr195_status": "failed_on_prior_head; fresh exact-head run required",
+      "pr195_current_run": "unverified_on_latest_head",
+      "pr195_status": "requires rebase and fresh exact-head validation",
       "pr194_current_run": "49331512766",
       "pr194_status": "in_progress",
       "pr197_prior_run": "49322879634",
