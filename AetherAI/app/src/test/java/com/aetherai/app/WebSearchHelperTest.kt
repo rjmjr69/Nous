@@ -107,6 +107,25 @@ class WebSearchHelperTest {
         assertTrue(formatted.contains("developer.android.com"))
     }
 
+    @Test
+    fun cdataEntityReferencesRemainLiteral() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><![CDATA[&lt;x&gt;]]></root>"
+        )
+
+        assertTrue(readable.contains("&lt;x&gt;"))
+        assertFalse(readable.contains("<x>"))
+    }
+
+    @Test
+    fun selfClosingTitleDoesNotDropFollowingVisibleContent() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><title/><p>visible</p></root>"
+        )
+
+        assertTrue(readable.contains("visible"))
+    }
+
     @Test fun htmlCommentsDoNotLeakCommentedMarkupIntoReadableText() {
         val result = WebSearchHelper.htmlToReadableText(
             "<!-- <script>secret()</script> --><p>visible</p>"
