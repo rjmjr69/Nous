@@ -102,7 +102,7 @@ class NousTriggerEngineDurabilityTest {
     }
 
     @Test
-    fun durableRuleCommitReplacesDuplicateNameAndTypeWithoutDuplicates() {
+    fun sameNameAndTypeRulesWithDifferentPromptsArePreservedAndExactDuplicatesAreIdempotent() {
         val context = context()
         val first = NousTriggerEngine.addRuleDurably(
             context, "Alert Watch", "schedule", "cron", "Check alerts.", false
@@ -113,10 +113,36 @@ class NousTriggerEngineDurabilityTest {
 
         assertNotNull(first)
         assertNotNull(second)
-        val loaded = NousTriggerEngine.loadRules(context)
-        assertEquals(1, loaded.size)
-        assertEquals(second!!.id, loaded.single().id)
-        assertEquals("Check new alerts.", loaded.single().promptOrReplyTemplate)
+        assertTrue(first!!.id != second!!.id)
+        assertEquals(
+            setOf("Check alerts.", "Check new alerts."),
+            NousTriggerEngine.loadRules(context).map { it.promptOrReplyTemplate }.toSet()
+        )
+
+        val duplicate = NousTriggerEngine.addRuleDurably(
+            context, "Alert Watch", "schedule", "cron", "Check new alerts.", false
+        )
+        assertEquals(second.id, duplicate!!.id)
+        assertEquals(2, NousTriggerEngine.loadRules(context).size)
+    }
+
+    @Test
+    fun selectingAnIdenticalPausedPresetReactivatesItBeforeReturning() {
+        val context = context()
+        val created = NousTriggerEngine.addRuleDurably(
+            context, "Morning Brief", "schedule", "cron", "Summarize priorities.", false
+        )
+        assertNotNull(created)
+        assertFalse(NousTriggerEngine.toggleRuleEnabled(context, created!!.id)!!.enabled)
+
+        val reselected = NousTriggerEngine.addRuleDurably(
+            context, "Morning Brief", "schedule", "cron", "Summarize priorities.", false
+        )
+
+        assertNotNull(reselected)
+        assertEquals(created.id, reselected!!.id)
+        assertTrue(reselected.enabled)
+        assertTrue(NousTriggerEngine.loadRules(context).single().enabled)
     }
 
     @Test
