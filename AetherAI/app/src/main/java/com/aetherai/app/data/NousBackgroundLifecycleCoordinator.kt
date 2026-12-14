@@ -59,7 +59,7 @@ object NousBackgroundLifecycleCoordinator {
                         afterStartupPolicyReadForTests?.invoke(it)
                     }
                 } else {
-                    policy
+                    checkNotNull(policy)
                 }
                 val operationSucceeded = reconcileLocked(appContext, resolvedPolicy)
                 val completionCommitted = operationSucceeded &&
