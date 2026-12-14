@@ -1,13 +1,13 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 00:27 UTC  
+**Updated:** 2026-12-14 00:30 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, keep parallel workstreams moving, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`; Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, this handoff, `docs/agent-state.json`, and `docs/ROADMAP.md`; then verify live refs and exact-head checks before acting.
 
 ## Current mainline
 
-- Main SHA: `459e516a50a5ef9dc21f948802534f7c0cf85f62`
+- Main SHA: `4a972578f33bfb42223b850783d7d2eb8d72ef5a`
 - Build378 / versionName `1.10.324` / versionCode `378` is merged by PR #171.
 - Squash merge: [PR #171](https://github.com/rjmjr69/Nous/pull/171), merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2`.
 - Exact PR-head Android CI passed on `52d10c6200a426103671f97300090f79397d13f8`: Full/Lite unit tests, lint, R8, APK assembly, size budgets, CycloneDX SBOM and OSV scan.
@@ -27,6 +27,14 @@ The exact mainline CI artifact was downloaded and inspected from run [4918313636
 - Artifact ZIP SHA-256: `e0db576a86b64c703b98cb2a0d0878e65115b9158981396c009e4a51e571ac57`.
 - These are mainline debug APKs built from the exact squash-merge SHA. They are not a signed production release and are not proof of owner-device acceptance.
 
+## PR #186 — Build378 post-merge review hardening
+
+- Branch: `fix/build378-post-merge-review-hardening`; latest reconciliation commit is being updated against main.
+- Code head: `cc777ce2028e4c0c98a43802ab701d0794a7ff21`.
+- Fixes updater digest binding, HTML comment parsing inside quoted attributes, App Factory token draft preservation, bool-as-int/exact-head continuity validation and manual release recovery eligibility.
+- Exact code-head continuity, docs hygiene and release validation passed. Android CI and process-death were running on that code head; latest-head CI is being re-triggered after merging current mainline documentation.
+- No merge or device acceptance is claimed.
+
 ## Security and product invariants
 
 - Free-first/local-first. Paid APIs/providers require explicit owner approval.
@@ -41,7 +49,7 @@ The exact mainline CI artifact was downloaded and inspected from run [4918313636
 | PR | State | Next action |
 |---|---|---|
 | #151 — original Build369 lifecycle branch | Open but superseded by focused port #187. | Close #151 after #187 passes exact-head CI; retain its branch for historical reference. Do not merge it wholesale. |
-| #186 — Build378 post-merge hardening | Open; immutable updater digest, HTML attribute-safe comment parsing, App Factory draft preservation, strict continuity evidence and exact-SHA release recovery. | Finish Full/Lite CI, process-death, review, docs and release checks on exact code head `cc777ce2028e4c0c98a43802ab701d0794a7ff21`; merge only after all gates pass. |
+| #186 — Build378 post-merge hardening | Open; immutable updater digest, HTML attribute-safe comment parsing, App Factory draft preservation, strict continuity evidence and exact-SHA release recovery. | Finish exact-head Full/Lite CI, process-death, review, docs and release checks; merge only after all gates pass. |
 | #187 — background lifecycle reconciliation | Open; fresh mainline port with durable policy-generation markers, async WorkManager reconciliation, UI confirmation states, durable trigger writes, Robolectric tests and emulator readiness retry. | Finish exact-head Android CI, process-death, continuity, docs hygiene and review; merge only after all gates pass. |
 | #159 — Phase 0 plans | Open, stale source snapshots and references. | Refresh the five plans against current main and owner settings; correct stale PR/commit references and add drift checks before integration. |
 | #163 — OpenRouter OAuth atomic persistence | Draft, stacked on superseded #156; branch is stale. | Port the atomic OAuth journal, PKCE linked-account validation and read-back/rollback logic onto the Build378 vault baseline. Preserve independent credential-domain recovery; run isolated crash/recovery tests and exact-head CI. |
@@ -52,8 +60,8 @@ PR #168 documentation cleanup and PR #175 process-death workflow coverage are al
 
 1. Mainline Build378 Android CI passed on merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2`; process-death retry 49183136384 attempt 2 remains in progress.
 2. Mainline Full/Lite artifacts and hashes are downloaded and verified; see the Build378 mainline APK section above.
-3. Finish PR #186 exact-head Full/Lite CI, process-death, review, docs and release checks; its current code head is `cc777ce2028e4c0c98a43802ab701d0794a7ff21`.
-4. Finish PR #187 exact-head Android CI and process-death/emulator readiness; continuity and docs hygiene already pass. Close stale PR #151 only after the #187 port is merged.
+3. Finish PR #186 exact-head Full/Lite CI, process-death, review, docs and release checks; current branch has been reconciled with latest main.
+4. Finish PR #187 exact-head Android CI and process-death/emulator readiness; continuity and docs hygiene pass on head `93e40e24ac9245dfc5de072a667618ed8cd249b4`.
 5. Refresh #159 plans against Build378 and current owner settings, then port #163 OAuth atomicity selectively onto the current vault baseline.
 6. Keep physical-device acceptance, signed release publication and Dropbox archival as separate owner gates. No release/tag/Dropbox upload or physical-device acceptance may be claimed without its own evidence.
 

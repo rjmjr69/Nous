@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:27:00Z",
+  "updated_at_utc": "2026-12-14T00:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -13,13 +13,13 @@
       "docs/ROADMAP.md",
       "README.md",
       "Dropbox living engineering handoff",
-      "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md"
+      "docs/ACTIVE_HANDOFF.md"
     ],
-    "rule": "Read this ledger and the Build378 combined handoff after the governing instructions, then verify live GitHub refs/checks. Resume exact next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, the continuity and integration policies, this ledger, docs/ACTIVE_HANDOFF.md and the canonical docs/ROADMAP.md; then verify live GitHub refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "459e516a50a5ef9dc21f948802534f7c0cf85f62",
+    "latest_observed_main_sha": "4a972578f33bfb42223b850783d7d2eb8d72ef5a",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -28,9 +28,9 @@
       "run_id": "49183136360",
       "source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
       "conclusion": "success",
-      "note": "Exact merged-mainline Full/Lite CI passed. Artifact 16705501427 and diagnostics 16705721937 independently verified; mainline process-death retry 49183136384 attempt 2 remains pending."
+      "note": "Exact merged-mainline Full/Lite CI passed. Artifact 16705501427 and diagnostics 16705721937 independently verified. Mainline process-death retry 49183136384 attempt 2 remains pending."
     },
-    "note": "Build378 is merged at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Mainline Full/Lite CI passed on that exact SHA and Full/Lite APK artifacts were independently verified. Mainline process-death attempt 1 hit an emulator ADB/input-service broken pipe; attempt 2 is still running, with a bounded readiness-retry fix under PR #187."
+    "note": "Build378 is merged at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Exact merge-SHA Android CI passed and mainline Full/Lite APKs were independently verified. Mainline process-death attempt 1 hit an emulator ADB/input-service broken pipe; attempt 2 remains in progress, with a bounded emulator-readiness retry under PR #187."
   },
   "active_integration_candidate": {
     "pr": 186,
@@ -39,13 +39,13 @@
     "code_head_before_ledger_commit": "cc777ce2028e4c0c98a43802ab701d0794a7ff21",
     "head_sha": "cc777ce2028e4c0c98a43802ab701d0794a7ff21",
     "base": "main",
-    "base_sha": "459e516a50a5ef9dc21f948802534f7c0cf85f62",
+    "base_sha": "4a972578f33bfb42223b850783d7d2eb8d72ef5a",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Focused post-merge hardening for Build378 review findings: immutable accepted update digests, correct HTML comment parsing, App Factory draft preservation, strict continuity evidence and exact-SHA release recovery.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     "ahead_behind": {
-      "ahead": 4,
+      "ahead": 5,
       "behind": 0
     },
     "checks": [
@@ -83,7 +83,7 @@
         "name": "Fresh CodeRabbit review",
         "status": "in_progress",
         "head_sha": "cc777ce2028e4c0c98a43802ab701d0794a7ff21",
-        "note": "CodeRabbit run is in progress; earlier PMD processing error on MainActivity made review completeness uncertain."
+        "note": "CodeRabbit run is active; earlier PMD processing error on MainActivity makes review completeness uncertain."
       }
     ],
     "code_scope": [
@@ -513,7 +513,7 @@
     {
       "pr": 187,
       "branch": "feature/background-lifecycle-reconciliation-mainline-20261214",
-      "head": "1e549269653c12c5b10ae2ac09022f62a8342321",
+      "head": "93e40e24ac9245dfc5de072a667618ed8cd249b4",
       "base_sha": "d6cdb76ea841139c5bd3018f0869bd7183db4de2",
       "ahead_behind": {
         "ahead": 0,
@@ -523,31 +523,31 @@
         {
           "name": "Android Full/Lite CI",
           "status": "in_progress",
-          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321",
-          "run_id": "49184295463"
+          "head_sha": "93e40e24ac9245dfc5de072a667618ed8cd249b4",
+          "run_id": "49185178539"
         },
         {
           "name": "Process-death recovery",
           "status": "in_progress",
-          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321",
-          "run_id": "49184295524"
+          "head_sha": "93e40e24ac9245dfc5de072a667618ed8cd249b4",
+          "run_id": "49185178533"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321",
-          "run_id": "49184295475"
+          "head_sha": "93e40e24ac9245dfc5de072a667618ed8cd249b4",
+          "run_id": "49185178532"
         },
         {
           "name": "Agent continuity",
           "status": "success",
-          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321",
-          "run_id": "49184295486"
+          "head_sha": "93e40e24ac9245dfc5de072a667618ed8cd249b4",
+          "run_id": "49185178499"
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
-          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321"
+          "head_sha": "93e40e24ac9245dfc5de072a667618ed8cd249b4"
         }
       ],
       "owner_gates": [
@@ -619,7 +619,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish PR #186 and PR #187 in parallel: poll their exact-head Full/Lite Android CI and process-death runs, complete review, reconcile both branches with latest main docs, and merge only after all gates pass. Mainline Build378 Android CI and APK provenance are verified; mainline process-death retry 49183136384 remains in progress. Then refresh #159 plans and selectively port #163 OAuth atomicity.",
+  "next_action": "Finish PR #186 and PR #187 in parallel: poll exact-head Full/Lite Android CI and process-death, complete review, reconcile branches with latest main, and merge only after all gates pass. Mainline Build378 Android CI and APK provenance are verified; mainline process-death retry 49183136384 remains in progress. Then refresh #159 plans and selectively port #163 OAuth atomicity.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
@@ -656,8 +656,8 @@
       "Mainline Full APK 51,749,938 bytes SHA-256 205d32f91f1e48b29f36a400d0f6e815ed2105583bd7e830c5ea380fe1d852e3.",
       "Mainline Lite APK 28,919,948 bytes SHA-256 825fcaa138dddc2225ca6e3d2a4de2bb971f8cf9ac51b940585e439cef693b7e; 440,180 bytes below 28 MiB.",
       "Mainline APK artifact 16705501427 and diagnostics 16705721937 were downloaded and independently checked.",
-      "PR #186 exact code head cc777ce2028e4c0c98a43802ab701d0794a7ff21 has continuity, docs hygiene and release validation passing; Android CI and process-death remain in progress.",
-      "PR #187 exact head 8e0789b53d5f06a904e8d152a44057b17c5464a9 has docs hygiene and continuity passing; Android CI and process-death are running."
+      "PR #186 code head cc777ce2028e4c0c98a43802ab701d0794a7ff21 has continuity, docs hygiene and release validation passing; Full/Lite CI and process-death were running on that code head before latest-main reconciliation.",
+      "PR #187 exact head 93e40e24ac9245dfc5de072a667618ed8cd249b4 has docs hygiene and continuity passing; Android CI and process-death are running."
     ]
   },
   "mainline_validation": {
