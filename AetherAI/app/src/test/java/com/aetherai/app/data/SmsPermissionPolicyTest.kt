@@ -40,6 +40,8 @@ class SmsSendGatewayPermissionTest {
         val application = RuntimeEnvironment.getApplication()
 
         assertTrue(SmsSendGateway.sendDirectSms(application, "", "message").isFailure)
+        assertTrue(SmsSendGateway.sendDirectSms(application, "abc123", "message").exceptionOrNull() is IllegalArgumentException)
+        assertTrue(SmsSendGateway.sendDirectSms(application, "++15551234567", "message").exceptionOrNull() is IllegalArgumentException)
         assertTrue(SmsSendGateway.sendDirectSms(application, "+15551234567", "   ").isFailure)
     }
 }
