@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:10:00Z",
+  "updated_at_utc": "2026-12-14T00:13:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -74,61 +74,44 @@
       "Release publication is manual-only with explicit confirmation and a pre-existing verified annotated tag; supply-chain evidence APK copies are excluded from release APK selection",
       "Tink broad keep rule removed in favor of bundled consumer rules; Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported"
     ],
-    "status": "MERGED_TO_MAIN_MAINLINE_VALIDATION_RUNNING",
+    "status": "MERGED_MAINLINE_VERIFICATION_PENDING",
     "next_action": "Verify exact merge-SHA mainline Android CI and process-death checks. Confirm mainline Full/Lite artifacts and hashes. Then reconcile the remaining open PRs: compare #151 against main and port only unique lifecycle behavior; refresh #159 plans against current source; continue #163 OAuth atomicity as an independent security workstream.",
-    "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+    "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "base_sha": "bd0a011caa6d1d4fb4812d78b81cf45747572e0a",
     "ahead_behind": {
-      "ahead": 263,
-      "behind": 1
+      "ahead": 0,
+      "behind": 0
     },
     "checks": [
       {
-        "name": "PR exact-head Android Full/Lite CI",
-        "run_id": "49181146197",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
-      },
-      {
-        "name": "PR exact-head process-death recovery",
-        "run_id": "49181146222",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
-      },
-      {
-        "name": "PR exact-head CodeRabbit",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
-      },
-      {
-        "name": "Mainline Android Full/Lite CI",
-        "run_id": "49183136360",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "status": "in_progress"
-      },
-      {
-        "name": "Mainline process-death recovery",
-        "run_id": "49183136384",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "status": "in_progress"
-      },
-      {
         "name": "Mainline docs hygiene",
-        "run_id": "49183136369",
+        "status": "success",
         "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "status": "success"
+        "run_id": "49183136369"
       },
       {
         "name": "Mainline Penpot read-only bridge",
-        "run_id": "49183136427",
+        "status": "success",
         "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "status": "success"
+        "run_id": "49183136427"
       },
       {
         "name": "Mainline agent continuity",
-        "run_id": "49183136433",
+        "status": "success",
         "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "status": "success"
+        "run_id": "49183136433"
+      },
+      {
+        "name": "Mainline Android Full/Lite CI",
+        "status": "in_progress",
+        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+        "run_id": "49183136360"
+      },
+      {
+        "name": "Mainline process-death recovery",
+        "status": "in_progress",
+        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+        "run_id": "49183136384"
       }
     ],
     "owner_gates": [
@@ -153,7 +136,26 @@
         "status": "success"
       }
     ],
-    "merge_commit_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2"
+    "merge_commit_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+    "pre_merge_validation": [
+      {
+        "name": "PR-head Android Full/Lite CI",
+        "status": "success",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "run_id": "49181146197"
+      },
+      {
+        "name": "PR-head process-death recovery",
+        "status": "success",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "run_id": "49181146222"
+      },
+      {
+        "name": "PR-head CodeRabbit",
+        "status": "success",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8"
+      }
+    ]
   },
   "component_branch_evidence": {
     "gui_pr": 155,
