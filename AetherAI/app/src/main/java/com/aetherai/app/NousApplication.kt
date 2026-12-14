@@ -14,8 +14,12 @@ import com.aetherai.app.data.NousDeepControlGuard
  * background-priority thread so WorkManager initialization never blocks first Activity launch.
  */
 class NousApplication : Application() {
+    @Volatile internal var startupReconciliationCompleted: Boolean = false
+        private set
+
     override fun onCreate() {
         super.onCreate()
+        startupReconciliationCompleted = false
         try {
             Thread({
                 runCatching {
@@ -36,7 +40,9 @@ class NousApplication : Application() {
                         // Invalidate any policy snapshot that could have been populated during
                         // recovery and reconcile only the post-recovery durable policy.
                         NousDeepControlGuard.reloadConfirmedPolicyFromStorage(this)
-                        NousBackgroundLifecycleCoordinator.reconcileAsync(this)
+                        NousBackgroundLifecycleCoordinator.reconcileAsync(this) { succeeded ->
+                            startupReconciliationCompleted = succeeded
+                        }
                     } else {
                         Log.w(TAG, "Scheduler marker type repair was not durable; reconciliation is deferred until a later startup.")
                     }
