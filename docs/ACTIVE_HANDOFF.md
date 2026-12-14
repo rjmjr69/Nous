@@ -504,3 +504,14 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Hardened `DeviceCapabilities.openSmsComposer` as well: a blank recipient remains available for the explicit blank-composer UI entry point, but any supplied recipient must pass the same strict normalizer; malformed text is never stripped into a different number.
 - Added a regression test for alphanumeric text coercion, multiple plus signs, blank body and Unicode decimal-digit canonicalization. NOUS continues to open the system messaging app; it does not send SMS directly or request SEND_SMS.
 - Exact-head Full/Lite and process-death validation are pending for the new commits.
+
+
+## PR #195 Full/Lite compile-failure repair — 2026-12-14 23:35 UTC
+
+The exact-head Full/Lite run on `6522c6c` exposed three test-source compile issues (not application-source failures):
+
+- `NousTriggerEngineDurabilityTest` treated `toggleRuleEnabled()` as a single rule even though it returns the updated `List<NousTriggerRule>`; the assertion now selects the target rule from the returned list.
+- `SystemRestoreTransactionTest` used `SecureKeyVault.aeadForTests`, but the scheduler/restore integration branch lacked the internal test override that exists in the credential workstream. Added the scoped `@Volatile internal` AEAD override and checked it before the production cached/keyset path.
+- `NousBackgroundLifecycleCoordinatorRaceTest` imported `android.os.Looper` twice; removed the duplicate import.
+
+These fixes are committed on the PR #195 branch. A fresh exact-head Full/Lite run is required; the prior run remains FAILED and must not be counted as passing. The process-death run on `6522c6c` is still in progress and includes the runtime SMS recipient validation repair.
