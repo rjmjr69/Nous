@@ -53,7 +53,7 @@ object NousTriggerEngine {
     private fun commitRules(
         context: Context,
         editor: SharedPreferences.Editor,
-        confirmedRules: List<TriggerRule>
+        confirmedRules: List<NousTriggerRule>
     ): Boolean = synchronized(persistenceLock) {
         val committed = rulesCommitForTests?.invoke(editor) ?: editor.commit()
         if (committed) confirmedRulesSnapshot = confirmedRules.toList()
@@ -179,7 +179,8 @@ object NousTriggerEngine {
         val committed = commitRules(
             context,
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit().putString(KEY_RULES_JSON, serializeRules(updated))
+                .edit().putString(KEY_RULES_JSON, serializeRules(updated)),
+            updated
         )
         if (committed) confirmedRulesSnapshot = updated.toList()
         rule.takeIf { committed }
