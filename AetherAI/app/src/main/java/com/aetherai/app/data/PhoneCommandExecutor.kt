@@ -211,15 +211,22 @@ object PhoneCommandExecutor {
                 val label = liveMatch?.sender ?: inboxMatch?.address ?: target.ifBlank { "latest text" }
                 val phoneNum = inboxMatch?.address?.filter { it.isDigit() || it == '+' }.orEmpty()
                 val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
+                val notificationReplyId = liveMatch?.takeIf { it.hasDirectReply }?.id
+                val smsNumber = phoneNum.takeIf { it.isNotBlank() && notificationReplyId == null }
+                val canSend = notificationReplyId != null || smsNumber != null
                 PhoneCommandOutcome(
                     handled = true,
-                    replyText = "Prepared reply to $label: \"$draftBody\". Confirm on screen to send.",
+                    replyText = if (canSend) {
+                        "Prepared reply to $label: \"$draftBody\". Review the exact message and confirm before sending."
+                    } else {
+                        "I found $label, but there is no active notification reply action or verified phone number. No message was sent."
+                    },
                     modelId = "sms",
                     shouldSpeak = true,
-                    confirmSmsNumber = phoneNum.ifBlank { null },
+                    confirmSmsNumber = smsNumber,
                     confirmSmsLabel = label,
                     confirmSmsBody = draftBody,
-                    confirmSmsAlertId = liveMatch?.id
+                    confirmSmsAlertId = notificationReplyId
                 )
             }
 
@@ -616,6 +623,47 @@ object PhoneCommandExecutor {
                 }
             }
         }
+    }
+
+    /**
+     * Final side-effect boundary for a user-confirmed SMS. Re-check the owner session,
+     * deep-control policy and Android permission immediately before handing off to SmsManager.
+     */
+    fun sendConfirmedSms(
+        context: Context,
+        phoneNumber: String,
+        messageBody: String,
+        expectedOwnerSessionId: String
+    ): Result<String> {
+        val appContext = context.applicationContext
+        val cleaned = phoneNumber.filter { it.isDigit() || it == '+' }
+        if (cleaned.length < 3 || messageBody.isBlank()) {
+            return Result.failure(IllegalArgumentException("A valid recipient and non-empty message are required."))
+        }
+        if (expectedOwnerSessionId.isBlank() ||
+            !OwnerAccessController.isOwnerSessionActive(appContext) ||
+            OwnerAccessController.currentOwnerSessionId(appContext) != expectedOwnerSessionId
+        ) {
+            return Result.failure(SecurityException("The NOUS owner session changed before SMS confirmation."))
+        }
+        val (authorized, reason) = NousDeepControlGuard.authorizeAndRecord(
+            context = appContext,
+            capability = "SMS_SEND",
+            target = "recipient=$cleaned",
+            requiresArmedSession = false
+        )
+        if (!authorized) {
+            return Result.failure(SecurityException("SMS send blocked by NOUS security policy: $reason"))
+        }
+        if (!OwnerAccessController.isOwnerSessionActive(appContext) ||
+            OwnerAccessController.currentOwnerSessionId(appContext) != expectedOwnerSessionId
+        ) {
+            return Result.failure(SecurityException("The NOUS owner session changed immediately before SMS send."))
+        }
+        if (!DeviceCapabilities.hasSendSmsPermission(appContext)) {
+            return Result.failure(SecurityException("SMS permission is not granted."))
+        }
+        return DeviceCapabilities.sendDirectSms(appContext, cleaned, messageBody)
     }
 
     val contactsPermission: String = Manifest.permission.READ_CONTACTS
