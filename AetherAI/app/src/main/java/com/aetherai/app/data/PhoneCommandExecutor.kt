@@ -456,7 +456,7 @@ object PhoneCommandExecutor {
                         modelId = "screen-ui",
                         shouldSpeak = false
                     )
-                } else if (policy.requirePerActionConfirm) {
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.CLICK)) {
                     val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
                         action = PendingTriggerAction(
@@ -493,7 +493,7 @@ object PhoneCommandExecutor {
                         modelId = "screen-ui",
                         shouldSpeak = false
                     )
-                } else if (policy.requirePerActionConfirm) {
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.TYPE)) {
                     NousTriggerEngine.enqueuePendingAction(
                         context = context,
                         PendingTriggerAction(
@@ -518,10 +518,32 @@ object PhoneCommandExecutor {
             }
 
             is PhoneActionCommand.ScrollScreen -> {
-                val svc = NousAccessibilityControlService.instance
-                val reply = svc?.scrollScreen(command.forward)?.getOrElse { it.message ?: "Scroll failed." }
-                    ?: "Accessibility service is not connected or session is disarmed."
-                PhoneCommandOutcome(handled = true, replyText = reply, modelId = "screen-ui", shouldSpeak = true)
+                val policy = NousDeepControlGuard.loadPolicy(context)
+                if (!policy.isArmedNow()) {
+                    PhoneCommandOutcome(handled = true, replyText = "Screen UI Control is locked or disarmed. Arm a timed session in Tools -> Deep Phone Control first.", modelId = "screen-ui", shouldSpeak = false)
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.SCROLL)) {
+                    val direction = if (command.forward) "forward" else "backward"
+                    val queued = NousTriggerEngine.enqueuePendingAction(
+                        context = context,
+                        action = PendingTriggerAction(
+                            id = "ui_scroll_" + System.currentTimeMillis(),
+                            ruleName = "UI Scroll Confirmation",
+                            summary = "Scroll screen " + direction,
+                            draftReply = "UI_SCROLL:" + direction
+                        )
+                    )
+                    PhoneCommandOutcome(
+                        handled = true,
+                        replyText = if (queued) "Queued screen scroll for your explicit approval above the composer (Per-Action Confirmation lock is ON)." else "Could not persist the approval request; no scroll was executed. Please retry.",
+                        modelId = "screen-ui",
+                        shouldSpeak = true
+                    )
+                } else {
+                    val svc = NousAccessibilityControlService.instance
+                    val reply = svc?.scrollScreen(command.forward)?.getOrElse { it.message ?: "Scroll failed." }
+                        ?: "Accessibility service is not connected or session is disarmed."
+                    PhoneCommandOutcome(handled = true, replyText = reply, modelId = "screen-ui", shouldSpeak = true)
+                }
             }
 
             is PhoneActionCommand.RunUiSequence -> {
@@ -534,7 +556,7 @@ object PhoneCommandExecutor {
                         modelId = "screen-ui",
                         shouldSpeak = false
                     )
-                } else if (policy.requirePerActionConfirm) {
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.SEQUENCE)) {
                     NousTriggerEngine.enqueuePendingAction(
                         context = context,
                         PendingTriggerAction(
@@ -559,10 +581,31 @@ object PhoneCommandExecutor {
             }
 
             is PhoneActionCommand.GlobalNavAction -> {
-                val svc = NousAccessibilityControlService.instance
-                val reply = svc?.performGlobalNav(command.actionId, command.label)?.getOrElse { it.message ?: "Navigation failed." }
-                    ?: "Accessibility service is not connected or session is disarmed."
-                PhoneCommandOutcome(handled = true, replyText = reply, modelId = "screen-ui", shouldSpeak = true)
+                val policy = NousDeepControlGuard.loadPolicy(context)
+                if (!policy.isArmedNow()) {
+                    PhoneCommandOutcome(handled = true, replyText = "Screen UI Control is locked or disarmed. Arm a timed session in Tools -> Deep Phone Control first.", modelId = "screen-ui", shouldSpeak = false)
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.GLOBAL_NAV)) {
+                    val queued = NousTriggerEngine.enqueuePendingAction(
+                        context = context,
+                        action = PendingTriggerAction(
+                            id = "ui_global_nav_" + System.currentTimeMillis(),
+                            ruleName = "System Navigation Confirmation",
+                            summary = "Run system navigation: " + command.label,
+                            draftReply = "UI_GLOBAL_NAV:" + command.actionId + "|" + command.label
+                        )
+                    )
+                    PhoneCommandOutcome(
+                        handled = true,
+                        replyText = if (queued) "Queued system navigation for your explicit approval above the composer (Per-Action Confirmation lock is ON)." else "Could not persist the approval request; no system navigation was executed. Please retry.",
+                        modelId = "screen-ui",
+                        shouldSpeak = true
+                    )
+                } else {
+                    val svc = NousAccessibilityControlService.instance
+                    val reply = svc?.performGlobalNav(command.actionId, command.label)?.getOrElse { it.message ?: "Navigation failed." }
+                        ?: "Accessibility service is not connected or session is disarmed."
+                    PhoneCommandOutcome(handled = true, replyText = reply, modelId = "screen-ui", shouldSpeak = true)
+                }
             }
         }
     }
