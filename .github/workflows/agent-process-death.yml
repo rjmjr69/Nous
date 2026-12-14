@@ -102,6 +102,7 @@ jobs:
           api-level: 35
           target: default
           arch: x86_64
+          cores: 4
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 4096 -cores 4 -no-skin -camera-back none -camera-front none
           emulator-boot-timeout: 900
