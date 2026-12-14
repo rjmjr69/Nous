@@ -209,6 +209,18 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun cdataInsideTitleAndTextareaRemainsLiteralAndPreservesWhitespace() {
+        assertEquals(
+            "a  b\\tc &lt;x&gt;",
+            WebSearchHelper.htmlToReadableText("<title><![CDATA[a  b\\tc &lt;x&gt;]]></title>")
+        )
+        assertEquals(
+            "d  e\\tf &amp;",
+            WebSearchHelper.htmlToReadableText("<textarea><![CDATA[d  e\\tf &amp;]]></textarea>")
+        )
+    }
+
+    @Test
     fun rawTextClosingTagScanDoesNotRescanLargeCdataSuffixForEveryNearMatch() {
         val nearMatches = "</scriptx>".repeat(15_000)
         val html = "<script>$nearMatches<![CDATA[</script>literal]]>still hidden</script>" +
