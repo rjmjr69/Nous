@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:44:00Z",
+  "updated_at_utc": "2026-12-14T16:50:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,48 @@
     "pr": 194,
     "url": "https://github.com/rjmjr69/Nous/pull/194",
     "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-    "code_head_before_ledger_commit": "75158bb4299cf44bcec05efd1c3d7198533b1844",
+    "code_head_before_ledger_commit": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Upgrade Gradle wrapper to 9.9.4 with SHA pin and AGP/Kotlin/API 37.2 alignment; harden committed-source verification and process-death emulator execution; remediate parser DoS and credential durability findings.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "75158bb4299cf44bcec05efd1c3d7198533b1844",
+    "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 54,
+      "ahead": 57,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
-        "head_sha": "75158bb4299cf44bcec05efd1c3d7198533b1844",
-        "note": "Exact-head run 49336878300 is running Full/Lite tests, lint, R8 and APK assembly."
+        "status": "unverified",
+        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
+        "note": "Fresh exact-head Full/Lite run required after restoring CycloneDX 3.6.1; version 3.5.1 does not expose failOnUnresolvedDependencies on CyclonedxDirectTask."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "75158bb4299cf44bcec05efd1c3d7198533b1844",
-        "note": "Exact-head run 49336878484 is running the emulator process-death test."
+        "status": "unverified",
+        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
+        "note": "Fresh exact-head emulator run required after the final Gradle plugin correction; prior process run was cancelled."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "75158bb4299cf44bcec05efd1c3d7198533b1844",
-        "note": "Exact-head run 49336878582 passed."
+        "status": "unverified",
+        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
+        "note": "Fresh exact-head validation pending after this state/handoff update."
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "75158bb4299cf44bcec05efd1c3d7198533b1844",
-        "note": "Exact-head run 49336878555 passed."
+        "status": "unverified",
+        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
+        "note": "Fresh exact-head validation pending after this state/handoff update."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "75158bb4299cf44bcec05efd1c3d7198533b1844",
-        "note": "Previous review findings addressed, but a fresh review is required after metadata-scanner and credential durability updates."
+        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
+        "note": "Fresh review required on final Gradle plugin and credential/parser code."
       }
     ],
     "owner_gates": [
@@ -543,55 +543,55 @@
       "pr": 195,
       "status": "open_active",
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "a3d4d47380ab82418eed20251def4877e15bdf8b",
+      "head": "3a03f0ab86cfca626db5b38d04aee04f0a85aa78",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "a3d4d47380ab82418eed20251def4877e15bdf8b",
-          "note": "Verify exact-head CI and review before merge."
+          "head_sha": "3a03f0ab86cfca626db5b38d04aee04f0a85aa78",
+          "note": "Verify current exact-head CI and review before merge."
         }
       ],
       "owner_gates": [],
-      "next": "Complete the focused repair and exact-head checks, then merge only after all gates pass."
+      "next": "Complete focused repair and exact-head validation, then merge only after all gates pass."
     },
     {
       "pr": 197,
       "status": "open_active",
       "branch": "fix/backup-restore-refresh-active-ui",
-      "head": "6041159929c2ba847058f294a2b95ff8e00cd797",
+      "head": "4dbe154134cd36ef97343a77a56b4e3da952de28",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "6041159929c2ba847058f294a2b95ff8e00cd797",
-          "note": "Verify exact-head CI and review before merge."
+          "head_sha": "4dbe154134cd36ef97343a77a56b4e3da952de28",
+          "note": "Verify current exact-head CI and review before merge."
         }
       ],
       "owner_gates": [],
-      "next": "Complete the focused repair and exact-head checks, then merge only after all gates pass."
+      "next": "Complete focused repair and exact-head validation, then merge only after all gates pass."
     },
     {
       "pr": 198,
       "status": "open_active",
       "branch": "fix/forensic-emulator-and-nullability-hardening",
-      "head": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
+      "head": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
-          "note": "Verify exact-head CI and review before merge."
+          "head_sha": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
+          "note": "Verify current exact-head CI and review before merge."
         }
       ],
       "owner_gates": [],
-      "next": "Complete the focused repair and exact-head checks, then merge only after all gates pass."
+      "next": "Complete focused repair and exact-head validation, then merge only after all gates pass."
     }
   ],
   "dropbox": {

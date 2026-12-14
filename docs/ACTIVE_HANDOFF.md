@@ -114,3 +114,9 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - The public metadata parsing path was further hardened: meta-description extraction no longer uses broad unbounded regex matching; a bounded attribute scanner recognizes either attribute order, and search-link parsing is capped. Regression tests cover oversized metadata and alternate attribute order.
 - Credential persistence now distinguishes ciphertext commit failure from post-commit legacy cleanup failure; UI verified snapshots advance only after the ciphertext commit and readback are confirmed.
 - Exact-head Full/Lite run 49336878300 and process-death run 49336878484 are in progress; docs hygiene 49336878582 and continuity 49336878555 passed. Fresh CodeRabbit review and owner-device validation remain pending.
+
+
+## CycloneDX build configuration correction — 2026-12-14 16:50 UTC
+
+- The 3.5.1 fallback trial failed Kotlin DSL compilation because that plugin version does not expose failOnUnresolvedDependencies on CyclonedxDirectTask. That strict dependency-completeness guard is part of the 3.6.x direct-task API, so the build has been restored to CycloneDX 3.6.1 while retaining the correct tasks.withType<CyclonedxDirectTask> configuration.
+- This is separate from the earlier transient plugin-resolution error on PR #195; main 01e5643a previously passed with CycloneDX 3.6.1. The current code checkpoint is 1c367ff4c8741bd19eddb4e24d5fb0a55b4662a. Fresh exact-head Full/Lite and process-death validation are required.
