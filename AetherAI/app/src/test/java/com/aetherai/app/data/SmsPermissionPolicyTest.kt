@@ -8,7 +8,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.RobolectricTestRunner
 
 class SmsPermissionPolicyTest {
     @Test
@@ -48,10 +50,11 @@ class SmsPermissionPolicyTest {
         assertFalse(DeviceCapabilities::class.java.methods.any { it.name.startsWith("sendDirectSms") })
         assertFalse(DeviceCapabilities::class.java.methods.any { it.name == "hasSendSmsPermission" })
         assertFalse(SmsComposerGateway::class.java.declaredMethods.any { it.name == "sendDirectSms" })
-        assertTrue(SmsComposerGateway::class.java.declaredMethods.any { it.name == "createComposerIntent" })
+        assertNotNull(SmsComposerGateway.createComposerIntent("+15551234567", "confirmed draft"))
     }
 }
 
+@RunWith(RobolectricTestRunner::class)
 class SmsComposerGatewayTest {
     @Test
     fun genericComposerFallbackRejectsAlphanumericRecipientWithoutLaunching() {
