@@ -195,15 +195,24 @@ fun ResearchWorkspaceScreen(
                                 Text(evidence.url, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                                 if (evidence.notes.isNotBlank()) Text(evidence.notes, style = MaterialTheme.typography.bodySmall)
                                 Text("Evidence status: ${evidence.status.name.lowercase()}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                if (evidence.retrievalState == ResearchRetrievalState.SUCCEEDED) {
+                                if (evidence.retrievedExcerpt.isNotBlank()) {
+                                    val previewLabel = when (evidence.retrievalState) {
+                                        ResearchRetrievalState.PARTIAL -> "Partial source preview"
+                                        ResearchRetrievalState.FAILED -> "Previous successful preview (stale)"
+                                        else -> "Retrieved source preview"
+                                    }
+                                    Text(previewLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("Retrieved: ${DateFormat.getDateTimeInstance().format(Date(evidence.retrievedAtMillis ?: evidence.capturedAtMillis))}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     if (evidence.retrievedUrl.isNotBlank() && evidence.retrievedUrl != evidence.url) Text("Final redirected URL: ${evidence.retrievedUrl}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     if (evidence.retrievedTitle.isNotBlank()) Text(evidence.retrievedTitle, fontWeight = FontWeight.Medium)
-                                    if (evidence.retrievedExcerpt.isNotBlank()) Text(evidence.retrievedExcerpt, style = MaterialTheme.typography.bodySmall)
+                                    Text(evidence.retrievedExcerpt, style = MaterialTheme.typography.bodySmall)
                                     Text("SHA-256: ${evidence.contentSha256}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("Retrieved content is a source excerpt, not independently verified fact.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                if (evidence.retrievalState == ResearchRetrievalState.PARTIAL) {
+                                    Text("This preview is incomplete. Review the partial-extraction warning before relying on it.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                                 } else if (evidence.retrievalState == ResearchRetrievalState.FAILED) {
-                                    Text("Last retrieval attempt failed. The saved URL remains unverified.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                                    Text("Last retrieval attempt failed. The previous saved preview remains visible if available; the URL remains unverified.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     TextButton(enabled = retrievingEvidenceId == null, onClick = {
@@ -220,11 +229,12 @@ fun ResearchWorkspaceScreen(
                                                     retrievedTitle = capture.title,
                                                     retrievedExcerpt = capture.excerpt,
                                                     contentSha256 = capture.contentSha256,
-                                                    retrievalState = ResearchRetrievalState.SUCCEEDED
+                                                    retrievalState = if (capture.isPartial) ResearchRetrievalState.PARTIAL else ResearchRetrievalState.SUCCEEDED
                                                 ) else item.copy(retrievalState = ResearchRetrievalState.FAILED)
                                             }
                                             val saved = persist(latest.copy(evidence = updated))
                                             statusMessage = when {
+                                                capture != null && saved && capture.isPartial -> "Partial source preview saved encrypted. ${capture.warning ?: "Extraction was incomplete."}"
                                                 capture != null && saved -> "Source excerpt retrieved and saved encrypted. It is not marked as verified."
                                                 capture != null -> "Source excerpt was retrieved but could not be saved encrypted. The previous stored data was preserved."
                                                 saved -> "Could not retrieve this public source. The failed attempt was recorded encrypted."

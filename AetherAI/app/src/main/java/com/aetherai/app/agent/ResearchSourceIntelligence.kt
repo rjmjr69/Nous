@@ -21,7 +21,9 @@ data class ResearchSourceCapture(
     val title: String,
     val excerpt: String,
     val retrievedAtMillis: Long,
-    val contentSha256: String
+    val contentSha256: String,
+    val isPartial: Boolean = false,
+    val warning: String? = null
 )
 
 object ResearchSourceIntelligence {
@@ -170,8 +172,21 @@ object ResearchSourceIntelligence {
                             val title = Regex("(?is)<title[^>]*>(.*?)</title>").find(html)?.groupValues?.get(1)
                                 ?.replace(Regex("<[^>]+>"), " ")?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
                                 .ifBlank { currentUrl }
-                            val excerpt = WebSearchHelper.htmlToReadableText(html, MAX_EXCERPT_CHARS).trim()
-                            if (excerpt.isBlank()) FetchOutcome.Stop else FetchOutcome.Content(currentUrl, title, excerpt)
+                            val parsed = WebSearchHelper.htmlToReadableTextWithStatus(html, MAX_EXCERPT_CHARS)
+                            val warning = when {
+                                parsed.inputTruncated -> "The HTML response exceeded the parser input limit."
+                                parsed.malformedInput -> "Malformed HTML prevented complete extraction; only safely extracted text is shown."
+                                else -> null
+                            }
+                            val excerpt = when {
+                                parsed.text.isNotBlank() && warning != null ->
+                                    ("PARTIAL PREVIEW — $warning\n\n" + parsed.text)
+                                        .take(MAX_EXCERPT_CHARS)
+                                parsed.text.isNotBlank() -> parsed.text
+                                warning != null -> "PARTIAL PREVIEW — No readable safe text was extracted. $warning"
+                                else -> return@use FetchOutcome.Stop
+                            }
+                            FetchOutcome.Content(currentUrl, title, excerpt, isPartial = warning != null, warning = warning)
                         }
                     }
                 }.getOrNull() ?: return@withContext null
@@ -187,8 +202,11 @@ object ResearchSourceIntelligence {
                         return@withContext ResearchSourceCapture(
                             requestedUrl = rawUrl.trim(), finalUrl = outcome.url,
                             title = outcome.title.take(ResearchWorkspacePolicy.MAX_TITLE_LENGTH),
-                            excerpt = outcome.excerpt.take(MAX_EXCERPT_CHARS),
-                            retrievedAtMillis = nowMillis, contentSha256 = digest
+                            excerpt = outcome.excerpt,
+                            retrievedAtMillis = nowMillis,
+                            contentSha256 = digest,
+                            isPartial = outcome.isPartial,
+                            warning = outcome.warning
                         )
                     }
                     FetchOutcome.Stop -> return@withContext null
@@ -199,7 +217,13 @@ object ResearchSourceIntelligence {
 
     private sealed interface FetchOutcome {
         data class Redirect(val url: String) : FetchOutcome
-        data class Content(val url: String, val title: String, val excerpt: String) : FetchOutcome
+        data class Content(
+            val url: String,
+            val title: String,
+            val excerpt: String,
+            val isPartial: Boolean = false,
+            val warning: String? = null
+        ) : FetchOutcome
         data object Stop : FetchOutcome
     }
 }
