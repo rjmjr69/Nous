@@ -311,6 +311,29 @@ $sourceLines
             }
         }
 
+        fun appendRawTextBody(body: String) {
+            var bodyIndex = 0
+            while (bodyIndex < body.length) {
+                val cdataStart = body.indexOf("<![CDATA[", bodyIndex, ignoreCase = true)
+                if (cdataStart < 0) {
+                    normal.append(body.substring(bodyIndex).replace("<", "&lt;"))
+                    return
+                }
+                normal.append(body.substring(bodyIndex, cdataStart).replace("<", "&lt;"))
+                val cdataEnd = body.indexOf("]]>", cdataStart + 9)
+                if (cdataEnd < 0) {
+                    normal.append(body.substring(cdataStart).replace("<", "&lt;"))
+                    malformed = true
+                    return
+                }
+                flushNormal()
+                // RCDATA elements may contain XHTML CDATA. Preserve its payload exactly and
+                // omit delimiters, just as for CDATA outside title/textarea.
+                segments += HtmlTextSegment(body.substring(cdataStart + 9, cdataEnd), isCdata = true)
+                bodyIndex = cdataEnd + 3
+            }
+        }
+
         var index = 0
         var malformed = false
         while (index < html.length) {
@@ -363,7 +386,7 @@ $sourceLines
                         break
                     }
                     normal.append(html, index, end + 1)
-                    normal.append(html.substring(end + 1, closing).replace("<", "&lt;"))
+                    appendRawTextBody(html.substring(end + 1, closing))
                     normal.append(html, closing, closingEnd + 1)
                     index = closingEnd + 1
                 } else {
