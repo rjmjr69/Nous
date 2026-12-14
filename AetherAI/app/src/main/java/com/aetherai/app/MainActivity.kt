@@ -3957,20 +3957,19 @@ private fun NousApp(
     var conversationId by remember { mutableStateOf(initialConversationId) }
     var pendingSmsConfirmation by remember { mutableStateOf<PhoneCommandOutcome?>(null) }
     var editableSmsBody by remember { mutableStateOf("") }
-    val smsPermissionsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { grantedMap ->
-        val anyGranted = grantedMap.values.any { it }
-        if (anyGranted) {
+        val smsReadPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
             val msgs = DeviceCapabilities.readSmsInbox(context, limit = 6)
             val summary = if (msgs.isNotEmpty()) {
-                "SMS access granted. Recent inbox messages:\n" + msgs.joinToString("\n") { "• ${'$'}{it.address}: ${'$'}{it.body}" }
+                "SMS read permission granted. Recent inbox messages:\\n" + msgs.joinToString("\\n") { "• ${it.address}: ${it.body}" }
             } else {
-                "SMS access granted. No inbox messages found."
+                "SMS read permission granted. No inbox messages found."
             }
             messages.add(ChatMessage(text = summary, fromUser = false, modelId = "sms"))
         } else {
-            error = "SMS permission was not granted. On sideloaded builds, open App info → ⋮ → Allow restricted settings, then enable SMS permission."
+            error = "SMS read permission was not granted. On sideloaded builds, open App info → ⋮ → Allow restricted settings, then enable SMS permission."
         }
     }
 
@@ -5359,8 +5358,8 @@ private fun NousApp(
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
-            if (outcome.requestSmsPermissions) {
-                smsPermissionsLauncher.launch(DeviceCapabilities.smsReadSendPermissions)
+            if (outcome.requestSmsReadPermission) {
+                smsReadPermissionLauncher.launch(DeviceCapabilities.smsReadPermission)
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody

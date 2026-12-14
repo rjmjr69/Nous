@@ -18,7 +18,7 @@ data class PhoneCommandOutcome(
     val confirmSmsLabel: String = "",
     val confirmSmsBody: String = "",
     val confirmSmsAlertId: String? = null,
-    val requestSmsPermissions: Boolean = false
+    val requestSmsReadPermission: Boolean = false
 )
 
 object PhoneCommandExecutor {
@@ -191,7 +191,7 @@ object PhoneCommandExecutor {
                     handled = true,
                     replyText = summary,
                     modelId = "sms",
-                    requestSmsPermissions = !DeviceCapabilities.hasReadSmsPermission(context),
+                    requestSmsReadPermission = !DeviceCapabilities.hasReadSmsPermission(context),
                     shouldSpeak = true
                 )
             }
