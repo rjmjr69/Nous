@@ -50,7 +50,8 @@ capture_diagnostics() {
 
 wait_for_launcher() {
   local attempt
-  for attempt in $(seq 1 30); do
+  # Allow slow Android system services to settle before declaring the probe launcher dead.
+  for attempt in $(seq 1 90); do
     if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1; then
       local launch_result
       launch_result="$(adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$LAUNCH_FILE")"
@@ -73,7 +74,7 @@ start_probe() {
   local action="$1"
   local activity_output
   adb shell run-as "$PKG" rm -f "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1 || true
-  if ! activity_output="$(adb shell am start -n "$PKG/.agent.AgentCrashProbeLauncherActivity" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
+  if ! activity_output="$(ADB_TIMEOUT_SECONDS=60 adb shell am start -W -n "$PKG/.agent.AgentCrashProbeLauncherActivity" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
     echo "Unable to launch the debug-only foreground probe bridge: $activity_output" >&2
     capture_diagnostics
     return 1
@@ -82,7 +83,7 @@ start_probe() {
   wait_for_launcher
   local attempt
   local probe_pid=""
-  for attempt in $(seq 1 30); do
+  for attempt in $(seq 1 60); do
     probe_pid="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
     if [[ -n "$probe_pid" ]]; then break; fi
     sleep 1
