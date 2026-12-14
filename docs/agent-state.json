@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:26:00Z",
+  "updated_at_utc": "2026-12-14T16:27:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -31,59 +31,59 @@
       "conclusion": "success",
       "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Build378 / 1.10.324 / versionCode 378 remains the integrated app checkpoint. Main advanced from dependency checkpoint eef80769a724874aa17d090d006a8c51e9b85cc9 to 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 with UI depth/highlight and updater/credential/web-parser hardening. The combined latest-main Android CI has not yet been independently verified on 01e5643a; open PRs #194, #195 and #197 still target the older dependency checkpoint and must be reconciled before merge."
+    "note": "Build378 / 1.10.324 / versionCode 378 remains the integrated app checkpoint. Main advanced from dependency checkpoint eef80769a724874aa17d090d006a8c51e9b85cc9 to 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 with UI depth/highlight and updater/credential/web-parser hardening. Combined latest-main Android CI has not yet been independently verified on 01e5643a; open PRs #194, #195 and #197 still target the older dependency checkpoint and must be reconciled before merge."
   },
   "active_integration_candidate": {
     "pr": 198,
     "url": "https://github.com/rjmjr69/Nous/pull/198",
     "branch": "fix/forensic-emulator-and-nullability-hardening",
-    "code_head_before_ledger_commit": "148458fe6ebb176a75a2e7be8762d92fc36fb757",
+    "code_head_before_ledger_commit": "6cd193a9f496908660b5df74f30954062c8da360",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Forensic repair of process-death emulator stability and Kotlin nullable metadata conversions; reconcile CI host script with bounded ADB operations and keep durable handoff state exact.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "148458fe6ebb176a75a2e7be8762d92fc36fb757",
+    "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 4,
+      "ahead": 7,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "success",
-        "head_sha": "148458fe6ebb176a75a2e7be8762d92fc36fb757",
-        "note": "Exact-head run 49331236202 passed source verification, tests, lint and Full/Lite APK assembly."
+        "status": "unverified",
+        "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
+        "note": "Fresh exact-head run 49334572491 is pending after bounded ADB host-script change; prior head 148458fe Full/Lite CI passed."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "148458fe6ebb176a75a2e7be8762d92fc36fb757",
-        "note": "Exact-head run 49331236090 is still in progress; emulator readiness and force-stop/no-replay are not yet proven."
+        "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
+        "note": "Fresh exact-head run 49334572066 is pending; prior head's emulator test was still running and did not yet prove no replay."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "148458fe6ebb176a75a2e7be8762d92fc36fb757",
-        "note": "Exact-head run 49331236072 passed before this ledger reconciliation."
+        "status": "unverified",
+        "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
+        "note": "Fresh exact-head docs validation pending."
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "148458fe6ebb176a75a2e7be8762d92fc36fb757",
-        "note": "Exact-head run 49331236406 passed before this ledger reconciliation."
+        "status": "unverified",
+        "head_sha": "6cd193a9f496908660b5df74f30954062c8da360",
+        "note": "Fresh exact-head continuity validation pending after synchronizing state and handoff."
       },
       {
         "name": "CodeRabbit",
         "status": "success",
         "head_sha": "148458fe6ebb176a75a2e7be8762d92fc36fb757",
-        "note": "CodeRabbit completed successfully; its handoff/ledger synchronization comment is addressed in this update."
+        "note": "Review passed on prior code head; docs/ledger synchronization and bounded ADB timeouts are added after that review and require re-review."
       }
     ],
     "owner_gates": [
-      "Process-death/no-replay exact-head test must pass.",
-      "Fresh exact-head checks are required after this ledger update.",
+      "Fresh exact-head Full/Lite, docs hygiene and continuity checks must pass.",
+      "Process-death/no-replay must pass on exact head 6cd193a9f496908660b5df74f30954062c8da360.",
       "Physical ARM64 owner-device acceptance remains separate from CI.",
       "Dropbox artifact archive is not verified current."
     ]
@@ -546,16 +546,13 @@
       "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
       "status": "open_active",
       "next": "Reconcile with main 01e5643a; verify wrapper-version enforcement and use the committed Gradle wrapper in the emulator host script. Re-run exact-head Full/Lite and process-death checks; clear all actionable CodeRabbit findings.",
-      "ahead_behind": {
-        "ahead": null,
-        "behind": null
-      },
+      "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
           "head_sha": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31",
-          "note": "Re-run after mainline reconciliation; older results are not current-head evidence."
+          "note": "Older runs are not current-main/current-head evidence; reconcile against 01e5643a and re-run all required checks."
         }
       ],
       "owner_gates": []
@@ -567,16 +564,13 @@
       "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
       "status": "open_active",
       "next": "Reconcile with main 01e5643a; verify scheduler persistence/recovery semantics, permission minimization and process-death coverage. Require exact-head CI and emulator recovery.",
-      "ahead_behind": {
-        "ahead": null,
-        "behind": null
-      },
+      "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
           "head_sha": "befb6abb411a139d3d9525b20074d9b14d850854",
-          "note": "Re-run after mainline reconciliation; older results are not current-head evidence."
+          "note": "Older runs are not current-main/current-head evidence; reconcile against 01e5643a and re-run all required checks."
         }
       ],
       "owner_gates": []
@@ -588,16 +582,13 @@
       "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
       "status": "open_active",
       "next": "Reconcile with main 01e5643a; verify restore error propagation, unreadable conversation handling, older-backup compatibility, and active-reply exclusion. Re-run exact-head CI/process-death.",
-      "ahead_behind": {
-        "ahead": null,
-        "behind": null
-      },
+      "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
           "head_sha": "1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4",
-          "note": "Re-run after mainline reconciliation; older results are not current-head evidence."
+          "note": "Older runs are not current-main/current-head evidence; reconcile against 01e5643a and re-run all required checks."
         }
       ],
       "owner_gates": []
