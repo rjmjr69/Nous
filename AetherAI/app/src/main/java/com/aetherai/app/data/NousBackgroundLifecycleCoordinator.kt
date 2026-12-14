@@ -49,24 +49,29 @@ object NousBackgroundLifecycleCoordinator {
     ) {
         val appContext = context.applicationContext
         reconciliationExecutor.execute {
-            val synchronizedResult = withPolicySyncLock {
-                val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
-                val targetGeneration = currentGeneration
-                val staleRequest = generation != null && generation != currentGeneration
-                val mustReadLatest = policy == null || staleRequest
-                val resolvedPolicy = if (mustReadLatest) {
-                    NousDeepControlGuard.loadPolicy(appContext).also {
-                        afterStartupPolicyReadForTests?.invoke(it)
+            val synchronizedResult = try {
+                withPolicySyncLock {
+                    val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
+                    val targetGeneration = currentGeneration
+                    val staleRequest = generation != null && generation != currentGeneration
+                    val mustReadLatest = policy == null || staleRequest
+                    val resolvedPolicy = if (mustReadLatest) {
+                        NousDeepControlGuard.loadPolicy(appContext).also {
+                            afterStartupPolicyReadForTests?.invoke(it)
+                        }
+                    } else {
+                        checkNotNull(policy)
                     }
-                } else {
-                    checkNotNull(policy)
+                    val operationSucceeded = reconcileLocked(appContext, resolvedPolicy)
+                    val completionCommitted = operationSucceeded &&
+                        NousDeepControlGuard.markReconciliationComplete(appContext, targetGeneration)
+                    completionCommitted &&
+                        !NousDeepControlGuard.isReconciliationPending(appContext) &&
+                        NousDeepControlGuard.reconciliationGeneration(appContext) == targetGeneration
                 }
-                val operationSucceeded = reconcileLocked(appContext, resolvedPolicy)
-                val completionCommitted = operationSucceeded &&
-                    NousDeepControlGuard.markReconciliationComplete(appContext, targetGeneration)
-                completionCommitted &&
-                    !NousDeepControlGuard.isReconciliationPending(appContext) &&
-                    NousDeepControlGuard.reconciliationGeneration(appContext) == targetGeneration
+            } catch (error: Exception) {
+                Log.w(TAG, "Background scheduler reconciliation failed before completion could be recorded.", error)
+                false
             }
             onComplete?.let { callback ->
                 Handler(Looper.getMainLooper()).post { callback(synchronizedResult) }
