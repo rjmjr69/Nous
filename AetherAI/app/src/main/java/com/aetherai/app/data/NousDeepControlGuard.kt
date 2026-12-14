@@ -40,6 +40,9 @@ object NousDeepControlGuard {
     private const val PREFS_NAME = "nous_deep_control_guard_v1"
     private const val KEY_POLICY_JSON = "policy_json"
     private const val KEY_AUDIT_JSON = "audit_json"
+    private const val KEY_RECONCILIATION_PENDING = "scheduler_reconciliation_pending"
+    private const val KEY_RECONCILIATION_GENERATION = "scheduler_reconciliation_generation"
+    private val reconciliationLock = Any()
 
     val defaultBlockedKeywords = listOf(
         "bank", "wallet", "paypal", "venmo", "cashapp", "zelle",
@@ -80,39 +83,78 @@ object NousDeepControlGuard {
         }.getOrElse { DeepControlPolicy() }
     }
 
-    fun savePolicy(context: Context, policy: DeepControlPolicy) {
-        val obj = JSONObject().apply {
-            put("accessibilityUiEnabled", policy.accessibilityUiEnabled)
-            put("requirePerActionConfirm", policy.requirePerActionConfirm)
-            put("allowedPackages", JSONArray(policy.allowedPackages))
-            put("blockedPackages", JSONArray(policy.blockedPackages))
-            put("scheduledHeartbeatEnabled", policy.scheduledHeartbeatEnabled)
-            put("heartbeatIntervalMinutes", policy.heartbeatIntervalMinutes.coerceIn(15, 720))
-            put("assistantLockScreenAllowed", policy.assistantLockScreenAllowed)
-            put("mediaControlEnabled", policy.mediaControlEnabled)
-            put("armedUntilMillis", policy.armedUntilMillis)
+    private fun serializePolicy(policy: DeepControlPolicy): String = JSONObject().apply {
+        put("accessibilityUiEnabled", policy.accessibilityUiEnabled)
+        put("requirePerActionConfirm", policy.requirePerActionConfirm)
+        put("allowedPackages", JSONArray(policy.allowedPackages))
+        put("blockedPackages", JSONArray(policy.blockedPackages))
+        put("scheduledHeartbeatEnabled", policy.scheduledHeartbeatEnabled)
+        put("heartbeatIntervalMinutes", policy.heartbeatIntervalMinutes.coerceIn(15, 720))
+        put("assistantLockScreenAllowed", policy.assistantLockScreenAllowed)
+        put("mediaControlEnabled", policy.mediaControlEnabled)
+        put("armedUntilMillis", policy.armedUntilMillis)
+    }.toString()
+
+    /** Persist policy and a crash-recoverable scheduler handoff in one preferences commit. */
+    internal fun persistPolicyForReconciliation(context: Context, policy: DeepControlPolicy): Long? =
+        synchronized(reconciliationLock) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val previousGeneration = prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L)
+            val generation = if (previousGeneration == Long.MAX_VALUE) 1L else previousGeneration + 1L
+            val committed = prefs.edit()
+                .putString(KEY_POLICY_JSON, serializePolicy(policy))
+                .putLong(KEY_RECONCILIATION_GENERATION, generation)
+                .putBoolean(KEY_RECONCILIATION_PENDING, true)
+                .commit()
+            generation.takeIf { committed }
         }
+
+    internal fun reconciliationGeneration(context: Context): Long =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_POLICY_JSON, obj.toString())
-            .apply()
-        // Keep durable scheduled work aligned with the new owner policy.
-        // This does not start a resident service or execute a protected action.
-        NousBackgroundLifecycleCoordinator.reconcile(context, policy)
+            .getLong(KEY_RECONCILIATION_GENERATION, 0L)
+
+    fun isReconciliationPending(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_RECONCILIATION_PENDING, false)
+
+    /** A stale reconciliation may never clear a newer policy's pending marker. */
+    internal fun markReconciliationComplete(context: Context, generation: Long): Boolean =
+        synchronized(reconciliationLock) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (prefs.getLong(KEY_RECONCILIATION_GENERATION, 0L) != generation) return@synchronized false
+            prefs.edit().putBoolean(KEY_RECONCILIATION_PENDING, false).commit()
+        }
+
+    fun savePolicy(
+        context: Context,
+        policy: DeepControlPolicy,
+        onReconciled: ((Boolean) -> Unit)? = null
+    ): Boolean {
+        val generation = persistPolicyForReconciliation(context, policy) ?: return false
+        // The marker survives process death between the preferences commit and WorkManager enqueue.
+        NousBackgroundLifecycleCoordinator.reconcileAsync(context, policy, generation, onReconciled)
+        return true
     }
 
-    fun armUiAutomationSession(context: Context, durationMinutes: Int = 15): DeepControlPolicy {
+    fun armUiAutomationSession(
+        context: Context,
+        durationMinutes: Int = 15,
+        onReconciled: ((Boolean) -> Unit)? = null
+    ): DeepControlPolicy? {
         val current = loadPolicy(context)
         val armed = current.copy(
             accessibilityUiEnabled = true,
             armedUntilMillis = System.currentTimeMillis() + durationMinutes.coerceIn(5, 120) * 60_000L
         )
-        savePolicy(context, armed)
-        recordAudit(context, "UI_AUTOMATION", "Session armed for ${durationMinutes.coerceIn(5, 120)}m", "ARMED")
+        if (!savePolicy(context, armed, onReconciled)) return null
+        recordAudit(context, "UI_AUTOMATION", "Session armed for ${durationMinutes.coerceIn(5, 120)}m", "ARMED_POLICY_SAVED")
         return armed
     }
 
-    fun emergencyDisarmAll(context: Context): DeepControlPolicy {
+    fun emergencyDisarmAll(
+        context: Context,
+        onReconciled: ((Boolean) -> Unit)? = null
+    ): DeepControlPolicy? {
         val current = loadPolicy(context)
         val disarmed = current.copy(
             accessibilityUiEnabled = false,
@@ -120,8 +162,8 @@ object NousDeepControlGuard {
             scheduledHeartbeatEnabled = false,
             requirePerActionConfirm = true
         )
-        savePolicy(context, disarmed)
-        recordAudit(context, "KILL_SWITCH", "All deep automation & background heartbeats halted", "DISARMED")
+        if (!savePolicy(context, disarmed, onReconciled)) return null
+        recordAudit(context, "KILL_SWITCH", "All deep automation & background heartbeats halted", "DISARM_POLICY_SAVED")
         return disarmed
     }
 
