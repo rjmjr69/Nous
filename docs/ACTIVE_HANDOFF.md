@@ -339,3 +339,10 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 
 - The latest PR #197 build exposed an incomplete port: both credential write paths called restoreFailedCredentialBlobCache, but the helper definition had not been inserted into the branch. Added the helper to PR #195 as well, preserving the prior blob and authoritative-marker state in the in-memory SharedPreferences map on failed writes.
 - The Robolectric rollback tests now exercise both restore-old-values and remove-previously-absent-key cases. This source checkpoint is aac1bdc79056afbf7aa6e57be463eee960d5f1ec, 182 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. The earlier compile failure is not a pass; fresh exact-head build and process-death runs are required.
+
+
+## Scheduler regression test fixes — 2026-12-14 17:12 UTC
+
+- Full/Lite CI on the prior candidate completed 903 tests with three failures. Two failures were test harness setup: NousDeepControlGuardDurabilityTest called RuntimeEnvironment without a Robolectric runner. Added @RunWith(RobolectricTestRunner::class).
+- The SMS policy failure was a reflection assertion that compared unmangled Java method names exactly. Kotlin internal methods are JVM-mangled, so the gateway test now matches the stable method-name prefix while still asserting that the methods are absent from DeviceCapabilities and present on SmsSendGateway.
+- Current source checkpoint dbb868311682ef7b09c8438bb731225124d85337 is 184 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. The prior three-test failure is not a pass; fresh exact-head Full/Lite and process-death runs are required.
