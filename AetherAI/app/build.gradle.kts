@@ -124,7 +124,7 @@ android {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core:1.19.1")
     implementation("androidx.browser:browser:1.8.0")
@@ -150,7 +150,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.appfunctions:appfunctions-testing:1.0.0")
     testImplementation("org.robolectric:robolectric:4.18.1")
-    testImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    testImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("androidx.compose.ui:ui-test")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
