@@ -61,6 +61,17 @@ class SmsComposerGatewayTest {
     }
 
     @Test
+    fun sendConfirmationRejectsAlphanumericTextBeforeAnyRecipientNormalization() {
+        assertNull(normalizedSmsConfirmationRecipient("Customer 555 1234", "Hello"))
+        assertNull(normalizedSmsConfirmationRecipient("++15551234567", "Hello"))
+        assertNull(normalizedSmsConfirmationRecipient("+15551234567", "   "))
+        assertEquals(
+            "+15551234567",
+            normalizedSmsConfirmationRecipient("+١٥٥٥١٢٣٤٥٦٧", "Hello")
+        )
+    }
+
+    @Test
     fun composerIntentTargetsSmsAppAndPrefillsTheConfirmedDraft() {
         val intent = SmsComposerGateway.createComposerIntent("+1 (555) 123-4567", "Owner-confirmed message")
 
