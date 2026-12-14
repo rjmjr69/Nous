@@ -1,0 +1,79 @@
+# NOUS Android toolchain compatibility and security review — 2026-12-14
+
+## Decision
+
+Isolate the Gradle 9.9.4 security update from the broader AGP/Kotlin/SDK upgrade. Keep the currently integrated Android Gradle Plugin 9.1.1, Kotlin Compose plugin 2.4.21 and KSP 2.3.15; change only the Gradle Wrapper to 9.9.4 and update the committed-source version guard. Validate the exact branch through Full/Lite unit tests, lint, APK assembly, size checks, process-death/no-replay and SBOM generation before merge.
+
+This is a deliberate security-first compatibility exception: Kotlin 2.4.21's fully supported Gradle range ends at 9.7.0, but Kotlin's compatibility guidance permits newer Gradle releases with the explicit caveat that deprecation warnings may appear and some new Gradle features may not work. The new branch must therefore be checked for warnings and exact build/test compatibility; do not describe this combination as fully supported.
+
+## Current repository baseline
+
+- AGP: 9.1.1
+- Kotlin Compose Gradle plugin: 2.4.21
+- KSP: 2.3.15
+- Gradle Wrapper: 9.3.1 before this branch; 9.9.4 in this branch
+- compileSdk / targetSdk: 37 / 37
+- Build identity remains 1.10.324 / versionCode 378 until an integrated build is produced.
+
+## Official compatibility evidence
+
+### Gradle 9.9.4 security value
+
+Gradle 9.9.4 was released on 2026-12-10. Its release notes identify:
+- Kotlin DSL plugin-accessor code injection, CVSS 9.3 Critical.
+- Repository content-filter `includeModule` regular-expression matching, CVSS 8.9 High.
+- Updates to third-party dependencies with known vulnerabilities, including Commons Codec and Apache MINA SSHD.
+
+Gradle recommends upgrading to 9.9.4. The wrapper SHA-256 used in this branch is taken from Gradle's official release-checksum page:
+`b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`.
+
+### Kotlin and Android Gradle Plugin compatibility
+
+Kotlin's official compatibility table lists:
+- KGP 2.4.20–2.4.21: Gradle 7.6.3–9.7.0 fully supported; AGP 8.5.2–9.3.1 fully supported.
+- KGP 2.5.0: Gradle 8.14–9.8.1 fully supported; AGP 8.8.2–9.4.1 fully supported.
+
+Kotlin also states that projects can use newer Gradle/AGP releases beyond the fully supported ranges, but may encounter deprecation warnings or unsupported new features.
+
+Android's AGP compatibility table lists Gradle 9.3.1 as the minimum for AGP 9.1 and Gradle 9.6.0 as the minimum for AGP 9.4. Therefore Gradle 9.9.4 satisfies the AGP 9.1.1 minimum.
+
+### KSP compatibility
+
+The official KSP documentation for KSP 2.3.15 lists supported dependencies:
+- KGP 2.3.20–2.4.x
+- AGP 8.13.0 or later
+- Gradle 8.13 or later
+
+It does not list KGP 2.5.0 as supported. The broader PR #194 combination (AGP 9.4.1 + KGP 2.5.0 + KSP 2.3.15) is therefore not an officially documented supported combination, even though its build reached APK assembly. Do not merge that combination until KSP publishes compatibility for KGP 2.5.x or a compatible KSP release is adopted and validated.
+
+## Evidence from the broader PR #194 candidate
+
+The exact-head Android CI run `49345583684` completed source verification, Full/Lite tests, lint and APK assembly, but failed the final Lite APK budget gate:
+- Lite APK: 31,235,371 bytes
+- Budget: 29,360,128 bytes
+- Over budget: 1,875,243 bytes
+
+The same candidate changed AGP/Kotlin versions and compileSdk minor level. The size regression is observed; the exact causal contribution of each toolchain change is not isolated. The process-death run `49345583817` also failed during emulator readiness; inspect its logs separately before attributing it to application code.
+
+This branch deliberately avoids the broad AGP/Kotlin/SDK changes so the Gradle security update can be measured without accepting the known Lite size regression or an undocumented KSP/KGP pairing.
+
+## Validation gates for this isolated update
+
+1. Wrapper checksum verification must pass using the official SHA-256 above.
+2. Full/Lite unit tests, lint and APK assembly must pass on the exact branch head.
+3. Lite APK must remain within the existing 28 MiB (29,360,128-byte) budget; do not raise the budget to hide a regression.
+4. Process-death/no-replay must pass on the exact branch head.
+5. Inspect Gradle/KGP deprecation and compatibility warnings. A passing compile alone does not erase the Kotlin compatibility caveat.
+6. Generate the CycloneDX SBOM and review dependency findings.
+7. Preserve the Build378 identity; do not bump versionCode until the resulting source is integrated and a new installable artifact is verified.
+
+## Sources
+
+- Gradle 9.9.4 release notes: https://docs.gradle.org/9.9.4/release-notes.html
+- Gradle official release checksums: https://gradle.org/release-checksums/
+- Gradle build-tool security guidance: https://docs.gradle.org/current/userguide/best_practices_security.html
+- Kotlin Gradle compatibility table: https://kotlinlang.org/docs/gradle-configure-project.html
+- Kotlin 2.5.0 release notes: https://kotlinlang.org/docs/whatsnew25.html
+- Android Gradle Plugin / Gradle compatibility: https://developer.android.com/build/releases/about-agp
+- KSP supported dependency versions: https://kotlinlang.org/docs/ksp-overview.html
+- KSP 2.3.15 release notes: https://github.com/google/ksp/releases
