@@ -181,6 +181,12 @@ $sourceLines
                 index = commentEnd + 3
                 continue
             }
+            if (html.startsWith("<![CDATA[", tokenStart, ignoreCase = true)) {
+                val cdataEnd = html.indexOf("]]>", tokenStart + 9)
+                if (cdataEnd < 0) return -(tokenStart + 2)
+                index = cdataEnd + 3
+                continue
+            }
             if (!isMarkupTagOpener(html, tokenStart)) {
                 index = tokenStart + 1
                 continue
@@ -266,11 +272,44 @@ $sourceLines
                 }
                 output.append(' ')
                 index = end + 3
+            } else if (html.startsWith("<![CDATA[", index, ignoreCase = true)) {
+                val end = html.indexOf("]]>", index + 9)
+                if (end < 0) {
+                    output.append(' ')
+                    break
+                }
+                // CDATA contents are text, not markup. Escape '<' until the final
+                // entity-decoding pass so embedded tag-like text remains visible.
+                output.append(html.substring(index + 9, end).replace("<", "&lt;"))
+                index = end + 3
             } else if (isMarkupTagOpener(html, index)) {
                 val end = findMarkupTagEnd(html, index + 1)
                 if (end < 0) break
-                output.append(html, index, end + 1)
-                index = end + 1
+                var nameStart = index + 1
+                val closingTag = html.getOrNull(nameStart) == '/'
+                if (closingTag) nameStart++
+                var nameEnd = nameStart
+                while (nameEnd < end && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
+                val tagName = html.substring(nameStart, nameEnd).lowercase()
+                if (!closingTag && tagName in setOf("textarea", "title")) {
+                    val closing = findRawTextClosingTag(html, "</$tagName", end + 1)
+                    if (closing < 0) {
+                        output.append(' ')
+                        break
+                    }
+                    val closingEnd = findMarkupTagEnd(html, closing + 1)
+                    if (closingEnd < 0) {
+                        output.append(' ')
+                        break
+                    }
+                    output.append(html, index, end + 1)
+                    output.append(html.substring(end + 1, closing).replace("<", "&lt;"))
+                    output.append(html, closing, closingEnd + 1)
+                    index = closingEnd + 1
+                } else {
+                    output.append(html, index, end + 1)
+                    index = end + 1
+                }
             } else {
                 output.append(html[index])
                 index++
