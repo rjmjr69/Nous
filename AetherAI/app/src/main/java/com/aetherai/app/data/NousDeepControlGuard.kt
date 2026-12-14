@@ -92,13 +92,14 @@ object NousDeepControlGuard {
             put("mediaControlEnabled", policy.mediaControlEnabled)
             put("armedUntilMillis", policy.armedUntilMillis)
         }
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_POLICY_JSON, obj.toString())
-            .apply()
-        // Keep durable scheduled work aligned with the new owner policy.
-        // This does not start a resident service or execute a protected action.
-        NousBackgroundLifecycleCoordinator.reconcile(context, policy)
+        // Persist and reconcile under the coordinator's shared lock. Startup cannot
+        // apply an older snapshot after this owner policy has scheduled its work.
+        NousBackgroundLifecycleCoordinator.persistPolicyAndReconcile(context, policy) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_POLICY_JSON, obj.toString())
+                .commit()
+        }
     }
 
     fun armUiAutomationSession(context: Context, durationMinutes: Int = 15): DeepControlPolicy {
