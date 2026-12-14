@@ -168,14 +168,16 @@ The owner explicitly directed that agents must never idle while waiting for a bu
 Do not ask the owner to repeat this operating directive. It is persistent project governance.
 
 
-## Isolated Gradle 9.9.4 security update — 2026-12-14
+## Isolated Gradle 9.9.4 security update — PR #201
 
-A clean branch `deps/gradle-9-9-4-security-only` was created from current main to separate the Gradle security patch from PR #194's broader AGP/Kotlin/SDK upgrade.
-
-- Changes in this branch: Gradle Wrapper 9.9.4 with the independently verified official SHA-256; committed-source guard updated to require Gradle 9.9.4; compatibility research recorded in `docs/NOUS_TOOLCHAIN_COMPATIBILITY_RESEARCH_2026-12-14.md`.
-- Intentionally unchanged: AGP 9.1.1, Kotlin Compose plugin 2.4.21, KSP 2.3.15, compileSdk 37, targetSdk 37, versionName 1.10.324, versionCode 378.
-- Reason for isolating: Gradle 9.9.4 fixes a Critical 9.3 Kotlin DSL plugin-accessor code-injection vulnerability and a High 8.9 repository-filter regular-expression vulnerability. The broader PR #194 candidate's AGP 9.4.1/KGP 2.5.0/KSP 2.3.15 combination is not officially documented as supported because KSP 2.3.15 lists KGP 2.3.20–2.4.x. Its Full/Lite build reached APK assembly but failed the Lite size gate at 31,235,371 bytes against the 29,360,128-byte budget (1,875,243 bytes over).
-- Kotlin 2.4.21's fully supported Gradle ceiling is 9.7.0. Kotlin permits newer Gradle versions with a caveat about deprecations/new features, so this isolated 9.9.4 update is a tested compatibility exception, not a claim of fully supported matrix status.
-- No CI run has been observed yet for this new branch because it has not been opened as a PR. Open PR and run exact-head Full/Lite, lint, size, process-death/no-replay, SBOM and review gates. Do not merge on the strength of PR #194's older run.
-- Mainline Build378 remains the last verified integrated APK. Do not bump versionCode or claim a new release until a clean integrated build is verified.
+- PR: https://github.com/rjmjr69/Nous/pull/201
+- Branch: `deps/gradle-9-9-4-security-only`
+- Code head validated: `1ec0282b7b53e2000b3ca4e611e07de99403bee9`
+- Decision: upgrade only Gradle Wrapper 9.3.1 -> 9.9.4 with the official distribution SHA-256; retain AGP 9.1.1, Kotlin Compose 2.4.21, KSP 2.3.15, compileSdk/targetSdk 37, and Build378 identity.
+- Full/Lite Android CI run `49379235084`: passed tests, lint, assembly, metadata and size gate. Docs hygiene, Agent Continuity and CodeRabbit checks passed on the exact code head.
+- Process-death/no-replay run `49379235192`: still in progress; do not merge until it completes successfully.
+- Verified artifact `nous-source-build-full-lite-apks-run-3437` (ID `16805271500`, ZIP SHA-256 `92fb2b07b5dcdeadf43acc4d7c33541ed747aa2ec5ffda751a10c08e7db05bf8`). Full APK 49,988,742 bytes, SHA-256 `65900bfca67a14aa24f96b8f22a8cdb3ea625dceb080da23edb1b2e90e090515`. Lite APK 28,936,332 bytes, SHA-256 `5a309dfd2b77a0ba31f171d9038d3b5d31e1bb7b0415a79d8933f7d2c435daee`; 423,796 bytes below the 29,360,128-byte budget.
+- Manifest verification: Full `com.aetherai.app` / `1.10.324` / versionCode 378; Lite `com.aetherai.app.lite` / `1.10.324-lite` / versionCode 378.
+- This is a Build378 rebuild of current main source with the wrapper/guard update, not a new feature release. It does not include pending PR #195/#199/#200 repairs.
+- The broader PR #194 toolchain combo is not suitable for merge: its Lite APK exceeded the budget by 1,875,243 bytes and KSP 2.3.15 does not document KGP 2.5.0 support. Keep the isolated wrapper update separate.
 
