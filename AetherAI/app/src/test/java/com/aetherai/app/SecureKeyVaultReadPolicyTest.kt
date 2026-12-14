@@ -347,7 +347,7 @@ class SecureKeyVaultReadPolicyTest {
     @Test
     fun malformedProviderMarkerCanBeRepairedByAuthenticatedReplacement() {
         val prefs = context.getSharedPreferences("malformed-provider-marker-repair", Context.MODE_PRIVATE)
-        val previousBlob = Base64.encodeToString("{\\"gemini\\":\\"old\\"}".toByteArray(), Base64.NO_WRAP)
+        val previousBlob = Base64.encodeToString("""{"gemini":"old"}""".toByteArray(), Base64.NO_WRAP)
         prefs.edit().clear()
             .putString("encrypted_provider_keys_b64", previousBlob)
             .putString("provider_replacement_authoritative_v1", "malformed-marker")
@@ -368,7 +368,7 @@ class SecureKeyVaultReadPolicyTest {
     @Test
     fun failedProviderReplacementRestoresMalformedMarkerRawValue() {
         val prefs = context.getSharedPreferences("malformed-provider-marker-rollback", Context.MODE_PRIVATE)
-        val previousBlob = Base64.encodeToString("{\\"gemini\\":\\"old\\"}".toByteArray(), Base64.NO_WRAP)
+        val previousBlob = Base64.encodeToString("""{"gemini":"old"}""".toByteArray(), Base64.NO_WRAP)
         prefs.edit().clear()
             .putString("encrypted_provider_keys_b64", previousBlob)
             .putString("provider_replacement_authoritative_v1", "malformed-marker")
@@ -398,7 +398,7 @@ class SecureKeyVaultReadPolicyTest {
     @Test
     fun malformedLinkedAccountMarkerCanBeRepairedByAuthenticatedRestore() {
         val prefs = context.getSharedPreferences("malformed-linked-marker-repair", Context.MODE_PRIVATE)
-        val previousBlob = Base64.encodeToString("{\\"old\\":{}}".toByteArray(), Base64.NO_WRAP)
+        val previousBlob = Base64.encodeToString("""{"old":{}}""".toByteArray(), Base64.NO_WRAP)
         prefs.edit().clear()
             .putString("encrypted_linked_accounts_b64", previousBlob)
             .putString("linked_accounts_replacement_authoritative_v1", "malformed-marker")
@@ -408,18 +408,18 @@ class SecureKeyVaultReadPolicyTest {
         SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
             context,
             prefs,
-            "{\\"gemini\\":{\\"accountId\\":\\"repaired\\"}}",
+            """{"gemini":{"accountId":"repaired"}}""",
             replaceUnreadableExisting = true
         )
 
         assertEquals(true, prefs.getBoolean("linked_accounts_replacement_authoritative_v1", false))
-        assertEquals("{\\"gemini\\":{\\"accountId\\":\\"repaired\\"}}", SecureKeyVault.loadLinkedAccountsJson(context, prefs))
+        assertEquals("""{"gemini":{"accountId":"repaired"}}""", SecureKeyVault.loadLinkedAccountsJson(context, prefs))
     }
 
     @Test
     fun failedLinkedAccountReplacementRestoresMalformedMarkerRawValue() {
         val prefs = context.getSharedPreferences("malformed-linked-marker-rollback", Context.MODE_PRIVATE)
-        val previousBlob = Base64.encodeToString("{\\"old\\":{}}".toByteArray(), Base64.NO_WRAP)
+        val previousBlob = Base64.encodeToString("""{"old":{}}""".toByteArray(), Base64.NO_WRAP)
         prefs.edit().clear()
             .putString("encrypted_linked_accounts_b64", previousBlob)
             .putString("linked_accounts_replacement_authoritative_v1", "malformed-marker")
@@ -431,7 +431,7 @@ class SecureKeyVaultReadPolicyTest {
             SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
                 context,
                 prefs,
-                "{\\"gemini\\":{\\"accountId\\":\\"rejected\\"}}",
+                """{"gemini":{"accountId":"rejected"}}""",
                 replaceUnreadableExisting = true
             )
         }
