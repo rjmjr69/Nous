@@ -14,6 +14,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -35,6 +36,40 @@ data class UpdateCheckResult(
 
 object AppUpdateManager {
     internal const val MAX_UPDATE_APK_BYTES = 100L * 1024L * 1024L
+    internal const val ABANDONED_STAGING_MAX_AGE_MS = 24L * 60L * 60L * 1000L
+
+    /**
+     * Reclaim only stale NOUS staging files. Active downloads hold an exclusive OS file lock,
+     * so even an unusually long-running download is never deleted based on age alone.
+     */
+    internal fun cleanupAbandonedStagingFiles(
+        updatesDir: File,
+        nowMillis: Long = System.currentTimeMillis(),
+        maxAgeMillis: Long = ABANDONED_STAGING_MAX_AGE_MS
+    ): Int {
+        if (!updatesDir.isDirectory || maxAgeMillis < 0L) return 0
+        val cutoff = nowMillis - maxAgeMillis
+        val candidates = updatesDir.listFiles { file ->
+            file.isFile && file.name.startsWith("nous-upgrade-") && file.name.endsWith(".apk.part")
+        } ?: return 0
+        var deleted = 0
+        candidates.forEach { file ->
+            if (file.lastModified() > cutoff) return@forEach
+            val channel = runCatching { RandomAccessFile(file, "rw").channel }.getOrNull()
+                ?: return@forEach
+            try {
+                val lock = runCatching { channel.tryLock() }.getOrNull() ?: return@forEach
+                lock.use {
+                    if (file.exists() && file.lastModified() <= cutoff && file.delete()) {
+                        deleted++
+                    }
+                }
+            } finally {
+                runCatching { channel.close() }
+            }
+        }
+        return deleted
+    }
 
     /** Promote a fully verified APK without deleting the last known-good cached APK first. */
     internal fun promoteVerifiedApk(partialFile: File, apkFile: File) {
@@ -389,9 +424,20 @@ object AppUpdateManager {
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
         require(updatesDir.isDirectory) { "Upgrade cache directory is unavailable." }
         val apkFile = File(updatesDir, "nous-upgrade.apk")
+        // Reclaim only stale, unlocked staging files from previous processes. Active
+        // downloads hold an OS lock and are excluded even if their mtime is old.
+        cleanupAbandonedStagingFiles(updatesDir)
         // Each concurrent download owns a unique staging file; one cancelled request
         // can never delete another request's in-flight bytes.
         val partialFile = File.createTempFile("nous-upgrade-", ".apk.part", updatesDir)
+        val stagingChannel = RandomAccessFile(partialFile, "rw").channel
+        val stagingLock = try {
+            stagingChannel.lock()
+        } catch (error: Exception) {
+            runCatching { stagingChannel.close() }
+            partialFile.delete()
+            throw IOException("Could not protect the active upgrade staging file.", error)
+        }
 
         try {
             val request = Request.Builder()
@@ -465,6 +511,9 @@ object AppUpdateManager {
         } catch (error: Exception) {
             partialFile.delete()
             throw error
+        } finally {
+            runCatching { stagingLock.release() }
+            runCatching { stagingChannel.close() }
         }
     }
 
