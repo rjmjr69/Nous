@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:32:00Z",
+  "updated_at_utc": "2026-12-14T01:22:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -13,116 +13,71 @@
       "docs/ROADMAP.md",
       "README.md",
       "Dropbox living engineering handoff",
-      "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md"
+      "docs/NOUS_HANDOFF_2026-12-12_BUILD378_COMBINED.md",
+      "docs/ACTIVE_HANDOFF.md"
     ],
-    "rule": "Read this ledger and the Build378 combined handoff after the governing instructions, then verify live GitHub refs/checks. Resume exact next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, docs/AGENT_CONTINUITY_PROTOCOL.md, docs/INTEGRATION_ACCEPTANCE_POLICY.md, docs/GUI_RESEARCH_AND_DIRECTION.md, docs/agent-state.json, docs/ROADMAP.md and docs/ACTIVE_HANDOFF.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "3c5dff462b9fc6b007b1f1ebb56b0db53f3c81aa",
+    "latest_observed_main_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
     "version_code": 378,
     "latest_successful_android_ci": {
-      "run_id": "49183136360",
-      "source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+      "run_id": "49187546429",
+      "source_sha": "1c2f4ea8b4971a42bc05365c1d4ffac7952d078b",
       "conclusion": "success",
-      "note": "Mainline Full/Lite tests, lint, R8, APK assembly, Lite budget, CycloneDX SBOM and OSV scan passed on exact squash-merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2."
+      "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Build378 is merged at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Exact merge-SHA mainline Android CI passed in run 49183136360 and produced verified Full/Lite APK artifacts. Mainline process-death run 49183136384 attempt 1 failed due emulator input-service broken pipe after boot; attempt 2 is running, and focused emulator readiness retry fix is in PR #187."
+    "note": "Build378 remains the integrated app version 1.10.324/versionCode 378. Current main at this handoff is eef80769a724874aa17d090d006a8c51e9b85cc9 after nine dependency PR merges (#176-181, #183-185). The latest successful main Android CI run 49187546429 is on prior main SHA 1c2f4ea8; integrated post-dependency Full/Lite validation is running in PR #193. Exact Build378 debug APK artifacts remain tied to merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2 and are not rebuilt for the dependency batch."
   },
   "active_integration_candidate": {
-    "pr": 171,
-    "url": "https://github.com/rjmjr69/Nous/pull/171",
-    "branch": "integration/build377-appfunctions-mcp",
-    "code_head_before_ledger_commit": "8b2c15fe647543ed5bba2c8662d6bf067702d33c",
+    "pr": 193,
+    "url": "https://github.com/rjmjr69/Nous/pull/193",
+    "branch": "mainline/build378-postmerge-hardening-current",
+    "code_head_before_ledger_commit": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Single Build378 integration candidate combining Build377 GUI, P0 restore/security remediation, Android AppFunctions interoperability and MCP owner-reviewed tool trust registry.",
-    "android_ci": [
-      {
-        "run_number": 3067,
-        "run_id": "49064939677",
-        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
-        "status": "pending"
-      }
-    ],
-    "penpot_ci": [
-      {
-        "run_number": 243,
-        "run_id": "49064939695",
-        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
-        "status": "in_progress"
-      }
-    ],
-    "code_scope": [
-      "Build378 versionName 1.10.324 / versionCode 378",
-      "Minimal active-chat GUI with rounded luminous header, reduced-motion-aware logo halo/glints, gradient composer edge and softer assistant reply surfaces",
-      "Fail-closed credential vault reads/writes, Retry preservation, settings-only restore and authenticated backup recovery",
-      "Device-local vault authority markers excluded from portable backup export/import",
-      "Malformed legacy linked-account residue cannot disable authenticated encrypted collection; legacy-only malformed data remains fail-closed",
-      "App Factory token draft publishes only after durable restore commit",
-      "Ordinary-question routing filters orphaned tool-call/tool-result transcripts from interrupted prior turns",
-      "Default-off Android AppFunctions for free read-only public research; process-local owner UI unlock gate and consent-generation invalidation",
-      "Encrypted MCP owner-reviewed tool-definition fingerprints; generic remote MCP execution remains disabled",
-      "Patched Guava 33.7.2-android and JSON-java 20260719; OSV scan remains enabled",
-      "AppFunctions switch reconciliation now uses one request path; owner-session expiry schedules durable revocation and has a countdown regression test",
-      "HTML active-content token scanning is linear for repeated blocks and raw-text script parsing ignores comment-like strings; performance/correctness regression tests added",
-      "Direct-URL research now carries citations; AppFunctions list denial preserves JSON-array shape and successful preview URLs are rejected if invalid or oversized",
-      "Release publication is manual-only with explicit confirmation and a pre-existing verified annotated tag; supply-chain evidence APK copies are excluded from release APK selection",
-      "Tink broad keep rule removed in favor of bundled consumer rules; Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported"
-    ],
-    "status": "MERGED_MAINLINE_VERIFICATION_PENDING",
-    "next_action": "Mainline Android CI passed on exact merge SHA and the mainline Full/Lite artifacts and hashes are recorded. Resolve process-death failure: attempt 1 hit emulator input-service broken pipe; attempt 2 is running, and PR #187 contains a bounded host-side readiness retry. Merge #187 only after exact-head Android CI, process-death, review and docs/continuity checks pass.",
-    "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-    "base_sha": "bd0a011caa6d1d4fb4812d78b81cf45747572e0a",
+    "purpose": "Current-mainline port of Build378 post-merge fixes: pending App Factory credential draft persistence, response-bound updater SHA-256, quote-aware HTML active-content parsing and Kotlin newline correctness, plus regression tests and active-handoff continuity enforcement.",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
+    "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
     "ahead_behind": {
-      "ahead": 0,
+      "ahead": 7,
       "behind": 0
     },
     "checks": [
       {
-        "name": "PR exact-head Android Full/Lite CI",
-        "run_id": "49181146197",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
+        "name": "Android Full/Lite CI",
+        "status": "unverified",
+        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
+        "note": "First run failed at the continuity gate because the ledger omitted ACTIVE_HANDOFF and carried stale closed-PR evidence; ledger corrections are included in the next branch commit and require a fresh run."
       },
       {
-        "name": "PR exact-head process-death recovery",
-        "run_id": "49181146222",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
+        "name": "Process-death/no-replay",
+        "status": "unverified",
+        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
+        "note": "First run was blocked by the same stale continuity ledger; fresh run required after correction."
       },
       {
-        "name": "PR exact-head release workflow validation",
-        "run_id": "49181146225",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
+        "name": "Docs hygiene",
+        "status": "success",
+        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
+        "run_id": "49190863648"
       },
       {
-        "name": "PR exact-head agent continuity",
-        "run_id": "49181146204",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
+        "name": "Agent continuity",
+        "status": "unverified",
+        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
+        "note": "Run 49190863302 exposed missing ACTIVE_HANDOFF requirement and stale #187 exact-head evidence; both are corrected in this ledger update."
       },
       {
-        "name": "PR exact-head docs hygiene",
-        "run_id": "49181146220",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
-      },
-      {
-        "name": "PR exact-head Penpot read-only bridge",
-        "run_id": "49181146269",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
-      },
-      {
-        "name": "PR exact-head CodeRabbit",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "status": "success"
+        "name": "CodeRabbit",
+        "status": "pending",
+        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64"
       }
     ],
     "owner_gates": [
@@ -131,72 +86,28 @@
       "Google Connected Apps preview enrollment and Android 16+ AppFunctions acceptance remain separate owner/platform gates.",
       "Dropbox archive is not verified current; do not claim sync."
     ],
-    "process_death_ci": [
+    "pre_ledger_validation": [
       {
-        "run_number": 350,
-        "run_id": "49064939669",
-        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
-        "status": "in_progress"
-      }
-    ],
-    "release_validation_ci": [
-      {
-        "run_number": 77,
-        "run_id": "49064939665",
-        "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
-        "status": "success"
-      }
-    ],
-    "merge_commit_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-    "pre_merge_validation": [
-      {
-        "name": "PR-head Android Full/Lite CI",
-        "status": "success",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "run_id": "49181146197"
-      },
-      {
-        "name": "PR-head process-death recovery",
-        "status": "success",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
-        "run_id": "49181146222"
-      },
-      {
-        "name": "PR-head CodeRabbit",
-        "status": "success",
-        "head_sha": "52d10c6200a426103671f97300090f79397d13f8"
-      }
-    ],
-    "mainline_validation": {
-      "merge_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-      "android_ci": {
-        "run_id": "49183136360",
+        "name": "Docs hygiene",
+        "run_id": "49190659583",
+        "head_sha": "04daac92d65ab8a94286041947dbd8340d1f55ed",
         "status": "success"
       },
-      "process_death_attempt_1": {
-        "run_id": "49183136384",
-        "attempt": 1,
+      {
+        "name": "Android CI",
+        "run_id": "49190863439",
+        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
         "status": "failure",
-        "reason": "Emulator input service broke pipe after boot."
+        "reason": "Continuity gate failed on stale ledger references, not Kotlin compilation."
       },
-      "process_death_attempt_2": {
-        "run_id": "49183136384",
-        "attempt": 2,
-        "status": "in_progress"
-      },
-      "docs_hygiene": {
-        "run_id": "49183136369",
-        "status": "success"
-      },
-      "penpot_bridge": {
-        "run_id": "49183136427",
-        "status": "success"
-      },
-      "continuity": {
-        "run_id": "49183136433",
-        "status": "success"
+      {
+        "name": "Agent continuity",
+        "run_id": "49190863302",
+        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
+        "status": "failure",
+        "reason": "Missing ACTIVE_HANDOFF in required_reads and stale exact-head evidence on closed PR #187."
       }
-    }
+    ]
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -583,7 +494,7 @@
     },
     {
       "pr": 159,
-      "status": "open_stale_phase0_plans",
+      "status": "closed_unmerged_phase0_refresh_pending",
       "branch": "docs/phase-0-plans",
       "head": "b57bfdbd7a905b9051caf0e558de58144c3133f8",
       "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
@@ -595,11 +506,11 @@
       "owner_gates": [
         "Plan 002 remains blocked until always-running integration gate is implemented and proven; owner-only repo settings cannot be changed through current connection."
       ],
-      "next": "Refresh the five Phase 0 plans against current #171 and owner settings; preserve owner-only steps and stale-reference drift checks."
+      "next": "PR #159 is closed unmerged. Five Phase 0 plans still require a refresh against Build378/current main; retain owner-only repo-setting steps and do not claim the plan work is integrated."
     },
     {
       "pr": 163,
-      "status": "open_unique_oauth_atomicity_port_pending",
+      "status": "closed_unmerged_oauth_atomicity_port_pending",
       "branch": "security/openrouter-oauth-atomic-persistence",
       "head": "e0fb1278956a8cefdc26afcf0e015d1ba6747d38",
       "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
@@ -611,7 +522,7 @@
       "owner_gates": [
         "Do not merge the old SecureKeyVault wholesale; selectively port its stricter bounded AtomicFile OAuth journal onto the #171 vault baseline after #171 stabilizes."
       ],
-      "next": "Port the OAuth transaction journal, PKCE linked-account validation and commit/read-back rollback logic onto the current vault baseline with isolated tests."
+      "next": "PR #163 is closed unmerged and based on a superseded vault branch. OAuth atomicity is not integrated; port the bounded AtomicFile OAuth transaction journal, PKCE account validation and read-back/rollback tests onto the current vault only after PR #193 stabilizes."
     },
     {
       "pr": 187,
@@ -622,27 +533,32 @@
         "ahead": 9,
         "behind": 0
       },
+      "checks": [],
+      "owner_gates": [],
+      "status": "closed_unmerged_superseded_validation_failed",
+      "next": "PR #187 is closed unmerged. Its later exact head 1e549269653c12c5b10ae2ac09022f62a8342321 failed Android CI; process-death was cancelled and continuity failed. The earlier 12cf19d8 head had Android CI success but process-death remained in progress. Do not report the scheduler feature as integrated; preserve its branch and re-port unique lifecycle behavior onto latest main after PR #193."
+    },
+    {
+      "pr": 182,
+      "branch": "dependabot/gradle-wrapper-9.9.4",
+      "head": "10b624aad475d78d64753c8176d62b3ca3c1cee6",
+      "base_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+      "ahead_behind": {
+        "ahead": 1,
+        "behind": 18
+      },
+      "status": "open_held_build_guard_failure",
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "in_progress",
-          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321"
-        },
-        {
-          "name": "Process-death recovery",
-          "status": "in_progress",
-          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321"
-        },
-        {
-          "name": "Agent continuity",
           "status": "failure",
-          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321",
-          "note": "Fixed by updating allowed merged-candidate state and exact PR-head evidence; rerun queued."
+          "head_sha": "10b624aad475d78d64753c8176d62b3ca3c1cee6",
+          "run_id": "49183252433",
+          "note": "Committed-source guard rejects wrapper 9.9.4 because it still requires 9.3.1; Gradle build never started."
         }
       ],
       "owner_gates": [],
-      "status": "PORTED_VALIDATION_RUNNING",
-      "next": "Exact-head docs hygiene and continuity pass on 12cf19d8. Android Full/Lite CI run 49185441091 and process-death retry run 49185441070 are running; fresh CodeRabbit review requested. Merge only after all exact-head gates pass."
+      "next": "Do not merge until wrapper version policy and verification guard are updated deliberately and exact-current-main Full/Lite build passes. PR #182 remains open as a tracked blocker."
     }
   ],
   "dropbox": {
@@ -678,7 +594,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Build378 is merged and exact merge-SHA Android CI passed; mainline Full/Lite debug APKs and checksums are recorded. Mainline process-death attempt 1 failed from emulator input-service broken pipe; attempt 2 remains running. PR #187's host-side readiness retry and durable scheduler port are under exact-head validation at 12cf19d8. Complete Android CI, process-death and CodeRabbit review, then merge #187. Next refresh #159 plans and port #163 OAuth atomic persistence.",
+  "next_action": "Fix and re-run PR #193's exact-head continuity, Full/Lite Android CI and process-death checks after the current ledger update. Resolve any remaining review findings and merge only after all gates pass. Then refresh docs/ROADMAP.md and port the unique background scheduler lifecycle work from closed PR #187 onto latest main; keep Phase 0 plan refresh (#159) and OAuth atomicity (#163) as separate validated workstreams. PR #182 remains held until its Gradle wrapper guard is updated and the new wrapper passes current-main CI.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
@@ -705,14 +621,13 @@
     "note": "Full/Lite debug APKs were downloaded from the mainline Android CI artifact for the exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Lite is 28,919,948 bytes, 440,180 bytes below the 29,360,128-byte 28 MiB budget. These are mainline debug artifacts; release publication, owner-device acceptance and Dropbox archive remain separate."
   },
   "last_completed": {
-    "action": "Squash-merged PR #171 Build378 into main after exact-head validation and retrieved verified Full/Lite debug APKs.",
+    "action": "Merged nine individually validated dependency updates and opened a current-mainline replacement for Build378 post-merge correctness fixes.",
     "evidence": [
-      "PR #171 merged at 186d407fd4a24458b1f9cadb58fdb7493cd984c2.",
-      "PR-head Android CI run 49181146197 passed Full/Lite unit tests, lint, APK assembly, R8/build, SBOM and OSV scan.",
-      "PR-head process-death run 49181146222 passed; docs hygiene, Penpot bridge, continuity, release workflow validation and CodeRabbit checks passed.",
-      "Full APK: 51,749,938 bytes, SHA-256 53a968c79b9611b8af310cefe9f2773adf493ffc62fedab302eacda9eaa246a3.",
-      "Lite APK: 28,919,948 bytes, SHA-256 a899f65ec6ee9315aff2d1934a8e0836287ce3969b71955a8ae58f0c26da48cd; 440,180 bytes below the 28 MiB budget.",
-      "Mainline docs hygiene, Penpot bridge and continuity checks passed; mainline Android CI and process-death validation are still running."
+      "Main at handoff base: eef80769a724874aa17d090d006a8c51e9b85cc9.",
+      "Merged PRs #176, #177, #178, #179, #180, #181, #183, #184 and #185; merge commits are recorded in dependency_merges.",
+      "PR #193 opened against latest main with updater digest binding, credential draft persistence, HTML parser hardening, Kotlin newline fixes, tests and continuity handoff requirement.",
+      "PR #191 and #192 closed as superseded; PR #182 remains open because Full/Lite CI fails its wrapper-version guard.",
+      "PR #187, #159 and #163 are closed unmerged; unique scheduler, Phase 0 plan and OAuth atomicity work remains explicitly pending."
     ]
   },
   "mainline_validation": {
@@ -724,5 +639,61 @@
     "docs_hygiene_status": "success",
     "penpot_bridge_status": "success",
     "continuity_status": "success"
-  }
+  },
+  "dependency_merges": [
+    {
+      "pr": 176,
+      "merge_sha": "4845d77f31bc7b9a2312625324ee04b12ef43f88",
+      "name": "actions/setup-node 7.2.0",
+      "checks": "all submitted-head checks passed"
+    },
+    {
+      "pr": 177,
+      "merge_sha": "9f09b22e561702637019bef7c05625d005eefc90",
+      "name": "org.json 20260814",
+      "checks": "Full/Lite CI, docs hygiene and CodeRabbit passed"
+    },
+    {
+      "pr": 178,
+      "merge_sha": "0fa94c67a69077358e1b8b8ce0896867bab616f0",
+      "name": "actions/setup-python 7.1.0",
+      "checks": "build, continuity, docs hygiene and CodeRabbit passed"
+    },
+    {
+      "pr": 179,
+      "merge_sha": "bd27cfb01f6059933c2c27a09dc9723678420e50",
+      "name": "actions/checkout 7.0.1",
+      "checks": "Full/Lite CI, process-death, release validation, continuity and CodeRabbit passed"
+    },
+    {
+      "pr": 180,
+      "merge_sha": "52083af2c5e34a23064b862b87eb98da621bc10b",
+      "name": "actions/download-artifact 8.0.2",
+      "checks": "release validation, continuity, docs hygiene and CodeRabbit passed"
+    },
+    {
+      "pr": 181,
+      "merge_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
+      "name": "gradle/actions/setup-gradle 6.4.1",
+      "checks": "process-death, continuity, docs hygiene and CodeRabbit passed"
+    },
+    {
+      "pr": 183,
+      "merge_sha": "de32da4f2668ab154a012d3e7483ac7963e66cce",
+      "name": "Guava 33.8.0-android",
+      "checks": "Full/Lite CI, docs hygiene and CodeRabbit passed"
+    },
+    {
+      "pr": 184,
+      "merge_sha": "ff2dcef586bccb40d0de7dace117df1cadf99036",
+      "name": "OkHttp 5.5.1",
+      "checks": "Full/Lite CI, docs hygiene and CodeRabbit passed"
+    },
+    {
+      "pr": 185,
+      "merge_sha": "553f31733923c71e8be8c25c79f910dff106fe45",
+      "name": "LiteRT-LM 0.20.1",
+      "checks": "Full/Lite CI, docs hygiene and CodeRabbit passed"
+    }
+  ]
 }
