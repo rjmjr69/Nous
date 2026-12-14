@@ -121,3 +121,10 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - Process-death diagnostics on PR #198 showed that the emulator runner's explicit cores input remained at its default of 2 even though the emulator-options string requested 4. Android ActivityManager reported startup failures for the NOUS process and Android system services under high CPU pressure.
 - PR #197 now explicitly sets the action input cores: 4, matching -cores 4 and 4096 MB RAM. The script retains the action-owned ADB daemon, bounded ADB operations and no server reset.
 - Current source checkpoint 83b78c354900354770290297ca71e0c1989af808 is 26 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death/no-replay validation is required.
+
+
+## Credential rollback cache protection — 2026-12-14 17:03 UTC
+
+- The backup-restore branch now also restores the prior encrypted provider/account blob and authoritative marker in SharedPreferences' in-memory map when a ciphertext commit fails. This prevents a rejected value from being flushed by a later unrelated preference commit.
+- A typed cleanup exception remains reserved for the different case where the ciphertext was durably committed and verified but removal of legacy plaintext values failed. UI readback is allowed only for that durable case.
+- Added Robolectric regression tests for provider and linked-account rollback behavior, including restoration of a previously absent blob/marker. Current source checkpoint 34e65ec4e4b6a98a454a73f0b7ec25fb5334413a is 29 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death validation is required.

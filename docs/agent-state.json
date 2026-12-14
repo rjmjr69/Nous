@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:56:00Z",
+  "updated_at_utc": "2026-12-14T17:03:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,48 @@
     "pr": 197,
     "url": "https://github.com/rjmjr69/Nous/pull/197",
     "branch": "fix/backup-restore-refresh-active-ui",
-    "code_head_before_ledger_commit": "83b78c354900354770290297ca71e0c1989af808",
+    "code_head_before_ledger_commit": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Fix backup restore so verified restored conversations/settings/memory are published into the active UI only after transaction commit; preserve active replies and fail safely on unreadable restored data. Also close the reviewed HTML/CDATA parser correctness and denial-of-service findings.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "83b78c354900354770290297ca71e0c1989af808",
+    "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 26,
+      "ahead": 29,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "83b78c354900354770290297ca71e0c1989af808",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
+        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "83b78c354900354770290297ca71e0c1989af808",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
+        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "83b78c354900354770290297ca71e0c1989af808",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
+        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "83b78c354900354770290297ca71e0c1989af808",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
+        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "83b78c354900354770290297ca71e0c1989af808",
-        "note": "Fresh exact-head validation required after emulator action CPU-core alignment."
+        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
+        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
       }
     ],
     "owner_gates": [
