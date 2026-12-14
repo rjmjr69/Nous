@@ -425,7 +425,7 @@ $sourceLines
         }
 
         val combined = if (metaDesc.isNotBlank() && !withoutScripts.contains(metaDesc.take(80))) {
-            "Summary: ${metaDesc.trim()}\\n$withoutScripts"
+            "Summary: ${metaDesc.trim()}\n$withoutScripts"
         } else {
             withoutScripts
         }
