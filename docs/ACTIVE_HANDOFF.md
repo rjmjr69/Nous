@@ -5,66 +5,55 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Live status — 2026-12-14 16:20 UTC (authoritative)
+## Live status — 2026-12-14 21:55 UTC (authoritative)
 
-This section supersedes the historical checkpoints below. Always re-query GitHub before acting because branch heads and CI runs can advance during a handoff.
+This section supersedes every historical status and merge-order statement below. Re-query live GitHub refs and exact-head checks before acting; do not infer success from an earlier branch head.
 
 ### Mainline baseline
 
-- Current main: `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8`.
-- Integrated app: Build378, versionName `1.10.324`, versionCode `378`.
-- Exact-main Full/Lite Android CI passed: [run 49322286830](https://github.com/rjmjr69/Nous/actions/runs/49322286830).
-- Exact-main process-death/no-replay passed: [run 49322287016](https://github.com/rjmjr69/Nous/actions/runs/49322287016).
-- Exact-main docs hygiene and agent continuity passed: [49322286793](https://github.com/rjmjr69/Nous/actions/runs/49322286793) and [49322286951](https://github.com/rjmjr69/Nous/actions/runs/49322286951).
-- Build378 Full/Lite artifacts are debug-only, not production-signed. Full: 49,972,358 bytes, SHA-256 `1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1`. Lite: 28,936,332 bytes, SHA-256 `0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896`.
-- APK size budgets passed; the Lite APK is 423,796 bytes below the 28 MiB budget. Dropbox archival and physical ARM64 acceptance are not verified.
+- Current main: `e7e5a30a68e43905a20ce7b09fcfb7a923f844ca`. The integrated app remains Build378, versionName `1.10.324`, versionCode `378`.
+- Latest verified app-code checkpoint: `cb82bdb343488f97c329a5cf49917a461e891f6c`. Full/Lite Android CI passed in [49373621541](https://github.com/rjmjr69/Nous/actions/runs/49373621541); process-death/no-replay passed in [49373621544](https://github.com/rjmjr69/Nous/actions/runs/49373621544).
+- Current main docs/continuity on `e7e5a30` passed: docs hygiene [49398176175](https://github.com/rjmjr69/Nous/actions/runs/49398176175), agent continuity [49398176103](https://github.com/rjmjr69/Nous/actions/runs/49398176103).
+- Latest verified Build378 Lite debug APK is 28,936,332 bytes, SHA-256 `0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896`; Full is 49,972,358 bytes, SHA-256 `1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1`. Lite is 423,796 bytes below the 28 MiB budget. These are debug/test APKs, not production-signed releases.
+- Dropbox archival and physical ARM64 owner-device acceptance remain unverified. No new APK is claimed from the open branches.
 
-### Active integration work
+### Active pull requests and exact validation
 
-| PR | Branch | Candidate code head | State and next gate |
+| PR | Branch / current head | Current state | Latest exact-head evidence / next gate |
 |---|---|---|---|
-| #194 | `deps/gradle-wrapper-9-9-4-hardened-bootstrap` | `a8ddf01b97dc5663830b73b4231e61cd9454144e` | Gradle 9.9.4, AGP 9.4.1, Kotlin Compose 2.5.0, Compose BOM 2026.12.00, Android compile API 37.2. Exact-head Android CI [49336054666](https://github.com/rjmjr69/Nous/actions/runs/49336054666) is running. Process-death must also pass. Kotlin 2.5.0's fully supported Gradle ceiling is 9.8.1; 9.9.4 is outside that range, so require clean exact-project CI and inspect warnings before merge. |
-| #199 | `security/html-cdata-linear-parser-20261214` | `ac15d0d9b726d45bebfcafa2533e548e8457a135` | **Superseded by PR #194**: the toolchain/credential/parser candidate now includes the context-aware CDATA scanner, one-pass marker restoration and 1,000,000-character bounds. Keep this branch only as fallback until #194 passes; close as duplicate after #194 merges. |
-| #195 | `feature/background-scheduler-reconciliation-current-mainline` | code head `4b0040e09cddab097fa067605cc6bb8476759122`; ledger head `2732bd4774fda48ffe19b482bb597115ec7aa62a` | Durable owner-gated scheduler, fail-closed trigger/approval/occurrence persistence, UUID identities, transactional restore, dedicated `SmsSendGateway` separated from READ_SMS capabilities, strict recipient validation, constant-time OAuth state checks, bounded updater promotion, and narrowed FileProvider paths. Branch is 155 commits ahead/0 behind main. Docs hygiene [49336068690](https://github.com/rjmjr69/Nous/actions/runs/49336068690) and continuity [49336069025](https://github.com/rjmjr69/Nous/actions/runs/49336069025) passed. Full/Lite [49336068922](https://github.com/rjmjr69/Nous/actions/runs/49336068922) passed source verification and is running tests/lint/APK assembly; process-death [49336068817](https://github.com/rjmjr69/Nous/actions/runs/49336068817) passed host-script syntax validation and is building before emulator startup. No final pass claimed. |
-| #200 | `security/credential-commit-durability-20261214` | `e0871685b577fefde07787b13da4e3eeba756c37` | **Superseded by PR #194**: SecureKeyVault now serializes credential reads/writes, restores the confirmed cache after a false primary commit, and distinguishes durable cleanup failure before MainActivity refreshes snapshots. Keep as fallback until #194 passes; close as duplicate after #194 merges. |
-| #197 | `fix/backup-restore-refresh-active-ui` | `1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4` | Draft backup UI refresh/active-reply guard. Full/Lite passed [49331142394](https://github.com/rjmjr69/Nous/actions/runs/49331142394), process-death [49331142400](https://github.com/rjmjr69/Nous/actions/runs/49331142400) is still running, docs/continuity passed. Keep draft; rebase after #195/#200 to avoid stale restore-state logic. |
+| #194 | `deps/gradle-wrapper-9-9-4-hardened-bootstrap` / `ce8f503a3ee14e3f6b63ef80021510a87a545f7f` | Dirty against main; no exact-head checks. | Retains Gradle 9.9.4, AGP 9.4.1 and KGP 2.5.0; Compose BOM was reverted from 2026.12.00 to 2024.12.01 to isolate the Lite size regression. Earlier head `e7767bd` built tests/lint/R8/APKs/SBOM but Lite measured 31,235,371 bytes, 1,875,243 over the 28 MiB cap. Fresh Full/Lite and process-death are mandatory; target <=28 MiB with >=100 KB headroom. |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` / `c90fd6f8c22d997a1f56ea840d41923dc6437830` | Dirty against main; 284 ahead / 13 behind at last comparison; no exact-head checks. | Integration candidate containing unique scheduler, trigger/approval, SMS/phone, updater, camera FileProvider, restore and process-death work. Latest forensic fixes are recorded below. Fresh CodeRabbit review, Full/Lite, process-death/no-replay, docs hygiene and continuity are all pending. Reconcile the 13 mainline commits without dropping either side's fixes. |
+| #197 | `fix/backup-restore-refresh-active-ui` / `d7ac63c73eff8ba50e195d09e813f1d70d0b9570` | Draft; stale base `eef8076`; dirty. | Restore commit-finality, secure cleanup retry and cache-refresh protections have been ported into PR #195. Keep #197 as a source/reference until the integration candidate is validated; do not merge it wholesale or overwrite #195's MainActivity/SecureKeyVault changes. |
+| #199 | `security/html-cdata-linear-parser-20261214` / `86ea28e589aabe2dfcda9cf8efa342b64e292edf` | Mergeable, blocked by checks/review. | Fresh Full/Lite [49399840525](https://github.com/rjmjr69/Nous/actions/runs/49399840525) and process-death [49399840543](https://github.com/rjmjr69/Nous/actions/runs/49399840543) are running; docs hygiene [49399840688](https://github.com/rjmjr69/Nous/actions/runs/49399840688) and continuity [49399840498](https://github.com/rjmjr69/Nous/actions/runs/49399840498) passed. The current branch contains the bounded linear CDATA scanner and late-link input-bound regression. Wait for exact-head CI and fresh review. |
+| #200 | `security/credential-commit-durability-20261214` / `7a808272fb1aad31440c975584fcce1e6e9bd61f` | Dirty against main. | Fresh Full/Lite [49397558593](https://github.com/rjmjr69/Nous/actions/runs/49397558593) and process-death [49397558724](https://github.com/rjmjr69/Nous/actions/runs/49397558724) are running; docs hygiene [49397558496](https://github.com/rjmjr69/Nous/actions/runs/49397558496) and continuity [49397558549](https://github.com/rjmjr69/Nous/actions/runs/49397558549) passed. The latest test keeps malformed authority markers fail-closed after a failed credential commit. Wait for exact-head CI and fresh review. |
 
-### Forensic hardening completed in the current PR #195 branch
+### PR #195 forensic repairs now present on the branch
 
-- Malformed trigger rules and pending-approval JSON no longer silently becomes an empty list that can be written over.
-- Malformed heartbeat occurrence ledgers now block new reservations and preserve the stored bytes rather than risking duplicate approvals.
-- Newly created rule and pending-action identifiers use full UUIDs.
-- The process-death host script's duplicate trailing block was removed; host-script syntax validation now runs before emulator startup; stale per-launch handshake files and probe artifacts are cleaned.
-- The worker checks the owner session before reading notification previews and before processing each rule; scheduled work is WorkManager-based, not an always-running service.
+- **Scheduler lock/race:** policy read and WorkManager enqueue remain ordered under the policy lock, but `Operation.result.get` now runs after the lock is released. The completion path rechecks generation before committing completion; superseded callbacks are suppressed again at main-thread delivery. Added a race test proving a slow scheduler wait does not block an owner policy save.
+- **Heartbeat replay:** a scheduled occurrence ID and its approval-queue entry are now committed with a durable deduplication tombstone in the same preferences transaction. The tombstone survives dismissal, so a retry cannot recreate a dismissed approval after `markCompleted` fails. A failed first queue commit does not write the tombstone. Explicit Run Now requests receive a unique retry-stable identity distinct from the periodic interval.
+- **Trigger rules:** same-name/type rules with distinct prompts are preserved; exact duplicates remain idempotent. Re-selecting an identical paused preset durably reactivates it without changing its ID.
+- **SMS/phone:** inbox fallback is bound to the selected notification's exact canonical numeric sender; a named or mismatched sender cannot borrow another inbox number. Inbox-only replies remain supported. New SMS uses `SmsComposerGateway`/`ACTION_SENDTO`; active notification replies use their one-time `RemoteInput` action. NOUS does not request `SEND_SMS`/`RECEIVE_SMS` and has no `SmsManager.sendTextMessage` path. Audit/authorization exceptions now fail closed inside the `Result` boundary.
+- **Updater:** unique staging files remain isolated; abandoned `nous-upgrade-*.apk.part` files older than 24 hours are reclaimed only when an OS file lock can be acquired. Active downloads and the last known-good cached APK are preserved. Added stale/active/cached-file regression coverage.
+- **Restore:** durable `COMMITTED` is final; rollback refuses committed, invalid or unreadable terminal markers. Both legacy and encrypted restore paths report journal cleanup failure without undoing committed data. Scheduler handoff failure no longer aborts restored UI publication. Scheduler generation/pending markers are excluded from portable backups and malformed legacy marker types are repaired before startup reconciliation. Persistent-memory enablement is restored independently of fact payload; facts are parsed once through the memory store's own read-back verification.
+- **Startup/process-death:** Application startup recovers an interrupted restore before reading/reconciling scheduler policy. The debug probe waits for startup reconciliation, restores the original owner policy on verification/preparation failure, and exposes cleanup for host aborts. The host EXIT trap is armed before the test policy can be persisted.
+- **CI policy:** `ci/verify_committed_source.py` no longer asserts literal source layout or test-name strings; it is restricted to required files, build metadata and forbidden legacy build inputs. Behavioral guarantees belong in tests.
+- All of the above are branch-only until merged and revalidated on main. No tests are claimed passed for the latest PR #195 head.
 
-### Known mainline follow-ups — tracked in active PRs
+### Size investigation and toolchain decision
 
-- The HTML parser's quadratic CDATA regex, recursive marker expansion and comment-context bug are included in PR #194 with a context-aware scanner, one-pass restoration and 1,000,000-character bounds; not fixed on main until #194 passes and merges.
-- Credential snapshot publication after a false primary ciphertext commit is included in PR #194 with serialized reads/writes, confirmed-cache restoration and cleanup-failure classification; not fixed on main until #194 passes and merges.
-- The scheduler's process-death/no-replay guarantee remains unproven on PR #195 until its fresh exact-head emulator run passes. CI is not owner-device acceptance.
-- The agent capability registry/grant store still needs proof that per-capability allow/deny grants gate real production device actions; do not claim per-permission enforcement until wired through runtime and owner settings.
-- Review dormant manifest permissions, especially microphone and local-network access, and define runtime consent paths for Bluetooth status access.
-- The broad R8 keep rule for `com.aetherai.app.data` is a measurable size-optimization target. Narrow only after enumerating serialization/reflection requirements and preserving restore compatibility.
-- Lite debug APK is 28,936,332 bytes—only 423,796 bytes under the 28 MiB budget. Full is 49,972,358 bytes. Release signing and production release size are not verified.
-- Mainline OSV scan returned zero findings and SBOM includes 296 components; this is evidence, not a guarantee of no vulnerabilities.
-- Dropbox archive and physical ARM64 owner-device acceptance remain outstanding.
+- Exact artifact comparison: mainline Lite APK 28,936,332 bytes (423,796 bytes headroom); candidate head `e7767bd` Lite APK 31,235,371 bytes (1,875,243 over cap). Candidate DEX grew by 2,223,880 bytes and resources by 71,633 bytes. Lossless WebP assets were pixel-identical and already optimized; image optimization saved 454,873 bytes, so images are not the regression.
+- The candidate Compose BOM jump to `2026.12.00` changed Compose UI/runtime/Material3 from mainline's 1.11.0/1.3.1 to 1.13.1/1.5.0. This is a likely contributor, not a proven sole cause. The latest #194 branch reverts only the Compose BOM to `2024.12.01` while retaining the Gradle/AGP/KGP security/toolchain updates. Fresh size measurement is required.
+- Do not raise the Lite cap, remove core features, minify debug variants or claim a size win until the exact-head APK report proves <=28 MiB with >=100 KB headroom.
 
-### Toolchain compatibility references
+### Next actions and merge order
 
-- Kotlin KGP 2.5.0 is fully supported with Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1. Gradle 9.9.4 is outside the fully supported Gradle range; Kotlin documentation allows newer releases but warns that deprecations or unsupported features may occur. [Kotlin compatibility table](https://kotlinlang.org/docs/gradle-configure-project.html).
-- AGP 9.5.0 is the newer Android plugin release, but KGP 2.5.0's fully supported AGP ceiling is 9.4.1. Do not upgrade AGP independently of Kotlin compatibility. [Android Gradle Plugin release notes](https://developer.android.com/build/releases/gradle-plugin).
-- Gradle 9.9.4 fixes two additional security vulnerabilities (CVSS 9.3 Critical and 8.9 High) and updates vulnerable dependencies; it is the reason the candidate intentionally tests the newer wrapper. [Gradle 9.9.4 release notes](https://docs.gradle.org/9.9.4/release-notes.html).
+1. Keep PR #199 and #200 running independently; inspect logs as they finish, fix exact-head failures, request fresh review, and merge each only when Full/Lite, process-death, docs/continuity and review gates pass.
+2. Re-run PR #194 after its Compose BOM rollback. If Lite still exceeds the cap, isolate the DEX contributors before merging; split toolchain-only changes from overlapping parser/credential work once #199/#200 are integrated.
+3. Reconcile PR #195 against current main and the eventual #199/#200 merges. Preserve all unique scheduler/trigger/phone/updater/camera/restore work and the merged #198 race protection. Then require exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh CodeRabbit review.
+4. Keep PR #197 draft until its remaining unique restore UI behavior is reconciled; do not merge stale overlapping files wholesale.
+5. After merges, verify exact resulting main SHA, Full/Lite artifact sizes, package/version metadata, signer and SHA-256. Archive exact artifacts to Dropbox and obtain physical ARM64 acceptance before claiming delivery.
 
-### Merge order
-
-1. Finish PR #194 exact-head Android CI and process-death; it now carries the toolchain, credential-durability and HTML-parser hardening. Merge only after both pass.
-2. Rebase PR #195 onto the resulting main; resolve SecureKeyVault/MainActivity overlap and require exact-head Full/Lite, scheduler process-death, docs/continuity and fresh review.
-3. Rebase PR #197 after #195, resolve MainActivity overlap and keep draft until exact-head checks pass.
-4. Close PR #199 and #200 as superseded duplicates after #194 merges; retain only as fallback if #194 fails.
-5. Verify post-merge main CI, Full/Lite artifact sizes, package/version metadata, signer and SHA-256. Archive exact artifacts to Dropbox; do not claim this until Dropbox confirms the files.
-
-
-## Current forensic checkpoint — December 14, 2026
+## Historical forensic checkpoint — superseded by live status above (December 14, 2026)
 
 This section is authoritative; older PR #193 and earlier integration tables below are historical snapshots unless they agree with the live refs here.
 
