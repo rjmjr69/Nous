@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T20:08:00Z",
+  "updated_at_utc": "2026-12-14T20:18:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "3bc14d853deb4887dbd98f362efcba7014971432",
+    "latest_observed_main_sha": "34583d96fa4defb2c8d61cec3ba3e49772828cbe",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -31,61 +31,61 @@
       "conclusion": "success",
       "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Mainline code SHA cb82bdb343488f97c329a5cf49917a461e891f6c passed exact-main Full/Lite CI run 49373621541, process-death 49373621544, docs hygiene 49373621566 and Agent Continuity 49373621522. Current main has subsequent documentation-only governance commits. Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build; newer APK not yet produced."
+    "note": "Mainline code SHA cb82bdb343488f97c329a5cf49917a461e891f6c passed Full/Lite CI 49373621541, process-death 49373621544, docs hygiene 49373621566 and continuity 49373621522. Main has subsequent documentation-only operating-directive commits. Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build."
   },
   "active_integration_candidate": {
     "pr": 195,
-    "url": "https://github.com/rjmjr69/Nous/pull/198",
+    "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "c1c0cce31209240ebaf99b6c1a3ad4418dbcda4d",
+    "code_head_before_ledger_commit": "9449cf90544c87347f11a0aa1de5b7d2db443399",
     "base": "main",
-    "main_is_ancestor": true,
+    "main_is_ancestor": false,
     "mergeable_at_last_check": false,
-    "purpose": "Forensic repair of process-death emulator stability and Kotlin nullable metadata conversions; reconcile CI host script with bounded ADB operations and keep durable handoff state exact.",
-    "status": "DIRTY_REBASE_AND_EXACT_HEAD_VALIDATION_REQUIRED",
-    "head_sha": "2896b682e23b1f455dcde9b1f2a65a2dd5e348e9",
-    "base_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
+    "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
+    "status": "BLOCKED",
+    "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399",
+    "base_sha": "34583d96fa4defb2c8d61cec3ba3e49772828cbe",
     "ahead_behind": {
-      "ahead": 210,
-      "behind": 1
+      "ahead": 216,
+      "behind": 4
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "2896b682e23b1f455dcde9b1f2a65a2dd5e348e9"
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399",
+        "note": "Fresh exact-head validation required after scheduler serialization repair."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "2896b682e23b1f455dcde9b1f2a65a2dd5e348e9"
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399",
+        "note": "Fresh exact-head validation required after scheduler serialization repair."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "2896b682e23b1f455dcde9b1f2a65a2dd5e348e9"
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "2896b682e23b1f455dcde9b1f2a65a2dd5e348e9"
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399"
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "2896b682e23b1f455dcde9b1f2a65a2dd5e348e9"
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399"
       }
     ],
     "owner_gates": [
-      "Fresh exact-head Full/Lite CI must pass.",
-      "Exact-head process-death/no-replay must pass.",
-      "Fresh CodeRabbit review must confirm the bounded ADB and handoff-state changes.",
-      "Physical ARM64 owner-device acceptance remains separate from CI.",
-      "Dropbox artifact archive is not verified current.",
-      "Fresh exact-head Full/Lite CI and process-death/no-replay must pass after startup policy race repair.",
-      "Fresh CodeRabbit review must confirm startup reconciliation is serialized with policy changes."
+      "Reconcile the branch's asynchronous durable scheduler with #198's shared serialization lock and startup read ordering.",
+      "Resolve remaining merge conflicts against current main.",
+      "Fresh exact-head Full/Lite CI and process-death/no-replay must pass.",
+      "Fresh CodeRabbit review must clear all actionable major findings.",
+      "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
     ],
-    "next": "Reconcile PR #195 with current main without waiting on CI; simultaneously inspect PR #197 restore behavior and PR #194 toolchain compatibility. Start fresh exact-head validation as soon as the rebase/repair commit is ready, then continue other work while it runs."
+    "next": "Continue parallel work on PRs #199 and #200, then finish the #195 merge reconciliation. Do not wait idle for any running checks."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -653,11 +653,12 @@
     "note": "Full/Lite debug APKs were downloaded from the mainline Android CI artifact for the exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Lite is 28,919,948 bytes, 440,180 bytes below the 29,360,128-byte 28 MiB budget. These are mainline debug artifacts; release publication, owner-device acceptance and Dropbox archive remain separate."
   },
   "last_completed": {
-    "action": "Updated mandatory operating rules to require nonblocking parallel execution and research-to-implementation.",
+    "action": "Implemented mandatory nonblocking parallel execution directive in governance docs; repaired PR195 scheduler startup/write serialization race; fixed PR199 CDATA literal handling and bounded link scanning; implemented rollback containment for failed credential blob commits in PR200.",
     "evidence": [
-      "Protocol section 11 committed to main in commit 6493614cde24c94ad373b144cc52605414b64fd8.",
-      "Active handoff operating directive committed to main in commit 3bc14d853deb4887dbd98f362efcba7014971432.",
-      "Mainline code SHA cb82bdb343488f97c329a5cf49917a461e891f6c passed Full/Lite CI 49373621541, process-death 49373621544, docs hygiene 49373621566 and continuity 49373621522."
+      "docs/AGENT_CONTINUITY_PROTOCOL.md section 11 and docs/ACTIVE_HANDOFF.md owner directive are committed to main.",
+      "PR195 scheduler fix commits: 52a16bc77d9af304cb3cd1c08d754cc8e039197a, cccc53b26326556b368089e4db2ec73383c8d310, db57b98d6de102bbed112b4775339530c0c08344, 47f9986a4ffe721047156ee1d09e6c4de4293655, 9449cf90544c87347f11a0aa1de5b7d2db443399.",
+      "PR199 parser fix commits: 66f7f1152e7eec7a6264334e0d7896169a70e697 and c43f813b66f9864e5923112f88f62f6b2e405bfc.",
+      "PR200 credential rollback commits: d4293214adf6d30e750516b7478bc39ea345577c, d4527118f53e1ac664666e17c8583523583a3797, ecd199830af77d15f33a1ab9fa2641b55ebbc0cb, 1d4884a54d1cf804b788c53c74be177dd1b40404, cba975fce7e71bc36f9b74e3115e9a0872c85ab4."
     ]
   },
   "mainline_validation": {
