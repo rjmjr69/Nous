@@ -14,10 +14,10 @@ class SmsPermissionPolicyTest {
     @Test
     fun readingSmsRequestsOnlyReadSmsPermission() {
         assertEquals(Manifest.permission.READ_SMS, DeviceCapabilities.smsReadPermission)
-        assertFalse(DeviceCapabilities::class.java.methods.any { it.name == "sendDirectSms" })
+        assertFalse(DeviceCapabilities::class.java.methods.any { it.name.startsWith("sendDirectSms") })
         assertFalse(DeviceCapabilities::class.java.methods.any { it.name == "hasSendSmsPermission" })
         assertTrue(SmsSendGateway::class.java.methods.any { it.name == "sendDirectSms" })
-        assertTrue(SmsSendGateway::class.java.methods.any { it.name == "hasSendPermission" })
+        assertTrue(SmsSendGateway::class.java.methods.any { it.name.startsWith("hasSendPermission") })
     }
 }
 
