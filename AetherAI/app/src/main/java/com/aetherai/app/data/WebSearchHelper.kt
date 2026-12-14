@@ -270,7 +270,7 @@ $sourceLines
                 var nameEnd = nameStart
                 while (nameEnd < end && html[nameEnd].isLetterOrDigit()) nameEnd++
                 val name = html.substring(nameStart, nameEnd).lowercase()
-                output.append(if (name in blockTags) '\\n' else ' ')
+                output.append(if (name in blockTags) '\n' else ' ')
                 index = end + 1
             } else {
                 output.append(html[index])
