@@ -8480,6 +8480,16 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         var settingsSection by settingsSectionState
         val showSetupGuideState = remember(currentSpec.id) { mutableStateOf(false) }
         var showSetupGuide by showSetupGuideState
+        val providerKeysWithFactoryDraft = {
+            providerKeys.toMutableMap().apply {
+                val factoryDraftWasEdited =
+                    ghFactoryToken != verifiedProviderKeysSnapshot.value["github_factory"].orEmpty()
+                if (factoryDraftWasEdited) {
+                    if (ghFactoryToken.isBlank()) remove("github_factory")
+                    else put("github_factory", ghFactoryToken)
+                }
+            }
+        }
 
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -8504,9 +8514,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                                 selectedProvider = chosenProviderId
+                                val keysToSave = providerKeysWithFactoryDraft()
                                 val settingsSaved = onSaveSettings(
                                     chosenProviderId,
-                                    providerKeys,
+                                    keysToSave,
                                     linkedAccounts,
                                     providerModels,
                                     customEndpointUrl,
@@ -8521,7 +8532,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     true
                                 )
                                 if (settingsSaved) {
-                                    verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                    providerKeys = keysToSave
+                                    ghFactoryToken = keysToSave["github_factory"].orEmpty()
+                                    verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                     verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                     showSettings = false
                                     if (selectedTab == "Settings") {
@@ -8545,9 +8558,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             keyboardController?.hide()
                             val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                             selectedProvider = chosenProviderId
+                            val keysToSave = providerKeysWithFactoryDraft()
                             val settingsSaved = onSaveSettings(
                                 chosenProviderId,
-                                providerKeys,
+                                keysToSave,
                                 linkedAccounts,
                                 providerModels,
                                 customEndpointUrl,
@@ -8562,7 +8576,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 true
                             )
                             if (settingsSaved) {
-                                verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                providerKeys = keysToSave
+                                ghFactoryToken = keysToSave["github_factory"].orEmpty()
+                                verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                 verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                 android.widget.Toast.makeText(
                                     context,
