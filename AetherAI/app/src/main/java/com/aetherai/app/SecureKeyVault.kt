@@ -128,7 +128,7 @@ object SecureKeyVault {
     }
 
     /** Writes only allowlisted top-level settings and verifies every persisted value by read-back. */
-    internal fun restoreSettingsPreferenceValues(context: Context, settings: Map<String, Any>): Int {
+    internal fun restoreSettingsPreferenceValues(context: Context, settings: Map<String, Any?>): Int {
         val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
         val expected = linkedMapOf<String, Any>()
         val editor = prefs.edit()
