@@ -58,6 +58,18 @@ class SystemBackupCredentialRoundTripTest {
         ))
     }
 
+    @Test fun selectedAssistantMemorySettingIsCountedWithoutPreferenceFiles() {
+        val workspace = org.json.JSONObject()
+            .put("persistentMemoryEnabled", false)
+            .put("persistentMemoryJson", "[]")
+        assertEquals(1, SecureKeyVault.countRestorableWorkspacePreferenceValues(
+            workspace.toString(), restoreSettings = false, restoreAssistantData = true
+        ))
+        assertEquals(0, SecureKeyVault.countRestorableWorkspacePreferenceValues(
+            workspace.toString(), restoreSettings = false, restoreAssistantData = false
+        ))
+    }
+
     @Test fun selectedTopLevelSettingsCountOnlyAllowedSupportedValues() {
         val settings = mapOf(
             "theme_mode" to "dark",
