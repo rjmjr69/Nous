@@ -196,13 +196,15 @@ object NousDeepControlGuard {
         }
     }
 
-    internal fun reconciliationGeneration(context: Context): Long =
+    internal fun reconciliationGeneration(context: Context): Long = synchronized(reconciliationLock) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getLong(KEY_RECONCILIATION_GENERATION, 0L)
+    }
 
-    fun isReconciliationPending(context: Context): Boolean =
+    fun isReconciliationPending(context: Context): Boolean = synchronized(reconciliationLock) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_RECONCILIATION_PENDING, false)
+    }
 
     /** A stale reconciliation may never clear a newer policy's pending marker. */
     internal fun markReconciliationComplete(context: Context, generation: Long): Boolean {
@@ -290,21 +292,23 @@ object NousDeepControlGuard {
     }
 
     fun recordAudit(context: Context, capability: String, target: String, status: String) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val existing = runCatching { JSONArray(prefs.getString(KEY_AUDIT_JSON, "[]").orEmpty()) }.getOrElse { JSONArray() }
-        val updated = JSONArray()
-        updated.put(
-            JSONObject().apply {
-                put("ts", System.currentTimeMillis())
-                put("cap", capability.trim().take(48))
-                put("target", sanitizeAuditTarget(target))
-                put("status", status.trim().take(32))
+        synchronized(reconciliationLock) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val existing = runCatching { JSONArray(prefs.getString(KEY_AUDIT_JSON, "[]").orEmpty()) }.getOrElse { JSONArray() }
+            val updated = JSONArray()
+            updated.put(
+                JSONObject().apply {
+                    put("ts", System.currentTimeMillis())
+                    put("cap", capability.trim().take(48))
+                    put("target", sanitizeAuditTarget(target))
+                    put("status", status.trim().take(32))
+                }
+            )
+            for (i in 0 until minOf(existing.length(), 49)) {
+                updated.put(existing.getJSONObject(i))
             }
-        )
-        for (i in 0 until minOf(existing.length(), 49)) {
-            updated.put(existing.getJSONObject(i))
+            prefs.edit().putString(KEY_AUDIT_JSON, updated.toString()).apply()
         }
-        prefs.edit().putString(KEY_AUDIT_JSON, updated.toString()).apply()
     }
 
     fun authorizeAndRecord(
