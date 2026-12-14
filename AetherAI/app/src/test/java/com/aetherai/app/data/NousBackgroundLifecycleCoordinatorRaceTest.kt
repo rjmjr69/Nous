@@ -122,6 +122,7 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         val firstAwaitStarted = CountDownLatch(1)
         val releaseFirstAwait = CountDownLatch(1)
         val policyPersisted = CountDownLatch(1)
+        val secondAwaitFinished = CountDownLatch(1)
         val newCallbackDelivered = CountDownLatch(1)
         val oldCallbackCount = AtomicInteger(0)
         val newCallbackResult = AtomicReference<Boolean?>(null)
@@ -132,11 +133,14 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
             synchronized(scheduled) { scheduled += policy }
         }
         NousBackgroundLifecycleCoordinator.awaitScheduleForTests = {
-            if (awaitCount.incrementAndGet() == 1) {
-                firstAwaitStarted.countDown()
-                check(releaseFirstAwait.await(5, TimeUnit.SECONDS)) {
-                    "Test did not release the first scheduler wait."
+            when (awaitCount.incrementAndGet()) {
+                1 -> {
+                    firstAwaitStarted.countDown()
+                    check(releaseFirstAwait.await(5, TimeUnit.SECONDS)) {
+                        "Test did not release the first scheduler wait."
+                    }
                 }
+                2 -> secondAwaitFinished.countDown()
             }
             true
         }
@@ -170,8 +174,9 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         persist.join(5_000)
         assertFalse("Policy writer thread did not finish.", persist.isAlive)
 
-        assertTrue("Latest generation did not finish reconciliation.", newCallbackDelivered.await(5, TimeUnit.SECONDS))
+        assertTrue("Latest generation did not finish reconciliation.", secondAwaitFinished.await(5, TimeUnit.SECONDS))
         Shadows.shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("Latest-generation callback was not delivered.", newCallbackDelivered.await(1, TimeUnit.SECONDS))
         assertEquals(true, newCallbackResult.get())
         assertEquals("Superseded generation callback must be suppressed.", 0, oldCallbackCount.get())
         assertEquals(
