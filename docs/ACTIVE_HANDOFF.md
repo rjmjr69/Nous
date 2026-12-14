@@ -1,6 +1,6 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 00:20 UTC  
+**Updated:** 2026-12-14 00:23 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, keep parallel workstreams moving, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`; Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, this handoff, `docs/agent-state.json`, and `docs/ROADMAP.md`; then verify live refs and exact-head checks before acting.
@@ -12,7 +12,7 @@
 - Squash merge: [PR #171](https://github.com/rjmjr69/Nous/pull/171), merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2`.
 - Exact PR-head Android CI passed on `52d10c6200a426103671f97300090f79397d13f8`: Full/Lite unit tests, lint, R8, APK assembly, size budgets, CycloneDX SBOM and OSV scan.
 - Exact PR-head process-death/no-replay test passed. Release workflow validation, CodeRabbit, continuity, docs hygiene and Penpot read-only bridge passed.
-- Mainline validation on the actual merge SHA is still running: Android CI run [49183136360](https://github.com/rjmjr69/Nous/actions/runs/49183136360), process-death run [49183136384](https://github.com/rjmjr69/Nous/actions/runs/49183136384). Mainline continuity, docs hygiene and Penpot bridge have passed.
+- Mainline Android CI on the actual merge SHA passed: run [49183136360](https://github.com/rjmjr69/Nous/actions/runs/49183136360). Mainline process-death retry [49183136384](https://github.com/rjmjr69/Nous/actions/runs/49183136384) is still running after attempt 1 hit an emulator ADB broken-pipe failure. Mainline continuity, docs hygiene and Penpot bridge passed.
 - No GitHub Release exists yet. A successful CI artifact is not a published release and is not physical-device acceptance.
 
 ## Build378 APK artifacts (PR-head build; exact source head above)
@@ -22,7 +22,7 @@ The exact Build378 CI artifact was downloaded and inspected. Both debug APKs are
 - Lite: `28,919,948` bytes; SHA-256 `a899f65ec6ee9315aff2d1934a8e0836287ce3969b71955a8ae58f0c26da48cd`.
 - Lite remains under the 28 MiB limit (`29,360,128` bytes) by `440,180` bytes.
 - Workflow run: [49181146197](https://github.com/rjmjr69/Nous/actions/runs/49181146197); artifact ID `16705126345`.
-- These are debug-variant APKs from the exact PR head. Rebuild and verify the artifact from the merge SHA before claiming mainline artifact provenance. No Android owner-device acceptance is claimed.
+- Mainline equivalents have now been built from exact merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2` and independently verified from artifact [16705501427](https://github.com/rjmjr69/Nous/actions/runs/49183136360). Mainline Full SHA-256: `205d32f91f1e48b29f36a400d0f6e815ed2105583bd7e830c5ea380fe1d852e3`; Lite SHA-256: `825fcaa138dddc2225ca6e3d2a4de2bb971f8cf9ac51b940585e439cef693b7e`. Both exact mainline APK files are staged for handoff; no Android owner-device acceptance is claimed.
 
 ## Post-merge hardening follow-up
 
@@ -31,6 +31,14 @@ The exact Build378 CI artifact was downloaded and inspected. Both debug APKs are
 - Scope: immutable accepted updater digest, HTML comment parsing that respects quoted attributes, preservation of separate App Factory draft on partial Retry, strict integer/exact-head continuity validation, and exact-SHA recovery-run eligibility in the manual release workflow.
 - All exact-head checks for #186 are pending; no merge is claimed.
 - These fixes were prepared after #171 merged and are deliberately tracked in #186, not retroactively attributed to #171.
+
+## Post-merge hardening follow-up
+
+- PR [#186](https://github.com/rjmjr69/Nous/pull/186) / `fix/build378-post-merge-review-hardening` is open from mainline base `d6cdb76ea841139c5bd3018f0869bd7183db4de2`.
+- Current exact code head before this ledger refresh: `cc777ce2028e4c0c98a43802ab701d0794a7ff21`.
+- Changes: immutable accepted updater digest, HTML comment parsing that respects quoted attributes, App Factory draft preservation during partial Retry, strict integer/exact-head continuity validation, and exact-SHA release recovery eligibility.
+- Exact-head continuity, docs hygiene and release validation pass. Full/Lite Android CI and process-death are running; CodeRabbit review is incomplete because PMD could not process MainActivity.
+- PR #171 remains merged; these are post-merge fixes and are not retroactively attributed to that merge.
 
 ## Security and product invariants
 
@@ -53,10 +61,10 @@ PR #168 documentation cleanup and PR #175 process-death workflow coverage are al
 
 ## Next actions
 
-1. Poll mainline Android CI and process-death workflows on exact merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2` (runs 49183136360 and 49183136384). If either fails, inspect its logs and fix on a focused branch.
-2. Continue PR #186 through exact-head checks and review; resolve the remaining Build378 findings there, not by rewriting merged PR #171.
-3. Download the mainline Full/Lite artifact after CI succeeds. Verify exact source SHA, package identity, version, byte sizes, Lite budget, APK signer and SHA-256. Prefer mainline artifacts over the PR-head APKs above for release handoff.
-4. Update `docs/agent-state.json` with final mainline run/artifact IDs and hashes. Keep physical-device acceptance and Dropbox sync explicitly pending until independently verified.
+1. Mainline Android CI run 49183136360 passed on merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2`; process-death retry 49183136384 remains in progress.
+2. PR #186 exact-head Android CI and process-death checks are pending; continuity, docs hygiene and release workflow validation passed on code head `cc777ce2028e4c0c98a43802ab701d0794a7ff21`.
+3. Mainline Full/Lite APKs and diagnostics are downloaded and independently verified. Mainline artifact ID `16705501427`; diagnostics `16705721937`; see hashes above.
+4. Complete fresh review and merge PR #186 only after exact-head checks pass. Do not rewrite merged PR #171. Keep physical-device acceptance and Dropbox sync explicitly pending until independently verified.
 5. Continue #151, #159 and #163 in parallel by comparing/porting unique work; do not wholesale merge stale divergent branches.
 6. Keep release publication manual and owner-authorized. No release/tag/Dropbox upload or physical-device acceptance may be claimed without its own evidence.
 
