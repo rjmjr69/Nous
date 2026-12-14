@@ -3979,7 +3979,7 @@ private fun NousApp(
         }
     }
 
-    fun sendPendingSmsAfterPermission() {
+    fun openPendingSmsComposer() {
         val pending = pendingSmsConfirmation ?: return
         val expectedOwnerSessionId = pendingSmsOwnerSessionId
         val notificationId = pending.confirmSmsAlertId
@@ -3991,7 +3991,7 @@ private fun NousApp(
                 expectedOwnerSessionId = expectedOwnerSessionId
             )
         } else {
-            PhoneCommandExecutor.sendConfirmedSms(
+            PhoneCommandExecutor.openConfirmedSmsComposer(
                 context = context,
                 phoneNumber = pending.confirmSmsNumber.orEmpty(),
                 messageBody = editableSmsBody,
@@ -4012,16 +4012,6 @@ private fun NousApp(
             editableSmsBody = ""
         }.onFailure { failure ->
             error = failure.message ?: "The message was not sent. Review the permission and owner security state, then retry."
-        }
-    }
-
-    val smsSendPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            sendPendingSmsAfterPermission()
-        } else {
-            error = "SMS send permission was not granted. No message was sent."
         }
     }
 
@@ -5534,13 +5524,7 @@ private fun NousApp(
                 TextButton(
                     enabled = editableSmsBody.isNotBlank() &&
                         (sms.confirmSmsAlertId != null || !sms.confirmSmsNumber.isNullOrBlank()),
-                    onClick = {
-                        if (sms.confirmSmsAlertId == null && !com.aetherai.app.data.SmsSendGateway.hasSendPermission(context)) {
-                            smsSendPermissionLauncher.launch(Manifest.permission.SEND_SMS)
-                        } else {
-                            sendPendingSmsAfterPermission()
-                        }
-                    }
+                    onClick = { openPendingSmsComposer() }
                 ) { Text("Send message", color = Cyan) }
             },
             dismissButton = {
