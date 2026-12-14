@@ -5407,6 +5407,9 @@ private fun NousApp(
         val phoneCmd = if (guestMode) null else DeviceCapabilities.parseVoiceOrTextPhoneCommand(userText)
         if (phoneCmd != null) {
             val outcome = PhoneCommandExecutor.execute(context, phoneCmd, flashlightEnabled)
+            // Phone commands may enqueue a per-action approval synchronously. Refresh the
+            // banner from the durable queue so scroll/navigation approvals are visible at once.
+            pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
