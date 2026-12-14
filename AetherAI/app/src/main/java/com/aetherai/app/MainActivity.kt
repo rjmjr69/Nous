@@ -9143,6 +9143,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 val providerReadFailureBeforeRestore = !isProviderKeysVaultReadable()
                                 val linkedReadFailureBeforeRestore = !isLinkedAccountsVaultReadable()
                                 var restoreMutationStarted = false
+                                var postCommitUiRefresh: (() -> Unit)? = null
                                 runCatching {
                                     val selectedRaw = vaultPendingRestoreJson.orEmpty()
                                     if (JSONObject(selectedRaw).optString("format") == "nous-workspace-bundle-v1") {
@@ -9163,9 +9164,21 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val legacyWorkspace = JSONObject().put("triggerRules", legacy.optJSONArray("triggerRules") ?: JSONArray())
                                             .put("pendingTriggerActions", JSONArray())
                                         val legacyRules = SecureKeyVault.restoreWorkspaceData(context, legacyWorkspace.toString(), restoreTriggers = restoreTriggersSelected, restoreSettings = false, restoreAssistantData = false, restoreConnectorTokens = false).first
-                                        chats = store.list()
+                                        val legacyChatsSnapshot = if (restoreConversationsSelected) store.list() else null
+                                        val legacyActiveMessagesSnapshot = legacyChatsSnapshot
+                                            ?.firstOrNull { it.id == conversationId }
+                                            ?.let { store.load(conversationId) }
+                                        val legacyPendingActionsSnapshot = NousTriggerEngine.loadPendingActions(context)
                                         check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Legacy restore could not be marked committed." }
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                        postCommitUiRefresh = {
+                                            legacyChatsSnapshot?.let { chats = it }
+                                            legacyActiveMessagesSnapshot?.let { refreshed ->
+                                                messages.clear()
+                                                messages.addAll(refreshed)
+                                            }
+                                            pendingTriggerActions = legacyPendingActionsSnapshot
+                                        }
                                         vaultPendingRestoreJson = null
                                         vaultPassphrase = ""
                                         restoreCredentialsSelected = true
@@ -9182,6 +9195,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         throw IllegalArgumentException("Choose at least one category to restore.")
                                     }
                                     val restoreSettingsWereSelected = restoreSettingsSelected
+                                    val restoreAssistantDataWereSelected = restoreAssistantDataSelected
+                                    val restoreCredentialsWereSelected = restoreCredentialsSelected
                                     val enteredPass = vaultPassphrase.trim()
                                     if (enteredPass.isBlank()) {
                                         throw IllegalArgumentException("Enter the passphrase used when this backup was created.")
@@ -9309,6 +9324,34 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         restoreResearchWorkspace = restoreResearchWorkspaceSelected,
                                         replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed
                                     )
+                                    // Read the committed values before marking the transaction complete.
+                                    // These reads remain rollback-protected; only Compose state publication
+                                    // is deferred until after the rollback journal has been cleared.
+                                    val refreshedChatList = if (restoreConversationsSelected) store.list() else null
+                                    val refreshedActiveMessages = refreshedChatList
+                                        ?.firstOrNull { it.id == conversationId }
+                                        ?.let { store.load(conversationId) }
+                                    val refreshedPendingActions = NousTriggerEngine.loadPendingActions(context)
+                                    val refreshedMemoryEnabled = if (restoreAssistantDataSelected) {
+                                        com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context)
+                                    } else null
+                                    val refreshedMemoryFacts = if (restoreAssistantDataSelected) {
+                                        if (ownerUnlocked && !guestMode) {
+                                            com.aetherai.app.data.NousMemoryStore.loadFacts(context)
+                                        } else emptyList()
+                                    } else null
+                                    val refreshedAssistantName = if (restoreAssistantDataSelected) {
+                                        com.aetherai.app.data.NousAssistantPersona.loadAssistantName(context)
+                                    } else null
+                                    val refreshedVoiceProfileId = if (restoreAssistantDataSelected) {
+                                        com.aetherai.app.data.NousAssistantPersona.loadVoiceProfileId(context, voiceStyle)
+                                    } else null
+                                    val refreshedWakeWordEnabled = if (restoreAssistantDataSelected) {
+                                        com.aetherai.app.data.NousAssistantPersona.isWakeWordEnabled(context)
+                                    } else null
+                                    val refreshedDirectCallNoConfirm = if (restoreAssistantDataSelected) {
+                                        com.aetherai.app.data.NousAssistantPersona.isDirectCallWithoutConfirm(context)
+                                    } else null
                                     // Workspace preference files are restored after top-level settings and
                                     // may contain a conflicting or malformed Chat Tips value. Normalize it
                                     // while the encrypted rollback journal is still active, before COMMITTED.
@@ -9322,18 +9365,34 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             "Restored Chat Tips preference could not be normalized safely."
                                         }
                                     }
-                                    if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
-                                    if (restoreCredentialsSelected) {
-                                        verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
-                                        verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
-                                    }
-                                    // The App Factory has a separate in-memory token draft. Publish the
-                                    // imported value only after the durable restore commit, so a later
-                                    // rollback can never leave an uncommitted token active in this session.
-                                    if (restoreCredentialsSelected) {
-                                        ghFactoryToken = mergedKeys["github_factory"].orEmpty()
+                                    postCommitUiRefresh = {
+                                        refreshedChatList?.let { chats = it }
+                                        refreshedActiveMessages?.let { refreshed ->
+                                            messages.clear()
+                                            messages.addAll(refreshed)
+                                        }
+                                        pendingTriggerActions = refreshedPendingActions
+                                        if (restoreCredentialsWereSelected) {
+                                            providerKeys = mergedKeys.toMap()
+                                            linkedAccounts = mergedLinked.toMap()
+                                            verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
+                                            verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
+                                            ghFactoryToken = mergedKeys["github_factory"].orEmpty()
+                                            // The owner-level vault health state lives outside this composable.
+                                            // Both restored credential domains were read successfully above.
+                                            onRestoreRollbackReadState(false, false)
+                                        }
+                                        refreshedMemoryEnabled?.let { memoryEnabled = it }
+                                        refreshedMemoryFacts?.let { memoryFacts = it }
+                                        if (restoreAssistantDataWereSelected) {
+                                            memoryStorageNotice = null
+                                            refreshedAssistantName?.let { assistantName = it }
+                                            refreshedVoiceProfileId?.let { voiceProfileId = it }
+                                            refreshedWakeWordEnabled?.let { wakeWordEnabled = it }
+                                            refreshedDirectCallNoConfirm?.let { directCallNoConfirm = it }
+                                        }
                                     }
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
@@ -9379,6 +9438,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     restoreAssistantDataSelected = true
                                     restoreTriggersSelected = true
                                 }.onFailure { failure ->
+                                    postCommitUiRefresh = null
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
                                         val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
@@ -9419,6 +9479,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     } else {
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                         vaultStatusMsg = failure.message ?: "Failed to decrypt backup."
+                                    }
+                                }
+                                postCommitUiRefresh?.let { refresh ->
+                                    runCatching { refresh() }.onFailure {
+                                        vaultStatusMsg = "Restore committed, but some on-screen panels could not refresh. Reopen them to load the restored data."
                                     }
                                 }
                             },
