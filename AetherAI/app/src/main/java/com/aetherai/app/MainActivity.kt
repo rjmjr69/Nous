@@ -5411,12 +5411,15 @@ private fun NousApp(
             // banner from the durable queue so scroll/navigation approvals are visible at once.
             pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
-            if (outcome.requestContactsPermission) {
-                contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
-            }
-            if (outcome.requestSmsReadPermission) {
-                smsReadPermissionLauncher.launch(DeviceCapabilities.smsReadPermission)
-            }
+            dispatchPhonePermissionRequests(
+                outcome,
+                requestContacts = {
+                    contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+                },
+                requestSmsRead = {
+                    smsReadPermissionLauncher.launch(DeviceCapabilities.smsReadPermission)
+                }
+            )
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
                 pendingSmsOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
