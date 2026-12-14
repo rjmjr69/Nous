@@ -55,4 +55,37 @@ class NousTriggerEngineDurabilityTest {
         assertEquals(second!!.id, loaded.single().id)
         assertEquals("Check new alerts.", loaded.single().promptOrReplyTemplate)
     }
+
+    @Test
+    fun pendingApprovalDraftIsCommittedBeforeEnqueueReturns() {
+        val context = context()
+        val action = PendingTriggerAction(
+            id = "scheduled-rule-interval-42",
+            ruleName = "Scheduled: Morning Brief",
+            summary = "Scheduled check-in",
+            draftReply = "Summarize priorities."
+        )
+
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, action))
+        val loaded = NousTriggerEngine.loadPendingActions(context)
+        assertEquals(1, loaded.size)
+        assertEquals(action.id, loaded.single().id)
+        assertEquals(action.draftReply, loaded.single().draftReply)
+    }
+
+    @Test
+    fun duplicatePendingApprovalDraftIsIdempotent() {
+        val context = context()
+        val action = PendingTriggerAction(
+            id = "scheduled-rule-interval-43",
+            ruleName = "Scheduled: Alert Watch",
+            summary = "Scheduled check-in",
+            draftReply = "Review alerts."
+        )
+
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, action))
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, action))
+        assertEquals(1, NousTriggerEngine.loadPendingActions(context).size)
+    }
+
 }
