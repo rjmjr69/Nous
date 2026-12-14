@@ -1,0 +1,58 @@
+name: NOUS Agent Continuity Gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'SECURITY.md'
+      - 'CONTRIBUTING.md'
+      - 'docs/**'
+      - 'ci/check_agent_state.py'
+      - 'ci/test_check_agent_state.py'
+      - '.github/pull_request_template.md'
+      - '.github/CODEOWNERS'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.coderabbit.yaml'
+      - '.github/workflows/**'
+      - '.github/workflows/agent-continuity.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'SECURITY.md'
+      - 'CONTRIBUTING.md'
+      - 'docs/**'
+      - 'ci/check_agent_state.py'
+      - 'ci/test_check_agent_state.py'
+      - '.github/pull_request_template.md'
+      - '.github/CODEOWNERS'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.coderabbit.yaml'
+      - '.github/workflows/**'
+      - '.github/workflows/agent-continuity.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nous-agent-continuity-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  continuity:
+    name: Validate durable agent resume state
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Validate machine-readable agent state and mandatory pointers
+        run: python3 ci/check_agent_state.py
+      - name: Run continuity regression tests
+        run: python3 ci/test_check_agent_state.py

@@ -10,9 +10,15 @@ import com.aetherai.app.agent.ResearchWorkspaceScreen
 import com.aetherai.app.agent.AgentTasksScreen
 import com.aetherai.app.agent.AgentTaskCheckpoint
 import android.os.Build
+import android.animation.ValueAnimator
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import com.aetherai.app.data.ChatOptions
 import android.content.Intent
 import android.webkit.CookieManager
@@ -325,6 +331,7 @@ class MainActivity : ComponentActivity() {
         com.aetherai.app.data.OpenRouterFreeQuotaManager.restore(prefs)
         val guestSessionManager = com.aetherai.app.agent.GuestSessionManager { android.os.SystemClock.elapsedRealtime() }
         nousAgentToolRuntime = com.aetherai.app.agent.NousAgentToolRuntime.create(applicationContext, guestSessionManager)
+        com.aetherai.app.agent.NousAppFunctionRuntimeBridge.install(nousAgentToolRuntime!!, guestSessionManager)
         val ownerLockEnabledAtStartup = prefs.getBoolean(
             "owner_app_lock_enabled",
             com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(this))
@@ -350,10 +357,31 @@ class MainActivity : ComponentActivity() {
             }
         }
         val startId = if (ownerDataGate.canAccessOwnerData()) store.list().firstOrNull()?.id ?: store.newId() else store.newId()
-        val savedKeys = SecureKeyVault.loadProviderKeys(this, prefs)
-        val savedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(
-            SecureKeyVault.loadLinkedAccountsJson(this, prefs)
-        ).toMutableMap()
+        var providerKeysReadFailure: String? = null
+        var linkedAccountsReadFailure: String? = null
+        var secureVaultReadFailure: String? = null
+        val savedKeys = try {
+            SecureKeyVault.loadProviderKeys(this, prefs)
+        } catch (error: Exception) {
+            providerKeysReadFailure = error.message ?: "Saved provider credentials could not be opened securely."
+            mutableMapOf()
+        }
+        val savedLinkedAccounts = try {
+            ProviderAccountLinker.parseLinkedAccountsJson(
+                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
+            ).toMutableMap()
+        } catch (error: Exception) {
+            linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be opened securely."
+            mutableMapOf()
+        }
+        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+        if (secureVaultReadFailure != null) {
+            android.widget.Toast.makeText(
+                this,
+                "Saved credentials could not be opened securely. Existing encrypted data was preserved; automatic restore was paused.",
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
 
         val savedModels = parseStringMap(prefs.getString("provider_models_json", "{}").orEmpty()).toMutableMap()
         var autoRestoredCount = 0
@@ -362,7 +390,7 @@ class MainActivity : ComponentActivity() {
         var launchLockedVaultSource = ""
 
         val isFreshInstall = !prefs.getBoolean("aether_initialized_v1", false)
-        if (ownerDataGate.canAccessOwnerData() && (savedKeys.isEmpty() || isFreshInstall)) {
+        if (ownerDataGate.canAccessOwnerData() && secureVaultReadFailure == null && (savedKeys.isEmpty() || isFreshInstall)) {
             val autoOutcome = SecureKeyVault.tryAutoRestoreOnLaunch(this, prefs)
             val restored = autoOutcome.restored
             if (restored != null && (restored.keys.isNotEmpty() || restored.settings.isNotEmpty() || restored.conversationsJson.isNotBlank())) {
@@ -439,7 +467,7 @@ class MainActivity : ComponentActivity() {
     var proactiveFollowUps by proactiveFollowUpsState
             val allowAdultContentState = remember { mutableStateOf(prefs.getBoolean("allow_adult_content", false)) }
     var allowAdultContent by allowAdultContentState
-            var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", true)) }
+            var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", false)) }
             var hoverTipVisible by remember { mutableStateOf(false) }
             NousTheme(
                 themeMode = themeModeState,
@@ -525,24 +553,106 @@ class MainActivity : ComponentActivity() {
                         allowAdultContent = allowed
                         prefs.edit().putBoolean("allow_adult_content", allowed).apply()
                     },
+                    isProviderKeysVaultReadable = {
+                        providerKeysReadFailure == null
+                    },
+                    isLinkedAccountsVaultReadable = {
+                        linkedAccountsReadFailure == null
+                    },
+                    isCredentialVaultHealthy = {
+                        secureVaultReadFailure == null && !SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
+                    },
+                    onReloadCredentialVault = {
+                        // A readable ciphertext is not sufficient while a nonterminal restore
+                        // journal can still replay the old preferences over a newly saved key.
+                        SecureKeyVault.recoverPendingSystemRestore(this, store)
+                        check(!SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)) {
+                            "A previous backup restore still has an unresolved rollback. Credential writes remain disabled until rollback is durably finalized."
+                        }
+                        val freshKeys = try {
+                            SecureKeyVault.loadProviderKeys(this, prefs).toMap().also {
+                                providerKeysReadFailure = null
+                            }
+                        } catch (error: Exception) {
+                            providerKeysReadFailure = error.message ?: "Saved provider credentials could not be reloaded securely."
+                            emptyMap()
+                        }
+                        val freshLinked = try {
+                            ProviderAccountLinker.parseLinkedAccountsJson(
+                                SecureKeyVault.loadLinkedAccountsJson(this, prefs)
+                            ).also {
+                                linkedAccountsReadFailure = null
+                            }
+                        } catch (error: Exception) {
+                            linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be reloaded securely."
+                            emptyMap()
+                        }
+                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                        freshKeys to freshLinked
+                    },
+                    onRestoreRollbackReadState = { providerFailed, linkedFailed ->
+                        providerKeysReadFailure = if (providerFailed) providerKeysReadFailure ?: "Provider credential state could not be verified after restore rollback." else null
+                        linkedAccountsReadFailure = if (linkedFailed) linkedAccountsReadFailure ?: "Linked-account credential state could not be verified after restore rollback." else null
+                        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                    },
                     showChatTips = tipsEnabled,
                     onToggleChatTips = { enabled ->
                         tipsEnabled = enabled
                         hoverTipVisible = false
                         prefs.edit().putBoolean("show_chat_tips", enabled).apply()
                     },
-                    onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList ->
-                        runCatching {
-                            SecureKeyVault.saveProviderKeys(this, prefs, keysMap)
-                            SecureKeyVault.saveLinkedAccountsJson(this, prefs, ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap))
+                    onChatTipsRestored = { committedValue ->
+                        // Restore has already committed the authoritative preference; publish only.
+                        tipsEnabled = committedValue
+                        hoverTipVisible = false
+                    },
+                    onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery, saveCredentials ->
+                        val credentialSaveErrors = mutableListOf<String>()
+                        if (saveCredentials) runCatching {
+                            if (allowVerifiedCredentialRecovery) {
+                                SecureKeyVault.saveProviderKeysFromVerifiedRestore(
+                                    this, prefs, keysMap,
+                                    replaceUnreadableExisting = providerKeysReadFailure != null
+                                )
+                            } else {
+                                SecureKeyVault.saveProviderKeys(
+                                    this, prefs, keysMap,
+                                    startupReadFailureActive = providerKeysReadFailure != null
+                                )
+                            }
+                        }.onSuccess {
+                            providerKeysReadFailure = null
+                            secureVaultReadFailure = linkedAccountsReadFailure
                         }.onFailure { err ->
+                            credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
+                        }
+                        if (saveCredentials) runCatching {
+                            val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
+                            if (allowVerifiedCredentialRecovery) {
+                                SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
+                                    this, prefs, linkedJson,
+                                    replaceUnreadableExisting = linkedAccountsReadFailure != null
+                                )
+                            } else {
+                                SecureKeyVault.saveLinkedAccountsJson(
+                                    this, prefs, linkedJson,
+                                    startupReadFailureActive = linkedAccountsReadFailure != null
+                                )
+                            }
+                        }.onSuccess {
+                            linkedAccountsReadFailure = null
+                            secureVaultReadFailure = providerKeysReadFailure
+                        }.onFailure { err ->
+                            credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
+                        }
+                        if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
                                 this,
-                                err.message ?: "Encryption unavailable; credentials could not be saved.",
+                                credentialSaveErrors.joinToString("\n"),
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
-                        prefs.edit()
+                        val nonCredentialSettingsSaved = prefs.edit()
                             .putString("provider", provider)
                             .putString("provider_models_json", serializeStringMap(modelsMap))
                             .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.5-flash")
@@ -559,7 +669,8 @@ class MainActivity : ComponentActivity() {
                             .putFloat("text_scale", textScaleState)
                             .putString("accent_color", accentColorState)
                             .commit()
-                        // Automatic mirroring is disabled; backups require an explicit owner export.
+                        // Do not report a credential save as successful when either secure domain rejected it.
+                        credentialSaveErrors.isEmpty() && nonCredentialSettingsSaved
                     },
                     store = store,
                     ownerDataGate = ownerDataGate,
@@ -884,6 +995,7 @@ private data class ProviderSettingsBindings(
     val vaultStatusMsg: MutableState<String?>,
     val showSetupGuide: MutableState<Boolean>,
     val ownerAppLockEnabled: MutableState<Boolean>,
+    val appFunctionsEnabled: MutableState<Boolean>,
     val onOwnerAppLockChanged: (Boolean) -> Unit,
     val importLocalModel: () -> Unit,
     val importVault: () -> Unit
@@ -913,6 +1025,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
     var vaultStatusMsg by bindings.vaultStatusMsg
     var showSetupGuide by bindings.showSetupGuide
     var ownerAppLockEnabled by bindings.ownerAppLockEnabled
+    var appFunctionsEnabled by bindings.appFunctionsEnabled
     val currentSpec = ProviderCatalog.byId(selectedProvider)
     val currentModel = providerModels[currentSpec.id].orEmpty().ifBlank { currentSpec.defaultModel }
     val currentKey = providerKeys[currentSpec.id].orEmpty()
@@ -928,6 +1041,66 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
                     Switch(checked = ownerAppLockEnabled, onCheckedChange = { bindings.onOwnerAppLockChanged(it) })
                 }
                 Text("When off, NOUS stays unlocked while you switch apps, open files, or use Android's document picker. Your phone's own screen lock is unchanged.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+            }
+        }
+        Surface(color = Panel, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, Color(0xFF26344D))) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Connected assistants", color = OnInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Allow compatible Android assistants, including Gemini where supported by your device, to use NOUS public research tools while your owner session is unlocked.", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+                    }
+                    Switch(
+                        checked = appFunctionsEnabled,
+                        enabled = android.os.Build.VERSION.SDK_INT >= 36 &&
+                            com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context),
+                        onCheckedChange = { enabled ->
+                            if (com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
+                                scope.launch {
+                                    val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+                                    val generation = bridge.beginAvailabilityRequest(context, enabled)
+                                    if (generation == null) {
+                                        appFunctionsEnabled = false
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            if (enabled) "NOUS could not safely save the Connected assistants setting. It remains off."
+                                            else "NOUS blocked Connected assistants for this session, but could not persist the opt-out. Check device storage before restarting.",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
+                                        return@launch
+                                    }
+                                    if (!enabled) appFunctionsEnabled = false
+                                    val availabilityUpdated = bridge.applyFunctionAvailability(context, enabled, generation)
+                                    if (!bridge.isCurrentAvailabilityRequest(generation)) return@launch
+                                    if (enabled && availabilityUpdated) {
+                                        appFunctionsEnabled = true
+                                    } else if (enabled) {
+                                        appFunctionsEnabled = false
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            "Android assistant integration could not be enabled on this device. NOUS kept it off.",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
+                                        val disableGeneration = bridge.beginAvailabilityRequest(context, false)
+                                        if (disableGeneration != null) {
+                                            bridge.applyFunctionAvailability(context, false, disableGeneration)
+                                        }
+                                    } else {
+                                        appFunctionsEnabled = false
+                                        if (!enabled && !availabilityUpdated) {
+                                            android.widget.Toast.makeText(
+                                                context,
+                                                "NOUS blocked connected-assistant calls in this session and attempted to disable Android registrations, but could not verify durable opt-out. Keep the feature off and check device storage before restarting.",
+                                                android.widget.Toast.LENGTH_LONG
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    )
+                }
+                Text("Default off. Exposes only free, read-only public web search and HTTPS source previews. No chats, credentials, private files, contacts or write actions.", color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
             }
         }
         Text("AI Provider", color = OnInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -3160,9 +3333,17 @@ private fun NousApp(
     initialAutoRestoredSource: String = "",
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
-    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>) -> Unit,
+    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean, Boolean) -> Boolean,
+    isProviderKeysVaultReadable: () -> Boolean = { true },
+    isLinkedAccountsVaultReadable: () -> Boolean = { true },
+    isCredentialVaultHealthy: () -> Boolean = { true },
+    onReloadCredentialVault: () -> Pair<Map<String, String>, Map<String, LinkedProviderAccount>> = {
+        emptyMap<String, String>() to emptyMap()
+    },
+    onRestoreRollbackReadState: (Boolean, Boolean) -> Unit = { _, _ -> },
     showChatTips: Boolean = true,
     onToggleChatTips: (Boolean) -> Unit = {},
+    onChatTipsRestored: (Boolean) -> Unit = {},
     voiceStyle: String = "natural",
     onVoiceStyleChanged: (String) -> Unit = {},
     attitudeStyle: String = "balanced",
@@ -3184,6 +3365,9 @@ private fun NousApp(
     val ownerPrefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
     val ownerAppLockEnabledState = remember {
         mutableStateOf(ownerPrefs.getBoolean("owner_app_lock_enabled", com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(context))))
+    }
+    val appFunctionsEnabledState = remember {
+        mutableStateOf(com.aetherai.app.agent.NousAppFunctionRuntimeBridge.isRequestedEnabled(context))
     }
     var ownerAppLockEnabled by ownerAppLockEnabledState
     var ownerConfigured by remember { mutableStateOf(com.aetherai.app.data.OwnerAccessController.isConfigured(context)) }
@@ -3235,6 +3419,10 @@ private fun NousApp(
     var providerKeys by providerKeysState
     val linkedAccountsState = remember { mutableStateOf(initialLinkedAccounts) }
     var linkedAccounts by linkedAccountsState
+    // Last verified disk maps let Retry distinguish real owner edits from stale in-memory
+    // values that must be replaced by a recovered rollback snapshot.
+    val verifiedProviderKeysSnapshot = remember { mutableStateOf(initialProviderKeys.toMap()) }
+    val verifiedLinkedAccountsSnapshot = remember { mutableStateOf(initialLinkedAccounts.toMap()) }
     val pendingOAuthSessionState = remember { mutableStateOf<PendingOAuthSession?>(null) }
     var pendingOAuthSession by pendingOAuthSessionState
     val oauthStatusBannerState = remember { mutableStateOf<String?>(null) }
@@ -3262,6 +3450,7 @@ private fun NousApp(
     var routingMode by remember {
         mutableStateOf(if (initialFreeOnlyMode) "free_only" else "auto")
     }
+    var showRoutingModeMenu by remember { mutableStateOf(false) }
     val fallbackOrderState = remember { mutableStateOf(initialFallbackOrder) }
     var fallbackOrder by fallbackOrderState
     val themeModeState = remember { mutableStateOf(initialThemeMode) }
@@ -3324,6 +3513,12 @@ private fun NousApp(
                 if (!ownerAppLockEnabled) com.aetherai.app.data.OwnerAccessController.startOwnerSession(context)
             } else if (event == androidx.lifecycle.Lifecycle.Event.ON_START && !ownerAppLockEnabled && ownerUnlocked && !guestMode) {
                 com.aetherai.app.data.OwnerAccessController.startOwnerSession(context)
+                val renewedOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
+                if (renewedOwnerSessionId.isNotBlank()) {
+                    // The lifecycle renewal changes the session ID without changing the
+                    // LaunchedEffect keys; refresh the process-local AppFunctions proof here.
+                    com.aetherai.app.agent.NousAppFunctionRuntimeBridge.markOwnerUiUnlocked(renewedOwnerSessionId)
+                }
                 ownerDataGate.ownerUnlocked = true
                 ownerDataGate.guestMode = false
                 ownerUnlocked = true
@@ -3344,6 +3539,73 @@ private fun NousApp(
             ownerDataGate.guestMode = false
             ownerUnlocked = true
             guestMode = false
+        }
+    }
+    // Keep AppFunctions discoverability aligned with the live owner/guest boundary.
+    // A persisted opt-in never survives an owner lock or guest session as active exposure.
+    val ownerSessionIdForAppFunctions = if (ownerUnlocked && !guestMode &&
+        com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+    ) com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) else ""
+    val ownerSessionExpiryForAppFunctions =
+        com.aetherai.app.data.OwnerAccessController.ownerSessionExpiryMillis(context)
+    LaunchedEffect(ownerUnlocked, guestMode, ownerSessionIdForAppFunctions, ownerSessionExpiryForAppFunctions) {
+        val bridge = com.aetherai.app.agent.NousAppFunctionRuntimeBridge
+        val ownerSessionId = ownerSessionIdForAppFunctions
+        if (ownerSessionId.isNotBlank()) bridge.markOwnerUiUnlocked(ownerSessionId)
+        else bridge.clearOwnerUiAuthorization()
+
+        if (android.os.Build.VERSION.SDK_INT >= 36) {
+            val shouldExpose = appFunctionsEnabledState.value && ownerUnlocked && !guestMode &&
+                com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)
+            if (!shouldExpose && appFunctionsEnabledState.value) {
+                // Lock/guest transitions revoke the opt-in; the owner must explicitly re-enable it.
+                appFunctionsEnabledState.value = false
+            }
+            val generation = bridge.beginAvailabilityRequest(context, shouldExpose)
+            if (generation == null) {
+                appFunctionsEnabledState.value = false
+                android.widget.Toast.makeText(
+                    context,
+                    "Connected assistants remain blocked because NOUS could not safely save the setting.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                return@LaunchedEffect
+            }
+            val applied = bridge.applyFunctionAvailability(context, shouldExpose, generation)
+            if (!bridge.isCurrentAvailabilityRequest(generation)) return@LaunchedEffect
+            if (shouldExpose && !applied) {
+                appFunctionsEnabledState.value = false
+                android.widget.Toast.makeText(
+                    context,
+                    "Connected assistants remain disabled because Android could not confirm function availability.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                val disableGeneration = bridge.beginAvailabilityRequest(context, false)
+                if (disableGeneration != null) {
+                    bridge.applyFunctionAvailability(context, false, disableGeneration)
+                }
+            }
+        }
+        // Keep the owner-session expiry as a real revocation event even when the Activity
+        // remains visible. If a session is renewed without a Compose state change, loop
+        // against the new persisted expiry instead of abandoning the original timer.
+        if (ownerSessionId.isNotBlank()) {
+            while (true) {
+                val expiresAt = com.aetherai.app.data.OwnerAccessController.ownerSessionExpiryMillis(context)
+                val remaining = com.aetherai.app.data.OwnerAccessPolicy.remainingSessionMillis(
+                    expiresAt, System.currentTimeMillis()
+                )
+                if (remaining > 0L) kotlinx.coroutines.delay(remaining)
+                if (!com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context)) {
+                    bridge.clearOwnerUiAuthorization()
+                    appFunctionsEnabledState.value = false
+                    val expiryGeneration = bridge.beginAvailabilityRequest(context, false)
+                    if (expiryGeneration != null) {
+                        bridge.applyFunctionAvailability(context, false, expiryGeneration)
+                    }
+                    break
+                }
+            }
         }
     }
     DisposableEffect(ownerUnlocked, ownerAppLockEnabled) {
@@ -3499,9 +3761,8 @@ private fun NousApp(
                     providerKeys = updatedKeys
                     linkedAccounts = updatedLinks
                     pendingOAuthSession = null
-                    oauthStatusBanner = "OpenRouter signed in via OAuth PKCE and key saved."
                     showSettings = true
-                    onSaveSettings(
+                    val credentialsSaved = onSaveSettings(
                         selectedProvider,
                         updatedKeys,
                         updatedLinks,
@@ -3513,8 +3774,19 @@ private fun NousApp(
                         freeOnlyMode,
                         automaticFallback,
                         allowPaidApi,
-                        fallbackOrder
+                        fallbackOrder,
+                        false,
+                        true
                     )
+                    if (credentialsSaved) {
+                        verifiedProviderKeysSnapshot.value = updatedKeys.toMap()
+                        verifiedLinkedAccountsSnapshot.value = updatedLinks.toMap()
+                    }
+                    oauthStatusBanner = if (credentialsSaved) {
+                        "OpenRouter signed in via OAuth PKCE and key saved."
+                    } else {
+                        "OAuth completed, but NOUS could not securely save the credential. Keep this screen open and retry after resolving the vault warning."
+                    }
                 }.onFailure { err ->
                     pendingOAuthSession = null
                     oauthStatusBanner = err.message ?: "OAuth sign-in failed."
@@ -3903,6 +4175,11 @@ private fun NousApp(
     val exportVaultLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri != null) {
             runCatching {
+                SecureKeyVault.requireFullBackupCredentialState(
+                    providerReadFailureActive = !isProviderKeysVaultReadable(),
+                    linkedReadFailureActive = !isLinkedAccountsVaultReadable(),
+                    restoreJournalUnresolved = !isCredentialVaultHealthy()
+                )
                 val settingsSnapshot = mapOf(
                     "provider" to selectedProvider,
                     "provider_models_json" to serializeStringMap(providerModels),
@@ -3916,7 +4193,7 @@ private fun NousApp(
                     "theme_mode" to themeMode,
                     "text_scale" to textScale.toDouble(),
                     "accent_color" to accentColor,
-                    "show_chat_tips" to prefs.getBoolean("show_chat_tips", true),
+                    "show_chat_tips" to com.aetherai.app.data.ChatTipsRestorePolicy.exportValue(prefs.all["show_chat_tips"]),
                     "voice_style" to (prefs.getString("voice_style", "natural") ?: "natural"),
                     "attitude_style" to (prefs.getString("attitude_style", "balanced") ?: "balanced"),
                     "personality_preset" to (prefs.getString("personality_preset", "assistant") ?: "assistant"),
@@ -4025,7 +4302,7 @@ private fun NousApp(
         }
     }
     var busy by remember { mutableStateOf(false) }
-    var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", true)) }
+    var tipsEnabled by remember { mutableStateOf(prefs.getBoolean("show_chat_tips", false)) }
     val voiceStyleState = remember { mutableStateOf(prefs.getString("voice_style", "natural") ?: "natural") }
     var voiceStyle by voiceStyleState
     val attitudeStyleState = remember { mutableStateOf(prefs.getString("attitude_style", "balanced") ?: "balanced") }
@@ -6033,37 +6310,50 @@ private fun NousApp(
             }
         }
         if (!chatFocusMode) {
+            val currentModeLabel = when (routingMode) {
+                "free_only" -> "Free Only"
+                "speed" -> "Fastest"
+                "reasoning" -> "Reasoning"
+                else -> "Smart"
+            }
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.End
             ) {
-                val presets = listOf(
-                    "auto" to "Auto / Smart",
-                    "free_only" to "Free Only",
-                    "speed" to "Fastest",
-                    "reasoning" to "Reasoning"
-                )
-                presets.forEach { (modeKey, modeLabel) ->
-                    val isSelected = routingMode == modeKey
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = {
-                            routingMode = modeKey
-                            when (modeKey) {
-                                "free_only" -> freeOnlyMode = true
-                                "auto" -> freeOnlyMode = false
-                            }
-                        },
-                        label = { Text(modeLabel, fontSize = 11.sp, maxLines = 1) }
-                    )
+                Box {
+                    TextButton(
+                        onClick = { showRoutingModeMenu = true },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text("$currentModeLabel  ▾", fontSize = 11.sp, color = Muted)
+                    }
+                    DropdownMenu(
+                        expanded = showRoutingModeMenu,
+                        onDismissRequest = { showRoutingModeMenu = false }
+                    ) {
+                        listOf(
+                            "auto" to "Smart",
+                            "free_only" to "Free Only",
+                            "speed" to "Fastest",
+                            "reasoning" to "Reasoning"
+                        ).forEach { (modeKey, modeLabel) ->
+                            DropdownMenuItem(
+                                text = { Text(modeLabel) },
+                                onClick = {
+                                    routingMode = modeKey
+                                    when (modeKey) {
+                                        "free_only" -> freeOnlyMode = true
+                                        "auto" -> freeOnlyMode = false
+                                    }
+                                    showRoutingModeMenu = false
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
-        if (!chatFocusMode && tipsEnabled) {
+        if (!chatFocusMode && showChatTips) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -6276,7 +6566,7 @@ private fun NousApp(
         bottomBar = {
             if (com.aetherai.app.data.shouldShowBottomNavigation(adaptiveLayout, guestMode, isKeyboardOpen, selectedTab, chatFocusMode)) {
                 NavigationBar(containerColor = LocalNousUi.current.barColor, contentColor = OnInk) {
-                com.aetherai.app.data.NousNavigationPolicy.primaryTabs.forEach { tab ->
+                listOf("Chat", "Tasks").forEach { tab ->
                     val activeTint = if (selectedTab == tab) Cyan else Muted
                     NavigationBarItem(
                         selected = selectedTab == tab,
@@ -6319,7 +6609,7 @@ private fun NousApp(
                                 expanded = showNavigationOverflow,
                                 onDismissRequest = { showNavigationOverflow = false }
                             ) {
-                                com.aetherai.app.data.NousNavigationPolicy.overflowTabs.forEach { tab ->
+                                (com.aetherai.app.data.NousNavigationPolicy.overflowTabs + com.aetherai.app.data.NousNavigationPolicy.primaryTabs.filterNot { it == "Chat" || it == "Tasks" }).distinct().forEach { tab ->
                                     DropdownMenuItem(
                                         text = { Text(tab) },
                                         leadingIcon = {
@@ -6438,8 +6728,18 @@ private fun NousApp(
                     }
                 }
             }
-            when (selectedTab) {
-                "Chat" -> ChatTabContent()
+            androidx.compose.animation.Crossfade(
+                targetState = selectedTab,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                animationSpec = androidx.compose.animation.core.tween(
+                    durationMillis = if (ValueAnimator.areAnimatorsEnabled()) 170 else 0
+                ),
+                label = "nous-primary-navigation"
+            ) { destination ->
+                when (destination) {
+                "Chat" -> Column(Modifier.fillMaxSize()) {
+                    ChatTabContent()
+                }
                 "Tasks" -> AgentTasksScreen(
                     tasks = recoveredAgentTasks,
                     loading = recoveredAgentTasksLoading,
@@ -6635,6 +6935,7 @@ private fun NousApp(
                     }
                 )
                 else -> ExploreScreen(onChoose = { navigateToTab("Chat"); draft = it }, onOpenAppFactory = { showAppFactoryDialog = true }, onOpenSkillPacks = { showSkillPackDialog = true })
+                }
             }
             if (
                 adaptiveLayout.showContextInspector &&
@@ -8203,7 +8504,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                                 selectedProvider = chosenProviderId
-                                onSaveSettings(
+                                val settingsSaved = onSaveSettings(
                                     chosenProviderId,
                                     providerKeys,
                                     linkedAccounts,
@@ -8215,11 +8516,19 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     freeOnlyMode,
                                     automaticFallback,
                                     allowPaidApi,
-                                    fallbackOrder
+                                    fallbackOrder,
+                                    false,
+                                    true
                                 )
-                                showSettings = false
-                                if (selectedTab == "Settings") {
-                                    selectedTab = if (tabHistory.isNotEmpty()) tabHistory.removeAt(tabHistory.lastIndex) else "Chat"
+                                if (settingsSaved) {
+                                    verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                    verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
+                                    showSettings = false
+                                    if (selectedTab == "Settings") {
+                                        selectedTab = if (tabHistory.isNotEmpty()) tabHistory.removeAt(tabHistory.lastIndex) else "Chat"
+                                    }
+                                } else {
+                                    android.widget.Toast.makeText(context, "Settings were not fully saved. Resolve the credential-vault warning and retry.", android.widget.Toast.LENGTH_LONG).show()
                                 }
                             },
                             modifier = Modifier.size(36.dp)
@@ -8228,6 +8537,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
                         Text("Settings", color = OnInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
+
                     NousChamferButton(
                         label = "Save & Exit",
                         onClick = {
@@ -8235,7 +8545,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             keyboardController?.hide()
                             val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                             selectedProvider = chosenProviderId
-                            onSaveSettings(
+                            val settingsSaved = onSaveSettings(
                                 chosenProviderId,
                                 providerKeys,
                                 linkedAccounts,
@@ -8247,18 +8557,92 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 freeOnlyMode,
                                 automaticFallback,
                                 allowPaidApi,
-                                fallbackOrder
+                                fallbackOrder,
+                                false,
+                                true
                             )
-                            android.widget.Toast.makeText(
-                                context,
-                                "Saved · Provider: ${ProviderCatalog.byId(chosenProviderId).displayName}",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                            showSettings = false
+                            if (settingsSaved) {
+                                verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
+                                android.widget.Toast.makeText(
+                                    context,
+                                    "Saved · Provider: ${ProviderCatalog.byId(chosenProviderId).displayName}",
+                                    android.widget.Toast.LENGTH_SHORT
+                                ).show()
+                                showSettings = false
+                            } else {
+                                android.widget.Toast.makeText(context, "Some settings were not saved. Your credential drafts remain available; resolve the vault warning and retry.", android.widget.Toast.LENGTH_LONG).show()
+                            }
                         },
                         accent = Cyan,
                         compact = true
                     )
+                }
+                if (!isCredentialVaultHealthy()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            "Saved credentials could not be read. Existing data is protected; credential writes are disabled until a secure reload succeeds.",
+                            color = Muted,
+                            fontSize = 11.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                try {
+                                    val reloaded = onReloadCredentialVault()
+                                    // Publish each independently authenticated domain even if the other
+                                    // domain remains unreadable. A global health gate here would discard
+                                    // the successful map after its per-domain write barrier is cleared.
+                                    val providerReadable = isProviderKeysVaultReadable()
+                                    val linkedReadable = isLinkedAccountsVaultReadable()
+                                    if (providerReadable) {
+                                        val mergedProviderDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
+                                            verifiedProviderKeysSnapshot.value,
+                                            providerKeys,
+                                            reloaded.first
+                                        )
+                                        verifiedProviderKeysSnapshot.value = reloaded.first.toMap()
+                                        providerKeys = mergedProviderDraft
+                                        ghFactoryToken = providerKeys["github_factory"].orEmpty()
+                                    }
+                                    if (linkedReadable) {
+                                        val mergedLinkedDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
+                                            verifiedLinkedAccountsSnapshot.value,
+                                            linkedAccounts,
+                                            reloaded.second
+                                        )
+                                        verifiedLinkedAccountsSnapshot.value = reloaded.second.toMap()
+                                        linkedAccounts = mergedLinkedDraft
+                                    }
+                                    vaultStatusMsg = when {
+                                        isCredentialVaultHealthy() ->
+                                            "Credential vault recovered and authenticated. Recovered values are active; unsaved owner edits were preserved. Normal credential saves are enabled."
+                                        providerReadable || linkedReadable ->
+                                            "Part of the credential vault recovered. Verified values were restored; the unreadable domain remains protected and cannot be overwritten."
+                                        else ->
+                                            "Credential recovery is still incomplete. Existing encrypted data remains protected and credential writes stay disabled."
+                                    }
+                                } catch (error: Exception) {
+                                    vaultStatusMsg = error.message
+                                        ?: "Credential recovery is still incomplete. Drafts were preserved and credential writes remain disabled."
+                                }
+                            }
+                        ) {
+                            Text("Retry", fontSize = 12.sp)
+                        }
+                        if (!vaultStatusMsg.isNullOrBlank()) {
+                            Text(
+                                vaultStatusMsg.orEmpty(),
+                                color = if (isCredentialVaultHealthy()) Cyan else Muted,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
                 }
 
                 Row(
@@ -8322,6 +8706,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     vaultStatusMsg = vaultStatusMsgState,
                                     showSetupGuide = showSetupGuideState,
                                     ownerAppLockEnabled = ownerAppLockEnabledState,
+                                    appFunctionsEnabled = appFunctionsEnabledState,
                                     onOwnerAppLockChanged = { enabled ->
                                         ownerAppLockEnabled = enabled
                                         prefs.edit().putBoolean("owner_app_lock_enabled", enabled).apply()
@@ -8664,6 +9049,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     automaticFallback, allowPaidApi, fallbackOrder, themeMode,
                                     textScale, accentColor
                                 )
+                                val providerReadFailureBeforeRestore = !isProviderKeysVaultReadable()
+                                val linkedReadFailureBeforeRestore = !isLinkedAccountsVaultReadable()
                                 var restoreMutationStarted = false
                                 runCatching {
                                     val selectedRaw = vaultPendingRestoreJson.orEmpty()
@@ -8703,6 +9090,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (!(restoreCredentialsSelected || restoreSettingsSelected || restoreConversationsSelected || restoreAssistantDataSelected || restoreTriggersSelected || restoreResearchWorkspaceSelected)) {
                                         throw IllegalArgumentException("Choose at least one category to restore.")
                                     }
+                                    val restoreSettingsWereSelected = restoreSettingsSelected
                                     val enteredPass = vaultPassphrase.trim()
                                     if (enteredPass.isBlank()) {
                                         throw IllegalArgumentException("Enter the passphrase used when this backup was created.")
@@ -8720,11 +9108,21 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     } else {
                                         emptyMap()
                                     }
+                                    val restoredLinked: Map<String, LinkedProviderAccount> = if (restoreCredentialsSelected) ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson) else emptyMap()
+                                    // Recovery eligibility is determined from authenticated backup records only,
+                                    // never from credentials typed into or retained in the live UI state.
+                                    if (restoreCredentialsSelected) {
+                                        SecureKeyVault.requireNonEmptyRecoveryDomains(
+                                            providerKeyCount = cleanRestoredKeys.count { it.value.isNotBlank() },
+                                            linkedAccountCount = restoredLinked.size,
+                                            providerReadFailureActive = !isProviderKeysVaultReadable(),
+                                            linkedReadFailureActive = !isLinkedAccountsVaultReadable()
+                                        )
+                                    }
                                     val mergedKeys = providerKeys + cleanRestoredKeys
+                                    val mergedLinked = linkedAccounts + restoredLinked
                                     restoreMutationStarted = true
                                     providerKeys = mergedKeys
-                                    val restoredLinked: Map<String, LinkedProviderAccount> = if (restoreCredentialsSelected) ProviderAccountLinker.parseLinkedAccountsJson(restored.linkedAccountsJson) else emptyMap()
-                                    val mergedLinked = linkedAccounts + restoredLinked
                                     linkedAccounts = mergedLinked
 
                                     if (restoreSettingsSelected) {
@@ -8758,7 +9156,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         onAppearanceChanged(rTheme, rScale, rAccent)
                                     }
 
-                                    if (restoreCredentialsSelected || restoreSettingsSelected) onSaveSettings(
+                                    if (restoreCredentialsSelected || restoreSettingsSelected) check(onSaveSettings(
                                         selectedProvider,
                                         mergedKeys,
                                         mergedLinked,
@@ -8770,8 +9168,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         freeOnlyMode,
                                         automaticFallback,
                                         allowPaidApi,
-                                        fallbackOrder
-                                    )
+                                        fallbackOrder,
+                                        restoreCredentialsSelected,
+                                        restoreCredentialsSelected
+                                    )) {
+                                        "Backup data was decrypted, but selected settings or credentials were not committed. Restore will roll back."
+                                    }
                                     if (restoreCredentialsSelected) {
                                         val persistedProviderKeys = SecureKeyVault.loadProviderKeys(context, prefs)
                                         check(SecureKeyVault.providerKeyMapsMatch(cleanRestoredKeys, persistedProviderKeys)) {
@@ -8780,18 +9182,20 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val persistedLinkedAccounts = ProviderAccountLinker.parseLinkedAccountsJson(
                                             SecureKeyVault.loadLinkedAccountsJson(context, prefs)
                                         )
-                                        check(persistedLinkedAccounts.keys.containsAll(restoredLinked.keys)) {
-                                            "Backup decrypted, but one or more linked provider accounts could not be saved securely. No successful credential-restore status was recorded."
+                                        check(persistedLinkedAccounts == mergedLinked) {
+                                            "Backup decrypted, but one or more linked provider accounts or labels do not match the selected restore. No successful credential-restore status was recorded."
                                         }
                                     }
                                     if (restoreSettingsSelected) prefs.edit().apply {
                                         restored.settings.forEach { (key, value) ->
+                                            // Apply the same sensitive-key policy as workspace preference restore.
+                                            if (!SecureKeyVault.isRestorableBackupPreferenceKey(key)) return@forEach
                                             when (value) {
                                                 is Boolean -> putBoolean(key, value)
                                                 is Int -> putInt(key, value)
                                                 is Long -> putLong(key, value)
                                                 is Double -> putFloat(key, value.toFloat())
-                                                is String -> if (key !in setOf("provider_keys_json", "gemini_key", "openai_key", "encrypted_provider_keys_b64", "encrypted_linked_accounts_b64")) putString(key, value)
+                                                is String -> putString(key, value)
                                             }
                                         }
                                     }.commit().also { check(it) { "Restored settings could not be committed." } }
@@ -8812,9 +9216,32 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         restoreResearchWorkspace = restoreResearchWorkspaceSelected,
                                         replaceExistingResearchWorkspace = restoreResearchWorkspaceReplaceConfirmed
                                     )
+                                    // Workspace preference files are restored after top-level settings and
+                                    // may contain a conflicting or malformed Chat Tips value. Normalize it
+                                    // while the encrypted rollback journal is still active, before COMMITTED.
+                                    val committedChatTipsValue =
+                                        com.aetherai.app.data.ChatTipsRestorePolicy.restoredValue(
+                                            settingsSelected = restoreSettingsWereSelected,
+                                            committedPreferenceValue = prefs.all["show_chat_tips"]
+                                        )
+                                    if (committedChatTipsValue != null && prefs.all["show_chat_tips"] !is Boolean) {
+                                        check(prefs.edit().putBoolean("show_chat_tips", committedChatTipsValue).commit()) {
+                                            "Restored Chat Tips preference could not be normalized safely."
+                                        }
+                                    }
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    if (restoreCredentialsSelected) {
+                                        verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
+                                        verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
+                                    }
+                                    // The App Factory has a separate in-memory token draft. Publish the
+                                    // imported value only after the durable restore commit, so a later
+                                    // rollback can never leave an uncommitted token active in this session.
+                                    if (restoreCredentialsSelected) {
+                                        ghFactoryToken = mergedKeys["github_factory"].orEmpty()
+                                    }
                                     vaultPendingRestoreJson = null
                                     vaultPassphrase = ""
                                     markRestorePromptHandled()
@@ -8847,6 +9274,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         if (totalImported == 0) "Backup decrypted; nothing imported" else "Restored $totalImported item(s)",
                                         android.widget.Toast.LENGTH_LONG
                                     ).show()
+                                    // UI publication is deliberately outside the rollback transaction:
+                                    // a presentation callback failure must never try to undo a committed restore.
+                                    committedChatTipsValue?.let { committedValue ->
+                                        tipsEnabled = committedValue
+                                        runCatching { onChatTipsRestored(committedValue) }
+                                    }
                                     restoreCredentialsSelected = true
                                     restoreSettingsSelected = true
                                     restoreConversationsSelected = true
@@ -8855,6 +9288,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
+                                        val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
+                                            previousProviderFailureActive = providerReadFailureBeforeRestore,
+                                            previousLinkedAccountsFailureActive = linkedReadFailureBeforeRestore,
+                                            rollbackFailures = rollbackFailures
+                                        )
+                                        onRestoreRollbackReadState(restoredReadState.providerKeys, restoredReadState.linkedAccounts)
                                         providerKeys = rollbackUiSnapshot.providerKeys
                                         linkedAccounts = rollbackUiSnapshot.linkedAccounts
                                         selectedProvider = rollbackUiSnapshot.selectedProvider
@@ -8983,8 +9422,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     providerKeys + ("github_factory" to ghFactoryToken.trim())
                                 }
                                 runCatching {
-                                    SecureKeyVault.saveProviderKeys(context, prefs, updatedKeys)
+                                    SecureKeyVault.saveProviderKeys(
+                                        context, prefs, updatedKeys,
+                                        startupReadFailureActive = !isProviderKeysVaultReadable()
+                                    )
                                     providerKeys = updatedKeys
+                                    verifiedProviderKeysSnapshot.value = updatedKeys.toMap()
                                     appFactoryStatus = "Saved GitHub App Factory settings."
                                 }.onFailure { err ->
                                     appFactoryStatus = err.message ?: "Encryption unavailable; token not saved."
@@ -9097,6 +9540,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
     if (showUpdateChecker) {
         var serviceUrlInput by remember(upgradeServiceUrl) { mutableStateOf(upgradeServiceUrl) }
         var checkingUpdate by remember { mutableStateOf(false) }
+        var updateCheckGeneration by remember { mutableStateOf(0L) }
         var installingUpdate by remember { mutableStateOf(false) }
         var statusText by remember {
             mutableStateOf(
@@ -9104,6 +9548,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
             )
         }
         var pendingDownloadUrl by remember { mutableStateOf<String?>(null) }
+        var pendingDownloadSha256 by remember { mutableStateOf<String?>(null) }
+        var canInstallVerifiedUpdate by remember { mutableStateOf(false) }
 
         AlertDialog(
             onDismissRequest = { if (!checkingUpdate && !installingUpdate) showUpdateChecker = false },
@@ -9156,9 +9602,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     OutlinedTextField(
                         value = serviceUrlInput,
                         onValueChange = {
+                            updateCheckGeneration += 1L
+                            checkingUpdate = false
                             serviceUrlInput = it
                             upgradeServiceUrl = it
                             pendingDownloadUrl = null
+                            pendingDownloadSha256 = null
+                            canInstallVerifiedUpdate = false
                         },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -9168,9 +9618,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             if (serviceUrlInput.isNotEmpty()) {
                                 IconButton(
                                     onClick = {
+                                        updateCheckGeneration += 1L
+                                        checkingUpdate = false
                                         serviceUrlInput = ""
                                         upgradeServiceUrl = ""
                                         pendingDownloadUrl = null
+                                        pendingDownloadSha256 = null
+                                        canInstallVerifiedUpdate = false
                                         statusText = "Upgrade URL cleared. Enter a manifest or APK URL to check."
                                     }
                                 ) {
@@ -9216,15 +9670,33 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             enabled = !checkingUpdate && !installingUpdate && serviceUrlInput.isNotBlank(),
                             modifier = Modifier.weight(1f),
                             onClick = {
+                                val requestedUrl = serviceUrlInput.trim()
+                                val requestGeneration = updateCheckGeneration + 1L
+                                updateCheckGeneration = requestGeneration
                                 checkingUpdate = true
+                                pendingDownloadUrl = null
+                                pendingDownloadSha256 = null
+                                canInstallVerifiedUpdate = false
                                 statusText = "Contacting upgrade service…"
                                 scope.launch {
-                                    runCatching {
-                                        AppUpdateManager.checkUpgradeService(context, serviceUrlInput)
-                                    }.onSuccess { res ->
+                                    val result = runCatching {
+                                        AppUpdateManager.checkUpgradeService(context, requestedUrl)
+                                    }
+                                    // A result is eligible only for the exact URL and request
+                                    // generation that the owner checked. Editing/clearing the field
+                                    // invalidates every outstanding completion.
+                                    if (requestGeneration != updateCheckGeneration ||
+                                        serviceUrlInput.trim() != requestedUrl
+                                    ) return@launch
+                                    result.onSuccess { res ->
                                         pendingDownloadUrl = res.downloadUrl
+                                        pendingDownloadSha256 = res.publishedSha256
+                                        canInstallVerifiedUpdate = res.isUpdateAvailable && !res.publishedSha256.isNullOrBlank()
                                         statusText = buildString {
                                             append(res.summaryMessage)
+                                            if (res.isUpdateAvailable && !canInstallVerifiedUpdate) {
+                                                append("\n\nInstall is disabled: this update has no trusted SHA-256 digest.")
+                                            }
                                             if (res.releaseNotes.isNotBlank()) {
                                                 append("\n\n")
                                                 append(res.releaseNotes)
@@ -9241,7 +9713,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
 
                         Button(
-                            enabled = !checkingUpdate && !installingUpdate && serviceUrlInput.isNotBlank(),
+                            enabled = !checkingUpdate && !installingUpdate && canInstallVerifiedUpdate,
                             modifier = Modifier.weight(1f),
                             onClick = {
                                 if (!AppUpdateManager.canRequestPackageInstalls(context)) {
@@ -9253,7 +9725,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 installingUpdate = true
                                 scope.launch {
                                     runCatching {
-                                        AppUpdateManager.downloadAndTriggerInstall(context, targetUrl) { progressMsg ->
+                                        AppUpdateManager.downloadAndTriggerInstall(
+                                            context = context,
+                                            apkUrl = targetUrl,
+                                            expectedSha256 = pendingDownloadSha256
+                                        ) { progressMsg ->
                                             statusText = progressMsg
                                         }
                                     }.onSuccess {
@@ -9938,30 +10414,100 @@ private fun GuestSessionTopBar(remainingSeconds: Long, onEnd: () -> Unit) {
 
 @Composable
 private fun ChatTopBar(title:String,hasMessages:Boolean,isExpanded:Boolean,onNewChat:()->Unit,onHistory:()->Unit,onNavigateTab:(String)->Unit,onSettings:()->Unit,onCopyChat:()->Unit,onExport:()->Unit,onLock:()->Unit={},onGrantGuest:()->Unit={},onToggleExpand:()->Unit) {
- val ui=LocalNousUi.current
- var menu by remember { mutableStateOf(false) }
- Row(Modifier.fillMaxWidth().background(ui.bgColor).padding(horizontal=12.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-  IconButton(onClick=onHistory,modifier=Modifier.size(42.dp)){Icon(Icons.Default.Menu,contentDescription="Conversation history",tint=OnInk)}
-  NousLogoMark(size=32.dp)
-  Column(Modifier.weight(1f)){Text("NOUS",color=OnInk,fontWeight=FontWeight.ExtraBold,fontSize=16.sp,letterSpacing=1.1.sp);Text(title,color=Muted,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)}
-  IconButton(onClick=onNewChat,modifier=Modifier.size(42.dp)){Icon(Icons.Default.Add,contentDescription="New chat",tint=Cyan)}
-  Box { IconButton(onClick={menu=true},modifier=Modifier.size(42.dp)){Icon(Icons.Default.MoreVert,contentDescription="Chat options",tint=OnInk)}
-   DropdownMenu(expanded=menu,onDismissRequest={menu=false}) {
-    DropdownMenuItem(text={Text("Conversation history")},leadingIcon={Icon(Icons.Default.History,null)},onClick={menu=false;onHistory()})
-    DropdownMenuItem(text={Text("Explore")},leadingIcon={Icon(Icons.Default.Explore,null)},onClick={menu=false;onNavigateTab("Explore")})
-    DropdownMenuItem(text={Text("Phone tools")},leadingIcon={Icon(Icons.Default.Build,null)},onClick={menu=false;onNavigateTab("Tools")})
-    DropdownMenuItem(text={Text(if(isExpanded) "Exit full screen" else "Full-screen chat")},leadingIcon={Icon(Icons.Default.Fullscreen,null)},onClick={menu=false;onToggleExpand()})
-    if(hasMessages){
-     DropdownMenuItem(text={Text("Copy conversation")},leadingIcon={Icon(Icons.Default.ContentCopy,null)},onClick={menu=false;onCopyChat()})
-     DropdownMenuItem(text={Text("Export conversation")},leadingIcon={Icon(Icons.Default.FileDownload,null)},onClick={menu=false;onExport()})
+    val ui = LocalNousUi.current
+    var menu by remember { mutableStateOf(false) }
+    // Respect Android's system animation switch; keep a stable static treatment
+    // when the user has disabled animator motion for accessibility or comfort.
+    val animationsEnabled = remember {
+        runCatching { ValueAnimator.areAnimatorsEnabled() }.getOrDefault(true)
     }
-    DropdownMenuItem(text={Text("Settings & models")},leadingIcon={Icon(Icons.Default.Tune,null)},onClick={menu=false;onSettings()})
-    DropdownMenuItem(text={Text("Grant temporary guest access")},leadingIcon={Icon(Icons.Default.PersonAdd,null)},onClick={menu=false;onGrantGuest()})
-    DropdownMenuItem(text={Text("Lock NOUS")},leadingIcon={Icon(Icons.Default.Lock,null)},onClick={menu=false;onLock()})
-   }
-  }
- }
- HorizontalDivider(color=Color(0xFF202B43))
+    val logoGlowAlpha = if (animationsEnabled) {
+        val logoMotion = rememberInfiniteTransition(label = "nous-logo-glow")
+        logoMotion.animateFloat(
+            initialValue = 0.42f,
+            targetValue = 0.88f,
+            animationSpec = infiniteRepeatable(animation = tween(2800), repeatMode = RepeatMode.Reverse),
+            label = "logo-glow-alpha"
+        ).value
+    } else 0.52f
+    val barShape = RoundedCornerShape(22.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    listOf(ui.panelColor.copy(alpha = 0.98f), ui.bgColor, ui.bgColor)
+                ),
+                barShape
+            )
+            .border(
+                1.dp,
+                Brush.horizontalGradient(
+                    listOf(ui.accentColor.copy(alpha = 0.12f), ui.primaryColor.copy(alpha = 0.34f), ui.accentColor.copy(alpha = 0.12f))
+                ),
+                barShape
+            )
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        listOf(ui.accentColor.copy(alpha = logoGlowAlpha), ui.primaryColor.copy(alpha = 0.10f), Color.Transparent)
+                    )
+                )
+                .border(
+                    1.dp,
+                    Brush.linearGradient(listOf(ui.accentColor.copy(alpha = 0.42f), ui.primaryColor.copy(alpha = 0.16f))),
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            NousLogoMark(size = 34.dp)
+            // Two restrained glints add a little polish without a continuous particle effect.
+            Box(
+                Modifier
+                    .size(4.dp)
+                    .align(Alignment.TopEnd)
+                    .offset(x = (-3).dp, y = 4.dp)
+                    .background(Color.White.copy(alpha = (logoGlowAlpha * 0.72f).coerceIn(0.28f, 0.66f)), CircleShape)
+            )
+            Box(
+                Modifier
+                    .size(2.5.dp)
+                    .align(Alignment.BottomStart)
+                    .offset(x = 5.dp, y = (-5).dp)
+                    .background(ui.accentColor.copy(alpha = (logoGlowAlpha * 0.78f).coerceIn(0.30f, 0.70f)), CircleShape)
+            )
+        }
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Text("NOUS", color = ui.textPrimary, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.0.sp)
+            Text("Your assistant", color = ui.textMuted, fontSize = 11.sp, maxLines = 1)
+        }
+        IconButton(onClick = { menu = true }, modifier = Modifier.size(42.dp)) {
+            Icon(Icons.Default.MoreHoriz, contentDescription = "More options", tint = ui.textPrimary)
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text("New chat") }, leadingIcon = { Icon(Icons.Default.Add, null) }, onClick = { menu = false; onNewChat() })
+            DropdownMenuItem(text = { Text("Conversation history") }, leadingIcon = { Icon(Icons.Default.History, null) }, onClick = { menu = false; onHistory() })
+            DropdownMenuItem(text = { Text("Explore") }, leadingIcon = { Icon(Icons.Default.Explore, null) }, onClick = { menu = false; onNavigateTab("Explore") })
+            DropdownMenuItem(text = { Text("Phone tools") }, leadingIcon = { Icon(Icons.Default.Build, null) }, onClick = { menu = false; onNavigateTab("Tools") })
+            DropdownMenuItem(text = { Text(if (isExpanded) "Exit full screen" else "Full-screen chat") }, leadingIcon = { Icon(Icons.Default.Fullscreen, null) }, onClick = { menu = false; onToggleExpand() })
+            if (hasMessages) {
+                DropdownMenuItem(text = { Text("Copy conversation") }, leadingIcon = { Icon(Icons.Default.ContentCopy, null) }, onClick = { menu = false; onCopyChat() })
+                DropdownMenuItem(text = { Text("Export conversation") }, leadingIcon = { Icon(Icons.Default.FileDownload, null) }, onClick = { menu = false; onExport() })
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text("Settings & models") }, leadingIcon = { Icon(Icons.Default.Tune, null) }, onClick = { menu = false; onSettings() })
+            DropdownMenuItem(text = { Text("Grant temporary guest access") }, leadingIcon = { Icon(Icons.Default.PersonAdd, null) }, onClick = { menu = false; onGrantGuest() })
+            DropdownMenuItem(text = { Text("Lock NOUS") }, leadingIcon = { Icon(Icons.Default.Lock, null) }, onClick = { menu = false; onLock() })
+        }
+    }
+    HorizontalDivider(color = ui.borderColor.copy(alpha = 0.65f))
 }
 
 @Composable
@@ -10081,8 +10627,23 @@ private fun MessageBubble(
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
         val bubbleMod = Modifier.fillMaxWidth(if (message.fromUser) 0.90f else 1f).widthIn(max = 780.dp)
-        Surface(color = if (message.fromUser) LocalNousUi.current.userBubbleColor else Color.Transparent,
-            shape = RoundedCornerShape(if(message.fromUser) 20.dp else 12.dp), modifier = bubbleMod) {
+        val bubbleShape = RoundedCornerShape(if (message.fromUser) 22.dp else 18.dp)
+        val assistantBubbleBorder = if (message.fromUser) null else BorderStroke(
+            0.75.dp,
+            Brush.horizontalGradient(
+                listOf(
+                    LocalNousUi.current.accentColor.copy(alpha = 0.18f),
+                    LocalNousUi.current.primaryColor.copy(alpha = 0.24f),
+                    LocalNousUi.current.accentColor.copy(alpha = 0.10f)
+                )
+            )
+        )
+        Surface(
+            color = if (message.fromUser) LocalNousUi.current.userBubbleColor else LocalNousUi.current.panelColor.copy(alpha = 0.16f),
+            shape = bubbleShape,
+            border = assistantBubbleBorder,
+            modifier = bubbleMod
+        ) {
             Column(Modifier.padding(horizontal=if(message.fromUser) 15.dp else 7.dp,vertical=if(message.fromUser) 12.dp else 8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -10307,11 +10868,23 @@ private fun Composer(
     allowTools: Boolean = true
 ) {
     var attachMenuExpanded by remember { mutableStateOf(false) }
+    val composerShape = RoundedCornerShape(if (compactMode) 22.dp else 26.dp)
     Surface(
-        color = Panel,
-        shape = RoundedCornerShape(if (compactMode) 20.dp else 24.dp),
-        border = BorderStroke(1.dp, Color(0xFF34425D)),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = if (compactMode) 10.dp else 16.dp, vertical = if (compactMode) 6.dp else 9.dp)
+        color = Panel.copy(alpha = 0.97f),
+        shape = composerShape,
+        border = BorderStroke(
+            1.dp,
+            Brush.linearGradient(
+                listOf(
+                    Cyan.copy(alpha = 0.54f),
+                    Color(0xFF34425D).copy(alpha = 0.82f),
+                    Violet.copy(alpha = 0.42f)
+                )
+            )
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = if (compactMode) 10.dp else 16.dp, vertical = if (compactMode) 6.dp else 9.dp)
     ) {
         Column(
             modifier = Modifier
@@ -11179,8 +11752,8 @@ private fun NousAdaptiveNavigation(
     onSettings: () -> Unit
 ) {
     val ui = LocalNousUi.current
-    val tabs = com.aetherai.app.data.NousNavigationPolicy.primaryTabs
-    val overflowTabs = com.aetherai.app.data.NousNavigationPolicy.overflowTabs
+    val tabs = listOf("Chat", "Tasks")
+    val overflowTabs = (com.aetherai.app.data.NousNavigationPolicy.overflowTabs + com.aetherai.app.data.NousNavigationPolicy.primaryTabs.filterNot { it == "Chat" || it == "Tasks" }).distinct()
     var overflowExpanded by remember { mutableStateOf(false) }
     val overflowSelected = com.aetherai.app.data.NousNavigationPolicy.isOverflowSelected(selectedTab)
 

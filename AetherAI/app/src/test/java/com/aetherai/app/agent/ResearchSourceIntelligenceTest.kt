@@ -1,5 +1,6 @@
 package com.aetherai.app.agent
 
+import com.aetherai.app.data.WebSearchHelper
 import java.net.InetAddress
 import java.net.UnknownHostException
 import org.junit.Assert.assertEquals
@@ -25,6 +26,7 @@ class ResearchSourceIntelligenceTest {
     @Test fun fetchPolicyRejectsCredentialsUnsupportedPortsAndNonWebSchemes() {
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://user:pass@example.com/"))
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://example.com:8443/"))
+        assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("https://example.com:80/"))
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("file:///etc/passwd"))
         assertFalse(ResearchSourceIntelligence.isSafeFetchTarget("javascript:alert(1)"))
     }
@@ -57,6 +59,77 @@ class ResearchSourceIntelligenceTest {
             resolved.addresses,
             ResearchSourceIntelligence.pinnedDns(resolved.host, resolved.addresses).lookup(resolved.host)
         )
+    }
+
+    @Test fun htmlConversionPreservesReadableTextAndRemovesActiveContent() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "İ<p>before</p><script>secret()</script><style>.secret{}</style><noscript>fallback</noscript><p>after</p>"
+        )
+        assertTrue(readable.contains("İ"))
+        assertTrue(readable.contains("before"))
+        assertTrue(readable.contains("after"))
+        assertFalse(readable.contains("secret"))
+        assertFalse(readable.contains("fallback"))
+    }
+
+    @Test fun manyUnclosedActiveContentTagsAreStrippedInBoundedTime() {
+        val hostileHtml = "<script>".repeat(20_000) + "attacker-controlled-payload"
+        val started = System.nanoTime()
+        val readable = WebSearchHelper.htmlToReadableText(hostileHtml)
+        val elapsedNanos = System.nanoTime() - started
+        assertFalse(readable.contains("attacker-controlled-payload"))
+        assertTrue("HTML conversion exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 5_000_000_000L)
+    }
+
+    @Test fun htmlConversionIgnoresTagNamesThatOnlyShareAnActiveContentPrefix() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<p>before</p><script-widget>widget content</script-widget><p>after</p>"
+        )
+        assertTrue(readable.contains("before"))
+        assertTrue(readable.contains("widget content"))
+        assertTrue(readable.contains("after"))
+    }
+
+    @Test fun htmlConversionIgnoresActiveContentTokensInsideHtmlComments() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<!-- <script/> --><p>Important text</p><!-- </script> -->"
+        )
+        assertTrue(readable.contains("Important text"))
+        assertFalse(readable.contains("script"))
+    }
+
+    @Test fun htmlConversionFindsScriptEndAfterCommentLikeScriptText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<script>const marker = \"<!--\"; secret()</script><p>visible</p>"
+        )
+        assertFalse(readable.contains("secret()"))
+        assertTrue(readable.contains("visible"))
+    }
+
+    @Test fun htmlConversionHandlesManyPairedActiveContentBlocksInBoundedTime() {
+        val hostileHtml = "<script>secret()</script>".repeat(8_000) + "<p>visible</p>"
+        val started = System.nanoTime()
+        val readable = WebSearchHelper.htmlToReadableText(hostileHtml)
+        val elapsedNanos = System.nanoTime() - started
+        assertFalse(readable.contains("secret()"))
+        assertTrue(readable.contains("visible"))
+        assertTrue("HTML conversion exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 2_000_000_000L)
+    }
+
+    @Test fun htmlConversionStripsSelfClosingActiveContentOpeningTag() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<script/>secret()</script><p>visible</p>"
+        )
+        assertFalse(readable.contains("secret()"))
+        assertTrue(readable.contains("visible"))
+    }
+
+    @Test fun htmlConversionDoesNotTreatLongerClosingTagAsActiveContentTerminator() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<script>const value = \"</scripture>\"; hidden()</script><p>after</p>"
+        )
+        assertFalse(readable.contains("hidden()"))
+        assertTrue(readable.contains("after"))
     }
 
 }

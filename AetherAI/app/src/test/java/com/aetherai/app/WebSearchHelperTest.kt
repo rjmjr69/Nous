@@ -35,4 +35,12 @@ class WebSearchHelperTest {
         assertTrue(formatted.contains("[1]"))
         assertTrue(formatted.contains("developer.android.com"))
     }
+
+    @Test fun htmlCommentsDoNotLeakCommentedMarkupIntoReadableText() {
+        val result = WebSearchHelper.htmlToReadableText(
+            "<!-- <script>secret()</script> --><p>visible</p>"
+        )
+        assertEquals("visible", result)
+    }
+
 }

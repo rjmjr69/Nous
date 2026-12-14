@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+
+reviews:
+  profile: chill
+  # Keep findings visible as advisory comments; CI and owner-approved policy gate merges.
+  auto_approvals:
+    enabled: false
+  # Legacy alias retained for older CodeRabbit integrations.
+  request_changes_workflow: false
+  auto_review:
+    enabled: true
+    drafts: false

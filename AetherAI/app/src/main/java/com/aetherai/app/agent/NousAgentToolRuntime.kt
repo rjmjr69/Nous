@@ -210,7 +210,13 @@ class NousAgentToolRuntime private constructor(
 
 
     /** Executes a single untrusted provider proposal through the app-owned plan validator/executor. */
-    suspend fun executeReadOnlyCall(call: ProviderToolCall, expectedOwnerSessionId: String, trustedUserIntent: String): AgentToolResult {
+    suspend fun executeReadOnlyCall(
+        call: ProviderToolCall,
+        expectedOwnerSessionId: String,
+        trustedUserIntent: String,
+        dispatchAuthorization: () -> Boolean = { true },
+        recordOwnerCheckpoint: Boolean = true
+    ): AgentToolResult {
         if (trustedUserIntent.isBlank() || trustedUserIntent.length > 4_000)
             return AgentToolResult(AgentToolResultStatus.UNAVAILABLE, "The original user intent is unavailable; tool execution was blocked.")
         if (expectedOwnerSessionId.isBlank() || currentOwnerSessionId() != expectedOwnerSessionId)
@@ -260,7 +266,9 @@ class NousAgentToolRuntime private constructor(
                         else -> false
                     }
                 },
-                trustedIntent = intentLock
+                trustedIntent = intentLock,
+                dispatchAuthorization = dispatchAuthorization,
+                recordCheckpoints = recordOwnerCheckpoint
             )
         }
         if (currentOwnerSessionId() != expectedOwnerSessionId)
@@ -401,7 +409,8 @@ class NousAgentToolRuntime private constructor(
                     risk = AgentActionRisk.READ_ONLY,
                     availability = AgentToolAvailability.AVAILABLE,
                     capabilityTags = setOf("web", "research", "read_only"),
-                    cost = CapabilityCost.FREE
+                    cost = CapabilityCost.FREE,
+                    estimatedCostMicros = 0L
                 ),
                 AgentToolHandler { arguments ->
                     val query = (arguments["query"] as? String).orEmpty().trim()
@@ -446,7 +455,8 @@ class NousAgentToolRuntime private constructor(
                     risk = AgentActionRisk.READ_ONLY,
                     availability = AgentToolAvailability.AVAILABLE,
                     capabilityTags = setOf("web", "research", "source_preview", "read_only"),
-                    cost = CapabilityCost.FREE
+                    cost = CapabilityCost.FREE,
+                    estimatedCostMicros = 0L
                 ),
                 AgentToolHandler { arguments ->
                     val url = (arguments["url"] as? String).orEmpty().trim()

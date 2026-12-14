@@ -27,7 +27,8 @@ data class UpdateCheckResult(
     val downloadUrl: String,
     val releaseNotes: String,
     val isUpdateAvailable: Boolean,
-    val summaryMessage: String
+    val summaryMessage: String,
+    val publishedSha256: String? = null
 )
 
 object AppUpdateManager {
@@ -35,8 +36,23 @@ object AppUpdateManager {
     private val publishedHashes = ConcurrentHashMap<String, String>()
 
     private fun rememberHash(url: String, raw: String) {
+        val normalizedUrl = url.trim()
+        if (normalizedUrl.isBlank()) return
         val hex = raw.removePrefix("sha256:").trim().lowercase()
-        if (url.isNotBlank() && hex.length == 64 && hex.all { it in "0123456789abcdef" }) publishedHashes[url] = hex
+        if (hex.length == 64 && hex.all { it in "0123456789abcdef" }) {
+            publishedHashes[normalizedUrl] = hex
+        } else {
+            // A later manifest without a valid digest revokes any previously cached value.
+            publishedHashes.remove(normalizedUrl)
+        }
+    }
+
+    internal fun requirePublishedHash(url: String): String {
+        val hash = publishedHashes[url.trim()]
+        if (hash.isNullOrBlank()) {
+            throw IOException("The update source did not publish a valid SHA-256 digest. The APK will not be installed.")
+        }
+        return hash
     }
 
     private val client = OkHttpClient.Builder()
@@ -114,49 +130,94 @@ object AppUpdateManager {
         body: String,
         sourceUrl: String,
         curName: String,
-        curCode: Int
+        curCode: Int,
+        installedPackageName: String? = null
     ): UpdateCheckResult {
         val trimmedBody = body.trim()
         val jsonObj = runCatching { JSONObject(trimmedBody) }.getOrNull()
         if (jsonObj != null && jsonObj.has("assets") && jsonObj.has("tag_name")) {
-            val tagName = jsonObj.optString("tag_name", "").removePrefix("v").trim()
-            val notes = jsonObj.optString("body", "GitHub Release $tagName").trim()
+            val tagName = jsonObj.optString("tag_name", "").trim()
+            val releaseVersionName = Regex("""(?:^|[-_])v?(\d+\.\d+\.\d+)(?:[-_]|$)""")
+                .find(tagName)?.groupValues?.get(1) ?: tagName.removePrefix("v")
+            val releaseBuildCode = Regex("""(?:^|[-_])build(\d+)(?:[-_]|$)""", RegexOption.IGNORE_CASE)
+                .find(tagName)?.groupValues?.get(1)?.toIntOrNull()
+            val notes = jsonObj.optString("body", "GitHub Release $releaseVersionName").trim()
             val assets = jsonObj.optJSONArray("assets")
-            var apkDownloadUrl = ""
+            val expectedEdition = if (installedPackageName?.endsWith(".lite", ignoreCase = true) == true) "lite" else "full"
+            val eligibleAssets = mutableListOf<Triple<String, String, String>>()
+            val matchingAssets = mutableListOf<Pair<String, String>>()
             if (assets != null) {
                 for (i in 0 until assets.length()) {
                     val asset = assets.optJSONObject(i) ?: continue
                     val assetName = asset.optString("name", "")
-                    val browserUrl = asset.optString("browser_download_url", "")
-                    if (assetName.endsWith(".apk", ignoreCase = true) && browserUrl.isNotBlank()) {
-                        apkDownloadUrl = browserUrl
-                        rememberHash(browserUrl, asset.optString("digest", ""))
-                        if (assetName.contains("release", ignoreCase = true)) break
+                    val browserUrl = asset.optString("browser_download_url", "").trim()
+                    if (!assetName.endsWith(".apk", ignoreCase = true) ||
+                        !assetName.contains(expectedEdition, ignoreCase = true) ||
+                        browserUrl.isBlank()
+                    ) continue
+                    matchingAssets += assetName to browserUrl
+                    val digest = asset.optString("digest", "")
+                        .removePrefix("sha256:")
+                        .trim()
+                        .lowercase()
+                    if (digest.length == 64 && digest.all { it in "0123456789abcdef" }) {
+                        eligibleAssets += Triple(assetName, browserUrl, digest)
                     }
                 }
             }
-            require(apkDownloadUrl.isNotBlank()) {
-                "GitHub release '$tagName' has no .apk asset attached."
+            if (eligibleAssets.isEmpty() && matchingAssets.isNotEmpty()) {
+                // A digest-less release is a normal, non-installable update state, not a parser crash.
+                // Revoke any previously cached digest for every matching URL before returning.
+                matchingAssets.forEach { (_, url) -> rememberHash(url, "") }
+                val candidateUrl = matchingAssets.singleOrNull()?.second ?: sourceUrl
+                return UpdateCheckResult(
+                    currentVersionName = curName,
+                    currentVersionCode = curCode,
+                    remoteVersionName = releaseVersionName.ifBlank { "GitHub Release" },
+                    remoteVersionCode = releaseBuildCode,
+                    downloadUrl = candidateUrl,
+                    releaseNotes = notes,
+                    isUpdateAvailable = false,
+                    summaryMessage = "GitHub Release $releaseVersionName has $expectedEdition APK assets, but no valid SHA-256 digest is published for any matching asset. The update is not installable until its digest is published.",
+                    publishedSha256 = null
+                )
             }
-            val available = tagName.isNotBlank() && tagName != curName
+            require(eligibleAssets.isNotEmpty()) {
+                "GitHub release '$tagName' has no $expectedEdition APK asset for this installation."
+            }
+            require(eligibleAssets.size == 1) {
+                "GitHub release '$tagName' has multiple digest-verified $expectedEdition APK assets; refusing ambiguous selection."
+            }
+            val (selectedAssetName, apkDownloadUrl, selectedDigest) = eligibleAssets.single()
+            rememberHash(apkDownloadUrl, selectedDigest)
+            val hasUsableDigest = true
+            val installedComparableName = curName.removeSuffix("-lite")
+            val newerVersion = when {
+                releaseBuildCode != null -> releaseBuildCode > curCode
+                releaseVersionName.isNotBlank() -> releaseVersionName != installedComparableName
+                else -> false
+            }
+            val available = newerVersion && hasUsableDigest
+            val summary = when {
+                !hasUsableDigest -> "GitHub Release $releaseVersionName contains $selectedAssetName, but that asset has no valid SHA-256 digest. The update is not installable until its digest is published."
+                available -> "GitHub Release $releaseVersionName (build $releaseBuildCode) found for the $expectedEdition edition (installed: $curName / build $curCode)."
+                else -> "Installed version $curName ($curCode) matches GitHub release $releaseVersionName (build $releaseBuildCode)."
+            }
             return UpdateCheckResult(
                 currentVersionName = curName,
                 currentVersionCode = curCode,
-                remoteVersionName = tagName.ifBlank { "GitHub Release" },
-                remoteVersionCode = null,
+                remoteVersionName = releaseVersionName.ifBlank { "GitHub Release" },
+                remoteVersionCode = releaseBuildCode,
                 downloadUrl = apkDownloadUrl,
                 releaseNotes = notes,
                 isUpdateAvailable = available,
-                summaryMessage = if (available) {
-                    "GitHub Release $tagName found (installed: $curName / build $curCode)."
-                } else {
-                    "Installed version $curName ($curCode) matches GitHub release $tagName."
-                }
+                summaryMessage = summary,
+                publishedSha256 = runCatching { requirePublishedHash(apkDownloadUrl) }.getOrNull()
             )
         } else if (jsonObj != null && (jsonObj.has("versionCode") || jsonObj.has("apkUrl") || jsonObj.has("url") || jsonObj.has("versionName"))) {
             val remoteCode = if (jsonObj.has("versionCode")) jsonObj.optInt("versionCode", -1) else null
             val remoteName = jsonObj.optString("versionName", jsonObj.optString("version", "")).takeIf { it.isNotBlank() }
-            val apkUrl = jsonObj.optString("apkUrl", jsonObj.optString("url", sourceUrl)).ifBlank { sourceUrl }
+            val apkUrl = jsonObj.optString("apkUrl", jsonObj.optString("url", sourceUrl)).ifBlank { sourceUrl }.trim()
             val notes = jsonObj.optString("notes", jsonObj.optString("changelog", "Upgrade package from configured service.")).trim()
             rememberHash(apkUrl, jsonObj.optString("sha256", ""))
             val available = when {
@@ -177,7 +238,8 @@ object AppUpdateManager {
                 downloadUrl = apkUrl,
                 releaseNotes = notes,
                 isUpdateAvailable = available,
-                summaryMessage = msg
+                summaryMessage = msg,
+                publishedSha256 = runCatching { requirePublishedHash(apkUrl) }.getOrNull()
             )
         } else {
             require(!trimmedBody.startsWith("<!DOCTYPE", ignoreCase = true) && !trimmedBody.startsWith("<html", ignoreCase = true)) {
@@ -190,8 +252,10 @@ object AppUpdateManager {
                 remoteVersionCode = null,
                 downloadUrl = sourceUrl,
                 releaseNotes = "Direct APK download URL configured.",
-                isUpdateAvailable = true,
-                summaryMessage = "Direct upgrade APK endpoint ready to download and install over $curName ($curCode)."
+                // A discovered direct APK URL is not installable until a trusted
+                // manifest publishes its SHA-256 digest. Do not advertise a dead-end install action.
+                isUpdateAvailable = false,
+                summaryMessage = "A direct APK endpoint was discovered, but it is not installable yet: publish a versioned manifest with a valid SHA-256 digest or use a GitHub Release asset."
             )
         }
     }
@@ -260,27 +324,34 @@ object AppUpdateManager {
                         currentVersionCode = curCode,
                         remoteVersionName = "Direct APK Endpoint",
                         remoteVersionCode = null,
-                        downloadUrl = trimmed,
-                        releaseNotes = "Direct APK download URL configured.",
-                        isUpdateAvailable = true,
-                        summaryMessage = "Direct upgrade APK endpoint ready to download and install over $curName ($curCode)."
+                        downloadUrl = "",
+                        releaseNotes = "Direct APK endpoints are not accepted because this source does not publish a verified SHA-256 digest. Configure a signed update manifest or GitHub release that publishes the APK digest.",
+                        isUpdateAvailable = false,
+                        summaryMessage = "This direct APK source cannot be installed safely. Configure a digest-bearing update manifest or GitHub release before upgrading."
                     )
                 }
 
                 val body = response.body?.string().orEmpty().trim()
-                parseManifestBody(body, trimmed, curName, curCode)
+                parseManifestBody(body, trimmed, curName, curCode, context.packageName)
             }
         }
 
     suspend fun downloadAndTriggerInstall(
         context: Context,
         apkUrl: String,
+        expectedSha256: String? = null,
         onProgress: (String) -> Unit = {}
     ): File = withContext(Dispatchers.IO) {
         val trimmed = apkUrl.trim()
         require(trimmed.startsWith("https://", ignoreCase = true)) {
             "Upgrade download URL must start with https://."
         }
+        // Reject a missing or revoked digest before progress UI, disk writes or network I/O.
+        val expectedHash = expectedSha256?.trim()?.lowercase()?.also { hash ->
+            require(hash.length == 64 && hash.all { it in "0123456789abcdef" }) {
+                "The accepted update result has no valid SHA-256 digest."
+            }
+        } ?: requirePublishedHash(trimmed)
         onProgress("Downloading upgrade APK…")
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
         val apkFile = File(updatesDir, "nous-upgrade.apk")
@@ -325,15 +396,13 @@ object AppUpdateManager {
             while (input.read(buffer).also { count = it } != -1) digest.update(buffer, 0, count)
         }
         val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
-        val expectedHash = publishedHashes[trimmed]
-        if (expectedHash != null && expectedHash != actualHash) {
+        if (expectedHash != actualHash) {
             apkFile.delete()
             throw IOException("The downloaded APK does not match the published SHA-256 checksum, so it was deleted. Do not install it.")
         }
         val sizeKb = apkFile.length() / 1024
         onProgress(
-            if (expectedHash != null) "SHA-256 verified ($sizeKb KB). Launching Android package installer…"
-            else "No SHA-256 published ($sizeKb KB); Android requires matching signing key. Launching installer…"
+            "SHA-256 verified ($sizeKb KB). Launching Android package installer…"
         )
         withContext(Dispatchers.Main) {
             launchPackageInstaller(context, apkFile)

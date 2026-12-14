@@ -1,0 +1,62 @@
+name: Validate NOUS release workflow
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+      - '.github/workflows/release-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nous-release-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate release workflow syntax and action pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Parse release workflow and verify immutable action pins
+        run: |
+          set -euo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/release.yml", aliases: true); puts "release.yml YAML syntax passed"'
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
+          action_lines = [line.strip() for line in workflow.splitlines() if line.lstrip().startswith("uses:")]
+          if not action_lines:
+              raise SystemExit("No GitHub Actions dependencies were found.")
+          unpinned = [line for line in action_lines if not re.search(r"@[0-9a-f]{40}(?:\s|$)", line)]
+          if unpinned:
+              raise SystemExit("Actions must be pinned to immutable 40-character commit SHAs: " + "; ".join(unpinned))
+          required = [
+              "workflow_run:",
+              '"NOUS Android CI — committed source"',
+              "branches: [main]",
+              "contents: write",
+              "actions: read",
+              "workflow_dispatch:",
+              "verify --verbose",
+              "sha256sum",
+              "gh release create",
+          ]
+          missing = [item for item in required if item not in workflow]
+          if missing:
+              raise SystemExit("Release workflow is missing required safety behavior: " + ", ".join(missing))
+          publish_gate = workflow.split("jobs:", 1)[1].split("runs-on:", 1)[0]
+          if "github.event_name == 'workflow_run'" in publish_gate:
+              raise SystemExit("A workflow_run event must never publish a release automatically.")
+          if "gh release create" in workflow and "--verify-tag" not in workflow:
+              raise SystemExit("Release creation must require an existing verified tag.")
+          print(f"Release workflow policy passed ({len(action_lines)} pinned actions).")
+          PY

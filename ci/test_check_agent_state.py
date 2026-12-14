@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Regression tests for the NOUS agent continuity ledger gate."""
+import unittest
+from pathlib import Path
+
+from check_agent_state import validate_state
+
+VALID = {
+    "schema_version": 1,
+    "updated_at_utc": "2026-12-12T20:40:00Z",
+    "repository": "rjmjr69/Nous",
+    "default_branch": "main",
+    "authority": {
+        "required_reads": [
+            "AGENTS.md",
+            "docs/AGENT_CONTINUITY_PROTOCOL.md",
+            "docs/INTEGRATION_ACCEPTANCE_POLICY.md",
+            "docs/GUI_RESEARCH_AND_DIRECTION.md",
+            "docs/agent-state.json",
+            "docs/ROADMAP.md",
+        ],
+        "rule": "Resume from the exact ledger action after checking live refs.",
+    },
+    "main_checkpoint": {
+        "latest_observed_main_sha": "a" * 40,
+        "app_source_sha": "b" * 40,
+        "latest_integrated_app_build": "Build376",
+        "version_name": "1.10.322",
+        "version_code": 335,
+        "latest_successful_android_ci": {"run_id": "123", "source_sha": "b" * 40, "conclusion": "success"},
+    },
+    "mainline_artifacts": {
+        "build": "Build376",
+        "workflow_run_id": "123",
+        "source_commit": "b" * 40,
+        "artifact_ids": {
+            "full_lite_apk_archive": None,
+            "source_archive": None,
+            "diagnostics": None,
+            "supply_chain_evidence": None,
+        },
+        "apk_sha256": {"full": None, "lite": None},
+        "package_identity": {"full": "com.aetherai.app", "lite": "com.aetherai.app.lite"},
+    },
+    "active_integration_candidate": {
+        "pr": 166,
+        "branch": "integration/build377-security-p0",
+        "code_head_before_ledger_commit": "c" * 40,
+        "head_sha": "c" * 40,
+        "base": "main",
+        "base_sha": "a" * 40,
+        "ahead_behind": {"ahead": 2, "behind": 0},
+        "checks": [{"name": "Android CI", "status": "in_progress", "head_sha": "c" * 40}],
+        "owner_gates": ["physical device acceptance pending"],
+        "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    },
+    "other_workstreams": [{
+        "status": "open_stale",
+        "next": "Reconcile after integration.",
+        "branch": None,
+        "pr": None,
+        "head": None,
+        "base_sha": None,
+        "ahead_behind": None,
+        "checks": [],
+        "owner_gates": [],
+    }],
+    "last_completed": {
+        "action": "Validated resume ledger fixture requirements.",
+        "evidence": ["commit:" + "d" * 40],
+    },
+    "next_action": "Inspect exact-head CI and review findings on the active candidate, then merge only after every gate passes.",
+}
+
+
+class AgentStateValidationTest(unittest.TestCase):
+    def test_valid_resume_ledger_passes(self):
+        self.assertEqual(validate_state(VALID), [])
+
+    def test_missing_next_action_fails(self):
+        state = dict(VALID)
+        state.pop("next_action")
+        self.assertTrue(any("next_action" in error for error in validate_state(state)))
+
+    def test_invalid_main_sha_fails(self):
+        state = dict(VALID)
+        state["main_checkpoint"] = dict(VALID["main_checkpoint"], latest_observed_main_sha="stale")
+        self.assertTrue(any("latest_observed_main_sha" in error for error in validate_state(state)))
+
+    def test_missing_mandatory_read_pointer_fails(self):
+        state = dict(VALID)
+        state["authority"] = dict(VALID["authority"], required_reads=["AGENTS.md"])
+        self.assertTrue(any("required_reads missing" in error for error in validate_state(state)))
+
+    def test_timezone_naive_timestamp_fails(self):
+        state = dict(VALID)
+        state["updated_at_utc"] = "2026-12-12T20:40:00"
+        self.assertTrue(any("UTC offset" in error for error in validate_state(state)))
+
+    def test_stale_completed_check_sha_fails(self):
+        state = {**VALID, "active_integration_candidate": {**VALID["active_integration_candidate"]}}
+        state["active_integration_candidate"]["checks"] = [
+            {"name": "Android CI", "status": "success", "head_sha": "d" * 40}
+        ]
+        self.assertTrue(any("exact candidate head SHA" in error for error in validate_state(state)))
+
+    def test_completed_check_without_head_sha_fails(self):
+        state = {**VALID, "active_integration_candidate": {**VALID["active_integration_candidate"]}}
+        state["active_integration_candidate"]["checks"] = [
+            {"name": "Android CI", "status": "success"}
+        ]
+        self.assertTrue(any("exact candidate head SHA" in error for error in validate_state(state)))
+
+    def test_workstream_without_next_action_fails(self):
+        state = dict(VALID)
+        state["other_workstreams"] = [{"status": "open"}]
+        self.assertTrue(any("needs status and next action" in error for error in validate_state(state)))
+
+
+    def test_missing_apk_hash_or_package_identity_fails(self):
+        state = {**VALID, "mainline_artifacts": {**VALID["mainline_artifacts"]}}
+        state["mainline_artifacts"].pop("apk_sha256")
+        self.assertTrue(any("apk_sha256" in error for error in validate_state(state)))
+        state = {**VALID, "mainline_artifacts": {**VALID["mainline_artifacts"]}}
+        state["mainline_artifacts"].pop("package_identity")
+        self.assertTrue(any("package_identity" in error for error in validate_state(state)))
+
+    def test_invalid_apk_digest_fails_but_explicit_unknown_is_valid(self):
+        state = {**VALID, "mainline_artifacts": {**VALID["mainline_artifacts"]}}
+        state["mainline_artifacts"]["apk_sha256"] = {"full": "bad", "lite": None}
+        self.assertTrue(any("64-character lowercase SHA-256" in error for error in validate_state(state)))
+
+
+if __name__ == "__main__":
+    unittest.main()

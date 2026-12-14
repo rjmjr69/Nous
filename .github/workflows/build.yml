@@ -22,8 +22,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: nous-source-tree-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR-head builds must not hold the latest exact-head validation in queue.
+  # Main pushes and manual main builds remain non-cancelling release evidence.
+  group: nous-source-tree-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -44,10 +46,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Gradle 9.3.1
-        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
-        with:
-          gradle-version: '9.3.1'
+      - name: Verify repository Gradle bootstrap
+        run: |
+          set -euo pipefail
+          test -s AetherAI/gradle/wrapper/gradle-wrapper.properties
+          grep -q '^distributionSha256Sum=' AetherAI/gradle/wrapper/gradle-wrapper.properties
+          echo "Build will use the repository-pinned Gradle distribution and checksum."
 
       - name: Verify committed Android source tree
         run: |
@@ -60,7 +64,15 @@ jobs:
           test -f AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt
           test -f AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt
           python3 ci/verify_committed_source.py AetherAI
+          python3 ci/test_chat_compose_contract.py
+          python3 ci/check_agent_state.py
+          python3 ci/test_check_agent_state.py
+          python3 ci/test_build378_acceptance_contract.py
           python3 ci/test_apk_size_audit.py
+          # Lossless WebP keeps the artwork pixel-identical while shrinking APK resources.
+          python3 -m pip install --disable-pip-version-check --no-input Pillow==11.3.0
+          python3 ci/test_optimize_android_brand_assets.py
+          python3 ci/optimize_android_brand_assets.py --report diagnostics/asset-optimization.json
           {
             echo "## Source identity"
             grep -E 'versionCode|versionName|applicationId' AetherAI/app/build.gradle.kts
@@ -79,7 +91,7 @@ jobs:
           mkdir -p diagnostics
           cd AetherAI
           set +e
-          gradle -p . \
+          bash ./gradlew \
             testFullDebugUnitTest \
             testLiteDebugUnitTest \
             lintFullDebug \
@@ -91,7 +103,7 @@ jobs:
             assembleFullDebug \
             assembleLiteDebug \
             cyclonedxBom \
-            --no-daemon --console=plain --stacktrace \
+            --no-daemon --max-workers=2 --console=plain --stacktrace \
             2>&1 | tee ../diagnostics/gradle-build.log
           result=${PIPESTATUS[0]}
           set -e
@@ -173,6 +185,17 @@ jobs:
           path: supply-chain/
           if-no-files-found: error
           retention-days: 90
+
+      - name: Scan CycloneDX SBOM for known vulnerabilities
+        if: success()
+        uses: google/osv-scanner-action/osv-scanner-action@0e457b42d0120153c352875e9b758b1e5c58c7e5 # v2.7.1
+        env:
+          GOTOOLCHAIN: auto
+        with:
+          scan-args: |-
+            --output=diagnostics/osv-scan-results.json
+            --format=json
+            -L AetherAI/build/reports/cyclonedx/bom.json
 
       - name: Upload diagnostics, test reports and lint reports
         if: always()

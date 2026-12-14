@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -130,12 +131,79 @@ $sourceLines
         return ""
     }
 
+    private fun findTagToken(
+        html: String,
+        token: String,
+        fromIndex: Int,
+        skipComments: Boolean = true
+    ): Int {
+        var index = fromIndex.coerceAtLeast(0)
+        val lastStart = html.length - token.length
+        while (index <= lastStart) {
+            // Advance only to the next '<'. Searching the entire remaining document for
+            // a comment on every token made pages with many active blocks quadratic.
+            val tokenStart = html.indexOf('<', index)
+            if (tokenStart < 0 || tokenStart > lastStart) return -1
+            if (skipComments && html.startsWith("<!--", tokenStart)) {
+                val commentEnd = html.indexOf("-->", tokenStart + 4)
+                if (commentEnd < 0) return -1
+                index = commentEnd + 3
+                continue
+            }
+            if (html.regionMatches(tokenStart, token, 0, token.length, ignoreCase = true)) {
+                val boundary = html.getOrNull(tokenStart + token.length)
+                if (boundary == null || boundary == '>' || boundary == '/' || boundary.isWhitespace()) {
+                    return tokenStart
+                }
+            }
+            index = tokenStart + 1
+        }
+        return -1
+    }
+
+    private fun stripElementContents(html: String, tagName: String): String {
+        val openingToken = "<$tagName"
+        val closingToken = "</$tagName"
+        val output = StringBuilder(html.length)
+        var cursor = 0
+
+        while (cursor < html.length) {
+            val opening = findTagToken(html, openingToken, cursor)
+            if (opening < 0) {
+                output.append(html, cursor, html.length)
+                break
+            }
+            output.append(html, cursor, opening)
+            val openingBoundary = opening + openingToken.length
+            val openingEnd = html.indexOf('>', openingBoundary)
+            if (openingEnd < 0) break
+
+            // Active-content elements use raw-text parsing: comment-like text inside a
+            // script/style body must not hide the actual matching end tag.
+            val closing = findTagToken(html, closingToken, openingEnd + 1, skipComments = false)
+            if (closing < 0) break
+            val closingBoundary = closing + closingToken.length
+            val closingEnd = html.indexOf('>', closingBoundary)
+            if (closingEnd < 0) break
+
+            output.append(' ')
+            cursor = closingEnd + 1
+        }
+        return output.toString()
+    }
+
     fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
         val metaDesc = extractMetaDescription(html)
-        val withoutScripts = html
-            .replace(Regex("(?is)<script[^>]*>.*?</script>"), " ")
-            .replace(Regex("(?is)<style[^>]*>.*?</style>"), " ")
-            .replace(Regex("(?is)<noscript[^>]*>.*?</noscript>"), " ")
+        val withoutScripts = stripElementContents(
+            stripElementContents(
+                stripElementContents(html, "script"),
+                "style"
+            ),
+            "noscript"
+        )
+            // Active-content elements were stripped above. Remove complete remaining
+            // comments before generic tag removal so commented-out markup cannot leak text.
+            .replace(Regex("(?s)<!--.*?-->"), " ")
             .replace(Regex("(?is)<(br|p|div|li|tr|h[1-6]|section|article)[^>]*>"), "\n")
             .replace(Regex("<[^>]+>"), " ")
             .replace("&amp;", "&")
@@ -524,7 +592,8 @@ $sourceLines
                     query = trimmed,
                     summary = combined,
                     sourceUrl = pages.first().sourceUrl,
-                    sourceTitle = pages.first().sourceTitle
+                    sourceTitle = pages.first().sourceTitle,
+                    citations = buildCitationsFromResults(pages)
                 )
             }
         }
@@ -603,7 +672,10 @@ $sourceLines
                     citations = rawCitations
                 )
             }
-        }.getOrNull()
+        }.getOrElse { error ->
+            if (error is CancellationException) throw error
+            null
+        }
         if (liveSearchResult != null) return@withContext liveSearchResult
 
         runCatching {

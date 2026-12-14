@@ -17,7 +17,7 @@
 
 # Google Tink Crypto
 -dontwarn com.google.crypto.tink.**
--keep class com.google.crypto.tink.** { *; }
+# Tink 1.24.0 supplies its own consumer rules; keep app-specific rules narrow.
 
 # Keep NOUS data models
 -keep class com.aetherai.app.data.** { *; }

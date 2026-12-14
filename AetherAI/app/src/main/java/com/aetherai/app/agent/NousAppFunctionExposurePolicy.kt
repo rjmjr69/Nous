@@ -7,8 +7,8 @@ package com.aetherai.app.agent
  * Only explicitly allowlisted, actually executable, free read-only tools may be
  * exposed. The caller must derive executableToolNames from AgentToolRegistry
  * registrations with a non-null handler and AVAILABLE state; the registry and
- * owner-session checks remain the execution authority. This policy deliberately does not add AppFunctions SDK
- * dependencies or register an Android service.
+ * owner-session checks remain the execution authority. The AppFunctions adapter uses the pinned Jetpack SDK and generated service. This policy remains
+ * the independent exposure filter; the runtime repeats owner and guest checks immediately before dispatch.
  */
 object NousAppFunctionExposurePolicy {
     const val MINIMUM_API = 36
