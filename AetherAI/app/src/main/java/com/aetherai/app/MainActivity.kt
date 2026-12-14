@@ -9104,6 +9104,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         throw IllegalArgumentException("Choose at least one category to restore.")
                                     }
                                     val restoreSettingsWereSelected = restoreSettingsSelected
+                                    val restoreAssistantDataWereSelected = restoreAssistantDataSelected
                                     val enteredPass = vaultPassphrase.trim()
                                     if (enteredPass.isBlank()) {
                                         throw IllegalArgumentException("Enter the passphrase used when this backup was created.")
@@ -9281,7 +9282,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         pendingTriggerActions = refreshedPendingActions
                                         refreshedMemoryEnabled?.let { memoryEnabled = it }
                                         refreshedMemoryFacts?.let { memoryFacts = it }
-                                        if (restoreAssistantDataSelected) {
+                                        if (restoreAssistantDataWereSelected) {
                                             memoryStorageNotice = null
                                             refreshedAssistantName?.let { assistantName = it }
                                             refreshedVoiceProfileId?.let { voiceProfileId = it }
