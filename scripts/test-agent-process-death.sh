@@ -184,12 +184,14 @@ echo "[5/8] Agent process-death replay protection verified."
 
 echo "[6/8] Persist a heartbeat policy and pending reconciliation marker without scheduling work."
 adb shell am force-stop "$PKG"
+# Arm cleanup before the service can persist its test policy. If the probe process dies
+# between the policy commit and result-file publication, EXIT cleanup still restores it.
+SCHEDULER_PREPARED=1
 start_probe schedule_prepare
 scheduler_prepare_result="$(wait_for_result "$SCHEDULER_PREPARE_FILE")"
 echo "$scheduler_prepare_result"
 assert_line "$scheduler_prepare_result" "status=PENDING"
 assert_line "$scheduler_prepare_result" "pending=true"
-SCHEDULER_PREPARED=1
 PREPARE_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
 if [[ -z "$PREPARE_PID" ]]; then
   echo "The scheduler preparation process exited before force-stop." >&2
