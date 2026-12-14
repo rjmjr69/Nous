@@ -169,7 +169,7 @@ class NousTriggerEngineDurabilityTest {
         assertNotNull(second)
         assertNotNull(duplicate)
         assertTrue(first!!.id != second!!.id)
-        assertEquals(first.id, duplicate!!.id)
+        assertEquals(first!!.id, duplicate!!.id)
         assertEquals(setOf("release", "security"), NousTriggerEngine.loadRules(context).map { it.matchPattern }.toSet())
     }
 
