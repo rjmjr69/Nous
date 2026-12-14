@@ -32,14 +32,14 @@ class NousApplication : Application() {
                         Log.w(TAG, recoveryNotice)
                     }
 
-                    if (!NousDeepControlGuard.ensureReconciliationMarkerTypes(this)) {
+                    if (NousDeepControlGuard.ensureReconciliationMarkerTypes(this)) {
+                        // Invalidate any policy snapshot that could have been populated during
+                        // recovery and reconcile only the post-recovery durable policy.
+                        NousDeepControlGuard.reloadConfirmedPolicyFromStorage(this)
+                        NousBackgroundLifecycleCoordinator.reconcileAsync(this)
+                    } else {
                         Log.w(TAG, "Scheduler marker type repair was not durable; reconciliation is deferred until a later startup.")
-                        return@Thread
                     }
-                    // Invalidate any policy snapshot that could have been populated during
-                    // recovery and reconcile only the post-recovery durable policy.
-                    NousDeepControlGuard.reloadConfirmedPolicyFromStorage(this)
-                    NousBackgroundLifecycleCoordinator.reconcileAsync(this)
                 } catch (error: Exception) {
                     Log.w(TAG, "Startup restore recovery or background scheduler reconciliation deferred; it will retry on next startup or policy change.", error)
                 }
