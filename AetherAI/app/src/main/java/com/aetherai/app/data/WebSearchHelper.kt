@@ -65,6 +65,8 @@ data class WebLookupResult(
 )
 
 object WebSearchHelper {
+    private const val MAX_HTML_INPUT_CHARS = 1_048_576
+
 
 fun filterCitationsByDomain(citations: List<SearchCitation>, domainFilter: String): List<SearchCitation> {
     val cleanFilter = domainFilter.trim().removePrefix("www.").lowercase(Locale.ROOT)
@@ -260,7 +262,11 @@ $sourceLines
         return output.toString()
     }
 
-    private fun stripHtmlCommentsOutsideTags(html: String): String {
+    private fun stripHtmlCommentsOutsideTags(
+        html: String,
+        cdataSegments: MutableList<String>,
+        cdataMarkerPrefix: String
+    ): String {
         val output = StringBuilder(html.length)
         var index = 0
         while (index < html.length) {
@@ -278,9 +284,11 @@ $sourceLines
                     output.append(' ')
                     break
                 }
-                // CDATA contents are text, not markup. Escape '<' until the final
-                // entity-decoding pass so embedded tag-like text remains visible.
-                output.append(html.substring(index + 9, end).replace("<", "&lt;"))
+                // Keep CDATA out of entity decoding. Restore markers in one forward pass later;
+                // replacement content is never scanned again, preventing recursive expansion.
+                val segmentIndex = cdataSegments.size
+                cdataSegments += html.substring(index + 9, end)
+                output.append(cdataMarkerPrefix).append(segmentIndex).append('\uE001')
                 index = end + 3
             } else if (isMarkupTagOpener(html, index)) {
                 val end = findMarkupTagEnd(html, index + 1)
@@ -345,26 +353,57 @@ $sourceLines
         return output.toString()
     }
 
-    fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
-        val metaDesc = extractMetaDescription(html)
-        val cdataSegments = mutableListOf<String>()
-        val cdataProtectedHtml = Regex(
-            """<!\[CDATA\[(.*?)\]\]>""",
-            setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
-        ).replace(html) { match ->
-            val index = cdataSegments.size
-            cdataSegments += match.groupValues[1]
-            "\uE000NOUSCDATA${index}\uE001"
+    private fun restoreCdataSegmentsOnce(
+        text: String,
+        markerPrefix: String,
+        segments: List<String>
+    ): String {
+        if (segments.isEmpty()) return text
+        val output = StringBuilder(text.length)
+        var cursor = 0
+        while (cursor < text.length) {
+            val markerStart = text.indexOf(markerPrefix, cursor)
+            if (markerStart < 0) {
+                output.append(text, cursor, text.length)
+                break
+            }
+            output.append(text, cursor, markerStart)
+            val markerEnd = text.indexOf('\uE001', markerStart + markerPrefix.length)
+            if (markerEnd < 0) {
+                output.append(text, markerStart, text.length)
+                break
+            }
+            val segmentIndex = text.substring(markerStart + markerPrefix.length, markerEnd).toIntOrNull()
+            if (segmentIndex == null || segmentIndex !in segments.indices) {
+                output.append(text, markerStart, markerEnd + 1)
+            } else {
+                output.append(segments[segmentIndex])
+            }
+            cursor = markerEnd + 1
         }
+        return output.toString()
+    }
+
+    fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
+        val boundedHtml = html.take(MAX_HTML_INPUT_CHARS)
+        val metaDesc = extractMetaDescription(boundedHtml)
+        // The forward scanner handles comments before CDATA; bounded input limits CPU/memory.
+        val cdataSegments = mutableListOf<String>()
+        var cdataMarkerPrefix: String
+        do {
+            cdataMarkerPrefix = "\uE000NOUSCDATA_" + java.util.UUID.randomUUID().toString() + "_"
+        } while (boundedHtml.contains(cdataMarkerPrefix))
         val normalizedWithoutCdata = stripMarkupTagsToReadableText(
             stripHtmlCommentsOutsideTags(
                 stripElementContents(
                     stripElementContents(
-                        stripElementContents(cdataProtectedHtml, "script"),
+                        stripElementContents(boundedHtml, "script"),
                         "style"
                     ),
                     "noscript"
-                )
+                ),
+                cdataSegments,
+                cdataMarkerPrefix
             )
         )
             .replace("&amp;", "&")
@@ -378,11 +417,7 @@ $sourceLines
             .replace(Regex("\\n[ \\t]*\\n+"), "\n")
             .trim()
 
-        // Restore CDATA only after all HTML entity decoding and markup removal.
-        // CDATA is literal character data, so entity-like text inside it must not decode.
-        val withoutScripts = cdataSegments.indices.fold(normalizedWithoutCdata) { text, index ->
-            text.replace("\uE000NOUSCDATA${index}\uE001", cdataSegments[index])
-        }
+        val withoutScripts = restoreCdataSegmentsOnce(normalizedWithoutCdata, cdataMarkerPrefix, cdataSegments)
 
         val combined = buildString {
             if (metaDesc.isNotBlank() && !withoutScripts.contains(metaDesc.take(80))) appendLine("Summary: $metaDesc")
@@ -404,9 +439,10 @@ $sourceLines
     }
 
     fun extractDuckDuckGoResultLinks(html: String, maxLinks: Int = 3): List<String> {
+        val boundedHtml = html.take(MAX_HTML_INPUT_CHARS)
         val linkRegex = Regex("<a[^>]+class=['\"][^'\"]*result-link[^'\"]*['\"][^>]+href=['\"](.*?)['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val altLinkRegex = Regex("<a[^>]+href=['\"](.*?)['\"][^>]+class=['\"][^'\"]*result-link[^'\"]*['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        return (linkRegex.findAll(html).map { it.groupValues[1] } +
+        return (linkRegex.findAll(boundedHtml).map { it.groupValues[1] } +
             altLinkRegex.findAll(html).map { it.groupValues[1] })
             .map { normalizeTargetUrl(it.replace("&amp;", "&")) }
             .filter { it.startsWith("http://") || it.startsWith("https://") }

@@ -108,6 +108,43 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun oversizedExternalHtmlIsBoundedBeforeParsing() {
+        val html = "<p>safe-prefix</p>" + "x".repeat(1_100_000)
+        val readable = WebSearchHelper.htmlToReadableText(html)
+
+        assertTrue(readable.startsWith("safe-prefix"))
+        assertTrue(readable.length <= 2801)
+    }
+
+    @Test
+    fun cdataLikeTextInsideHtmlCommentsDoesNotHideVisibleParagraphs() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<!-- <![CDATA[ --><p>visible</p><!-- ]]> -->"
+        )
+
+        assertEquals("visible", readable)
+    }
+
+    @Test
+    fun cdataMarkerLikeContentIsPreservedWithoutRecursiveExpansion() {
+        val marker = "\uE000NOUSCDATA1\uE001"
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><![CDATA[${marker}${marker}]]></root>"
+        )
+
+        assertEquals("${marker}${marker}", readable)
+    }
+
+    @Test
+    fun unterminatedCdataStopsAtTheFirstOpenerAndPreservesSafePrefix() {
+        val repeatedOpeners = "<![CDATA[".repeat(20_000)
+        val readable = WebSearchHelper.htmlToReadableText("safe-prefix$repeatedOpeners")
+
+        assertTrue(readable.startsWith("safe-prefix"))
+        assertFalse(readable.contains("<![CDATA["))
+    }
+
+    @Test
     fun cdataEntityReferencesRemainLiteral() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<root><![CDATA[&lt;x&gt;]]></root>"
