@@ -450,7 +450,7 @@ object AppUpdateManager {
             partialFile.delete()
             throw error
         }
-
+    }
 
     fun launchPackageInstaller(context: Context, apkFile: File) {
         val apkUri: Uri = FileProvider.getUriForFile(
