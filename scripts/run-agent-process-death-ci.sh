@@ -32,7 +32,7 @@ if [[ "$storage_ready" != true ]]; then
 fi
 echo "Android package installer and storage services are ready."
 
-gradle -p "$ROOT/AetherAI" installFullDebug -PnousHostEmulator=true --no-daemon --console=plain --stacktrace
+bash "$ROOT/AetherAI/gradlew" installFullDebug -PnousHostEmulator=true --no-daemon --console=plain --stacktrace
 mkdir -p "$ROOT/AetherAI/app/build/reports"
 log_file="$ROOT/AetherAI/app/build/reports/agent-process-death-host.log"
 if ! bash "$ROOT/scripts/test-agent-process-death.sh" com.aetherai.app > "$log_file" 2>&1; then
