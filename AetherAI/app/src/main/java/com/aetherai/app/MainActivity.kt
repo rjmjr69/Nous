@@ -13752,13 +13752,13 @@ private fun buildNousRouteDiagnostics(
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+            }
             if (outcome.requestSmsPermissions) {
-                smsPermissionsLauncher.launch(DeviceCapabilities.smsReadSendPermissions)
+                smsReadPermissionLauncher.launch(DeviceCapabilities.smsReadPermission)
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
                 pendingSmsConfirmation = outcome
-            }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
@@ -22162,13 +22162,13 @@ private fun buildNousRouteDiagnostics(
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+            }
             if (outcome.requestSmsPermissions) {
-                smsPermissionsLauncher.launch(DeviceCapabilities.smsReadSendPermissions)
+                smsReadPermissionLauncher.launch(DeviceCapabilities.smsReadPermission)
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
                 pendingSmsConfirmation = outcome
-            }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
