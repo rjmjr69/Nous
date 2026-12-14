@@ -1,6 +1,7 @@
 package com.aetherai.app
 
 import android.content.Context
+import com.google.crypto.tink.Aead
 import com.aetherai.app.data.ChatMessage
 import org.junit.After
 import org.junit.Assert.*
@@ -15,6 +16,10 @@ import org.junit.rules.TemporaryFolder
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SystemRestoreTransactionTest {
+    private class PassThroughAead : Aead {
+        override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): ByteArray = plaintext
+        override fun decrypt(ciphertext: ByteArray, associatedData: ByteArray): ByteArray = ciphertext
+    }
     @get:Rule val tmp = TemporaryFolder()
 
     @After fun cleanup() {
@@ -223,6 +228,46 @@ class SystemRestoreTransactionTest {
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("scheduler_reconciliation_pending"))
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("schedulerReconciliationGeneration"))
         assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("scheduler-reconciliation-pending"))
+    }
+
+    @Test fun memoryEnabledPreferenceRestoresWithoutFactsAndMissingFactIdsAreGeneratedOnce() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val memoryPrefs = context.getSharedPreferences("nous_persistent_memory", Context.MODE_PRIVATE)
+        memoryPrefs.edit().clear().commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+        try {
+            val factsWithoutIds = org.json.JSONArray().put(
+                org.json.JSONObject()
+                    .put("category", "Preference")
+                    .put("content", "Keep the memory setting independent of fact count.")
+                    .put("updatedAtMs", 123L)
+            ).toString()
+            val workspace = org.json.JSONObject()
+                .put("persistentMemoryJson", factsWithoutIds)
+                .put("persistentMemoryEnabled", false)
+
+            SecureKeyVault.restoreWorkspaceData(
+                context = context,
+                rawJson = workspace.toString(),
+                restoreTriggers = false,
+                restoreSettings = false,
+                restoreAssistantData = true,
+                restoreConnectorTokens = false,
+                restoreResearchWorkspace = false
+            )
+
+            assertFalse(com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context))
+            val restoredFacts = com.aetherai.app.data.NousMemoryStore.loadFacts(context)
+            assertEquals(1, restoredFacts.size)
+            assertTrue(restoredFacts.single().id.isNotBlank())
+            assertEquals(
+                "Keep the memory setting independent of fact count.",
+                restoredFacts.single().content
+            )
+        } finally {
+            SecureKeyVault.aeadForTests = null
+            memoryPrefs.edit().clear().commit()
+        }
     }
 
 }
