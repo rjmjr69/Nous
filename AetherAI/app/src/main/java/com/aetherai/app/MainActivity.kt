@@ -9578,7 +9578,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
                                             com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
                                             val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
-                                            com.aetherai.app.data.NousHeartbeatWorker.syncSchedule(context, restoredDeepControlPolicy)
+                                            if (!com.aetherai.app.data.NousDeepControlGuard.savePolicy(context, restoredDeepControlPolicy) { reconciled ->
+                                                    if (!reconciled) {
+                                                        vaultStatusMsg = "Rollback data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
+                                                    }
+                                                }
+                                            ) {
+                                                vaultStatusMsg = "Rollback data was restored, but its background policy could not be saved for reconciliation."
+                                            }
                                         }
                                         val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
                                             previousProviderFailureActive = providerReadFailureBeforeRestore,
