@@ -59,14 +59,10 @@ object NousBackgroundLifecycleCoordinator {
         val appContext = context.applicationContext
         return try {
             WorkManager.getInstance(appContext)
-            val operationState = NousHeartbeatWorker.syncSchedule(appContext, policy)
+            // getResult() resolves only with Operation.State.SUCCESS; failures throw.
+            NousHeartbeatWorker.syncSchedule(appContext, policy)
                 .result.get(30, TimeUnit.SECONDS)
-            if (operationState == androidx.work.Operation.State.SUCCESS) {
-                true
-            } else {
-                Log.w(TAG, "WorkManager did not confirm the requested scheduler operation.")
-                false
-            }
+            true
         } catch (error: InterruptedException) {
             Thread.currentThread().interrupt()
             Log.w(TAG, "Background scheduler reconciliation was interrupted; durable retry remains pending.")
