@@ -114,25 +114,97 @@ $sourceLines
 
     fun extractMetaDescription(html: String): String {
         val boundedHtml = html.take(MAX_EXTERNAL_HTML_CHARS)
-        val patterns = listOf(
-            Regex("(?is)<meta[^>]+(?:property|name)=['\"](?:og:description|twitter:description|description)['\"][^>]+content=['\"](.*?)['\"]"),
-            Regex("(?is)<meta[^>]+content=['\"](.*?)['\"][^>]+(?:property|name)=['\"](?:og:description|twitter:description|description)['\"]")
-        )
-        for (pattern in patterns) {
-            val match = pattern.find(boundedHtml)?.groupValues?.get(1)?.trim()
-            if (!match.isNullOrBlank()) {
-                return match
-                    .replace("&amp;", "&")
-                    .replace("&quot;", "\"")
-                    .replace("&#39;", "'")
-                    .replace("&apos;", "'")
-                    .replace("&lt;", "<")
-                    .replace("&gt;", ">")
-                    .replace(Regex("\\s+"), " ")
-                    .trim()
+        var index = 0
+        while (index < boundedHtml.length) {
+            if (boundedHtml.startsWith("<!--", index)) {
+                val commentEnd = boundedHtml.indexOf("-->", index + 4)
+                if (commentEnd < 0) break
+                index = commentEnd + 3
+                continue
+            }
+            if (boundedHtml.startsWith("<![CDATA[", index, ignoreCase = true)) {
+                val cdataEnd = boundedHtml.indexOf("]]>", index + 9)
+                if (cdataEnd < 0) break
+                index = cdataEnd + 3
+                continue
+            }
+            if (!isMarkupTagOpener(boundedHtml, index)) {
+                index++
+                continue
+            }
+            val tagEnd = findMarkupTagEnd(boundedHtml, index + 1)
+            if (tagEnd < 0) break
+            var nameStart = index + 1
+            val closingTag = boundedHtml.getOrNull(nameStart) == '/'
+            if (closingTag) nameStart++
+            var nameEnd = nameStart
+            while (nameEnd < tagEnd && isMarkupNameChar(boundedHtml[nameEnd])) nameEnd++
+            val tagName = boundedHtml.substring(nameStart, nameEnd).lowercase(Locale.ROOT)
+            val selfClosing = boundedHtml.substring(index, tagEnd).trimEnd().endsWith("/")
+            if (!closingTag && tagName == "meta") {
+                val attributes = parseMarkupAttributes(boundedHtml, nameEnd, tagEnd)
+                val descriptor = (attributes["property"] ?: attributes["name"]).orEmpty()
+                    .trim().lowercase(Locale.ROOT)
+                val content = attributes["content"].orEmpty().trim()
+                if (descriptor in setOf("description", "og:description", "twitter:description") && content.isNotBlank()) {
+                    return content
+                        .replace("&amp;", "&")
+                        .replace("&quot;", "\"")
+                        .replace("&#39;", "'")
+                        .replace("&apos;", "'")
+                        .replace("&lt;", "<")
+                        .replace("&gt;", ">")
+                        .replace(Regex("\\s+"), " ")
+                        .trim()
+                        .take(500)
+                }
+            }
+            if (!closingTag && !selfClosing && tagName in rawTextElementNames) {
+                val closing = findRawTextClosingTag(boundedHtml, "</$tagName", tagEnd + 1)
+                if (closing < 0) break
+                val closingEnd = findMarkupTagEnd(boundedHtml, closing + 1)
+                if (closingEnd < 0) break
+                index = closingEnd + 1
+            } else {
+                index = tagEnd + 1
             }
         }
         return ""
+    }
+
+    private fun parseMarkupAttributes(html: String, fromIndex: Int, tagEnd: Int): Map<String, String> {
+        val attributes = linkedMapOf<String, String>()
+        var index = fromIndex
+        while (index < tagEnd) {
+            while (index < tagEnd && (html[index].isWhitespace() || html[index] == '/')) index++
+            if (index >= tagEnd) break
+            val nameStart = index
+            while (index < tagEnd && isMarkupNameChar(html[index])) index++
+            if (index == nameStart) {
+                index++
+                continue
+            }
+            val name = html.substring(nameStart, index).lowercase(Locale.ROOT)
+            while (index < tagEnd && html[index].isWhitespace()) index++
+            var value = ""
+            if (index < tagEnd && html[index] == '=') {
+                index++
+                while (index < tagEnd && html[index].isWhitespace()) index++
+                if (index < tagEnd && (html[index] == '"' || html[index] == '\'')) {
+                    val quote = html[index++]
+                    val valueStart = index
+                    while (index < tagEnd && html[index] != quote) index++
+                    value = html.substring(valueStart, index)
+                    if (index < tagEnd) index++
+                } else {
+                    val valueStart = index
+                    while (index < tagEnd && !html[index].isWhitespace() && html[index] != '>') index++
+                    value = html.substring(valueStart, index)
+                }
+            }
+            if (!attributes.containsKey(name)) attributes[name] = value
+        }
+        return attributes
     }
 
     private fun isMarkupNameStartChar(char: Char): Boolean =
