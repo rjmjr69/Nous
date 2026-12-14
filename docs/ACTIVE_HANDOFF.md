@@ -133,3 +133,11 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - `NousBackgroundLifecycleCoordinator` now serializes policy persistence plus WorkManager reconciliation with startup read-and-reconcile under one shared lock. Startup reads the latest persisted policy only after acquiring that lock. Policy persistence uses synchronous `commit()` and checks the result before scheduling.
 - Added `NousBackgroundLifecycleCoordinatorRaceTest`, which pauses startup after reading the disabled policy, attempts a concurrent enable/save, verifies the save blocks until startup finishes, and confirms the final scheduled policy is enabled. Test seams are internal and null in production.
 - This is a branch-only repair. Exact-head Full/Lite, process-death/no-replay, docs, continuity and fresh review must pass before merge. No merge or release is claimed.
+
+
+## Credential rollback type preservation — 2026-12-14 22:34 UTC
+
+- Renamed `CredentialCommitNotDurableException.cacheRollbackCommitted` to `rollbackDiskCommitSucceeded`. The previous name incorrectly implied that a false `SharedPreferences.commit()` meant the in-memory cache had not been restored; the boolean actually reports whether disk durability of the rollback was confirmed.
+- Failure text now distinguishes the in-memory restoration from an unconfirmed disk rollback and explicitly avoids further preference writes in the same settings save.
+- Added a regression using a malformed `StringSet` authority marker to verify rollback restores its raw type and values without coercion, while ordinary reads remain fail-closed until authenticated recovery.
+- Exact-head Full/Lite and process-death checks are required after this source/test update; no merge or release is claimed.
