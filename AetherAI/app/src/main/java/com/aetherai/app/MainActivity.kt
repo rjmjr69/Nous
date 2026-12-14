@@ -9343,6 +9343,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     restoreAssistantDataSelected = true
                                     restoreTriggersSelected = true
                                 }.onFailure { failure ->
+                                    postCommitUiRefresh = null
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
                                         val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
