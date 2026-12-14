@@ -9152,6 +9152,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 val providerReadFailureBeforeRestore = !isProviderKeysVaultReadable()
                                 val linkedReadFailureBeforeRestore = !isLinkedAccountsVaultReadable()
                                 var restoreMutationStarted = false
+                                var restoreCommitCompleted = false
+                                var restoreJournalCleanupPending = false
                                 var postCommitUiRefresh: (() -> Unit)? = null
                                 runCatching {
                                     val selectedRaw = vaultPendingRestoreJson.orEmpty()
@@ -9191,7 +9193,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             }
                                         val legacyPendingActionsSnapshot = NousTriggerEngine.loadPendingActions(context)
                                         check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Legacy restore could not be marked committed." }
-                                        SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                        restoreCommitCompleted = true
+                                        restoreJournalCleanupPending = !SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                         postCommitUiRefresh = {
                                             legacyChatsSnapshot?.let { chats = it }
                                             legacyActiveMessagesSnapshot?.let { refreshed ->
@@ -9209,7 +9212,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         restoreTriggersSelected = true
                                         restoreResearchWorkspaceSelected = true
                                         restoreResearchWorkspaceReplaceConfirmed = false
-                                        vaultStatusMsg = "Legacy workspace bundle imported: " + legacyChats + " conversation(s), " + legacyRules + " trigger rule(s). This older format was not encrypted; new System Backups are encrypted."
+                                        vaultStatusMsg = "Legacy workspace bundle imported: " + legacyChats + " conversation(s), " + legacyRules + " trigger rule(s). This older format was not encrypted; new System Backups are encrypted." +
+                                            if (restoreJournalCleanupPending) " Secure restore cleanup is still pending; restart NOUS to retry cleanup before another restore." else ""
                                         return@runCatching
                                     }
                                     if (!(restoreCredentialsSelected || restoreSettingsSelected || restoreConversationsSelected || restoreAssistantDataSelected || restoreTriggersSelected || restoreResearchWorkspaceSelected)) {
@@ -9409,7 +9413,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         }
                                     }
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
-                                    SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    restoreCommitCompleted = true
+                                    restoreJournalCleanupPending = !SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                     postCommitUiRefresh = {
                                         refreshedChatList?.let { chats = it }
                                         refreshedActiveMessages?.let { refreshed ->
@@ -9462,7 +9467,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     vaultStatusMsg = if (totalImported == 0) {
                                         "Backup decrypted, but NO records were imported. Check selected categories and backup contents.$chatDetail"
                                     } else {
-                                        "Backup restore finished: $totalImported item(s) imported. Credentials: ${cleanRestoredKeys.size + restoredLinked.size}; settings: ${restored.settings.size}; chats: $restoredChats; rules: $restoredRules; pending actions: $restoredPending; workspace preference values: $preferenceValueCount; Research Workspace records: $researchWorkspaceCount.$chatDetail Excluded: $excluded. Re-grant Android permissions where requested."
+                                        "Backup restore finished: $totalImported item(s) imported. Credentials: ${cleanRestoredKeys.size + restoredLinked.size}; settings: ${restored.settings.size}; chats: $restoredChats; rules: $restoredRules; pending actions: $restoredPending; workspace preference values: $preferenceValueCount; Research Workspace records: $researchWorkspaceCount.$chatDetail Excluded: $excluded. Re-grant Android permissions where requested." +
+                                            if (restoreJournalCleanupPending) " Restore is committed, but secure journal cleanup is pending; restart NOUS to retry cleanup before another restore." else ""
                                     }
                                     android.widget.Toast.makeText(
                                         context,
@@ -9481,8 +9487,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     restoreAssistantDataSelected = true
                                     restoreTriggersSelected = true
                                 }.onFailure { failure ->
-                                    postCommitUiRefresh = null
-                                    if (restoreMutationStarted) {
+                                    if (restoreCommitCompleted) {
+                                        // A committed restore is final. Never run the pre-commit rollback path
+                                        // because a later summary/presentation error occurred.
+                                        vaultStatusMsg = "Restore was committed, but a post-commit step failed. The restored data was kept. " +
+                                            if (restoreJournalCleanupPending) "Secure cleanup is still pending; restart NOUS to retry it. " else ""
+                                        vaultStatusMsg += failure.message ?: "Reopen affected panels to refresh the restored data."
+                                    } else if (restoreMutationStarted) {
+                                        postCommitUiRefresh = null
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
                                         val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
                                             previousProviderFailureActive = providerReadFailureBeforeRestore,
@@ -9526,7 +9538,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 }
                                 postCommitUiRefresh?.let { refresh ->
                                     runCatching { refresh() }.onFailure {
-                                        vaultStatusMsg = "Restore committed, but some on-screen panels could not refresh. Reopen them to load the restored data."
+                                        vaultStatusMsg += " Some on-screen panels could not refresh; reopen them to load the restored data."
                                     }
                                 }
                             },
