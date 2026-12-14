@@ -85,9 +85,6 @@ jobs:
           bash -n scripts/run-agent-process-death-ci.sh
           bash -n scripts/test-agent-process-death.sh
 
-      - name: Build Full debug APK before emulator boot
-        run: bash AetherAI/gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
-
       - name: Prepare host process-death report
         run: |
           mkdir -p AetherAI/app/build/reports
@@ -96,7 +93,6 @@ jobs:
       - name: Boot emulator, verify readiness and run process-death test
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         # Run all device interaction inside the action script, before its emulator teardown.
-        # The probe waits up to 90 seconds for launcher startup on slow system images.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
@@ -107,7 +103,7 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 4096 -cores 4 -no-skin -camera-back none -camera-front none
           emulator-boot-timeout: 900
-          disable-animations: true
+          disable-animations: false
           script: bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
 
       - name: Upload host process-death test report
