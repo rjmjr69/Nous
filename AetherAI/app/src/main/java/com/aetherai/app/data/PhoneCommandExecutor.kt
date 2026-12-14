@@ -457,18 +457,22 @@ object PhoneCommandExecutor {
                         shouldSpeak = false
                     )
                 } else if (policy.requirePerActionConfirm) {
-                    NousTriggerEngine.enqueuePendingAction(
+                    val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
-                        PendingTriggerAction(
-                            id = "ui_click_${System.currentTimeMillis()}",
+                        action = PendingTriggerAction(
+                            id = "ui_click_" + System.currentTimeMillis(),
                             ruleName = "UI Click Confirmation",
-                            summary = "Tap on-screen element \"${command.label}\"",
-                            draftReply = "UI_CLICK:${command.label}"
+                            summary = "Tap on-screen element \"" + command.label + "\"",
+                            draftReply = "UI_CLICK:" + command.label
                         )
                     )
                     PhoneCommandOutcome(
                         handled = true,
-                        replyText = "Queued tap on \"${command.label}\" for your explicit approval above the composer (Per-Action Confirmation lock is ON).",
+                        replyText = if (queued) {
+                            "Queued tap on \"" + command.label + "\" for your explicit approval above the composer (Per-Action Confirmation lock is ON)."
+                        } else {
+                            "Could not persist the approval request; no tap was executed. Please retry."
+                        },
                         modelId = "screen-ui",
                         shouldSpeak = true
                     )
