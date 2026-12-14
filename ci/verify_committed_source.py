@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Fail-fast checks for committed NOUS build metadata and forbidden legacy build inputs."""
+"""Fail-fast checks for the committed NOUS Android source tree."""
 from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
+
+from chat_compose_contract import has_chat_content_invocation
 
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path("AetherAI").resolve()
 required = [
@@ -14,6 +16,7 @@ required = [
     root / "app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt",
     root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaManagerTest.kt",
     root / "gradle/wrapper/gradle-wrapper.properties",
+    root / "app/src/main/AndroidManifest.xml",
 ]
 missing = [str(path) for path in required if not path.is_file()]
 if missing:
@@ -43,6 +46,9 @@ if legacy_workflows:
 app_gradle = (root / "app/build.gradle.kts").read_text()
 root_gradle = (root / "build.gradle.kts").read_text()
 wrapper = (root / "gradle/wrapper/gradle-wrapper.properties").read_text()
+activity = (root / "app/src/main/java/com/aetherai/app/MainActivity.kt").read_text()
+manager = (root / "app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt").read_text()
+tests = (root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaManagerTest.kt").read_text()
 
 version_code = re.search(r"versionCode\s*=\s*(\d+)", app_gradle)
 version_name = re.search(r'versionName\s*=\s*"([^"]+)"', app_gradle)
@@ -52,15 +58,7 @@ if not version_code or not version_name or not application_id:
 if application_id.group(1) != "com.aetherai.app":
     raise SystemExit("Unexpected applicationId; refusing source migration.")
 
-for flavor in ('create("full")', 'create("lite")'):
-    if flavor not in app_gradle:
-        raise SystemExit(f"Required Full/Lite product flavor missing: {flavor}")
-
-manifest_path = root / "app/src/main/AndroidManifest.xml"
-try:
-    manifest_root = ET.parse(manifest_path).getroot()
-except ET.ParseError as error:
-    raise SystemExit(f"Android manifest is not valid XML: {error}") from error
+manifest_root = ET.parse(root / "app/src/main/AndroidManifest.xml").getroot()
 android_name = "{http://schemas.android.com/apk/res/android}name"
 permission_tags = {"uses-permission", "uses-permission-sdk-23"}
 declared_permissions = {
@@ -73,6 +71,33 @@ if "android.permission.READ_SMS" not in declared_permissions:
 if {"android.permission.SEND_SMS", "android.permission.RECEIVE_SMS"} & declared_permissions:
     raise SystemExit("NOUS must not request direct SMS send/receive permissions; sending uses the system composer.")
 
+for flavor in ('create("full")', 'create("lite")'):
+    if flavor not in app_gradle:
+        raise SystemExit(f"Required Full/Lite product flavor missing: {flavor}")
+
+if (
+    "fun ColumnScope.ChatTabContent()" not in activity
+    or not has_chat_content_invocation(activity)
+    or "modifier = Modifier.weight(1f).fillMaxWidth()" not in activity
+):
+    raise SystemExit("The current Chat Compose extraction must own a weighted Column inside a full-height Crossfade.")
+
+for marker in (
+    "openrouter_free_tier_per_minute",
+    "openrouter_free_tier_daily",
+    "openrouter_in_flight_budget",
+    "openrouter_key_limit",
+    "openrouter_credits",
+    "upstream_provider_shared_pool",
+    "limit_source",
+):
+    if marker not in manager:
+        raise SystemExit(f"OpenRouter quota-source handling missing: {marker}")
+
+for marker in ("explicitLimitSourceOverridesLegacyProviderCode", "unknownLimitSourceUsesLegacyProviderCodeFallback"):
+    if marker not in tests:
+        raise SystemExit(f"OpenRouter limit_source regression coverage missing: {marker}")
+
 if 'id("com.android.application") version "9.1.1" apply false' not in root_gradle:
     raise SystemExit("Android Gradle Plugin version is not the reviewed 9.1.1 baseline.")
 if 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false' not in root_gradle:
@@ -80,9 +105,11 @@ if 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false' not 
 if "gradle-9.3.1-bin.zip" not in wrapper:
     raise SystemExit("Gradle wrapper is not pinned to 9.3.1.")
 
-print("Committed NOUS source tree verified; build metadata and legacy build-path policy are valid.")
+print("Committed NOUS source tree verified; legacy root ZIP and patcher build path are absent.")
 print(f"Application: {application_id.group(1)}")
 print(f"Version: {version_name.group(1)} / Build {version_code.group(1)}")
 print("Full/Lite flavors: present")
+print("Compose ChatTabContent extraction and Crossfade height contract: present")
+print("OpenRouter limit_source classification and regression tests: present")
 print("Legacy root ZIP inputs and ZIP/patcher workflows: absent")
 print("AGP 9.1.1 / Compose plugin 2.4.21 / Gradle 9.3.1: pinned")
