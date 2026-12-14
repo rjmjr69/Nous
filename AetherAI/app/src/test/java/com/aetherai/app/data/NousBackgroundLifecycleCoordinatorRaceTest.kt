@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import android.content.Context
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -10,6 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -38,6 +40,8 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         val releaseStartup = CountDownLatch(1)
         val saveFinished = CountDownLatch(1)
         val enabledPolicyScheduled = CountDownLatch(1)
+        val reconciliationCallback = CountDownLatch(1)
+        val reconciliationResult = AtomicReference<Boolean?>(null)
         val scheduled = mutableListOf<DeepControlPolicy>()
         val failure = AtomicReference<Throwable?>(null)
 
@@ -65,8 +69,12 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
 
         val enabled = DeepControlPolicy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 30)
         val save = Thread {
-            runCatching { NousDeepControlGuard.savePolicy(context, enabled) }
-                .onFailure { failure.compareAndSet(null, it) }
+            runCatching {
+                NousDeepControlGuard.savePolicy(context, enabled) { result ->
+                    reconciliationResult.set(result)
+                    reconciliationCallback.countDown()
+                }
+            }.onFailure { failure.compareAndSet(null, it) }
             saveFinished.countDown()
         }
         save.start()
@@ -88,6 +96,13 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
             "The latest enabled policy was not reconciled asynchronously.",
             enabledPolicyScheduled.await(5, TimeUnit.SECONDS)
         )
+        val callbackDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (reconciliationCallback.count > 0 && System.nanoTime() < callbackDeadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.yield()
+        }
+        assertTrue("The async reconciliation callback did not complete.", reconciliationCallback.await(100, TimeUnit.MILLISECONDS))
+        assertEquals(true, reconciliationResult.get())
         val applied = synchronized(scheduled) { scheduled.toList() }
         assertEquals(listOf(false, true), applied.map { it.scheduledHeartbeatEnabled })
         assertTrue(NousDeepControlGuard.loadPolicy(context).scheduledHeartbeatEnabled)
