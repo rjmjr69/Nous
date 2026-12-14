@@ -388,3 +388,10 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - Added regression tests for reloading cached trigger rules/pending approvals and Deep Control policy after external preference-file restore. This matters because PR #195 introduced confirmed in-memory snapshots; restore must invalidate/reload those snapshots or the UI/runtime can keep showing pre-restore values.
 - Latest code checkpoint before ledger/handoff update: `4e94d3ad95dbf66b6c43c831bbd0a48663012222`. Current branch includes these restore repairs and tests; fresh exact-head validation is not yet recorded.
 - Current comparison against main `4f96492e83de500df8b286feeeda3a4bee1e0d06`: 232 ahead / 10 behind, diverged. This branch remains blocked for deliberate reconciliation; preserve all unique owner-action, scheduler, updater, camera and trigger durability changes.
+
+
+## SMS recipient canonicalization repair — 2026-12-14 21:30 UTC
+
+- `SmsSendGateway.normalizedRecipient` now converts Unicode decimal digits to ASCII before passing a recipient to Android's `SmsManager`. It still rejects alphanumeric inbox addresses, multiple/non-leading plus signs, invalid characters and lengths outside the existing 3–15 digit guard.
+- Added a regression case for Arabic-Indic digits converting to the canonical ASCII number. Existing owner confirmation and separate `SEND_SMS` permission boundary remain unchanged.
+- This is a narrow PR #195 repair; it has not yet received exact-head Android CI or process-death validation. Do not merge based on the older run on `0a216132...`.
