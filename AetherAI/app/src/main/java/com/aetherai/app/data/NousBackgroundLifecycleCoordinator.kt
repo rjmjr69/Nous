@@ -52,6 +52,8 @@ object NousBackgroundLifecycleCoordinator {
             val synchronizedResult = try {
                 withPolicySyncLock {
                     val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
+                    // Capture the generation while holding the shared lock; completion can never
+                    // clear a marker written by a newer owner-policy transaction.
                     val targetGeneration = currentGeneration
                     val staleRequest = generation != null && generation != currentGeneration
                     val mustReadLatest = policy == null || staleRequest
