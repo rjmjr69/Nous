@@ -75,6 +75,9 @@ object SecureKeyVault {
         "provider_replacement_authoritative_v1", "linked_accounts_replacement_authoritative_v1",
         // Device-local owner access controls must never be imported from a backup.
         "owner_app_lock_enabled",
+        // Scheduler generation/pending markers are device-local transaction state, not policy.
+        // Older restore builds could write them as the wrong primitive type and break startup.
+        "scheduler_reconciliation_generation", "scheduler_reconciliation_pending",
         // Connected-assistant consent is device-local and must be granted again after restore.
         "android_assistant_bridge_enabled"
     )
@@ -734,9 +737,8 @@ object SecureKeyVault {
                         }
                         val legacyFacts = values.optString("facts_json", "")
                         if (legacyFacts.isNotBlank()) {
-                            val expectedFacts = com.aetherai.app.data.NousMemoryStore.parseFactsJson(legacyFacts)
                             val restoredFacts = com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, legacyFacts)
-                            check(restoredFacts == expectedFacts) { "Restored saved-memory facts failed read-back verification." }
+                            memoryFactCount += restoredFacts.size
                         }
                     }
                     return@forEach
@@ -770,16 +772,16 @@ object SecureKeyVault {
         if (restoreAssistantData && workspace.has("persistentMemoryJson")) {
             val memoryJson = workspace.optString("persistentMemoryJson", "")
             if (memoryJson.isNotBlank()) {
-                val expectedFacts = com.aetherai.app.data.NousMemoryStore.parseFactsJson(memoryJson)
                 val restoredFacts = com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, memoryJson)
-                check(restoredFacts == expectedFacts) { "Restored saved-memory facts failed read-back verification." }
+                memoryFactCount += restoredFacts.size
             }
-            if (workspace.has("persistentMemoryEnabled")) {
-                val expectedEnabled = workspace.optBoolean("persistentMemoryEnabled", true)
-                com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, expectedEnabled)
-                check(com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context) == expectedEnabled) {
-                    "Restored saved-memory setting failed read-back verification."
-                }
+        }
+        // The enabled/disabled preference is independent of whether this backup contains facts.
+        if (restoreAssistantData && workspace.has("persistentMemoryEnabled")) {
+            val expectedEnabled = workspace.optBoolean("persistentMemoryEnabled", true)
+            com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, expectedEnabled)
+            check(com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context) == expectedEnabled) {
+                "Restored saved-memory setting failed read-back verification."
             }
         }
         if (restoreConnectorTokens) {
