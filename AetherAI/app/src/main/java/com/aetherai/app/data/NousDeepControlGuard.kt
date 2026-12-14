@@ -198,6 +198,34 @@ object NousDeepControlGuard {
         }
     }
 
+    /**
+     * Repair malformed device-local scheduler markers written by older restore builds.
+     * These keys are not portable backup state; a malformed pending flag is treated as
+     * pending so startup will reconcile the currently confirmed policy instead of silently
+     * assuming the scheduler is already synchronized.
+     */
+    internal fun ensureReconciliationMarkerTypes(context: Context): Boolean =
+        NousBackgroundLifecycleCoordinator.withPolicySyncLock {
+            synchronized(reconciliationLock) {
+                val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                val values = prefs.all
+                val generationValue = values[KEY_RECONCILIATION_GENERATION]
+                val pendingValue = values[KEY_RECONCILIATION_PENDING]
+                val needsGenerationRepair = generationValue != null && generationValue !is Long
+                val needsPendingRepair = pendingValue != null && pendingValue !is Boolean
+                if (!needsGenerationRepair && !needsPendingRepair) return@synchronized true
+
+                val editor = prefs.edit()
+                if (needsGenerationRepair) editor.putLong(KEY_RECONCILIATION_GENERATION, 0L)
+                if (needsPendingRepair) editor.putBoolean(KEY_RECONCILIATION_PENDING, true)
+                if (!commitPolicy(editor)) {
+                    // Do not proceed to typed reads or scheduler enqueue on a failed repair.
+                    return@synchronized false
+                }
+                true
+            }
+        }
+
     internal fun reconciliationGeneration(context: Context): Long = synchronized(reconciliationLock) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getLong(KEY_RECONCILIATION_GENERATION, 0L)
