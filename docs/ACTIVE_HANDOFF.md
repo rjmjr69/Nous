@@ -1,6 +1,6 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 00:30 UTC  
+**Updated:** 2026-12-14 00:32 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, keep parallel workstreams moving, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`; Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, this handoff, `docs/agent-state.json`, and `docs/ROADMAP.md`; then verify live refs and exact-head checks before acting.
