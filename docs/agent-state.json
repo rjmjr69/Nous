@@ -42,7 +42,7 @@
     "main_is_ancestor": false,
     "mergeable_at_last_check": false,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
-    "status": "BLOCKED_RECONCILIATION",
+    "status": "BLOCKED",
     "head_sha": "ca90ecc225234861c1bafda77e7e9202c22c0e59",
     "base_sha": "18e0f7e3490a40c3fd962e8f2881aab7e9da9d24",
     "ahead_behind": {
@@ -608,7 +608,7 @@
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress_rerun",
+          "status": "in_progress",
           "head_sha": "c13242a4ab5d12925c803bc348796e1e2d68c5ac",
           "run_id": "49385302376"
         },
