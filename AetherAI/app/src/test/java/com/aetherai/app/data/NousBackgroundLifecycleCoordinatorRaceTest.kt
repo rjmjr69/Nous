@@ -2,7 +2,6 @@ package com.aetherai.app.data
 
 import android.content.Context
 import android.os.Looper
-import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
