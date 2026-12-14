@@ -29,3 +29,17 @@ The test uses a save-started latch before asserting the writer is blocked, then 
 ## Validation
 
 This is branch-only code. It must be reconciled with current main, then receive fresh exact-head Full/Lite, lint, size, process-death/no-replay, docs hygiene, continuity and review checks. Do not treat older PR #195 failures or PR #198's mainline pass as validation of this combined source.
+
+
+## Restore integration repair — 2026-12-14
+
+The restore flow was audited against the durable scheduler/trigger snapshot caches now present on this branch.
+
+- The encrypted restore path now treats the durable `COMMITTED` marker as final. A later summary or UI exception must not call rollback against a committed restore.
+- Legacy and encrypted restore paths now check rollback-journal cleanup. If cleanup fails, the committed data remains committed and the owner is told to restart NOUS so startup can retry secure cleanup.
+- `rollbackSystemRestore` now refuses to restore the old snapshot when a `COMMITTED` terminal marker exists; it also refuses to proceed if the terminal marker is unreadable or invalid. A `ROLLED_BACK` marker only triggers journal cleanup, never a second rollback.
+- Scheduler handoff failure during post-commit UI publication no longer aborts publication of chats, credentials, memory and other restored panels. The restore is already committed; scheduler retry/status is reported separately.
+- Added regression coverage proving a committed restore cannot be rolled back and that trigger/pending-action and Deep Control policy snapshots reload after external preference-file replacement.
+- PR #197's restore branch still contains useful transaction-finalization work; this PR now carries the critical commit-finality and cache-reload protections. Reconcile remaining restore UI details and keep exact-head tests/review mandatory.
+
+**Current branch head after these changes:** to be recorded in the active handoff/agent-state ledger after exact-head CI starts. No test pass is claimed yet.
