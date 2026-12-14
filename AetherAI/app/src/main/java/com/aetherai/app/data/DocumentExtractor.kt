@@ -13,11 +13,13 @@ data class ExtractedDocument(
     val mimeType: String,
     val extractedText: String,
     val formatLabel: String,
-    val wasTruncated: Boolean = false
+    val wasTruncated: Boolean = false,
+    val truncationReason: String? = null
 )
 
 object DocumentExtractor {
     const val DEFAULT_MAX_EXTRACTED_CHARS = 16000
+    const val MAX_HTML_INPUT_CHARS = 10 * 1024 * 1024
 
     private val multiNewlineRegex = Regex("\\n{3,}")
     private val pdfTjRegex = Regex("\\(([^()\\\\]|\\\\.)*\\)\\s*Tj")
@@ -92,11 +94,20 @@ object DocumentExtractor {
         maxChars: Int = DEFAULT_MAX_EXTRACTED_CHARS
     ): ExtractedDocument {
         val format = formatLabelFor(fileName, mimeType)
+        var htmlParseResult: HtmlReadableTextResult? = null
         val rawText = when (format) {
             "DOCX" -> extractDocxText(bytes)
             "XLSX" -> extractXlsxText(bytes)
             "PDF" -> extractPdfTextFallback(bytes)
-            "HTML" -> WebSearchHelper.htmlToReadableText(String(bytes, StandardCharsets.UTF_8), maxChars = maxChars * 2)
+            "HTML" -> {
+                val parsed = WebSearchHelper.htmlToReadableTextWithStatus(
+                    String(bytes, StandardCharsets.UTF_8),
+                    maxChars = maxChars * 2,
+                    maxInputChars = MAX_HTML_INPUT_CHARS
+                )
+                htmlParseResult = parsed
+                parsed.text
+            }
             else -> String(bytes, StandardCharsets.UTF_8)
         }
         // WebSearchHelper already normalizes ordinary HTML text while preserving literal
@@ -110,8 +121,18 @@ object DocumentExtractor {
                 .replace(multiNewlineRegex, "\n\n")
                 .trim()
         }
-        val truncated = normalized.length > maxChars
-        val finalContent = if (truncated) {
+        val truncated = normalized.length > maxChars ||
+            htmlParseResult?.let { it.inputTruncated || it.malformedInput || it.outputTruncated } == true
+        val truncationReason = when {
+            htmlParseResult?.inputTruncated == true ->
+                "HTML input exceeded the 10 MiB extraction limit; only the bounded prefix was parsed"
+            htmlParseResult?.malformedInput == true ->
+                "HTML markup was malformed; only the safe prefix was extracted"
+            normalized.length > maxChars || htmlParseResult?.outputTruncated == true ->
+                "Extracted text exceeded the context budget"
+            else -> null
+        }
+        val finalContent = if (normalized.length > maxChars) {
             normalized.take(maxChars) + "\n...[truncated for context budget]"
         } else {
             normalized
@@ -121,7 +142,8 @@ object DocumentExtractor {
             mimeType = mimeType,
             extractedText = finalContent,
             formatLabel = format,
-            wasTruncated = truncated
+            wasTruncated = truncated,
+            truncationReason = truncationReason
         )
     }
 
@@ -135,14 +157,19 @@ object DocumentExtractor {
         val sections = docs.mapNotNull { att ->
             val extracted = extractFromAttachment(att, maxChars = perDocBudget) ?: return@mapNotNull null
             if (extracted.extractedText.isBlank()) {
-                if (extracted.formatLabel == "PDF") {
-                    "Document: ${extracted.fileName} [PDF — binary/scanned PDF attached inline for multimodal providers]"
-                } else {
-                    null
+                when {
+                    extracted.formatLabel == "PDF" ->
+                        "Document: ${extracted.fileName} [PDF — binary/scanned PDF attached inline for multimodal providers]"
+                    extracted.wasTruncated ->
+                        "Document: ${extracted.fileName} [partial extraction: ${extracted.truncationReason ?: "content could not be fully parsed"}; original attachment remains available]"
+                    else -> null
                 }
             } else {
                 buildString {
                     appendLine("=== Attached Document: ${extracted.fileName} (${extracted.formatLabel}) ===")
+                    if (extracted.wasTruncated) {
+                        appendLine("[Extraction warning: ${extracted.truncationReason ?: "document text was truncated"}; original attachment remains available.]")
+                    }
                     append(extracted.extractedText)
                 }
             }
