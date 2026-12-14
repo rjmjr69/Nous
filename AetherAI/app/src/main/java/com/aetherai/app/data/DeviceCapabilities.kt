@@ -480,8 +480,16 @@ object DeviceCapabilities {
     }
 
     fun openSmsComposer(context: Context, phoneNumber: String = "", body: String = ""): Boolean {
+        // Keep the empty composer entry point, but never sanitize a malformed supplied
+        // recipient into a different number. Validate before constructing the smsto URI.
+        val normalized = if (phoneNumber.isBlank()) {
+            null
+        } else {
+            SmsComposerGateway.normalizedRecipient(phoneNumber) ?: return false
+        }
+        if (body.length > 10_000) return false
         return runCatching {
-            val uri = Uri.parse("smsto:${phoneNumber.filter { it.isDigit() || it == '+' }}")
+            val uri = normalized?.let { Uri.fromParts("smsto", it, null) } ?: Uri.parse("smsto:")
             val intent = Intent(Intent.ACTION_SENDTO, uri).apply {
                 if (body.isNotBlank()) putExtra("sms_body", body)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
