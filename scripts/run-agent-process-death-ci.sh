@@ -2,6 +2,11 @@
 set -euo pipefail
 
 ROOT="$(pwd)"
+ADB_BIN="$(command -v adb)"
+adb() {
+  local seconds="${ADB_TIMEOUT_SECONDS:-10}"
+  timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
+}
 test -f "$ROOT/AetherAI/settings.gradle.kts"
 test -f "$ROOT/scripts/test-agent-process-death.sh"
 
@@ -34,7 +39,7 @@ fi
 
 unlocked=false
 for attempt in $(seq 1 20); do
-  if adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then
+  if ADB_TIMEOUT_SECONDS=10 adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then
     unlocked=true
     break
   fi
@@ -73,7 +78,7 @@ for attempt in $(seq 1 10); do
       session_id="$(sed -nE 's/.*\[([0-9]+)\].*/\1/p' <<< "$last_install_output")"
       if [[ -n "$session_id" ]]; then
         timeout --signal=TERM --kill-after=2s 5s adb -s emulator-5554 shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
-        if timeout --signal=TERM --kill-after=5s 60s adb -s emulator-5554 install -r -t "$apk"; then
+        if ADB_TIMEOUT_SECONDS=70 adb -s emulator-5554 install -r -t "$apk"; then
           installed=true
           break
         else
