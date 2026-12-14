@@ -665,9 +665,16 @@ object NousSkillPackEngine {
     suspend fun executeApprovedConnectorAction(
         context: Context,
         connector: NousRemoteConnector,
-        actionText: String
+        actionText: String,
+        expectedOwnerSessionId: String
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
+            require(expectedOwnerSessionId.isNotBlank() &&
+                OwnerAccessController.isOwnerSessionActive(context) &&
+                OwnerAccessController.currentOwnerSessionId(context) == expectedOwnerSessionId
+            ) {
+                "Owner authorization changed before connector dispatch; approve the action again."
+            }
             require(connector.endpointUrl.startsWith("https://", ignoreCase = true)) {
                 "Insecure HTTP connector blocked. Reconfigure this connector using HTTPS."
             }
