@@ -140,6 +140,11 @@ object SecureKeyVault {
                 is Double -> { val normalized = value.toFloat(); editor.putFloat(key, normalized); expected[key] = normalized }
                 is Float -> { editor.putFloat(key, value); expected[key] = value }
                 is String -> { editor.putString(key, value); expected[key] = value }
+                is JSONArray -> {
+                    val normalized = (0 until value.length()).map { value.optString(it) }.toSet()
+                    editor.putStringSet(key, normalized)
+                    expected[key] = normalized
+                }
             }
         }
         check(editor.commit()) { "Restored settings could not be committed." }
