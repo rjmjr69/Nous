@@ -93,7 +93,7 @@ if not re.search(
 ):
     raise SystemExit("AndroidX Compose 1.13.1 requires compileSdk API 37.2 or later.")
 for workflow_path in (".github/workflows/build.yml", ".github/workflows/agent-process-death.yml"):
-    workflow_text = (ROOT / workflow_path).read_text(encoding="utf-8")
+    workflow_text = (repo_root / workflow_path).read_text(encoding="utf-8")
     if 'platforms;android-37.2' not in workflow_text:
         raise SystemExit(f"{workflow_path} must install the exact compile SDK platform 37.2.")
 gradle_distribution = re.search(
