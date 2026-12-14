@@ -109,11 +109,12 @@ class WebSearchHelperTest {
 
     @Test
     fun oversizedExternalHtmlIsBoundedBeforeParsing() {
-        val html = "<p>safe-prefix</p>" + "x".repeat(1_100_000)
-        val readable = WebSearchHelper.htmlToReadableText(html)
+        val html = "<p>before-input-limit</p>" + "x".repeat(1_048_576) +
+            "<p>after-input-limit</p>"
+        val readable = WebSearchHelper.htmlToReadableText(html, maxChars = 1_100_000)
 
-        assertTrue(readable.startsWith("safe-prefix"))
-        assertTrue(readable.length <= 2801)
+        assertTrue(readable.contains("before-input-limit"))
+        assertFalse(readable.contains("after-input-limit"))
     }
 
     @Test
@@ -205,6 +206,19 @@ class WebSearchHelperTest {
         val html = "<p>first</p><p>second</p>"
 
         assertEquals("first\nsecond", WebSearchHelper.htmlToReadableText(html))
+    }
+
+    @Test
+    fun cdataClosingTagsInsideExcludedScriptAndStyleBodiesDoNotLeakOrHideFollowingText() {
+        val html = "<root><script><![CDATA[</script><p>script-secret</p>]]>still-secret()</script>" +
+            "<style><![CDATA[</style><p>style-secret</p>]]>.secret { display:none }</style>" +
+            "<p>visible after excluded bodies</p></root>"
+
+        val readable = WebSearchHelper.htmlToReadableText(html)
+
+        assertFalse(readable.contains("script-secret"))
+        assertFalse(readable.contains("style-secret"))
+        assertTrue(readable.contains("visible after excluded bodies"))
     }
 
     @Test
