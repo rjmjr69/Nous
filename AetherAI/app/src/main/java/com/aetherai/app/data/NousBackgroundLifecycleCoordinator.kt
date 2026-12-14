@@ -58,9 +58,8 @@ object NousBackgroundLifecycleCoordinator {
     ) {
         val appContext = context.applicationContext
         reconciliationExecutor.execute {
-            var enqueued: EnqueuedReconciliation? = null
-            val synchronizedResult = try {
-                enqueued = withPolicySyncLock {
+            val (completed, synchronizedResult) = try {
+                val queued = withPolicySyncLock {
                     val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
                     val requestIsCurrent = generation == null || generation == currentGeneration
                     val mustReadLatest = policy == null || !requestIsCurrent
@@ -78,24 +77,24 @@ object NousBackgroundLifecycleCoordinator {
                     )
                 }
 
-                val operationSucceeded = awaitEnqueuedOperation(enqueued.operation)
-                withPolicySyncLock {
+                val operationSucceeded = awaitEnqueuedOperation(queued.operation)
+                val result = withPolicySyncLock {
                     val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
                     // A newer owner commit supersedes this operation. Leave its durable pending
                     // marker untouched; the newer queued request will reconcile and complete it.
-                    val stillTargetGeneration = currentGeneration == enqueued.targetGeneration
+                    val stillTargetGeneration = currentGeneration == queued.targetGeneration
                     val completionCommitted = operationSucceeded && stillTargetGeneration &&
-                        NousDeepControlGuard.markReconciliationComplete(appContext, enqueued.targetGeneration)
+                        NousDeepControlGuard.markReconciliationComplete(appContext, queued.targetGeneration)
                     completionCommitted &&
                         !NousDeepControlGuard.isReconciliationPending(appContext) &&
-                        NousDeepControlGuard.reconciliationGeneration(appContext) == enqueued.targetGeneration
+                        NousDeepControlGuard.reconciliationGeneration(appContext) == queued.targetGeneration
                 }
+                queued to result
             } catch (error: Exception) {
                 Log.w(TAG, "Background scheduler reconciliation failed; durable retry remains pending.", error)
-                false
+                null to false
             }
 
-            val completed = enqueued
             val callback = onComplete
             if (completed != null && callback != null &&
                 (completed.requestedGeneration == null ||
@@ -120,16 +119,21 @@ object NousBackgroundLifecycleCoordinator {
      */
     fun reconcile(context: Context, policy: DeepControlPolicy? = null): Boolean {
         val appContext = context.applicationContext
-        val enqueued = withPolicySyncLock {
-            val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
-            val resolvedPolicy = (policy ?: NousDeepControlGuard.loadPolicy(appContext)).also {
-                if (policy == null) afterStartupPolicyReadForTests?.invoke(it)
+        val enqueued = try {
+            withPolicySyncLock {
+                val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
+                val resolvedPolicy = (policy ?: NousDeepControlGuard.loadPolicy(appContext)).also {
+                    if (policy == null) afterStartupPolicyReadForTests?.invoke(it)
+                }
+                EnqueuedReconciliation(
+                    targetGeneration = currentGeneration,
+                    requestedGeneration = null,
+                    operation = enqueueLocked(appContext, resolvedPolicy)
+                )
             }
-            EnqueuedReconciliation(
-                targetGeneration = currentGeneration,
-                requestedGeneration = null,
-                operation = enqueueLocked(appContext, resolvedPolicy)
-            )
+        } catch (error: Exception) {
+            Log.w(TAG, "Background scheduler policy could not be enqueued; durable retry remains pending.", error)
+            return false
         }
         val operationSucceeded = awaitEnqueuedOperation(enqueued.operation)
         return withPolicySyncLock {
