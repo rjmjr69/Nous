@@ -121,3 +121,12 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 ### Next actions
 
 Poll the exact-head checks above; fix only reproducible failures; merge #195 and #197 after their restore/scheduler interaction is reconciled; merge #194 after the 9.9.4 checks; then verify a fresh mainline build and archive the exact artifacts. Physical-device acceptance and Dropbox synchronization remain separate and unclaimed.
+
+
+## Forensic hardening update — pending approval queue integrity
+
+- Review found that the 25-item pending-approval cap previously truncated with `takeLast(25)`, which could silently discard an older, unreviewed owner approval when a new background or manual action arrived.
+- The scheduler enqueue path now rejects overflow without mutating the confirmed queue; an existing matching action ID remains idempotently successful so WorkManager retries cannot duplicate it.
+- The shared queue serializer no longer truncates data. The generic save path rejects oversized lists, and both scheduled and manual queue producers preserve existing approvals when capacity is exhausted.
+- Regression test: `fullApprovalQueueRejectsNewItemsWithoutDroppingExistingApprovals`.
+- Validation is pending on the new exact branch head. This is a source-level correctness fix, not yet a device-acceptance claim.
