@@ -9,6 +9,12 @@ test -f "$ROOT/scripts/test-agent-process-death.sh"
 # Bash process. The emulator action tears down the device when its script ends.
 # Let the emulator action finish its own post-boot setup before probing ADB.
 sleep 20
+# Recover the host ADB daemon once if the emulator was left in an offline state.
+adb kill-server >/dev/null 2>&1 || true
+adb start-server
+adb reconnect offline >/dev/null 2>&1 || true
+adb devices -l || true
+sleep 5
 ready=false
 for attempt in $(seq 1 120); do
   device_state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
