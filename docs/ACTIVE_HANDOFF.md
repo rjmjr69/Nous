@@ -106,3 +106,11 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - The credential durability finding is fixed: SecureKeyVault now distinguishes a verified ciphertext commit followed only by legacy cleanup failure from an unsuccessful ciphertext commit. MainActivity refreshes/publishes credential snapshots only for the former; it no longer treats same-instance SharedPreferences readback as proof of disk durability after a failed commit. Regression coverage checks the durable-cleanup classification.
 - The PR's web parser uses a 1 MB input cap, a context-aware forward scan for CDATA, random marker prefixes, and one-pass marker restoration; it parses complete XML names including underscore and period characters. The old unbounded CDATA regex and repeated placeholder fold are absent.
 - Fresh exact-head Full/Lite, process-death, docs, continuity and CodeRabbit checks are required after the latest changes. PR #195, #197 and #198 remain separate active workstreams; see docs/agent-state.json for their heads and next actions. No merge, release, Dropbox archive or owner-device acceptance is claimed.
+
+
+## Toolchain, metadata parser and credential durability checkpoint — 2026-12-14 16:44 UTC
+
+- PR #194 source checkpoint is 75158bb4299cf44bcec05efd1c3d7198533b1844, 54 commits ahead and zero behind current main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Gradle wrapper and emulator changes remain in this candidate.
+- The public metadata parsing path was further hardened: meta-description extraction no longer uses broad unbounded regex matching; a bounded attribute scanner recognizes either attribute order, and search-link parsing is capped. Regression tests cover oversized metadata and alternate attribute order.
+- Credential persistence now distinguishes ciphertext commit failure from post-commit legacy cleanup failure; UI verified snapshots advance only after the ciphertext commit and readback are confirmed.
+- Exact-head Full/Lite run 49336878300 and process-death run 49336878484 are in progress; docs hygiene 49336878582 and continuity 49336878555 passed. Fresh CodeRabbit review and owner-device validation remain pending.
