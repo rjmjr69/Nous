@@ -262,7 +262,7 @@ class AgentCrashProbeService : Service() {
     }
 
     private fun writeResult(runId: String, action: String, values: Map<String, String>) {
-        if (!runId.matches(Regex("[0-9a-fA-F-]{36}")) || !action.matches(Regex("[a-z]{1,16}"))) return
+        if (!runId.matches(Regex("[0-9a-fA-F-]{36}")) || !action.matches(Regex("[a-z_]{1,24}"))) return
         resultFile(runId, action).writeText(values.entries.joinToString("\n") { "${it.key}=${it.value}" } + "\n")
     }
 
