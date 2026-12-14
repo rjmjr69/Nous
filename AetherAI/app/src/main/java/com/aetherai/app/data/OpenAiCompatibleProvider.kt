@@ -460,7 +460,7 @@ internal fun parseOpenRouterResponseMetadata(obj: JSONObject, requestedModel: St
     val legacyProvider = obj.optString("provider", "")
         .takeIf { it.isNotBlank() && it != "null" }
         ?.take(160).orEmpty()
-    val cost = if (usage.has("cost") && !usage.isNull("cost")) usage.opt("cost").toString() else ""
+    val cost = if (usage.has("cost") && !usage.isNull("cost")) usage.opt("cost")?.toString().orEmpty() else ""
     return ProviderResponseMetadata(
         actualModel = responseModel.ifBlank { selectedModel },
         actualProvider = selectedProvider.ifBlank { legacyProvider },
