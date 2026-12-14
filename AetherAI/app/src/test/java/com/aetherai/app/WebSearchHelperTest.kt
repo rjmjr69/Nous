@@ -135,6 +135,7 @@ class WebSearchHelperTest {
         assertEquals("${marker}${marker}", readable)
     }
 
+    // Repeated malformed openers must be handled in one forward pass, not repeated suffix scans.
     @Test
     fun unterminatedCdataStopsAtTheFirstOpenerAndPreservesSafePrefix() {
         val repeatedOpeners = "<![CDATA[".repeat(20_000)
