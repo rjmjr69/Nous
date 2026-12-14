@@ -88,7 +88,7 @@ if 'id("com.android.application") version "9.1.1" apply false' not in root_gradl
 if 'id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false' not in root_gradle:
     raise SystemExit("Kotlin Compose plugin version is not the reviewed 2.4.21 baseline.")
 gradle_distribution = re.search(
-    r"^distributionUrl=https\\://services\\.gradle\\.org/distributions/gradle-([0-9][A-Za-z0-9.+-]*)-bin\\.zip$",
+    r"^distributionUrl=https\\://services\.gradle\.org/distributions/gradle-([0-9][A-Za-z0-9.+-]*)-bin\.zip$",
     wrapper,
     re.MULTILINE,
 )
