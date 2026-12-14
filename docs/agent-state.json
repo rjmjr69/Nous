@@ -37,50 +37,51 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "16b221e622a2f00a55d98ac2d83e38cb9fbf154e",
+    "code_head_before_ledger_commit": "290a356eb7d4a276d74c0db1e94a232924768db2",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Owner-gated durable heartbeat scheduling and process-death reconciliation; fail-closed corrupt trigger/occurrence ledgers; idempotent occurrence identity; per-action confirmation for every UI mutation; fail-closed approval persistence; transactional backup/rollback with read-back verification and post-commit UI/state refresh; least-privilege SMS permission flow.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_PENDING_EXACT_HEAD",
-    "head_sha": "16b221e622a2f00a55d98ac2d83e38cb9fbf154e",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 114,
+      "ahead": 117,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "pending",
-        "head_sha": "16b221e622a2f00a55d98ac2d83e38cb9fbf154e",
-        "run_id": "49332531071",
-        "note": "Exact-head tests, lint, build, R8 and size validation queued."
+        "status": "in_progress",
+        "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
+        "run_id": "49332788084",
+        "note": "Full/Lite unit tests, lint, R8, size and supply-chain checks are running on the clean single-copy MainActivity source."
       },
       {
         "name": "Process-death scheduler recovery/no-replay",
         "status": "pending",
-        "head_sha": "16b221e622a2f00a55d98ac2d83e38cb9fbf154e",
-        "run_id": "49332531152",
-        "note": "Exact-head emulator validation queued; no pass claimed."
+        "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
+        "run_id": "49332788028",
+        "note": "Exact-head emulator run queued after host-script validation; no pass claimed."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "16b221e622a2f00a55d98ac2d83e",
-        "run_id": "49332531237"
+        "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
+        "run_id": "49332788154"
       },
       {
         "name": "Agent continuity",
-        "status": "success",
-        "head_sha": "16b221e622a2f00a55d98ac2d83e",
-        "run_id": "49332531068"
+        "status": "failure",
+        "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
+        "run_id": "49332788029",
+        "note": "Ledger state enum and three truncated exact-head SHAs failed continuity validation; correcting this ledger now."
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
-        "head_sha": "16b221e622a2f00a55d98ac2d83e",
-        "note": "Fresh review required after latest security, restore and permission changes."
+        "head_sha": "290a356eb7d4a276d74c0db1e94a232924768db2",
+        "note": "Fresh review required after corrupt-state fail-closed tests, UUID identity, restore read checks and emulator harness changes."
       }
     ],
     "owner_gates": [
@@ -657,7 +658,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head PR #195 Android CI 49332531071 and process-death 49332531152; poll PR #194 Android CI 49331512681 and process-death 49331512766. Merge only after both candidates pass their exact-head gates and fresh review findings are resolved. Keep PR #197 draft/superseded. After merge, verify the resulting main SHA, produce and sign actual release APKs, archive the exact debug/release artifacts and SBOM to Dropbox, and complete physical ARM64 acceptance.",
+  "next_action": "After this ledger correction, verify fresh continuity and docs checks on the resulting exact PR #195 head. Poll Android Full/Lite run 49332788084 and process-death run 49332788028; inspect every failure log. PR #194 remains on head 92fb87befdb9f0c4eb55e07a1287f42ea727ff31 with Android CI 49331512681 and process-death 49331512766 in progress. Keep PR #197 draft/superseded. Merge #194 only after its exact-head CI, process-death and review pass; then reconcile #195 against the resulting main and require its exact-head CI, scheduler process-death, docs/continuity and review before merge. After merges, verify mainline build artifacts, sizes, signer, SHA-256 and Dropbox archive; physical ARM64 acceptance remains separate.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
