@@ -64,6 +64,7 @@ jobs:
           test -f AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt
           test -f AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt
           python3 ci/verify_committed_source.py AetherAI
+          python3 ci/test_toolchain_contract.py
           python3 ci/test_chat_compose_contract.py
           python3 ci/check_agent_state.py
           python3 ci/test_check_agent_state.py
