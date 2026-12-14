@@ -5499,14 +5499,20 @@ private fun NousApp(
                 editableSmsBody = ""
             },
             containerColor = Panel,
-            title = { Text("Review text before sending", color = OnInk, fontWeight = FontWeight.Bold) },
+            title = {
+                Text(
+                    if (sms.confirmSmsAlertId != null) "Review reply before sending" else "Review text before opening SMS app",
+                    color = OnInk,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
                 Column {
                     Text(
                         if (sms.confirmSmsAlertId != null) {
-                            "Reply to ${sms.confirmSmsLabel.ifBlank { "the selected notification" }} through its active notification action."
+                            "Reply to ${sms.confirmSmsLabel.ifBlank { "the selected notification" }} using its active notification reply action after you confirm."
                         } else {
-                            "Recipient: ${sms.confirmSmsLabel.ifBlank { sms.confirmSmsNumber.orEmpty() }}\n${sms.confirmSmsNumber.orEmpty()}"
+                            "NOUS will open your messaging app with this draft. Review the recipient and message, then tap Send there.\nRecipient: ${sms.confirmSmsLabel.ifBlank { sms.confirmSmsNumber.orEmpty() }}\n${sms.confirmSmsNumber.orEmpty()}"
                         },
                         color = Muted
                     )
@@ -5525,7 +5531,7 @@ private fun NousApp(
                     enabled = editableSmsBody.isNotBlank() &&
                         (sms.confirmSmsAlertId != null || !sms.confirmSmsNumber.isNullOrBlank()),
                     onClick = { openPendingSmsComposer() }
-                ) { Text("Send message", color = Cyan) }
+                ) { Text(if (sms.confirmSmsAlertId != null) "Send reply" else "Open SMS app", color = Cyan) }
             },
             dismissButton = {
                 TextButton(onClick = {
