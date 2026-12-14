@@ -1,6 +1,6 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 16:31 UTC  
+**Updated:** 2026-12-14 16:27 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
@@ -99,38 +99,82 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - Dropbox authorization/archive is not verified current; upload only exact merged-main artifacts and independently verify hashes.
 
 
-## Current restore and parser repair — 2026-12-14 16:31 UTC
+## Forensic audit — 2026-12-14 16:xx UTC
 
-- Current main checkpoint: `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8`; Build378 / versionName `1.10.324` / versionCode `378` remains integrated. The two latest main commits add restrained GUI depth/highlights and updater/credential/web parsing hardening. A fresh Android CI run on this exact main SHA has not yet been recorded.
-- PR #197 branch `fix/backup-restore-refresh-active-ui` has code head `e59df7a6e74813bb38b77df464dd3c05fc986e90`, 18 commits ahead of current main and zero behind. It now checks active conversation index/load read errors before committing a restore, defers UI publication until after the transaction commit, blocks restore while a reply is active, and only makes persistent-memory readback fatal when the backup actually restored memory.
-- The same PR closes parser findings: complete XML element names now include underscore/period characters; CDATA is handled in the existing context-aware forward scanner rather than a global backtracking regex; unclosed CDATA stops scanning at the first malformed section; literal ampersands are protected with a per-input collision-resistant marker restored only after entity decoding. Regression tests cover comment-contained CDATA, many unterminated openers, marker-like input and XML names.
-- Process-death host script changes remove the ADB daemon reset, retain bounded ADB calls and raise emulator resources to 4 GB / 4 cores. Exact-head Full/Lite, process-death, docs, continuity and fresh review are pending after these updates.
-- PR #194, #195 and #198 remain active workstreams with their exact heads recorded in `docs/agent-state.json`; do not merge based on older CI. Dropbox sync and owner-device acceptance remain unverified.
-
-
-## Credential durability follow-up — 2026-12-14 16:40 UTC
-
-- Current main checkpoint is 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8; Build378 / 1.10.324 / versionCode 378 remains integrated.
-- This branch now includes the credential-write durability repair: failed ciphertext commits do not publish same-instance SharedPreferences readback as verified state; only a typed post-commit legacy-cleanup failure permits a readback refresh after ciphertext verification. Regression coverage checks the distinction for both provider keys and linked accounts.
-- Source checkpoint for this workstream is 6041159929c2ba847058f294a2b95ff8e00cd797; it is 23 commits ahead of current main with zero behind. The ledger records PR #194, #195, #197 and #198 as separate active workstreams with exact heads.
-- Exact-head Full/Lite, process-death/no-replay, docs, continuity and CodeRabbit checks must be rerun after this state/handoff update. No merge, release, Dropbox archive or owner-device acceptance is claimed.
+- Audited live main at 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8, open PRs #194, #195 and #197, the committed-source build workflow, process-death workflow/scripts, and targeted application source.
+- Confirmed latest main app checkpoint remains Build378 / 1.10.324 / versionCode 378; this is not evidence that later open-PR work is integrated.
+- Confirmed a concrete CI reliability defect from the latest process-death run: the host script killed and restarted the ADB server after the emulator action had booted the device. Logs showed repeated ADB disconnects, Android system service startup failures and a replay-result timeout. Removed the ADB server reset and raised emulator allocation from 2 GB/2 cores to 4 GB/4 cores to reduce system-service starvation.
+- Corrected two Kotlin nullable-value compiler warnings in AppFunctions citation serialization and OpenAI-compatible provider cost metadata; nullable values now use safe conversion with empty-string fallback.
+- Changes are isolated on fix/forensic-emulator-and-nullability-hardening; they are not merged or claimed verified until exact-head CI and process-death tests pass.
+- Remaining forensic gates: validate the backup restore refresh work in PR #197 with its tests and owner-visible state; inspect the scheduler durability/recovery behavior in PR #195; validate Gradle 9.9.4 wrapper bootstrap and policy alignment in PR #194; run combined Full/Lite, lint, R8, SBOM/OSV and device process-death checks on exact resulting main; complete runtime Q&A and backup restore checks on an owner device.
 
 
-## Emulator runner CPU alignment — 2026-12-14 16:56 UTC
+## Forensic repair follow-up — 2026-12-14 16:27 UTC
 
-- Process-death diagnostics on PR #198 showed that the emulator runner's explicit cores input remained at its default of 2 even though the emulator-options string requested 4. Android ActivityManager reported startup failures for the NOUS process and Android system services under high CPU pressure.
-- PR #197 now explicitly sets the action input cores: 4, matching -cores 4 and 4096 MB RAM. The script retains the action-owned ADB daemon, bounded ADB operations and no server reset.
-- Current source checkpoint 83b78c354900354770290297ca71e0c1989af808 is 26 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death/no-replay validation is required.
+- Current main is `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8`; the previous dependency checkpoint `eef80769a724874aa17d090d006a8c51e9b85cc9` is two commits behind (UI depth/highlights and Build378 updater/credential/web parsing hardening). Build378 / 1.10.324 / versionCode 378 remains the integrated app version.
+- PR #198 branch `fix/forensic-emulator-and-nullability-hardening` now has exact head `6cd193a9f496908660b5df74f30954062c8da360`, based directly on current main, seven commits ahead and zero behind. It retains the 4 GB/4-core emulator allocation, removes the destructive ADB server reset, and bounds host ADB commands (including unlock and install) with explicit timeouts. It also contains the two nullable metadata conversion fixes.
+- Prior exact-head Full/Lite CI on PR #198 head `148458fe6ebb176a75a2e7be8762d92fc36fb757` passed. New exact-head Full/Lite, process-death, docs and continuity checks were triggered on `6cd193a9...`; they are pending. The earlier process-death run had not completed and is not counted as a pass.
+- The agent-state ledger has been synchronized to current main and records PRs #194, #195 and #197 as open workstreams requiring rebase/reconciliation. Those branches still target the older `eef80769...` checkpoint and must not be merged on stale checks.
+- Next: inspect current exact-head CI results, address any process-death failure, and then reconcile the Gradle/toolchain, scheduler and backup-restore branches one at a time against `01e5643a...`. No merge, release, Dropbox archive or owner-device acceptance is claimed.
 
-
-## Credential rollback cache protection — 2026-12-14 17:03 UTC
-
-- The backup-restore branch now also restores the prior encrypted provider/account blob and authoritative marker in SharedPreferences' in-memory map when a ciphertext commit fails. This prevents a rejected value from being flushed by a later unrelated preference commit.
-- A typed cleanup exception remains reserved for the different case where the ciphertext was durably committed and verified but removal of legacy plaintext values failed. UI readback is allowed only for that durable case.
-- Added Robolectric regression tests for provider and linked-account rollback behavior, including restoration of a previously absent blob/marker. Current source checkpoint 34e65ec4e4b6a98a454a73f0b7ec25fb5334413a is 29 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death validation is required.
+- Ledger reconciliation commit now records the current PR #198 source/checkpoint head `8f22de5a29375e119d1d9124faf4a2a71989a8e7`; code changes were made through `6cd193a9f496908660b5df74f30954062c8da360`, with subsequent commits limited to state/handoff synchronization. Exact-head Full/Lite and process-death runs on `8f22de5a...` are still running; docs hygiene and continuity passed.
 
 
-## Credential rollback helper compile correction — 2026-12-14 17:09 UTC
+## Emulator runner CPU alignment — 2026-12-14 16:57 UTC
 
-- The latest PR #197 Full/Lite build exposed that the credential rollback call sites were present but the helper definition had not been inserted. Added restoreFailedCredentialBlobCache to the branch, preserving the prior encrypted blob and authoritative marker in the in-memory SharedPreferences map on failed writes.
-- Added Robolectric regression tests for restoring previous values and removing keys that were previously absent. Current source checkpoint cbdeb04de687cb7225f3e38a058a345c87b02cb8 is 31 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. The earlier compile failure is not a pass; exact-head Full/Lite and process-death tests must rerun.
+- PR #198 Full/Lite CI passed on the preceding source checkpoint, but the process-death test failed during emulator boot. ActivityManager reported the NOUS process and Android system processes failing startup under high CPU pressure. The runner log exposed the mismatch: emulator-options requested -cores 4 while the emulator action input remained at its default Cores: 2.
+- PR #198 now explicitly sets the action input cores: 4, matching -cores 4 and 4096 MB RAM. The ADB daemon reset remains removed and all host ADB operations remain bounded.
+- Current source checkpoint bbcad604e20597612c00f20a905adee49b7a7aab is 13 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Full/Lite must be rerun on the final head and process-death/no-replay must pass; the prior success/failure pair is not final validation.
+
+
+## Startup scheduler race repair — 2026-12-14 17:34 UTC
+
+- Addressed the major review finding in PR #198: startup reconciliation previously captured a policy snapshot on a background thread and could apply that stale snapshot after an owner policy change had already enqueued heartbeat work.
+- `NousBackgroundLifecycleCoordinator` now serializes policy persistence plus WorkManager reconciliation with startup read-and-reconcile under one shared lock. Startup reads the latest persisted policy only after acquiring that lock. Policy persistence uses synchronous `commit()` and checks the result before scheduling.
+- Added `NousBackgroundLifecycleCoordinatorRaceTest`, which pauses startup after reading the disabled policy, attempts a concurrent enable/save, verifies the save blocks until startup finishes, and confirms the final scheduled policy is enabled. Test seams are internal and null in production.
+- This is a branch-only repair. Exact-head Full/Lite, process-death/no-replay, docs, continuity and fresh review must pass before merge. No merge or release is claimed.
+
+
+## Owner operating directive and live checkpoint — 2026-12-14 20:05 UTC
+
+This section supersedes older live-status text above where it conflicts. Recheck live GitHub refs and runs before each integration action.
+
+### Mandatory execution behavior
+
+The owner explicitly directed that agents must never idle while waiting for a build, test, workflow, review, artifact, download or other operation. Launch a long-running task, then immediately advance other independent work: inspect/repair another PR, research upstream release notes and advisories, compare current dependencies, improve tests, review security/performance/power, or update the implementation/docs. Return to pending operations after meaningful independent progress; inspect logs, fix failures and restart only the affected gate. Do not repeatedly poll or report progress without doing work. Keep multiple safe workstreams active, avoid concurrent edits to shared high-conflict files, and stop only the affected action for a genuine owner-only blocker. The detailed mandatory procedure is in `docs/AGENT_CONTINUITY_PROTOCOL.md`, section 11.
+
+### Live GitHub facts at 20:05 UTC
+
+- Main is `cb82bdb343488f97c329a5cf49917a461e891f6c`.
+- Build378 / versionName `1.10.324` / versionCode `378` remains the last verified integrated app build. Newer build is not claimed.
+- Exact-main Full/Lite CI run [49373621541](https://github.com/rjmjr69/Nous/actions/runs/49373621541) completed successfully. Exact-main process-death/no-replay [49373621544](https://github.com/rjmjr69/Nous/actions/runs/49373621544), docs hygiene [49373621566](https://github.com/rjmjr69/Nous/actions/runs/49373621566) and Agent Continuity [49373621522](https://github.com/rjmjr69/Nous/actions/runs/49373621522) also passed.
+- PR #195 current branch `feature/background-scheduler-reconciliation-current-mainline`, head `2896b682e23b1f455dcde9b1f2a65a2dd5e348e9`, targets main but is reported dirty and is 1 commit behind main. Its code fixes remain branch-only; rebase/reconciliation and fresh exact-head checks are required.
+- PR #194 head `e7767bd78d5dd6ee50a53938e2eb6fa3f03a0deb` and PR #197 head `c21f191057f656d887c28186223699b7271199b4` are also dirty against the prior base. Inspect unique commits and reconcile them; do not wait on #195 to inspect independent #197 backup/restore behavior.
+- PR #199 head `b55c09079138db90ca91acecf403bf9a5b0a19e9` and PR #200 head `b5dd6ddb4875f20e6674430e1a808249c4b663c9` are based on current main and GitHub reports them mergeable but blocked by review/required gates. Their current exact-head Full/Lite and (for #200) process-death runs were still in progress at last observation. Continue independent review and inspect their exact run logs when ready; do not idle waiting.
+- Dropbox artifact archive and physical ARM64 device acceptance remain unverified. Build378 debug APKs are not production-signed.
+- Important forensic follow-up: capability-grant store/registry policy is not yet confirmed wired end-to-end into PhoneCommandExecutor and owner controls. Do not claim per-capability allow/deny enforcement until this is wired and tested. Audit runtime permission flows, including microphone/local-network and Bluetooth as applicable, before claiming broad device control is complete.
+- Lite size headroom is narrow (423,796 bytes below the 28 MiB budget on Build378); any new dependency/asset needs measured Full/Lite impact and a justified replacement/benefit.
+
+### Next parallel work queue
+
+1. Reconcile PR #195 with the current main scheduler serialization commit, inspect unique commits/conflicts, and run fresh exact-head Full/Lite, process-death/no-replay, docs/continuity and security review. Do not merge while dirty or unvalidated.
+2. Independently inspect PR #197's backup-restore active-state refresh and process-death behavior; identify whether its changes are already present or conflict with #195, then prepare a safe port/rebase.
+3. Review PR #194's Gradle/Kotlin/AGP compatibility and unique changes; compare declared versions with official release notes and compatibility matrices before deciding whether to retain, split or reject the toolchain changes.
+4. Inspect current exact-head CI and process-death results for #199/#200; review their code and tests while the runs execute. Merge only after all exact-head checks and review gates are satisfied.
+5. Audit the capability-grant execution path and declared Android permissions; wire missing enforcement with tests if safe and within existing owner-approved scope.
+6. Research current Android/Jetpack/Kotlin/Gradle security and release notes; only implement upgrades that are compatible, materially beneficial, and measured against APK size, startup, battery and maintenance constraints.
+7. Keep Build378 as the artifact baseline until a new integrated main build is produced, inspected and archived. Update Dropbox only with exact source SHA, workflow/artifact ID and verified checksums.
+
+Do not ask the owner to repeat this operating directive. It is persistent project governance.
+
+
+## PR #197 restore candidate — 2026-12-14
+
+- PR: https://github.com/rjmjr69/Nous/pull/197
+- Branch: `fix/backup-restore-refresh-active-ui`
+- Current code head before this handoff refresh: `5dffff0f145f60c9dcde2bee824ee3566e3c6d48`
+- Current base observed: main `f0ea1b3a881de8ab4423daa3dc1e217484a499b8`; branch is 36 ahead / 5 behind and diverged.
+- Restore fixes: active-reply exclusion; conversation read-error checks; memory refresh only when memory is part of the restore; commit-aware failure handling; explicit secure-journal cleanup-pending warning; bounded emulator unlock input.
+- Dependencies: merge/reconcile PR #195's item-level pending-action queue mutations, PR #199's bounded literal-CDATА parser, and PR #200's credential rollback. These branches modify overlapping MainActivity/SecureKeyVault/WebSearchHelper surfaces. Do not merge the entire PR #197 snapshot over newer work.
+- Older CodeRabbit findings must be rechecked against the current branch head. Current CI/review evidence is not yet available for the newly repaired head.
+- Required next steps: rebase/reconcile on current main after #195/#199/#200 changes, resolve overlapping files deliberately, run exact-head Full/Lite + process-death + docs/continuity, and obtain fresh review. No restore build is claimed integrated.
