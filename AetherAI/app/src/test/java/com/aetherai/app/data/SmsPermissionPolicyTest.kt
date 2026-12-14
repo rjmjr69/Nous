@@ -12,6 +12,37 @@ import org.robolectric.Shadows.shadowOf
 
 class SmsPermissionPolicyTest {
     @Test
+    fun contactsAndSmsReadPermissionCallbacksAreDispatchedIndependently() {
+        val calls = mutableListOf<String>()
+        val outcome = PhoneCommandOutcome(
+            handled = true,
+            requestContactsPermission = true,
+            requestSmsReadPermission = true
+        )
+
+        dispatchPhonePermissionRequests(
+            outcome,
+            requestContacts = { calls += "contacts" },
+            requestSmsRead = { calls += "sms-read" }
+        )
+
+        assertEquals(listOf("contacts", "sms-read"), calls)
+    }
+
+    @Test
+    fun smsReadPermissionCanBeRequestedWithoutContactsPermission() {
+        val calls = mutableListOf<String>()
+
+        dispatchPhonePermissionRequests(
+            PhoneCommandOutcome(handled = true, requestSmsReadPermission = true),
+            requestContacts = { calls += "contacts" },
+            requestSmsRead = { calls += "sms-read" }
+        )
+
+        assertEquals(listOf("sms-read"), calls)
+    }
+
+    @Test
     fun readingSmsRequestsOnlyReadSmsPermission() {
         assertEquals(Manifest.permission.READ_SMS, DeviceCapabilities.smsReadPermission)
         assertFalse(DeviceCapabilities::class.java.methods.any { it.name.startsWith("sendDirectSms") })
