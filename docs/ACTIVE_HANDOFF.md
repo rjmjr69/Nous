@@ -106,3 +106,11 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - The same PR closes parser findings: complete XML element names now include underscore/period characters; CDATA is handled in the existing context-aware forward scanner rather than a global backtracking regex; unclosed CDATA stops scanning at the first malformed section; literal ampersands are protected with a per-input collision-resistant marker restored only after entity decoding. Regression tests cover comment-contained CDATA, many unterminated openers, marker-like input and XML names.
 - Process-death host script changes remove the ADB daemon reset, retain bounded ADB calls and raise emulator resources to 4 GB / 4 cores. Exact-head Full/Lite, process-death, docs, continuity and fresh review are pending after these updates.
 - PR #194, #195 and #198 remain active workstreams with their exact heads recorded in `docs/agent-state.json`; do not merge based on older CI. Dropbox sync and owner-device acceptance remain unverified.
+
+
+## Credential durability follow-up — 2026-12-14 16:40 UTC
+
+- Current main checkpoint is 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8; Build378 / 1.10.324 / versionCode 378 remains integrated.
+- This branch now includes the credential-write durability repair: failed ciphertext commits do not publish same-instance SharedPreferences readback as verified state; only a typed post-commit legacy-cleanup failure permits a readback refresh after ciphertext verification. Regression coverage checks the distinction for both provider keys and linked accounts.
+- Source checkpoint for this workstream is 6041159929c2ba847058f294a2b95ff8e00cd797; it is 23 commits ahead of current main with zero behind. The ledger records PR #194, #195, #197 and #198 as separate active workstreams with exact heads.
+- Exact-head Full/Lite, process-death/no-replay, docs, continuity and CodeRabbit checks must be rerun after this state/handoff update. No merge, release, Dropbox archive or owner-device acceptance is claimed.
