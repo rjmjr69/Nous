@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:31:00Z",
+  "updated_at_utc": "2026-12-14T16:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -31,61 +31,62 @@
       "conclusion": "success",
       "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Build378 / 1.10.324 / versionCode 378 remains the integrated app checkpoint. Main is 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 after UI depth/highlight and updater/credential/web parsing hardening. No fresh integrated Android CI on this exact main SHA has yet been recorded; open PRs #194, #195 and #197 have exact current-main ancestry but require exact-head checks before merge."
+    "note": "Build378 / 1.10.324 / versionCode 378 remains integrated. Current main is 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8; fresh integrated main CI is not yet recorded. Active PR workstreams are tracked by exact source heads; no merge is permitted on stale evidence."
   },
   "active_integration_candidate": {
     "pr": 197,
     "url": "https://github.com/rjmjr69/Nous/pull/197",
     "branch": "fix/backup-restore-refresh-active-ui",
-    "code_head_before_ledger_commit": "e59df7a6e74813bb38b77df464dd3c05fc986e90",
+    "code_head_before_ledger_commit": "6041159929c2ba847058f294a2b95ff8e00cd797",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Fix backup restore so verified restored conversations/settings/memory are published into the active UI only after transaction commit; preserve active replies and fail safely on unreadable restored data. Also close the reviewed HTML/CDATA parser correctness and denial-of-service findings.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "e59df7a6e74813bb38b77df464dd3c05fc986e90",
+    "head_sha": "6041159929c2ba847058f294a2b95ff8e00cd797",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 18,
+      "ahead": 23,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "e59df7a6e74813bb38b77df464dd3c05fc986e90",
-        "note": "Fresh exact-head run required after restore, parser and emulator-script updates; earlier success was on 1659f6b4 and is not current-head evidence."
+        "head_sha": "6041159929c2ba847058f294a2b95ff8e00cd797",
+        "note": "Fresh exact-head Full/Lite tests, lint, R8 and APK assembly required after credential durability repair."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "e59df7a6e74813bb38b77df464dd3c05fc986e90",
-        "note": "Fresh exact-head emulator run required after removing ADB daemon reset and increasing emulator resources."
+        "head_sha": "6041159929c2ba847058f294a2b95ff8e00cd797",
+        "note": "Fresh exact-head emulator test required after bounded ADB and no-reset changes; prior cancelled runs are not passes."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "e59df7a6e74813bb38b77df464dd3c05fc986e90",
+        "head_sha": "6041159929c2ba847058f294a2b95ff8e00cd797",
         "note": "Fresh exact-head validation pending after this ledger/handoff refresh."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "e59df7a6e74813bb38b77df464dd3c05fc986e90",
+        "head_sha": "6041159929c2ba847058f294a2b95ff8e00cd797",
         "note": "Fresh exact-head validation pending after this ledger/handoff refresh."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "e59df7a6e74813bb38b77df464dd3c05fc986e90",
-        "note": "Previous actionable findings were addressed in code; request a fresh review on the final head."
+        "head_sha": "6041159929c2ba847058f294a2b95ff8e00cd797",
+        "note": "Credential durability issue now distinguishes verified ciphertext commit from failed write; fresh review required."
       }
     ],
     "owner_gates": [
-      "All exact-head checks must pass after the ledger/handoff update.",
-      "Fresh CodeRabbit review must confirm the parser and restore fixes.",
-      "Physical ARM64 restore and ordinary Q&A acceptance remain separate from CI.",
-      "Dropbox archive is not verified current."
+      "Exact-head Full/Lite CI must pass.",
+      "Exact-head process-death/no-replay must pass.",
+      "Fresh CodeRabbit review must pass with no unresolved major findings.",
+      "Physical ARM64 owner-device restore and Q&A acceptance remain separate.",
+      "Dropbox artifact archive is not verified current."
     ]
   },
   "component_branch_evidence": {
@@ -543,55 +544,55 @@
       "pr": 194,
       "status": "open_active",
       "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-      "head": "d68f70f7a3e0738dae9c4ee1d79af6b389427fef",
+      "head": "75158bb4299cf44bcec05efd1c3d7198533b1844",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "d68f70f7a3e0738dae9c4ee1d79af6b389427fef",
-          "note": "Current exact-head checks and review must be verified before merge."
+          "head_sha": "75158bb4299cf44bcec05efd1c3d7198533b1844",
+          "note": "Current exact-head checks must be verified before merge."
         }
       ],
       "owner_gates": [],
-      "next": "Run exact-head Gradle 9.9.4/AGP 9.4.1/Kotlin 2.5.0 Full/Lite, wrapper verification and process-death checks; confirm review findings are cleared."
+      "next": "Complete exact-head CI and review, then merge only after mainline reconciliation."
     },
     {
       "pr": 195,
       "status": "open_active",
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "0f74b6ff941aafe3e3fbc0a08f4dfc70c0a5d068",
+      "head": "3230d0398203ed25fba630b75c89593f25f4342a",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "0f74b6ff941aafe3e3fbc0a08f4dfc70c0a5d068",
-          "note": "Current exact-head checks and review must be verified before merge."
+          "head_sha": "3230d0398203ed25fba630b75c89593f25f4342a",
+          "note": "Current exact-head checks must be verified before merge."
         }
       ],
       "owner_gates": [],
-      "next": "Validate durable scheduling, permission minimization and scheduler recovery against current main; inspect latest exact-head tests and review before merge."
+      "next": "Complete exact-head CI and review, then merge only after mainline reconciliation."
     },
     {
       "pr": 198,
       "status": "open_active",
       "branch": "fix/forensic-emulator-and-nullability-hardening",
-      "head": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
+      "head": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
-          "note": "Current exact-head checks and review must be verified before merge."
+          "head_sha": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
+          "note": "Current exact-head checks must be verified before merge."
         }
       ],
       "owner_gates": [],
-      "next": "Complete exact-head process-death/no-replay and Full/Lite CI after bounded ADB and handoff-state corrections; merge only after all checks pass."
+      "next": "Complete exact-head CI and review, then merge only after mainline reconciliation."
     }
   ],
   "dropbox": {
