@@ -387,3 +387,11 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - The notification-reply path uses a one-time notification `RemoteInput` action; the inbox fallback is now offered only when its numeric sender matches the selected notification sender. Inbox-only replies remain supported.
 - Owner-session rechecks and Deep Control audit persistence are enforced at the final side-effect boundary; audit exceptions now return a failed `Result` and do not launch the composer or notification action.
 - This is a narrow PR #195 repair; it has not yet received exact-head Android CI or process-death validation. Do not merge based on the older run on `0a216132...`.
+
+
+## Phone action security correction — 2026-12-14 22:12 UTC
+
+- Replaced the direct `SmsManager` gateway with `SmsComposerGateway`, which creates an `ACTION_SENDTO` `smsto:` intent and pre-fills the owner-confirmed draft. NOUS does not declare or request `SEND_SMS`/`RECEIVE_SMS` and does not claim that an external message was sent; the user reviews and taps Send in their messaging app.
+- Notification-action replies remain a distinct route through `TextNotificationListenerService`; the dialog now labels that action separately from opening the SMS app.
+- Phone-number audit targets are masked to the last four digits. SMS read and Contacts permission dispatch remain independent. Manifest policy is validated as parsed XML rather than brittle Kotlin source-layout matching.
+- Added intent, recipient-normalization, and permission-dispatch tests. Exact-head Android CI is still required; this change is not merged or release-validated.
