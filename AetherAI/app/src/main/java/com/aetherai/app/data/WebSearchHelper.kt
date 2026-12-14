@@ -262,69 +262,80 @@ $sourceLines
         return output.toString()
     }
 
-    private fun stripHtmlCommentsOutsideTags(
-        html: String,
-        cdataSegments: MutableList<String>,
-        cdataMarkerPrefix: String
-    ): String {
-        val output = StringBuilder(html.length)
+    private data class HtmlTextSegment(val text: String, val isCdata: Boolean = false)
+
+    private fun stripHtmlCommentsOutsideTags(html: String): List<HtmlTextSegment> {
+        val segments = mutableListOf<HtmlTextSegment>()
+        val normal = StringBuilder(html.length)
+        fun flushNormal() {
+            if (normal.isNotEmpty()) {
+                segments += HtmlTextSegment(normal.toString())
+                normal.setLength(0)
+            }
+        }
+
         var index = 0
         while (index < html.length) {
             if (html.startsWith("<!--", index)) {
                 val end = html.indexOf("-->", index + 4)
                 if (end < 0) {
-                    output.append(' ')
+                    normal.append(' ')
                     break
                 }
-                output.append(' ')
+                normal.append(' ')
                 index = end + 3
             } else if (html.startsWith("<![CDATA[", index, ignoreCase = true)) {
                 val end = html.indexOf("]]>", index + 9)
                 if (end < 0) {
-                    output.append(' ')
+                    normal.append(' ')
                     break
                 }
-                // Keep CDATA out of entity decoding. Restore markers in one forward pass later;
-                // replacement content is never scanned again, preventing recursive expansion.
-                val segmentIndex = cdataSegments.size
-                cdataSegments += html.substring(index + 9, end)
-                output.append(cdataMarkerPrefix).append(segmentIndex).append('\uE001')
+                flushNormal()
+                // CDATA is a literal text segment. It is never passed through tag stripping
+                // or entity decoding, so escaped entity references remain exactly as authored.
+                segments += HtmlTextSegment(html.substring(index + 9, end), isCdata = true)
                 index = end + 3
             } else if (isMarkupTagOpener(html, index)) {
                 val end = findMarkupTagEnd(html, index + 1)
-                if (end < 0) break
+                if (end < 0) {
+                    normal.append(' ')
+                    break
+                }
                 var nameStart = index + 1
                 val closingTag = html.getOrNull(nameStart) == '/'
                 if (closingTag) nameStart++
                 var nameEnd = nameStart
-                while (nameEnd < end && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
+                while (nameEnd < end &&
+                    (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')
+                ) nameEnd++
                 val tagName = html.substring(nameStart, nameEnd).lowercase()
                 val selfClosing = html.substring(index, end).trimEnd().endsWith("/")
                 if (!closingTag && !selfClosing && tagName in setOf("textarea", "title")) {
                     val closing = findRawTextClosingTag(html, "</$tagName", end + 1)
                     if (closing < 0) {
-                        output.append(' ')
+                        normal.append(' ')
                         break
                     }
                     val closingEnd = findMarkupTagEnd(html, closing + 1)
                     if (closingEnd < 0) {
-                        output.append(' ')
+                        normal.append(' ')
                         break
                     }
-                    output.append(html, index, end + 1)
-                    output.append(html.substring(end + 1, closing).replace("<", "&lt;"))
-                    output.append(html, closing, closingEnd + 1)
+                    normal.append(html, index, end + 1)
+                    normal.append(html.substring(end + 1, closing).replace("<", "&lt;"))
+                    normal.append(html, closing, closingEnd + 1)
                     index = closingEnd + 1
                 } else {
-                    output.append(html, index, end + 1)
+                    normal.append(html, index, end + 1)
                     index = end + 1
                 }
             } else {
-                output.append(html[index])
+                normal.append(html[index])
                 index++
             }
         }
-        return output.toString()
+        flushNormal()
+        return segments
     }
 
     private fun stripMarkupTagsToReadableText(html: String): String {
@@ -353,59 +364,8 @@ $sourceLines
         return output.toString()
     }
 
-    private fun restoreCdataSegmentsOnce(
-        text: String,
-        markerPrefix: String,
-        segments: List<String>
-    ): String {
-        if (segments.isEmpty()) return text
-        val output = StringBuilder(text.length)
-        var cursor = 0
-        while (cursor < text.length) {
-            val markerStart = text.indexOf(markerPrefix, cursor)
-            if (markerStart < 0) {
-                output.append(text, cursor, text.length)
-                break
-            }
-            output.append(text, cursor, markerStart)
-            val markerEnd = text.indexOf('\uE001', markerStart + markerPrefix.length)
-            if (markerEnd < 0) {
-                output.append(text, markerStart, text.length)
-                break
-            }
-            val segmentIndex = text.substring(markerStart + markerPrefix.length, markerEnd).toIntOrNull()
-            if (segmentIndex == null || segmentIndex !in segments.indices) {
-                output.append(text, markerStart, markerEnd + 1)
-            } else {
-                output.append(segments[segmentIndex])
-            }
-            cursor = markerEnd + 1
-        }
-        return output.toString()
-    }
-
-    fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
-        val boundedHtml = html.take(MAX_HTML_INPUT_CHARS)
-        val metaDesc = extractMetaDescription(boundedHtml)
-        // The forward scanner handles comments before CDATA; bounded input limits CPU/memory.
-        val cdataSegments = mutableListOf<String>()
-        var cdataMarkerPrefix: String
-        do {
-            cdataMarkerPrefix = "\uE000NOUSCDATA_" + java.util.UUID.randomUUID().toString() + "_"
-        } while (boundedHtml.contains(cdataMarkerPrefix))
-        val normalizedWithoutCdata = stripMarkupTagsToReadableText(
-            stripHtmlCommentsOutsideTags(
-                stripElementContents(
-                    stripElementContents(
-                        stripElementContents(boundedHtml, "script"),
-                        "style"
-                    ),
-                    "noscript"
-                ),
-                cdataSegments,
-                cdataMarkerPrefix
-            )
-        )
+    private fun decodeHtmlEntities(text: String): String =
+        text
             .replace("&amp;", "&")
             .replace("&quot;", "\"")
             .replace("&#39;", "'")
@@ -413,11 +373,32 @@ $sourceLines
             .replace("&lt;", "<")
             .replace("&gt;", ">")
             .replace("&nbsp;", " ")
-            .replace(Regex("[ \\t\\x0B\\f\\r]+"), " ")
-            .replace(Regex("\\n[ \\t]*\\n+"), "\n")
-            .trim()
 
-        val withoutScripts = restoreCdataSegmentsOnce(normalizedWithoutCdata, cdataMarkerPrefix, cdataSegments)
+    fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
+        val boundedHtml = html.take(MAX_HTML_INPUT_CHARS)
+        val metaDesc = extractMetaDescription(boundedHtml)
+        // Keep CDATA as literal chunks; only ordinary HTML text is tag-stripped and entity-decoded.
+        val segments = stripHtmlCommentsOutsideTags(
+            stripElementContents(
+                stripElementContents(
+                    stripElementContents(boundedHtml, "script"),
+                    "style"
+                ),
+                "noscript"
+            )
+        )
+        val withoutScripts = buildString {
+            segments.forEach { segment ->
+                if (segment.isCdata) {
+                    append(segment.text)
+                } else {
+                    append(decodeHtmlEntities(stripMarkupTagsToReadableText(segment.text)))
+                }
+            }
+        }
+            .replace(Regex("[ \\t\\x0B\\f\\r]+"), " ")
+            .replace(Regex("\\n[ \\t]*\\n+"), "\\n")
+            .trim()
 
         val combined = buildString {
             if (metaDesc.isNotBlank() && !withoutScripts.contains(metaDesc.take(80))) appendLine("Summary: $metaDesc")
@@ -443,7 +424,7 @@ $sourceLines
         val linkRegex = Regex("<a[^>]+class=['\"][^'\"]*result-link[^'\"]*['\"][^>]+href=['\"](.*?)['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         val altLinkRegex = Regex("<a[^>]+href=['\"](.*?)['\"][^>]+class=['\"][^'\"]*result-link[^'\"]*['\"]", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         return (linkRegex.findAll(boundedHtml).map { it.groupValues[1] } +
-            altLinkRegex.findAll(html).map { it.groupValues[1] })
+            altLinkRegex.findAll(boundedHtml).map { it.groupValues[1] })
             .map { normalizeTargetUrl(it.replace("&amp;", "&")) }
             .filter { it.startsWith("http://") || it.startsWith("https://") }
             .filterNot { it.contains("duckduckgo.com") }
