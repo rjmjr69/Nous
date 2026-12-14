@@ -5,27 +5,6 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-14 22:28 UTC (authoritative; supersedes historical sections below)
-
-### Mainline and release evidence
-
-- Current main SHA: `159e88e92e689749839cbd2ec81bae9de85f53fe`.
-- Last verified integrated app: Build378 / `1.10.324` / versionCode `378`. Full debug APK 49,972,358 bytes (SHA-256 `1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1`); Lite 28,936,332 bytes (SHA-256 `0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896`). Lite has 423,796 bytes headroom under 28 MiB.
-- Build378 app checkpoint `cb82bdb343488f97c329a5cf49917a461e891f6c` passed Full/Lite and process-death/no-replay. Main's later process-death host harness now waits up to 90 seconds for launcher startup and uses `am start -W`; run `49400529060` is in progress. Docs hygiene `49400529200` and continuity `49400529111` passed on current main.
-- These are debug/test APKs, not production-signed releases. No Dropbox archive or physical ARM64 owner-device acceptance is confirmed.
-
-### Active pull requests
-
-- **PR #195** — `feature/background-scheduler-reconciliation-current-mainline`, head `70b0bd90fd2a0c88710dfb51924affd3236a7755`. Mainline sync commit `fe6ba1287c3b4dcc10c7aca411cfff926a42228a` puts current main as first parent; compare 301 ahead / 0 behind and GitHub reports mergeable=true. Full/Lite `49402955546` and process-death `49402955667` were running on the immediately preceding code head; docs hygiene `49402955527` and continuity `49402955703` passed there. The current handoff-only commit needs its own docs/continuity checks. Fresh CodeRabbit review requested. Do not merge until all exact-head gates pass.
-- **PR #199** — `security/html-cdata-linear-parser-20261214`, head `67cb38426e287e92a5ed47b6d8b195dd0af41a6a`. Full/Lite `49401287535` and process-death `49401287762` running; docs hygiene `49401287435` and continuity `49401287421` passed. Current scanner bounds CDATA searches to each candidate close token and preserves literal CDATA inside title/textarea. Fresh review requested.
-- **PR #200** — `security/credential-commit-durability-20261214`, head `e1ee4ab1ec9a35002a1d2021c7f138f9753787e0`. Full/Lite passed on code head `7a808272fb1aad31440c975584fcce1e6e9bd61f` (`49397558593`). Process-death failed on that old head before the NOUS probe launched because emulator `com.android.phone` repeatedly ANR'd; the slow-emulator harness update is on `e1ee...`, but a fresh process-death run is still required. Docs/continuity passed on the old code head. Fresh review requested.
-- **PR #202** — `deps/gradle-9-9-4-isolated-toolchain-trial`, head `3572fd6c5ada729e1271b0069199d3ce460712e0`. Full/Lite `49401236465` and process-death `49401236419` running; docs/continuity passed. Earlier Full/Lite passed with Lite 28,985,516 bytes and 374,612 bytes headroom. Require exact current-head validation and review.
-- **PR #194** is a broad mixed branch superseded by isolated toolchain PR #202; preserve unique dependency/migration work separately. **PR #197** restore finality/cache-refresh work is ported into #195; backup/research tests are already present there and credential rollback coverage is more comprehensive in #200. Do not merge either branch wholesale.
-
-### Nonblocking operating rule and next actions
-
-Do not wait idle for any workflow, review or artifact operation. Keep independent research, code review, fixes, tests and documentation moving, then revisit in-flight results. Current order: (1) finish PR #195 exact-head Full/Lite and process-death; (2) finish PR #199 parser validation/review; (3) rerun PR #200 process-death on the updated harness; (4) finish PR #202 exact-head Full/Lite/process-death/review; (5) merge only after every gate passes. After merge, verify main SHA, APK metadata, size, signer and SHA-256; archive exact artifacts to Dropbox and obtain physical ARM64 acceptance.
-
 ## Mainline checkpoint
 
 - Latest observed main before PR #193: `eef80769a724874aa17d090d006a8c51e9b85cc9`.
@@ -156,6 +135,21 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - This is a branch-only repair. Exact-head Full/Lite, process-death/no-replay, docs, continuity and fresh review must pass before merge. No merge or release is claimed.
 
 
+## Credential rollback type preservation — 2026-12-14 22:34 UTC
+
+- Renamed `CredentialCommitNotDurableException.cacheRollbackCommitted` to `rollbackDiskCommitSucceeded`. The previous name incorrectly implied that a false `SharedPreferences.commit()` meant the in-memory cache had not been restored; the boolean actually reports whether disk durability of the rollback was confirmed.
+- Failure text now distinguishes the in-memory restoration from an unconfirmed disk rollback and explicitly avoids further preference writes in the same settings save.
+- Added a regression using a malformed `StringSet` authority marker to verify rollback restores its raw type and values without coercion, while ordinary reads remain fail-closed until authenticated recovery.
+- Exact-head Full/Lite and process-death checks are required after this source/test update; no merge or release is claimed.
+
+
+## Owner operating directive and authoritative CI pointer — 2026-12-14 22:42 UTC
+
+- Synchronized `docs/AGENT_CONTINUITY_PROTOCOL.md` with current main so section 11 is the canonical nonblocking parallel-execution policy. It explicitly requires launching long-running work and then advancing independent workstreams, researching upstream changes before adopting them, inspecting prior work before repairs, and returning to pending operations after meaningful progress.
+- `docs/agent-state.json.owner_operating_directive.canonical_policy` now points to that exact section. The protocol is not merely an exit checklist.
+- Corrected `main_checkpoint.latest_successful_android_ci` to run `49373621541` on `cb82bdb343488f97c329a5cf49917a461e891f6c`; Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build until artifact verification completes.
+
+
 ## Owner operating directive and live checkpoint — 2026-12-14 20:05 UTC
 
 This section supersedes older live-status text above where it conflicts. Recheck live GitHub refs and runs before each integration action.
@@ -210,3 +204,10 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - **PR #194:** broad mixed branch is superseded for toolchain validation by PR #202. Its unique dependency/credential migration changes still need review; do not merge the branch wholesale. The prior Lite over-budget and emulator failures are not current-head evidence.
 - **PR #197:** the critical restore transaction-finality and cache-reload protections have been ported into PR #195. Preserve its unique tests and remaining UI details for comparison; do not port stale MainActivity/SecureKeyVault/WebSearchHelper/process-death files wholesale.
 - Latest verified integrated app remains Build378 / `1.10.324` / versionCode 378. No newer APK is verified or archived in Dropbox. Physical ARM64 acceptance and artifact archive remain separate gates.
+
+
+## PR #200 mainline reconciliation — 2026-12-14 22:55 UTC
+
+- Credential durability work is now being integrated as a two-parent merge against main `e7fe77dba88a2106075e5e6a31761c85852be8f2`. The tree preserves PR #200's `SecureKeyVault` transaction/rollback implementation and tests, while taking current-main workflow, process-death runner and authoritative state-ledger files.
+- The child probe script retains its local ADB timeout wrapper. Its prior process-death failures were emulator startup/install failures, not a NOUS replay assertion; a fresh exact-head run is required.
+- The current policy document and ledger now point to the nonblocking execution section and the latest successful integrated main CI run. Do not merge until exact-head Full/Lite, process-death, docs, continuity and review gates pass.
