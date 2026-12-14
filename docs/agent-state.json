@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T20:18:00Z",
+  "updated_at_utc": "2026-12-14T20:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -626,7 +626,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Nonblocking parallel queue: (1) reconcile PR #195 with main cb82bdb343488f97c329a5cf49917a461e891f6c, inspect unique commits/conflicts and repair; (2) independently inspect PR #197 backup-restore active-state behavior and process-death evidence; (3) review PR #194 Gradle/Kotlin/AGP compatibility against official release notes/matrices; (4) inspect exact-head runs and review PRs #199/#200 while any pending checks run; (5) audit capability grant enforcement and Android permission paths. Launch long-running checks, then continue independent tasks; do not idle/poll repeatedly. Only merge exact-head green, reviewed, clean PRs. Build378 remains last verified integrated APK.",
+  "next_action": "Continue nonblocking parallel queue: validate isolated Gradle 9.9.4 security-only branch; repair PR195 scheduler serialization/merge conflicts; inspect PR199 CDATA parser and bounded scan exact-head checks; finish PR200 credential rollback tests and review; then audit PR197 restore-specific changes and capability-grant enforcement. Launch long-running checks and keep working other lanes while they run.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
@@ -746,5 +746,67 @@
       "docs/AGENT_CONTINUITY_PROTOCOL.md",
       "docs/ACTIVE_HANDOFF.md"
     ]
+  },
+  "toolchain_upgrade_candidate": {
+    "branch": "deps/gradle-9-9-4-security-only",
+    "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf",
+    "base": "main",
+    "base_sha": "f0ea1b3a881de8ab4423daa3dc1e217484a499b8",
+    "status": "READY_FOR_PR_AND_EXACT_HEAD_VALIDATION",
+    "changes": [
+      "Gradle Wrapper 9.3.1 -> 9.9.4",
+      "Official distribution SHA-256 pinned and independently checked",
+      "Committed-source guard requires Gradle 9.9.4"
+    ],
+    "intentionally_unchanged": {
+      "agp": "9.1.1",
+      "kotlin_compose_plugin": "2.4.21",
+      "ksp": "2.3.15",
+      "compile_sdk": "37",
+      "target_sdk": "37",
+      "version_name": "1.10.324",
+      "version_code": 378
+    },
+    "research_doc": "docs/NOUS_TOOLCHAIN_COMPATIBILITY_RESEARCH_2026-12-14.md",
+    "official_checksum": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",
+    "evidence": {
+      "gradle_9_9_4_security_fixes": [
+        "CVE-like Kotlin DSL plugin accessor code injection (CVSS 9.3 Critical)",
+        "Repository content filter includeModule regex matching (CVSS 8.9 High)"
+      ],
+      "kotlin_2_4_21_fully_supported_gradle_max": "9.7.0",
+      "ksp_2_3_15_supported_kgp": "2.3.20-2.4.x",
+      "broad_pr194_lite_apk_bytes": 31235371,
+      "lite_budget_bytes": 29360128,
+      "broad_pr194_over_budget_bytes": 1875243
+    },
+    "checks": [
+      {
+        "name": "Full/Lite Android CI",
+        "status": "not_started",
+        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+      },
+      {
+        "name": "Process-death/no-replay",
+        "status": "not_started",
+        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+      },
+      {
+        "name": "Docs hygiene",
+        "status": "not_started",
+        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+      },
+      {
+        "name": "Agent continuity",
+        "status": "not_started",
+        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+      },
+      {
+        "name": "Code review",
+        "status": "not_started",
+        "head_sha": "da0b2528f77a2a8a6885e7298451e9580a7723cf"
+      }
+    ],
+    "next": "Open a focused PR to trigger exact-head CI; inspect Gradle/KGP warnings, Full/Lite APK sizes, SBOM and process-death results. Do not alter AGP/Kotlin/KSP versions or relax the Lite size budget in this candidate."
   }
 }
