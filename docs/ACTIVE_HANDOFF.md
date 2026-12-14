@@ -44,25 +44,36 @@ The exact mainline CI artifact was downloaded and inspected from run [4918313636
 - Lite APK budget remains 28 MiB. Do not raise it to hide an overage.
 - GUI remains conversation-first, adaptive and reduced-motion-aware; owner-device validation remains separate.
 
-## Remaining open workstreams
+## Current verified mainline checkpoint
 
-| PR | State | Next action |
+- Build378 is merged at `186d407fd4a24458b1f9cadb58fdb7493cd984c2`, versionName `1.10.324`, versionCode `378`.
+- Exact-main Android CI run `49183136360`: passed Full/Lite unit tests, lint, APK assembly, R8/build, source verification, SBOM and OSV.
+- Exact-main process-death recovery run `49183136384`: passed on retry.
+- Docs hygiene, Penpot read-only bridge and agent continuity passed for the merge.
+- Mainline Full/Lite debug artifacts: archive `16705501427`; diagnostics `16705721937`.
+- Full APK: 51,749,938 bytes; SHA-256 `205d32f91f1e48b29f36a400d0f6e815ed2105583bd7e830c5ea380fe1d852e3`.
+- Lite APK: 28,919,948 bytes (27.58 MiB), 440,180 bytes below the 28 MiB budget; SHA-256 `825fcaa138dddc2225ca6e3d2a4de2bb971f8cf9ac51b940585e439cef693b7e`.
+- These are debug/test APKs, not production-signed release assets. Physical-device installation and acceptance remain pending.
+
+## Remaining workstreams and dispositions
+
+| PR / branch | State | Next action |
 |---|---|---|
-| #151 — original Build369 lifecycle branch | Closed as superseded by focused port #187; original branch retained. | Do not reopen or merge wholesale. Verify #187's exact-head CI and process-death tests instead. |
-| #191 — Build378 post-merge hardening | New PR from latest main; immutable updater digest, HTML attribute-safe comment parsing, App Factory draft preservation, strict continuity evidence and exact-SHA release recovery. | Finish exact-head CI, process-death, review and artifact checks; merge only after all gates pass. |
-| #187 — background lifecycle reconciliation | Open; fresh mainline port at head `12cf19d8dcbeafe1a1d3f772e76aead6a7436349` with durable policy-generation markers, async WorkManager reconciliation, UI confirmation states, durable trigger writes, Robolectric tests and emulator readiness retry. Exact-head continuity/docs pass; Android CI and process-death run `49185441091` / `49185441070` are running; fresh CodeRabbit review is pending. | Finish exact-head Android CI, process-death, continuity, docs hygiene and review; merge only after all gates pass. |
-| #159 — Phase 0 plans | Open, stale source snapshots and references. | Refresh the five plans against current main and owner settings; correct stale PR/commit references and add drift checks before integration. |
-| #163 — OpenRouter OAuth atomic persistence | Draft, stacked on superseded #156; branch is stale. | Port the atomic OAuth journal, PKCE linked-account validation and read-back/rollback logic onto the Build378 vault baseline. Preserve independent credential-domain recovery; run isolated crash/recovery tests and exact-head CI. |
+| #191 — Build378 post-merge hardening | Active integration candidate. Includes updater digest binding, safe web extraction, App Factory draft preservation, continuity validation and release recovery safeguards. | Finish exact-head Android CI, process-death, docs/continuity and fresh review; fix all verified review findings; merge only after every required gate passes. |
+| #189 — background scheduler reconciliation | Closed temporarily to avoid overlapping MainActivity edits with #191. Branch `fix/background-scheduler-reconciliation-mainline-v2` is preserved. | After #191 merges, port async WorkManager reconciliation, atomic policy-generation/pending marker, durable trigger writes, scheduler UI status, regression tests and emulator workflow improvement onto the resulting mainline. |
+| #163 — OpenRouter OAuth atomic persistence | Closed as stale stacked PR; branch `security/openrouter-oauth-atomic-persistence` retained as design/test reference. Its broad SecureKeyVault/MainActivity replacements must not be merged. | After scheduler follow-up, port only the bounded AtomicFile OAuth/PKCE pair journal, recovery barrier, read-back/rollback validation and focused tests onto current SecureKeyVault. |
+| #151, #159, #187, #188, #190 | Closed as superseded or stale. Their unique useful work is accounted for in #171, #189 or #191; branches remain for audit. | Do not reopen or merge wholesale. |
+| Dependabot PRs #176–#185 | Open dependency updates, mostly based on an older mainline. | Review after #191 and scheduler integration; prioritize patch updates, run exact-head CI, assess major action/library upgrades separately. |
 
-PR #168 documentation cleanup and PR #175 process-death workflow coverage are already merged. PR #171 subsumes the Build377 GUI, restore/security, AppFunctions and MCP trust candidate. Do not reopen or merge their superseded branches. Preserve branch refs until unique work is accounted for; do not delete branches as cleanup.
+PR #168 documentation cleanup, PR #175 process-death path coverage and PR #171 Build378 integration are merged. Do not reopen or merge their superseded branches. Preserve refs until unique work is accounted for; do not delete branches as cleanup.
 
-## Next actions
+## Exact next actions
 
-1. Poll mainline Android CI on exact merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2`. If either fails, inspect its logs and fix on a focused branch.
-2. Download the mainline Full/Lite artifact after CI succeeds. Verify exact source SHA, package identity, version, byte sizes, Lite budget, APK signer and SHA-256. Prefer mainline artifacts over the PR-head APKs above for release handoff.
-3. Update `docs/agent-state.json` with final mainline run/artifact IDs and hashes. Keep physical-device acceptance and Dropbox sync explicitly pending until independently verified.
-4. Complete PR #187 exact-head validation and process-death/emulator readiness; then close superseded PR #151 after its port is merged. Continue PR #191 exact-head validation in parallel. Refresh #159 plans and port #163 OAuth atomicity selectively; do not wholesale merge stale divergent branches.
-5. Keep release publication manual and owner-authorized. No release/tag/Dropbox upload or physical-device acceptance may be claimed without its own evidence.
+1. Finish PR #191 exact-head Full/Lite CI, process-death, docs hygiene, continuity, release workflow validation and fresh CodeRabbit review. Fix each verified finding, including quote-aware HTML parsing, unsaved App Factory draft handling and release artifact/run binding.
+2. Merge #191 only after its exact candidate head is green and no actionable review findings remain. Verify the resulting main SHA and mainline workflows.
+3. Re-port the saved scheduler reconciliation from closed branch #189 onto the post-#191 mainline; resolve MainActivity overlap, rerun exact-head tests and process-death.
+4. Port OAuth atomic persistence from closed branch #163 onto the current vault without overwriting Build378 backup/restore barriers or credential-domain recovery.
+5. Re-audit residual Phase 0 plans and dependency upgrades against the new mainline; do not revive stale snapshots.
 
 ## Owner gates
 
