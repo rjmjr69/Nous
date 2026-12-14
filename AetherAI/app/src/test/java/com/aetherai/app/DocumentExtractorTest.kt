@@ -97,4 +97,29 @@ class DocumentExtractorTest {
         assertTrue(block!!.contains("config.json (JSON)"))
         assertTrue(block.contains("\"build\":152"))
     }
+
+    @Test
+    fun htmlAttachmentPreservesLiteralCdataWhitespaceThroughContextBuilding() {
+        val html = "<root><![CDATA[a  b\\tc\\n d &lt;x&gt;]]></root>"
+        val bytes = html.toByteArray(StandardCharsets.UTF_8)
+        val expected = "a  b\\tc\\n d &lt;x&gt;"
+
+        val extracted = DocumentExtractor.extractFromBytes(
+            fileName = "literal.html",
+            mimeType = "text/html",
+            bytes = bytes
+        )
+        assertEquals(expected, extracted.extractedText)
+
+        val attachment = ImageAttachment(
+            dataBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP),
+            mimeType = "text/html",
+            previewBase64 = "",
+            label = "literal.html"
+        )
+        val context = DocumentExtractor.buildDocumentContextBlock(listOf(attachment))
+        assertNotNull(context)
+        assertTrue(context!!.contains(expected))
+    }
+
 }
