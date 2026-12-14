@@ -343,4 +343,115 @@ class SecureKeyVaultReadPolicyTest {
         assertEquals("encrypted", merged.getJSONObject("gemini").getString("accountLabel"))
         assertEquals("legacy-openai", merged.getJSONObject("openai").getString("accountLabel"))
     }
+
+    @Test
+    fun malformedProviderMarkerCanBeRepairedByAuthenticatedReplacement() {
+        val prefs = context.getSharedPreferences("malformed-provider-marker-repair", Context.MODE_PRIVATE)
+        val previousBlob = Base64.encodeToString("{\\"gemini\\":\\"old\\"}".toByteArray(), Base64.NO_WRAP)
+        prefs.edit().clear()
+            .putString("encrypted_provider_keys_b64", previousBlob)
+            .putString("provider_replacement_authoritative_v1", "malformed-marker")
+            .commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+
+        SecureKeyVault.saveProviderKeys(
+            context,
+            prefs,
+            mapOf("gemini" to "repaired"),
+            replaceUnreadableExisting = true
+        )
+
+        assertEquals(true, prefs.getBoolean("provider_replacement_authoritative_v1", false))
+        assertEquals(mapOf("gemini" to "repaired"), SecureKeyVault.loadProviderKeys(context, prefs))
+    }
+
+    @Test
+    fun failedProviderReplacementRestoresMalformedMarkerRawValue() {
+        val prefs = context.getSharedPreferences("malformed-provider-marker-rollback", Context.MODE_PRIVATE)
+        val previousBlob = Base64.encodeToString("{\\"gemini\\":\\"old\\"}".toByteArray(), Base64.NO_WRAP)
+        prefs.edit().clear()
+            .putString("encrypted_provider_keys_b64", previousBlob)
+            .putString("provider_replacement_authoritative_v1", "malformed-marker")
+            .commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+        SecureKeyVault.credentialBlobCommitForTests = { editor -> editor.commit(); false }
+
+        val error = assertThrows(CredentialCommitNotDurableException::class.java) {
+            SecureKeyVault.saveProviderKeys(
+                context,
+                prefs,
+                mapOf("gemini" to "rejected"),
+                replaceUnreadableExisting = true
+            )
+        }
+
+        assertTrue(error.cacheRollbackCommitted)
+        assertEquals(previousBlob, prefs.getString("encrypted_provider_keys_b64", null))
+        assertEquals("malformed-marker", prefs.all["provider_replacement_authoritative_v1"])
+        prefs.edit().putBoolean("unrelated-setting", true).commit()
+        assertEquals("malformed-marker", prefs.all["provider_replacement_authoritative_v1"])
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.loadProviderKeys(context, prefs)
+        }
+    }
+
+    @Test
+    fun malformedLinkedAccountMarkerCanBeRepairedByAuthenticatedRestore() {
+        val prefs = context.getSharedPreferences("malformed-linked-marker-repair", Context.MODE_PRIVATE)
+        val previousBlob = Base64.encodeToString("{\\"old\\":{}}".toByteArray(), Base64.NO_WRAP)
+        prefs.edit().clear()
+            .putString("encrypted_linked_accounts_b64", previousBlob)
+            .putString("linked_accounts_replacement_authoritative_v1", "malformed-marker")
+            .commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+
+        SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
+            context,
+            prefs,
+            "{\\"gemini\\":{\\"accountId\\":\\"repaired\\"}}",
+            replaceUnreadableExisting = true
+        )
+
+        assertEquals(true, prefs.getBoolean("linked_accounts_replacement_authoritative_v1", false))
+        assertEquals("{\\"gemini\\":{\\"accountId\\":\\"repaired\\"}}", SecureKeyVault.loadLinkedAccountsJson(context, prefs))
+    }
+
+    @Test
+    fun failedLinkedAccountReplacementRestoresMalformedMarkerRawValue() {
+        val prefs = context.getSharedPreferences("malformed-linked-marker-rollback", Context.MODE_PRIVATE)
+        val previousBlob = Base64.encodeToString("{\\"old\\":{}}".toByteArray(), Base64.NO_WRAP)
+        prefs.edit().clear()
+            .putString("encrypted_linked_accounts_b64", previousBlob)
+            .putString("linked_accounts_replacement_authoritative_v1", "malformed-marker")
+            .commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+        SecureKeyVault.credentialBlobCommitForTests = { editor -> editor.commit(); false }
+
+        val error = assertThrows(CredentialCommitNotDurableException::class.java) {
+            SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
+                context,
+                prefs,
+                "{\\"gemini\\":{\\"accountId\\":\\"rejected\\"}}",
+                replaceUnreadableExisting = true
+            )
+        }
+
+        assertTrue(error.cacheRollbackCommitted)
+        assertEquals(previousBlob, prefs.getString("encrypted_linked_accounts_b64", null))
+        assertEquals("malformed-marker", prefs.all["linked_accounts_replacement_authoritative_v1"])
+        prefs.edit().putBoolean("unrelated-setting", true).commit()
+        assertEquals("malformed-marker", prefs.all["linked_accounts_replacement_authoritative_v1"])
+    }
+
+    @Test
+    fun ordinaryCredentialReadFailsClosedForMalformedAuthorityMarker() {
+        val prefs = context.getSharedPreferences("malformed-provider-marker-read", Context.MODE_PRIVATE)
+        prefs.edit().clear().putString("provider_replacement_authoritative_v1", "malformed-marker").commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+
+        assertThrows(SecureVaultReadException::class.java) {
+            SecureKeyVault.loadProviderKeys(context, prefs)
+        }
+    }
+
 }
