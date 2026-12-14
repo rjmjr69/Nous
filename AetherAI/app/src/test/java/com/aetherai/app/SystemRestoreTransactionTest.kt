@@ -29,7 +29,28 @@ class SystemRestoreTransactionTest {
             .remove("build236_restore_rollback_test_set")
             .remove("build236_restore_crash_test")
             .remove("build236_restore_commit_test")
-            .remove("build236_restore_rollback_terminal_test").commit()
+            .remove("build236_restore_rollback_terminal_test")
+            .remove("restore_test_theme_mode")
+            .remove("restore_test_top_level_setting")
+            .remove("provider_keys_json").commit()
+        context.getSharedPreferences("nous_assistant_persona", Context.MODE_PRIVATE)
+            .edit().remove("restore_test_assistant_name").commit()
+    }
+
+    @Test fun topLevelSettingsRestoreWritesOnlyAllowedValuesAndVerifiesReadBack() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        prefs.edit().remove("restore_test_top_level_setting").remove("provider_keys_json").commit()
+        val count = SecureKeyVault.restoreSettingsPreferenceValues(
+            context,
+            mapOf(
+                "restore_test_top_level_setting" to "restored",
+                "provider_keys_json" to "must-not-import"
+            )
+        )
+        assertEquals(1, count)
+        assertEquals("restored", prefs.getString("restore_test_top_level_setting", null))
+        assertFalse(prefs.contains("provider_keys_json"))
     }
 
     @Test fun workspacePreferenceRestoreOnlyAppliesSelectedAllowlistedValuesAndVerifiesReadBack() {
