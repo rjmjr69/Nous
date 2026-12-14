@@ -70,4 +70,37 @@ class NousDeepControlGuardDurabilityTest {
 
         assertTrue(NousDeepControlGuard.isReconciliationPending(context))
     }
+    @Test
+    fun externalRestoreReloadReplacesConfirmedPolicySnapshot() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+        val previous = NousDeepControlGuard.loadPolicy(context)
+        val restored = previous.copy(
+            allowedPackages = listOf("com.example.owner-approved"),
+            scheduledHeartbeatEnabled = true,
+            heartbeatIntervalMinutes = 45
+        )
+        val restoredJson = org.json.JSONObject().apply {
+            put("accessibilityUiEnabled", restored.accessibilityUiEnabled)
+            put("requirePerActionConfirm", restored.requirePerActionConfirm)
+            put("allowedPackages", org.json.JSONArray(restored.allowedPackages))
+            put("blockedPackages", org.json.JSONArray(restored.blockedPackages))
+            put("scheduledHeartbeatEnabled", restored.scheduledHeartbeatEnabled)
+            put("heartbeatIntervalMinutes", restored.heartbeatIntervalMinutes)
+            put("assistantLockScreenAllowed", restored.assistantLockScreenAllowed)
+            put("mediaControlEnabled", restored.mediaControlEnabled)
+            put("armedUntilMillis", restored.armedUntilMillis)
+        }.toString()
+
+        // Simulate a verified backup restore replacing the policy preference file.
+        prefs.edit().putString("policy_json", restoredJson).commit()
+        assertEquals(previous, NousDeepControlGuard.loadPolicy(context))
+
+        val refreshed = NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+        assertEquals(restored, refreshed)
+        assertEquals(restored, NousDeepControlGuard.loadPolicy(context))
+    }
+
 }
