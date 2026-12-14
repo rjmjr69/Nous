@@ -181,6 +181,17 @@ class NousTriggerEngineDurabilityTest {
 
         assertEquals(null, NousTriggerEngine.toggleRuleEnabled(context, rule!!.id))
         assertTrue(NousTriggerEngine.loadRules(context).single().enabled)
+
+        // A later unrelated queue write must not flush the rejected cached rule edit.
+        NousTriggerEngine.rulesCommitForTests = null
+        assertTrue(
+            NousTriggerEngine.enqueuePendingAction(
+                context,
+                PendingTriggerAction("after-failed-rule", "Audit", "Unrelated write.")
+            )
+        )
+        NousTriggerEngine.resetInMemorySnapshotsForTests()
+        assertTrue(NousTriggerEngine.loadRules(context).single().enabled)
     }
 
     @Test
@@ -198,6 +209,12 @@ class NousTriggerEngineDurabilityTest {
 
         assertFalse(NousTriggerEngine.enqueuePendingAction(context, action))
         assertFalse(NousTriggerEngine.enqueuePendingAction(context, action))
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+
+        // A later unrelated rules write must not flush the rejected cached approval.
+        NousTriggerEngine.pendingActionsCommitForTests = null
+        assertTrue(NousTriggerEngine.saveRules(context, emptyList()))
+        NousTriggerEngine.resetInMemorySnapshotsForTests()
         assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
     }
 
