@@ -206,6 +206,14 @@ internal object HeartbeatOccurrenceStore {
         }
     }
 
+    /** Refresh the durable occurrence ledger after a successful external restore transaction. */
+    fun reloadConfirmedStateFromStorage(context: Context) {
+        synchronized(lock) {
+            confirmedStates = null
+            load(context)
+        }
+    }
+
     private fun load(context: Context): Map<String, State> {
         confirmedStates?.let { return it }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
