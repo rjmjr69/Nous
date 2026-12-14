@@ -24,7 +24,7 @@ import com.aetherai.app.data.LinkedProviderAccount
  * plaintext entries out of SharedPreferences on first read.
  */
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
-class CredentialCommitNotDurableException(message: String, val cacheRollbackCommitted: Boolean) : IllegalStateException(message)
+class CredentialCommitNotDurableException(message: String, val rollbackDiskCommitSucceeded: Boolean) : IllegalStateException(message)
 
 object SecureKeyVault {
     @Volatile internal var aeadForTests: Aead? = null
@@ -125,11 +125,11 @@ object SecureKeyVault {
         val recovery = if (rollbackCommitted) {
             "The previous encrypted value and authority marker were restored."
         } else {
-            "The in-memory preference cache was restored, but no further preference writes are allowed in this save attempt."
+            "The in-memory preference cache was restored, but the disk rollback could not be confirmed; no further preference writes will be attempted in this save operation."
         }
         throw CredentialCommitNotDurableException(
             "Android could not durably persist encrypted $credentialLabel credentials. $recovery",
-            cacheRollbackCommitted = rollbackCommitted
+            rollbackDiskCommitSucceeded = rollbackCommitted
         )
     }
     private const val KEYSET_NAME = "aether_api_keys_keyset"
