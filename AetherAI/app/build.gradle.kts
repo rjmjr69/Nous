@@ -126,7 +126,7 @@ dependencies {
     implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.appfunctions:appfunctions:1.0.0")
     // Keep the Android Guava artifact at the patched version required by OSV GHSA-xxph-c9ww-hj94.
-    implementation("com.google.guava:guava:33.7.2-android")
+    implementation("com.google.guava:guava:33.8.0-android")
     ksp("androidx.appfunctions:appfunctions-compiler:1.0.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
