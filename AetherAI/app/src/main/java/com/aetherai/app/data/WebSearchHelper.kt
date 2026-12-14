@@ -416,20 +416,30 @@ $sourceLines
             .replace(Regex("[ \\t\\x0B\\f\\r]+"), " ")
             .replace(Regex("\\n[ \\t]*\\n+"), "\n")
 
-    fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
-        val boundedHtml = html.take(MAX_HTML_INPUT_CHARS)
+    fun htmlToReadableText(html: String, maxChars: Int = 2800): String =
+        htmlToReadableTextWithStatus(html, maxChars).text
+
+    fun htmlToReadableTextWithStatus(
+        html: String,
+        maxChars: Int = 2800,
+        maxInputChars: Int = MAX_HTML_INPUT_CHARS
+    ): HtmlReadableTextResult {
+        val inputLimit = maxInputChars.coerceAtLeast(1)
+        val safeOutputLimit = maxChars.coerceAtLeast(1)
+        val inputTruncated = html.length > inputLimit
+        val boundedHtml = if (inputTruncated) html.take(inputLimit) else html
         val metaDesc = extractMetaDescription(boundedHtml)
-        // Keep CDATA as literal chunks; only ordinary HTML text is tag-stripped and entity-decoded.
-        val segments = stripHtmlCommentsOutsideTags(
-            stripElementContents(
-                stripElementContents(
-                    stripElementContents(boundedHtml, "script"),
-                    "style"
-                ),
-                "noscript"
-            )
-        )
-        val withoutScripts = buildString {
+
+        val scriptResult = stripElementContents(boundedHtml, "script")
+        val styleResult = stripElementContents(scriptResult.text, "style")
+        val noscriptResult = stripElementContents(styleResult.text, "noscript")
+        val withoutScripts = noscriptResult.text
+        val segmentResult = stripHtmlCommentsOutsideTags(withoutScripts)
+        val segments = segmentResult.segments
+        val malformedInput = scriptResult.malformed || styleResult.malformed ||
+            noscriptResult.malformed || segmentResult.malformed
+
+        val readableBody = buildString {
             segments.forEachIndexed { segmentIndex, segment ->
                 if (segment.isCdata) {
                     // Preserve CDATA whitespace and entity references byte-for-byte.
@@ -451,12 +461,19 @@ $sourceLines
             }
         }
 
-        val combined = if (metaDesc.isNotBlank() && !withoutScripts.contains(metaDesc.take(80))) {
-            "Summary: ${metaDesc.trim()}\n$withoutScripts"
+        val combined = if (metaDesc.isNotBlank() && !readableBody.contains(metaDesc.take(80))) {
+            "Summary: ${metaDesc.trim()}\\n$readableBody"
         } else {
-            withoutScripts
+            readableBody
         }
-        return if (combined.length <= maxChars) combined else combined.take(maxChars) + "…"
+        val outputTruncated = combined.length > safeOutputLimit
+        val readable = if (outputTruncated) combined.take(safeOutputLimit) + "…" else combined
+        return HtmlReadableTextResult(
+            text = readable,
+            inputTruncated = inputTruncated,
+            malformedInput = malformedInput,
+            outputTruncated = outputTruncated
+        )
     }
 
     fun normalizeTargetUrl(rawUrl: String): String {
