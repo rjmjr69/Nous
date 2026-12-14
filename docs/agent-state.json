@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T22:36:00Z",
+  "updated_at_utc": "2026-12-14T22:42:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,18 +20,18 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "159e88e92e689749839cbd2ec81bae9de85f53fe",
+    "latest_observed_main_sha": "cb8b16b155020716c270a409c93c467254fc6ed3",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
     "version_code": 378,
     "latest_successful_android_ci": {
-      "run_id": "49187546429",
-      "source_sha": "1c2f4ea8b4971a42bc05365c1d4ffac7952d078b",
+      "run_id": "49373621541",
+      "source_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
       "conclusion": "success",
-      "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
+      "note": "Latest successful integrated Android CI on main: Full/Lite tests, lint, APK assembly and release checks passed on cb82bdb. Build378 remains the last verified integrated app build until artifact verification completes."
     },
-    "note": "Mainline app checkpoint cb82bdb passed Full/Lite, process-death/no-replay, docs hygiene and continuity. Later main commits are documentation/ledger-only; Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build. No newer installable artifact is verified."
+    "note": "Mainline app checkpoint cb82bdb passed Full/Lite, process-death/no-replay, docs hygiene and continuity. Current main cb8b16b contains later docs/ledger updates; Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build. No newer installable artifact is verified."
   },
   "active_integration_candidate": {
     "pr": 195,
@@ -885,7 +885,7 @@
   "owner_operating_directive": {
     "effective_utc": "2026-12-14T20:05:00Z",
     "source": "Explicit repository-owner instruction in ChatGPT conversation",
-    "canonical_policy": "docs/AGENT_CONTINUITY_PROTOCOL.md section 11",
+    "canonical_policy": "docs/AGENT_CONTINUITY_PROTOCOL.md section 11 (Nonblocking parallel execution — owner-mandated operating rule)",
     "rules": [
       "Never idle while long-running workflows, tests, reviews, downloads or uploads are pending.",
       "Launch long-running work then advance safe independent workstreams; revisit pending operations after meaningful progress.",
