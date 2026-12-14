@@ -77,3 +77,26 @@ This branch deliberately avoids the broad AGP/Kotlin/SDK changes so the Gradle s
 - Android Gradle Plugin / Gradle compatibility: https://developer.android.com/build/releases/about-agp
 - KSP supported dependency versions: https://kotlinlang.org/docs/ksp-overview.html
 - KSP 2.3.15 release notes: https://github.com/google/ksp/releases
+
+
+## Exact-head validation result
+
+At code head `1ec0282b7b53e2000b3ca4e611e07de99403bee9`:
+
+- Full/Lite Android CI run `49379235084`: **passed** source verification, Full/Lite tests, lint, APK assembly, APK metadata recording and the existing size gate.
+- Docs hygiene: passed.
+- Agent Continuity: passed.
+- CodeRabbit check: passed.
+- Process-death/no-replay run `49379235192`: still in progress at the time of this update; do not call the PR fully green until it completes.
+- No Gradle/KGP compatibility warning was present in the captured Full/Lite job logs. Continue watching for warnings on subsequent runs.
+
+### Verified APK artifact
+
+Artifact `nous-source-build-full-lite-apks-run-3437` (GitHub artifact ID `16805271500`; ZIP SHA-256 `92fb2b07b5dcdeadf43acc4d7c33541ed747aa2ec5ffda751a10c08e7db05bf8`).
+
+| Variant | Package | Version | versionCode | APK bytes | SHA-256 |
+|---|---|---|---:|---:|---|
+| Full | `com.aetherai.app` | `1.10.324` | 378 | 49,988,742 | `65900bfca67a14aa24f96b8f22a8cdb3ea625dceb080da23edb1b2e90e090515` |
+| Lite | `com.aetherai.app.lite` | `1.10.324-lite` | 378 | 28,936,332 | `5a309dfd2b77a0ba31f171d9038d3b5d31e1bb7b0415a79d8933f7d2c435daee` |
+
+Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) budget. This is a Build378 rebuild of current main source with only the Gradle wrapper/guard change; it is not a new integrated feature release and does not contain the pending PR #195/#199/#200 repairs.
