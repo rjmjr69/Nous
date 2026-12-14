@@ -423,3 +423,12 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - Notification-action replies remain a distinct route through `TextNotificationListenerService`; the dialog now labels that action separately from opening the SMS app.
 - Phone-number audit targets are masked to the last four digits. SMS read and Contacts permission dispatch remain independent. Manifest policy is validated as parsed XML rather than brittle Kotlin source-layout matching.
 - Added intent, recipient-normalization, and permission-dispatch tests. Exact-head Android CI is still required; this change is not merged or release-validated.
+
+
+## PR #195 compiler repair — 2026-12-14 22:30 UTC
+
+- Exact-head Android CI exposed two source-level issues in the scheduler/phone integration: `NousTriggerEngine` used `takeLast` directly on `Set<String>` and left the `buildSet` element type implicit; `MainActivity` called the top-level `dispatchPhonePermissionRequests` helper without importing it from the `data` package.
+- Fixed the occurrence ledger to explicitly build `Set<String>`, serialize the insertion-ordered set via `toList().takeLast(...)`, and retain only the newest bounded IDs using `LinkedHashSet`. This preserves deterministic FIFO retention rather than discarding insertion order or failing compilation.
+- Added the missing `dispatchPhonePermissionRequests` import. The helper itself already existed in `PhoneCommandExecutor.kt`; this was an integration/import omission, not a missing implementation.
+- Commits: `55c691086e1a12e8e1f2f223089dd71f5d30f405` and `ab52a58b45276d22a32f9c26cf42cf104abbb023`.
+- These changes have not yet received exact-head CI. The latest previously observed PR #195 Full/Lite failure is now understood to be a Kotlin compile failure in this code, not an emulator issue. Process-death run also stopped at its Full debug APK build because of the same compile errors.
