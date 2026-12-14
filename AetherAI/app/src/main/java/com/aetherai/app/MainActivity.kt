@@ -8594,6 +8594,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 try {
                                     val reloaded = onReloadCredentialVault()
+                                    // Keep the separate App Factory field draft when it differs from
+                                    // the last authenticated provider snapshot. A failed save can leave
+                                    // that explicit edit outside providerKeys.
+                                    val factoryTokenDraftWasEdited =
+                                        ghFactoryToken != verifiedProviderKeysSnapshot.value["github_factory"].orEmpty()
                                     // Publish each independently authenticated domain even if the other
                                     // domain remains unreadable. A global health gate here would discard
                                     // the successful map after its per-domain write barrier is cleared.
@@ -8607,7 +8612,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         )
                                         verifiedProviderKeysSnapshot.value = reloaded.first.toMap()
                                         providerKeys = mergedProviderDraft
-                                        ghFactoryToken = providerKeys["github_factory"].orEmpty()
+                                        if (!factoryTokenDraftWasEdited) {
+                                            ghFactoryToken = providerKeys["github_factory"].orEmpty()
+                                        }
                                     }
                                     if (linkedReadable) {
                                         val mergedLinkedDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
