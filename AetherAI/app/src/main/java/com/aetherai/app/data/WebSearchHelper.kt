@@ -170,6 +170,9 @@ $sourceLines
      * Returns -1 when the target token is absent. Malformed markup returns a negative
      * encoded offset so callers can preserve only the safe prefix and drop the remainder.
      */
+    private fun isXmlNameCharacter(char: Char): Boolean =
+        char.isLetterOrDigit() || char in "-:_."
+
     private fun findTagToken(html: String, token: String, fromIndex: Int, skipComments: Boolean = true): Int {
         var index = fromIndex.coerceAtLeast(0)
         val lastStart = html.length - token.length
@@ -204,7 +207,7 @@ $sourceLines
             val closingTag = html.getOrNull(nameStart) == '/'
             if (closingTag) nameStart++
             var nameEnd = nameStart
-            while (nameEnd < tagEnd && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
+            while (nameEnd < tagEnd && isXmlNameCharacter(html[nameEnd])) nameEnd++
             val tagName = html.substring(nameStart, nameEnd).lowercase()
             val selfClosing = html.substring(tokenStart, tagEnd).trimEnd().endsWith("/")
             if (!closingTag && !selfClosing && tagName in rawTextElementNames && tagName != targetName) {
@@ -305,9 +308,7 @@ $sourceLines
                 val closingTag = html.getOrNull(nameStart) == '/'
                 if (closingTag) nameStart++
                 var nameEnd = nameStart
-                while (nameEnd < end &&
-                    (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')
-                ) nameEnd++
+                while (nameEnd < end && isXmlNameCharacter(html[nameEnd])) nameEnd++
                 val tagName = html.substring(nameStart, nameEnd).lowercase()
                 val selfClosing = html.substring(index, end).trimEnd().endsWith("/")
                 if (!closingTag && !selfClosing && tagName in setOf("textarea", "title")) {
