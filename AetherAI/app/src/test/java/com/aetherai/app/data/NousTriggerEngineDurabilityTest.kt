@@ -133,7 +133,7 @@ class NousTriggerEngineDurabilityTest {
             context, "Morning Brief", "schedule", "cron", "Summarize priorities.", false
         )
         assertNotNull(created)
-        assertFalse(NousTriggerEngine.toggleRuleEnabled(context, created!!.id)!!.enabled)
+        assertFalse(NousTriggerEngine.toggleRuleEnabled(context, created!!.id)!!.single { it.id == created.id }.enabled)
 
         val reselected = NousTriggerEngine.addRuleDurably(
             context, "Morning Brief", "schedule", "cron", "Summarize priorities.", false
