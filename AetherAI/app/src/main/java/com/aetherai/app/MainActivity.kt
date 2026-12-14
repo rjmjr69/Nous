@@ -8481,14 +8481,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         val showSetupGuideState = remember(currentSpec.id) { mutableStateOf(false) }
         var showSetupGuide by showSetupGuideState
         val providerKeysWithFactoryDraft = {
-            providerKeys.toMutableMap().apply {
-                val factoryDraftWasEdited =
-                    ghFactoryToken != verifiedProviderKeysSnapshot.value["github_factory"].orEmpty()
-                if (factoryDraftWasEdited) {
-                    if (ghFactoryToken.isBlank()) remove("github_factory")
-                    else put("github_factory", ghFactoryToken)
-                }
-            }
+            CredentialDraftMergePolicy.includePendingFactoryTokenDraft(
+                currentProviderKeys = providerKeys,
+                verifiedProviderKeys = verifiedProviderKeysSnapshot.value,
+                factoryTokenDraft = ghFactoryToken
+            )
         }
 
         Surface(
