@@ -5,6 +5,50 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
+## Live status — 2026-12-14 16:20 UTC (authoritative)
+
+This section supersedes the historical checkpoints below. Always re-query GitHub before acting because branch heads and CI runs can advance during a handoff.
+
+### Mainline baseline
+
+- Current main: `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8`.
+- Integrated app: Build378, versionName `1.10.324`, versionCode `378`.
+- Exact-main Full/Lite Android CI passed: [run 49322286830](https://github.com/rjmjr69/Nous/actions/runs/49322286830).
+- Exact-main process-death/no-replay passed: [run 49322287016](https://github.com/rjmjr69/Nous/actions/runs/49322287016).
+- Exact-main docs hygiene and agent continuity passed: [49322286793](https://github.com/rjmjr69/Nous/actions/runs/49322286793) and [49322286951](https://github.com/rjmjr69/Nous/actions/runs/49322286951).
+- Build378 Full/Lite artifacts are debug-only, not production-signed. Full: 49,972,358 bytes, SHA-256 `1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1`. Lite: 28,936,332 bytes, SHA-256 `0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896`.
+- APK size budgets passed; the Lite APK is 423,796 bytes below the 28 MiB budget. Dropbox archival and physical ARM64 acceptance are not verified.
+
+### Active integration work
+
+| PR | Branch | Candidate code head | State and next gate |
+|---|---|---|---|
+| #194 | `deps/gradle-wrapper-9-9-4-hardened-bootstrap` | `92fb87befdb9f0c4eb55e07a1287f42ea727ff31` | Toolchain baseline: Gradle 9.9.4, AGP 9.4.1, Kotlin Compose 2.5.0, Compose BOM 2026.12.00, Android compile API 37.2. Docs hygiene and continuity passed; exact-head Android CI [49331512681](https://github.com/rjmjr69/Nous/actions/runs/49331512681) and process-death [49331512766](https://github.com/rjmjr69/Nous/actions/runs/49331512766) were still running at handoff. Merge only if both pass and fresh review is reconciled. |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `290a356eb7d4a276d74c0db1e94a232924768db2` | Durable owner-gated heartbeat, fail-closed trigger/approval/occurrence persistence, full UUIDs, per-action confirmation, transactional restore and UI refresh. Four new corruption/identity regression tests. Previous exact-head run [49332788084](https://github.com/rjmjr69/Nous/actions/runs/49332788084) and continuity [49332788029](https://github.com/rjmjr69/Nous/actions/runs/49332788029) stopped at source/continuity validation because the ledger had an invalid status enum and three truncated SHAs; no Kotlin compile/test result was produced. Ledger correction is commit `0be796478af07ebcc46ba6a55d1b04d16ff6e24a`; re-run exact-head checks and inspect all failures. |
+| #197 | `fix/backup-restore-refresh-active-ui` | `1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4` | Draft backup UI refresh/active-reply guard. It is stale relative to #195's restore transaction and snapshot reload. Keep draft; rebase after #195 and rerun Full/Lite, process-death, docs and continuity. |
+
+### Forensic hardening completed in the current PR #195 branch
+
+- Malformed trigger rules and pending-approval JSON no longer silently becomes an empty list that can be written over.
+- Malformed heartbeat occurrence ledgers now block new reservations and preserve the stored bytes rather than risking duplicate approvals.
+- Newly created rule and pending-action identifiers use full UUIDs.
+- The process-death host script's duplicate trailing block was removed; host-script syntax validation now runs before emulator startup; stale per-launch handshake files and probe artifacts are cleaned.
+- The worker checks the owner session before reading notification previews and before processing each rule; scheduled work is WorkManager-based, not an always-running service.
+
+### Known mainline follow-ups — do not claim fully hardened yet
+
+- `WebSearchHelper.htmlToReadableText` still has a global CDATA pre-protection regex before its context-aware comment scanner. CDATA-like text inside an HTML comment can be hidden along with the comment. Add a focused regression and remove the global replacement in a dedicated parser fix.
+- The credential-save failure path can re-read and publish SharedPreferences cache values after a ciphertext commit returns false. Separate “commit not durable” from “post-commit cleanup failed” before advancing verified provider/linked-account snapshots.
+- The process-death replay guarantee remains unproven on PR #195 until its fresh exact-head emulator run passes. CI is not owner-device acceptance.
+
+### Merge order
+
+1. Finish #194 exact-head Android CI and process-death; merge the toolchain baseline only after both pass.
+2. Rebase #195 onto the resulting main, update its ledger/handoff, then require exact-head Full/Lite, scheduler process-death, docs/continuity and fresh review.
+3. Rebase #197 onto the integrated #195 restore implementation; resolve MainActivity overlap and keep it draft until exact-head checks pass.
+4. Verify post-merge main CI, Full/Lite artifact sizes, package/version metadata, signer and SHA-256. Archive exact artifacts to Dropbox; do not claim this until Dropbox confirms the files.
+
+
 ## Current forensic checkpoint — December 14, 2026
 
 This section is authoritative; older PR #193 and earlier integration tables below are historical snapshots unless they agree with the live refs here.
@@ -19,7 +63,7 @@ This section is authoritative; older PR #193 and earlier integration tables belo
 - **Merge order:** finish #194 exact-head Full/Lite and process-death checks plus fresh review; merge it first if green. Reconcile #195 against the resulting main SHA, require exact-head Full/Lite, scheduler process-death, docs/continuity and fresh review, then merge. Verify mainline CI and retrieve artifacts only from the resulting merged main SHA.
 - **Not yet claimed:** no open-branch work is merged; scheduler process-death is not yet proven; no new installable APK has been verified from these branches; Dropbox archive and physical ARM64 owner-device acceptance remain outstanding.
 
-## Mainline checkpoint
+## Historical mainline checkpoint (superseded by live status above)
 
 - Latest observed main: `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8` (PR #193 merged).
 - Integrated app: Build378, versionName `1.10.324`, versionCode `378`.
