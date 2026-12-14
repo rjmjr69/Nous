@@ -218,4 +218,11 @@ class SystemRestoreTransactionTest {
         prefs.edit().remove(markerKey).commit()
     }
 
+    @Test fun schedulerGenerationAndPendingMarkersAreNeverPortableBackupPreferences() {
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("scheduler_reconciliation_generation"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("scheduler_reconciliation_pending"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("schedulerReconciliationGeneration"))
+        assertFalse(SecureKeyVault.isRestorableBackupPreferenceKey("scheduler-reconciliation-pending"))
+    }
+
 }
