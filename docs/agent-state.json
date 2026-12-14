@@ -592,25 +592,27 @@
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "success",
-          "head_sha": "c21f191057f656d887c28186223699b7271199b4",
-          "note": "Older head; not current-head evidence."
+          "status": "unverified",
+          "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570",
+          "note": "Historical run on a different head; no current-head validation is claimed."
         },
         {
           "name": "Process-death/no-replay",
-          "status": "failure",
-          "head_sha": "c21f191057f656d887c28186223699b7271199b4",
-          "note": "Older emulator readiness failure; not current-head evidence."
+          "status": "unverified",
+          "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570",
+          "note": "Historical run on a different head; no current-head validation is claimed."
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "c21f191057f656d887c28186223699b7271199b4"
+          "status": "unverified",
+          "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570",
+          "note": "Historical run on a different head; no current-head validation is claimed."
         },
         {
           "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "c21f191057f656d887c28186223699b7271199b4"
+          "status": "unverified",
+          "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570",
+          "note": "Historical run on a different head; no current-head validation is claimed."
         }
       ],
       "owner_gates": [
