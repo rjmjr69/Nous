@@ -5,6 +5,44 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WebSearchHelperTest {
+    @Test
+    fun commentMarkersInsideQuotedAttributesDoNotRemoveVisibleText() {
+        val html = """<img alt="<!--"><p>visible</p><img alt="-->">"""
+        val readable = WebSearchHelper.htmlToReadableText(html)
+        assertTrue(readable.contains("visible"))
+    }
+
+    @Test
+    fun literalLessThanDoesNotDisableCommentRemoval() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<p>1 < 2<!-- <b>hidden</b> --></p><p>visible</p>"
+        )
+
+        assertTrue(readable.contains("1 < 2"))
+        assertTrue(readable.contains("visible"))
+        assertFalse(readable.contains("hidden"))
+    }
+
+    @Test
+    fun commentMarkersInsideAttributesDoNotHideActiveElements() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<img alt="<!--"><script>secret()</script><p>visible</p><img alt="-->">"""
+        )
+
+        assertTrue(readable.contains("visible"))
+        assertFalse(readable.contains("secret()"))
+    }
+
+    @Test
+    fun greaterThanInsideQuotedAttributeDoesNotLeakAttributeText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<div title="1 > 0">visible text</div>"""
+        )
+
+        assertEquals("visible text", readable)
+        assertFalse(readable.contains("1 > 0"))
+    }
+
     @Test fun parsesWeatherQueryAndOpenMeteoJson() {
         assertTrue(WebSearchHelper.isWeatherQuery("What is the weather in Melrose FL right now?"))
         assertEquals("Melrose FL", WebSearchHelper.extractLocationForWeather("What is the weather in Melrose FL right now?"))
