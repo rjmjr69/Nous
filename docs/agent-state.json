@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:28:00Z",
+  "updated_at_utc": "2026-12-14T16:34:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,13 +37,13 @@
     "pr": 198,
     "url": "https://github.com/rjmjr69/Nous/pull/198",
     "branch": "fix/forensic-emulator-and-nullability-hardening",
-    "code_head_before_ledger_commit": "08e5fa821c8326ab301c3b3201427a9a04985a34",
+    "code_head_before_ledger_commit": "6cd193a9f496908660b5df74f30954062c8da360",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Forensic repair of process-death emulator stability and Kotlin nullable metadata conversions; reconcile CI host script with bounded ADB operations and keep durable handoff state exact.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
+    "head_sha": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
       "ahead": 7,
@@ -53,37 +53,38 @@
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
-        "note": "Fresh exact-head run 49334572491 is pending after bounded ADB host-script change; prior head 148458fe Full/Lite CI passed."
+        "head_sha": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
+        "note": "Exact-head run 49334957982 is in progress; prior 148458fe Full/Lite passed, but current head remains unverified."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
-        "note": "Fresh exact-head run 49334572066 is pending; prior head's emulator test was still running and did not yet prove no replay."
+        "head_sha": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
+        "note": "Exact-head run 49334957771 is in progress; no-replay is not yet proven."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
-        "note": "Fresh exact-head docs validation pending."
+        "head_sha": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
+        "note": "Exact-head run 49334958123 passed."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
-        "note": "Fresh exact-head continuity validation pending after synchronizing state and handoff."
+        "head_sha": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
+        "note": "Exact-head run 49334958164 passed."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "08e5fa821c8326ab301c3b3201427a9a04985a34",
-        "note": "Previous CodeRabbit review passed on 148458fe, but subsequent bounded ADB and handoff/ledger changes require a fresh review."
+        "head_sha": "8f22de5a29375e119d1d9124faf4a2a71989a8e7",
+        "note": "Review on 148458fe passed, but later ADB and docs-state changes require a fresh review on the current head."
       }
     ],
     "owner_gates": [
-      "Fresh exact-head Full/Lite, docs hygiene and continuity checks must pass.",
-      "Process-death/no-replay must pass on exact head 6cd193a9f496908660b5df74f30954062c8da360.",
+      "Fresh exact-head Full/Lite CI must pass.",
+      "Exact-head process-death/no-replay must pass.",
+      "Fresh CodeRabbit review must confirm the bounded ADB and handoff-state changes.",
       "Physical ARM64 owner-device acceptance remains separate from CI.",
       "Dropbox artifact archive is not verified current."
     ]
