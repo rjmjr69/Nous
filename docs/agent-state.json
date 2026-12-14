@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T01:33:00Z",
+  "updated_at_utc": "2026-12-14T02:12:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,47 +37,48 @@
     "pr": 193,
     "url": "https://github.com/rjmjr69/Nous/pull/193",
     "branch": "mainline/build378-postmerge-hardening-current",
-    "code_head_before_ledger_commit": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
+    "code_head_before_ledger_commit": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Current-mainline port of Build378 post-merge fixes: pending App Factory credential draft persistence, response-bound updater SHA-256, quote-aware HTML active-content parsing and Kotlin newline correctness, plus regression tests and active-handoff continuity enforcement.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
+    "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
     "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
     "ahead_behind": {
-      "ahead": 7,
+      "ahead": 22,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
-        "note": "First run failed at the continuity gate because the ledger omitted ACTIVE_HANDOFF and carried stale closed-PR evidence; ledger corrections are included in the next branch commit and require a fresh run."
+        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
+        "note": "Fresh exact-head workflow was triggered by the source and regression-test updates; awaiting completion."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
-        "note": "First run was blocked by the same stale continuity ledger; fresh run required after correction."
+        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
+        "note": "Fresh exact-head emulator run was triggered after moving readiness and the host test inside the emulator action script; awaiting completion."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
-        "run_id": "49190863648"
+        "status": "unverified",
+        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
+        "note": "Fresh exact-head docs check is pending after the current ledger/handoff refresh."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
-        "note": "Run 49190863302 exposed missing ACTIVE_HANDOFF requirement and stale #187 exact-head evidence; both are corrected in this ledger update."
+        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
+        "note": "Fresh exact-head continuity check is pending after the current ledger/handoff refresh."
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
-        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64"
+        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
+        "note": "Previous review findings have been addressed in code; request a fresh exact-head review after checks."
       }
     ],
     "owner_gates": [
@@ -107,6 +108,14 @@
         "status": "failure",
         "reason": "Missing ACTIVE_HANDOFF in required_reads and stale exact-head evidence on closed PR #187."
       }
+    ],
+    "review_remediation_latest": [
+      "HTML parser now consumes complete custom-element names including hyphen/colon before raw-text classification, preventing <script-widget> and <title-card> from being misclassified.",
+      "Style raw-text bodies are skipped before looking for script tokens, preventing CSS strings containing '<a' from corrupting script removal.",
+      "CDATA has its own ]]> terminator and its text is protected from markup scanning; regression covers apostrophes and tag-like CDATA content.",
+      "Textarea and title bodies preserve literal markup-like text while downstream scanners remove their wrappers; regression covers an unterminated-looking attribute in textarea text.",
+      "Provider and linked-account read-back publication preserves owner drafts that differ from the last verified snapshot; the independent Factory token draft is preserved during unrelated OAuth publication.",
+      "Process-death readiness checks and test execution now run inside android-emulator-runner script before its emulator teardown."
     ]
   },
   "component_branch_evidence": {
@@ -594,7 +603,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Fix and re-run PR #193's exact-head continuity, Full/Lite Android CI and process-death checks after the current ledger update. Resolve any remaining review findings and merge only after all gates pass. Then refresh docs/ROADMAP.md and port the unique background scheduler lifecycle work from closed PR #187 onto latest main; keep Phase 0 plan refresh (#159) and OAuth atomicity (#163) as separate validated workstreams. PR #182 remains held until its Gradle wrapper guard is updated and the new wrapper passes current-main CI.",
+  "next_action": "Poll exact-head Android Full/Lite run, process-death recovery, docs hygiene and continuity for PR #193 after the latest source and test changes. Inspect any failure logs and fix on the branch. Obtain fresh review. In parallel, poll PR #194 exact-head Android CI and process-death after switching its host test to the committed Gradle wrapper and moving readiness/test inside emulator action script. Merge only after every required check and review is green.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
@@ -621,13 +630,14 @@
     "note": "Full/Lite debug APKs were downloaded from the mainline Android CI artifact for the exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Lite is 28,919,948 bytes, 440,180 bytes below the 29,360,128-byte 28 MiB budget. These are mainline debug artifacts; release publication, owner-device acceptance and Dropbox archive remain separate."
   },
   "last_completed": {
-    "action": "Merged nine individually validated dependency updates and opened a current-mainline replacement for Build378 post-merge correctness fixes.",
+    "action": "Fixed four reviewed Build378 post-merge correctness defects and repaired process-death CI ordering on PR #193; also corrected PR #194 to use the committed Gradle wrapper and run before emulator teardown.",
     "evidence": [
-      "Main at handoff base: eef80769a724874aa17d090d006a8c51e9b85cc9.",
-      "Merged PRs #176, #177, #178, #179, #180, #181, #183, #184 and #185; merge commits are recorded in dependency_merges.",
-      "PR #193 opened against latest main with updater digest binding, credential draft persistence, HTML parser hardening, Kotlin newline fixes, tests and continuity handoff requirement.",
-      "PR #191 and #192 closed as superseded; PR #182 remains open because Full/Lite CI fails its wrapper-version guard.",
-      "PR #187, #159 and #163 are closed unmerged; unique scheduler, Phase 0 plan and OAuth atomicity work remains explicitly pending."
+      "PR #193 latest code/test head: e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
+      "Commit 4bd63f53df5678e7dbc94523d0ac116157baea8e parses full custom element names.",
+      "Commit b51e031b638652a785af61e3ea9349add2775cab preserves owner credential drafts during vault read-back.",
+      "Commit 6e7a395ffb354733f2c3296a866b1b1eb782a5f8 moves emulator readiness and process-death test inside emulator action script.",
+      "Commit 9aa0d19fea1ce12d766d7081a1024039c499eca6 handles CDATA and textarea/title raw text; commit e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad adds regressions for custom elements, CSS raw-text, CDATA and textarea.",
+      "PR #194 commits 64528074cd19086593bbcb807985af5cde3cb9a5 and 1c6094ebe64747a432d7a4948a16271c3ad05f47 use the committed Gradle wrapper and keep the test inside emulator action script."
     ]
   },
   "mainline_validation": {
