@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T15:54:12.440Z",
+  "updated_at_utc": "2026-12-14T16:09:41.705Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,50 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "67b5204cbd82cd78638d26f8c10867c3a818d355",
+    "code_head_before_ledger_commit": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Durable background scheduling and trigger recovery, confirmed in-memory state reload after successful restore/complete rollback, heartbeat occurrence deduplication, and pending-approval queue overflow protection.",
+    "purpose": "Owner-gated durable heartbeat scheduling and process-death reconciliation; occurrence deduplication; fail-closed pending-approval persistence and queue capacity; transactional backup/rollback with post-commit UI refresh of active chat, pending approvals, credentials and assistant memory; restore policy rescheduling.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "67b5204cbd82cd78638d26f8c10867c3a818d355",
+    "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 64,
+      "ahead": 93,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "pending",
-        "head_sha": "67b5204cbd82cd78638d26f8c10867c3a818d355",
-        "note": "Fresh exact-head run required after queue overflow hardening; prior head run is not evidence for this candidate."
+        "status": "cancelled_pending_rerun",
+        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "run_id": "49330562394",
+        "note": "The exact-head run was cancelled while the branch was still receiving updates; no application test failure was reported. Fresh exact-head run required."
       },
       {
-        "name": "Process-death/no-replay",
-        "status": "unverified",
-        "head_sha": "67b5204cbd82cd78638d26f8c10867c3a818d355",
-        "note": "Previous attempt failed during Android emulator/system-process startup under concurrent emulator load, before the probe launcher could complete; no replay assertion was reached. Retry when other PR emulator jobs finish."
+        "name": "Process-death scheduler recovery/no-replay",
+        "status": "unverified_pending_rerun",
+        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "run_id": "49330562290",
+        "note": "The exact-head run was cancelled while the branch was still receiving updates. New debug-only probe now verifies the durable pending heartbeat policy is reconciled into WorkManager after a force-stop/relaunch; no pass is claimed yet."
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
-        "head_sha": "67b5204cbd82cd78638d26f8c10867c3a818d355",
-        "note": "Fresh exact-head check required after the code/test/handoff update."
+        "status": "success",
+        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "run_id": "49330562184"
       },
       {
         "name": "Agent continuity",
-        "status": "pending",
-        "head_sha": "67b5204cbd82cd78638d26f8c10867c3a818d355",
-        "note": "Fresh exact-head check required after the ledger is updated."
+        "status": "success",
+        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "run_id": "49330562188"
       },
       {
         "name": "CodeRabbit",
-        "status": "pending",
-        "head_sha": "67b5204cbd82cd78638d26f8c10867c3a818d355",
-        "note": "Fresh review required for queue overflow preservation and restore/scheduler changes."
+        "status": "queued",
+        "head_sha": "c7422a82371532cdd5e3bb38ddebe0f0d6a1a801",
+        "note": "Fresh review queued after queue-overflow, restore UI refresh and scheduler process-death probe additions."
       }
     ],
     "owner_gates": [
@@ -540,38 +542,48 @@
     {
       "pr": 194,
       "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-      "head": "ec08c1dfa055361b324dbb8519be954b779467f0",
+      "head": "c0418c627c81c2cb2af163b83fb6bc985b4552b7",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": {
-        "ahead": 16,
+        "ahead": 24,
         "behind": 0
       },
-      "status": "open_android_ci_passed_process_death_environment_failure",
+      "status": "open_api_37_1_compatibility_fix_validating",
       "checks": [
         {
-          "name": "Android Full/Lite CI run 49322673289",
-          "status": "success",
-          "head_sha": "ec08c1dfa055361b324dbb8519be954b779467f0"
+          "name": "Android Full/Lite CI",
+          "status": "in_progress",
+          "head_sha": "c0418c627c81c2cb2af163b83fb6bc985b4552b7",
+          "run_id": "49330586786",
+          "note": "Re-run after compileSdk minorApiLevel 1, AGP 9.4.1 / Kotlin Compose 2.5.0 / Gradle 9.9.4 and SDK platform installation."
         },
         {
-          "name": "Process-death/no-replay run 49322673264",
-          "status": "failure",
-          "head_sha": "ec08c1dfa055361b324dbb8519be954b779467f0",
-          "note": "Emulator/system startup instability under parallel emulator load; app process failed startup before test assertion."
+          "name": "Process-death/no-replay",
+          "status": "in_progress",
+          "head_sha": "c0418c627c81c2cb2af163b83fb6bc985b4552b7",
+          "run_id": "49330586776",
+          "note": "Await exact-head emulator result."
         },
         {
-          "name": "Docs hygiene run 49322673466",
+          "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "ec08c1dfa055361b324dbb8519be954b779467f0"
+          "head_sha": "c0418c627c81c2cb2af163b83fb6bc985b4552b7",
+          "run_id": "49330586619"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "c0418c627c81c2cb2af163b83fb6bc985b4552b7",
+          "run_id": "49330586808"
         },
         {
           "name": "CodeRabbit",
-          "status": "pending",
-          "head_sha": "ec08c1dfa055361b324dbb8519be954b779467f0"
+          "status": "queued",
+          "head_sha": "c0418c627c81c2cb2af163b83fb6bc985b4552b7"
         }
       ],
       "owner_gates": [],
-      "next": "Rerun process-death after concurrent PR emulator jobs finish; obtain fresh review; merge Gradle 9.9.4 only after exact-head checks pass."
+      "next": "Wait for exact-head Android CI and process-death. If both pass, merge PR #194 first so current main receives the hardened Gradle 9.9.4 bootstrap and API 37.1-compatible dependency baseline."
     },
     {
       "pr": 197,
@@ -582,22 +594,26 @@
         "ahead": 9,
         "behind": 0
       },
-      "status": "draft_android_ci_passed_process_death_running",
+      "status": "draft_superseded_by_pr195_restore_ui_port",
       "checks": [
         {
-          "name": "Android Full/Lite CI run 49322879227",
+          "name": "Android Full/Lite CI",
           "status": "success",
-          "head_sha": "01e6ebf5982d6c0506fb1e0cef989b4fff93b4f0"
+          "head_sha": "01e6ebf5982d6c0506fb1e0cef989b4fff93b4f0",
+          "run_id": "49322879227"
         },
         {
-          "name": "Process-death/no-replay run 49322879634",
-          "status": "in_progress",
-          "head_sha": "01e6ebf5982d6c0506fb1e0cef989b4fff93b4f0"
+          "name": "Process-death/no-replay",
+          "status": "failure_before_assertion",
+          "head_sha": "01e6ebf5982d6c0506fb1e0cef989b4fff93b4f0",
+          "run_id": "49322879634",
+          "note": "Emulator/app startup instability before replay assertions; no product assertion failure."
         },
         {
-          "name": "Docs hygiene run 49322879351",
+          "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "01e6ebf5982d6c0506fb1e0cef989b4fff93b4f0"
+          "head_sha": "01e6ebf5982d6c0506fb1e0cef989b4fff93b4f0",
+          "run_id": "49322879351"
         },
         {
           "name": "CodeRabbit",
@@ -606,14 +622,14 @@
         }
       ],
       "owner_gates": [],
-      "next": "Keep draft until process-death and fresh review pass; reconcile its restore UI refresh with PR #195's confirmed in-memory snapshot reload, then promote and merge."
+      "next": "Do not merge separately. All substantive MainActivity changes from PR #197 are ported into PR #195, including post-commit restore refresh; PR #195 also reloads confirmed trigger/heartbeat/policy snapshots and restores the active conversation correctly. Close PR #197 as superseded only after PR #195 merges."
     }
   ],
   "dropbox": {
     "latest_archived_apk_set": "Build376 through run #2724",
     "build377_gui_run_2810_archived": false,
     "combined_pr166_artifacts_archived": false,
-    "status": "NOT CURRENT; upload only exact merged-main artifacts and verify file metadata/checksums."
+    "status": "NOT_CURRENT; Build378 mainline artifacts retrieved and inspected locally but not archived to Dropbox."
   },
   "known_diagnoses_do_not_repeat": [
     "Build376 changed idle welcome/navigation but not active-chat header; owner correctly reported installed GUI looked unchanged.",
@@ -642,7 +658,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll the new exact-head workflows for PR #195 after queue overflow hardening, and poll PR #197's process-death run. Once the concurrent emulator jobs finish, rerun PR #194 process-death alone to separate runner contention from a product defect. Review PR #197's overlapping MainActivity restore diff against PR #195, obtain fresh CodeRabbit reviews, and merge in dependency order only after exact-head gates pass. Then verify the resulting main SHA, Full/Lite APK hashes and sizes, and archive those exact artifacts to Dropbox.",
+  "next_action": "Wait for PR #194 exact-head Android CI run 49330586786 and process-death run 49330586776. If both pass, merge #194 first. Then run fresh exact-head Full/Lite CI and scheduler process-death validation for PR #195 (current code head c7422a82371532cdd5e3bb38ddebe0f0d6a1a801); obtain fresh CodeRabbit review and merge only when all gates pass. PR #197 is redundant and should be closed as superseded after #195 merges. After merges, verify the resulting main SHA, run full mainline CI/process-death, retrieve versioned Full/Lite APKs, inspect size/signing/hashes, archive exact artifacts to Dropbox, and separately perform owner ARM64 device acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
@@ -666,17 +682,50 @@
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
     },
-    "note": "Full/Lite debug APKs were built from exact main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 in run 49322286830. Lite is 28,936,332 bytes, 423,796 bytes below the 29,360,128-byte 28 MiB budget. Full is 49,972,358 bytes, below its 57,671,680-byte 55 MiB budget. Full/Lite unit tests, lint, R8 release minification, size analysis, CycloneDX SBOM and OSV scan passed. These are debug artifacts; physical device acceptance and Dropbox archive are separate."
+    "note": "Full/Lite debug APKs were built from exact main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 in run 49322286830. Lite is 28,936,332 bytes, 423,796 bytes below the 29,360,128-byte 28 MiB budget. Full is 49,972,358 bytes, below its 57,671,680-byte 55 MiB budget. Full/Lite unit tests, lint, R8 release minification, size analysis, CycloneDX SBOM and OSV scan passed. These are debug artifacts; physical device acceptance and Dropbox archive are separate. Diagnostic artifact 16772734741 was downloaded and inspected: Full DEX 27,917,460 bytes / native libraries 20,450,464 bytes; Lite DEX 27,353,721 bytes / native libraries 20,472 bytes. Lossless WebP saved 454,873 bytes pixel-identically. R8 usage reports contain 102,044 Full and 99,498 Lite removed-code lines (not unique class counts). OSV findings array was empty.",
+    "size_breakdown_bytes": {
+      "full": {
+        "dex": 27917460,
+        "native_libraries": 20450464,
+        "resources": 1428898,
+        "assets": 52074,
+        "other": 42571
+      },
+      "lite": {
+        "dex": 27353721,
+        "native_libraries": 20472,
+        "resources": 1417828,
+        "assets": 52074,
+        "other": 41241
+      }
+    },
+    "asset_optimization": {
+      "format": "lossless-webp",
+      "saved_bytes": 454873,
+      "pixel_identical": true
+    },
+    "r8_release_usage_report_lines": {
+      "full": 102044,
+      "lite": 99498,
+      "note": "R8 usage report lines describe removed classes/members; they are not unique class counts."
+    },
+    "osv_scan": {
+      "run_id": "49322286830",
+      "findings": 0,
+      "note": "OSV scanner result file returned an empty results array for the Build378 CycloneDX SBOM."
+    }
   },
   "last_completed": {
-    "action": "Performed a focused forensic review of scheduler/heartbeat durability, owner-session gating, trigger approval persistence, backup restore snapshot reconciliation, Gradle bootstrap integrity, and current-main release evidence; fixed pending-approval queue overflow so it cannot evict unreviewed owner actions.",
+    "action": "Completed a deeper forensic pass over Build378 artifact contents and advanced PR #195 with approval-queue integrity, actual scheduler process-death coverage, and safe post-commit restore UI publication. Fixed PR #194's Android API 37.1 compile mismatch.",
     "evidence": [
-      "Current main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 passed Android CI run 49322286830, process-death run 49322287016, docs hygiene 49322286793 and continuity 49322286951.",
-      "Build378 Full debug APK: 49,972,358 bytes; SHA-256 1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1.",
-      "Build378 Lite debug APK: 28,936,332 bytes; SHA-256 0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896; 423,796 bytes under the 28 MiB budget.",
-      "Mainline Full/Lite tests, lint, R8 release minification, APK size analysis, CycloneDX SBOM and OSV vulnerability scan passed on 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8.",
-      "Queue overflow fix source commit 7ffb57bbd74fb49928483dd8503b0f0374dd515f; regression test commit 4d97ff9616817b24077a443f33b2e892028025e1; handoff note commit 67b5204cbd82cd78638d26f8c10867c3a818d355.",
-      "PR #194 Android CI passed, but process-death run 49322673264 failed before assertions because Android emulator/system processes did not start reliably during concurrent emulator load; retry required."
+      "Main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 passed Full/Lite CI 49322286830, process-death 49322287016, docs hygiene 49322286793 and continuity 49322286951.",
+      "Build378 Lite debug APK is 28,936,332 bytes (SHA-256 0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896), 423,796 bytes under the 28 MiB budget. Full is 49,972,358 bytes (SHA-256 1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1), under the 55 MiB budget.",
+      "APK breakdown: Full native libraries 20,450,464 bytes and DEX 27,917,460 bytes; Lite native libraries 20,472 bytes and DEX 27,353,721 bytes. Lossless WebP reduced two logo assets by 454,873 bytes with pixel identity preserved.",
+      "R8 release usage reports contain 102,044 Full and 99,498 Lite lines of removed-code details; the CI ran R8 minification and resource shrinking. The downloadable APKs are debug artifacts, not signed production release APKs.",
+      "CycloneDX SBOM generated and OSV scan returned an empty findings array for Build378.",
+      "PR #195 current candidate code head c7422a82371532cdd5e3bb38ddebe0f0d6a1a801 is 93 commits ahead and 0 behind main; mergeable at last check. It includes the 25-item approval queue fail-closed behavior, regression test, explicit QUEUE_FULL audit, post-commit restore UI refresh, and a debug-only force-stop/relaunch scheduler recovery probe. Fresh Full/Lite CI and process-death checks are pending after superseded runs were cancelled during active updates.",
+      "PR #194 current head c0418c627c81c2cb2af163b83fb6bc985b4552b7 sets compileSdk API 37.1 (minorApiLevel 1), keeps targetSdk 37, installs the API 37 SDK platform in CI, and pins AGP 9.4.1 / Kotlin Compose 2.5.0 / Gradle 9.9.4. Exact-head Android CI and process-death are in progress.",
+      "PR #197's substantive MainActivity restore/credential/GUI additions have been ported into PR #195; #197 remains a draft and should be closed as superseded only after #195 merges."
     ]
   },
   "mainline_validation": {
