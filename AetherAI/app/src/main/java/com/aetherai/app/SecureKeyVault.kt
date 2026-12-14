@@ -73,6 +73,83 @@ object SecureKeyVault {
             .none { compact.contains(it) }
     }
 
+    private fun isSupportedRestorablePreferenceValue(value: Any?): Boolean = when (value) {
+        is Boolean, is Int, is Long, is Double, is Float, is String, is JSONArray -> true
+        else -> false
+    }
+
+    internal fun countRestorableSettings(settings: Map<String, Any>, selected: Boolean): Int =
+        if (!selected) 0 else settings.count { (key, value) ->
+            isRestorableBackupPreferenceKey(key) && isSupportedRestorablePreferenceValue(value)
+        }
+
+    /** Counts only values that the selected, allowlisted workspace-preference restore can apply. */
+    internal fun countRestorableWorkspacePreferenceValues(
+        rawJson: String,
+        restoreSettings: Boolean,
+        restoreAssistantData: Boolean
+    ): Int {
+        if (rawJson.isBlank()) return 0
+        val files = JSONObject(rawJson).optJSONObject("preferenceFiles") ?: return 0
+        var count = 0
+        val names = files.keys()
+        while (names.hasNext()) {
+            val fileName = names.next()
+            if (!isRestorableBackupPreferenceFile(fileName)) continue
+            val selected = if (fileName == "aether_settings") restoreSettings else restoreAssistantData
+            if (!selected) continue
+            val values = files.optJSONObject(fileName) ?: continue
+            if (fileName == "nous_persistent_memory") {
+                if (values.opt("memory_enabled") is Boolean) count++
+                continue
+            }
+            val keys = values.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                if (isRestorableBackupPreferenceKey(key) &&
+                    isSupportedRestorablePreferenceValue(values.opt(key))
+                ) count++
+            }
+        }
+        return count
+    }
+
+    internal fun countRestorableMemoryFacts(rawJson: String, selected: Boolean): Int {
+        if (!selected || rawJson.isBlank()) return 0
+        val workspace = JSONObject(rawJson)
+        val currentFacts = workspace.optString("persistentMemoryJson", "")
+        val legacyFacts = workspace.optJSONObject("preferenceFiles")
+            ?.optJSONObject("nous_persistent_memory")
+            ?.optString("facts_json", "")
+            .orEmpty()
+        val facts = currentFacts.ifBlank { legacyFacts }
+        return if (facts.isBlank()) 0 else com.aetherai.app.data.NousMemoryStore.parseFactsJson(facts).size
+    }
+
+    /** Writes only allowlisted top-level settings and verifies every persisted value by read-back. */
+    internal fun restoreSettingsPreferenceValues(context: Context, settings: Map<String, Any>): Int {
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val expected = linkedMapOf<String, Any>()
+        val editor = prefs.edit()
+        settings.forEach { (key, value) ->
+            if (!isRestorableBackupPreferenceKey(key)) return@forEach
+            when (value) {
+                is Boolean -> { editor.putBoolean(key, value); expected[key] = value }
+                is Int -> { editor.putInt(key, value); expected[key] = value }
+                is Long -> { editor.putLong(key, value); expected[key] = value }
+                is Double -> { val normalized = value.toFloat(); editor.putFloat(key, normalized); expected[key] = normalized }
+                is Float -> { editor.putFloat(key, value); expected[key] = value }
+                is String -> { editor.putString(key, value); expected[key] = value }
+            }
+        }
+        check(editor.commit()) { "Restored settings could not be committed." }
+        val persisted = prefs.all
+        expected.forEach { (key, value) ->
+            check(persisted[key] == value) { "Restored setting $key failed read-back verification." }
+        }
+        return expected.size
+    }
+
     private const val ENCRYPTED_ACCOUNTS_BLOB = "encrypted_linked_accounts_b64"
     private const val LEGACY_ACCOUNTS_JSON = "linked_provider_accounts_json"
     private const val ACCOUNTS_ASSOCIATED_DATA = "com.aetherai.app.linked_accounts.v1"
@@ -592,32 +669,61 @@ object SecureKeyVault {
                     // Older backups stored legacy plaintext facts inside the outer encrypted envelope.
                     // Ignore any device-bound ciphertext from intermediate builds.
                     if (restoreAssistantData) {
-                        if (values.has("memory_enabled")) com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, values.optBoolean("memory_enabled", true))
+                        if (values.has("memory_enabled")) {
+                            val expectedEnabled = values.optBoolean("memory_enabled", true)
+                            com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, expectedEnabled)
+                            check(com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context) == expectedEnabled) {
+                                "Restored saved-memory setting failed read-back verification."
+                            }
+                        }
                         val legacyFacts = values.optString("facts_json", "")
-                        if (legacyFacts.isNotBlank()) com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, legacyFacts)
+                        if (legacyFacts.isNotBlank()) {
+                            val expectedFacts = com.aetherai.app.data.NousMemoryStore.parseFactsJson(legacyFacts)
+                            val restoredFacts = com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, legacyFacts)
+                            check(restoredFacts == expectedFacts) { "Restored saved-memory facts failed read-back verification." }
+                        }
                     }
                     return@forEach
                 }
+                val expectedValues = linkedMapOf<String, Any>()
                 val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
                 values.keys().forEach { key ->
                     if (!isRestorableBackupPreferenceKey(key)) return@forEach
                     when (val value = values.opt(key)) {
-                        is Boolean -> editor.putBoolean(key, value)
-                        is Int -> editor.putInt(key, value)
-                        is Long -> editor.putLong(key, value)
-                        is Double -> editor.putFloat(key, value.toFloat())
-                        is String -> editor.putString(key, value)
-                        is JSONArray -> editor.putStringSet(key, (0 until value.length()).map { value.optString(it) }.toSet())
+                        is Boolean -> { editor.putBoolean(key, value); expectedValues[key] = value }
+                        is Int -> { editor.putInt(key, value); expectedValues[key] = value }
+                        is Long -> { editor.putLong(key, value); expectedValues[key] = value }
+                        is Double -> { val normalized = value.toFloat(); editor.putFloat(key, normalized); expectedValues[key] = normalized }
+                        is String -> { editor.putString(key, value); expectedValues[key] = value }
+                        is JSONArray -> {
+                            val normalized = (0 until value.length()).map { value.optString(it) }.toSet()
+                            editor.putStringSet(key, normalized)
+                            expectedValues[key] = normalized
+                        }
                     }
                 }
-                if (!editor.commit()) throw IllegalStateException("Could not persist restored preferences for $fileName.")
+                check(editor.commit()) { "Could not persist restored preferences for $fileName." }
+                val persistedValues = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).all
+                expectedValues.forEach { (key, expected) ->
+                    check(persistedValues[key] == expected) {
+                        "Restored preference $fileName/$key failed read-back verification."
+                    }
+                }
             }
         }
         if (restoreAssistantData && workspace.has("persistentMemoryJson")) {
             val memoryJson = workspace.optString("persistentMemoryJson", "")
-            if (memoryJson.isNotBlank()) com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, memoryJson)
+            if (memoryJson.isNotBlank()) {
+                val expectedFacts = com.aetherai.app.data.NousMemoryStore.parseFactsJson(memoryJson)
+                val restoredFacts = com.aetherai.app.data.NousMemoryStore.restoreFactsJson(context, memoryJson)
+                check(restoredFacts == expectedFacts) { "Restored saved-memory facts failed read-back verification." }
+            }
             if (workspace.has("persistentMemoryEnabled")) {
-                com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, workspace.optBoolean("persistentMemoryEnabled", true))
+                val expectedEnabled = workspace.optBoolean("persistentMemoryEnabled", true)
+                com.aetherai.app.data.NousMemoryStore.setMemoryEnabled(context, expectedEnabled)
+                check(com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context) == expectedEnabled) {
+                    "Restored saved-memory setting failed read-back verification."
+                }
             }
         }
         if (restoreConnectorTokens) {
