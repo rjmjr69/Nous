@@ -431,6 +431,7 @@ object SecureKeyVault {
         }
     }
 
+    @Synchronized
     fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_ACCOUNTS_BLOB)
