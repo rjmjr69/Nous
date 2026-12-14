@@ -1,6 +1,6 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 01:23 UTC  
+**Updated:** 2026-12-14 16:31 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
@@ -97,3 +97,12 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - Owner-admin GitHub branch protection/ruleset settings require owner review; integration cannot read the full protection configuration.
 - Google Connected Apps/AppFunctions enrollment and Android 16+ support remain separate owner/platform gates.
 - Dropbox authorization/archive is not verified current; upload only exact merged-main artifacts and independently verify hashes.
+
+
+## Current restore and parser repair — 2026-12-14 16:31 UTC
+
+- Current main checkpoint: `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8`; Build378 / versionName `1.10.324` / versionCode `378` remains integrated. The two latest main commits add restrained GUI depth/highlights and updater/credential/web parsing hardening. A fresh Android CI run on this exact main SHA has not yet been recorded.
+- PR #197 branch `fix/backup-restore-refresh-active-ui` has code head `e59df7a6e74813bb38b77df464dd3c05fc986e90`, 18 commits ahead of current main and zero behind. It now checks active conversation index/load read errors before committing a restore, defers UI publication until after the transaction commit, blocks restore while a reply is active, and only makes persistent-memory readback fatal when the backup actually restored memory.
+- The same PR closes parser findings: complete XML element names now include underscore/period characters; CDATA is handled in the existing context-aware forward scanner rather than a global backtracking regex; unclosed CDATA stops scanning at the first malformed section; literal ampersands are protected with a per-input collision-resistant marker restored only after entity decoding. Regression tests cover comment-contained CDATA, many unterminated openers, marker-like input and XML names.
+- Process-death host script changes remove the ADB daemon reset, retain bounded ADB calls and raise emulator resources to 4 GB / 4 cores. Exact-head Full/Lite, process-death, docs, continuity and fresh review are pending after these updates.
+- PR #194, #195 and #198 remain active workstreams with their exact heads recorded in `docs/agent-state.json`; do not merge based on older CI. Dropbox sync and owner-device acceptance remain unverified.
