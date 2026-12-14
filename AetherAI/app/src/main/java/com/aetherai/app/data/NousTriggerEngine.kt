@@ -29,6 +29,7 @@ object NousTriggerEngine {
     private const val PREFS_NAME = "nous_triggers_v1"
     private const val KEY_RULES_JSON = "rules_json"
     private const val KEY_PENDING_JSON = "pending_json"
+    private const val MAX_PENDING_ACTIONS = 25
     private val rulesLock = Any()
     private val pendingActionsLock = Any()
     @Volatile private var confirmedRulesSnapshot: List<NousTriggerRule>? = null
@@ -189,7 +190,7 @@ object NousTriggerEngine {
 
     private fun serializePendingActions(list: List<PendingTriggerAction>): String {
         val arr = JSONArray()
-        list.takeLast(25).forEach { item ->
+        list.forEach { item ->
             arr.put(
                 JSONObject().apply {
                     put("id", item.id)
@@ -207,12 +208,13 @@ object NousTriggerEngine {
     fun savePendingActions(context: Context, list: List<PendingTriggerAction>): Boolean =
         synchronized(pendingActionsLock) {
             loadPendingActions(context)
+            if (list.size > MAX_PENDING_ACTIONS) return@synchronized false
             val committed = commitPendingActions(
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit()
                     .putString(KEY_PENDING_JSON, serializePendingActions(list))
             )
-            if (committed) confirmedPendingActionsSnapshot = list.takeLast(25).toList()
+            if (committed) confirmedPendingActionsSnapshot = list.toList()
             committed
         }
 
@@ -246,7 +248,8 @@ object NousTriggerEngine {
     ): Boolean = synchronized(pendingActionsLock) {
         val current = loadPendingActions(context)
         if (current.any { it.id == action.id }) return@synchronized true
-        val updated = (current + action).takeLast(25)
+        if (current.size >= MAX_PENDING_ACTIONS) return@synchronized false
+        val updated = current + action
         val committed = commitPendingActions(
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
