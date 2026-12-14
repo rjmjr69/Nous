@@ -120,7 +120,7 @@ android {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core:1.19.1")
     implementation("androidx.browser:browser:1.8.0")
@@ -138,7 +138,7 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
     implementation("io.modelcontextprotocol:kotlin-sdk-client:0.16.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.datastore:datastore-core:1.3.0")
     implementation("com.google.crypto.tink:tink-android:1.24.0")
@@ -146,7 +146,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.appfunctions:appfunctions-testing:1.0.0")
     testImplementation("org.robolectric:robolectric:4.18.1")
-    testImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    testImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("androidx.compose.ui:ui-test")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
