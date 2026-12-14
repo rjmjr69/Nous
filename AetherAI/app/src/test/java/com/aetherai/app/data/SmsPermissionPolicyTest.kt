@@ -8,6 +8,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 
 class SmsPermissionPolicyTest {
     @Test
@@ -52,6 +53,12 @@ class SmsPermissionPolicyTest {
 }
 
 class SmsComposerGatewayTest {
+    @Test
+    fun genericComposerFallbackRejectsAlphanumericRecipientWithoutLaunching() {
+        val context = RuntimeEnvironment.getApplication()
+        assertFalse(DeviceCapabilities.openSmsComposer(context, "Customer 555 1234", "Hello"))
+    }
+
     @Test
     fun recipientValidationRejectsAlphanumericInboxAddressesAndCanonicalizesUnicodeDigits() {
         assertEquals("+15551234567", SmsComposerGateway.normalizedRecipient(" +1 (555) 123-4567 "))
