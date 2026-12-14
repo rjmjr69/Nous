@@ -1,21 +1,69 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${GITHUB_WORKSPACE:-$(pwd)}"
+ROOT="$(pwd)"
 test -f "$ROOT/AetherAI/settings.gradle.kts"
 test -f "$ROOT/scripts/test-agent-process-death.sh"
+
+# Keep readiness, unlock, installation and test execution inside this single
+# Bash process. The emulator action tears down the device when its script ends.
+# Let the emulator action finish its own post-boot setup before probing ADB.
+sleep 20
+# Recover the host ADB daemon once if the emulator was left in an offline state.
+adb kill-server >/dev/null 2>&1 || true
+adb start-server
+adb reconnect offline >/dev/null 2>&1 || true
+adb devices -l || true
+sleep 5
+ready=false
+for attempt in $(seq 1 120); do
+  device_state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
+  boot_state=""
+  if [[ "$device_state" == "device" ]]; then
+    boot_state="$(timeout --signal=TERM --kill-after=2s 5s adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -cd '[:print:]' || true)"
+  fi
+  if [[ "$device_state" == "device" && "$boot_state" == "1" ]]; then
+    ready=true
+    break
+  fi
+  sleep 5
+done
+
+if [[ "$ready" != true ]]; then
+  adb devices -l || true
+  adb -s emulator-5554 logcat -d -v time -t 3000 2>/dev/null | tail -n 300 || true
+  echo "Emulator did not become fully online; process-death test not executed." >&2
+  exit 1
+fi
+
+unlocked=false
+for attempt in $(seq 1 20); do
+  if adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then
+    unlocked=true
+    break
+  fi
+  sleep 3
+done
+if [[ "$unlocked" != true ]]; then
+  adb -s emulator-5554 logcat -d -v time -t 3000 2>/dev/null | tail -n 300 || true
+  echo "Emulator input service remained unavailable after boot." >&2
+  exit 1
+fi
+
+export ANDROID_SERIAL=emulator-5554
+adb -s emulator-5554 shell settings put global window_animation_scale 0 || true
+adb -s emulator-5554 shell settings put global transition_animation_scale 0 || true
+adb -s emulator-5554 shell settings put global animator_duration_scale 0 || true
 
 # Android 15 can expose the package-manager Binder before StorageManager is ready.
 # Probe the actual install-session path, then abandon the empty session before APK install.
 storage_ready=false
 last_install_session_output=""
 for attempt in $(seq 1 60); do
-  # A package-manager Binder call can hang while StorageManager is starting.
-  # Bound every probe so the readiness loop itself always makes progress.
-  if last_install_session_output="$(timeout --signal=TERM --kill-after=2s 5s adb shell pm install-create 2>&1)" && [[ "$last_install_session_output" == *Success* ]]; then
-    session_id="$(sed -nE 's/.*\[([0-9]+)\].*/\1/p' <<<"$last_install_session_output")"
+  if last_install_session_output="$(timeout --signal=TERM --kill-after=2s 5s adb -s emulator-5554 shell pm install-create 2>&1)" && [[ "$last_install_session_output" == *Success* ]]; then
+    session_id="$(sed -nE 's/.*\[([0-9]+)\].*/\1/p' <<< "$last_install_session_output")"
     if [[ -n "$session_id" ]]; then
-      timeout --signal=TERM --kill-after=2s 5s adb shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
+      timeout --signal=TERM --kill-after=2s 5s adb -s emulator-5554 shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
       storage_ready=true
       break
     fi
@@ -26,13 +74,14 @@ done
 
 if [[ "$storage_ready" != true ]]; then
   echo "Android package installer/storage services did not become ready for install-session creation." >&2
-  echo "Last pm install-create output: ${last_install_session_output:-<none>}" >&2
-  adb logcat -d -v time -t 3000 2>/dev/null | tail -n 300 >&2 || true
+  echo "Last pm install-create output: $last_install_session_output" >&2
+  adb -s emulator-5554 logcat -d -v time -t 3000 2>/dev/null | tail -n 300 >&2 || true
   exit 1
 fi
 echo "Android package installer and storage services are ready."
 
-gradle -p "$ROOT/AetherAI" installFullDebug -PnousHostEmulator=true --no-daemon --console=plain --stacktrace
+cd "$ROOT/AetherAI"
+bash ./gradlew installFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
 mkdir -p "$ROOT/AetherAI/app/build/reports"
 log_file="$ROOT/AetherAI/app/build/reports/agent-process-death-host.log"
 if ! bash "$ROOT/scripts/test-agent-process-death.sh" com.aetherai.app > "$log_file" 2>&1; then
