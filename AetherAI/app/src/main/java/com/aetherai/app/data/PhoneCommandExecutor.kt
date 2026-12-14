@@ -21,6 +21,16 @@ data class PhoneCommandOutcome(
     val requestSmsReadPermission: Boolean = false
 )
 
+internal fun matchingInboxMessageForNumericNotificationSender(
+    notificationSender: String,
+    inboxMessages: List<SmsInboxMessage>
+): SmsInboxMessage? {
+    val normalizedSender = SmsSendGateway.normalizedRecipient(notificationSender) ?: return null
+    return inboxMessages.firstOrNull { message ->
+        SmsSendGateway.normalizedRecipient(message.address) == normalizedSender
+    }
+}
+
 object PhoneCommandExecutor {
     private fun auditTagFor(command: PhoneActionCommand): Pair<String, String> = when (command) {
         is PhoneActionCommand.SetFlashlight -> "FLASHLIGHT" to "Set enabled=${command.enabled}"
@@ -217,13 +227,10 @@ object PhoneCommandExecutor {
                 val inboxMatch = when {
                     liveMatch == null -> inboxCandidates.firstOrNull()
                     notificationReplyId != null -> null
-                    else -> {
-                        val notificationNumber = SmsSendGateway.normalizedRecipient(liveMatch.sender)
-                        inboxCandidates.firstOrNull { message ->
-                            notificationNumber != null &&
-                                SmsSendGateway.normalizedRecipient(message.address) == notificationNumber
-                        }
-                    }
+                    else -> matchingInboxMessageForNumericNotificationSender(
+                        liveMatch.sender,
+                        inboxCandidates
+                    )
                 }
                 val label = liveMatch?.sender ?: inboxMatch?.address ?: target.ifBlank { "latest text" }
                 val phoneNum = inboxMatch?.address?.trim().orEmpty()
