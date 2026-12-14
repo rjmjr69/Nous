@@ -1,6 +1,6 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 00:12 UTC  
+**Updated:** 2026-12-14 00:22 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, keep parallel workstreams moving, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`; Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, this handoff, `docs/agent-state.json`, and `docs/ROADMAP.md`; then verify live refs and exact-head checks before acting.
@@ -37,7 +37,8 @@ The exact Build378 CI artifact was downloaded and inspected. Both debug APKs are
 
 | PR | State | Next action |
 |---|---|---|
-| #151 — process-death/mainline lifecycle | Open, stale base; unique background lifecycle/heartbeat/trigger work may remain. | Compare against current main and merged #175 workflow coverage. Port only unique behavior onto a fresh main-based branch with focused tests; do not merge stale branch wholesale. |
+| #151 — original Build369 lifecycle branch | Open but superseded by focused port #187. | Close #151 after #187 passes exact-head CI; retain its branch for historical reference. Do not merge it wholesale. |
+| #187 — background lifecycle reconciliation | Open; fresh mainline port with durable policy-generation markers, async WorkManager reconciliation, UI confirmation states, durable trigger writes, Robolectric tests and emulator readiness retry. | Finish exact-head Android CI, process-death, continuity, docs hygiene and review; merge only after all gates pass. |
 | #159 — Phase 0 plans | Open, stale source snapshots and references. | Refresh the five plans against current main and owner settings; correct stale PR/commit references and add drift checks before integration. |
 | #163 — OpenRouter OAuth atomic persistence | Draft, stacked on superseded #156; branch is stale. | Port the atomic OAuth journal, PKCE linked-account validation and read-back/rollback logic onto the Build378 vault baseline. Preserve independent credential-domain recovery; run isolated crash/recovery tests and exact-head CI. |
 
@@ -45,10 +46,10 @@ PR #168 documentation cleanup and PR #175 process-death workflow coverage are al
 
 ## Next actions
 
-1. Poll mainline Android CI and process-death workflows on exact merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2`. If either fails, inspect its logs and fix on a focused branch.
+1. Poll mainline Android CI on exact merge SHA `186d407fd4a24458b1f9cadb58fdb7493cd984c2`. If either fails, inspect its logs and fix on a focused branch.
 2. Download the mainline Full/Lite artifact after CI succeeds. Verify exact source SHA, package identity, version, byte sizes, Lite budget, APK signer and SHA-256. Prefer mainline artifacts over the PR-head APKs above for release handoff.
 3. Update `docs/agent-state.json` with final mainline run/artifact IDs and hashes. Keep physical-device acceptance and Dropbox sync explicitly pending until independently verified.
-4. Continue #151, #159 and #163 in parallel by comparing/porting unique work; do not wholesale merge stale divergent branches.
+4. Complete PR #187's exact-head validation and close superseded PR #151 once its port is verified. Then refresh #159 plans and continue #163 OAuth atomicity as isolated workstreams; do not wholesale merge stale divergent branches.
 5. Keep release publication manual and owner-authorized. No release/tag/Dropbox upload or physical-device acceptance may be claimed without its own evidence.
 
 ## Owner gates
