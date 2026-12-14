@@ -47,3 +47,11 @@ The Lite budget remains 29,360,128 bytes (28 MiB), leaving **374,612 bytes** of 
 The process-death run `49397282721` failed before the NOUS probe could start: the emulator's `com.android.phone` process repeatedly ANR'd while ActivityManager/system_server were under severe CPU pressure, and the launcher result timed out. No NOUS assertion or replay failure was reported. The mainline harness was hardened to wait longer and use `am start -W`; this updated harness has been ported into this branch and a fresh process-death run is required.
 
 **Interpretation:** the toolchain-only change does not push Lite over budget. Do not merge until the updated exact-head process-death test passes, docs/continuity pass on the latest branch head, and review clears.
+
+
+## Review hardening — 2026-12-14
+
+- The toolchain contract now strips Kotlin DSL line and block comments before matching active plugin declarations, and anchors the match to an active declaration line. A commented-out allowed version can no longer mask an unreviewed active version.
+- Added a regression test where a commented Compose 2.5.0 declaration precedes an active mixed 2.4.21 declaration; the validator must reject it.
+- The process-death child script now defines its own timeout-aware adb wrapper; parent-shell functions are not assumed to propagate to child Bash processes.
+- These are review-driven CI hardening changes. Exact-head Full/Lite, process-death, docs hygiene, continuity and renewed review remain required.
