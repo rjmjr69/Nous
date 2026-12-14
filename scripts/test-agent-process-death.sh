@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ADB_BIN="$(command -v adb)"
+adb() {
+  local seconds="${ADB_TIMEOUT_SECONDS:-10}"
+  timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
+}
+
 PKG="${1:-com.aetherai.app}"
 COMPONENT="$PKG/.agent.AgentCrashProbeService"
 RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
