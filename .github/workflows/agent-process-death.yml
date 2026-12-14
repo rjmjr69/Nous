@@ -12,6 +12,10 @@ on:
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousHeartbeatWorker.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousTriggerEngine.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/data/NousDeepControlGuard.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousBackgroundLifecyclePolicyPersistenceTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousTriggerEngineDurabilityTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/data/NousCapabilityGrantStoreTest.kt'
+      - 'AetherAI/app/src/test/java/com/aetherai/app/agent/**'
       - 'AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/NousApplication.kt'
       - 'AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt'
@@ -70,12 +74,16 @@ jobs:
       - name: Set up Gradle wrapper cache
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      - name: Run host-controlled Android process-death test
+      - name: Prepare host process-death report
+        run: |
+          mkdir -p AetherAI/app/build/reports
+          printf '%s\\n' "Test output has not been produced; inspect emulator and host-script logs for the failure point." > AetherAI/app/build/reports/agent-process-death-host.log
+
+      - name: Boot Android emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
-        # Use the lean AOSP image: the Google APIs image produced GMS/Settings startup ANRs
-        # under hosted CPU pressure before the debug probe service received its start command.
-        # The host-only Gradle property adds x86_64 to debug APKs; normal/release builds remain ARM64-only.
-        # Emulator 37+ needs explicit TCG opt-in because KVM is not exposed.
+        # The emulator action's post-step cleanup runs after the job, so the device remains
+        # available to the next step. The host step performs bounded service-readiness retries.
+        # The host-only Gradle property adds x86_64 to debug APKs; release builds remain ARM64-only.
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
@@ -84,14 +92,55 @@ jobs:
           arch: x86_64
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -memory 2048 -cores 2 -no-skin -camera-back none -camera-front none
-          disable-animations: true
-          script: bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
+          emulator-boot-timeout: 900
+          disable-animations: false
+          script: echo "Emulator setup finished; the separately instrumented host step runs the process-death test."
+        continue-on-error: true
+
+      - name: Retry emulator readiness and run process-death test
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 120); do
+            adb reconnect device >/dev/null 2>&1 || true
+            device_state="$(adb devices | awk '$1 == "emulator-5554" {print $2; exit}')"
+            boot_state=""
+            if [[ "$device_state" == "device" ]]; then
+              boot_state="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r' || true)"
+            fi
+            if [[ "$device_state" == "device" && "$boot_state" == "1" ]]; then
+              ready=true
+              break
+            fi
+            sleep 5
+          done
+          if [[ "$ready" != true ]]; then
+            adb devices -l || true
+            adb logcat -d -v time -t 3000 2>/dev/null | tail -n 300 || true
+            echo "Emulator did not become fully online after runner boot; process-death test not executed." >&2
+            exit 1
+          fi
+          unlocked=false
+          for attempt in $(seq 1 20); do
+            if adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then unlocked=true; break; fi
+            sleep 3
+          done
+          if [[ "$unlocked" != true ]]; then
+            echo "Emulator input service remained unavailable after boot." >&2
+            adb logcat -d -v time -t 3000 2>/dev/null | tail -n 300 || true
+            exit 1
+          fi
+          adb -s emulator-5554 shell settings put global window_animation_scale 0 || true
+          adb -s emulator-5554 shell settings put global transition_animation_scale 0 || true
+          adb -s emulator-5554 shell settings put global animator_duration_scale 0 || true
+          bash "$GITHUB_WORKSPACE/scripts/run-agent-process-death-ci.sh"
 
       - name: Upload host process-death test report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: NOUS-Build321-process-death-host-test
+          name: NOUS-Build378-process-death-host-test
           path: |
             AetherAI/app/build/reports/agent-process-death-host.log
           if-no-files-found: warn
