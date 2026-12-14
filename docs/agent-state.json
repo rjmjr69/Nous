@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T17:12:00Z",
+  "updated_at_utc": "2026-12-14T17:38:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,13 +37,13 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "dbb868311682ef7b09c8438bb731225124d85337",
+    "code_head_before_ledger_commit": "006c2cc66e2ec78c2e7e135633388c6ff125a4a4",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Integrate durable scheduler/policy snapshots, backup-restore UI reconciliation, credential durability, bounded web metadata/CDATA parsing, and stable emulator process-death validation.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "dbb868311682ef7b09c8438bb731225124d85337",
+    "head_sha": "006c2cc66e2ec78c2e7e135633388c6ff125a4a4",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
       "ahead": 184,
@@ -53,32 +53,32 @@
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "dbb868311682ef7b09c8438bb731225124d85337",
-        "note": "Fresh exact-head Full/Lite and process-death validation required after fixing the newly exposed test setup/assertion failures."
+        "head_sha": "006c2cc66e2ec78c2e7e135633388c6ff125a4a4",
+        "note": "Exact-head Full/Lite and process-death tests are rerunning after the scheduler queue-save and startup-order fixes."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "dbb868311682ef7b09c8438bb731225124d85337",
-        "note": "Fresh exact-head Full/Lite and process-death validation required after fixing the newly exposed test setup/assertion failures."
+        "head_sha": "006c2cc66e2ec78c2e7e135633388c6ff125a4a4",
+        "note": "Exact-head Full/Lite and process-death tests are rerunning after the scheduler queue-save and startup-order fixes."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "dbb868311682ef7b09c8438bb731225124d85337",
-        "note": "Fresh exact-head Full/Lite and process-death validation required after fixing the newly exposed test setup/assertion failures."
+        "head_sha": "006c2cc66e2ec78c2e7e135633388c6ff125a4a4",
+        "note": "Exact-head Full/Lite and process-death tests are rerunning after the scheduler queue-save and startup-order fixes."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "dbb868311682ef7b09c8438bb731225124d85337",
-        "note": "Fresh exact-head Full/Lite and process-death validation required after fixing the newly exposed test setup/assertion failures."
+        "head_sha": "006c2cc66e2ec78c2e7e135633388c6ff125a4a4",
+        "note": "Exact-head Full/Lite and process-death tests are rerunning after the scheduler queue-save and startup-order fixes."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "dbb868311682ef7b09c8438bb731225124d85337",
-        "note": "Fresh exact-head Full/Lite and process-death validation required after fixing the newly exposed test setup/assertion failures."
+        "head_sha": "006c2cc66e2ec78c2e7e135633388c6ff125a4a4",
+        "note": "Exact-head Full/Lite and process-death tests are rerunning after the scheduler queue-save and startup-order fixes."
       }
     ],
     "owner_gates": [
