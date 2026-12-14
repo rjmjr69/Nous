@@ -1,6 +1,6 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 16:30 UTC  
+**Updated:** 2026-12-14 16:09 UTC
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
@@ -141,3 +141,38 @@ Poll the exact-head checks above; fix only reproducible failures; merge #195 and
 - PR #195 queue hardening now rejects new pending approvals at capacity instead of evicting an older unreviewed item. New regression test covers both durable scheduler enqueue and manual queue paths.
 - Forensic gap: the original process-death workflow only validated agent action no-replay, not WorkManager scheduler restoration. PR #195's debug-only process-death probe is being extended to persist a pending heartbeat policy, force-stop the package, relaunch, and require `NousApplication` to recreate the unique WorkManager periodic request before restoring the prior policy.
 - The PR #194 process-death failure was an emulator/system startup failure under concurrent emulator load (the app process failed startup before the probe assertion), not a replay assertion. Retry after other emulator jobs finish; do not mark it as passed.
+
+
+## Forensic hardening continuation — 2026-12-14
+
+### Mainline Build378 evidence
+
+- Exact main SHA: `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8`. Android CI [49322286830](https://github.com/rjmjr69/Nous/actions/runs/49322286830), process-death [49322287016](https://github.com/rjmjr69/Nous/actions/runs/49322287016), docs hygiene [49322286793](https://github.com/rjmjr69/Nous/actions/runs/49322286793), continuity [49322286951](https://github.com/rjmjr69/Nous/actions/runs/49322286951) passed.
+- Lite debug APK: 28,936,332 bytes; SHA-256 `0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896`; 423,796 bytes below the 28 MiB budget.
+- Full debug APK: 49,972,358 bytes; SHA-256 `1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1`; below the 55 MiB budget.
+- Full APK compressed payload: DEX 27,917,460 bytes; native libraries 20,450,464 bytes; resources 1,428,898 bytes; assets 52,074 bytes. Lite: DEX 27,353,721 bytes; native libraries 20,472 bytes; resources 1,417,828 bytes; assets 52,074 bytes.
+- Two brand images were converted to lossless WebP, pixel-identical, saving 454,873 bytes. Full's large native runtime is the deliberate Full/Lite distinction; do not remove it to reduce Full size without an explicit product decision.
+- R8 release minification/resource shrinking passed. R8 usage reports contain 102,044 Full and 99,498 Lite lines describing removed code; those are not unique class counts. The downloadable artifacts remain debug APKs, not signed production releases.
+- CycloneDX SBOM was generated; OSV scanner returned an empty findings array. This is a clean scan result, not a guarantee of zero vulnerabilities.
+
+### PR #195 — current candidate
+
+- Candidate code head before this ledger commit: `c7422a82371532cdd5e3bb38ddebe0f0d6a1a801`; 93 commits ahead / 0 behind main; mergeable at last check.
+- Pending-approval queue now refuses new items at the 25-entry limit instead of silently evicting an unreviewed approval. Existing duplicate IDs remain idempotent; a full queue is audited as `QUEUE_FULL` and retried.
+- Regression test `fullApprovalQueueRejectsNewItemsWithoutDroppingExistingApprovals` covers scheduled and manual enqueue paths.
+- Backup restore now defers UI publication until the durable restore journal is committed. It reloads confirmed trigger/heartbeat/policy snapshots, restores scheduler policy through the durable save/reconciliation path, refreshes the active conversation and pending approvals, and publishes credential/memory/assistant-profile state only after commit. Rollback refreshes active conversation and pending approvals; incomplete rollback retains confirmed in-memory snapshots.
+- Debug-only process-death test now cancels the unique heartbeat request, persists an enabled 15-minute policy and pending marker, force-stops the package, relaunches, and verifies Application startup recreated the WorkManager request and policy before restoring the original policy. Fresh exact-head Full/Lite and process-death runs are pending; superseded runs were cancelled during branch updates.
+- PR #197's substantive MainActivity additions were ported into #195. Keep #197 draft; close it as superseded only after #195 merges.
+
+### PR #194 — dependency and Gradle hardening
+
+- Candidate head: `c0418c627c81c2cb2af163b83fb6bc985b4552b7`.
+- Compose 1.13.1 required compile SDK API 37.1 while the branch was configured for API 37.0. Fixed by declaring API 37 minor level 1 in the compile SDK block, retaining targetSdk 37, installing the Android 37 platform in CI, and verifying the declaration in `ci/verify_committed_source.py`.
+- Toolchain is AGP 9.4.1, Kotlin Compose 2.5.0, Gradle 9.9.4. Wrapper distribution URL and SHA-256 remain pinned. Exact-head Android CI [49330586786](https://github.com/rjmjr69/Nous/actions/runs/49330586786) and process-death [49330586776](https://github.com/rjmjr69/Nous/actions/runs/49330586776) are in progress; docs hygiene and continuity passed.
+- Android's official AGP compatibility table lists AGP 9.3.1 as the minimum for API 37.1 and AGP 9.4.0 for API 37.2; this branch uses 9.4.1. See [AGP/API compatibility](https://developer.android.com/build/releases/about-agp) and [compileSdk minor API configuration](https://developer.android.com/reference/tools/gradle-api/9.5/com/android/build/api/dsl/CompileSdkSpec).
+
+### Remaining gates
+
+- Do not report either PR as merged or scheduler process-death as passed until exact-head checks are green.
+- Dropbox remains NOT CURRENT; Build378 artifacts were retrieved and inspected locally but are not yet archived there.
+- Physical ARM64 owner-device acceptance remains separate from CI.
