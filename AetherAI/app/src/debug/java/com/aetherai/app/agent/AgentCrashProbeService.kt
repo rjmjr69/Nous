@@ -171,24 +171,33 @@ class AgentCrashProbeService : Service() {
             scheduledHeartbeatEnabled = true,
             heartbeatIntervalMinutes = 15
         )
-        val generation = NousDeepControlGuard.persistPolicyForReconciliation(
-            applicationContext,
-            testPolicy
-        ) ?: run {
-            check(restoreOriginalPolicySnapshot(runId)) {
-                "Test policy commit failed and the original scheduler policy could not be reconciled."
+        val generation = try {
+            NousDeepControlGuard.persistPolicyForReconciliation(applicationContext, testPolicy)
+                ?: error("Scheduler policy and pending marker could not be committed.")
+        } catch (error: Exception) {
+            val restored = runCatching { restoreOriginalPolicySnapshot(runId) }.getOrDefault(false)
+            if (!restored) {
+                throw IllegalStateException(
+                    "Test policy persistence failed and the original scheduler snapshot was retained for cleanup.",
+                    error
+                )
             }
-            error("Scheduler policy and pending marker could not be committed.")
+            throw error
         }
 
         try {
-            // Persist PENDING first, then cancel the old schedule. If cancellation fails, restore
-            // the original policy before returning an error; never strand a disabled schedule.
+            // Persist PENDING first, then cancel the old schedule. If cancellation or the
+            // generation check fails, restore the original policy before returning an error.
             WorkManager.getInstance(applicationContext)
                 .cancelUniqueWork(NousHeartbeatWorker.UNIQUE_WORK_NAME)
                 .result.get(10, TimeUnit.SECONDS)
+            check(NousDeepControlGuard.reconciliationGeneration(applicationContext) == generation &&
+                NousDeepControlGuard.isReconciliationPending(applicationContext)
+            ) {
+                "Scheduler probe pending generation changed before the host force-stop."
+            }
         } catch (error: Exception) {
-            val restored = restoreOriginalPolicySnapshot(runId)
+            val restored = runCatching { restoreOriginalPolicySnapshot(runId) }.getOrDefault(false)
             if (!restored) {
                 throw IllegalStateException(
                     "Scheduler probe preparation failed and the original policy snapshot was retained for cleanup.",
@@ -196,12 +205,6 @@ class AgentCrashProbeService : Service() {
                 )
             }
             throw error
-        }
-
-        check(NousDeepControlGuard.reconciliationGeneration(applicationContext) == generation &&
-            NousDeepControlGuard.isReconciliationPending(applicationContext)
-        ) {
-            "Scheduler probe pending generation changed before the host force-stop."
         }
         return mapOf(
             "status" to "PENDING",
