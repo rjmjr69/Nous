@@ -34,7 +34,7 @@ class ToolchainContractTest(unittest.TestCase):
 
     def test_commented_allowed_version_cannot_mask_active_mixed_profile(self):
         gradle = (
-            '// id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false\\n'
+            '// id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false\n'
             + root_gradle("9.4.1", "2.4.21")
         )
         with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
