@@ -81,6 +81,8 @@ object SecureKeyVault {
         )
         if (committed) return
 
+        // The rollback path deliberately bypasses the primary-commit test seam and restores
+        // the exact previous cache values before any caller can issue another preference write.
         val rollbackCommitted = restoreFailedCredentialBlobCache(
             prefs,
             blobKey,
