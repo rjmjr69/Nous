@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:38:00Z",
+  "updated_at_utc": "2026-12-14T00:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -631,8 +631,8 @@
       "owner_gates": [
         "Physical ARM64 owner-device acceptance is separate from CI."
       ],
-      "status": "open_scheduler_reconciliation_candidate",
-      "next": "After PR #191 merges, rebase/port this scheduler candidate onto the new mainline because both touch MainActivity. Do not merge while the MainActivity overlap remains."
+      "status": "closed_deferred_until_pr_191_merge",
+      "next": "Closed temporarily to avoid overlapping MainActivity edits with PR #191. Re-port scheduler reconciliation onto the post-#191 mainline after its exact-head checks pass."
     }
   ],
   "dropbox": {
@@ -668,7 +668,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Merge PR #191 only after its exact-head Android CI, process-death, docs, continuity and review gates pass. Then re-port the scheduler reconciliation from PR #189 onto the new mainline to resolve the MainActivity overlap and validate it independently. Continue the OpenRouter OAuth atomic-persistence port from #163 as a separate security stream.",
+  "next_action": "Complete PR #191 exact-head Android CI, process-death, docs hygiene, continuity, release validation and fresh review, then merge if all pass. Afterward port the saved scheduler reconciliation from the closed PR #189 branch onto the resulting mainline, including the emulator workflow fix, and validate it as a separate exact-head candidate. Continue the OpenRouter OAuth atomic-persistence port from #163 after the scheduler integration.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
