@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path("AetherAI").resolve()
 required = [
@@ -54,6 +55,23 @@ if application_id.group(1) != "com.aetherai.app":
 for flavor in ('create("full")', 'create("lite")'):
     if flavor not in app_gradle:
         raise SystemExit(f"Required Full/Lite product flavor missing: {flavor}")
+
+manifest_path = root / "app/src/main/AndroidManifest.xml"
+try:
+    manifest_root = ET.parse(manifest_path).getroot()
+except ET.ParseError as error:
+    raise SystemExit(f"Android manifest is not valid XML: {error}") from error
+android_name = "{http://schemas.android.com/apk/res/android}name"
+permission_tags = {"uses-permission", "uses-permission-sdk-23"}
+declared_permissions = {
+    element.get(android_name)
+    for element in manifest_root.iter()
+    if element.tag in permission_tags and element.get(android_name)
+}
+if "android.permission.READ_SMS" not in declared_permissions:
+    raise SystemExit("READ_SMS must remain an explicit, owner-authorized capability.")
+if {"android.permission.SEND_SMS", "android.permission.RECEIVE_SMS"} & declared_permissions:
+    raise SystemExit("NOUS must not request direct SMS send/receive permissions; sending uses the system composer.")
 
 if 'id("com.android.application") version "9.1.1" apply false' not in root_gradle:
     raise SystemExit("Android Gradle Plugin version is not the reviewed 9.1.1 baseline.")
