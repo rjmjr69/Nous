@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T19:58:00Z",
+  "updated_at_utc": "2026-12-14T20:45:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,58 +37,54 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "7072787630d13147683093ce4e44f483f820ea01",
+    "code_head_before_ledger_commit": "8bfc1698820f5f70651e3e00a1ced171d026628e",
     "base": "main",
-    "main_is_ancestor": true,
+    "main_is_ancestor": false,
     "mergeable_at_last_check": false,
-    "purpose": "Integrate durable scheduler/policy snapshots, backup-restore UI reconciliation, credential durability, bounded web metadata/CDATA parsing, and stable emulator process-death validation.",
-    "status": "REBASE_AND_EXACT_HEAD_VALIDATION_REQUIRED",
-    "head_sha": "c719ea5f65b58daac0b11c3c1314850e7238173e",
-    "base_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
+    "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile asynchronous generation-aware scheduling with the merged #198 shared serialization lock.",
+    "status": "BLOCKED",
+    "head_sha": "8bfc1698820f5f70651e3e00a1ced171d026628e",
+    "base_sha": "f0ea1b3a881de8ab4423daa3dc1e217484a499b8",
     "ahead_behind": {
-      "ahead": 210,
-      "behind": 1
+      "ahead": 219,
+      "behind": 5
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
-        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
+        "head_sha": "8bfc1698820f5f70651e3e00a1ced171d026628e",
+        "note": "Fresh exact-head validation required after shared-lock scheduler repair."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
-        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
+        "head_sha": "8bfc1698820f5f70651e3e00a1ced171d026628e",
+        "note": "Fresh exact-head validation required after shared-lock scheduler repair."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
-        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
+        "head_sha": "8bfc1698820f5f70651e3e00a1ced171d026628e"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
-        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
+        "head_sha": "8bfc1698820f5f70651e3e00a1ced171d026628e"
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "7072787630d13147683093ce4e44f483f820ea01",
-        "note": "No fresh exact-head workflow evidence has been observed after the latest source changes."
+        "head_sha": "8bfc1698820f5f70651e3e00a1ced171d026628e"
       }
     ],
     "owner_gates": [
-      "Reconcile PR #195 with the PR #198 scheduler serialization changes now on main; GitHub currently reports the branch dirty.",
-      "Fresh exact-head Full/Lite CI must pass.",
-      "Fresh exact-head process-death/no-replay must pass.",
+      "Reconcile all remaining PR #195 conflicts against current main.",
+      "Fresh exact-head Full/Lite CI and process-death/no-replay must pass.",
       "Fresh CodeRabbit review must clear all actionable major findings.",
-      "Physical ARM64 owner-device restore and Q&A acceptance remain separate.",
-      "Dropbox artifact archive is not verified current."
-    ]
+      "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
+    ],
+    "next": "Continue independent PR #199/#200 validation and PR #201 toolchain validation while resolving remaining PR #195 merge conflicts. Do not wait idle."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -739,7 +735,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Finish PR #194 exact-head Full/Lite and process-death checks; it now includes the toolchain, credential-durability and HTML-parser fixes. If green, merge #194. Then rebase PR #195 onto the new main, resolve SecureKeyVault/MainActivity overlaps, and rerun exact-head Full/Lite, scheduler process-death, docs/continuity and review. Keep PR #197 draft until it is rebased after #195. Close PR #199 and #200 as superseded duplicates after #194 merges; retain them only as fallback until then. Verify mainline APK metadata, size, signer and hashes, then archive to Dropbox.",
+  "next_action": "Nonblocking: (1) reconcile PR195 against current main, preserve #198 lock and PR195 async generation behavior; (2) inspect PR199/200 exact-head runs and fix failures; (3) validate PR201 Gradle9.9.4 security-only update; (4) continue capability-grant execution-path audit and PR197 restore review.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
@@ -797,22 +793,10 @@
     }
   },
   "last_completed": {
-    "action": "Advanced forensic security hardening across current-mainline candidates: durable scheduler/trigger persistence, least-privilege SMS flow, OAuth state validation, bounded updater promotion, narrow FileProvider paths, linear/contextual CDATA parsing, and credential commit durability classification.",
+    "action": "Repaired PR195 scheduler startup/policy-write race with a shared serialization lock and generation-aware asynchronous reconciliation; added a regression test that waits for the async completion callback.",
     "evidence": [
-      "Main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 passed Android CI 49322286830, process-death 49322287016, docs hygiene 49322286793 and continuity 49322286951.",
-      "PR #195 candidate bef b6abb411a139d3d9525b20074d9b14d850854 is 135 commits ahead and 0 behind main. Exact-head docs hygiene 49334218985 and continuity 49334218708 passed; Full/Lite 49334218639 is running after source verification; process-death 49334218606 is pending.",
-      "PR #194 candidate 92fb87befdb9f0c4eb55e07a1287f42ea727ff31 successfully installed API 37.2 and passed source verification; Full/Lite run 49331512681 and process-death run 49331512766 remain in progress.",
-      "PR #199 candidate 964df36c5ba899f634ebbeb0c13152c7526dfdc3 removes the unbounded CDATA regex and recursive synthetic-marker restoration; exact-head Full/Lite run 49333452208 is in progress.",
-      "PR #200 candidate e0871685b577fefde07787b13da4e3eeba756c37 distinguishes a failed durable credential commit from post-commit cleanup failure, preventing cached SharedPreferences values from advancing verified snapshots; exact-head Full/Lite 49333793931 and process-death 49333794508 are in progress.",
-      "PR #197 candidate 1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4 has Full/Lite CI success 49331142394, but remains draft and its process-death run 49331142400 is still in progress; rebase after #195/#200.",
-      "Build378 Full debug APK 49,972,358 bytes, SHA-256 1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1. Lite debug APK 28,936,332 bytes, SHA-256 0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896. Debug-only, not production-signed; Dropbox archive not verified.",
-      "PR #195 code head 80c7f07fbffd651eae635a278d586062be0354bf adds a dedicated internal SmsSendGateway so SEND_SMS is separate from DeviceCapabilities' READ_SMS surface; PhoneCommandExecutor rechecks SEND_SMS at the final boundary, and tests cover denial without invoking SmsManager.",
-      "PR #195 compile blockers from the SMS permission split were corrected by implementing the narrow gateway and widening restoreSettingsPreferenceValues to accept nullable decoded settings values. Fresh exact-head compilation is pending.",
-      "PR #195 code head 4b0040e09cddab097fa067605cc6bb8476759122 adds a dedicated internal SmsSendGateway; DeviceCapabilities remains READ_SMS-only, PhoneCommandExecutor calls the send gateway only after owner authorization, and tests verify permission denial, malformed recipient rejection and no send on denial.",
-      "PR #195 compile blockers from missing SMS send gateway methods and nullable restored settings map were corrected. The prior process-death workflow failed while building the debug APK before emulator startup; a fresh exact-head compile and emulator run are still required.",
-      "PR #195 compile repair now uses internal SmsSendGateway rather than adding send methods to DeviceCapabilities, preserving the READ_SMS/SEND_SMS separation. The current exact-head run 49336068922 has passed committed-source verification and is running Full/Lite tests/lint/APK assembly.",
-      "PR #195 process-death workflow 49336068817 passed host-script syntax validation and is building the Full debug APK before emulator startup; no replay pass is claimed.",
-      "PR #194 now subsumes the parser and credential fixes: WebSearchHelper uses a context-aware CDATA scanner with one-pass restoration and a 1,000,000-character cap for HTML/meta/search-link regex input; SecureKeyVault serializes credential reads/writes and restores the confirmed preference cache when the primary commit fails. PR #199/#200 are retained as fallback branches, not separate merge targets."
+      "docs/PR195_SCHEDULER_SERIALIZATION_REPAIR.md",
+      "Scheduler source/test commits include 52a16bc77d9af304cb3cd1c08d754cc8e039197a, cccc53b26326556b368089e4db2ec73383c8d310, db57b98d6de102bbed112b4775339530c0c08344, 47f9986a4ffe721047156ee1d09e6c4de4293655, 9449cf90544c87347f11a0aa1de5b7d2db443399, 73c10558316b018de6cc492d2412e9bf47b2cc03, fd40639e2b3c3cb2a18c7330115d40c1d03d8a25."
     ]
   },
   "mainline_validation": {
