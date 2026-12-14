@@ -22,6 +22,65 @@ class NousTriggerEngineDurabilityTest {
     }
 
     @Test
+    fun corruptRuleStateIsPreservedAndCannotBeOverwrittenAsEmpty() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_triggers_v1", Context.MODE_PRIVATE)
+        val corrupt = "{not-json"
+        prefs.edit().putString("rules_json", corrupt).commit()
+        NousTriggerEngine.resetInMemorySnapshotsForTests()
+
+        assertTrue(NousTriggerEngine.loadRules(context).isEmpty())
+        assertFalse(NousTriggerEngine.saveRules(context, emptyList()))
+        assertEquals(corrupt, prefs.getString("rules_json", null))
+    }
+
+    @Test
+    fun corruptPendingApprovalStateIsPreservedAndBlocksNewWrites() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_triggers_v1", Context.MODE_PRIVATE)
+        val corrupt = "{not-json"
+        prefs.edit().putString("pending_json", corrupt).commit()
+        NousTriggerEngine.resetInMemorySnapshotsForTests()
+
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+        assertFalse(NousTriggerEngine.enqueuePendingAction(
+            context,
+            PendingTriggerAction("new-action", "Rule", "Must not overwrite unreadable approvals.")
+        ))
+        assertEquals(corrupt, prefs.getString("pending_json", null))
+    }
+
+    @Test
+    fun corruptHeartbeatOccurrenceLedgerBlocksReservationsWithoutReplacingData() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_heartbeat_occurrences_v1", Context.MODE_PRIVATE)
+        val corrupt = "{not-json"
+        prefs.edit().putString("occurrences_json", corrupt).commit()
+        HeartbeatOccurrenceStore.resetForTests()
+
+        val reservation = HeartbeatOccurrenceStore.reserve(context, "rule-corrupt", 60_000L, 120_000L)
+
+        assertFalse(reservation.persistenceSucceeded)
+        assertEquals(null, reservation.occurrenceId)
+        assertEquals(corrupt, prefs.getString("occurrences_json", null))
+    }
+
+    @Test
+    fun newRuleAndQueuedActionIdsUseFullUuidIdentity() {
+        val context = context()
+        val rule = NousTriggerEngine.addRuleDurably(
+            context, "UUID Rule", "schedule", "cron", "Review priorities.", false
+        )
+        val action = NousTriggerEngine.queuePendingAction(
+            context, "UUID Rule", "Scheduled approval."
+        )
+
+        val uuid = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+        assertTrue(rule?.id?.matches(uuid) == true)
+        assertTrue(action?.id?.matches(uuid) == true)
+    }
+
+    @Test
     fun durableRuleCommitCanBeReadBackAndDoesNotEnableAutoExecution() {
         val context = context()
         val saved = NousTriggerEngine.addRuleDurably(
