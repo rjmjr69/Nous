@@ -1,0 +1,58 @@
+package com.aetherai.app.data
+
+import android.content.Context
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class NousTriggerEngineDurabilityTest {
+    private fun context() = RuntimeEnvironment.getApplication().also {
+        it.getSharedPreferences("nous_triggers_v1", Context.MODE_PRIVATE)
+            .edit().clear().commit()
+    }
+
+    @Test
+    fun durableRuleCommitCanBeReadBackAndDoesNotEnableAutoExecution() {
+        val context = context()
+        val saved = NousTriggerEngine.addRuleDurably(
+            context = context,
+            name = " Morning Brief ",
+            triggerType = "schedule",
+            matchPattern = "cron",
+            promptOrReplyTemplate = "Summarize priorities.",
+            autoExecute = false
+        )
+
+        assertNotNull(saved)
+        assertEquals("Morning Brief", saved!!.name)
+        val loaded = NousTriggerEngine.loadRules(context)
+        assertEquals(1, loaded.size)
+        assertEquals(saved.id, loaded.single().id)
+        assertFalse(loaded.single().autoExecute)
+        assertTrue(loaded.single().enabled)
+    }
+
+    @Test
+    fun durableRuleCommitReplacesDuplicateNameAndTypeWithoutDuplicates() {
+        val context = context()
+        val first = NousTriggerEngine.addRuleDurably(
+            context, "Alert Watch", "schedule", "cron", "Check alerts.", false
+        )
+        val second = NousTriggerEngine.addRuleDurably(
+            context, " alert watch ", "SCHEDULE", "cron", "Check new alerts.", false
+        )
+
+        assertNotNull(first)
+        assertNotNull(second)
+        val loaded = NousTriggerEngine.loadRules(context)
+        assertEquals(1, loaded.size)
+        assertEquals(second!!.id, loaded.single().id)
+        assertEquals("Check new alerts.", loaded.single().promptOrReplyTemplate)
+    }
+}
