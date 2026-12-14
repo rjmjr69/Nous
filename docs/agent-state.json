@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:14:00Z",
+  "updated_at_utc": "2026-12-14T00:15:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -19,7 +19,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+    "latest_observed_main_sha": "88c187869dd3c22d049b55c72ce29f3fe4b2099d",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -30,7 +30,7 @@
       "conclusion": "success",
       "note": "Exact PR-head tree was validated before squash merge; merged main SHA has its own CI run pending."
     },
-    "note": "PR #171 Build378 was squash-merged to main at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Exact PR-head Full/Lite tests, lint, APK assembly, R8/build, SBOM/OSV, process-death, docs hygiene, continuity, release validation, Penpot bridge and CodeRabbit checks passed. Mainline CI is running against the resulting merge SHA."
+    "note": "Build378 merged by PR #171 at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Active handoff refreshed in a9fcef2d4b46ef9b873a19b3f64cfdb49f11ce7a. Exact PR-head Full/Lite CI and process-death checks passed; exact merge-SHA mainline Android CI and process-death runs remain in progress. Mainline continuity/docs checks pass through 88c187869dd3c22d049b55c72ce29f3fe4b2099d."
   },
   "active_integration_candidate": {
     "pr": 171,
@@ -510,7 +510,7 @@
     },
     {
       "pr": 168,
-      "status": "open_docs_hygiene_candidate",
+      "status": "merged_mainline",
       "branch": "chore/archive-legacy-docs-merge-ready",
       "head": "99dd74fa6fdde1a0c5d70d6a22ff06e2d901210d",
       "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
@@ -522,7 +522,7 @@
       "owner_gates": [
         "Rebase/reconcile docs and archive paths against #171's updated canonical docs and current agent-state before merge."
       ],
-      "next": "Review docs-hygiene checks and unique archival/docs workflow; reconcile overlapping docs before integrating."
+      "next": "Merged as PR #168 at 4c2df125f0e1ed56094f3d02ac27bb633f311ec5. Do not reopen or merge; retain as historical evidence."
     },
     {
       "pr": 151,
@@ -606,7 +606,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll mainline run 49183136360 and process-death run 49183136384 on exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. If either fails, inspect logs and fix on a focused branch. After mainline checks pass, review open PRs #151, #159 and #163 against the new mainline; port unique validated work rather than merging stale divergent branches. Physical ARM64 acceptance and Dropbox archive remain owner gates.",
+  "next_action": "Poll mainline Android CI run 49183136360 and process-death run 49183136384 on exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. If either fails, inspect logs and fix on a focused branch. After they pass, verify mainline Full/Lite artifact hashes and metadata. Then continue #151, #159 and #163 as isolated workstreams. Physical ARM64 acceptance and Dropbox archive remain owner gates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "52d10c6200a426103671f97300090f79397d13f8",
