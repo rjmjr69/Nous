@@ -211,32 +211,39 @@ class TextNotificationListenerService : NotificationListenerService() {
             expectedOwnerSessionId: String
         ): Result<String> {
             val cleanReply = replyText.trim()
-            if (cleanReply.isBlank()) {
-                return Result.failure(IllegalArgumentException("Reply text cannot be empty."))
+            val (appContext, handle) = runCatching {
+                if (cleanReply.isBlank()) {
+                    throw IllegalArgumentException("Reply text cannot be empty.")
+                }
+                val app = context.applicationContext
+                if (expectedOwnerSessionId.isBlank() || !OwnerAccessController.isOwnerSessionActive(app)) {
+                    throw SecurityException("An active owner session is required to send a notification reply.")
+                }
+                if (OwnerAccessController.currentOwnerSessionId(app) != expectedOwnerSessionId) {
+                    throw SecurityException("Owner session changed before notification reply approval.")
+                }
+                // Audit persistence is part of authorization. Any storage or policy exception
+                // must be returned as a failed Result rather than escaping the service boundary.
+                val (authorized, reason) = NousDeepControlGuard.authorizeAndRecord(
+                    context = app,
+                    capability = "SMS_REPLY",
+                    target = "notification=$alertId",
+                    requiresArmedSession = false
+                )
+                if (!authorized) {
+                    throw SecurityException("Notification reply blocked by NOUS security policy: $reason")
+                }
+                pruneExpiredAlerts()
+                if (alerts.none { it.id == alertId }) {
+                    replyHandles.remove(alertId)
+                    throw IllegalStateException("The target notification is no longer active.")
+                }
+                val oneTimeHandle = replyHandles.take(alertId)
+                    ?: throw IllegalStateException("The notification reply action is expired, removed or already used.")
+                app to oneTimeHandle
+            }.getOrElse { error ->
+                return Result.failure(error)
             }
-            val appContext = context.applicationContext
-            if (expectedOwnerSessionId.isBlank() || !OwnerAccessController.isOwnerSessionActive(appContext)) {
-                return Result.failure(SecurityException("An active owner session is required to send a notification reply."))
-            }
-            if (OwnerAccessController.currentOwnerSessionId(appContext) != expectedOwnerSessionId) {
-                return Result.failure(SecurityException("Owner session changed before notification reply approval."))
-            }
-            val (authorized, reason) = NousDeepControlGuard.authorizeAndRecord(
-                context = appContext,
-                capability = "SMS_REPLY",
-                target = "notification=$alertId",
-                requiresArmedSession = false
-            )
-            if (!authorized) {
-                return Result.failure(SecurityException("Notification reply blocked by NOUS security policy: $reason"))
-            }
-            pruneExpiredAlerts()
-            if (alerts.none { it.id == alertId }) {
-                replyHandles.remove(alertId)
-                return Result.failure(IllegalStateException("The target notification is no longer active."))
-            }
-            val handle = replyHandles.take(alertId)
-                ?: return Result.failure(IllegalStateException("The notification reply action is expired, removed or already used."))
             return runCatching {
                 // Recheck at the final external-write boundary; the handle is already consumed.
                 if (!OwnerAccessController.isOwnerSessionActive(appContext) ||
