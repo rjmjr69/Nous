@@ -153,6 +153,27 @@ class NousTriggerEngineDurabilityTest {
 
 
     @Test
+    fun customRulesWithSameNameAndTypePreserveDistinctPatterns() {
+        val context = context()
+        val first = NousTriggerEngine.addRuleDurably(
+            context, "Updates", "notification", "release", "Review release updates.", false
+        )
+        val second = NousTriggerEngine.addRuleDurably(
+            context, "Updates", "notification", "security", "Review security updates.", false
+        )
+        val duplicate = NousTriggerEngine.addRuleDurably(
+            context, "Updates", "notification", "release", "Review release updates.", false
+        )
+
+        assertNotNull(first)
+        assertNotNull(second)
+        assertNotNull(duplicate)
+        assertTrue(first!!.id != second!!.id)
+        assertEquals(first.id, duplicate!!.id)
+        assertEquals(setOf("release", "security"), NousTriggerEngine.loadRules(context).map { it.matchPattern }.toSet())
+    }
+
+    @Test
     fun ruleEnableToggleIsCommittedBeforeReturn() {
         val context = context()
         val rule = NousTriggerEngine.addRuleDurably(
