@@ -32,6 +32,7 @@ object NousTriggerEngine {
     internal const val MAX_PENDING_ACTIONS = 25
     private val rulesLock = Any()
     private val pendingActionsLock = Any()
+    private val persistenceLock = Any()
     @Volatile private var confirmedRulesSnapshot: List<NousTriggerRule>? = null
     @Volatile private var confirmedPendingActionsSnapshot: List<PendingTriggerAction>? = null
     @Volatile private var rulesStorageUnreadable = false
@@ -49,17 +50,19 @@ object NousTriggerEngine {
         runCatching { rollback.commit() }
     }
 
-    private fun commitRules(context: Context, editor: SharedPreferences.Editor): Boolean {
-        val committed = rulesCommitForTests?.invoke(editor) ?: editor.commit()
-        if (!committed) restoreConfirmedPreferenceCache(context)
-        return committed
-    }
+    private fun commitRules(context: Context, editor: SharedPreferences.Editor): Boolean =
+        synchronized(persistenceLock) {
+            val committed = rulesCommitForTests?.invoke(editor) ?: editor.commit()
+            if (!committed) restoreConfirmedPreferenceCache(context)
+            committed
+        }
 
-    private fun commitPendingActions(context: Context, editor: SharedPreferences.Editor): Boolean {
-        val committed = pendingActionsCommitForTests?.invoke(editor) ?: editor.commit()
-        if (!committed) restoreConfirmedPreferenceCache(context)
-        return committed
-    }
+    private fun commitPendingActions(context: Context, editor: SharedPreferences.Editor): Boolean =
+        synchronized(persistenceLock) {
+            val committed = pendingActionsCommitForTests?.invoke(editor) ?: editor.commit()
+            if (!committed) restoreConfirmedPreferenceCache(context)
+            committed
+        }
 
     internal fun resetInMemorySnapshotsForTests() {
         synchronized(rulesLock) { confirmedRulesSnapshot = null; rulesStorageUnreadable = false; rulesCommitForTests = null }
