@@ -32,6 +32,14 @@ data class UpdateCheckResult(
 )
 
 object AppUpdateManager {
+    internal const val MAX_UPDATE_APK_BYTES = 100L * 1024L * 1024L
+
+    internal fun isUpdateSizeWithinLimit(contentLength: Long, downloadedBytes: Long): Boolean =
+        contentLength >= -1L &&
+            downloadedBytes >= 0L &&
+            downloadedBytes <= MAX_UPDATE_APK_BYTES &&
+            (contentLength == -1L || (contentLength <= MAX_UPDATE_APK_BYTES && downloadedBytes <= contentLength))
+
     /** SHA-256 values published by the update source, keyed by download URL. */
     private val publishedHashes = ConcurrentHashMap<String, String>()
 
@@ -63,6 +71,7 @@ object AppUpdateManager {
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
+        .callTimeout(5, TimeUnit.MINUTES)
         .followRedirects(true)
         .followSslRedirects(false)
         .build()
@@ -362,61 +371,86 @@ object AppUpdateManager {
         } ?: requirePublishedHash(trimmed)
         onProgress("Downloading upgrade APK…")
         val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
+        require(updatesDir.isDirectory) { "Upgrade cache directory is unavailable." }
         val apkFile = File(updatesDir, "nous-upgrade.apk")
-        if (apkFile.exists()) apkFile.delete()
+        val partialFile = File(updatesDir, "nous-upgrade.apk.part")
+        partialFile.delete()
 
-        val request = Request.Builder()
-            .url(trimmed)
-            .header("Accept", "application/vnd.android.package-archive, application/octet-stream, */*")
-            .header("User-Agent", "NOUS-Android-Updater")
-            .get()
-            .build()
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                throw IOException("Failed to download APK (HTTP ${response.code}).")
-            }
-            val body = response.body ?: throw IOException("Upgrade server returned an empty download body.")
-            body.byteStream().use { input ->
-                FileOutputStream(apkFile).use { output ->
-                    val buf = ByteArray(8192)
-                    var read: Int
-                    while (input.read(buf).also { read = it } != -1) {
-                        output.write(buf, 0, read)
+        try {
+            val request = Request.Builder()
+                .url(trimmed)
+                .header("Accept", "application/vnd.android.package-archive, application/octet-stream, */*")
+                .header("User-Agent", "NOUS-Android-Updater")
+                .get()
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IOException("Failed to download APK (HTTP ${response.code}).")
+                }
+                val body = response.body ?: throw IOException("Upgrade server returned an empty download body.")
+                val declaredLength = body.contentLength()
+                if (!isUpdateSizeWithinLimit(declaredLength, 0L)) {
+                    throw IOException("The published APK exceeds the 100 MiB update download limit.")
+                }
+                body.byteStream().use { input ->
+                    FileOutputStream(partialFile, false).use { output ->
+                        val buf = ByteArray(8192)
+                        var downloaded = 0L
+                        while (true) {
+                            val read = input.read(buf)
+                            if (read == -1) break
+                            downloaded += read.toLong()
+                            if (!isUpdateSizeWithinLimit(declaredLength, downloaded)) {
+                                throw IOException("The APK download exceeded its declared length or the 100 MiB safety limit.")
+                            }
+                            output.write(buf, 0, read)
+                        }
+                        if (declaredLength >= 0L && downloaded != declaredLength) {
+                            throw IOException("The APK download ended before its declared content length.")
+                        }
+                        output.flush()
+                        output.fd.sync()
                     }
-                    output.flush()
                 }
             }
+            require(partialFile.exists() && partialFile.length() > 1024L) {
+                "Downloaded file is too small (${partialFile.length()} bytes) to be a valid Android APK."
+            }
+            val headerBytes = ByteArray(4)
+            val headerRead = FileInputStream(partialFile).use { it.read(headerBytes) }
+            val isZipApk = headerRead == 4 &&
+                headerBytes[0] == 0x50.toByte() && headerBytes[1] == 0x4B.toByte() &&
+                headerBytes[2] == 0x03.toByte() && headerBytes[3] == 0x04.toByte()
+            require(isZipApk) {
+                "Downloaded file is not a valid APK binary (likely an HTML login/redirect page). Use a direct public .apk download URL."
+            }
+            val digest = MessageDigest.getInstance("SHA-256")
+            FileInputStream(partialFile).use { input ->
+                val buffer = ByteArray(8192)
+                var count: Int
+                while (input.read(buffer).also { count = it } != -1) digest.update(buffer, 0, count)
+            }
+            val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+            if (expectedHash != actualHash) {
+                throw IOException("The downloaded APK does not match the published SHA-256 checksum. The partial file was deleted; do not install it.")
+            }
+            if (apkFile.exists() && !apkFile.delete()) {
+                throw IOException("The previous cached update APK could not be replaced safely.")
+            }
+            if (!partialFile.renameTo(apkFile)) {
+                throw IOException("The verified APK could not be atomically promoted into the update cache.")
+            }
+            val sizeKb = apkFile.length() / 1024
+            onProgress("SHA-256 verified ($sizeKb KB). Launching Android package installer…")
+            withContext(Dispatchers.Main) {
+                launchPackageInstaller(context, apkFile)
+            }
+            apkFile
+        } catch (error: Exception) {
+            partialFile.delete()
+            throw error
         }
-        require(apkFile.exists() && apkFile.length() > 1024L) {
-            "Downloaded file is too small (${apkFile.length()} bytes) to be a valid Android APK."
-        }
-        val headerBytes = ByteArray(4)
-        FileInputStream(apkFile).use { it.read(headerBytes) }
-        val isZipApk = headerBytes[0] == 0x50.toByte() && headerBytes[1] == 0x4B.toByte() &&
-            headerBytes[2] == 0x03.toByte() && headerBytes[3] == 0x04.toByte()
-        require(isZipApk) {
-            "Downloaded file is not a valid APK binary (likely an HTML login/redirect page). Use a direct public .apk download URL."
-        }
-        val digest = MessageDigest.getInstance("SHA-256")
-        FileInputStream(apkFile).use { input ->
-            val buffer = ByteArray(8192)
-            var count: Int
-            while (input.read(buffer).also { count = it } != -1) digest.update(buffer, 0, count)
-        }
-        val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
-        if (expectedHash != actualHash) {
-            apkFile.delete()
-            throw IOException("The downloaded APK does not match the published SHA-256 checksum, so it was deleted. Do not install it.")
-        }
-        val sizeKb = apkFile.length() / 1024
-        onProgress(
-            "SHA-256 verified ($sizeKb KB). Launching Android package installer…"
-        )
-        withContext(Dispatchers.Main) {
-            launchPackageInstaller(context, apkFile)
-        }
-        apkFile
-    }
+
 
     fun launchPackageInstaller(context: Context, apkFile: File) {
         val apkUri: Uri = FileProvider.getUriForFile(
