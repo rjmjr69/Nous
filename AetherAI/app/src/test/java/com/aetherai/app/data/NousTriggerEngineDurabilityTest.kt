@@ -174,14 +174,19 @@ class NousTriggerEngineDurabilityTest {
         assertEquals(firstId, retryAfterBoundary.occurrenceId)
 
         assertTrue(HeartbeatOccurrenceStore.markCompleted(context, "rule-1", firstId!!))
-        val sameBucket = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 12 * interval + 2)
-        assertTrue(sameBucket.persistenceSucceeded)
-        assertEquals(null, sameBucket.occurrenceId)
-
-        val nextOccurrence = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 13 * interval + 1)
+        val nextOccurrence = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 12 * interval + 2)
         assertTrue(nextOccurrence.persistenceSucceeded)
         assertNotNull(nextOccurrence.occurrenceId)
         assertTrue(nextOccurrence.occurrenceId != firstId)
+
+        val duplicateInSameBucket = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 12 * interval + 3)
+        assertTrue(duplicateInSameBucket.persistenceSucceeded)
+        assertEquals(null, duplicateInSameBucket.occurrenceId)
+
+        val followingInterval = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 13 * interval + 1)
+        assertTrue(followingInterval.persistenceSucceeded)
+        assertNotNull(followingInterval.occurrenceId)
+        assertTrue(followingInterval.occurrenceId != nextOccurrence.occurrenceId)
     }
 
     @Test
