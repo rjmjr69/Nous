@@ -120,3 +120,10 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 
 - The 3.5.1 fallback trial failed Kotlin DSL compilation because that plugin version does not expose failOnUnresolvedDependencies on CyclonedxDirectTask. That strict dependency-completeness guard is part of the 3.6.x direct-task API, so the build has been restored to CycloneDX 3.6.1 while retaining the correct tasks.withType<CyclonedxDirectTask> configuration.
 - This is separate from the earlier transient plugin-resolution error on PR #195; main 01e5643a previously passed with CycloneDX 3.6.1. The current code checkpoint is 1c367ff4c8741bd19eddb4e24d5fb0a55b4662a. Fresh exact-head Full/Lite and process-death validation are required.
+
+
+## Emulator CPU allocation forensic fix — 2026-12-14 16:54 UTC
+
+- The first repaired PR #198 process-death run (49336067242) still failed because the emulator action's own input reported Cores: 2 even though emulator-options contained -cores 4. Android ActivityManager logs showed both NOUS and Android system processes failing startup while CPU pressure was extremely high; this was emulator starvation, not proof of an application replay defect.
+- Added the explicit emulator-runner input cores: 4 in all four active repair branches, matching the existing -cores 4 launch option and 4096 MB memory. The prior script-level ADB daemon reset is removed and ADB operations remain bounded.
+- Current source checkpoint for PR #194: 252ddd9ffb7b68c591f03e65b80008132aad0b7c; 59 commits ahead and 0 behind current main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite, emulator process-death/no-replay, docs and continuity checks are required. No process-death pass is claimed yet.

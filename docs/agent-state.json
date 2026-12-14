@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:50:00Z",
+  "updated_at_utc": "2026-12-14T16:54:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -31,60 +31,61 @@
       "conclusion": "success",
       "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Build378 / 1.10.324 / versionCode 378 remains integrated. Current main is 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 after UI depth/highlight and updater/credential/web parsing hardening. No fresh integrated Android CI on this exact main SHA is yet recorded; PR #194 is the current toolchain/CI candidate and must pass exact-head validation before merge."
+    "note": "Build378 / 1.10.324 / versionCode 378 remains integrated on main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Four focused repair candidates now share the emulator runner CPU fix; each requires fresh exact-head CI and no-replay validation."
   },
   "active_integration_candidate": {
     "pr": 194,
     "url": "https://github.com/rjmjr69/Nous/pull/194",
     "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-    "code_head_before_ledger_commit": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
+    "code_head_before_ledger_commit": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Upgrade Gradle wrapper to 9.9.4 with SHA pin and AGP/Kotlin/API 37.2 alignment; harden committed-source verification and process-death emulator execution; remediate parser DoS and credential durability findings.",
+    "purpose": "Gradle wrapper/toolchain, parser and credential durability fixes; CycloneDX 3.6.1 strict direct-SBOM task; emulator CPU input aligned.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
+    "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 57,
+      "ahead": 59,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
-        "note": "Fresh exact-head Full/Lite run required after restoring CycloneDX 3.6.1; version 3.5.1 does not expose failOnUnresolvedDependencies on CyclonedxDirectTask."
+        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
+        "note": "Fresh exact-head Full/Lite tests, lint, R8 and APK assembly required after the final workflow CPU-input correction."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
-        "note": "Fresh exact-head emulator run required after the final Gradle plugin correction; prior process run was cancelled."
+        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
+        "note": "Previous emulator logs showed Android system processes failing startup under high CPU pressure. The action's explicit cores input is now 4, matching emulator-options -cores 4 and 4 GB RAM; rerun required."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
-        "note": "Fresh exact-head validation pending after this state/handoff update."
+        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
+        "note": "Fresh exact-head validation pending after this state/handoff refresh."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
-        "note": "Fresh exact-head validation pending after this state/handoff update."
+        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
+        "note": "Fresh exact-head validation pending after this state/handoff refresh."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "1c367ff4c8741bd19eddb4e24d5fb0a55b4662a8",
-        "note": "Fresh review required on final Gradle plugin and credential/parser code."
+        "head_sha": "252ddd9ffb7b68c591f03e65b80008132aad0b7c",
+        "note": "Fresh review required on the final code and workflow CPU configuration."
       }
     ],
     "owner_gates": [
-      "Exact-head Full/Lite CI and process-death/no-replay must pass.",
-      "Fresh CodeRabbit review must complete without unresolved major findings.",
-      "Physical ARM64 owner-device acceptance remains separate from CI.",
+      "Fresh exact-head Full/Lite CI must pass.",
+      "Exact-head process-death/no-replay must pass after emulator CPU alignment.",
+      "Fresh CodeRabbit review must pass without unresolved major findings.",
+      "Physical ARM64 owner-device acceptance remains separate.",
       "Dropbox archive is not verified current."
     ]
   },
@@ -543,55 +544,55 @@
       "pr": 195,
       "status": "open_active",
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "3a03f0ab86cfca626db5b38d04aee04f0a85aa78",
+      "head": "002135b5820664ee96e4724de691d5fb105bf6f1",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "3a03f0ab86cfca626db5b38d04aee04f0a85aa78",
-          "note": "Verify current exact-head CI and review before merge."
+          "head_sha": "002135b5820664ee96e4724de691d5fb105bf6f1",
+          "note": "Fresh exact-head CI and review required after emulator CPU alignment."
         }
       ],
       "owner_gates": [],
-      "next": "Complete focused repair and exact-head validation, then merge only after all gates pass."
+      "next": "Complete the focused repair and exact-head validation before merge."
     },
     {
       "pr": 197,
       "status": "open_active",
       "branch": "fix/backup-restore-refresh-active-ui",
-      "head": "4dbe154134cd36ef97343a77a56b4e3da952de28",
+      "head": "83b78c354900354770290297ca71e0c1989af808",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "4dbe154134cd36ef97343a77a56b4e3da952de28",
-          "note": "Verify current exact-head CI and review before merge."
+          "head_sha": "83b78c354900354770290297ca71e0c1989af808",
+          "note": "Fresh exact-head CI and review required after emulator CPU alignment."
         }
       ],
       "owner_gates": [],
-      "next": "Complete focused repair and exact-head validation, then merge only after all gates pass."
+      "next": "Complete the focused repair and exact-head validation before merge."
     },
     {
       "pr": 198,
       "status": "open_active",
       "branch": "fix/forensic-emulator-and-nullability-hardening",
-      "head": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
+      "head": "bbcad604e20597612c00f20a905adee49b7a7aab",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
-          "note": "Verify current exact-head CI and review before merge."
+          "head_sha": "bbcad604e20597612c00f20a905adee49b7a7aab",
+          "note": "Fresh exact-head CI and review required after emulator CPU alignment."
         }
       ],
       "owner_gates": [],
-      "next": "Complete focused repair and exact-head validation, then merge only after all gates pass."
+      "next": "Complete the focused repair and exact-head validation before merge."
     }
   ],
   "dropbox": {
