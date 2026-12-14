@@ -210,3 +210,11 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - **PR #194:** broad mixed branch is superseded for toolchain validation by PR #202. Its unique dependency/credential migration changes still need review; do not merge the branch wholesale. The prior Lite over-budget and emulator failures are not current-head evidence.
 - **PR #197:** the critical restore transaction-finality and cache-reload protections have been ported into PR #195. Preserve its unique tests and remaining UI details for comparison; do not port stale MainActivity/SecureKeyVault/WebSearchHelper/process-death files wholesale.
 - Latest verified integrated app remains Build378 / `1.10.324` / versionCode 378. No newer APK is verified or archived in Dropbox. Physical ARM64 acceptance and artifact archive remain separate gates.
+
+
+## Gradle bootstrap network and integrity hardening — 2026-12-14 23:25 UTC
+
+- Replaced unbounded direct Gradle distribution downloads with bounded curl/wget/Python fallbacks, unique `mktemp` staging, SHA-256 verification against the repository pin, and atomic promotion only after verification. The previous good canonical archive is no longer deleted on a failed checksum.
+- Preserved the ZIP extraction safety limits and added `sh -n AetherAI/gradlew` plus `ci/test_gradle_bootstrap.py` to build CI.
+- Research and pinned checksum evidence are recorded in `docs/GRADLE_BOOTSTRAP_HARDENING.md`; this is bootstrap/build reliability hardening, not an application runtime dependency change.
+- Mainline CI must validate the new bootstrap before this change is considered complete.
