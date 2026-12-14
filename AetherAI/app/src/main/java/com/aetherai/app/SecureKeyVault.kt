@@ -26,6 +26,11 @@ import com.aetherai.app.data.LinkedProviderAccount
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
 
 object SecureKeyVault {
+    internal class CredentialCleanupException(message: String) : IllegalStateException(message)
+
+    internal fun isDurableCredentialCleanupFailure(error: Throwable): Boolean =
+        error is CredentialCleanupException
+
     private const val KEYSET_NAME = "aether_api_keys_keyset"
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
     private const val MASTER_KEY_URI = "android-keystore://aether_master_key_v1"
@@ -474,8 +479,10 @@ object SecureKeyVault {
         check(providerKeyMapsMatch(cleanMap, persisted)) {
             "Encrypted provider credentials failed read-back verification. Legacy recovery values were preserved."
         }
-        check(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
-            "Encrypted provider credentials were verified, but legacy cleanup could not be committed."
+        if (!prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
+            throw CredentialCleanupException(
+                "Encrypted provider credentials were verified, but legacy cleanup could not be committed."
+            )
         }
     }
 
@@ -571,8 +578,10 @@ object SecureKeyVault {
         }
         val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
         check(persisted == cleanJson) { "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved." }
-        check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
-            "Encrypted linked-account credentials were verified, but legacy cleanup could not be committed."
+        if (!prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
+            throw CredentialCleanupException(
+                "Encrypted linked-account credentials were verified, but legacy cleanup could not be committed."
+            )
         }
     }
 
