@@ -378,3 +378,13 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - Full/Lite Android CI run `49373621541` remains in progress. Do not call the post-merge mainline build fully green until this run completes.
 - PR #199 current head `b55c09079138db90ca91acecf403bf9a5b0a19e9`: docs hygiene passed; Full/Lite CI is running. Its previous pre-rebase Full/Lite pass is not evidence for this head.
 - PR #200 current head `b5dd6ddb4875f20e6674430e1a808249c4b663c9`: docs hygiene passed; Full/Lite CI and process-death/no-replay are running. Its prior failing test fixture has been corrected, but only the new exact-head runs can validate it.
+
+
+## Restore transaction finality and cache refresh — 2026-12-14 21:27 UTC
+
+- PR #195 now includes the restore-finalization repair previously isolated in PR #197: once the durable `COMMITTED` marker is written, later UI/summary failures do not enter rollback. Both legacy and encrypted restore paths track secure-journal cleanup failure and report restart-required cleanup retry without reversing committed data.
+- `SecureKeyVault.rollbackSystemRestore` now refuses to roll back when the durable marker is `COMMITTED`, refuses unsafe rollback when the marker is unreadable/invalid, and treats `ROLLED_BACK` as terminal cleanup only. Added a regression test proving committed restored preferences survive an accidental later rollback call and startup cleanup.
+- Restore post-commit UI refresh no longer aborts all panel publication when the background scheduler handoff fails. It reports the scheduler warning separately while continuing to publish chats, credentials, memory, trigger state and other restored UI state.
+- Added regression tests for reloading cached trigger rules/pending approvals and Deep Control policy after external preference-file restore. This matters because PR #195 introduced confirmed in-memory snapshots; restore must invalidate/reload those snapshots or the UI/runtime can keep showing pre-restore values.
+- Latest code checkpoint before ledger/handoff update: `4e94d3ad95dbf66b6c43c831bbd0a48663012222`. Current branch includes these restore repairs and tests; fresh exact-head validation is not yet recorded.
+- Current comparison against main `4f96492e83de500df8b286feeeda3a4bee1e0d06`: 232 ahead / 10 behind, diverged. This branch remains blocked for deliberate reconciliation; preserve all unique owner-action, scheduler, updater, camera and trigger durability changes.
