@@ -66,6 +66,8 @@ jobs:
           python3 ci/verify_committed_source.py AetherAI
           python3 ci/test_toolchain_contract.py
           python3 ci/test_chat_compose_contract.py
+          sh -n AetherAI/gradlew
+          python3 ci/test_gradle_bootstrap.py
           python3 ci/check_agent_state.py
           python3 ci/test_check_agent_state.py
           python3 ci/test_build378_acceptance_contract.py
