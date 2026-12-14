@@ -40,7 +40,7 @@ The exact mainline CI artifact was downloaded and inspected from run [4918313636
 
 | PR | State | Next action |
 |---|---|---|
-| #151 — original Build369 lifecycle branch | Open but superseded by focused port #187. | Close #151 after #187 passes exact-head CI; retain its branch for historical reference. Do not merge it wholesale. |
+| #151 — original Build369 lifecycle branch | Closed as superseded by focused port #187; original branch retained. | Do not reopen or merge wholesale. Verify #187's exact-head CI and process-death tests instead. |
 | #187 — background lifecycle reconciliation | Open; fresh mainline port with durable policy-generation markers, async WorkManager reconciliation, UI confirmation states, durable trigger writes, Robolectric tests and emulator readiness retry. | Finish exact-head Android CI, process-death, continuity, docs hygiene and review; merge only after all gates pass. |
 | #159 — Phase 0 plans | Open, stale source snapshots and references. | Refresh the five plans against current main and owner settings; correct stale PR/commit references and add drift checks before integration. |
 | #163 — OpenRouter OAuth atomic persistence | Draft, stacked on superseded #156; branch is stale. | Port the atomic OAuth journal, PKCE linked-account validation and read-back/rollback logic onto the Build378 vault baseline. Preserve independent credential-domain recovery; run isolated crash/recovery tests and exact-head CI. |
