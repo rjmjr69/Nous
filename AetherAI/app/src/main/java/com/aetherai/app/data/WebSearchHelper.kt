@@ -291,7 +291,7 @@ $sourceLines
                 var nameEnd = nameStart
                 while (nameEnd < end && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
                 val tagName = html.substring(nameStart, nameEnd).lowercase()
-                val selfClosing = html.substring(index, end + 1).trimEnd().endsWith("/")
+                val selfClosing = html.substring(index, end).trimEnd().endsWith("/")
                 if (!closingTag && !selfClosing && tagName in setOf("textarea", "title")) {
                     val closing = findRawTextClosingTag(html, "</$tagName", end + 1)
                     if (closing < 0) {
