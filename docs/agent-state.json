@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:15:00Z",
+  "updated_at_utc": "2026-12-14T00:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -19,18 +19,18 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "88c187869dd3c22d049b55c72ce29f3fe4b2099d",
+    "latest_observed_main_sha": "3c5dff462b9fc6b007b1f1ebb56b0db53f3c81aa",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
     "version_code": 378,
     "latest_successful_android_ci": {
-      "run_id": "49181146197",
-      "source_sha": "52d10c6200a426103671f97300090f79397d13f8",
+      "run_id": "49183136360",
+      "source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
       "conclusion": "success",
-      "note": "Exact PR-head tree was validated before squash merge; merged main SHA has its own CI run pending."
+      "note": "Mainline Full/Lite tests, lint, R8, APK assembly, Lite budget, CycloneDX SBOM and OSV scan passed on exact squash-merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2."
     },
-    "note": "Build378 merged by PR #171 at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Active handoff refreshed in a9fcef2d4b46ef9b873a19b3f64cfdb49f11ce7a. Exact PR-head Full/Lite CI and process-death checks passed; exact merge-SHA mainline Android CI and process-death runs remain in progress. Mainline continuity/docs checks pass through 88c187869dd3c22d049b55c72ce29f3fe4b2099d."
+    "note": "Build378 is merged at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Exact merge-SHA mainline Android CI passed in run 49183136360 and produced verified Full/Lite APK artifacts. Mainline process-death run 49183136384 attempt 1 failed due emulator input-service broken pipe after boot; attempt 2 is running, and focused emulator readiness retry fix is in PR #187."
   },
   "active_integration_candidate": {
     "pr": 171,
@@ -75,8 +75,8 @@
       "Tink broad keep rule removed in favor of bundled consumer rules; Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported"
     ],
     "status": "MERGED_MAINLINE_VERIFICATION_PENDING",
-    "next_action": "Verify exact merge-SHA mainline Android CI and process-death checks. Confirm mainline Full/Lite artifacts and hashes. Then reconcile the remaining open PRs: compare #151 against main and port only unique lifecycle behavior; refresh #159 plans against current source; continue #163 OAuth atomicity as an independent security workstream.",
-    "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+    "next_action": "Mainline Android CI passed on exact merge SHA and the mainline Full/Lite artifacts and hashes are recorded. Resolve process-death failure: attempt 1 hit emulator input-service broken pipe; attempt 2 is running, and PR #187 contains a bounded host-side readiness retry. Merge #187 only after exact-head Android CI, process-death, review and docs/continuity checks pass.",
+    "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
     "base_sha": "bd0a011caa6d1d4fb4812d78b81cf45747572e0a",
     "ahead_behind": {
       "ahead": 0,
@@ -84,34 +84,45 @@
     },
     "checks": [
       {
-        "name": "Mainline docs hygiene",
-        "status": "success",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136369"
+        "name": "PR exact-head Android Full/Lite CI",
+        "run_id": "49181146197",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
       },
       {
-        "name": "Mainline Penpot read-only bridge",
-        "status": "success",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136427"
+        "name": "PR exact-head process-death recovery",
+        "run_id": "49181146222",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
       },
       {
-        "name": "Mainline agent continuity",
-        "status": "success",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136433"
+        "name": "PR exact-head release workflow validation",
+        "run_id": "49181146225",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
       },
       {
-        "name": "Mainline Android Full/Lite CI",
-        "status": "in_progress",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136360"
+        "name": "PR exact-head agent continuity",
+        "run_id": "49181146204",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
       },
       {
-        "name": "Mainline process-death recovery",
-        "status": "in_progress",
-        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-        "run_id": "49183136384"
+        "name": "PR exact-head docs hygiene",
+        "run_id": "49181146220",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
+      },
+      {
+        "name": "PR exact-head Penpot read-only bridge",
+        "run_id": "49181146269",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
+      },
+      {
+        "name": "PR exact-head CodeRabbit",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
       }
     ],
     "owner_gates": [
@@ -155,7 +166,37 @@
         "status": "success",
         "head_sha": "52d10c6200a426103671f97300090f79397d13f8"
       }
-    ]
+    ],
+    "mainline_validation": {
+      "merge_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+      "android_ci": {
+        "run_id": "49183136360",
+        "status": "success"
+      },
+      "process_death_attempt_1": {
+        "run_id": "49183136384",
+        "attempt": 1,
+        "status": "failure",
+        "reason": "Emulator input service broke pipe after boot."
+      },
+      "process_death_attempt_2": {
+        "run_id": "49183136384",
+        "attempt": 2,
+        "status": "in_progress"
+      },
+      "docs_hygiene": {
+        "run_id": "49183136369",
+        "status": "success"
+      },
+      "penpot_bridge": {
+        "run_id": "49183136427",
+        "status": "success"
+      },
+      "continuity": {
+        "run_id": "49183136433",
+        "status": "success"
+      }
+    }
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -526,7 +567,7 @@
     },
     {
       "pr": 151,
-      "status": "open_unique_background_lifecycle_workstream",
+      "status": "closed_superseded_by_pr_187",
       "branch": "security/build369-process-death-mainline-sync",
       "head": "7816241e9eb30b1c8960ae32bc35d0f76f1a9103",
       "base_sha": "d4e5adbcf14ac20e2be0045ac2134fd35b4acea0",
@@ -538,7 +579,7 @@
       "owner_gates": [
         "Unique background lifecycle/heartbeat/trigger changes are not included in #171; inspect before any integration."
       ],
-      "next": "Compare background lifecycle, heartbeat, trigger engine and process-death workflow changes with current main; port only validated unique behavior onto a short-lived branch."
+      "next": "Closed as stale-base after unique scheduler/lifecycle behavior was ported into PR #187. Branch retained for historical reference; do not reopen or merge wholesale."
     },
     {
       "pr": 159,
@@ -571,6 +612,37 @@
         "Do not merge the old SecureKeyVault wholesale; selectively port its stricter bounded AtomicFile OAuth journal onto the #171 vault baseline after #171 stabilizes."
       ],
       "next": "Port the OAuth transaction journal, PKCE linked-account validation and commit/read-back rollback logic onto the current vault baseline with isolated tests."
+    },
+    {
+      "pr": 187,
+      "branch": "feature/background-lifecycle-reconciliation-mainline-20261214",
+      "head": "93e40e24ac9245dfc5de072a667618ed8cd249b4",
+      "base_sha": "d6cdb76ea841139c5bd3018f0869bd7183db4de2",
+      "ahead_behind": {
+        "ahead": 9,
+        "behind": 0
+      },
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "in_progress",
+          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321"
+        },
+        {
+          "name": "Process-death recovery",
+          "status": "in_progress",
+          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "failure",
+          "head_sha": "1e549269653c12c5b10ae2ac09022f62a8342321",
+          "note": "Fixed by updating allowed merged-candidate state and exact PR-head evidence; rerun queued."
+        }
+      ],
+      "owner_gates": [],
+      "status": "PORTED_VALIDATION_RUNNING",
+      "next": "Exact-head docs hygiene and continuity pass on 93e40e24. Android Full/Lite CI and process-death retry are running; fresh CodeRabbit review requested. Merge only after all pass."
     }
   ],
   "dropbox": {
@@ -606,21 +678,21 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll mainline Android CI run 49183136360 and process-death run 49183136384 on exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. If either fails, inspect logs and fix on a focused branch. After they pass, verify mainline Full/Lite artifact hashes and metadata. Then continue #151, #159 and #163 as isolated workstreams. Physical ARM64 acceptance and Dropbox archive remain owner gates.",
+  "next_action": "Build378 is merged and exact merge-SHA Android CI passed; mainline Full/Lite debug APKs and checksums are recorded. Process-death attempt 1 failed due emulator input-service broken pipe; attempt 2 is still running. PR #187 carries the host-side emulator readiness retry and durable background scheduler port. Its continuity failure was fixed by syncing the exact merged candidate state; latest continuity now passes. Finish exact-head Android CI, process-death and CodeRabbit on 93e40e24, then merge #187. Next refresh #159 plans and port #163 OAuth atomic persistence.",
   "mainline_artifacts": {
     "build": "Build378",
-    "source_commit": "52d10c6200a426103671f97300090f79397d13f8",
-    "workflow_run_id": "49181146197",
+    "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+    "workflow_run_id": "49183136360",
     "artifact_ids": {
-      "full_lite_apk_archive": "16705126345",
-      "source_archive": "16705425064",
-      "diagnostics": "16704274618",
-      "supply_chain_evidence": "16704644230"
+      "full_lite_apk_archive": "16705501427",
+      "source_archive": "16705662152",
+      "diagnostics": "16705721937",
+      "supply_chain_evidence": "16705128529"
     },
-    "artifact_archive_sha256": "941a104e95ed019ef480fe1ea914d344a5b15eebb50885aac8240a34eade7208",
+    "artifact_archive_sha256": "e0db576a86b64c703b98cb2a0d0878e65115b9158981396c009e4a51e571ac57",
     "apk_sha256": {
-      "full": "53a968c79b9611b8af310cefe9f2773adf493ffc62fedab302eacda9eaa246a3",
-      "lite": "a899f65ec6ee9315aff2d1934a8e0836287ce3969b71955a8ae58f0c26da48cd"
+      "full": "205d32f91f1e48b29f36a400d0f6e815ed2105583bd7e830c5ea380fe1d852e3",
+      "lite": "825fcaa138dddc2225ca6e3d2a4de2bb971f8cf9ac51b940585e439cef693b7e"
     },
     "apk_size_bytes": {
       "full": 51749938,
@@ -630,7 +702,7 @@
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
     },
-    "note": "Debug APKs were downloaded from PR workflow run 49181146197 on the PR merge ref before final mainline merge validation. They are pre-merge preview artifacts, not yet validated against the final squash-merge tree. Use the exact merge-SHA mainline Android CI artifact for final mainline delivery. Lite preview is 27.58 MiB and 440,180 bytes below the 28 MiB budget. Artifact evidence identifies sourceCommit 5d9c9f4090f8e0fb2a166d914b46c685d3983032 (merge ref based on the older base), so do not equate it with final main SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2."
+    "note": "Full/Lite debug APKs were downloaded from the mainline Android CI artifact for the exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Lite is 28,919,948 bytes, 440,180 bytes below the 29,360,128-byte 28 MiB budget. These are mainline debug artifacts; release publication, owner-device acceptance and Dropbox archive remain separate."
   },
   "last_completed": {
     "action": "Squash-merged PR #171 Build378 into main after exact-head validation and retrieved verified Full/Lite debug APKs.",
