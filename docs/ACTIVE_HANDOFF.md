@@ -23,9 +23,11 @@ This section supersedes the historical checkpoints below. Always re-query GitHub
 
 | PR | Branch | Candidate code head | State and next gate |
 |---|---|---|---|
-| #194 | `deps/gradle-wrapper-9-9-4-hardened-bootstrap` | `92fb87befdb9f0c4eb55e07a1287f42ea727ff31` | Toolchain baseline: Gradle 9.9.4, AGP 9.4.1, Kotlin Compose 2.5.0, Compose BOM 2026.12.00, Android compile API 37.2. Docs hygiene and continuity passed; exact-head Android CI [49331512681](https://github.com/rjmjr69/Nous/actions/runs/49331512681) and process-death [49331512766](https://github.com/rjmjr69/Nous/actions/runs/49331512766) were still running at handoff. Merge only if both pass and fresh review is reconciled. |
-| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `290a356eb7d4a276d74c0db1e94a232924768db2` | Durable owner-gated heartbeat, fail-closed trigger/approval/occurrence persistence, full UUIDs, per-action confirmation, transactional restore and UI refresh. Four new corruption/identity regression tests. Previous exact-head run [49332788084](https://github.com/rjmjr69/Nous/actions/runs/49332788084) and continuity [49332788029](https://github.com/rjmjr69/Nous/actions/runs/49332788029) stopped at source/continuity validation because the ledger had an invalid status enum and three truncated SHAs; no Kotlin compile/test result was produced. Ledger correction is commit `0be796478af07ebcc46ba6a55d1b04d16ff6e24a`; re-run exact-head checks and inspect all failures. |
-| #197 | `fix/backup-restore-refresh-active-ui` | `1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4` | Draft backup UI refresh/active-reply guard. It is stale relative to #195's restore transaction and snapshot reload. Keep draft; rebase after #195 and rerun Full/Lite, process-death, docs and continuity. |
+| #194 | `deps/gradle-wrapper-9-9-4-hardened-bootstrap` | `f255039c25a13978c00121940dad408670506ab5` | Gradle 9.9.4, AGP 9.4.1, Kotlin Compose 2.5.0, Compose BOM 2026.12.00, Android compile API 37.2. Docs hygiene [49334433305](https://github.com/rjmjr69/Nous/actions/runs/49334433305) and continuity [49334433299](https://github.com/rjmjr69/Nous/actions/runs/49334433299) passed; Android CI [49334433354](https://github.com/rjmjr69/Nous/actions/runs/49334433354) and process-death [49334433187](https://github.com/rjmjr69/Nous/actions/runs/49334433187) are running. Important caveat: Kotlin 2.5.0's fully supported Gradle ceiling is 9.8.1; 9.9.4 is outside that range. Keep 9.9.4 only if exact CI is clean; see official compatibility references below. |
+| #199 | `security/html-cdata-linear-parser-20261214` | `964df36c5ba899f634ebbeb0c13152c7526dfdc3` | Removes the quadratic CDATA regex pre-pass and recursive synthetic-marker restoration. Regression tests cover CDATA-like content inside comments, marker payloads, and 20,000 unmatched openers. Docs hygiene passed; Full/Lite [49333452208](https://github.com/rjmjr69/Nous/actions/runs/49333452208) is running. Independent parser-only change; can merge before #195 after CI passes. |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `befb6abb411a139d3d9525b20074d9b14d850854` | Durable owner-gated scheduler, fail-closed trigger/approval/occurrence persistence, UUID identities, transactional restore, least-privilege SMS flow, constant-time OAuth state checks, bounded updater promotion, and narrowed FileProvider paths. Docs hygiene [49334218985](https://github.com/rjmjr69/Nous/actions/runs/49334218985) and continuity [49334218708](https://github.com/rjmjr69/Nous/actions/runs/49334218708) passed; Full/Lite [49334218639](https://github.com/rjmjr69/Nous/actions/runs/49334218639) is running; process-death [49334218606](https://github.com/rjmjr69/Nous/actions/runs/49334218606) is pending. Branch is 135 commits ahead/0 behind main; keep merge blocked until all exact-head gates and fresh review pass. |
+| #200 | `security/credential-commit-durability-20261214` | `e0871685b577fefde07787b13da4e3eeba756c37` | Distinguishes a failed durable ciphertext commit from post-commit cleanup failure, so cached SharedPreferences values cannot advance verified provider/linked-account snapshots. Docs hygiene passed; Full/Lite [49333793931](https://github.com/rjmjr69/Nous/actions/runs/49333793931) and process-death [49333794508](https://github.com/rjmjr69/Nous/actions/runs/49333794508) are running. Rebase after #195 because both modify SecureKeyVault/MainActivity. |
+| #197 | `fix/backup-restore-refresh-active-ui` | `1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4` | Draft backup UI refresh/active-reply guard. Full/Lite passed [49331142394](https://github.com/rjmjr69/Nous/actions/runs/49331142394), process-death [49331142400](https://github.com/rjmjr69/Nous/actions/runs/49331142400) is still running, docs/continuity passed. Keep draft; rebase after #195/#200 to avoid stale restore-state logic. |
 
 ### Forensic hardening completed in the current PR #195 branch
 
@@ -35,18 +37,32 @@ This section supersedes the historical checkpoints below. Always re-query GitHub
 - The process-death host script's duplicate trailing block was removed; host-script syntax validation now runs before emulator startup; stale per-launch handshake files and probe artifacts are cleaned.
 - The worker checks the owner session before reading notification previews and before processing each rule; scheduled work is WorkManager-based, not an always-running service.
 
-### Known mainline follow-ups — do not claim fully hardened yet
+### Known mainline follow-ups — tracked in active PRs
 
-- `WebSearchHelper.htmlToReadableText` still has a global CDATA pre-protection regex before its context-aware comment scanner. CDATA-like text inside an HTML comment can be hidden along with the comment. Add a focused regression and remove the global replacement in a dedicated parser fix.
-- The credential-save failure path can re-read and publish SharedPreferences cache values after a ciphertext commit returns false. Separate “commit not durable” from “post-commit cleanup failed” before advancing verified provider/linked-account snapshots.
-- The process-death replay guarantee remains unproven on PR #195 until its fresh exact-head emulator run passes. CI is not owner-device acceptance.
+- The HTML parser's quadratic CDATA regex, recursive marker expansion and comment-context bug are addressed in PR #199; do not claim fixed on main until its exact-head Full/Lite CI passes and it merges.
+- Credential snapshot publication after a false primary ciphertext commit is addressed in PR #200; do not claim fixed on main until exact-head CI passes and it merges.
+- The scheduler's process-death/no-replay guarantee remains unproven on PR #195 until its fresh exact-head emulator run passes. CI is not owner-device acceptance.
+- The agent capability registry/grant store still needs proof that per-capability allow/deny grants gate real production device actions; do not claim per-permission enforcement until wired through runtime and owner settings.
+- Review dormant manifest permissions, especially microphone and local-network access, and define runtime consent paths for Bluetooth status access.
+- The broad R8 keep rule for `com.aetherai.app.data` is a measurable size-optimization target. Narrow only after enumerating serialization/reflection requirements and preserving restore compatibility.
+- Lite debug APK is 28,936,332 bytes—only 423,796 bytes under the 28 MiB budget. Full is 49,972,358 bytes. Release signing and production release size are not verified.
+- Mainline OSV scan returned zero findings and SBOM includes 296 components; this is evidence, not a guarantee of no vulnerabilities.
+- Dropbox archive and physical ARM64 owner-device acceptance remain outstanding.
+
+### Toolchain compatibility references
+
+- Kotlin KGP 2.5.0 is fully supported with Gradle 8.14–9.8.1 and AGP 8.8.2–9.4.1. Gradle 9.9.4 is outside the fully supported Gradle range; Kotlin documentation allows newer releases but warns that deprecations or unsupported features may occur. [Kotlin compatibility table](https://kotlinlang.org/docs/gradle-configure-project.html).
+- AGP 9.5.0 is the newer Android plugin release, but KGP 2.5.0's fully supported AGP ceiling is 9.4.1. Do not upgrade AGP independently of Kotlin compatibility. [Android Gradle Plugin release notes](https://developer.android.com/build/releases/gradle-plugin).
+- Gradle 9.9.4 fixes two additional security vulnerabilities (CVSS 9.3 Critical and 8.9 High) and updates vulnerable dependencies; it is the reason the candidate intentionally tests the newer wrapper. [Gradle 9.9.4 release notes](https://docs.gradle.org/9.9.4/release-notes.html).
 
 ### Merge order
 
 1. Finish #194 exact-head Android CI and process-death; merge the toolchain baseline only after both pass.
-2. Rebase #195 onto the resulting main, update its ledger/handoff, then require exact-head Full/Lite, scheduler process-death, docs/continuity and fresh review.
-3. Rebase #197 onto the integrated #195 restore implementation; resolve MainActivity overlap and keep it draft until exact-head checks pass.
-4. Verify post-merge main CI, Full/Lite artifact sizes, package/version metadata, signer and SHA-256. Archive exact artifacts to Dropbox; do not claim this until Dropbox confirms the files.
+2. Merge independent parser security PR #199 after exact-head Full/Lite passes.
+3. Rebase #195 onto the resulting main; require exact-head Full/Lite, scheduler process-death, docs/continuity and fresh review.
+4. Rebase #200 after #195 because both modify MainActivity/SecureKeyVault; require exact-head tests.
+5. Rebase #197 after #200, resolve MainActivity overlap and keep draft until exact-head checks pass.
+6. Verify post-merge main CI, Full/Lite artifact sizes, package/version metadata, signer and SHA-256. Archive exact artifacts to Dropbox; do not claim this until Dropbox confirms the files.
 
 
 ## Current forensic checkpoint — December 14, 2026
