@@ -143,7 +143,7 @@ while (( SECONDS < stop_deadline )); do
   fi
   sleep 1
 done
-if adb shell pidof "$PKG" >/dev/null 2>&1; then
+if ADB_TIMEOUT_SECONDS=3 adb shell pidof "$PKG" >/dev/null 2>&1; then
   echo "The app process survived force-stop." >&2
   exit 1
 fi
@@ -201,8 +201,9 @@ fi
 
 echo "[7/8] Force-stop the app and relaunch; Application startup must reconcile WorkManager."
 adb shell am force-stop "$PKG"
-for attempt in $(seq 1 30); do
-  if ! adb shell pidof "$PKG" >/dev/null 2>&1; then break; fi
+scheduler_stop_deadline=$((SECONDS + 30))
+while (( SECONDS < scheduler_stop_deadline )); do
+  if ! ADB_TIMEOUT_SECONDS=3 adb shell pidof "$PKG" >/dev/null 2>&1; then break; fi
   sleep 1
 done
 if adb shell pidof "$PKG" >/dev/null 2>&1; then
