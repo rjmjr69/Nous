@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T22:25:00Z",
+  "updated_at_utc": "2026-12-14T22:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "7fbf8942ce3ad4b8c779f3d51803d6c579e2d59b",
+    "latest_observed_main_sha": "b295a454e8cfdafcc18a7d540e59974063a3f148",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -43,49 +43,49 @@
     "mergeable_at_last_check": false,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
     "status": "BLOCKED",
-    "head_sha": "566136439446c3510c071b30d32cb7664905b535",
-    "base_sha": "7fbf8942ce3ad4b8c779f3d51803d6c579e2d59b",
+    "head_sha": "ca7aae2d2ba8bdcc79589fa00541d8ed15799e24",
+    "base_sha": "b295a454e8cfdafcc18a7d540e59974063a3f148",
     "ahead_behind": {
-      "ahead": 295,
-      "behind": 15
+      "ahead": 296,
+      "behind": 17
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "566136439446c3510c071b30d32cb7664905b535",
+        "head_sha": "ca7aae2d2ba8bdcc79589fa00541d8ed15799e24",
         "note": "No exact-head run; latest source/test fixes have not been compiled."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "566136439446c3510c071b30d32cb7664905b535",
+        "head_sha": "ca7aae2d2ba8bdcc79589fa00541d8ed15799e24",
         "note": "No exact-head run; process-death probe cleanup and scheduler race changes require validation."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "566136439446c3510c071b30d32cb7664905b535"
+        "head_sha": "ca7aae2d2ba8bdcc79589fa00541d8ed15799e24"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "566136439446c3510c071b30d32cb7664905b535"
+        "head_sha": "ca7aae2d2ba8bdcc79589fa00541d8ed15799e24"
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "566136439446c3510c071b30d32cb7664905b535",
+        "head_sha": "ca7aae2d2ba8bdcc79589fa00541d8ed15799e24",
         "note": "Fresh exact-head review requested; previous actionable threads were repaired and resolved."
       }
     ],
     "owner_gates": [
-      "Reconcile 15 mainline commits without dropping unique PR #195 work or PR #198 scheduler serialization/emulator hardening.",
+      "Reconcile 17 mainline commits without dropping unique PR #195 work or PR #198 scheduler serialization/emulator hardening.",
       "Preserve durable occurrence tombstones, manual Run Now identity, restore commit finality, startup recovery ordering, SMS authorization and updater staging cleanup.",
       "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit review must pass.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
     ],
-    "next": "Continue parallel validation of PR #199 parser, PR #200 credential durability and isolated PR #202 toolchain trial. Reconcile PR #195's 15-commit divergence after those independent changes are validated, preserving all unique owner-action/scheduler/restore work and PR #198's protections."
+    "next": "Continue parallel validation of PR #199 parser, PR #200 credential durability and isolated PR #202 toolchain trial. Reconcile PR #195's 17-commit divergence after those independent changes are validated, preserving all unique owner-action/scheduler/restore work and PR #198's protections."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -758,7 +758,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Parallel lanes: inspect PR #199 exact-head parser CI/process-death; inspect PR #200 credential CI/process-death; validate isolated PR #202 toolchain with unchanged runtime dependencies and Lite size cap; reconcile PR #195's 15-commit divergence after independent fixes validate; keep PR #197 draft as restore reference. Do not idle while any lane runs.",
+  "next_action": "Parallel lanes: inspect PR #199 exact-head parser CI/process-death; inspect PR #200 credential CI/process-death; validate isolated PR #202 toolchain with unchanged runtime dependencies and Lite size cap; reconcile PR #195's 17-commit divergence after independent fixes validate; keep PR #197 draft as restore reference. Do not idle while any lane runs.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
