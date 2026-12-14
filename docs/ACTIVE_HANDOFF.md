@@ -187,3 +187,37 @@ Poll the exact-head checks above; fix only reproducible failures; merge #195 and
 - Do not report either PR as merged or scheduler process-death as passed until exact-head checks are green.
 - Dropbox remains NOT CURRENT; Build378 artifacts were retrieved and inspected locally but are not yet archived there.
 - Physical ARM64 owner-device acceptance remains separate from CI.
+
+
+## Latest forensic checkpoint — 2026-12-14
+
+This checkpoint supersedes the earlier PR #195 candidate-head and PR #194 compile-SDK notes above.
+
+### Exact current candidates
+- **Main baseline:** `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8`. Build378 exact-main Full/Lite CI, process-death recovery, docs hygiene and agent continuity all passed.
+- **PR #195:** current code head `16b221e622a2f00a55d98ac2d83e38cb9fbf154e`, 114 commits ahead / 0 behind main, mergeable at last check. Android Full/Lite run [49332531071](https://github.com/rjmjr69/Nous/actions/runs/49332531071) and process-death run [49332531152](https://github.com/rjmjr69/Nous/actions/runs/49332531152) are pending; docs hygiene [49332531237](https://github.com/rjmjr69/Nous/actions/runs/49332531237) and continuity [49332531068](https://github.com/rjmjr69/Nous/actions/runs/49332531068) passed.
+- **PR #194:** current candidate head `92fb87befdb9f0c4eb55e07a1287f42ea727ff31`, 32 commits ahead / 0 behind main. Android Full/Lite run [49331512681](https://github.com/rjmjr69/Nous/actions/runs/49331512681) and process-death run [49331512766](https://github.com/rjmjr69/Nous/actions/runs/49331512766) remain in progress; docs hygiene and continuity passed.
+- **PR #197:** keep draft/superseded. Its active restore UI refresh work is included in #195; do not merge it independently.
+
+### Security and reliability fixes now in PR #195
+- Per-action approval is now consistent across click, type, scroll, bounded sequence and global navigation. The pending approval must persist before the executor reports that it is queued.
+- Backup restore now filters counts by selected category and importer allowlists, verifies persisted preferences by read-back, verifies saved-memory state, and publishes UI/runtime refresh only after the durable commit. Complete rollback refreshes state; incomplete rollback does not publish unconfirmed state.
+- SMS permission handling was nested under the contacts-permission condition in multiple phone-command entry points. All paths are now separated. Reading the inbox requests **READ_SMS only**; unused SEND_SMS and RECEIVE_SMS manifest permissions were removed because outbound messages are composed in the user's SMS app.
+- Corrupt trigger and heartbeat occurrence ledgers now fail closed instead of silently becoming empty state; full UUID identity is retained. New tests cover corrupt state and idempotency.
+- The ordinary-question transcript sanitizer is already on main and covered by the coordinator regression tests; exact-main Full/Lite tests passed.
+
+### Dependency/toolchain candidate in PR #194
+- AGP 9.4.1, Kotlin Compose plugin 2.5.0, Gradle 9.9.4, Compose BOM 2026.12.00, coroutines 1.11.0.
+- Compose metadata exposed an SDK mismatch. The branch now targets compileSdk API **37.2** (targetSdk remains 37) and both Full/Lite and process-death workflows install `platforms;android-37.2`. The source verifier enforces that all three declarations stay aligned.
+- Do not merge until exact-head Full/Lite and process-death gates finish. Gradle 9.9.4 is newer than the Kotlin 2.5.0 compatibility matrix's fully supported Gradle ceiling; inspect CI warnings and actual test results before deciding whether to retain it.
+
+### Forensic findings still open
+- The capability registry/grant store has no confirmed production execution path in `PhoneCommandExecutor`; per-capability allow/deny grants are not yet proven to gate real device actions. Wire the grant policy into the runtime and owner settings before claiming per-permission enforcement.
+- Review dormant manifest permissions, especially microphone and local-network access, and define runtime consent paths for Bluetooth status access.
+- The broad R8 keep rule for `com.aetherai.app.data` is a measurable size-optimization target. Narrow it only after enumerating serialization/reflection requirements and preserving restore compatibility.
+- Lite debug APK is 28,936,332 bytes—only 423,796 bytes under the 28 MiB budget. Full is 49,972,358 bytes. Build378 artifacts are debug/test-only; release signing and production release size are not verified.
+- Mainline OSV scan returned zero findings and SBOM includes 296 components; this is evidence, not a guarantee of no vulnerabilities.
+- Dropbox archive and physical ARM64 owner-device acceptance remain outstanding.
+
+### Next gate
+Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331512766. Merge only after exact-head Full/Lite CI, process-death/no-replay and review gates pass; then verify the resulting main SHA and produce an actual signed release build.
