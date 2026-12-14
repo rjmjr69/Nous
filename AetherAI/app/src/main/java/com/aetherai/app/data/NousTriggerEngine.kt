@@ -307,7 +307,7 @@ object NousTriggerEngine {
             val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .getString(KEY_COMPLETED_OCCURRENCE_IDS_JSON, "[]").orEmpty()
             val array = JSONArray(raw)
-            buildSet {
+            buildSet<String> {
                 for (index in 0 until array.length()) {
                     val id = array.optString(index)
                     require(id.isNotBlank() && id.length <= 256) {
@@ -327,7 +327,7 @@ object NousTriggerEngine {
 
     private fun serializeOccurrenceIds(ids: Set<String>): String =
         JSONArray().apply {
-            ids.takeLast(MAX_COMPLETED_OCCURRENCE_IDS).forEach { id -> put(id) }
+            ids.toList().takeLast(MAX_COMPLETED_OCCURRENCE_IDS).forEach { id -> put(id) }
         }.toString()
 
 
@@ -414,8 +414,9 @@ object NousTriggerEngine {
         if (!alreadyQueued && current.size >= MAX_PENDING_ACTIONS) return@synchronized false
         val updatedActions = if (alreadyQueued) current else current + action
         val updatedOccurrences = (completedIds + occurrenceId)
+            .toList()
             .takeLast(MAX_COMPLETED_OCCURRENCE_IDS)
-            .toSet()
+            .toCollection(LinkedHashSet())
         val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_PENDING_JSON, serializePendingActions(updatedActions))
