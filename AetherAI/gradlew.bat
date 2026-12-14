@@ -1,47 +1,112 @@
-@echo off
+@rem
+@rem Copyright 2015 the original author or authors.
+@rem
+@rem Licensed under the Apache License, Version 2.0 (the "License");
+@rem you may not use this file except in compliance with the License.
+@rem You may obtain a copy of the License at
+@rem
+@rem      https://www.apache.org/licenses/LICENSE-2.0
+@rem
+@rem Unless required by applicable law or agreed to in writing, software
+@rem distributed under the License is distributed on an "AS IS" BASIS,
+@rem WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+@rem See the License for the specific language governing permissions and
+@rem limitations under the License.
+@rem
+@rem SPDX-License-Identifier: Apache-2.0
+@rem
+
+@if "%DEBUG%"=="" @echo off
+@rem ##########################################################################
+@rem
+@rem  gradlew startup script for Windows
+@rem
+@rem ##########################################################################
+
+@rem Set local scope for the variables, and ensure extensions are enabled
 setlocal EnableExtensions
 
-set "APP_HOME=%~dp0"
-set "WRAPPER_PROPERTIES=%APP_HOME%gradle\wrapper\gradle-wrapper.properties"
-if not exist "%WRAPPER_PROPERTIES%" (
-    echo ERROR: Missing Gradle wrapper properties: %WRAPPER_PROPERTIES%
-    exit /b 1
-)
-set "NOUS_WRAPPER_PROPERTIES=%WRAPPER_PROPERTIES%"
+@rem Catch executions from older scripts and ensure they exit cleanly.
+@rem This can be removed once we can be reasonably confident that few people
+@rem will be migrating directly to this new wrapper.
+goto afterSafetyNet
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+goto exitWithErrorLevel
+:afterSafetyNet
 
-for /f "usebackq delims=" %%I in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$line = Get-Content -LiteralPath $env:NOUS_WRAPPER_PROPERTIES | Where-Object { $_ -match '^distributionUrl=' } | Select-Object -First 1; if (-not $line) { exit 2 }; ($line -split '=',2)[1].Replace('\:',':')"`) do set "DIST_URL=%%I"
-if not defined DIST_URL (
-    echo ERROR: Could not read distributionUrl from gradle-wrapper.properties.
-    exit /b 1
-)
-set "NOUS_GRADLE_URL=%DIST_URL%"
+set DIRNAME=%~dp0
+if "%DIRNAME%"=="" set DIRNAME=.
+@rem This is normally unused
+set APP_BASE_NAME=%~n0
+set APP_HOME=%DIRNAME%
 
-for /f "usebackq delims=" %%I in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$u=[Uri]$env:NOUS_GRADLE_URL; $n=[IO.Path]::GetFileName($u.AbsolutePath); if ($n -notmatch '^gradle-([0-9][A-Za-z0-9.+-]*)-(bin|all)\.zip$') { exit 3 }; $n -replace '\.zip$',''"`) do set "DIST_FOLDER=%%I"
-if not defined DIST_FOLDER (
-    echo ERROR: Unsupported Gradle distribution filename.
-    exit /b 1
-)
-for /f "usebackq delims=" %%I in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$n=$env:DIST_FOLDER; $n -replace '-(bin|all)$',''"`) do set "GRADLE_HOME_NAME=%%I"
+@rem Resolve any "." and ".." in APP_HOME to make it shorter.
+for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi
 
-if not defined GRADLE_USER_HOME set "GRADLE_USER_HOME=%USERPROFILE%\.gradle"
-set "DIST_CACHE=%GRADLE_USER_HOME%\wrapper\dists\%DIST_FOLDER%\nous"
-set "GRADLE_HOME=%DIST_CACHE%\%GRADLE_HOME_NAME%"
-set "GRADLE_BIN=%GRADLE_HOME%\bin\gradle.bat"
+@rem Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
+set DEFAULT_JVM_OPTS="-Xmx64m" "-Xms64m"
 
-if not exist "%GRADLE_BIN%" (
-    set "NOUS_GRADLE_CACHE=%DIST_CACHE%"
-    powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-      "$ErrorActionPreference='Stop'; $props=$env:NOUS_WRAPPER_PROPERTIES; $cache=$env:NOUS_GRADLE_CACHE; $url=$env:NOUS_GRADLE_URL; New-Item -ItemType Directory -Force -Path $cache | Out-Null; $zip=Join-Path $cache ('distribution-' + [guid]::NewGuid().ToString('N') + '.zip'); try { Invoke-WebRequest -Uri $url -OutFile $zip; $sumLine=Get-Content -LiteralPath $props | Where-Object { $_ -match '^distributionSha256Sum=' } | Select-Object -First 1; if (-not $sumLine) { throw 'distributionSha256Sum is required' }; $expected=($sumLine -split '=',2)[1].Trim().ToLowerInvariant(); $actual=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant(); if ($actual -ne $expected) { throw 'Gradle distribution SHA-256 mismatch' }; Expand-Archive -LiteralPath $zip -DestinationPath $cache -Force } finally { if (Test-Path $zip) { Remove-Item -LiteralPath $zip -Force } }"
-    if errorlevel 1 (
-        echo ERROR: Could not download, verify or extract the pinned Gradle distribution.
-        exit /b 1
-    )
-)
+@rem Find java.exe
+if defined JAVA_HOME goto findJavaFromJavaHome
 
-if not exist "%GRADLE_BIN%" (
-    echo ERROR: Gradle distribution did not contain %GRADLE_BIN%.
-    exit /b 1
-)
+set JAVA_EXE=java.exe
+%JAVA_EXE% -version >NUL 2>&1
+if %ERRORLEVEL% equ 0 goto execute
 
-call "%GRADLE_BIN%" -p "%APP_HOME%" %*
-exit /b %ERRORLEVEL%
+1>&2 echo.
+1>&2 echo ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
+1>&2 echo.
+1>&2 echo Please set the JAVA_HOME variable in your environment to match the
+1>&2 echo location of your Java installation.
+
+"%COMSPEC%" /c exit 1
+goto exitWithErrorLevel
+
+:findJavaFromJavaHome
+set JAVA_HOME=%JAVA_HOME:"=%
+set JAVA_EXE=%JAVA_HOME%/bin/java.exe
+
+if exist "%JAVA_EXE%" goto execute
+
+1>&2 echo.
+1>&2 echo ERROR: JAVA_HOME is set to an invalid directory: %JAVA_HOME%
+1>&2 echo.
+1>&2 echo Please set the JAVA_HOME variable in your environment to match the
+1>&2 echo location of your Java installation.
+
+"%COMSPEC%" /c exit 1
+goto exitWithErrorLevel
+
+:execute
+@rem Setup the command line
+
+
+
+@rem Execute gradlew
+@rem endlocal doesn't take effect until after the line is parsed and variables are expanded
+@rem which allows us to clear the local environment before executing the java command
+endlocal & "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -jar "%APP_HOME%\gradle\wrapper\gradle-wrapper.jar" %* & call :exitWithErrorLevel & goto exitWithErrorLevel
+
+@rem This label must not be changed. We rely on old scripts being able to jump to this point.
+:exitWithErrorLevel
+@rem Use "%COMSPEC%" /c exit to allow operators to work properly in scripts
+"%COMSPEC%" /c exit %ERRORLEVEL%
