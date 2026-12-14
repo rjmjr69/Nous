@@ -196,7 +196,7 @@ $sourceLines
             val closingTag = html.getOrNull(nameStart) == '/'
             if (closingTag) nameStart++
             var nameEnd = nameStart
-            while (nameEnd < tagEnd && html[nameEnd].isLetterOrDigit()) nameEnd++
+            while (nameEnd < tagEnd && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
             val tagName = html.substring(nameStart, nameEnd).lowercase()
             val selfClosing = html.substring(tokenStart, tagEnd).trimEnd().endsWith("/")
             if (!closingTag && !selfClosing && tagName in rawTextElementNames && tagName != targetName) {
