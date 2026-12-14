@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T17:09:00Z",
+  "updated_at_utc": "2026-12-14T21:00:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+    "latest_observed_main_sha": "34583d96fa4defb2c8d61cec3ba3e49772828cbe",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -31,63 +31,61 @@
       "conclusion": "success",
       "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Build378 / 1.10.324 / versionCode 378 remains integrated. Current main is 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8; fresh integrated main CI is not yet recorded. Active PR workstreams are tracked by exact source heads; no merge is permitted on stale evidence."
+    "note": "Mainline code SHA cb82bdb343488f97c329a5cf49917a461e891f6c passed Full/Lite CI 49373621541, process-death 49373621544, docs hygiene 49373621566 and continuity 49373621522. Main has subsequent documentation-only operating-directive commits. Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build."
   },
   "active_integration_candidate": {
-    "pr": 197,
-    "url": "https://github.com/rjmjr69/Nous/pull/197",
-    "branch": "fix/backup-restore-refresh-active-ui",
-    "code_head_before_ledger_commit": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
+    "pr": 195,
+    "url": "https://github.com/rjmjr69/Nous/pull/195",
+    "branch": "feature/background-scheduler-reconciliation-current-mainline",
+    "code_head_before_ledger_commit": "9449cf90544c87347f11a0aa1de5b7d2db443399",
     "base": "main",
-    "main_is_ancestor": true,
-    "mergeable_at_last_check": true,
-    "purpose": "Fix backup restore so verified restored conversations/settings/memory are published into the active UI only after transaction commit; preserve active replies and fail safely on unreadable restored data. Also close the reviewed HTML/CDATA parser correctness and denial-of-service findings.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
-    "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+    "main_is_ancestor": false,
+    "mergeable_at_last_check": false,
+    "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
+    "status": "BLOCKED",
+    "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399",
+    "base_sha": "34583d96fa4defb2c8d61cec3ba3e49772828cbe",
     "ahead_behind": {
-      "ahead": 31,
-      "behind": 0
+      "ahead": 216,
+      "behind": 4
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
-        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399",
+        "note": "Fresh exact-head validation required after scheduler serialization repair."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
-        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399",
+        "note": "Fresh exact-head validation required after scheduler serialization repair."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
-        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
-        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399"
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
-        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
+        "head_sha": "9449cf90544c87347f11a0aa1de5b7d2db443399"
       }
     ],
     "owner_gates": [
-      "Exact-head Full/Lite CI must pass.",
-      "Exact-head process-death/no-replay must pass.",
-      "Fresh CodeRabbit review must pass with no unresolved major findings.",
-      "Physical ARM64 owner-device restore and Q&A acceptance remain separate.",
-      "Dropbox artifact archive is not verified current."
-    ]
+      "Reconcile the branch's asynchronous durable scheduler with #198's shared serialization lock and startup read ordering.",
+      "Resolve remaining merge conflicts against current main.",
+      "Fresh exact-head Full/Lite CI and process-death/no-replay must pass.",
+      "Fresh CodeRabbit review must clear all actionable major findings.",
+      "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
+    ],
+    "next": "Continue parallel work on PRs #199 and #200, then finish the #195 merge reconciliation. Do not wait idle for any running checks."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -542,57 +540,57 @@
     },
     {
       "pr": 194,
-      "status": "open_active",
       "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-      "head": "9ad8d465716bcb961c8383101edeb188feef2c1f",
-      "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+      "head": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31",
+      "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
+      "status": "open_active",
+      "next": "Reconcile with main 01e5643a; verify wrapper-version enforcement and use the committed Gradle wrapper in the emulator host script. Re-run exact-head Full/Lite and process-death checks; clear all actionable CodeRabbit findings.",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "9ad8d465716bcb961c8383101edeb188feef2c1f",
-          "note": "Fresh exact-head CI and review required."
+          "head_sha": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31",
+          "note": "Older runs are not current-main/current-head evidence; reconcile against 01e5643a and re-run all required checks."
         }
       ],
-      "owner_gates": [],
-      "next": "Finish focused repairs and exact-head validation before merge."
+      "owner_gates": []
     },
     {
       "pr": 195,
-      "status": "open_active",
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "aac1bdc79056afbf7aa6e57be463eee960d5f1ec",
-      "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+      "head": "befb6abb411a139d3d9525b20074d9b14d850854",
+      "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
+      "status": "open_active",
+      "next": "Reconcile with main 01e5643a; verify scheduler persistence/recovery semantics, permission minimization and process-death coverage. Require exact-head CI and emulator recovery.",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "aac1bdc79056afbf7aa6e57be463eee960d5f1ec",
-          "note": "Fresh exact-head CI and review required."
+          "head_sha": "befb6abb411a139d3d9525b20074d9b14d850854",
+          "note": "Older runs are not current-main/current-head evidence; reconcile against 01e5643a and re-run all required checks."
         }
       ],
-      "owner_gates": [],
-      "next": "Finish focused repairs and exact-head validation before merge."
+      "owner_gates": []
     },
     {
-      "pr": 198,
+      "pr": 197,
+      "branch": "fix/backup-restore-refresh-active-ui",
+      "head": "1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4",
+      "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
       "status": "open_active",
-      "branch": "fix/forensic-emulator-and-nullability-hardening",
-      "head": "bbcad604e20597612c00f20a905adee49b7a7aab",
-      "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+      "next": "Reconcile with main 01e5643a; verify restore error propagation, unreadable conversation handling, older-backup compatibility, and active-reply exclusion. Re-run exact-head CI/process-death.",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "bbcad604e20597612c00f20a905adee49b7a7aab",
-          "note": "Fresh exact-head CI and review required."
+          "head_sha": "1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4",
+          "note": "Older runs are not current-main/current-head evidence; reconcile against 01e5643a and re-run all required checks."
         }
       ],
-      "owner_gates": [],
-      "next": "Finish focused repairs and exact-head validation before merge."
+      "owner_gates": []
     }
   ],
   "dropbox": {
@@ -628,7 +626,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head Android Full/Lite run, process-death recovery, docs hygiene and continuity for PR #193 after the latest source and test changes. Inspect any failure logs and fix on the branch. Obtain fresh review. In parallel, poll PR #194 exact-head Android CI and process-death after switching its host test to the committed Gradle wrapper and moving readiness/test inside emulator action script. Merge only after every required check and review is green.",
+  "next_action": "Nonblocking: reconcile PR195 scheduler branch, PR199 parser branch, PR200 credential rollback branch, PR201 Gradle security-only branch; separately port PR197 restore-specific changes without overwriting those fixes. Continue capability-grant execution-path audit.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
@@ -655,26 +653,25 @@
     "note": "Full/Lite debug APKs were downloaded from the mainline Android CI artifact for the exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Lite is 28,919,948 bytes, 440,180 bytes below the 29,360,128-byte 28 MiB budget. These are mainline debug artifacts; release publication, owner-device acceptance and Dropbox archive remain separate."
   },
   "last_completed": {
-    "action": "Fixed four reviewed Build378 post-merge correctness defects and repaired process-death CI ordering on PR #193; also corrected PR #194 to use the committed Gradle wrapper and run before emulator teardown.",
+    "action": "Implemented mandatory nonblocking parallel execution directive in governance docs; repaired PR195 scheduler startup/write serialization race; fixed PR199 CDATA literal handling and bounded link scanning; implemented rollback containment for failed credential blob commits in PR200.",
     "evidence": [
-      "PR #193 latest code/test head: e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
-      "Commit 4bd63f53df5678e7dbc94523d0ac116157baea8e parses full custom element names.",
-      "Commit b51e031b638652a785af61e3ea9349add2775cab preserves owner credential drafts during vault read-back.",
-      "Commit 6e7a395ffb354733f2c3296a866b1b1eb782a5f8 moves emulator readiness and process-death test inside emulator action script.",
-      "Commit 9aa0d19fea1ce12d766d7081a1024039c499eca6 handles CDATA and textarea/title raw text; commit e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad adds regressions for custom elements, CSS raw-text, CDATA and textarea.",
-      "PR #194 commits 64528074cd19086593bbcb807985af5cde3cb9a5 and 1c6094ebe64747a432d7a4948a16271c3ad05f47 use the committed Gradle wrapper and keep the test inside emulator action script."
+      "docs/AGENT_CONTINUITY_PROTOCOL.md section 11 and docs/ACTIVE_HANDOFF.md owner directive are committed to main.",
+      "PR195 scheduler fix commits: 52a16bc77d9af304cb3cd1c08d754cc8e039197a, cccc53b26326556b368089e4db2ec73383c8d310, db57b98d6de102bbed112b4775339530c0c08344, 47f9986a4ffe721047156ee1d09e6c4de4293655, 9449cf90544c87347f11a0aa1de5b7d2db443399.",
+      "PR199 parser fix commits: 66f7f1152e7eec7a6264334e0d7896169a70e697 and c43f813b66f9864e5923112f88f62f6b2e405bfc.",
+      "PR200 credential rollback commits: d4293214adf6d30e750516b7478bc39ea345577c, d4527118f53e1ac664666e17c8583523583a3797, ecd199830af77d15f33a1ab9fa2641b55ebbc0cb, 1d4884a54d1cf804b788c53c74be177dd1b40404, cba975fce7e71bc36f9b74e3115e9a0872c85ab4."
     ]
   },
   "mainline_validation": {
-    "merge_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
-    "android_ci_run_id": "49183136360",
-    "process_death_run_id": "49183136384",
+    "merge_sha": "cb82bdb343488f97c329a5cf49917a461e891f6c",
+    "android_ci_run_id": "49373621541",
+    "process_death_run_id": "49373621544",
+    "docs_hygiene_run_id": "49373621566",
+    "continuity_run_id": "49373621522",
     "android_ci_status": "success",
     "process_death_status": "success",
     "docs_hygiene_status": "success",
-    "penpot_bridge_status": "success",
     "continuity_status": "success",
-    "note": "Both exact merge-SHA mainline validations completed successfully: Android CI run 49183136360 and process-death recovery run 49183136384 passed on 186d407fd4a24458b1f9cadb58fdb7493cd984c2. The earlier attempt-1 emulator failure was superseded by the successful retry."
+    "note": "All four exact-main gates passed on cb82bdb343488f97c329a5cf49917a461e891f6c before the documentation-only operating-directive commits."
   },
   "dependency_merges": [
     {
@@ -731,5 +728,79 @@
       "name": "LiteRT-LM 0.20.1",
       "checks": "Full/Lite CI, docs hygiene and CodeRabbit passed"
     }
-  ]
+  ],
+  "owner_operating_directive": {
+    "effective_utc": "2026-12-14T20:05:00Z",
+    "source": "Explicit repository-owner instruction in ChatGPT conversation",
+    "canonical_policy": "docs/AGENT_CONTINUITY_PROTOCOL.md section 11",
+    "rules": [
+      "Never idle while long-running workflows, tests, reviews, downloads or uploads are pending.",
+      "Launch long-running work then advance safe independent workstreams; revisit pending operations after meaningful progress.",
+      "Research current official docs, release notes, advisories, upstream source and relevant practitioner reports; compare with exact pinned versions before adopting changes.",
+      "Inspect prior work and regression history before every repair; verify whether fixes already exist, reached main or were regressed.",
+      "Turn useful research into implementation and regression tests when justified; measure security, compatibility, APK size, battery, network and maintenance costs.",
+      "Avoid concurrent edits to shared high-conflict files; stop only the affected task for genuine owner-only blockers.",
+      "After status reports, continue with the next independent task unless the owner explicitly pauses work."
+    ],
+    "acknowledged_in_docs": [
+      "docs/AGENT_CONTINUITY_PROTOCOL.md",
+      "docs/ACTIVE_HANDOFF.md"
+    ]
+  },
+  "backup_restore_candidate": {
+    "pr": 197,
+    "url": "https://github.com/rjmjr69/Nous/pull/197",
+    "branch": "fix/backup-restore-refresh-active-ui",
+    "head_sha": "9763991069e514bc348481f297cb21ee9587fca5",
+    "code_head_before_ledger_commit": "9763991069e514bc348481f297cb21ee9587fca5",
+    "base": "main",
+    "base_sha": "f0ea1b3a881de8ab4423daa3dc1e217484a499b8",
+    "ahead_behind": {
+      "ahead": 38,
+      "behind": 5
+    },
+    "mergeable_at_last_check": false,
+    "status": "BLOCKED",
+    "changes": [
+      "Restore is blocked while a reply or activeReplyJob is running.",
+      "Conversation index and active-message reads reject lastReadError snapshots.",
+      "Memory is refreshed only when memory was actually restored.",
+      "A durable COMMITTED marker prevents later presentation errors from invoking pre-commit rollback.",
+      "Secure journal cleanup result is surfaced; cleanup-pending is distinguished from a fully finalized restore.",
+      "Process-death emulator unlock command is bounded to 30 seconds."
+    ],
+    "dependencies": [
+      "Reconcile pending-action mutations with PR195's serialized queue API.",
+      "Do not overwrite PR199's literal CDATA scanner or bounded parser fixes.",
+      "Reconcile MainActivity/SecureKeyVault with PR200 credential rollback before merge."
+    ],
+    "checks": [
+      {
+        "name": "Full/Lite Android CI",
+        "status": "unverified",
+        "head_sha": "9763991069e514bc348481f297cb21ee9587fca5"
+      },
+      {
+        "name": "Process-death/no-replay",
+        "status": "unverified",
+        "head_sha": "9763991069e514bc348481f297cb21ee9587fca5"
+      },
+      {
+        "name": "Docs hygiene",
+        "status": "unverified",
+        "head_sha": "9763991069e514bc348481f297cb21ee9587fca5"
+      },
+      {
+        "name": "Agent continuity",
+        "status": "unverified",
+        "head_sha": "9763991069e514bc348481f297cb21ee9587fca5"
+      },
+      {
+        "name": "CodeRabbit",
+        "status": "unverified",
+        "head_sha": "9763991069e514bc348481f297cb21ee9587fca5"
+      }
+    ],
+    "next": "Wait for no process: while PR195/199/200/201 validate, reconcile only restore-specific hunks onto current main, preserve newer queue/parser/credential code, then rerun exact-head checks."
+  }
 }
