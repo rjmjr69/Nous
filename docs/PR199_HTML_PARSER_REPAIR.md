@@ -16,3 +16,8 @@ Current code head before this note: `c43f813b66f9864e5923112f88f62f6b2e405bfc`.
 - Ordinary HTML whitespace is normalized independently; CDATA whitespace and entity references remain literal and are not globally trimmed/collapsed. Paragraph separation uses an actual newline replacement, not the letter `n`.
 - The same preservation is carried through ResearchSourceIntelligence and HTML DocumentExtractor/context assembly; downstream `.trim()` and multi-newline normalization no longer mutate literal CDATA.
 - Regression tests now cover repeated spaces/tabs/newlines inside CDATA, paragraph newlines, CDATA markers inside comments, CDATA inside XHTML title/textarea, and HTML attachment context preservation.
+
+
+## Host probe timeout hardening — 2026-12-14
+
+The process-death probe is launched by a child Bash process, so the timeout-aware `adb()` shell function in its parent CI runner is not inherited. Added a local wrapper in `scripts/test-agent-process-death.sh` that resolves the adb binary and enforces `ADB_TIMEOUT_SECONDS` (10 seconds by default, 60 seconds for the foreground `am start -W` launch). This keeps direct invocation safe and ensures a stalled adb command cannot bypass the probe's own timeout. The prior CodeRabbit timeout finding is now addressed; exact-head workflow validation remains required.
