@@ -8,3 +8,9 @@ Current code head before this note: `cba975fce7e71bc36f9b74e3115e9a0872c85ab4`.
 - Tests cover restoration of previous provider and linked-account values/markers, a subsequent unrelated preference write, and a rollback operation whose durability result is uncertain.
 - The earlier faulty test fixture was corrected to use a valid pass-through AEAD so the tests exercise publication/rollback policy rather than decryption failure.
 - Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit review are still required. Older runs do not validate this code head.
+
+## Process-death harness follow-up
+
+The prior process-death run `49379464152` did not reach the force-stop/no-replay assertion. The host probe timed out waiting for the foreground launcher result. Captured emulator logs show the NOUS process failed to complete startup while `system_server`, Launcher, SystemUI and the Phone process also experienced startup ANRs; CPU pressure was approximately 94–98% with heavy kernel time. This is inconclusive infrastructure/emulator overload evidence, not a passing process-death test and not an app assertion failure.
+
+The harness now captures `dumpsys activity lastanr`, CPU pressure, `dumpsys cpuinfo`, and ActivityManager process summaries when the probe fails. A fresh exact-head run is required before the process-death gate can be marked successful.
