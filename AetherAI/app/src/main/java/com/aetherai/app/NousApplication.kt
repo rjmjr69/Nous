@@ -20,7 +20,7 @@ class NousApplication : Application() {
                     Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
                 }
                 try {
-                    NousBackgroundLifecycleCoordinator.reconcile(this)
+                    NousBackgroundLifecycleCoordinator.reconcileAsync(this)
                 } catch (error: Exception) {
                     Log.w(TAG, "Background scheduler reconciliation deferred; it will retry on next startup or policy change.", error)
                 }
