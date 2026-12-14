@@ -195,4 +195,27 @@ class SystemRestoreTransactionTest {
         assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
         assertFalse(marker.exists())
     }
+    @Test fun committedRestoreCannotBeRolledBackByLaterFailureHandler() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val markerKey = "build378_restore_committed_finality_test"
+        prefs.edit().putString(markerKey, "previous").commit()
+        val store = ConversationStore(tmp.newFolder("committed-finality"), { true }, TestConversationCipher())
+        val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+
+        prefs.edit().putString(markerKey, "restored").commit()
+        assertTrue(SecureKeyVault.markSystemRestoreCommitted(context))
+
+        val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
+        assertEquals(listOf("restore_already_committed"), failures)
+        assertEquals("restored", prefs.getString(markerKey, null))
+        assertTrue(java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed").exists())
+
+        // Startup cleanup recognizes COMMITTED as terminal and must never restore the old snapshot.
+        assertNull(SecureKeyVault.recoverPendingSystemRestore(context, store))
+        assertEquals("restored", prefs.getString(markerKey, null))
+        assertFalse(java.io.File(context.noBackupFilesDir, "nous_restore_transaction_v1.committed").exists())
+        prefs.edit().remove(markerKey).commit()
+    }
+
 }
