@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:33:00Z",
+  "updated_at_utc": "2026-12-14T00:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -15,7 +15,7 @@
       "Dropbox living engineering handoff",
       "docs/ACTIVE_HANDOFF.md"
     ],
-    "rule": "Read AGENTS.md, the continuity and integration policies, this ledger, docs/ACTIVE_HANDOFF.md and the canonical docs/ROADMAP.md; then verify live GitHub refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
+    "rule": "Read AGENTS.md, the continuity and integration policies, this ledger, docs/ACTIVE_HANDOFF.md and the canonical docs/ROADMAP.md; then verify live refs and exact-head checks. Resume next_action. Do not recreate completed investigations, invent status, or call branch-only work integrated.",
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
@@ -33,8 +33,8 @@
     "note": "Build378 is merged at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Exact merge-SHA Android CI passed and mainline Full/Lite APKs were independently verified. Mainline process-death attempt 1 hit an emulator ADB/input-service broken pipe; attempt 2 remains in progress, with a bounded emulator-readiness retry under PR #187."
   },
   "active_integration_candidate": {
-    "pr": 188,
-    "url": "https://github.com/rjmjr69/Nous/pull/188",
+    "pr": 191,
+    "url": "https://github.com/rjmjr69/Nous/pull/191",
     "branch": "fix/build378-post-merge-review-hardening",
     "code_head_before_ledger_commit": "cc777ce2028e4c0c98a43802ab701d0794a7ff21",
     "head_sha": "cc777ce2028e4c0c98a43802ab701d0794a7ff21",
@@ -575,13 +575,23 @@
     },
     {
       "pr": 186,
-      "status": "closed_superseded_by_pr_188",
+      "status": "closed_superseded_by_pr_191",
       "branch": "fix/build378-post-merge-review-hardening",
-      "head": "bc660f321b612e437204f9cd27ac19573c9e8d85",
-      "base_sha": "4a972578f33bfb42223b850783d7d2eb8d72ef5a",
+      "head": "61f01cf13007af42cd8dc9513ad3816338753759",
+      "base_sha": "d6cdb76ea841139c5bd3018f0869bd7183db4de2",
       "checks": [],
       "owner_gates": [],
-      "next": "Closed and replaced by PR #188 after repeated mainline documentation updates; branch history retained."
+      "next": "Closed as superseded after repeated mainline documentation updates; PR #191 carries the same implementation with current continuity state."
+    },
+    {
+      "pr": 190,
+      "status": "closed_superseded_by_pr_191",
+      "branch": "fix/build378-post-merge-review-hardening",
+      "head": "48d3ac0ffabfc2b2f8cb98f850c749e5cbfae25b",
+      "base_sha": "f2b8d168e474b1a47577aa58904f43e5bfda1a1e",
+      "checks": [],
+      "owner_gates": [],
+      "next": "Closed and replaced by PR #191 so the active candidate and handoff ledger reference the correct PR number."
     }
   ],
   "dropbox": {
@@ -617,7 +627,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Create and validate PR #188 from the latest mainline base, then finish PR #187's exact-head Android CI and process-death/emulator readiness in parallel. Merge each only after exact-head checks and review pass. Mainline Build378 Android CI and APK provenance are verified; mainline process-death retry 49183136384 remains in progress. Then refresh #159 plans and selectively port #163 OAuth atomicity.",
+  "next_action": "Validate PR #191 on its exact opened head: Full/Lite CI, process-death, continuity, release workflow, docs hygiene and review. Merge only after all gates pass. In parallel finish PR #187 lifecycle/emulator retry. Mainline Build378 Android CI and APK provenance are verified; process-death attempt 2 remains pending. Then refresh #159 and port #163 OAuth atomicity selectively.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
@@ -647,15 +657,12 @@
     }
   },
   "last_completed": {
-    "action": "Verified merged-mainline Build378 APK provenance and opened a focused PR for post-merge review hardening.",
+    "action": "Reconciled Build378 post-merge hardening branch with latest mainline and opened a clean PR candidate.",
     "evidence": [
       "PR #171 merged as 186d407fd4a24458b1f9cadb58fdb7493cd984c2.",
-      "Merged-mainline Android CI run 49183136360 succeeded on exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2.",
-      "Mainline Full APK 51,749,938 bytes SHA-256 205d32f91f1e48b29f36a400d0f6e815ed2105583bd7e830c5ea380fe1d852e3.",
-      "Mainline Lite APK 28,919,948 bytes SHA-256 825fcaa138dddc2225ca6e3d2a4de2bb971f8cf9ac51b940585e439cef693b7e; 440,180 bytes below 28 MiB.",
-      "Mainline APK artifact 16705501427 and diagnostics 16705721937 were downloaded and independently checked.",
-      "PR #187 exact head 93e40e24ac9245dfc5de072a667618ed8cd249b4 has docs hygiene and continuity passed; Android CI and process-death are in progress.",
-      "PR #188 carries the remaining Build378 post-merge review fixes; exact-head checks will be triggered after creation."
+      "Merged-mainline Android CI 49183136360 passed and verified Build378 Full/Lite artifacts were downloaded.",
+      "PR #186 and PR #190 were closed as superseded without deleting the feature branch; PR #191 carries the same focused implementation with updated continuity state.",
+      "PR #187 remains a separate lifecycle/emulator readiness candidate."
     ]
   },
   "mainline_validation": {
