@@ -9317,10 +9317,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                         postCommitUiRefresh = {
                                             NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
-                                            legacyChatsSnapshot?.let { chats = it }
-                                            legacyActiveMessagesSnapshot?.let { refreshed ->
+                                            if (restoreConversationsSelected) {
+                                                chats = legacyChatsSnapshot.orEmpty()
                                                 messages.clear()
-                                                messages.addAll(refreshed)
+                                                legacyActiveMessagesSnapshot?.let { messages.addAll(it) }
                                             }
                                             pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                         }
@@ -9342,6 +9342,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     val restoreSettingsWereSelected = restoreSettingsSelected
                                     val restoreAssistantDataWereSelected = restoreAssistantDataSelected
                                     val restoreCredentialsWereSelected = restoreCredentialsSelected
+                                    val restoreConversationsWereSelected = restoreConversationsSelected
                                     val enteredPass = vaultPassphrase.trim()
                                     if (enteredPass.isBlank()) {
                                         throw IllegalArgumentException("Enter the passphrase used when this backup was created.")
@@ -9499,10 +9500,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                                 vaultStatusMsg = "Backup data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
                                             }
                                         }) { "Backup data was restored, but its background policy could not be saved for reconciliation." }
-                                        restoredChatsSnapshot?.let { chats = it }
-                                        restoredActiveMessagesSnapshot?.let { refreshed ->
+                                        if (restoreConversationsWereSelected) {
+                                            chats = restoredChatsSnapshot.orEmpty()
                                             messages.clear()
-                                            messages.addAll(refreshed)
+                                            restoredActiveMessagesSnapshot?.let { messages.addAll(it) }
                                         }
                                         pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                         if (restoreCredentialsWereSelected) {
