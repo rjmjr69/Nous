@@ -47,6 +47,9 @@ wrapper = (root / "gradle/wrapper/gradle-wrapper.properties").read_text()
 activity = (root / "app/src/main/java/com/aetherai/app/MainActivity.kt").read_text()
 manager = (root / "app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt").read_text()
 tests = (root / "app/src/test/java/com/aetherai/app/data/OpenRouterFreeQuotaManagerTest.kt").read_text()
+manifest = (root / "app/src/main/AndroidManifest.xml").read_text()
+phone_commands = (root / "app/src/main/java/com/aetherai/app/data/PhoneCommandExecutor.kt").read_text()
+device_capabilities = (root / "app/src/main/java/com/aetherai/app/data/DeviceCapabilities.kt").read_text()
 
 version_code = re.search(r"versionCode\s*=\s*(\d+)", app_gradle)
 version_name = re.search(r'versionName\s*=\s*"([^"]+)"', app_gradle)
@@ -59,6 +62,21 @@ if application_id.group(1) != "com.aetherai.app":
 for flavor in ('create("full")', 'create("lite")'):
     if flavor not in app_gradle:
         raise SystemExit(f"Required Full/Lite product flavor missing: {flavor}")
+
+if "android.permission.READ_SMS" not in manifest:
+    raise SystemExit("READ_SMS must remain an explicit, owner-authorized capability.")
+if "android.permission.SEND_SMS" in manifest or "android.permission.RECEIVE_SMS" in manifest:
+    raise SystemExit("NOUS must not request direct SMS send/receive permissions; sending uses the system composer.")
+if "requestSmsReadPermission" not in phone_commands or "requestSmsPermissions" in phone_commands:
+    raise SystemExit("Phone-command permission outcome must explicitly request SMS read access only.")
+if "SmsManager" in device_capabilities or "sendDirectSms" in device_capabilities:
+    raise SystemExit("Direct SMS sending is forbidden; use the system SMS composer after confirmation.")
+if not re.search(
+    r"if\\s*\\(outcome\\.requestContactsPermission\\)\\s*\\{\\s*contactsPermissionLauncher\\.launch\\(PhoneCommandExecutor\\.contactsPermission\\)\\s*\\}\\s*if\\s*\\(outcome\\.requestSmsReadPermission\\)\\s*\\{\\s*smsReadPermissionLauncher\\.launch\\(DeviceCapabilities\\.smsReadPermission\\)\\s*\\}",
+    activity,
+    re.DOTALL,
+):
+    raise SystemExit("SMS read permission must be requested independently of contacts permission.")
 
 if (
     "fun ColumnScope.ChatTabContent()" not in activity
