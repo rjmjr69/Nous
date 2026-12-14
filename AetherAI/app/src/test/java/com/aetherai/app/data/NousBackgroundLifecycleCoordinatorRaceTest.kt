@@ -2,6 +2,7 @@ package com.aetherai.app.data
 
 import android.content.Context
 import android.os.Looper
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -11,10 +12,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.Shadows.shadowOf
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(RobolectricTestRunner::class)
 class NousBackgroundLifecycleCoordinatorRaceTest {
@@ -24,6 +27,7 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
     fun reset() {
         NousBackgroundLifecycleCoordinator.afterStartupPolicyReadForTests = null
         NousBackgroundLifecycleCoordinator.schedulePolicyForTests = null
+        NousBackgroundLifecycleCoordinator.awaitScheduleForTests = null
         NousDeepControlGuard.resetPolicySnapshotForTests()
         context().getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
             .edit().clear().commit()
@@ -110,4 +114,71 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         assertEquals(listOf(false, true), applied.map { it.scheduledHeartbeatEnabled })
         assertTrue(NousDeepControlGuard.loadPolicy(context).scheduledHeartbeatEnabled)
     }
+    @Test
+    fun slowWorkManagerWaitDoesNotBlockNewPolicyAndSuppressesSupersededCallback() {
+        val context = context()
+        val startupPolicy = DeepControlPolicy(scheduledHeartbeatEnabled = false)
+        val enabledPolicy = DeepControlPolicy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 30)
+        val firstAwaitStarted = CountDownLatch(1)
+        val releaseFirstAwait = CountDownLatch(1)
+        val policyPersisted = CountDownLatch(1)
+        val newCallbackDelivered = CountDownLatch(1)
+        val oldCallbackCount = AtomicInteger(0)
+        val newCallbackResult = AtomicReference<Boolean?>(null)
+        val awaitCount = AtomicInteger(0)
+        val scheduled = mutableListOf<DeepControlPolicy>()
+
+        NousBackgroundLifecycleCoordinator.schedulePolicyForTests = { _, policy ->
+            synchronized(scheduled) { scheduled += policy }
+        }
+        NousBackgroundLifecycleCoordinator.awaitScheduleForTests = {
+            if (awaitCount.incrementAndGet() == 1) {
+                firstAwaitStarted.countDown()
+                check(releaseFirstAwait.await(5, TimeUnit.SECONDS)) {
+                    "Test did not release the first scheduler wait."
+                }
+            }
+            true
+        }
+
+        val oldGeneration = requireNotNull(
+            NousDeepControlGuard.persistPolicyForReconciliation(context, startupPolicy)
+        )
+        NousBackgroundLifecycleCoordinator.reconcileAsync(context, startupPolicy, oldGeneration) {
+            oldCallbackCount.incrementAndGet()
+        }
+        assertTrue("First WorkManager wait did not start.", firstAwaitStarted.await(5, TimeUnit.SECONDS))
+
+        // This durable policy write must acquire the policy lock while the first Operation is
+        // still unresolved. A lock held across Operation.result.get() would make this time out.
+        val persist = Thread {
+            val generation = NousDeepControlGuard.persistPolicyForReconciliation(context, enabledPolicy)
+            if (generation != null) {
+                NousBackgroundLifecycleCoordinator.reconcileAsync(context, enabledPolicy, generation) {
+                    newCallbackResult.set(it)
+                    newCallbackDelivered.countDown()
+                }
+            }
+            policyPersisted.countDown()
+        }
+        persist.start()
+        assertTrue(
+            "A slow WorkManager operation blocked the owner policy commit.",
+            policyPersisted.await(1, TimeUnit.SECONDS)
+        )
+        releaseFirstAwait.countDown()
+        persist.join(5_000)
+        assertFalse("Policy writer thread did not finish.", persist.isAlive)
+
+        assertTrue("Latest generation did not finish reconciliation.", newCallbackDelivered.await(5, TimeUnit.SECONDS))
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(true, newCallbackResult.get())
+        assertEquals("Superseded generation callback must be suppressed.", 0, oldCallbackCount.get())
+        assertEquals(
+            listOf(false, true),
+            synchronized(scheduled) { scheduled.toList() }.map { it.scheduledHeartbeatEnabled }
+        )
+        assertTrue(NousDeepControlGuard.loadPolicy(context).scheduledHeartbeatEnabled)
+    }
+
 }
