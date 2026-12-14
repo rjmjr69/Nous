@@ -5672,7 +5672,10 @@ private fun NousApp(
                                                 pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                                 messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Trigger Engine", modelId = "trigger"))
                                             }
-                                            .onFailure { err -> error = err.message ?: "Could not send reply." }
+                                            .onFailure { err ->
+                                                pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
+                                                error = err.message ?: "Reply was not confirmed. Review the notification before creating another approval."
+                                            }
                                     }
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -5695,42 +5698,50 @@ private fun NousApp(
                                         val connId = payload.substringBefore("|")
                                         val queryArg = payload.substringAfter("|", "")
                                         val conn = NousSkillPackEngine.loadConnectors(context).firstOrNull { it.id == connId }
-                                        val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                        NousTriggerEngine.savePendingActions(context, remaining)
-                                        pendingTriggerActions = remaining
                                         if (conn == null) {
                                             error = "Connector not found."
                                         } else {
-                                            scope.launch {
-                                                NousDeepControlGuard.recordAudit(context, "CONNECTOR_APPROVED", "${conn.name} (${conn.method})", "EXECUTING")
-        NousSkillPackEngine.executeApprovedConnectorAction(context, conn, queryArg)
-                                                    .onSuccess { out ->
-                                                        messages.add(ChatMessage(text = "[${conn.name} Output]\n$out", fromUser = false, providerName = "NOUS Connector", modelId = "mcp"))
-                                                    }
-                                                    .onFailure { err ->
-                                                        error = err.message ?: "Connector execution failed."
-                                                    }
+                                            val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
+                                            if (!NousTriggerEngine.savePendingActions(context, remaining)) {
+                                                error = "Could not durably retire the approval; connector action was not executed."
+                                            } else {
+                                                pendingTriggerActions = remaining
+                                                scope.launch {
+                                                    NousDeepControlGuard.recordAudit(context, "CONNECTOR_APPROVED", conn.name + " (" + conn.method + ")", "EXECUTING")
+                                                    NousSkillPackEngine.executeApprovedConnectorAction(context, conn, queryArg)
+                                                        .onSuccess { out ->
+                                                            messages.add(ChatMessage(text = "[" + conn.name + " Output]\n" + out, fromUser = false, providerName = "NOUS Connector", modelId = "mcp"))
+                                                        }
+                                                        .onFailure { err ->
+                                                            error = err.message ?: "Connector execution failed."
+                                                        }
+                                                }
                                             }
                                         }
                                     } else {
                                         val svc = NousAccessibilityControlService.instance
-                                        val execRes = if (svc == null) {
-                                            Result.failure(IllegalStateException("Accessibility UI service is not connected."))
-                                        } else if (nextPendingAction.draftReply.startsWith("UI_CLICK:")) {
-                                            svc.clickElementByLabel(nextPendingAction.draftReply.removePrefix("UI_CLICK:"))
-                                        } else if (nextPendingAction.draftReply.startsWith("UI_TYPE:")) {
-                                            svc.inputTextIntoFocusedField(nextPendingAction.draftReply.removePrefix("UI_TYPE:"))
+                                        if (svc == null) {
+                                            error = "Accessibility UI service is not connected."
                                         } else {
-                                            val seqSteps = nextPendingAction.draftReply.removePrefix("UI_SEQ:").split("->")
-                                            svc.executeBoundedSequence(seqSteps)
-                                        }
-                                        val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                        NousTriggerEngine.savePendingActions(context, remaining)
-                                        pendingTriggerActions = remaining
-                                        execRes.onSuccess { msg ->
-                                            messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Screen Control", modelId = "screen-ui"))
-                                        }.onFailure { err ->
-                                            error = err.message ?: "Screen action failed."
+                                            val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
+                                            if (!NousTriggerEngine.savePendingActions(context, remaining)) {
+                                                error = "Could not durably retire the approval; no screen action was executed."
+                                            } else {
+                                                pendingTriggerActions = remaining
+                                                val execRes = if (nextPendingAction.draftReply.startsWith("UI_CLICK:")) {
+                                                    svc.clickElementByLabel(nextPendingAction.draftReply.removePrefix("UI_CLICK:"))
+                                                } else if (nextPendingAction.draftReply.startsWith("UI_TYPE:")) {
+                                                    svc.inputTextIntoFocusedField(nextPendingAction.draftReply.removePrefix("UI_TYPE:"))
+                                                } else {
+                                                    val seqSteps = nextPendingAction.draftReply.removePrefix("UI_SEQ:").split("->")
+                                                    svc.executeBoundedSequence(seqSteps)
+                                                }
+                                                execRes.onSuccess { msg ->
+                                                    messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Screen Control", modelId = "screen-ui"))
+                                                }.onFailure { err ->
+                                                    error = err.message ?: "Screen action failed. The approval was retired and will not replay."
+                                                }
+                                            }
                                         }
                                     }
                                 },
@@ -5744,10 +5755,13 @@ private fun NousApp(
                                 if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
                                     error = "Unlock owner mode before editing this pending action."
                                 } else {
-                                    draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
                                     val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                    NousTriggerEngine.savePendingActions(context, remaining)
-                                    pendingTriggerActions = remaining
+                                    if (NousTriggerEngine.savePendingActions(context, remaining)) {
+                                        pendingTriggerActions = remaining
+                                        draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
+                                    } else {
+                                        error = "Could not durably retire the approval; it remains in the pending queue."
+                                    }
                                 }
                             },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -5760,8 +5774,11 @@ private fun NousApp(
                                     error = "Unlock owner mode before dismissing this pending action."
                                 } else {
                                     val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                    NousTriggerEngine.savePendingActions(context, remaining)
-                                    pendingTriggerActions = remaining
+                                    if (NousTriggerEngine.savePendingActions(context, remaining)) {
+                                        pendingTriggerActions = remaining
+                                    } else {
+                                        error = "Could not durably dismiss the approval; it remains in the pending queue."
+                                    }
                                 }
                             },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -7823,13 +7840,21 @@ private fun NousApp(
                                 Switch(
                                     checked = rule.enabled,
                                     onCheckedChange = {
-                                        rulesList = NousTriggerEngine.toggleRuleEnabled(context, rule.id)
+                                        val updated = NousTriggerEngine.toggleRuleEnabled(context, rule.id)
+                                        if (updated != null) {
+                                            rulesList = updated
+                                        } else {
+                                            android.widget.Toast.makeText(context, "Could not persist the trigger rule change.", android.widget.Toast.LENGTH_LONG).show()
+                                        }
                                     }
                                 )
                                 TextButton(onClick = {
                                     val updated = rulesList.filterNot { it.id == rule.id }
-                                    NousTriggerEngine.saveRules(context, updated)
-                                    rulesList = updated
+                                    if (NousTriggerEngine.saveRules(context, updated)) {
+                                        rulesList = updated
+                                    } else {
+                                        android.widget.Toast.makeText(context, "Could not persist the trigger rule removal.", android.widget.Toast.LENGTH_LONG).show()
+                                    }
                                 }) {
                                     Text("Remove", color = Color(0xFFFF8A80), fontSize = 11.sp)
                                 }
