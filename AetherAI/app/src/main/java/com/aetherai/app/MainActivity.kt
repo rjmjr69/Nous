@@ -655,9 +655,11 @@ class MainActivity : ComponentActivity() {
                             refreshCommittedProviderKeys()
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
-                            // The encrypted blob can commit before a later cleanup step fails.
-                            // Re-read the authoritative domain before any later full-map writer.
-                            refreshCommittedProviderKeys()
+                            // Read back only when the ciphertext commit and verification succeeded;
+                            // a failed commit can still be visible through SharedPreferences' memory cache.
+                            if (SecureKeyVault.isDurableCredentialCleanupFailure(err)) {
+                                refreshCommittedProviderKeys()
+                            }
                         }
                         if (saveCredentials) runCatching {
                             val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
@@ -676,8 +678,11 @@ class MainActivity : ComponentActivity() {
                             refreshCommittedLinkedAccounts()
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
-                            // Reconcile this domain independently if persistence committed before cleanup failed.
-                            refreshCommittedLinkedAccounts()
+                            // Do not treat same-instance SharedPreferences readback as durability after
+                            // a failed ciphertext commit. Cleanup failure is the only durable-write error.
+                            if (SecureKeyVault.isDurableCredentialCleanupFailure(err)) {
+                                refreshCommittedLinkedAccounts()
+                            }
                         }
                         if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
