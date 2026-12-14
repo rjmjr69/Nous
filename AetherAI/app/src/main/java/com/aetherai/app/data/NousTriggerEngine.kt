@@ -29,7 +29,7 @@ object NousTriggerEngine {
     private const val PREFS_NAME = "nous_triggers_v1"
     private const val KEY_RULES_JSON = "rules_json"
     private const val KEY_PENDING_JSON = "pending_json"
-    private const val MAX_PENDING_ACTIONS = 25
+    internal const val MAX_PENDING_ACTIONS = 25
     private val rulesLock = Any()
     private val pendingActionsLock = Any()
     @Volatile private var confirmedRulesSnapshot: List<NousTriggerRule>? = null
