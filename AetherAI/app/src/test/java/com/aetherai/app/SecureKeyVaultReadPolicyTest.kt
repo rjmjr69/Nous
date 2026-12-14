@@ -100,6 +100,36 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test
+    fun failedCacheRollbackIsReportedAndDoesNotPublishRejectedCredentialValue() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("provider-rollback-failure-test", 0)
+        prefs.edit().clear().commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+        SecureKeyVault.credentialBlobCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+        SecureKeyVault.credentialBlobRollbackForTests = { editor ->
+            editor.commit() // Restore the in-memory/disk value, but report uncertain durability.
+            false
+        }
+        try {
+            val error = assertThrows(CredentialCommitNotDurableException::class.java) {
+                SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "rejected-draft"))
+            }
+
+            assertFalse(error.cacheRollbackCommitted)
+            assertEquals(emptyMap<String, String>(), SecureKeyVault.loadProviderKeys(context, prefs))
+            assertFalse(prefs.contains("encrypted_provider_keys_b64"))
+            assertFalse(prefs.getBoolean("provider_replacement_authoritative_v1", false))
+        } finally {
+            SecureKeyVault.credentialBlobCommitForTests = null
+            SecureKeyVault.credentialBlobRollbackForTests = null
+            SecureKeyVault.aeadForTests = null
+        }
+    }
+
+    @Test
     fun postCommitCleanupFailureStillAllowsAuthoritativeReadback() {
         assertTrue(
             SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(
