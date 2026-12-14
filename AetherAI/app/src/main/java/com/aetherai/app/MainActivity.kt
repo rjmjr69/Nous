@@ -5739,7 +5739,10 @@ private fun NousApp(
                                                 pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                                 messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Trigger Engine", modelId = "trigger"))
                                             }
-                                            .onFailure { err -> error = err.message ?: "Could not send reply." }
+                                            .onFailure { err ->
+                                                pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
+                                                error = err.message ?: "Reply was not confirmed. Review the notification before creating another approval."
+                                            }
                                     }
                                 },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -5762,42 +5765,58 @@ private fun NousApp(
                                         val connId = payload.substringBefore("|")
                                         val queryArg = payload.substringAfter("|", "")
                                         val conn = NousSkillPackEngine.loadConnectors(context).firstOrNull { it.id == connId }
-                                        val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                        NousTriggerEngine.savePendingActions(context, remaining)
-                                        pendingTriggerActions = remaining
                                         if (conn == null) {
                                             error = "Connector not found."
                                         } else {
-                                            scope.launch {
-                                                NousDeepControlGuard.recordAudit(context, "CONNECTOR_APPROVED", "${conn.name} (${conn.method})", "EXECUTING")
-        NousSkillPackEngine.executeApprovedConnectorAction(context, conn, queryArg)
-                                                    .onSuccess { out ->
-                                                        messages.add(ChatMessage(text = "[${conn.name} Output]\n$out", fromUser = false, providerName = "NOUS Connector", modelId = "mcp"))
+                                            val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
+                                            if (!NousTriggerEngine.savePendingActions(context, remaining)) {
+                                                error = "Could not durably retire the approval; connector action was not executed."
+                                            } else {
+                                                pendingTriggerActions = remaining
+                                                val expectedOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
+                                                if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData() ||
+                                                    !com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context) ||
+                                                    expectedOwnerSessionId.isBlank()
+                                                ) {
+                                                    error = "Owner authorization changed after approval; no connector request was dispatched."
+                                                } else {
+                                                    scope.launch {
+                                                        NousDeepControlGuard.recordAudit(context, "CONNECTOR_APPROVED", conn.name + " (" + conn.method + ")", "EXECUTING")
+                                                        NousSkillPackEngine.executeApprovedConnectorAction(context, conn, queryArg, expectedOwnerSessionId)
+                                                            .onSuccess { out ->
+                                                                messages.add(ChatMessage(text = "[" + conn.name + " Output]\n" + out, fromUser = false, providerName = "NOUS Connector", modelId = "mcp"))
+                                                            }
+                                                            .onFailure { err ->
+                                                                error = err.message ?: "Connector execution failed."
+                                                            }
                                                     }
-                                                    .onFailure { err ->
-                                                        error = err.message ?: "Connector execution failed."
-                                                    }
+                                                }
                                             }
                                         }
                                     } else {
                                         val svc = NousAccessibilityControlService.instance
-                                        val execRes = if (svc == null) {
-                                            Result.failure(IllegalStateException("Accessibility UI service is not connected."))
-                                        } else if (nextPendingAction.draftReply.startsWith("UI_CLICK:")) {
-                                            svc.clickElementByLabel(nextPendingAction.draftReply.removePrefix("UI_CLICK:"))
-                                        } else if (nextPendingAction.draftReply.startsWith("UI_TYPE:")) {
-                                            svc.inputTextIntoFocusedField(nextPendingAction.draftReply.removePrefix("UI_TYPE:"))
+                                        if (svc == null) {
+                                            error = "Accessibility UI service is not connected."
                                         } else {
-                                            val seqSteps = nextPendingAction.draftReply.removePrefix("UI_SEQ:").split("->")
-                                            svc.executeBoundedSequence(seqSteps)
-                                        }
-                                        val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                        NousTriggerEngine.savePendingActions(context, remaining)
-                                        pendingTriggerActions = remaining
-                                        execRes.onSuccess { msg ->
-                                            messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Screen Control", modelId = "screen-ui"))
-                                        }.onFailure { err ->
-                                            error = err.message ?: "Screen action failed."
+                                            val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
+                                            if (!NousTriggerEngine.savePendingActions(context, remaining)) {
+                                                error = "Could not durably retire the approval; no screen action was executed."
+                                            } else {
+                                                pendingTriggerActions = remaining
+                                                val execRes = if (nextPendingAction.draftReply.startsWith("UI_CLICK:")) {
+                                                    svc.clickElementByLabel(nextPendingAction.draftReply.removePrefix("UI_CLICK:"))
+                                                } else if (nextPendingAction.draftReply.startsWith("UI_TYPE:")) {
+                                                    svc.inputTextIntoFocusedField(nextPendingAction.draftReply.removePrefix("UI_TYPE:"))
+                                                } else {
+                                                    val seqSteps = nextPendingAction.draftReply.removePrefix("UI_SEQ:").split("->")
+                                                    svc.executeBoundedSequence(seqSteps)
+                                                }
+                                                execRes.onSuccess { msg ->
+                                                    messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Screen Control", modelId = "screen-ui"))
+                                                }.onFailure { err ->
+                                                    error = err.message ?: "Screen action failed. The approval was retired and will not replay."
+                                                }
+                                            }
                                         }
                                     }
                                 },
@@ -5811,10 +5830,13 @@ private fun NousApp(
                                 if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
                                     error = "Unlock owner mode before editing this pending action."
                                 } else {
-                                    draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
                                     val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                    NousTriggerEngine.savePendingActions(context, remaining)
-                                    pendingTriggerActions = remaining
+                                    if (NousTriggerEngine.savePendingActions(context, remaining)) {
+                                        pendingTriggerActions = remaining
+                                        draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
+                                    } else {
+                                        error = "Could not durably retire the approval; it remains in the pending queue."
+                                    }
                                 }
                             },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -5827,8 +5849,11 @@ private fun NousApp(
                                     error = "Unlock owner mode before dismissing this pending action."
                                 } else {
                                     val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                    NousTriggerEngine.savePendingActions(context, remaining)
-                                    pendingTriggerActions = remaining
+                                    if (NousTriggerEngine.savePendingActions(context, remaining)) {
+                                        pendingTriggerActions = remaining
+                                    } else {
+                                        error = "Could not durably dismiss the approval; it remains in the pending queue."
+                                    }
                                 }
                             },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -7316,8 +7341,19 @@ private fun NousApp(
                     // Emergency Kill Switch
                     Button(
                         onClick = {
-                            policy = NousDeepControlGuard.emergencyDisarmAll(context)
-                            NousHeartbeatWorker.syncSchedule(context, policy)
+                            val disarmed = NousDeepControlGuard.emergencyDisarmAll(context) { reconciled ->
+                                statusMsg = if (reconciled) {
+                                    "Emergency disarm complete; background schedule cancelled."
+                                } else {
+                                    "Emergency disarm is saved; scheduler cancellation is unconfirmed and remains pending."
+                                }
+                            }
+                            if (disarmed != null) {
+                                policy = disarmed
+                                statusMsg = "Emergency disarm saved; cancelling the background schedule..."
+                            } else {
+                                statusMsg = "Emergency disarm could not be persisted. The previous policy remains in effect."
+                            }
                             auditEntries = NousDeepControlGuard.loadAuditLog(context)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
@@ -7358,9 +7394,14 @@ private fun NousApp(
                                 } else {
                                     policy.copy(accessibilityUiEnabled = false, armedUntilMillis = 0L)
                                 }
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
+                                val saved = NousDeepControlGuard.savePolicy(context, updated)
+                                if (saved) {
+                                    policy = updated
+                                    NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", if (checked) "ENABLED" else "LOCKED_OFF")
+                                } else {
+                                    NousDeepControlGuard.recordAudit(context, "UI_OPT_IN", "Screen UI Control", "SAVE_FAILED")
+                                    android.widget.Toast.makeText(context, "Could not persist the Screen UI Control setting.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
                             }
                         )
@@ -7375,8 +7416,11 @@ private fun NousApp(
                             checked = policy.requirePerActionConfirm,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(requirePerActionConfirm = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                policy = updated
+                                if (NousDeepControlGuard.savePolicy(context, updated)) {
+                                    policy = updated
+                                } else {
+                                    android.widget.Toast.makeText(context, "Could not persist the confirmation setting.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             }
                         )
                     }
@@ -7385,7 +7429,19 @@ private fun NousApp(
                             listOf(15, 30, 60).forEach { mins ->
                                 OutlinedButton(
                                     onClick = {
-                                        policy = NousDeepControlGuard.armUiAutomationSession(context, mins)
+                                        val armed = NousDeepControlGuard.armUiAutomationSession(context, mins) { reconciled ->
+                                            statusMsg = if (reconciled) {
+                                                "Timed UI session armed; scheduler state reconciled."
+                                            } else {
+                                                "Timed UI session is saved; scheduler state is unconfirmed and remains pending."
+                                            }
+                                        }
+                                        if (armed != null) {
+                                            policy = armed
+                                            statusMsg = "Timed UI session saved; applying scheduler state..."
+                                        } else {
+                                            statusMsg = "Could not persist the timed UI session. The previous policy remains in effect."
+                                        }
                                         auditEntries = NousDeepControlGuard.loadAuditLog(context)
                                     },
                                     modifier = Modifier.weight(1f),
@@ -7413,9 +7469,12 @@ private fun NousApp(
                             val clean = newAllowedPkg.trim()
                             if (clean.isNotEmpty() && !policy.allowedPackages.contains(clean)) {
                                 val updated = policy.copy(allowedPackages = policy.allowedPackages + clean)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                policy = updated
-                                newAllowedPkg = ""
+                                if (NousDeepControlGuard.savePolicy(context, updated)) {
+                                    policy = updated
+                                    newAllowedPkg = ""
+                                } else {
+                                    android.widget.Toast.makeText(context, "Could not persist the app allowlist change.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             }
                         }) {
                             Text("Add", color = Cyan, fontSize = 11.sp)
@@ -7443,9 +7502,14 @@ private fun NousApp(
                             checked = policy.mediaControlEnabled,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(mediaControlEnabled = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
+                                val saved = NousDeepControlGuard.savePolicy(context, updated)
+                                if (saved) {
+                                    policy = updated
+                                    NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", if (checked) "ENABLED" else "LOCKED_OFF")
+                                } else {
+                                    NousDeepControlGuard.recordAudit(context, "MEDIA_OPT_IN", "Media Controls", "SAVE_FAILED")
+                                    android.widget.Toast.makeText(context, "Could not persist the media-control setting.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
                             }
                         )
@@ -7504,10 +7568,20 @@ private fun NousApp(
                             checked = policy.scheduledHeartbeatEnabled,
                             onCheckedChange = { checked ->
                                 val updated = policy.copy(scheduledHeartbeatEnabled = checked)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
-                                NousDeepControlGuard.recordAudit(context, "HEARTBEAT_OPT_IN", "Cron Worker (${updated.heartbeatIntervalMinutes}m)", if (checked) "ENABLED" else "LOCKED_OFF")
-                                policy = updated
+                                val saved = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                    statusMsg = if (reconciled) {
+                                        "Background heartbeat schedule updated."
+                                    } else {
+                                        "Policy saved; scheduler state is unconfirmed and remains pending."
+                                    }
+                                }
+                                if (saved) {
+                                    policy = updated
+                                    statusMsg = if (checked) "Background heartbeat saved; applying schedule..." else "Background heartbeat disabled; cancellation queued..."
+                                } else {
+                                    statusMsg = "Could not securely save the heartbeat setting; the previous schedule remains unchanged."
+                                }
+                                NousDeepControlGuard.recordAudit(context, "HEARTBEAT_OPT_IN", "Cron Worker", if (saved && checked) "ENABLED" else if (saved) "LOCKED_OFF" else "SAVE_FAILED")
                                 auditEntries = NousDeepControlGuard.loadAuditLog(context)
                             }
                         )
@@ -7518,9 +7592,19 @@ private fun NousApp(
                             OutlinedButton(
                                 onClick = {
                                     val updated = policy.copy(heartbeatIntervalMinutes = intervalMins)
-                                    NousDeepControlGuard.savePolicy(context, updated)
-                                    NousHeartbeatWorker.syncSchedule(context, updated)
-                                    policy = updated
+                                    val saved = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                        statusMsg = if (reconciled) {
+                                            "Heartbeat interval updated."
+                                        } else {
+                                            "Interval saved; scheduler state is unconfirmed and remains pending."
+                                        }
+                                    }
+                                    if (saved) {
+                                        policy = updated
+                                        statusMsg = "Heartbeat interval saved; applying schedule..."
+                                    } else {
+                                        statusMsg = "Could not save the heartbeat interval; the previous schedule remains unchanged."
+                                    }
                                 },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(4.dp)
@@ -7544,10 +7628,7 @@ private fun NousApp(
                             onClick = {
                                 scheduleRuleName = "Morning Brief"
                                 scheduleRulePrompt = "Give me a quick morning summary of priorities, alerts, and today's top tasks."
-                                val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 240)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
-                                NousTriggerEngine.addRule(
+                                val savedRule = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = scheduleRuleName,
                                     triggerType = "schedule",
@@ -7555,8 +7636,24 @@ private fun NousApp(
                                     promptOrReplyTemplate = scheduleRulePrompt,
                                     autoExecute = false
                                 )
-                                policy = updated
-                                statusMsg = "Hands-off Morning Brief enabled every 4h."
+                                if (savedRule == null) {
+                                    statusMsg = "Morning Brief could not be saved. The background schedule was not changed."
+                                } else {
+                                    val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 240)
+                                    val savedPolicy = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                        statusMsg = if (reconciled) {
+                                            "Morning Brief saved and the 4-hour schedule is active."
+                                        } else {
+                                            "Morning Brief saved; scheduler state is unconfirmed and remains pending."
+                                        }
+                                    }
+                                    if (savedPolicy) {
+                                        policy = updated
+                                        statusMsg = "Morning Brief saved; applying the 4-hour schedule..."
+                                    } else {
+                                        statusMsg = "Morning Brief rule saved, but the schedule setting could not be committed."
+                                    }
+                                }
                             },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -7567,10 +7664,7 @@ private fun NousApp(
                             onClick = {
                                 scheduleRuleName = "Alert Watch"
                                 scheduleRulePrompt = "Check recent notifications and flag anything needing my attention."
-                                val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 60)
-                                NousDeepControlGuard.savePolicy(context, updated)
-                                NousHeartbeatWorker.syncSchedule(context, updated)
-                                NousTriggerEngine.addRule(
+                                val savedRule = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = scheduleRuleName,
                                     triggerType = "schedule",
@@ -7578,8 +7672,24 @@ private fun NousApp(
                                     promptOrReplyTemplate = scheduleRulePrompt,
                                     autoExecute = false
                                 )
-                                policy = updated
-                                statusMsg = "Hands-off Alert Watch enabled every 1h."
+                                if (savedRule == null) {
+                                    statusMsg = "Alert Watch could not be saved. The background schedule was not changed."
+                                } else {
+                                    val updated = policy.copy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 60)
+                                    val savedPolicy = NousDeepControlGuard.savePolicy(context, updated) { reconciled ->
+                                        statusMsg = if (reconciled) {
+                                            "Alert Watch saved and the hourly schedule is active."
+                                        } else {
+                                            "Alert Watch saved; scheduler state is unconfirmed and remains pending."
+                                        }
+                                    }
+                                    if (savedPolicy) {
+                                        policy = updated
+                                        statusMsg = "Alert Watch saved; applying the hourly schedule..."
+                                    } else {
+                                        statusMsg = "Alert Watch rule saved, but the schedule setting could not be committed."
+                                    }
+                                }
                             },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
@@ -7610,7 +7720,7 @@ private fun NousApp(
                                 run {
                                     val resolvedTaskName = scheduleRuleName.ifBlank { "Morning Brief" }
                                     val resolvedPrompt = scheduleRulePrompt.ifBlank { "Summarize recent alerts and tasks." }
-                                    NousTriggerEngine.addRule(
+                                    val savedRule = NousTriggerEngine.addRuleDurably(
                                         context = context,
                                         name = resolvedTaskName,
                                         triggerType = "schedule",
@@ -7618,9 +7728,13 @@ private fun NousApp(
                                         promptOrReplyTemplate = resolvedPrompt,
                                         autoExecute = false
                                     )
-                                    statusMsg = "Saved '$resolvedTaskName' check-in rule." 
-                                    scheduleRuleName = ""
-                                    scheduleRulePrompt = ""
+                                    if (savedRule != null) {
+                                        statusMsg = "Saved '$resolvedTaskName' check-in rule."
+                                        scheduleRuleName = ""
+                                        scheduleRulePrompt = ""
+                                    } else {
+                                        statusMsg = "Could not persist the check-in rule. Please retry."
+                                    }
                                 }
                             },
                             modifier = Modifier.weight(1f)
@@ -7759,7 +7873,7 @@ private fun NousApp(
                     Button(
                         onClick = {
                             if (newRulePattern.isNotBlank() || newRuleName.isNotBlank()) {
-                                NousTriggerEngine.addRule(
+                                val savedRule = NousTriggerEngine.addRuleDurably(
                                     context = context,
                                     name = newRuleName.ifBlank { "Inbox Rule" },
                                     triggerType = "notification",
@@ -7767,10 +7881,15 @@ private fun NousApp(
                                     promptOrReplyTemplate = newRuleReply.ifBlank { "Got your message, will follow up shortly." },
                                     autoExecute = false
                                 )
-                                rulesList = NousTriggerEngine.loadRules(context)
-                                newRuleName = ""
-                                newRulePattern = ""
-                                newRuleReply = ""
+                                if (savedRule != null) {
+                                    rulesList = NousTriggerEngine.loadRules(context)
+                                    newRuleName = ""
+                                    newRulePattern = ""
+                                    newRuleReply = ""
+                                    android.widget.Toast.makeText(context, "Trigger rule saved.", android.widget.Toast.LENGTH_SHORT).show()
+                                } else {
+                                    android.widget.Toast.makeText(context, "Trigger rule could not be saved. Please retry.", android.widget.Toast.LENGTH_LONG).show()
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -7796,13 +7915,21 @@ private fun NousApp(
                                 Switch(
                                     checked = rule.enabled,
                                     onCheckedChange = {
-                                        rulesList = NousTriggerEngine.toggleRuleEnabled(context, rule.id)
+                                        val updated = NousTriggerEngine.toggleRuleEnabled(context, rule.id)
+                                        if (updated != null) {
+                                            rulesList = updated
+                                        } else {
+                                            android.widget.Toast.makeText(context, "Could not persist the trigger rule change.", android.widget.Toast.LENGTH_LONG).show()
+                                        }
                                     }
                                 )
                                 TextButton(onClick = {
                                     val updated = rulesList.filterNot { it.id == rule.id }
-                                    NousTriggerEngine.saveRules(context, updated)
-                                    rulesList = updated
+                                    if (NousTriggerEngine.saveRules(context, updated)) {
+                                        rulesList = updated
+                                    } else {
+                                        android.widget.Toast.makeText(context, "Could not persist the trigger rule removal.", android.widget.Toast.LENGTH_LONG).show()
+                                    }
                                 }) {
                                     Text("Remove", color = Color(0xFFFF8A80), fontSize = 11.sp)
                                 }
@@ -9325,6 +9452,12 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     if (restoredChats > 0) chats = store.list()
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    // The restore transaction is durable. Replace confirmed in-memory snapshots
+                                    // before any later reader or writer can observe pre-restore state.
+                                    NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                                    com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+                                    val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+                                    com.aetherai.app.data.NousHeartbeatWorker.syncSchedule(context, restoredDeepControlPolicy)
                                     if (restoreCredentialsSelected) {
                                         verifiedProviderKeysSnapshot.value = mergedKeys.toMap()
                                         verifiedLinkedAccountsSnapshot.value = mergedLinked.toMap()
@@ -9381,6 +9514,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 }.onFailure { failure ->
                                     if (restoreMutationStarted) {
                                         val rollbackFailures = SecureKeyVault.rollbackSystemRestore(context, store, rollbackStorageSnapshot)
+                                        if (rollbackFailures.isEmpty()) {
+                                            // Only reload after every rollback write and its terminal journal marker
+                                            // are confirmed. On incomplete rollback, retain the last confirmed snapshots.
+                                            NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+                                            com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+                                            val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+                                            com.aetherai.app.data.NousHeartbeatWorker.syncSchedule(context, restoredDeepControlPolicy)
+                                        }
                                         val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
                                             previousProviderFailureActive = providerReadFailureBeforeRestore,
                                             previousLinkedAccountsFailureActive = linkedReadFailureBeforeRestore,

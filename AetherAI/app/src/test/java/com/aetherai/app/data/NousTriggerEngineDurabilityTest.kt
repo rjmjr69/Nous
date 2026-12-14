@@ -1,0 +1,237 @@
+package com.aetherai.app.data
+
+import android.content.Context
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class NousTriggerEngineDurabilityTest {
+    private fun context() = RuntimeEnvironment.getApplication().also {
+        NousTriggerEngine.resetInMemorySnapshotsForTests()
+        HeartbeatOccurrenceStore.resetForTests()
+        it.getSharedPreferences("nous_triggers_v1", Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        it.getSharedPreferences("nous_heartbeat_occurrences_v1", Context.MODE_PRIVATE)
+            .edit().clear().commit()
+    }
+
+    @Test
+    fun durableRuleCommitCanBeReadBackAndDoesNotEnableAutoExecution() {
+        val context = context()
+        val saved = NousTriggerEngine.addRuleDurably(
+            context = context,
+            name = " Morning Brief ",
+            triggerType = "schedule",
+            matchPattern = "cron",
+            promptOrReplyTemplate = "Summarize priorities.",
+            autoExecute = false
+        )
+
+        assertNotNull(saved)
+        assertEquals("Morning Brief", saved!!.name)
+        val loaded = NousTriggerEngine.loadRules(context)
+        assertEquals(1, loaded.size)
+        assertEquals(saved.id, loaded.single().id)
+        assertFalse(loaded.single().autoExecute)
+        assertTrue(loaded.single().enabled)
+    }
+
+    @Test
+    fun durableRuleCommitReplacesDuplicateNameAndTypeWithoutDuplicates() {
+        val context = context()
+        val first = NousTriggerEngine.addRuleDurably(
+            context, "Alert Watch", "schedule", "cron", "Check alerts.", false
+        )
+        val second = NousTriggerEngine.addRuleDurably(
+            context, " alert watch ", "SCHEDULE", "cron", "Check new alerts.", false
+        )
+
+        assertNotNull(first)
+        assertNotNull(second)
+        val loaded = NousTriggerEngine.loadRules(context)
+        assertEquals(1, loaded.size)
+        assertEquals(second!!.id, loaded.single().id)
+        assertEquals("Check new alerts.", loaded.single().promptOrReplyTemplate)
+    }
+
+    @Test
+    fun pendingApprovalDraftIsCommittedBeforeEnqueueReturns() {
+        val context = context()
+        val action = PendingTriggerAction(
+            id = "scheduled-rule-interval-42",
+            ruleName = "Scheduled: Morning Brief",
+            summary = "Scheduled check-in",
+            draftReply = "Summarize priorities."
+        )
+
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, action))
+        val loaded = NousTriggerEngine.loadPendingActions(context)
+        assertEquals(1, loaded.size)
+        assertEquals(action.id, loaded.single().id)
+        assertEquals(action.draftReply, loaded.single().draftReply)
+    }
+
+    @Test
+    fun duplicatePendingApprovalDraftIsIdempotent() {
+        val context = context()
+        val action = PendingTriggerAction(
+            id = "scheduled-rule-interval-43",
+            ruleName = "Scheduled: Alert Watch",
+            summary = "Scheduled check-in",
+            draftReply = "Review alerts."
+        )
+
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, action))
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, action))
+        assertEquals(1, NousTriggerEngine.loadPendingActions(context).size)
+    }
+
+
+    @Test
+    fun ruleEnableToggleIsCommittedBeforeReturn() {
+        val context = context()
+        val rule = NousTriggerEngine.addRuleDurably(
+            context, "Quiet Hours", "schedule", "cron", "Check quiet hours.", false
+        )
+        assertNotNull(rule)
+
+        val updated = NousTriggerEngine.toggleRuleEnabled(context, rule!!.id)
+
+        assertNotNull(updated)
+        assertFalse(NousTriggerEngine.loadRules(context).single().enabled)
+    }
+
+    @Test
+    fun failedRuleCommitDoesNotPublishRejectedCachedRule() {
+        val context = context()
+        val rule = NousTriggerEngine.addRuleDurably(
+            context, "Protected Rule", "notification", "urgent", "Review this.", false
+        )
+        assertNotNull(rule)
+
+        NousTriggerEngine.rulesCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+
+        assertEquals(null, NousTriggerEngine.toggleRuleEnabled(context, rule!!.id))
+        assertTrue(NousTriggerEngine.loadRules(context).single().enabled)
+    }
+
+    @Test
+    fun failedQueueWriteIsNotAcknowledgedAsAnExistingDuplicate() {
+        val context = context()
+        val action = PendingTriggerAction(
+            id = "retry-safe-action",
+            ruleName = "Scheduled: Retry",
+            summary = "Retry this approval."
+        )
+        NousTriggerEngine.pendingActionsCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+
+        assertFalse(NousTriggerEngine.enqueuePendingAction(context, action))
+        assertFalse(NousTriggerEngine.enqueuePendingAction(context, action))
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+    }
+
+    @Test
+    fun failedPendingRemovalKeepsTheConfirmedApprovalVisible() {
+        val context = context()
+        val action = PendingTriggerAction(
+            id = "retain-on-failure",
+            ruleName = "Scheduled: Keep",
+            summary = "Keep this approval."
+        )
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, action))
+        NousTriggerEngine.pendingActionsCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+
+        assertEquals(null, NousTriggerEngine.dismissPendingAction(context, action.id))
+        assertEquals(action.id, NousTriggerEngine.loadPendingActions(context).single().id)
+    }
+
+    @Test
+    fun heartbeatRetryReusesOccurrenceAcrossIntervalBoundaryAndAdvancesAfterCompletion() {
+        val context = context()
+        val interval = 60_000L
+        val first = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 10 * interval + 1)
+        assertTrue(first.persistenceSucceeded)
+        val firstId = first.occurrenceId
+        assertNotNull(firstId)
+
+        val retryAfterBoundary = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 12 * interval + 1)
+        assertTrue(retryAfterBoundary.persistenceSucceeded)
+        assertEquals(firstId, retryAfterBoundary.occurrenceId)
+
+        assertTrue(HeartbeatOccurrenceStore.markCompleted(context, "rule-1", firstId!!))
+        val nextOccurrence = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 12 * interval + 2)
+        assertTrue(nextOccurrence.persistenceSucceeded)
+        assertNotNull(nextOccurrence.occurrenceId)
+        assertTrue(nextOccurrence.occurrenceId != firstId)
+        assertTrue(HeartbeatOccurrenceStore.markCompleted(context, "rule-1", nextOccurrence.occurrenceId!!))
+
+        val duplicateInSameBucket = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 12 * interval + 3)
+        assertTrue(duplicateInSameBucket.persistenceSucceeded)
+        assertEquals(null, duplicateInSameBucket.occurrenceId)
+
+        val followingInterval = HeartbeatOccurrenceStore.reserve(context, "rule-1", interval, 13 * interval + 1)
+        assertTrue(followingInterval.persistenceSucceeded)
+        assertNotNull(followingInterval.occurrenceId)
+        assertTrue(followingInterval.occurrenceId != nextOccurrence.occurrenceId)
+    }
+
+    @Test
+    fun failedOccurrenceReservationAndCompletionRemainRetryable() {
+        val context = context()
+        val interval = 60_000L
+        HeartbeatOccurrenceStore.commitForTests = { editor ->
+            editor.commit()
+            false
+        }
+        val failedReservation = HeartbeatOccurrenceStore.reserve(context, "rule-failure", interval, 5 * interval)
+        assertFalse(failedReservation.persistenceSucceeded)
+        assertEquals(null, failedReservation.occurrenceId)
+
+        HeartbeatOccurrenceStore.commitForTests = null
+        val reservation = HeartbeatOccurrenceStore.reserve(context, "rule-failure", interval, 5 * interval)
+        assertTrue(reservation.persistenceSucceeded)
+        val occurrenceId = reservation.occurrenceId!!
+        HeartbeatOccurrenceStore.commitForTests = { editor ->
+            editor.commit()
+            false
+        }
+        assertFalse(HeartbeatOccurrenceStore.markCompleted(context, "rule-failure", occurrenceId))
+
+        HeartbeatOccurrenceStore.commitForTests = null
+        val retry = HeartbeatOccurrenceStore.reserve(context, "rule-failure", interval, 7 * interval)
+        assertTrue(retry.persistenceSucceeded)
+        assertEquals(occurrenceId, retry.occurrenceId)
+    }
+
+    @Test
+    fun pendingApprovalDismissalIsCommittedBeforeReturn() {
+        val context = context()
+        val action = PendingTriggerAction(
+            id = "dismiss-me",
+            ruleName = "Scheduled: Alert Watch",
+            summary = "Review recent alerts."
+        )
+        assertTrue(NousTriggerEngine.enqueuePendingAction(context, action))
+
+        val remaining = NousTriggerEngine.dismissPendingAction(context, action.id)
+
+        assertNotNull(remaining)
+        assertTrue(NousTriggerEngine.loadPendingActions(context).isEmpty())
+    }
+
+}
