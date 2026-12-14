@@ -495,3 +495,12 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - The latest PR #195 head is being reconciled as a real two-parent merge against main `e7fe77dba88a2106075e5e6a31761c85852be8f2`; the branch had diverged and GitHub reported it dirty. This integration preserves PR #195's unique source/test changes while retaining current-main versions of the process-death workflow, authoritative state ledger, and runner script.
 - The PR branch's eight-stage process-death probe remains intact. The runner script now builds Full debug after emulator readiness, performs bounded PackageManager preflight/retries, and avoids restarting ADB.
 - Scheduler occurrence-ledger compile defects, missing permission-dispatch import, bounded tombstone retention regression test, SMS Unicode digit canonicalization and camera/updater/restore repairs remain in the candidate tree. Exact-head CI and fresh review are still mandatory.
+
+
+## SMS recipient fail-closed repair — 2026-12-14 23:12 UTC
+
+- A deeper route audit found that `PhoneCommandExecutor.SendSms` still stripped non-digits from the original recipient before creating the owner-confirmation draft. That could turn a malformed label such as `Customer 555 1234` into `5551234`, bypassing the strict normalizer's rejection.
+- Replaced destructive filtering with `normalizedSmsConfirmationRecipient`, which validates the original recipient string and message length before any confirmation can be offered. Invalid recipients now return a clear no-action response; they are not passed to a fallback composer.
+- Hardened `DeviceCapabilities.openSmsComposer` as well: a blank recipient remains available for the explicit blank-composer UI entry point, but any supplied recipient must pass the same strict normalizer; malformed text is never stripped into a different number.
+- Added a regression test for alphanumeric text coercion, multiple plus signs, blank body and Unicode decimal-digit canonicalization. NOUS continues to open the system messaging app; it does not send SMS directly or request SEND_SMS.
+- Exact-head Full/Lite and process-death validation are pending for the new commits.
