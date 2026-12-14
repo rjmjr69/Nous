@@ -1492,6 +1492,22 @@ object SecureKeyVault {
         store: ConversationStore,
         snapshot: SystemRestoreRollbackSnapshot
     ): List<String> {
+        val terminalMarker = restoreJournalCommitFile(context)
+        val terminalState = runCatching {
+            if (terminalMarker.exists()) terminalMarker.readText() else null
+        }.getOrElse {
+            return listOf("restore_terminal_marker_unreadable")
+        }
+        when (terminalState) {
+            "COMMITTED" -> return listOf("restore_already_committed")
+            "ROLLED_BACK" -> return if (clearSystemRestoreRollbackSnapshot(context)) {
+                emptyList()
+            } else {
+                listOf("restore_journal_cleanup")
+            }
+            null -> Unit
+            else -> return listOf("restore_terminal_marker_invalid")
+        }
         val failures = mutableListOf<String>()
         for ((fileName, values) in snapshot.preferenceFiles) {
             runCatching {
