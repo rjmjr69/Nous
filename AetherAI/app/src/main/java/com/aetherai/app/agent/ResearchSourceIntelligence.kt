@@ -170,7 +170,7 @@ object ResearchSourceIntelligence {
                             val title = Regex("(?is)<title[^>]*>(.*?)</title>").find(html)?.groupValues?.get(1)
                                 ?.replace(Regex("<[^>]+>"), " ")?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
                                 .ifBlank { currentUrl }
-                            val excerpt = WebSearchHelper.htmlToReadableText(html, MAX_EXCERPT_CHARS).trim()
+                            val excerpt = WebSearchHelper.htmlToReadableText(html, MAX_EXCERPT_CHARS)
                             if (excerpt.isBlank()) FetchOutcome.Stop else FetchOutcome.Content(currentUrl, title, excerpt)
                         }
                     }
