@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.Operation
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -79,16 +80,15 @@ class NousHeartbeatWorker(
     companion object {
         private const val UNIQUE_WORK_NAME = "nous_scheduled_heartbeat_v1"
 
-        fun syncSchedule(context: Context, policy: DeepControlPolicy) {
+        fun syncSchedule(context: Context, policy: DeepControlPolicy): Operation {
             val wm = WorkManager.getInstance(context)
             if (!policy.scheduledHeartbeatEnabled) {
-                wm.cancelUniqueWork(UNIQUE_WORK_NAME)
-                return
+                return wm.cancelUniqueWork(UNIQUE_WORK_NAME)
             }
             val interval = policy.heartbeatIntervalMinutes.coerceIn(15, 720).toLong()
             val req = PeriodicWorkRequestBuilder<NousHeartbeatWorker>(interval, TimeUnit.MINUTES)
                 .build()
-            wm.enqueueUniquePeriodicWork(
+            return wm.enqueueUniquePeriodicWork(
                 UNIQUE_WORK_NAME,
                 ExistingPeriodicWorkPolicy.UPDATE,
                 req
