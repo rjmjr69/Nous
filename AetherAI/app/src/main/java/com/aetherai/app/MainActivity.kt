@@ -5882,9 +5882,9 @@ private fun NousApp(
                                         if (conn == null) {
                                             error = "Connector not found."
                                         } else {
-                                            val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                            if (!NousTriggerEngine.savePendingActions(context, remaining)) {
-                                                error = "Could not durably retire the approval; connector action was not executed."
+                                            val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
+                                            if (remaining == null) {
+                                                error = "The approval is no longer in the live queue or could not be durably retired; connector action was not executed."
                                             } else {
                                                 pendingTriggerActions = remaining
                                                 val expectedOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
@@ -5912,9 +5912,9 @@ private fun NousApp(
                                         if (svc == null) {
                                             error = "Accessibility UI service is not connected."
                                         } else {
-                                            val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                            if (!NousTriggerEngine.savePendingActions(context, remaining)) {
-                                                error = "Could not durably retire the approval; no screen action was executed."
+                                            val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
+                                            if (remaining == null) {
+                                                error = "The approval is no longer in the live queue or could not be durably retired; no screen action was executed."
                                             } else {
                                                 pendingTriggerActions = remaining
                                                 val execRes = if (nextPendingAction.draftReply.startsWith("UI_CLICK:")) {
@@ -5960,12 +5960,12 @@ private fun NousApp(
                                 if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
                                     error = "Unlock owner mode before editing this pending action."
                                 } else {
-                                    val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                    if (NousTriggerEngine.savePendingActions(context, remaining)) {
+                                    val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
+                                    if (remaining != null) {
                                         pendingTriggerActions = remaining
                                         draft = nextPendingAction.draftReply.ifBlank { nextPendingAction.summary }
                                     } else {
-                                        error = "Could not durably retire the approval; it remains in the pending queue."
+                                        error = "The approval is no longer in the live queue or could not be durably retired."
                                     }
                                 }
                             },
@@ -5978,11 +5978,11 @@ private fun NousApp(
                                 if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
                                     error = "Unlock owner mode before dismissing this pending action."
                                 } else {
-                                    val remaining = pendingTriggerActions.filterNot { it.id == nextPendingAction.id }
-                                    if (NousTriggerEngine.savePendingActions(context, remaining)) {
+                                    val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
+                                    if (remaining != null) {
                                         pendingTriggerActions = remaining
                                     } else {
-                                        error = "Could not durably dismiss the approval; it remains in the pending queue."
+                                        error = "The approval is no longer in the live queue or could not be durably dismissed."
                                     }
                                 }
                             },
