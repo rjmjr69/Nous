@@ -29,14 +29,18 @@ object NousTriggerEngine {
     private const val PREFS_NAME = "nous_triggers_v1"
     private const val KEY_RULES_JSON = "rules_json"
     private const val KEY_PENDING_JSON = "pending_json"
+    private const val KEY_COMPLETED_OCCURRENCE_IDS_JSON = "completed_occurrence_ids_json"
+    private const val MAX_COMPLETED_OCCURRENCE_IDS = 512
     internal const val MAX_PENDING_ACTIONS = 25
     private val rulesLock = Any()
     private val pendingActionsLock = Any()
     private val persistenceLock = Any()
     @Volatile private var confirmedRulesSnapshot: List<NousTriggerRule>? = null
     @Volatile private var confirmedPendingActionsSnapshot: List<PendingTriggerAction>? = null
+    @Volatile private var confirmedCompletedOccurrenceIdsSnapshot: Set<String>? = null
     @Volatile private var rulesStorageUnreadable = false
     @Volatile private var pendingActionsStorageUnreadable = false
+    @Volatile private var completedOccurrenceIdsStorageUnreadable = false
     @Volatile internal var rulesCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
     @Volatile internal var pendingActionsCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
 
@@ -45,6 +49,9 @@ object NousTriggerEngine {
         val rollback = prefs.edit()
         confirmedRulesSnapshot?.let { rollback.putString(KEY_RULES_JSON, serializeRules(it)) }
         confirmedPendingActionsSnapshot?.let { rollback.putString(KEY_PENDING_JSON, serializePendingActions(it)) }
+        confirmedCompletedOccurrenceIdsSnapshot?.let {
+            rollback.putString(KEY_COMPLETED_OCCURRENCE_IDS_JSON, serializeOccurrenceIds(it))
+        }
         // Restore the last confirmed values in SharedPreferences' in-memory map even if
         // the device still cannot write to disk. Later writes must not flush a rejected edit.
         runCatching { rollback.commit() }
@@ -74,7 +81,13 @@ object NousTriggerEngine {
 
     internal fun resetInMemorySnapshotsForTests() {
         synchronized(rulesLock) { confirmedRulesSnapshot = null; rulesStorageUnreadable = false; rulesCommitForTests = null }
-        synchronized(pendingActionsLock) { confirmedPendingActionsSnapshot = null; pendingActionsStorageUnreadable = false; pendingActionsCommitForTests = null }
+        synchronized(pendingActionsLock) {
+            confirmedPendingActionsSnapshot = null
+            confirmedCompletedOccurrenceIdsSnapshot = null
+            pendingActionsStorageUnreadable = false
+            completedOccurrenceIdsStorageUnreadable = false
+            pendingActionsCommitForTests = null
+        }
     }
 
     /** Refresh confirmed snapshots after a successful external restore transaction. */
@@ -86,8 +99,11 @@ object NousTriggerEngine {
         }
         synchronized(pendingActionsLock) {
             confirmedPendingActionsSnapshot = null
+            confirmedCompletedOccurrenceIdsSnapshot = null
             pendingActionsStorageUnreadable = false
+            completedOccurrenceIdsStorageUnreadable = false
             loadPendingActions(context)
+            loadCompletedOccurrenceIds(context)
         }
     }
 
@@ -285,6 +301,34 @@ object NousTriggerEngine {
         return arr.toString()
     }
 
+    private fun loadCompletedOccurrenceIds(context: Context): Set<String> {
+        confirmedCompletedOccurrenceIdsSnapshot?.let { return it }
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_COMPLETED_OCCURRENCE_IDS_JSON, "[]").orEmpty()
+        val parsed = try {
+            val array = JSONArray(raw)
+            buildSet {
+                for (index in 0 until array.length()) {
+                    val id = array.optString(index)
+                    require(id.isNotBlank() && id.length <= 256) {
+                        "Completed heartbeat occurrence ID is invalid."
+                    }
+                    add(id)
+                }
+            }
+        } catch (_: Exception) {
+            // Never treat an unreadable deduplication ledger as empty; that could recreate a
+            // dismissed approval after a process retry.
+            completedOccurrenceIdsStorageUnreadable = true
+            return emptySet()
+        }
+        return parsed.also { confirmedCompletedOccurrenceIdsSnapshot = it }
+    }
+
+    private fun serializeOccurrenceIds(ids: Set<String>): String =
+        JSONArray().apply { ids.takeLast(MAX_COMPLETED_OCCURRENCE_IDS).forEach(::put) }.toString()
+
+
     fun savePendingActions(context: Context, list: List<PendingTriggerAction>): Boolean =
         synchronized(pendingActionsLock) {
             loadPendingActions(context)
@@ -341,6 +385,44 @@ object NousTriggerEngine {
             updated
         )
         if (committed) confirmedPendingActionsSnapshot = updated.toList()
+        committed
+    }
+
+    /**
+     * Atomically persists a scheduled occurrence's approval and its deduplication tombstone in
+     * the same preferences commit. The tombstone survives owner dismissal, so a retry after a
+     * failed occurrence acknowledgement cannot recreate the dismissed approval.
+     */
+    fun enqueuePendingActionForOccurrence(
+        context: Context,
+        action: PendingTriggerAction,
+        occurrenceId: String
+    ): Boolean = synchronized(pendingActionsLock) {
+        if (occurrenceId.isBlank() || occurrenceId.length > 256 || action.id != occurrenceId) {
+            return@synchronized false
+        }
+        val current = loadPendingActions(context)
+        val completedIds = loadCompletedOccurrenceIds(context)
+        if (pendingActionsStorageUnreadable || completedOccurrenceIdsStorageUnreadable) {
+            return@synchronized false
+        }
+        if (occurrenceId in completedIds) return@synchronized true
+
+        val alreadyQueued = current.any { it.id == occurrenceId }
+        if (!alreadyQueued && current.size >= MAX_PENDING_ACTIONS) return@synchronized false
+        val updatedActions = if (alreadyQueued) current else current + action
+        val updatedOccurrences = (completedIds + occurrenceId)
+            .takeLast(MAX_COMPLETED_OCCURRENCE_IDS)
+            .toSet()
+        val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_PENDING_JSON, serializePendingActions(updatedActions))
+            .putString(KEY_COMPLETED_OCCURRENCE_IDS_JSON, serializeOccurrenceIds(updatedOccurrences))
+        val committed = commitPendingActions(context, editor, updatedActions)
+        if (committed) {
+            confirmedPendingActionsSnapshot = updatedActions.toList()
+            confirmedCompletedOccurrenceIdsSnapshot = updatedOccurrences
+        }
         committed
     }
 
