@@ -7250,7 +7250,6 @@ private fun NousApp(
                     Button(
                         onClick = {
                             policy = NousDeepControlGuard.emergencyDisarmAll(context)
-                            NousHeartbeatWorker.syncSchedule(context, policy)
                             auditEntries = NousDeepControlGuard.loadAuditLog(context)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
