@@ -69,12 +69,11 @@ object NousTriggerEngine {
         return arr.toString()
     }
 
-    fun saveRules(context: Context, rules: List<NousTriggerRule>) {
+    fun saveRules(context: Context, rules: List<NousTriggerRule>): Boolean =
         synchronized(rulesLock) {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit().putString(KEY_RULES_JSON, serializeRules(rules)).apply()
+                .edit().putString(KEY_RULES_JSON, serializeRules(rules)).commit()
         }
-    }
 
     fun addRuleDurably(
         context: Context,
@@ -172,14 +171,13 @@ object NousTriggerEngine {
         return arr.toString()
     }
 
-    fun savePendingActions(context: Context, list: List<PendingTriggerAction>) {
+    fun savePendingActions(context: Context, list: List<PendingTriggerAction>): Boolean =
         synchronized(pendingActionsLock) {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putString(KEY_PENDING_JSON, serializePendingActions(list))
-                .apply()
+                .commit()
         }
-    }
 
     fun queuePendingAction(
         context: Context,
@@ -187,7 +185,7 @@ object NousTriggerEngine {
         summary: String,
         draftReply: String = "",
         targetAlertId: String? = null
-    ): PendingTriggerAction {
+    ): PendingTriggerAction? {
         val item = PendingTriggerAction(
             id = UUID.randomUUID().toString().take(8),
             ruleName = ruleName,
@@ -195,8 +193,10 @@ object NousTriggerEngine {
             draftReply = draftReply,
             targetAlertId = targetAlertId
         )
-        savePendingActions(context, loadPendingActions(context) + item)
-        return item
+        val committed = synchronized(pendingActionsLock) {
+            savePendingActions(context, loadPendingActions(context) + item)
+        }
+        return item.takeIf { committed }
     }
 
     /**
@@ -235,28 +235,43 @@ object NousTriggerEngine {
         if (ownerSessionId.isBlank()) {
             return Result.failure(SecurityException("A valid owner session is required to approve a notification reply."))
         }
-        val sendResult = TextNotificationListenerService.sendNotificationReply(
+
+        // Retire the approval durably before the external reply. A process death after dispatch
+        // must not resurrect the same approval and make a second send possible.
+        val retired = synchronized(pendingActionsLock) {
+            val latest = loadPendingActions(context)
+            if (latest.none { it.id == pendingId }) {
+                false
+            } else {
+                savePendingActions(context, latest.filterNot { it.id == pendingId })
+            }
+        }
+        if (!retired) {
+            return Result.failure(IllegalStateException("Could not durably retire this approval; no reply was sent."))
+        }
+        if (!OwnerAccessController.isOwnerSessionActive(context) ||
+            OwnerAccessController.currentOwnerSessionId(context) != ownerSessionId
+        ) {
+            return Result.failure(SecurityException("Owner authorization changed before dispatch. Review the notification again before creating a new approval."))
+        }
+        return TextNotificationListenerService.sendNotificationReply(
             context, alertId, match.draftReply, ownerSessionId
         )
-        if (sendResult.isSuccess) {
-            savePendingActions(context, current.filterNot { it.id == pendingId })
-        }
-        return sendResult
     }
 
-    fun toggleRuleEnabled(context: Context, ruleId: String): List<NousTriggerRule> {
-        val updated = loadRules(context).map { r ->
-            if (r.id == ruleId) r.copy(enabled = !r.enabled) else r
+    fun toggleRuleEnabled(context: Context, ruleId: String): List<NousTriggerRule>? =
+        synchronized(rulesLock) {
+            val updated = loadRules(context).map { r ->
+                if (r.id == ruleId) r.copy(enabled = !r.enabled) else r
+            }
+            if (saveRules(context, updated)) updated else null
         }
-        saveRules(context, updated)
-        return updated
-    }
 
-    fun dismissPendingAction(context: Context, pendingId: String): List<PendingTriggerAction> {
-        val updated = loadPendingActions(context).filterNot { it.id == pendingId }
-        savePendingActions(context, updated)
-        return updated
-    }
+    fun dismissPendingAction(context: Context, pendingId: String): List<PendingTriggerAction>? =
+        synchronized(pendingActionsLock) {
+            val updated = loadPendingActions(context).filterNot { it.id == pendingId }
+            if (savePendingActions(context, updated)) updated else null
+        }
 
     fun isConnectorWriteAction(action: PendingTriggerAction): Boolean =
         action.draftReply.startsWith("MCP_CALL:")
