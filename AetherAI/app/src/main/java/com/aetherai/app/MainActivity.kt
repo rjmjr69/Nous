@@ -9126,6 +9126,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                         }
                         Button(
                             onClick = {
+                                if (busy || activeReplyJob?.isActive == true) {
+                                    vaultStatusMsg = "Wait for the current reply to finish before restoring a backup. Your active response has been left untouched."
+                                    return@Button
+                                }
                                 var rollbackStorageSnapshot = runCatching {
                                     SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
                                 }.getOrElse {
@@ -9164,10 +9168,22 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val legacyWorkspace = JSONObject().put("triggerRules", legacy.optJSONArray("triggerRules") ?: JSONArray())
                                             .put("pendingTriggerActions", JSONArray())
                                         val legacyRules = SecureKeyVault.restoreWorkspaceData(context, legacyWorkspace.toString(), restoreTriggers = restoreTriggersSelected, restoreSettings = false, restoreAssistantData = false, restoreConnectorTokens = false).first
-                                        val legacyChatsSnapshot = if (restoreConversationsSelected) store.list() else null
+                                        val legacyChatsSnapshot = if (restoreConversationsSelected) {
+                                            store.list().also {
+                                                check(store.lastReadError == null) {
+                                                    "Legacy restore was not committed because the restored conversation index could not be read: " + store.lastReadError
+                                                }
+                                            }
+                                        } else null
                                         val legacyActiveMessagesSnapshot = legacyChatsSnapshot
                                             ?.firstOrNull { it.id == conversationId }
-                                            ?.let { store.load(conversationId) }
+                                            ?.let {
+                                                store.load(conversationId).also {
+                                                    check(store.lastReadError == null) {
+                                                        "Legacy restore was not committed because the restored active conversation could not be read: " + store.lastReadError
+                                                    }
+                                                }
+                                            }
                                         val legacyPendingActionsSnapshot = NousTriggerEngine.loadPendingActions(context)
                                         check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Legacy restore could not be marked committed." }
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
@@ -9327,18 +9343,40 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     // Read the committed values before marking the transaction complete.
                                     // These reads remain rollback-protected; only Compose state publication
                                     // is deferred until after the rollback journal has been cleared.
-                                    val refreshedChatList = if (restoreConversationsSelected) store.list() else null
+                                    val refreshedChatList = if (restoreConversationsSelected) {
+                                        store.list().also {
+                                            check(store.lastReadError == null) {
+                                                "Restore was not committed because the restored conversation index could not be read: " + store.lastReadError
+                                            }
+                                        }
+                                    } else null
                                     val refreshedActiveMessages = refreshedChatList
                                         ?.firstOrNull { it.id == conversationId }
-                                        ?.let { store.load(conversationId) }
+                                        ?.let {
+                                            store.load(conversationId).also {
+                                                check(store.lastReadError == null) {
+                                                    "Restore was not committed because the restored active conversation could not be read: " + store.lastReadError
+                                                }
+                                            }
+                                        }
                                     val refreshedPendingActions = NousTriggerEngine.loadPendingActions(context)
-                                    val refreshedMemoryEnabled = if (restoreAssistantDataSelected) {
+                                    val restoredWorkspacePayloadForUi = JSONObject(restored.workspaceDataJson.ifBlank { "{}" })
+                                    val restoredMemoryPreferences = restoredWorkspacePayloadForUi.optJSONObject("preferenceFiles")
+                                        ?.optJSONObject("nous_persistent_memory")
+                                    val restoredMemoryFactsJson = restoredWorkspacePayloadForUi.optString("persistentMemoryJson", "")
+                                        .takeIf { it.isNotBlank() }
+                                        ?: restoredMemoryPreferences?.optString("facts_json", "")?.takeIf { it.isNotBlank() }
+                                    val memoryFactsWereRestored = restoreAssistantDataSelected && restoredMemoryFactsJson != null
+                                    val memoryEnabledWasRestored = restoreAssistantDataSelected && (
+                                        restoredWorkspacePayloadForUi.has("persistentMemoryEnabled") ||
+                                            restoredMemoryPreferences?.has("memory_enabled") == true
+                                        )
+                                    val refreshedMemoryEnabled = if (memoryEnabledWasRestored) {
                                         com.aetherai.app.data.NousMemoryStore.isMemoryEnabled(context)
                                     } else null
-                                    val refreshedMemoryFacts = if (restoreAssistantDataSelected) {
-                                        if (ownerUnlocked && !guestMode) {
-                                            com.aetherai.app.data.NousMemoryStore.loadFacts(context)
-                                        } else emptyList()
+                                    val refreshedMemoryFacts = if (memoryFactsWereRestored && ownerUnlocked && !guestMode) {
+                                        // A memory read failure is fatal only when this restore actually replaced memory.
+                                        com.aetherai.app.data.NousMemoryStore.loadFacts(context)
                                     } else null
                                     val refreshedAssistantName = if (restoreAssistantDataSelected) {
                                         com.aetherai.app.data.NousAssistantPersona.loadAssistantName(context)
