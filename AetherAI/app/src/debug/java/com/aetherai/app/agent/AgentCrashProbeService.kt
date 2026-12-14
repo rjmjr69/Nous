@@ -141,6 +141,9 @@ class AgentCrashProbeService : Service() {
         check(preferences.edit().putString(POLICY_SNAPSHOT_PREFIX + runId, snapshot).commit()) {
             "Original scheduler policy snapshot could not be persisted."
         }
+        WorkManager.getInstance(applicationContext)
+            .cancelUniqueWork(NousHeartbeatWorker.UNIQUE_WORK_NAME)
+            .result.get(10, TimeUnit.SECONDS)
         val testPolicy = originalPolicy.copy(
             scheduledHeartbeatEnabled = true,
             heartbeatIntervalMinutes = 15
@@ -182,6 +185,10 @@ class AgentCrashProbeService : Service() {
         check(workState != null) {
             "Application startup did not recreate the unique periodic heartbeat work."
         }
+        val recoveredPolicy = NousDeepControlGuard.loadPolicy(applicationContext)
+        check(recoveredPolicy.scheduledHeartbeatEnabled && recoveredPolicy.heartbeatIntervalMinutes == 15) {
+            "Application startup did not load the persisted enabled 15-minute heartbeat policy."
+        }
 
         val snapshot = preferences.getString(POLICY_SNAPSHOT_PREFIX + runId, null)
             ?: error("Original scheduler policy snapshot is missing.")
@@ -202,6 +209,8 @@ class AgentCrashProbeService : Service() {
         return mapOf(
             "status" to "SUCCEEDED",
             "pending" to NousDeepControlGuard.isReconciliationPending(applicationContext).toString(),
+            "policy_enabled" to recoveredPolicy.scheduledHeartbeatEnabled.toString(),
+            "interval_minutes" to recoveredPolicy.heartbeatIntervalMinutes.toString(),
             "work_state" to workState?.name.orEmpty()
         )
     }
