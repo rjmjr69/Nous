@@ -107,6 +107,14 @@ mkdir -p "$ROOT/AetherAI/app/build/reports"
 log_file="$ROOT/AetherAI/app/build/reports/agent-process-death-host.log"
 if ! bash "$ROOT/scripts/test-agent-process-death.sh" com.aetherai.app > "$log_file" 2>&1; then
   cat "$log_file"
+  echo "--- emulator last ANR ---" >&2
+  ADB_TIMEOUT_SECONDS=30 adb -s emulator-5554 shell dumpsys activity lastanr 2>&1 | tail -n 240 >&2 || true
+  echo "--- emulator CPU pressure ---" >&2
+  ADB_TIMEOUT_SECONDS=15 adb -s emulator-5554 shell cat /proc/pressure/cpu 2>&1 >&2 || true
+  echo "--- emulator CPU/process summary ---" >&2
+  ADB_TIMEOUT_SECONDS=30 adb -s emulator-5554 shell dumpsys cpuinfo 2>&1 | head -n 100 >&2 || true
+  echo "--- emulator activity process summary ---" >&2
+  ADB_TIMEOUT_SECONDS=30 adb -s emulator-5554 shell dumpsys activity processes 2>&1 | head -n 140 >&2 || true
   exit 1
 fi
 cat "$log_file"
