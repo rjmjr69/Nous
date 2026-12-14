@@ -141,3 +141,10 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - Failure text now distinguishes the in-memory restoration from an unconfirmed disk rollback and explicitly avoids further preference writes in the same settings save.
 - Added a regression using a malformed `StringSet` authority marker to verify rollback restores its raw type and values without coercion, while ordinary reads remain fail-closed until authenticated recovery.
 - Exact-head Full/Lite and process-death checks are required after this source/test update; no merge or release is claimed.
+
+
+## Owner operating directive and authoritative CI pointer — 2026-12-14 22:42 UTC
+
+- Synchronized `docs/AGENT_CONTINUITY_PROTOCOL.md` with current main so section 11 is the canonical nonblocking parallel-execution policy. It explicitly requires launching long-running work and then advancing independent workstreams, researching upstream changes before adopting them, inspecting prior work before repairs, and returning to pending operations after meaningful progress.
+- `docs/agent-state.json.owner_operating_directive.canonical_policy` now points to that exact section. The protocol is not merely an exit checklist.
+- Corrected `main_checkpoint.latest_successful_android_ci` to run `49373621541` on `cb82bdb343488f97c329a5cf49917a461e891f6c`; Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app build until artifact verification completes.
