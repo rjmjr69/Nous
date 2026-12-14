@@ -10,6 +10,11 @@ ALLOWED_TOOLCHAIN_PROFILES = {
     ("9.4.1", "2.5.0", "9.9.4"): "isolated-security-trial",
 }
 
+ALLOWED_DISTRIBUTION_SHA256 = {
+    "9.3.1": "b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06",
+    "9.9.4": "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b",
+}
+
 
 def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tuple[str, str, str]:
     # Inspect active Kotlin DSL lines only. A commented example must never authorize a
@@ -29,6 +34,12 @@ def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tup
 
 def validate_toolchain(root_gradle: str, wrapper_properties: str) -> tuple[str, str, str]:
     versions = extract_toolchain_versions(root_gradle, wrapper_properties)
+    checksum = re.search(r"^distributionSha256Sum=([0-9a-fA-F]{64})$", wrapper_properties, re.MULTILINE)
+    expected_checksum = ALLOWED_DISTRIBUTION_SHA256.get(versions[2])
+    if expected_checksum is None or checksum is None or checksum.group(1).lower() != expected_checksum:
+        raise ValueError(
+            f"Gradle {versions[2]} distribution SHA-256 does not match the independently reviewed official checksum."
+        )
     if versions not in ALLOWED_TOOLCHAIN_PROFILES:
         allowed = ", ".join(
             f"AGP {agp} / Kotlin Compose {kotlin} / Gradle {gradle}"
