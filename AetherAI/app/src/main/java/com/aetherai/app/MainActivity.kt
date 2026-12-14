@@ -5754,6 +5754,8 @@ private fun NousApp(
                             nextPendingAction.draftReply.startsWith("UI_CLICK:") ||
                             nextPendingAction.draftReply.startsWith("UI_TYPE:") ||
                             nextPendingAction.draftReply.startsWith("UI_SEQ:") ||
+                            nextPendingAction.draftReply.startsWith("UI_SCROLL:") ||
+                            nextPendingAction.draftReply.startsWith("UI_GLOBAL_NAV:") ||
                             nextPendingAction.draftReply.startsWith("MCP_CALL:")
                         ) {
                             TextButton(
@@ -5807,6 +5809,22 @@ private fun NousApp(
                                                     svc.clickElementByLabel(nextPendingAction.draftReply.removePrefix("UI_CLICK:"))
                                                 } else if (nextPendingAction.draftReply.startsWith("UI_TYPE:")) {
                                                     svc.inputTextIntoFocusedField(nextPendingAction.draftReply.removePrefix("UI_TYPE:"))
+                                                } else if (nextPendingAction.draftReply.startsWith("UI_SCROLL:")) {
+                                                    val direction = nextPendingAction.draftReply.removePrefix("UI_SCROLL:")
+                                                    if (direction == "forward" || direction == "backward") {
+                                                        svc.scrollScreen(direction == "forward")
+                                                    } else {
+                                                        Result.failure(IllegalArgumentException("Invalid approved scroll direction."))
+                                                    }
+                                                } else if (nextPendingAction.draftReply.startsWith("UI_GLOBAL_NAV:")) {
+                                                    val payload = nextPendingAction.draftReply.removePrefix("UI_GLOBAL_NAV:")
+                                                    val actionId = payload.substringBefore("|").toIntOrNull()
+                                                    val label = payload.substringAfter("|", "")
+                                                    if (actionId != null && label.isNotBlank()) {
+                                                        svc.performGlobalNav(actionId, label)
+                                                    } else {
+                                                        Result.failure(IllegalArgumentException("Invalid approved system navigation action."))
+                                                    }
                                                 } else {
                                                     val seqSteps = nextPendingAction.draftReply.removePrefix("UI_SEQ:").split("->")
                                                     svc.executeBoundedSequence(seqSteps)
