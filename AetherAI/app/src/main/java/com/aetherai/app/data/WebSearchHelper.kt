@@ -314,6 +314,7 @@ $sourceLines
                 val end = html.indexOf("-->", index + 4)
                 if (end < 0) {
                     normal.append(' ')
+                    malformed = true
                     break
                 }
                 normal.append(' ')
@@ -322,6 +323,7 @@ $sourceLines
                 val end = html.indexOf("]]>", index + 9)
                 if (end < 0) {
                     normal.append(' ')
+                    malformed = true
                     break
                 }
                 flushNormal()
@@ -333,6 +335,7 @@ $sourceLines
                 val end = findMarkupTagEnd(html, index + 1)
                 if (end < 0) {
                     normal.append(' ')
+                    malformed = true
                     break
                 }
                 var nameStart = index + 1
@@ -346,11 +349,13 @@ $sourceLines
                     val closing = findRawTextClosingTag(html, "</$tagName", end + 1)
                     if (closing < 0) {
                         normal.append(' ')
+                        malformed = true
                         break
                     }
                     val closingEnd = findMarkupTagEnd(html, closing + 1)
                     if (closingEnd < 0) {
                         normal.append(' ')
+                        malformed = true
                         break
                     }
                     normal.append(html, index, end + 1)
@@ -367,7 +372,7 @@ $sourceLines
             }
         }
         flushNormal()
-        return segments
+        return HtmlSegmentScanResult(segments, malformed)
     }
 
     private fun stripMarkupTagsToReadableText(html: String): String {
