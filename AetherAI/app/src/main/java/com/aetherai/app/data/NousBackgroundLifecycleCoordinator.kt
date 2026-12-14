@@ -61,7 +61,7 @@ object NousBackgroundLifecycleCoordinator {
             WorkManager.getInstance(appContext)
             val operationState = NousHeartbeatWorker.syncSchedule(appContext, policy)
                 .result.get(30, TimeUnit.SECONDS)
-            if (operationState == androidx.work.Operation.State.SUCCESS) {
+            if (operationState is androidx.work.Operation.State.SUCCESS) {
                 true
             } else {
                 Log.w(TAG, "WorkManager did not confirm the requested scheduler operation.")
