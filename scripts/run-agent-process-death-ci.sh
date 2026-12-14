@@ -12,14 +12,10 @@ test -f "$ROOT/scripts/test-agent-process-death.sh"
 
 # Keep readiness, unlock, installation and test execution inside this single
 # Bash process. The emulator action tears down the device when its script ends.
-# Let the emulator action finish its own post-boot setup before probing ADB.
-sleep 20
-# Recover the host ADB daemon once if the emulator was left in an offline state.
-ADB_TIMEOUT_SECONDS=10 adb kill-server >/dev/null 2>&1 || true
-ADB_TIMEOUT_SECONDS=20 adb start-server
-adb reconnect offline >/dev/null 2>&1 || true
+# The emulator action owns the ADB server. Do not kill/restart it here:
+# doing so can detach the booted emulator and destabilize Android system services.
+# Wait for the existing emulator connection and completed boot without resetting ADB.
 adb devices -l || true
-sleep 5
 ready=false
 for attempt in $(seq 1 120); do
   device_state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
@@ -43,7 +39,7 @@ fi
 
 unlocked=false
 for attempt in $(seq 1 20); do
-  if timeout --signal=TERM --kill-after=2s 10s adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then
+  if ADB_TIMEOUT_SECONDS=10 adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then
     unlocked=true
     break
   fi
@@ -79,7 +75,7 @@ for attempt in $(seq 1 10); do
     if [[ "$last_install_output" == *Success* ]]; then
       session_id="$(sed -nE 's/.*\[([0-9]+)\].*/\1/p' <<< "$last_install_output")"
       if [[ -n "$session_id" ]]; then
-        timeout --signal=TERM --kill-after=2s 5s adb -s emulator-5554 shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
+        timeout --signal=TERM --kill-after=2s 5s "$ADB_BIN" -s emulator-5554 shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
         if ADB_TIMEOUT_SECONDS=70 adb -s emulator-5554 install -r -t "$apk"; then
           installed=true
           break
