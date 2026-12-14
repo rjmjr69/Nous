@@ -2,6 +2,11 @@
 set -euo pipefail
 
 ROOT="$(pwd)"
+ADB_BIN="$(command -v adb)"
+adb() {
+  local seconds="${ADB_TIMEOUT_SECONDS:-10}"
+  timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
+}
 test -f "$ROOT/AetherAI/settings.gradle.kts"
 test -f "$ROOT/scripts/test-agent-process-death.sh"
 
@@ -10,8 +15,8 @@ test -f "$ROOT/scripts/test-agent-process-death.sh"
 # Let the emulator action finish its own post-boot setup before probing ADB.
 sleep 20
 # Recover the host ADB daemon once if the emulator was left in an offline state.
-adb kill-server >/dev/null 2>&1 || true
-adb start-server
+ADB_TIMEOUT_SECONDS=10 adb kill-server >/dev/null 2>&1 || true
+ADB_TIMEOUT_SECONDS=20 adb start-server
 adb reconnect offline >/dev/null 2>&1 || true
 adb devices -l || true
 sleep 5
@@ -55,10 +60,8 @@ adb -s emulator-5554 shell settings put global window_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global transition_animation_scale 0 || true
 adb -s emulator-5554 shell settings put global animator_duration_scale 0 || true
 
-cd "$ROOT/AetherAI"
-# Assemble separately from device installation. Gradle's install task has no retry
-# boundary if Android's package service drops while the APK is being built.
-bash ./gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
+# The APK is assembled before emulator boot so Gradle cannot starve Android
+# system services during app startup and the process-death probe.
 apk="$(find "$ROOT/AetherAI/app/build/outputs/apk/full/debug" -maxdepth 1 -type f -name '*-full-debug.apk' -print -quit)"
 if [[ ! -s "$apk" ]]; then
   echo "Full debug APK was not produced at the expected path: $apk" >&2
@@ -77,7 +80,7 @@ for attempt in $(seq 1 10); do
       session_id="$(sed -nE 's/.*\[([0-9]+)\].*/\1/p' <<< "$last_install_output")"
       if [[ -n "$session_id" ]]; then
         timeout --signal=TERM --kill-after=2s 5s adb -s emulator-5554 shell pm install-abandon "$session_id" >/dev/null 2>&1 || true
-        if timeout --signal=TERM --kill-after=5s 60s adb -s emulator-5554 install -r -t "$apk"; then
+        if ADB_TIMEOUT_SECONDS=70 adb -s emulator-5554 install -r -t "$apk"; then
           installed=true
           break
         else
