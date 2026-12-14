@@ -192,4 +192,38 @@ class WebSearchHelperTest {
         assertTrue(readable.contains("Visible after period"))
     }
 
+
+    @Test
+    fun cdataWhitespaceIsPreservedExactly() {
+        val html = "<root><![CDATA[a  b\\tc\\n d]]></root>"
+
+        assertEquals("a  b\\tc\\n d", WebSearchHelper.htmlToReadableText(html))
+    }
+
+    @Test
+    fun adjacentParagraphsKeepRealNewlineSeparators() {
+        val html = "<p>first</p><p>second</p>"
+
+        assertEquals("first\\nsecond", WebSearchHelper.htmlToReadableText(html))
+    }
+
+    @Test
+    fun cdataInsideXhtmlTitleAndTextareaDoesNotHideFollowingParagraphs() {
+        val html = "<root><title><![CDATA[</title> title literal]]></title>" +
+            "<p>visible after title</p><textarea><![CDATA[</textarea> textarea literal]]></textarea>" +
+            "<p>visible after textarea</p></root>"
+
+        val readable = WebSearchHelper.htmlToReadableText(html)
+
+        assertTrue(readable.contains("visible after title"))
+        assertTrue(readable.contains("visible after textarea"))
+    }
+
+    @Test
+    fun cdataMarkersInsideHtmlCommentsDoNotHideFollowingParagraphs() {
+        val html = "<root><!-- <![CDATA[ --> <p>visible after comment</p> <!-- ]]> --></root>"
+
+        assertTrue(WebSearchHelper.htmlToReadableText(html).contains("visible after comment"))
+    }
+
 }
