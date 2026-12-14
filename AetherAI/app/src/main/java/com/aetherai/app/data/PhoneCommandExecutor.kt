@@ -494,9 +494,9 @@ object PhoneCommandExecutor {
                         shouldSpeak = false
                     )
                 } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.TYPE)) {
-                    NousTriggerEngine.enqueuePendingAction(
+                    val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
-                        PendingTriggerAction(
+                        action = PendingTriggerAction(
                             id = "ui_type_${System.currentTimeMillis()}",
                             ruleName = "UI Text Input Confirmation",
                             summary = "Type ${command.text.length} chars into focused screen field",
@@ -505,7 +505,11 @@ object PhoneCommandExecutor {
                     )
                     PhoneCommandOutcome(
                         handled = true,
-                        replyText = "Queued text entry for your explicit approval above the composer (Per-Action Confirmation lock is ON).",
+                        replyText = if (queued) {
+                            "Queued text entry for your explicit approval above the composer (Per-Action Confirmation lock is ON)."
+                        } else {
+                            "Could not persist the approval request; no text was entered. Please retry."
+                        },
                         modelId = "screen-ui",
                         shouldSpeak = true
                     )
@@ -557,9 +561,9 @@ object PhoneCommandExecutor {
                         shouldSpeak = false
                     )
                 } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.SEQUENCE)) {
-                    NousTriggerEngine.enqueuePendingAction(
+                    val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
-                        PendingTriggerAction(
+                        action = PendingTriggerAction(
                             id = "ui_seq_${System.currentTimeMillis()}",
                             ruleName = "UI Sequence Confirmation (${command.steps.size} steps)",
                             summary = "Run bounded sequence: $joined",
@@ -568,7 +572,11 @@ object PhoneCommandExecutor {
                     )
                     PhoneCommandOutcome(
                         handled = true,
-                        replyText = "Queued ${command.steps.size}-step UI sequence for your explicit approval above the composer.",
+                        replyText = if (queued) {
+                            "Queued ${command.steps.size}-step UI sequence for your explicit approval above the composer."
+                        } else {
+                            "Could not persist the approval request; no UI sequence was executed. Please retry."
+                        },
                         modelId = "screen-ui",
                         shouldSpeak = true
                     )
