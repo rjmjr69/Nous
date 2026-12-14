@@ -9,11 +9,13 @@ FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
 REPLAY_FILE="agent_process_death_probe_${RUN_ID}_replay.result"
 CLEANUP_FILE="agent_process_death_probe_${RUN_ID}_cleanup.result"
 LAUNCH_FILE="agent_process_death_probe_${RUN_ID}_launch.result"
+JOURNAL_FILE="agent_process_death_probe_${RUN_ID}.json"
+COUNTER_FILE="agent_process_death_probe_${RUN_ID}.count"
 
 cleanup_host() {
   set +e
   adb shell am force-stop "$PKG" >/dev/null 2>&1
-  adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1
+  adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" "$NO_BACKUP/$JOURNAL_FILE" "$NO_BACKUP/$COUNTER_FILE" >/dev/null 2>&1
 }
 trap cleanup_host EXIT
 
@@ -53,6 +55,14 @@ wait_for_launcher() {
 
 start_probe() {
   local action="$1"
+  local action_result
+  case "$action" in
+    first) action_result="$FIRST_FILE" ;;
+    replay) action_result="$REPLAY_FILE" ;;
+    *) echo "Unsupported process-death probe action: $action" >&2; return 1 ;;
+  esac
+  # A previous launch result must never satisfy the next process handshake.
+  adb shell run-as "$PKG" /system/bin/rm -f "$NO_BACKUP/$LAUNCH_FILE" "$NO_BACKUP/$action_result"
   local activity_output
   if ! activity_output="$(adb shell am start -n "$PKG/.agent.AgentCrashProbeLauncherActivity" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
     echo "Unable to launch the debug-only foreground probe bridge: $activity_output" >&2
@@ -146,7 +156,7 @@ echo "Restarted app process PID: $SECOND_PID"
 
 echo "[4/5] Stopping the probe process and cleaning only this isolated host-test run."
 adb shell am force-stop "$PKG"
-adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" 
+adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" "$NO_BACKUP/$JOURNAL_FILE" "$NO_BACKUP/$COUNTER_FILE"
 if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$FIRST_FILE" >/dev/null 2>&1; then
   echo "The isolated first-result file was not removed." >&2
   exit 1
