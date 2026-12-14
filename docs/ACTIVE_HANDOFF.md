@@ -8,7 +8,7 @@
 ## Current mainline
 
 - Default branch: `main`
-- Latest main SHA at handoff: `1cf563ad3f7f58e58a0bc3bf077f2d53027b6ecf` (includes the Build378 merge and this ledger/handoff update; re-query live main before continuing).
+- Mainline app integration SHA: `186d407fd4a24458b1f9cadb58fdb7493cd984c2`; query live `main` before continuing because handoff/ledger commits may advance it.
 - Build378 app integration: versionName `1.10.324`, versionCode `378`.
 - Build378 merge commit: `186d407fd4a24458b1f9cadb58fdb7493cd984c2`.
 - PR #171: merged.
@@ -26,7 +26,7 @@ The APK archive came from exact PR-head run `49181146197`, then PR #171 was merg
 | Full | `NOUS-v1.10.324-full-debug.apk` | 51,749,938 bytes (49.35 MiB) | `53a968c79b9611b8af310cefe9f2773adf493ffc62fedab302eacda9eaa246a3` |
 | Lite | `NOUS-v1.10.324-lite-debug.apk` | 28,919,948 bytes (27.58 MiB) | `a899f65ec6ee9315aff2d1934a8e0836287ce3969b71955a8ae58f0c26da48cd` |
 
-Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Workflow artifact archive ID: `16705126345`; artifact archive SHA-256: `941a104e95ed019ef480fe1ea914d3445a15eebb50885aac8240a34eade7208`. Source archive ID: `16705425064`; supply-chain evidence ID: `16704644230`; diagnostics ID: `16704274618`.
+Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Workflow artifact archive ID: `16705126345`; artifact archive SHA-256: `941a104e95ed019ef480fe1ea914d344a5b15eebb50885aac8240a34eade7208`. Source archive ID: `16705425064`; supply-chain evidence ID: `16704644230`; diagnostics ID: `16704274618`.
 
 ## Active workstreams
 
