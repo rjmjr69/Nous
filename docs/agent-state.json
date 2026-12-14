@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T02:12:00Z",
+  "updated_at_utc": "2026-12-14T16:36:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
+    "latest_observed_main_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
     "version_name": "1.10.324",
@@ -31,91 +31,61 @@
       "conclusion": "success",
       "note": "Latest successful Android CI on main before the nine dependency merges; it passed Full/Lite tests, lint, APK assembly, SBOM and OSV. The dependency PRs were each individually validated, but the combined latest mainline dependency set still needs a fresh integrated build. PR #193 supplies that exact-head build."
     },
-    "note": "Build378 is merged at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Exact merge-SHA mainline Android CI run 49183136360 and process-death recovery run 49183136384 both passed. Current main at the dependency checkpoint is eef80769a724874aa17d090d006a8c51e9b85cc9 after nine dependency PR merges; the combined current-mainline Full/Lite build is being validated in PR #193."
+    "note": "Build378 / 1.10.324 / versionCode 378 remains integrated. Current main is 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8 after UI depth/highlight and updater/credential/web parsing hardening. No fresh integrated Android CI on this exact main SHA is yet recorded; PR #194 is the current toolchain/CI candidate and must pass exact-head validation before merge."
   },
   "active_integration_candidate": {
-    "pr": 193,
-    "url": "https://github.com/rjmjr69/Nous/pull/193",
-    "branch": "mainline/build378-postmerge-hardening-current",
-    "code_head_before_ledger_commit": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
+    "pr": 194,
+    "url": "https://github.com/rjmjr69/Nous/pull/194",
+    "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
+    "code_head_before_ledger_commit": "b4990b31abb7c02a9c7be7062289cd312f6c399e",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Current-mainline port of Build378 post-merge fixes: pending App Factory credential draft persistence, response-bound updater SHA-256, quote-aware HTML active-content parsing and Kotlin newline correctness, plus regression tests and active-handoff continuity enforcement.",
+    "purpose": "Upgrade Gradle wrapper to 9.9.4 with SHA pin and AGP/Kotlin/API 37.2 alignment; harden committed-source verification and process-death emulator execution; remediate parser DoS and credential durability findings.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
-    "base_sha": "eef80769a724874aa17d090d006a8c51e9b85cc9",
+    "head_sha": "b4990b31abb7c02a9c7be7062289cd312f6c399e",
+    "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 22,
+      "ahead": 47,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
-        "note": "Fresh exact-head workflow was triggered by the source and regression-test updates; awaiting completion."
+        "head_sha": "b4990b31abb7c02a9c7be7062289cd312f6c399e",
+        "note": "Fresh exact-head build is pending after Gradle wrapper, CI script and credential durability fixes."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
-        "note": "Fresh exact-head emulator run was triggered after moving readiness and the host test inside the emulator action script; awaiting completion."
+        "head_sha": "b4990b31abb7c02a9c7be7062289cd312f6c399e",
+        "note": "Fresh exact-head emulator run is pending after ADB reset removal and bounded command changes."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
-        "note": "Fresh exact-head docs check is pending after the current ledger/handoff refresh."
+        "head_sha": "b4990b31abb7c02a9c7be7062289cd312f6c399e",
+        "note": "Fresh exact-head validation pending after ledger/handoff update."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
-        "note": "Fresh exact-head continuity check is pending after the current ledger/handoff refresh."
+        "head_sha": "b4990b31abb7c02a9c7be7062289cd312f6c399e",
+        "note": "Fresh exact-head validation pending after ledger/handoff update."
       },
       {
         "name": "CodeRabbit",
-        "status": "pending",
-        "head_sha": "e16d2f44593e3ba1a798f0c7a0b64c3cb3abcfad",
-        "note": "Previous review findings have been addressed in code; request a fresh exact-head review after checks."
+        "status": "unverified",
+        "head_sha": "b4990b31abb7c02a9c7be7062289cd312f6c399e",
+        "note": "Prior findings addressed: parser uses bounded forward scan and credential snapshots publish only after durable ciphertext commit; fresh review required."
       }
     ],
     "owner_gates": [
-      "Physical ARM64 owner-device acceptance remains pending; CI is not device acceptance.",
-      "Verify owner-managed GitHub branch-protection/ruleset settings; connected integration could not read the protected settings.",
-      "Google Connected Apps preview enrollment and Android 16+ AppFunctions acceptance remain separate owner/platform gates.",
-      "Dropbox archive is not verified current; do not claim sync."
-    ],
-    "pre_ledger_validation": [
-      {
-        "name": "Docs hygiene",
-        "run_id": "49190659583",
-        "head_sha": "04daac92d65ab8a94286041947dbd8340d1f55ed",
-        "status": "success"
-      },
-      {
-        "name": "Android CI",
-        "run_id": "49190863439",
-        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
-        "status": "failure",
-        "reason": "Continuity gate failed on stale ledger references, not Kotlin compilation."
-      },
-      {
-        "name": "Agent continuity",
-        "run_id": "49190863302",
-        "head_sha": "e06c7a6b5f1ffbffa0ac592d1f751880acc19f64",
-        "status": "failure",
-        "reason": "Missing ACTIVE_HANDOFF in required_reads and stale exact-head evidence on closed PR #187."
-      }
-    ],
-    "review_remediation_latest": [
-      "HTML parser now consumes complete custom-element names including hyphen/colon before raw-text classification, preventing <script-widget> and <title-card> from being misclassified.",
-      "Style raw-text bodies are skipped before looking for script tokens, preventing CSS strings containing '<a' from corrupting script removal.",
-      "CDATA has its own ]]> terminator and its text is protected from markup scanning; regression covers apostrophes and tag-like CDATA content.",
-      "Textarea and title bodies preserve literal markup-like text while downstream scanners remove their wrappers; regression covers an unterminated-looking attribute in textarea text.",
-      "Provider and linked-account read-back publication preserves owner drafts that differ from the last verified snapshot; the independent Factory token draft is preserved during unrelated OAuth publication.",
-      "Process-death readiness checks and test execution now run inside android-emulator-runner script before its emulator teardown."
+      "Exact-head Full/Lite CI and process-death/no-replay must pass.",
+      "Fresh CodeRabbit review must confirm wrapper, parser and credential durability changes.",
+      "Physical ARM64 owner-device acceptance remains separate from CI.",
+      "Dropbox archive is not verified current."
     ]
   },
   "component_branch_evidence": {
@@ -568,6 +538,60 @@
       ],
       "owner_gates": [],
       "next": "Do not merge until wrapper version policy and verification guard are updated deliberately and exact-current-main Full/Lite build passes. PR #182 remains open as a tracked blocker."
+    },
+    {
+      "pr": 195,
+      "status": "open_active",
+      "branch": "feature/background-scheduler-reconciliation-current-mainline",
+      "head": "023d2d821502a0fa92e08cef119968e45f038d7d",
+      "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head validation",
+          "status": "unverified",
+          "head_sha": "023d2d821502a0fa92e08cef119968e45f038d7d",
+          "note": "Current exact-head checks and review must be verified before merge."
+        }
+      ],
+      "owner_gates": [],
+      "next": "Continue the focused workstream, reconcile overlapping source changes against the merge-ready candidate, and merge only after exact-head CI/review passes."
+    },
+    {
+      "pr": 197,
+      "status": "open_active",
+      "branch": "fix/backup-restore-refresh-active-ui",
+      "head": "a936dffd0ce65e1471c446800813f9743409770e",
+      "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head validation",
+          "status": "unverified",
+          "head_sha": "a936dffd0ce65e1471c446800813f9743409770e",
+          "note": "Current exact-head checks and review must be verified before merge."
+        }
+      ],
+      "owner_gates": [],
+      "next": "Continue the focused workstream, reconcile overlapping source changes against the merge-ready candidate, and merge only after exact-head CI/review passes."
+    },
+    {
+      "pr": 198,
+      "status": "open_active",
+      "branch": "fix/forensic-emulator-and-nullability-hardening",
+      "head": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
+      "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Exact-head validation",
+          "status": "unverified",
+          "head_sha": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
+          "note": "Current exact-head checks and review must be verified before merge."
+        }
+      ],
+      "owner_gates": [],
+      "next": "Continue the focused workstream, reconcile overlapping source changes against the merge-ready candidate, and merge only after exact-head CI/review passes."
     }
   ],
   "dropbox": {
