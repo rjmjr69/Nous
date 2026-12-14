@@ -22,7 +22,77 @@ class SecureKeyVaultReadPolicyTest {
         }
     }
 
+    private class PassThroughAead : Aead {
+        override fun encrypt(plaintext: ByteArray, associatedData: ByteArray): ByteArray = plaintext
+        override fun decrypt(ciphertext: ByteArray, associatedData: ByteArray): ByteArray = ciphertext
+    }
+
     private fun blob(): String = Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
+
+    @Test
+    fun failedProviderBlobCommitDoesNotAuthorizeCachedReadbackPublication() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("provider-nondurable-commit-test", 0)
+        prefs.edit().clear().commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+        SecureKeyVault.credentialBlobCommitForTests = { editor ->
+            editor.commit() // Simulate SharedPreferences exposing the edited cache despite a false durability result.
+            false
+        }
+        try {
+            val error = assertThrows(CredentialCommitNotDurableException::class.java) {
+                SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "draft-secret"))
+            }
+
+            assertFalse(SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(error))
+            // The in-process preference cache can expose the new value even though commit reported failure.
+            assertEquals(mapOf("gemini" to "draft-secret"), SecureKeyVault.loadProviderKeys(context, prefs))
+        } finally {
+            SecureKeyVault.credentialBlobCommitForTests = null
+            SecureKeyVault.aeadForTests = null
+        }
+    }
+
+    @Test
+    fun failedLinkedAccountBlobCommitDoesNotAuthorizeCachedReadbackPublication() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("linked-nondurable-commit-test", 0)
+        prefs.edit().clear().commit()
+        // The failed commit still exposes an in-memory cache value; use an authenticated
+        // pass-through test AEAD so the assertion measures publication policy, not decryption failure.
+        SecureKeyVault.aeadForTests = PassThroughAead()
+        SecureKeyVault.credentialBlobCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+        try {
+            val error = assertThrows(CredentialCommitNotDurableException::class.java) {
+                SecureKeyVault.saveLinkedAccountsJson(
+                    context,
+                    prefs,
+                    """{"openrouter":{"providerId":"openrouter"}}"""
+                )
+            }
+
+            assertFalse(SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(error))
+            assertEquals(
+                """{"openrouter":{"providerId":"openrouter"}}""",
+                SecureKeyVault.loadLinkedAccountsJson(context, prefs)
+            )
+        } finally {
+            SecureKeyVault.credentialBlobCommitForTests = null
+            SecureKeyVault.aeadForTests = null
+        }
+    }
+
+    @Test
+    fun postCommitCleanupFailureStillAllowsAuthoritativeReadback() {
+        assertTrue(
+            SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(
+                IllegalStateException("Legacy cleanup failed after encrypted blob commit.")
+            )
+        )
+    }
 
     @Test fun interruptedProviderMigrationResumesPlaintextCleanupAfterAuthenticatedReplacement() {
         val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("provider-cleanup-test", 0)

@@ -24,8 +24,17 @@ import com.aetherai.app.data.LinkedProviderAccount
  * plaintext entries out of SharedPreferences on first read.
  */
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
+class CredentialCommitNotDurableException(message: String) : IllegalStateException(message)
 
 object SecureKeyVault {
+    @Volatile internal var aeadForTests: Aead? = null
+    @Volatile internal var credentialBlobCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+
+    fun shouldRefreshCredentialSnapshotAfterWriteFailure(error: Throwable): Boolean =
+        error !is CredentialCommitNotDurableException
+
+    private fun commitCredentialBlob(editor: SharedPreferences.Editor): Boolean =
+        credentialBlobCommitForTests?.invoke(editor) ?: editor.commit()
     private const val KEYSET_NAME = "aether_api_keys_keyset"
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
     private const val MASTER_KEY_URI = "android-keystore://aether_master_key_v1"
@@ -81,6 +90,7 @@ object SecureKeyVault {
     private var cachedAead: Aead? = null
 
     private fun getOrInitAead(context: Context): Aead {
+        aeadForTests?.let { return it }
         cachedAead?.let { return it }
         return synchronized(this) {
             cachedAead?.let { return it }
@@ -381,11 +391,14 @@ object SecureKeyVault {
             if (prefs.contains(ENCRYPTED_KEYS_BLOB)) decodeProviderKeysBlob(aead, existingBlob)
         }
         val encrypted = aead.encrypt(jsonPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit()
-            .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-            .putBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, true)
-            .commit()) {
-            "Android could not persist encrypted provider credentials."
+        if (!commitCredentialBlob(
+            prefs.edit()
+                .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                .putBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, true)
+        )) {
+            throw CredentialCommitNotDurableException(
+                "Android could not durably persist encrypted provider credentials. The previous verified snapshot remains authoritative."
+            )
         }
         val persisted = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
         check(providerKeyMapsMatch(cleanMap, persisted)) {
@@ -480,11 +493,14 @@ object SecureKeyVault {
             throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
         }
         val encrypted = aead.encrypt(cleanJson.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        check(prefs.edit()
-            .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-            .putBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, true)
-            .commit()) {
-            "Android could not persist encrypted linked-account credentials."
+        if (!commitCredentialBlob(
+            prefs.edit()
+                .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+                .putBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, true)
+        )) {
+            throw CredentialCommitNotDurableException(
+                "Android could not durably persist encrypted linked-account credentials. The previous verified snapshot remains authoritative."
+            )
         }
         val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
         check(persisted == cleanJson) { "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved." }

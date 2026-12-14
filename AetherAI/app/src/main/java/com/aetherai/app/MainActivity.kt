@@ -655,9 +655,12 @@ class MainActivity : ComponentActivity() {
                             refreshCommittedProviderKeys()
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
-                            // The encrypted blob can commit before a later cleanup step fails.
-                            // Re-read the authoritative domain before any later full-map writer.
-                            refreshCommittedProviderKeys()
+                            // A false primary commit can still be visible in this SharedPreferences cache.
+                            // Never promote that value to the verified snapshot; only re-read after a
+                            // failure that occurred after the primary encrypted blob was committed.
+                            if (SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(err)) {
+                                refreshCommittedProviderKeys()
+                            }
                         }
                         if (saveCredentials) runCatching {
                             val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
@@ -676,8 +679,11 @@ class MainActivity : ComponentActivity() {
                             refreshCommittedLinkedAccounts()
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
-                            // Reconcile this domain independently if persistence committed before cleanup failed.
-                            refreshCommittedLinkedAccounts()
+                            // Do not publish a cached value after a failed primary ciphertext commit.
+                            // A later cleanup/read-back failure is different: the blob may be durable.
+                            if (SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(err)) {
+                                refreshCommittedLinkedAccounts()
+                            }
                         }
                         if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
