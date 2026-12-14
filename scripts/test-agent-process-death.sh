@@ -6,6 +6,7 @@ adb() {
   local seconds="${ADB_TIMEOUT_SECONDS:-10}"
   timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
 }
+# Polls use elapsed-time deadlines and each adb call has its own timeout in this child process.
 
 PKG="${1:-com.aetherai.app}"
 COMPONENT="$PKG/.agent.AgentCrashProbeService"
