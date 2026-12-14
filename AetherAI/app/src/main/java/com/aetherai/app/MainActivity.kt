@@ -3708,12 +3708,34 @@ private fun NousApp(
     var ghFactoryWorkflow by remember { mutableStateOf(prefs.getString("gh_factory_workflow", "build-app.yml").orEmpty().ifBlank { "build-app.yml" }) }
     var ghFactoryToken by remember { mutableStateOf(providerKeys["github_factory"].orEmpty()) }
     val publishCommittedProviderKeys: (Map<String, String>) -> Unit = { committed ->
-        providerKeys = committed.toMutableMap()
-        ghFactoryToken = committed["github_factory"].orEmpty()
+        val previousVerified = verifiedProviderKeysSnapshot.value
+        val currentDrafts = providerKeys
+        val mergedDrafts = committed.toMutableMap()
+        (currentDrafts.keys + previousVerified.keys).forEach { key ->
+            if (currentDrafts[key] != previousVerified[key]) {
+                val draftValue = currentDrafts[key]
+                if (draftValue == null) mergedDrafts.remove(key) else mergedDrafts[key] = draftValue
+            }
+        }
+        val factoryDraft = ghFactoryToken
+        val previousFactory = previousVerified["github_factory"].orEmpty()
+        providerKeys = mergedDrafts
+        if (factoryDraft == previousFactory) {
+            ghFactoryToken = committed["github_factory"].orEmpty()
+        }
         verifiedProviderKeysSnapshot.value = committed.toMap()
     }
     val publishCommittedLinkedAccounts: (Map<String, LinkedProviderAccount>) -> Unit = { committed ->
-        linkedAccounts = committed.toMutableMap()
+        val previousVerified = verifiedLinkedAccountsSnapshot.value
+        val currentDrafts = linkedAccounts
+        val mergedDrafts = committed.toMutableMap()
+        (currentDrafts.keys + previousVerified.keys).forEach { key ->
+            if (currentDrafts[key] != previousVerified[key]) {
+                val draftValue = currentDrafts[key]
+                if (draftValue == null) mergedDrafts.remove(key) else mergedDrafts[key] = draftValue
+            }
+        }
+        linkedAccounts = mergedDrafts
         verifiedLinkedAccountsSnapshot.value = committed.toMap()
     }
     var appFactoryStatus by remember { mutableStateOf<String?>(null) }
