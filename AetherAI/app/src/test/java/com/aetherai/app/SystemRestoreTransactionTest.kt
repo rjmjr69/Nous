@@ -32,6 +32,35 @@ class SystemRestoreTransactionTest {
             .remove("build236_restore_rollback_terminal_test").commit()
     }
 
+    @Test fun workspacePreferenceRestoreOnlyAppliesSelectedAllowlistedValuesAndVerifiesReadBack() {
+        val context = RuntimeEnvironment.getApplication() as Context
+        val settingsPrefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val personaPrefs = context.getSharedPreferences("nous_assistant_persona", Context.MODE_PRIVATE)
+        settingsPrefs.edit().remove("restore_test_theme_mode").remove("provider_keys_json").commit()
+        personaPrefs.edit().remove("restore_test_assistant_name").commit()
+        val workspace = org.json.JSONObject().put("preferenceFiles", org.json.JSONObject()
+            .put("aether_settings", org.json.JSONObject()
+                .put("restore_test_theme_mode", "dark")
+                .put("provider_keys_json", "must-not-import"))
+            .put("nous_assistant_persona", org.json.JSONObject()
+                .put("restore_test_assistant_name", "NOUS")))
+        assertEquals(1, SecureKeyVault.countRestorableWorkspacePreferenceValues(
+            workspace.toString(), restoreSettings = true, restoreAssistantData = false
+        ))
+        SecureKeyVault.restoreWorkspaceData(
+            context = context,
+            rawJson = workspace.toString(),
+            restoreTriggers = false,
+            restoreSettings = true,
+            restoreAssistantData = false,
+            restoreConnectorTokens = false,
+            restoreResearchWorkspace = false
+        )
+        assertEquals("dark", settingsPrefs.getString("restore_test_theme_mode", null))
+        assertFalse(settingsPrefs.contains("provider_keys_json"))
+        assertFalse(personaPrefs.contains("restore_test_assistant_name"))
+    }
+
     @Test fun rollbackRestoresExactPreferencesAndRemovesOnlyNewConversations() {
         val context = RuntimeEnvironment.getApplication() as Context
         val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
