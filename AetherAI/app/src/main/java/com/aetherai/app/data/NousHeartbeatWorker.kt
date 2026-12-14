@@ -200,6 +200,7 @@ internal object HeartbeatOccurrenceStore {
     )
 
     @Volatile private var confirmedStates: Map<String, State>? = null
+    @Volatile private var storageUnreadable = false
     @Volatile internal var commitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
 
     private fun commit(editor: SharedPreferences.Editor): Boolean =
@@ -208,6 +209,7 @@ internal object HeartbeatOccurrenceStore {
     internal fun resetForTests() {
         synchronized(lock) {
             confirmedStates = null
+            storageUnreadable = false
             commitForTests = null
         }
     }
@@ -216,6 +218,7 @@ internal object HeartbeatOccurrenceStore {
     fun reloadConfirmedStateFromStorage(context: Context) {
         synchronized(lock) {
             confirmedStates = null
+            storageUnreadable = false
             load(context)
         }
     }
@@ -224,23 +227,30 @@ internal object HeartbeatOccurrenceStore {
         confirmedStates?.let { return it }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_OCCURRENCES_JSON, "{}").orEmpty()
-        val parsed = runCatching {
+        val parsed = try {
             val obj = JSONObject(raw)
             val states = mutableMapOf<String, State>()
             val keys = obj.keys()
             while (keys.hasNext()) {
                 val ruleId = keys.next()
-                val value = obj.optJSONObject(ruleId) ?: continue
+                require(ruleId.isNotBlank()) { "Heartbeat occurrence rule ID is blank." }
+                val value = obj.optJSONObject(ruleId)
+                    ?: throw IllegalStateException("Heartbeat occurrence entry is malformed.")
                 val interval = value.optLong("intervalMillis", 0L)
-                if (interval <= 0L) continue
+                val bucket = value.optLong("bucket", -1L)
+                require(interval > 0L && bucket >= 0L) { "Heartbeat occurrence metadata is invalid." }
                 states[ruleId] = State(
                     intervalMillis = interval,
-                    bucket = value.optLong("bucket", 0L),
+                    bucket = bucket,
                     completed = value.optBoolean("completed", false)
                 )
             }
             states.toMap()
-        }.getOrElse { emptyMap() }
+        } catch (_: Exception) {
+            // Do not replace a corrupt ledger with an empty one: that could create duplicate approvals.
+            storageUnreadable = true
+            return emptyMap()
+        }
         confirmedStates = parsed
         return parsed
     }
@@ -265,6 +275,7 @@ internal object HeartbeatOccurrenceStore {
     ): HeartbeatOccurrenceReservation = synchronized(lock) {
         if (intervalMillis <= 0L) return@synchronized HeartbeatOccurrenceReservation(null, false)
         val states = load(context)
+        if (storageUnreadable) return@synchronized HeartbeatOccurrenceReservation(null, false)
         val currentBucket = nowMillis / intervalMillis
         val existing = states[ruleId]
         if (existing != null && !existing.completed) {
@@ -291,6 +302,7 @@ internal object HeartbeatOccurrenceStore {
     fun markCompleted(context: Context, ruleId: String, expectedOccurrenceId: String): Boolean =
         synchronized(lock) {
             val states = load(context)
+            if (storageUnreadable) return@synchronized false
             val current = states[ruleId] ?: return@synchronized false
             if (occurrenceId(ruleId, current) != expectedOccurrenceId) return@synchronized false
             if (current.completed) return@synchronized true
