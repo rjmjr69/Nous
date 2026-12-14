@@ -32,6 +32,14 @@ class ToolchainContractTest(unittest.TestCase):
             validate_toolchain(root_gradle("9.4.1", "2.5.0"), wrapper("9.9.4")),
         )
 
+    def test_commented_allowed_version_cannot_mask_active_mixed_profile(self):
+        gradle = (
+            '// id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false\\n'
+            + root_gradle("9.4.1", "2.4.21")
+        )
+        with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
+            validate_toolchain(gradle, wrapper("9.9.4"))
+
     def test_unreviewed_mixed_profile_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
             validate_toolchain(root_gradle("9.4.1", "2.4.21"), wrapper("9.9.4"))
