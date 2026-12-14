@@ -291,8 +291,8 @@ $sourceLines
                     break
                 }
                 flushNormal()
-                // CDATA is a literal text segment. It is never passed through tag stripping
-                // or entity decoding, so escaped entity references remain exactly as authored.
+                // CDATA is a literal text segment. Segment boundaries are structural (no sentinel
+                // tokens are inserted into user-controlled text), and entity references stay literal.
                 segments += HtmlTextSegment(html.substring(index + 9, end), isCdata = true)
                 index = end + 3
             } else if (isMarkupTagOpener(html, index)) {
