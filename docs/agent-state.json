@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:35:00Z",
+  "updated_at_utc": "2026-12-14T00:38:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -547,8 +547,8 @@
       "owner_gates": [
         "Physical owner-device validation remains pending."
       ],
-      "status": "open_background_lifecycle_reconciliation_candidate",
-      "next": "Finish exact-head Android CI, process-death/emulator readiness and review. Merge only after all gates pass; close stale PR #151 without deleting its branch."
+      "status": "closed_superseded_by_pr_189",
+      "next": "Closed in favor of clean-base PR #189; unique scheduler behavior was ported and the latest candidate includes explicit WorkManager SUCCESS verification."
     },
     {
       "pr": 171,
@@ -593,7 +593,46 @@
       "base_sha": "f2b8d168e474b1a47577aa58904f43e5bfda1a1e",
       "checks": [],
       "owner_gates": [],
-      "next": "Closed and replaced by PR #191 so the active candidate and handoff ledger reference the correct PR number."
+      "next": "Closed in favor of PR #191, which carries the latest post-merge review fixes and corrected continuity ledger.",
+      "ahead_behind": null
+    },
+    {
+      "pr": 189,
+      "branch": "fix/background-scheduler-reconciliation-mainline-v2",
+      "head": "98782ce28bb244e860dd6061e4c985176fe6e1f6",
+      "base_sha": "4a972578f33bfb42223b850783d7d2eb8d72ef5a",
+      "ahead_behind": null,
+      "checks": [
+        {
+          "name": "Android Full/Lite CI",
+          "status": "in_progress",
+          "head_sha": "98782ce28bb244e860dd6061e4c985176fe6e1f6",
+          "run_id": "49185348538"
+        },
+        {
+          "name": "Process-death recovery",
+          "status": "in_progress",
+          "head_sha": "98782ce28bb244e860dd6061e4c985176fe6e1f6",
+          "run_id": "49185348609"
+        },
+        {
+          "name": "Docs hygiene",
+          "status": "success",
+          "head_sha": "98782ce28bb244e860dd6061e4c985176fe6e1f6",
+          "run_id": "49185348560"
+        },
+        {
+          "name": "Agent continuity",
+          "status": "success",
+          "head_sha": "98782ce28bb244e860dd6061e4c985176fe6e1f6",
+          "run_id": "49185348574"
+        }
+      ],
+      "owner_gates": [
+        "Physical ARM64 owner-device acceptance is separate from CI."
+      ],
+      "status": "open_scheduler_reconciliation_candidate",
+      "next": "After PR #191 merges, rebase/port this scheduler candidate onto the new mainline because both touch MainActivity. Do not merge while the MainActivity overlap remains."
     }
   ],
   "dropbox": {
@@ -629,7 +668,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Validate PR #191 on its exact opened head: Full/Lite CI, process-death, continuity, release workflow, docs hygiene and review. Merge only after all gates pass. In parallel finish PR #187 lifecycle/emulator retry. Mainline Build378 Android CI and APK provenance are verified; process-death attempt 2 remains pending. Then refresh #159 and port #163 OAuth atomicity selectively.",
+  "next_action": "Merge PR #191 only after its exact-head Android CI, process-death, docs, continuity and review gates pass. Then re-port the scheduler reconciliation from PR #189 onto the new mainline to resolve the MainActivity overlap and validate it independently. Continue the OpenRouter OAuth atomic-persistence port from #163 as a separate security stream.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
