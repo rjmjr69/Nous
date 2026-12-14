@@ -1,61 +1,59 @@
 # Active NOUS Agent Handoff
 
-**Status:** Candidate pointer on PR #168. Before merge, successors must verify the owner-approved direction independently and treat this as branch-local. After PR #168 merges, this file becomes the central handoff on `main`; the merge SHA and reachability must then be verified.
-**Updated:** 2026-12-13 22:36 UTC
-**Authority:** Latest owner direction: continue all active NOUS workstreams in parallel; do not let one blocked build stop progress elsewhere.
-**Dropbox mirror:** PENDING. GitHub is the current remote source of truth; Dropbox status must not be represented as current until independently verified.
+**Status:** Build378 is merged to `main`; validate the exact merge SHA before declaring the integrated delivery complete.
+**Updated:** 2026-12-14 00:12 UTC
+**Authority:** Continue all active NOUS workstreams in parallel. Do not let one blocked build stop progress elsewhere.
+**Dropbox mirror:** NOT VERIFIED CURRENT. GitHub is the source of truth until the Dropbox copy is independently checked.
 
 ## Current mainline
 
 - Default branch: `main`
-- Last observed main SHA: `d4e5adbcf14ac20e2be0045ac2134fd35b4acea0`
-- Latest integrated Android build: Build376, versionName `1.10.322`, versionCode `335`
-- Build378 is not merged. Do not label branch previews as mainline releases.
+- Latest main SHA at handoff: `1cf563ad3f7f58e58a0bc3bf077f2d53027b6ecf` (includes the Build378 merge and this ledger/handoff update; re-query live main before continuing).
+- Build378 app integration: versionName `1.10.324`, versionCode `378`.
+- Build378 merge commit: `186d407fd4a24458b1f9cadb58fdb7493cd984c2`.
+- PR #171: merged.
+- Exact PR-head Android CI run `49181146197`: passed Full/Lite unit tests, lint, APK assembly, R8/build, SBOM and OSV.
+- Exact PR-head process-death run `49181146222`: passed.
+- Exact PR-head docs hygiene, Penpot read-only bridge, continuity, release-workflow validation and CodeRabbit checks: passed.
+- Mainline validation on merge SHA `186d407...`: docs hygiene, Penpot and continuity passed; Android CI run `49183136360` and process-death run `49183136384` were in progress at the last observation. Ledger/handoff commits may create newer mainline runs; always verify the newest exact SHA.
 
-## Latest owner direction checkpoint
+## Build378 debug APK evidence
 
-- Branch: `chore/archive-legacy-docs-merge-ready`
-- Direction record: owner instructions in this conversation on 2026-12-13 to continue fixes and merge verified work; this branch-local candidate does not independently authenticate owner approval. Successors must verify the approval source independently under the continuity protocol.
-- PR: [#168](https://github.com/rjmjr69/Nous/pull/168)
-- Direction checkpoint commit: `b91defd8e679c3c2c4884bf58e275bd1538469e3` (reachable from this branch; contains the parallel-workstream direction and blocker-aware start protocol).
-- This checkpoint records the instruction to progress other branches/projects while PR #171 continues independently.
+The APK archive came from exact PR-head run `49181146197`, then PR #171 was merged without source-tree changes. These are debug APKs, not a signed public release.
+
+| Edition | File | Size | SHA-256 |
+|---|---|---:|---|
+| Full | `NOUS-v1.10.324-full-debug.apk` | 51,749,938 bytes (49.35 MiB) | `53a968c79b9611b8af310cefe9f2773adf493ffc62fedab302eacda9eaa246a3` |
+| Lite | `NOUS-v1.10.324-lite-debug.apk` | 28,919,948 bytes (27.58 MiB) | `a899f65ec6ee9315aff2d1934a8e0836287ce3969b71955a8ae58f0c26da48cd` |
+
+Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Workflow artifact archive ID: `16705126345`; artifact archive SHA-256: `941a104e95ed019ef480fe1ea914d3445a15eebb50885aac8240a34eade7208`. Source archive ID: `16705425064`; supply-chain evidence ID: `16704644230`; diagnostics ID: `16704274618`.
 
 ## Active workstreams
 
 | Workstream | PR / branch | Verified state | Next action |
 |---|---|---|---|
-| Build378 integration | [#171](https://github.com/rjmjr69/Nous/pull/171) / `integration/build377-appfunctions-mcp` | Head `02029490b80e98010e6b5af3d87492440c748157`; update digest binding, independent credential-domain recovery, HTML-comment stripping and exact-SHA recovery docs committed. Exact-head CI/process-death/release/continuity/Penpot checks pending or running. Not merged. | Resolve remaining review findings; validate Full/Lite size and artifacts on exact head; merge only after all gates pass. |
-| Docs archive/hygiene | [#168](https://github.com/rjmjr69/Nous/pull/168) / `chore/archive-legacy-docs-merge-ready` | Head `5285603d0b485e29f9eb13b97067ea7f8869c984`; docs hygiene passed on prior parser commit, exact-head Android CI running, handoff/ledger reconciled. | Verify Android CI, finish handoff consistency and obtain fresh review before merge. |
-| Process-death recovery | [#151](https://github.com/rjmjr69/Nous/pull/151) / `security/build369-process-death-mainline-sync` | 20 ahead / 18 behind; merge conflicts; Android CI passed on old head, process-death test was cancelled. | Selectively port unique scheduler/lifecycle/trigger changes onto a fresh current-mainline branch with tests. |
-| Process-death workflow coverage | [#175](https://github.com/rjmjr69/Nous/pull/175) / `ci/process-death-coverage-paths` | Workflow-only path-filter expansion; prior exact-head emulator check failed under host CPU pressure and com.android.phone startup ANR. | Verify process-death and Android CI; merge only on exact-head success. |
-| OpenRouter OAuth atomic persistence | [#163](https://github.com/rjmjr69/Nous/pull/163) / `security/openrouter-oauth-atomic-persistence` | 54 ahead / 17 behind; stale Android build failed against changed vault API. AtomicFile credential-pair journal is not in #171. | Port only the journal and atomic credential-pair behavior/tests onto the current vault API; do not merge the stale PR wholesale. |
-| Phase 0 implementation plans | [#159](https://github.com/rjmjr69/Nous/pull/159) / `docs/phase-0-plans` | 8 ahead / 17 behind; docs reference stale PR #156 and old source snapshots; major review findings require correction. | Refresh the index and plan drift checks against current main and #171 before reusing any plan. |
-| GUI / Compose | [#171](https://github.com/rjmjr69/Nous/pull/171) plus historical GUI branches | Build378 candidate contains current conversation-header polish, rounded surfaces, logo halo/glints and reduced-motion handling. Older Build279 prototype branch is heavily diverged and must not be merged wholesale. | Continue on the current candidate; review older GUI work only for isolated, still-useful concepts. |
-| Penpot | PR #171 workflow | Penpot Read-Only Bridge passed on #171 head `9c0a583`. | Keep connector read-only and verify latest exact-head result after changes. |
-
-## Recent verified work on this checkpoint
-
-- PR #168: fixed Markdown fenced-code opening/closing marker parsing so tilde fences may contain backticks in their info string; added regression test.
-- PR #168: strengthened agent continuity start sequence so a reachable but superseded main pointer does not hide a newer owner-directed handoff.
-- Docs hygiene run #49125083878 passed on commit `c0831dc8104c2f4b0ff7f63d9e47d35199a476a0`; that is not the latest branch head after subsequent commits.
-- PR #171 Lite-size work: lossless WebP transform and pixel-integrity tests were added; damaged adaptive foreground PNG was restored from the verified mainline asset. The projected size saving is not an actual APK measurement yet.
+| Build378 integration | [#171](https://github.com/rjmjr69/Nous/pull/171) | Merged as `186d407fd4a24458b1f9cadb58fdb7493cd984c2`. | Verify latest mainline CI and process-death checks; then owner device acceptance. |
+| Process-death / background lifecycle | [#151](https://github.com/rjmjr69/Nous/pull/151) | Open, stale base. #175 workflow path coverage is already merged; #171 contains lifecycle and owner guard work. | Compare #151 against latest main; port only unique background lifecycle/heartbeat/trigger behavior with focused tests. |
+| Phase 0 plans | [#159](https://github.com/rjmjr69/Nous/pull/159) | Open, stale docs snapshot and base. | Refresh plan sources, PR references and drift checks against current main. Preserve owner-only settings steps. |
+| OpenRouter OAuth atomicity | [#163](https://github.com/rjmjr69/Nous/pull/163) | Draft, intentionally stacked on an older security base; OAuth transaction journal is not established as merged by #171. | Port bounded AtomicFile credential-pair journal onto the current SecureKeyVault API, with rollback/read-back tests; do not merge stale PR wholesale. |
+| GUI / Compose | #171 merged | Build378 contains rounded luminous header, reduced-motion-aware logo halo/glints, luminous composer edge, softer assistant reply surfaces and destination transition refinements. | Owner must install and inspect the exact APK on the Android phone; collect feedback before further UI changes. |
+| Penpot | workflow | Read-only bridge passed on exact Build378 head. | Keep read-only and revalidate on any code changes. |
 
 ## Non-negotiable integration and delivery rules
 
 - Do not merge a stale/diverged branch wholesale when it overlaps newer mainline code.
 - Port unique behavior onto a fresh base, add regression tests, run exact-head CI, inspect security and artifact evidence.
 - Do not raise the 28 MiB Lite budget to hide an overage.
-- Do not claim a build or APK is delivered until the exact source SHA, workflow, artifact ID, package identity, byte size and SHA-256 are verified.
-- Keep owner-device acceptance explicit; no GUI, backup/restore or Android platform feature is device-accepted without testing the exact APK on the owner's phone.
+- Do not claim a build or APK is delivered until exact source SHA, workflow, artifact ID, package identity, byte size and SHA-256 are verified.
+- Keep owner-device acceptance explicit; CI is not device acceptance.
 - Keep owner-only settings, signing material, secret deletion/rotation and irreversible actions gated.
+- Never claim Dropbox is current without verifying its file metadata and checksums.
 
-## Resume target (workstream)
+## Immediate resume sequence
 
-Resume PR #171 (`integration/build377-appfunctions-mcp`) at exact head `02029490b80e98010e6b5af3d87492440c748157`: inspect exact-head Android CI, process-death, release, continuity, Penpot and fresh review; fix any failure and validate Full/Lite artifacts before merge. Then reconcile PR #168 against the merged main SHA, refresh its pointer/ledger and merge only after exact-head checks/review. Continue #175 emulator diagnosis independently.
+1. Query current `main` SHA and newest exact-SHA Android CI, process-death, docs, continuity and Penpot checks.
+2. If a mainline check fails, inspect the failing job/log/artifact and fix the root cause on a focused branch.
+3. Compare #151, #159 and #163 against current main. Continue parallel work by porting only unique, still-valid behavior.
+4. Keep owner-device acceptance separate: install Build378 Full/Lite as appropriate and test active-chat GUI, question routing, backup/restore, keyboard/landscape/resizing and owner security.
+5. Do not report Dropbox archival as complete until independently verified.
 
-## Resume procedure
-
-1. Read this file and `docs/agent-state.json` from the branch named above only after verifying its remote head.
-2. Query live main, PRs #171/#168/#151/#163/#159, and exact-head checks; reconcile any moved refs.
-3. Start with the next exact action unless new owner direction supersedes it.
-4. Update this handoff and state ledger together with each durable checkpoint.
