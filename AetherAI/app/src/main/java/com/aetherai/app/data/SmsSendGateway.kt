@@ -21,11 +21,18 @@ internal object SmsSendGateway {
 
     fun normalizedRecipient(recipient: String): String? {
         val candidate = recipient.trim()
-        val digits = candidate.filter { it.isDigit() }
+        // SmsManager expects ASCII digits. Canonicalize Unicode decimal digits rather than
+        // passing locale-specific digit code points through as if they were E.164 digits.
+        val digits = buildString(candidate.length) {
+            candidate.forEach { char ->
+                val digit = Character.digit(char, 10)
+                if (digit >= 0) append(('0'.code + digit).toChar())
+            }
+        }
         val plusCount = candidate.count { it == '+' }
         val plusIsLeading = plusCount == 0 || candidate.firstOrNull() == '+'
         val charactersAreValid = candidate.all {
-            it.isDigit() || it in "+ ()-."
+            Character.digit(it, 10) >= 0 || it in "+ ()-."
         }
         if (!charactersAreValid || plusCount > 1 || !plusIsLeading || digits.length !in 3..15) {
             return null
