@@ -9194,7 +9194,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val legacyPendingActionsSnapshot = NousTriggerEngine.loadPendingActions(context)
                                         check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Legacy restore could not be marked committed." }
                                         restoreCommitCompleted = true
-                                        restoreJournalCleanupPending = !SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                        restoreJournalCleanupPending = true
+                                        restoreJournalCleanupPending = runCatching {
+                                            !SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                        }.getOrDefault(true)
                                         postCommitUiRefresh = {
                                             legacyChatsSnapshot?.let { chats = it }
                                             legacyActiveMessagesSnapshot?.let { refreshed ->
@@ -9414,7 +9417,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     }
                                     check(SecureKeyVault.markSystemRestoreCommitted(context)) { "Restore could not be marked committed; recovery will restore the previous data." }
                                     restoreCommitCompleted = true
-                                    restoreJournalCleanupPending = !SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    restoreJournalCleanupPending = true
+                                    restoreJournalCleanupPending = runCatching {
+                                        !SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+                                    }.getOrDefault(true)
                                     postCommitUiRefresh = {
                                         refreshedChatList?.let { chats = it }
                                         refreshedActiveMessages?.let { refreshed ->
