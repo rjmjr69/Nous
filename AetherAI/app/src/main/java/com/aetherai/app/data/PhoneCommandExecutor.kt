@@ -21,6 +21,15 @@ data class PhoneCommandOutcome(
     val requestSmsReadPermission: Boolean = false
 )
 
+internal fun dispatchPhonePermissionRequests(
+    outcome: PhoneCommandOutcome,
+    requestContacts: () -> Unit,
+    requestSmsRead: () -> Unit
+) {
+    if (outcome.requestContactsPermission) requestContacts()
+    if (outcome.requestSmsReadPermission) requestSmsRead()
+}
+
 internal fun matchingInboxMessageForNumericNotificationSender(
     notificationSender: String,
     inboxMessages: List<SmsInboxMessage>
