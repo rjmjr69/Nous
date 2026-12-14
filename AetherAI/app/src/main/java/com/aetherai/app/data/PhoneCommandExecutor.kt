@@ -34,20 +34,25 @@ internal fun matchingInboxMessageForNumericNotificationSender(
     notificationSender: String,
     inboxMessages: List<SmsInboxMessage>
 ): SmsInboxMessage? {
-    val normalizedSender = SmsSendGateway.normalizedRecipient(notificationSender) ?: return null
+    val normalizedSender = SmsComposerGateway.normalizedRecipient(notificationSender) ?: return null
     return inboxMessages.firstOrNull { message ->
-        SmsSendGateway.normalizedRecipient(message.address) == normalizedSender
+        SmsComposerGateway.normalizedRecipient(message.address) == normalizedSender
     }
 }
 
 object PhoneCommandExecutor {
+    private fun maskedPhoneForAudit(raw: String): String {
+        val normalized = SmsComposerGateway.normalizedRecipient(raw) ?: return "unverified"
+        return "••••" + normalized.filter(Char::isDigit).takeLast(4)
+    }
+
     private fun auditTagFor(command: PhoneActionCommand): Pair<String, String> = when (command) {
         is PhoneActionCommand.SetFlashlight -> "FLASHLIGHT" to "Set enabled=${command.enabled}"
         PhoneActionCommand.ToggleFlashlight -> "FLASHLIGHT" to "Toggle flashlight"
-        is PhoneActionCommand.DialNumber -> "PHONE_CALL" to "Dial target=${command.phoneNumber}"
+        is PhoneActionCommand.DialNumber -> "PHONE_CALL" to "Dial target=${maskedPhoneForAudit(command.phoneNumber)}"
         is PhoneActionCommand.ReadTexts -> "SMS_READ" to "Read texts filter=${command.filterQuery.ifBlank { "*" }}"
-        is PhoneActionCommand.ReplyToText -> "SMS_REPLY" to "Prepare reply to=${command.targetSenderOrNumber.ifBlank { "latest" }}"
-        is PhoneActionCommand.SendSms -> "SMS_SEND" to "Prepare SMS to=${command.recipient}"
+        is PhoneActionCommand.ReplyToText -> "SMS_REPLY" to "Prepare reply to=${if (command.targetSenderOrNumber.isBlank()) "latest" else maskedPhoneForAudit(command.targetSenderOrNumber)}"
+        is PhoneActionCommand.SendSms -> "SMS_SEND" to "Prepare SMS to=${maskedPhoneForAudit(command.recipient)}"
         is PhoneActionCommand.OpenMaps -> "MAPS_OPEN" to "Maps query=${command.query}"
         PhoneActionCommand.OpenClock -> "CLOCK_OPEN" to "Open clock"
         is PhoneActionCommand.PostToSocial -> "SOCIAL_SHARE" to "Share to=${command.platform}"
@@ -245,7 +250,7 @@ object PhoneCommandExecutor {
                 val phoneNum = inboxMatch?.address?.trim().orEmpty()
                 val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
                 val smsNumber = phoneNum.takeIf {
-                    it.isNotBlank() && SmsSendGateway.normalizedRecipient(it) != null &&
+                    it.isNotBlank() && SmsComposerGateway.normalizedRecipient(it) != null &&
                         notificationReplyId == null
                 }
                 val canSend = notificationReplyId != null || smsNumber != null
@@ -661,17 +666,18 @@ object PhoneCommandExecutor {
     }
 
     /**
-     * Final side-effect boundary for a user-confirmed SMS. Re-check the owner session,
-     * deep-control policy and Android permission immediately before handing off to SmsManager.
+     * Final side-effect boundary for an owner-confirmed SMS draft. Re-check the owner session
+     * and Deep Control policy immediately before opening the system messaging composer.
+     * NOUS does not request SEND_SMS or send a message outside the owner's messaging app.
      */
-    fun sendConfirmedSms(
+    fun openConfirmedSmsComposer(
         context: Context,
         phoneNumber: String,
         messageBody: String,
         expectedOwnerSessionId: String
     ): Result<String> {
         val appContext = context.applicationContext
-        val cleaned = SmsSendGateway.normalizedRecipient(phoneNumber)
+        val cleaned = SmsComposerGateway.normalizedRecipient(phoneNumber)
             ?: return Result.failure(IllegalArgumentException("A valid phone-number recipient is required."))
         if (messageBody.isBlank() || messageBody.length > 10_000) {
             return Result.failure(IllegalArgumentException("A non-empty message of at most 10,000 characters is required."))
@@ -685,21 +691,18 @@ object PhoneCommandExecutor {
         val (authorized, reason) = NousDeepControlGuard.authorizeAndRecord(
             context = appContext,
             capability = "SMS_SEND",
-            target = "recipient=$cleaned",
+            target = "recipient=\${maskedPhoneForAudit(cleaned)}",
             requiresArmedSession = false
         )
         if (!authorized) {
-            return Result.failure(SecurityException("SMS send blocked by NOUS security policy: $reason"))
+            return Result.failure(SecurityException("SMS composer launch blocked by NOUS security policy: $reason"))
         }
         if (!OwnerAccessController.isOwnerSessionActive(appContext) ||
             OwnerAccessController.currentOwnerSessionId(appContext) != expectedOwnerSessionId
         ) {
-            return Result.failure(SecurityException("The NOUS owner session changed immediately before SMS send."))
+            return Result.failure(SecurityException("The NOUS owner session changed immediately before opening the SMS composer."))
         }
-        if (!SmsSendGateway.hasSendPermission(appContext)) {
-            return Result.failure(SecurityException("SMS permission is not granted."))
-        }
-        return SmsSendGateway.sendDirectSms(appContext, phoneNumber, messageBody)
+        return SmsComposerGateway.openSystemComposer(appContext, cleaned, messageBody)
     }
 
     val contactsPermission: String = Manifest.permission.READ_CONTACTS
