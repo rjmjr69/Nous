@@ -263,10 +263,12 @@ object NousTriggerEngine {
         synchronized(pendingActionsLock) {
             loadPendingActions(context)
             if (pendingActionsStorageUnreadable || list.size > MAX_PENDING_ACTIONS) return@synchronized false
-            val committed = commitPendingActions(context,
+            val committed = commitPendingActions(
+                context,
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit()
-                    .putString(KEY_PENDING_JSON, serializePendingActions(list))
+                    .putString(KEY_PENDING_JSON, serializePendingActions(list)),
+                list
             )
             if (committed) confirmedPendingActionsSnapshot = list.toList()
             committed
@@ -305,10 +307,12 @@ object NousTriggerEngine {
         if (current.any { it.id == action.id }) return@synchronized true
         if (current.size >= MAX_PENDING_ACTIONS) return@synchronized false
         val updated = current + action
-        val committed = commitPendingActions(context,
+        val committed = commitPendingActions(
+            context,
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
-                .putString(KEY_PENDING_JSON, serializePendingActions(updated))
+                .putString(KEY_PENDING_JSON, serializePendingActions(updated)),
+            updated
         )
         if (committed) confirmedPendingActionsSnapshot = updated.toList()
         committed
