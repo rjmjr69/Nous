@@ -363,7 +363,7 @@ class SecureKeyVaultReadPolicyTest {
             .commit()
         SecureKeyVault.aeadForTests = PassThroughAead()
 
-        SecureKeyVault.saveProviderKeys(
+        SecureKeyVault.saveProviderKeysFromVerifiedRestore(
             context,
             prefs,
             mapOf("gemini" to "repaired"),
