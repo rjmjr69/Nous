@@ -72,7 +72,7 @@ if "requestSmsReadPermission" not in phone_commands or "requestSmsPermissions" i
 if "SmsManager" in device_capabilities or "sendDirectSms" in device_capabilities:
     raise SystemExit("Direct SMS sending is forbidden; use the system SMS composer after confirmation.")
 if not re.search(
-    r"if\\s*\\(outcome\\.requestContactsPermission\\)\\s*\\{\\s*contactsPermissionLauncher\\.launch\\(PhoneCommandExecutor\\.contactsPermission\\)\\s*\\}\\s*if\\s*\\(outcome\\.requestSmsReadPermission\\)\\s*\\{\\s*smsReadPermissionLauncher\\.launch\\(DeviceCapabilities\\.smsReadPermission\\)\\s*\\}",
+    r"if\s*\(outcome\.requestContactsPermission\)\s*\{\s*contactsPermissionLauncher\.launch\(PhoneCommandExecutor\.contactsPermission\)\s*\}\s*if\s*\(outcome\.requestSmsReadPermission\)\s*\{\s*smsReadPermissionLauncher\.launch\(DeviceCapabilities\.smsReadPermission\)\s*\}",
     activity,
     re.DOTALL,
 ):
