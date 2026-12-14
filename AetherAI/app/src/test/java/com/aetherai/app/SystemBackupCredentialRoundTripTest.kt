@@ -97,6 +97,20 @@ class SystemBackupCredentialRoundTripTest {
     }
 
     @Test
+    fun onlyPostCommitLegacyCleanupFailuresPermitCredentialSnapshotReadback() {
+        assertTrue(
+            SecureKeyVault.isDurableCredentialCleanupFailure(
+                SecureKeyVault.CredentialCleanupException("verified ciphertext; cleanup failed")
+            )
+        )
+        assertFalse(
+            SecureKeyVault.isDurableCredentialCleanupFailure(
+                IllegalStateException("Android could not persist encrypted provider credentials.")
+            )
+        )
+    }
+
+    @Test
     fun encryptedSystemBackupRejectsWrongPassphrase() {
         val backup = SecureKeyVault.exportEncryptedVaultBackup(
             passphrase = "correct-test-passphrase",
