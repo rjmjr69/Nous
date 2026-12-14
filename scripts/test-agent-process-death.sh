@@ -190,6 +190,17 @@ echo "$scheduler_verify_result"
 assert_line "$scheduler_verify_result" "status=SUCCEEDED"
 assert_line "$scheduler_verify_result" "pending=false"
 if ! grep -Eq '^work_state=(ENQUEUED|RUNNING)
+  echo "Expected an enqueued or running periodic heartbeat after process restart:" >&2
+  echo "$scheduler_verify_result" >&2
+  exit 1
+fi
+VERIFY_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+if [[ -z "$VERIFY_PID" || "$VERIFY_PID" == "$PREPARE_PID" ]]; then
+  echo "Scheduler recovery did not run in a new app process." >&2
+  exit 1
+fi
+
+echo "[8/8] Scheduler recovery verified; original policy restored and host probe files cleaned on exit."
  <<<"$scheduler_verify_result"; then
   echo "Expected an enqueued or running periodic heartbeat after process restart:" >&2
   echo "$scheduler_verify_result" >&2
