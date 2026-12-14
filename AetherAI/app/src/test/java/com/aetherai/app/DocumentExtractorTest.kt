@@ -100,9 +100,9 @@ class DocumentExtractorTest {
 
     @Test
     fun htmlAttachmentPreservesLiteralCdataWhitespaceThroughContextBuilding() {
-        val html = "<root><![CDATA[a  b\\tc\\n d &lt;x&gt;]]></root>"
+        val html = "<root><![CDATA[a  b\tc\n d &lt;x&gt;]]></root>"
         val bytes = html.toByteArray(StandardCharsets.UTF_8)
-        val expected = "a  b\\tc\\n d &lt;x&gt;"
+        val expected = "a  b\tc\n d &lt;x&gt;"
 
         val extracted = DocumentExtractor.extractFromBytes(
             fileName = "literal.html",
