@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:32:00Z",
+  "updated_at_utc": "2026-12-14T16:34:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -172,7 +172,7 @@
         "ahead": 4,
         "behind": 0
       },
-      "status": "requires_rebase_after_pr_195",
+      "status": "superseded_by_pr_194_pending_merge",
       "checks": [
         {
           "name": "Android Full/Lite CI",
@@ -195,9 +195,9 @@
         }
       ],
       "owner_gates": [
-        "Rebase after PR195, then rerun exact-head Full/Lite and process-death."
+        "PR #194 now contains serialized credential reads/writes, failed-commit cache restoration and durable-cleanup classification; keep this branch only as fallback until #194's exact-head CI passes, then close as duplicate."
       ],
-      "next": "Do not merge this stale head; rebase after PR195."
+      "next": "Do not merge independently; close after PR #194 merges unless its credential tests fail."
     },
     {
       "pr": 199,
@@ -208,7 +208,7 @@
         "ahead": 5,
         "behind": 0
       },
-      "status": "open_parser_security_fix_checks_running",
+      "status": "superseded_by_pr_194_pending_merge",
       "checks": [
         {
           "name": "Android Full/Lite CI",
@@ -224,9 +224,9 @@
         }
       ],
       "owner_gates": [
-        "Do not claim parser fix until exact-head tests pass and PR merges."
+        "PR #194 now contains the context-aware CDATA parser fix and the 1,000,000-character bounds; keep this branch only as fallback until #194's exact-head CI passes, then close as duplicate."
       ],
-      "next": "Merge before PR195 if CI passes."
+      "next": "Do not merge independently; close after PR #194 merges unless its parser tests fail."
     },
     {
       "pr": 193,
@@ -740,15 +740,15 @@
     "PR #166 updater Install Upgrade was enabled solely by a nonblank URL. Commit 5c86e2dc2e70ff15ca8afb6236631355e046099b now requires a newer update plus a trusted cached SHA-256 and clears eligibility when the URL changes.",
     "Mainline WebSearchHelper.htmlToReadableText still globally replaces CDATA blocks before the context-aware comment scanner. CDATA-like text inside HTML comments can therefore be hidden with the comment; track a focused parser regression/fix before calling external HTML parsing fully hardened.",
     "MainActivity credential-save failure path refreshes and publishes provider/linked-account snapshots even when the encrypted blob commit itself returned false. SharedPreferences may expose failed edits from its in-process cache; distinguish commit-not-durable from post-commit cleanup failure before publishing a verified snapshot.",
-    "PR #199 removes the quadratic CDATA regex scan and synthetic-marker recursive expansion; do not claim fixed on main until PR #199 exact-head Full/Lite passes and the PR is merged.",
-    "PR #200 prevents credential snapshots from being published after a false primary ciphertext commit; do not claim fixed on main until PR #200 exact-head CI passes and the PR is merged."
+    "HTML parser CDATA/ReDoS issue is included in PR #194 candidate (context-aware scanner, one-pass restoration, 1 MB input cap); not fixed on main until #194 passes and merges.",
+    "Credential snapshot durability issue is included in PR #194 candidate (serialized writes, restore confirmed cache on failed commit, cleanup failure classification); not fixed on main until #194 passes and merges."
   ],
   "owner_gates": [
     "Install the exact PR #171 integrated mainline Full/Lite APK after merge; verify active-chat header, Chat/Tasks/More destinations, routing dropdown, backup/restore, keyboard/landscape/resizing and accessibility.",
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Run fresh exact-head Full/Lite CI and process-death for PR #195 after the SmsSendGateway and nullable restore map compile fixes. Merge PR #194 only after its exact-head Android/process-death checks pass; merge independent PR #199 after its parser tests pass; then rebase and validate PR #195. Rebase PR #200 after #195 because both touch SecureKeyVault/MainActivity; rebase PR #197 after #200. Verify mainline APK metadata, size, signer and hashes, then archive to Dropbox.",
+  "next_action": "Finish PR #194 exact-head Full/Lite and process-death checks; it now includes the toolchain, credential-durability and HTML-parser fixes. If green, merge #194. Then rebase PR #195 onto the new main, resolve SecureKeyVault/MainActivity overlaps, and rerun exact-head Full/Lite, scheduler process-death, docs/continuity and review. Keep PR #197 draft until it is rebased after #195. Close PR #199 and #200 as superseded duplicates after #194 merges; retain them only as fallback until then. Verify mainline APK metadata, size, signer and hashes, then archive to Dropbox.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
@@ -820,7 +820,8 @@
       "PR #195 code head 4b0040e09cddab097fa067605cc6bb8476759122 adds a dedicated internal SmsSendGateway; DeviceCapabilities remains READ_SMS-only, PhoneCommandExecutor calls the send gateway only after owner authorization, and tests verify permission denial, malformed recipient rejection and no send on denial.",
       "PR #195 compile blockers from missing SMS send gateway methods and nullable restored settings map were corrected. The prior process-death workflow failed while building the debug APK before emulator startup; a fresh exact-head compile and emulator run are still required.",
       "PR #195 compile repair now uses internal SmsSendGateway rather than adding send methods to DeviceCapabilities, preserving the READ_SMS/SEND_SMS separation. The current exact-head run 49336068922 has passed committed-source verification and is running Full/Lite tests/lint/APK assembly.",
-      "PR #195 process-death workflow 49336068817 passed host-script syntax validation and is building the Full debug APK before emulator startup; no replay pass is claimed."
+      "PR #195 process-death workflow 49336068817 passed host-script syntax validation and is building the Full debug APK before emulator startup; no replay pass is claimed.",
+      "PR #194 now subsumes the parser and credential fixes: WebSearchHelper uses a context-aware CDATA scanner with one-pass restoration and a 1,000,000-character cap for HTML/meta/search-link regex input; SecureKeyVault serializes credential reads/writes and restores the confirmed preference cache when the primary commit fails. PR #199/#200 are retained as fallback branches, not separate merge targets."
     ]
   },
   "mainline_validation": {
