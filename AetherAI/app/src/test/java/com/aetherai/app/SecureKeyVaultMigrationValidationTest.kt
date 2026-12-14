@@ -1,5 +1,6 @@
 package com.aetherai.app
 
+import android.content.SharedPreferences
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -67,6 +68,46 @@ class SecureKeyVaultMigrationValidationTest {
         assertEquals("Encrypted", JSONObject(merged).getJSONObject("google").getString("accountLabel"))
     }
 
+    @Test
+    fun failedCredentialCommitRestoresPreviousCachedBlobAndAuthorityFlag() {
+        val prefs = FakeSharedPreferences(commitResult = false)
+        prefs.edit().putString("encrypted_blob", "confirmed-old").putBoolean("authoritative", false).commit()
+        // Android updates the in-process map before a failed disk commit returns.
+        prefs.edit().putString("encrypted_blob", "unverified-new").putBoolean("authoritative", true).commit()
+
+        SecureKeyVault.restoreFailedCredentialBlobCache(
+            prefs = prefs,
+            blobKey = "encrypted_blob",
+            previousBlobPresent = true,
+            previousBlob = "confirmed-old",
+            authoritativeKey = "authoritative",
+            previousAuthoritativePresent = true,
+            previousAuthoritative = false
+        )
+
+        assertEquals("confirmed-old", prefs.getString("encrypted_blob", null))
+        assertEquals(false, prefs.getBoolean("authoritative", true))
+    }
+
+    @Test
+    fun failedCredentialCommitRemovesPreviouslyAbsentCachedBlob() {
+        val prefs = FakeSharedPreferences(commitResult = false)
+        prefs.edit().putString("encrypted_blob", "unverified-new").putBoolean("authoritative", true).commit()
+
+        SecureKeyVault.restoreFailedCredentialBlobCache(
+            prefs = prefs,
+            blobKey = "encrypted_blob",
+            previousBlobPresent = false,
+            previousBlob = null,
+            authoritativeKey = "authoritative",
+            previousAuthoritativePresent = false,
+            previousAuthoritative = false
+        )
+
+        assertEquals(false, prefs.contains("encrypted_blob"))
+        assertEquals(false, prefs.contains("authoritative"))
+    }
+
     @Test fun absentCiphertextIsDistinctFromPresentBlankCiphertext() {
         SecureKeyVault.requireValidEncryptedBlobPresence(false, "", "provider")
         assertThrows(SecureVaultReadException::class.java) {
@@ -97,6 +138,47 @@ class SecureKeyVaultMigrationValidationTest {
             allowAuthenticatedRestoreTransaction = false,
             restoreJournalUnresolved = false
         )
+    }
+
+    private class FakeSharedPreferences(
+        private val commitResult: Boolean
+    ) : SharedPreferences {
+        private val values = linkedMapOf<String, Any?>()
+
+        override fun getAll(): MutableMap<String, *> = values.toMutableMap()
+        override fun getString(key: String, defValue: String?): String? = values[key] as? String ?: defValue
+        @Suppress("UNCHECKED_CAST")
+        override fun getStringSet(key: String, defValues: MutableSet<String>?): MutableSet<String>? =
+            (values[key] as? Set<String>)?.toMutableSet() ?: defValues
+        override fun getInt(key: String, defValue: Int): Int = values[key] as? Int ?: defValue
+        override fun getLong(key: String, defValue: Long): Long = values[key] as? Long ?: defValue
+        override fun getFloat(key: String, defValue: Float): Float = values[key] as? Float ?: defValue
+        override fun getBoolean(key: String, defValue: Boolean): Boolean = values[key] as? Boolean ?: defValue
+        override fun contains(key: String): Boolean = values.containsKey(key)
+        override fun edit(): SharedPreferences.Editor = FakeEditor()
+        override fun registerOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) = Unit
+        override fun unregisterOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener?) = Unit
+
+        private inner class FakeEditor : SharedPreferences.Editor {
+            private val updates = linkedMapOf<String, Any?>()
+            private val removals = mutableSetOf<String>()
+            private var clear = false
+            override fun putString(key: String, value: String?): SharedPreferences.Editor = apply { updates[key] = value; removals.remove(key) }
+            override fun putStringSet(key: String, values: MutableSet<String>?): SharedPreferences.Editor = apply { updates[key] = values?.toSet(); removals.remove(key) }
+            override fun putInt(key: String, value: Int): SharedPreferences.Editor = apply { updates[key] = value; removals.remove(key) }
+            override fun putLong(key: String, value: Long): SharedPreferences.Editor = apply { updates[key] = value; removals.remove(key) }
+            override fun putFloat(key: String, value: Float): SharedPreferences.Editor = apply { updates[key] = value; removals.remove(key) }
+            override fun putBoolean(key: String, value: Boolean): SharedPreferences.Editor = apply { updates[key] = value; removals.remove(key) }
+            override fun remove(key: String): SharedPreferences.Editor = apply { updates.remove(key); removals += key }
+            override fun clear(): SharedPreferences.Editor = apply { clear = true; updates.clear(); removals.clear() }
+            override fun commit(): Boolean {
+                if (clear) values.clear()
+                removals.forEach(values::remove)
+                updates.forEach { (key, value) -> if (value == null) values.remove(key) else values[key] = value }
+                return commitResult
+            }
+            override fun apply() { commit() }
+        }
     }
 
 }
