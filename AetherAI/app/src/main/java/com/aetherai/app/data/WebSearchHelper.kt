@@ -227,8 +227,17 @@ $sourceLines
         var index = fromIndex.coerceAtLeast(0)
         val lastStart = html.length - token.length
         while (index <= lastStart) {
+            val cdataStart = html.indexOf("<![CDATA[", index, ignoreCase = true)
             val candidate = html.indexOf(token, index, ignoreCase = true)
             if (candidate < 0 || candidate > lastStart) return -1
+            // A close-looking token inside XHTML CDATA is literal text, not the raw-text
+            // element's terminator. Skip the complete CDATA section before resuming search.
+            if (cdataStart >= 0 && cdataStart < candidate) {
+                val cdataEnd = html.indexOf("]]>", cdataStart + 9)
+                if (cdataEnd < 0) return -1
+                index = cdataEnd + 3
+                continue
+            }
             val boundary = html.getOrNull(candidate + token.length)
             if (boundary == null || boundary == '>' || boundary == '/' || boundary.isWhitespace()) return candidate
             index = candidate + token.length
@@ -375,6 +384,11 @@ $sourceLines
             .replace("&gt;", ">")
             .replace("&nbsp;", " ")
 
+    private fun normalizeOrdinaryHtmlText(text: String): String =
+        text
+            .replace(Regex("[ \\t\\x0B\\f\\r]+"), " ")
+            .replace(Regex("\\n[ \\t]*\\n+"), "\n")
+
     fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
         val boundedHtml = html.take(MAX_HTML_INPUT_CHARS)
         val metaDesc = extractMetaDescription(boundedHtml)
@@ -389,23 +403,33 @@ $sourceLines
             )
         )
         val withoutScripts = buildString {
-            segments.forEach { segment ->
+            segments.forEachIndexed { segmentIndex, segment ->
                 if (segment.isCdata) {
+                    // Preserve CDATA whitespace and entity references byte-for-byte.
                     append(segment.text)
                 } else {
-                    append(decodeHtmlEntities(stripMarkupTagsToReadableText(segment.text)))
+                    val ordinaryText = normalizeOrdinaryHtmlText(
+                        decodeHtmlEntities(stripMarkupTagsToReadableText(segment.text))
+                    )
+                    // Trim only the outer ordinary-text boundaries. Never trim a CDATA
+                    // segment, even when it is the first or last visible content.
+                    val normalized = when {
+                        segmentIndex == 0 && segmentIndex == segments.lastIndex -> ordinaryText.trim()
+                        segmentIndex == 0 -> ordinaryText.trimStart()
+                        segmentIndex == segments.lastIndex -> ordinaryText.trimEnd()
+                        else -> ordinaryText
+                    }
+                    append(normalized)
                 }
             }
         }
-            .replace(Regex("[ \\t\\x0B\\f\\r]+"), " ")
-            .replace(Regex("\\n[ \\t]*\\n+"), "\\n")
-            .trim()
 
-        val combined = buildString {
-            if (metaDesc.isNotBlank() && !withoutScripts.contains(metaDesc.take(80))) appendLine("Summary: $metaDesc")
-            append(withoutScripts)
-        }.trim()
-        return if (combined.length <= maxChars) combined else combined.take(maxChars).trimEnd() + "…"
+        val combined = if (metaDesc.isNotBlank() && !withoutScripts.contains(metaDesc.take(80))) {
+            "Summary: ${metaDesc.trim()}\\n$withoutScripts"
+        } else {
+            withoutScripts
+        }
+        return if (combined.length <= maxChars) combined else combined.take(maxChars) + "…"
     }
 
     fun normalizeTargetUrl(rawUrl: String): String {
