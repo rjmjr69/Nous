@@ -1,6 +1,6 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 01:23 UTC  
+**Updated:** 2026-12-14 16:36 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
@@ -97,3 +97,12 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - Owner-admin GitHub branch protection/ruleset settings require owner review; integration cannot read the full protection configuration.
 - Google Connected Apps/AppFunctions enrollment and Android 16+ support remain separate owner/platform gates.
 - Dropbox authorization/archive is not verified current; upload only exact merged-main artifacts and independently verify hashes.
+
+
+## Gradle/toolchain and credential durability repairs — 2026-12-14 16:36 UTC
+
+- Current main checkpoint: 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8; Build378 / 1.10.324 / versionCode 378 remains integrated. No exact-main integrated Android CI has yet been recorded for this SHA.
+- PR #194 branch deps/gradle-wrapper-9-9-4-hardened-bootstrap is at code head b4990b31abb7c02a9c7be7062289cd312f6c399e, 47 commits ahead and zero behind current main. It pins Gradle 9.9.4 with the distribution SHA-256, AGP 9.4.1, Kotlin Compose 2.5.0 and API 37.2; the process-death workflow assembles the Full APK before emulator boot, keeps all emulator interaction inside the action script, removes ADB daemon resets, bounds ADB calls and allocates 4 GB / 4 cores.
+- The credential durability finding is fixed: SecureKeyVault now distinguishes a verified ciphertext commit followed only by legacy cleanup failure from an unsuccessful ciphertext commit. MainActivity refreshes/publishes credential snapshots only for the former; it no longer treats same-instance SharedPreferences readback as proof of disk durability after a failed commit. Regression coverage checks the durable-cleanup classification.
+- The PR's web parser uses a 1 MB input cap, a context-aware forward scan for CDATA, random marker prefixes, and one-pass marker restoration; it parses complete XML names including underscore and period characters. The old unbounded CDATA regex and repeated placeholder fold are absent.
+- Fresh exact-head Full/Lite, process-death, docs, continuity and CodeRabbit checks are required after the latest changes. PR #195, #197 and #198 remain separate active workstreams; see docs/agent-state.json for their heads and next actions. No merge, release, Dropbox archive or owner-device acceptance is claimed.
