@@ -263,7 +263,7 @@ This checkpoint supersedes the earlier PR #195 candidate-head and PR #194 compil
 ### Security and reliability fixes now in PR #195
 - Per-action approval is now consistent across click, type, scroll, bounded sequence and global navigation. The pending approval must persist before the executor reports that it is queued.
 - Backup restore now filters counts by selected category and importer allowlists, verifies persisted preferences by read-back, verifies saved-memory state, and publishes UI/runtime refresh only after the durable commit. Complete rollback refreshes state; incomplete rollback does not publish unconfirmed state.
-- SMS permission handling was nested under the contacts-permission condition in multiple phone-command entry points. All paths are now separated. Reading the inbox requests **READ_SMS only**; unused SEND_SMS and RECEIVE_SMS manifest permissions were removed because outbound messages are composed in the user's SMS app.
+- SMS permission handling is independent of Contacts permission. Inbox reading requests **READ_SMS only**. New outbound messages use `SmsComposerGateway` with an `ACTION_SENDTO` `smsto:` intent so the owner reviews and sends in the installed messaging app. A reply to an active notification may use that notification's one-time `RemoteInput` action after owner-session and audit checks. NOUS does not request `SEND_SMS` or `RECEIVE_SMS`, and there is no `SmsManager.sendTextMessage` path.
 - Corrupt trigger and heartbeat occurrence ledgers now fail closed instead of silently becoming empty state; full UUID identity is retained. New tests cover corrupt state and idempotency.
 - The ordinary-question transcript sanitizer is already on main and covered by the coordinator regression tests; exact-main Full/Lite tests passed.
 
@@ -392,6 +392,7 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 
 ## SMS recipient canonicalization repair — 2026-12-14 21:30 UTC
 
-- `SmsSendGateway.normalizedRecipient` now converts Unicode decimal digits to ASCII before passing a recipient to Android's `SmsManager`. It still rejects alphanumeric inbox addresses, multiple/non-leading plus signs, invalid characters and lengths outside the existing 3–15 digit guard.
-- Added a regression case for Arabic-Indic digits converting to the canonical ASCII number. Existing owner confirmation and separate `SEND_SMS` permission boundary remain unchanged.
+- `SmsComposerGateway.normalizedRecipient` converts Unicode decimal digits to ASCII and validates the recipient before constructing the system `ACTION_SENDTO` composer intent. The messaging app, not NOUS, sends the new message.
+- The notification-reply path uses a one-time notification `RemoteInput` action; the inbox fallback is now offered only when its numeric sender matches the selected notification sender. Inbox-only replies remain supported.
+- Owner-session rechecks and Deep Control audit persistence are enforced at the final side-effect boundary; audit exceptions now return a failed `Result` and do not launch the composer or notification action.
 - This is a narrow PR #195 repair; it has not yet received exact-head Android CI or process-death validation. Do not merge based on the older run on `0a216132...`.
