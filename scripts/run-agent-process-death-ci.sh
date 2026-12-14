@@ -7,13 +7,14 @@ test -f "$ROOT/scripts/test-agent-process-death.sh"
 
 # Keep readiness, unlock, installation and test execution inside this single
 # Bash process. The emulator action tears down the device when its script ends.
+# Let the emulator action finish its own post-boot setup before probing ADB.
+sleep 20
 ready=false
 for attempt in $(seq 1 120); do
-  adb reconnect device >/dev/null 2>&1 || true
-  device_state="$(adb devices | awk '$1 == "emulator-5554" {print $2; exit}')"
+  device_state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
   boot_state=""
   if [[ "$device_state" == "device" ]]; then
-    boot_state="$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -cd '[:print:]' || true)"
+    boot_state="$(timeout --signal=TERM --kill-after=2s 5s adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -cd '[:print:]' || true)"
   fi
   if [[ "$device_state" == "device" && "$boot_state" == "1" ]]; then
     ready=true
