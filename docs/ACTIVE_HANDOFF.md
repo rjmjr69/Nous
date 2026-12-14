@@ -1,13 +1,13 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 01:23 UTC  
+**Updated:** 2026-12-14 16:30 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
 ## Mainline checkpoint
 
-- Latest observed main before PR #193: `eef80769a724874aa17d090d006a8c51e9b85cc9`.
+- Latest observed main: `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8` (PR #193 merged).
 - Integrated app: Build378, versionName `1.10.324`, versionCode `378`.
 - Build378 integration PR #171 merged at `186d407fd4a24458b1f9cadb58fdb7493cd984c2`.
 - Exact merge-SHA Android CI passed in run [49183136360](https://github.com/rjmjr69/Nous/actions/runs/49183136360), and process-death recovery passed in [49183136384](https://github.com/rjmjr69/Nous/actions/runs/49183136384).
@@ -130,3 +130,14 @@ Poll the exact-head checks above; fix only reproducible failures; merge #195 and
 - The shared queue serializer no longer truncates data. The generic save path rejects oversized lists, and both scheduled and manual queue producers preserve existing approvals when capacity is exhausted.
 - Regression test: `fullApprovalQueueRejectsNewItemsWithoutDroppingExistingApprovals`.
 - Validation is pending on the new exact branch head. This is a source-level correctness fix, not yet a device-acceptance claim.
+
+
+## Forensic hardening pass — 2026-12-14
+
+- Current main SHA `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8` passed Android Full/Lite CI run [49322286830](https://github.com/rjmjr69/Nous/actions/runs/49322286830), process-death run [49322287016](https://github.com/rjmjr69/Nous/actions/runs/49322287016), docs hygiene [49322286793](https://github.com/rjmjr69/Nous/actions/runs/49322286793) and continuity [49322286951](https://github.com/rjmjr69/Nous/actions/runs/49322286951).
+- Build378 Full debug APK: 49,972,358 bytes; SHA-256 `1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1`.
+- Build378 Lite debug APK: 28,936,332 bytes; SHA-256 `0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896`. Lite is 423,796 bytes under the 28 MiB budget. Both debug APKs are under their enforced size budgets.
+- Mainline Full/Lite tests, lint, R8 release minification, size analysis, CycloneDX SBOM and OSV scan all passed. Physical ARM64 acceptance and Dropbox archive remain separate.
+- PR #195 queue hardening now rejects new pending approvals at capacity instead of evicting an older unreviewed item. New regression test covers both durable scheduler enqueue and manual queue paths.
+- Forensic gap: the original process-death workflow only validated agent action no-replay, not WorkManager scheduler restoration. PR #195's debug-only process-death probe is being extended to persist a pending heartbeat policy, force-stop the package, relaunch, and require `NousApplication` to recreate the unique WorkManager periodic request before restoring the prior policy.
+- The PR #194 process-death failure was an emulator/system startup failure under concurrent emulator load (the app process failed startup before the probe assertion), not a replay assertion. Retry after other emulator jobs finish; do not mark it as passed.
