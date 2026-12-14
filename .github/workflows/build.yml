@@ -46,7 +46,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Install Android API 37.1 compile platform
+      - name: Install Android API 37.2 compile platform
         run: |
           set -euo pipefail
           sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -76,8 +76,8 @@ jobs:
           set +o pipefail
           yes | "$sdkmanager_bin" --licenses >/dev/null
           set -o pipefail
-          "$sdkmanager_bin" --install "platforms;android-37"
-          "$sdkmanager_bin" --list_installed | grep -F "platforms;android-37"
+          "$sdkmanager_bin" --install "platforms;android-37.2"
+          "$sdkmanager_bin" --list_installed | grep -F "platforms;android-37.2"
 
       - name: Verify repository Gradle bootstrap
         run: |
