@@ -34,6 +34,29 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun scriptLikeTextInsideStyleDoesNotDisruptScriptRemoval() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<style>.x::before{content:"<script>style-marker</script>";}</style><p>visible</p><script>secret()</script><p>after</p>"""
+        )
+
+        assertTrue(readable.contains("visible"))
+        assertTrue(readable.contains("after"))
+        assertFalse(readable.contains("style-marker"))
+        assertFalse(readable.contains("secret()"))
+    }
+
+    @Test
+    fun unterminatedQuotedTagFailsClosedBeforeFollowingActiveContent() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<p>visible</p><div title="unterminated <script>secret()</script><p>after</p>"""
+        )
+
+        assertTrue(readable.contains("visible"))
+        assertFalse(readable.contains("secret()"))
+        assertFalse(readable.contains("after"))
+    }
+
+    @Test
     fun greaterThanInsideQuotedAttributeDoesNotLeakAttributeText() {
         val readable = WebSearchHelper.htmlToReadableText(
             """<div title="1 > 0">visible text</div>"""
