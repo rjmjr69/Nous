@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T22:50:00Z",
+  "updated_at_utc": "2026-12-14T23:02:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -42,7 +42,7 @@
     "main_is_ancestor": false,
     "mergeable_at_last_check": false,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
-    "status": "BLOCKED_AWAITING_EXACT_HEAD_VALIDATION",
+    "status": "BLOCKED",
     "head_sha": "0f6c6889b6eba1551a85aafd2f3bf61885d7898a",
     "base_sha": "cb8b16b155020716c270a409c93c467254fc6ed3",
     "ahead_behind": {
