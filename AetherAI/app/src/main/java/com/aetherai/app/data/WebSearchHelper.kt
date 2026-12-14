@@ -162,15 +162,22 @@ $sourceLines
         return -1
     }
 
+    private val rawTextElementNames = setOf("script", "style", "textarea", "title", "noscript")
+
+    /**
+     * Returns -1 when the target token is absent and -2 when malformed markup makes
+     * the remaining source unsafe to scan. Callers must fail closed for -2.
+     */
     private fun findTagToken(html: String, token: String, fromIndex: Int, skipComments: Boolean = true): Int {
         var index = fromIndex.coerceAtLeast(0)
         val lastStart = html.length - token.length
+        val targetName = token.removePrefix("<").removePrefix("/").lowercase()
         while (index <= lastStart) {
             val tokenStart = html.indexOf('<', index)
             if (tokenStart < 0 || tokenStart > lastStart) return -1
             if (skipComments && html.startsWith("<!--", tokenStart)) {
                 val commentEnd = html.indexOf("-->", tokenStart + 4)
-                if (commentEnd < 0) return -1
+                if (commentEnd < 0) return -2
                 index = commentEnd + 3
                 continue
             }
@@ -183,8 +190,24 @@ $sourceLines
                 if (boundary == null || boundary == '>' || boundary == '/' || boundary.isWhitespace()) return tokenStart
             }
             val tagEnd = findMarkupTagEnd(html, tokenStart + 1)
-            if (tagEnd < 0) return -1
-            index = tagEnd + 1
+            if (tagEnd < 0) return -2
+
+            var nameStart = tokenStart + 1
+            val closingTag = html.getOrNull(nameStart) == '/'
+            if (closingTag) nameStart++
+            var nameEnd = nameStart
+            while (nameEnd < tagEnd && html[nameEnd].isLetterOrDigit()) nameEnd++
+            val tagName = html.substring(nameStart, nameEnd).lowercase()
+            val selfClosing = html.substring(tokenStart, tagEnd).trimEnd().endsWith("/")
+            if (!closingTag && !selfClosing && tagName in rawTextElementNames && tagName != targetName) {
+                val closing = findRawTextClosingTag(html, "</$tagName", tagEnd + 1)
+                if (closing < 0) return -2
+                val closingEnd = findMarkupTagEnd(html, closing + 1)
+                if (closingEnd < 0) return -2
+                index = closingEnd + 1
+            } else {
+                index = tagEnd + 1
+            }
         }
         return -1
     }
@@ -209,6 +232,7 @@ $sourceLines
         var cursor = 0
         while (cursor < html.length) {
             val opening = findTagToken(html, openingToken, cursor)
+            if (opening == -2) break
             if (opening < 0) {
                 output.append(html, cursor, html.length)
                 break
@@ -240,10 +264,7 @@ $sourceLines
                 index = end + 3
             } else if (isMarkupTagOpener(html, index)) {
                 val end = findMarkupTagEnd(html, index + 1)
-                if (end < 0) {
-                    output.append(html, index, html.length)
-                    break
-                }
+                if (end < 0) break
                 output.append(html, index, end + 1)
                 index = end + 1
             } else {
