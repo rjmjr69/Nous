@@ -26,6 +26,7 @@ class SmsSendGatewayPermissionTest {
     @Test
     fun recipientValidationRejectsAlphanumericInboxAddressesBeforeNormalization() {
         assertEquals("+15551234567", SmsSendGateway.normalizedRecipient(" +1 (555) 123-4567 "))
+        assertEquals("+15551234567", SmsSendGateway.normalizedRecipient("+١٥٥٥١٢٣٤٥٦٧"))
         assertEquals(null, SmsSendGateway.normalizedRecipient("Customer 555 1234"))
         assertEquals(null, SmsSendGateway.normalizedRecipient("++15551234567"))
     }
