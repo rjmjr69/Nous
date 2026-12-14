@@ -58,6 +58,12 @@ object NousDeepControlGuard {
         }
     }
 
+    /** Refresh the confirmed snapshot after a successful backup/restore transaction. */
+    fun reloadConfirmedPolicyFromStorage(context: Context): DeepControlPolicy = synchronized(reconciliationLock) {
+        confirmedPolicySnapshot = null
+        loadPolicy(context)
+    }
+
     val defaultBlockedKeywords = listOf(
         "bank", "wallet", "paypal", "venmo", "cashapp", "zelle",
         "coinbase", "robinhood", "authenticator", "1password", "bitwarden",
