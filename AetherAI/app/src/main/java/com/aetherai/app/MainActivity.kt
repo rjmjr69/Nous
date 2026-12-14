@@ -9295,7 +9295,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val legacy = JSONObject(selectedRaw)
                                         if (!restoreConversationsSelected && !restoreTriggersSelected) throw IllegalArgumentException("Select conversations or triggers to restore from this legacy bundle.")
                                         restoreMutationStarted = true
-                                        val legacyChatReport = if (restoreConversationsSelected) {
+                                        val legacyRestoreConversationsSelected = restoreConversationsSelected
+                                        val legacyChatReport = if (legacyRestoreConversationsSelected) {
                                             SecureKeyVault.restoreAllConversationsDetailed(
                                                 store,
                                                 legacy.optJSONArray("conversations")?.toString().orEmpty()
@@ -9309,7 +9310,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         val legacyWorkspace = JSONObject().put("triggerRules", legacy.optJSONArray("triggerRules") ?: JSONArray())
                                             .put("pendingTriggerActions", JSONArray())
                                         val legacyRules = SecureKeyVault.restoreWorkspaceData(context, legacyWorkspace.toString(), restoreTriggers = restoreTriggersSelected, restoreSettings = false, restoreAssistantData = false, restoreConnectorTokens = false).first
-                                        val legacyChatsSnapshot = if (restoreConversationsSelected) store.list() else null
+                                        val legacyChatsSnapshot = if (legacyRestoreConversationsSelected) store.list() else null
                                         val legacyActiveMessagesSnapshot = legacyChatsSnapshot
                                             ?.firstOrNull { it.id == conversationId }
                                             ?.let { store.load(conversationId) }
@@ -9317,7 +9318,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
                                         postCommitUiRefresh = {
                                             NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
-                                            if (restoreConversationsSelected) {
+                                            if (legacyRestoreConversationsSelected) {
                                                 chats = legacyChatsSnapshot.orEmpty()
                                                 messages.clear()
                                                 legacyActiveMessagesSnapshot?.let { messages.addAll(it) }
