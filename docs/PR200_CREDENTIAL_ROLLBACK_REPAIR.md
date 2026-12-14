@@ -14,3 +14,10 @@ Current code head before this note: `cba975fce7e71bc36f9b74e3115e9a0872c85ab4`.
 The prior process-death run `49379464152` did not reach the force-stop/no-replay assertion. The host probe timed out waiting for the foreground launcher result. Captured emulator logs show the NOUS process failed to complete startup while `system_server`, Launcher, SystemUI and the Phone process also experienced startup ANRs; CPU pressure was approximately 94–98% with heavy kernel time. This is inconclusive infrastructure/emulator overload evidence, not a passing process-death test and not an app assertion failure.
 
 The harness now captures `dumpsys activity lastanr`, CPU pressure, `dumpsys cpuinfo`, and ActivityManager process summaries when the probe fails. A fresh exact-head run is required before the process-death gate can be marked successful.
+
+## Malformed authority-marker recovery
+
+- Credential authority markers are now read through a type-checked helper. Ordinary reads fail closed with `SecureVaultReadException` when the marker exists but is not Boolean.
+- Authenticated replacement snapshots the raw SharedPreferences marker value instead of calling `getBoolean` before commit. A malformed marker can therefore be repaired by an owner-authenticated provider/linked-account replacement.
+- If the replacement commit fails, rollback restores the original raw marker type/value as well as the previous encrypted blob. An unrelated subsequent preference write cannot flush the rejected marker.
+- Regression tests cover successful authenticated repair and failed-commit raw-value restoration for both provider and linked-account markers, plus fail-closed ordinary reads. Shared vault test hooks reset after each test.
