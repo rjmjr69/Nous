@@ -180,4 +180,16 @@ class WebSearchHelperTest {
         assertTrue(WebSearchHelper.extractDuckDuckGoResultLinks(html).isEmpty())
     }
 
+
+    @Test
+    fun xmlElementNamesWithUnderscoresAndPeriodsAreNotMisclassifiedAsRawText() {
+        val html = "<root><title_card>Visible after underscore</title_card>" +
+            "<title.version>Visible after period</title.version></root>"
+
+        val readable = WebSearchHelper.htmlToReadableText(html)
+
+        assertTrue(readable.contains("Visible after underscore"))
+        assertTrue(readable.contains("Visible after period"))
+    }
+
 }
