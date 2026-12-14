@@ -1,6 +1,7 @@
 package com.aetherai.app.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -30,8 +31,24 @@ object NousTriggerEngine {
     private const val KEY_PENDING_JSON = "pending_json"
     private val rulesLock = Any()
     private val pendingActionsLock = Any()
+    @Volatile private var confirmedRulesSnapshot: List<NousTriggerRule>? = null
+    @Volatile private var confirmedPendingActionsSnapshot: List<PendingTriggerAction>? = null
+    @Volatile internal var rulesCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+    @Volatile internal var pendingActionsCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
 
-    fun loadRules(context: Context): List<NousTriggerRule> {
+    private fun commitRules(editor: SharedPreferences.Editor): Boolean =
+        rulesCommitForTests?.invoke(editor) ?: editor.commit()
+
+    private fun commitPendingActions(editor: SharedPreferences.Editor): Boolean =
+        pendingActionsCommitForTests?.invoke(editor) ?: editor.commit()
+
+    internal fun resetInMemorySnapshotsForTests() {
+        synchronized(rulesLock) { confirmedRulesSnapshot = null; rulesCommitForTests = null }
+        synchronized(pendingActionsLock) { confirmedPendingActionsSnapshot = null; pendingActionsCommitForTests = null }
+    }
+
+    fun loadRules(context: Context): List<NousTriggerRule> = synchronized(rulesLock) {
+        confirmedRulesSnapshot?.let { return@synchronized it.toList() }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_RULES_JSON, "[]").orEmpty()
         val arr = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
@@ -50,7 +67,7 @@ object NousTriggerEngine {
                 )
             )
         }
-        return out
+        out.toList().also { confirmedRulesSnapshot = it }
     }
 
     private fun serializeRules(rules: List<NousTriggerRule>): String {
@@ -71,8 +88,14 @@ object NousTriggerEngine {
 
     fun saveRules(context: Context, rules: List<NousTriggerRule>): Boolean =
         synchronized(rulesLock) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit().putString(KEY_RULES_JSON, serializeRules(rules)).commit()
+            // Seed confirmed state before a failed commit can poison SharedPreferences' cache.
+            loadRules(context)
+            val committed = commitRules(
+                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit().putString(KEY_RULES_JSON, serializeRules(rules))
+            )
+            if (committed) confirmedRulesSnapshot = rules.toList()
+            committed
         }
 
     fun addRuleDurably(
@@ -97,8 +120,11 @@ object NousTriggerEngine {
         val updated = loadRules(context).filterNot {
             it.name.equals(cleanName, ignoreCase = true) && it.triggerType.equals(cleanType, ignoreCase = true)
         } + rule
-        val committed = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putString(KEY_RULES_JSON, serializeRules(updated)).commit()
+        val committed = commitRules(
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit().putString(KEY_RULES_JSON, serializeRules(updated))
+        )
+        if (committed) confirmedRulesSnapshot = updated.toList()
         rule.takeIf { committed }
     }
 
@@ -127,7 +153,8 @@ object NousTriggerEngine {
         }
     }
 
-    fun loadPendingActions(context: Context): List<PendingTriggerAction> {
+    fun loadPendingActions(context: Context): List<PendingTriggerAction> = synchronized(pendingActionsLock) {
+        confirmedPendingActionsSnapshot?.let { return@synchronized it.toList() }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_PENDING_JSON, "[]").orEmpty()
         val arr = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
@@ -145,7 +172,7 @@ object NousTriggerEngine {
                 )
             )
         }
-        return out
+        out.toList().also { confirmedPendingActionsSnapshot = it }
     }
 
     private fun serializePendingActions(list: List<PendingTriggerAction>): String {
@@ -167,10 +194,14 @@ object NousTriggerEngine {
 
     fun savePendingActions(context: Context, list: List<PendingTriggerAction>): Boolean =
         synchronized(pendingActionsLock) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putString(KEY_PENDING_JSON, serializePendingActions(list))
-                .commit()
+            loadPendingActions(context)
+            val committed = commitPendingActions(
+                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(KEY_PENDING_JSON, serializePendingActions(list))
+            )
+            if (committed) confirmedPendingActionsSnapshot = list.takeLast(25).toList()
+            committed
         }
 
     fun queuePendingAction(
@@ -203,10 +234,14 @@ object NousTriggerEngine {
     ): Boolean = synchronized(pendingActionsLock) {
         val current = loadPendingActions(context)
         if (current.any { it.id == action.id }) return@synchronized true
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_PENDING_JSON, serializePendingActions(current + action))
-            .commit()
+        val updated = (current + action).takeLast(25)
+        val committed = commitPendingActions(
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_PENDING_JSON, serializePendingActions(updated))
+        )
+        if (committed) confirmedPendingActionsSnapshot = updated.toList()
+        committed
     }
 
     fun approveAndSendReply(context: Context, pendingId: String): Result<String> {
