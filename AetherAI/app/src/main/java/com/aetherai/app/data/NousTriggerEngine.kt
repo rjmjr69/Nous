@@ -39,11 +39,27 @@ object NousTriggerEngine {
     @Volatile internal var rulesCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
     @Volatile internal var pendingActionsCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
 
-    private fun commitRules(editor: SharedPreferences.Editor): Boolean =
-        rulesCommitForTests?.invoke(editor) ?: editor.commit()
+    private fun restoreConfirmedPreferenceCache(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val rollback = prefs.edit()
+        confirmedRulesSnapshot?.let { rollback.putString(KEY_RULES_JSON, serializeRules(it)) }
+        confirmedPendingActionsSnapshot?.let { rollback.putString(KEY_PENDING_JSON, serializePendingActions(it)) }
+        // Restore the last confirmed values in SharedPreferences' in-memory map even if
+        // the device still cannot write to disk. Later writes must not flush a rejected edit.
+        runCatching { rollback.commit() }
+    }
 
-    private fun commitPendingActions(editor: SharedPreferences.Editor): Boolean =
-        pendingActionsCommitForTests?.invoke(editor) ?: editor.commit()
+    private fun commitRules(context: Context, editor: SharedPreferences.Editor): Boolean {
+        val committed = rulesCommitForTests?.invoke(editor) ?: editor.commit()
+        if (!committed) restoreConfirmedPreferenceCache(context)
+        return committed
+    }
+
+    private fun commitPendingActions(context: Context, editor: SharedPreferences.Editor): Boolean {
+        val committed = pendingActionsCommitForTests?.invoke(editor) ?: editor.commit()
+        if (!committed) restoreConfirmedPreferenceCache(context)
+        return committed
+    }
 
     internal fun resetInMemorySnapshotsForTests() {
         synchronized(rulesLock) { confirmedRulesSnapshot = null; rulesStorageUnreadable = false; rulesCommitForTests = null }
@@ -117,7 +133,7 @@ object NousTriggerEngine {
             // Seed confirmed state before a failed commit can poison SharedPreferences' cache.
             loadRules(context)
             if (rulesStorageUnreadable) return@synchronized false
-            val committed = commitRules(
+            val committed = commitRules(context,
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putString(KEY_RULES_JSON, serializeRules(rules))
             )
@@ -234,7 +250,7 @@ object NousTriggerEngine {
         synchronized(pendingActionsLock) {
             loadPendingActions(context)
             if (pendingActionsStorageUnreadable || list.size > MAX_PENDING_ACTIONS) return@synchronized false
-            val committed = commitPendingActions(
+            val committed = commitPendingActions(context,
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit()
                     .putString(KEY_PENDING_JSON, serializePendingActions(list))
@@ -276,7 +292,7 @@ object NousTriggerEngine {
         if (current.any { it.id == action.id }) return@synchronized true
         if (current.size >= MAX_PENDING_ACTIONS) return@synchronized false
         val updated = current + action
-        val committed = commitPendingActions(
+        val committed = commitPendingActions(context,
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putString(KEY_PENDING_JSON, serializePendingActions(updated))
