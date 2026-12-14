@@ -18,14 +18,28 @@ import java.util.concurrent.TimeUnit
 object NousBackgroundLifecycleCoordinator {
 
     private const val TAG = "NousBackground"
+    private val policySyncLock = Any()
 
     private val reconciliationExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "NOUS-background-reconcile").apply { isDaemon = true }
     }
 
+    // Deterministic race-test seams; null in production.
+    @Volatile internal var afterStartupPolicyReadForTests: ((DeepControlPolicy) -> Unit)? = null
+    @Volatile internal var schedulePolicyForTests: ((Context, DeepControlPolicy) -> Unit)? = null
+
+    /**
+     * Shared serialization boundary for owner policy commits and startup scheduler reads.
+     * DeepControlGuard acquires this lock before its own preference lock, preserving one
+     * lock order across policy writes, startup reconciliation and generation completion.
+     */
+    internal fun <T> withPolicySyncLock(block: () -> T): T =
+        synchronized(policySyncLock) { block() }
+
     /**
      * Queue scheduler reconciliation off the application/UI thread. A single ordered executor
      * ensures rapid owner-policy changes are applied in order and the last policy wins.
+     * A stale queued snapshot is replaced with the latest durable policy before scheduling.
      */
     fun reconcileAsync(
         context: Context,
@@ -35,33 +49,56 @@ object NousBackgroundLifecycleCoordinator {
     ) {
         val appContext = context.applicationContext
         reconciliationExecutor.execute {
-            val targetGeneration = generation ?: NousDeepControlGuard.reconciliationGeneration(appContext)
-            val resolvedPolicy = policy ?: NousDeepControlGuard.loadPolicy(appContext)
-            val operationSucceeded = reconcile(appContext, resolvedPolicy)
-            val completionCommitted = operationSucceeded &&
-                NousDeepControlGuard.markReconciliationComplete(appContext, targetGeneration)
-            val currentPolicySynchronized = completionCommitted &&
-                !NousDeepControlGuard.isReconciliationPending(appContext) &&
-                NousDeepControlGuard.reconciliationGeneration(appContext) == targetGeneration
+            val synchronizedResult = withPolicySyncLock {
+                val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
+                val targetGeneration = currentGeneration
+                val staleRequest = generation != null && generation != currentGeneration
+                val mustReadLatest = policy == null || staleRequest
+                val resolvedPolicy = if (mustReadLatest) {
+                    NousDeepControlGuard.loadPolicy(appContext).also {
+                        afterStartupPolicyReadForTests?.invoke(it)
+                    }
+                } else {
+                    policy
+                }
+                val operationSucceeded = reconcileLocked(appContext, resolvedPolicy)
+                val completionCommitted = operationSucceeded &&
+                    NousDeepControlGuard.markReconciliationComplete(appContext, targetGeneration)
+                completionCommitted &&
+                    !NousDeepControlGuard.isReconciliationPending(appContext) &&
+                    NousDeepControlGuard.reconciliationGeneration(appContext) == targetGeneration
+            }
             onComplete?.let { callback ->
-                Handler(Looper.getMainLooper()).post { callback(currentPolicySynchronized) }
+                Handler(Looper.getMainLooper()).post { callback(synchronizedResult) }
             }
         }
     }
 
     /**
-     * Idempotently bring the scheduled heartbeat into line with the latest owner policy.
-     * The WorkManager Operation is awaited on the background executor, never the UI thread.
-     * A persisted pending marker is cleared only after the scheduler confirms the operation
-     * and only if no newer owner-policy generation superseded it.
+     * Synchronous reconciliation is retained for deterministic host/Robolectric tests and
+     * controlled callers. Application startup and UI policy changes must use reconcileAsync.
+     * The policy read occurs inside the same lock as owner policy persistence.
      */
-    fun reconcile(context: Context, policy: DeepControlPolicy = NousDeepControlGuard.loadPolicy(context)): Boolean {
+    fun reconcile(context: Context, policy: DeepControlPolicy? = null): Boolean =
+        withPolicySyncLock {
+            val resolvedPolicy = (policy ?: NousDeepControlGuard.loadPolicy(context)).also {
+                if (policy == null) afterStartupPolicyReadForTests?.invoke(it)
+            }
+            reconcileLocked(context.applicationContext, resolvedPolicy)
+        }
+
+    private fun reconcileLocked(context: Context, policy: DeepControlPolicy): Boolean {
         val appContext = context.applicationContext
         return try {
-            WorkManager.getInstance(appContext)
-            // getResult() resolves only with Operation.State.SUCCESS; failures throw.
-            NousHeartbeatWorker.syncSchedule(appContext, policy)
-                .result.get(30, TimeUnit.SECONDS)
+            val testScheduler = schedulePolicyForTests
+            if (testScheduler != null) {
+                testScheduler(appContext, policy)
+            } else {
+                WorkManager.getInstance(appContext)
+                // getResult() resolves only with Operation.State.SUCCESS; failures throw.
+                NousHeartbeatWorker.syncSchedule(appContext, policy)
+                    .result.get(30, TimeUnit.SECONDS)
+            }
             true
         } catch (error: InterruptedException) {
             Thread.currentThread().interrupt()
