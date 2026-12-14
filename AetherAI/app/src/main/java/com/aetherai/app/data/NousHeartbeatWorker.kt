@@ -90,7 +90,7 @@ class NousHeartbeatWorker(
             val occurrenceId = if (manualRunId != null) {
                 // A one-time Run Now request owns a stable unique ID across WorkManager retries,
                 // independent of the periodic interval's already-completed occurrence.
-                "manual_${manualRunId}_${rule.id}"
+                manualOccurrenceId(manualRunId, rule.id)
             } else {
                 val reservation = HeartbeatOccurrenceStore.reserve(
                     context = applicationContext,
@@ -174,6 +174,12 @@ class NousHeartbeatWorker(
     companion object {
         internal const val UNIQUE_WORK_NAME = "nous_scheduled_heartbeat_v1"
         private const val KEY_MANUAL_RUN_ID = "manual_run_id"
+
+        internal fun manualOccurrenceId(manualRunId: String, ruleId: String): String {
+            require(manualRunId.matches(Regex("[0-9a-fA-F-]{36}")))
+            require(ruleId.isNotBlank() && ruleId.length <= 160)
+            return "manual_${manualRunId}_${ruleId}"
+        }
 
         fun syncSchedule(context: Context, policy: DeepControlPolicy): Operation {
             val wm = WorkManager.getInstance(context)
