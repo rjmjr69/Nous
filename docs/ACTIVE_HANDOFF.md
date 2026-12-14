@@ -326,3 +326,10 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - The final credential review found that the scheduler candidate had adopted the typed post-commit cleanup exception but still lacked the pre-write SharedPreferences cache snapshot rollback used by the toolchain candidate. A failed commit could therefore leave a rejected encrypted blob in Android's in-memory preference map and allow a later unrelated commit to persist it.
 - Ported the verified rollback behavior for both provider-key and linked-account blobs: capture prior blob/authoritative-marker presence and values; on failed ciphertext commit, restore those exact values in the in-memory preferences cache before throwing. Post-commit legacy cleanup failures remain a distinct typed exception and may refresh the UI only after ciphertext verification.
 - Added Robolectric regression tests for restoring a prior blob/marker and removing keys that were previously absent. Current source checkpoint 54a494ed6ccbfa5bb2147a4181490a9db1ceae4b is 178 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death checks are required.
+
+
+## Nullable provider metadata hardening — 2026-12-14 17:06 UTC
+
+- Ported PR #198's two nullable-conversion fixes into the scheduler integration candidate: app-function JSON wrapping now safely handles a null result, and OpenAI-compatible usage cost extraction no longer dereferences a nullable JSONObject value.
+- PR #195 now contains the scheduler, backup-restore, bounded parser, credential rollback and nullable metadata changes, plus the shared no-ADB-reset/4 GB/4-core process-death workflow. The current source checkpoint is 961749c90b571e47eb24b882b6b953adc6bf654f, 180 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8.
+- Fresh exact-head Full/Lite, process-death/no-replay, docs, continuity and CodeRabbit validation is required. The earlier PR #198 Full/Lite pass is useful evidence for the nullable change but does not replace testing the integrated scheduler candidate.
