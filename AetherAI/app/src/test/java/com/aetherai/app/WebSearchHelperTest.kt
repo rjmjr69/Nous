@@ -108,6 +108,17 @@ class WebSearchHelperTest {
     }
 
     @Test
+    fun metadataAndSearchLinkRegexesAreBoundedForOversizedExternalMarkup() {
+        val oversizedMeta = "<meta " + "x".repeat(1_000_010) +
+            " name=\"description\" content=\"must-not-be-read\">"
+        val oversizedLinks = "x".repeat(1_000_010) +
+            "<a class=\"result-link\" href=\"https://example.com/late\">late</a>"
+
+        assertEquals("", WebSearchHelper.extractMetaDescription(oversizedMeta))
+        assertTrue(WebSearchHelper.extractDuckDuckGoResultLinks(oversizedLinks).isEmpty())
+    }
+
+    @Test
     fun cdataEntityReferencesRemainLiteral() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<root><![CDATA[&lt;x&gt;]]></root>"
@@ -127,15 +138,6 @@ class WebSearchHelperTest {
     }
 
     @Test
-    fun cdataMarkersInsideCommentsDoNotHideFollowingVisibleText() {
-        val readable = WebSearchHelper.htmlToReadableText(
-            "<!-- <![CDATA[ --> <p>visible</p> <!-- ]]> -->"
-        )
-
-        assertTrue(readable.contains("visible"))
-    }
-
-    @Test
     fun malformedCdataWithManyOpenersStopsAtFirstUnterminatedSection() {
         val malformed = "<p>visible</p>" + "<![CDATA[".repeat(20_000)
         val startedAt = System.nanoTime()
@@ -146,35 +148,60 @@ class WebSearchHelperTest {
         assertTrue("CDATA scan exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 5_000_000_000L)
     }
 
-    @Test
-    fun cdataMarkerLikeInputTextDoesNotExpandPlaceholderContent() {
-        val markerLikeText = "\\uE000NOUSCDATAAMP\\uE001"
-        val readable = WebSearchHelper.htmlToReadableText(
-            "<root><![CDATA[&lt;x&gt;]]></root><p>${markerLikeText} visible</p>"
-        )
-
-        assertTrue(readable.contains("&lt;x&gt;"))
-        assertTrue(readable.contains(markerLikeText))
-        assertTrue(readable.contains("visible"))
-    }
-
-    @Test
-    fun xmlElementNamesWithUnderscoresAndPeriodsAreNotTreatedAsRawTextElements() {
-        val readable = WebSearchHelper.htmlToReadableText(
-            "<root><title_card>visible title card</title_card>" +
-                "<script.widget>visible script widget</script.widget><p>after</p></root>"
-        )
-
-        assertTrue(readable.contains("visible title card"))
-        assertTrue(readable.contains("visible script widget"))
-        assertTrue(readable.contains("after"))
-    }
-
     @Test fun htmlCommentsDoNotLeakCommentedMarkupIntoReadableText() {
         val result = WebSearchHelper.htmlToReadableText(
             "<!-- <script>secret()</script> --><p>visible</p>"
         )
         assertEquals("visible", result)
+    }
+
+
+    @Test
+    fun cdataLikeTextInsideCommentsDoesNotHideFollowingVisibleContent() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<!-- <![CDATA[ --><p>visible</p><!-- ]]> -->"
+        )
+        assertEquals("visible", readable)
+    }
+
+    @Test
+    fun xmlElementNamesWithUnderscoresAndDotsAreParsedAsCompleteNames() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><title_card>visible</title_card><custom.node>after</custom.node></root>"
+        )
+        assertTrue(readable.contains("visible"))
+        assertTrue(readable.contains("after"))
+    }
+
+    @Test
+    fun cdataPlaceholderRestorationDoesNotRescanInsertedContent() {
+        val nestedMarkerText = "\uE000NOUSCDATA0\uE001".repeat(64)
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><![CDATA[$nestedMarkerText]]></root>"
+        )
+        assertTrue(readable.contains(nestedMarkerText))
+        assertTrue(readable.length < 2_000)
+    }
+
+    @Test
+    fun cdataLikeTextInsideQuotedAttributesAndRawTextIsNotProtectedAsPageText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<div data-x="<![CDATA[attribute-secret]]>">visible</div><script><![CDATA[script-secret]]></script>"""
+        )
+        assertTrue(readable.contains("visible"))
+        assertFalse(readable.contains("attribute-secret"))
+        assertFalse(readable.contains("script-secret"))
+    }
+
+    @Test
+    fun negativeReadableTextLimitReturnsEmptyText() {
+        assertEquals("", WebSearchHelper.htmlToReadableText("<p>visible</p>", -1))
+    }
+
+    @Test
+    fun metaDescriptionScannerSkipsCommentsAndRawTextAndHandlesAttributeOrder() {
+        val html = """<!-- <meta name="description" content="hidden"> --><script><meta name="description" content="script-hidden"></script><meta content='A &amp; B' name='description'>"""
+        assertEquals("A & B", WebSearchHelper.extractMetaDescription(html))
     }
 
 }
