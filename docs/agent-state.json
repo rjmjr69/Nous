@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T17:03:00Z",
+  "updated_at_utc": "2026-12-14T17:09:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,48 @@
     "pr": 197,
     "url": "https://github.com/rjmjr69/Nous/pull/197",
     "branch": "fix/backup-restore-refresh-active-ui",
-    "code_head_before_ledger_commit": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
+    "code_head_before_ledger_commit": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Fix backup restore so verified restored conversations/settings/memory are published into the active UI only after transaction commit; preserve active replies and fail safely on unreadable restored data. Also close the reviewed HTML/CDATA parser correctness and denial-of-service findings.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
+    "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 29,
+      "ahead": 31,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
-        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
+        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
+        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
-        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
+        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
+        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
-        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
+        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
+        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
-        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
+        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
+        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "34e65ec4e4b6a98a454a73f0b7ec25fb5334413a",
-        "note": "Fresh exact-head validation required after credential cache rollback and regression tests."
+        "head_sha": "cbdeb04de687cb7225f3e38a058a345c87b02cb8",
+        "note": "Fresh exact-head validation required after defining the credential cache rollback helper and adding rollback regression tests."
       }
     ],
     "owner_gates": [
@@ -544,55 +544,55 @@
       "pr": 194,
       "status": "open_active",
       "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-      "head": "75158bb4299cf44bcec05efd1c3d7198533b1844",
+      "head": "9ad8d465716bcb961c8383101edeb188feef2c1f",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "75158bb4299cf44bcec05efd1c3d7198533b1844",
-          "note": "Current exact-head checks must be verified before merge."
+          "head_sha": "9ad8d465716bcb961c8383101edeb188feef2c1f",
+          "note": "Fresh exact-head CI and review required."
         }
       ],
       "owner_gates": [],
-      "next": "Complete exact-head CI and review, then merge only after mainline reconciliation."
+      "next": "Finish focused repairs and exact-head validation before merge."
     },
     {
       "pr": 195,
       "status": "open_active",
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "3230d0398203ed25fba630b75c89593f25f4342a",
+      "head": "aac1bdc79056afbf7aa6e57be463eee960d5f1ec",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "3230d0398203ed25fba630b75c89593f25f4342a",
-          "note": "Current exact-head checks must be verified before merge."
+          "head_sha": "aac1bdc79056afbf7aa6e57be463eee960d5f1ec",
+          "note": "Fresh exact-head CI and review required."
         }
       ],
       "owner_gates": [],
-      "next": "Complete exact-head CI and review, then merge only after mainline reconciliation."
+      "next": "Finish focused repairs and exact-head validation before merge."
     },
     {
       "pr": 198,
       "status": "open_active",
       "branch": "fix/forensic-emulator-and-nullability-hardening",
-      "head": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
+      "head": "bbcad604e20597612c00f20a905adee49b7a7aab",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": null,
       "checks": [
         {
           "name": "Exact-head validation",
           "status": "unverified",
-          "head_sha": "8d6ecbb480d6a55c7755f36a1501995213012fc2",
-          "note": "Current exact-head checks must be verified before merge."
+          "head_sha": "bbcad604e20597612c00f20a905adee49b7a7aab",
+          "note": "Fresh exact-head CI and review required."
         }
       ],
       "owner_gates": [],
-      "next": "Complete exact-head CI and review, then merge only after mainline reconciliation."
+      "next": "Finish focused repairs and exact-head validation before merge."
     }
   ],
   "dropbox": {

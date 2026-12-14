@@ -128,3 +128,9 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - The backup-restore branch now also restores the prior encrypted provider/account blob and authoritative marker in SharedPreferences' in-memory map when a ciphertext commit fails. This prevents a rejected value from being flushed by a later unrelated preference commit.
 - A typed cleanup exception remains reserved for the different case where the ciphertext was durably committed and verified but removal of legacy plaintext values failed. UI readback is allowed only for that durable case.
 - Added Robolectric regression tests for provider and linked-account rollback behavior, including restoration of a previously absent blob/marker. Current source checkpoint 34e65ec4e4b6a98a454a73f0b7ec25fb5334413a is 29 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death validation is required.
+
+
+## Credential rollback helper compile correction — 2026-12-14 17:09 UTC
+
+- The latest PR #197 Full/Lite build exposed that the credential rollback call sites were present but the helper definition had not been inserted. Added restoreFailedCredentialBlobCache to the branch, preserving the prior encrypted blob and authoritative marker in the in-memory SharedPreferences map on failed writes.
+- Added Robolectric regression tests for restoring previous values and removing keys that were previously absent. Current source checkpoint cbdeb04de687cb7225f3e38a058a345c87b02cb8 is 31 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. The earlier compile failure is not a pass; exact-head Full/Lite and process-death tests must rerun.
