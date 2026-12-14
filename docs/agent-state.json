@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T15:41:05.305Z",
+  "updated_at_utc": "2026-12-14T16:10:00.000Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,13 +37,13 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "cc44790f03dd33214c7d760f5eb9231d86d45440",
+    "code_head_before_ledger_commit": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Durable background scheduling and trigger recovery, including confirmed-state reload after successful restore/complete rollback and the heartbeat occurrence-deduplication regression correction.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
+    "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
       "ahead": 55,
@@ -53,32 +53,32 @@
       {
         "name": "Android Full/Lite CI",
         "status": "in_progress",
-        "head_sha": "b2480d8ccfdd8ef92d1579283c0cb926f0f2d83c",
-        "note": "Run 49324732095 is validating the exact current code head after the ledger status repair."
+        "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
+        "note": "Fresh Android Full/Lite CI required after exact candidate SHA reconciliation."
       },
       {
         "name": "Process-death/no-replay",
         "status": "in_progress",
         "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
-        "note": "Run 49324732085 is validating the exact current code head."
+        "note": "Process-death run for this exact candidate must complete successfully."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
         "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
-        "note": "Run 49324338629 passed."
+        "note": "Docs hygiene passed on the preceding candidate; re-run after ledger repair."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
         "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
-        "note": "Run 49324732282 failed only because the candidate status used an unsupported validator value; current ledger entries 25 and 26 now include status and next action. Re-run continuity after this correction."
+        "note": "Re-run continuity gate after matching every check entry to the candidate code SHA."
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
         "head_sha": "b8a5a7f58d79ba3ada622c827e7f046470ac460b",
-        "note": "Fresh review required after ledger repair."
+        "note": "Fresh review required after the ledger correction."
       }
     ],
     "owner_gates": [
