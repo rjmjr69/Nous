@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:15:00Z",
+  "updated_at_utc": "2026-12-14T16:17:20.281Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -29,63 +29,64 @@
       "run_id": "49322286830",
       "source_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "conclusion": "success",
-      "note": "Exact current-main Full/Lite tests, Android Lint, R8 release minification, APK assembly, APK size analysis, CycloneDX SBOM and OSV scan passed."
+      "note": "858 Full and 858 Lite unit tests passed; lint, R8 release minification tasks, APK assembly, size budgets, CycloneDX SBOM (296 components) and OSV scan (0 findings) passed. Artifacts are DEBUG_TEST_ONLY, not production-signed."
     },
-    "note": "PR #193 is merged at main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Exact-main Android CI 49322286830, process-death 49322287016, docs hygiene 49322286793 and continuity 49322286951 all passed. Build378 remains versionName 1.10.324 / versionCode 378. Current Full/Lite debug APK artifacts are from this exact main SHA; physical ARM64 acceptance and Dropbox archive remain separate."
+    "note": "PR #193 is merged at main SHA 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Exact-main Android CI 49322286830, process-death 49322287016, docs hygiene 49322286793 and continuity 49322286951 all passed. Build378 remains versionName 1.10.324 / versionCode 378. Exact Full/Lite debug APKs and supply-chain evidence were retrieved and inspected; physical ARM64 acceptance and Dropbox archive remain separate."
   },
   "active_integration_candidate": {
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "02aeed303f226a51bb887486fd2e01d8f64555cd",
+    "code_head_before_ledger_commit": "16b221e622a2f00a55d98ac2d83e38cb9fbf154e",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Owner-gated durable heartbeat scheduling and process-death reconciliation; occurrence deduplication; fail-closed pending-approval persistence and queue capacity; transactional backup/rollback with post-commit UI refresh of active chat, pending approvals, credentials and assistant memory; restore policy rescheduling.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "02aeed303f226a51bb887486fd2e01d8f64555cd",
+    "purpose": "Owner-gated durable heartbeat scheduling and process-death reconciliation; fail-closed corrupt trigger/occurrence ledgers; idempotent occurrence identity; per-action confirmation for every UI mutation; fail-closed approval persistence; transactional backup/rollback with read-back verification and post-commit UI/state refresh; least-privilege SMS permission flow.",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PENDING_EXACT_HEAD",
+    "head_sha": "16b221e622a2f00a55d98ac2d83e38cb9fbf154e",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 102,
+      "ahead": 114,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
-        "head_sha": "02aeed303f226a51bb887486fd2e01d8f64555cd",
-        "run_id": "49331819802",
-        "note": "Exact-head Full/Lite build, unit tests, lint, size checks and supply-chain checks are running after restore-read validation and bounded emulator changes."
+        "status": "pending",
+        "head_sha": "16b221e622a2f00a55d98ac2d83e38cb9fbf154e",
+        "run_id": "49332531071",
+        "note": "Exact-head tests, lint, build, R8 and size validation queued."
       },
       {
         "name": "Process-death scheduler recovery/no-replay",
-        "status": "in_progress",
-        "head_sha": "02aeed303f226a51bb887486fd2e01d8f64555cd",
-        "run_id": "49331820079",
-        "note": "Exact-head emulator validation is running with APK assembled before emulator boot and bounded ADB operations; no pass claimed yet."
+        "status": "pending",
+        "head_sha": "16b221e622a2f00a55d98ac2d83e38cb9fbf154e",
+        "run_id": "49332531152",
+        "note": "Exact-head emulator validation queued; no pass claimed."
       },
       {
         "name": "Docs hygiene",
         "status": "success",
-        "head_sha": "02aeed303f226a51bb887486fd2e01d8f64555cd",
-        "run_id": "49331819776"
+        "head_sha": "16b221e622a2f00a55d98ac2d83e",
+        "run_id": "49332531237"
       },
       {
         "name": "Agent continuity",
         "status": "success",
-        "head_sha": "02aeed303f226a51bb887486fd2e01d8f64555cd",
-        "run_id": "49331821771"
+        "head_sha": "16b221e622a2f00a55d98ac2d83e",
+        "run_id": "49332531068"
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
-        "head_sha": "02aeed303f226a51bb887486fd2e01d8f64555cd",
-        "note": "Fresh review required after latest restore, scheduler and CI harness hardening."
+        "head_sha": "16b221e622a2f00a55d98ac2d83e",
+        "note": "Fresh review required after latest security, restore and permission changes."
       }
     ],
     "owner_gates": [
+      "Do not merge until exact-head Full/Lite CI and scheduler process-death/no-replay both pass and fresh review findings are resolved.",
       "Physical ARM64 owner-device acceptance remains separate from CI.",
-      "Dropbox archive synchronization is not yet verified."
+      "Dropbox archive synchronization remains unverified."
     ]
   },
   "component_branch_evidence": {
@@ -548,7 +549,7 @@
         "ahead": 32,
         "behind": 0
       },
-      "status": "open_toolchain_and_ci_validation_running",
+      "status": "open_toolchain_modernization_checks_running",
       "checks": [
         {
           "name": "Android Full/Lite CI",
@@ -581,7 +582,7 @@
         }
       ],
       "owner_gates": [],
-      "next": "Wait for exact-head Android CI and process-death runs. Merge only after both pass and review findings are resolved."
+      "next": "Wait for exact-head CI and process-death. Candidate upgrades AGP 9.4.1, Kotlin Compose 2.5.0, Gradle 9.9.4, Compose BOM 2026.12.00, coroutines 1.11.0 and compileSdk API 37.2; build workflows install the exact API 37.2 platform."
     },
     {
       "pr": 197,
@@ -592,7 +593,7 @@
         "ahead": 13,
         "behind": 0
       },
-      "status": "draft_superseded_by_pr195_restore_ui_port",
+      "status": "draft_superseded_by_pr195_restore_ui_and_safety_port",
       "checks": [
         {
           "name": "Android Full/Lite CI",
@@ -620,7 +621,7 @@
         }
       ],
       "owner_gates": [],
-      "next": "Keep draft; the restore read-error checks, active-reply guard and memory-payload-aware refresh have been ported into PR #195. Do not merge this branch separately."
+      "next": "Keep draft; its active-chat and memory-aware restore refresh work is ported into PR #195. Do not merge separately; close as superseded only after PR #195 is merged."
     }
   ],
   "dropbox": {
@@ -656,7 +657,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head PR #194 Android CI 49331512681 and process-death 49331512766. In parallel, poll PR #195 Android CI 49331819802 and scheduler process-death 49331820079; docs hygiene and continuity passed on the current candidate code head 02aeed303f226a51bb887486fd2e01d8f64555cd. Resolve remaining CodeRabbit findings, merge #194 before #195 only after all gates pass, then verify the resulting main SHA and retrieve/inspect exact Full/Lite APKs. PR #197 remains draft and superseded; its restore safety fixes are ported into #195. Physical ARM64 acceptance and Dropbox archive remain separate.",
+  "next_action": "Poll exact-head PR #195 Android CI 49332531071 and process-death 49332531152; poll PR #194 Android CI 49331512681 and process-death 49331512766. Merge only after both candidates pass their exact-head gates and fresh review findings are resolved. Keep PR #197 draft/superseded. After merge, verify the resulting main SHA, produce and sign actual release APKs, archive the exact debug/release artifacts and SBOM to Dropbox, and complete physical ARM64 acceptance.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
@@ -791,5 +792,57 @@
       "name": "LiteRT-LM 0.20.1",
       "checks": "Full/Lite CI, docs hygiene and CodeRabbit passed"
     }
-  ]
+  ],
+  "forensic_audit": {
+    "date": "2026-12-14",
+    "baseline_main_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
+    "baseline_build": "Build378 / 1.10.324 / versionCode 378",
+    "baseline_ci_run": "49322286830",
+    "confirmed_fixes_in_pr195": [
+      "ScrollScreen and GlobalNavAction now use the same per-action owner-confirmation policy as click, type and bounded UI sequences; approved action payloads are validated before execution.",
+      "Type and sequence actions now fail closed when the durable approval queue cannot persist the pending approval; they no longer report queued success on write failure.",
+      "Backup restore counts only selected, allowlisted, supported preference values; top-level and workspace preference writes are read-back verified; saved-memory values are checked; restore completion reports selected restored categories rather than counting unselected or filtered values.",
+      "Post-commit restore refreshes active chat, pending approvals, assistant state and confirmed scheduler/policy snapshots; rollback refreshes only after complete rollback.",
+      "SMS read permission prompt is no longer nested under the contacts-permission branch across all phone-command entry points. Read-only inbox access requests READ_SMS only; unused SEND_SMS and RECEIVE_SMS declarations were removed because sending uses the system SMS composer.",
+      "Malformed trigger and heartbeat occurrence ledgers fail closed instead of silently loading as empty; full UUID identity is retained and regression tests were added."
+    ],
+    "remaining_high_priority_findings": [
+      "NousCapabilityGrantStore/NousCapabilityRegistry currently have no confirmed production call path through PhoneCommandExecutor; the declarative per-capability grant policy must be wired into execution and owner controls before claiming per-permission allow/deny enforcement.",
+      "Review remaining declared permissions for end-to-end use and consent paths, especially RECORD_AUDIO and ACCESS_LOCAL_NETWORK; Bluetooth status reads also need an explicit runtime-permission decision.",
+      "R8 broad keep rule for com.aetherai.app.data retains a large package surface; narrow only after inventorying reflection/serialization requirements and proving release behavior.",
+      "Lite debug APK is only 423,796 bytes below its 28 MiB budget; avoid adding dependencies/assets without replacing or moving existing functionality.",
+      "Release R8 minification tasks pass, but the published Build378 artifacts are debug-only; no production-signed release APK or release-size measurement has been verified.",
+      "Physical ARM64 install/behavior acceptance is still required."
+    ],
+    "supply_chain": {
+      "sbom": "CycloneDX 1.6",
+      "component_count": 296,
+      "osv_findings": 0,
+      "release_attestation": "deferred_until_signed_release",
+      "caveat": "An empty OSV result is not proof of zero vulnerabilities."
+    },
+    "process_death": {
+      "exact_main_run": "49322287016",
+      "main_result": "success",
+      "pr195_current_run": "49332531152",
+      "pr195_status": "pending",
+      "pr194_current_run": "49331512766",
+      "pr194_status": "in_progress",
+      "pr197_prior_run": "49322879634",
+      "pr197_result": "failed during emulator/system startup; no replay assertion pass or failure was established"
+    },
+    "apk_baseline": {
+      "full": {
+        "bytes": 49972358,
+        "sha256": "1a5736f32da00911e9b3805e9aa1303bc0691df77d132d1cdc412d62c60687b1"
+      },
+      "lite": {
+        "bytes": 28936332,
+        "sha256": "0d5021ab2bd437adea511a68e94f00f592f8cb48df69194e1ff9440eaca13896"
+      },
+      "lite_budget_headroom_bytes": 423796,
+      "artifact_class": "DEBUG_TEST_ONLY",
+      "release_signed": false
+    }
+  }
 }
