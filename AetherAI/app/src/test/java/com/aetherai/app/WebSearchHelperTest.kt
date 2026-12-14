@@ -5,6 +5,77 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WebSearchHelperTest {
+    @Test
+    fun commentMarkersInsideQuotedAttributesDoNotRemoveVisibleText() {
+        val html = """<img alt="<!--"><p>visible</p><img alt="-->">"""
+        val readable = WebSearchHelper.htmlToReadableText(html)
+        assertTrue(readable.contains("visible"))
+    }
+
+    @Test
+    fun literalLessThanDoesNotDisableCommentRemoval() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<p>1 < 2<!-- <b>hidden</b> --></p><p>visible</p>"
+        )
+
+        assertTrue(readable.contains("1 < 2"))
+        assertTrue(readable.contains("visible"))
+        assertFalse(readable.contains("hidden"))
+    }
+
+    @Test
+    fun commentMarkersInsideAttributesDoNotHideActiveElements() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<img alt="<!--"><script>secret()</script><p>visible</p><img alt="-->">"""
+        )
+
+        assertTrue(readable.contains("visible"))
+        assertFalse(readable.contains("secret()"))
+    }
+
+    @Test
+    fun scriptLikeTextInsideStyleDoesNotDisruptScriptRemoval() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<style>.x::before{content:"<script>style-marker</script>";}</style><p>visible</p><script>secret()</script><p>after</p>"""
+        )
+
+        assertTrue(readable.contains("visible"))
+        assertTrue(readable.contains("after"))
+        assertFalse(readable.contains("style-marker"))
+        assertFalse(readable.contains("secret()"))
+    }
+
+    @Test
+    fun lessThanInsideStyleStringDoesNotPreventFollowingScriptRemoval() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<style>.x::before{content:"<a"}</style><script>secret()</script><p>visible</p>"""
+        )
+
+        assertEquals("visible", readable)
+        assertFalse(readable.contains("secret()"))
+    }
+
+    @Test
+    fun unterminatedQuotedTagFailsClosedBeforeFollowingActiveContent() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<p>visible</p><div title="unterminated <script>secret()</script><p>after</p>"""
+        )
+
+        assertTrue(readable.contains("visible"))
+        assertFalse(readable.contains("secret()"))
+        assertFalse(readable.contains("after"))
+    }
+
+    @Test
+    fun greaterThanInsideQuotedAttributeDoesNotLeakAttributeText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<div title="1 > 0">visible text</div>"""
+        )
+
+        assertEquals("visible text", readable)
+        assertFalse(readable.contains("1 > 0"))
+    }
+
     @Test fun parsesWeatherQueryAndOpenMeteoJson() {
         assertTrue(WebSearchHelper.isWeatherQuery("What is the weather in Melrose FL right now?"))
         assertEquals("Melrose FL", WebSearchHelper.extractLocationForWeather("What is the weather in Melrose FL right now?"))
@@ -34,6 +105,25 @@ class WebSearchHelperTest {
         assertTrue(formatted.contains("## Sources"))
         assertTrue(formatted.contains("[1]"))
         assertTrue(formatted.contains("developer.android.com"))
+    }
+
+    @Test
+    fun cdataEntityReferencesRemainLiteral() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><![CDATA[&lt;x&gt;]]></root>"
+        )
+
+        assertTrue(readable.contains("&lt;x&gt;"))
+        assertFalse(readable.contains("<x>"))
+    }
+
+    @Test
+    fun selfClosingTitleDoesNotDropFollowingVisibleContent() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><title/><p>visible</p></root>"
+        )
+
+        assertTrue(readable.contains("visible"))
     }
 
     @Test fun htmlCommentsDoNotLeakCommentedMarkupIntoReadableText() {

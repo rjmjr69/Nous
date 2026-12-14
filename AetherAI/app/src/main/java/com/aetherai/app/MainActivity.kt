@@ -1,5 +1,6 @@
 package com.aetherai.app
 
+import com.aetherai.app.data.CredentialDraftMergePolicy
 import com.aetherai.app.data.OpenRouterEndpointCatalog
 import com.aetherai.app.data.OpenRouterByokConfirmation
 import com.aetherai.app.data.OpenRouterPrivacyRoutingPolicy
@@ -606,8 +607,38 @@ class MainActivity : ComponentActivity() {
                         tipsEnabled = committedValue
                         hoverTipVisible = false
                     },
-                    onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery, saveCredentials ->
+                    onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery, saveCredentials, onProviderKeysCommitted, onLinkedAccountsCommitted ->
                         val credentialSaveErrors = mutableListOf<String>()
+                        fun refreshCommittedProviderKeys() {
+                            runCatching { SecureKeyVault.loadProviderKeys(this, prefs) }
+                                .onSuccess { persisted ->
+                                    providerKeysReadFailure = null
+                                    secureVaultReadFailure = linkedAccountsReadFailure
+                                    onProviderKeysCommitted(persisted)
+                                }
+                                .onFailure { readError ->
+                                    providerKeysReadFailure = readError.message
+                                        ?: "Provider credentials were written but could not be verified on read-back."
+                                    secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                                    credentialSaveErrors += "Provider credential read-back failed: " + (readError.message ?: "secure vault unavailable")
+                                }
+                        }
+                        fun refreshCommittedLinkedAccounts() {
+                            runCatching {
+                                ProviderAccountLinker.parseLinkedAccountsJson(
+                                    SecureKeyVault.loadLinkedAccountsJson(this, prefs)
+                                )
+                            }.onSuccess { persisted ->
+                                linkedAccountsReadFailure = null
+                                secureVaultReadFailure = providerKeysReadFailure
+                                onLinkedAccountsCommitted(persisted)
+                            }.onFailure { readError ->
+                                linkedAccountsReadFailure = readError.message
+                                    ?: "Linked provider accounts were written but could not be verified on read-back."
+                                secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+                                credentialSaveErrors += "Linked-account read-back failed: " + (readError.message ?: "secure vault unavailable")
+                            }
+                        }
                         if (saveCredentials) runCatching {
                             if (allowVerifiedCredentialRecovery) {
                                 SecureKeyVault.saveProviderKeysFromVerifiedRestore(
@@ -621,10 +652,12 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }.onSuccess {
-                            providerKeysReadFailure = null
-                            secureVaultReadFailure = linkedAccountsReadFailure
+                            refreshCommittedProviderKeys()
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
+                            // The encrypted blob can commit before a later cleanup step fails.
+                            // Re-read the authoritative domain before any later full-map writer.
+                            refreshCommittedProviderKeys()
                         }
                         if (saveCredentials) runCatching {
                             val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
@@ -640,10 +673,11 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }.onSuccess {
-                            linkedAccountsReadFailure = null
-                            secureVaultReadFailure = providerKeysReadFailure
+                            refreshCommittedLinkedAccounts()
                         }.onFailure { err ->
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
+                            // Reconcile this domain independently if persistence committed before cleanup failed.
+                            refreshCommittedLinkedAccounts()
                         }
                         if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
@@ -3333,7 +3367,7 @@ private fun NousApp(
     initialAutoRestoredSource: String = "",
     initialLockedVaultJson: String? = null,
     initialLockedVaultSource: String = "",
-    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean, Boolean) -> Boolean,
+    onSaveSettings: (String, Map<String, String>, Map<String, LinkedProviderAccount>, Map<String, String>, String, String, String, Boolean, Boolean, Boolean, Boolean, List<String>, Boolean, Boolean, (Map<String, String>) -> Unit, (Map<String, LinkedProviderAccount>) -> Unit) -> Boolean,
     isProviderKeysVaultReadable: () -> Boolean = { true },
     isLinkedAccountsVaultReadable: () -> Boolean = { true },
     isCredentialVaultHealthy: () -> Boolean = { true },
@@ -3673,6 +3707,37 @@ private fun NousApp(
     var ghFactoryBranch by remember { mutableStateOf(prefs.getString("gh_factory_branch", "main").orEmpty().ifBlank { "main" }) }
     var ghFactoryWorkflow by remember { mutableStateOf(prefs.getString("gh_factory_workflow", "build-app.yml").orEmpty().ifBlank { "build-app.yml" }) }
     var ghFactoryToken by remember { mutableStateOf(providerKeys["github_factory"].orEmpty()) }
+    val publishCommittedProviderKeys: (Map<String, String>) -> Unit = { committed ->
+        val previousVerified = verifiedProviderKeysSnapshot.value
+        val currentDrafts = providerKeys
+        val mergedDrafts = committed.toMutableMap()
+        (currentDrafts.keys + previousVerified.keys).forEach { key ->
+            if (currentDrafts[key] != previousVerified[key]) {
+                val draftValue = currentDrafts[key]
+                if (draftValue == null) mergedDrafts.remove(key) else mergedDrafts[key] = draftValue
+            }
+        }
+        val factoryDraft = ghFactoryToken
+        val previousFactory = previousVerified["github_factory"].orEmpty()
+        providerKeys = mergedDrafts
+        if (factoryDraft == previousFactory) {
+            ghFactoryToken = committed["github_factory"].orEmpty()
+        }
+        verifiedProviderKeysSnapshot.value = committed.toMap()
+    }
+    val publishCommittedLinkedAccounts: (Map<String, LinkedProviderAccount>) -> Unit = { committed ->
+        val previousVerified = verifiedLinkedAccountsSnapshot.value
+        val currentDrafts = linkedAccounts
+        val mergedDrafts = committed.toMutableMap()
+        (currentDrafts.keys + previousVerified.keys).forEach { key ->
+            if (currentDrafts[key] != previousVerified[key]) {
+                val draftValue = currentDrafts[key]
+                if (draftValue == null) mergedDrafts.remove(key) else mergedDrafts[key] = draftValue
+            }
+        }
+        linkedAccounts = mergedDrafts
+        verifiedLinkedAccountsSnapshot.value = committed.toMap()
+    }
     var appFactoryStatus by remember { mutableStateOf<String?>(null) }
     var appFactoryBusy by remember { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
@@ -3776,7 +3841,9 @@ private fun NousApp(
                         allowPaidApi,
                         fallbackOrder,
                         false,
-                        true
+                        true,
+                        publishCommittedProviderKeys,
+                        publishCommittedLinkedAccounts
                     )
                     if (credentialsSaved) {
                         verifiedProviderKeysSnapshot.value = updatedKeys.toMap()
@@ -8480,6 +8547,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         var settingsSection by settingsSectionState
         val showSetupGuideState = remember(currentSpec.id) { mutableStateOf(false) }
         var showSetupGuide by showSetupGuideState
+        val providerKeysWithFactoryDraft = {
+            CredentialDraftMergePolicy.includePendingFactoryTokenDraft(
+                currentProviderKeys = providerKeys,
+                verifiedProviderKeys = verifiedProviderKeysSnapshot.value,
+                factoryTokenDraft = ghFactoryToken
+            )
+        }
 
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -8504,9 +8578,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                                 selectedProvider = chosenProviderId
+                                val keysToSave = providerKeysWithFactoryDraft()
                                 val settingsSaved = onSaveSettings(
                                     chosenProviderId,
-                                    providerKeys,
+                                    keysToSave,
                                     linkedAccounts,
                                     providerModels,
                                     customEndpointUrl,
@@ -8518,10 +8593,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     allowPaidApi,
                                     fallbackOrder,
                                     false,
-                                    true
+                                    true,
+                                    publishCommittedProviderKeys,
+                                    publishCommittedLinkedAccounts
                                 )
                                 if (settingsSaved) {
-                                    verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                    providerKeys = keysToSave
+                                    ghFactoryToken = keysToSave["github_factory"].orEmpty()
+                                    verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                     verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                     showSettings = false
                                     if (selectedTab == "Settings") {
@@ -8545,9 +8624,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             keyboardController?.hide()
                             val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                             selectedProvider = chosenProviderId
+                            val keysToSave = providerKeysWithFactoryDraft()
                             val settingsSaved = onSaveSettings(
                                 chosenProviderId,
-                                providerKeys,
+                                keysToSave,
                                 linkedAccounts,
                                 providerModels,
                                 customEndpointUrl,
@@ -8559,10 +8639,14 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 allowPaidApi,
                                 fallbackOrder,
                                 false,
-                                true
+                                true,
+                                publishCommittedProviderKeys,
+                                publishCommittedLinkedAccounts
                             )
                             if (settingsSaved) {
-                                verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                providerKeys = keysToSave
+                                ghFactoryToken = keysToSave["github_factory"].orEmpty()
+                                verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                 verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                 android.widget.Toast.makeText(
                                     context,
@@ -8594,6 +8678,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 try {
                                     val reloaded = onReloadCredentialVault()
+                                    // Keep the separate App Factory field draft when it differs from
+                                    // the last authenticated provider snapshot. A failed save can leave
+                                    // that explicit edit outside providerKeys.
+                                    val factoryTokenDraftWasEdited =
+                                        ghFactoryToken != verifiedProviderKeysSnapshot.value["github_factory"].orEmpty()
                                     // Publish each independently authenticated domain even if the other
                                     // domain remains unreadable. A global health gate here would discard
                                     // the successful map after its per-domain write barrier is cleared.
@@ -8607,7 +8696,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         )
                                         verifiedProviderKeysSnapshot.value = reloaded.first.toMap()
                                         providerKeys = mergedProviderDraft
-                                        ghFactoryToken = providerKeys["github_factory"].orEmpty()
+                                        if (!factoryTokenDraftWasEdited) {
+                                            ghFactoryToken = providerKeys["github_factory"].orEmpty()
+                                        }
                                     }
                                     if (linkedReadable) {
                                         val mergedLinkedDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
@@ -9170,7 +9261,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         allowPaidApi,
                                         fallbackOrder,
                                         restoreCredentialsSelected,
-                                        restoreCredentialsSelected
+                                        restoreCredentialsSelected,
+                                        { _ -> },
+                                        { _ -> }
                                     )) {
                                         "Backup data was decrypted, but selected settings or credentials were not committed. Restore will roll back."
                                     }
