@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.work.Operation
 import androidx.work.WorkManager
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -27,19 +28,27 @@ object NousBackgroundLifecycleCoordinator {
     // Deterministic race-test seams; null in production.
     @Volatile internal var afterStartupPolicyReadForTests: ((DeepControlPolicy) -> Unit)? = null
     @Volatile internal var schedulePolicyForTests: ((Context, DeepControlPolicy) -> Unit)? = null
+    @Volatile internal var awaitScheduleForTests: (() -> Boolean)? = null
+
+    private data class EnqueuedReconciliation(
+        val targetGeneration: Long,
+        val requestedGeneration: Long?,
+        val operation: Operation?
+    )
 
     /**
-     * Shared serialization boundary for owner policy commits and startup scheduler reads.
-     * DeepControlGuard acquires this lock before its own preference lock, preserving one
-     * lock order across policy writes, startup reconciliation and generation completion.
+     * Shared serialization boundary for owner policy commits and scheduler enqueue ordering.
+     * Never wait for WorkManager while holding this lock: UI policy changes and Emergency
+     * Disarm must remain able to persist a newer generation while a scheduler operation runs.
      */
     internal fun <T> withPolicySyncLock(block: () -> T): T =
         synchronized(policySyncLock) { block() }
 
     /**
      * Queue scheduler reconciliation off the application/UI thread. A single ordered executor
-     * ensures rapid owner-policy changes are applied in order and the last policy wins.
-     * A stale queued snapshot is replaced with the latest durable policy before scheduling.
+     * ensures the last committed policy is eventually applied. The policy read and WorkManager
+     * enqueue are serialized with owner policy commits; the potentially slow Operation wait is
+     * deliberately outside the policy lock.
      */
     fun reconcileAsync(
         context: Context,
@@ -49,14 +58,12 @@ object NousBackgroundLifecycleCoordinator {
     ) {
         val appContext = context.applicationContext
         reconciliationExecutor.execute {
+            var enqueued: EnqueuedReconciliation? = null
             val synchronizedResult = try {
-                withPolicySyncLock {
+                enqueued = withPolicySyncLock {
                     val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
-                    // Capture the generation while holding the shared lock; completion can never
-                    // clear a marker written by a newer owner-policy transaction.
-                    val targetGeneration = currentGeneration
-                    val staleRequest = generation != null && generation != currentGeneration
-                    val mustReadLatest = policy == null || staleRequest
+                    val requestIsCurrent = generation == null || generation == currentGeneration
+                    val mustReadLatest = policy == null || !requestIsCurrent
                     val resolvedPolicy = if (mustReadLatest) {
                         NousDeepControlGuard.loadPolicy(appContext).also {
                             afterStartupPolicyReadForTests?.invoke(it)
@@ -64,19 +71,44 @@ object NousBackgroundLifecycleCoordinator {
                     } else {
                         checkNotNull(policy)
                     }
-                    val operationSucceeded = reconcileLocked(appContext, resolvedPolicy)
-                    val completionCommitted = operationSucceeded &&
-                        NousDeepControlGuard.markReconciliationComplete(appContext, targetGeneration)
+                    EnqueuedReconciliation(
+                        targetGeneration = currentGeneration,
+                        requestedGeneration = generation,
+                        operation = enqueueLocked(appContext, resolvedPolicy)
+                    )
+                }
+
+                val operationSucceeded = awaitEnqueuedOperation(enqueued.operation)
+                withPolicySyncLock {
+                    val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
+                    // A newer owner commit supersedes this operation. Leave its durable pending
+                    // marker untouched; the newer queued request will reconcile and complete it.
+                    val stillTargetGeneration = currentGeneration == enqueued.targetGeneration
+                    val completionCommitted = operationSucceeded && stillTargetGeneration &&
+                        NousDeepControlGuard.markReconciliationComplete(appContext, enqueued.targetGeneration)
                     completionCommitted &&
                         !NousDeepControlGuard.isReconciliationPending(appContext) &&
-                        NousDeepControlGuard.reconciliationGeneration(appContext) == targetGeneration
+                        NousDeepControlGuard.reconciliationGeneration(appContext) == enqueued.targetGeneration
                 }
             } catch (error: Exception) {
-                Log.w(TAG, "Background scheduler reconciliation failed before completion could be recorded.", error)
+                Log.w(TAG, "Background scheduler reconciliation failed; durable retry remains pending.", error)
                 false
             }
-            onComplete?.let { callback ->
-                Handler(Looper.getMainLooper()).post { callback(synchronizedResult) }
+
+            val completed = enqueued
+            val callback = onComplete
+            if (completed != null && callback != null &&
+                (completed.requestedGeneration == null ||
+                    completed.requestedGeneration == completed.targetGeneration)
+            ) {
+                Handler(Looper.getMainLooper()).post {
+                    // A generation can become obsolete after Operation completion but before
+                    // this main-thread callback runs. Never acknowledge a superseded request.
+                    val stillCurrent = withPolicySyncLock {
+                        NousDeepControlGuard.reconciliationGeneration(appContext) == completed.targetGeneration
+                    }
+                    if (stillCurrent) callback(synchronizedResult)
+                }
             }
         }
     }
@@ -84,29 +116,53 @@ object NousBackgroundLifecycleCoordinator {
     /**
      * Synchronous reconciliation is retained for deterministic host/Robolectric tests and
      * controlled callers. Application startup and UI policy changes must use reconcileAsync.
-     * The policy read occurs inside the same lock as owner policy persistence.
+     * Enqueue ordering is protected by the policy lock; Operation completion is awaited outside it.
      */
-    fun reconcile(context: Context, policy: DeepControlPolicy? = null): Boolean =
-        withPolicySyncLock {
-            val resolvedPolicy = (policy ?: NousDeepControlGuard.loadPolicy(context)).also {
+    fun reconcile(context: Context, policy: DeepControlPolicy? = null): Boolean {
+        val appContext = context.applicationContext
+        val enqueued = withPolicySyncLock {
+            val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
+            val resolvedPolicy = (policy ?: NousDeepControlGuard.loadPolicy(appContext)).also {
                 if (policy == null) afterStartupPolicyReadForTests?.invoke(it)
             }
-            reconcileLocked(context.applicationContext, resolvedPolicy)
+            EnqueuedReconciliation(
+                targetGeneration = currentGeneration,
+                requestedGeneration = null,
+                operation = enqueueLocked(appContext, resolvedPolicy)
+            )
         }
+        val operationSucceeded = awaitEnqueuedOperation(enqueued.operation)
+        return withPolicySyncLock {
+            val stillCurrent = NousDeepControlGuard.reconciliationGeneration(appContext) == enqueued.targetGeneration
+            val completionCommitted = operationSucceeded && stillCurrent &&
+                NousDeepControlGuard.markReconciliationComplete(appContext, enqueued.targetGeneration)
+            completionCommitted &&
+                !NousDeepControlGuard.isReconciliationPending(appContext) &&
+                NousDeepControlGuard.reconciliationGeneration(appContext) == enqueued.targetGeneration
+        }
+    }
 
-    private fun reconcileLocked(context: Context, policy: DeepControlPolicy): Boolean {
-        val appContext = context.applicationContext
+    /** Called only while policySyncLock is held; this function enqueues but never waits. */
+    private fun enqueueLocked(context: Context, policy: DeepControlPolicy): Operation? {
+        val testScheduler = schedulePolicyForTests
+        if (testScheduler != null) {
+            testScheduler(context, policy)
+            return null
+        }
+        WorkManager.getInstance(context)
+        return NousHeartbeatWorker.syncSchedule(context, policy)
+    }
+
+    /** Wait for the durable WorkManager operation only after releasing policySyncLock. */
+    private fun awaitEnqueuedOperation(operation: Operation?): Boolean {
         return try {
-            val testScheduler = schedulePolicyForTests
-            if (testScheduler != null) {
-                testScheduler(appContext, policy)
+            val testAwait = awaitScheduleForTests
+            if (testAwait != null) {
+                testAwait()
             } else {
-                WorkManager.getInstance(appContext)
-                // getResult() resolves only with Operation.State.SUCCESS; failures throw.
-                NousHeartbeatWorker.syncSchedule(appContext, policy)
-                    .result.get(30, TimeUnit.SECONDS)
+                operation?.result?.get(30, TimeUnit.SECONDS)
+                true
             }
-            true
         } catch (error: InterruptedException) {
             Thread.currentThread().interrupt()
             Log.w(TAG, "Background scheduler reconciliation was interrupted; durable retry remains pending.")
