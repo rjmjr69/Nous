@@ -9618,7 +9618,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         textScale = rollbackUiSnapshot.textScale
                                         accentColor = rollbackUiSnapshot.accentColor
                                         onAppearanceChanged(rollbackUiSnapshot.themeMode, rollbackUiSnapshot.textScale, rollbackUiSnapshot.accentColor)
-                                        chats = store.list()
+                                        val rollbackChats = store.list()
+                                        chats = rollbackChats
+                                        messages.clear()
+                                        rollbackChats.firstOrNull { it.id == conversationId }?.let {
+                                            messages.addAll(store.load(conversationId))
+                                        }
+                                        pendingTriggerActions = NousTriggerEngine.loadPendingActions(context)
                                         vaultStatusMsg = if (rollbackFailures.isEmpty()) {
                                             "Restore failed; all selected categories were rolled back to their previous state. " + (failure.message ?: "")
                                         } else {
