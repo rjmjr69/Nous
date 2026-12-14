@@ -97,3 +97,27 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 - Owner-admin GitHub branch protection/ruleset settings require owner review; integration cannot read the full protection configuration.
 - Google Connected Apps/AppFunctions enrollment and Android 16+ support remain separate owner/platform gates.
 - Dropbox authorization/archive is not verified current; upload only exact merged-main artifacts and independently verify hashes.
+
+
+## Current integration checkpoint — December 14, 2026
+
+**Mainline:** PR #193 is merged at `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8`. This is Build378 / versionName `1.10.324` / versionCode `378`. Mainline Full/Lite CI run [49322286830](https://github.com/rjmjr69/Nous/actions/runs/49322286830) and process-death run [49322287016](https://github.com/rjmjr69/Nous/actions/runs/49322287016) are running; docs hygiene [49322286793](https://github.com/rjmjr69/Nous/actions/runs/49322286793) and continuity [49322286951](https://github.com/rjmjr69/Nous/actions/runs/49322286951) passed. The previous Build378 APK hashes/artifacts remain tied to their earlier source SHA until this mainline run finishes.
+
+### Active integration PRs, all rebased onto current main
+
+| PR | Exact code head | Current validation |
+|---|---|---|
+| [#194 Gradle 9.9.4](https://github.com/rjmjr69/Nous/pull/194) | `ec08c1dfa055361b324dbb8519be954b779467f0` | Android CI [49322673289](https://github.com/rjmjr69/Nous/actions/runs/49322673289) and process-death [49322673264](https://github.com/rjmjr69/Nous/actions/runs/49322673264) running; docs hygiene passed. Diff now only changes wrapper pin and source guard. |
+| [#195 Durable scheduler](https://github.com/rjmjr69/Nous/pull/195) | `cc44790f03dd33214c7d760f5eb9231d86d45440` | Android CI [49323213004](https://github.com/rjmjr69/Nous/actions/runs/49323213004) and process-death [49323213118](https://github.com/rjmjr69/Nous/actions/runs/49323213118) running; docs hygiene passed. |
+| [#197 Backup restore UI refresh](https://github.com/rjmjr69/Nous/pull/197) | `01e6ebf5982d6c0506fb1e0cef989b4fff93b4f0` | Android CI [49322879227](https://github.com/rjmjr69/Nous/actions/runs/49322879227) and process-death [49322879634](https://github.com/rjmjr69/Nous/actions/runs/49322879634) running; docs hygiene passed. PR remains draft pending review and validation. |
+
+### Correctness notes
+
+- PR #195's heartbeat deduplication test now marks the reserved next occurrence complete before asserting that a duplicate in the same bucket is rejected.
+- Confirmed trigger, heartbeat-occurrence and deep-control policy snapshots reload only after a successful restore commit, or after rollback completes without failures. WorkManager schedule reconciliation follows the reloaded policy.
+- When #195 and #197 are combined, the UI must publish pending-trigger state only after those committed snapshots reload; do not capture a stale pending-action list before the transaction commit.
+- Do not report a successful installable APK until the final mainline Full/Lite artifacts are downloaded, inspected, and their package identity, size and SHA-256 verified.
+
+### Next actions
+
+Poll the exact-head checks above; fix only reproducible failures; merge #195 and #197 after their restore/scheduler interaction is reconciled; merge #194 after the 9.9.4 checks; then verify a fresh mainline build and archive the exact artifacts. Physical-device acceptance and Dropbox synchronization remain separate and unclaimed.
