@@ -1,9 +1,21 @@
 # Active NOUS Agent Handoff
 
-**Updated:** 2026-12-14 16:09 UTC
+**Updated:** 2026-12-14 (latest live reconciliation)
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
+
+## Current forensic checkpoint — December 14, 2026
+
+This section is authoritative; older PR #193 and earlier integration tables below are historical snapshots unless they agree with the live refs here.
+
+- **Main:** `01e5643a1ad16ba9c427e3dec5a8567e7f749bb8`, Build378 / `1.10.324` / code 378. Mainline Full/Lite, process-death, docs and continuity evidence is recorded in the Build378 section; no new merged APK is claimed by the open branches.
+- **PR #194 — Gradle/toolchain hardening:** branch `deps/gradle-wrapper-9-9-4-hardened-bootstrap`, head `92fb87befdb9f0c4eb55e07a1287f42ea727ff31`, 32 ahead / 0 behind main, mergeable at last check. Android CI [49331512681](https://github.com/rjmjr69/Nous/actions/runs/49331512681) and process-death [49331512766](https://github.com/rjmjr69/Nous/actions/runs/49331512766) are in progress; docs hygiene [49331512591](https://github.com/rjmjr69/Nous/actions/runs/49331512591) and continuity [49331512682](https://github.com/rjmjr69/Nous/actions/runs/49331512682) passed. The earlier source-verifier `ROOT` NameError was corrected to use `repo_root`; the current exact-head checks are the evidence that matters.
+- **PR #195 — scheduler and restore hardening:** branch `feature/background-scheduler-reconciliation-current-mainline`, code head before this ledger/handoff update `02aeed303f226a51bb887486fd2e01d8f64555cd`, 102 ahead / 0 behind main, mergeable at last check. Android Full/Lite CI [49331819802](https://github.com/rjmjr69/Nous/actions/runs/49331819802) and scheduler process-death [49331820079](https://github.com/rjmjr69/Nous/actions/runs/49331820079) are in progress; docs hygiene [49331819776](https://github.com/rjmjr69/Nous/actions/runs/49331819776) and continuity [49331821771](https://github.com/rjmjr69/Nous/actions/runs/49331821771) passed. Latest source commits protect active replies during restore, reject unreadable conversation snapshots before commit, and refresh memory only when memory was actually included in the backup.
+- **PR #197 — backup UI refresh:** draft, head `1659f6b4a0a587f4d10643d2caa2b9a8bc5e10c4`, 13 ahead / 0 behind main. Keep draft and do not merge separately: its restore safety fixes have been ported into PR #195. Its own Android CI [49331142394](https://github.com/rjmjr69/Nous/actions/runs/49331142394) and process-death [49331142400](https://github.com/rjmjr69/Nous/actions/runs/49331142400) are still in progress on its branch.
+- **PR #195 CI harness changes:** the Full APK is now assembled before emulator boot, avoiding Gradle build load during Android startup. ADB calls in both host scripts have finite timeouts; the emulator action script performs readiness, installation and process-death verification before emulator teardown.
+- **Merge order:** finish #194 exact-head Full/Lite and process-death checks plus fresh review; merge it first if green. Then refresh/reconcile #195 against the resulting main, require fresh exact-head Full/Lite, scheduler process-death, docs/continuity and review, then merge. Verify mainline CI and retrieve artifacts only from the resulting merged main SHA.
+- **Not yet claimed:** no open-branch work is merged; scheduler process-death is not yet proven; no new installable APK has been verified from these branches; Dropbox archive and physical ARM64 owner-device acceptance remain outstanding.
 
 ## Mainline checkpoint
 
@@ -34,7 +46,7 @@ These nine PRs were individually validated on their submitted heads and squash-m
 
 PR #182 was superseded by open PR #194 (Gradle wrapper 9.9.4). PR #194's earlier Full/Lite CI passed; process-death was still in progress. The branch now calls the committed `AetherAI/gradlew` from the host script and runs emulator readiness/test inside the emulator action script. Fresh Full/Lite and process-death checks are pending on the updated head; CodeRabbit's Gradle-wrapper and emulator-ordering findings need fresh review. Do not merge until exact-head Full/Lite, process-death and review all pass.
 
-## Active PR #193 — Build378 post-merge correctness
+## Historical PR #193 — Build378 post-merge correctness (merged at current main)
 
 - PR: [#193](https://github.com/rjmjr69/Nous/pull/193)
 - Branch: `mainline/build378-postmerge-hardening-current`
@@ -84,12 +96,11 @@ Lite is 440,180 bytes below the 28 MiB budget (29,360,128 bytes). Package IDs: F
 
 ## Immediate resume order
 
-1. Poll #193 exact-head Full/Lite, process-death, docs hygiene and continuity after the current source/ledger/handoff refresh; inspect logs and fix any root cause.
-2. Obtain fresh CodeRabbit review on the current #193 head, resolve actionable findings and merge only after every required check passes.
-3. Poll #194 exact-head Full/Lite and process-death after the committed-wrapper and emulator-script fixes; obtain fresh review and merge only when green.
-4. Verify resulting main SHA and its own Android CI, process-death, docs and continuity results. Rebuild/re-hash APKs if app source changed.
-5. Port unique scheduler/lifecycle behavior from closed #187/#151 onto fresh main and validate independently.
-6. Refresh the five #159 Phase 0 plans and port #163 OAuth atomicity as separate focused workstreams.
+1. Poll PR #194 exact-head Android Full/Lite and process-death runs; inspect any failure logs and obtain fresh review before merging.
+2. Reconcile PR #195 against the merged #194 main SHA, then require exact-head Full/Lite, scheduler process-death/no-replay, docs hygiene, continuity and fresh review.
+3. Keep PR #197 draft/superseded; its active-reply, restore read-error and backup-memory scope fixes are ported into #195.
+4. Verify the new main SHA and its own Full/Lite CI and process-death result. Retrieve only artifacts built from that exact main SHA, verify package identity, version, sizes, signatures and SHA-256, then archive the exact files to Dropbox.
+5. Perform separate physical ARM64 owner-device acceptance for ordinary Q&A, backup restore, background scheduling, GUI, keyboard/landscape/resizing and accessibility.
 
 ## Owner gates
 
