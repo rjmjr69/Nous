@@ -130,7 +130,7 @@ class SecureKeyVaultReadPolicyTest {
             assertTrue(error.cacheRollbackCommitted)
             assertEquals(previousBlob, prefs.getString("encrypted_provider_keys_b64", null))
             assertEquals("legacy-corrupt-marker", prefs.getString("provider_replacement_authoritative_v1", null))
-            assertEquals(mapOf("gemini" to "previous-secret"), SecureKeyVault.loadProviderKeys(context, prefs))
+            assertThrows(SecureVaultReadException::class.java) { SecureKeyVault.loadProviderKeys(context, prefs) }
         } finally {
             SecureKeyVault.credentialBlobCommitForTests = null
             SecureKeyVault.aeadForTests = null
