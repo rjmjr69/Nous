@@ -114,7 +114,7 @@ object DeviceCapabilities {
         return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
     }
 
-    /** Read-only SMS access; NOUS sends messages through the user's SMS composer. */
+    /** Read permission is separate; direct sending requires its own permission and explicit confirmation. */
     val smsReadPermission: String = Manifest.permission.READ_SMS
 
     fun hasReadSmsPermission(context: Context): Boolean =
