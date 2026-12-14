@@ -144,7 +144,7 @@ object DocumentExtractor {
                 buildString {
                     appendLine("=== Attached Document: ${extracted.fileName} (${extracted.formatLabel}) ===")
                     append(extracted.extractedText)
-                }.trim()
+                }
             }
         }
         if (sections.isEmpty()) return null
