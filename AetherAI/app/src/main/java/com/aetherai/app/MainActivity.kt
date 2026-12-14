@@ -1,5 +1,6 @@
 package com.aetherai.app
 
+import com.aetherai.app.data.CredentialDraftMergePolicy
 import com.aetherai.app.data.OpenRouterEndpointCatalog
 import com.aetherai.app.data.OpenRouterByokConfirmation
 import com.aetherai.app.data.OpenRouterPrivacyRoutingPolicy
@@ -8480,6 +8481,13 @@ exportTarget?.let { (chatTitle, chatMessages) ->
         var settingsSection by settingsSectionState
         val showSetupGuideState = remember(currentSpec.id) { mutableStateOf(false) }
         var showSetupGuide by showSetupGuideState
+        val providerKeysWithFactoryDraft = {
+            CredentialDraftMergePolicy.includePendingFactoryTokenDraft(
+                currentProviderKeys = providerKeys,
+                verifiedProviderKeys = verifiedProviderKeysSnapshot.value,
+                factoryTokenDraft = ghFactoryToken
+            )
+        }
 
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -8504,9 +8512,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                                 selectedProvider = chosenProviderId
+                                val keysToSave = providerKeysWithFactoryDraft()
                                 val settingsSaved = onSaveSettings(
                                     chosenProviderId,
-                                    providerKeys,
+                                    keysToSave,
                                     linkedAccounts,
                                     providerModels,
                                     customEndpointUrl,
@@ -8521,7 +8530,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     true
                                 )
                                 if (settingsSaved) {
-                                    verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                    providerKeys = keysToSave
+                                    ghFactoryToken = keysToSave["github_factory"].orEmpty()
+                                    verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                     verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                     showSettings = false
                                     if (selectedTab == "Settings") {
@@ -8545,9 +8556,10 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             keyboardController?.hide()
                             val chosenProviderId = ProviderCatalog.byId(selectedProvider).id
                             selectedProvider = chosenProviderId
+                            val keysToSave = providerKeysWithFactoryDraft()
                             val settingsSaved = onSaveSettings(
                                 chosenProviderId,
-                                providerKeys,
+                                keysToSave,
                                 linkedAccounts,
                                 providerModels,
                                 customEndpointUrl,
@@ -8562,7 +8574,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                 true
                             )
                             if (settingsSaved) {
-                                verifiedProviderKeysSnapshot.value = providerKeys.toMap()
+                                providerKeys = keysToSave
+                                ghFactoryToken = keysToSave["github_factory"].orEmpty()
+                                verifiedProviderKeysSnapshot.value = keysToSave.toMap()
                                 verifiedLinkedAccountsSnapshot.value = linkedAccounts.toMap()
                                 android.widget.Toast.makeText(
                                     context,
@@ -8594,6 +8608,11 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                             onClick = {
                                 try {
                                     val reloaded = onReloadCredentialVault()
+                                    // Keep the separate App Factory field draft when it differs from
+                                    // the last authenticated provider snapshot. A failed save can leave
+                                    // that explicit edit outside providerKeys.
+                                    val factoryTokenDraftWasEdited =
+                                        ghFactoryToken != verifiedProviderKeysSnapshot.value["github_factory"].orEmpty()
                                     // Publish each independently authenticated domain even if the other
                                     // domain remains unreadable. A global health gate here would discard
                                     // the successful map after its per-domain write barrier is cleared.
@@ -8607,7 +8626,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         )
                                         verifiedProviderKeysSnapshot.value = reloaded.first.toMap()
                                         providerKeys = mergedProviderDraft
-                                        ghFactoryToken = providerKeys["github_factory"].orEmpty()
+                                        if (!factoryTokenDraftWasEdited) {
+                                            ghFactoryToken = providerKeys["github_factory"].orEmpty()
+                                        }
                                     }
                                     if (linkedReadable) {
                                         val mergedLinkedDraft = com.aetherai.app.data.CredentialDraftMergePolicy.merge(
