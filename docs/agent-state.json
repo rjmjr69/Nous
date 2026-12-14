@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T00:30:00Z",
+  "updated_at_utc": "2026-12-14T00:32:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -616,7 +616,7 @@
     {
       "pr": 187,
       "branch": "feature/background-lifecycle-reconciliation-mainline-20261214",
-      "head": "93e40e24ac9245dfc5de072a667618ed8cd249b4",
+      "head": "12cf19d8dcbeafe1a1d3f772e76aead6a7436349",
       "base_sha": "d6cdb76ea841139c5bd3018f0869bd7183db4de2",
       "ahead_behind": {
         "ahead": 9,
@@ -642,7 +642,7 @@
       ],
       "owner_gates": [],
       "status": "PORTED_VALIDATION_RUNNING",
-      "next": "Exact-head docs hygiene and continuity pass on 93e40e24. Android Full/Lite CI and process-death retry are running; fresh CodeRabbit review requested. Merge only after all pass."
+      "next": "Exact-head docs hygiene and continuity pass on 12cf19d8. Android Full/Lite CI run 49185441091 and process-death retry run 49185441070 are running; fresh CodeRabbit review requested. Merge only after all exact-head gates pass."
     }
   ],
   "dropbox": {
@@ -678,7 +678,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Build378 is merged and exact merge-SHA Android CI passed; mainline Full/Lite debug APKs and checksums are recorded. Process-death attempt 1 failed due emulator input-service broken pipe; attempt 2 is still running. PR #187 carries the host-side emulator readiness retry and durable background scheduler port. Its continuity failure was fixed by syncing the exact merged candidate state; latest continuity now passes. Finish exact-head Android CI, process-death and CodeRabbit on 93e40e24, then merge #187. Next refresh #159 plans and port #163 OAuth atomic persistence.",
+  "next_action": "Build378 is merged and exact merge-SHA Android CI passed; mainline Full/Lite debug APKs and checksums are recorded. Mainline process-death attempt 1 failed from emulator input-service broken pipe; attempt 2 remains running. PR #187's host-side readiness retry and durable scheduler port are under exact-head validation at 12cf19d8. Complete Android CI, process-death and CodeRabbit review, then merge #187. Next refresh #159 plans and port #163 OAuth atomic persistence.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
