@@ -230,28 +230,41 @@ $sourceLines
         return -1
     }
 
+    private fun findCdataOpenerBefore(html: String, fromIndex: Int, beforeIndex: Int): Int {
+        val opener = "<![CDATA["
+        var index = fromIndex.coerceAtLeast(0)
+        val lastStart = beforeIndex - opener.length
+        while (index <= lastStart) {
+            if (html.regionMatches(index, opener, 0, opener.length, ignoreCase = true)) return index
+            index++
+        }
+        return -1
+    }
+
     private fun findRawTextClosingTag(html: String, token: String, fromIndex: Int): Int {
         var index = fromIndex.coerceAtLeast(0)
+        var cdataSearchIndex = index
         val lastStart = html.length - token.length
-        // Cache the next CDATA opener. Re-searching for it after every close-looking token
-        // creates quadratic behavior for adversarial raw-text bodies containing many near
-        // matches before one large CDATA section.
-        var cdataStart = html.indexOf("<![CDATA[", index, ignoreCase = true)
         while (index <= lastStart) {
             val candidate = html.indexOf(token, index, ignoreCase = true)
             if (candidate < 0 || candidate > lastStart) return -1
-            // A close-looking token inside XHTML CDATA is literal text, not the raw-text
-            // element's terminator. Skip the complete CDATA section before resuming search.
-            if (cdataStart >= 0 && cdataStart < candidate) {
+
+            // Search only the range before this candidate. Searching the entire remaining
+            // suffix for an absent CDATA opener once per raw-text element makes pages with
+            // thousands of ordinary script/style blocks quadratic.
+            val cdataStart = findCdataOpenerBefore(html, cdataSearchIndex, candidate)
+            if (cdataStart >= 0) {
                 val cdataEnd = html.indexOf("]]>", cdataStart + 9)
                 if (cdataEnd < 0) return -1
                 index = cdataEnd + 3
-                cdataStart = html.indexOf("<![CDATA[", index, ignoreCase = true)
+                cdataSearchIndex = index
                 continue
             }
+
             val boundary = html.getOrNull(candidate + token.length)
             if (boundary == null || boundary == '>' || boundary == '/' || boundary.isWhitespace()) return candidate
             index = candidate + token.length
+            cdataSearchIndex = index
         }
         return -1
     }
