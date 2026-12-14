@@ -166,8 +166,10 @@ $sourceLines
         character.isLetterOrDigit() || character == '-' || character == '_' || character == ':' || character == '.'
 
     private fun cdataAmpersandMarker(html: String): String {
-        var marker = "\uE000NOUSCDATAAMP\uE001"
-        while (html.contains(marker)) marker += "\uE000"
+        var marker: String
+        do {
+            marker = "\uE000NOUSCDATAAMP${java.util.UUID.randomUUID()}\uE001"
+        } while (html.contains(marker))
         return marker
     }
 
