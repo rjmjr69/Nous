@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T22:20:00Z",
+  "updated_at_utc": "2026-12-14T22:25:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,46 +43,46 @@
     "mergeable_at_last_check": false,
     "purpose": "Complete scheduler durability, trigger persistence, phone/SMS authorization, updater integrity, camera FileProvider and process-death recovery repairs. Reconcile with the merged #198 scheduler serialization fix without regressing its race protection.",
     "status": "BLOCKED",
-    "head_sha": "879112ca21f9915a4bd70e6fd3f427373b56c717",
+    "head_sha": "c97d480a647ab77205bfa689238765095587af04",
     "base_sha": "7fbf8942ce3ad4b8c779f3d51803d6c579e2d59b",
     "ahead_behind": {
-      "ahead": 290,
+      "ahead": 294,
       "behind": 15
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "879112ca21f9915a4bd70e6fd3f427373b56c717",
+        "head_sha": "c97d480a647ab77205bfa689238765095587af04",
         "note": "No exact-head run; latest source/test fixes have not been compiled."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "879112ca21f9915a4bd70e6fd3f427373b56c717",
+        "head_sha": "c97d480a647ab77205bfa689238765095587af04",
         "note": "No exact-head run; process-death probe cleanup and scheduler race changes require validation."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "879112ca21f9915a4bd70e6fd3f427373b56c717"
+        "head_sha": "c97d480a647ab77205bfa689238765095587af04"
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "879112ca21f9915a4bd70e6fd3f427373b56c717"
+        "head_sha": "c97d480a647ab77205bfa689238765095587af04"
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "879112ca21f9915a4bd70e6fd3f427373b56c717",
+        "head_sha": "c97d480a647ab77205bfa689238765095587af04",
         "note": "Fresh exact-head review requested; previous actionable threads were repaired and resolved."
       }
     ],
     "owner_gates": [
       "Reconcile 15 mainline commits without dropping unique PR #195 work or PR #198 scheduler serialization/emulator hardening.",
       "Preserve durable occurrence tombstones, manual Run Now identity, restore commit finality, startup recovery ordering, SMS authorization and updater staging cleanup.",
-      "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and review must pass.",
+      "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and CodeRabbit review must pass.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive remain separate gates."
     ],
     "next": "Continue parallel validation of PR #199 parser, PR #200 credential durability and isolated PR #202 toolchain trial. Reconcile PR #195's 15-commit divergence after those independent changes are validated, preserving all unique owner-action/scheduler/restore work and PR #198's protections."
