@@ -18,6 +18,16 @@ class NousDeepControlGuardTest {
     }
 
     @Test
+    fun defaultsKeepBackgroundSchedulingAndAccessibilityDisabled() {
+        val policy = NousDeepControlGuard.loadPolicy(context())
+
+        assertFalse(policy.scheduledHeartbeatEnabled)
+        assertFalse(policy.accessibilityUiEnabled)
+        assertTrue(policy.requirePerActionConfirm)
+        assertFalse(NousDeepControlGuard.isReconciliationPending(context()))
+    }
+
+    @Test
     fun policyCommitPersistsPendingMarkerAndMonotonicGeneration() {
         val context = context()
         val first = NousDeepControlGuard.persistPolicyForReconciliation(
