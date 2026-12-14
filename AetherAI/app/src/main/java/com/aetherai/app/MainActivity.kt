@@ -7249,7 +7249,19 @@ private fun NousApp(
                     // Emergency Kill Switch
                     Button(
                         onClick = {
-                            policy = NousDeepControlGuard.emergencyDisarmAll(context)
+                            val disarmed = NousDeepControlGuard.emergencyDisarmAll(context) { reconciled ->
+                                statusMsg = if (reconciled) {
+                                    "Emergency disarm complete; background schedule cancelled."
+                                } else {
+                                    "Emergency disarm saved; scheduler cancellation remains pending and will retry."
+                                }
+                            }
+                            if (disarmed != null) {
+                                policy = disarmed
+                                statusMsg = "Emergency disarm saved; cancelling the background schedule..."
+                            } else {
+                                statusMsg = "Emergency disarm could not be persisted. The previous policy remains in effect."
+                            }
                             auditEntries = NousDeepControlGuard.loadAuditLog(context)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
