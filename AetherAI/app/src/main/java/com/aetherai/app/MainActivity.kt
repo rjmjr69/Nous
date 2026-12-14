@@ -9657,11 +9657,16 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
                                         com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
                                         val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
-                                        check(com.aetherai.app.data.NousDeepControlGuard.savePolicy(context, restoredDeepControlPolicy) { reconciled ->
-                                            if (!reconciled) {
-                                                vaultStatusMsg = "Backup data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
+                                        if (!com.aetherai.app.data.NousDeepControlGuard.savePolicy(context, restoredDeepControlPolicy) { reconciled ->
+                                                if (!reconciled) {
+                                                    vaultStatusMsg = "Backup data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
+                                                }
                                             }
-                                        }) { "Backup data was restored, but its background policy could not be saved for reconciliation." }
+                                        ) {
+                                            // The restore is already committed. A scheduler handoff failure must
+                                            // not abort publication of chats, credentials, memory or other panels.
+                                            vaultStatusMsg = "Backup data was restored, but its background policy could not be saved for reconciliation. Reopen Settings and retry."
+                                        }
                                         if (restoreConversationsWereSelected) {
                                             chats = restoredChatsSnapshot.orEmpty()
                                             messages.clear()
