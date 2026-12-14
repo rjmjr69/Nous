@@ -98,6 +98,9 @@ jobs:
           "$sdkmanager_bin" --install "platforms;android-37.2"
           "$sdkmanager_bin" --list_installed | grep -F "platforms;android-37.2"
 
+      - name: Validate process-death host scripts
+        run: bash -n scripts/run-agent-process-death-ci.sh scripts/test-agent-process-death.sh
+
       - name: Build Full debug APK before emulator boot
         run: bash AetherAI/gradlew assembleFullDebug --project-prop=nousHostEmulator=true --no-daemon --console=plain --stacktrace
 
