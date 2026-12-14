@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-13T23:10:00Z",
+  "updated_at_utc": "2026-12-14T00:10:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -19,18 +19,18 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "4c2df125f0e1ed56094f3d02ac27bb633f311ec5",
-    "latest_integrated_app_build": "Build376",
-    "app_source_sha": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
-    "version_name": "1.10.322",
-    "version_code": 335,
+    "latest_observed_main_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+    "latest_integrated_app_build": "Build378",
+    "app_source_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+    "version_name": "1.10.324",
+    "version_code": 378,
     "latest_successful_android_ci": {
-      "run_number": 2742,
-      "run_id": "49006859064",
-      "source_sha": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
-      "conclusion": "success"
+      "run_id": "49181146197",
+      "source_sha": "52d10c6200a426103671f97300090f79397d13f8",
+      "conclusion": "success",
+      "note": "Exact PR-head tree was validated before squash merge; merged main SHA has its own CI run pending."
     },
-    "note": "PR #168 docs cleanup merged at 4c2df125. docs/ROADMAP.md is the sole canonical roadmap. Build376 remains the latest integrated app source while Build378 PR #171 validation continues."
+    "note": "PR #171 Build378 was squash-merged to main at 186d407fd4a24458b1f9cadb58fdb7493cd984c2. Exact PR-head Full/Lite tests, lint, APK assembly, R8/build, SBOM/OSV, process-death, docs hygiene, continuity, release validation, Penpot bridge and CodeRabbit checks passed. Mainline CI is running against the resulting merge SHA."
   },
   "active_integration_candidate": {
     "pr": 171,
@@ -74,53 +74,68 @@
       "Release publication is manual-only with explicit confirmation and a pre-existing verified annotated tag; supply-chain evidence APK copies are excluded from release APK selection",
       "Tink broad keep rule removed in favor of bundled consumer rules; Activity Compose 1.13.0 and AndroidX Core 1.19.1 ported"
     ],
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "next_action": "Make docs/ROADMAP.md the sole canonical roadmap across continuity validation, move the superseded NOUS_UNIVERSAL_ASSISTANT_ROADMAP.md to archive, then rerun all exact-head gates. Resolve current review findings and pass Full/Lite unit tests, lint, R8, APK size and provenance before merge.",
-    "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c",
-    "base_sha": "4c2df125f0e1ed56094f3d02ac27bb633f311ec5",
+    "status": "MERGED_TO_MAIN_MAINLINE_VALIDATION_RUNNING",
+    "next_action": "Verify exact merge-SHA mainline Android CI and process-death checks. Confirm mainline Full/Lite artifacts and hashes. Then reconcile the remaining open PRs: compare #151 against main and port only unique lifecycle behavior; refresh #159 plans against current source; continue #163 OAuth atomicity as an independent security workstream.",
+    "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+    "base_sha": "bd0a011caa6d1d4fb4812d78b81cf45747572e0a",
     "ahead_behind": {
-      "ahead": 259,
-      "behind": 0
+      "ahead": 263,
+      "behind": 1
     },
     "checks": [
       {
-        "name": "Android Full/Lite CI",
-        "status": "queued",
-        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
+        "name": "PR exact-head Android Full/Lite CI",
+        "run_id": "49181146197",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
       },
       {
-        "name": "Agent Continuity",
-        "status": "queued",
-        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
+        "name": "PR exact-head process-death recovery",
+        "run_id": "49181146222",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
       },
       {
-        "name": "Process-death recovery",
-        "status": "queued",
-        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
+        "name": "PR exact-head CodeRabbit",
+        "head_sha": "52d10c6200a426103671f97300090f79397d13f8",
+        "status": "success"
       },
       {
-        "name": "Docs hygiene",
-        "status": "queued",
-        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
+        "name": "Mainline Android Full/Lite CI",
+        "run_id": "49183136360",
+        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+        "status": "in_progress"
       },
       {
-        "name": "Release workflow validation",
-        "status": "queued",
-        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
+        "name": "Mainline process-death recovery",
+        "run_id": "49183136384",
+        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+        "status": "in_progress"
       },
       {
-        "name": "CodeRabbit review",
-        "status": "queued",
-        "head_sha": "8b2c15fe647543ed5bba2c8662d6bf067702d33c"
+        "name": "Mainline docs hygiene",
+        "run_id": "49183136369",
+        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+        "status": "success"
+      },
+      {
+        "name": "Mainline Penpot read-only bridge",
+        "run_id": "49183136427",
+        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+        "status": "success"
+      },
+      {
+        "name": "Mainline agent continuity",
+        "run_id": "49183136433",
+        "head_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+        "status": "success"
       }
     ],
     "owner_gates": [
-      "PR #171 has six unresolved review threads: five outdated and one current AppFunctions expiry thread. The latest code includes session-identity/expiry keyed revocation and a renewal regression test; fresh review and exact-head validation are pending.",
-      "Main branch-protection endpoint remains unreadable to the connected integration; required-check contexts were previously empty in exposed metadata. Owner must verify in GitHub settings.",
-      "Physical ARM64 owner-device acceptance remains pending.",
-      "No Build378 release or Dropbox archive is published; prior Build378 artifacts are from older candidate heads.",
+      "Physical ARM64 owner-device acceptance remains pending; CI is not device acceptance.",
+      "Verify owner-managed GitHub branch-protection/ruleset settings; connected integration could not read the protected settings.",
       "Google Connected Apps preview enrollment and Android 16+ AppFunctions acceptance remain separate owner/platform gates.",
-      "Repository currently has 283 branch refs. Five active PR heads plus main are retained; 16 superseded PR branches are identified but branch-ref deletion is not exposed by the connected GitHub tools."
+      "Dropbox archive is not verified current; do not claim sync."
     ],
     "process_death_ci": [
       {
@@ -137,7 +152,8 @@
         "head_sha": "7bc4fd508c587edf799cc18262865d0ba27e721d",
         "status": "success"
       }
-    ]
+    ],
+    "merge_commit_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2"
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -588,33 +604,51 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "After this ledger-only commit, re-query the latest PR head and workflow runs. Inspect Android CI Full/Lite unit tests, lint, R8 and APK artifacts, process-death and Penpot. Resolve the remaining current review thread after verification. Do not merge/publish until exact-head checks pass and owner-managed branch protection/device acceptance are verified.",
+  "next_action": "Poll mainline run 49183136360 and process-death run 49183136384 on exact merge SHA 186d407fd4a24458b1f9cadb58fdb7493cd984c2. If either fails, inspect logs and fix on a focused branch. After mainline checks pass, review open PRs #151, #159 and #163 against the new mainline; port unique validated work rather than merging stale divergent branches. Physical ARM64 acceptance and Dropbox archive remain owner gates.",
   "mainline_artifacts": {
-    "build": "Build376",
-    "source_commit": "8e55ac3ed4d22be073891e35b7aa8b18297fa292",
-    "workflow_run_id": "49006859064",
+    "build": "Build378",
+    "source_commit": "52d10c6200a426103671f97300090f79397d13f8",
+    "workflow_run_id": "49181146197",
     "artifact_ids": {
-      "full_lite_apk_archive": "16630853316",
-      "source_archive": "16631131578",
-      "diagnostics": "16630893074",
-      "supply_chain_evidence": "16631550613"
+      "full_lite_apk_archive": "16705126345",
+      "source_archive": "16705425064",
+      "diagnostics": "16704274618",
+      "supply_chain_evidence": "16704644230"
     },
-    "note": "Latest verified integrated app source remains Build376 on source SHA 8e55ac3ed4d22be073891e35b7aa8b18297fa292. Full/Lite archive IDs are retained; APK hashes are explicitly null because the historical archive has not been extracted and independently hashed. Package IDs are recorded. Build378 and its new release workflow remain branch-only until PR #171 merges and successful mainline CI publishes a tagged prerelease.",
+    "artifact_archive_sha256": "941a104e95ed019ef480fe1ea914d344a5b15eebb50885aac8240a34eade7208",
     "apk_sha256": {
-      "full": null,
-      "lite": null
+      "full": "53a968c79b9611b8af310cefe9f2773adf493ffc62fedab302eacda9eaa246a3",
+      "lite": "a899f65ec6ee9315aff2d1934a8e0836287ce3969b71955a8ae58f0c26da48cd"
+    },
+    "apk_size_bytes": {
+      "full": 51749938,
+      "lite": 28919948
     },
     "package_identity": {
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
-    }
+    },
+    "note": "Artifacts downloaded from exact PR-head CI after successful Full/Lite tests, lint and assembly; PR was then squash-merged with unchanged source tree. Lite is 27.58 MiB and 440,180 bytes below 28 MiB (29,360,128 bytes). The merge-SHA mainline CI remains pending; these are debug APKs, not a signed public release."
   },
   "last_completed": {
-    "action": "Merged PR #168 documentation governance and archive cleanup; reconciled its changes into the Build378 integration branch without dropping the active roadmap.",
+    "action": "Squash-merged PR #171 Build378 into main after exact-head validation and retrieved verified Full/Lite debug APKs.",
     "evidence": [
-      "PR #168 merged as 4c2df125f0e1ed56094f3d02ac27bb633f311ec5; Docs hygiene and Full/Lite CI passed on exact PR head 374d412a3120ca40ba708613b95de44aa15ba533.",
-      "PR #171 now includes main as a second parent; its exact candidate head before this ledger refresh was 75d88214ce2d6bcf22435d638bcd6f047cd08938.",
-      "Build378 Full/Lite CI exposed one regression: digest-less GitHub release parsing threw IllegalArgumentException instead of returning a non-installable update state; fix committed and validation rerun is pending."
+      "PR #171 merged at 186d407fd4a24458b1f9cadb58fdb7493cd984c2.",
+      "PR-head Android CI run 49181146197 passed Full/Lite unit tests, lint, APK assembly, R8/build, SBOM and OSV scan.",
+      "PR-head process-death run 49181146222 passed; docs hygiene, Penpot bridge, continuity, release workflow validation and CodeRabbit checks passed.",
+      "Full APK: 51,749,938 bytes, SHA-256 53a968c79b9611b8af310cefe9f2773adf493ffc62fedab302eacda9eaa246a3.",
+      "Lite APK: 28,919,948 bytes, SHA-256 a899f65ec6ee9315aff2d1934a8e0836287ce3969b71955a8ae58f0c26da48cd; 440,180 bytes below the 28 MiB budget.",
+      "Mainline docs hygiene, Penpot bridge and continuity checks passed; mainline Android CI and process-death validation are still running."
     ]
+  },
+  "mainline_validation": {
+    "merge_sha": "186d407fd4a24458b1f9cadb58fdb7493cd984c2",
+    "android_ci_run_id": "49183136360",
+    "process_death_run_id": "49183136384",
+    "android_ci_status": "in_progress",
+    "process_death_status": "in_progress",
+    "docs_hygiene_status": "success",
+    "penpot_bridge_status": "success",
+    "continuity_status": "success"
   }
 }
