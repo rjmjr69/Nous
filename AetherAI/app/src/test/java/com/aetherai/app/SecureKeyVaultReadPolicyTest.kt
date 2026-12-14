@@ -346,7 +346,8 @@ class SecureKeyVaultReadPolicyTest {
 
     @Test
     fun malformedProviderMarkerCanBeRepairedByAuthenticatedReplacement() {
-        val prefs = context.getSharedPreferences("malformed-provider-marker-repair", Context.MODE_PRIVATE)
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("malformed-provider-marker-repair", 0)
         val previousBlob = Base64.encodeToString("""{"gemini":"old"}""".toByteArray(), Base64.NO_WRAP)
         prefs.edit().clear()
             .putString("encrypted_provider_keys_b64", previousBlob)
@@ -367,7 +368,8 @@ class SecureKeyVaultReadPolicyTest {
 
     @Test
     fun failedProviderReplacementRestoresMalformedMarkerRawValue() {
-        val prefs = context.getSharedPreferences("malformed-provider-marker-rollback", Context.MODE_PRIVATE)
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("malformed-provider-marker-rollback", 0)
         val previousBlob = Base64.encodeToString("""{"gemini":"old"}""".toByteArray(), Base64.NO_WRAP)
         prefs.edit().clear()
             .putString("encrypted_provider_keys_b64", previousBlob)
@@ -397,7 +399,8 @@ class SecureKeyVaultReadPolicyTest {
 
     @Test
     fun malformedLinkedAccountMarkerCanBeRepairedByAuthenticatedRestore() {
-        val prefs = context.getSharedPreferences("malformed-linked-marker-repair", Context.MODE_PRIVATE)
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("malformed-linked-marker-repair", 0)
         val previousBlob = Base64.encodeToString("""{"old":{}}""".toByteArray(), Base64.NO_WRAP)
         prefs.edit().clear()
             .putString("encrypted_linked_accounts_b64", previousBlob)
@@ -418,7 +421,8 @@ class SecureKeyVaultReadPolicyTest {
 
     @Test
     fun failedLinkedAccountReplacementRestoresMalformedMarkerRawValue() {
-        val prefs = context.getSharedPreferences("malformed-linked-marker-rollback", Context.MODE_PRIVATE)
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("malformed-linked-marker-rollback", 0)
         val previousBlob = Base64.encodeToString("""{"old":{}}""".toByteArray(), Base64.NO_WRAP)
         prefs.edit().clear()
             .putString("encrypted_linked_accounts_b64", previousBlob)
@@ -445,7 +449,8 @@ class SecureKeyVaultReadPolicyTest {
 
     @Test
     fun ordinaryCredentialReadFailsClosedForMalformedAuthorityMarker() {
-        val prefs = context.getSharedPreferences("malformed-provider-marker-read", Context.MODE_PRIVATE)
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("malformed-provider-marker-read", 0)
         prefs.edit().clear().putString("provider_replacement_authoritative_v1", "malformed-marker").commit()
         SecureKeyVault.aeadForTests = PassThroughAead()
 
