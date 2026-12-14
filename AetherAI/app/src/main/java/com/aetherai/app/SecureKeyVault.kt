@@ -90,8 +90,9 @@ object SecureKeyVault {
         restoreAssistantData: Boolean
     ): Int {
         if (rawJson.isBlank()) return 0
-        val files = JSONObject(rawJson).optJSONObject("preferenceFiles") ?: return 0
-        var count = 0
+        val workspace = JSONObject(rawJson)
+        var count = if (restoreAssistantData && workspace.opt("persistentMemoryEnabled") is Boolean) 1 else 0
+        val files = workspace.optJSONObject("preferenceFiles") ?: return count
         val names = files.keys()
         while (names.hasNext()) {
             val fileName = names.next()
