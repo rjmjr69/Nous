@@ -185,6 +185,34 @@ class NousTriggerEngineDurabilityTest {
     }
 
     @Test
+    fun failedOccurrenceReservationAndCompletionRemainRetryable() {
+        val context = context()
+        val interval = 60_000L
+        HeartbeatOccurrenceStore.commitForTests = { editor ->
+            editor.commit()
+            false
+        }
+        val failedReservation = HeartbeatOccurrenceStore.reserve(context, "rule-failure", interval, 5 * interval)
+        assertFalse(failedReservation.persistenceSucceeded)
+        assertEquals(null, failedReservation.occurrenceId)
+
+        HeartbeatOccurrenceStore.commitForTests = null
+        val reservation = HeartbeatOccurrenceStore.reserve(context, "rule-failure", interval, 5 * interval)
+        assertTrue(reservation.persistenceSucceeded)
+        val occurrenceId = reservation.occurrenceId!!
+        HeartbeatOccurrenceStore.commitForTests = { editor ->
+            editor.commit()
+            false
+        }
+        assertFalse(HeartbeatOccurrenceStore.markCompleted(context, "rule-failure", occurrenceId))
+
+        HeartbeatOccurrenceStore.commitForTests = null
+        val retry = HeartbeatOccurrenceStore.reserve(context, "rule-failure", interval, 7 * interval)
+        assertTrue(retry.persistenceSucceeded)
+        assertEquals(occurrenceId, retry.occurrenceId)
+    }
+
+    @Test
     fun pendingApprovalDismissalIsCommittedBeforeReturn() {
         val context = context()
         val action = PendingTriggerAction(
