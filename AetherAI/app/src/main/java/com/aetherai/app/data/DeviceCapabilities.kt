@@ -115,17 +115,11 @@ object DeviceCapabilities {
         return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
     }
 
-    val smsReadSendPermissions: Array<String> = arrayOf(
-        Manifest.permission.READ_SMS,
-        Manifest.permission.RECEIVE_SMS,
-        Manifest.permission.SEND_SMS
-    )
+    /** Read-only SMS access; NOUS sends messages through the user's SMS composer. */
+    val smsReadPermission: String = Manifest.permission.READ_SMS
 
     fun hasReadSmsPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
-
-    fun hasSendSmsPermission(context: Context): Boolean =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
 
     fun formatCurrentClock(now: ZonedDateTime = ZonedDateTime.now(ZoneId.systemDefault())): String {
         val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy 'at' hh:mm:ss a z", Locale.getDefault())
