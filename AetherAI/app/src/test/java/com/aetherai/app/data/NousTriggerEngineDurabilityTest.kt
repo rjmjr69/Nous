@@ -219,6 +219,37 @@ class NousTriggerEngineDurabilityTest {
     }
 
     @Test
+    fun fullApprovalQueueRejectsNewItemsWithoutDroppingExistingApprovals() {
+        val context = context()
+        val existing = (1..25).map { index ->
+            PendingTriggerAction(
+                id = "queued-$index",
+                ruleName = "Scheduled: Rule $index",
+                summary = "Approval $index"
+            )
+        }
+        assertTrue(NousTriggerEngine.savePendingActions(context, existing))
+
+        val scheduled = PendingTriggerAction(
+            id = "scheduled-overflow",
+            ruleName = "Scheduled: Overflow",
+            summary = "Must remain queued for retry."
+        )
+        assertFalse(NousTriggerEngine.enqueuePendingAction(context, scheduled))
+        assertEquals(existing.map { it.id }, NousTriggerEngine.loadPendingActions(context).map { it.id })
+
+        assertEquals(
+            null,
+            NousTriggerEngine.queuePendingAction(
+                context,
+                ruleName = "Manual overflow",
+                summary = "Must not evict an existing approval."
+            )
+        )
+        assertEquals(existing.map { it.id }, NousTriggerEngine.loadPendingActions(context).map { it.id })
+    }
+
+    @Test
     fun pendingApprovalDismissalIsCommittedBeforeReturn() {
         val context = context()
         val action = PendingTriggerAction(
