@@ -24,7 +24,7 @@ import com.aetherai.app.data.LinkedProviderAccount
  * plaintext entries out of SharedPreferences on first read.
  */
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
-class CredentialCommitNotDurableException(message: String) : IllegalStateException(message)
+class CredentialCommitNotDurableException(message: String, val cacheRollbackCommitted: Boolean) : IllegalStateException(message)
 
 object SecureKeyVault {
     @Volatile internal var aeadForTests: Aead? = null
@@ -35,6 +35,70 @@ object SecureKeyVault {
 
     private fun commitCredentialBlob(editor: SharedPreferences.Editor): Boolean =
         credentialBlobCommitForTests?.invoke(editor) ?: editor.commit()
+
+    /**
+     * SharedPreferences updates its in-memory map before the disk write completes. If a
+     * credential commit reports failure, restore both the encrypted blob and its authority
+     * marker immediately so an unrelated later preference commit cannot flush the rejected
+     * candidate. A false rollback result still leaves the in-process map restored, but callers
+     * must not perform another write to this preference file in the same save operation.
+     */
+    internal fun restoreFailedCredentialBlobCache(
+        prefs: SharedPreferences,
+        blobKey: String,
+        previousBlobPresent: Boolean,
+        previousBlob: String?,
+        authoritativeKey: String,
+        previousAuthoritativePresent: Boolean,
+        previousAuthoritative: Boolean
+    ): Boolean {
+        val rollback = prefs.edit()
+        if (previousBlobPresent) rollback.putString(blobKey, previousBlob.orEmpty()) else rollback.remove(blobKey)
+        if (previousAuthoritativePresent) {
+            rollback.putBoolean(authoritativeKey, previousAuthoritative)
+        } else {
+            rollback.remove(authoritativeKey)
+        }
+        return runCatching { rollback.commit() }.getOrDefault(false)
+    }
+
+    private fun persistCredentialBlob(
+        prefs: SharedPreferences,
+        blobKey: String,
+        authoritativeKey: String,
+        encryptedBlob: String,
+        credentialLabel: String
+    ) {
+        val previousBlobPresent = prefs.contains(blobKey)
+        val previousBlob = prefs.getString(blobKey, null)
+        val previousAuthoritativePresent = prefs.contains(authoritativeKey)
+        val previousAuthoritative = prefs.getBoolean(authoritativeKey, false)
+        val committed = commitCredentialBlob(
+            prefs.edit()
+                .putString(blobKey, encryptedBlob)
+                .putBoolean(authoritativeKey, true)
+        )
+        if (committed) return
+
+        val rollbackCommitted = restoreFailedCredentialBlobCache(
+            prefs,
+            blobKey,
+            previousBlobPresent,
+            previousBlob,
+            authoritativeKey,
+            previousAuthoritativePresent,
+            previousAuthoritative
+        )
+        val recovery = if (rollbackCommitted) {
+            "The previous encrypted value and authority marker were restored."
+        } else {
+            "The in-memory preference cache was restored, but no further preference writes are allowed in this save attempt."
+        }
+        throw CredentialCommitNotDurableException(
+            "Android could not durably persist encrypted $credentialLabel credentials. $recovery",
+            cacheRollbackCommitted = rollbackCommitted
+        )
+    }
     private const val KEYSET_NAME = "aether_api_keys_keyset"
     private const val KEYSET_PREF_FILE = "aether_tink_keyset_prefs"
     private const val MASTER_KEY_URI = "android-keystore://aether_master_key_v1"
@@ -391,15 +455,13 @@ object SecureKeyVault {
             if (prefs.contains(ENCRYPTED_KEYS_BLOB)) decodeProviderKeysBlob(aead, existingBlob)
         }
         val encrypted = aead.encrypt(jsonPayload.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        if (!commitCredentialBlob(
-            prefs.edit()
-                .putString(ENCRYPTED_KEYS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-                .putBoolean(PROVIDER_REPLACEMENT_AUTHORITATIVE, true)
-        )) {
-            throw CredentialCommitNotDurableException(
-                "Android could not durably persist encrypted provider credentials. The previous verified snapshot remains authoritative."
-            )
-        }
+        persistCredentialBlob(
+            prefs,
+            ENCRYPTED_KEYS_BLOB,
+            PROVIDER_REPLACEMENT_AUTHORITATIVE,
+            Base64.encodeToString(encrypted, Base64.NO_WRAP),
+            "provider"
+        )
         val persisted = decodeProviderKeysBlob(aead, prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty())
         check(providerKeyMapsMatch(cleanMap, persisted)) {
             "Encrypted provider credentials failed read-back verification. Legacy recovery values were preserved."
@@ -493,15 +555,13 @@ object SecureKeyVault {
             throw IllegalArgumentException("Linked provider accounts must be a valid JSON object.", error)
         }
         val encrypted = aead.encrypt(cleanJson.toByteArray(Charsets.UTF_8), ACCOUNTS_ASSOCIATED_DATA.toByteArray(Charsets.UTF_8))
-        if (!commitCredentialBlob(
-            prefs.edit()
-                .putString(ENCRYPTED_ACCOUNTS_BLOB, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-                .putBoolean(ACCOUNTS_REPLACEMENT_AUTHORITATIVE, true)
-        )) {
-            throw CredentialCommitNotDurableException(
-                "Android could not durably persist encrypted linked-account credentials. The previous verified snapshot remains authoritative."
-            )
-        }
+        persistCredentialBlob(
+            prefs,
+            ENCRYPTED_ACCOUNTS_BLOB,
+            ACCOUNTS_REPLACEMENT_AUTHORITATIVE,
+            Base64.encodeToString(encrypted, Base64.NO_WRAP),
+            "linked-account"
+        )
         val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
         check(persisted == cleanJson) { "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved." }
         check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
