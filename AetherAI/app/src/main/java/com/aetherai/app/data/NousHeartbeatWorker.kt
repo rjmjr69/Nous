@@ -143,7 +143,7 @@ class NousHeartbeatWorker(
     }
 
     companion object {
-        private const val UNIQUE_WORK_NAME = "nous_scheduled_heartbeat_v1"
+        internal const val UNIQUE_WORK_NAME = "nous_scheduled_heartbeat_v1"
 
         fun syncSchedule(context: Context, policy: DeepControlPolicy): Operation {
             val wm = WorkManager.getInstance(context)
