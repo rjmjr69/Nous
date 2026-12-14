@@ -30,6 +30,26 @@ data class DeepControlPolicy(
     }
 }
 
+internal enum class DeepControlUiAction {
+    CLICK,
+    TYPE,
+    SCROLL,
+    SEQUENCE,
+    GLOBAL_NAV
+}
+
+/** Shared confirmation policy for every accessibility action that can change device UI state. */
+internal object DeepControlActionConfirmationPolicy {
+    fun requiresOwnerConfirmation(policy: DeepControlPolicy, action: DeepControlUiAction): Boolean =
+        when (action) {
+            DeepControlUiAction.CLICK,
+            DeepControlUiAction.TYPE,
+            DeepControlUiAction.SCROLL,
+            DeepControlUiAction.SEQUENCE,
+            DeepControlUiAction.GLOBAL_NAV -> policy.requirePerActionConfirm
+        }
+}
+
 data class DeepControlAuditEntry(
     val timestampMillis: Long,
     val capability: String,
