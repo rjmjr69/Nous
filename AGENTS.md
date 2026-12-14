@@ -15,5 +15,6 @@ This file applies to every human and AI agent, coding agent, reviewer and automa
 11. Before stopping, update `docs/agent-state.json` and the living handoff with exact commits, tests, blockers and one executable next action. Verify the docs agree.
 12. If an owner-only step is required, provide exact phone-friendly instructions and continue independent workstreams rather than stalling.
 13. Never store credentials, tokens, private keys or sensitive personal information in repository docs, logs, commits or handoffs.
+14. **Never wait idle on in-flight work.** Launch long-running CI/review/artifact operations, switch to independent research, code review, tests, repairs or documentation, then revisit the operation after meaningful progress. Follow Section 11 of the continuity protocol; do not let a status report or one blocked lane end the work session.
 
 **No false progress:** use VERIFIED / IN PROGRESS / BLOCKED / UNVERIFIED / FAILED / MERGED / DEVICE ACCEPTED precisely. If you cannot prove it, mark it UNVERIFIED.
