@@ -319,3 +319,10 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - PR #195 now carries the bounded parser implementation from the Gradle/toolchain repair candidate: 1 MB external HTML cap, context-aware forward CDATA scan with collision-resistant marker restoration, complete XML element-name parsing (including underscore and period), bounded metadata attribute scanning, and bounded search-link extraction.
 - The scheduler branch's older global CDATA regex and placeholder fold are removed. The consolidated WebSearchHelper test suite has 22 tests, including an added many-unterminated-CDATA-openers timing regression test.
 - Current source checkpoint 147f93890f1fcc5f5af63546578d4e73debb1af0 is 175 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. This branch now contains the parser/restore/credential fixes in addition to the scheduler work; fresh exact-head Full/Lite and process-death validation is required.
+
+
+## Credential rollback cache protection — 2026-12-14 17:02 UTC
+
+- The final credential review found that the scheduler candidate had adopted the typed post-commit cleanup exception but still lacked the pre-write SharedPreferences cache snapshot rollback used by the toolchain candidate. A failed commit could therefore leave a rejected encrypted blob in Android's in-memory preference map and allow a later unrelated commit to persist it.
+- Ported the verified rollback behavior for both provider-key and linked-account blobs: capture prior blob/authoritative-marker presence and values; on failed ciphertext commit, restore those exact values in the in-memory preferences cache before throwing. Post-commit legacy cleanup failures remain a distinct typed exception and may refresh the UI only after ciphertext verification.
+- Added Robolectric regression tests for restoring a prior blob/marker and removing keys that were previously absent. Current source checkpoint 54a494ed6ccbfa5bb2147a4181490a9db1ceae4b is 178 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death checks are required.

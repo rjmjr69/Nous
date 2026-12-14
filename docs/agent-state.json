@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:59:00Z",
+  "updated_at_utc": "2026-12-14T17:02:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,48 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "147f93890f1fcc5f5af63546578d4e73debb1af0",
+    "code_head_before_ledger_commit": "54a494ed6ccbfa5bb2147a4181490a9db1ceae4b",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Integrate durable scheduler/policy snapshots, backup-restore UI reconciliation, credential durability, bounded web metadata/CDATA parsing, and stable emulator process-death validation.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
+    "head_sha": "54a494ed6ccbfa5bb2147a4181490a9db1ceae4b",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 175,
+      "ahead": 178,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
-        "note": "Fresh exact-head Full/Lite tests, lint and APK assembly required after parser source/test consolidation."
+        "head_sha": "54a494ed6ccbfa5bb2147a4181490a9db1ceae4b",
+        "note": "Fresh exact-head validation required after parser consolidation and credential rollback regression coverage."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
-        "note": "Fresh exact-head emulator run required after action cores input was aligned to 4, ADB reset removed and queue commit arguments fixed."
+        "head_sha": "54a494ed6ccbfa5bb2147a4181490a9db1ceae4b",
+        "note": "Fresh exact-head validation required after parser consolidation and credential rollback regression coverage."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
-        "note": "Fresh exact-head validation pending after this state/handoff update."
+        "head_sha": "54a494ed6ccbfa5bb2147a4181490a9db1ceae4b",
+        "note": "Fresh exact-head validation required after parser consolidation and credential rollback regression coverage."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
-        "note": "Fresh exact-head validation pending after this state/handoff update."
+        "head_sha": "54a494ed6ccbfa5bb2147a4181490a9db1ceae4b",
+        "note": "Fresh exact-head validation required after parser consolidation and credential rollback regression coverage."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
-        "note": "Fresh review required on consolidated parser, scheduler and restore changes."
+        "head_sha": "54a494ed6ccbfa5bb2147a4181490a9db1ceae4b",
+        "note": "Fresh exact-head validation required after parser consolidation and credential rollback regression coverage."
       }
     ],
     "owner_gates": [
