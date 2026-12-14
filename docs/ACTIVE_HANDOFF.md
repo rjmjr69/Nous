@@ -282,3 +282,11 @@ This checkpoint supersedes the earlier PR #195 candidate-head and PR #194 compil
 
 ### Next gate
 Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331512766. Merge only after exact-head Full/Lite CI, process-death/no-replay and review gates pass; then verify the resulting main SHA and produce an actual signed release build.
+
+
+## Credential durability follow-up — 2026-12-14 16:40 UTC
+
+- Current main checkpoint is 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8; Build378 / 1.10.324 / versionCode 378 remains integrated.
+- This branch now includes the credential-write durability repair: failed ciphertext commits do not publish same-instance SharedPreferences readback as verified state; only a typed post-commit legacy-cleanup failure permits a readback refresh after ciphertext verification. Regression coverage checks the distinction for both provider keys and linked accounts.
+- Source checkpoint for this workstream is 3230d0398203ed25fba630b75c89593f25f4342a; it is 164 commits ahead of current main with zero behind. The ledger records PR #194, #195, #197 and #198 as separate active workstreams with exact heads.
+- Exact-head Full/Lite, process-death/no-replay, docs, continuity and CodeRabbit checks must be rerun after this state/handoff update. No merge, release, Dropbox archive or owner-device acceptance is claimed.
