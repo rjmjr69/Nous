@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:31:00Z",
+  "updated_at_utc": "2026-12-14T16:32:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -43,40 +43,44 @@
     "mergeable_at_last_check": true,
     "purpose": "Cross-cutting NOUS hardening plus owner-gated durable background scheduling: fail-closed trigger/approval/occurrence persistence; full UUID identities; transactional backup/rollback and restore-safe state refresh; least-privilege SMS read/send separation and final-boundary owner reauthorization; constant-time OAuth state validation; bounded atomic updater downloads; narrow FileProvider paths.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122",
+    "head_sha": "2732bd4774fda48ffe19b482bb597115ec7aa62a",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 152,
+      "ahead": 155,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "pending",
-        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122",
-        "note": "Fresh exact-head run required after adding the dedicated SMS send gateway, strict recipient validation, and nullable restore-settings signature."
+        "status": "in_progress",
+        "head_sha": "2732bd4774fda48ffe19b482bb597115ec7aa62a",
+        "run_id": "49336068922",
+        "note": "Source verification passed; Full/Lite unit tests, lint and APK assembly are running."
       },
       {
         "name": "Process-death scheduler recovery/no-replay",
-        "status": "pending",
-        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122",
-        "note": "Fresh exact-head emulator run required; prior run failed at compilation before emulator startup."
+        "status": "in_progress",
+        "head_sha": "2732bd4774fda48ffe19b482bb597115ec7aa62a",
+        "run_id": "49336068817",
+        "note": "Host script syntax validation passed; Full debug APK build is running before emulator startup."
       },
       {
         "name": "Docs hygiene",
-        "status": "pending",
-        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122"
+        "status": "success",
+        "head_sha": "2732bd4774fda48ffe19b482bb597115ec7aa62a",
+        "run_id": "49336068690"
       },
       {
         "name": "Agent continuity",
-        "status": "pending",
-        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122"
+        "status": "success",
+        "head_sha": "2732bd4774fda48ffe19b482bb597115ec7aa62a",
+        "run_id": "49336069025"
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
-        "head_sha": "4b0040e09cddab097fa067605cc6bb8476759122",
-        "note": "Fresh review required after SMS gateway compile fix and current cross-cutting security scope."
+        "head_sha": "2732bd4774fda48ffe19b482bb597115ec7aa62a",
+        "note": "Fresh review required after current cross-cutting security changes."
       }
     ],
     "owner_gates": [
@@ -168,13 +172,14 @@
         "ahead": 4,
         "behind": 0
       },
-      "status": "open_credential_durability_fix_checks_running",
+      "status": "requires_rebase_after_pr_195",
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "in_progress",
+          "status": "failure",
           "head_sha": "e0871685b577fefde07787b13da4e3eeba756c37",
-          "run_id": "49333793931"
+          "run_id": "49333793931",
+          "note": "Compile failed because this branch contains PR195 SMS split references without its new SmsSendGateway; rebase after PR195 compile fix."
         },
         {
           "name": "Process-death/no-replay",
@@ -190,38 +195,38 @@
         }
       ],
       "owner_gates": [
-        "Merge after exact-head Full/Lite and process-death checks pass; rebase after PR #195 because both touch MainActivity/SecureKeyVault."
+        "Rebase after PR195, then rerun exact-head Full/Lite and process-death."
       ],
-      "next": "Rebase onto PR #195 after it integrates; rerun exact-head CI and review."
+      "next": "Do not merge this stale head; rebase after PR195."
     },
     {
       "pr": 199,
       "branch": "security/html-cdata-linear-parser-20261214",
-      "head": "964df36c5ba899f634ebbeb0c13152c7526dfdc3",
+      "head": "ac15d0d9b726d45bebfcafa2533e548e8457a135",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": {
-        "ahead": 2,
+        "ahead": 5,
         "behind": 0
       },
-      "status": "open_security_parser_fix_checks_running",
+      "status": "open_parser_security_fix_checks_running",
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "in_progress",
-          "head_sha": "964df36c5ba899f634ebbeb0c13152c7526dfdc3",
-          "run_id": "49333452208"
+          "head_sha": "ac15d0d9b726d45bebfcafa2533e548e8457a135",
+          "run_id": "49335288119"
         },
         {
           "name": "Docs hygiene",
           "status": "success",
-          "head_sha": "964df36c5ba899f634ebbeb0c13152c7526dfdc3",
-          "run_id": "49333452031"
+          "head_sha": "ac15d0d9b726d45bebfcafa2533e548e8457a135",
+          "run_id": "49335297790"
         }
       ],
       "owner_gates": [
-        "Do not claim parser DoS fix until exact-head Full/Lite tests pass and PR is merged."
+        "Do not claim parser fix until exact-head tests pass and PR merges."
       ],
-      "next": "Merge before PR #195 if tests pass; parser-only changes do not overlap scheduler source."
+      "next": "Merge before PR195 if CI passes."
     },
     {
       "pr": 193,
@@ -644,43 +649,25 @@
     {
       "pr": 194,
       "branch": "deps/gradle-wrapper-9-9-4-hardened-bootstrap",
-      "head": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31",
+      "head": "a8ddf01b97dc5663830b73b4231e61cd9454144e",
       "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
       "ahead_behind": {
-        "ahead": 32,
+        "ahead": 36,
         "behind": 0
       },
-      "status": "open_exact_head_checks_running",
+      "status": "open_exact_head_android_ci_running",
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "in_progress",
-          "head_sha": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31",
-          "run_id": "49331512681"
-        },
-        {
-          "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31",
-          "run_id": "49331512766"
-        },
-        {
-          "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31",
-          "run_id": "49331512591"
-        },
-        {
-          "name": "Agent continuity",
-          "status": "success",
-          "head_sha": "92fb87befdb9f0c4eb55e07a1287f42ea727ff31",
-          "run_id": "49331512682"
+          "status": "pending",
+          "head_sha": "a8ddf01b97dc5663830b73b4231e61cd9454144e",
+          "run_id": "49336054666"
         }
       ],
       "owner_gates": [
-        "Merge only after both remaining exact-head jobs pass and stale CodeRabbit comments are reconciled against current main diff."
+        "Require exact-head Android CI and process-death/no-replay; validate Gradle9.9.4 outside KGP2.5.0 fully supported range."
       ],
-      "next": "Merge the toolchain baseline after exact-head CI and process-death pass; then rebase PR #195."
+      "next": "Wait for exact-head checks; merge only if clean."
     },
     {
       "pr": 197,
@@ -831,7 +818,9 @@
       "PR #195 code head 80c7f07fbffd651eae635a278d586062be0354bf adds a dedicated internal SmsSendGateway so SEND_SMS is separate from DeviceCapabilities' READ_SMS surface; PhoneCommandExecutor rechecks SEND_SMS at the final boundary, and tests cover denial without invoking SmsManager.",
       "PR #195 compile blockers from the SMS permission split were corrected by implementing the narrow gateway and widening restoreSettingsPreferenceValues to accept nullable decoded settings values. Fresh exact-head compilation is pending.",
       "PR #195 code head 4b0040e09cddab097fa067605cc6bb8476759122 adds a dedicated internal SmsSendGateway; DeviceCapabilities remains READ_SMS-only, PhoneCommandExecutor calls the send gateway only after owner authorization, and tests verify permission denial, malformed recipient rejection and no send on denial.",
-      "PR #195 compile blockers from missing SMS send gateway methods and nullable restored settings map were corrected. The prior process-death workflow failed while building the debug APK before emulator startup; a fresh exact-head compile and emulator run are still required."
+      "PR #195 compile blockers from missing SMS send gateway methods and nullable restored settings map were corrected. The prior process-death workflow failed while building the debug APK before emulator startup; a fresh exact-head compile and emulator run are still required.",
+      "PR #195 compile repair now uses internal SmsSendGateway rather than adding send methods to DeviceCapabilities, preserving the READ_SMS/SEND_SMS separation. The current exact-head run 49336068922 has passed committed-source verification and is running Full/Lite tests/lint/APK assembly.",
+      "PR #195 process-death workflow 49336068817 passed host-script syntax validation and is building the Full debug APK before emulator startup; no replay pass is claimed."
     ]
   },
   "mainline_validation": {
