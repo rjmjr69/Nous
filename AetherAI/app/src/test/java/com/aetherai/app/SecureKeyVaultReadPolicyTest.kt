@@ -33,10 +33,15 @@ class SecureKeyVaultReadPolicyTest {
     fun failedProviderBlobCommitDoesNotAuthorizeCachedReadbackPublication() {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences("provider-nondurable-commit-test", 0)
-        prefs.edit().clear().commit()
+        val previousJson = """{"gemini":"previous-secret"}"""
+        val previousBlob = Base64.encodeToString(previousJson.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        prefs.edit().clear()
+            .putString("encrypted_provider_keys_b64", previousBlob)
+            .putBoolean("provider_replacement_authoritative_v1", true)
+            .commit()
         SecureKeyVault.aeadForTests = PassThroughAead()
         SecureKeyVault.credentialBlobCommitForTests = { editor ->
-            editor.commit() // Simulate SharedPreferences exposing the edited cache despite a false durability result.
+            editor.commit() // Simulate SharedPreferences exposing the rejected edit before reporting failure.
             false
         }
         try {
@@ -45,8 +50,11 @@ class SecureKeyVaultReadPolicyTest {
             }
 
             assertFalse(SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(error))
-            // The in-process preference cache can expose the new value even though commit reported failure.
-            assertEquals(mapOf("gemini" to "draft-secret"), SecureKeyVault.loadProviderKeys(context, prefs))
+            assertTrue((error as CredentialCommitNotDurableException).cacheRollbackCommitted)
+            assertEquals(previousBlob, prefs.getString("encrypted_provider_keys_b64", null))
+            assertTrue(prefs.getBoolean("provider_replacement_authoritative_v1", false))
+            prefs.edit().putBoolean("unrelated_setting", true).commit()
+            assertEquals(mapOf("gemini" to "previous-secret"), SecureKeyVault.loadProviderKeys(context, prefs))
         } finally {
             SecureKeyVault.credentialBlobCommitForTests = null
             SecureKeyVault.aeadForTests = null
@@ -57,9 +65,14 @@ class SecureKeyVaultReadPolicyTest {
     fun failedLinkedAccountBlobCommitDoesNotAuthorizeCachedReadbackPublication() {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences("linked-nondurable-commit-test", 0)
-        prefs.edit().clear().commit()
+        val previousJson = """{"openrouter":{"providerId":"openrouter","accountLabel":"previous"}}"""
+        val previousBlob = Base64.encodeToString(previousJson.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        prefs.edit().clear()
+            .putString("encrypted_linked_accounts_b64", previousBlob)
+            .putBoolean("linked_accounts_replacement_authoritative_v1", false)
+            .commit()
         // SharedPreferences may expose a failed write in memory. Keep test decryption valid so
-        // this regression isolates snapshot-publication policy rather than an AEAD failure.
+        // this regression isolates rollback and publication policy rather than AEAD failure.
         SecureKeyVault.aeadForTests = PassThroughAead()
         SecureKeyVault.credentialBlobCommitForTests = { editor ->
             editor.commit()
@@ -70,15 +83,16 @@ class SecureKeyVaultReadPolicyTest {
                 SecureKeyVault.saveLinkedAccountsJson(
                     context,
                     prefs,
-                    """{"openrouter":{"providerId":"openrouter"}}"""
+                    """{"openrouter":{"providerId":"openrouter","accountLabel":"draft"}}"""
                 )
             }
 
             assertFalse(SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(error))
-            assertEquals(
-                """{"openrouter":{"providerId":"openrouter"}}""",
-                SecureKeyVault.loadLinkedAccountsJson(context, prefs)
-            )
+            assertTrue((error as CredentialCommitNotDurableException).cacheRollbackCommitted)
+            assertEquals(previousBlob, prefs.getString("encrypted_linked_accounts_b64", null))
+            assertFalse(prefs.getBoolean("linked_accounts_replacement_authoritative_v1", false))
+            prefs.edit().putBoolean("unrelated_setting", true).commit()
+            assertEquals(previousJson, SecureKeyVault.loadLinkedAccountsJson(context, prefs))
         } finally {
             SecureKeyVault.credentialBlobCommitForTests = null
             SecureKeyVault.aeadForTests = null
