@@ -189,7 +189,9 @@ scheduler_verify_result="$(wait_for_result "$SCHEDULER_VERIFY_FILE")"
 echo "$scheduler_verify_result"
 assert_line "$scheduler_verify_result" "status=SUCCEEDED"
 assert_line "$scheduler_verify_result" "pending=false"
-if ! grep -Eq '^work_state=(ENQUEUED|RUNNING)
+assert_line "$scheduler_verify_result" "policy_enabled=true"
+assert_line "$scheduler_verify_result" "interval_minutes=15"
+if [[ "$scheduler_verify_result" != *"work_state=ENQUEUED"* && "$scheduler_verify_result" != *"work_state=RUNNING"* ]]; then
   echo "Expected an enqueued or running periodic heartbeat after process restart:" >&2
   echo "$scheduler_verify_result" >&2
   exit 1
