@@ -312,3 +312,10 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - The process-death failure on PR #198 showed that emulator-options requested -cores 4 while the Android emulator action itself still reported Cores: 2. ActivityManager logged startup failures for both the app and Android system services under severe CPU pressure.
 - PR #195 now explicitly sets the emulator action input cores: 4 as well as -cores 4 and 4096 MB RAM. The ADB server reset remains removed; bounded ADB timeouts remain in place.
 - Current source checkpoint 002135b5820664ee96e4724de691d5fb105bf6f1 is 172 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. Fresh exact-head Full/Lite and process-death/no-replay checks are required; no pass is claimed yet.
+
+
+## Parser consolidation into scheduler integration — 2026-12-14 16:59 UTC
+
+- PR #195 now carries the bounded parser implementation from the Gradle/toolchain repair candidate: 1 MB external HTML cap, context-aware forward CDATA scan with collision-resistant marker restoration, complete XML element-name parsing (including underscore and period), bounded metadata attribute scanning, and bounded search-link extraction.
+- The scheduler branch's older global CDATA regex and placeholder fold are removed. The consolidated WebSearchHelper test suite has 22 tests, including an added many-unterminated-CDATA-openers timing regression test.
+- Current source checkpoint 147f93890f1fcc5f5af63546578d4e73debb1af0 is 175 commits ahead and 0 behind main 01e5643a1ad16ba9c427e3dec5a8567e7f749bb8. This branch now contains the parser/restore/credential fixes in addition to the scheduler work; fresh exact-head Full/Lite and process-death validation is required.

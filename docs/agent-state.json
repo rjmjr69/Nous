@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-14T16:55:00Z",
+  "updated_at_utc": "2026-12-14T16:59:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,48 +37,48 @@
     "pr": 195,
     "url": "https://github.com/rjmjr69/Nous/pull/195",
     "branch": "feature/background-scheduler-reconciliation-current-mainline",
-    "code_head_before_ledger_commit": "002135b5820664ee96e4724de691d5fb105bf6f1",
+    "code_head_before_ledger_commit": "147f93890f1fcc5f5af63546578d4e73debb1af0",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Cross-cutting NOUS hardening plus owner-gated durable background scheduling: fail-closed trigger/approval/occurrence persistence; full UUID identities; transactional backup/rollback and restore-safe state refresh; least-privilege SMS read/send separation and final-boundary owner reauthorization; constant-time OAuth state validation; bounded atomic updater downloads; narrow FileProvider paths.",
+    "purpose": "Integrate durable scheduler/policy snapshots, backup-restore UI reconciliation, credential durability, bounded web metadata/CDATA parsing, and stable emulator process-death validation.",
     "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "002135b5820664ee96e4724de691d5fb105bf6f1",
+    "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
     "base_sha": "01e5643a1ad16ba9c427e3dec5a8567e7f749bb8",
     "ahead_behind": {
-      "ahead": 172,
+      "ahead": 175,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
         "status": "unverified",
-        "head_sha": "002135b5820664ee96e4724de691d5fb105bf6f1",
-        "note": "Fresh exact-head validation required after explicit emulator CPU-core alignment."
+        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
+        "note": "Fresh exact-head Full/Lite tests, lint and APK assembly required after parser source/test consolidation."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
-        "head_sha": "002135b5820664ee96e4724de691d5fb105bf6f1",
-        "note": "Fresh exact-head validation required after explicit emulator CPU-core alignment."
+        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
+        "note": "Fresh exact-head emulator run required after action cores input was aligned to 4, ADB reset removed and queue commit arguments fixed."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
-        "head_sha": "002135b5820664ee96e4724de691d5fb105bf6f1",
-        "note": "Fresh exact-head validation required after explicit emulator CPU-core alignment."
+        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
+        "note": "Fresh exact-head validation pending after this state/handoff update."
       },
       {
         "name": "Agent continuity",
         "status": "unverified",
-        "head_sha": "002135b5820664ee96e4724de691d5fb105bf6f1",
-        "note": "Fresh exact-head validation required after explicit emulator CPU-core alignment."
+        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
+        "note": "Fresh exact-head validation pending after this state/handoff update."
       },
       {
         "name": "CodeRabbit",
         "status": "unverified",
-        "head_sha": "002135b5820664ee96e4724de691d5fb105bf6f1",
-        "note": "Fresh exact-head validation required after explicit emulator CPU-core alignment."
+        "head_sha": "147f93890f1fcc5f5af63546578d4e73debb1af0",
+        "note": "Fresh review required on consolidated parser, scheduler and restore changes."
       }
     ],
     "owner_gates": [
