@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ADB_BIN="$(command -v adb)"
+adb() {
+  local seconds="${ADB_TIMEOUT_SECONDS:-10}"
+  timeout --signal=TERM --kill-after=2s "${seconds}s" "$ADB_BIN" "$@"
+}
+
 PKG="${1:-com.aetherai.app}"
 COMPONENT="$PKG/.agent.AgentCrashProbeService"
 RUN_ID="$(python3 -c 'import uuid; print(uuid.uuid4())')"
@@ -9,11 +15,23 @@ FIRST_FILE="agent_process_death_probe_${RUN_ID}_first.result"
 REPLAY_FILE="agent_process_death_probe_${RUN_ID}_replay.result"
 CLEANUP_FILE="agent_process_death_probe_${RUN_ID}_cleanup.result"
 LAUNCH_FILE="agent_process_death_probe_${RUN_ID}_launch.result"
+SCHEDULER_PREPARE_FILE="agent_process_death_probe_${RUN_ID}_schedule_prepare.result"
+SCHEDULER_VERIFY_FILE="agent_process_death_probe_${RUN_ID}_schedule_verify.result"
+SCHEDULER_PREPARED=0
+SCHEDULER_VERIFIED=0
 
 cleanup_host() {
   set +e
+  if [[ "$SCHEDULER_PREPARED" == "1" && "$SCHEDULER_VERIFIED" != "1" ]]; then
+    echo "Attempting to restore the original scheduler policy after an interrupted host probe." >&2
+    if start_probe cleanup >/dev/null 2>&1; then
+      local cleanup_result
+      cleanup_result="$(wait_for_result "$CLEANUP_FILE" 2>/dev/null)"
+      echo "$cleanup_result" >&2
+    fi
+  fi
   adb shell am force-stop "$PKG" >/dev/null 2>&1
-  adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1
+  adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" "$NO_BACKUP/$SCHEDULER_PREPARE_FILE" "$NO_BACKUP/$SCHEDULER_VERIFY_FILE" >/dev/null 2>&1
 }
 trap cleanup_host EXIT
 
@@ -32,8 +50,7 @@ capture_diagnostics() {
 
 wait_for_launcher() {
   local attempt
-  # Emulator images can spend over a minute starting system UI/telephony after boot.
-  # Give the foreground probe bridge a bounded 90-second window before declaring a failure.
+  # Allow slow Android system services to settle before declaring the probe launcher dead.
   for attempt in $(seq 1 90); do
     if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1; then
       local launch_result
@@ -56,6 +73,7 @@ wait_for_launcher() {
 start_probe() {
   local action="$1"
   local activity_output
+  adb shell run-as "$PKG" rm -f "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1 || true
   if ! activity_output="$(ADB_TIMEOUT_SECONDS=60 adb shell am start -W -n "$PKG/.agent.AgentCrashProbeLauncherActivity" --es probe_action "$action" --es run_id "$RUN_ID" 2>&1)"; then
     echo "Unable to launch the debug-only foreground probe bridge: $activity_output" >&2
     capture_diagnostics
@@ -147,6 +165,11 @@ fi
 echo "Restarted app process PID: $SECOND_PID"
 
 echo "[4/5] Stopping the probe process and cleaning only this isolated host-test run."
+start_probe cleanup
+cleanup_result="$(wait_for_result "$CLEANUP_FILE")"
+echo "$cleanup_result"
+assert_line "$cleanup_result" "status=CLEANED"
+assert_line "$cleanup_result" "scheduler_restored=true"
 adb shell am force-stop "$PKG"
 adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" 
 if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$FIRST_FILE" >/dev/null 2>&1; then
@@ -158,4 +181,51 @@ if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$REPLAY_FILE" >/dev/null 2
   exit 1
 fi
 
-echo "[5/5] Process-death replay protection verified."
+echo "[5/8] Agent process-death replay protection verified."
+
+echo "[6/8] Persist a heartbeat policy and pending reconciliation marker without scheduling work."
+adb shell am force-stop "$PKG"
+# Arm cleanup before the service can persist its test policy. If the probe process dies
+# between the policy commit and result-file publication, EXIT cleanup still restores it.
+SCHEDULER_PREPARED=1
+start_probe schedule_prepare
+scheduler_prepare_result="$(wait_for_result "$SCHEDULER_PREPARE_FILE")"
+echo "$scheduler_prepare_result"
+assert_line "$scheduler_prepare_result" "status=PENDING"
+assert_line "$scheduler_prepare_result" "pending=true"
+PREPARE_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+if [[ -z "$PREPARE_PID" ]]; then
+  echo "The scheduler preparation process exited before force-stop." >&2
+  exit 1
+fi
+
+echo "[7/8] Force-stop the app and relaunch; Application startup must reconcile WorkManager."
+adb shell am force-stop "$PKG"
+for attempt in $(seq 1 30); do
+  if ! adb shell pidof "$PKG" >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+if adb shell pidof "$PKG" >/dev/null 2>&1; then
+  echo "The scheduler preparation process survived force-stop." >&2
+  exit 1
+fi
+start_probe schedule_verify
+scheduler_verify_result="$(wait_for_result "$SCHEDULER_VERIFY_FILE")"
+echo "$scheduler_verify_result"
+assert_line "$scheduler_verify_result" "status=SUCCEEDED"
+assert_line "$scheduler_verify_result" "pending=false"
+assert_line "$scheduler_verify_result" "policy_enabled=true"
+assert_line "$scheduler_verify_result" "interval_minutes=15"
+SCHEDULER_VERIFIED=1
+if [[ "$scheduler_verify_result" != *"work_state=ENQUEUED"* && "$scheduler_verify_result" != *"work_state=RUNNING"* ]]; then
+  echo "Expected an enqueued or running periodic heartbeat after process restart:" >&2
+  echo "$scheduler_verify_result" >&2
+  exit 1
+fi
+VERIFY_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
+if [[ -z "$VERIFY_PID" || "$VERIFY_PID" == "$PREPARE_PID" ]]; then
+  echo "Scheduler recovery did not run in a new app process." >&2
+  exit 1
+fi
+
+echo "[8/8] Scheduler recovery verified; original policy restored and host probe files cleaned on exit."
