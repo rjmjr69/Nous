@@ -50,19 +50,27 @@ object NousTriggerEngine {
         runCatching { rollback.commit() }
     }
 
-    private fun commitRules(context: Context, editor: SharedPreferences.Editor): Boolean =
-        synchronized(persistenceLock) {
-            val committed = rulesCommitForTests?.invoke(editor) ?: editor.commit()
-            if (!committed) restoreConfirmedPreferenceCache(context)
-            committed
-        }
+    private fun commitRules(
+        context: Context,
+        editor: SharedPreferences.Editor,
+        confirmedRules: List<TriggerRule>
+    ): Boolean = synchronized(persistenceLock) {
+        val committed = rulesCommitForTests?.invoke(editor) ?: editor.commit()
+        if (committed) confirmedRulesSnapshot = confirmedRules.toList()
+        else restoreConfirmedPreferenceCache(context)
+        committed
+    }
 
-    private fun commitPendingActions(context: Context, editor: SharedPreferences.Editor): Boolean =
-        synchronized(persistenceLock) {
-            val committed = pendingActionsCommitForTests?.invoke(editor) ?: editor.commit()
-            if (!committed) restoreConfirmedPreferenceCache(context)
-            committed
-        }
+    private fun commitPendingActions(
+        context: Context,
+        editor: SharedPreferences.Editor,
+        confirmedActions: List<PendingTriggerAction>
+    ): Boolean = synchronized(persistenceLock) {
+        val committed = pendingActionsCommitForTests?.invoke(editor) ?: editor.commit()
+        if (committed) confirmedPendingActionsSnapshot = confirmedActions.toList()
+        else restoreConfirmedPreferenceCache(context)
+        committed
+    }
 
     internal fun resetInMemorySnapshotsForTests() {
         synchronized(rulesLock) { confirmedRulesSnapshot = null; rulesStorageUnreadable = false; rulesCommitForTests = null }
@@ -136,12 +144,12 @@ object NousTriggerEngine {
             // Seed confirmed state before a failed commit can poison SharedPreferences' cache.
             loadRules(context)
             if (rulesStorageUnreadable) return@synchronized false
-            val committed = commitRules(context,
+            commitRules(
+                context,
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    .edit().putString(KEY_RULES_JSON, serializeRules(rules))
+                    .edit().putString(KEY_RULES_JSON, serializeRules(rules)),
+                rules
             )
-            if (committed) confirmedRulesSnapshot = rules.toList()
-            committed
         }
 
     fun addRuleDurably(
