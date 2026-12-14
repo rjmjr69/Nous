@@ -462,7 +462,7 @@ $sourceLines
         }
 
         val combined = if (metaDesc.isNotBlank() && !readableBody.contains(metaDesc.take(80))) {
-            "Summary: ${metaDesc.trim()}\\n$readableBody"
+            "Summary: ${metaDesc.trim()}\n$readableBody"
         } else {
             readableBody
         }
