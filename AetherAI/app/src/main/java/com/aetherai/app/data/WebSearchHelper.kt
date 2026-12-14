@@ -233,8 +233,11 @@ $sourceLines
     private fun findRawTextClosingTag(html: String, token: String, fromIndex: Int): Int {
         var index = fromIndex.coerceAtLeast(0)
         val lastStart = html.length - token.length
+        // Cache the next CDATA opener. Re-searching for it after every close-looking token
+        // creates quadratic behavior for adversarial raw-text bodies containing many near
+        // matches before one large CDATA section.
+        var cdataStart = html.indexOf("<![CDATA[", index, ignoreCase = true)
         while (index <= lastStart) {
-            val cdataStart = html.indexOf("<![CDATA[", index, ignoreCase = true)
             val candidate = html.indexOf(token, index, ignoreCase = true)
             if (candidate < 0 || candidate > lastStart) return -1
             // A close-looking token inside XHTML CDATA is literal text, not the raw-text
@@ -243,6 +246,7 @@ $sourceLines
                 val cdataEnd = html.indexOf("]]>", cdataStart + 9)
                 if (cdataEnd < 0) return -1
                 index = cdataEnd + 3
+                cdataStart = html.indexOf("<![CDATA[", index, ignoreCase = true)
                 continue
             }
             val boundary = html.getOrNull(candidate + token.length)
