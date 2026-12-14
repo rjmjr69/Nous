@@ -49,11 +49,35 @@ jobs:
       - name: Install Android API 37.1 compile platform
         run: |
           set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$sdk_root" ]]; then
+            for candidate in /usr/local/lib/android/sdk /opt/android-sdk; do
+              if [[ -d "$candidate/cmdline-tools" ]]; then
+                sdk_root="$candidate"
+                break
+              fi
+            done
+          fi
+          if [[ -z "$sdk_root" || ! -d "$sdk_root/cmdline-tools" ]]; then
+            echo "Android SDK command-line tools directory was not found." >&2
+            echo "ANDROID_HOME=${ANDROID_HOME:-<unset>} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-<unset>}" >&2
+            exit 1
+          fi
+          sdkmanager_bin="$(find "$sdk_root/cmdline-tools" -type f -name sdkmanager -perm -u+x -print -quit 2>/dev/null || true)"
+          if [[ -z "$sdkmanager_bin" ]]; then
+            sdkmanager_bin="$(command -v sdkmanager || true)"
+          fi
+          if [[ -z "$sdkmanager_bin" || ! -x "$sdkmanager_bin" ]]; then
+            echo "Android SDK manager executable was not found under $sdk_root/cmdline-tools." >&2
+            find "$sdk_root/cmdline-tools" -maxdepth 4 -type f -name sdkmanager -print >&2 || true
+            exit 1
+          fi
+          echo "Using Android SDK manager: $sdkmanager_bin"
           set +o pipefail
-          yes | sdkmanager --licenses >/dev/null
+          yes | "$sdkmanager_bin" --licenses >/dev/null
           set -o pipefail
-          sdkmanager --install "platforms;android-37"
-          sdkmanager --list_installed | grep -F "platforms;android-37"
+          "$sdkmanager_bin" --install "platforms;android-37"
+          "$sdkmanager_bin" --list_installed | grep -F "platforms;android-37"
 
       - name: Verify repository Gradle bootstrap
         run: |
