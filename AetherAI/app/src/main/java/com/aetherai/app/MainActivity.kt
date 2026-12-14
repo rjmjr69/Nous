@@ -5358,13 +5358,13 @@ private fun NousApp(
             outcome.updatedFlashlightState?.let { flashlightEnabled = it }
             if (outcome.requestContactsPermission) {
                 contactsPermissionLauncher.launch(PhoneCommandExecutor.contactsPermission)
+            }
             if (outcome.requestSmsReadPermission) {
                 smsReadPermissionLauncher.launch(DeviceCapabilities.smsReadPermission)
             }
             if (outcome.confirmSmsNumber != null || outcome.confirmSmsAlertId != null) {
                 editableSmsBody = outcome.confirmSmsBody
                 pendingSmsConfirmation = outcome
-            }
             }
             if (outcome.requestLocationPermission) {
                 locationPermissionLauncher.launch(DeviceCapabilities.locationPermissions)
