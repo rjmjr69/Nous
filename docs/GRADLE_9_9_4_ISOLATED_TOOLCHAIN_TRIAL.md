@@ -32,3 +32,18 @@ This is an isolated validation candidate only. Do not merge based on upstream re
 ## CI contract change
 
 The source verifier previously hard-coded the mainline toolchain and rejected the candidate before Gradle could run. This branch replaces that single-version assertion with an exact allowlist containing only the reviewed mainline tuple and this isolated trial tuple. The validator also requires a 64-character wrapper distribution SHA-256. `ci/test_toolchain_contract.py` covers both accepted profiles, rejects mixed/unreviewed tuples, and rejects missing checksums. The build workflow executes this test before Gradle. This is an explicit, bounded trial allowance—not a general relaxation of version checks.
+
+## First exact-head build measurement — 2026-12-14
+
+The isolated toolchain Full/Lite workflow passed on code head `7e598ba5aacace811557a20ae9031e958481d133` (run `49397282795`). The build produced the expected versioned Build378 debug APKs:
+
+| APK | Size | SHA-256 |
+|---|---:|---|
+| Full `1.10.324` | 50,037,926 bytes | `c7fe39193390bb7a19adfa78608b90729361b3a3f0ae8216ac7ae2d922778aaa` |
+| Lite `1.10.324` | 28,985,516 bytes | `7e26bd7dfa3555ecf4c5e5993569b002d071d7d09d393a2787edb3ff7fa503c9` |
+
+The Lite budget remains 29,360,128 bytes (28 MiB), leaving **374,612 bytes** of headroom. Against the last verified Build378 mainline measurement (Full 49,972,358 bytes; Lite 28,936,332 bytes), this trial is +65,568 bytes Full and +49,184 bytes Lite. It passes the current size gate with no budget increase. Artifact: `16811039141` (`nous-source-build-full-lite-apks-run-3488`).
+
+The process-death run `49397282721` failed before the NOUS probe could start: the emulator's `com.android.phone` process repeatedly ANR'd while ActivityManager/system_server were under severe CPU pressure, and the launcher result timed out. No NOUS assertion or replay failure was reported. The mainline harness was hardened to wait longer and use `am start -W`; this updated harness has been ported into this branch and a fresh process-death run is required.
+
+**Interpretation:** the toolchain-only change does not push Lite over budget. Do not merge until the updated exact-head process-death test passes, docs/continuity pass on the latest branch head, and review clears.
