@@ -88,10 +88,14 @@ if 'id("com.android.application") version "9.4.1" apply false' not in root_gradl
 if 'id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false' not in root_gradle:
     raise SystemExit("Kotlin Compose plugin version is not the reviewed 2.5.0 baseline.")
 if not re.search(
-    r"compileSdk\s*\{\s*version\s*=\s*release\(37\)\s*\{\s*minorApiLevel\s*=\s*1",
+    r"compileSdk\s*\{\s*version\s*=\s*release\(37\)\s*\{\s*minorApiLevel\s*=\s*2",
     app_gradle,
 ):
-    raise SystemExit("AndroidX Compose 1.13.1 requires compileSdk API 37.1 or later.")
+    raise SystemExit("AndroidX Compose 1.13.1 requires compileSdk API 37.2 or later.")
+for workflow_path in (".github/workflows/build.yml", ".github/workflows/agent-process-death.yml"):
+    workflow_text = (ROOT / workflow_path).read_text(encoding="utf-8")
+    if 'platforms;android-37.2' not in workflow_text:
+        raise SystemExit(f"{workflow_path} must install the exact compile SDK platform 37.2.")
 gradle_distribution = re.search(
     r"^distributionUrl=https\\://services\.gradle\.org/distributions/gradle-([0-9][A-Za-z0-9.+-]*)-bin\.zip$",
     wrapper,
