@@ -88,7 +88,7 @@ if 'id("com.android.application") version "9.4.1" apply false' not in root_gradl
 if 'id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false' not in root_gradle:
     raise SystemExit("Kotlin Compose plugin version is not the reviewed 2.5.0 baseline.")
 if not re.search(
-    r"compileSdk\\s*\\{\\s*version\\s*=\\s*release\\(37\\)\\s*\\{\\s*minorApiLevel\\s*=\\s*1",
+    r"compileSdk\s*\{\s*version\s*=\s*release\(37\)\s*\{\s*minorApiLevel\s*=\s*1",
     app_gradle,
 ):
     raise SystemExit("AndroidX Compose 1.13.1 requires compileSdk API 37.1 or later.")
