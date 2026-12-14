@@ -143,10 +143,13 @@ $sourceLines
             val selfClosing = boundedHtml.substring(index, tagEnd).trimEnd().endsWith("/")
             if (!closingTag && tagName == "meta") {
                 val attributes = parseMarkupAttributes(boundedHtml, nameEnd, tagEnd)
-                val descriptor = (attributes["property"] ?: attributes["name"]).orEmpty()
-                    .trim().lowercase(Locale.ROOT)
+                val supportedDescriptions = setOf("description", "og:description", "twitter:description")
+                val descriptor = sequenceOf(attributes["property"], attributes["name"])
+                    .map { it.orEmpty().trim().lowercase(Locale.ROOT) }
+                    .firstOrNull { it in supportedDescriptions }
+                    .orEmpty()
                 val content = attributes["content"].orEmpty().trim()
-                if (descriptor in setOf("description", "og:description", "twitter:description") && content.isNotBlank()) {
+                if (descriptor.isNotBlank() && content.isNotBlank()) {
                     return content
                         .replace("&amp;", "&")
                         .replace("&quot;", "\"")
