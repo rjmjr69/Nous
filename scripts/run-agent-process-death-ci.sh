@@ -39,7 +39,7 @@ fi
 
 unlocked=false
 for attempt in $(seq 1 20); do
-  if adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then
+  if timeout 30 adb -s emulator-5554 shell input keyevent 82 >/dev/null 2>&1; then
     unlocked=true
     break
   fi
