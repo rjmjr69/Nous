@@ -87,12 +87,22 @@ object PhoneCommandExecutor {
             command is PhoneActionCommand.ScrollScreen ||
             command is PhoneActionCommand.RunUiSequence ||
             command is PhoneActionCommand.GlobalNavAction
-        val (authorized, authReason) = NousDeepControlGuard.authorizeAndRecord(
-            context = context,
-            capability = auditCap,
-            target = auditTarget,
-            requiresArmedSession = requiresArmed
-        )
+        val authorization = runCatching {
+            NousDeepControlGuard.authorizeAndRecord(
+                context = context,
+                capability = auditCap,
+                target = auditTarget,
+                requiresArmedSession = requiresArmed
+            )
+        }.getOrElse { error ->
+            return PhoneCommandOutcome(
+                handled = true,
+                replyText = "Phone action blocked because the security audit could not be persisted: ${error.message ?: "storage unavailable"}",
+                modelId = "screen-ui",
+                shouldSpeak = false
+            )
+        }
+        val (authorized, authReason) = authorization
         if (!authorized) {
             return PhoneCommandOutcome(
                 handled = true,
