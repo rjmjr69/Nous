@@ -370,3 +370,11 @@ Poll PR #195 runs 49332531071 / 49332531152 and PR #194 runs 49331512681 / 49331
 - Addressed two updater findings in PR #195. Each download now receives a unique temporary staging file, so a cancelled/late download cannot delete another request's partial bytes. A fully verified APK is promoted with same-directory `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)`; the previous cached APK is never deleted before replacement succeeds.
 - Added regression tests for atomic replacement of an existing cache entry and preservation of the prior APK when the staging file is missing. The Android minimum API is 26, so the `java.nio.file` APIs are within the supported runtime floor.
 - Latest PR #195 branch head is `7072787630d13147683093ce4e44f483f820ea01`, 206 commits ahead and 1 behind main `cb82bdb343488f97c329a5cf49917a461e891f6c`. GitHub still reports the branch as dirty. The latest known Android CI/process-death failures are from an earlier head; no fresh exact-head validation has been observed after these updater and approval-banner repairs.
+
+
+## Mainline validation update — 2026-12-14 19:55 UTC
+
+- Exact main SHA `cb82bdb343488f97c329a5cf49917a461e891f6c`: process-death/no-replay passed in run `49373621544`; Docs hygiene passed in `49373621566`; Agent Continuity passed in `49373621522`.
+- Full/Lite Android CI run `49373621541` remains in progress. Do not call the post-merge mainline build fully green until this run completes.
+- PR #199 current head `b55c09079138db90ca91acecf403bf9a5b0a19e9`: docs hygiene passed; Full/Lite CI is running. Its previous pre-rebase Full/Lite pass is not evidence for this head.
+- PR #200 current head `b5dd6ddb4875f20e6674430e1a808249c4b663c9`: docs hygiene passed; Full/Lite CI and process-death/no-replay are running. Its prior failing test fixture has been corrected, but only the new exact-head runs can validate it.
