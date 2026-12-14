@@ -291,7 +291,8 @@ $sourceLines
                 var nameEnd = nameStart
                 while (nameEnd < end && (html[nameEnd].isLetterOrDigit() || html[nameEnd] == '-' || html[nameEnd] == ':')) nameEnd++
                 val tagName = html.substring(nameStart, nameEnd).lowercase()
-                if (!closingTag && tagName in setOf("textarea", "title")) {
+                val selfClosing = html.substring(index, end + 1).trimEnd().endsWith("/")
+                if (!closingTag && !selfClosing && tagName in setOf("textarea", "title")) {
                     val closing = findRawTextClosingTag(html, "</$tagName", end + 1)
                     if (closing < 0) {
                         output.append(' ')
@@ -346,11 +347,20 @@ $sourceLines
 
     fun htmlToReadableText(html: String, maxChars: Int = 2800): String {
         val metaDesc = extractMetaDescription(html)
-        val withoutScripts = stripMarkupTagsToReadableText(
+        val cdataSegments = mutableListOf<String>()
+        val cdataProtectedHtml = Regex(
+            """<!\[CDATA\[(.*?)\]\]>""",
+            setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+        ).replace(html) { match ->
+            val index = cdataSegments.size
+            cdataSegments += match.groupValues[1]
+            "\uE000NOUSCDATA${index}\uE001"
+        }
+        val normalizedWithoutCdata = stripMarkupTagsToReadableText(
             stripHtmlCommentsOutsideTags(
                 stripElementContents(
                     stripElementContents(
-                        stripElementContents(html, "script"),
+                        stripElementContents(cdataProtectedHtml, "script"),
                         "style"
                     ),
                     "noscript"
@@ -367,6 +377,12 @@ $sourceLines
             .replace(Regex("[ \\t\\x0B\\f\\r]+"), " ")
             .replace(Regex("\\n[ \\t]*\\n+"), "\n")
             .trim()
+
+        // Restore CDATA only after all HTML entity decoding and markup removal.
+        // CDATA is literal character data, so entity-like text inside it must not decode.
+        val withoutScripts = cdataSegments.indices.fold(normalizedWithoutCdata) { text, index ->
+            text.replace("\uE000NOUSCDATA${index}\uE001", cdataSegments[index])
+        }
 
         val combined = buildString {
             if (metaDesc.isNotBlank() && !withoutScripts.contains(metaDesc.take(80))) appendLine("Summary: $metaDesc")
