@@ -81,6 +81,39 @@ class ResearchSourceIntelligenceTest {
         assertTrue("HTML conversion exceeded its bounded-time budget: ${elapsedNanos}ns", elapsedNanos < 5_000_000_000L)
     }
 
+    @Test fun htmlConversionSkipsTagLikeTextInsideStyleBeforeRemovingScript() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<style>.x::before{content:"<a"}</style><script>secret()</script><p>visible</p>"""
+        )
+        assertFalse(readable.contains("secret()"))
+        assertTrue(readable.contains("visible"))
+    }
+
+    @Test fun htmlConversionPreservesCustomElementNamesWithActiveContentPrefixes() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<p>before</p><title-card>visible title card</title-card><p>after</p>"
+        )
+        assertTrue(readable.contains("before"))
+        assertTrue(readable.contains("visible title card"))
+        assertTrue(readable.contains("after"))
+    }
+
+    @Test fun htmlConversionPreservesVisibleTextAfterTextareaWithMarkupLikeText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<textarea><div title="</textarea><p>visible</p>"""
+        )
+        assertTrue(readable.contains("visible"))
+    }
+
+    @Test fun htmlConversionHandlesCdataApostrophesAndPreservesFollowingText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><![CDATA[don't <keep>]]><p>visible</p></root>"
+        )
+        assertTrue(readable.contains("don't"))
+        assertTrue(readable.contains("<keep>"))
+        assertTrue(readable.contains("visible"))
+    }
+
     @Test fun htmlConversionIgnoresTagNamesThatOnlyShareAnActiveContentPrefix() {
         val readable = WebSearchHelper.htmlToReadableText(
             "<p>before</p><script-widget>widget content</script-widget><p>after</p>"
