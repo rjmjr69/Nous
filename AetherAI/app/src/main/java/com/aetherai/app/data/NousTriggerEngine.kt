@@ -383,7 +383,11 @@ object NousTriggerEngine {
 
     fun dismissPendingAction(context: Context, pendingId: String): List<PendingTriggerAction>? =
         synchronized(pendingActionsLock) {
-            val updated = loadPendingActions(context).filterNot { it.id == pendingId }
+            val current = loadPendingActions(context)
+            if (pendingActionsStorageUnreadable || current.none { it.id == pendingId }) {
+                return@synchronized null
+            }
+            val updated = current.filterNot { it.id == pendingId }
             if (savePendingActions(context, updated)) updated else null
         }
 
