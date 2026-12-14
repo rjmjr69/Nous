@@ -202,7 +202,7 @@ class AgentCrashProbeService : Service() {
         return mapOf(
             "status" to "SUCCEEDED",
             "pending" to NousDeepControlGuard.isReconciliationPending(applicationContext).toString(),
-            "work_state" to workState.name
+            "work_state" to workState?.name.orEmpty()
         )
     }
 
