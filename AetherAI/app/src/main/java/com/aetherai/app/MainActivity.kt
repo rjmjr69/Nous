@@ -9240,8 +9240,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                         fallbackOrder,
                                         restoreCredentialsSelected,
                                         restoreCredentialsSelected,
-                                        publishCommittedProviderKeys,
-                                        publishCommittedLinkedAccounts
+                                        { _ -> },
+                                        { _ -> }
                                     )) {
                                         "Backup data was decrypted, but selected settings or credentials were not committed. Restore will roll back."
                                     }
