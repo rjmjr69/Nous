@@ -209,10 +209,13 @@ object PhoneCommandExecutor {
                     null
                 }
                 val label = liveMatch?.sender ?: inboxMatch?.address ?: target.ifBlank { "latest text" }
-                val phoneNum = inboxMatch?.address?.filter { it.isDigit() || it == '+' }.orEmpty()
+                val phoneNum = inboxMatch?.address?.trim().orEmpty()
                 val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
                 val notificationReplyId = liveMatch?.takeIf { it.hasDirectReply }?.id
-                val smsNumber = phoneNum.takeIf { it.isNotBlank() && notificationReplyId == null }
+                val smsNumber = phoneNum.takeIf {
+                    it.isNotBlank() && SmsSendGateway.normalizedRecipient(it) != null &&
+                        notificationReplyId == null
+                }
                 val canSend = notificationReplyId != null || smsNumber != null
                 PhoneCommandOutcome(
                     handled = true,
@@ -636,9 +639,10 @@ object PhoneCommandExecutor {
         expectedOwnerSessionId: String
     ): Result<String> {
         val appContext = context.applicationContext
-        val cleaned = phoneNumber.filter { it.isDigit() || it == '+' }
-        if (cleaned.length < 3 || messageBody.isBlank()) {
-            return Result.failure(IllegalArgumentException("A valid recipient and non-empty message are required."))
+        val cleaned = SmsSendGateway.normalizedRecipient(phoneNumber)
+            ?: return Result.failure(IllegalArgumentException("A valid phone-number recipient is required."))
+        if (messageBody.isBlank() || messageBody.length > 10_000) {
+            return Result.failure(IllegalArgumentException("A non-empty message of at most 10,000 characters is required."))
         }
         if (expectedOwnerSessionId.isBlank() ||
             !OwnerAccessController.isOwnerSessionActive(appContext) ||
@@ -663,7 +667,7 @@ object PhoneCommandExecutor {
         if (!SmsSendGateway.hasSendPermission(appContext)) {
             return Result.failure(SecurityException("SMS permission is not granted."))
         }
-        return SmsSendGateway.sendDirectSms(appContext, cleaned, messageBody)
+        return SmsSendGateway.sendDirectSms(appContext, phoneNumber, messageBody)
     }
 
     val contactsPermission: String = Manifest.permission.READ_CONTACTS
