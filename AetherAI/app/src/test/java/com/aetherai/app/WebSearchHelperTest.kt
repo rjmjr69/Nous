@@ -133,4 +133,47 @@ class WebSearchHelperTest {
         assertEquals("visible", result)
     }
 
+
+    @Test
+    fun cdataLikeTextInsideCommentsDoesNotHideFollowingVisibleContent() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<!-- <![CDATA[ --><p>visible</p><!-- ]]> -->"
+        )
+        assertEquals("visible", readable)
+    }
+
+    @Test
+    fun xmlElementNamesWithUnderscoresAndDotsAreParsedAsCompleteNames() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><title_card>visible</title_card><custom.node>after</custom.node></root>"
+        )
+        assertTrue(readable.contains("visible"))
+        assertTrue(readable.contains("after"))
+    }
+
+    @Test
+    fun cdataPlaceholderRestorationDoesNotRescanInsertedContent() {
+        val nestedMarkerText = "\uE000NOUSCDATA0\uE001".repeat(64)
+        val readable = WebSearchHelper.htmlToReadableText(
+            "<root><![CDATA[$nestedMarkerText]]></root>"
+        )
+        assertTrue(readable.contains(nestedMarkerText))
+        assertTrue(readable.length < 2_000)
+    }
+
+    @Test
+    fun cdataLikeTextInsideQuotedAttributesAndRawTextIsNotProtectedAsPageText() {
+        val readable = WebSearchHelper.htmlToReadableText(
+            """<div data-x="<![CDATA[attribute-secret]]>">visible</div><script><![CDATA[script-secret]]></script>"""
+        )
+        assertTrue(readable.contains("visible"))
+        assertFalse(readable.contains("attribute-secret"))
+        assertFalse(readable.contains("script-secret"))
+    }
+
+    @Test
+    fun negativeReadableTextLimitReturnsEmptyText() {
+        assertEquals("", WebSearchHelper.htmlToReadableText("<p>visible</p>", -1))
+    }
+
 }
