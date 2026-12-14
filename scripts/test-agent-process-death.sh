@@ -17,9 +17,19 @@ CLEANUP_FILE="agent_process_death_probe_${RUN_ID}_cleanup.result"
 LAUNCH_FILE="agent_process_death_probe_${RUN_ID}_launch.result"
 SCHEDULER_PREPARE_FILE="agent_process_death_probe_${RUN_ID}_schedule_prepare.result"
 SCHEDULER_VERIFY_FILE="agent_process_death_probe_${RUN_ID}_schedule_verify.result"
+SCHEDULER_PREPARED=0
+SCHEDULER_VERIFIED=0
 
 cleanup_host() {
   set +e
+  if [[ "$SCHEDULER_PREPARED" == "1" && "$SCHEDULER_VERIFIED" != "1" ]]; then
+    echo "Attempting to restore the original scheduler policy after an interrupted host probe." >&2
+    if start_probe cleanup >/dev/null 2>&1; then
+      local cleanup_result
+      cleanup_result="$(wait_for_result "$CLEANUP_FILE" 2>/dev/null)"
+      echo "$cleanup_result" >&2
+    fi
+  fi
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" "$NO_BACKUP/$SCHEDULER_PREPARE_FILE" "$NO_BACKUP/$SCHEDULER_VERIFY_FILE" >/dev/null 2>&1
 }
@@ -154,6 +164,10 @@ fi
 echo "Restarted app process PID: $SECOND_PID"
 
 echo "[4/5] Stopping the probe process and cleaning only this isolated host-test run."
+start_probe cleanup
+cleanup_result="$(wait_for_result "$CLEANUP_FILE")"
+echo "$cleanup_result"
+assert_line "$cleanup_result" "status=CLEANED"
 adb shell am force-stop "$PKG"
 adb shell run-as "$PKG" rm -f "$NO_BACKUP/$FIRST_FILE" "$NO_BACKUP/$REPLAY_FILE" "$NO_BACKUP/$CLEANUP_FILE" "$NO_BACKUP/$LAUNCH_FILE" 
 if adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$FIRST_FILE" >/dev/null 2>&1; then
@@ -174,6 +188,7 @@ scheduler_prepare_result="$(wait_for_result "$SCHEDULER_PREPARE_FILE")"
 echo "$scheduler_prepare_result"
 assert_line "$scheduler_prepare_result" "status=PENDING"
 assert_line "$scheduler_prepare_result" "pending=true"
+SCHEDULER_PREPARED=1
 PREPARE_PID="$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\\r' || true)"
 if [[ -z "$PREPARE_PID" ]]; then
   echo "The scheduler preparation process exited before force-stop." >&2
@@ -197,6 +212,7 @@ assert_line "$scheduler_verify_result" "status=SUCCEEDED"
 assert_line "$scheduler_verify_result" "pending=false"
 assert_line "$scheduler_verify_result" "policy_enabled=true"
 assert_line "$scheduler_verify_result" "interval_minutes=15"
+SCHEDULER_VERIFIED=1
 if [[ "$scheduler_verify_result" != *"work_state=ENQUEUED"* && "$scheduler_verify_result" != *"work_state=RUNNING"* ]]; then
   echo "Expected an enqueued or running periodic heartbeat after process restart:" >&2
   echo "$scheduler_verify_result" >&2
