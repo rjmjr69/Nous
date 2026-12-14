@@ -5524,7 +5524,7 @@ private fun NousApp(
                     enabled = editableSmsBody.isNotBlank() &&
                         (sms.confirmSmsAlertId != null || !sms.confirmSmsNumber.isNullOrBlank()),
                     onClick = {
-                        if (sms.confirmSmsAlertId == null && !DeviceCapabilities.hasSendSmsPermission(context)) {
+                        if (sms.confirmSmsAlertId == null && !com.aetherai.app.data.SmsSendGateway.hasSendPermission(context)) {
                             smsSendPermissionLauncher.launch(Manifest.permission.SEND_SMS)
                         } else {
                             sendPendingSmsAfterPermission()
