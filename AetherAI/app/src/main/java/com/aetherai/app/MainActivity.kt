@@ -9441,19 +9441,9 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             "Backup decrypted, but one or more linked provider accounts or labels do not match the selected restore. No successful credential-restore status was recorded."
                                         }
                                     }
-                                    if (restoreSettingsSelected) prefs.edit().apply {
-                                        restored.settings.forEach { (key, value) ->
-                                            // Apply the same sensitive-key policy as workspace preference restore.
-                                            if (!SecureKeyVault.isRestorableBackupPreferenceKey(key)) return@forEach
-                                            when (value) {
-                                                is Boolean -> putBoolean(key, value)
-                                                is Int -> putInt(key, value)
-                                                is Long -> putLong(key, value)
-                                                is Double -> putFloat(key, value.toFloat())
-                                                is String -> putString(key, value)
-                                            }
-                                        }
-                                    }.commit().also { check(it) { "Restored settings could not be committed." } }
+                                    val restoredSettingsCount = if (restoreSettingsSelected) {
+                                        SecureKeyVault.restoreSettingsPreferenceValues(context, restored.settings)
+                                    } else 0
                                     val chatReport = if (restoreConversationsSelected) {
                                         SecureKeyVault.restoreAllConversationsDetailed(store, restored.conversationsJson) { importedId ->
                                             rollbackStorageSnapshot = SecureKeyVault.recordRestoreConversationIntent(
@@ -9533,11 +9523,20 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     val manifest = JSONObject(restored.backupManifestJson)
                                     val excluded = manifest.optJSONArray("excluded")?.let { a -> (0 until a.length()).joinToString(", ") { a.optString(it) } }.orEmpty()
                                     val workspacePayload = JSONObject(restored.workspaceDataJson.ifBlank { "{}" })
-                                    val preferenceFiles = workspacePayload.optJSONObject("preferenceFiles")
-                                    val preferenceValueCount = preferenceFiles?.let { files ->
-                                        files.keys().asSequence().mapNotNull { files.optJSONObject(it) }.sumOf { it.length() }
-                                    } ?: 0
-                                    val connectorTokenCount = workspacePayload.optJSONObject("connectorTokens")?.length() ?: 0
+                                    val preferenceValueCount = SecureKeyVault.countRestorableWorkspacePreferenceValues(
+                                        restored.workspaceDataJson,
+                                        restoreSettings = restoreSettingsSelected,
+                                        restoreAssistantData = restoreAssistantDataSelected
+                                    )
+                                    val memoryFactCount = SecureKeyVault.countRestorableMemoryFacts(
+                                        restored.workspaceDataJson,
+                                        selected = restoreAssistantDataSelected
+                                    )
+                                    val connectorTokenCount = if (restoreCredentialsWereSelected) {
+                                        workspacePayload.optJSONObject("connectorTokens")?.let { tokens ->
+                                            tokens.keys().asSequence().count { tokens.optString(it).isNotBlank() }
+                                        } ?: 0
+                                    } else 0
                                     val researchWorkspaceCount = if (restoreResearchWorkspaceSelected) {
                                         workspacePayload.optString("researchWorkspaceSnapshot").takeIf { it.isNotBlank() }?.let { raw ->
                                             val snapshot = JSONObject(raw)
@@ -9546,17 +9545,21 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                                 (snapshot.optJSONArray("evidence")?.length() ?: 0)
                                         } ?: 0
                                     } else 0
-                                    val totalImported = (if (restoreCredentialsSelected) cleanRestoredKeys.size + restoredLinked.size + connectorTokenCount else 0) +
-                                        (if (restoreSettingsSelected) restored.settings.size else 0) + restoredChats + restoredRules + restoredPending + preferenceValueCount + researchWorkspaceCount
-                                    val chatDetail = if (restoreConversationsSelected) " Chats: ${chatReport.imported} imported, ${chatReport.duplicates} duplicates, ${chatReport.malformed} invalid, ${chatReport.failed} failed." else ""
-                                    vaultStatusMsg = if (totalImported == 0) {
-                                        "Backup decrypted, but NO records were imported. Check selected categories and backup contents.$chatDetail"
+                                    val credentialCount = if (restoreCredentialsWereSelected) {
+                                        cleanRestoredKeys.size + restoredLinked.size + connectorTokenCount
+                                    } else 0
+                                    val anyImported = credentialCount > 0 || restoredSettingsCount > 0 ||
+                                        restoredChats > 0 || restoredRules > 0 || restoredPending > 0 ||
+                                        preferenceValueCount > 0 || memoryFactCount > 0 || researchWorkspaceCount > 0
+                                    val chatDetail = if (restoreConversationsWereSelected) " Chats: ${chatReport.imported} imported, ${chatReport.duplicates} duplicates, ${chatReport.malformed} invalid, ${chatReport.failed} failed." else ""
+                                    vaultStatusMsg = if (!anyImported) {
+                                        "Backup decrypted, but no selected, restorable records were found. $chatDetail"
                                     } else {
-                                        "Backup restore finished: $totalImported item(s) imported. Credentials: ${cleanRestoredKeys.size + restoredLinked.size}; settings: ${restored.settings.size}; chats: $restoredChats; rules: $restoredRules; pending actions: $restoredPending; workspace preference values: $preferenceValueCount; Research Workspace records: $researchWorkspaceCount.$chatDetail Excluded: $excluded. Re-grant Android permissions where requested."
+                                        "Backup restore committed. Credentials: $credentialCount; settings: $restoredSettingsCount; chats: $restoredChats; rules: $restoredRules; pending actions: $restoredPending; selected workspace preference values: $preferenceValueCount; assistant memory facts: $memoryFactCount; Research Workspace records: $researchWorkspaceCount.$chatDetail Excluded: $excluded. Re-grant Android permissions where requested."
                                     }
                                     android.widget.Toast.makeText(
                                         context,
-                                        if (totalImported == 0) "Backup decrypted; nothing imported" else "Restored $totalImported item(s)",
+                                        if (!anyImported) "Backup decrypted; no selected records" else "Backup restore committed",
                                         android.widget.Toast.LENGTH_LONG
                                     ).show()
                                     // UI publication is deliberately outside the rollback transaction:
