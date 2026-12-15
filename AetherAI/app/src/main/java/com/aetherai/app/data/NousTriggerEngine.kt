@@ -421,12 +421,19 @@ object NousTriggerEngine {
             .edit()
             .putString(KEY_PENDING_JSON, serializePendingActions(updatedActions))
             .putString(KEY_COMPLETED_OCCURRENCE_IDS_JSON, serializeOccurrenceIds(updatedOccurrences))
-        val committed = commitPendingActions(context, editor, updatedActions)
-        if (committed) {
-            confirmedPendingActionsSnapshot = updatedActions.toList()
-            confirmedCompletedOccurrenceIdsSnapshot = updatedOccurrences
+        // Commit the queue and tombstone snapshots under the same persistence lock used
+        // by rule/queue writes. A concurrent failed write must not restore an older tombstone
+        // snapshot after this occurrence has been durably acknowledged.
+        synchronized(persistenceLock) {
+            val committed = pendingActionsCommitForTests?.invoke(editor) ?: editor.commit()
+            if (committed) {
+                confirmedPendingActionsSnapshot = updatedActions.toList()
+                confirmedCompletedOccurrenceIdsSnapshot = updatedOccurrences
+            } else {
+                restoreConfirmedPreferenceCache(context)
+            }
+            committed
         }
-        committed
     }
 
     fun approveAndSendReply(context: Context, pendingId: String): Result<String> {
