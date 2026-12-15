@@ -51,3 +51,6 @@ Repair:
 Security invariant: no cooperating writer to `aether_settings` may commit between the credential primary commit and its compensating rollback. Existing consent values, credential formats, and backup formats are unchanged.
 
 Verification: exact-head Full/Lite CI, lint, and process-death/no-replay are pending for the new commits. Do not merge until those checks pass and the fresh review confirms the lock coverage.
+
+
+The concurrent-writer regression now invokes the same production `AetherSettingsPreferenceWriteLock.commitBoolean` helper used by the Connected Assistants service. It no longer duplicates the synchronization in test code, so the test fails if the real consent writer stops honoring the shared lock.
