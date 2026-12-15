@@ -20,7 +20,7 @@
 | #200 | Credential durability | `5dba8c38d78c271ea6df8821801cb428ae6f1716` | 115 ahead / 23 behind | Full/Lite and process-death passed on prior head `35cbcf8`; current head adds quota lock contention and retry-safe process-death harness changes. Exact-current-head gates and fresh review pending. |
 | #195 | Scheduler / restore | `a9a71985686faa8ecf3eb97336dfb62ed89aee49` | 451 ahead / 16 behind | Full/Lite and docs/continuity passed on prior head `0184a1f`. Process-death retry attempt 2 is running on that prior head; current harness-updated head still needs fresh exact-head gates/review. |
 | #199 | Parser / research integrity | `970b219482e1054b75175da2ffc2a723d18e8024` | 105 ahead / 23 behind | Full/Lite `49464094109`, process-death `49464094173`, docs `49464094095`, continuity `49464094096` all passed on this exact head. Fresh independent review pending. |
-| #201 | Gradle bootstrap / recovery collector | `2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed` (code head; later ledger-only sync) | 62 ahead / 23 behind | Fixed active-run truncation and extracted the production Gradle downloader for a shared-deadline retry test. Exact-head CI/review pending. |
+| #201 | Gradle bootstrap / recovery collector | `c0cef206231ac83836042c98bbc7e8c376d39a6c` | 63 ahead / 23 behind | New deterministic retry-count test separates attempt-count verification from the real-child deadline test. Exact-head CI/review pending. |
 | #203 | GUI progressive disclosure | `060fa909b3215d2664b8cb09250378ae616e0121` | 53 ahead / 23 behind | Still dirty/conflicted with main. Original code head `cda7393` passed earlier; later docs-only commits remain unverified. Resolve conflict before new checks. |
 
 ### Integration order
@@ -40,7 +40,7 @@
 ### PR #201 forensic fixes in this checkpoint
 
 - Recovery collector now preserves **every active workflow run** independently of the 20-entry completed-history cap; a regression test covers 25 active runs plus historical runs.
-- Gradle downloader moved from an embedded shell heredoc into `ci/gradle_download_driver.py`. The wrapper calls that production driver; its behavioral test now exercises the actual retry loop using forced urllib transport and one shared deadline, rather than timing only an isolated child process.
+- Gradle downloader moved from an embedded shell heredoc into `ci/gradle_download_driver.py`. The wrapper calls that production driver; the behavioral suite separately verifies retry count with a controlled clock/process stub and enforces a real-child shared deadline without assuming two server arrivals fit inside a fragile startup margin.
 - The driver still uses bounded subprocess execution, chunked urllib reads, checksum-before-promotion, atomic ZIP promotion and path/symlink/expanded-size extraction guards.
 - Agent-state validator status corrected; stale "all branches synchronized and mergeable" completion claim replaced with the latest verified action. Current main and branch divergence records refreshed. Process registry now tracks only the active retry and records its provider-observed `started_at`.
 
@@ -52,7 +52,7 @@ Build378 remains the latest verified integrated app source: version 1.10.324 / v
 
 - Poll PR #195 retry attempt 2; once complete, record its actual conclusion and keep it attributed to `0184a1f`.
 - Re-run exact-head CI for current #200 and #195 heads; current branch commits were created through the GitHub file API and no fresh exact-head runs have yet been recorded.
-- Validate PR #201 collector/downloader tests and request fresh review on `f1d6ab0`.
+- Validate PR #201 collector/downloader tests and request fresh review on `c0cef20`; do not treat the older `2f64b8e` evidence as current.
 - Keep PR #199's exact-head passes intact while fresh review runs.
 - Reconcile PR #203 against live main before any merge attempt.
 - Keep Dropbox mirror synchronized only after verifying the latest artifact/source metadata; no new APK artifacts were created in this checkpoint.
@@ -413,7 +413,7 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Full: `NOUS-v1.10.324-full-debug.apk`, 49,988,742 bytes, SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`, package `com.aetherai.app`.
 - Lite: `NOUS-v1.10.324-lite-debug.apk`, 28,936,332 bytes, SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`, package `com.aetherai.app.lite`. Lite remains 423,796 bytes under the 29,360,128-byte (28 MiB) limit, comfortably above the required 100 KB headroom.
 - ZIP archive: 66,905,180 bytes, SHA-256 `421e342a6f679d4de07c01747c031b640b5cad6e78c84feffdd02d20c172feb4`.
-- The latest successful process-death/no-replay result remains run `49373621544` on `cb82bdb`; subsequent main commits changed only the Gradle bootstrap regression test. Do not claim a new process-death pass on `b3f969c`.
+- The latest successful process-death/no-replay result remains run `49373621544` on `cb82bdb`; the later `cb82bdb..b3f969c` source range includes `AetherAI/gradlew`, `.github/workflows/build.yml`, `scripts/test-agent-process-death.sh`, and the Gradle bootstrap regression test. Do not claim a new process-death pass on `b3f969c`.
 - Dropbox `/NOUS/Builds/APK/` currently has Build376 but not Build378. The new Build378 artifact has been retrieved and verified locally; Dropbox transfer is still pending, so do not claim it is archived.
 
 
@@ -431,3 +431,11 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Uploaded build diagnostics at `/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip` (86,297,085 bytes).
 - Uploaded supply-chain evidence at `/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip` (67,012,076 bytes).
 - All four Dropbox uploads returned `completed`; the existing archive folders were used, and no new folder structure was created.
+
+
+## PR #201 review repair checkpoint — 2026-12-15 16:52 UTC
+
+- Current exact branch head: `c0cef206231ac83836042c98bbc7e8c376d39a6c`; 63 ahead / 23 behind live main `1581f4a729154e373353f99d5e85ad1f86a67830`.
+- The fragile real-server assertion requiring two arrivals within a 0.5-second total deadline was removed. Retry count and decreasing per-attempt timeouts are now checked deterministically with an injected clock and mocked process responses; the real-child test still checks the shared wall-clock deadline.
+- Process-death change scope is stated accurately: wrapper, workflow, host script and regression test changed since the last process-death pass.
+- Current exact-head CI and review are pending; historical CI on `abd5fb1`/earlier heads is not current-head evidence.
