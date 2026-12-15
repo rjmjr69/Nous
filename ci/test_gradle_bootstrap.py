@@ -69,7 +69,7 @@ windows_required = {
     "streaming download size cap": "$downloadedBytes -gt $MaxDownloadBytes",
     "cancellable response stream": "ReadAsync($buffer, 0, $buffer.Length, $cts.Token)",
     "durable temporary archive": "$outputStream.Flush($true)",
-    "SHA-256 verification": "Get-FileHash -LiteralPath $zipPath -Algorithm SHA256",
+    "SHA-256 verification": "[System.Security.Cryptography.SHA256]::Create()",
     "archive entry validation": "ZipFile]::OpenRead($zipPath)",
     "path traversal rejection": "($parts -contains '..')",
     "symlink rejection": "$unixType -eq 0xA000",
@@ -220,7 +220,7 @@ def verify_streaming_download_size_limit_is_enforced():
             self.end_headers()
             try:
                 self.wfile.write(b"x" * 8192)
-            except BrokenPipeError:
+            except (BrokenPipeError, ConnectionResetError):
                 pass
 
         def log_message(self, *_args):
