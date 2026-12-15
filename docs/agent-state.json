@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T13:55:29Z",
+  "updated_at_utc": "2026-12-15T13:58:31Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -254,52 +254,52 @@
     {
       "pr": 201,
       "branch": "deps/gradle-9-9-4-security-only",
-      "head": "f1d6ab026fecc7e69a7eb247774706208707a877",
+      "head": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
-      "status": "collector_active_run_retention_and_production_download_driver_fixes_validation_pending",
-      "next": "Current head f1d6ab0 includes all-active-run retention, attempt-specific pagination, and an extracted Gradle downloader exercised through its production retry loop. Exact-head CI and fresh review remain pending; reconcile main divergence before merge.",
+      "status": "production_download_driver_and_active_run_retention_committed_validation_pending",
+      "next": "Exact current PR head 2f64b8e includes all-active-run retention, attempt-bound pagination and the extracted production Gradle downloader with a shared-deadline retry-loop test. Exact-head CI and fresh independent review remain pending; reconcile the 23-commit main divergence before merge.",
       "ahead_behind": {
-        "ahead": 59,
+        "ahead": 62,
         "behind": 23
       },
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "unverified",
-          "head_sha": "f1d6ab026fecc7e69a7eb247774706208707a877",
+          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
           "run_id": null
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
-          "head_sha": "f1d6ab026fecc7e69a7eb247774706208707a877",
+          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
           "run_id": null
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
-          "head_sha": "f1d6ab026fecc7e69a7eb247774706208707a877",
+          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
           "run_id": null
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
-          "head_sha": "f1d6ab026fecc7e69a7eb247774706208707a877",
+          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
           "run_id": null
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
-          "head_sha": "f1d6ab026fecc7e69a7eb247774706208707a877",
+          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
           "run_id": null
         }
       ],
       "owner_gates": [
-        "Run exact-head collector tests and Full/Lite CI on f1d6ab0.",
-        "Fresh review must verify all active runs are retained, the production downloader uses one deadline across retries, and the agent-state ledger is current.",
-        "Reconcile the 23-commit divergence with main before merging."
+        "Run exact-head collector tests and Full/Lite CI on 2f64b8e.",
+        "Fresh review must verify that every active workflow run is retained and the production downloader uses one shared deadline across retries.",
+        "Reconcile the 23-commit divergence with live main before merging."
       ],
-      "code_head_before_ledger_commit": "69a943245f64574ac7fdcda1bc1832352bc51ebb"
+      "code_head_before_ledger_commit": "f1d6ab026fecc7e69a7eb247774706208707a877"
     },
     {
       "pr": 202,
@@ -461,7 +461,8 @@
       "commit:def03d1286e457543ded6faf7f17561590da91a2",
       "commit:fc88bc08ab916327ef7f1262c0a83977c81bc1ed",
       "commit:5db87a36137925c9db6c4eeb093dbffd7905b9e8",
-      "commit:f1d6ab026fecc7e69a7eb247774706208707a877"
+      "commit:f1d6ab026fecc7e69a7eb247774706208707a877",
+      "commit:2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed"
     ]
   },
   "mainline_validation": {
