@@ -1,0 +1,47 @@
+name: NOUS Agent Recovery Snapshot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ci/snapshot_agent_processes.py'
+      - 'ci/test_snapshot_agent_processes.py'
+      - '.github/workflows/agent-recovery-snapshot.yml'
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: nous-agent-recovery-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Capture current PR and process state
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test snapshot serialization
+        run: python3 ci/test_snapshot_agent_processes.py
+
+      - name: Capture open PRs, exact heads, workflow runs and active jobs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 ci/snapshot_agent_processes.py
+
+      - name: Upload durable recovery snapshot
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nous-agent-recovery-snapshot-${{ github.run_number }}
+          path: recovery-snapshot/agent-recovery-snapshot.json
+          if-no-files-found: error
+          retention-days: 30

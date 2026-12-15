@@ -72,3 +72,19 @@ Paste this in a new NOUS conversation:
 - GitHub Actions runs normally remain independently queryable after the originating chat ends; their run/job records and logs are the first recovery source.
 - ChatGPT Memory and project context can help identify the project, but do not replace exact repository and provider checks.
 - A process status is always a timestamped observation, not a promise that it remains in that state.
+
+
+## Automated recovery snapshot (scheduled)
+
+The repository now includes a read-only scheduled monitor:
+- Workflow: `.github/workflows/agent-recovery-snapshot.yml`.
+- Collector: `ci/snapshot_agent_processes.py`.
+- Regression tests: `ci/test_snapshot_agent_processes.py`.
+- Cadence: every 15 minutes, plus manual `workflow_dispatch`.
+- Output artifact: `nous-agent-recovery-snapshot-<run_number>`, containing `agent-recovery-snapshot.json`, retained for 30 days.
+- Captures: observed main SHA, every open PR's exact base/head, latest workflow runs per head, run attempts, job IDs/status/conclusions and links for active jobs.
+- Permissions are read-only (`actions: read`, `contents: read`, `pull-requests: read`). The monitor does not push commits, alter PRs, cancel workflows or restart jobs, avoiding recursive CI and unintended source mutation.
+
+At recovery, find the latest successful `NOUS Agent Recovery Snapshot` workflow run, list its artifacts, and download the newest `nous-agent-recovery-snapshot-*` artifact. Treat it as a point-in-time observation and re-query every referenced run/job before acting. The live GitHub API remains authoritative if the artifact is stale.
+
+This automated snapshot does not capture uncommitted local changes, a lost interactive tool session, or ChatGPT conversation state. Commit work frequently and update `docs/agent-state.json` and `docs/ACTIVE_HANDOFF.md` at meaningful milestones.
