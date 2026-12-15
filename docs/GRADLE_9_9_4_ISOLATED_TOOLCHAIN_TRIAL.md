@@ -65,3 +65,10 @@ The toolchain contract now pins official binary distribution SHA-256 values inde
 - Gradle 9.9.4: `b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b`
 
 Source of truth: https://gradle.org/release-checksums/ . The validator rejects a syntactically valid but unrecognized checksum, so changing both the distribution URL and the editable properties checksum cannot silently authorize an unreviewed binary. Regression tests cover both accepted pins and a forged 64-character checksum.
+
+
+## Toolchain contract parser hardening — 2026-12-15
+
+A review found that the source guard's regex comment removal could interpret a block-comment opener inside a line comment and erase active plugin declarations between that line and a later block-comment closer. Replaced the regex pre-pass with a lexical scanner that handles line comments before block comments, nested block comments, escaped ordinary strings/chars, and triple-quoted strings. Added regression tests for the reported line-comment delimiter case, nested comments, and comment-like text inside strings.
+
+This repair affects only the CI allowlist parser. Exact-head Full/Lite CI and the toolchain-contract unit tests must pass before merge.
