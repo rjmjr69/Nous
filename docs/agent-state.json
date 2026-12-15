@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T00:59:00Z",
+  "updated_at_utc": "2026-12-15T01:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -37,60 +37,61 @@
     "pr": 199,
     "url": "https://github.com/rjmjr69/Nous/pull/199",
     "branch": "security/html-cdata-linear-parser-20261214",
-    "code_head_before_ledger_commit": "af3d922403542fd2a646d462c470f4299550108f",
+    "code_head_before_ledger_commit": "e7e6f708f4c43b3ea2ef283f01652a8f3eff7fbd",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
-    "purpose": "Bound and harden HTML/CDATA parsing and extraction against malformed or oversized untrusted content while preserving visible research content.",
-    "status": "validation_pending",
-    "head_sha": "af3d922403542fd2a646d462c470f4299550108f",
+    "purpose": "Harden external HTML/CDATA parsing and extraction; also bound ADB calls inside the child process-death test harness so the validation path has finite command deadlines.",
+    "status": "exact_head_validation_pending",
+    "head_sha": "e7e6f708f4c43b3ea2ef283f01652a8f3eff7fbd",
     "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
     "ahead_behind": {
-      "ahead": 52,
+      "ahead": 55,
       "behind": 0
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "success",
-        "head_sha": "af3d922403542fd2a646d462c470f4299550108f",
-        "run_id": "49430803625",
-        "note": "Exact-head Full/Lite tests, lint, APK assembly, size gate and SBOM completed successfully."
+        "status": "unverified",
+        "head_sha": "e7e6f708f4c43b3ea2ef283f01652a8f3eff7fbd",
+        "run_id": null,
+        "note": "Parser code is unchanged from Full/Lite-passing head af3d922 (run 49430803625); the latest head adds only the ADB child-process timeout wrapper and handoff/ledger reconciliation. Require fresh exact-head CI."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "retry_queued",
-        "head_sha": "af3d922403542fd2a646d462c470f4299550108f",
-        "run_id": "49430803632",
-        "note": "Initial job failed during emulator startup/system ADB instability before a meaningful app-level replay assertion; failed job was resubmitted. Await retry result."
+        "status": "pending",
+        "head_sha": "e7e6f708f4c43b3ea2ef283f01652a8f3eff7fbd",
+        "run_id": null,
+        "note": "Prior retry on af3d922 was cancelled after the PR advanced. New exact-head run required."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "af3d922403542fd2a646d462c470f4299550108f",
-        "run_id": "49430803726",
-        "note": "Exact-head docs hygiene passed."
+        "status": "pending",
+        "head_sha": "e7e6f708f4c43b3ea2ef283f01652a8f3eff7fbd",
+        "run_id": null,
+        "note": "Handoff and agent-state were reconciled; rerun on the latest head."
       },
       {
         "name": "Agent Continuity",
-        "status": "success",
-        "head_sha": "af3d922403542fd2a646d462c470f4299550108f",
-        "run_id": "49430803686",
-        "note": "Exact-head continuity passed before this handoff/ledger refresh; new commit requires fresh continuity validation."
+        "status": "pending",
+        "head_sha": "e7e6f708f4c43b3ea2ef283f01652a8f3eff7fbd",
+        "run_id": null,
+        "note": "Handoff and agent-state were reconciled; rerun on the latest head."
       },
       {
         "name": "CodeRabbit",
-        "status": "commented_actionable",
-        "head_sha": "af3d922403542fd2a646d462c470f4299550108f",
-        "note": "No unresolved inline threads; latest review requested authoritative archive status reconciliation. Fresh review required after this documentation update."
+        "status": "pending",
+        "head_sha": "e7e6f708f4c43b3ea2ef283f01652a8f3eff7fbd",
+        "run_id": null,
+        "note": "No unresolved inline threads on the previous code head; request fresh review after docs/harness updates."
       }
     ],
     "owner_gates": [
-      "Fresh exact-head process-death/no-replay pass.",
-      "Fresh review after the authoritative handoff and ledger update.",
-      "After merge, verify mainline CI and retain physical ARM64 owner-device acceptance as a separate gate."
+      "Fresh exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
+      "Fresh review after the handoff/ledger/harness updates.",
+      "Physical ARM64 acceptance remains a separate owner gate."
     ],
-    "next": "Check the process-death retry for af3d922, inspect exact-head logs, and obtain fresh review on the updated docs commit. Merge only when process-death, Full/Lite, docs, continuity and review are all clean."
+    "next": "Check workflow runs on e7e6f70. Inspect any process-death failure logs; require a successful exact-head retry and fresh review before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -856,7 +857,7 @@
     "Physical ARM64 owner-device acceptance is pending; CI is not device acceptance.",
     "After any code merge, run exact-main Full/Lite CI and process-death as applicable; verify source SHA, artifact IDs, package/versionCode, size and SHA-256."
   ],
-  "next_action": "Finish PR #199 as the closest focused candidate: verify the resubmitted exact-head process-death job, inspect fresh review after handoff/ledger reconciliation, then merge only when Full/Lite, process-death, docs hygiene, continuity and review are clean. Continue PR #195 security fixes in parallel; keep #200 isolated for credential/restore review; compare #201 and #202 without merging both.",
+  "next_action": "Finish PR #199's exact-head validation on e7e6f708f4c43b3ea2ef283f01652a8f3eff7fbd. Inspect Full/Lite, process-death, docs hygiene, continuity and fresh review; merge only if every gate passes. Continue PR #195 security fixes independently; keep #200 isolated for credential/restore review; compare #201 and #202 without merging both.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
