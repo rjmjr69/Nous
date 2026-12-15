@@ -1,6 +1,6 @@
 import unittest
 
-from snapshot_agent_processes import summarize_job, summarize_run, summarize_pull_request
+from snapshot_agent_processes import summarize_job, summarize_run, summarize_pull_request, exclude_current_run
 
 
 class AgentRecoverySnapshotTests(unittest.TestCase):
@@ -18,6 +18,15 @@ class AgentRecoverySnapshotTests(unittest.TestCase):
         self.assertEqual(job["status"], "in_progress")
         self.assertIsNone(job["conclusion"])
         self.assertIn("/job/123", job["html_url"])
+
+    def test_snapshot_does_not_register_its_own_run_as_external_work(self):
+        runs = [
+            {"id": 100, "name": "snapshot", "status": "in_progress"},
+            {"id": 101, "name": "build", "status": "in_progress"},
+        ]
+        selected = exclude_current_run(runs, "100")
+        self.assertEqual([run["id"] for run in selected], [101])
+        self.assertEqual(len(exclude_current_run(runs, None)), 2)
 
     def test_pull_snapshot_preserves_exact_refs_and_merge_block_state(self):
         pull = summarize_pull_request({
