@@ -219,3 +219,24 @@ The owner-reported symptom “backup restore finishes but the app still looks un
 - Existing restore transaction, scheduler-cache, credential and conversation tests cover the underlying persistence/read-back boundaries. A focused Compose-level regression test that asserts restored settings become visible in the running screen is still desirable; do not claim that specific UI assertion is already tested.
 
 This is a branch-only implementation on PR #195, not an integrated fix. The current PR head still requires exact-head Full/Lite, lint/R8/size, process-death/no-replay, docs hygiene, continuity and fresh independent review before any merge.
+
+
+## Gemini Free-Only route repair and model lifecycle audit — December 15, 2026
+
+A forensic trace of the actual `MainActivity.requestReply` route builder found that Gemini was always classified as `UNKNOWN` by `NousSecurityHardening`. The builder copied that result into `ProviderRoute.isFreeTier`; Free-Only then removed the Gemini route. Existing route optimizer tests constructed synthetic Gemini routes with `isFreeTier=true`, so they did not cover the production route construction path. When Gemini was the only configured provider, the user could receive a generic “no eligible route” failure even though Google lists the selected model as Free Tier priced.
+
+The repair keeps the billing boundary fail-closed:
+
+- The built-in Gemini catalog now uses current Developer API models: `gemini-3.8-flash`, `gemini-3.6-flash`, and `gemini-3.5-flash-lite`; the default is `gemini-3.8-flash`.
+- Persisted `gemini-2.5-flash` selections migrate to `gemini-3.5-flash-lite`; `gemini-3.5-flash` migrates to `gemini-3.6-flash`. Unknown model IDs are preserved and are not implicitly granted Free Tier status.
+- Gemini is still `UNKNOWN` by default. An owner-only “Gemini Free Tier Confirmed” switch is shown only in Gemini settings. It requires a configured API key and stores only that key's SHA-256 fingerprint in a separate preference file, not the portable settings backup. Changing the key invalidates the confirmation. Guest sessions never inherit the owner's attestation.
+- Even after confirmation, only the explicit model allowlist (`gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`) is treated as Free Tier. Paid routes remain blocked unless the existing explicit Allow Paid Fallback permission is enabled.
+- If a configured Gemini key is blocked by Free-Only because its project tier is unverified, the route optimizer now fails with an actionable explanation instead of silently returning an empty route list or implying that paid use is required.
+- Added tests cover the attestation allowlist, retired-model migration, unverified route rejection and verified route acceptance.
+
+Official Google references checked December 15, 2026:
+
+- Gemini API pricing: `https://ai.google.dev/gemini-api/docs/pricing` — Gemini 3.8 Flash, 3.6 Flash and 3.5 Flash-Lite show Free Tier token pricing.
+- Gemini API deprecations: `https://ai.google.dev/gemini-api/docs/deprecations` — Gemini 2.5 Flash shut down December 1, 2026 and API requests route to 3.5 Flash-Lite; Gemini 3.5 Flash routes to 3.6 Flash; 3.8 Flash and 3.6 Flash are current supported models.
+
+This change is branch-only on PR #195 and has not yet passed exact-head Android CI or device acceptance. The user must personally confirm the project is Free Tier in Google AI Studio before enabling the owner attestation. The switch is not an API-level verification and cannot protect against Google changing project eligibility after confirmation.
