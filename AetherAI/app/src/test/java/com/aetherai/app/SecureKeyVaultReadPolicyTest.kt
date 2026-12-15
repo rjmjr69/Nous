@@ -11,6 +11,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
@@ -529,6 +532,66 @@ class SecureKeyVaultReadPolicyTest {
         assertThrows(SecureVaultReadException::class.java) {
             SecureKeyVault.loadProviderKeys(context, prefs)
         }
+    }
+
+
+    @Test
+    fun concurrentAssistantConsentWriteCannotPersistCredentialCandidateBeforeRollback() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("credential-assistant-write-serialization-test", 0)
+        val previousJson = """{"gemini":"previous-secret"}"""
+        val previousBlob = Base64.encodeToString(previousJson.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+        prefs.edit().clear()
+            .putString("encrypted_provider_keys_b64", previousBlob)
+            .putBoolean("provider_replacement_authoritative_v1", true)
+            .commit()
+        SecureKeyVault.aeadForTests = PassThroughAead()
+
+        val primaryCommitEntered = CountDownLatch(1)
+        val allowPrimaryFailure = CountDownLatch(1)
+        val saveFailure = AtomicReference<Throwable?>(null)
+        SecureKeyVault.credentialBlobCommitForTests = { editor ->
+            editor.commit() // Expose the candidate in the cache and disk before simulating failure.
+            primaryCommitEntered.countDown()
+            check(allowPrimaryFailure.await(5, TimeUnit.SECONDS))
+            false
+        }
+
+        val saveThread = Thread {
+            try {
+                SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "rejected-candidate"))
+            } catch (error: Throwable) {
+                saveFailure.set(error)
+            }
+        }
+        saveThread.start()
+        assertTrue(primaryCommitEntered.await(5, TimeUnit.SECONDS))
+
+        val writerAttempted = CountDownLatch(1)
+        val writerFinished = CountDownLatch(1)
+        val assistantWriter = Thread {
+            writerAttempted.countDown()
+            synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+                prefs.edit().putBoolean("android_assistant_bridge_enabled", true).commit()
+            }
+            writerFinished.countDown()
+        }
+        assistantWriter.start()
+        assertTrue(writerAttempted.await(5, TimeUnit.SECONDS))
+        // The assistant writer must remain outside the shared preference lock until rollback finishes.
+        assertFalse(writerFinished.await(100, TimeUnit.MILLISECONDS))
+
+        allowPrimaryFailure.countDown()
+        saveThread.join(5_000)
+        assistantWriter.join(5_000)
+
+        assertFalse(saveThread.isAlive)
+        assertFalse(assistantWriter.isAlive)
+        assertTrue(saveFailure.get() is CredentialCommitNotDurableException)
+        assertTrue(prefs.getBoolean("android_assistant_bridge_enabled", false))
+        assertEquals(previousBlob, prefs.getString("encrypted_provider_keys_b64", null))
+        assertTrue(prefs.getBoolean("provider_replacement_authoritative_v1", false))
+        assertEquals(mapOf("gemini" to "previous-secret"), SecureKeyVault.loadProviderKeys(context, prefs))
     }
 
 }
