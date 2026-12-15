@@ -4,8 +4,8 @@
 - **Full APK:** 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`; package `com.aetherai.app`.
 - **Lite APK:** 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`; package `com.aetherai.app.lite`. Lite is 423,796 bytes below the 29,360,128-byte budget.
 - **Process-death:** latest successful no-replay evidence remains on older source `cb82bdb343488f97c329a5cf49917a461e891f6c`; it is not attributed to Build378. Later harness run `49400529060` failed due emulator/system startup instability and is not a pass.
-- **Build379 candidate:** PR #203, current head `72ffe74d756400be1809b10dc5f09364a4044ea8`. Prior Full/Lite, process-death, docs and continuity checks passed on ancestor `cda7393b91b2accd6f5862ea2e97bce9ef326349`; current head has no matching exact-head workflow evidence. No Build379 APK is verified.
-- **Other open integration candidates:** #195, #199, #200 and #201. Current heads, divergence, unresolved reviews and stale workflow evidence are in `docs/ACTIVE_HANDOFF.md` and `docs/FORENSIC_AUDIT_2026-12-15.md`. PR #202 is closed/superseded by #201.
+- **Build379 candidate:** PR #203, current head `e465e2a9f891b7c57738e41dd5f8bcef9773afa2`. Prior Full/Lite, process-death, docs and continuity checks passed on ancestor `cda7393b91b2accd6f5862ea2e97bce9ef326349`; current head has no matching exact-head workflow evidence. No Build379 APK is verified.
+- **Other open integration candidates:** #195, #199, #200 and #201. Current heads, divergence, resolved inline threads but stale review approvals, and stale workflow evidence are in `docs/ACTIVE_HANDOFF.md` and `docs/FORENSIC_AUDIT_2026-12-15.md`. PR #202 is closed/superseded by #201.
 - **Dropbox:** Build378 APK/source/diagnostics/supply-chain archive metadata and Dropbox content_hash values were previously verified. This confirms those Build378 archives only; it does not verify that the Dropbox documentation/source mirror matches the latest main.
 - **Device acceptance:** physical ARM64 owner-device acceptance remains pending. CI success is not device acceptance.
 

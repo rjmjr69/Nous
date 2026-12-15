@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T19:16:04.324Z",
+  "updated_at_utc": "2026-12-15T19:17:02.881Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
+    "latest_observed_main_sha": "4a883e0ab6d1861d7e7a4521cc8ecd3aa2ea18de",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main before final PR200 test-cleanup synchronization: 519e2e04f07daa14159ed18e6945c9f3249c6bac. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on 519e2e04f07daa14159ed18e6945c9f3249c6bac. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
+    "note": "Observed main before roadmap/build-history synchronization: 4a883e0ab6d1861d7e7a4521cc8ecd3aa2ea18de. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on 4a883e0ab6d1861d7e7a4521cc8ecd3aa2ea18de. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -44,10 +44,10 @@
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
     "head_sha": "3ba57c13e30ea26aaf64ace16fcc7ffb5e295460",
-    "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
+    "base_sha": "4a883e0ab6d1861d7e7a4521cc8ecd3aa2ea18de",
     "ahead_behind": {
       "ahead": 134,
-      "behind": 49
+      "behind": 50
     },
     "checks": [
       {
@@ -185,11 +185,11 @@
       "head": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "base": "main",
-      "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
+      "base_sha": "4a883e0ab6d1861d7e7a4521cc8ecd3aa2ea18de",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 521,
-        "behind": 42
+        "behind": 43
       },
       "resolved_review_threads": 87,
       "unresolved_current_review_threads": 0,
@@ -253,11 +253,11 @@
       "head": "4a9864b145fe123b495cd588eeafb31f610d899f",
       "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
       "base": "main",
-      "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
+      "base_sha": "4a883e0ab6d1861d7e7a4521cc8ecd3aa2ea18de",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 117,
-        "behind": 49
+        "behind": 50
       },
       "resolved_review_threads": 17,
       "unresolved_current_review_threads": 0,
@@ -320,11 +320,11 @@
       "head": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "base": "main",
-      "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
+      "base_sha": "4a883e0ab6d1861d7e7a4521cc8ecd3aa2ea18de",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 63,
-        "behind": 49
+        "behind": 50
       },
       "resolved_review_threads": 9,
       "unresolved_current_review_threads": 0,
@@ -387,11 +387,11 @@
       "head": "040a6083eaca75c58eb8acbb9d65ae06f6029d3b",
       "code_head_before_doc_sync": "f9bca0c94a6b6904ca998bf5c487c41e3e137830",
       "base": "main",
-      "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
+      "base_sha": "4a883e0ab6d1861d7e7a4521cc8ecd3aa2ea18de",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 86,
-        "behind": 49
+        "behind": 50
       },
       "resolved_review_threads": 26,
       "unresolved_current_review_threads": 0,
@@ -447,7 +447,7 @@
         "Reconcile branch with current main; do not merge until exact-head CI, review and conflict checks pass.",
         "Windows gradlew.bat previously used unbounded Invoke-WebRequest; current PowerShell replacement and Windows runtime workflow must pass on a Windows runner before merge."
       ],
-      "next": "Validate Windows PowerShell bootstrap runtime workflow on a Windows runner, plus existing Gradle downloader/recovery and process-death gates. Current code checkpoint f9bca0c; docs head 040a608. No exact-head run yet."
+      "next": "Validate the Windows PowerShell bootstrap runtime workflow on a Windows runner, plus exact-head Gradle downloader/recovery and process-death gates. Current code checkpoint f9bca0c; docs head 040a608. No run exists yet."
     }
   ],
   "dropbox": {
@@ -1101,7 +1101,7 @@
   },
   "live_observation": {
     "observed_at_utc": "2026-12-15T19:01:18.954Z",
-    "main_sha_before_ledger_commit": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
+    "main_sha_before_ledger_commit": "4a883e0ab6d1861d7e7a4521cc8ecd3aa2ea18de",
     "open_prs": [
       {
         "pr": 195,
@@ -1109,7 +1109,7 @@
         "head_sha": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "ahead": 521,
-        "behind": 42,
+        "behind": 43,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 87,
         "unresolved_review_threads": 0,
@@ -1123,7 +1123,7 @@
         "head_sha": "4a9864b145fe123b495cd588eeafb31f610d899f",
         "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
         "ahead": 117,
-        "behind": 49,
+        "behind": 50,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 17,
         "unresolved_review_threads": 0,
@@ -1137,7 +1137,7 @@
         "head_sha": "3ba57c13e30ea26aaf64ace16fcc7ffb5e295460",
         "code_head_before_doc_sync": "59715a08bf02eeda493632e59a2e3263b5865c92",
         "ahead": 134,
-        "behind": 49,
+        "behind": 50,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 19,
         "unresolved_review_threads": 0,
@@ -1151,7 +1151,7 @@
         "head_sha": "040a6083eaca75c58eb8acbb9d65ae06f6029d3b",
         "code_head_before_doc_sync": "f9bca0c94a6b6904ca998bf5c487c41e3e137830",
         "ahead": 86,
-        "behind": 49,
+        "behind": 50,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 26,
         "unresolved_review_threads": 0,
@@ -1165,7 +1165,7 @@
         "head_sha": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "ahead": 63,
-        "behind": 49,
+        "behind": 50,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 9,
         "unresolved_review_threads": 0,
