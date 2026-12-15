@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import shutil
 import subprocess
@@ -25,8 +26,8 @@ def _positive_float(name: str, default: float) -> float:
         value = float(raw)
     except ValueError as error:
         raise RuntimeError(f"{name} must be a positive number") from error
-    if value <= 0:
-        raise RuntimeError(f"{name} must be a positive number")
+    if not math.isfinite(value) or value <= 0:
+        raise RuntimeError(f"{name} must be a finite positive number")
     return value
 
 
@@ -75,11 +76,13 @@ def download(
         if deadline_seconds is not None
         else _positive_float("NOUS_GRADLE_DOWNLOAD_TIMEOUT_SECONDS", DEFAULT_DEADLINE_SECONDS)
     )
-    if total_budget <= 0:
-        raise RuntimeError("Gradle download deadline must be positive")
+    if not math.isfinite(total_budget) or total_budget <= 0:
+        raise RuntimeError("Gradle download deadline must be finite and positive")
     retry_delay = retry_delay_seconds if retry_delay_seconds is not None else _positive_float(
         "NOUS_GRADLE_DOWNLOAD_RETRY_DELAY_SECONDS", DEFAULT_RETRY_DELAY_SECONDS
     )
+    if not math.isfinite(retry_delay) or retry_delay < 0:
+        raise RuntimeError("Gradle download retry delay must be finite and non-negative")
     selected_transport = transport or _transport()
     if selected_transport not in {"curl", "wget", "urllib"}:
         raise RuntimeError("Unsupported Gradle download transport")
