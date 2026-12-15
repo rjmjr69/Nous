@@ -545,3 +545,12 @@ These fixes are committed on the PR #195 branch. A fresh exact-head Full/Lite ru
 - Corrected the earlier emulator-only assessment: ActivityManager also reports the NOUS app process itself failed to complete startup before the debug probe could run. The guest was under severe CPU pressure (96% aggregate CPU; CPU pressure avg10 52.93 / avg60 64.49), and `com.android.phone` repeatedly ANR'd as well. No replay assertion was reached.
 - Added `dumpsys activity lastanr`, app exit history, and `/proc/pressure/{cpu,memory,io}` capture to the host process-death diagnostics (`ee3f960...`). The next run should reveal the app main-thread stack. Root cause remains open pending that trace.
 - SMS recipient regression now covers Arabic-Indic and fullwidth decimal digits. Duplicate Robolectric imports were removed after the exact-head compiler failure.
+
+
+## Build378 Dropbox archive completed — 2026-12-15 00:30 UTC
+
+- Uploaded and confirmed the installer bundle at `/NOUS/Builds/APK/NOUS-Build378-Installers-and-Verification.zip` (66,198,688 bytes; includes Full and Lite APKs plus verification report).
+- Uploaded exact CI source archive at `/NOUS/Builds/Source-Archives/NOUS-Build378-source-archive-run3554.zip` (2,809,612 bytes).
+- Uploaded build diagnostics at `/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip` (86,297,085 bytes).
+- Uploaded supply-chain evidence at `/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip` (67,012,076 bytes).
+- All four Dropbox uploads returned `completed`; the existing archive folders were used, and no new folder structure was created.
