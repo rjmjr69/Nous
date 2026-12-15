@@ -150,3 +150,26 @@ The latest Full/Lite diagnostics on the preceding branch head failed Kotlin comp
 ## Robolectric restore-journal isolation correction — 2026-12-15
 
 The current Lite CI run failed in `SystemRestoreTransactionTest.committedRestoreKeepsCommitMarkerWhenJournalCleanupFails` while publishing its terminal marker. The failure is a test-fixture race, not a restore assertion: Robolectric test classes share the application `noBackupFilesDir`, and the test previously released the shared restore monitor between journal capture and marker publication. A concurrent restore test or its cleanup could therefore clear or replace the same journal. The test now holds `SecureKeyVault.withSystemRestoreLock` across capture, marker publication, forced cleanup failure and recovery; class cleanup uses the same monitor for its entire journal/prefs cleanup. The test must pass on the new exact PR head before integration. This does not weaken or skip the production restore assertions.
+
+
+## Exact-head forensic remediation — 2026-12-15 04:xx UTC
+
+The latest independent review identified restore, credential, audit, heartbeat-ledger, SMS package-visibility and test-isolation defects. The following repairs are now on this branch; all prior CI evidence is superseded by the resulting source head and a fresh exact-head run is required.
+
+- **Unresolved restore / scheduler:** both asynchronous and synchronous reconciliation check the restore journal while holding the restore-first policy lock before enqueueing and again after the WorkManager wait. An unresolved journal leaves the durable generation/pending marker untouched and prevents completion acknowledgement.
+- **Deferred credential reads:** startup now marks provider-key and linked-account domains unreadable when restore recovery blocks their initial read. Owner unlock reloads each domain through the verified recovery callback before publishing it to settings state. Ordinary unlocks do not reload and overwrite existing unsaved drafts.
+- **Connector audit gate:** approved connector execution requires a successful durable, action-specific audit commit immediately before HTTP dispatch. A failed commit throws a safe message that states no request was sent and requires fresh approval. The audit status records dispatch authorization, not a claim that the remote request has already completed.
+- **Audit migration serialization:** legacy audit redaction now shares the same reconciliation lock as checked audit writes and uses a synchronous commit. If migration commit fails, the previous JSON is restored in the SharedPreferences cache so a later unrelated write cannot publish the rejected sanitized candidate.
+- **Heartbeat occurrence ledger:** failed reservation and completion commits restore the last confirmed preference snapshot before a retry can reload it. Rule identity preserves exact restored IDs; canonical IDs retain their existing keys, long IDs keep their historical hash key format, and noncanonical/prefix-colliding IDs use a separate reserved hash namespace.
+- **Run Now scope:** a one-time request now captures a fingerprint of the enabled schedule rules and the Deep Control policy generation. WorkManager retries validate that exact approved scope before reading private notification context and again under the restore lock before publishing a draft. A changed rule set or policy cancels the request without using successor rules.
+- **Restore queue limit:** authenticated workspace restore trims imported pending approvals to the newest `MAX_PENDING_ACTIONS` entries and verifies that exact bounded list. Live queue writes still reject overflow rather than evicting existing owner approvals.
+- **SMS package visibility:** the manifest now declares the `android.provider.Telephony.SMS_DELIVER` intent query required for default-SMS-app lookup on Android 11+, while the composer remains pinned to the selected package.
+- **Test determinism:** scheduler and guard persistence tests use a no-startup Robolectric Application so background production startup cannot consume their global hooks. A dedicated occurrence-ledger test covers failed reserve/completion writes, reload after failure, exact restored IDs and Run Now scope fingerprints.
+- **Restore-lock acceptance contract:** the static contract now locates the restore transaction's closing boundary and asserts snapshot capture, COMMITTED and ROLLED_BACK handling all remain inside the same lock.
+
+### Verification state
+
+- These changes are source repairs, not a CI pass.
+- Exact-head Android Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh independent review must all pass on the final head.
+- The process-death test remains separate from the Robolectric race tests and physical ARM64 owner-device acceptance remains pending.
+- The previous APK cannot safely take over a nonterminal restore journal containing the newer occurrence-ledger rollback entry. If a rollback is pending, finish recovery in the newer app build before downgrading; this is a local in-progress journal compatibility constraint, not a portable-backup format change.
