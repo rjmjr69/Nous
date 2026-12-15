@@ -339,9 +339,11 @@ class RouterAndExportTest {
     fun catalogIncludesBuiltInProvidersAndModelPresets() {
         val ids = ProviderCatalog.builtIn.map { it.id }
         assertTrue(ids.containsAll(listOf("gemini", "openrouter", "groq", "cerebras", "mistral", "deepseek", "openai", "custom")))
-        assertTrue(ProviderCatalog.byId("gemini").presetModels.any { it.id == "gemini-3.5-flash" })
-        assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash"))
-        assertTrue(!ProviderCatalog.isModelFreeTier("gemini", "gemini-4-argon"))
+        val geminiModels = ProviderCatalog.byId("gemini").presetModels.map { it.id }
+        assertTrue(geminiModels.containsAll(listOf("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite")))
+        assertFalse(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.8-flash"))
+        assertTrue(ProviderCatalog.isModelFreeTier("gemini", "gemini-3.8-flash", geminiFreeTierVerified = true))
+        assertTrue(!ProviderCatalog.isModelFreeTier("gemini", "gemini-4-argon", geminiFreeTierVerified = true))
         assertFalse(ProviderCatalog.isModelFreeTier("openrouter", "some/model:free"))
         assertTrue(ProviderCatalog.byId("openrouter").supportsImages)
     }
