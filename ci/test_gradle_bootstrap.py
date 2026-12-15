@@ -70,10 +70,13 @@ def verify_urllib_fallback_deadline():
     if not child_source:
         raise SystemExit("Gradle urllib fallback child program is missing.")
 
+    request_received = threading.Event()
+
     class SlowTrickleHandler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
             self.send_response(200)
             self.end_headers()
+            request_received.set()
             end = time.monotonic() + 3.0
             while time.monotonic() < end:
                 try:
@@ -94,15 +97,33 @@ def verify_urllib_fallback_deadline():
     try:
         with tempfile.TemporaryDirectory() as directory:
             destination = str(Path(directory) / "gradle.zip.part")
-            try:
-                subprocess.run(
-                    [sys.executable, "-c", child_source, url, destination],
-                    check=True,
-                    timeout=0.35,
-                )
-            except subprocess.TimeoutExpired:
-                pass
-            else:
+            outcome = {}
+
+            def run_transfer():
+                try:
+                    subprocess.run(
+                        [sys.executable, "-c", child_source, url, destination],
+                        check=True,
+                        timeout=1.0,
+                    )
+                except subprocess.TimeoutExpired:
+                    outcome["timed_out"] = True
+                except Exception as error:
+                    outcome["error"] = error
+                else:
+                    outcome["timed_out"] = False
+
+            transfer_thread = threading.Thread(target=run_transfer, daemon=True)
+            transfer_thread.start()
+            if not request_received.wait(2.0):
+                transfer_thread.join(timeout=2.0)
+                raise SystemExit("Gradle urllib child never reached the slow-trickle server.")
+            transfer_thread.join(timeout=2.0)
+            if transfer_thread.is_alive():
+                raise SystemExit("Parent subprocess.run did not enforce the absolute transfer deadline.")
+            if "error" in outcome:
+                raise SystemExit("Gradle urllib deadline test failed: %r" % outcome["error"])
+            if not outcome.get("timed_out"):
                 raise SystemExit("Gradle urllib child escaped the parent's total transfer deadline.")
     finally:
         server.shutdown()
