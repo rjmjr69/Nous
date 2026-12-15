@@ -45,6 +45,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check POSIX wrapper syntax
+        run: sh -n AetherAI/gradlew
+
       - name: Run portable bootstrap contract and retry tests
         run: python ci/test_gradle_bootstrap.py
 
