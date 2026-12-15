@@ -56,6 +56,14 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
+    def test_process_death_diagnostics_attempt_to_capture_retained_app_anr_trace(self):
+        script = source("scripts/test-agent-process-death.sh")
+        self.assertIn('dumpsys activity exit-info "$PKG"', script)
+        self.assertIn('trace_path" == /data/system/procexitstore/anr_*.gz', script)
+        self.assertIn('adb pull "$trace_path" "$trace_file"', script)
+        self.assertIn('gzip -cd "$trace_file"', script)
+        self.assertIn("failure is diagnostic-only", script)
+
     def test_candidate_build_identity_remains_build378(self):
         gradle = source("AetherAI/app/build.gradle.kts")
         self.assertIn("versionCode = 378", gradle)
