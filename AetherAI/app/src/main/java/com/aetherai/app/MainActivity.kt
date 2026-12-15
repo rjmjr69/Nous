@@ -655,7 +655,15 @@ class MainActivity : ComponentActivity() {
                         }.onSuccess {
                             refreshCommittedProviderKeys()
                         }.onFailure { err ->
-                            if (err is CredentialCommitNotDurableException) credentialCommitNotDurable = true
+                            if (err is CredentialCommitNotDurableException) {
+                                credentialCommitNotDurable = true
+                                if (SecureKeyVault.credentialCommitFailureRequiresRecovery(err)) {
+                                    val recoveryMessage = "Credential storage durability is uncertain because rollback could not be confirmed. Restart NOUS before saving credentials again; if startup cannot verify the vault, use an authenticated owner-selected backup restore."
+                                    providerKeysReadFailure = recoveryMessage
+                                    linkedAccountsReadFailure = recoveryMessage
+                                    secureVaultReadFailure = recoveryMessage
+                                }
+                            }
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
                             // A false primary commit can still be visible in this SharedPreferences cache.
                             // Never promote that value to the verified snapshot; only re-read after a
@@ -680,7 +688,15 @@ class MainActivity : ComponentActivity() {
                         }.onSuccess {
                             refreshCommittedLinkedAccounts()
                         }.onFailure { err ->
-                            if (err is CredentialCommitNotDurableException) credentialCommitNotDurable = true
+                            if (err is CredentialCommitNotDurableException) {
+                                credentialCommitNotDurable = true
+                                if (SecureKeyVault.credentialCommitFailureRequiresRecovery(err)) {
+                                    val recoveryMessage = "Credential storage durability is uncertain because rollback could not be confirmed. Restart NOUS before saving credentials again; if startup cannot verify the vault, use an authenticated owner-selected backup restore."
+                                    providerKeysReadFailure = recoveryMessage
+                                    linkedAccountsReadFailure = recoveryMessage
+                                    secureVaultReadFailure = recoveryMessage
+                                }
+                            }
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
                             // Do not publish a cached value after a failed primary ciphertext commit.
                             // A later cleanup/read-back failure is different: the blob may be durable.
