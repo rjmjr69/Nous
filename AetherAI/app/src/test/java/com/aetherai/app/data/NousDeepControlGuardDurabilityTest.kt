@@ -240,4 +240,50 @@ class NousDeepControlGuardDurabilityTest {
         assertTrue(prefs.getBoolean("scheduler_reconciliation_pending", false))
     }
 
+
+
+    @Test
+    fun malformedPolicyPreferenceTypeDoesNotCrashOrReplaceRejectedValueAfterFailedCommit() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        prefs.edit().clear()
+            .putBoolean("policy_json", true)
+            .putLong("scheduler_reconciliation_generation", 0L)
+            .putBoolean("scheduler_reconciliation_pending", false)
+            .commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+
+        val confirmed = NousDeepControlGuard.loadPolicy(context)
+        NousDeepControlGuard.policyCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+
+        assertNull(
+            NousDeepControlGuard.persistPolicyForReconciliation(
+                context,
+                confirmed.copy(scheduledHeartbeatEnabled = true)
+            )
+        )
+        NousDeepControlGuard.policyCommitForTests = null
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+
+        assertTrue(prefs.all["policy_json"] is Boolean)
+        assertEquals(confirmed, NousDeepControlGuard.loadPolicy(context))
+    }
+
+    @Test
+    fun malformedMarkerReadsFailClosedInsteadOfThrowingClassCastException() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        prefs.edit().clear()
+            .putInt("scheduler_reconciliation_generation", 7)
+            .putString("scheduler_reconciliation_pending", "false")
+            .commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+
+        assertEquals(0L, NousDeepControlGuard.reconciliationGeneration(context))
+        assertTrue(NousDeepControlGuard.isReconciliationPending(context))
+    }
+
 }
