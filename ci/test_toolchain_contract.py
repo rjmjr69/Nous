@@ -46,6 +46,28 @@ class ToolchainContractTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
             validate_toolchain(gradle, wrapper("9.9.4"))
 
+    def test_block_delimiters_inside_line_comments_do_not_hide_active_plugins(self):
+        gradle = (
+            "// Mention /*\n"
+            + root_gradle("9.4.1", "2.5.0")
+            + "// Mention */\n"
+        )
+        self.assertEqual(
+            ("9.4.1", "2.5.0", "9.9.4"),
+            validate_toolchain(gradle, wrapper("9.9.4")),
+        )
+
+    def test_nested_block_comments_and_comment_markers_in_strings_are_safe(self):
+        gradle = (
+            'val marker = "/* not a comment */ // still a string"\n'
+            + "/* outer /* nested */ end */\n"
+            + root_gradle("9.4.1", "2.5.0")
+        )
+        self.assertEqual(
+            ("9.4.1", "2.5.0", "9.9.4"),
+            validate_toolchain(gradle, wrapper("9.9.4")),
+        )
+
     def test_unreviewed_mixed_profile_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
             validate_toolchain(root_gradle("9.4.1", "2.4.21"), wrapper("9.9.4"))
