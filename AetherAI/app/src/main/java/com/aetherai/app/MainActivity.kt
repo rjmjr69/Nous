@@ -10729,25 +10729,27 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                     ownerUnlocked = true
                     guestMode = false
                     guestExpiresAtMillis = 0L
-                    val recoveredCredentialMaps = runCatching { onReloadCredentialVault() }
-                    if (recoveredCredentialMaps.isSuccess) {
-                        val refreshed = recoveredCredentialMaps.getOrThrow()
-                        if (isProviderKeysVaultReadable()) {
-                            providerKeys = refreshed.first.toMap()
-                            verifiedProviderKeysSnapshot.value = refreshed.first.toMap()
-                            ghFactoryToken = refreshed.first["github_factory"].orEmpty()
+                    if (!isProviderKeysVaultReadable() || !isLinkedAccountsVaultReadable() || !isCredentialVaultHealthy()) {
+                        val recoveredCredentialMaps = runCatching { onReloadCredentialVault() }
+                        if (recoveredCredentialMaps.isSuccess) {
+                            val refreshed = recoveredCredentialMaps.getOrThrow()
+                            if (isProviderKeysVaultReadable()) {
+                                providerKeys = refreshed.first.toMap()
+                                verifiedProviderKeysSnapshot.value = refreshed.first.toMap()
+                                ghFactoryToken = refreshed.first["github_factory"].orEmpty()
+                            }
+                            if (isLinkedAccountsVaultReadable()) {
+                                linkedAccounts = refreshed.second.toMap()
+                                verifiedLinkedAccountsSnapshot.value = refreshed.second.toMap()
+                            }
+                            if (!isCredentialVaultHealthy()) {
+                                error = "Restore recovery finished, but one or more credential domains could not be verified. Existing encrypted data was preserved; retry secure recovery before saving credentials."
+                            }
+                        } else {
+                            onRestoreRollbackReadState(true, true)
+                            error = recoveredCredentialMaps.exceptionOrNull()?.message
+                                ?: "Interrupted restore recovery could not be completed. Credential writes remain disabled."
                         }
-                        if (isLinkedAccountsVaultReadable()) {
-                            linkedAccounts = refreshed.second.toMap()
-                            verifiedLinkedAccountsSnapshot.value = refreshed.second.toMap()
-                        }
-                        if (!isCredentialVaultHealthy()) {
-                            error = "Restore recovery finished, but one or more credential domains could not be verified. Existing encrypted data was preserved; retry secure recovery before saving credentials."
-                        }
-                    } else {
-                        onRestoreRollbackReadState(true, true)
-                        error = recoveredCredentialMaps.exceptionOrNull()?.message
-                            ?: "Interrupted restore recovery could not be completed. Credential writes remain disabled."
                     }
                     if (store.migrateLegacyData()) {
                         val legacy = loadMessages(prefs.getString("chat_history", "[]").orEmpty())
