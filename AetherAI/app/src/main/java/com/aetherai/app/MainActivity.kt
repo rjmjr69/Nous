@@ -5612,10 +5612,10 @@ private fun NousApp(
                         onCopyDiagnostics = {
                             copyText(buildString {
                                 appendLine("NOUS routing diagnostics")
-                                appendLine("Provider: ${m.providerName}")
+                                appendLine("Configured provider: ${m.providerName}")
                                 appendLine("Requested model: ${m.modelId}")
                                 appendLine("Actual model: ${m.actualModelId.ifBlank { "Not reported by provider" }}")
-                                appendLine("Serving provider: ${m.actualProviderName.ifBlank { m.providerName.ifBlank { "Not reported" } }}")
+                                appendLine("Actual serving provider: ${m.actualProviderName.ifBlank { "Not reported" }}")
                                 if(m.requestId.isNotBlank()) appendLine("OpenRouter request ID: ${m.requestId}")
                                 appendLine("Token usage: prompt=${m.promptTokens ?: "unknown"}, completion=${m.completionTokens ?: "unknown"}, total=${m.totalTokens ?: "unknown"}")
                                 appendLine("Reported cost: ${m.costCredits.takeIf { it.isNotBlank() }?.let { "$it credits" } ?: "Not reported"}")
