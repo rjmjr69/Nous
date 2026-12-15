@@ -462,14 +462,14 @@
     }
   },
   "last_completed": {
-    "action": "Synchronized all six active PR branches with current main as first parent, clearing 12 commits of mainline divergence and making each PR mergeable; fixed scheduler test compilation, added interruptible Gradle urllib deadline regression, and refined Build379 GUI metadata legibility. Deferred PR #159/#163 work is explicitly retained.",
+    "action": "Implemented and successfully exercised scheduled GitHub recovery snapshot. The first artifact contains six open PRs and eleven active job records; downloaded and parsed it to verify exact PR heads, run IDs and job IDs.",
     "evidence": [
-      "82a13d7a2be619a500fee0928df6363a5fd2a0bb",
-      "82e85ea92561d26123f56d876b32de3f28d2d0d1",
-      "2b86602a83dc0675e01533d845c2cdb5fff08fed",
-      "23b3308d9b3f8dcf33b4360bd4a767158e4b5ed4",
-      "49b913783a24604605e24495db40ed13d9705271",
-      "9e236682eab6b77b729c8e2933dfc11c9a3e7d9e"
+      ".github/workflows/agent-recovery-snapshot.yml",
+      "ci/snapshot_agent_processes.py",
+      "ci/test_snapshot_agent_processes.py",
+      "49444960865",
+      "16835535156",
+      "93b8f56212abe695c4775b5634a3703aa034ea07f3ad15292384fa549dfe5e89"
     ]
   },
   "mainline_validation": {
@@ -1153,7 +1153,16 @@
     "artifact_name_pattern": "nous-agent-recovery-snapshot-<run_number>",
     "retention_days": 30,
     "permissions": "Read-only: actions, contents, pull-requests",
-    "status": "committed; scheduled/manual first run pending",
-    "note": "Snapshot artifacts capture main, open PR heads, recent workflow runs and active job IDs. They do not mutate source or recover uncommitted workspaces."
+    "status": "first scheduled/push-triggered snapshot succeeded; scheduled 15-minute monitoring active",
+    "note": "Snapshot artifacts capture main, open PR heads, recent workflow runs and active job IDs. They do not mutate source or recover uncommitted workspaces.",
+    "latest_successful_run_id": "49444960865",
+    "latest_artifact_id": "16835535156",
+    "latest_artifact_name": "nous-agent-recovery-snapshot-1",
+    "latest_artifact_sha256": "93b8f56212abe695c4775b5634a3703aa034ea07f3ad15292384fa549dfe5e89",
+    "latest_snapshot_at_utc": "2026-12-15T02:13:58.300267Z",
+    "snapshot_main_sha": "4b04668ae2f5f2b70535350beec3c5b045b827f8",
+    "open_prs": 6,
+    "active_jobs_at_snapshot": 11,
+    "artifact_retention_expires_at": "2027-01-14T02:13:58Z"
   }
 }
