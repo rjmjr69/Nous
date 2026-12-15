@@ -1,0 +1,61 @@
+name: NOUS Windows Gradle Bootstrap
+
+on:
+  pull_request:
+    paths:
+      - "AetherAI/gradlew.bat"
+      - "AetherAI/ci/gradle_download_bootstrap.ps1"
+      - "AetherAI/gradle/wrapper/gradle-wrapper.properties"
+      - "ci/gradle_download_driver.py"
+      - "ci/test_gradle_bootstrap.py"
+      - ".github/workflows/windows-gradle-bootstrap.yml"
+  push:
+    branches: [main]
+    paths:
+      - "AetherAI/gradlew.bat"
+      - "AetherAI/ci/gradle_download_bootstrap.ps1"
+      - "AetherAI/gradle/wrapper/gradle-wrapper.properties"
+      - "ci/gradle_download_driver.py"
+      - "ci/test_gradle_bootstrap.py"
+      - ".github/workflows/windows-gradle-bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-gradle-bootstrap-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-gradle-bootstrap:
+    name: Windows bounded download, cache promotion and launch
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run portable bootstrap contract and retry tests
+        run: python ci/test_gradle_bootstrap.py
+
+      - name: Exercise concurrent Windows bootstrap and Gradle launch
+        shell: pwsh
+        run: |
+          $first = Start-Process -FilePath $env:ComSpec -ArgumentList @('/c', 'AetherAI\gradlew.bat --version') -PassThru -NoNewWindow
+          & AetherAI\gradlew.bat --version
+          $first.WaitForExit()
+          if ($first.ExitCode -ne 0) {
+            throw "Concurrent Windows Gradle bootstrap exited with code $($first.ExitCode)."
+          }
