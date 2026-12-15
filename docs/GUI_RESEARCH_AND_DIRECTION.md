@@ -110,3 +110,12 @@ The progressive route-detail disclosure refinement is intended for the next inst
 ## Process-death CI profile — 2026-12-15
 
 The isolated process-death/no-replay logic probe now uses Android API 30 AOSP ATD with animations disabled. Official Android ATD guidance describes a smaller automated-test image without unrelated telephony/UI services, reducing emulator startup pressure. This test verifies durable replay state and is not an OS-compatibility matrix; API 35+ behavior and physical ARM64 owner-device acceptance remain separate gates. The same CI-only profile is being validated on PR #200 before becoming the mainline default.
+
+
+## Route metadata legibility refinement — 2026-12-15
+
+- Increased compact route/provenance/fallback/usage labels from 10sp to 11sp and line-height from 14sp to 15sp within the assistant-message metadata block. This is a local readability adjustment; it does not enlarge global chrome or change the deliberately compact transcript hierarchy.
+- Keep the disclosure and copy actions as Material TextButtons so framework semantics and minimum touch targets remain intact. The metadata itself remains concise and route-attempt details remain collapsed by default.
+- Compose guidance recommends AnimatedVisibility for content that should be removed from composition/accessibility when hidden, rather than leaving alpha-zero content present. The current route details use AnimatedVisibility, and the saved per-message state defaults to collapsed. Avoid always-running animations; short transitions only on explicit interaction.
+- Reference: Android Developers, [Quick guide to Animations in Compose](https://developer.android.com/develop/ui/compose/animation/quick-guide) and [Compose accessibility API defaults](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
+- Acceptance: source-contract test guards 11sp metadata and 15sp line-height; Full/Lite CI and physical ARM64 visual/TalkBack acceptance remain required.
