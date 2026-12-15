@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,8 +22,6 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
     fun reset() {
         NousBackgroundLifecycleCoordinator.afterStartupPolicyReadForTests = null
         NousBackgroundLifecycleCoordinator.schedulePolicyForTests = null
-        NousBackgroundLifecycleCoordinator.awaitScheduleForTests = null
-        NousDeepControlGuard.resetPolicySnapshotForTests()
         context().getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
             .edit().clear().commit()
     }
@@ -32,8 +31,6 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         val context = context()
         context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
             .edit().clear().commit()
-        // The confirmed in-memory snapshot is process-global; clear it as well as disk state.
-        NousDeepControlGuard.resetPolicySnapshotForTests()
 
         val startupRead = CountDownLatch(1)
         val releaseStartup = CountDownLatch(1)
@@ -75,12 +72,7 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
 
         assertFalse("Startup thread did not finish.", startup.isAlive)
         assertFalse("Policy-save thread did not finish.", save.isAlive)
-        failure.get()?.let { error ->
-            throw AssertionError(
-                "Background reconciliation worker failed: ${error.javaClass.name}: ${error.message}",
-                error
-            )
-        }
+        assertNull(failure.get())
         assertTrue(saveFinished.count == 0L)
         val applied = synchronized(scheduled) { scheduled.toList() }
         assertEquals(listOf(false, true), applied.map { it.scheduledHeartbeatEnabled })
