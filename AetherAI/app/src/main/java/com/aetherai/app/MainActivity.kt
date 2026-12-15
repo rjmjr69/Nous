@@ -10817,11 +10817,19 @@ private fun MessageBubble(
                             message.totalTokens != null
                     if (hasProviderExecutionMetadata) {
                         Text(
-                            "Requested: ${message.modelId.ifBlank { "not reported" }} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { message.providerName.ifBlank { "not reported" } }}",
+                            "Requested: ${message.modelId.ifBlank { "not reported" }} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { "not reported" }}",
                             color = Cyan,
                             fontSize = 11.sp,
                             lineHeight = 15.sp
                         )
+                        if (message.providerName.isNotBlank()) {
+                            Text(
+                                "Configured provider: ${message.providerName}",
+                                color = Muted,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp
+                            )
+                        }
                     }
                     val usage = listOfNotNull(
                         message.promptTokens?.let { "in $it" },
