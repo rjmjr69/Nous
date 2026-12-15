@@ -507,11 +507,35 @@ object NousTriggerEngine {
         if (!OwnerAccessController.isOwnerSessionActive(context) ||
             OwnerAccessController.currentOwnerSessionId(context) != ownerSessionId
         ) {
-            return Result.failure(SecurityException("Owner authorization changed before dispatch. Review the notification again before creating a new approval."))
+            val restored = enqueuePendingAction(context, match)
+            return Result.failure(
+                SecurityException(
+                    if (restored) {
+                        "Owner authorization changed before dispatch. The unsent reply draft was restored to pending approvals."
+                    } else {
+                        "Owner authorization changed before dispatch. The reply was not sent, but its draft could not be restored; review the notification again."
+                    }
+                )
+            )
         }
-        return TextNotificationListenerService.sendNotificationReply(
+        val sendResult = TextNotificationListenerService.sendNotificationReply(
             context, alertId, match.draftReply, ownerSessionId
         )
+        if (sendResult.exceptionOrNull() is NotificationReplyNotDispatchedException) {
+            // The service reports this typed failure only for its pre-dispatch phase. It has not
+            // consumed the one-time handle or invoked PendingIntent.send, so restoring the draft
+            // cannot cause a duplicate external reply.
+            val restored = enqueuePendingAction(context, match)
+            if (!restored) {
+                return Result.failure(
+                    IllegalStateException(
+                        "The reply was not sent, but its draft could not be restored to pending approvals.",
+                        sendResult.exceptionOrNull()
+                    )
+                )
+            }
+        }
+        return sendResult
     }
 
     fun toggleRuleEnabled(context: Context, ruleId: String): List<NousTriggerRule>? =
