@@ -21,3 +21,12 @@ The harness now captures `dumpsys activity lastanr`, CPU pressure, `dumpsys cpui
 - Authenticated replacement snapshots the raw SharedPreferences marker value instead of calling `getBoolean` before commit. A malformed marker can therefore be repaired by an owner-authenticated provider/linked-account replacement.
 - If the replacement commit fails, rollback restores the original raw marker type/value as well as the previous encrypted blob. An unrelated subsequent preference write cannot flush the rejected marker.
 - Regression tests cover successful authenticated repair and failed-commit raw-value restoration for both provider and linked-account markers, plus fail-closed ordinary reads. Shared vault test hooks reset after each test.
+
+
+## Additional migration and restore-boundary regression coverage — 2026-12-15
+
+- Ported the expanded `SecureKeyVaultMigrationValidationTest` cases from the superseded broad PR #194 onto this focused credential branch.
+- Added fake-SharedPreferences tests proving a failed credential commit restores the previous in-memory encrypted blob and authority flag, and removes previously absent cache keys rather than exposing an unverified write.
+- Added tests proving ordinary credential writes are rejected while a restore journal can still replay, while an authenticated owner restore may write inside its own transaction and ordinary writes resume after the journal reaches a terminal state.
+- Retained migration checks for malformed legacy roots, mismatched provider identifiers, malformed residue, authenticated-record precedence and absent-vs-present-blank ciphertext distinction.
+- These tests are now part of PR #200's exact source; fresh Full/Lite and process-death CI are required on the new head. No pass is claimed yet.
