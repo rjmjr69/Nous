@@ -177,6 +177,7 @@ class NousHeartbeatWorker(
                 expectedRule = rule,
                 occurrenceRuleId = occurrenceRuleId,
                 occurrenceId = occurrenceId,
+                expectedIntervalMillis = intervalMillis,
                 action = PendingTriggerAction(
                     id = occurrenceId,
                     ruleName = if (manualRunId != null) "Manual: " + rule.name else "Scheduled: " + rule.name,
@@ -206,7 +207,8 @@ class NousHeartbeatWorker(
                     return Result.success()
                 }
 
-                HeartbeatOccurrenceCommitStatus.POLICY_DISABLED -> return Result.success()
+                HeartbeatOccurrenceCommitStatus.POLICY_DISABLED,
+                HeartbeatOccurrenceCommitStatus.POLICY_CHANGED -> return Result.success()
 
                 HeartbeatOccurrenceCommitStatus.QUEUE_FAILED -> {
                     NousDeepControlGuard.recordAudit(
@@ -515,6 +517,7 @@ internal enum class HeartbeatOccurrenceCommitStatus {
     RESTORE_PENDING,
     OWNER_SESSION_EXPIRED,
     POLICY_DISABLED,
+    POLICY_CHANGED,
     RULE_CHANGED,
     RESERVATION_STALE,
     QUEUE_FAILED,
@@ -538,6 +541,7 @@ internal object HeartbeatOccurrenceCommitCoordinator {
         expectedRule: NousTriggerRule,
         occurrenceRuleId: String,
         occurrenceId: String,
+        expectedIntervalMillis: Long,
         action: PendingTriggerAction,
         manualRun: Boolean,
         expectedManualRuleFingerprint: String?,
@@ -581,6 +585,11 @@ internal object HeartbeatOccurrenceCommitCoordinator {
         if (!manualRun && !currentPolicy.scheduledHeartbeatEnabled) {
             return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
                 HeartbeatOccurrenceCommitStatus.POLICY_DISABLED
+            )
+        }
+        if (!manualRun && !heartbeatPolicyIntervalMatches(currentPolicy, expectedIntervalMillis)) {
+            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.POLICY_CHANGED
             )
         }
         if (!manualRun && !HeartbeatOccurrenceStore.isCurrentOccurrence(
@@ -627,3 +636,10 @@ internal object HeartbeatOccurrenceCommitCoordinator {
     }
 }
 
+
+
+internal fun heartbeatPolicyIntervalMatches(policy: DeepControlPolicy, expectedIntervalMillis: Long): Boolean {
+    val currentIntervalMillis = policy.heartbeatIntervalMinutes.coerceIn(15, 720).toLong() * 60_000L
+    return policy.scheduledHeartbeatEnabled && expectedIntervalMillis > 0L &&
+        currentIntervalMillis == expectedIntervalMillis
+}
