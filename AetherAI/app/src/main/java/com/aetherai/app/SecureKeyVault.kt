@@ -1512,10 +1512,16 @@ object SecureKeyVault {
                 // rollbackSystemRestore owns the terminal marker and journal cleanup. Do not
                 // write a second marker after it has safely finalized and removed the journal.
                 val failures = rollbackSystemRestore(context, store, snapshot)
-                if (failures.isEmpty()) {
+                if (failures.isEmpty() || failures.all { it == "restore_journal_cleanup" }) {
+                    // A durable ROLLED_BACK marker makes the preference snapshots authoritative
+                    // even when only journal-file deletion remains pending.
                     NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
                     HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
-                    "An interrupted system restore was safely rolled back to the previous data."
+                    if (failures.isEmpty()) {
+                        "An interrupted system restore was safely rolled back to the previous data."
+                    } else {
+                        "The previous data was safely restored; secure journal cleanup remains pending."
+                    }
                 } else {
                     "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
                 }
