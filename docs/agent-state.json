@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T03:50:00Z",
+  "updated_at_utc": "2026-12-15T17:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "faf468e31b9763d60631ae0ad5abde201049cf3e",
+    "latest_observed_main_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -40,39 +40,43 @@
     "code_head_before_ledger_commit": "847f82aca5bd6f590dd3dac603f8f5137834ee48",
     "base": "main",
     "main_is_ancestor": true,
-    "mergeable_at_last_check": true,
+    "mergeable_at_last_check": false,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
-    "head_sha": "17d4328aac4a563db25bf25a3af7fb3b4b7ef156",
-    "base_sha": "faf468e31b9763d60631ae0ad5abde201049cf3e",
+    "status": "credential_durability_reviewed_head_validation_pending",
+    "head_sha": "5dba8c38d78c271ea6df8821801cb428ae6f1716",
+    "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
     "ahead_behind": {
-      "ahead": 88,
-      "behind": 0
+      "ahead": 115,
+      "behind": 23
     },
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
-        "head_sha": "17d4328aac4a563db25bf25a3af7fb3b4b7ef156",
-        "run_id": "49445812671"
+        "status": "unverified",
+        "head_sha": null,
+        "run_id": null,
+        "note": "Historical checks on 72f52d2 are not current-head evidence for 5dba8c3."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
-        "head_sha": "17d4328aac4a563db25bf25a3af7fb3b4b7ef156",
-        "run_id": "49445812770"
+        "status": "unverified",
+        "head_sha": null,
+        "run_id": null,
+        "note": "Historical checks on 72f52d2 are not current-head evidence for 5dba8c3."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
-        "head_sha": "17d4328aac4a563db25bf25a3af7fb3b4b7ef156",
-        "run_id": "49445812684"
+        "status": "unverified",
+        "head_sha": null,
+        "run_id": null,
+        "note": "Historical checks on 72f52d2 are not current-head evidence for 5dba8c3."
       },
       {
         "name": "Agent Continuity",
-        "status": "success",
-        "head_sha": "17d4328aac4a563db25bf25a3af7fb3b4b7ef156",
-        "run_id": "49445812744"
+        "status": "unverified",
+        "head_sha": null,
+        "run_id": null,
+        "note": "Historical checks on 72f52d2 are not current-head evidence for 5dba8c3."
       }
     ],
     "owner_gates": [
@@ -81,7 +85,7 @@
       "Resolve integration overlap with PR #195 in SecureKeyVault.kt, MainActivity.kt, handoff and process-death scripts before merging both workstreams.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive are separate release gates."
     ],
-    "next": "PR #200 is the first integration candidate. All current PR heads are based on current main and report mergeable=true. Wait for exact-head Full/Lite and API 30 AOSP ATD process-death/no-replay, then fresh review; reconcile overlap with #195 before merge."
+    "next": "Current head 5dba8c3 has updated PR description and current resume pointer. Obtain exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh CodeRabbit review; reconcile 23 commits behind main and audit overlap with #195 before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -404,7 +408,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Poll exact-head runs listed in each workstream. PR #200 first, #195 second after reconciling credential/scheduler overlap. PR #199 parser and #203 GUI remain independent active workstreams. #201/#202 are mutually exclusive toolchain options; evaluate evidence before choosing. Build and verify Full/Lite APKs from resulting main after merges.",
+  "next_action": "PR #200 current head 5dba8c3 is the credential integration candidate but remains diverged and unverified on exact head. Its handoff and ledger now point to the same SHA. Continue independent #195/#199/#201 repairs; no merge until exact-head gates, review and conflict-safe integration.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
