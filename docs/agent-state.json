@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T02:30:00Z",
+  "updated_at_utc": "2026-12-15T02:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -393,7 +393,7 @@
         },
         {
           "name": "CodeRabbit",
-          "status": "pending",
+          "status": "unverified",
           "head_sha": null,
           "run_id": null
         }
@@ -438,7 +438,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Continue exact-head Full/Lite and process-death validation for #195/#199/#200/#202, and the refreshed #203 GUI branch after its latest legibility refinement. Fix #201 urllib child-process deadline fallback and validate it. Merge #200 first only after all gates and review; keep GUI/parser branches moving independently.",
+  "next_action": "Refresh the exact-head ledger across active PR branches after marking unavailable review evidence unverified; rerun continuity and Android CI. Keep #200 first integration target, continue #199 parser and #203 GUI, and validate the #201 interruptible urllib deadline regression.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
