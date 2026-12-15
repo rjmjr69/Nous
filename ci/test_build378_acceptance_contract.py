@@ -75,5 +75,19 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("return withPolicyStateLock", coordinator)
 
 
+    def test_restore_transaction_excludes_heartbeat_delivery_until_commit_or_rollback(self):
+        activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        coordinator = source("AetherAI/app/src/main/java/com/aetherai/app/data/NousHeartbeatWorker.kt")
+        restore = activity.split("SecureKeyVault.withSystemRestoreLock {", 1)[1].split(
+            "Text(\"Verify & Restore System Backup\"", 1
+        )[0]
+        self.assertIn("captureSystemRestoreRollbackSnapshot", restore)
+        self.assertIn("markSystemRestoreCommitted", restore)
+        self.assertIn("rollbackSystemRestore", restore)
+        self.assertIn("SecureKeyVault.withSystemRestoreLock", coordinator.split(
+            "internal object HeartbeatOccurrenceCommitCoordinator", 1
+        )[1])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
