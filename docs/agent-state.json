@@ -43,7 +43,7 @@
     "mergeable_at_last_check": false,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
-    "head_sha": "168fdbcb5127fa6022508b3e041fbcce59dbca90",
+    "head_sha": "287f63ad5718b008276ef454b434908e6e6a8ba5",
     "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
     "ahead_behind": {
       "ahead": 117,
@@ -85,7 +85,7 @@
       "Resolve integration overlap with PR #195 in SecureKeyVault.kt, MainActivity.kt, handoff and process-death scripts before merging both workstreams.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive are separate release gates."
     ],
-    "next": "Current PR #200 head 168fdbcb is a documentation/continuity-only successor to the last code/harness head 5dba8c3. It is 117 commits ahead and 23 behind live main 1581f4a. GitHub reports the PR dirty/not mergeable. Exact-head Full/Lite, process-death, docs hygiene, continuity and fresh review are unverified. Resolve three current review threads and reconcile shared credential/restore files with PR #195 before merge."
+    "next": "Latest PR #200 head 287f63a is documentation-only after code/harness head 5dba8c3; 117 ahead / 23 behind live main 1581f4a. All 19 inline review threads are resolved, but the PR remains dirty/not mergeable and exact-head checks are unverified. Reconcile credential/restore overlap with PR #195 before integration."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -158,7 +158,7 @@
       "Continuity validator tests reject missing and stale completed-check head SHAs."
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "PR #200 current head 168fdbcb has three unresolved documentation/continuity review threads: correct historical-vs-current ancestry statement, make main checkpoint note match structured latest main SHA, and use validator-supported BLOCKED status. These are being corrected on this branch. Exact-head CI remains unverified; merge is blocked by 23 commits behind main and shared-file overlap with PR #195."
+    "outstanding": "PR #200 has 19/19 inline review threads resolved at current handoff head 287f63a. Exact-head Android Full/Lite, process-death, docs hygiene and continuity remain unverified; the branch is 23 commits behind live main and shares credential/restore infrastructure with PR #195."
   },
   "other_workstreams": [
     {
