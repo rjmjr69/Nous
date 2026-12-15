@@ -18,11 +18,11 @@
 
 | PR | Branch | Current head | Ahead | Behind | Resolved / unresolved inline threads |
 |---|---|---:|---:|---:|---:|
-| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 35 | 87 / 0 |
-| #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 42 | 17 / 0 |
-| #200 | `security/credential-commit-durability-20261214` | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 | 42 | 19 / 0 |
-| #201 | `deps/gradle-9-9-4-security-only` | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 | 42 | 26 / 0 |
-| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 42 | 9 / 0 |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 36 | 87 / 0 |
+| #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 43 | 17 / 0 |
+| #200 | `security/credential-commit-durability-20261214` | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 | 43 | 19 / 0 |
+| #201 | `deps/gradle-9-9-4-security-only` | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 | 43 | 26 / 0 |
+| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 43 | 9 / 0 |
 
 The divergence counts are against the observed main ref above and are not merge estimates. The branches share different merge bases; overlapping work must be reviewed by file and commit, not merged wholesale. GitHub currently reports all 158 inline review threads resolved (87 on #195, 17 on #199, 19 on #200, 26 on #201 and 9 on #203); zero remain unresolved. This is not equivalent to approval of the latest branch heads. All latest review submissions are `COMMENTED`, with zero `APPROVED` and zero `CHANGES_REQUESTED` reviews. The latest review commits predate the current code/doc heads. The branch-protection endpoint returned 403 to this integration, so the required-approval rule cannot be independently confirmed here. Obtain a fresh independent review on the updated heads and verify branch protection in repository settings before merging.
 
@@ -148,3 +148,10 @@ The same current-source review verified that several older major review findings
 An earlier audit iteration incorrectly reported all 158 inline review threads as unresolved because it read the connector's snake_case `is_resolved` field using a camelCase property. The live GitHub response uses `is_resolved`; rechecking that exact field shows **158 resolved, 0 unresolved** across the five open PRs. This correction supersedes every earlier unresolved-thread count in this report.
 
 Resolved inline threads do not equal approval of the current PR heads. The latest review submissions for #195/#199/#200/#201/#203 are all `COMMENTED`; the API shows zero `APPROVED` and zero `CHANGES_REQUESTED` reviews. Their latest review commit SHAs predate the current branch heads. The branch-protection API returned 403 (resource not accessible by integration), so the current approval requirement must be checked in GitHub repository settings. All five branches remain behind main, dirty/non-mergeable, and without exact-current-head CI; no PR is merge-ready.
+
+
+## Credential-writer integration dependency (#200 before #195)
+
+A direct branch-to-branch source comparison confirms that PR #195 does **not** contain the shared `AetherSettingsPreferenceWriteLock` introduced by PR #200. In #195, both MainActivity preference handles are created directly with `getSharedPreferences("aether_settings", MODE_PRIVATE)`; the #200 branch wraps those handles and routes the AppFunctions consent writer through the same reentrant lock. The lock serializes credential reads/snapshots, commit/apply and compensating rollback so a failed credential write cannot be flushed by an unrelated concurrent preference writer.
+
+Therefore #195 must not be merged independently of #200. Integrate and validate #200 first, then rebase/reconcile #195 on top of the integrated writer fence, preserving the scheduler/restore lock order and all restore-specific changes. Both PRs modify SecureKeyVault.kt and MainActivity.kt extensively, so resolve the overlap by behavior/tests rather than accepting either file wholesale. If #200 cannot pass exact-head gates, port the complete tested writer fence into #195 with the same concurrency regression coverage before either branch is considered safe to integrate.
