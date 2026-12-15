@@ -10,19 +10,19 @@ observe_app_process_state() {
     pidof "$1" >/dev/null 2>&1
     result=$?
     case "$result" in
-      0) printf "PRESENT\\n" ;;
-      1) printf "ABSENT\\n" ;;
-      *) printf "ERROR:%s\\n" "$result" ;;
+      0) printf "PRESENT\n" ;;
+      1) printf "ABSENT\n" ;;
+      *) printf "ERROR:%s\n" "$result" ;;
     esac
   ' sh "$package" 2>&1)"; then
-    printf 'ERROR:ADB process-state command failed: %s\\n' "$observation"
+    printf 'ERROR:ADB process-state command failed: %s\n' "$observation"
     return 0
   fi
 
-  observation="${observation//$'\\r'/}"
+  observation="\${observation//$'\r'/}"
   case "$observation" in
-    PRESENT|ABSENT) printf '%s\\n' "$observation" ;;
-    *) printf 'ERROR:unexpected process-state response: %s\\n' "$observation" ;;
+    PRESENT|ABSENT) printf '%s\n' "$observation" ;;
+    *) printf 'ERROR:unexpected process-state response: %s\n' "$observation" ;;
   esac
 }
 
@@ -35,14 +35,14 @@ observe_result_file_state() {
   # Listing the parent directory first makes a successful empty listing meaningful;
   # a timeout, run-as failure, or inaccessible directory remains an ERROR.
   if ! listing="$(ADB_TIMEOUT_SECONDS=3 adb shell run-as "$package" /system/bin/ls -1 "$directory" 2>&1)"; then
-    printf 'ERROR:ADB result-directory listing failed: %s\\n' "$listing"
+    printf 'ERROR:ADB result-directory listing failed: %s\n' "$listing"
     return 0
   fi
 
-  listing="${listing//$'\\r'/}"
+  listing="\${listing//$'\r'/}"
   if grep -Fqx -- "$filename" <<<"$listing"; then
-    printf 'PRESENT\\n'
+    printf 'PRESENT\n'
   else
-    printf 'ABSENT\\n'
+    printf 'ABSENT\n'
   fi
 }
