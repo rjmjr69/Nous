@@ -10786,6 +10786,12 @@ private fun MessageBubble(
                         message.routingModeLabel.isNotBlank() ||
                             message.fallbackReason.isNotBlank() ||
                             message.costCredits.isNotBlank() ||
+                            message.actualModelId.isNotBlank() ||
+                            message.actualProviderName.isNotBlank() ||
+                            message.promptTokens != null ||
+                            message.completionTokens != null ||
+                            message.totalTokens != null ||
+                            message.plannedRouteOrder.isNotBlank() ||
                             message.routeExecutionTrace.isNotBlank()
                     )) {
                     if (message.routingModeLabel.isNotBlank()) {
@@ -10798,27 +10804,31 @@ private fun MessageBubble(
                     }
                     // Keep provider/model provenance, usage and cost visible. Only verbose
                     // route planning and attempt traces are progressively disclosed.
-                    if (message.modelId.isNotBlank() && message.providerName.contains("OpenRouter", true)) {
+                    val hasProviderExecutionMetadata =
+                        message.actualModelId.isNotBlank() ||
+                            message.actualProviderName.isNotBlank() ||
+                            message.promptTokens != null ||
+                            message.completionTokens != null ||
+                            message.totalTokens != null
+                    if (hasProviderExecutionMetadata) {
                         Text(
-                            "Requested: ${message.modelId} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { "not reported" }}",
+                            "Requested: ${message.modelId.ifBlank { "not reported" }} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { message.providerName.ifBlank { "not reported" } }}",
                             color = Cyan,
                             fontSize = 11.sp,
                             lineHeight = 15.sp
                         )
-                        val usage = listOfNotNull(
-                            message.promptTokens?.let { "in $it" },
-                            message.completionTokens?.let { "out $it" },
-                            message.totalTokens?.let { "total $it" }
-                        ).joinToString(" · ")
-                        if (usage.isNotBlank() || message.costCredits.isNotBlank()) {
-                            Text(
-                                "Usage: ${usage.ifBlank { "tokens unavailable" }}${if (message.costCredits.isNotBlank()) " · Cost ${message.costCredits} credits" else " · cost not reported"}",
-                                color = Muted,
-                                fontSize = 11.sp
-                            )
-                        }
-                    } else if (message.costCredits.isNotBlank()) {
-                        Text("Cost: ${message.costCredits} credits", color = Muted, fontSize = 11.sp)
+                    }
+                    val usage = listOfNotNull(
+                        message.promptTokens?.let { "in $it" },
+                        message.completionTokens?.let { "out $it" },
+                        message.totalTokens?.let { "total $it" }
+                    ).joinToString(" · ")
+                    if (usage.isNotBlank() || message.costCredits.isNotBlank()) {
+                        Text(
+                            "Usage: ${usage.ifBlank { "tokens not reported" }}${if (message.costCredits.isNotBlank()) " · Cost ${message.costCredits} credits" else ""}",
+                            color = Muted,
+                            fontSize = 11.sp
+                        )
                     }
                     if (message.fallbackReason.isNotBlank()) {
                         Text(
