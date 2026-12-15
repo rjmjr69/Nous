@@ -9684,16 +9684,18 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     postCommitUiRefresh = {
                                         NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
                                         com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
-                                        val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
-                                        if (!com.aetherai.app.data.NousDeepControlGuard.savePolicy(context, restoredDeepControlPolicy) { reconciled ->
-                                                if (!reconciled) {
-                                                    vaultStatusMsg = "Backup data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
+                                        if (restoreAssistantDataWereSelected) {
+                                            val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+                                            if (!com.aetherai.app.data.NousDeepControlGuard.savePolicy(context, restoredDeepControlPolicy) { reconciled ->
+                                                    if (!reconciled) {
+                                                        vaultStatusMsg = "Backup data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
+                                                    }
                                                 }
+                                            ) {
+                                                // The restore is already committed. A scheduler handoff failure must
+                                                // not abort publication of chats, credentials, memory or other panels.
+                                                vaultStatusMsg = "Backup data was restored, but its background policy could not be saved for reconciliation. Reopen Settings and retry."
                                             }
-                                        ) {
-                                            // The restore is already committed. A scheduler handoff failure must
-                                            // not abort publication of chats, credentials, memory or other panels.
-                                            vaultStatusMsg = "Backup data was restored, but its background policy could not be saved for reconciliation. Reopen Settings and retry."
                                         }
                                         if (restoreConversationsWereSelected) {
                                             chats = restoredChatsSnapshot.orEmpty()
@@ -9793,14 +9795,16 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                             // are confirmed. On incomplete rollback, retain the last confirmed snapshots.
                                             NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
                                             com.aetherai.app.data.HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
-                                            val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
-                                            if (!com.aetherai.app.data.NousDeepControlGuard.savePolicy(context, restoredDeepControlPolicy) { reconciled ->
-                                                    if (!reconciled) {
-                                                        vaultStatusMsg = "Rollback data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
+                                            if (restoreAssistantDataWereSelected) {
+                                                val restoredDeepControlPolicy = com.aetherai.app.data.NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+                                                if (!com.aetherai.app.data.NousDeepControlGuard.savePolicy(context, restoredDeepControlPolicy) { reconciled ->
+                                                        if (!reconciled) {
+                                                            vaultStatusMsg = "Rollback data was restored, but background scheduling could not be confirmed. Reopen Settings and retry."
+                                                        }
                                                     }
+                                                ) {
+                                                    vaultStatusMsg = "Rollback data was restored, but its background policy could not be saved for reconciliation."
                                                 }
-                                            ) {
-                                                vaultStatusMsg = "Rollback data was restored, but its background policy could not be saved for reconciliation."
                                             }
                                         }
                                         val restoredReadState = SecureKeyVault.credentialReadFailureStateAfterRestoreRollback(
