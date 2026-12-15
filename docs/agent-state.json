@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T04:37:20.925Z",
+  "updated_at_utc": "2026-12-15T04:38:29.691Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -245,12 +245,12 @@
     {
       "pr": 201,
       "branch": "deps/gradle-9-9-4-security-only",
-      "head": "69a943245f64574ac7fdcda1bc1832352bc51ebb",
+      "head": "4d2643ac3898c4deb92116836d24d5027a43e851",
       "base_sha": "83d140504d57fe0328807e49b379a0351e5aaac2",
-      "status": "snapshot_pagination_and_attempt_bound_jobs_fixed_exact_head_validation_pending",
-      "next": "Validate collector pagination across all open PRs and run pages; validate job retrieval against recorded run_attempt; reconcile branch with main before integration.",
+      "status": "collector_pagination_attempt_bound_jobs_and_handoff_sync_committed_validation_pending",
+      "next": "Re-fetch the branch head after this ledger commit. Run collector unit tests, validate all-page PR/run/job retrieval and attempt-specific jobs, then reconcile the branch's 20-commit divergence with live main before merge.",
       "ahead_behind": {
-        "ahead": 49,
+        "ahead": 50,
         "behind": 20
       },
       "checks": [],
@@ -258,7 +258,7 @@
         "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
         "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
       ],
-      "code_head_before_ledger_commit": "7a19f6890813ac6ee453ca20be8dc928f63140eb"
+      "code_head_before_ledger_commit": "69a943245f64574ac7fdcda1bc1832352bc51ebb"
     },
     {
       "pr": 202,
@@ -354,7 +354,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Integrate in evidence order: PR #200 credential durability first; then reconcile PR #195 scheduler/restore work against the merged credential lock; then PR #199 parser/research integrity; resolve PR #203 GUI conflict and physical-device acceptance; validate PR #201 recovery collector pagination/attempt-bound jobs and Gradle bootstrap. PR #202 is closed superseded. No PR has been merged in this checkpoint.",
+  "next_action": "PR #200 first, then reconcile PR #195 against its credential fence; continue PR #199 parser/research integrity; resolve PR #203's dirty conflict; validate PR #201's paginated, run-attempt-bound recovery collector and Gradle bootstrap. PR #202 remains closed superseded. No PR has been merged in this checkpoint.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -513,7 +513,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Poll exact-head runs for #195, #199 and #200. Repair any failures, obtain fresh independent reviews, reconcile each branch with live main, and merge only after all required gates pass. Reconcile PR #203's dirty conflict before rerunning gates. Continue cleanup inventory; remote branch deletion is not available through the connected GitHub actions.",
+  "next": "Poll exact-head #195, #199 and #200 runs; repair failures and obtain fresh reviews. Run the #201 snapshot collector tests on its latest head, then reconcile its 20-commit main divergence. Resolve #203 conflict before rerunning GUI checks. Continue stale branch inventory; do not claim remote branch deletion.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -529,7 +529,7 @@
       "artifact_name": "nous-agent-recovery-snapshot-<run_number>",
       "retention_days": 30,
       "permissions": "read-only",
-      "status": "Verified snapshot artifacts: run 49444960865 produced artifact 16835535156; later run 49446993011 produced artifact 16836961223 (sha256 1fdc683fb6049877b866a43ae03b5645ecd6dcc0a8e5bb4267011ccbf3a43ff3). The 15-minute schedule is configured, but a scheduled-event run has not been separately verified; re-query live state before relying on cadence."
+      "status": "Verified snapshot artifacts: run 49444960865 produced artifact 16835535156; later run 49446993011 produced artifact 16836961223 (sha256 1fdc683fb6049877b866a43ae03b5645ecd6dcc0a8e5bb4267011ccbf3a43ff3). The 15-minute schedule is configured, but a scheduled-event run has not been separately verified."
     }
   },
   "process_registry": [
