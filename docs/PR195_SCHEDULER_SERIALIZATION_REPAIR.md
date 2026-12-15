@@ -106,3 +106,8 @@ The latest review pass found additional durability and authorization edges. The 
 - **Regression tests:** added tests for malformed marker repair during policy saves, failed repair, durable-audit failure/corruption, trusted SMS package binding, long/blank rule IDs, tombstone survival and unresolved restore policy/authorization behavior.
 
 The latest branch head is `9c9d90acfd7a07ca6479ddc930105182d1c86adc` before this documentation update. These are code changes, not verified passes; the next exact-head Full/Lite, process-death, docs, continuity and review results are authoritative.
+
+
+## Exact-head Kotlin test compile repair — 2026-12-15
+
+The latest Full/Lite compile identified two test-source defects on exact head `c9bb03f7b3c5100c41663e7d2010889821982917`: `NousDeepControlGuardDurabilityTest` used `assertNotNull` without importing it, and five `SmsComposerGateway.createComposerIntent` test calls omitted the now-required trusted default SMS package argument. The tests now import the assertion and explicitly supply a test package; production behavior and the package-pinning security requirement are unchanged. Fresh exact-head Full/Lite CI and process-death validation are required; no pass is claimed.
