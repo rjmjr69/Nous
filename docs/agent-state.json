@@ -1144,5 +1144,16 @@
       "blocked_by": "Old branch is based on superseded vault; #200 credential durability integration must land first.",
       "next_action": "After #200 merge, inspect original #163 diff and current OAuth/token persistence paths; port only unique atomicity protections and add current-vault regression tests."
     }
-  ]
+  ],
+  "recovery_snapshot": {
+    "workflow": ".github/workflows/agent-recovery-snapshot.yml",
+    "collector": "ci/snapshot_agent_processes.py",
+    "tests": "ci/test_snapshot_agent_processes.py",
+    "cadence": "Every 15 minutes plus manual workflow_dispatch",
+    "artifact_name_pattern": "nous-agent-recovery-snapshot-<run_number>",
+    "retention_days": 30,
+    "permissions": "Read-only: actions, contents, pull-requests",
+    "status": "committed; first scheduled/manual run pending",
+    "note": "Snapshot artifacts capture main, open PR heads, recent workflow runs and active job IDs. They do not mutate source or recover uncommitted workspaces."
+  }
 }
