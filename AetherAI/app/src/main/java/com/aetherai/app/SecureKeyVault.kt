@@ -428,7 +428,8 @@ object SecureKeyVault {
         }
     }
 
-    fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> {
+    fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> =
+        synchronized(AetherSettingsPreferenceWriteLock.monitor) {
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_KEYS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "provider")
@@ -595,7 +596,8 @@ object SecureKeyVault {
         }
     }
 
-    fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String {
+    fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String =
+        synchronized(AetherSettingsPreferenceWriteLock.monitor) {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_ACCOUNTS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "linked-account")
