@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T02:14:00Z",
+  "updated_at_utc": "2026-12-15T02:35:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -358,10 +358,10 @@
     {
       "pr": 203,
       "branch": "ui/message-metadata-progressive-disclosure-20261215",
-      "head": "017726c6c01cd80980cae80bac5c2077108f1aae",
+      "head": "94aac7602e55f3fcad2dade4b89b2381da4d0da5",
       "base_sha": "bd006ad305c226144b4d28d4eece21965c2cc298",
-      "status": "gui_workstream_continuity_repair",
-      "next": "Complete Build379 / 1.10.325 progressive route-details GUI; verify animated disclosure, button semantics, Full/Lite size and physical ARM64 appearance.",
+      "status": "gui_legibility_refinement_exact_head_validation_pending",
+      "next": "Validate latest GUI source and 11sp metadata legibility refinement on a fresh exact-head Full/Lite build and API 30 AOSP ATD process-death run; verify state restoration, TalkBack and physical ARM64 appearance before merge.",
       "ahead_behind": {
         "ahead": 19,
         "behind": 8
@@ -369,39 +369,40 @@
       "checks": [
         {
           "name": "Android Full/Lite CI",
-          "status": "pending",
-          "head_sha": "017726c6c01cd80980cae80bac5c2077108f1aae",
-          "run_id": "49443016616"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null
         },
         {
           "name": "Process-death/no-replay",
-          "status": "in_progress",
-          "head_sha": "017726c6c01cd80980cae80bac5c2077108f1aae",
-          "run_id": "49443016670"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null
         },
         {
           "name": "Docs hygiene",
-          "status": "success",
-          "head_sha": "017726c6c01cd80980cae80bac5c2077108f1aae",
-          "run_id": "49443016626"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null
         },
         {
           "name": "Agent Continuity",
-          "status": "failure",
-          "head_sha": "017726c6c01cd80980cae80bac5c2077108f1aae",
-          "run_id": "49443016710"
+          "status": "unverified",
+          "head_sha": null,
+          "run_id": null
         },
         {
           "name": "CodeRabbit",
-          "status": "pending",
-          "head_sha": "017726c6c01cd80980cae80bac5c2077108f1aae",
+          "status": "unverified",
+          "head_sha": null,
           "run_id": null
         }
       ],
       "owner_gates": [
         "Exact-head Full/Lite, process-death/no-replay, docs hygiene and continuity must pass.",
         "Fresh CodeRabbit review requested; no unresolved blocking findings at last check."
-      ]
+      ],
+      "code_head_before_ledger_commit": "94aac7602e55f3fcad2dade4b89b2381da4d0da5"
     }
   ],
   "dropbox": {
@@ -437,7 +438,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Fix the continuity ledger so every workstream check head_sha matches its current workstream head; rerun continuity/Full-Lite on the repaired branches. Continue process-death jobs and GUI/parser work in parallel. Do not merge until exact-head checks and fresh review pass.",
+  "next_action": "Refresh the exact-head ledger across active PR branches after marking unavailable review evidence unverified; rerun continuity and Android CI. Keep #200 first integration target, continue #199 parser and #203 GUI, and validate the #201 interruptible urllib deadline regression.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -495,13 +496,12 @@
     }
   },
   "last_completed": {
-    "action": "Committed cross-chat recovery protocol, added a live GitHub Actions process registry, recovered nine run/job records, and diagnosed the continuity-gate regression introduced by copying stale branch-head evidence.",
+    "action": "Implemented the cross-chat recovery protocol and repaired GUI branch continuity. Refined progressive route metadata legibility to 11sp/15sp and added a source-contract regression test, with Compose animation/accessibility research documented.",
     "evidence": [
-      "0e99e618c84590c15c9493e429effafd74c9368c",
-      "afe421024c688a12a6f02f9c3b04cbe134da08fa",
-      "24158afcbaa0eda680d5834cc3f23edcc2cdaad3",
-      "49442868717",
-      "49442852320"
+      "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
+      "94aac7602e55f3fcad2dade4b89b2381da4d0da5",
+      "a1d3c7247bac851a102455afa03f6e45ff3c8fb7",
+      "5a06243f3b95074226b16771bb250de929cdc832"
     ]
   },
   "mainline_validation": {
