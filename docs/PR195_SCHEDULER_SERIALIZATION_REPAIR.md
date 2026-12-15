@@ -13,7 +13,7 @@ A plain rebase or choosing either file wholesale would lose one side of the beha
 - Startup reconciliation reads the durable policy inside that same lock and schedules it before releasing the critical section.
 - Asynchronous reconciliation is serialized through one daemon executor; a queued request with a stale generation reloads the latest durable policy instead of applying its captured snapshot.
 - Generation completion is recorded only after the WorkManager scheduling operation succeeds and while the shared policy lock still protects against a concurrent newer policy commit.
-- Exceptions before completion are logged and leave the durable pending marker available for retry. When enqueue throws, no completion callback is invoked because there is no WorkManager request record to report; callers must treat the durable pending marker as the retry signal.
+- Exceptions before completion are logged and leave the durable pending marker available for retry. A thrown `enqueueLocked` exception is caught by the coordinator; if the requested generation is still current, the completion callback receives `false`. An exception that escapes the outer handler (for example, during the policy read or Operation wait) produces no completion record and therefore no callback. In both cases the durable pending marker remains the retry signal.
 - UI/startup callers continue to use `reconcileAsync`; synchronous `reconcile` remains for controlled test/host callers.
 
 ## Regression test
