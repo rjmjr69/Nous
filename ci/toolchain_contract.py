@@ -108,19 +108,42 @@ def strip_kotlin_comments(source: str) -> str:
     return "".join(output)
 
 
+def _single_property(properties: str, key: str) -> str:
+    """Return exactly one effective Gradle property; duplicates are ambiguous."""
+    prefix = f"{key}="
+    values = [line[len(prefix):] for line in properties.splitlines() if line.startswith(prefix)]
+    if len(values) != 1:
+        raise ValueError(f"Gradle wrapper must contain exactly one {key} property.")
+    return values[0]
+
+
 def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tuple[str, str, str]:
-    # Inspect active Kotlin DSL declarations only. The scanner recognizes comments,
-    # masks raw strings and nested string templates, and preserves literal plugin arguments.
+    # Inspect active Kotlin DSL declarations only. Reject string templates in this
+    # tiny root plugin contract rather than guessing how Gradle evaluates them.
+    if "${" in root_gradle:
+        raise ValueError("Gradle plugin declarations must use literal versions, not string templates.")
     active_gradle = strip_kotlin_comments(root_gradle)
-    agp = re.search(r'(?m)^\s*id\("com\.android\.application"\) version "([^"]+)" apply false', active_gradle)
-    kotlin = re.search(r'(?m)^\s*id\("org\.jetbrains\.kotlin\.plugin\.compose"\) version "([^"]+)" apply false', active_gradle)
-    gradle = re.search(r"^distributionUrl=.*?/gradle-([0-9][0-9A-Za-z.+-]*)-bin\.zip$", wrapper_properties, re.MULTILINE)
-    checksum = re.search(r"^distributionSha256Sum=([0-9a-fA-F]{64})$", wrapper_properties, re.MULTILINE)
-    if not agp or not kotlin or not gradle:
-        raise ValueError("Could not establish exact AGP, Kotlin Compose plugin and Gradle wrapper versions.")
-    if not checksum:
+    agp_matches = re.findall(
+        r'(?m)^\\s*id\\("com\\.android\\.application"\\) version "([^"]+)" apply false\\s*$',
+        active_gradle,
+    )
+    kotlin_matches = re.findall(
+        r'(?m)^\\s*id\\("org\\.jetbrains\\.kotlin\\.plugin\\.compose"\\) version "([^"]+)" apply false\\s*$',
+        active_gradle,
+    )
+    if len(agp_matches) != 1 or len(kotlin_matches) != 1:
+        raise ValueError("Root Gradle file must contain exactly one literal AGP and Kotlin Compose plugin declaration.")
+    distribution_url = _single_property(wrapper_properties, "distributionUrl")
+    checksum = _single_property(wrapper_properties, "distributionSha256Sum")
+    url_match = re.fullmatch(
+        r"https\\\\://services\\.gradle\\.org/distributions/gradle-([0-9][0-9A-Za-z.+-]*)-bin\\.zip",
+        distribution_url,
+    )
+    if not url_match:
+        raise ValueError("Gradle wrapper distributionUrl must be the exact approved HTTPS Gradle distribution URL.")
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", checksum):
         raise ValueError("Gradle wrapper must pin a 64-character distribution SHA-256.")
-    return agp.group(1), kotlin.group(1), gradle.group(1)
+    return agp_matches[0], kotlin_matches[0], url_match.group(1)
 
 
 # Reject a changed wrapper checksum even when the editable properties file remains syntactically valid.
