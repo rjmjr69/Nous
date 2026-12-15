@@ -280,7 +280,10 @@ class NousHeartbeatWorker(
             )
         }
 
-        fun runImmediateCheck(context: Context) {
+        fun runImmediateCheck(context: Context): HeartbeatRunNowSubmissionResult {
+            if (!OwnerAccessController.isOwnerSessionActive(context)) {
+                return HeartbeatRunNowSubmissionResult.OWNER_SESSION_REQUIRED
+            }
             // Bind this one-time request to the exact schedule rules and policy generation the
             // owner approved. A delayed retry must not inherit successor rules or policy changes.
             val approvedScope = SecureKeyVault.withSystemRestoreLock {
@@ -289,20 +292,35 @@ class NousHeartbeatWorker(
                 } else {
                     NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
                     val rules = NousTriggerEngine.loadRules(context)
-                    NousTriggerEngine.scheduledRuleScopeFingerprint(rules) to
+                        .filter { it.enabled && it.triggerType.equals("schedule", ignoreCase = true) }
+                    if (rules.isEmpty()) {
+                        return@withSystemRestoreLock HeartbeatRunNowScopeResult.NO_ENABLED_RULES
+                    }
+                    HeartbeatRunNowScopeResult.READY(
+                        NousTriggerEngine.scheduledRuleScopeFingerprint(rules),
                         NousDeepControlGuard.reconciliationGeneration(context)
-                }
-            } ?: return
-            val req = OneTimeWorkRequestBuilder<NousHeartbeatWorker>()
-                .setInputData(
-                    workDataOf(
-                        KEY_MANUAL_RUN_ID to java.util.UUID.randomUUID().toString(),
-                        KEY_MANUAL_RULE_FINGERPRINT to approvedScope.first,
-                        KEY_MANUAL_POLICY_GENERATION to approvedScope.second
                     )
-                )
-                .build()
-            WorkManager.getInstance(context).enqueue(req)
+                }
+            } ?: return HeartbeatRunNowSubmissionResult.RESTORE_PENDING
+            if (approvedScope == HeartbeatRunNowScopeResult.NO_ENABLED_RULES) {
+                return HeartbeatRunNowSubmissionResult.NO_ENABLED_RULES
+            }
+            val ready = approvedScope as HeartbeatRunNowScopeResult.READY
+            return runCatching {
+                val req = OneTimeWorkRequestBuilder<NousHeartbeatWorker>()
+                    .setInputData(
+                        workDataOf(
+                            KEY_MANUAL_RUN_ID to java.util.UUID.randomUUID().toString(),
+                            KEY_MANUAL_RULE_FINGERPRINT to ready.fingerprint,
+                            KEY_MANUAL_POLICY_GENERATION to ready.generation
+                        )
+                    )
+                    .build()
+                WorkManager.getInstance(context).enqueue(req)
+            }.fold(
+                onSuccess = { HeartbeatRunNowSubmissionResult.QUEUED },
+                onFailure = { HeartbeatRunNowSubmissionResult.ENQUEUE_FAILED }
+            )
         }
     }
 }
@@ -310,6 +328,19 @@ class NousHeartbeatWorker(
 
 internal object HeartbeatOwnerSessionPolicy {
     fun shouldSkip(ownerSessionActive: Boolean): Boolean = !ownerSessionActive
+}
+
+internal enum class HeartbeatRunNowSubmissionResult {
+    QUEUED,
+    RESTORE_PENDING,
+    NO_ENABLED_RULES,
+    OWNER_SESSION_REQUIRED,
+    ENQUEUE_FAILED
+}
+
+private sealed class HeartbeatRunNowScopeResult {
+    data class READY(val fingerprint: String, val generation: Long) : HeartbeatRunNowScopeResult()
+    data object NO_ENABLED_RULES : HeartbeatRunNowScopeResult()
 }
 
 internal data class HeartbeatOccurrenceReservation(
