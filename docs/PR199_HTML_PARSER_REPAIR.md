@@ -79,3 +79,10 @@ The fresh review of the previous parser head found one additional complexity def
 - Agent Continuity: run `49462510827`, job `152262809596` — success.
 - The latest independent review was on the previous head `10aace3a47c9400173f265f72378ca2180a76af2`; request a fresh review on the final head before integration.
 - Comparison against live main `83d140504d57fe0328807e49b379a0351e5aaac2`: 100 commits ahead / 20 behind. No history rewrite or merge has been performed.
+
+
+## Follow-up test-fixture correction — 2026-12-15
+
+The first Full/Lite run on the excerpt-normalization change reached 875 tests and failed only in the existing store round-trip fixture: it supplied an arbitrary 64-character digest (`"a" * 64`) that did not match the excerpt bytes. Normalization correctly recomputed the digest, so the old fixture's full-object equality assertion was invalid. The fixture now uses the SHA-256 of its exact `"Read-only scope excerpt"` bytes. The dedicated whitespace/hash regression remains in place. This is a test-data correction, not a rollback of the content-integrity behavior.
+
+Current source head after this correction: `f9e2f22d4359a7496d0abffdc7fa25b064fa168b`. Fresh Full/Lite, process-death/no-replay, docs hygiene, continuity and independent review are required on the final head; the prior Full/Lite failure is not a pass.
