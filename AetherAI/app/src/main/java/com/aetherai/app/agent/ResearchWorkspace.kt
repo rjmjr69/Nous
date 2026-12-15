@@ -75,6 +75,18 @@ object ResearchWorkspacePolicy {
     fun cleanText(value: String, maxLength: Int): String =
         value.trim().replace("\u0000", "").take(maxLength)
 
+    /** Preserve excerpt bytes, including boundary whitespace, while removing unsafe controls. */
+    private fun cleanExcerpt(value: String, maxLength: Int): String =
+        value.filter { character ->
+            character == '\n' || character == '\r' || character == '\t' ||
+                !java.lang.Character.isISOControl(character)
+        }.take(maxLength)
+
+    private fun sha256Hex(value: String): String =
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(value.toByteArray(Charsets.UTF_8))
+            .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+
     fun validateProject(title: String, description: String): String? {
         if (cleanText(title, MAX_TITLE_LENGTH).isBlank()) return "Project title is required."
         if (description.length > MAX_DESCRIPTION_LENGTH * 4) return "Project description is too long."
@@ -128,15 +140,19 @@ object ResearchWorkspacePolicy {
         val evidence = snapshot.evidence.asSequence()
             .filter { it.id.isNotBlank() && it.projectId in ids && cleanText(it.title, MAX_TITLE_LENGTH).isNotBlank() && isAllowedEvidenceUrl(it.url) }
             .take(MAX_EVIDENCE)
-            .map { it.copy(
-                title = cleanText(it.title, MAX_TITLE_LENGTH),
-                url = it.url.trim().take(MAX_URL_LENGTH),
-                notes = cleanText(it.notes, MAX_NOTES_LENGTH),
-                retrievedUrl = if (it.retrievedUrl.isBlank() || isAllowedEvidenceUrl(it.retrievedUrl)) it.retrievedUrl.trim().take(MAX_URL_LENGTH) else "",
-                retrievedTitle = cleanText(it.retrievedTitle, MAX_TITLE_LENGTH),
-                retrievedExcerpt = cleanText(it.retrievedExcerpt, 2_000),
-                contentSha256 = it.contentSha256.takeIf { hash -> hash.matches(Regex("[a-fA-F0-9]{64}")) }.orEmpty()
-            ) }.toList()
+            .map { evidence ->
+                val excerpt = cleanExcerpt(evidence.retrievedExcerpt, 2_000)
+                evidence.copy(
+                    title = cleanText(evidence.title, MAX_TITLE_LENGTH),
+                    url = evidence.url.trim().take(MAX_URL_LENGTH),
+                    notes = cleanText(evidence.notes, MAX_NOTES_LENGTH),
+                    retrievedUrl = if (evidence.retrievedUrl.isBlank() || isAllowedEvidenceUrl(evidence.retrievedUrl)) evidence.retrievedUrl.trim().take(MAX_URL_LENGTH) else "",
+                    retrievedTitle = cleanText(evidence.retrievedTitle, MAX_TITLE_LENGTH),
+                    retrievedExcerpt = excerpt,
+                    // Hash the exact normalized/truncated bytes that are stored and shown.
+                    contentSha256 = if (excerpt.isBlank()) "" else sha256Hex(excerpt)
+                )
+            }.toList()
         return ResearchWorkspaceSnapshot(projects, tasks, evidence, schemaVersion = 2)
     }
 
