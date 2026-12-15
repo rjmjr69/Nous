@@ -117,6 +117,7 @@ def download(
             subprocess.SubprocessError,
             TimeoutError,
             urllib.error.URLError,
+            RuntimeError,  # Includes an HTTP-200 response that produced an empty archive.
         ) as error:
             last_error = error
             try:
