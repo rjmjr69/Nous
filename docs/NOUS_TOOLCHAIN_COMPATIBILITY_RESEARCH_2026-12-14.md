@@ -107,3 +107,20 @@ Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) budget. This is a 
 The isolated Gradle wrapper security candidate has been reconciled against current main. The current mainline source guard was retained and only its wrapper expectation was advanced from Gradle 9.3.1 to 9.9.4. This preserves all current-main source checks and avoids restoring stale handoff or agent-state snapshots from the older branch base.
 
 The Kotlin 2.4.21 / Gradle 9.9.4 combination remains a compatibility-caveat trial, not a fully supported pairing. Exact-head Full/Lite CI, lint, size, process-death/no-replay, warning review and SBOM gates must pass before merge.
+
+
+## 2026-12-15 official-source revalidation and candidate choice
+
+The compatibility matrix was rechecked against the current official documentation:
+
+- Gradle 9.9.4's release notes explicitly recommend upgrading and identify a critical Kotlin DSL plugin-accessor code-injection fix (CVSS 9.3) and a high-severity repository content-filter regular-expression issue (CVSS 8.9), plus patched third-party dependencies. Source: https://docs.gradle.org/9.9.4/release-notes.html
+- Kotlin's current compatibility table still lists KGP 2.4.20–2.4.21 as fully supported through Gradle 9.7.0 and AGP 9.3.1; KGP 2.5.0 is fully supported through Gradle 9.8.1 and AGP 9.4.1. Kotlin permits newer Gradle versions but warns that deprecations may appear and some new features may not work. Sources: https://kotlinlang.org/docs/gradle-configure-project.html and https://kotlinlang.org/docs/whatsnew25.html
+- Android's AGP table lists Gradle 9.3.1 as the minimum for AGP 9.1 and Gradle 9.6.0 for AGP 9.4. Source: https://developer.android.com/build/releases/about-agp
+- KSP's current requirements table lists KGP 2.3.20–2.4.x, AGP 8.13.0 or later, and Gradle 8.13 or later. KSP 2.3.15 release notes enforce only minimum KGP 2.2.10 and Gradle 8.13; the published supported-version matrix does not yet list KGP 2.5.0. This is an undocumented pairing, not proof of technical incompatibility. Sources: https://kotlinlang.org/docs/ksp-overview.html and https://github.com/google/ksp/releases
+
+### Updated decision
+
+1. **Prefer PR #201 (wrapper-only) over #202** if its latest exact-head Full/Lite, process-death/no-replay, warning review, size and SBOM gates all pass. It preserves the documented KGP 2.4.21 / KSP 2.3.15 / AGP 9.1.1 pairing and takes the Gradle 9.9.4 security fixes with the smallest application/build-system change. The remaining caveat is Gradle 9.9.4 exceeding KGP 2.4.21's fully supported maximum of 9.7.0; treat it as a tested compatibility exception, not a fully supported matrix entry.
+2. **Keep PR #202 isolated.** Although KGP 2.5.0 and AGP 9.4.1 are mutually within Kotlin's published ranges, Gradle 9.9.4 exceeds KGP 2.5.0's fully supported maximum of 9.8.1, and KSP 2.3.15's supported-version table does not yet list KGP 2.5.0. Do not choose this broader change merely because a build happens to compile.
+3. Revisit #202 only after KSP publishes KGP 2.5.x support (or a compatible KSP release is selected), the exact current branch passes all gates, and the Lite APK remains under the existing 29,360,128-byte budget without relaxing it.
+
