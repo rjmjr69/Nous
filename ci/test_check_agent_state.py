@@ -78,6 +78,14 @@ class AgentStateValidationTest(unittest.TestCase):
     def test_valid_resume_ledger_passes(self):
         self.assertEqual(validate_state(VALID), [])
 
+    def test_live_exact_head_full_lite_and_process_death_status_is_allowed(self):
+        state = {**VALID, "active_integration_candidate": {
+            **VALID["active_integration_candidate"],
+            "status": "exact_head_full_lite_and_process_death_running",
+        }}
+        self.assertEqual(validate_state(state), [])
+
+
     def test_missing_next_action_fails(self):
         state = dict(VALID)
         state.pop("next_action")
