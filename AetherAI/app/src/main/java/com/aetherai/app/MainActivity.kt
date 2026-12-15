@@ -637,6 +637,7 @@ class MainActivity : ComponentActivity() {
                     },
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery, saveCredentials, onProviderKeysCommitted, onLinkedAccountsCommitted ->
                         val credentialSaveErrors = mutableListOf<String>()
+                        var credentialCommitNotDurable = false
                         fun refreshCommittedProviderKeys() {
                             runCatching { SecureKeyVault.loadProviderKeys(this, prefs) }
                                 .onSuccess { persisted ->
@@ -682,14 +683,24 @@ class MainActivity : ComponentActivity() {
                         }.onSuccess {
                             refreshCommittedProviderKeys()
                         }.onFailure { err ->
+                            if (err is CredentialCommitNotDurableException) {
+                                credentialCommitNotDurable = true
+                                if (SecureKeyVault.credentialCommitFailureRequiresRecovery(err)) {
+                                    val recoveryMessage = "Credential storage durability is uncertain because rollback could not be confirmed. Restart NOUS before saving credentials again; if startup cannot verify the vault, use an authenticated owner-selected backup restore."
+                                    providerKeysReadFailure = recoveryMessage
+                                    linkedAccountsReadFailure = recoveryMessage
+                                    secureVaultReadFailure = recoveryMessage
+                                }
+                            }
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
-                            // Read back only when ciphertext commit and verification succeeded;
-                            // a failed commit can still be visible through SharedPreferences' memory cache.
-                            if (SecureKeyVault.isDurableCredentialCleanupFailure(err)) {
+                            // A false primary commit can still be visible in this SharedPreferences cache.
+                            // Never promote that value to the verified snapshot; only re-read after a
+                            // failure that occurred after the primary encrypted blob was committed.
+                            if (SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(err)) {
                                 refreshCommittedProviderKeys()
                             }
                         }
-                        if (saveCredentials) runCatching {
+                        if (saveCredentials && !credentialCommitNotDurable) runCatching {
                             val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
                             if (allowVerifiedCredentialRecovery) {
                                 SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
@@ -705,10 +716,19 @@ class MainActivity : ComponentActivity() {
                         }.onSuccess {
                             refreshCommittedLinkedAccounts()
                         }.onFailure { err ->
+                            if (err is CredentialCommitNotDurableException) {
+                                credentialCommitNotDurable = true
+                                if (SecureKeyVault.credentialCommitFailureRequiresRecovery(err)) {
+                                    val recoveryMessage = "Credential storage durability is uncertain because rollback could not be confirmed. Restart NOUS before saving credentials again; if startup cannot verify the vault, use an authenticated owner-selected backup restore."
+                                    providerKeysReadFailure = recoveryMessage
+                                    linkedAccountsReadFailure = recoveryMessage
+                                    secureVaultReadFailure = recoveryMessage
+                                }
+                            }
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
-                            // Do not treat same-instance SharedPreferences readback as durability after
-                            // a failed ciphertext commit. Cleanup failure is the only durable-write error.
-                            if (SecureKeyVault.isDurableCredentialCleanupFailure(err)) {
+                            // Do not publish a cached value after a failed primary ciphertext commit.
+                            // A later cleanup/read-back failure is different: the blob may be durable.
+                            if (SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(err)) {
                                 refreshCommittedLinkedAccounts()
                             }
                         }
@@ -719,23 +739,29 @@ class MainActivity : ComponentActivity() {
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
-                        val nonCredentialSettingsSaved = prefs.edit()
-                            .putString("provider", provider)
-                            .putString("provider_models_json", serializeStringMap(modelsMap))
-                            .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.8-flash")
-                            .putString("openai_model", modelsMap["openai"] ?: "gpt-6-luna")
-                            .putString("custom_endpoint_url", customUrl)
-                            .putString("upgrade_service_url", updateUrl)
-                            .putString("system_prompt", instructions)
-                            .putBoolean("web_search", webSearch)
-                            .putBoolean("free_only_mode", freeOnly)
-                            .putBoolean("automatic_fallback", autoFallback)
-                            .putBoolean("allow_paid_api", allowPaid)
-                            .putString("fallback_priority_csv", fallbackOrderList.joinToString(","))
-                            .putString("theme_mode", themeModeState)
-                            .putFloat("text_scale", textScaleState)
-                            .putString("accent_color", accentColorState)
-                            .commit()
+                        // A failed credential commit is rolled back in memory, but do not let this
+                        // settings transaction issue another write to the shared preference file.
+                        val nonCredentialSettingsSaved = if (credentialCommitNotDurable) {
+                            false
+                        } else {
+                            prefs.edit()
+                                .putString("provider", provider)
+                                .putString("provider_models_json", serializeStringMap(modelsMap))
+                                .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.8-flash")
+                                .putString("openai_model", modelsMap["openai"] ?: "gpt-6-luna")
+                                .putString("custom_endpoint_url", customUrl)
+                                .putString("upgrade_service_url", updateUrl)
+                                .putString("system_prompt", instructions)
+                                .putBoolean("web_search", webSearch)
+                                .putBoolean("free_only_mode", freeOnly)
+                                .putBoolean("automatic_fallback", autoFallback)
+                                .putBoolean("allow_paid_api", allowPaid)
+                                .putString("fallback_priority_csv", fallbackOrderList.joinToString(","))
+                                .putString("theme_mode", themeModeState)
+                                .putFloat("text_scale", textScaleState)
+                                .putString("accent_color", accentColorState)
+                                .commit()
+                        }
                         // Do not report a credential save as successful when either secure domain rejected it.
                         credentialSaveErrors.isEmpty() && nonCredentialSettingsSaved
                     },
