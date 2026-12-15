@@ -30,20 +30,71 @@ if [ ! -x "$GRADLE_BIN" ]; then
   cleanup_tmp_zip() { rm -f "$TMP_ZIP"; }
   trap cleanup_tmp_zip EXIT
   echo "Downloading Gradle ${GRADLE_VER} with bounded network timeouts..."
-  if command -v curl >/dev/null 2>&1; then
-    curl --connect-timeout 15 --max-time 300 --retry 2 --retry-all-errors --retry-delay 2 -fsSL "$DIST_URL" -o "$TMP_ZIP"
-  elif command -v wget >/dev/null 2>&1; then
-    timeout --signal=TERM --kill-after=5s 300s wget --timeout=30 --tries=3 --waitretry=2 -q "$DIST_URL" -O "$TMP_ZIP"
-  else
-    timeout --signal=TERM --kill-after=5s 300s python3 - "$DIST_URL" "$TMP_ZIP" <<'PY'
+  # Python owns the total deadline and child-process termination so this
+  # bootstrap works on macOS/BSD hosts without GNU coreutils `timeout`.
+  python3 - "$DIST_URL" "$TMP_ZIP" <<'PY'
+import os
 import shutil
+import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 
-with urllib.request.urlopen(sys.argv[1], timeout=30) as response, open(sys.argv[2], "wb") as output:
-    shutil.copyfileobj(response, output)
+url, destination = sys.argv[1], sys.argv[2]
+deadline = time.monotonic() + 330.0
+last_error = None
+
+for attempt in range(3):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        break
+    try:
+        if shutil.which("curl"):
+            command = [
+                "curl", "--connect-timeout", "15",
+                "--max-time", str(max(1, min(300, int(remaining)))),
+                "--retry", "0", "-fsSL", url, "-o", destination,
+            ]
+            subprocess.run(command, check=True, timeout=remaining)
+        elif shutil.which("wget"):
+            command = [
+                "wget", "--timeout", str(max(1, min(30, int(remaining)))),
+                "--tries", "1", "-q", url, "-O", destination,
+            ]
+            subprocess.run(command, check=True, timeout=remaining)
+        else:
+            with urllib.request.urlopen(url, timeout=min(30.0, remaining)) as response:
+                with open(destination, "wb") as output:
+                    while True:
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError("Gradle download exceeded its total deadline.")
+                        chunk = response.read(1024 * 1024)
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError("Gradle download exceeded its total deadline.")
+                        if not chunk:
+                            break
+                        output.write(chunk)
+
+        if not os.path.isfile(destination) or os.path.getsize(destination) == 0:
+            raise RuntimeError("Gradle download produced an empty archive.")
+        break
+    except (OSError, subprocess.SubprocessError, TimeoutError, urllib.error.URLError) as error:
+        last_error = error
+        try:
+            os.remove(destination)
+        except FileNotFoundError:
+            pass
+        if attempt < 2:
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                time.sleep(min(2.0, remaining))
+else:
+    raise SystemExit(f"Gradle download failed within the bounded retry window: {last_error}")
+
+if not os.path.isfile(destination) or os.path.getsize(destination) == 0:
+    raise SystemExit(f"Gradle download failed within the bounded retry window: {last_error}")
 PY
-  fi
 
   EXPECTED_SHA="$(sed -n 's/^distributionSha256Sum=//p' "$PROPS" | head -n1)"
   if ! printf '%s' "$EXPECTED_SHA" | grep -Eq '^[[:xdigit:]]{64}$'; then
