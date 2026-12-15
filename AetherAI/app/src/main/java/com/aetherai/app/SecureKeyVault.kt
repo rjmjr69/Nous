@@ -1590,6 +1590,7 @@ object SecureKeyVault {
         val updated = snapshot.copy(createdConversationIds = snapshot.createdConversationIds + conversationId)
         persistRestoreRollbackSnapshot(context, updated)
         updated
+        }
     }
 
     fun captureSystemRestoreRollbackSnapshot(
