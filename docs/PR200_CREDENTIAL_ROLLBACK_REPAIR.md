@@ -113,3 +113,12 @@ Exact-head CI must revalidate the new source and test changes. A passing result 
 A final concurrency audit identified that serializing writers alone still allowed a concurrent reader to observe SharedPreferences' in-memory candidate between a failed primary commit and its compensating rollback. Both SecureKeyVault.loadProviderKeys and loadLinkedAccountsJson now read the blob, authority marker, and any migration cleanup under the same AetherSettingsPreferenceWriteLock monitor. The monitor is reentrant, so authenticated migration cleanup can safely use the same commit helper while the read transaction is held.
 
 A deterministic concurrency test now commits an unverified candidate into the in-memory preference map, pauses before the simulated primary commit returns false, starts a concurrent vault read, verifies that read remains blocked, releases the failed commit, and proves the reader receives only the previously confirmed credential. This is the read-side complement to the later-unrelated-writer rollback regression.
+
+
+## Contention-test determinism — 2026-12-15
+
+The previous concurrency tests used a thread-start latch followed by a short negative wait. That did not prove the competing reader/writer had actually reached the contested monitor before the failed credential commit was released.
+
+The shared `AetherSettingsPreferenceWriteLock.withLock` helper now exposes an internal, null-by-default test observation hook immediately before monitor acquisition. The reader and assistant-consent writer tests capture the actual competing thread and wait until its state is `Thread.State.BLOCKED` while the primary credential commit is paused inside the monitor. Only then do they release the failed primary commit and verify rollback/readback. The test hooks are cleared in teardown. This makes the contention assertion evidence of monitor acquisition, not merely thread scheduling.
+
+The Build378 source-contract test now asserts that provider reads, linked-account reads and all wrapped/raw commit/apply paths use the same helper, and that the concurrency tests explicitly observe `BLOCKED` before release. The current source head must pass a fresh Full/Lite run and process-death/no-replay run; previous green runs do not validate this test strengthening.
