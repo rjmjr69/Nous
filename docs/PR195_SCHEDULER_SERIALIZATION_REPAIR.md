@@ -240,3 +240,11 @@ Official Google references checked December 15, 2026:
 - Gemini API deprecations: `https://ai.google.dev/gemini-api/docs/deprecations` — Gemini 2.5 Flash shut down December 1, 2026 and API requests route to 3.5 Flash-Lite; Gemini 3.5 Flash routes to 3.6 Flash; 3.8 Flash and 3.6 Flash are current supported models.
 
 This change is branch-only on PR #195 and has not yet passed exact-head Android CI or device acceptance. The user must personally confirm the project is Free Tier in Google AI Studio before enabling the owner attestation in Settings > Behavior. The switch is not an API-level verification and cannot protect against Google changing project eligibility after confirmation.
+
+
+## Final Gemini route policy review — December 15, 2026
+
+- Centralized the owner-session policy in `ProviderCatalog.isGeminiFreeTierVerifiedForSession`; tests prove the attestation is false for guest sessions, locked-owner sessions, and absent/mismatched key fingerprints.
+- The actionable Free-Only diagnostic is emitted only when a Gemini API key is configured. Linked-account-only Gemini sessions are not misdirected to an API-key confirmation control that they cannot use; they remain fail-closed and require a separately verified route.
+- Updated provider-catalog assertions and image/quota fallback fixtures to use current Gemini model IDs. Legacy persisted IDs still migrate on startup and backup restore.
+- Latest branch head: `39f49349fd24589704b05f535c9c5ee7ddb51a43`; comparison against main `0fffd52635639bd27f6bbe10a459f2f6cb616dbe`: 554 ahead / 59 behind. No exact-head workflow or status check was found. This is still branch-only and unvalidated by Android CI/device install.
