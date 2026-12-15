@@ -820,4 +820,23 @@ class SecureKeyVaultReadPolicyTest {
         assertEquals(mapOf("gemini" to "previous-secret"), SecureKeyVault.loadProviderKeys(context, prefs))
     }
 
+
+    @Test
+    fun credentialCommitFailureRecoveryPolicyDistinguishesRollbackOutcome() {
+        val rollbackFailed = CredentialCommitNotDurableException(
+            "disk rollback not confirmed",
+            rollbackDiskCommitSucceeded = false
+        )
+        val rollbackSucceeded = CredentialCommitNotDurableException(
+            "previous value restored",
+            rollbackDiskCommitSucceeded = true
+        )
+        val cleanupFailure = SecureKeyVault.CredentialCleanupException("legacy cleanup pending")
+
+        assertTrue(SecureKeyVault.credentialCommitFailureRequiresRecovery(rollbackFailed))
+        assertFalse(SecureKeyVault.credentialCommitFailureRequiresRecovery(rollbackSucceeded))
+        assertFalse(SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(rollbackFailed))
+        assertFalse(SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(rollbackSucceeded))
+        assertTrue(SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(cleanupFailure))
+    }
 }
