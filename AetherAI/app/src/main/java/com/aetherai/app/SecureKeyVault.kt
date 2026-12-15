@@ -1435,6 +1435,13 @@ object SecureKeyVault {
 
     private val systemRestoreLock = Any()
 
+    /**
+     * Global credential/restore lock order: preference-write monitor first, then restore journal.
+     * Credential writers use this same order when checking the unresolved restore marker.
+     */
+    private fun <T> withCredentialAndRestoreLock(block: () -> T): T =
+        AetherSettingsPreferenceWriteLock.withLock { synchronized(systemRestoreLock, block) }
+
     /** Serialize policy readers/writers with restore journal inspection and rollback. */
     internal fun <T> withSystemRestoreLock(block: () -> T): T =
         synchronized(systemRestoreLock, block)
@@ -1610,7 +1617,6 @@ object SecureKeyVault {
         beforeRestoreRollbackSnapshotPersistForTests?.invoke()
         persistRestoreRollbackSnapshot(context, snapshot)
         snapshot
-        }
     }
 
     private fun markSystemRestoreTerminal(context: Context, state: String): Boolean =
@@ -1696,7 +1702,7 @@ object SecureKeyVault {
         context: Context,
         store: ConversationStore,
         snapshot: SystemRestoreRollbackSnapshot
-    ): List<String> = synchronized(systemRestoreLock) {
+    ): List<String> = withCredentialAndRestoreLock {
         val terminalMarker = restoreJournalCommitFile(context)
         val terminalState = runCatching {
             if (terminalMarker.exists()) terminalMarker.readText() else null
