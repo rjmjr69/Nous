@@ -5,17 +5,14 @@ from __future__ import annotations
 
 import math
 import os
-import shutil
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
-from pathlib import Path
 from typing import Callable
 
 DEFAULT_DEADLINE_SECONDS = 330.0
 DEFAULT_RETRY_DELAY_SECONDS = 2.0
+DEFAULT_MAX_DOWNLOAD_BYTES = 268435456
 
 
 def _positive_float(name: str, default: float) -> float:
@@ -31,31 +28,42 @@ def _positive_float(name: str, default: float) -> float:
     return value
 
 
-def _transport() -> str:
-    forced = os.environ.get("NOUS_GRADLE_DOWNLOAD_TRANSPORT", "").strip().lower()
-    if forced:
-        if forced not in {"curl", "wget", "urllib"}:
-            raise RuntimeError("NOUS_GRADLE_DOWNLOAD_TRANSPORT must be curl, wget or urllib")
-        if forced in {"curl", "wget"} and not shutil.which(forced):
-            raise RuntimeError(f"Forced Gradle downloader is unavailable: {forced}")
-        return forced
-    if shutil.which("curl"):
-        return "curl"
-    if shutil.which("wget"):
-        return "wget"
-    return "urllib"
+def _positive_int(name: str, default: int) -> int:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    try:
+        value = int(raw, 10)
+    except ValueError as error:
+        raise RuntimeError(f"{name} must be a positive integer") from error
+    if value <= 0:
+        raise RuntimeError(f"{name} must be a positive integer")
+    return value
 
 
 def _urllib_child() -> str:
+    # The child streams the response and enforces the byte ceiling while data is
+    # arriving. The parent independently enforces the shared wall-clock deadline.
     return """import sys
 import urllib.request
 
-with urllib.request.urlopen(sys.argv[1], timeout=30) as response:
-    with open(sys.argv[2], "wb") as output:
+url, destination = sys.argv[1], sys.argv[2]
+max_bytes = int(sys.argv[3])
+downloaded_bytes = 0
+with urllib.request.urlopen(url, timeout=30) as response:
+    content_length = response.headers.get("Content-Length")
+    if content_length is not None and int(content_length) > max_bytes:
+        print("Gradle download exceeds configured size limit.", file=sys.stderr)
+        raise SystemExit(3)
+    with open(destination, "wb") as output:
         while True:
             chunk = response.read(1048576)
             if not chunk:
                 break
+            downloaded_bytes += len(chunk)
+            if downloaded_bytes > max_bytes:
+                print("Gradle download exceeds configured size limit.", file=sys.stderr)
+                raise SystemExit(3)
             output.write(chunk)
 """
 
@@ -66,11 +74,12 @@ def download(
     *,
     deadline_seconds: float | None = None,
     retry_delay_seconds: float | None = None,
+    max_download_bytes: int | None = None,
     transport: str | None = None,
     monotonic: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], None] = time.sleep,
 ) -> None:
-    """Download within one absolute deadline shared by all attempts."""
+    """Download within one absolute deadline and a streaming byte ceiling."""
     total_budget = (
         deadline_seconds
         if deadline_seconds is not None
@@ -83,9 +92,13 @@ def download(
     )
     if not math.isfinite(retry_delay) or retry_delay < 0:
         raise RuntimeError("Gradle download retry delay must be finite and non-negative")
-    selected_transport = transport or _transport()
-    if selected_transport not in {"curl", "wget", "urllib"}:
-        raise RuntimeError("Unsupported Gradle download transport")
+    byte_limit = max_download_bytes if max_download_bytes is not None else _positive_int(
+        "NOUS_GRADLE_DOWNLOAD_MAX_BYTES", DEFAULT_MAX_DOWNLOAD_BYTES
+    )
+    if type(byte_limit) is not int or byte_limit <= 0:
+        raise RuntimeError("Gradle download size limit must be a positive integer")
+    if transport not in (None, "urllib"):
+        raise RuntimeError("Only the bounded streaming urllib transport is supported.")
 
     deadline = monotonic() + total_budget
     last_error: BaseException | None = None
@@ -94,43 +107,34 @@ def download(
         remaining = deadline - monotonic()
         if remaining <= 0:
             break
+        command = [
+            sys.executable, "-c", _urllib_child(), url, destination, str(byte_limit),
+        ]
         try:
-            if selected_transport == "curl":
-                command = [
-                    "curl", "--connect-timeout", "15",
-                    "--max-time", str(max(1, min(300, int(remaining)))),
-                    "--retry", "0", "-fsSL", url, "-o", destination,
-                ]
-            elif selected_transport == "wget":
-                command = [
-                    "wget", "--timeout", str(max(1, min(30, int(remaining)))),
-                    "--tries", "1", "-q", url, "-O", destination,
-                ]
-            else:
-                command = [
-                    sys.executable, "-c", _urllib_child(), url, destination,
-                ]
-
             subprocess.run(command, check=True, timeout=remaining)
             if not os.path.isfile(destination) or os.path.getsize(destination) == 0:
                 raise RuntimeError("Gradle download produced an empty archive.")
+            if os.path.getsize(destination) > byte_limit:
+                raise RuntimeError("Gradle download exceeded configured size limit.")
             return
-        except (
-            OSError,
-            subprocess.SubprocessError,
-            TimeoutError,
-            urllib.error.URLError,
-            RuntimeError,  # Includes an HTTP-200 response that produced an empty archive.
-        ) as error:
+        except subprocess.CalledProcessError as error:
+            if error.returncode == 3:
+                try:
+                    os.remove(destination)
+                except FileNotFoundError:
+                    pass
+                raise RuntimeError("Gradle download exceeded configured size limit.") from error
             last_error = error
-            try:
-                os.remove(destination)
-            except FileNotFoundError:
-                pass
-            if attempt < 2:
-                remaining = deadline - monotonic()
-                if remaining > 0:
-                    sleep(min(retry_delay, remaining))
+        except (OSError, subprocess.SubprocessError, TimeoutError, RuntimeError) as error:
+            last_error = error
+        try:
+            os.remove(destination)
+        except FileNotFoundError:
+            pass
+        if attempt < 2:
+            remaining = deadline - monotonic()
+            if remaining > 0:
+                sleep(min(retry_delay, remaining))
 
     raise RuntimeError(
         f"Gradle download failed within the bounded retry window: {last_error}"
