@@ -62,7 +62,11 @@ data class ResearchWorkspaceSnapshot(
     val schemaVersion: Int = 2
 )
 
-/** Deterministic validation and bounded-data rules shared by UI, store and tests. */
+/**
+ * Deterministic validation and bounded-data rules shared by UI, store and tests.
+ * Retrieved excerpts preserve boundary whitespace; their digest is recomputed from the
+ * exact bounded UTF-8 bytes persisted and displayed, never from a pre-normalized value.
+ */
 object ResearchWorkspacePolicy {
     const val MAX_PROJECTS = 50
     const val MAX_TASKS = 300
