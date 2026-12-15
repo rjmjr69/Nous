@@ -21,6 +21,7 @@ required = {
     "portable Python download driver": 'python3 - "$DIST_URL" "$TMP_ZIP" <<\'PY\'',
     "overall download deadline": "deadline = time.monotonic() + 330.0",
     "bounded retries": "for attempt in range(3)",
+    "curl connect timeout": "--connect-timeout 15",
     "bounded curl transfer": '"--max-time", str(max(1, min(300, int(remaining))))',
     "bounded child process": "subprocess.run(command, check=True, timeout=remaining)",
     "bounded urllib fallback": "urlopen(url, timeout=min(30.0, remaining))",
