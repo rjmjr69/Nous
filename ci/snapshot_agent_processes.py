@@ -103,6 +103,19 @@ def summarize_job(job: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+ACTIVE_RUN_STATUSES = {"queued", "in_progress", "waiting"}
+
+
+def select_runs_for_snapshot(
+    runs: list[dict[str, Any]],
+    historical_limit: int = 20,
+) -> list[dict[str, Any]]:
+    """Keep every active run; cap only completed historical evidence."""
+    active = [run for run in runs if run.get("status") in ACTIVE_RUN_STATUSES]
+    historical = [run for run in runs if run.get("status") not in ACTIVE_RUN_STATUSES]
+    return active + historical[:max(0, historical_limit)]
+
+
 def summarize_run(run: dict[str, Any], jobs: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "id": run.get("id"),
@@ -149,7 +162,8 @@ def main() -> int:
                 if run.get("status") == "completed":
                     seen_workflows.add(key)
         run_snapshots = []
-        for run in selected[:20]:
+        # Never truncate active runs: each can own jobs that must remain visible in the process registry.
+        for run in select_runs_for_snapshot(selected):
             jobs = api_get_paginated(
                 attempt_jobs_path(repository, int(run["id"]), int(run.get("run_attempt") or 1)),
                 collection_key="jobs",
