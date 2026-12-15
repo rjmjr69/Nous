@@ -394,6 +394,14 @@ internal object HeartbeatOccurrenceStore {
         }
     }
 
+    internal fun incompleteOccurrenceIds(context: Context): Set<String>? = synchronized(lock) {
+        val states = load(context)
+        if (storageUnreadable) return@synchronized null
+        states.filterValues { !it.completed }.map { (ruleId, state) ->
+            occurrenceId(ruleId, state)
+        }.toSet()
+    }
+
     private fun load(context: Context): Map<String, State> {
         confirmedStates?.let { return it }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
