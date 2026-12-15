@@ -151,6 +151,13 @@ class SystemRestoreTransactionTest {
                 effectiveDuringRecovery.copy(scheduledHeartbeatEnabled = true)
             ) != null
         )
+        val authorization = NousDeepControlGuard.authorizeAndRecord(
+            context,
+            capability = "SMS_REPLY",
+            target = "notification=restore-in-progress"
+        )
+        assertFalse(authorization.first)
+        assertFalse(policyPrefs.contains("audit_json"))
 
         val failures = SecureKeyVault.rollbackSystemRestore(context, store, snapshot)
         assertTrue("Rollback failures: $failures", failures.isEmpty())
