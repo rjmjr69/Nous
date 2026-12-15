@@ -1,11 +1,29 @@
 # Active NOUS Agent Handoff
 
+## Live recovery checkpoint — 2026-12-15 17:10 UTC (authoritative)
+
+- Live main SHA: `1581f4a729154e373353f99d5e85ad1f86a67830`. Build378 / 1.10.324 / versionCode 378 remains the last verified integrated app and APK baseline.
+- Five open PRs remain: #195 `10ed805` (473 ahead / 16 behind), #199 `ba8c9f0` (114 / 23), #200 `168fdbc` (117 / 23), #201 `bcad9c1` (67 / 23), #203 `060fa90` (53 / 23). All diverge from current main; no PR is merged.
+- PR #202 is closed unmerged as superseded by #201. Its remote branch remains; the connected GitHub operations do not expose branch deletion.
+- Exact-head checks on #195/#199/#200/#201 after recent source/doc commits are unverified. PR #203 code checkpoint `cda7393` passed earlier gates, but its current documentation-only head `060fa90` is unverified and the PR is dirty/conflicted with main.
+- Latest Build378 APKs remain the only verified installer set. No new APK is claimed from these branches; physical ARM64 acceptance remains pending.
+- Continue parallel repair and review; never wait idle on one CI job. Resolve divergence without force-push or loss of unique commits. No merge until exact-head checks and fresh review pass.
+
+### Current integration order
+
+1. #200 credential durability; reconcile shared vault/settings overlap with #195.
+2. #195 scheduler/restore; current API 30 AOSP ATD process-death workflow is awaiting fresh exact-head run after an API 35 emulator infrastructure failure.
+3. #199 parser/research; latest metadata and partial-capture repairs need exact-head CI/review.
+4. #201 Gradle bootstrap; deterministic retry-count test repair needs exact-head CI/review.
+5. #203 GUI; retain minimal chat-first direction, resolve conflict, rerun exact-head gates and physical accessibility acceptance.
+
+
 **Updated:** 2026-12-14 16:27 UTC  
 **Authority:** Owner direction is to finish verified work into `main`, continue parallel workstreams, and never report branch-only work as integrated.  
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
-## Current live status — 2026-12-15 03:58 UTC (authoritative; read this first)
+## Historical checkpoint — 2026-12-15 03:58 UTC (superseded by the 17:10 checkpoint above)
 
 - Verified live main SHA: `83d140504d57fe0328807e49b379a0351e5aaac2`. Re-fetch main before any mutation.
 - Six workstreams remain in scope; #202 is now closed as a superseded toolchain experiment. Its branch/history is retained; #201 is the only Gradle candidate still open.
@@ -43,9 +61,9 @@
 - First automated snapshot succeeded: run `49444960865`, artifact `16835535156`, SHA-256 `93b8f56212abe695c4775b5634a3703aa034ea07f3ad15292384fa549dfe5e89`. It captured six open PRs and eleven active jobs. Snapshot main SHA: `4b04668ae2f5f2b70535350beec3c5b045b827f8`.
 - Collector/tests: `ci/snapshot_agent_processes.py`, `ci/test_snapshot_agent_processes.py`. The monitor does not preserve uncommitted workspace changes or guarantee recovery of a lost interactive session.
 
-### Current branch integration state
+### Historical branch integration state — superseded
 
-All six active PR branches now contain current main as an ancestor. Each compares as ahead with zero commits behind, and GitHub reports mergeable=true.
+The following table is retained as a historical observation only. Its claim that all branches contain main and are mergeable is no longer current.
 
 | PR | Workstream | Exact head | Full/Lite | Process-death | Docs / continuity |
 |---|---|---|---|---|---|
