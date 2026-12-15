@@ -84,6 +84,8 @@ jobs:
         run: |
           bash -n scripts/run-agent-process-death-ci.sh
           bash -n scripts/test-agent-process-death.sh
+          bash -n scripts/agent-process-death-observations.sh
+          bash scripts/test-agent-process-death-observations.sh
 
       - name: Prepare host process-death report
         run: |
