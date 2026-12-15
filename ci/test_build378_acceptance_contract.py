@@ -71,6 +71,10 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         )
         vault = source("AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt")
         self.assertIn('if (fileName == "aether_settings") AetherSettingsPreferenceWriteLock.wrap', vault)
+        self.assertGreaterEqual(
+            vault.count("backupPreferenceFile(context, fileName).edit()"),
+            2,
+        )
         service = source("AetherAI/app/src/main/java/com/aetherai/app/agent/NousAppFunctionService.kt")
         self.assertIn("AetherSettingsPreferenceWriteLock.commitBoolean", service)
         quota = source("AetherAI/app/src/main/java/com/aetherai/app/data/OpenRouterFreeQuotaManager.kt")
