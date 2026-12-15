@@ -1,6 +1,5 @@
 package com.aetherai.app.data
 
-import com.aetherai.app.NoBackgroundStartupApplication
 import org.robolectric.annotation.Config
 
 import org.junit.Assert.assertEquals
