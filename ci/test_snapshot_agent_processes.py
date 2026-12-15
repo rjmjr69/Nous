@@ -1,6 +1,6 @@
 import unittest
 
-from snapshot_agent_processes import summarize_job, summarize_run
+from snapshot_agent_processes import summarize_job, summarize_run, summarize_pull_request
 
 
 class AgentRecoverySnapshotTests(unittest.TestCase):
@@ -18,6 +18,26 @@ class AgentRecoverySnapshotTests(unittest.TestCase):
         self.assertEqual(job["status"], "in_progress")
         self.assertIsNone(job["conclusion"])
         self.assertIn("/job/123", job["html_url"])
+
+    def test_pull_snapshot_preserves_exact_refs_and_merge_block_state(self):
+        pull = summarize_pull_request({
+            "number": 195,
+            "title": "Scheduler hardening",
+            "state": "open",
+            "draft": False,
+            "base": {"ref": "main", "sha": "a" * 40},
+            "head": {"ref": "feature/scheduler", "sha": "b" * 40},
+            "mergeable": True,
+            "mergeable_state": "blocked",
+            "changed_files": 12,
+            "updated_at": "2026-12-15T02:38:49Z",
+            "html_url": "https://github.com/rjmjr69/Nous/pull/195",
+        }, [{"id": 123, "head_sha": "b" * 40}])
+        self.assertEqual(pull["head_sha"], "b" * 40)
+        self.assertEqual(pull["base_sha"], "a" * 40)
+        self.assertTrue(pull["mergeable"])
+        self.assertEqual(pull["mergeable_state"], "blocked")
+        self.assertEqual(pull["workflow_runs"][0]["head_sha"], "b" * 40)
 
     def test_run_snapshot_binds_workflow_to_exact_head(self):
         run = summarize_run({
