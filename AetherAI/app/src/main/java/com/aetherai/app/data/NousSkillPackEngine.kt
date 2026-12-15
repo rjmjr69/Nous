@@ -661,6 +661,24 @@ object NousSkillPackEngine {
         }
     }
 
+    /** Require a durable, action-specific audit record before any connector request is sent. */
+    internal fun requireDurableConnectorDispatchAudit(
+        context: Context,
+        connector: NousRemoteConnector,
+        preview: String
+    ) {
+        check(
+            NousDeepControlGuard.recordAudit(
+                context,
+                "CONNECTOR_EXEC",
+                "${connector.name}: ${preview.replace('\n', ' ')}",
+                "DISPATCHED"
+            )
+        ) {
+            "The security audit could not be durably persisted; no connector request was sent. Approve the action again."
+        }
+    }
+
     /** Executes a connector action only after the user explicitly approves its queued action. */
     suspend fun executeApprovedConnectorAction(
         context: Context,
@@ -686,12 +704,7 @@ object NousSkillPackEngine {
             val cleanAction = actionText.trim()
             require(cleanAction.isNotEmpty()) { "Approved connector action cannot be empty." }
             val preview = buildApprovedConnectorPreview(connector, cleanAction)
-            NousDeepControlGuard.recordAudit(
-                context,
-                "CONNECTOR_EXEC",
-                "${connector.name}: ${preview.replace('\n', ' ')}",
-                "DISPATCHED"
-            )
+            requireDurableConnectorDispatchAudit(context, connector, preview)
             when (connector.method.uppercase()) {
                 "GET" -> builder.get()
                 "POST" -> {
