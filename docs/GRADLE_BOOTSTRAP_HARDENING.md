@@ -80,3 +80,16 @@ The Python bootstrap contract test now statically verifies the Windows wrapper a
 **Current code checkpoint:** `f9bca0c94a6b6904ca998bf5c487c41e3e137830`. No exact-head workflow run found; previous checks on `7058f0f` remain historical.
 
 A dedicated `.github/workflows/windows-gradle-bootstrap.yml` job now runs on `windows-latest`: it executes the portable contract/retry tests, installs Java 17, and launches two concurrent `gradlew.bat --version` processes to exercise the PowerShell download lock, checksum, extraction and cache promotion under Windows. The workflow also supports manual dispatch. No run has yet been observed for the current PR head.
+
+
+## Finite timeout configuration validation — 2026-12-15
+
+A forensic edge-case review found that Python float parsing accepted `NaN` and infinity for environment-supplied timeout/retry values because the previous guard checked only whether a value was less than or equal to zero. These values do not represent bounded durations and could bypass the intended deadline contract or fail unpredictably inside subprocess/sleep handling.
+
+Repair on the current branch:
+- `_positive_float` now rejects every non-finite value as well as zero/negative values.
+- Explicit `deadline_seconds` must be finite and strictly positive.
+- Explicit `retry_delay_seconds` must be finite and non-negative; zero remains supported for deterministic tests.
+- `ci/test_gradle_bootstrap.py` now covers environment and explicit arguments for `NaN`, positive/negative infinity, and negative retry delays. The static contract test requires both finite checks.
+
+Code commits: `95b454105ee568a1482277cc24f8ac954003331f`, `ab7f8c7b98c1920d7beb7df3476ac083c890e015`, `873ac3989f13c6f2be9545258c28d8c7f1af4424`. Exact-head Android Full/Lite, process-death, docs hygiene, continuity and Windows runtime validation remain pending; no pass is claimed for this head.
