@@ -97,3 +97,12 @@ Regression coverage includes a Robolectric test proving chained commit/apply exe
 - `SecureKeyVault.restoreWorkspaceData` and `rollbackSystemRestore` now obtain the `aether_settings` editor through `backupPreferenceFile(context, fileName)`. This wraps only the credential-bearing preference file and leaves unrelated preference files unchanged.
 - The Build378 acceptance contract now asserts both restore writer call sites use the shared helper, rather than merely checking that the helper exists. This closes a review gap where the helper had been introduced but the restore paths still bypassed it.
 - Fresh exact-head Full/Lite, process-death/no-replay and independent review are required after these changes. The previous review's quota/restore writer findings are addressed in source; no validation pass is claimed until CI completes.
+
+
+## Legacy cleanup writer audit — 2026-12-15
+
+A follow-up audit found four remaining aether_settings cleanup commits in SecureKeyVault that used the supplied editor directly after authenticated read-back: provider and linked-account migration cleanup, plus their resume-after-interruption paths. They now call AetherSettingsPreferenceWriteLock.commit(...) even when the caller supplied a raw SharedPreferences instance. This prevents those paths from bypassing the shared writer monitor.
+
+The source-contract test now asserts all four cleanup commits use the shared lock. The rollback-failure regression also performs a later unrelated preference write after the compensating commit reports uncertain disk durability, then verifies the rejected encrypted blob and authority marker are still absent from the in-memory preference map. This covers the later-flush scenario rather than stopping immediately after the rollback attempt.
+
+Exact-head CI must revalidate the new source and test changes. A passing result on the previous PR head does not apply to this update.
