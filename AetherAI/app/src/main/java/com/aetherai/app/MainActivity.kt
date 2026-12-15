@@ -15,6 +15,11 @@ import android.animation.ValueAnimator
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -10718,6 +10723,7 @@ private fun MessageBubble(
     onSaveCode: ((String, String) -> Unit)? = null,
     onOpenImage: ((androidx.compose.ui.graphics.ImageBitmap, String) -> Unit)? = null
 ) {
+    var showRouteDetails by rememberSaveable(message.id) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
         val bubbleMod = Modifier.fillMaxWidth(if (message.fromUser) 0.90f else 1f).widthIn(max = 780.dp)
         val bubbleShape = RoundedCornerShape(if (message.fromUser) 22.dp else 18.dp)
@@ -10770,33 +10776,119 @@ private fun MessageBubble(
                             Text(
                                 text = badgeLabel,
                                 color = if (message.didFailOver) NousPalette.PearlSilver else NousPalette.SoftLavender,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 maxLines = 1
                             )
                         }
                     }
                 }
-                if (!message.fromUser && message.routingModeLabel.isNotBlank()) {
-                    Text(
-                        text = "Route: ${message.routingModeLabel} · ${message.eligibleRouteCount} routes eligible · ${if (message.didFailOver) "fallback used" else "first route succeeded"}",
-                        color = Muted,
-                        fontSize = 10.sp
-                    )
-                    if (message.plannedRouteOrder.isNotBlank()) {
-                        Text("Planned order: ${message.plannedRouteOrder}", color = Muted.copy(alpha = 0.82f), fontSize = 10.sp, maxLines = 2)
+                if (!message.fromUser && (
+                        message.routingModeLabel.isNotBlank() ||
+                            message.fallbackReason.isNotBlank() ||
+                            message.costCredits.isNotBlank() ||
+                            message.actualModelId.isNotBlank() ||
+                            message.actualProviderName.isNotBlank() ||
+                            message.promptTokens != null ||
+                            message.completionTokens != null ||
+                            message.totalTokens != null ||
+                            message.plannedRouteOrder.isNotBlank() ||
+                            message.routeExecutionTrace.isNotBlank()
+                    )) {
+                    if (message.routingModeLabel.isNotBlank()) {
+                        Text(
+                            text = "Route: ${message.routingModeLabel}" +
+                                if (message.didFailOver) " · fallback used" else "",
+                            color = if (message.didFailOver) Color(0xFFFFC078) else Muted,
+                            fontSize = 11.sp
+                        )
                     }
-                    if (message.modelId.isNotBlank() && message.providerName.contains("OpenRouter", true)) {
-                        Text("Requested: ${message.modelId} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { "not reported" }}", color = Cyan, fontSize = 10.sp, lineHeight = 14.sp)
-                        val usage = listOfNotNull(message.promptTokens?.let { "in $it" }, message.completionTokens?.let { "out $it" }, message.totalTokens?.let { "total $it" }).joinToString(" · ")
-                        if (usage.isNotBlank() || message.costCredits.isNotBlank()) Text("Usage: ${usage.ifBlank { "tokens unavailable" }}${if(message.costCredits.isNotBlank()) " · Cost ${message.costCredits} credits" else " · cost not reported"}", color = Muted, fontSize = 10.sp)
+                    // Keep provider/model provenance, usage and cost visible. Only verbose
+                    // route planning and attempt traces are progressively disclosed.
+                    val hasProviderExecutionMetadata =
+                        message.actualModelId.isNotBlank() ||
+                            message.actualProviderName.isNotBlank() ||
+                            message.promptTokens != null ||
+                            message.completionTokens != null ||
+                            message.totalTokens != null
+                    if (hasProviderExecutionMetadata) {
+                        Text(
+                            "Requested: ${message.modelId.ifBlank { "not reported" }} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { message.providerName.ifBlank { "not reported" } }}",
+                            color = Cyan,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
+                        )
                     }
-                    if (message.routeExecutionTrace.isNotBlank()) {
-                        Text("Actual attempts:\n${message.routeExecutionTrace}", color = if (message.didFailOver) Color(0xFFFFC078) else Muted, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 7)
-                        Text("Copy diagnostics",color=Cyan,fontSize=11.sp,fontWeight=FontWeight.SemiBold,
-                            modifier=Modifier.clickable{onCopyDiagnostics()}.padding(top=3.dp))
+                    val usage = listOfNotNull(
+                        message.promptTokens?.let { "in $it" },
+                        message.completionTokens?.let { "out $it" },
+                        message.totalTokens?.let { "total $it" }
+                    ).joinToString(" · ")
+                    if (usage.isNotBlank() || message.costCredits.isNotBlank()) {
+                        Text(
+                            "Usage: ${usage.ifBlank { "tokens not reported" }}${if (message.costCredits.isNotBlank()) " · Cost ${message.costCredits} credits" else ""}",
+                            color = Muted,
+                            fontSize = 11.sp
+                        )
                     }
                     if (message.fallbackReason.isNotBlank()) {
-                        Text("Fallback reason: ${message.fallbackReason}", color = Color(0xFFFFC078), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 3)
+                        Text(
+                            "Fallback reason: ${message.fallbackReason}",
+                            color = Color(0xFFFFC078),
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp,
+                            maxLines = 3
+                        )
+                    }
+                    val hasExpandableRouteDetails =
+                        message.plannedRouteOrder.isNotBlank() || message.routeExecutionTrace.isNotBlank()
+                    if (hasExpandableRouteDetails) {
+                        TextButton(
+                            onClick = { showRouteDetails = !showRouteDetails },
+                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                        ) {
+                            Text(
+                                if (showRouteDetails) "Hide route details" else "Show route details",
+                                color = Cyan,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        AnimatedVisibility(
+                            visible = showRouteDetails,
+                            enter = fadeIn(animationSpec = tween(180)) + expandVertically(animationSpec = tween(180)),
+                            exit = fadeOut(animationSpec = tween(120)) + shrinkVertically(animationSpec = tween(140))
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                if (message.plannedRouteOrder.isNotBlank()) {
+                                    Text(
+                                        "Planned order: ${message.plannedRouteOrder}",
+                                        color = Muted.copy(alpha = 0.82f),
+                                        fontSize = 11.sp,
+                                        maxLines = 2
+                                    )
+                                }
+                                if (message.routeExecutionTrace.isNotBlank()) {
+                                    Text(
+                                        "Actual attempts:\n${message.routeExecutionTrace}",
+                                        color = if (message.didFailOver) Color(0xFFFFC078) else Muted,
+                                        fontSize = 11.sp,
+                                        lineHeight = 15.sp,
+                                        maxLines = 7
+                                    )
+                                    TextButton(
+                                        onClick = onCopyDiagnostics,
+                                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
+                                    ) {
+                                        Text(
+                                            "Copy diagnostics",
+                                            color = Cyan,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 Spacer(Modifier.height(6.dp))

@@ -56,10 +56,39 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("zip -qr ../release-assets/supply-chain-evidence.zip supply-chain", workflow)
         self.assertIn("release-assets/supply-chain-evidence.zip", workflow)
 
-    def test_candidate_build_identity_remains_build378(self):
+    def test_candidate_build_identity_advances_to_build379(self):
         gradle = source("AetherAI/app/build.gradle.kts")
-        self.assertIn("versionCode = 378", gradle)
-        self.assertIn('versionName = "1.10.324"', gradle)
+        self.assertIn("versionCode = 379", gradle)
+        self.assertIn('versionName = "1.10.325"', gradle)
+
+    def test_route_details_are_collapsed_animated_and_actionable(self):
+        activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        bubble = activity.split("private fun MessageBubble(", 1)[1]
+        self.assertIn("rememberSaveable(message.id) { mutableStateOf(false) }", bubble)
+        self.assertIn("AnimatedVisibility(", bubble)
+        self.assertIn("fadeIn(animationSpec = tween(180))", bubble)
+        self.assertIn("TextButton(", bubble)
+        self.assertIn("onClick = onCopyDiagnostics", bubble)
+        route_metadata = bubble.split("if (!message.fromUser && (", 1)[1].split(
+            "Spacer(Modifier.height(6.dp))", 1
+        )[0]
+        self.assertIn("fontSize = 11.sp", route_metadata)
+        self.assertIn("lineHeight = 15.sp", route_metadata)
+
+
+    def test_route_provenance_and_usage_are_provider_agnostic(self):
+        activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        bubble = activity.split("private fun MessageBubble(", 1)[1]
+        metadata = bubble.split("if (!message.fromUser && (", 1)[1].split(
+            "Spacer(Modifier.height(6.dp))", 1
+        )[0]
+        self.assertIn("message.plannedRouteOrder.isNotBlank()", metadata)
+        self.assertIn("message.actualProviderName.isNotBlank()", metadata)
+        self.assertIn("message.totalTokens != null", metadata)
+        self.assertIn("val hasProviderExecutionMetadata", metadata)
+        self.assertIn("Served by:", metadata)
+        self.assertIn('"Usage: ', metadata)
+        self.assertNotIn("providerName.contains(\"OpenRouter\"", metadata)
 
 
 if __name__ == "__main__":
