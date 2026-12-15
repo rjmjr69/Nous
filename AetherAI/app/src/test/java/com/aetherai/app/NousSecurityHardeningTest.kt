@@ -68,7 +68,11 @@ class NousSecurityHardeningTest {
     @Test
     fun migratesRetiredGeminiModelSelectionsToCurrentModels() {
         assertEquals("gemini-3.5-flash-lite", ProviderCatalog.normalizeModelId("gemini", "gemini-2.5-flash"))
+        assertEquals("gemini-3.5-flash-lite", ProviderCatalog.normalizeModelId("gemini", "gemini-2.5-flash-lite"))
+        assertEquals("gemini-3.5-flash-lite", ProviderCatalog.normalizeModelId("gemini", "gemini-3.1-flash-lite"))
         assertEquals("gemini-3.6-flash", ProviderCatalog.normalizeModelId("gemini", "gemini-3.5-flash"))
+        assertEquals("gemini-3.6-flash", ProviderCatalog.normalizeModelId("gemini", "gemini-3-flash-preview"))
+        assertEquals("gemini-3.8-flash", ProviderCatalog.normalizeModelId("gemini", "gemini-3.7-flash"))
         assertEquals("llama-3.3-70b-versatile", ProviderCatalog.normalizeModelId("groq", "llama-3.3-70b-versatile"))
     }
 
