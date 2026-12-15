@@ -5,6 +5,19 @@
 **Owner:** repository owner
 **Rule of this document:** a rule that has no enforcement mechanism is deleted, not written down.
 
+## Live integration order — 2026-12-15
+
+This is the current PR integration sequence, subordinate to the trunk-based rules below. Re-fetch live refs and exact-head checks before acting; these PR heads are branch-only until merged.
+
+1. **PR #200 — credential durability first.** Complete exact-head Full/Lite, process-death/no-replay, docs/continuity and fresh independent review. Reconcile its shared `aether_settings` writer/read fence with #195 before merge.
+2. **PR #195 — scheduler/restore second.** Reconcile against the integrated #200 credential fence, preserve restore-before-policy lock order, and rerun every exact-head gate. Recent changes include durable connector audit-before-dispatch, restore-gated reconciliation, fail-closed credential reload after interrupted restore, occurrence-ledger rollback, exact rule identity, Run Now scope binding and bounded restore approvals.
+3. **PR #199 — parser/research integrity.** Complete repeated-CDATA linear scanning, exact excerpt/hash integrity and timeout fallback validation; then integrate after the #200/#195 boundary is stable.
+4. **PR #203 — GUI.** Resolve the dirty merge conflict with main, rerun gates and complete TalkBack/physical ARM64 acceptance. Preserve the minimal chat-first, polished adaptive direction.
+5. **PR #201 — build/recovery infrastructure.** Validate Gradle bootstrap and the recovery snapshot collector's all-page pagination and attempt-bound job retrieval; reconcile its main divergence before merge.
+6. **PR #202 — closed.** Isolated Gradle/AGP/Kotlin trial is superseded by #201 and must not be merged.
+
+No PR is considered integrated from CI success alone; merge only after the exact branch head is current with main, independent review is clean, and the post-merge main build/process-death gates pass. Remote branch deletion must not be claimed unless a supported GitHub operation confirms it.
+
 ---
 
 ## 1. Why the previous process failed
