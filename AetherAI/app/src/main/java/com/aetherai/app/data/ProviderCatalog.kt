@@ -256,6 +256,12 @@ object ProviderCatalog {
         }
     }
 
+    fun isGeminiFreeTierVerifiedForSession(
+        attestationMatchesCurrentKey: Boolean,
+        ownerUnlocked: Boolean,
+        guestMode: Boolean
+    ): Boolean = attestationMatchesCurrentKey && ownerUnlocked && !guestMode
+
     fun isModelFreeTier(
         providerId: String,
         modelId: String,
