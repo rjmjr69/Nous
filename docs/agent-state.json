@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T13:58:31Z",
+  "updated_at_utc": "2026-12-15T16:52:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -254,44 +254,49 @@
     {
       "pr": 201,
       "branch": "deps/gradle-9-9-4-security-only",
-      "head": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
+      "head": "c0cef206231ac83836042c98bbc7e8c376d39a6c",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
-      "status": "production_download_driver_and_active_run_retention_committed_validation_pending",
-      "next": "Exact current PR head 2f64b8e includes all-active-run retention, attempt-bound pagination and the extracted production Gradle downloader with a shared-deadline retry-loop test. Exact-head CI and fresh independent review remain pending; reconcile the 23-commit main divergence before merge.",
+      "status": "retry_test_flakiness_repaired_validation_pending",
+      "next": "Exact head c0cef20 separates deterministic retry count from the real-child deadline test. Validate on exact head; verify all active workflow retention and recheck process-death scope. Reconcile 23 commits behind main before merge.",
       "ahead_behind": {
-        "ahead": 62,
+        "ahead": 63,
         "behind": 23
       },
       "checks": [
         {
           "name": "Android Full/Lite CI",
           "status": "unverified",
-          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
-          "run_id": null
+          "head_sha": null,
+          "run_id": null,
+          "note": "Historical runs do not validate c0cef20."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
-          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
-          "run_id": null
+          "head_sha": null,
+          "run_id": null,
+          "note": "Historical runs do not validate c0cef20."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
-          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
-          "run_id": null
+          "head_sha": null,
+          "run_id": null,
+          "note": "Historical runs do not validate c0cef20."
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
-          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
-          "run_id": null
+          "head_sha": null,
+          "run_id": null,
+          "note": "Historical runs do not validate c0cef20."
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
-          "head_sha": "2f64b8e3b45c861f4f2477cb01ef1118b5c1ceed",
-          "run_id": null
+          "head_sha": null,
+          "run_id": null,
+          "note": "Historical runs do not validate c0cef20."
         }
       ],
       "owner_gates": [
@@ -395,7 +400,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "PR #200 is first but blocked pending exact-current-head validation and review. Continue polling the PR #195 process-death retry, validate the current PR #201 collector/downloader changes, keep PR #199's passing exact-head gates intact, and resolve PR #203's dirty conflict without claiming any branch integrated.",
+  "next_action": "Continue parallel repairs. PR #201 current head c0cef20 fixes the flaky timing assertion and process registry metadata; exact-head CI and review are pending. PR #195 and #199 repairs are branch-only and unverified on their latest heads. All PRs remain diverged from main 1581f4a; no merge until conflict-safe reconciliation and exact-head gates.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -589,7 +594,11 @@
       "status": "in_progress",
       "started_at": "2026-12-15T13:52:26Z",
       "last_checked_at": "2026-12-15T13:55:29Z",
-      "next_action": "Poll this exact retry attempt; do not attribute it to the newer a9a719 head."
+      "next_action": "Poll this exact retry attempt; do not attribute it to the newer a9a719 head.",
+      "job_ids": [
+        "152582071654"
+      ],
+      "conclusion": null
     }
   ],
   "deferred_workstreams": [
