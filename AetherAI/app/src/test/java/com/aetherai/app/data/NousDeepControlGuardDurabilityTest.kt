@@ -148,6 +148,47 @@ class NousDeepControlGuardDurabilityTest {
     }
 
     @Test
+    fun failedMarkerRepairRestoresWrongTypesSoNextAttemptMustRepairAgain() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        prefs.edit().clear()
+            .putInt("scheduler_reconciliation_generation", 7)
+            .putString("scheduler_reconciliation_pending", "false")
+            .commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+        NousDeepControlGuard.policyCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+
+        assertFalse(NousDeepControlGuard.ensureReconciliationMarkerTypes(context))
+        assertEquals(7, prefs.getInt("scheduler_reconciliation_generation", -1))
+        assertEquals("false", prefs.getString("scheduler_reconciliation_pending", null))
+
+        NousDeepControlGuard.policyCommitForTests = null
+        assertTrue(NousDeepControlGuard.ensureReconciliationMarkerTypes(context))
+        assertEquals(0L, prefs.getLong("scheduler_reconciliation_generation", -1L))
+        assertTrue(prefs.getBoolean("scheduler_reconciliation_pending", false))
+    }
+
+    @Test
+    fun failedAllowedAuditCommitRestoresPreviousLogBeforeLaterPreferenceWrite() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        val previous = """[{"ts":1,"cap":"TEST","target":"previous","status":"CONFIRMED"}]"""
+        prefs.edit().clear().putString("audit_json", previous).commit()
+        NousDeepControlGuard.auditCommitForTests = { editor ->
+            editor.commit()
+            false
+        }
+
+        assertFalse(NousDeepControlGuard.recordAudit(context, "CONNECTOR_EXEC", "secret-target", "ALLOWED"))
+        assertEquals(previous, prefs.getString("audit_json", null))
+        prefs.edit().putString("unrelated_settings_flush", "true").commit()
+        assertEquals(previous, prefs.getString("audit_json", null))
+    }
+
+    @Test
     fun authorizationFailsClosedWhenAuditCannotBeDurablyWritten() {
         val context = context()
         val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
