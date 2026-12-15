@@ -10806,7 +10806,9 @@ private fun MessageBubble(
                     // Keep provider/model provenance, usage and cost visible. Only verbose
                     // route planning and attempt traces are progressively disclosed.
                     val hasProviderExecutionMetadata =
-                        message.actualModelId.isNotBlank() ||
+                        message.modelId.isNotBlank() ||
+                            message.providerName.isNotBlank() ||
+                            message.actualModelId.isNotBlank() ||
                             message.actualProviderName.isNotBlank() ||
                             message.promptTokens != null ||
                             message.completionTokens != null ||
