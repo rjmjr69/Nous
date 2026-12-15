@@ -1256,6 +1256,7 @@ object SecureKeyVault {
         val createdConversationIds: Set<String> = emptySet()
     )
 
+    private val systemRestoreLock = Any()
     private const val RESTORE_JOURNAL_FILENAME = "nous_restore_transaction_v1.enc"
     private const val RESTORE_JOURNAL_COMMIT_FILENAME = "nous_restore_transaction_v1.committed"
     private const val RESTORE_JOURNAL_PURPOSE = "system_restore_transaction_v1"
@@ -1386,24 +1387,24 @@ object SecureKeyVault {
         context: Context,
         snapshot: SystemRestoreRollbackSnapshot,
         conversationId: String
-    ): SystemRestoreRollbackSnapshot {
+    ): SystemRestoreRollbackSnapshot = synchronized(systemRestoreLock) {
         require(com.aetherai.app.data.NousSecurityHardening.isValidConversationId(conversationId)) {
             "Restore attempted to register an invalid conversation identifier."
         }
         check(restoreJournalFile(context).exists() && !restoreJournalCommitFile(context).exists()) {
             "Secure restore journal is unavailable for imported conversation tracking."
         }
-        if (conversationId in snapshot.createdConversationIds) return snapshot
+        if (conversationId in snapshot.createdConversationIds) return@synchronized snapshot
         check(snapshot.createdConversationIds.size < 500) { "Restore exceeds the supported imported conversation count." }
         val updated = snapshot.copy(createdConversationIds = snapshot.createdConversationIds + conversationId)
         persistRestoreRollbackSnapshot(context, updated)
-        return updated
+        updated
     }
 
     fun captureSystemRestoreRollbackSnapshot(
         context: Context,
         store: ConversationStore
-    ): SystemRestoreRollbackSnapshot {
+    ): SystemRestoreRollbackSnapshot = synchronized(systemRestoreLock) {
         val journal = restoreJournalFile(context)
         val commitMarker = restoreJournalCommitFile(context)
         check(!journal.exists() && !commitMarker.exists()) {
@@ -1423,21 +1424,24 @@ object SecureKeyVault {
             conversationIds = existingConversations.map { it.id }.toSet()
         )
         persistRestoreRollbackSnapshot(context, snapshot)
-        return snapshot
+        snapshot
     }
 
-    private fun markSystemRestoreTerminal(context: Context, state: String): Boolean = runCatching {
-        require(state in setOf("COMMITTED", "ROLLED_BACK"))
-        check(restoreJournalFile(context).exists()) { "Restore journal is missing." }
-        val marker = restoreJournalCommitFile(context)
-        val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_COMMIT_FILENAME.tmp")
-        java.io.FileOutputStream(temporary).use { stream ->
-            stream.write(state.toByteArray(Charsets.UTF_8))
-            stream.fd.sync()
+    private fun markSystemRestoreTerminal(context: Context, state: String): Boolean =
+        synchronized(systemRestoreLock) {
+            runCatching {
+                require(state in setOf("COMMITTED", "ROLLED_BACK"))
+                check(restoreJournalFile(context).exists()) { "Restore journal is missing." }
+                val marker = restoreJournalCommitFile(context)
+                val temporary = java.io.File(context.noBackupFilesDir, "$RESTORE_JOURNAL_COMMIT_FILENAME.tmp")
+                java.io.FileOutputStream(temporary).use { stream ->
+                    stream.write(state.toByteArray(Charsets.UTF_8))
+                    stream.fd.sync()
+                }
+                check(temporary.renameTo(marker)) { "Could not atomically persist the restore terminal marker." }
+                true
+            }.getOrDefault(false)
         }
-        check(temporary.renameTo(marker)) { "Could not atomically persist the restore terminal marker." }
-        true
-    }.getOrDefault(false)
 
     fun markSystemRestoreCommitted(context: Context): Boolean =
         markSystemRestoreTerminal(context, "COMMITTED")
@@ -1445,72 +1449,73 @@ object SecureKeyVault {
     private fun markSystemRestoreRolledBack(context: Context): Boolean =
         markSystemRestoreTerminal(context, "ROLLED_BACK")
 
-    fun clearSystemRestoreRollbackSnapshot(context: Context): Boolean {
+    fun clearSystemRestoreRollbackSnapshot(context: Context): Boolean = synchronized(systemRestoreLock) {
         val journal = restoreJournalFile(context)
         val marker = restoreJournalCommitFile(context)
         // A valid commit marker must survive if the journal cannot be deleted.
         // Otherwise a later launch could mistake a committed restore for an interrupted one.
         val journalDeleted = !journal.exists() || journal.delete()
-        if (!journalDeleted) return false
+        if (!journalDeleted) return@synchronized false
         val markerDeleted = !marker.exists() || marker.delete()
-        return markerDeleted
+        markerDeleted
     }
 
-    fun hasUnresolvedSystemRestoreRollback(context: Context): Boolean {
+    fun hasUnresolvedSystemRestoreRollback(context: Context): Boolean = synchronized(systemRestoreLock) {
         val journal = restoreJournalFile(context)
-        if (!journal.exists()) return false
+        if (!journal.exists()) return@synchronized false
         val marker = restoreJournalCommitFile(context)
         val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
-        return terminalState !in setOf("COMMITTED", "ROLLED_BACK")
+        terminalState !in setOf("COMMITTED", "ROLLED_BACK")
     }
 
-    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? {
-        val journal = restoreJournalFile(context)
-        val marker = restoreJournalCommitFile(context)
-        val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
-        if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
-            clearSystemRestoreRollbackSnapshot(context)
-            return null
-        }
-        if (!journal.exists()) return null
-        return runCatching {
-            require(journal.length() <= 16L * 1024L * 1024L) { "Restore journal file exceeds the supported size." }
-            val encrypted = journal.readText()
-            val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
-            val snapshot = decodeRestoreRollbackSnapshot(raw)
-            // rollbackSystemRestore owns the terminal marker and journal cleanup. Do not
-            // write a second marker after it has safely finalized and removed the journal.
-            val failures = rollbackSystemRestore(context, store, snapshot)
-            if (failures.isEmpty()) {
-                "An interrupted system restore was safely rolled back to the previous data."
-            } else {
-                "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
+    fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? =
+        synchronized(systemRestoreLock) {
+            val journal = restoreJournalFile(context)
+            val marker = restoreJournalCommitFile(context)
+            val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
+            if (terminalState in setOf("COMMITTED", "ROLLED_BACK")) {
+                clearSystemRestoreRollbackSnapshot(context)
+                return@synchronized null
             }
-        }.getOrElse {
-            "An interrupted system restore needs recovery, but the secure rollback journal could not be opened or finalized: " + (it.message ?: "secure storage unavailable") + "."
+            if (!journal.exists()) return@synchronized null
+            runCatching {
+                require(journal.length() <= 16L * 1024L * 1024L) { "Restore journal file exceeds the supported size." }
+                val encrypted = journal.readText()
+                val raw = decryptLocalData(context, RESTORE_JOURNAL_PURPOSE, encrypted)
+                val snapshot = decodeRestoreRollbackSnapshot(raw)
+                // rollbackSystemRestore owns the terminal marker and journal cleanup. Do not
+                // write a second marker after it has safely finalized and removed the journal.
+                val failures = rollbackSystemRestore(context, store, snapshot)
+                if (failures.isEmpty()) {
+                    "An interrupted system restore was safely rolled back to the previous data."
+                } else {
+                    "An interrupted system restore could not be fully rolled back: " + failures.joinToString(", ") + "."
+                }
+            }.getOrElse {
+                "An interrupted system restore needs recovery, but the secure rollback journal could not be opened or finalized: " + (it.message ?: "secure storage unavailable") + "."
+            }
         }
-    }
 
     fun rollbackSystemRestore(
         context: Context,
         store: ConversationStore,
         snapshot: SystemRestoreRollbackSnapshot
-    ): List<String> {
+    ): List<String> = synchronized(systemRestoreLock) {
         val terminalMarker = restoreJournalCommitFile(context)
         val terminalState = runCatching {
             if (terminalMarker.exists()) terminalMarker.readText() else null
         }.getOrElse {
-            return listOf("restore_terminal_marker_unreadable")
+            return@synchronized listOf("restore_terminal_marker_unreadable")
         }
         when (terminalState) {
-            "COMMITTED" -> return listOf("restore_already_committed")
-            "ROLLED_BACK" -> return if (clearSystemRestoreRollbackSnapshot(context)) {
+            "COMMITTED" -> return@synchronized listOf("restore_already_committed")
+            "ROLLED_BACK" -> return@synchronized if (clearSystemRestoreRollbackSnapshot(context)) {
                 emptyList()
             } else {
                 listOf("restore_journal_cleanup")
             }
             null -> Unit
-            else -> return listOf("restore_terminal_marker_invalid")
+            else -> return@synchronized listOf("restore_terminal_marker_invalid")
         }
         val failures = mutableListOf<String>()
         for ((fileName, values) in snapshot.preferenceFiles) {
@@ -1557,7 +1562,7 @@ object SecureKeyVault {
                 failures += "restore_journal_cleanup"
             }
         }
-        return failures
+        failures
     }
 
     private const val PREF_VAULT_URI = "persistent_vault_backup_uri"
