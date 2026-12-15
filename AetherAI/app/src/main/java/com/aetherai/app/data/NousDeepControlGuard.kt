@@ -199,8 +199,7 @@ object NousDeepControlGuard {
             if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(context)) return@synchronized null
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             if (!repairReconciliationMarkerTypesLocked(prefs)) return@synchronized null
-            // Seed the last confirmed snapshot before SharedPreferences can expose a failed
-            // editor's in-memory values through getString().
+            // Seed the last confirmed snapshot before a failed editor can expose rejected values.
             loadPolicy(context)
             val previousPolicyPresent = prefs.contains(KEY_POLICY_JSON)
             val previousPolicyJson = prefs.all[KEY_POLICY_JSON]
@@ -288,7 +287,7 @@ object NousDeepControlGuard {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             if ((prefs.all[KEY_RECONCILIATION_GENERATION] as? Long ?: 0L) != generation) return false
             val previousPendingPresent = prefs.contains(KEY_RECONCILIATION_PENDING)
-            val previousPending = prefs.getBoolean(KEY_RECONCILIATION_PENDING, false)
+            val previousPending = prefs.all[KEY_RECONCILIATION_PENDING] as? Boolean ?: return false
             val committed = commitPolicy(prefs.edit().putBoolean(KEY_RECONCILIATION_PENDING, false))
             if (!committed) {
                 restorePolicyPreferenceCache(
