@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T21:55:00Z",
+  "updated_at_utc": "2026-12-15T22:05:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "41c81bcf3a5a80784b70894afff0a8425f3773ca",
+    "latest_observed_main_sha": "772076264dc879604fb216760964e30a002e2872",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main immediately before this ledger refresh: 41c81bcf3a5a80784b70894afff0a8425f3773ca. Active handoff refresh commit daace7e52b843b63b109bae2e7c89567f3ea35ee; re-fetch main after this ledger commit. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410; Full/Lite APK sizes and SHA-256 remain verified. No Build379 APK is verified. Latest successful process-death/no-replay remains 49373621544 on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Docs hygiene 49652470784 and continuity 49652470762 passed on 41c81bcf3a5a80784b70894afff0a8425f3773ca; recovery snapshot 49652470812 uploaded artifact 16932498416. Physical ARM64 acceptance pending; Dropbox current source/docs mirror not verified."
+    "note": "Observed main immediately before this ledger refresh: 772076264dc879604fb216760964e30a002e2872. Active handoff refresh commit 0768b883ca5961828c774b7ed356f149e5e0a9fc; re-fetch main after this ledger commit. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410; Full/Lite APK sizes and SHA-256 remain verified. No Build379 APK is verified. Latest successful process-death/no-replay remains 49373621544 on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Docs hygiene 49653887816 and continuity 49653887753 passed on 772076264dc879604fb216760964e30a002e2872; recovery snapshot 49653887817 uploaded artifact 16931713627. Physical ARM64 acceptance pending; Dropbox current source/docs mirror not verified."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -44,10 +44,10 @@
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
     "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
-    "base_sha": "41c81bcf3a5a80784b70894afff0a8425f3773ca",
+    "base_sha": "772076264dc879604fb216760964e30a002e2872",
     "ahead_behind": {
       "ahead": 147,
-      "behind": 60
+      "behind": 62
     },
     "checks": [
       {
@@ -480,7 +480,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "1) Re-fetch main after handoff commit daace7e52b843b63b109bae2e7c89567f3ea35ee and this ledger commit. 2) PR #195 now contains backup-restore UI publication and safe Gemini Free-Only attestation/model migration fixes; current head 103aafaaa16245d5c4819b5dc5817ab8fa151b42. Obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and docs/continuity runs before considering integration. 3) Add focused Compose regression for restored settings visibility and test key-bound attestation behavior. 4) Keep #200 credential durability ahead of #195; reconcile overlapping SecureKeyVault/shared-preference writes explicitly. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) Do not merge divergent branches wholesale; obtain real independent review and verify Build379 Full/Lite artifacts from resulting main.",
+  "next_action": "1) Re-fetch main after handoff commit 0768b883ca5961828c774b7ed356f149e5e0a9fc and ledger commit. 2) PR #195 current head bc9b52cba34536e0f98cb35d0ac973112c37fb60 contains backup-restore UI publication, Gemini Free-Only owner attestation/model migration, route diagnostics and tests; exact-head CI is still absent. Obtain Full/Lite, lint/R8/size and process-death/no-replay validation. 3) Add focused Compose regression for visible restored settings and tests for key-bound attestation. 4) Keep #200 credential durability ahead of #195 and reconcile shared preference/restore overlaps. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) No wholesale merges; obtain independent review and verify Build379 Full/Lite artifacts from resulting main.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -538,7 +538,7 @@
     }
   },
   "last_completed": {
-    "action": "Refreshed active handoff and agent-state against live main and five PR heads; main docs hygiene, continuity and recovery snapshot passed on exact SHA 41c81bc. Forensically traced production Free-Only Gemini route exclusion and implemented owner/key-bound attestation, current model migration, explicit blocked-route diagnostics and regression tests on PR #195.",
+    "action": "Refreshed active handoff and agent-state against main 7720762 and live PR heads; docs hygiene, continuity and recovery snapshot passed. Implemented and documented PR195 production Free-Only Gemini route fix, explicit owner/key-bound attestation, model migration, route diagnostics and provider UI consistency; no CI/merge claimed.",
     "evidence": [
       "main audit commit fe5602e1a989484564e87e95fa75ec3ade114c3f",
       "main docs hygiene 49621591731 passed on main 82c78f710c3d79d889e1d040997b108874de3394",
@@ -568,7 +568,11 @@
       "main continuity 49652470762 passed on 41c81bcf3a5a80784b70894afff0a8425f3773ca",
       "main recovery snapshot 49652470812 artifact 16932498416",
       "PR195 Gemini routing repair head 103aafaaa16245d5c4819b5dc5817ab8fa151b42",
-      "Google Gemini pricing and deprecations documentation checked 2026-12-15"
+      "Google Gemini pricing and deprecations documentation checked 2026-12-15",
+      "main docs hygiene 49653887816 passed on 772076264dc879604fb216760964e30a002e2872",
+      "main continuity 49653887753 passed on 772076264dc879604fb216760964e30a002e2872",
+      "main recovery snapshot 49653887817 artifact 16931713627",
+      "PR195 Gemini routing repair and UI consistency head bc9b52cba34536e0f98cb35d0ac973112c37fb60"
     ]
   },
   "mainline_validation": {
@@ -660,7 +664,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "1) Re-fetch main after handoff commit daace7e52b843b63b109bae2e7c89567f3ea35ee and this ledger commit. 2) PR #195 now contains backup-restore UI publication and safe Gemini Free-Only attestation/model migration fixes; current head 103aafaaa16245d5c4819b5dc5817ab8fa151b42. Obtain exact-head Full/Lite, lint/R8/size, process-death/no-replay and docs/continuity runs before considering integration. 3) Add focused Compose regression for restored settings visibility and test key-bound attestation behavior. 4) Keep #200 credential durability ahead of #195; reconcile overlapping SecureKeyVault/shared-preference writes explicitly. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) Do not merge divergent branches wholesale; obtain real independent review and verify Build379 Full/Lite artifacts from resulting main.",
+  "next": "1) Re-fetch main after handoff commit 0768b883ca5961828c774b7ed356f149e5e0a9fc and ledger commit. 2) PR #195 current head bc9b52cba34536e0f98cb35d0ac973112c37fb60 contains backup-restore UI publication, Gemini Free-Only owner attestation/model migration, route diagnostics and tests; exact-head CI is still absent. Obtain Full/Lite, lint/R8/size and process-death/no-replay validation. 3) Add focused Compose regression for visible restored settings and tests for key-bound attestation. 4) Keep #200 credential durability ahead of #195 and reconcile shared preference/restore overlaps. 5) Review #199 parser, #201 Gradle bootstrap and #203 GUI independently. 6) No wholesale merges; obtain independent review and verify Build379 Full/Lite artifacts from resulting main.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -682,48 +686,48 @@
   "process_registry": [
     {
       "kind": "github_actions",
-      "id": "49652470784",
+      "id": "49653887816",
       "branch": "main",
-      "head_sha": "41c81bcf3a5a80784b70894afff0a8425f3773ca",
+      "head_sha": "772076264dc879604fb216760964e30a002e2872",
       "workflow": "Docs hygiene",
       "job_ids": [
-        "152928721542"
+        "152933808471"
       ],
       "status": "completed",
       "conclusion": "success",
-      "last_checked_at": "2026-12-15T21:55:00Z",
-      "next_action": "Docs hygiene passed on exact main SHA 41c81bc."
+      "last_checked_at": "2026-12-15T22:05:00Z",
+      "next_action": "Docs hygiene passed on exact main SHA 7720762."
     },
     {
       "kind": "github_actions",
-      "id": "49652470762",
+      "id": "49653887753",
       "branch": "main",
-      "head_sha": "41c81bcf3a5a80784b70894afff0a8425f3773ca",
+      "head_sha": "772076264dc879604fb216760964e30a002e2872",
       "workflow": "NOUS Agent Continuity Gate",
       "job_ids": [
-        "152928721861"
+        "152933808074"
       ],
       "status": "completed",
       "conclusion": "success",
-      "last_checked_at": "2026-12-15T21:55:00Z",
-      "next_action": "Continuity gate passed on exact main SHA 41c81bc."
+      "last_checked_at": "2026-12-15T22:05:00Z",
+      "next_action": "Continuity gate passed on exact main SHA 7720762."
     },
     {
       "kind": "github_actions",
-      "id": "49652470812",
+      "id": "49653887817",
       "branch": "main",
-      "head_sha": "41c81bcf3a5a80784b70894afff0a8425f3773ca",
+      "head_sha": "772076264dc879604fb216760964e30a002e2872",
       "workflow": "NOUS Agent Recovery Snapshot",
       "job_ids": [
-        "152928789583"
+        "152933901312"
       ],
       "status": "completed",
       "conclusion": "success",
-      "last_checked_at": "2026-12-15T21:55:00Z",
+      "last_checked_at": "2026-12-15T22:05:00Z",
       "artifact_ids": [
-        "16932498416"
+        "16931713627"
       ],
-      "next_action": "Recovery snapshot uploaded successfully; artifact 16932498416."
+      "next_action": "Recovery snapshot uploaded successfully; artifact 16931713627."
     },
     {
       "kind": "github_actions",
@@ -786,12 +790,12 @@
     "permissions": "Read-only: actions, contents, pull-requests",
     "status": "two push-triggered snapshots succeeded; every main push and manual dispatch are active; 15-minute schedule configured but scheduled event not yet observed",
     "note": "Snapshot artifacts capture main, open PR heads, recent workflow runs and active job IDs. They do not mutate source or recover uncommitted workspaces.",
-    "latest_successful_run_id": "49652470812",
-    "latest_artifact_id": "16932498416",
-    "latest_artifact_name": "nous-agent-recovery-snapshot-61",
+    "latest_successful_run_id": "49653887817",
+    "latest_artifact_id": "16931713627",
+    "latest_artifact_name": "nous-agent-recovery-snapshot-64",
     "latest_artifact_sha256": "c5f942a1bc8e12acb7411849f55ac886f3b9471bf3bbdaac75b02fef2ad80ab5",
-    "latest_snapshot_at_utc": "2026-12-15T21:53:17Z",
-    "snapshot_main_sha": "41c81bcf3a5a80784b70894afff0a8425f3773ca",
+    "latest_snapshot_at_utc": "2026-12-15T22:03:24Z",
+    "snapshot_main_sha": "772076264dc879604fb216760964e30a002e2872",
     "open_prs": 5,
     "active_jobs_at_snapshot": 0,
     "artifact_retention_expires_at": "2027-01-14T21:19:41Z"
@@ -813,15 +817,15 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-15T21:55:00Z",
-    "main_sha_before_ledger_commit": "41c81bcf3a5a80784b70894afff0a8425f3773ca",
+    "observed_at_utc": "2026-12-15T22:05:00Z",
+    "main_sha_before_ledger_commit": "772076264dc879604fb216760964e30a002e2872",
     "open_prs": [
       {
         "pr": 195,
         "branch": "feature/background-scheduler-reconciliation-current-mainline",
-        "head_sha": "103aafaaa16245d5c4819b5dc5817ab8fa151b42",
-        "ahead": 545,
-        "behind": 53,
+        "head_sha": "bc9b52cba34536e0f98cb35d0ac973112c37fb60",
+        "ahead": 547,
+        "behind": 55,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 87,
         "unresolved_review_threads": 0,
@@ -834,7 +838,7 @@
         "branch": "security/html-cdata-linear-parser-20261214",
         "head_sha": "ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9",
         "ahead": 114,
-        "behind": 60,
+        "behind": 62,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 17,
         "unresolved_review_threads": 0,
@@ -847,7 +851,7 @@
         "branch": "security/credential-commit-durability-20261214",
         "head_sha": "5c42af63696be24648852a03895c764683cd58c3",
         "ahead": 147,
-        "behind": 60,
+        "behind": 62,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 19,
         "unresolved_review_threads": 0,
@@ -860,7 +864,7 @@
         "branch": "deps/gradle-9-9-4-security-only",
         "head_sha": "7f99e3686626e800427afc4924feca4878f18e9f",
         "ahead": 92,
-        "behind": 60,
+        "behind": 62,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 26,
         "unresolved_review_threads": 0,
@@ -873,7 +877,7 @@
         "branch": "ui/message-metadata-progressive-disclosure-20261215",
         "head_sha": "e7384b85502169d70acc36fd4b76e1e164d31f96",
         "ahead": 55,
-        "behind": 60,
+        "behind": 62,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 9,
         "unresolved_review_threads": 0,
@@ -882,7 +886,7 @@
         "exact_head_ci": "not_found"
       }
     ],
-    "integration_status": "NO PR MERGE READY: all five open PRs remain divergent and behind main; no exact-head Android CI found for current heads; all 158 inline review threads resolved but latest review submissions are COMMENTED with zero approvals; branch-protection read remains 403.",
+    "integration_status": "NO PR MERGE READY: all five open PRs remain divergent and behind main; exact-head Android CI not found; all 158 inline review threads resolved but latest review submissions are COMMENTED with zero approvals; branch-protection read remains 403.",
     "forensic_report": "docs/FORENSIC_AUDIT_2026-12-15.md",
     "dropbox_mirror": "Build378 artifact archives were previously verified; current source/docs mirror is not verified against live main."
   },
