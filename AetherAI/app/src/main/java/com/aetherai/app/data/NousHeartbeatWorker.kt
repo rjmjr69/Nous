@@ -597,81 +597,85 @@ internal object HeartbeatOccurrenceCommitCoordinator {
             )
         }
 
-        // Recovery may have replaced either preference file while this worker was preparing a draft.
-        NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
-        HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
-        val currentPolicy = NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
-        val currentRules = NousTriggerEngine.loadRules(context)
-        val currentRule = currentRules.firstOrNull { it.id == expectedRule.id }
-        if (manualRun && (
-                expectedManualRuleFingerprint == null ||
-                    expectedManualPolicyGeneration == null ||
-                    NousDeepControlGuard.reconciliationGeneration(context) != expectedManualPolicyGeneration ||
-                    NousTriggerEngine.scheduledRuleScopeFingerprint(currentRules) != expectedManualRuleFingerprint
+        // Serialize the final rule validation and queue publication with rule edits.
+        // A pause/delete cannot slip between the last validation and durable approval enqueue.
+        NousTriggerEngine.withRulesLock {
+            // Recovery may have replaced either preference file while this worker was preparing a draft.
+            NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
+            HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
+            val currentPolicy = NousDeepControlGuard.reloadConfirmedPolicyFromStorage(context)
+            val currentRules = NousTriggerEngine.loadRules(context)
+            val currentRule = currentRules.firstOrNull { it.id == expectedRule.id }
+            if (manualRun && (
+                    expectedManualRuleFingerprint == null ||
+                        expectedManualPolicyGeneration == null ||
+                        NousDeepControlGuard.reconciliationGeneration(context) != expectedManualPolicyGeneration ||
+                        NousTriggerEngine.scheduledRuleScopeFingerprint(currentRules) != expectedManualRuleFingerprint
+                )
+            ) {
+                return@withRulesLock HeartbeatOccurrenceCommitResult(
+                    HeartbeatOccurrenceCommitStatus.RULE_CHANGED
+                )
+            }
+            if (currentRule != expectedRule || !currentRule.enabled ||
+                !currentRule.triggerType.equals("schedule", ignoreCase = true)
+            ) {
+                return@withRulesLock HeartbeatOccurrenceCommitResult(
+                    HeartbeatOccurrenceCommitStatus.RULE_CHANGED
+                )
+            }
+            if (!manualRun && !currentPolicy.scheduledHeartbeatEnabled) {
+                return@withRulesLock HeartbeatOccurrenceCommitResult(
+                    HeartbeatOccurrenceCommitStatus.POLICY_DISABLED
+                )
+            }
+            if (!manualRun && !heartbeatPolicyIntervalMatches(currentPolicy, expectedIntervalMillis)) {
+                return@withRulesLock HeartbeatOccurrenceCommitResult(
+                    HeartbeatOccurrenceCommitStatus.POLICY_CHANGED
+                )
+            }
+            if (!manualRun && !HeartbeatOccurrenceStore.isCurrentOccurrence(
+                    context,
+                    occurrenceRuleId,
+                    occurrenceId
+                )
+            ) {
+                return@withRulesLock HeartbeatOccurrenceCommitResult(
+                    HeartbeatOccurrenceCommitStatus.RESERVATION_STALE
+                )
+            }
+            
+            val persisted = NousTriggerEngine.enqueuePendingActionForOccurrence(
+                context = context,
+                action = action,
+                occurrenceId = occurrenceId
             )
-        ) {
-            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
-                HeartbeatOccurrenceCommitStatus.RULE_CHANGED
-            )
-        }
-        if (currentRule != expectedRule || !currentRule.enabled ||
-            !currentRule.triggerType.equals("schedule", ignoreCase = true)
-        ) {
-            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
-                HeartbeatOccurrenceCommitStatus.RULE_CHANGED
-            )
-        }
-        if (!manualRun && !currentPolicy.scheduledHeartbeatEnabled) {
-            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
-                HeartbeatOccurrenceCommitStatus.POLICY_DISABLED
-            )
-        }
-        if (!manualRun && !heartbeatPolicyIntervalMatches(currentPolicy, expectedIntervalMillis)) {
-            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
-                HeartbeatOccurrenceCommitStatus.POLICY_CHANGED
-            )
-        }
-        if (!manualRun && !HeartbeatOccurrenceStore.isCurrentOccurrence(
-                context,
-                occurrenceRuleId,
-                occurrenceId
-            )
-        ) {
-            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
-                HeartbeatOccurrenceCommitStatus.RESERVATION_STALE
-            )
-        }
-
-        val persisted = NousTriggerEngine.enqueuePendingActionForOccurrence(
-            context = context,
-            action = action,
-            occurrenceId = occurrenceId
-        )
-        if (!persisted) {
-            val queueFull = NousTriggerEngine.loadPendingActions(context).size >=
-                NousTriggerEngine.MAX_PENDING_ACTIONS
-            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
-                HeartbeatOccurrenceCommitStatus.QUEUE_FAILED,
-                queueFull = queueFull
-            )
-        }
-        val actionStillPending = NousTriggerEngine.loadPendingActions(context)
-            .any { it.id == occurrenceId }
-        if (!manualRun && !HeartbeatOccurrenceStore.markCompleted(
-                context,
-                occurrenceRuleId,
-                occurrenceId
-            )
-        ) {
-            return@withSystemRestoreLock HeartbeatOccurrenceCommitResult(
-                HeartbeatOccurrenceCommitStatus.ACKNOWLEDGEMENT_FAILED,
+            if (!persisted) {
+                val queueFull = NousTriggerEngine.loadPendingActions(context).size >=
+                    NousTriggerEngine.MAX_PENDING_ACTIONS
+                return@withRulesLock HeartbeatOccurrenceCommitResult(
+                    HeartbeatOccurrenceCommitStatus.QUEUE_FAILED,
+                    queueFull = queueFull
+                )
+            }
+            val actionStillPending = NousTriggerEngine.loadPendingActions(context)
+                .any { it.id == occurrenceId }
+            if (!manualRun && !HeartbeatOccurrenceStore.markCompleted(
+                    context,
+                    occurrenceRuleId,
+                    occurrenceId
+                )
+            ) {
+                return@withRulesLock HeartbeatOccurrenceCommitResult(
+                    HeartbeatOccurrenceCommitStatus.ACKNOWLEDGEMENT_FAILED,
+                    actionStillPending = actionStillPending
+                )
+            }
+            HeartbeatOccurrenceCommitResult(
+                HeartbeatOccurrenceCommitStatus.COMMITTED,
                 actionStillPending = actionStillPending
             )
         }
-        HeartbeatOccurrenceCommitResult(
-            HeartbeatOccurrenceCommitStatus.COMMITTED,
-            actionStillPending = actionStillPending
-        )
     }
 }
 
