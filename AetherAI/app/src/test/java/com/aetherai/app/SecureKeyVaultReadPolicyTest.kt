@@ -38,6 +38,18 @@ class SecureKeyVaultReadPolicyTest {
         SecureKeyVault.aeadForTests = null
         SecureKeyVault.credentialBlobCommitForTests = null
         SecureKeyVault.credentialBlobRollbackForTests = null
+        AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = null
+        AetherSettingsPreferenceWriteLock.beforeWriteForTests = null
+    }
+
+    private fun awaitBlockedOnPreferenceMonitor(thread: Thread?, timeoutMillis: Long = 2_000L): Boolean {
+        if (thread == null) return false
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
+        while (System.nanoTime() < deadline) {
+            if (thread.state == Thread.State.BLOCKED) return true
+            Thread.yield()
+        }
+        return thread.state == Thread.State.BLOCKED
     }
 
     @Test
@@ -90,6 +102,8 @@ class SecureKeyVaultReadPolicyTest {
         val readFailure = AtomicReference<Throwable?>(null)
         val readResult = AtomicReference<Map<String, String>?>(null)
         val readFinished = CountDownLatch(1)
+        val readLockAttempted = CountDownLatch(1)
+        val readThreadReference = AtomicReference<Thread?>(null)
         SecureKeyVault.credentialBlobCommitForTests = { editor ->
             editor.commit()
             candidateCommitted.countDown()
@@ -102,20 +116,31 @@ class SecureKeyVaultReadPolicyTest {
                 SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "rejected-candidate"))
             }.onFailure { saveFailure.set(it) }
         }
-        val readThread = Thread {
+        val readThread = Thread({
             runCatching { SecureKeyVault.loadProviderKeys(context, prefs) }
                 .onSuccess { readResult.set(it) }
                 .onFailure { readFailure.set(it) }
             readFinished.countDown()
-        }
+        }, "credential-read-test")
 
         try {
             saveThread.start()
             assertTrue(candidateCommitted.await(5, TimeUnit.SECONDS))
+            AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = { thread ->
+                if (thread.name == "credential-read-test") {
+                    readThreadReference.set(thread)
+                    readLockAttempted.countDown()
+                }
+            }
             readThread.start()
+            assertTrue(readLockAttempted.await(5, TimeUnit.SECONDS))
+            assertTrue(
+                "The reader must be confirmed BLOCKED on the shared preference monitor before rollback is released.",
+                awaitBlockedOnPreferenceMonitor(readThreadReference.get())
+            )
             assertFalse(
                 "A concurrent vault read observed the unverified SharedPreferences candidate.",
-                readFinished.await(150, TimeUnit.MILLISECONDS)
+                readFinished.await(100, TimeUnit.MILLISECONDS)
             )
             releaseCommit.countDown()
             saveThread.join(5_000L)
@@ -637,19 +662,29 @@ class SecureKeyVaultReadPolicyTest {
         saveThread.start()
         assertTrue(primaryCommitEntered.await(5, TimeUnit.SECONDS))
 
-        val writerAttempted = CountDownLatch(1)
+        val writerLockAttempted = CountDownLatch(1)
+        val writerThreadReference = AtomicReference<Thread?>(null)
         val writerFinished = CountDownLatch(1)
-        val assistantWriter = Thread {
-            writerAttempted.countDown()
+        AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = { thread ->
+            if (thread.name == "assistant-consent-writer") {
+                writerThreadReference.set(thread)
+                writerLockAttempted.countDown()
+            }
+        }
+        val assistantWriter = Thread({
             AetherSettingsPreferenceWriteLock.commitBoolean(
                 prefs,
                 "android_assistant_bridge_enabled",
                 true
             )
             writerFinished.countDown()
-        }
+        }, "assistant-consent-writer")
         assistantWriter.start()
-        assertTrue(writerAttempted.await(5, TimeUnit.SECONDS))
+        assertTrue(writerLockAttempted.await(5, TimeUnit.SECONDS))
+        assertTrue(
+            "The consent writer must be confirmed BLOCKED on the shared preference monitor before rollback is released.",
+            awaitBlockedOnPreferenceMonitor(writerThreadReference.get())
+        )
         // The assistant writer must remain outside the shared preference lock until rollback finishes.
         assertFalse(writerFinished.await(100, TimeUnit.MILLISECONDS))
 
