@@ -159,6 +159,58 @@ class SecureKeyVaultReadPolicyTest {
     }
 
     @Test
+    fun backupExportWaitsForCredentialPreferenceSnapshotFence() {
+        val context = RuntimeEnvironment.getApplication()
+        val lockHeld = CountDownLatch(1)
+        val releaseLock = CountDownLatch(1)
+        val exportLockAttempted = CountDownLatch(1)
+        val exportFinished = CountDownLatch(1)
+        val exportFailure = AtomicReference<Throwable?>(null)
+        val exportThreadReference = AtomicReference<Thread?>(null)
+        AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = { thread ->
+            if (thread.name == "backup-export-fence-test") {
+                exportThreadReference.set(thread)
+                exportLockAttempted.countDown()
+            }
+        }
+        val writerThread = Thread({
+            AetherSettingsPreferenceWriteLock.withLock {
+                lockHeld.countDown()
+                check(releaseLock.await(5, TimeUnit.SECONDS)) { "Test did not release preference snapshot fence." }
+            }
+        }, "credential-writer-fence-test")
+        val exportThread = Thread({
+            runCatching { SecureKeyVault.serializeWorkspaceData(context) }
+                .onFailure { exportFailure.set(it) }
+            exportFinished.countDown()
+        }, "backup-export-fence-test")
+
+        try {
+            writerThread.start()
+            assertTrue(lockHeld.await(5, TimeUnit.SECONDS))
+            exportThread.start()
+            assertTrue(exportLockAttempted.await(5, TimeUnit.SECONDS))
+            assertTrue(
+                "Backup export must block on the credential preference fence before reading aether_settings.",
+                awaitBlockedOnPreferenceMonitor(exportThreadReference.get())
+            )
+            assertFalse(
+                "Backup export read the aether_settings cache while a credential write fence was held.",
+                exportFinished.await(100, TimeUnit.MILLISECONDS)
+            )
+            releaseLock.countDown()
+            writerThread.join(5_000L)
+            exportThread.join(5_000L)
+            assertFalse(writerThread.isAlive)
+            assertFalse(exportThread.isAlive)
+            assertEquals(null, exportFailure.get())
+        } finally {
+            releaseLock.countDown()
+            AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = null
+        }
+    }
+
+    @Test
     fun failedLinkedAccountBlobCommitDoesNotAuthorizeCachedReadbackPublication() {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences("linked-nondurable-commit-test", 0)
