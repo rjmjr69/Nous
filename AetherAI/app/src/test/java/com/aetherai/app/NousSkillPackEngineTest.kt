@@ -55,6 +55,29 @@ class NousSkillPackEngineTest {
         assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("no connector request was sent"))
     }
 
+
+    @Test
+    fun connectorAuditIdentityDistinguishesPayloadsBeyondTheOldPreviewLimit() {
+        val connector = NousRemoteConnector(
+            id = "audit-digest-test",
+            name = "Audit Digest Test",
+            endpointUrl = "https://example.com/action",
+            method = "POST",
+            toolName = "",
+            readOnly = false,
+            enabled = true,
+            postSchema = "SLACK_DISCORD_TEXT"
+        )
+        val sharedPrefix = "POST -> https://example.com/action " + "x".repeat(220)
+        val first = NousSkillPackEngine.connectorDispatchAuditTarget(connector, sharedPrefix + "first")
+        val second = NousSkillPackEngine.connectorDispatchAuditTarget(connector, sharedPrefix + "second")
+
+        assertTrue(first != second)
+        assertTrue(first.length <= 160)
+        assertTrue(first.contains("request_sha256="))
+    }
+
+
     @Test
     fun slashCommandMatchesPackAndStripsPrefix() {
         val packs = NousSkillPackEngine.builtInPacks
