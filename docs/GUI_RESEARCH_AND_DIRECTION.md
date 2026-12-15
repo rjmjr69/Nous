@@ -81,3 +81,14 @@ NOUS should offer pinch-to-zoom for assistant response text, not scale the entir
 - Test TalkBack and Switch Access, meaningful semantics/content descriptions, keyboard focus order, Android font scaling, high contrast and reduced-motion behavior. Accessibility Scanner is supplementary, not a replacement for manual testing.
 - For response-only pinch zoom, use a text-only transform (for example Compose `Modifier.transformable`) and reflow to the available width. Do not scale the composer, navigation, approvals or the entire window.
 - The 390dp/600dp/840dp policy tests are representative widths; also test around current window-size-class boundaries, split-screen, fold/unfold, landscape and keyboard-open states.
+
+## Progressive disclosure refinement — 2026-12-15
+
+The active chat transcript must keep provider/model provenance, routing mode, fallback status/reason, and any reported usage/cost visible. Verbose route plans and per-attempt traces are secondary diagnostics: collapsed by default and exposed through an explicit, accessible “Show route details” control. This reduces repeated technical noise without hiding cost, provenance, fallback or failure information. The disclosure state is per message and does not change task execution, provider selection, authorization, or diagnostic-copy behavior.
+
+Acceptance for this refinement:
+- New assistant messages start with verbose route details collapsed.
+- Route mode and provider/model identity remain visible.
+- Reported token usage/cost and fallback reason remain visible.
+- Expanding reveals planned route order and actual attempts; Copy diagnostics remains available.
+- Full/Lite CI, accessibility semantics, state restoration and owner-device visual acceptance are required before integration is claimed.
