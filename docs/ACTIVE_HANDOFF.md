@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** 2026-12-15, synchronized after forensic audit and canonical documentation refresh.  
-**Observed main before this synchronized handoff/ledger update:** `82c78f710c3d79d889e1d040997b108874de3394`. Re-fetch main after this commit before further mutations.  
+**Observed main before this synchronized handoff/ledger update:** `f10b50bb12429d13a61fd829c9343fb9c97ef59f`. Re-fetch main after this commit before further mutations.  
 **Owner direction:** update project records to current versions, perform forensic code review, repair confirmed defects, keep multiple independent workstreams moving, and do not wait idle on one CI/review process. Finish validated work into main; do not leave new branches parked.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer and is **not currently verified against the latest source/artifact state**.
 
@@ -17,11 +17,11 @@
 
 | PR | Workstream | Branch head | Ahead / behind main | Resolved / unresolved inline threads | Latest exact-head evidence |
 |---|---|---|---:|---:|---|
-| #200 | Credential durability | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 / 41 | 19 resolved / 0 open | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
-| #195 | Scheduler, restore, owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 34 | 87 resolved / 0 open | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
-| #199 | HTML/parser/research | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 / 41 | 17 resolved / 0 open | No workflow on current head; prior all-green checks are on `970b219` and stale |
-| #203 | GUI progressive disclosure | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 / 41 | 9 resolved / 0 open | No workflow on current head; prior all-green checks are on `cda7393` and stale |
-| #201 | Gradle/recovery infrastructure | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 / 41 | 26 resolved / 0 open | No workflow on current head; prior Android CI passed and process-death failed on `7058f0f` |
+| #200 | Credential durability | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 / 42 | 19 resolved / 0 open | No workflow on current head; prior all-green checks are on `35cbcf8` and stale |
+| #195 | Scheduler, restore, owner actions | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 / 35 | 87 resolved / 0 open | No workflow on current head; prior Full/Lite/docs/continuity passed on `0184a1f`; process-death failed before NOUS assertion |
+| #199 | HTML/parser/research | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 / 42 | 17 resolved / 0 open | No workflow on current head; prior all-green checks are on `970b219` and stale |
+| #203 | GUI progressive disclosure | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 / 42 | 9 resolved / 0 open | No workflow on current head; prior all-green checks are on `cda7393` and stale |
+| #201 | Gradle/recovery infrastructure | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 / 42 | 26 resolved / 0 open | No workflow on current head; prior Android CI passed and process-death failed on `7058f0f` |
 | #202 | Isolated AGP/Kotlin trial | closed | — | — | Superseded by #201; do not merge |
 
 Divergence is measured against the observed main immediately before this handoff refresh. The five open PRs are all behind main, GitHub reports dirty/non-mergeable state, and all 158 inline review threads are resolved (zero open). The latest review submissions are COMMENTED, with zero approvals, and predate the current heads. Branch-protection approval requirements could not be read through this integration. Obtain fresh independent review and verify repository settings before merging. No PR is merge-ready because branches remain behind/dirty and exact-head CI is absent.
@@ -30,7 +30,7 @@ Divergence is measured against the observed main immediately before this handoff
 
 The current #195 branch already contains several fixes previously raised in review: rollback of SharedPreferences cache after failed policy/rule/queue commits; durable occurrence queue+tombstone publication; custom-rule identity independent of display name; retry-safe occurrence completion; restore-lock serialization; and process-death runner invocation without the historical duplicate `-p` argument. These are **source-confirmed candidates, not accepted fixes** until exact-head tests and independent review pass.
 
-Continue review of #195 lifecycle acknowledgement, occurrence retry identity, probe cleanup/restoration, updater atomic replacement/concurrent staging, restore rollback snapshot reload, SMS package visibility and all failed-write paths. The full issue-by-issue record is `docs/FORENSIC_AUDIT_2026-12-15.md`.
+Remaining #195 validation focuses on lifecycle acknowledgement, occurrence retry identity, probe cleanup/restoration, updater atomic replacement/concurrent staging and failure injection across durable writes. SMS package visibility, camera FileProvider paths, audit-write gating, live owner-session checks and restore snapshot reload are source-verified fixes; retain regression coverage. The full issue-by-issue record is `docs/FORENSIC_AUDIT_2026-12-15.md`.
 
 ## Integration order and parallel execution
 

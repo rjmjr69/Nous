@@ -6,7 +6,7 @@
 
 ## Executive result
 
-- Verified GitHub `main` before this documentation synchronization: `82c78f710c3d79d889e1d040997b108874de3394`.
+- Verified GitHub `main` before this documentation synchronization: `f10b50bb12429d13a61fd829c9343fb9c97ef59f`.
 - Latest verified integrated application baseline remains Build378, version 1.10.324, versionCode 378, app source `b3f969c62f8faea92257b52856cb43a7dbda673f`. No Build379 APK is verified.
 - Five PRs remain open: #195, #199, #200, #201 and #203. PR #202 is closed/superseded.
 - No current PR head has matching exact-head workflow evidence in the live run inventory. Previous successful checks are on ancestor SHAs and are stale for merge acceptance.
@@ -18,11 +18,11 @@
 
 | PR | Branch | Current head | Ahead | Behind | Resolved / unresolved inline threads |
 |---|---|---:|---:|---:|---:|
-| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 34 | 87 / 0 |
-| #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 41 | 17 / 0 |
-| #200 | `security/credential-commit-durability-20261214` | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 | 41 | 19 / 0 |
-| #201 | `deps/gradle-9-9-4-security-only` | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 | 41 | 26 / 0 |
-| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 41 | 9 / 0 |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 35 | 87 / 0 |
+| #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 42 | 17 / 0 |
+| #200 | `security/credential-commit-durability-20261214` | `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` | 122 | 42 | 19 / 0 |
+| #201 | `deps/gradle-9-9-4-security-only` | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 | 42 | 26 / 0 |
+| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 42 | 9 / 0 |
 
 The divergence counts are against the observed main ref above and are not merge estimates. The branches share different merge bases; overlapping work must be reviewed by file and commit, not merged wholesale. GitHub currently reports all 158 inline review threads resolved (87 on #195, 17 on #199, 19 on #200, 26 on #201 and 9 on #203); zero remain unresolved. This is not equivalent to approval of the latest branch heads. All latest review submissions are `COMMENTED`, with zero `APPROVED` and zero `CHANGES_REQUESTED` reviews. The latest review commits predate the current code/doc heads. The branch-protection endpoint returned 403 to this integration, so the required-approval rule cannot be independently confirmed here. Obtain a fresh independent review on the updated heads and verify branch protection in repository settings before merging.
 
@@ -55,7 +55,7 @@ Current branch source inspection confirms that several formerly reported finding
 
 **Disposition:** these are source-confirmed remediation candidates, not yet accepted fixes. Their inline threads are resolved, but the latest branch head has no matching passing CI and the latest review submissions predate the current head. Re-review the updated source and tests before integration; do not equate resolved threads with approval.
 
-Additional current review areas requiring individual disposition include lifecycle completion acknowledgement, scheduler retry occurrence identity, process-death test cleanup/restoration, updater atomic replacement and concurrent partial-download isolation, restore rollback snapshot reload, SMS package visibility, and policy/trigger state after failed persistence.
+Remaining #195 test work is exact-head validation of lifecycle completion acknowledgement, scheduler retry occurrence identity, process-death probe cleanup/restoration, updater atomic replacement and concurrent partial-download isolation, and failure injection across all durable preference writes. SMS package visibility, camera FileProvider paths, audit-write gating, live owner-session checks and restore snapshot reload are source-verified fixes in the current branch and must be retained in regression coverage.
 
 ### Credential durability (#200)
 
@@ -138,7 +138,7 @@ These documentation commits do not create validation evidence. No exact-head wor
 
 The current #195 source review found that `restoreAssistantDataWereSelected` (and the sibling selection snapshots) were declared inside the `runCatching` transaction body but referenced from its separate `onFailure` lambda. Kotlin lexical scope made the rollback references unresolved, so the current branch could fail compilation. Fixed on the existing branch in commit `9001688dd5adae3a5642bdadd53065141506a6c6` by capturing the original owner restore selections immediately before `runCatching`, inside the enclosing restore transaction, and removing the inner declarations. Both the transaction and its failure/rollback handler now share the same immutable selection snapshot.
 
-The latest #195 head is `9001688dd5adae3a5642bdadd53065141506a6c6`, 521 ahead / 32 behind current main at the audit refresh, still dirty/non-mergeable, with 87 resolved inline review threads and zero unresolved. No workflow run was found for this exact head. This is a source-level compile repair; exact-head Full/Lite CI is still required.
+The latest #195 head is `9001688dd5adae3a5642bdadd53065141506a6c6`, 521 ahead / 35 behind current main at this audit refresh, still dirty/non-mergeable, with 87 resolved inline review threads and zero unresolved. No workflow run was found for this exact head. This is a source-level compile repair; exact-head Full/Lite CI is still required.
 
 The same current-source review verified that several older major review findings are already addressed in this branch: camera capture now uses the declared `cache/nous-captures/` FileProvider path; SMS composer drafts are package-pinned to the default SMS app and the `SMS_DELIVER` visibility query is declared; audit writes require checked `commit()` and fail closed before SMS/connector dispatch; screen approvals recheck live owner session and retire from the live queue; heartbeat occurrence reservation and durable enqueue carry the owner session and use the restore/queue locks; scheduler marker keys are excluded from backup restore; WorkManager completion waits occur outside the owner-policy lock; and the restore rollback reloads confirmed snapshots. These are source-verified, but exact-head CI and review disposition remain outstanding.
 
