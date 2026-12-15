@@ -454,7 +454,7 @@ object SecureKeyVault {
         val legacyGemini = if (encryptedReplacementIsAuthoritative) "" else prefs.getString("gemini_key", "").orEmpty()
         val legacyOpenAi = if (encryptedReplacementIsAuthoritative) "" else prefs.getString("openai_key", "").orEmpty()
         val hasLegacy = legacyJson.isNotBlank() || legacyGemini.isNotBlank() || legacyOpenAi.isNotBlank()
-        if (!hasEncryptedBlob && !hasLegacy) return mutableMapOf()
+        if (!hasEncryptedBlob && !hasLegacy) return@withLock mutableMapOf()
         val aead = getOrInitAead(context)
         val decryptedMap = if (hasEncryptedBlob) decodeProviderKeysBlob(aead, encryptedBlob) else mutableMapOf()
         if (legacyJson.isNotBlank()) {
@@ -469,7 +469,7 @@ object SecureKeyVault {
         if (legacyGemini.isNotBlank() && decryptedMap["gemini"].isNullOrBlank()) decryptedMap["gemini"] = legacyGemini
         if (legacyOpenAi.isNotBlank() && decryptedMap["openai"].isNullOrBlank()) decryptedMap["openai"] = legacyOpenAi
         if (hasLegacy) saveProviderKeys(context, prefs, decryptedMap)
-        return decryptedMap
+        return@withLock decryptedMap
     }
 
     /** Compares only nonblank provider credentials; never exposes or logs their values. */
@@ -619,7 +619,7 @@ object SecureKeyVault {
             resumeLegacyLinkedAccountCleanupIfNeeded(prefs, getOrInitAead(context))
         }
         val legacyRaw = if (encryptedReplacementIsAuthoritative) "" else prefs.getString(LEGACY_ACCOUNTS_JSON, "").orEmpty()
-        if (!hasEncryptedBlob && legacyRaw.isBlank()) return "{}"
+        if (!hasEncryptedBlob && legacyRaw.isBlank()) return@withLock "{}"
         val aead = getOrInitAead(context)
         val decryptedJson = if (hasEncryptedBlob) decodeLinkedAccountsBlob(aead, encryptedBlob) else "{}"
         if (legacyRaw.isNotBlank()) {
@@ -641,9 +641,9 @@ object SecureKeyVault {
             } else {
                 saveLinkedAccountsJson(context, prefs, merged)
             }
-            return merged
+            return@withLock merged
         }
-        return decryptedJson
+        return@withLock decryptedJson
     }
 
     fun saveLinkedAccountsJson(
