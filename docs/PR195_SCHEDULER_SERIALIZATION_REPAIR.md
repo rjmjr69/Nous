@@ -130,3 +130,8 @@ The UI does not wait for WorkManager to finish. Instead, the worker cooperates w
 ## Parallel-test isolation correction — 2026-12-15
 
 The restore/heartbeat regression test now holds SecureKeyVault.withSystemRestoreLock across journal capture, the heartbeat commit probe and rollback. Robolectric test classes share the application noBackupFilesDir; without the outer test transaction, another test could finalize/clear the journal between capture and the probe, causing the test to observe OWNER_SESSION_EXPIRED instead of RESTORE_PENDING. The production transaction lock already serializes these operations; this change makes the test deterministic and asserts the unresolved journal is present before probing.
+
+
+## Full restore transaction exclusion — 2026-12-15
+
+A second race remained possible even though snapshot capture and heartbeat's two-write delivery were individually protected: a heartbeat delivery could occur after snapshot capture but while the restore was applying selected data. The owner restore callback now holds `SecureKeyVault.withSystemRestoreLock` continuously from rollback snapshot capture through the terminal COMMITTED or ROLLED_BACK marker and post-commit publication. Heartbeat delivery uses the same monitor, so it cannot publish an approval or acknowledge an occurrence in the middle of the restore transaction. The lock is reentrant for SecureKeyVault/DeepControl operations called by the restore path. This is a deliberate transaction boundary; no WorkManager Operation wait is performed while holding the scheduler policy lock. CI source-contract coverage guards the shared lock boundary, while exact-head Full/Lite and process-death tests validate compilation and behavior.
