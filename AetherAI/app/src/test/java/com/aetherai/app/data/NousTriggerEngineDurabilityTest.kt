@@ -22,6 +22,39 @@ class NousTriggerEngineDurabilityTest {
     }
 
     @Test
+    fun longRestoredRuleIdsCannotCrashScheduledOrManualOccurrenceIdentity() {
+        val context = context()
+        val longRuleId = "r".repeat(161)
+        val interval = 60_000L
+
+        val scheduled = HeartbeatOccurrenceStore.reserve(context, longRuleId, interval, 10 * interval + 1)
+
+        assertTrue(scheduled.persistenceSucceeded)
+        val scheduledId = requireNotNull(scheduled.occurrenceId)
+        assertTrue(scheduledId.length <= 256)
+        assertTrue(HeartbeatOccurrenceStore.markCompleted(context, longRuleId, scheduledId))
+
+        val manualId = NousHeartbeatWorker.manualOccurrenceId(
+            "123e4567-e89b-12d3-a456-426614174000",
+            longRuleId
+        )
+        assertTrue(manualId.length <= 160)
+        assertTrue(manualId.startsWith("manual_"))
+    }
+
+    @Test
+    fun blankRuleIdIsRejectedWithoutWritingAnInvalidOccurrenceKey() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_heartbeat_occurrences_v1", Context.MODE_PRIVATE)
+
+        val reservation = HeartbeatOccurrenceStore.reserve(context, "   ", 60_000L, 120_000L)
+
+        assertFalse(reservation.persistenceSucceeded)
+        assertEquals(null, reservation.occurrenceId)
+        assertEquals("{}", prefs.getString("occurrences_json", "{}"))
+    }
+
+    @Test
     fun corruptRuleStateIsPreservedAndCannotBeOverwrittenAsEmpty() {
         val context = context()
         val prefs = context.getSharedPreferences("nous_triggers_v1", Context.MODE_PRIVATE)
