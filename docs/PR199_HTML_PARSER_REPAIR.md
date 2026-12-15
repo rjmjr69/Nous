@@ -28,3 +28,5 @@ The process-death probe is launched by a child Bash process, so the timeout-awar
 Run `49439666409` failed before installing the app: the API 35 `default` emulator raised a `PackageManagerInternal.freeStorage(...)` NullPointerException, then zygote connection failures. No app-level process-death assertion executed, so this is not evidence of a parser or app regression.
 
 The workflow now uses the lower-overhead API 30 `aosp_atd` x86_64 image (Pixel 2 profile), copied from the credential-hardening candidate. The host probe remains API-agnostic and retains bounded ADB calls. Exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and review are required after this update.
+
+Validation note: the API 30 AOSP ATD change must produce a new process-death workflow run tied to the final PR head. Re-running the old API 35 attempt or citing its emulator failure is not acceptable evidence.
