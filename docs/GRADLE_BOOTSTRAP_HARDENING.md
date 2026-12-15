@@ -1,6 +1,6 @@
 # Gradle bootstrap hardening
 
-**Date:** 2026-12-14  
+**Date:** 2026-12-15  
 **Scope:** repository-local `AetherAI/gradlew` bootstrap. No application runtime dependency or APK behavior changes.
 
 ## Why this was changed
@@ -59,3 +59,5 @@ The bounded downloader is now isolated in `ci/gradle_download_driver.py`; `Aethe
 - Test-only environment overrides are limited to deadline, retry delay and forced transport; production defaults remain 330 seconds and two-second retry spacing.
 
 No app runtime code, APK dependency, version identity, network endpoint or installed-app behavior changes.
+**Live PR #201 checkpoint — 2026-12-15:** current code head inspected `03b9c887143a8d8313293f90617d513cf39a9a89`. The process-death result-read helper has also been hardened on this head. No workflow run was found for this exact SHA; earlier checks on `7058f0f` are historical (Android CI passed, process-death failed). The current source includes the portable Python driver and its shared monotonic deadline, bounded child processes, interruptible urllib fallback, retry tests and checksum-before-promotion. The recovery snapshot collector also recognizes queued/pending/requested/in-progress/waiting and has regression coverage. The branch remains behind main and is not merge-ready. Re-fetch the live PR head and use the main active handoff/audit before integration.
+
