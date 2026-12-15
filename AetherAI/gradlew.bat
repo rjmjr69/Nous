@@ -3,7 +3,7 @@ setlocal EnableExtensions
 
 set "APP_HOME=%~dp0"
 set "APP_HOME_FOR_GRADLE=%APP_HOME%"
-if "%APP_HOME_FOR_GRADLE:~-1%"=="\\" set "APP_HOME_FOR_GRADLE=%APP_HOME_FOR_GRADLE:~0,-1%"
+if "%APP_HOME_FOR_GRADLE:~-1%"=="\" set "APP_HOME_FOR_GRADLE=%APP_HOME_FOR_GRADLE:~0,-1%"
 set "WRAPPER_PROPERTIES=%APP_HOME%gradle\wrapper\gradle-wrapper.properties"
 if not exist "%WRAPPER_PROPERTIES%" (
     echo ERROR: Missing Gradle wrapper properties: %WRAPPER_PROPERTIES%
