@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.aetherai.app.SecureKeyVault
 import androidx.work.Operation
 import androidx.work.WorkManager
 import java.util.concurrent.Executors
@@ -46,6 +47,14 @@ object NousBackgroundLifecycleCoordinator {
         synchronized(policySyncLock) { block() }
 
     /**
+     * Global lock order for policy reads, commits and scheduler reconciliation:
+     * system restore transaction -> scheduler policy -> reconciliation preferences.
+     * Never acquire the restore lock while already holding policySyncLock.
+     */
+    internal fun <T> withPolicyStateLock(block: () -> T): T =
+        SecureKeyVault.withSystemRestoreLock { withPolicySyncLock(block) }
+
+    /**
      * Queue scheduler reconciliation off the application/UI thread. A single ordered executor
      * ensures the last committed policy is eventually applied. The policy read and WorkManager
      * enqueue are serialized with owner policy commits; the potentially slow Operation wait is
@@ -60,8 +69,7 @@ object NousBackgroundLifecycleCoordinator {
         val appContext = context.applicationContext
         reconciliationExecutor.execute {
             val (completed, synchronizedResult) = try {
-                val queued = SecureKeyVault.withSystemRestoreLock {
-                    withPolicySyncLock {
+                val queued = withPolicyStateLock {
                     val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
                     val requestIsCurrent = generation == null || generation == currentGeneration
                     val mustReadLatest = policy == null || !requestIsCurrent
@@ -82,12 +90,10 @@ object NousBackgroundLifecycleCoordinator {
                         operation = enqueueAttempt.getOrNull(),
                         enqueueSucceeded = enqueueAttempt.isSuccess
                     )
-                    }
                 }
 
                 val operationSucceeded = queued.enqueueSucceeded && awaitEnqueuedOperation(queued.operation)
-                val result = SecureKeyVault.withSystemRestoreLock {
-                    withPolicySyncLock {
+                val result = withPolicyStateLock {
                     val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
                     // A newer owner commit supersedes this operation. Leave its durable pending
                     // marker untouched; the newer queued request will reconcile and complete it.
@@ -97,7 +103,6 @@ object NousBackgroundLifecycleCoordinator {
                     completionCommitted &&
                         !NousDeepControlGuard.isReconciliationPending(appContext) &&
                         NousDeepControlGuard.reconciliationGeneration(appContext) == queued.targetGeneration
-                    }
                 }
                 queued to result
             } catch (error: Exception) {
@@ -113,11 +118,9 @@ object NousBackgroundLifecycleCoordinator {
                 Handler(Looper.getMainLooper()).post {
                     // A generation can become obsolete after Operation completion but before
                     // this main-thread callback runs. Never acknowledge a superseded request.
-                    val stillCurrent = SecureKeyVault.withSystemRestoreLock {
-                        withPolicySyncLock {
-                            NousDeepControlGuard.reconciliationGeneration(appContext) == completed.targetGeneration
-                        }
-                    }
+                    val stillCurrent = withPolicyStateLock {
+                    NousDeepControlGuard.reconciliationGeneration(appContext) == completed.targetGeneration
+                }
                     if (stillCurrent) callback(synchronizedResult)
                 }
             }
@@ -132,8 +135,7 @@ object NousBackgroundLifecycleCoordinator {
     fun reconcile(context: Context, policy: DeepControlPolicy? = null): Boolean {
         val appContext = context.applicationContext
         val enqueued = try {
-            SecureKeyVault.withSystemRestoreLock {
-                withPolicySyncLock {
+            withPolicyStateLock {
                 val currentGeneration = NousDeepControlGuard.reconciliationGeneration(appContext)
                 val resolvedPolicy = (policy ?: NousDeepControlGuard.loadPolicy(appContext)).also {
                     if (policy == null) afterStartupPolicyReadForTests?.invoke(it)
@@ -143,23 +145,19 @@ object NousBackgroundLifecycleCoordinator {
                     requestedGeneration = null,
                     operation = enqueueLocked(appContext, resolvedPolicy),
                     enqueueSucceeded = true
-                )
-                }
             }
         } catch (error: Exception) {
             Log.w(TAG, "Background scheduler policy could not be enqueued; durable retry remains pending.", error)
             return false
         }
         val operationSucceeded = awaitEnqueuedOperation(enqueued.operation)
-        return SecureKeyVault.withSystemRestoreLock {
-            withPolicySyncLock {
+        return withPolicyStateLock {
             val stillCurrent = NousDeepControlGuard.reconciliationGeneration(appContext) == enqueued.targetGeneration
             val completionCommitted = operationSucceeded && stillCurrent &&
                 NousDeepControlGuard.markReconciliationComplete(appContext, enqueued.targetGeneration)
             completionCommitted &&
                 !NousDeepControlGuard.isReconciliationPending(appContext) &&
                 NousDeepControlGuard.reconciliationGeneration(appContext) == enqueued.targetGeneration
-            }
         }
     }
 
