@@ -581,7 +581,7 @@
       "artifact_name": "nous-agent-recovery-snapshot-<run_number>",
       "retention_days": 30,
       "permissions": "read-only",
-      "status": "workflow committed; first scheduled/manual artifact run not yet observed"
+      "status": "verified; recovery snapshot run 49444960865 produced artifact 16835535156; re-query live state before action"
     }
   },
   "process_registry": [
