@@ -30,3 +30,11 @@ Run `49439666409` failed before installing the app: the API 35 `default` emulato
 The workflow now uses the lower-overhead API 30 `aosp_atd` x86_64 image (Pixel 2 profile), copied from the credential-hardening candidate. The host probe remains API-agnostic and retains bounded ADB calls. Exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and review are required after this update.
 
 Validation note: the API 30 AOSP ATD change must produce a new process-death workflow run tied to the final PR head. Re-running the old API 35 attempt or citing its emulator failure is not acceptable evidence.
+
+
+## Process-death host verification hardening — 2026-12-15
+
+- The host probe now requires a compatible `timeout` or `gtimeout` executable up front and reports the missing prerequisite clearly.
+- Probe-file checks return PRESENT or ABSENT only after a successful ADB round-trip. ADB timeout, transport failure, run-as failure or unexpected output is an explicit ERROR, never treated as proof of absence.
+- Cleanup now requires confirmed ABSENT responses for both result files before reporting success. PID and probe-file output normalize carriage returns correctly.
+- The source-contract suite guards the timeout prerequisite and the three-state file check. Exact-head Full/Lite and process-death CI are still required.
