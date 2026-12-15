@@ -98,6 +98,27 @@ class NousTriggerEngineDurabilityTest {
         assertEquals(corrupt, prefs.getString("occurrences_json", null))
     }
 
+
+    @Test
+    fun retryableOccurrenceTombstonesSurviveRecentHistoryEviction() {
+        val historical = (0 until 512).map { "completed-$it" }.toSet()
+        val protected = setOf("dismissed-but-unacknowledged")
+        val afterManyNewOccurrences = (0 until 520).fold(historical) { current, index ->
+            NousTriggerEngine.boundedOccurrenceTombstones(
+                existing = current,
+                newOccurrenceId = "new-$index",
+                protectedOccurrenceIds = protected
+            )
+        }
+
+        assertTrue("An incomplete occurrence tombstone must survive bounded-history pruning.",
+            "dismissed-but-unacknowledged" in afterManyNewOccurrences)
+        assertTrue(afterManyNewOccurrences.size <= 513)
+        assertFalse("Old completed history should still be bounded.",
+            "completed-0" in afterManyNewOccurrences)
+    }
+
+
     @Test
     fun newRuleAndQueuedActionIdsUseFullUuidIdentity() {
         val context = context()
