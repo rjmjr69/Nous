@@ -201,3 +201,8 @@ The process-death runner now retries transient result-file reads inside its exis
 - Conversation-only restore and rollback no longer rewrite the unchanged Deep Control policy or unnecessarily advance its generation. A durable `ROLLED_BACK` terminal marker makes restored trigger/occurrence snapshots authoritative even if journal-file cleanup alone remains pending.
 
 **Validation status:** all bullets above are new branch-only source changes. They have not yet passed exact-head Android Full/Lite, lint, APK size, process-death/no-replay, docs hygiene, continuity or independent review. The branch remains 466 commits ahead / 16 behind the live main comparison base `1581f4a729154e373353f99d5e85ad1f86a67830`; no merge or history rewrite is claimed.
+
+
+## Process-death emulator infrastructure correction — 2026-12-15
+
+The exact prior process-death retry `49462671206` / job `152582071654` failed before the NOUS replay assertion could run. The API 35 `target: default` emulator repeatedly ANR'd `com.android.phone` during Android startup and the NOUS process also failed startup; this is an emulator/system-image infrastructure failure, not a NOUS replay assertion result. Earlier successful process-death runs on PR #199 and #200 use API 30 `aosp_atd` with animations disabled. PR #195 now uses that same previously successful configuration (`api-level: 30`, `target: aosp_atd`, `disable-animations: true`) to reduce unrelated framework startup instability. Fresh process-death/no-replay evidence is still required on the current branch head.
