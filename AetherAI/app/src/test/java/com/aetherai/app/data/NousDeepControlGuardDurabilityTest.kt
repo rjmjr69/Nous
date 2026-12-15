@@ -207,6 +207,28 @@ class NousDeepControlGuardDurabilityTest {
         assertFalse(prefs.contains("audit_json"))
     }
 
+
+    @Test
+    fun malformedAuditArrayEntryFailsAuthorizationWithoutThrowingOrReplacingHistory() {
+        val context = context()
+        val prefs = context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+        val malformed = "[null]"
+        prefs.edit().clear().putString("audit_json", malformed).commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+
+        val (allowed, reason) = NousDeepControlGuard.authorizeAndRecord(
+            context = context,
+            capability = "SMS_REPLY",
+            target = "notification=malformed-audit",
+            requiresArmedSession = false
+        )
+
+        assertFalse(allowed)
+        assertTrue(reason.contains("durably persisted"))
+        assertEquals(malformed, prefs.getString("audit_json", null))
+    }
+
+
     @Test
     fun authorizationDoesNotReplaceUnreadableAuditHistory() {
         val context = context()
