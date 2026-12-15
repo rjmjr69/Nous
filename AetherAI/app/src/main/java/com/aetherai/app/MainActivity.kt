@@ -192,9 +192,15 @@ private val OnInk: Color
 private fun parseStringMap(raw: String): Map<String, String> = runCatching {
     val obj = JSONObject(raw)
     buildMap {
-        obj.keys().forEach { k -> put(k, obj.optString(k, "")) }
+        obj.keys().forEach { k -> put(k, ProviderCatalog.normalizeModelId(k, obj.optString(k, ""))) }
     }
 }.getOrDefault(emptyMap())
+
+private fun apiKeyFingerprint(raw: String): String {
+    if (raw.isBlank()) return ""
+    val digest = java.security.MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8))
+    return digest.joinToString("") { byte -> "%02x".format(byte) }
+}
 
 private fun serializeStringMap(map: Map<String, String>): String =
     JSONObject().apply { map.forEach { (k, v) -> put(k, v) } }.toString()
@@ -1190,7 +1196,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
         val existingIds = currentSpec.presetModels.map { it.id }.toSet()
         val extras = fetchedLiveModels.filterNot { it in existingIds }.map { id ->
             val live = if (currentSpec.id == "openrouter") OpenRouterModelCatalog.allModels().firstOrNull { it.id == id } else null
-            val tier = if (currentSpec.id == "openrouter") live?.tier ?: ModelBillingTier.UNKNOWN else if (ProviderCatalog.isModelFreeTier(currentSpec.id, id)) ModelBillingTier.FREE else ModelBillingTier.UNKNOWN
+            val tier = if (currentSpec.id == "openrouter") live?.tier ?: ModelBillingTier.UNKNOWN else if (ProviderCatalog.isModelFreeTier(currentSpec.id, id, geminiFreeTierVerifiedForSession)) ModelBillingTier.FREE else ModelBillingTier.UNKNOWN
             val label = when(tier) { ModelBillingTier.FREE -> "Free · price verified"; ModelBillingTier.PAID -> "Paid"; ModelBillingTier.UNKNOWN -> "Pricing unverified" }
             ModelPreset(id, (live?.name?.takeIf { it.isNotBlank() } ?: id) + " (" + label + ")", tier == ModelBillingTier.FREE)
         }
@@ -2833,6 +2839,37 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
             Switch(checked = freeOnlyMode, onCheckedChange = { freeOnlyMode = it })
         }
 
+        if (selectedProvider == "gemini" && ownerUnlocked && !guestMode) {
+            HorizontalDivider(color = Color(0xFF202B43))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Gemini Free Tier Confirmed", color = OnInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                    Text(
+                        "Enable only after checking Google AI Studio: this API key's project must show Free Tier. NOUS cannot query Google's billing tier; paid projects may incur charges. This confirmation is tied to this key.",
+                        color = Muted,
+                        fontSize = 12.sp
+                    )
+                }
+                Switch(
+                    checked = geminiFreeTierVerified,
+                    enabled = providerKeys["gemini"].orEmpty().isNotBlank(),
+                    onCheckedChange = { confirmed ->
+                        if (confirmed) {
+                            if (geminiKeyFingerprint.isBlank()) {
+                                android.widget.Toast.makeText(context, "Add a Gemini API key before confirming its Free Tier.", android.widget.Toast.LENGTH_LONG).show()
+                            } else {
+                                tierAttestationPrefs.edit().putString("gemini_key_sha256", geminiKeyFingerprint).apply()
+                                geminiFreeTierVerified = true
+                            }
+                        } else {
+                            tierAttestationPrefs.edit().remove("gemini_key_sha256").apply()
+                            geminiFreeTierVerified = false
+                        }
+                    }
+                )
+            }
+        }
+
         HorizontalDivider(color = Color(0xFF202B43))
 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -3525,6 +3562,19 @@ private fun NousApp(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val prefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
+    // This owner attestation is intentionally stored outside the portable backup settings payload.
+    // It is bound to the current Gemini API key fingerprint and defaults to unverified.
+    val tierAttestationPrefs = remember {
+        context.getSharedPreferences("nous_provider_tier_attestations", Context.MODE_PRIVATE)
+    }
+    val geminiKeyFingerprint = apiKeyFingerprint(providerKeys["gemini"].orEmpty())
+    var geminiFreeTierVerified by remember(geminiKeyFingerprint) {
+        mutableStateOf(
+            geminiKeyFingerprint.isNotBlank() &&
+                tierAttestationPrefs.getString("gemini_key_sha256", "") == geminiKeyFingerprint
+        )
+    }
+    val geminiFreeTierVerifiedForSession = geminiFreeTierVerified && ownerUnlocked && !guestMode
     val ownerLifecycle = context as? androidx.lifecycle.LifecycleOwner
     // Activity ON_STOP also fires when Android opens the document picker, permission UI,
     // or another app. Those transitions must never be treated as a phone lock.
@@ -4659,7 +4709,7 @@ private fun NousApp(
                         ProviderRoute(
                             providerId = primarySpec.id,
                             model = primaryModel,
-                            isFreeTier = ProviderCatalog.isModelFreeTier(primarySpec.id, primaryModel),
+                            isFreeTier = ProviderCatalog.isModelFreeTier(primarySpec.id, primaryModel, geminiFreeTierVerifiedForSession),
                             supportsWebSearch = primarySpec.supportsWebSearch,
                             supportsTools = primarySpec.id == "openrouter" && OpenRouterModelCatalog.supportsTools(primaryModel),
                             supportsImages = if (primarySpec.id == "openrouter") OpenRouterModelCatalog.supportsImages(primaryModel) else primarySpec.supportsImages,
@@ -4667,7 +4717,7 @@ private fun NousApp(
                             openRouterToolProviders = if (primarySpec.id == "openrouter") OpenRouterEndpointCatalog.freeProviderTagsFor(primaryModel, requireTools = true) else emptyList()
                         )
                     )
-                    if (primarySpec.id == "gemini" && primaryModel != "gemini-3.5-flash-lite") add(ProviderRoute("gemini", "gemini-3.5-flash-lite", ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite"), true, supportsImages = true))
+                    if (primarySpec.id == "gemini" && primaryModel != "gemini-3.5-flash-lite") add(ProviderRoute("gemini", "gemini-3.5-flash-lite", ProviderCatalog.isModelFreeTier("gemini", "gemini-3.5-flash-lite", geminiFreeTierVerifiedForSession), true, supportsImages = true))
                     if (primarySpec.id == "openrouter") OpenRouterModelCatalog.verifiedFreeModels().filterNot { it.id == primaryModel }.take(4).forEach { model ->
                         val tags = OpenRouterEndpointCatalog.freeProviderTagsFor(model.id)
                         if (tags.isNotEmpty()) add(ProviderRoute(
@@ -4693,7 +4743,7 @@ private fun NousApp(
                         }
                         .map { spec ->
                             val modelId = providerModels[spec.id].orEmpty().ifBlank { spec.defaultModel }
-                            val isFree = ProviderCatalog.isModelFreeTier(spec.id, modelId)
+                            val isFree = ProviderCatalog.isModelFreeTier(spec.id, modelId, geminiFreeTierVerifiedForSession)
                             Triple(spec, modelId, isFree)
                         }
                         .sortedByDescending { it.third }
