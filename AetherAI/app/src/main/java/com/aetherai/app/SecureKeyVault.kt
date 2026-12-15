@@ -759,7 +759,16 @@ object SecureKeyVault {
                 val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
                 values.keys().forEach { key ->
                     if (!isRestorableBackupPreferenceKey(key)) return@forEach
-                    when (val value = values.opt(key)) {
+                    val value = values.opt(key)
+                    if (fileName == "nous_deep_control_guard_v1" && key == "policy_json") {
+                        require(value is String) {
+                            "Restored Deep Control policy must be a JSON string; wrong primitive types are rejected before commit."
+                        }
+                        // Validate before the preference editor is committed so malformed backup
+                        // data cannot make the terminal restore marker point at an unreadable policy.
+                        org.json.JSONObject(value)
+                    }
+                    when (value) {
                         is Boolean -> { editor.putBoolean(key, value); expectedValues[key] = value }
                         is Int -> { editor.putInt(key, value); expectedValues[key] = value }
                         is Long -> { editor.putLong(key, value); expectedValues[key] = value }
