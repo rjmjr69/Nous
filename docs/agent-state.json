@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T18:52:57.966Z",
+  "updated_at_utc": "2026-12-15T18:55:10.302Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "72cdd977f3df127f038687f54eb8b2ef765cc5a8",
+    "latest_observed_main_sha": "cb9d2b4e89309d02a9b5db83bc00873af3fe5014",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main before synchronized handoff/ledger commit: 72cdd977f3df127f038687f54eb8b2ef765cc5a8. Build378 remains the latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Physical ARM64 owner-device acceptance remains pending. Re-fetch main after this documentation commit."
+    "note": "Observed main before synchronized handoff/ledger commit: cb9d2b4e89309d02a9b5db83bc00873af3fe5014. Build378 remains the latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Physical ARM64 owner-device acceptance remains pending. Re-fetch main after this documentation commit."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -43,50 +43,51 @@
     "mergeable_at_last_check": false,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "EXACT_HEAD_VALIDATION_REQUIRED",
-    "head_sha": "af6290d8afa074a16624424ff9d63bc6a039cb78",
-    "base_sha": "72cdd977f3df127f038687f54eb8b2ef765cc5a8",
+    "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
+    "base_sha": "cb9d2b4e89309d02a9b5db83bc00873af3fe5014",
     "ahead_behind": {
-      "ahead": 121,
-      "behind": 35
+      "ahead": 122,
+      "behind": 37
     },
     "checks": [
       {
         "name": "Android Full/Lite",
-        "status": "stale",
+        "status": "not_found_current_head",
         "tested_sha": "35cbcf88018ca7d9d1fb8f437e6a854bcf4f56b4",
         "run_id": "49464197785",
         "conclusion": "success"
       },
       {
         "name": "Process-death/no-replay",
-        "status": "stale",
+        "status": "not_found_current_head",
         "tested_sha": "35cbcf88018ca7d9d1fb8f437e6a854bcf4f56b4",
         "run_id": "49464197786",
         "conclusion": "success"
       },
       {
         "name": "Docs hygiene",
-        "status": "stale",
+        "status": "not_found_current_head",
         "tested_sha": "35cbcf88018ca7d9d1fb8f437e6a854bcf4f56b4",
         "run_id": "49464197809",
         "conclusion": "success"
       },
       {
         "name": "Continuity",
-        "status": "stale",
+        "status": "not_found_current_head",
         "tested_sha": "35cbcf88018ca7d9d1fb8f437e6a854bcf4f56b4",
         "run_id": "49464197799",
         "conclusion": "success"
       }
     ],
     "owner_gates": [
-      "Current head has no matching exact-head CI; all ancestor-SHA runs are stale.",
+      "Current PR head is a docs-only successor to code checkpoint af6290d; no exact-head CI found.",
       "Reconcile all credential-bearing aether_settings writers, restore rollback and snapshot publication against #195 before merge.",
       "All 19 current review threads require source/test-based disposition.",
       "Resolve main divergence and require exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh independent review.",
       "Physical ARM64 acceptance and Dropbox archive verification remain separate release gates."
     ],
-    "next": "Inspect current head af6290d, triage the 19 review threads against source/tests, add any missing regression tests, then run exact-head gates. Review #195 overlap before merge."
+    "next": "Review code checkpoint af6290d and current docs head bf3d094; triage 19 review threads and run exact-head gates after branch/main reconciliation. Review #195 overlap before merge.",
+    "code_head_before_doc_sync": "af6290d8afa074a16624424ff9d63bc6a039cb78"
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -166,12 +167,13 @@
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
       "head": "2b2470e6b0ac99622edb43931c6a4d7caa2c256f",
+      "code_head_before_doc_sync": "2b2470e6b0ac99622edb43931c6a4d7caa2c256f",
       "base": "main",
-      "base_sha": "72cdd977f3df127f038687f54eb8b2ef765cc5a8",
+      "base_sha": "cb9d2b4e89309d02a9b5db83bc00873af3fe5014",
       "status": "EXACT_HEAD_VALIDATION_REQUIRED",
       "ahead_behind": {
         "ahead": 520,
-        "behind": 28
+        "behind": 30
       },
       "unresolved_current_review_threads": 87,
       "checks": [
@@ -205,22 +207,23 @@
         }
       ],
       "owner_gates": [
-        "Current head has no matching workflow evidence; ancestor-SHA results are stale.",
+        "Current PR head has no matching workflow evidence; ancestor-SHA results are historical.",
         "Reconcile branch with current main and resolve every blocking review finding with source/test evidence.",
         "Do not merge until exact-head CI, independent review and conflict checks pass."
       ],
-      "next": "Triage current scheduler/restore findings; inspect process-death failure logs; review overlap with #200 before integrating."
+      "next": "Triage scheduler/restore findings; inspect process-death failure logs; review overlap with #200 before integrating."
     },
     {
       "pr": 199,
       "branch": "security/html-cdata-linear-parser-20261214",
-      "head": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
+      "head": "4a9864b145fe123b495cd588eeafb31f610d899f",
+      "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
       "base": "main",
-      "base_sha": "72cdd977f3df127f038687f54eb8b2ef765cc5a8",
+      "base_sha": "cb9d2b4e89309d02a9b5db83bc00873af3fe5014",
       "status": "EXACT_HEAD_VALIDATION_REQUIRED",
       "ahead_behind": {
-        "ahead": 116,
-        "behind": 35
+        "ahead": 117,
+        "behind": 37
       },
       "unresolved_current_review_threads": 17,
       "checks": [
@@ -254,22 +257,23 @@
         }
       ],
       "owner_gates": [
-        "Current head has no matching workflow evidence; ancestor-SHA results are stale.",
+        "Current PR head has no matching workflow evidence; ancestor-SHA results are historical.",
         "Reconcile branch with current main and resolve every blocking review finding with source/test evidence.",
         "Do not merge until exact-head CI, independent review and conflict checks pass."
       ],
-      "next": "Validate parser/CDATAs and the process-death result-read fix on the exact head; reconcile with main."
+      "next": "Validate parser/CDATAs and process-death result-read fix on code checkpoint 9c639 and current docs head 4a986; reconcile with main."
     },
     {
       "pr": 203,
       "branch": "ui/message-metadata-progressive-disclosure-20261215",
       "head": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
+      "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "base": "main",
-      "base_sha": "72cdd977f3df127f038687f54eb8b2ef765cc5a8",
+      "base_sha": "cb9d2b4e89309d02a9b5db83bc00873af3fe5014",
       "status": "EXACT_HEAD_VALIDATION_REQUIRED",
       "ahead_behind": {
         "ahead": 63,
-        "behind": 35
+        "behind": 37
       },
       "unresolved_current_review_threads": 9,
       "checks": [
@@ -303,22 +307,23 @@
         }
       ],
       "owner_gates": [
-        "Current head has no matching workflow evidence; ancestor-SHA results are stale.",
+        "Current PR head has no matching workflow evidence; ancestor-SHA results are historical.",
         "Reconcile branch with current main and resolve every blocking review finding with source/test evidence.",
         "Do not merge until exact-head CI, independent review and conflict checks pass."
       ],
-      "next": "Validate provider attribution formatter/UI and process-death result-read fix on exact head; preserve minimal chat-first UX."
+      "next": "Validate provider attribution formatter/UI and process-death result-read fix on exact head e465e2; preserve minimal chat-first UX."
     },
     {
       "pr": 201,
       "branch": "deps/gradle-9-9-4-security-only",
-      "head": "03b9c887143a8d8313293f90617d513cf39a9a89",
+      "head": "abb854597d90bf69a68b35441a83efe04c9d6d27",
+      "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
       "base": "main",
-      "base_sha": "72cdd977f3df127f038687f54eb8b2ef765cc5a8",
+      "base_sha": "cb9d2b4e89309d02a9b5db83bc00873af3fe5014",
       "status": "EXACT_HEAD_VALIDATION_REQUIRED",
       "ahead_behind": {
-        "ahead": 73,
-        "behind": 35
+        "ahead": 74,
+        "behind": 37
       },
       "unresolved_current_review_threads": 26,
       "checks": [
@@ -352,11 +357,11 @@
         }
       ],
       "owner_gates": [
-        "Current head has no matching workflow evidence; ancestor-SHA results are stale.",
+        "Current PR head has no matching workflow evidence; ancestor-SHA results are historical.",
         "Reconcile branch with current main and resolve every blocking review finding with source/test evidence.",
         "Do not merge until exact-head CI, independent review and conflict checks pass."
       ],
-      "next": "Validate portable Gradle bootstrap, shared deadline, process-death result-read fix and paginated run-attempt-bound recovery snapshots."
+      "next": "Validate portable Gradle bootstrap, shared deadline, process-death result-read fix on code checkpoint 03b9c and current docs head abb854; validate paginated run-attempt-bound recovery snapshots."
     }
   ],
   "dropbox": {
@@ -612,7 +617,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical evidence on 3fc9a9c2479ad65fce8686ec0ac03f46c7532674; does not validate current PR head 9c639130ce4a5447c1a87c55ff522d214d41c84f. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on 3fc9a9c2479ad65fce8686ec0ac03f46c7532674; does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions",
@@ -627,7 +632,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical evidence on 3fc9a9c2479ad65fce8686ec0ac03f46c7532674; does not validate current PR head 9c639130ce4a5447c1a87c55ff522d214d41c84f. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on 3fc9a9c2479ad65fce8686ec0ac03f46c7532674; does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions",
@@ -642,7 +647,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical evidence on 36e3ccd7501147b8e3105d5a5546822370ed8bbb; does not validate current PR head af6290d8afa074a16624424ff9d63bc6a039cb78. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on 36e3ccd7501147b8e3105d5a5546822370ed8bbb; does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions",
@@ -657,7 +662,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical evidence on 36e3ccd7501147b8e3105d5a5546822370ed8bbb; does not validate current PR head af6290d8afa074a16624424ff9d63bc6a039cb78. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on 36e3ccd7501147b8e3105d5a5546822370ed8bbb; does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions",
@@ -672,7 +677,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical evidence on 32b1e9944aa6225fce714f95f8865b5401a774b7; does not validate current PR head 03b9c887143a8d8313293f90617d513cf39a9a89. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on 32b1e9944aa6225fce714f95f8865b5401a774b7; does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions",
@@ -687,7 +692,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T03:55:00Z",
-      "next_action": "Historical evidence on 32b1e9944aa6225fce714f95f8865b5401a774b7; does not validate current PR head 03b9c887143a8d8313293f90617d513cf39a9a89. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on 32b1e9944aa6225fce714f95f8865b5401a774b7; does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions",
@@ -789,7 +794,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical evidence on f377b9cc8e2be84261dc211290b2106413eabc88; does not validate current PR head 9c639130ce4a5447c1a87c55ff522d214d41c84f. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on f377b9cc8e2be84261dc211290b2106413eabc88; does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions_job",
@@ -803,7 +808,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical evidence on f377b9cc8e2be84261dc211290b2106413eabc88; does not validate current PR head 9c639130ce4a5447c1a87c55ff522d214d41c84f. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on f377b9cc8e2be84261dc211290b2106413eabc88; does not validate current PR head 4a9864b145fe123b495cd588eeafb31f610d899f. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions_job",
@@ -817,7 +822,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical evidence on c0fe6af79909393c65295a65efd6ae499e3888e1; does not validate current PR head af6290d8afa074a16624424ff9d63bc6a039cb78. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on c0fe6af79909393c65295a65efd6ae499e3888e1; does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions_job",
@@ -831,7 +836,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical evidence on c0fe6af79909393c65295a65efd6ae499e3888e1; does not validate current PR head af6290d8afa074a16624424ff9d63bc6a039cb78. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on c0fe6af79909393c65295a65efd6ae499e3888e1; does not validate current PR head bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions_job",
@@ -845,7 +850,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical evidence on f8b25af094c3528a13e7d1ad22416db7ad7f41d9; does not validate current PR head 03b9c887143a8d8313293f90617d513cf39a9a89. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on f8b25af094c3528a13e7d1ad22416db7ad7f41d9; does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions_job",
@@ -859,7 +864,7 @@
       "status": "historical_stale_for_current_head",
       "conclusion": null,
       "last_checked_at": "2026-12-15T02:40:34.431Z",
-      "next_action": "Historical evidence on f8b25af094c3528a13e7d1ad22416db7ad7f41d9; does not validate current PR head 03b9c887143a8d8313293f90617d513cf39a9a89. Preserve as history; run fresh checks on current head."
+      "next_action": "Historical evidence on f8b25af094c3528a13e7d1ad22416db7ad7f41d9; does not validate current PR head abb854597d90bf69a68b35441a83efe04c9d6d27. Preserve as history; run fresh checks on current head."
     },
     {
       "kind": "github_actions_job",
@@ -977,46 +982,50 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-15T18:52:57.966Z",
-    "main_sha_before_ledger_commit": "72cdd977f3df127f038687f54eb8b2ef765cc5a8",
+    "observed_at_utc": "2026-12-15T18:55:10.302Z",
+    "main_sha_before_ledger_commit": "cb9d2b4e89309d02a9b5db83bc00873af3fe5014",
     "open_prs": [
       {
         "pr": 195,
         "branch": "feature/background-scheduler-reconciliation-current-mainline",
         "head_sha": "2b2470e6b0ac99622edb43931c6a4d7caa2c256f",
+        "code_head_before_doc_sync": "2b2470e6b0ac99622edb43931c6a4d7caa2c256f",
         "ahead": 520,
-        "behind": 28,
-        "mergeable": false,
+        "behind": 30,
+        "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 87,
         "exact_head_ci": "not_found"
       },
       {
         "pr": 199,
         "branch": "security/html-cdata-linear-parser-20261214",
-        "head_sha": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
-        "ahead": 116,
-        "behind": 35,
-        "mergeable": false,
+        "head_sha": "4a9864b145fe123b495cd588eeafb31f610d899f",
+        "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
+        "ahead": 117,
+        "behind": 37,
+        "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 17,
         "exact_head_ci": "not_found"
       },
       {
         "pr": 200,
         "branch": "security/credential-commit-durability-20261214",
-        "head_sha": "af6290d8afa074a16624424ff9d63bc6a039cb78",
-        "ahead": 121,
-        "behind": 35,
-        "mergeable": false,
+        "head_sha": "bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39",
+        "code_head_before_doc_sync": "af6290d8afa074a16624424ff9d63bc6a039cb78",
+        "ahead": 122,
+        "behind": 37,
+        "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 19,
         "exact_head_ci": "not_found"
       },
       {
         "pr": 201,
         "branch": "deps/gradle-9-9-4-security-only",
-        "head_sha": "03b9c887143a8d8313293f90617d513cf39a9a89",
-        "ahead": 73,
-        "behind": 35,
-        "mergeable": false,
+        "head_sha": "abb854597d90bf69a68b35441a83efe04c9d6d27",
+        "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
+        "ahead": 74,
+        "behind": 37,
+        "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 26,
         "exact_head_ci": "not_found"
       },
@@ -1024,20 +1033,16 @@
         "pr": 203,
         "branch": "ui/message-metadata-progressive-disclosure-20261215",
         "head_sha": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
+        "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "ahead": 63,
-        "behind": 35,
-        "mergeable": false,
+        "behind": 37,
+        "mergeable": "dirty_or_unknown",
         "unresolved_current_review_threads": 9,
         "exact_head_ci": "not_found"
       }
     ],
     "integration_status": "NO PR MERGE READY: all five open PR heads are behind main and dirty/non-mergeable/unknown; exact-head workflows are absent; review threads unresolved.",
     "forensic_report": "docs/FORENSIC_AUDIT_2026-12-15.md",
-    "follow_up_repairs": {
-      "pr199": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
-      "pr201": "03b9c887143a8d8313293f90617d513cf39a9a89",
-      "pr203": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2"
-    },
     "dropbox_mirror": "Build378 artifact archives were previously verified; current source/docs mirror is not verified against latest main."
   }
 }
