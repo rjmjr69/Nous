@@ -76,5 +76,20 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("lineHeight = 15.sp", route_metadata)
 
 
+    def test_route_provenance_and_usage_are_provider_agnostic(self):
+        activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        bubble = activity.split("private fun MessageBubble(", 1)[1]
+        metadata = bubble.split("if (!message.fromUser && (", 1)[1].split(
+            "Spacer(Modifier.height(6.dp))", 1
+        )[0]
+        self.assertIn("message.plannedRouteOrder.isNotBlank()", metadata)
+        self.assertIn("message.actualProviderName.isNotBlank()", metadata)
+        self.assertIn("message.totalTokens != null", metadata)
+        self.assertIn("val hasProviderExecutionMetadata", metadata)
+        self.assertIn("Served by:", metadata)
+        self.assertIn('"Usage: ', metadata)
+        self.assertNotIn("providerName.contains(\"OpenRouter\"", metadata)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
