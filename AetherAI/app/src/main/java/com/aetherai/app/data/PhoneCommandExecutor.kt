@@ -18,17 +18,49 @@ data class PhoneCommandOutcome(
     val confirmSmsLabel: String = "",
     val confirmSmsBody: String = "",
     val confirmSmsAlertId: String? = null,
-    val requestSmsPermissions: Boolean = false
+    val requestSmsReadPermission: Boolean = false
 )
 
+internal fun dispatchPhonePermissionRequests(
+    outcome: PhoneCommandOutcome,
+    requestContacts: () -> Unit,
+    requestSmsRead: () -> Unit
+) {
+    if (outcome.requestContactsPermission) requestContacts()
+    if (outcome.requestSmsReadPermission) requestSmsRead()
+}
+
+/** Canonicalizes Unicode decimal digits only after strict validation of the original SMS recipient and body; lossy filtering is forbidden. */
+internal fun normalizedSmsConfirmationRecipient(recipient: String, messageBody: String): String? {
+    if (messageBody.isBlank() || messageBody.length > 10_000) return null
+    // Validate the original value before normalization. Never strip letters or punctuation
+    // into a different number (for example, "Customer 555 1234" -> "5551234").
+    return SmsComposerGateway.normalizedRecipient(recipient)
+}
+
+internal fun matchingInboxMessageForNumericNotificationSender(
+    notificationSender: String,
+    inboxMessages: List<SmsInboxMessage>
+): SmsInboxMessage? {
+    val normalizedSender = SmsComposerGateway.normalizedRecipient(notificationSender) ?: return null
+    return inboxMessages.firstOrNull { message ->
+        SmsComposerGateway.normalizedRecipient(message.address) == normalizedSender
+    }
+}
+
 object PhoneCommandExecutor {
+    private fun maskedPhoneForAudit(raw: String): String {
+        val normalized = SmsComposerGateway.normalizedRecipient(raw) ?: return "unverified"
+        return "••••" + normalized.filter(Char::isDigit).takeLast(4)
+    }
+
     private fun auditTagFor(command: PhoneActionCommand): Pair<String, String> = when (command) {
         is PhoneActionCommand.SetFlashlight -> "FLASHLIGHT" to "Set enabled=${command.enabled}"
         PhoneActionCommand.ToggleFlashlight -> "FLASHLIGHT" to "Toggle flashlight"
-        is PhoneActionCommand.DialNumber -> "PHONE_CALL" to "Dial target=${command.phoneNumber}"
+        is PhoneActionCommand.DialNumber -> "PHONE_CALL" to "Dial target=${maskedPhoneForAudit(command.phoneNumber)}"
         is PhoneActionCommand.ReadTexts -> "SMS_READ" to "Read texts filter=${command.filterQuery.ifBlank { "*" }}"
-        is PhoneActionCommand.ReplyToText -> "SMS_REPLY" to "Prepare reply to=${command.targetSenderOrNumber.ifBlank { "latest" }}"
-        is PhoneActionCommand.SendSms -> "SMS_SEND" to "Prepare SMS to=${command.recipient}"
+        is PhoneActionCommand.ReplyToText -> "SMS_REPLY" to "Prepare reply to=${if (command.targetSenderOrNumber.isBlank()) "latest" else maskedPhoneForAudit(command.targetSenderOrNumber)}"
+        is PhoneActionCommand.SendSms -> "SMS_SEND" to "Prepare SMS to=${maskedPhoneForAudit(command.recipient)}"
         is PhoneActionCommand.OpenMaps -> "MAPS_OPEN" to "Maps query=${command.query}"
         PhoneActionCommand.OpenClock -> "CLOCK_OPEN" to "Open clock"
         is PhoneActionCommand.PostToSocial -> "SOCIAL_SHARE" to "Share to=${command.platform}"
@@ -63,12 +95,22 @@ object PhoneCommandExecutor {
             command is PhoneActionCommand.ScrollScreen ||
             command is PhoneActionCommand.RunUiSequence ||
             command is PhoneActionCommand.GlobalNavAction
-        val (authorized, authReason) = NousDeepControlGuard.authorizeAndRecord(
-            context = context,
-            capability = auditCap,
-            target = auditTarget,
-            requiresArmedSession = requiresArmed
-        )
+        val authorization = runCatching {
+            NousDeepControlGuard.authorizeAndRecord(
+                context = context,
+                capability = auditCap,
+                target = auditTarget,
+                requiresArmedSession = requiresArmed
+            )
+        }.getOrElse { error ->
+            return PhoneCommandOutcome(
+                handled = true,
+                replyText = "Phone action blocked because the security audit could not be persisted: ${error.message ?: "storage unavailable"}",
+                modelId = "screen-ui",
+                shouldSpeak = false
+            )
+        }
+        val (authorized, authReason) = authorization
         if (!authorized) {
             return PhoneCommandOutcome(
                 handled = true,
@@ -191,35 +233,58 @@ object PhoneCommandExecutor {
                     handled = true,
                     replyText = summary,
                     modelId = "sms",
-                    requestSmsPermissions = !DeviceCapabilities.hasReadSmsPermission(context),
+                    requestSmsReadPermission = !DeviceCapabilities.hasReadSmsPermission(context),
                     shouldSpeak = true
                 )
             }
 
             is PhoneActionCommand.ReplyToText -> {
                 val target = command.targetSenderOrNumber.trim()
+                // Select a notification by sender, never by matching arbitrary message text.
+                // A notification sender label and an inbox number are independent records; do
+                // not combine them unless the notification itself contains the same numeric sender.
                 val liveMatch = TextNotificationListenerService.recentAlerts(15).firstOrNull {
-                    target.isBlank() ||
-                        it.sender.contains(target, ignoreCase = true) ||
-                        it.message.contains(target, ignoreCase = true)
+                    target.isBlank() || it.sender.contains(target, ignoreCase = true)
                 }
-                val inboxMatch = if (DeviceCapabilities.hasReadSmsPermission(context)) {
-                    DeviceCapabilities.readSmsInbox(context, limit = 15, filterQuery = target).firstOrNull()
+                val inboxCandidates = if (DeviceCapabilities.hasReadSmsPermission(context)) {
+                    DeviceCapabilities.readSmsInbox(
+                        context,
+                        limit = 15,
+                        filterQuery = if (liveMatch == null) target else ""
+                    )
                 } else {
-                    null
+                    emptyList()
+                }
+                val notificationReplyId = liveMatch?.takeIf { it.hasDirectReply }?.id
+                val inboxMatch = when {
+                    liveMatch == null -> inboxCandidates.firstOrNull()
+                    notificationReplyId != null -> null
+                    else -> matchingInboxMessageForNumericNotificationSender(
+                        liveMatch.sender,
+                        inboxCandidates
+                    )
                 }
                 val label = liveMatch?.sender ?: inboxMatch?.address ?: target.ifBlank { "latest text" }
-                val phoneNum = inboxMatch?.address?.filter { it.isDigit() || it == '+' }.orEmpty()
+                val phoneNum = inboxMatch?.address?.trim().orEmpty()
                 val draftBody = command.replyBody.ifBlank { "Got your message, thanks!" }
+                val smsNumber = phoneNum.takeIf {
+                    it.isNotBlank() && SmsComposerGateway.normalizedRecipient(it) != null &&
+                        notificationReplyId == null
+                }
+                val canSend = notificationReplyId != null || smsNumber != null
                 PhoneCommandOutcome(
                     handled = true,
-                    replyText = "Prepared reply to $label: \"$draftBody\". Confirm on screen to send.",
+                    replyText = if (canSend) {
+                        "Prepared reply to $label: \"$draftBody\". Review the exact message and confirm before sending."
+                    } else {
+                        "I found $label, but there is no active notification reply action or verified phone number. No message was sent."
+                    },
                     modelId = "sms",
                     shouldSpeak = true,
-                    confirmSmsNumber = phoneNum.ifBlank { null },
+                    confirmSmsNumber = smsNumber,
                     confirmSmsLabel = label,
                     confirmSmsBody = draftBody,
-                    confirmSmsAlertId = liveMatch?.id
+                    confirmSmsAlertId = notificationReplyId
                 )
             }
 
@@ -269,24 +334,21 @@ object PhoneCommandExecutor {
                     resolvedLabel = match.first
                     resolvedRecipient = match.second
                 }
-                val cleanDigits = resolvedRecipient.filter { it.isDigit() || it == '+' }
-                if (cleanDigits.length >= 3 && resolvedBody.isNotBlank()) {
-                    return PhoneCommandOutcome(
+                val verifiedRecipient = normalizedSmsConfirmationRecipient(resolvedRecipient, resolvedBody)
+                    ?: return PhoneCommandOutcome(
                         handled = true,
-                        replyText = "Ready to send SMS to $resolvedLabel ($cleanDigits): \"$resolvedBody\". Confirm on screen to send.",
+                        replyText = "I couldn't verify a valid phone number and message. No SMS was prepared or sent.",
                         modelId = "sms",
-                        shouldSpeak = true,
-                        confirmSmsNumber = cleanDigits,
-                        confirmSmsLabel = resolvedLabel,
-                        confirmSmsBody = resolvedBody
+                        shouldSpeak = true
                     )
-                }
-                val opened = DeviceCapabilities.openSmsComposer(context, resolvedRecipient, resolvedBody)
                 PhoneCommandOutcome(
                     handled = true,
-                    replyText = if (opened) "Opened your SMS text composer." else "Could not open the SMS app.",
+                    replyText = "Ready to send SMS to $resolvedLabel ($verifiedRecipient): \"$resolvedBody\". Confirm on screen to send.",
                     modelId = "sms",
-                    shouldSpeak = true
+                    shouldSpeak = true,
+                    confirmSmsNumber = verifiedRecipient,
+                    confirmSmsLabel = resolvedLabel,
+                    confirmSmsBody = resolvedBody
                 )
             }
 
@@ -456,19 +518,23 @@ object PhoneCommandExecutor {
                         modelId = "screen-ui",
                         shouldSpeak = false
                     )
-                } else if (policy.requirePerActionConfirm) {
-                    NousTriggerEngine.enqueuePendingAction(
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.CLICK)) {
+                    val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
-                        PendingTriggerAction(
-                            id = "ui_click_${System.currentTimeMillis()}",
+                        action = PendingTriggerAction(
+                            id = "ui_click_" + java.util.UUID.randomUUID().toString(),
                             ruleName = "UI Click Confirmation",
-                            summary = "Tap on-screen element \"${command.label}\"",
-                            draftReply = "UI_CLICK:${command.label}"
+                            summary = "Tap on-screen element \"" + command.label + "\"",
+                            draftReply = "UI_CLICK:" + command.label
                         )
                     )
                     PhoneCommandOutcome(
                         handled = true,
-                        replyText = "Queued tap on \"${command.label}\" for your explicit approval above the composer (Per-Action Confirmation lock is ON).",
+                        replyText = if (queued) {
+                            "Queued tap on \"" + command.label + "\" for your explicit approval above the composer (Per-Action Confirmation lock is ON)."
+                        } else {
+                            "Could not persist the approval request; no tap was executed. Please retry."
+                        },
                         modelId = "screen-ui",
                         shouldSpeak = true
                     )
@@ -489,11 +555,11 @@ object PhoneCommandExecutor {
                         modelId = "screen-ui",
                         shouldSpeak = false
                     )
-                } else if (policy.requirePerActionConfirm) {
-                    NousTriggerEngine.enqueuePendingAction(
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.TYPE)) {
+                    val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
-                        PendingTriggerAction(
-                            id = "ui_type_${System.currentTimeMillis()}",
+                        action = PendingTriggerAction(
+                            id = "ui_type_${java.util.UUID.randomUUID()}",
                             ruleName = "UI Text Input Confirmation",
                             summary = "Type ${command.text.length} chars into focused screen field",
                             draftReply = "UI_TYPE:${command.text}"
@@ -501,7 +567,11 @@ object PhoneCommandExecutor {
                     )
                     PhoneCommandOutcome(
                         handled = true,
-                        replyText = "Queued text entry for your explicit approval above the composer (Per-Action Confirmation lock is ON).",
+                        replyText = if (queued) {
+                            "Queued text entry for your explicit approval above the composer (Per-Action Confirmation lock is ON)."
+                        } else {
+                            "Could not persist the approval request; no text was entered. Please retry."
+                        },
                         modelId = "screen-ui",
                         shouldSpeak = true
                     )
@@ -514,10 +584,32 @@ object PhoneCommandExecutor {
             }
 
             is PhoneActionCommand.ScrollScreen -> {
-                val svc = NousAccessibilityControlService.instance
-                val reply = svc?.scrollScreen(command.forward)?.getOrElse { it.message ?: "Scroll failed." }
-                    ?: "Accessibility service is not connected or session is disarmed."
-                PhoneCommandOutcome(handled = true, replyText = reply, modelId = "screen-ui", shouldSpeak = true)
+                val policy = NousDeepControlGuard.loadPolicy(context)
+                if (!policy.isArmedNow()) {
+                    PhoneCommandOutcome(handled = true, replyText = "Screen UI Control is locked or disarmed. Arm a timed session in Tools -> Deep Phone Control first.", modelId = "screen-ui", shouldSpeak = false)
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.SCROLL)) {
+                    val direction = if (command.forward) "forward" else "backward"
+                    val queued = NousTriggerEngine.enqueuePendingAction(
+                        context = context,
+                        action = PendingTriggerAction(
+                            id = "ui_scroll_" + java.util.UUID.randomUUID().toString(),
+                            ruleName = "UI Scroll Confirmation",
+                            summary = "Scroll screen " + direction,
+                            draftReply = "UI_SCROLL:" + direction
+                        )
+                    )
+                    PhoneCommandOutcome(
+                        handled = true,
+                        replyText = if (queued) "Queued screen scroll for your explicit approval above the composer (Per-Action Confirmation lock is ON)." else "Could not persist the approval request; no scroll was executed. Please retry.",
+                        modelId = "screen-ui",
+                        shouldSpeak = true
+                    )
+                } else {
+                    val svc = NousAccessibilityControlService.instance
+                    val reply = svc?.scrollScreen(command.forward)?.getOrElse { it.message ?: "Scroll failed." }
+                        ?: "Accessibility service is not connected or session is disarmed."
+                    PhoneCommandOutcome(handled = true, replyText = reply, modelId = "screen-ui", shouldSpeak = true)
+                }
             }
 
             is PhoneActionCommand.RunUiSequence -> {
@@ -530,11 +622,11 @@ object PhoneCommandExecutor {
                         modelId = "screen-ui",
                         shouldSpeak = false
                     )
-                } else if (policy.requirePerActionConfirm) {
-                    NousTriggerEngine.enqueuePendingAction(
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.SEQUENCE)) {
+                    val queued = NousTriggerEngine.enqueuePendingAction(
                         context = context,
-                        PendingTriggerAction(
-                            id = "ui_seq_${System.currentTimeMillis()}",
+                        action = PendingTriggerAction(
+                            id = "ui_seq_${java.util.UUID.randomUUID()}",
                             ruleName = "UI Sequence Confirmation (${command.steps.size} steps)",
                             summary = "Run bounded sequence: $joined",
                             draftReply = "UI_SEQ:$joined"
@@ -542,7 +634,11 @@ object PhoneCommandExecutor {
                     )
                     PhoneCommandOutcome(
                         handled = true,
-                        replyText = "Queued ${command.steps.size}-step UI sequence for your explicit approval above the composer.",
+                        replyText = if (queued) {
+                            "Queued ${command.steps.size}-step UI sequence for your explicit approval above the composer."
+                        } else {
+                            "Could not persist the approval request; no UI sequence was executed. Please retry."
+                        },
                         modelId = "screen-ui",
                         shouldSpeak = true
                     )
@@ -555,12 +651,80 @@ object PhoneCommandExecutor {
             }
 
             is PhoneActionCommand.GlobalNavAction -> {
-                val svc = NousAccessibilityControlService.instance
-                val reply = svc?.performGlobalNav(command.actionId, command.label)?.getOrElse { it.message ?: "Navigation failed." }
-                    ?: "Accessibility service is not connected or session is disarmed."
-                PhoneCommandOutcome(handled = true, replyText = reply, modelId = "screen-ui", shouldSpeak = true)
+                val policy = NousDeepControlGuard.loadPolicy(context)
+                if (!policy.isArmedNow()) {
+                    PhoneCommandOutcome(handled = true, replyText = "Screen UI Control is locked or disarmed. Arm a timed session in Tools -> Deep Phone Control first.", modelId = "screen-ui", shouldSpeak = false)
+                } else if (DeepControlActionConfirmationPolicy.requiresOwnerConfirmation(policy, DeepControlUiAction.GLOBAL_NAV)) {
+                    val queued = NousTriggerEngine.enqueuePendingAction(
+                        context = context,
+                        action = PendingTriggerAction(
+                            id = "ui_global_nav_" + java.util.UUID.randomUUID().toString(),
+                            ruleName = "System Navigation Confirmation",
+                            summary = "Run system navigation: " + command.label,
+                            draftReply = "UI_GLOBAL_NAV:" + command.actionId + "|" + command.label
+                        )
+                    )
+                    PhoneCommandOutcome(
+                        handled = true,
+                        replyText = if (queued) "Queued system navigation for your explicit approval above the composer (Per-Action Confirmation lock is ON)." else "Could not persist the approval request; no system navigation was executed. Please retry.",
+                        modelId = "screen-ui",
+                        shouldSpeak = true
+                    )
+                } else {
+                    val svc = NousAccessibilityControlService.instance
+                    val reply = svc?.performGlobalNav(command.actionId, command.label)?.getOrElse { it.message ?: "Navigation failed." }
+                        ?: "Accessibility service is not connected or session is disarmed."
+                    PhoneCommandOutcome(handled = true, replyText = reply, modelId = "screen-ui", shouldSpeak = true)
+                }
             }
         }
+    }
+
+    /**
+     * Final side-effect boundary for an owner-confirmed SMS draft. Re-check the owner session
+     * and Deep Control policy immediately before opening the system messaging composer.
+     * NOUS does not request SEND_SMS or send a message outside the owner's messaging app.
+     */
+    fun openConfirmedSmsComposer(
+        context: Context,
+        phoneNumber: String,
+        messageBody: String,
+        expectedOwnerSessionId: String
+    ): Result<String> {
+        val (appContext, cleaned) = runCatching {
+            val app = context.applicationContext
+            val recipient = SmsComposerGateway.normalizedRecipient(phoneNumber)
+                ?: throw IllegalArgumentException("A valid phone-number recipient is required.")
+            if (messageBody.isBlank() || messageBody.length > 10_000) {
+                throw IllegalArgumentException("A non-empty message of at most 10,000 characters is required.")
+            }
+            if (expectedOwnerSessionId.isBlank() ||
+                !OwnerAccessController.isOwnerSessionActive(app) ||
+                OwnerAccessController.currentOwnerSessionId(app) != expectedOwnerSessionId
+            ) {
+                throw SecurityException("The NOUS owner session changed before SMS confirmation.")
+            }
+            // Audit persistence is part of authorization. Contain storage failures at this
+            // Result boundary so the confirmation UI can report failure without launching.
+            val (authorized, reason) = NousDeepControlGuard.authorizeAndRecord(
+                context = app,
+                capability = "SMS_SEND",
+                target = "recipient=${maskedPhoneForAudit(recipient)}",
+                requiresArmedSession = false
+            )
+            if (!authorized) {
+                throw SecurityException("SMS composer launch blocked by NOUS security policy: $reason")
+            }
+            if (!OwnerAccessController.isOwnerSessionActive(app) ||
+                OwnerAccessController.currentOwnerSessionId(app) != expectedOwnerSessionId
+            ) {
+                throw SecurityException("The NOUS owner session changed immediately before opening the SMS composer.")
+            }
+            app to recipient
+        }.getOrElse { error ->
+            return Result.failure(error)
+        }
+        return SmsComposerGateway.openSystemComposer(appContext, cleaned, messageBody)
     }
 
     val contactsPermission: String = Manifest.permission.READ_CONTACTS

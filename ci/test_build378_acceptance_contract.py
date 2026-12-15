@@ -62,5 +62,18 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn('versionName = "1.10.324"', gradle)
 
 
+    def test_scheduler_restore_lock_precedes_policy_lock(self):
+        coordinator = source("AetherAI/app/src/main/java/com/aetherai/app/data/NousBackgroundLifecycleCoordinator.kt")
+        helper = coordinator.split("internal fun <T> withPolicyStateLock", 1)[1].split("\n\n", 1)[0]
+        self.assertLess(
+            helper.index("SecureKeyVault.withSystemRestoreLock"),
+            helper.index("withPolicySyncLock")
+        )
+        self.assertIn("val queued = withPolicyStateLock", coordinator)
+        self.assertIn("val result = withPolicyStateLock", coordinator)
+        self.assertIn("val enqueued = try {\n            withPolicyStateLock", coordinator)
+        self.assertIn("return withPolicyStateLock", coordinator)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
