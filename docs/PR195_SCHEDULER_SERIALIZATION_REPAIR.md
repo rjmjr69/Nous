@@ -206,3 +206,16 @@ The process-death runner now retries transient result-file reads inside its exis
 ## Process-death emulator infrastructure correction — 2026-12-15
 
 The exact prior process-death retry `49462671206` / job `152582071654` failed before the NOUS replay assertion could run. The API 35 `target: default` emulator repeatedly ANR'd `com.android.phone` during Android startup and the NOUS process also failed startup; this is an emulator/system-image infrastructure failure, not a NOUS replay assertion result. Earlier successful process-death runs on PR #199 and #200 use API 30 `aosp_atd` with animations disabled. PR #195 now uses that same previously successful configuration (`api-level: 30`, `target: aosp_atd`, `disable-animations: true`) to reduce unrelated framework startup instability. Fresh process-death/no-replay evidence is still required on the current branch head.
+
+
+## Restore UI state publication audit — December 15, 2026
+
+The owner-reported symptom “backup restore finishes but the app still looks unchanged” was rechecked against the current PR #195 source rather than assumed fixed from the success message alone.
+
+- The encrypted restore path now stages restored provider/model, endpoint, prompt, persona, response, web-search, free-only, fallback, paid-API, theme, text-scale and accent values into the live Compose state while the rollback snapshot is still available. A failed restore restores the prior UI snapshot.
+- Conversation index and active-conversation snapshots are read back before the durable COMMITTED marker; after commit, the post-commit publication callback reloads conversation state, trigger snapshots, pending actions, heartbeat occurrence state, credentials, memory and assistant persona state.
+- Scheduler reconciliation failure after durable commit is surfaced as a separate status and does not roll back already committed backup data or suppress publication of unrelated panels.
+- The UI publication callback is deliberately invoked after the transaction handler; presentation failures are reported as post-commit refresh failures and cannot cause a destructive rollback.
+- Existing restore transaction, scheduler-cache, credential and conversation tests cover the underlying persistence/read-back boundaries. A focused Compose-level regression test that asserts restored settings become visible in the running screen is still desirable; do not claim that specific UI assertion is already tested.
+
+This is a branch-only implementation on PR #195, not an integrated fix. The current PR head still requires exact-head Full/Lite, lint/R8/size, process-death/no-replay, docs hygiene, continuity and fresh independent review before any merge.
