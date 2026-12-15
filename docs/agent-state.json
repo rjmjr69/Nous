@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T00:21:00Z",
+  "updated_at_utc": "2026-12-15T00:30:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Mainline b3f969c Full/Lite CI passed. Build378 / 1.10.324 / versionCode 378 APKs were retrieved from artifact 16819738839 and independently checked for exact size and SHA-256. Process-death/no-replay passed previously on cb82bdb; no app source changes occurred in the later Gradle checksum-test commits. Dropbox archive remains pending."
+    "note": "Mainline b3f969c Full/Lite CI passed. Build378 / 1.10.324 debug APKs were retrieved, manifest metadata verified, and SHA-256/size checks recorded. APK installer bundle, source archive, build diagnostics and supply-chain evidence are now uploaded to Dropbox and confirmed. Process-death/no-replay last passed on cb82bdb; later main commits changed only CI/docs."
   },
   "active_integration_candidate": {
     "pr": 195,
@@ -805,16 +805,44 @@
       "full": "com.aetherai.app",
       "lite": "com.aetherai.app.lite"
     },
-    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068...a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b...f2e0a8. Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling, exceeding the required 100 KB headroom. ZIP archive=66,905,180 bytes, SHA-256 421e342a...172feb4. GitHub artifact is verified; Dropbox transfer to /NOUS/Builds/APK/ is not yet confirmed."
+    "note": "Build378 / 1.10.324 debug APKs from exact main CI run 49412900410 at b3f969c. Full=49,988,742 bytes, SHA-256 afbd0068...a7aa770. Lite=28,936,332 bytes, SHA-256 9f1fba0b...f2e0a8. Lite remains 423,796 bytes below the 29,360,128-byte (28 MiB) ceiling, exceeding the required 100 KB headroom. ZIP archive=66,905,180 bytes, SHA-256 421e342a...172feb4. GitHub artifact is verified; Dropbox transfer to /NOUS/Builds/APK/ is not yet confirmed.",
+    "dropbox_archive": {
+      "status": "completed",
+      "uploaded_at_utc": "2026-12-15T00:29:51Z",
+      "files": [
+        {
+          "path": "/NOUS/Builds/APK/NOUS-Build378-Installers-and-Verification.zip",
+          "file_id": "id:neeG4a7ngUAAAAAAAAAAYw",
+          "size_bytes": 66198688
+        },
+        {
+          "path": "/NOUS/Builds/Source-Archives/NOUS-Build378-source-archive-run3554.zip",
+          "file_id": "id:neeG4a7ngUAAAAAAAAAAZA",
+          "size_bytes": 2809612
+        },
+        {
+          "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip",
+          "file_id": "id:neeG4a7ngUAAAAAAAAAAZg",
+          "size_bytes": 86297085
+        },
+        {
+          "path": "/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip",
+          "file_id": "id:neeG4a7ngUAAAAAAAAAAZQ",
+          "size_bytes": 67012076
+        }
+      ],
+      "note": "All four files uploaded to the existing NOUS Build archive folders and confirmed completed by Dropbox."
+    }
   },
   "last_completed": {
-    "action": "Verified Build378 Full/Lite debug APKs from the latest successful main CI artifact; recorded exact sizes and SHA-256 digests. Continued PR #195 scheduler/SMS repairs and exact-head CI.",
+    "action": "Verified Build378 Full/Lite APK binary manifests, sizes and SHA-256; uploaded installer bundle, source archive, diagnostics and supply-chain evidence to the existing Dropbox NOUS build folders.",
     "evidence": [
       "main commit:b3f969c62f8faea92257b52856cb43a7dbda673f",
       "workflow run:49412900410",
-      "APK artifact:16819738839",
-      "Full APK SHA-256:afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770",
-      "Lite APK SHA-256:9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8"
+      "Dropbox APK bundle:/NOUS/Builds/APK/NOUS-Build378-Installers-and-Verification.zip",
+      "Dropbox source:/NOUS/Builds/Source-Archives/NOUS-Build378-source-archive-run3554.zip",
+      "Dropbox diagnostics:/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip",
+      "Dropbox supply-chain:/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip"
     ]
   },
   "mainline_validation": {
@@ -906,5 +934,5 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue PR #195 exact-head validation and resolve any remaining failures; check PR #200 expanded credential tests on its new head; validate PR #199 parser and PR #202 toolchain gates; preserve the 28 MiB Lite ceiling and verified Build378 APK hashes."
+  "next": "Continue PR #195 exact-head Full/Lite and process-death validation; complete exact-head PR #199/#200/#202 gates and merge only when all required checks/review pass. Keep Build378 archive as the current verified installable baseline."
 }
