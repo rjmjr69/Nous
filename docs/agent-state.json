@@ -462,14 +462,11 @@
     }
   },
   "last_completed": {
-    "action": "All six active PR branches were synchronized with current main through explicit merge commits. All six compare as ahead with zero commits behind; GitHub reports mergeable=true. Exact-head Full/Lite and process-death jobs were relaunched, with docs and continuity passing on all six latest heads.",
+    "action": "Second recovery snapshot succeeded on a mainline push and was downloaded/parsed. It captured six open PRs and twelve active jobs with exact SHAs/run/job IDs. The snapshot workflow was broadened to run on every main push plus manual dispatch; the 15-minute schedule is configured but no schedule-triggered run has yet been observed.",
     "evidence": [
-      "6e91f316e6fe3af6fd90cb3f94d41cc16c239485",
-      "e13684af7762577d2ad5cb5daed2d34700fee7cd",
-      "17d4328aac4a563db25bf25a3af7fb3b4b7ef156",
-      "dcfc56a6cff62237675c3a983fd229150c0744d8",
-      "17f48143821e17891d26dc738cecb51b6683ff9c",
-      "f8e3af6762c44c0f8a54c359ca8b0ba77d92ae57"
+      "49446993011",
+      "16836961223",
+      "1fdc683fb6049877b866a43ae03b5645ecd6dcc0a8e5bb4267011ccbf3a43ff3"
     ]
   },
   "mainline_validation": {
@@ -963,16 +960,16 @@
     "artifact_name_pattern": "nous-agent-recovery-snapshot-<run_number>",
     "retention_days": 30,
     "permissions": "Read-only: actions, contents, pull-requests",
-    "status": "first scheduled/push-triggered snapshot succeeded; scheduled 15-minute monitoring active",
+    "status": "two push-triggered snapshots succeeded; every main push and manual dispatch are active; 15-minute schedule configured but scheduled event not yet observed",
     "note": "Snapshot artifacts capture main, open PR heads, recent workflow runs and active job IDs. They do not mutate source or recover uncommitted workspaces.",
-    "latest_successful_run_id": "49444960865",
-    "latest_artifact_id": "16835535156",
-    "latest_artifact_name": "nous-agent-recovery-snapshot-1",
-    "latest_artifact_sha256": "93b8f56212abe695c4775b5634a3703aa034ea07f3ad15292384fa549dfe5e89",
-    "latest_snapshot_at_utc": "2026-12-15T02:13:58.300267Z",
-    "snapshot_main_sha": "4b04668ae2f5f2b70535350beec3c5b045b827f8",
+    "latest_successful_run_id": "49446993011",
+    "latest_artifact_id": "16836961223",
+    "latest_artifact_name": "nous-agent-recovery-snapshot-2",
+    "latest_artifact_sha256": "1fdc683fb6049877b866a43ae03b5645ecd6dcc0a8e5bb4267011ccbf3a43ff3",
+    "latest_snapshot_at_utc": "2026-12-15T02:28:30.962612Z",
+    "snapshot_main_sha": "f175e81092d4b95768614cf435a04ad0baf5b740",
     "open_prs": 6,
-    "active_jobs_at_snapshot": 11,
-    "artifact_retention_expires_at": "2027-01-14T02:13:58Z"
+    "active_jobs_at_snapshot": 12,
+    "artifact_retention_expires_at": "2027-01-14T02:28:31Z"
   }
 }
