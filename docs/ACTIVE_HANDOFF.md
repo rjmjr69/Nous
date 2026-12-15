@@ -478,3 +478,27 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 3. Reconcile PR #195's 16 commits behind main and the shared files with #200/#203. Preserve both credential and restore transaction protections; do not merge dirty branches.
 4. Keep parser (#199) and Gradle/recovery (#201) independent while integration proceeds.
 5. Build and verify new Full/Lite APKs only after merge and exact-main CI; retain Build378 as the only verified integrated baseline until then.
+
+
+## Integration overlap inventory — 2026-12-15
+
+The merge-base comparison was refreshed against live main `1581f4a` and the current PR heads. Shared paths are potential conflict/integration points, not proof of textual conflict.
+
+### Branches versus live main
+- #195: 12 main-side changed files; 45 PR-side files. Shared: `AetherAI/README.md`, `docs/ACTIVE_HANDOFF.md`, `docs/agent-state.json`. Application source changes are otherwise isolated from the 16 main-side commits.
+- #199: 14 main-side; 17 PR-side. Shared: `NousBackgroundLifecycleCoordinatorRaceTest.kt`, `docs/ACTIVE_HANDOFF.md`, `docs/ROADMAP.md`, `docs/agent-state.json`.
+- #200: 14 main-side; 15 PR-side. Shared: `NousBackgroundLifecycleCoordinatorRaceTest.kt`, `docs/ACTIVE_HANDOFF.md`, `docs/agent-state.json`.
+- #201: 14 main-side; 14 PR-side. Shared: `NousBackgroundLifecycleCoordinatorRaceTest.kt`, `ci/snapshot_agent_processes.py`, `ci/test_snapshot_agent_processes.py`, `docs/ACTIVE_HANDOFF.md`, `docs/agent-state.json`.
+- #203: 14 main-side; 8 PR-side. Shared: `NousBackgroundLifecycleCoordinatorRaceTest.kt`, `docs/ACTIVE_HANDOFF.md`, `docs/agent-state.json`.
+
+### Cross-branch overlaps
+- #195 ↔ #200: `.github/workflows/agent-process-death.yml`, `MainActivity.kt`, `SecureKeyVault.kt`, `NousBackgroundLifecycleCoordinatorRaceTest.kt`, `ci/test_build378_acceptance_contract.py`, handoff/state docs and process-death script.
+- #195 ↔ #203: process-death workflow, `MainActivity.kt`, scheduler race test, acceptance contract, handoff/state docs.
+- #199 ↔ #201: scheduler race test, handoff/state docs and process-death script.
+
+### Safe integration sequence
+1. Reconcile PR #195 against current main first; preserve the restore lock, owner-session checks, scheduler commit and queue durability behavior.
+2. Reconcile #200 against the resulting #195/main state; merge credential durability changes in `SecureKeyVault.kt` and `MainActivity.kt` with both sides' tests.
+3. Integrate #199 and #201 independently, resolving their shared scheduler test and CI process snapshot files without dropping either test set.
+4. Bring #203 GUI changes forward after the #195/#200 MainActivity changes; re-run GUI and accessibility tests.
+5. Refresh all docs/state ledgers from the actual merged main SHA after each merge. Do not copy old branch status tables forward as current.
