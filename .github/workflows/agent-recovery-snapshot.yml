@@ -3,10 +3,6 @@ name: NOUS Agent Recovery Snapshot
 on:
   push:
     branches: [main]
-    paths:
-      - 'ci/snapshot_agent_processes.py'
-      - 'ci/test_snapshot_agent_processes.py'
-      - '.github/workflows/agent-recovery-snapshot.yml'
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
