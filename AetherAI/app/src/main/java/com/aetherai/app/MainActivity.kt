@@ -10776,7 +10776,7 @@ private fun MessageBubble(
                             Text(
                                 text = badgeLabel,
                                 color = if (message.didFailOver) NousPalette.PearlSilver else NousPalette.SoftLavender,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 maxLines = 1
                             )
                         }
@@ -10793,7 +10793,7 @@ private fun MessageBubble(
                             text = "Route: ${message.routingModeLabel}" +
                                 if (message.didFailOver) " · fallback used" else "",
                             color = if (message.didFailOver) Color(0xFFFFC078) else Muted,
-                            fontSize = 10.sp
+                            fontSize = 11.sp
                         )
                     }
                     // Keep provider/model provenance, usage and cost visible. Only verbose
@@ -10802,8 +10802,8 @@ private fun MessageBubble(
                         Text(
                             "Requested: ${message.modelId} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { "not reported" }}",
                             color = Cyan,
-                            fontSize = 10.sp,
-                            lineHeight = 14.sp
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
                         )
                         val usage = listOfNotNull(
                             message.promptTokens?.let { "in $it" },
@@ -10814,18 +10814,18 @@ private fun MessageBubble(
                             Text(
                                 "Usage: ${usage.ifBlank { "tokens unavailable" }}${if (message.costCredits.isNotBlank()) " · Cost ${message.costCredits} credits" else " · cost not reported"}",
                                 color = Muted,
-                                fontSize = 10.sp
+                                fontSize = 11.sp
                             )
                         }
                     } else if (message.costCredits.isNotBlank()) {
-                        Text("Cost: ${message.costCredits} credits", color = Muted, fontSize = 10.sp)
+                        Text("Cost: ${message.costCredits} credits", color = Muted, fontSize = 11.sp)
                     }
                     if (message.fallbackReason.isNotBlank()) {
                         Text(
                             "Fallback reason: ${message.fallbackReason}",
                             color = Color(0xFFFFC078),
-                            fontSize = 10.sp,
-                            lineHeight = 14.sp,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp,
                             maxLines = 3
                         )
                     }
@@ -10839,7 +10839,7 @@ private fun MessageBubble(
                             Text(
                                 if (showRouteDetails) "Hide route details" else "Show route details",
                                 color = Cyan,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -10853,7 +10853,7 @@ private fun MessageBubble(
                                     Text(
                                         "Planned order: ${message.plannedRouteOrder}",
                                         color = Muted.copy(alpha = 0.82f),
-                                        fontSize = 10.sp,
+                                        fontSize = 11.sp,
                                         maxLines = 2
                                     )
                                 }
@@ -10861,8 +10861,8 @@ private fun MessageBubble(
                                     Text(
                                         "Actual attempts:\n${message.routeExecutionTrace}",
                                         color = if (message.didFailOver) Color(0xFFFFC078) else Muted,
-                                        fontSize = 10.sp,
-                                        lineHeight = 14.sp,
+                                        fontSize = 11.sp,
+                                        lineHeight = 15.sp,
                                         maxLines = 7
                                     )
                                     TextButton(
