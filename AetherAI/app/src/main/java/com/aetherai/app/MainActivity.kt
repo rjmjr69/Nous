@@ -1050,6 +1050,7 @@ private data class ProviderSettingsBindings(
     val pendingOAuthSession: MutableState<PendingOAuthSession?>,
     val oauthStatusBanner: MutableState<String?>,
     val providerModels: MutableState<Map<String, String>>,
+    val geminiFreeTierVerified: Boolean,
     val customEndpointUrl: MutableState<String>,
     val localModelPath: MutableState<String>,
     val localAcceleratorId: MutableState<String>,
@@ -1198,7 +1199,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
         val existingIds = currentSpec.presetModels.map { it.id }.toSet()
         val extras = fetchedLiveModels.filterNot { it in existingIds }.map { id ->
             val live = if (currentSpec.id == "openrouter") OpenRouterModelCatalog.allModels().firstOrNull { it.id == id } else null
-            val tier = if (currentSpec.id == "openrouter") live?.tier ?: ModelBillingTier.UNKNOWN else if (ProviderCatalog.isModelFreeTier(currentSpec.id, id)) ModelBillingTier.FREE else ModelBillingTier.UNKNOWN
+            val tier = if (currentSpec.id == "openrouter") live?.tier ?: ModelBillingTier.UNKNOWN else if (ProviderCatalog.isModelFreeTier(currentSpec.id, id, bindings.geminiFreeTierVerified)) ModelBillingTier.FREE else ModelBillingTier.UNKNOWN
             val label = when(tier) { ModelBillingTier.FREE -> "Free · price verified"; ModelBillingTier.PAID -> "Paid"; ModelBillingTier.UNKNOWN -> "Pricing unverified" }
             ModelPreset(id, (live?.name?.takeIf { it.isNotBlank() } ?: id) + " (" + label + ")", tier == ModelBillingTier.FREE)
         }
@@ -9163,6 +9164,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     pendingOAuthSession = pendingOAuthSessionState,
                                     oauthStatusBanner = oauthStatusBannerState,
                                     providerModels = providerModelsState,
+                                    geminiFreeTierVerified = geminiFreeTierVerifiedForSession,
                                     customEndpointUrl = customEndpointUrlState,
                                     localModelPath = localModelPathState,
                                     localAcceleratorId = localAcceleratorIdState,
