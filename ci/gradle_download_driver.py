@@ -70,9 +70,13 @@ def download(
     sleep: Callable[[float], None] = time.sleep,
 ) -> None:
     """Download within one absolute deadline shared by all attempts."""
-    total_budget = deadline_seconds or _positive_float(
-        "NOUS_GRADLE_DOWNLOAD_TIMEOUT_SECONDS", DEFAULT_DEADLINE_SECONDS
+    total_budget = (
+        deadline_seconds
+        if deadline_seconds is not None
+        else _positive_float("NOUS_GRADLE_DOWNLOAD_TIMEOUT_SECONDS", DEFAULT_DEADLINE_SECONDS)
     )
+    if total_budget <= 0:
+        raise RuntimeError("Gradle download deadline must be positive")
     retry_delay = retry_delay_seconds if retry_delay_seconds is not None else _positive_float(
         "NOUS_GRADLE_DOWNLOAD_RETRY_DELAY_SECONDS", DEFAULT_RETRY_DELAY_SECONDS
     )
