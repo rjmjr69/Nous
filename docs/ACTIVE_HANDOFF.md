@@ -53,7 +53,7 @@
 4. Reconcile #203 handoff/ledger history without losing deferred #159/#163 work, then rerun its exact-head gates if any files change.
 5. After each integration, verify the new main SHA and rebuild Full/Lite; do not reuse branch APK evidence as mainline release evidence.
 
-## Current live status — 2026-12-15 03:50 UTC (authoritative; read this first)
+## Historical checkpoint — 2026-12-15 03:50 UTC (superseded by the 17:10 UTC checkpoint above)
 
 - Verified main checkpoint at start of this update: `faf468e31b9763d60631ae0ad5abde201049cf3e`; re-fetch main before any mutation. The ledger records this timestamped observation.
 - Cross-chat recovery protocol: `docs/CONTINUITY_RECOVERY_PROTOCOL.md`.
