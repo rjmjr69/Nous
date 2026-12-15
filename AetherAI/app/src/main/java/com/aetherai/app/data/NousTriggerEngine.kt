@@ -155,6 +155,18 @@ object NousTriggerEngine {
         return arr.toString()
     }
 
+    /** Stable approval-scope fingerprint for one-time owner-requested Run Now work. */
+    fun scheduledRuleScopeFingerprint(rules: List<NousTriggerRule>): String {
+        val approvedScheduleRules = rules
+            .filter { it.enabled && it.triggerType.equals("schedule", ignoreCase = true) }
+            .sortedBy { it.id }
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(serializeRules(approvedScheduleRules).toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { byte ->
+            (byte.toInt() and 0xff).toString(16).padStart(2, '0')
+        }
+    }
+
     fun saveRules(context: Context, rules: List<NousTriggerRule>): Boolean =
         synchronized(rulesLock) {
             // Seed confirmed state before a failed commit can poison SharedPreferences' cache.
