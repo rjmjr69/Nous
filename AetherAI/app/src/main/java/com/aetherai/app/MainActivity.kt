@@ -9404,7 +9404,7 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
                                 }.getOrElse {
                                     vaultStatusMsg = "Restore was not started because a secure rollback journal could not be prepared: " + (it.message ?: "secure storage unavailable")
-                                    return@Button
+                                    return@withSystemRestoreLock
                                 }
                                 val rollbackUiSnapshot = VaultRestoreUiSnapshot(
                                     providerKeys, linkedAccounts, selectedProvider, providerModels,
