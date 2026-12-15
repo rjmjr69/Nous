@@ -69,3 +69,10 @@ These are test-only repairs. They do not weaken the production scheduler locking
 ## Process-death environment signal
 
 The latest PR #195, #199, #200 and #202 process-death jobs repeatedly reached Android emulator boot, then failed before the foreground probe could start. Logs show Android system-service instability (including `com.android.phone` failing process startup, binder/frozen-app errors and, in one run, a broken pipe to the settings service), followed by the host probe's bounded launcher timeout. This is distinct from a replay assertion failure: the test never reached the force-stop/relaunch assertions. The emulator runner must be stabilized or the device image/configuration changed; do not mark the process-death gate passed or infer an app replay defect from these infrastructure failures.
+
+
+## SMS Robolectric test compile correction — 2026-12-15 00:26 UTC
+
+- The first exact-head build after the scheduler assertion and Robolectric conversion reached Kotlin compilation, then failed because the SMS test file already imported `RunWith` and `RobolectricTestRunner`; the repair had inserted duplicate imports.
+- Removed only the duplicate imports in commit `bf5e56d70b0bfb50e6fa21746ec34b4b044ba456`. The `@RunWith(RobolectricTestRunner::class)` annotation remains on `SmsPermissionPolicyTest`, and the separate `SmsComposerGatewayTest` retains its own runner annotation.
+- This was a test-source compilation error, not a production SMS implementation failure. Fresh exact-head Full/Lite CI is required; no pass is claimed.

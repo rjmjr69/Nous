@@ -531,3 +531,10 @@ These fixes are committed on the PR #195 branch. A fresh exact-head Full/Lite ru
 - Integrated the two current-main commits (`42f7fa11...` and `b3f969c6...`) with a merge commit `5fd6b993...`. This brings the independently pinned Gradle distribution checksum regression test and the latest URL regex correction into the PR branch. Current main is now an ancestor of this branch (347 commits ahead, 0 behind at the last compare).
 - The prior process-death attempts failed before the probe launcher ran: emulator system services stalled (`com.android.phone` startup failures, binder errors and settings-service broken pipe). This is an emulator infrastructure failure, not a replay assertion result. Keep the process-death gate open and do not claim success until a new run reaches the force-stop/relaunch assertions.
 - Latest source head: `5fd6b993a2e7e37af5c9ee38410e46d03121ef3d`. Exact-head Full/Lite, process-death, docs hygiene, continuity and review are required before merge.
+
+
+## SMS Robolectric test compile correction — 2026-12-15 00:26 UTC
+
+- The first exact-head build after the scheduler assertion and Robolectric conversion reached Kotlin compilation, then failed because the SMS test file already imported `RunWith` and `RobolectricTestRunner`; the repair had inserted duplicate imports.
+- Removed only the duplicate imports in commit `bf5e56d70b0bfb50e6fa21746ec34b4b044ba456`. The `@RunWith(RobolectricTestRunner::class)` annotation remains on `SmsPermissionPolicyTest`, and the separate `SmsComposerGatewayTest` retains its own runner annotation.
+- This was a test-source compilation error, not a production SMS implementation failure. Fresh exact-head Full/Lite CI is required; no pass is claimed.
