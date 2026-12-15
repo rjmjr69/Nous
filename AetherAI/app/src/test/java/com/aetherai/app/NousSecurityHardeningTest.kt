@@ -70,4 +70,32 @@ class NousSecurityHardeningTest {
         assertEquals("gemini-3.8-flash", ProviderCatalog.normalizeModelId("gemini", "gemini-3.5-flash"))
         assertEquals("llama-3.3-70b-versatile", ProviderCatalog.normalizeModelId("groq", "llama-3.3-70b-versatile"))
     }
+
+    @Test
+    fun freeOnlyGeminiBlockExplainsOwnerVerificationWithoutAllowingPaidRoutes() {
+        val router = com.aetherai.app.data.QuotaAwareRouter(emptyMap(), emptyMap())
+        val unverified = com.aetherai.app.data.ProviderRoute(
+            providerId = "gemini",
+            model = "gemini-3.8-flash",
+            isFreeTier = false
+        )
+        val blocked = runCatching {
+            router.filterEligibleRoutes(
+                listOf(unverified),
+                com.aetherai.app.data.ChatOptions(freeOnlyMode = true, allowPaidApi = false)
+            )
+        }.exceptionOrNull()
+        assertTrue(blocked is IllegalStateException)
+        assertTrue(blocked?.message.orEmpty().contains("Gemini Free Tier Confirmed"))
+        assertTrue(blocked?.message.orEmpty().contains("Paid routes remain blocked"))
+
+        val verified = unverified.copy(isFreeTier = true)
+        assertEquals(
+            listOf(verified),
+            router.filterEligibleRoutes(
+                listOf(verified),
+                com.aetherai.app.data.ChatOptions(freeOnlyMode = true, allowPaidApi = false)
+            )
+        )
+    }
 }
