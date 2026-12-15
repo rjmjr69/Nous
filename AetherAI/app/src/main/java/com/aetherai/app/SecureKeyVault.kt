@@ -405,7 +405,7 @@ object SecureKeyVault {
             throw SecureVaultReadException("Provider plaintext residue cannot be removed without an authoritative encrypted replacement.")
         }
         decodeProviderKeysBlob(aead, encryptedBlob)
-        if (!prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
+        if (!AetherSettingsPreferenceWriteLock.commit(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key"))) {
             throw SecureVaultReadException(
                 "Encrypted provider credentials are authoritative, but leftover plaintext cleanup could not be committed. Retry secure vault recovery."
             )
@@ -421,7 +421,7 @@ object SecureKeyVault {
             throw SecureVaultReadException("Linked-account plaintext residue cannot be removed without an authoritative encrypted replacement.")
         }
         decodeLinkedAccountsBlob(aead, encryptedBlob)
-        if (!prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
+        if (!AetherSettingsPreferenceWriteLock.commit(prefs.edit().remove(LEGACY_ACCOUNTS_JSON))) {
             throw SecureVaultReadException(
                 "Encrypted linked accounts are authoritative, but leftover plaintext cleanup could not be committed. Retry secure vault recovery."
             )
@@ -590,7 +590,7 @@ object SecureKeyVault {
         check(providerKeyMapsMatch(cleanMap, persisted)) {
             "Encrypted provider credentials failed read-back verification. Legacy recovery values were preserved."
         }
-        check(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key").commit()) {
+        check(AetherSettingsPreferenceWriteLock.commit(prefs.edit().remove("provider_keys_json").remove("gemini_key").remove("openai_key"))) {
             "Encrypted provider credentials were verified, but legacy cleanup could not be committed."
         }
     }
@@ -688,7 +688,7 @@ object SecureKeyVault {
         )
         val persisted = decodeLinkedAccountsBlob(aead, prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()).trim().ifBlank { "{}" }
         check(persisted == cleanJson) { "Encrypted linked-account credentials failed read-back verification. Legacy recovery values were preserved." }
-        check(prefs.edit().remove(LEGACY_ACCOUNTS_JSON).commit()) {
+        check(AetherSettingsPreferenceWriteLock.commit(prefs.edit().remove(LEGACY_ACCOUNTS_JSON))) {
             "Encrypted linked-account credentials were verified, but legacy cleanup could not be committed."
         }
     }
