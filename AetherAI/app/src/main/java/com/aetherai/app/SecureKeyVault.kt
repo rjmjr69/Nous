@@ -336,7 +336,7 @@ object SecureKeyVault {
 
     /** Writes only allowlisted top-level settings and verifies every persisted value by read-back. */
     internal fun restoreSettingsPreferenceValues(context: Context, settings: Map<String, Any?>): Int {
-        val prefs = context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)
+        val prefs = backupPreferenceFile(context, "aether_settings")
         val expected = linkedMapOf<String, Any>()
         val editor = prefs.edit()
         settings.forEach { (key, value) ->
@@ -821,7 +821,7 @@ object SecureKeyVault {
         put("preferenceFiles", JSONObject().apply {
             listOf("aether_settings", "nous_skill_packs_v1", "nous_deep_control_guard_v1",
                 "nous_assistant_persona").forEach { fileName ->
-                val source = context.getSharedPreferences(fileName, Context.MODE_PRIVATE)
+                val source = backupPreferenceFile(context, fileName)
                 val safe = JSONObject()
                 source.all.forEach { (key, value) ->
                     if (isRestorableBackupPreferenceKey(key)) when (value) {
@@ -914,7 +914,7 @@ object SecureKeyVault {
                     return@forEach
                 }
                 val expectedValues = linkedMapOf<String, Any>()
-                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
+                val editor = backupPreferenceFile(context, fileName).edit()
                 values.keys().forEach { key ->
                     if (!isRestorableBackupPreferenceKey(key)) return@forEach
                     val value = values.opt(key)
@@ -940,7 +940,7 @@ object SecureKeyVault {
                     }
                 }
                 check(editor.commit()) { "Could not persist restored preferences for $fileName." }
-                val persistedValues = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).all
+                val persistedValues = snapshotBackupPreferenceFile(context, fileName)
                 expectedValues.forEach { (key, expected) ->
                     check(persistedValues[key] == expected) {
                         "Restored preference $fileName/$key failed read-back verification."
@@ -1593,7 +1593,7 @@ object SecureKeyVault {
             "An earlier restore transaction still needs recovery before another restore can start."
         }
         val snapshots = RESTORE_ROLLBACK_PREFERENCE_FILES.associateWith { fileName ->
-            context.getSharedPreferences(fileName, Context.MODE_PRIVATE).all.mapValues { (_, value) ->
+            snapshotBackupPreferenceFile(context, fileName).mapValues { (_, value) ->
                 if (value is Set<*>) value.filterIsInstance<String>().toSet() else value
             }
         }
@@ -1712,7 +1712,7 @@ object SecureKeyVault {
         val failures = mutableListOf<String>()
         for ((fileName, values) in snapshot.preferenceFiles) {
             runCatching {
-                val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit().clear()
+                val editor = backupPreferenceFile(context, fileName).edit().clear()
                 values.forEach { (key, value) ->
                     when (value) {
                         is String -> editor.putString(key, value)
