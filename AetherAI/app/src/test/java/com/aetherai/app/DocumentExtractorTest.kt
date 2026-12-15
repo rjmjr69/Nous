@@ -99,6 +99,25 @@ class DocumentExtractorTest {
     }
 
     @Test
+    fun partialHtmlContextDoesNotClaimOriginalAttachmentWasSent() {
+        val html = "<div data-note='unterminated"
+        val bytes = html.toByteArray(StandardCharsets.UTF_8)
+        val attachment = ImageAttachment(
+            dataBase64 = Base64.encodeToString(bytes, Base64.NO_WRAP),
+            mimeType = "text/html",
+            previewBase64 = "",
+            label = "partial.html"
+        )
+
+        val context = DocumentExtractor.buildDocumentContextBlock(listOf(attachment))
+
+        assertNotNull(context)
+        assertTrue(context!!.contains("only extracted text is included"))
+        assertFalse(context.contains("original attachment remains available"))
+        assertTrue(context.contains("Paste missing text"))
+    }
+
+    @Test
     fun htmlAttachmentPreservesLiteralCdataWhitespaceThroughContextBuilding() {
         val html = "<root><![CDATA[a  b\tc\n d &lt;x&gt;]]></root>"
         val bytes = html.toByteArray(StandardCharsets.UTF_8)
