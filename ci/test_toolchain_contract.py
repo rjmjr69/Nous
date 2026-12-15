@@ -69,6 +69,35 @@ class ToolchainContractTest(unittest.TestCase):
             validate_toolchain(gradle, wrapper("9.9.4")),
         )
 
+    def test_nested_string_template_literals_do_not_open_comments(self):
+        for inner_literal in ('"ok"', '"/*"'):
+            with self.subTest(inner_literal=inner_literal):
+                gradle = (
+                    'buildscript { val marker = "${' + inner_literal + '}" }\n'
+                    + root_gradle("9.4.1", "2.4.21")
+                )
+                with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
+                    validate_toolchain(gradle, wrapper("9.9.4"))
+
+    def test_raw_string_content_cannot_supply_active_plugin_declarations(self):
+        gradle = (
+            'buildscript { val marker = """\n'
+            '/* id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false */\n'
+            '""" }\n'
+            + root_gradle("9.4.1", "2.4.21")
+        )
+        with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
+            validate_toolchain(gradle, wrapper("9.9.4"))
+
+    def test_raw_string_content_quote_before_delimiter_does_not_reopen_string(self):
+        gradle = (
+            'buildscript { val marker = """say "hi"""" }\n'
+            '/* id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false */\n'
+            + root_gradle("9.4.1", "2.4.21")
+        )
+        with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
+            validate_toolchain(gradle, wrapper("9.9.4"))
+
     def test_unreviewed_mixed_profile_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
             validate_toolchain(root_gradle("9.4.1", "2.4.21"), wrapper("9.9.4"))
