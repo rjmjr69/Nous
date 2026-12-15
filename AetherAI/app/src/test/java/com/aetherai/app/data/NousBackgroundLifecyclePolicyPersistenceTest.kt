@@ -1,5 +1,8 @@
 package com.aetherai.app.data
 
+import com.aetherai.app.NoBackgroundStartupApplication
+import org.robolectric.annotation.Config
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -11,6 +14,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
+@Config(application = NoBackgroundStartupApplication::class)
 class NousBackgroundLifecyclePolicyPersistenceTest {
     private val context = RuntimeEnvironment.getApplication()
 
