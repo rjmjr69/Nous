@@ -145,6 +145,13 @@ class NousSecurityHardeningTest {
         assertEquals("openrouter/free-model", normalized.providerModels["openrouter"])
         assertEquals("gemini-3.6-flash", normalized.settings["gemini_model"])
 
+        val legacyOnly = ProviderCatalog.normalizeRestoredProviderModelSettings(
+            currentModels = mapOf("gemini" to "gemini-3.8-flash"),
+            restoredSettings = mapOf("gemini_model" to "gemini-2.5-flash")
+        )
+        assertEquals("gemini-3.5-flash-lite", legacyOnly.providerModels["gemini"])
+        assertEquals("gemini-3.5-flash-lite", legacyOnly.settings["gemini_model"])
+
         val malformed = runCatching {
             ProviderCatalog.normalizeRestoredProviderModelSettings(
                 emptyMap(),
