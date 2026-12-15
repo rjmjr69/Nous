@@ -71,12 +71,19 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         )
         vault = source("AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt")
         self.assertIn('if (fileName == "aether_settings") AetherSettingsPreferenceWriteLock.wrap', vault)
+        self.assertIn("internal fun <T> withLock(block: () -> T): T", vault)
+        self.assertIn("return synchronized(monitor) { block() }", vault)
+        self.assertIn("beforeLockAttemptForTests?.invoke(Thread.currentThread())", vault)
+        concurrency_test = source("AetherAI/app/src/test/java/com/aetherai/app/SecureKeyVaultReadPolicyTest.kt")
+        self.assertIn("awaitBlockedOnPreferenceMonitor", concurrency_test)
+        self.assertIn("Thread.State.BLOCKED", concurrency_test)
+        self.assertIn("beforeLockAttemptForTests", concurrency_test)
         self.assertIn(
-            "fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> =\n        synchronized(AetherSettingsPreferenceWriteLock.monitor)",
+            "fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> =\n        AetherSettingsPreferenceWriteLock.withLock",
             vault,
         )
         self.assertIn(
-            "fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String =\n        synchronized(AetherSettingsPreferenceWriteLock.monitor)",
+            "fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String =\n        AetherSettingsPreferenceWriteLock.withLock",
             vault,
         )
         self.assertGreaterEqual(
