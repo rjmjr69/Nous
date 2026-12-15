@@ -150,6 +150,9 @@ object SecureKeyVault {
     fun shouldRefreshCredentialSnapshotAfterWriteFailure(error: Throwable): Boolean =
         error !is CredentialCommitNotDurableException
 
+    internal fun credentialCommitFailureRequiresRecovery(error: Throwable): Boolean =
+        error is CredentialCommitNotDurableException && !error.rollbackDiskCommitSucceeded
+
     private fun commitCredentialBlob(editor: SharedPreferences.Editor): Boolean =
         credentialBlobCommitForTests?.invoke(editor) ?: editor.commit()
 
