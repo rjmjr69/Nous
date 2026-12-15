@@ -26,4 +26,13 @@ class HeartbeatOwnerSessionPolicyTest {
         assertFalse(firstAttempt == secondExplicitRun)
     }
 
+
+    @Test fun periodicWorkMustMatchTheCurrentlyCommittedHeartbeatInterval() {
+        val policy = DeepControlPolicy(scheduledHeartbeatEnabled = true, heartbeatIntervalMinutes = 15)
+        assertTrue(heartbeatPolicyIntervalMatches(policy, 15L * 60_000L))
+        assertFalse(heartbeatPolicyIntervalMatches(policy, 60L * 60_000L))
+        assertFalse(heartbeatPolicyIntervalMatches(policy.copy(scheduledHeartbeatEnabled = false), 15L * 60_000L))
+        assertFalse(heartbeatPolicyIntervalMatches(policy, 0L))
+    }
+
 }
