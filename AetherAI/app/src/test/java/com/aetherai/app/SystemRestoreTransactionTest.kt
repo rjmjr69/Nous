@@ -129,31 +129,37 @@ class SystemRestoreTransactionTest {
     @Test fun heartbeatCommitDefersWhileRestoreJournalIsUnresolved() {
         val context = RuntimeEnvironment.getApplication() as Context
         val store = ConversationStore(tmp.newFolder("heartbeat-restore-defer"), { true }, TestConversationCipher())
-        val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
-        val rule = NousTriggerRule(
-            id = "restore-race-rule",
-            name = "Restore race",
-            triggerType = "schedule",
-            matchPattern = "",
-            promptOrReplyTemplate = "Create a scheduled approval"
-        )
-        val occurrenceId = "manual_restore_race_00000000-0000-0000-0000-000000000001"
-        val result = HeartbeatOccurrenceCommitCoordinator.commit(
-            context = context,
-            expectedRule = rule,
-            occurrenceRuleId = rule.id,
-            occurrenceId = occurrenceId,
-            action = PendingTriggerAction(
-                id = occurrenceId,
-                ruleName = "Manual: Restore race",
-                summary = "Owner-requested Run Now check",
-                draftReply = "Do not publish while restore is unresolved"
-            ),
-            manualRun = true
-        )
-        assertEquals(HeartbeatOccurrenceCommitStatus.RESTORE_PENDING, result.status)
-        assertFalse(NousTriggerEngine.loadPendingActions(context).any { it.id == occurrenceId })
-        assertTrue(SecureKeyVault.rollbackSystemRestore(context, store, snapshot).isEmpty())
+        // Keep the journal and the commit probe in one restore transaction. Robolectric
+        // shares the application noBackupFilesDir across test classes, so another test
+        // must not be able to finalize/clear this journal between the two operations.
+        SecureKeyVault.withSystemRestoreLock {
+            val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
+            assertTrue(SecureKeyVault.hasUnresolvedSystemRestoreRollback(context))
+            val rule = NousTriggerRule(
+                id = "restore-race-rule",
+                name = "Restore race",
+                triggerType = "schedule",
+                matchPattern = "",
+                promptOrReplyTemplate = "Create a scheduled approval"
+            )
+            val occurrenceId = "manual_restore_race_00000000-0000-0000-0000-000000000001"
+            val result = HeartbeatOccurrenceCommitCoordinator.commit(
+                context = context,
+                expectedRule = rule,
+                occurrenceRuleId = rule.id,
+                occurrenceId = occurrenceId,
+                action = PendingTriggerAction(
+                    id = occurrenceId,
+                    ruleName = "Manual: Restore race",
+                    summary = "Owner-requested Run Now check",
+                    draftReply = "Do not publish while restore is unresolved"
+                ),
+                manualRun = true
+            )
+            assertEquals(HeartbeatOccurrenceCommitStatus.RESTORE_PENDING, result.status)
+            assertFalse(NousTriggerEngine.loadPendingActions(context).any { it.id == occurrenceId })
+            assertTrue(SecureKeyVault.rollbackSystemRestore(context, store, snapshot).isEmpty())
+        }
     }
 
     @Test fun rollbackRestoresHeartbeatOccurrenceLedgerWithTriggerApprovalQueue() {
