@@ -121,3 +121,14 @@ Additional source/test verification:
 - PR #203's visible message metadata already displayed missing upstream provider as “not reported”; the forensic pass found the copied-diagnostics path still fell back to the configured provider. The new formatter closes that inconsistency and has direct unit tests.
 
 These repairs do not make the PRs merge-ready. Their branches remain behind main, current review threads remain unresolved, and no current-head workflow runs were found. Keep prior ancestor-SHA workflow results historical. Reconcile the latest branch heads with main and run exact-head CI before resolving the related review threads or merging.
+
+
+## Branch-local documentation synchronization — 2026-12-15
+
+To prevent the focused workstream notes from continuing to describe older code checkpoints, the following documentation-only commits were added on the existing PR branches:
+- PR #199: `4a9864b145fe123b495cd588eeafb31f610d899f` (parser repair note; code repair remains `9c63913`).
+- PR #200: `bf3d0948b17a0a4dd6c2b7feeba1bd857fa20d39` (credential rollback note; code checkpoint remains `af6290d`).
+- PR #201: `abb854597d90bf69a68b35441a83efe04c9d6d27` (Gradle bootstrap note; code repair remains `03b9c88`).
+- PR #203 remains at code head `e465e2a9f891b7c57738e41dd5f8bcef9773afa2`.
+
+These documentation commits do not create validation evidence. No exact-head workflow run was found for the current branch heads listed in the active handoff. The code repair commits are still pending exact-head Full/Lite and process-death validation after mainline reconciliation.
