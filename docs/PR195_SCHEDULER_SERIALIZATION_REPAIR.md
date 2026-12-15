@@ -188,3 +188,16 @@ The process-death runner now retries transient result-file reads inside its exis
 - The scheduler policy persistence Robolectric test uses `NoBackgroundStartupApplication` so automatic application startup reconciliation cannot race its pending-marker assertions.
 - The callback documentation now accurately states that enqueue exceptions leave the pending marker for retry and do not invoke a completion callback when no request record exists.
 - These are new branch edits; no test pass is claimed until fresh exact-head CI completes.
+
+
+## Follow-up forensic fixes — December 15, 2026 (not yet CI-verified)
+
+- Failed scheduler-marker type repair now restores the exact previous primitive values in SharedPreferences' process cache. A later call must retry the durability barrier instead of accepting an unpersisted in-memory repair.
+- Failed audit commits now restore the prior audit value (or key absence) before returning denial, preventing a rejected `ALLOWED` entry from appearing in the UI or being flushed by a later preference write.
+- Deep Control policy reads treat a wrong primitive type as a disabled/default policy instead of throwing. Workspace restore validates that `nous_deep_control_guard_v1/policy_json` is a valid JSON string before committing the preference file.
+- Heartbeat checks the owner session inside the restore-consistent startup boundary before refreshing or reading private trigger rules. Occurrence reservation uses the restore-first lock, refuses unresolved journals, and reloads the confirmed ledger before reserving.
+- The worker passes raw canonical rule IDs to the bounded-identity helpers. Long IDs are encoded exactly once for periodic reservation, manual Run Now identity, and acknowledgement; regression coverage asserts direct reservation and worker identity agree.
+- Screen approval execution checks a live owner session before retiring the approval and rechecks the same session immediately before invoking accessibility actions. Connector execution similarly rechecks immediately before HTTP dispatch.
+- Conversation-only restore and rollback no longer rewrite the unchanged Deep Control policy or unnecessarily advance its generation. A durable `ROLLED_BACK` terminal marker makes restored trigger/occurrence snapshots authoritative even if journal-file cleanup alone remains pending.
+
+**Validation status:** all bullets above are new branch-only source changes. They have not yet passed exact-head Android Full/Lite, lint, APK size, process-death/no-replay, docs hygiene, continuity or independent review. The branch remains 466 commits ahead / 16 behind the live main comparison base `1581f4a729154e373353f99d5e85ad1f86a67830`; no merge or history rewrite is claimed.
