@@ -269,6 +269,8 @@ class SecureKeyVaultReadPolicyTest {
             assertTrue(SecureKeyVault.hasUnresolvedSystemRestoreRollback(context))
         } finally {
             releaseSnapshot.countDown()
+            captureThread.join(5_000L)
+            writerThread.join(5_000L)
             SecureKeyVault.beforeRestoreRollbackSnapshotPersistForTests = null
             AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = null
             SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
