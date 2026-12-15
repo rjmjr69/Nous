@@ -141,11 +141,10 @@ class NousHeartbeatWorker(
                 )
                 continue
             }
-            val occurrenceRuleId = if (manualRunId != null) {
-                HeartbeatOccurrenceStore.boundedRuleIdentity(rule.id, 160)
-            } else {
-                HeartbeatOccurrenceStore.boundedRuleIdentity(rule.id, 200)
-            } ?: continue
+            // Pass the canonical source ID to every helper. Each ledger helper applies
+            // the same one-time bounded encoding; passing a pre-encoded ID here would hash it
+            // a second time and split reservation from acknowledgement for long rule IDs.
+            val occurrenceRuleId = rule.id
             val occurrenceId = if (manualRunId != null) {
                 // A one-time Run Now request owns a stable unique ID across WorkManager retries,
                 // independent of the periodic interval's already-completed occurrence.
