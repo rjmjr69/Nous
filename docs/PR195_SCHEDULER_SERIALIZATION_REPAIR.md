@@ -248,3 +248,14 @@ This change is branch-only on PR #195 and has not yet passed exact-head Android 
 - The actionable Free-Only diagnostic is emitted only when a Gemini API key is configured. Linked-account-only Gemini sessions are not misdirected to an API-key confirmation control that they cannot use; they remain fail-closed and require a separately verified route.
 - Updated provider-catalog assertions and image/quota fallback fixtures to use current Gemini model IDs. Legacy persisted IDs still migrate on startup and backup restore.
 - Latest branch head: `39f49349fd24589704b05f535c9c5ee7ddb51a43`; comparison against main `0fffd52635639bd27f6bbe10a459f2f6cb616dbe`: 554 ahead / 59 behind. No exact-head workflow or status check was found. This is still branch-only and unvalidated by Android CI/device install.
+
+
+## Backup model-preference persistence correction — December 15, 2026
+
+A second restore-path audit found a persistence-order issue: MainActivity correctly normalized restored `provider_models_json` into live Compose state, and `onSaveSettings` persisted that state, but the later generic `restoreSettingsPreferenceValues` call could write the raw backup JSON back over the normalized value. A backup containing legacy `gemini_model` without the modern map could also leave the live provider-model map and persisted legacy preference out of sync.
+
+- Added `ProviderCatalog.normalizeRestoredProviderModelSettings`: merges restored provider selections with current model selections, applies Gemini lifecycle migrations, prefers the modern map over the legacy key, and returns a normalized settings map for durable persistence. Malformed model JSON fails closed so the restore transaction rolls back rather than reporting a partial success.
+- MainActivity now uses the same normalized merged map for Compose state, `onSaveSettings`, and the final read-back-verified preference restore. This prevents the raw backup value from overwriting the normalized model map.
+- Added unit coverage for modern/legacy merge precedence, preservation of other providers, migration, malformed JSON rejection, and Robolectric persistence/read-back through `restoreSettingsPreferenceValues`.
+
+This improves restore correctness but remains branch-only. Exact-head CI and physical-device restore verification are still required; no claim is made that the user's reported issue is closed until the updated branch is built and exercised on the owner device.
