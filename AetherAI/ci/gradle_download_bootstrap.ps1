@@ -30,18 +30,42 @@ $CacheRoot = [System.IO.Path]::GetFullPath($CacheRoot)
 New-Item -ItemType Directory -Force -Path $CacheRoot | Out-Null
 $finalHome = Join-Path $CacheRoot $GradleHomeName
 $finalBin = Join-Path $finalHome 'bin\gradle.bat'
-if (Test-Path -LiteralPath $finalBin -PathType Leaf) {
-    return
-}
-
-$stageRoot = Join-Path $CacheRoot ('staging-' + [Guid]::NewGuid().ToString('N'))
-$zipPath = Join-Path $stageRoot 'distribution.zip'
-$extractRoot = Join-Path $stageRoot 'extract'
+$deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
+$lockPath = Join-Path $CacheRoot '.gradle-bootstrap.lock'
+$lockStream = $null
+$stageRoot = $null
 $client = $null
 
 try {
+    # Serialize competing Gradle launches so two wrappers cannot replace each
+    # other's cache directories. Lock acquisition consumes the same total budget.
+    while ($null -eq $lockStream) {
+        try {
+            $lockStream = [System.IO.File]::Open(
+                $lockPath,
+                [System.IO.FileMode]::OpenOrCreate,
+                [System.IO.FileAccess]::ReadWrite,
+                [System.IO.FileShare]::None
+            )
+        }
+        catch [System.IO.IOException] {
+            if ([DateTime]::UtcNow -ge $deadline) {
+                throw 'Timed out waiting for the Windows Gradle bootstrap lock.'
+            }
+            Start-Sleep -Milliseconds 250
+        }
+    }
+
+    if (Test-Path -LiteralPath $finalBin -PathType Leaf) {
+        return
+    }
+
+    $stageRoot = Join-Path $CacheRoot ('staging-' + [Guid]::NewGuid().ToString('N'))
+    $zipPath = Join-Path $stageRoot 'distribution.zip'
+    $extractRoot = Join-Path $stageRoot 'extract'
     New-Item -ItemType Directory -Force -Path $stageRoot | Out-Null
-    $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
+    Add-Type -AssemblyName System.Net.Http
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
     $handler = [System.Net.Http.HttpClientHandler]::new()
     $client = [System.Net.Http.HttpClient]::new($handler)
     $client.Timeout = [TimeSpan]::FromMilliseconds(-1)
@@ -194,7 +218,8 @@ try {
 }
 finally {
     if ($client) { $client.Dispose() }
-    if (Test-Path -LiteralPath $stageRoot) {
+    if ($lockStream) { $lockStream.Dispose() }
+    if ($stageRoot -and (Test-Path -LiteralPath $stageRoot)) {
         Remove-Item -LiteralPath $stageRoot -Recurse -Force
     }
 }
