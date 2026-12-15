@@ -5,6 +5,36 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
+## Current live status — 2026-12-15 03:58 UTC (authoritative; read this first)
+
+- Verified live main SHA: `83d140504d57fe0328807e49b379a0351e5aaac2`. Re-fetch main before any mutation.
+- Six workstreams remain in scope; #202 is now closed as a superseded toolchain experiment. Its branch/history is retained; #201 is the only Gradle candidate still open.
+- Current exact-head checks and divergence from live main:
+
+| PR | Exact head | Ahead / behind | Android Full/Lite | Process-death | Docs / continuity | Review |
+|---|---|---:|---|---|---|---|
+| #200 credentials | `72f52d2c8afb528fc60e36295c3e29e57a7c4b5e` | 103 / 20 | Pass `49450584155` | Pass `49450584200` | Pass | CodeRabbit in progress |
+| #195 scheduler/restore | `dd26cc201e72f89585e5c2270651103c243d72ff` | 422 / 13 | Pass `49451161511` | In progress, retry attempt 2 `49451161429` | Pass | CodeRabbit pass |
+| #199 parser | `10aace3a47c9400173f265f72378ca2180a76af2` | 93 / 20 | Pass `49451834179` | Pass `49451834102` | Pass | CodeRabbit in progress |
+| #201 Gradle security | `f8b25af094c3528a13e7d1ad22416db7ad7f41d9` | 46 / 20 | Pass `49447726424` | Pass `49447726447` | Pass | CodeRabbit in progress |
+| #203 GUI | `cda7393b91b2accd6f5862ea2e97bce9ef326349` | 49 / 20 | Pass `49452984061` | Pass `49452984040` | Pass | CodeRabbit pass |
+
+- All five open PRs are mergeable according to GitHub's current metadata, but all five histories have diverged from main. Mergeability is not approval or proof that their changes are safe to integrate. Review overlap/conflict sets before any merge.
+- #200 remains the first security integration candidate, but do not merge until fresh review completes and its overlap with #195 is explicitly reconciled. Its current source includes quota persistence/clear writes through the shared settings lock, authenticated malformed-marker recovery and raw-type rollback coverage.
+- #195 Full/Lite passed on its exact head; process-death is still running on retry attempt 2. The earlier exact-head process-death attempt passed, but the current retry remains the active gate.
+- #199 and #201 have exact-head Full/Lite and process-death passes; both CodeRabbit reviews remain in progress.
+- #203 GUI provenance repair is committed and its exact-head Full/Lite, process-death, docs hygiene, continuity and CodeRabbit checks all pass. Remaining integration blockers are branch divergence and outstanding handoff/ledger reconciliation; physical-device visual/TalkBack acceptance remains separate.
+- #202 is closed, unmerged and superseded by #201. Do not reopen or merge it without new compatibility evidence.
+- Preserve deferred work: #159 Phase 0 plan refresh and #163 OAuth atomicity port remain explicitly recorded in `deferred_workstreams`; they are not complete and must not be dropped.
+- Branch inventory is large (306 refs observed). This GitHub connection supports branch listing and ref updates but does not expose a delete-reference operation. Do not simulate deletion by moving refs; delete only through an authorized repository UI/API workflow after confirming no unique commits depend on the branch.
+
+### Immediate continuation
+1. Complete fresh #200 review and explicitly inspect its overlap with #195 before merging either.
+2. Poll #195 process-death retry; diagnose any emulator/test failure on the exact head.
+3. Finish #199/#201 fresh reviews; keep #201 as the sole Gradle candidate.
+4. Reconcile #203 handoff/ledger history without losing deferred #159/#163 work, then rerun its exact-head gates if any files change.
+5. After each integration, verify the new main SHA and rebuild Full/Lite; do not reuse branch APK evidence as mainline release evidence.
+
 ## Current live status — 2026-12-15 03:50 UTC (authoritative; read this first)
 
 - Verified main checkpoint at start of this update: `faf468e31b9763d60631ae0ad5abde201049cf3e`; re-fetch main before any mutation. The ledger records this timestamped observation.
@@ -50,7 +80,7 @@ All six active PR branches now contain current main as an ancestor. Each compare
 5. Keep #201/#202 isolated until compatibility evidence selects one path.
 6. Build and verify new Full/Lite APKs from resulting main after integration; archive APKs, source, diagnostics and SBOM in Dropbox.
 
-## Current live status — 2026-12-15 02:08 UTC (authoritative; read this first)
+## Current live status — 2026-12-15 02:08 UTC (historical snapshot; superseded by the 03:58 UTC status above)
 
 ### Continuity recovery is now implemented
 
@@ -106,7 +136,7 @@ The inspected scheduler policy path already acquires the system restore monitor 
 5. Keep #203 GUI and #199 parser moving while CI runs; evaluate #201/#202 separately.
 6. Produce and verify the next mainline Full/Lite APK set after merges; archive all release evidence in Dropbox.
 
-## Current live status — 2026-12-15 01:48 UTC (authoritative; supersedes historical sections below)
+## Current live status — 2026-12-15 01:48 UTC (historical snapshot; superseded by the 03:58 UTC status above)
 
 ### Mainline and verified artifacts
 
@@ -137,7 +167,7 @@ The inspected scheduler policy path already acquires the system restore monitor 
 5. Keep #201/#202 isolated until the compatibility and warning evidence is conclusive. Never merge both toolchain alternatives.
 6. Continue parallel research, coding and documentation while CI runs. A failed emulator startup is a failed acceptance gate, not proof of an application assertion failure and not a pass.
 
-## Current live status — 2026-12-14 22:28 UTC (authoritative; supersedes historical sections below)
+## Current live status — 2026-12-14 22:28 UTC (historical snapshot; superseded by the 03:58 UTC status above)
 
 ### Mainline and release evidence
 
