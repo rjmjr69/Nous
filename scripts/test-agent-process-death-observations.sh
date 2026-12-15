@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source "$(dirname "\${BASH_SOURCE[0]}")/agent-process-death-observations.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/agent-process-death-observations.sh"
 
 MOCK_ADB_MODE=""
 adb() {
