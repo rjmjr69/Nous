@@ -259,3 +259,15 @@ A second restore-path audit found a persistence-order issue: MainActivity correc
 - Added unit coverage for modern/legacy merge precedence, preservation of other providers, migration, malformed JSON rejection, and Robolectric persistence/read-back through `restoreSettingsPreferenceValues`.
 
 This improves restore correctness but remains branch-only. Exact-head CI and physical-device restore verification are still required; no claim is made that the user's reported issue is closed until the updated branch is built and exercised on the owner device.
+
+
+## PR #200 credential-durability integration port — December 15, 2026
+
+The overlap audit between PR #195 and PR #200 identified shared edits in `SecureKeyVault.kt` and `MainActivity.kt`, plus the OpenRouter quota and AppFunctions preference writers. Rather than merge either divergent branch wholesale, the credential-durability changes were ported into the PR #195 restore branch while preserving its restore journal, rollback snapshot and UI publication work.
+
+- Ported the shared reentrant `AetherSettingsPreferenceWriteLock`, wrapped the three MainActivity `aether_settings` preference handles, and serialized credential reads, snapshots, primary encrypted-blob commits, exact-type authority-marker rollback and legacy cleanup.
+- Ported `CredentialCommitNotDurableException`, `persistCredentialBlob`, malformed-marker fail-closed reads, rollback durability reporting, and the rule that no follow-on settings or linked-account write occurs after a nondurable provider credential commit.
+- Ported the lock to OpenRouter free-quota persistence and AppFunctions consent writes. Backup export and system-restore snapshots now read `aether_settings` under the same fence; restore and rollback preference writes use the locked wrapper.
+- Ported the 15 additional SecureKeyVault read-policy/concurrency regression tests and the `AetherSettingsPreferenceWriteLockTest` suite from PR #200. Core provider/linked-account load/save functions now match the PR #200 hardened implementations; PR #195-specific restore transaction code is preserved.
+
+This is a source-level integration port only. PR #200 remains open; do not merge both PRs independently and duplicate these changes. Exact-head Full/Lite CI, lint/R8/size, credential concurrency tests, process-death/no-replay and owner-device restore testing are still required before any merge. Recheck PR #200 and #195 heads before deciding whether #200 should be closed as superseded.
