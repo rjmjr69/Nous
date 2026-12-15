@@ -13,7 +13,7 @@ class ResearchWorkspaceStoreTest {
         val store = ResearchWorkspaceStore(preferences, TestResearchWorkspaceCipher())
         val project = ResearchProject("p1", "Google integration", "Compare official APIs", ResearchProjectStatus.ACTIVE, 10L, 11L)
         val task = ResearchTask("t1", "p1", "Review OAuth scopes", "Find least-privilege scopes", listOf("Read-only first"), ResearchTaskStatus.READY, 12L, 13L)
-        val evidence = ResearchEvidence("e1", "p1", "Google OAuth docs", "https://developers.google.com/identity", ResearchEvidenceKind.OFFICIAL_DOCUMENTATION, "Official source", ResearchEvidenceStatus.REVIEWED, 14L, 15L, "https://developers.google.com/identity", "OAuth guide", "Read-only scope excerpt", "a".repeat(64), ResearchRetrievalState.SUCCEEDED)
+        val evidence = ResearchEvidence("e1", "p1", "Google OAuth docs", "https://developers.google.com/identity", ResearchEvidenceKind.OFFICIAL_DOCUMENTATION, "Official source", ResearchEvidenceStatus.REVIEWED, 14L, 15L, "https://developers.google.com/identity", "OAuth guide", "Read-only scope excerpt", "13c10cc9310e0814264c32fe3c0209b02e97dda2f6b2423a90ae09e142879917", ResearchRetrievalState.SUCCEEDED)
         store.save(ResearchWorkspaceSnapshot(listOf(project), listOf(task), listOf(evidence)))
 
         val loaded = ResearchWorkspaceStore(preferences, TestResearchWorkspaceCipher()).load()
