@@ -102,3 +102,8 @@ This is a clean candidate branch created from current main to isolate the Gradle
 The compatibility caveat remains: Kotlin 2.4.21 is fully supported through Gradle 9.7.0; Gradle 9.9.4 is a deliberate security-first compatibility exception. The CI must capture and review all deprecation/unsupported warnings. Do not claim full support merely because the build compiles.
 
 Exact-head validation, Lite size, process-death/no-replay, Windows bootstrap runtime, SBOM and independent review are still required before merge. Build378 identity remains unchanged.
+
+
+## POSIX streaming size limit — December 15, 2026
+
+A follow-up forensic pass found the first bounded Python driver had a shared deadline and retry ceiling but no in-transfer byte ceiling. The clean candidate now uses a single streaming urllib child process for POSIX downloads, checks Content-Length when available, and independently counts streamed bytes when it is absent. The default ceiling is 268,435,456 bytes (256 MiB), configurable through `NOUS_GRADLE_DOWNLOAD_MAX_BYTES`. Exceeding the ceiling aborts the child and removes the partial archive before checksum verification or extraction. Regression coverage uses a local HTTP server without Content-Length to exercise the streaming cap. Exact-head tests remain pending.
