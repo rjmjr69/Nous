@@ -78,7 +78,7 @@ class NousSecurityHardeningTest {
 
     @Test
     fun freeOnlyGeminiBlockExplainsOwnerVerificationWithoutAllowingPaidRoutes() {
-        val router = com.aetherai.app.data.QuotaAwareRouter(emptyMap(), emptyMap())
+        val router = com.aetherai.app.data.QuotaAwareRouter(emptyMap(), mapOf("gemini" to "test-key"))
         val unverified = com.aetherai.app.data.ProviderRoute(
             providerId = "gemini",
             model = "gemini-3.8-flash",
