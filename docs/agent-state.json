@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T01:48:00Z",
+  "updated_at_utc": "2026-12-15T01:52:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
+    "latest_observed_main_sha": "4f3bc7b6d1c72ffb45903aebd0418a6d042d40ca",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Live main is 6392472dad5014054ba5ae73e6e095a764819c96. The application source checkpoint remains b3f969c62f8faea92257b52856cb43a7dbda673f, Build378 / 1.10.324 / versionCode 378. Exact-main CI 49412900410 passed Full/Lite tests, lint, release minification, APK assembly, size checks and SBOM. Process-death/no-replay last passed on cb82bdb343488f97c329a5cf49917a461e891f6c; no new process-death pass is claimed for 6392472. Build378 Full/Lite APK hashes, package identities, sizes and GitHub archive SHA-256 are verified. Four Dropbox archives are uploaded; file IDs, sizes and Dropbox content_hash values are recorded separately from SHA-256. Physical ARM64 owner-device acceptance remains pending."
+    "note": "Live main is 6392472dad5014054ba5ae73e6e095a764819c96. The application source checkpoint remains b3f969c62f8faea92257b52856cb43a7dbda673f, Build378 / 1.10.324 / versionCode 378. Exact-main CI 49412900410 passed Full/Lite tests, lint, release minification, APK assembly, size checks and SBOM. Process-death/no-replay last passed on cb82bdb343488f97c329a5cf49917a461e891f6c; no new process-death pass is claimed for 6392472. Build378 Full/Lite APK hashes, package identities, sizes and GitHub archive SHA-256 are verified. Four Dropbox archives are uploaded; file IDs, sizes and Dropbox content_hash values are recorded separately from SHA-256. Physical ARM64 owner-device acceptance remains pending. The current handoff and ledger are being reconciled through docs-only commits; Build378 application source and verified artifacts are unchanged."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -42,7 +42,7 @@
     "main_is_ancestor": true,
     "mergeable_at_last_check": true,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
-    "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
+    "status": "INTEGRATION_CANDIDATE_CHECKS_PENDING",
     "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
     "base_sha": "6392472dad5014054ba5ae73e6e095a764819c96",
     "ahead_behind": {
@@ -52,37 +52,38 @@
     "checks": [
       {
         "name": "Android Full/Lite CI",
-        "status": "in_progress",
+        "status": "pending",
         "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
-        "run_id": "49439799047",
-        "note": "Exact current head Full/Lite build/test/lint is running."
+        "run_id": null,
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun."
       },
       {
         "name": "Process-death/no-replay",
-        "status": "in_progress",
+        "status": "pending",
         "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
-        "run_id": "49439798984",
-        "note": "Exact current head API 30 AOSP ATD process-death test is running; prior API 35 run failed before replay assertions during emulator/system startup ANRs."
+        "run_id": null,
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun."
       },
       {
         "name": "Docs hygiene",
-        "status": "success",
+        "status": "pending",
         "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
-        "run_id": "49439798974",
-        "note": "Exact current head docs hygiene passed."
+        "run_id": null,
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun."
       },
       {
         "name": "Agent Continuity",
-        "status": "success",
+        "status": "pending",
         "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
-        "run_id": "49439799075",
-        "note": "Exact current head continuity passed."
+        "run_id": null,
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun."
       },
       {
         "name": "CodeRabbit",
         "status": "pending",
         "head_sha": "cf07a63ec357e57208afcabe0797e3544666e22e",
-        "note": "All prior inline threads resolved; fresh review requested on the current head."
+        "note": "Branch ledger synchronized with main; exact latest-head Full/Lite, process-death, docs hygiene, continuity and review checks must be rerun.",
+        "run_id": null
       }
     ],
     "owner_gates": [
@@ -91,7 +92,7 @@
       "Resolve integration overlap with PR #195 in SecureKeyVault.kt, MainActivity.kt, handoff and process-death scripts before merging both workstreams.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive are separate release gates."
     ],
-    "next": "Verify PR #200 Full/Lite and AOSP ATD process-death results. If both pass and fresh review has no actionable findings, merge #200 to main; then reconcile PR #195's overlapping SecureKeyVault/MainActivity changes and rerun exact-head checks."
+    "next": "Synchronize the credential branch's handoff and ledger to the current main docs checkpoint, then run all acceptance gates on the resulting exact head. Merge #200 only after Full/Lite, AOSP ATD process-death and fresh review pass."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -466,7 +467,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "Verify PR #200 exact-head Full/Lite and API 30 AOSP ATD process-death. If both pass and fresh review is clean, merge #200 first. Then reconcile PR #195's overlapping SecureKeyVault/MainActivity changes and rerun exact-head checks; keep #199 parser, #202 isolated toolchain and #203 Build379 GUI moving in parallel.",
+  "next_action": "Finish PR #200 branch synchronization with current main handoff/ledger, rerun exact-head Full/Lite and AOSP ATD process-death, then merge if clean. Continue PR #195 conflict reconciliation and #199/#202/#203 independent checks.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
