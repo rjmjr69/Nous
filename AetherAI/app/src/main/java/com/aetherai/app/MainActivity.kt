@@ -1196,7 +1196,7 @@ private fun ProviderSettingsSection(bindings: ProviderSettingsBindings) {
         val existingIds = currentSpec.presetModels.map { it.id }.toSet()
         val extras = fetchedLiveModels.filterNot { it in existingIds }.map { id ->
             val live = if (currentSpec.id == "openrouter") OpenRouterModelCatalog.allModels().firstOrNull { it.id == id } else null
-            val tier = if (currentSpec.id == "openrouter") live?.tier ?: ModelBillingTier.UNKNOWN else if (ProviderCatalog.isModelFreeTier(currentSpec.id, id, geminiFreeTierVerifiedForSession)) ModelBillingTier.FREE else ModelBillingTier.UNKNOWN
+            val tier = if (currentSpec.id == "openrouter") live?.tier ?: ModelBillingTier.UNKNOWN else if (ProviderCatalog.isModelFreeTier(currentSpec.id, id)) ModelBillingTier.FREE else ModelBillingTier.UNKNOWN
             val label = when(tier) { ModelBillingTier.FREE -> "Free · price verified"; ModelBillingTier.PAID -> "Paid"; ModelBillingTier.UNKNOWN -> "Pricing unverified" }
             ModelPreset(id, (live?.name?.takeIf { it.isNotBlank() } ?: id) + " (" + label + ")", tier == ModelBillingTier.FREE)
         }
