@@ -72,3 +72,20 @@ Source of truth: https://gradle.org/release-checksums/ . The validator rejects a
 A review found that the source guard's regex comment removal could interpret a block-comment opener inside a line comment and erase active plugin declarations between that line and a later block-comment closer. Replaced the regex pre-pass with a lexical scanner that handles line comments before block comments, nested block comments, escaped ordinary strings/chars, and triple-quoted strings. Added regression tests for the reported line-comment delimiter case, nested comments, and comment-like text inside strings.
 
 This repair affects only the CI allowlist parser. Exact-head Full/Lite CI and the toolchain-contract unit tests must pass before merge.
+
+
+## Latest exact-head hardening — 2026-12-15
+
+- The validator now requires exactly one active AGP declaration, exactly one active Kotlin Compose declaration, exactly one `distributionUrl`, and exactly one `distributionSha256Sum`.
+- The distribution URL must exactly match the approved HTTPS Gradle distribution path; an invalid first property cannot be masked by a later valid value.
+- Kotlin string templates are rejected in the root toolchain declaration contract. Comments and raw strings are masked before the active declaration scan.
+- Regression coverage now includes duplicate wrapper keys, invalid first URL values, string templates, comments, nested block comments, raw strings, and forged or missing checksums.
+- The verified Build378 Dropbox archive records were reconciled in `docs/agent-state.json`. Each uploaded archive now carries its Dropbox `content_hash`, file ID and byte size; Dropbox content_hash is explicitly not represented as SHA-256. The independent Full/Lite APK SHA-256 values and GitHub archive SHA-256 remain separately recorded.
+- Latest official compatibility references were rechecked: AGP 9.4 requires Gradle 9.6 or newer; KGP 2.5.0 is fully supported only through Gradle 9.8.1. Gradle 9.9.4 remains an explicit compatibility trial, not a fully supported upstream pairing. Do not promote it to the default mainline toolchain unless the exact-head build is clean, warnings are reviewed, and owner accepts the residual compatibility risk.
+- Exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and review remain required after these updates.
+
+References:
+- https://kotlinlang.org/docs/gradle-configure-project.html
+- https://developer.android.com/build/releases/about-agp
+- https://docs.gradle.org/9.9.4/release-notes.html
+- https://gradle.org/release-checksums/
