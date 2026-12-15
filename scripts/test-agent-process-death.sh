@@ -27,7 +27,7 @@ probe_file_state() {
     printf 'ERROR: %s\n' "$output"
     return 0
   fi
-  output="$(tr -d '\\r' <<<"$output" | tail -n 1)"
+  output="$(tr -d '\r' <<<"$output" | tail -n 1)"
   case "$output" in
     PRESENT|ABSENT) printf '%s\n' "$output" ;;
     *) printf 'ERROR: unexpected probe response: %s\n' "$output" ;;
