@@ -1,7 +1,7 @@
 # Active NOUS Agent Handoff
 
 **Live checkpoint:** refreshed December 15, 2026 against live GitHub refs.  
-**Observed main immediately before this documentation refresh:** `1af5e8fa692a097c7e3c405210d8179c7fb74917`; re-fetch main after this checkpoint commit.  
+**Observed main immediately before this documentation refresh:** `41c81bcf3a5a80784b70894afff0a8425f3773ca`; re-fetch main after this checkpoint commit.  
 **Owner direction:** continue forensic review, repair confirmed defects, keep independent workstreams moving, and finish validated work into main. Do not wait idle for CI, do not leave new branches parked, and do not claim branch-only work integrated.  
 **Authority:** live GitHub refs, current source, exact-SHA workflow evidence and owner instructions. Dropbox is an archive/mirror layer; the current source/documentation mirror is not yet verified against the live main SHA.
 
@@ -20,11 +20,11 @@
 
 | PR | Workstream | Exact head | Ahead / behind main | Review threads resolved / open | Exact-head CI | State |
 |---|---|---|---:|---:|---|---|
-| #195 | Scheduler, restore and owner actions | `c289493229d0a9749bec01a4d8cf6eb755dba1bc` | 524 / 51 | 87 / 0 | Not found | Blocked; must inherit #200 credential fence |
-| #199 | HTML/CDATA parser security | `ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9` | 114 / 58 | 17 / 0 | Not found | Blocked pending validation/reconciliation |
-| #200 | Credential durability | `5c42af63696be24648852a03895c764683cd58c3` | 147 / 58 | 19 / 0 | Not found | First security integration candidate |
-| #201 | Gradle/recovery infrastructure | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 / 58 | 26 / 0 | Not found | Blocked pending validation/reconciliation |
-| #203 | Minimal chat/progressive route details | `e7384b85502169d70acc36fd4b76e1e164d31f96` | 55 / 58 | 9 / 0 | Not found | Blocked pending validation/reconciliation |
+| #195 | Scheduler, restore and owner actions | `103aafaaa16245d5c4819b5dc5817ab8fa151b42` | 545 / 53 | 87 / 0 | Not found | Blocked; must inherit #200 credential fence |
+| #199 | HTML/CDATA parser security | `ba8c9f0dfc4c348ffefd1f0f7ad43a4ea731e6a9` | 114 / 60 | 17 / 0 | Not found | Blocked pending validation/reconciliation |
+| #200 | Credential durability | `5c42af63696be24648852a03895c764683cd58c3` | 147 / 60 | 19 / 0 | Not found | First security integration candidate |
+| #201 | Gradle/recovery infrastructure | `7f99e3686626e800427afc4924feca4878f18e9f` | 92 / 60 | 26 / 0 | Not found | Blocked pending validation/reconciliation |
+| #203 | Minimal chat/progressive route details | `e7384b85502169d70acc36fd4b76e1e164d31f96` | 55 / 60 | 9 / 0 | Not found | Blocked pending validation/reconciliation |
 
 All five PRs remain open, diverged from main and reported non-mergeable. All **158/158** inline review threads are resolved. Latest review submissions are COMMENTED, with zero approvals on the current heads. Branch-protection settings could not be read through this integration (403); verify the approval requirement in GitHub before merging. PR #202 remains closed/superseded.
 
@@ -483,3 +483,17 @@ This is not yet integrated or validated on the updated PR head. A focused Compos
 - Recomputed PR comparisons against this main SHA: #195 524/51, #199 114/58, #200 147/58, #201 92/58, #203 55/58 (ahead/behind). All remain diverged.
 - PR #195 current head is `c289493229d0a9749bec01a4d8cf6eb755dba1bc`; its PR description and repair document now record the backup-restore UI publication audit. Exact-head Android/process-death CI and fresh independent review are still absent.
 - No Build379 APK is verified. Build378 Full/Lite remains the latest verified release baseline; physical ARM64 acceptance and current Dropbox source mirror remain outstanding.
+
+
+## Gemini Free-Only routing repair — December 15, 2026 (PR #195 branch-only)
+
+- Forensic trace found the production route builder set Gemini `isFreeTier` using an account-tier classifier that intentionally returned UNKNOWN. Free-Only removed that route. Existing optimizer tests used hand-built Gemini routes marked free, so they missed the production path. This explains a concrete class of question failures when Gemini is the only configured route and no other verified free route is available.
+- PR #195 now includes a key-bound owner attestation in Settings > Behavior, default-off and not included in portable NOUS settings backups. It stores only a SHA-256 fingerprint of the current Gemini key, is invalidated by key changes, and is never honored in guest sessions. Only Gemini 3.8 Flash, 3.6 Flash and 3.5 Flash-Lite can pass after confirmation. Paid routes remain blocked unless the separate existing Allow Paid Fallback permission is explicitly enabled.
+- Retired/superseded Gemini model IDs are normalized on both provider-model map load and legacy `gemini_model` preference load. Free-Only now produces a specific diagnostic when a configured Gemini key is blocked because its account Free Tier has not been confirmed.
+- Tests added for the allowlist, model migrations, unverified/verified routing and diagnostics. Current PR #195 head `103aafaaa16245d5c4819b5dc5817ab8fa151b42`; comparison against main `41c81bcf3a5a80784b70894afff0a8425f3773ca` is 545 ahead / 53 behind. Exact-head CI was not found; no merge or build is claimed.
+- Official Google sources: Gemini API pricing `https://ai.google.dev/gemini-api/docs/pricing`; deprecations `https://ai.google.dev/gemini-api/docs/deprecations`. Verified model lifecycle: 2.5 Flash routes to 3.5 Flash-Lite; 3.5 Flash routes to 3.6 Flash; 3.7 Flash routes to 3.8 Flash.
+
+## Mainline validation refresh — December 15, 2026
+
+- Main `41c81bcf3a5a80784b70894afff0a8425f3773ca`: Docs hygiene `49652470784`, Continuity Gate `49652470762`, Recovery Snapshot `49652470812` all passed on the exact SHA. Snapshot artifact `16932498416` (`nous-agent-recovery-snapshot-61`) is available and not expired.
+- Recomputed comparisons: #195 545/53, #199 114/60, #200 147/60, #201 92/60, #203 55/60 (ahead/behind). All remain divergent and not merge-ready.
