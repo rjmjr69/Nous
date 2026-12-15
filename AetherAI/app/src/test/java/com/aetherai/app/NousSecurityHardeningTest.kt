@@ -121,7 +121,7 @@ class NousSecurityHardeningTest {
         )
         val restored = mapOf<String, Any?>(
             "provider_models_json" to """{"gemini":"gemini-2.5-flash","pollinations":"openai"}""",
-            "gemini_model" to "gemini-2.5-flash"
+            "gemini_model" to "gemini-3.5-flash"
         )
 
         val normalized = ProviderCatalog.normalizeRestoredProviderModelSettings(current, restored)
