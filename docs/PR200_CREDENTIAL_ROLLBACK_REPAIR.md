@@ -2,7 +2,7 @@
 
 ## Live branch checkpoint — 2026-12-15
 
-**Current code checkpoint inspected:** `0832dbeea2d04ab24bc66a293f10c8f464a1b628`.  
+**Current code checkpoint inspected:** `59715a08bf02eeda493632e59a2e3263b5865c92`.  
 **Exact-head CI:** no workflow run found for this SHA. Earlier all-green Full/Lite, process-death, docs and continuity runs on `35cbcf88018ca7d9d1fb8f437e6a854bcf4f56b4` are historical, not current-head validation.  
 **Review:** 19 current inline review threads remain unresolved. Source inspection confirms the malformed-marker authenticated replacement path, raw-type rollback, credential/consent/quota shared lock, valid pass-through AEAD fixtures, and verified-restore entry points are present in the current code/tests. The consent test's documented limitation remains: it exercises the shared production lock helper rather than every service call site; the current AppFunctions service call site routes through that helper.  
 **Integration:** branch is behind main and not merge-ready. Review overlap with #195 before merge. See the main active handoff and forensic audit for authoritative live status.
@@ -152,3 +152,5 @@ Commits: `e606e511def779d6b3b99d3ca41094b0166ddf0b`, `06b5a5e2f38b59864fd8c6b184
 These are source/test changes only; no workflow run was found for the updated branch head. Run exact-head Full/Lite, process-death, docs hygiene and continuity before considering the repair validated.
 
 The snapshot fence received a second, targeted crash-window regression test. A test-only hook pauses restore rollback snapshot publication while the shared writer monitor is held; a competing credential writer is proven BLOCKED until the journal is published, then rejected because restore is unresolved. The hook is reset after each test and has no production behavior when unset. Additional commits: `ee0c942ffccac6e0be806ea8caf3849b66a26d55` and `0832dbeea2d04ab24bc66a293f10c8f464a1b628`. This test still requires exact-head CI.
+
+The snapshot-publication race test cleanup now always releases the pause, joins both worker threads, then resets hooks and clears the rollback journal, preventing test cleanup from racing a still-running capture/write thread. Commit: `59715a08bf02eeda493632e59a2e3263b5865c92`. Exact-head CI remains required.
