@@ -3,6 +3,7 @@ package com.aetherai.app.data
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Telephony
 
 /**
  * Hands an owner-confirmed SMS draft to the user's installed messaging app.
@@ -30,17 +31,26 @@ internal object SmsComposerGateway {
         return (if (plusCount == 1) "+" else "") + digits
     }
 
-    internal fun createComposerIntent(recipient: String, messageBody: String): Intent? {
+    internal fun createComposerIntent(recipient: String, messageBody: String, trustedPackage: String?): Intent? {
         val cleanedRecipient = normalizedRecipient(recipient) ?: return null
+        val packageName = trustedPackage?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         if (messageBody.isBlank() || messageBody.length > 10_000) return null
+        // Bind the recipient and body to Android's user-selected default SMS app before
+        // attaching private draft data. An arbitrary ACTION_SENDTO handler never receives it.
         return Intent(
             Intent.ACTION_SENDTO,
             Uri.fromParts("smsto", cleanedRecipient, null)
-        ).putExtra("sms_body", messageBody)
+        ).setPackage(packageName)
+            .putExtra("sms_body", messageBody)
     }
 
     fun openSystemComposer(context: Context, recipient: String, messageBody: String): Result<String> {
-        val intent = createComposerIntent(recipient, messageBody)
+        val trustedPackage = Telephony.Sms.getDefaultSmsPackage(context)
+            ?.takeIf { it.isNotBlank() }
+            ?: return Result.failure(
+                IllegalStateException("No default SMS app is configured. Set a trusted messaging app in Android Settings before opening a private draft.")
+            )
+        val intent = createComposerIntent(recipient, messageBody, trustedPackage)
             ?: return Result.failure(
                 IllegalArgumentException("A valid phone number and non-empty message of at most 10,000 characters are required.")
             )
