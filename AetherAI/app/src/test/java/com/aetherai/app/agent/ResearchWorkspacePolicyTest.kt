@@ -58,6 +58,30 @@ class ResearchWorkspacePolicyTest {
         assertTrue(normalized.projects.all { it.title.length <= ResearchWorkspacePolicy.MAX_TITLE_LENGTH })
     }
 
+    @Test fun normalizationPreservesExcerptBoundaryWhitespaceAndRehashesStoredBytes() {
+        val excerpt = " x "
+        val project = ResearchProject("p1", "Project", createdAtMillis = 1L)
+        val evidence = ResearchEvidence(
+            id = "e1",
+            projectId = "p1",
+            title = "Docs",
+            url = "https://developer.android.com",
+            capturedAtMillis = 1L,
+            retrievedExcerpt = excerpt,
+            contentSha256 = "0".repeat(64)
+        )
+
+        val normalized = ResearchWorkspacePolicy.normalize(
+            ResearchWorkspaceSnapshot(projects = listOf(project), evidence = listOf(evidence))
+        ).evidence.single()
+        val expectedHash = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(excerpt.toByteArray(Charsets.UTF_8))
+            .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+
+        assertEquals(excerpt, normalized.retrievedExcerpt)
+        assertEquals(expectedHash, normalized.contentSha256)
+    }
+
     @Test fun statusEnumsExposeReviewAndExecutionStatesWithoutClaimingVerification() {
         assertEquals(ResearchTaskStatus.BLOCKED, ResearchTaskStatus.valueOf("BLOCKED"))
         assertEquals(ResearchEvidenceStatus.UNREVIEWED, ResearchEvidenceStatus.valueOf("UNREVIEWED"))
