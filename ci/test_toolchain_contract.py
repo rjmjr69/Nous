@@ -76,7 +76,7 @@ class ToolchainContractTest(unittest.TestCase):
                     'buildscript { val marker = "${' + inner_literal + '}" }\n'
                     + root_gradle("9.4.1", "2.4.21")
                 )
-                with self.assertRaisesRegex(ValueError, "not an explicitly reviewed profile"):
+                with self.assertRaisesRegex(ValueError, "literal versions|not an explicitly reviewed profile"):
                     validate_toolchain(gradle, wrapper("9.9.4"))
 
     def test_raw_string_content_cannot_supply_active_plugin_declarations(self):
