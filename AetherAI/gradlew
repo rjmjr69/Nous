@@ -64,17 +64,24 @@ for attempt in range(3):
             ]
             subprocess.run(command, check=True, timeout=remaining)
         else:
-            with urllib.request.urlopen(url, timeout=min(30.0, remaining)) as response:
-                with open(destination, "wb") as output:
-                    while True:
-                        if time.monotonic() >= deadline:
-                            raise TimeoutError("Gradle download exceeded its total deadline.")
-                        chunk = response.read(1024 * 1024)
-                        if time.monotonic() >= deadline:
-                            raise TimeoutError("Gradle download exceeded its total deadline.")
-                        if not chunk:
-                            break
-                        output.write(chunk)
+            urllib_download = """
+import sys
+import urllib.request
+
+with urllib.request.urlopen(sys.argv[1], timeout=30) as response:
+    with open(sys.argv[2], "wb") as output:
+        while True:
+            chunk = response.read(1048576)
+            if not chunk:
+                break
+            output.write(chunk)
+"""
+            subprocess.run(
+                [sys.executable, "-c", urllib_download, url, destination],
+                check=True,
+                timeout=remaining,
+            )
+
 
         if not os.path.isfile(destination) or os.path.getsize(destination) == 0:
             raise RuntimeError("Gradle download produced an empty archive.")
