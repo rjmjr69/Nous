@@ -73,6 +73,13 @@ def summarize_run(run: dict[str, Any], jobs: list[dict[str, Any]]) -> dict[str, 
     }
 
 
+def exclude_current_run(runs: list[dict[str, Any]], current_run_id: str | None) -> list[dict[str, Any]]:
+    """Avoid recording the snapshot workflow as its own active process."""
+    if not current_run_id:
+        return runs
+    return [run for run in runs if str(run.get("id")) != str(current_run_id)]
+
+
 def summarize_pull_request(pull: dict[str, Any], runs: list[dict[str, Any]]) -> dict[str, Any]:
     head = pull.get("head") or {}
     base = pull.get("base") or {}
@@ -152,7 +159,10 @@ def main() -> int:
         f"/repos/{repository}/actions/runs?branch=main&per_page=100"
     )
     main_run_snapshots = []
-    for run in main_runs_payload.get("workflow_runs", [])[:20]:
+    main_runs = exclude_current_run(
+        main_runs_payload.get("workflow_runs", []), os.environ.get("GITHUB_RUN_ID")
+    )
+    for run in main_runs[:20]:
         jobs_payload = api_get(
             f"/repos/{repository}/actions/runs/{run['id']}/jobs?per_page=100"
         )
