@@ -136,7 +136,7 @@ def extract_toolchain_versions(root_gradle: str, wrapper_properties: str) -> tup
     distribution_url = _single_property(wrapper_properties, "distributionUrl")
     checksum = _single_property(wrapper_properties, "distributionSha256Sum")
     url_match = re.fullmatch(
-        r"https\\\\://services\.gradle\.org/distributions/gradle-([0-9][0-9A-Za-z.+-]*)-bin\.zip",
+        r"https\\://services\.gradle\.org/distributions/gradle-([0-9][0-9A-Za-z.+-]*)-bin\.zip",
         distribution_url,
     )
     if not url_match:
