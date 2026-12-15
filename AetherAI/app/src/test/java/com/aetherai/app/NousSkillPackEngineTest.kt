@@ -18,6 +18,13 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
+import java.util.concurrent.atomic.AtomicInteger
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = NoBackgroundStartupApplication::class)
@@ -26,6 +33,7 @@ class NousSkillPackEngineTest {
     @After
     fun resetAuditCommitHook() {
         NousDeepControlGuard.auditCommitForTests = null
+        NousSkillPackEngine.httpClientForTests = null
     }
 
     @Test
@@ -53,6 +61,56 @@ class NousSkillPackEngineTest {
 
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("no connector request was sent"))
+    }
+
+
+
+    @Test
+    fun connectorDispatchNeverCallsTransportWithoutDurableAudit() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences("nous_deep_control_guard_v1", Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        NousDeepControlGuard.resetPolicySnapshotForTests()
+        OwnerAccessController.startOwnerSession(context)
+        val ownerSessionId = OwnerAccessController.currentOwnerSessionId(context)
+        val connector = NousRemoteConnector(
+            id = "audit-transport-test",
+            name = "Audit Transport Test",
+            endpointUrl = "https://example.com/action",
+            method = "POST",
+            toolName = "",
+            readOnly = false,
+            enabled = true,
+            postSchema = "WEBHOOK_TEXT"
+        )
+        val requests = AtomicInteger()
+        NousSkillPackEngine.httpClientForTests = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                requests.incrementAndGet()
+                Response.Builder()
+                    .request(chain.request())
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("OK")
+                    .body("accepted".toResponseBody("text/plain".toMediaType()))
+                    .build()
+            }
+            .build()
+
+        NousDeepControlGuard.auditCommitForTests = { false }
+        val rejected = NousSkillPackEngine.executeApprovedConnectorAction(
+            context, connector, "approved payload", ownerSessionId
+        )
+        assertTrue(rejected.isFailure)
+        assertEquals(0, requests.get())
+
+        NousDeepControlGuard.auditCommitForTests = null
+        val accepted = NousSkillPackEngine.executeApprovedConnectorAction(
+            context, connector, "approved payload", ownerSessionId
+        )
+        assertTrue(accepted.isSuccess)
+        assertEquals(1, requests.get())
+        OwnerAccessController.clearSession(context)
     }
 
 
