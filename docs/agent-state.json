@@ -171,12 +171,12 @@
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "376ee31e24ab9ee5a21ebdb76fe544509ad5243b",
+      "head": "70ef8759ea3c663e59be8fd7904475d9c8abbcd7",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
       "status": "BLOCKED",
-      "next": "Current PR #195 head 376ee31 contains scheduler, owner-session, restore, tombstone, connector-audit and reply-draft fixes plus regression tests. All 87 inline review threads are resolved. Exact-head Full/Lite, docs hygiene, continuity and process-death/no-replay are unverified. Historical build run 49446399921 failed one SystemRestoreTransactionTest assertion on 5b75131; process-death run 49462671206 failed at app startup ANR on 0184a1f before the no-replay assertion.",
+      "next": "Latest head 70ef875 is handoff documentation; latest code/test head is 376ee31. PR #195 has 87/87 review threads resolved, but no exact-head Actions run is visible for 70ef875. Historical Full/Lite and process-death outcomes are recorded in process_registry. Current PR is 515 ahead / 16 behind live main and remains diverged.",
       "ahead_behind": {
-        "ahead": 514,
+        "ahead": 515,
         "behind": 16
       },
       "checks": [
@@ -185,35 +185,35 @@
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
+          "note": "No exact-head evidence for 70ef875. The latest code/test head before this documentation update is 376ee31."
         },
         {
           "name": "Process-death/no-replay",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
+          "note": "No exact-head evidence for 70ef875. The latest code/test head before this documentation update is 376ee31."
         },
         {
           "name": "Docs hygiene",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
+          "note": "No exact-head evidence for 70ef875. The latest code/test head before this documentation update is 376ee31."
         },
         {
           "name": "Agent Continuity",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
+          "note": "No exact-head evidence for 70ef875. The latest code/test head before this documentation update is 376ee31."
         },
         {
           "name": "CodeRabbit",
           "status": "unverified",
           "head_sha": null,
           "run_id": null,
-          "note": "No exact-head evidence for 376ee31; do not attribute historical runs to this head."
+          "note": "No exact-head evidence for 70ef875. The latest code/test head before this documentation update is 376ee31."
         }
       ],
       "owner_gates": [
@@ -589,7 +589,8 @@
       "352b2297f0168a05dd56d594379dee8b5f2ce278",
       "d8dba9684bcf37798a380dd6f4e0738439f74141",
       "ec593362e67013b31e3c224856aa756cf5404a12",
-      "376ee31e24ab9ee5a21ebdb76fe544509ad5243b"
+      "376ee31e24ab9ee5a21ebdb76fe544509ad5243b",
+      "70ef8759ea3c663e59be8fd7904475d9c8abbcd7"
     ]
   },
   "mainline_validation": {
@@ -681,7 +682,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "PR #195 now has all 87 inline review threads resolved and current code/test head 376ee31. No workflow run has validated this exact head; the earlier process-death run stopped at app-startup ANR before no-replay, and an older Android build failed one restore-transaction assertion. Continue exact-head validation when an authorized workflow trigger is available, then reconcile the 16 commits behind main and shared-file overlaps. Keep PR #199/#201 independent and PR #200/#203 integration blocked until conflict resolution.",
+  "next": "PR #195 has all 87 inline review threads resolved. Latest code/test head 376ee31 and latest handoff head 70ef875 are recorded. No exact-head Actions validation is visible for the latest head; obtain authorized workflow validation, diagnose any failures, then reconcile the 16-commit mainline gap and shared files before merge. Keep other branches progressing independently.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
