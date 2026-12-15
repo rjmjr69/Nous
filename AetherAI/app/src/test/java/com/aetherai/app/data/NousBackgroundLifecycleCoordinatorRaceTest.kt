@@ -83,7 +83,16 @@ class NousBackgroundLifecycleCoordinatorRaceTest {
         }
         assertTrue(saveFinished.count == 0L)
         val applied = synchronized(scheduled) { scheduled.toList() }
-        assertEquals(listOf(false, true), applied.map { it.scheduledHeartbeatEnabled })
+        // Application startup may enqueue an additional reconciliation after the
+        // controlled save. Assert the state transitions, not the incidental number
+        // of identical current-policy scheduling events. A stale false transition
+        // after the owner enables heartbeat must still fail this test.
+        val appliedTransitions = applied.map { it.scheduledHeartbeatEnabled }
+            .fold(mutableListOf<Boolean>()) { transitions, enabled ->
+                if (transitions.lastOrNull() != enabled) transitions += enabled
+                transitions
+            }
+        assertEquals(listOf(false, true), appliedTransitions)
         assertTrue(NousDeepControlGuard.loadPolicy(context).scheduledHeartbeatEnabled)
     }
 }
