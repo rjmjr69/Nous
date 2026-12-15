@@ -39,6 +39,12 @@ trap cleanup_host EXIT
 capture_diagnostics() {
   echo "--- app process ---" >&2
   adb shell pidof "$PKG" >&2 || true
+  echo "--- last Android ANR trace (including app main-thread stack) ---" >&2
+  ADB_TIMEOUT_SECONDS=20 adb shell dumpsys activity lastanr 2>&1 | tail -n 500 >&2 || true
+  echo "--- app process exit history ---" >&2
+  ADB_TIMEOUT_SECONDS=20 adb shell dumpsys activity exit-info "$PKG" 2>&1 | tail -n 160 >&2 || true
+  echo "--- guest CPU and memory pressure ---" >&2
+  adb shell cat /proc/pressure/cpu /proc/pressure/memory /proc/pressure/io 2>&1 | tail -n 80 >&2 || true
   echo "--- service state ---" >&2
   adb shell dumpsys activity services "$COMPONENT" 2>&1 | tail -n 100 >&2 || true
   echo "--- resumed activity state ---" >&2
