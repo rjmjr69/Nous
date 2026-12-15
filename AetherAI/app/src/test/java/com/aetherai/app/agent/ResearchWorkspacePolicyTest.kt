@@ -1,5 +1,7 @@
 package com.aetherai.app.agent
 
+import com.aetherai.app.data.HtmlReadableTextResult
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -8,6 +10,35 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ResearchWorkspacePolicyTest {
+    @Test fun warningOnlyHtmlDoesNotProduceAReplacementSourceCapture() {
+        val preview = ResearchSourceIntelligence.buildPreviewExcerpt(
+            HtmlReadableTextResult(
+                text = "",
+                inputTruncated = false,
+                malformedInput = true,
+                outputTruncated = false
+            )
+        )
+
+        assertNull(preview)
+    }
+
+    @Test fun partialHtmlCaptureContainsOnlyTheTextActuallyExtracted() {
+        val preview = ResearchSourceIntelligence.buildPreviewExcerpt(
+            HtmlReadableTextResult(
+                text = "safe prefix",
+                inputTruncated = false,
+                malformedInput = true,
+                outputTruncated = false
+            )
+        )
+
+        assertNotNull(preview)
+        assertTrue(preview!!.isPartial)
+        assertTrue(preview.text.contains("safe prefix"))
+        assertFalse(preview.text.contains("original attachment remains available"))
+    }
+
     @Test fun onlyPublicHttpAndHttpsEvidenceUrlsAreAccepted() {
         assertTrue(ResearchWorkspacePolicy.isAllowedEvidenceUrl("https://developer.android.com/guide"))
         assertTrue(ResearchWorkspacePolicy.isAllowedEvidenceUrl("http://example.org/reference"))
