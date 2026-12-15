@@ -5,6 +5,55 @@
 **Source of truth:** GitHub `main`. Dropbox mirror is **not verified current**.  
 **Resume rule:** Read `AGENTS.md`, `docs/AGENT_CONTINUITY_PROTOCOL.md`, `docs/INTEGRATION_ACCEPTANCE_POLICY.md`, `docs/GUI_RESEARCH_AND_DIRECTION.md`, `docs/ROADMAP.md`, this handoff and `docs/agent-state.json`; then verify live refs and exact-head checks.
 
+## Current live status — 2026-12-15 03:25 UTC (authoritative; read this first)
+
+- Verified main checkpoint at start of this handoff update: `58ad5d946d313877ce7ebc0bb7f68de1a7752815`. Always re-fetch main before acting; the ledger's `latest_observed_main_sha` is the timestamped observation.
+- Cross-chat recovery protocol: `docs/CONTINUITY_RECOVERY_PROTOCOL.md`.
+- Automated recovery monitor: `.github/workflows/agent-recovery-snapshot.yml`, every 15 minutes plus manual dispatch. It uploads `agent-recovery-snapshot.json` as `nous-agent-recovery-snapshot-<run_number>` for 30 days. The monitor is read-only and does not restart or mutate jobs.
+- Collector/tests: `ci/snapshot_agent_processes.py`, `ci/test_snapshot_agent_processes.py`. First automated snapshot succeeded: run `49444960865`, artifact `16835535156`, SHA-256 `93b8f56212abe695c4775b5634a3703aa034ea07f3ad15292384fa549dfe5e89`, snapshot main SHA `4b04668ae2f5f2b70535350beec3c5b045b827f8`. It captured six open PRs and eleven active jobs; artifact expires 2027-01-14.
+- The monitor plus process registry is the durable recovery layer; it does not preserve uncommitted local workspace changes or guarantee a lost interactive session can be resumed.
+
+### Active PRs and latest observed heads
+
+| PR | Workstream | Head SHA | Latest exact-head checks |
+|---|---|---|---|
+| #200 | Credential rollback integrity and shared settings writer lock | `e570b0b472287cb82549508b16f1f3b0e494945a` | Full/Lite pending; docs, continuity and API 30 process-death jobs launched in run set `49444785170`, `49444785159`, `49444785184`, `49444785126`. |
+| #195 | Scheduler, owner actions, SMS, restore, updater and durable policy | `82a13d7a2be619a500fee0928df6363a5fd2a0bb` | Docs and continuity passed; Full/Lite and process-death remain in progress (`49444154952`, `49444154951`). |
+| #199 | Linear HTML/CDATA parser | `82e85ea92561d26123f56d876b32de3f28d2d0d1` | Docs and continuity passed; Full/Lite and process-death remain in progress (`49444179117`, `49444179119`). |
+| #201 | Gradle wrapper-only security update | `a0d2cea87d9e0e1b64fed566a22c8c8c50a29dd2` | Docs and continuity passed; Full/Lite and process-death in progress (`49444626545`, `49444626484`). One previous failure was a validator enum mismatch; repaired to the canonical allowed candidate state. |
+| #202 | Isolated Gradle/AGP/Kotlin toolchain trial | `49b913783a24604605e24495db40ed13d9705271` | Docs and continuity passed; Full/Lite and process-death in progress (`49444244105`, `49444242429`). Keep isolated and do not merge alongside #201. |
+| #203 | Build379 progressive route-details GUI | `566aecb20561c8fc2ae18c6b27063f4886a8aef7` | Docs and continuity passed; Full/Lite and process-death in progress (`49444630599`, `49444630557`). Latest GUI fix makes provider execution provenance and token/cost usage provider-agnostic, and includes regression coverage. |
+
+### Integration and review state
+
+- GitHub reported `mergeable=false` for the six inspected PRs at this checkpoint. This is a merge-base/conflict state, not permission to merge blindly. Fetch exact current base/head refs, compare changed paths, and reconcile unique changes against main. Do not close or overwrite any workstream.
+- PR #201's one outdated ledger review thread and PR #203's three ledger/handoff threads were fixed and resolved. Both currently report zero unresolved inline threads.
+- PR #200 remains the first integration candidate, followed by a careful #195 reconciliation because they overlap in vault, MainActivity and process-death infrastructure.
+- #199 parser and #203 GUI must continue independently while CI is running. GUI target remains minimal, polished, adaptive and fluid, with readable metadata, accessible controls, reduced-motion support and no always-running expensive effects.
+- #201 and #202 are mutually exclusive toolchain paths. Keep #202 as an isolated compatibility experiment; do not adopt AGP/Kotlin upgrades without KSP, warning, Full/Lite size and process-death evidence.
+
+### Deferred work — retain in active queue
+
+- **PR #159 Phase 0 plan refresh:** refresh all five original plans against current Build378/main architecture, owner settings and authorization boundaries; remove stale API/library references; preserve owner-only settings gates. Record destination and verification for each plan.
+- **PR #163 OpenRouter OAuth atomicity port:** after credential-vault integration (#200/#195), port the bounded AtomicFile OAuth transaction journal, PKCE account validation, read-back verification and rollback/recovery tests onto the current vault. Do not merge the obsolete branch wholesale.
+- These remain deferred until a successor PR or verified completion is recorded in `docs/agent-state.json`.
+
+### Current release baseline
+
+- Build378 remains the latest verified mainline APK baseline: version 1.10.324, versionCode 378, source `b3f969c62f8faea92257b52856cb43a7dbda673f`.
+- Full APK: 49,988,742 bytes; SHA-256 `afbd0068f312bb5ee1882f7971ea5aa7f9a7d21e688f1b367323d7357a7aa770`.
+- Lite APK: 28,936,332 bytes; SHA-256 `9f1fba0b2ecd89991b1de9c6985fa1d5de84f75c4b660b7efa425a6282f8e0a8`. Four Build378 archives remain verified in Dropbox.
+- Build379 is a PR #203 candidate only. No Build379 APK is yet claimed as a current-head verified mainline artifact. Physical ARM64 owner-device acceptance remains pending.
+
+### Immediate continuation
+
+1. Poll exact-head jobs; inspect any failure logs and distinguish validator/infra issues from product regressions.
+2. Inspect and resolve merge-base conflicts against latest main for #200/#195/#199/#201/#202/#203 without dropping unique code.
+3. Finish GUI provider metadata regression and route disclosure validation on #203; keep parser #199 active.
+4. Merge #200 only after Full/Lite, process-death/no-replay, docs, continuity and fresh review pass; then reconcile #195.
+5. Run the new recovery snapshot workflow; verify artifact content and document first successful artifact ID.
+6. Build and verify the next Full/Lite APK from exact resulting main after integration; archive APKs, source, diagnostics and SBOM in Dropbox.
+
 ## Current live status — 2026-12-15 02:08 UTC (authoritative; read this first)
 
 ### Continuity recovery is now implemented
