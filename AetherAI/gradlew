@@ -67,13 +67,18 @@ for attempt in range(3):
             # A socket timeout bounds inactivity, not a slow trickle of bytes.
             # Isolate urllib.read in a child so the parent can enforce the
             # absolute deadline by terminating the blocked transfer.
-            urllib_download = (
-                "import sys, urllib.request; "
-                "response = urllib.request.urlopen(sys.argv[1], timeout=30); "
-                "output = open(sys.argv[2], 'wb'); "
-                "exec(\"while True:\\n chunk = response.read(1048576)\\n if not chunk: break\\n output.write(chunk)\"); "
-                "output.close(); response.close()"
-            )
+            urllib_download = """
+import sys
+import urllib.request
+
+with urllib.request.urlopen(sys.argv[1], timeout=30) as response:
+    with open(sys.argv[2], "wb") as output:
+        while True:
+            chunk = response.read(1048576)
+            if not chunk:
+                break
+            output.write(chunk)
+"""
             subprocess.run(
                 [sys.executable, "-c", urllib_download, url, destination],
                 check=True,
