@@ -134,7 +134,7 @@ class SystemRestoreTransactionTest {
         // must not be able to finalize/clear this journal between the two operations.
         SecureKeyVault.withSystemRestoreLock {
             val snapshot = SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store)
-            assertTrue(SecureKeyVault.hasUnresolvedSystemRestoreRollback(context))
+            assertTrue("The restore journal must remain unresolved until the heartbeat probe is rejected.", SecureKeyVault.hasUnresolvedSystemRestoreRollback(context))
             val rule = NousTriggerRule(
                 id = "restore-race-rule",
                 name = "Restore race",
