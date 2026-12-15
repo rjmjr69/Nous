@@ -66,6 +66,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.*
@@ -10844,6 +10845,9 @@ private fun MessageBubble(
                     if (hasExpandableRouteDetails) {
                         TextButton(
                             onClick = { showRouteDetails = !showRouteDetails },
+                            modifier = Modifier.heightIn(min = 48.dp).semantics {
+                                stateDescription = if (showRouteDetails) "Expanded" else "Collapsed"
+                            },
                             contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
                         ) {
                             Text(
@@ -10877,6 +10881,7 @@ private fun MessageBubble(
                                     )
                                     TextButton(
                                         onClick = onCopyDiagnostics,
+                                        modifier = Modifier.heightIn(min = 48.dp),
                                         contentPadding = PaddingValues(horizontal = 2.dp, vertical = 0.dp)
                                     ) {
                                         Text(
