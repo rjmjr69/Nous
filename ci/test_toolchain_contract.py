@@ -111,17 +111,17 @@ class ToolchainContractTest(unittest.TestCase):
             validate_toolchain(root_gradle("9.4.1", "2.5.0"), wrapper("9.9.4", ""))
 
     def test_duplicate_distribution_url_is_rejected(self):
-        properties = wrapper("9.9.4") + wrapper("9.3.1").splitlines()[0] + "\\n"
+        properties = wrapper("9.9.4") + wrapper("9.3.1").splitlines()[0] + "\n"
         with self.assertRaisesRegex(ValueError, "exactly one distributionUrl"):
             validate_toolchain(root_gradle("9.4.1", "2.5.0"), properties)
 
     def test_duplicate_checksum_is_rejected(self):
-        properties = wrapper("9.9.4") + "distributionSha256Sum=" + OFFICIAL_CHECKSUMS["9.3.1"] + "\\n"
+        properties = wrapper("9.9.4") + "distributionSha256Sum=" + OFFICIAL_CHECKSUMS["9.3.1"] + "\n"
         with self.assertRaisesRegex(ValueError, "exactly one distributionSha256Sum"):
             validate_toolchain(root_gradle("9.4.1", "2.5.0"), properties)
 
     def test_invalid_first_url_cannot_be_masked_by_later_valid_url(self):
-        properties = "distributionUrl=https\\\\://example.invalid/gradle-9.9.4-bin.zip\\n" + wrapper("9.9.4")
+        properties = "distributionUrl=https\\://example.invalid/gradle-9.9.4-bin.zip\n" + wrapper("9.9.4")
         with self.assertRaisesRegex(ValueError, "exact approved HTTPS Gradle distribution URL"):
             validate_toolchain(root_gradle("9.4.1", "2.5.0"), properties)
 
