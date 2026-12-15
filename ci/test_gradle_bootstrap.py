@@ -59,6 +59,8 @@ if "Invoke-WebRequest" in windows_wrapper or "Invoke-WebRequest" in windows_boot
     raise SystemExit("Windows bootstrap must not use unbounded Invoke-WebRequest.")
 windows_required = {
     "single total deadline": "CancellationTokenSource]::new([TimeSpan]::FromSeconds($remaining))",
+    "bounded concurrent bootstrap lock": "FileShare]::None",
+    "lock wait consumes total deadline": "Timed out waiting for the Windows Gradle bootstrap lock.",
     "streaming download size cap": "$downloadedBytes -gt $MaxDownloadBytes",
     "cancellable response stream": "ReadAsync($buffer, 0, $buffer.Length, $cts.Token)",
     "durable temporary archive": "$outputStream.Flush($true)",
