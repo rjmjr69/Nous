@@ -27,14 +27,23 @@ class NousHeartbeatWorker(
             .takeIf { it >= 0L }
         // Load policy, trigger rules and occurrence state from one restore-consistent view.
         // If a restore journal is active, defer instead of treating its locked policy as disabled.
+        var ownerSessionActiveBeforePrivateRuleRead = false
         val startupState = SecureKeyVault.withSystemRestoreLock {
             if (SecureKeyVault.hasUnresolvedSystemRestoreRollback(applicationContext)) {
                 null
             } else {
                 val currentPolicy = NousDeepControlGuard.reloadConfirmedPolicyFromStorage(applicationContext)
-                NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(applicationContext)
-                HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(applicationContext)
-                val currentRules = NousTriggerEngine.loadRules(applicationContext)
+                // Check the owner session inside the restore-consistent boundary and before
+                // refreshing or reading private trigger rules and pending approvals.
+                ownerSessionActiveBeforePrivateRuleRead =
+                    OwnerAccessController.isOwnerSessionActive(applicationContext)
+                val currentRules = if (ownerSessionActiveBeforePrivateRuleRead) {
+                    NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(applicationContext)
+                    HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(applicationContext)
+                    NousTriggerEngine.loadRules(applicationContext)
+                } else {
+                    emptyList()
+                }
                 Triple(
                     currentPolicy,
                     currentRules,
@@ -46,7 +55,7 @@ class NousHeartbeatWorker(
         if (!policy.scheduledHeartbeatEnabled && manualRunId == null) {
             return Result.success()
         }
-        if (HeartbeatOwnerSessionPolicy.shouldSkip(
+        if (!ownerSessionActiveBeforePrivateRuleRead || HeartbeatOwnerSessionPolicy.shouldSkip(
                 OwnerAccessController.isOwnerSessionActive(applicationContext)
             )
         ) {
