@@ -5888,8 +5888,11 @@ private fun NousApp(
                         ) {
                             TextButton(
                                 onClick = {
-                                    if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData()) {
-                                        error = "Unlock owner mode before executing this pending action."
+                                    if (guestMode || !ownerUnlocked || !ownerDataGate.canAccessOwnerData() ||
+                                        !com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context) ||
+                                        com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context).isBlank()
+                                    ) {
+                                        error = "Unlock owner mode and verify the live owner session before executing this pending action."
                                     } else if (nextPendingAction.draftReply.startsWith("MCP_CALL:")) {
                                         val payload = nextPendingAction.draftReply.removePrefix("MCP_CALL:")
                                         val connId = payload.substringBefore("|")
@@ -5928,11 +5931,17 @@ private fun NousApp(
                                         if (svc == null) {
                                             error = "Accessibility UI service is not connected."
                                         } else {
+                                            val expectedOwnerSessionId = com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context)
                                             val remaining = NousTriggerEngine.dismissPendingAction(context, nextPendingAction.id)
                                             if (remaining == null) {
                                                 error = "The approval is no longer in the live queue or could not be durably retired; no screen action was executed."
                                             } else {
                                                 pendingTriggerActions = remaining
+                                                if (!com.aetherai.app.data.OwnerAccessController.isOwnerSessionActive(context) ||
+                                                    com.aetherai.app.data.OwnerAccessController.currentOwnerSessionId(context) != expectedOwnerSessionId
+                                                ) {
+                                                    error = "Owner authorization expired or changed after approval; the screen action was not executed."
+                                                } else {
                                                 val execRes = if (nextPendingAction.draftReply.startsWith("UI_CLICK:")) {
                                                     svc.clickElementByLabel(nextPendingAction.draftReply.removePrefix("UI_CLICK:"))
                                                 } else if (nextPendingAction.draftReply.startsWith("UI_TYPE:")) {
@@ -5961,6 +5970,7 @@ private fun NousApp(
                                                     messages.add(ChatMessage(text = msg, fromUser = false, providerName = "NOUS Screen Control", modelId = "screen-ui"))
                                                 }.onFailure { err ->
                                                     error = err.message ?: "Screen action failed. The approval was retired and will not replay."
+                                                }
                                                 }
                                             }
                                         }
