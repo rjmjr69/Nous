@@ -86,6 +86,34 @@ class HeartbeatOccurrenceStoreDurabilityTest {
         )
     }
 
+
+    @Test
+    fun retryAfterIntervalBoundaryDoesNotRestartAlreadyCompletedRules() {
+        val context = context()
+        val interval = 60_000L
+        val first = HeartbeatOccurrenceStore.reserve(
+            context, "completed-rule", interval, 10L * interval,
+            allowCompletedBucketAdvance = true
+        )
+        val firstId = requireNotNull(first.occurrenceId)
+        assertTrue(HeartbeatOccurrenceStore.markCompleted(context, "completed-rule", firstId))
+
+        val retry = HeartbeatOccurrenceStore.reserve(
+            context, "completed-rule", interval, 11L * interval,
+            allowCompletedBucketAdvance = false
+        )
+        assertTrue(retry.persistenceSucceeded)
+        assertEquals(null, retry.occurrenceId)
+
+        val nextPeriodicCycle = HeartbeatOccurrenceStore.reserve(
+            context, "completed-rule", interval, 11L * interval,
+            allowCompletedBucketAdvance = true
+        )
+        assertTrue(nextPeriodicCycle.persistenceSucceeded)
+        assertNotEquals(firstId, nextPeriodicCycle.occurrenceId)
+    }
+
+
     @Test
     fun failedReservationIsNotReloadedAsConfirmedState() {
         val context = context()
