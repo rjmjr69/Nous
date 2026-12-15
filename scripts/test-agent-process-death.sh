@@ -42,8 +42,18 @@ wait_for_launcher() {
   # Use a wall-clock deadline so per-command ADB timeouts cannot multiply the poll window.
   while (( SECONDS < deadline )); do
     if ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$LAUNCH_FILE" >/dev/null 2>&1; then
-      local launch_result
-      launch_result="$(ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$LAUNCH_FILE")"
+      local launch_result=""
+      # File visibility can precede a completed adb read on a busy emulator. Retry
+      # transient cat failures inside the same wall-clock deadline rather than exiting
+      # under set -e or accepting an empty launch result.
+      if ! launch_result="$(ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$LAUNCH_FILE" 2>/dev/null)"; then
+        sleep 1
+        continue
+      fi
+      if [[ -z "$launch_result" ]]; then
+        sleep 1
+        continue
+      fi
       echo "$launch_result"
       if ! grep -qx "status=STARTED" <<<"$launch_result"; then
         echo "The foreground launcher could not start the probe service." >&2
@@ -88,8 +98,13 @@ wait_for_result() {
   local deadline=$((SECONDS + 120))
   while (( SECONDS < deadline )); do
     if ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/ls "$NO_BACKUP/$file" >/dev/null 2>&1; then
-      ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file"
-      return 0
+      local result=""
+      # A transient read timeout must not become a false empty result or terminate
+      # the caller through set -e. Keep retrying only until the existing deadline.
+      if result="$(ADB_TIMEOUT_SECONDS=5 adb shell run-as "$PKG" /system/bin/cat "$NO_BACKUP/$file" 2>/dev/null)" && [[ -n "$result" ]]; then
+        printf '%s\\n' "$result"
+        return 0
+      fi
     fi
     sleep 1
   done
