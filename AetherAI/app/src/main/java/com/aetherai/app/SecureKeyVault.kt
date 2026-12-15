@@ -208,7 +208,7 @@ object SecureKeyVault {
                 .putString(blobKey, encryptedBlob)
                 .putBoolean(authoritativeKey, true)
         )
-        if (committed) return@synchronized
+        if (committed) return@withLock
 
         val rollbackCommitted = restoreFailedCredentialBlobCache(
             prefs,
