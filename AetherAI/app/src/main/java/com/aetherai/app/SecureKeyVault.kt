@@ -1257,6 +1257,11 @@ object SecureKeyVault {
     )
 
     private val systemRestoreLock = Any()
+
+    /** Serialize policy readers/writers with restore journal inspection and rollback. */
+    internal fun <T> withSystemRestoreLock(block: () -> T): T =
+        synchronized(systemRestoreLock, block)
+
     private const val RESTORE_JOURNAL_FILENAME = "nous_restore_transaction_v1.enc"
     private const val RESTORE_JOURNAL_COMMIT_FILENAME = "nous_restore_transaction_v1.committed"
     private const val RESTORE_JOURNAL_PURPOSE = "system_restore_transaction_v1"
