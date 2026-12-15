@@ -38,6 +38,7 @@ class SecureKeyVaultReadPolicyTest {
         SecureKeyVault.aeadForTests = null
         SecureKeyVault.credentialBlobCommitForTests = null
         SecureKeyVault.credentialBlobRollbackForTests = null
+        SecureKeyVault.beforeRestoreRollbackSnapshotPersistForTests = null
         AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = null
         AetherSettingsPreferenceWriteLock.beforeWriteForTests = null
     }
@@ -207,6 +208,70 @@ class SecureKeyVaultReadPolicyTest {
         } finally {
             releaseLock.countDown()
             AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = null
+        }
+    }
+
+    @Test
+    fun credentialWriterCannotSlipBetweenRestoreSnapshotAndJournalPublication() {
+        val context = RuntimeEnvironment.getApplication()
+        SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
+        val store = ConversationStore(
+            context.filesDir,
+            { true },
+            object : ConversationCipher {
+                override fun encrypt(plaintext: String, purpose: String): String = plaintext
+                override fun decrypt(ciphertext: String, purpose: String): String = ciphertext
+            }
+        )
+        val prefs = context.getSharedPreferences("aether_settings", 0)
+        val snapshotReady = CountDownLatch(1)
+        val releaseSnapshot = CountDownLatch(1)
+        val writerLockAttempted = CountDownLatch(1)
+        val writerThreadReference = AtomicReference<Thread?>(null)
+        val captureFailure = AtomicReference<Throwable?>(null)
+        val writerFailure = AtomicReference<Throwable?>(null)
+        SecureKeyVault.beforeRestoreRollbackSnapshotPersistForTests = {
+            snapshotReady.countDown()
+            check(releaseSnapshot.await(5, TimeUnit.SECONDS)) { "Test did not release restore snapshot publication." }
+        }
+        AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = { thread ->
+            if (thread.name == "credential-during-restore-snapshot-test") {
+                writerThreadReference.set(thread)
+                writerLockAttempted.countDown()
+            }
+        }
+        val captureThread = Thread({
+            runCatching { SecureKeyVault.captureSystemRestoreRollbackSnapshot(context, store) }
+                .onFailure { captureFailure.set(it) }
+        }, "restore-snapshot-fence-test")
+        val writerThread = Thread({
+            runCatching {
+                SecureKeyVault.saveProviderKeys(context, prefs, mapOf("gemini" to "must-not-write"))
+            }.onFailure { writerFailure.set(it) }
+        }, "credential-during-restore-snapshot-test")
+
+        try {
+            captureThread.start()
+            assertTrue(snapshotReady.await(5, TimeUnit.SECONDS))
+            writerThread.start()
+            assertTrue(writerLockAttempted.await(5, TimeUnit.SECONDS))
+            assertTrue(
+                "Credential writer must block until rollback snapshot and journal are durably published.",
+                awaitBlockedOnPreferenceMonitor(writerThreadReference.get())
+            )
+            releaseSnapshot.countDown()
+            captureThread.join(5_000L)
+            writerThread.join(5_000L)
+            assertFalse(captureThread.isAlive)
+            assertFalse(writerThread.isAlive)
+            assertEquals(null, captureFailure.get())
+            assertTrue("Credential writes must be rejected while restore rollback is unresolved.", writerFailure.get() is IllegalStateException)
+            assertTrue(SecureKeyVault.hasUnresolvedSystemRestoreRollback(context))
+        } finally {
+            releaseSnapshot.countDown()
+            SecureKeyVault.beforeRestoreRollbackSnapshotPersistForTests = null
+            AetherSettingsPreferenceWriteLock.beforeLockAttemptForTests = null
+            SecureKeyVault.clearSystemRestoreRollbackSnapshot(context)
         }
     }
 
