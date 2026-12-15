@@ -18,11 +18,11 @@
 
 | PR | Branch | Current head | Ahead | Behind | Resolved / unresolved inline threads |
 |---|---|---:|---:|---:|---:|
-| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 38 | 87 / 0 |
-| #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 45 | 17 / 0 |
-| #200 | `security/credential-commit-durability-20261214` | `0ef127415393771f0561619cc97a479c5bcec1bb` | 129 | 46 | 19 / 0 |
-| #201 | `deps/gradle-9-9-4-security-only` | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 | 45 | 26 / 0 |
-| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 45 | 9 / 0 |
+| #195 | `feature/background-scheduler-reconciliation-current-mainline` | `9001688dd5adae3a5642bdadd53065141506a6c6` | 521 | 40 | 87 / 0 |
+| #199 | `security/html-cdata-linear-parser-20261214` | `4a9864b145fe123b495cd588eeafb31f610d899f` | 117 | 47 | 17 / 0 |
+| #200 | `security/credential-commit-durability-20261214` | `aa5f884c2561c01f4f0c798bf33f70d700194a54` | 132 | 47 | 19 / 0 |
+| #201 | `deps/gradle-9-9-4-security-only` | `abb854597d90bf69a68b35441a83efe04c9d6d27` | 74 | 47 | 26 / 0 |
+| #203 | `ui/message-metadata-progressive-disclosure-20261215` | `e465e2a9f891b7c57738e41dd5f8bcef9773afa2` | 63 | 47 | 9 / 0 |
 
 The divergence counts are against the observed main ref above and are not merge estimates. The branches share different merge bases; overlapping work must be reviewed by file and commit, not merged wholesale. GitHub currently reports all 158 inline review threads resolved (87 on #195, 17 on #199, 19 on #200, 26 on #201 and 9 on #203); zero remain unresolved. This is not equivalent to approval of the latest branch heads. All latest review submissions are `COMMENTED`, with zero `APPROVED` and zero `CHANGES_REQUESTED` reviews. The latest review commits predate the current code/doc heads. The branch-protection endpoint returned 403 to this integration, so the required-approval rule cannot be independently confirmed here. Obtain a fresh independent review on the updated heads and verify branch protection in repository settings before merging.
 
@@ -171,3 +171,10 @@ Fixed on the existing #200 branch:
 Code repair commits: `e606e511def779d6b3b99d3ca41094b0166ddf0b`, `06b5a5e2f38b59864fd8c6b1843ec07c3cf24053`, `76cc0ae38421fa3696b8c1b4615939b1b2f7df47`, `974afe14de39ed9a6fbd7dddd53f51800f96a49f`, `53747d7275eb91503f5688edadff5892261a9086`, `047f57d8dce3681347d15321ace46e5c83fb364a`. Current branch documentation head: `0ef127415393771f0561619cc97a479c5bcec1bb`.
 
 No workflow run was found for the current #200 head. All 19 inline review threads are resolved, but the latest review submission is COMMENTED on an older commit and there are zero approvals. Re-review these snapshot/read-fence changes and run exact-head Full/Lite, process-death, docs and continuity before merge.
+
+
+## PR #200 restore-snapshot publication race test — 2026-12-15
+
+The follow-up fence now spans not only the snapshot read but the entire rollback-snapshot publication boundary. A deterministic test hook pauses after reading the preference snapshot but before journal publication; the test starts a competing credential write, proves it is blocked on the shared monitor, then verifies that it is rejected after the unresolved restore journal is published. The test-only hook is reset after each test.
+
+Code checkpoint: `0832dbeea2d04ab24bc66a293f10c8f464a1b628`. Current PR branch/documentation head: `aa5f884c2561c01f4f0c798bf33f70d700194a54`. No exact-head workflow run exists. PR #200 is now 132 ahead / 47 behind main and remains dirty/non-mergeable; its 19 inline review threads are resolved, but the latest review is COMMENTED on an older commit and there are zero approvals.
