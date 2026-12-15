@@ -326,7 +326,7 @@ class MainActivity : ComponentActivity() {
             incomingOAuthUriState.value = uri
         }
         extractIncomingShare(intent)
-        val prefs = getSharedPreferences("aether_settings", MODE_PRIVATE)
+        val prefs = AetherSettingsPreferenceWriteLock.wrap(getSharedPreferences("aether_settings", MODE_PRIVATE))
         OpenRouterModelCatalog.restore(prefs)
         OpenRouterEndpointCatalog.restore(prefs)
         com.aetherai.app.data.OpenRouterFreeQuotaManager.restore(prefs)
@@ -609,6 +609,7 @@ class MainActivity : ComponentActivity() {
                     },
                     onSaveSettings = { provider, keysMap, linkedMap, modelsMap, customUrl, updateUrl, instructions, webSearch, freeOnly, autoFallback, allowPaid, fallbackOrderList, allowVerifiedCredentialRecovery, saveCredentials, onProviderKeysCommitted, onLinkedAccountsCommitted ->
                         val credentialSaveErrors = mutableListOf<String>()
+                        var credentialCommitNotDurable = false
                         fun refreshCommittedProviderKeys() {
                             runCatching { SecureKeyVault.loadProviderKeys(this, prefs) }
                                 .onSuccess { persisted ->
@@ -654,12 +655,16 @@ class MainActivity : ComponentActivity() {
                         }.onSuccess {
                             refreshCommittedProviderKeys()
                         }.onFailure { err ->
+                            if (err is CredentialCommitNotDurableException) credentialCommitNotDurable = true
                             credentialSaveErrors += err.message ?: "Provider credentials could not be saved."
-                            // The encrypted blob can commit before a later cleanup step fails.
-                            // Re-read the authoritative domain before any later full-map writer.
-                            refreshCommittedProviderKeys()
+                            // A false primary commit can still be visible in this SharedPreferences cache.
+                            // Never promote that value to the verified snapshot; only re-read after a
+                            // failure that occurred after the primary encrypted blob was committed.
+                            if (SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(err)) {
+                                refreshCommittedProviderKeys()
+                            }
                         }
-                        if (saveCredentials) runCatching {
+                        if (saveCredentials && !credentialCommitNotDurable) runCatching {
                             val linkedJson = ProviderAccountLinker.serializeLinkedAccountsJson(linkedMap)
                             if (allowVerifiedCredentialRecovery) {
                                 SecureKeyVault.saveLinkedAccountsJsonFromVerifiedRestore(
@@ -675,9 +680,13 @@ class MainActivity : ComponentActivity() {
                         }.onSuccess {
                             refreshCommittedLinkedAccounts()
                         }.onFailure { err ->
+                            if (err is CredentialCommitNotDurableException) credentialCommitNotDurable = true
                             credentialSaveErrors += err.message ?: "Linked provider accounts could not be saved."
-                            // Reconcile this domain independently if persistence committed before cleanup failed.
-                            refreshCommittedLinkedAccounts()
+                            // Do not publish a cached value after a failed primary ciphertext commit.
+                            // A later cleanup/read-back failure is different: the blob may be durable.
+                            if (SecureKeyVault.shouldRefreshCredentialSnapshotAfterWriteFailure(err)) {
+                                refreshCommittedLinkedAccounts()
+                            }
                         }
                         if (credentialSaveErrors.isNotEmpty()) {
                             android.widget.Toast.makeText(
@@ -686,23 +695,29 @@ class MainActivity : ComponentActivity() {
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
-                        val nonCredentialSettingsSaved = prefs.edit()
-                            .putString("provider", provider)
-                            .putString("provider_models_json", serializeStringMap(modelsMap))
-                            .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.5-flash")
-                            .putString("openai_model", modelsMap["openai"] ?: "gpt-6-luna")
-                            .putString("custom_endpoint_url", customUrl)
-                            .putString("upgrade_service_url", updateUrl)
-                            .putString("system_prompt", instructions)
-                            .putBoolean("web_search", webSearch)
-                            .putBoolean("free_only_mode", freeOnly)
-                            .putBoolean("automatic_fallback", autoFallback)
-                            .putBoolean("allow_paid_api", allowPaid)
-                            .putString("fallback_priority_csv", fallbackOrderList.joinToString(","))
-                            .putString("theme_mode", themeModeState)
-                            .putFloat("text_scale", textScaleState)
-                            .putString("accent_color", accentColorState)
-                            .commit()
+                        // A failed credential commit is rolled back in memory, but do not let this
+                        // settings transaction issue another write to the shared preference file.
+                        val nonCredentialSettingsSaved = if (credentialCommitNotDurable) {
+                            false
+                        } else {
+                            prefs.edit()
+                                .putString("provider", provider)
+                                .putString("provider_models_json", serializeStringMap(modelsMap))
+                                .putString("gemini_model", modelsMap["gemini"] ?: "gemini-3.5-flash")
+                                .putString("openai_model", modelsMap["openai"] ?: "gpt-6-luna")
+                                .putString("custom_endpoint_url", customUrl)
+                                .putString("upgrade_service_url", updateUrl)
+                                .putString("system_prompt", instructions)
+                                .putBoolean("web_search", webSearch)
+                                .putBoolean("free_only_mode", freeOnly)
+                                .putBoolean("automatic_fallback", autoFallback)
+                                .putBoolean("allow_paid_api", allowPaid)
+                                .putString("fallback_priority_csv", fallbackOrderList.joinToString(","))
+                                .putString("theme_mode", themeModeState)
+                                .putFloat("text_scale", textScaleState)
+                                .putString("accent_color", accentColorState)
+                                .commit()
+                        }
                         // Do not report a credential save as successful when either secure domain rejected it.
                         credentialSaveErrors.isEmpty() && nonCredentialSettingsSaved
                     },
@@ -3396,7 +3411,7 @@ private fun NousApp(
     agentToolRuntime: com.aetherai.app.agent.NousAgentToolRuntime?
 ) {
     val context = LocalContext.current
-    val ownerPrefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
+    val ownerPrefs = remember { AetherSettingsPreferenceWriteLock.wrap(context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)) }
     val ownerAppLockEnabledState = remember {
         mutableStateOf(ownerPrefs.getBoolean("owner_app_lock_enabled", com.aetherai.app.data.OwnerAppLockPolicy.defaultEnabled(com.aetherai.app.data.OwnerAccessController.isConfigured(context))))
     }
@@ -3499,7 +3514,7 @@ private fun NousApp(
 
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val prefs = remember { context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE) }
+    val prefs = remember { AetherSettingsPreferenceWriteLock.wrap(context.getSharedPreferences("aether_settings", Context.MODE_PRIVATE)) }
     val ownerLifecycle = context as? androidx.lifecycle.LifecycleOwner
     // Activity ON_STOP also fires when Android opens the document picker, permission UI,
     // or another app. Those transitions must never be treated as a phone lock.

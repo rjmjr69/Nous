@@ -55,7 +55,7 @@
 5. After validated merges, build a new Full/Lite APK from exact main, verify package/version/size/signer/SHA-256, and archive APKs, source, diagnostics and SBOM in Dropbox.
 
 
-## Current live status — 2026-12-15 02:08 UTC (authoritative; read this first)
+## Historical checkpoint — 2026-12-15 02:08 UTC (superseded; do not use as live instructions)
 
 ### Continuity recovery is now implemented
 
@@ -105,13 +105,13 @@ The inspected scheduler policy path already acquires the system restore monitor 
 ### Immediate continuation actions
 
 1. Poll the nine run/job records in `docs/agent-state.json`; inspect logs on failure and distinguish emulator infrastructure failures from NOUS assertions.
-2. Synchronize the continuity protocol, latest handoff and ledger into #200/#195/#199/#201/#202/#203 branches. Each new head invalidates old exact-head checks.
+2. Historical action only: the branch-sync instruction above is superseded. Do not replay it. Verify current exact-head runs directly before any branch update.
 3. Refresh PR descriptions and request fresh review for #200 and #195 after synchronization.
 4. Inspect merge conflicts and unique diffs; integrate #200 first only when green, then rebase/reconcile #195.
 5. Keep #203 GUI and #199 parser moving while CI runs; evaluate #201/#202 separately.
 6. Produce and verify the next mainline Full/Lite APK set after merges; archive all release evidence in Dropbox.
 
-## Current live status — 2026-12-15 01:48 UTC (authoritative; supersedes historical sections below)
+## Historical checkpoint — 2026-12-15 01:48 UTC (superseded)
 
 ### Mainline and verified artifacts
 
@@ -142,7 +142,7 @@ The inspected scheduler policy path already acquires the system restore monitor 
 5. Keep #201/#202 isolated until the compatibility and warning evidence is conclusive. Never merge both toolchain alternatives.
 6. Continue parallel research, coding and documentation while CI runs. A failed emulator startup is a failed acceptance gate, not proof of an application assertion failure and not a pass.
 
-## Current live status — 2026-12-14 22:28 UTC (authoritative; supersedes historical sections below)
+## Historical checkpoint — 2026-12-14 22:28 UTC (superseded)
 
 ### Mainline and release evidence
 
