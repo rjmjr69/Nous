@@ -67,6 +67,7 @@ object NousDeepControlGuard {
     private val reconciliationLock = Any()
     @Volatile private var confirmedPolicySnapshot: DeepControlPolicy? = null
     @Volatile internal var policyCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
+    @Volatile internal var auditCommitForTests: ((SharedPreferences.Editor) -> Boolean)? = null
 
     private fun commitPolicy(editor: SharedPreferences.Editor): Boolean =
         policyCommitForTests?.invoke(editor) ?: editor.commit()
@@ -93,6 +94,7 @@ object NousDeepControlGuard {
         synchronized(reconciliationLock) {
             confirmedPolicySnapshot = null
             policyCommitForTests = null
+            auditCommitForTests = null
         }
     }
 
@@ -164,6 +166,7 @@ object NousDeepControlGuard {
         NousBackgroundLifecycleCoordinator.withPolicySyncLock {
             synchronized(reconciliationLock) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (!repairReconciliationMarkerTypesLocked(prefs)) return@synchronized null
             // Seed the last confirmed snapshot before SharedPreferences can expose a failed
             // editor's in-memory values through getString().
             loadPolicy(context)
@@ -204,25 +207,26 @@ object NousDeepControlGuard {
      * pending so startup will reconcile the currently confirmed policy instead of silently
      * assuming the scheduler is already synchronized.
      */
+    private fun repairReconciliationMarkerTypesLocked(prefs: SharedPreferences): Boolean {
+        val values = prefs.all
+        val generationValue = values[KEY_RECONCILIATION_GENERATION]
+        val pendingValue = values[KEY_RECONCILIATION_PENDING]
+        val needsGenerationRepair = generationValue != null && generationValue !is Long
+        val needsPendingRepair = pendingValue != null && pendingValue !is Boolean
+        if (!needsGenerationRepair && !needsPendingRepair) return true
+
+        val editor = prefs.edit()
+        if (needsGenerationRepair) editor.putLong(KEY_RECONCILIATION_GENERATION, 0L)
+        if (needsPendingRepair) editor.putBoolean(KEY_RECONCILIATION_PENDING, true)
+        // Do not proceed to typed reads or scheduler enqueue on a failed repair.
+        return commitPolicy(editor)
+    }
+
     internal fun ensureReconciliationMarkerTypes(context: Context): Boolean =
         NousBackgroundLifecycleCoordinator.withPolicySyncLock {
             synchronized(reconciliationLock) {
                 val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                val values = prefs.all
-                val generationValue = values[KEY_RECONCILIATION_GENERATION]
-                val pendingValue = values[KEY_RECONCILIATION_PENDING]
-                val needsGenerationRepair = generationValue != null && generationValue !is Long
-                val needsPendingRepair = pendingValue != null && pendingValue !is Boolean
-                if (!needsGenerationRepair && !needsPendingRepair) return@synchronized true
-
-                val editor = prefs.edit()
-                if (needsGenerationRepair) editor.putLong(KEY_RECONCILIATION_GENERATION, 0L)
-                if (needsPendingRepair) editor.putBoolean(KEY_RECONCILIATION_PENDING, true)
-                if (!commitPolicy(editor)) {
-                    // Do not proceed to typed reads or scheduler enqueue on a failed repair.
-                    return@synchronized false
-                }
-                true
+                repairReconciliationMarkerTypesLocked(prefs)
             }
         }
 
@@ -321,10 +325,19 @@ object NousDeepControlGuard {
         return NousSecurityHardening.redactPersonalData(raw)
     }
 
-    fun recordAudit(context: Context, capability: String, target: String, status: String) {
+    /**
+     * Append an audit event with a checked disk commit. Authorization-sensitive callers must
+     * not treat an in-memory SharedPreferences update as a durable security record.
+     */
+    fun recordAudit(context: Context, capability: String, target: String, status: String): Boolean =
         synchronized(reconciliationLock) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val existing = runCatching { JSONArray(prefs.getString(KEY_AUDIT_JSON, "[]").orEmpty()) }.getOrElse { JSONArray() }
+            val existing = runCatching {
+                JSONArray(prefs.getString(KEY_AUDIT_JSON, "[]").orEmpty())
+            }.getOrElse {
+                // Preserve unreadable audit history; never replace it with an empty log.
+                return@synchronized false
+            }
             val updated = JSONArray()
             updated.put(
                 JSONObject().apply {
@@ -337,9 +350,9 @@ object NousDeepControlGuard {
             for (i in 0 until minOf(existing.length(), 49)) {
                 updated.put(existing.getJSONObject(i))
             }
-            prefs.edit().putString(KEY_AUDIT_JSON, updated.toString()).apply()
+            val editor = prefs.edit().putString(KEY_AUDIT_JSON, updated.toString())
+            runCatching { auditCommitForTests?.invoke(editor) ?: editor.commit() }.getOrDefault(false)
         }
-    }
 
     fun authorizeAndRecord(
         context: Context,
@@ -361,7 +374,9 @@ object NousDeepControlGuard {
                 return false to pkgReason
             }
         }
-        recordAudit(context, capability, target, "ALLOWED")
+        if (!recordAudit(context, capability, target, "ALLOWED")) {
+            return false to "The security audit could not be durably persisted; the action was blocked."
+        }
         return true to "Allowed"
     }
 
