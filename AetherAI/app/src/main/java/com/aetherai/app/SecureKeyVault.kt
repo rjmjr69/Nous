@@ -26,6 +26,12 @@ import com.aetherai.app.data.LinkedProviderAccount
 internal object AetherSettingsPreferenceWriteLock {
     val monitor = Any()
     @Volatile internal var beforeWriteForTests: (() -> Unit)? = null
+    @Volatile internal var beforeLockAttemptForTests: ((Thread) -> Unit)? = null
+
+    internal fun <T> withLock(block: () -> T): T {
+        beforeLockAttemptForTests?.invoke(Thread.currentThread())
+        return synchronized(monitor) { block() }
+    }
 
     private class LockedSharedPreferences(
         private val delegate: SharedPreferences
@@ -76,13 +82,13 @@ internal object AetherSettingsPreferenceWriteLock {
             return this
         }
 
-        override fun commit(): Boolean = synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+        override fun commit(): Boolean = AetherSettingsPreferenceWriteLock.withLock {
             AetherSettingsPreferenceWriteLock.beforeWriteForTests?.invoke()
             delegate.commit()
         }
 
         override fun apply() {
-            synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+            AetherSettingsPreferenceWriteLock.withLock {
                 AetherSettingsPreferenceWriteLock.beforeWriteForTests?.invoke()
                 delegate.apply()
             }
@@ -94,13 +100,13 @@ internal object AetherSettingsPreferenceWriteLock {
 
     fun commit(editor: SharedPreferences.Editor): Boolean =
         if (editor is LockedEditor) editor.commit() else
-            synchronized(monitor) { beforeWriteForTests?.invoke(); editor.commit() }
+            withLock { beforeWriteForTests?.invoke(); editor.commit() }
 
     fun apply(editor: SharedPreferences.Editor) {
         if (editor is LockedEditor) {
             editor.apply()
         } else {
-            synchronized(monitor) { beforeWriteForTests?.invoke(); editor.apply() }
+            withLock { beforeWriteForTests?.invoke(); editor.apply() }
         }
     }
 
@@ -188,7 +194,7 @@ object SecureKeyVault {
         authoritativeKey: String,
         encryptedBlob: String,
         credentialLabel: String
-    ) = synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+    ) = AetherSettingsPreferenceWriteLock.withLock {
         // Serialize the snapshot, primary commit, and compensating rollback with every
         // other writer to aether_settings. SharedPreferences mutates its process cache
         // before disk durability is known; no concurrent writer may snapshot or commit
@@ -429,7 +435,7 @@ object SecureKeyVault {
     }
 
     fun loadProviderKeys(context: Context, prefs: SharedPreferences): MutableMap<String, String> =
-        synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+        AetherSettingsPreferenceWriteLock.withLock {
         val encryptedBlob = prefs.getString(ENCRYPTED_KEYS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_KEYS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "provider")
@@ -597,7 +603,7 @@ object SecureKeyVault {
     }
 
     fun loadLinkedAccountsJson(context: Context, prefs: SharedPreferences): String =
-        synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+        AetherSettingsPreferenceWriteLock.withLock {
         val encryptedBlob = prefs.getString(ENCRYPTED_ACCOUNTS_BLOB, "").orEmpty()
         val hasEncryptedBlob = prefs.contains(ENCRYPTED_ACCOUNTS_BLOB)
         requireValidEncryptedBlobPresence(hasEncryptedBlob, encryptedBlob, "linked-account")
