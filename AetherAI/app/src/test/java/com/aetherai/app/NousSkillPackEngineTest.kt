@@ -1,5 +1,8 @@
 package com.aetherai.app
 
+/** Robolectric application that intentionally skips production background startup. */
+class NoBackgroundStartupApplication : android.app.Application()
+
 import com.aetherai.app.data.NousRemoteConnector
 import com.aetherai.app.data.NousSkillPack
 import com.aetherai.app.data.NousSkillPackEngine
