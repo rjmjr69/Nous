@@ -70,6 +70,8 @@ for attempt in range(3):
                         if time.monotonic() >= deadline:
                             raise TimeoutError("Gradle download exceeded its total deadline.")
                         chunk = response.read(1024 * 1024)
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError("Gradle download exceeded its total deadline.")
                         if not chunk:
                             break
                         output.write(chunk)
