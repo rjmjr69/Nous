@@ -362,13 +362,18 @@ class MainActivity : ComponentActivity() {
         var providerKeysReadFailure: String? = null
         var linkedAccountsReadFailure: String? = null
         var secureVaultReadFailure: String? = null
-        val savedKeys = try {
+        val restoreRecoveryBlocked = SecureKeyVault.hasUnresolvedSystemRestoreRollback(this)
+        val savedKeys = if (restoreRecoveryBlocked) {
+            mutableMapOf()
+        } else try {
             SecureKeyVault.loadProviderKeys(this, prefs)
         } catch (error: Exception) {
             providerKeysReadFailure = error.message ?: "Saved provider credentials could not be opened securely."
             mutableMapOf()
         }
-        val savedLinkedAccounts = try {
+        val savedLinkedAccounts = if (restoreRecoveryBlocked) {
+            mutableMapOf()
+        } else try {
             ProviderAccountLinker.parseLinkedAccountsJson(
                 SecureKeyVault.loadLinkedAccountsJson(this, prefs)
             ).toMutableMap()
@@ -376,7 +381,11 @@ class MainActivity : ComponentActivity() {
             linkedAccountsReadFailure = error.message ?: "Saved linked provider accounts could not be opened securely."
             mutableMapOf()
         }
-        secureVaultReadFailure = providerKeysReadFailure ?: linkedAccountsReadFailure
+        secureVaultReadFailure = if (restoreRecoveryBlocked) {
+            "An interrupted system restore remains unresolved; saved credentials and linked accounts are temporarily unavailable."
+        } else {
+            providerKeysReadFailure ?: linkedAccountsReadFailure
+        }
         if (secureVaultReadFailure != null) {
             android.widget.Toast.makeText(
                 this,
