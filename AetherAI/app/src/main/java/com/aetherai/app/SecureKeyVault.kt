@@ -1595,7 +1595,7 @@ object SecureKeyVault {
     fun captureSystemRestoreRollbackSnapshot(
         context: Context,
         store: ConversationStore
-    ): SystemRestoreRollbackSnapshot = synchronized(systemRestoreLock) {
+    ): SystemRestoreRollbackSnapshot = withCredentialAndRestoreLock {
         val journal = restoreJournalFile(context)
         val commitMarker = restoreJournalCommitFile(context)
         check(!journal.exists() && !commitMarker.exists()) {
@@ -1661,7 +1661,7 @@ object SecureKeyVault {
     }
 
     fun recoverPendingSystemRestore(context: Context, store: ConversationStore): String? =
-        synchronized(systemRestoreLock) {
+        withCredentialAndRestoreLock {
             val journal = restoreJournalFile(context)
             val marker = restoreJournalCommitFile(context)
             val terminalState = if (marker.exists()) runCatching { marker.readText() }.getOrNull() else null
@@ -1669,9 +1669,9 @@ object SecureKeyVault {
                 clearSystemRestoreRollbackSnapshot(context)
                 NousTriggerEngine.reloadConfirmedSnapshotsFromStorage(context)
                 HeartbeatOccurrenceStore.reloadConfirmedStateFromStorage(context)
-                return@synchronized null
+                return@withCredentialAndRestoreLock null
             }
-            if (!journal.exists()) return@synchronized null
+            if (!journal.exists()) return@withCredentialAndRestoreLock null
             runCatching {
                 require(journal.length() <= 16L * 1024L * 1024L) { "Restore journal file exceeds the supported size." }
                 val encrypted = journal.readText()
@@ -1707,17 +1707,17 @@ object SecureKeyVault {
         val terminalState = runCatching {
             if (terminalMarker.exists()) terminalMarker.readText() else null
         }.getOrElse {
-            return@synchronized listOf("restore_terminal_marker_unreadable")
+            return@withCredentialAndRestoreLock listOf("restore_terminal_marker_unreadable")
         }
         when (terminalState) {
-            "COMMITTED" -> return@synchronized listOf("restore_already_committed")
-            "ROLLED_BACK" -> return@synchronized if (clearSystemRestoreRollbackSnapshot(context)) {
+            "COMMITTED" -> return@withCredentialAndRestoreLock listOf("restore_already_committed")
+            "ROLLED_BACK" -> return@withCredentialAndRestoreLock if (clearSystemRestoreRollbackSnapshot(context)) {
                 emptyList()
             } else {
                 listOf("restore_journal_cleanup")
             }
             null -> Unit
-            else -> return@synchronized listOf("restore_terminal_marker_invalid")
+            else -> return@withCredentialAndRestoreLock listOf("restore_terminal_marker_invalid")
         }
         val failures = mutableListOf<String>()
         for ((fileName, values) in snapshot.preferenceFiles) {
