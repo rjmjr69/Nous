@@ -23,6 +23,10 @@ import com.aetherai.app.data.LinkedProviderAccount
  * Google Tink AES256-GCM backed by the Android Keystore, and migrates any legacy
  * plaintext entries out of SharedPreferences on first read.
  */
+internal object AetherSettingsPreferenceWriteLock {
+    val monitor = Any()
+}
+
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
 class CredentialCommitNotDurableException(message: String, val rollbackDiskCommitSucceeded: Boolean) : IllegalStateException(message)
 
@@ -98,22 +102,22 @@ object SecureKeyVault {
         authoritativeKey: String,
         encryptedBlob: String,
         credentialLabel: String
-    ) {
+    ) = synchronized(AetherSettingsPreferenceWriteLock.monitor) {
+        // Serialize the snapshot, primary commit, and compensating rollback with every
+        // other writer to aether_settings. SharedPreferences mutates its process cache
+        // before disk durability is known; no concurrent writer may snapshot or commit
+        // that candidate between a failed primary commit and restoration of prior values.
         val previousBlobPresent = prefs.contains(blobKey)
         val previousBlob = prefs.getString(blobKey, null)
         val previousAuthoritativePresent = prefs.contains(authoritativeKey)
-        // Snapshot the raw value so a malformed marker can be repaired through the
-        // authenticated replacement path and restored with its original type on failure.
         val previousAuthoritative = prefs.all[authoritativeKey]
         val committed = commitCredentialBlob(
             prefs.edit()
                 .putString(blobKey, encryptedBlob)
                 .putBoolean(authoritativeKey, true)
         )
-        if (committed) return
+        if (committed) return@synchronized
 
-        // The rollback path deliberately bypasses the primary-commit test seam and restores
-        // the exact previous cache values before any caller can issue another preference write.
         val rollbackCommitted = restoreFailedCredentialBlobCache(
             prefs,
             blobKey,
