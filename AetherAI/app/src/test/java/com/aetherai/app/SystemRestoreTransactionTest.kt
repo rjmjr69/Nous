@@ -152,6 +152,8 @@ class SystemRestoreTransactionTest {
                 expectedRule = rule,
                 occurrenceRuleId = rule.id,
                 occurrenceId = occurrenceId,
+                expectedOwnerSessionId = "",
+                expectedIntervalMillis = 60_000L,
                 action = PendingTriggerAction(
                     id = occurrenceId,
                     ruleName = "Manual: Restore race",
