@@ -31,22 +31,22 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Default branch: main. latest_observed_main_sha is the single authoritative main checkpoint (faf468e31b9763d60631ae0ad5abde201049cf3e) as of this observation. Build378 application source remains b3f969c62f8faea92257b52856cb43a7dbda673f, 1.10.324, versionCode 378; exact-main CI 49412900410 passed Full/Lite, lint, R8, APK assembly, size checks and SBOM. Process-death/no-replay last passed on cb82bdb343488f97c329a5cf49917a461e891f6c; no later main process-death pass is claimed. Build378 Full/Lite APK SHA-256, package identities, sizes, GitHub archive SHA-256 and Dropbox metadata remain recorded below. Physical ARM64 owner-device acceptance remains pending. Continuity protocol and read-only recovery snapshot automation are committed and the first artifact is verified; neither changes Build378 application source or verified APKs."
+    "note": "Default branch: main. latest_observed_main_sha is 1581f4a729154e373353f99d5e85ad1f86a67830 as re-verified on 2026-12-15; faf468e31b9763d60631ae0ad5abde201049cf3e is a historical earlier main checkpoint. Build378 application source remains b3f969c62f8faea92257b52856cb43a7dbda673f, 1.10.324, versionCode 378; exact-main CI 49412900410 passed Full/Lite, lint, R8, APK assembly, size checks and SBOM. Process-death/no-replay last passed on cb82bdb343488f97c329a5cf49917a461e891f6c; no later main process-death pass is claimed. Build378 Full/Lite APK SHA-256, package identities, sizes, GitHub archive SHA-256 and Dropbox metadata remain recorded below. Physical ARM64 owner-device acceptance remains pending. Continuity protocol and read-only recovery snapshot automation are committed and the first artifact is verified; neither changes Build378 application source or verified APKs."
   },
   "active_integration_candidate": {
     "pr": 200,
     "url": "https://github.com/rjmjr69/Nous/pull/200",
     "branch": "security/credential-commit-durability-20261214",
-    "code_head_before_ledger_commit": "847f82aca5bd6f590dd3dac603f8f5137834ee48",
+    "code_head_before_ledger_commit": "5dba8c38d78c271ea6df8821801cb428ae6f1716",
     "base": "main",
     "main_is_ancestor": true,
     "mergeable_at_last_check": false,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
-    "status": "credential_durability_reviewed_head_validation_pending",
-    "head_sha": "5dba8c38d78c271ea6df8821801cb428ae6f1716",
+    "status": "BLOCKED",
+    "head_sha": "168fdbcb5127fa6022508b3e041fbcce59dbca90",
     "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
     "ahead_behind": {
-      "ahead": 115,
+      "ahead": 117,
       "behind": 23
     },
     "checks": [
@@ -55,28 +55,28 @@
         "status": "unverified",
         "head_sha": null,
         "run_id": null,
-        "note": "Historical checks on 72f52d2 are not current-head evidence for 5dba8c3."
+        "note": "No exact-head evidence for 168fdbc; historical results belong to earlier SHAs."
       },
       {
         "name": "Process-death/no-replay",
         "status": "unverified",
         "head_sha": null,
         "run_id": null,
-        "note": "Historical checks on 72f52d2 are not current-head evidence for 5dba8c3."
+        "note": "No exact-head evidence for 168fdbc; historical results belong to earlier SHAs."
       },
       {
         "name": "Docs hygiene",
         "status": "unverified",
         "head_sha": null,
         "run_id": null,
-        "note": "Historical checks on 72f52d2 are not current-head evidence for 5dba8c3."
+        "note": "No exact-head evidence for 168fdbc; historical results belong to earlier SHAs."
       },
       {
         "name": "Agent Continuity",
         "status": "unverified",
         "head_sha": null,
         "run_id": null,
-        "note": "Historical checks on 72f52d2 are not current-head evidence for 5dba8c3."
+        "note": "No exact-head evidence for 168fdbc; historical results belong to earlier SHAs."
       }
     ],
     "owner_gates": [
@@ -85,7 +85,7 @@
       "Resolve integration overlap with PR #195 in SecureKeyVault.kt, MainActivity.kt, handoff and process-death scripts before merging both workstreams.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive are separate release gates."
     ],
-    "next": "Current head 5dba8c3 has updated PR description and current resume pointer. Obtain exact-head Full/Lite, process-death/no-replay, docs hygiene, continuity and fresh CodeRabbit review; reconcile 23 commits behind main and audit overlap with #195 before merge."
+    "next": "Current PR #200 head 168fdbcb is a documentation/continuity-only successor to the last code/harness head 5dba8c3. It is 117 commits ahead and 23 behind live main 1581f4a. GitHub reports the PR dirty/not mergeable. Exact-head Full/Lite, process-death, docs hygiene, continuity and fresh review are unverified. Resolve three current review threads and reconcile shared credential/restore files with PR #195 before merge."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -158,7 +158,7 @@
       "Continuity validator tests reject missing and stale completed-check head SHAs."
     ],
     "pr156_inline_threads": "all four inline threads resolved at last check",
-    "outstanding": "At candidate code head 7bc4fd508c587edf799cc18262865d0ba27e721d, PR #171 has 53 review threads: 47 resolved, 6 unresolved (5 outdated, 1 current). The current AppFunctions expiry finding is addressed by keying the effect to owner-session identity/expiry, looping across session renewal and always submitting revocation at expiry; a renewal regression test is included. Exact-head Android CI #3067 is pending, process-death #350 and Penpot #243 are in progress, continuity #142 and release validation #77 passed. Fresh CodeRabbit review requested."
+    "outstanding": "PR #200 current head 168fdbcb has three unresolved documentation/continuity review threads: correct historical-vs-current ancestry statement, make main checkpoint note match structured latest main SHA, and use validator-supported BLOCKED status. These are being corrected on this branch. Exact-head CI remains unverified; merge is blocked by 23 commits behind main and shared-file overlap with PR #195."
   },
   "other_workstreams": [
     {
@@ -565,7 +565,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue PR #195 exact-head Full/Lite and process-death validation; complete exact-head PR #199/#200/#202 gates and merge only when all required checks/review pass. Keep Build378 archive as the current verified installable baseline.",
+  "next": "Keep PR #200 credential durability code intact while correcting its stale handoff/ledger claims. Verify current main and all PR heads, reconcile shared restore and credential files with PR #195, then obtain exact-head gates before integration.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
