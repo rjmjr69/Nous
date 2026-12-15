@@ -287,16 +287,41 @@ internal object HeartbeatOccurrenceStore {
     private fun commit(editor: SharedPreferences.Editor): Boolean =
         commitForTests?.invoke(editor) ?: editor.commit()
 
+    private fun restoreConfirmedPreferenceCache(context: Context) {
+        val confirmed = confirmedStates ?: return
+        // SharedPreferences mutates its process cache before a failed disk commit. Restore the
+        // last confirmed ledger before any retry clears and reloads the in-memory snapshot.
+        runCatching {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit().putString(KEY_OCCURRENCES_JSON, serialize(confirmed)).commit()
+        }
+    }
+
     internal fun boundedRuleIdentity(ruleId: String, maxLength: Int): String? {
-        val normalized = ruleId.trim()
-        if (normalized.isBlank() || maxLength < 1) return null
-        if (normalized.length <= maxLength) return normalized
+        // Preserve exact stored IDs. Trimming caused distinct restored IDs such as "job" and
+        // " job " to share one occurrence/tombstone identity.
+        if (ruleId.isBlank() || maxLength < 1) return null
+        val canonical = ruleId == ruleId.trim()
+        val legacyHashNamespace = "sha256_"
+        val encodedNamespace = "rawid_sha256_"
+        if (canonical && ruleId.length <= maxLength &&
+            !ruleId.startsWith(legacyHashNamespace) &&
+            !ruleId.startsWith(encodedNamespace)
+        ) return ruleId
         val digest = java.security.MessageDigest.getInstance("SHA-256")
-            .digest(normalized.toByteArray(Charsets.UTF_8))
+            .digest(ruleId.toByteArray(Charsets.UTF_8))
         val hex = digest.joinToString("") { byte ->
             (byte.toInt() and 0xff).toString(16).padStart(2, '0')
         }
-        return "sha256_$hex"
+        // Keep the existing long-ID key format compatible. Reserve both generated prefixes:
+        // literal IDs using either prefix are encoded, so they cannot alias a generated key.
+        return if (canonical && ruleId.length > maxLength && !ruleId.startsWith(legacyHashNamespace) &&
+            !ruleId.startsWith(encodedNamespace)
+        ) {
+            "sha256_$hex"
+        } else {
+            "rawid_sha256_$hex"
+        }
     }
 
     internal fun resetForTests() {
@@ -387,6 +412,7 @@ internal object HeartbeatOccurrenceStore {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val committed = commit(prefs.edit().putString(KEY_OCCURRENCES_JSON, serialize(updated)))
         if (!committed) {
+            restoreConfirmedPreferenceCache(context)
             HeartbeatOccurrenceReservation(null, false)
         } else {
             confirmedStates = updated
@@ -414,7 +440,11 @@ internal object HeartbeatOccurrenceStore {
             val updated = states + (boundedRuleId to current.copy(completed = true))
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val committed = commit(prefs.edit().putString(KEY_OCCURRENCES_JSON, serialize(updated)))
-            if (committed) confirmedStates = updated
+            if (committed) {
+                confirmedStates = updated
+            } else {
+                restoreConfirmedPreferenceCache(context)
+            }
             committed
         }
 }
