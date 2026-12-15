@@ -195,6 +195,42 @@ class WebSearchHelperTest {
 
 
     @Test
+    fun metadataSummaryUsesOnlyCompleteAcceptedTagsBeforeMalformedBoundary() {
+        val html = "<meta name='description' content='trusted &amp; useful'>" +
+            "<meta name='description' content='untrusted' data-note='unterminated"
+        val result = WebSearchHelper.htmlToReadableTextWithStatus(html)
+
+        assertTrue(result.malformedInput)
+        assertTrue(result.text.contains("Summary: trusted & useful"))
+        assertFalse(result.text.contains("untrusted"))
+    }
+
+    @Test
+    fun metadataInsideCommentsAndRawTextIsIgnored() {
+        val html = "<!-- <meta name='description' content='comment-secret'> -->" +
+            "<script><meta name='description' content='script-secret'></script>" +
+            "<p>visible content</p>"
+
+        val result = WebSearchHelper.htmlToReadableText(html)
+
+        assertFalse(result.contains("comment-secret"))
+        assertFalse(result.contains("script-secret"))
+        assertFalse(result.contains("Summary:"))
+        assertTrue(result.contains("visible content"))
+    }
+
+    @Test
+    fun metadataScannerHandlesLargeAttributeListsWithoutRegexBacktracking() {
+        val html = "<meta " + "data-x='v' ".repeat(40_000) +
+            "name='description' content='bounded description'><p>visible</p>"
+
+        val result = WebSearchHelper.htmlToReadableText(html)
+
+        assertTrue(result.contains("Summary: bounded description"))
+        assertTrue(result.contains("visible"))
+    }
+
+    @Test
     fun cdataWhitespaceIsPreservedExactly() {
         val html = "<root><![CDATA[a  b\tc\n d]]></root>"
 
