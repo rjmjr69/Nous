@@ -2182,6 +2182,8 @@ private data class BehaviorSettingsBindings(
     val directCallNoConfirm: MutableState<Boolean>,
     val fallbackOrder: MutableState<List<String>>,
     val freeOnlyMode: MutableState<Boolean>,
+    val ownerUnlocked: Boolean,
+    val guestMode: Boolean,
     val instructions: MutableState<String>,
     val linkedAccounts: Map<String, LinkedProviderAccount>,
     val localAutoSetupEnabled: MutableState<Boolean>,
@@ -2251,6 +2253,8 @@ private fun BehaviorSettingsSection(bindings: BehaviorSettingsBindings) {
     var directCallNoConfirm by bindings.directCallNoConfirm
     var fallbackOrder by bindings.fallbackOrder
     var freeOnlyMode by bindings.freeOnlyMode
+    val ownerUnlocked = bindings.ownerUnlocked
+    val guestMode = bindings.guestMode
     var instructions by bindings.instructions
     val linkedAccounts = bindings.linkedAccounts
     var localAutoSetupEnabled by bindings.localAutoSetupEnabled
@@ -9210,6 +9214,8 @@ exportTarget?.let { (chatTitle, chatMessages) ->
                                     directCallNoConfirm = directCallNoConfirmState,
                                     fallbackOrder = fallbackOrderState,
                                     freeOnlyMode = freeOnlyModeState,
+                                    ownerUnlocked = ownerUnlocked,
+                                    guestMode = guestMode,
                                     instructions = instructionsState,
                                     linkedAccounts = linkedAccounts,
                                     localAutoSetupEnabled = localAutoSetupEnabledState,
