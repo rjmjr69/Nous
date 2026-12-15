@@ -55,6 +55,7 @@ VALID = {
         "owner_gates": ["physical device acceptance pending"],
         "status": "INTEGRATION_CANDIDATE_CHECKS_RUNNING",
     },
+    "process_registry": [],
     "other_workstreams": [{
         "status": "open_stale",
         "next": "Reconcile after integration.",
@@ -158,6 +159,44 @@ class AgentStateValidationTest(unittest.TestCase):
             "owner_gates": [],
         }]}
         self.assertEqual(validate_state(state), [])
+
+    def test_process_registry_requires_stable_identifiers_and_next_action(self):
+        state = {**VALID, "process_registry": [{
+            "kind": "github_actions",
+            "id": "49447989823",
+            "branch": "security/credential-commit-durability-20261214",
+            "head_sha": "e" * 40,
+            "job_ids": ["152214098680"],
+            "status": "in_progress",
+            "next_action": "Poll the exact job and inspect logs if it fails.",
+        }]}
+        self.assertEqual(validate_state(state), [])
+
+    def test_process_registry_rejects_missing_job_identifier(self):
+        state = {**VALID, "process_registry": [{
+            "kind": "github_actions",
+            "id": "49447989823",
+            "branch": "security/credential-commit-durability-20261214",
+            "head_sha": "e" * 40,
+            "status": "in_progress",
+            "next_action": "Poll the exact job.",
+        }]}
+        self.assertTrue(any("needs a job identifier" in error for error in validate_state(state)))
+
+    def test_process_registry_rejects_invalid_head_sha_and_duplicate_run(self):
+        entry = {
+            "kind": "github_actions",
+            "id": "49447989823",
+            "branch": "security/credential-commit-durability-20261214",
+            "head_sha": "invalid",
+            "job_ids": ["152214098680"],
+            "status": "in_progress",
+            "next_action": "Poll the exact job.",
+        }
+        state = {**VALID, "process_registry": [entry, dict(entry)]}
+        errors = validate_state(state)
+        self.assertTrue(any("head_sha" in error for error in errors))
+        self.assertTrue(any("duplicates process identifier" in error for error in errors))
 
     def test_workstream_without_next_action_fails(self):
         state = dict(VALID)
