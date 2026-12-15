@@ -1484,7 +1484,7 @@ object SecureKeyVault {
             conversationIds = existingConversations.map { it.id }.toSet()
         )
         persistRestoreRollbackSnapshot(context, snapshot)
-        return snapshot
+        snapshot
     }
 
     private fun markSystemRestoreTerminal(context: Context, state: String): Boolean = runCatching {
