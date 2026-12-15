@@ -13,7 +13,7 @@ A plain rebase or choosing either file wholesale would lose one side of the beha
 - Startup reconciliation reads the durable policy inside that same lock and schedules it before releasing the critical section.
 - Asynchronous reconciliation is serialized through one daemon executor; a queued request with a stale generation reloads the latest durable policy instead of applying its captured snapshot.
 - Generation completion is recorded only after the WorkManager scheduling operation succeeds and while the shared policy lock still protects against a concurrent newer policy commit.
-- Exceptions before completion are logged and return a failed callback result; the durable pending marker remains available for startup retry.
+- Exceptions before completion are logged and leave the durable pending marker available for retry. When enqueue throws, no completion callback is invoked because there is no WorkManager request record to report; callers must treat the durable pending marker as the retry signal.
 - UI/startup callers continue to use `reconcileAsync`; synchronous `reconcile` remains for controlled test/host callers.
 
 ## Regression test
@@ -178,3 +178,13 @@ The latest independent review identified restore, credential, audit, heartbeat-l
 ## Host harness follow-up — December 15, 2026
 
 The process-death runner now retries transient result-file reads inside its existing wall-clock deadlines. A file appearing in `ls` is not sufficient: a successful non-empty `cat` is required before interpreting launcher or probe status. The first retry of the API 30 AOSP ATD job on this workstream failed before probe execution because the emulator remained offline during boot and later reported repeated `com.android.phone` startup ANRs; this is recorded as an infrastructure failure, not a replay-protection pass or an application assertion failure. The failed job was requeued for a fresh attempt. Exact-head CI remains required after this harness change.
+
+
+## Additional review repairs — 2026-12-15
+
+- Interrupted restore startup leaves provider and linked-account credential write barriers active until recovery and authenticated readback complete. Owner unlock uses the same per-domain draft merge policy as Settings Retry, preserving explicit unsaved edits and the separate App Factory token draft.
+- Once the shared restore-recovery callback reaches a terminal state, it reloads the confirmed Deep Control policy and queues scheduler reconciliation through the serialized coordinator. An unresolved journal continues to block scheduling.
+- Approved connector execution requires the durable action-specific audit commit to succeed and rechecks the exact owner session immediately before the HTTP request is dispatched, closing the audit-commit TOCTOU window.
+- The scheduler policy persistence Robolectric test uses `NoBackgroundStartupApplication` so automatic application startup reconciliation cannot race its pending-marker assertions.
+- The callback documentation now accurately states that enqueue exceptions leave the pending marker for retry and do not invoke a completion callback when no request record exists.
+- These are new branch edits; no test pass is claimed until fresh exact-head CI completes.
