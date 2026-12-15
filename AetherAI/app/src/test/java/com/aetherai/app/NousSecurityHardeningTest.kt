@@ -111,4 +111,46 @@ class NousSecurityHardeningTest {
         assertFalse(ProviderCatalog.isGeminiFreeTierVerifiedForSession(true, ownerUnlocked = false, guestMode = false))
         assertFalse(ProviderCatalog.isGeminiFreeTierVerifiedForSession(false, ownerUnlocked = true, guestMode = false))
     }
+
+    @Test
+    fun restoredProviderModelSettingsMergeAndNormalizeBeforePersistence() {
+        val current = mapOf(
+            "openrouter" to "openrouter/free-model",
+            "groq" to "llama-3.3-70b-versatile",
+            "gemini" to "gemini-3.5-flash"
+        )
+        val restored = mapOf<String, Any?>(
+            "provider_models_json" to """{"gemini":"gemini-2.5-flash","pollinations":"openai"}""",
+            "gemini_model" to "gemini-2.5-flash"
+        )
+
+        val normalized = ProviderCatalog.normalizeRestoredProviderModelSettings(current, restored)
+        assertEquals("gemini-3.5-flash-lite", normalized.providerModels["gemini"])
+        assertEquals("openrouter/free-model", normalized.providerModels["openrouter"])
+        assertEquals("llama-3.3-70b-versatile", normalized.providerModels["groq"])
+        assertEquals("openai", normalized.providerModels["pollinations"])
+        assertEquals("gemini-3.5-flash-lite", normalized.settings["gemini_model"])
+        val persistedModels = org.json.JSONObject(normalized.settings["provider_models_json"] as String)
+        assertEquals("gemini-3.5-flash-lite", persistedModels.getString("gemini"))
+        assertEquals("openrouter/free-model", persistedModels.getString("openrouter"))
+    }
+
+    @Test
+    fun legacyGeminiModelRestoreIsMergedAndMalformedModelMapFailsClosed() {
+        val normalized = ProviderCatalog.normalizeRestoredProviderModelSettings(
+            currentModels = mapOf("openrouter" to "openrouter/free-model"),
+            restoredSettings = mapOf("gemini_model" to "gemini-3.5-flash")
+        )
+        assertEquals("gemini-3.6-flash", normalized.providerModels["gemini"])
+        assertEquals("openrouter/free-model", normalized.providerModels["openrouter"])
+        assertEquals("gemini-3.6-flash", normalized.settings["gemini_model"])
+
+        val malformed = runCatching {
+            ProviderCatalog.normalizeRestoredProviderModelSettings(
+                emptyMap(),
+                mapOf("provider_models_json" to "{not-json")
+            )
+        }.exceptionOrNull()
+        assertTrue(malformed is IllegalArgumentException)
+    }
 }
