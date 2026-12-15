@@ -30,18 +30,18 @@ set "DIST_CACHE=%GRADLE_USER_HOME%\wrapper\dists\%DIST_FOLDER%\nous"
 set "GRADLE_HOME=%DIST_CACHE%\%GRADLE_HOME_NAME%"
 set "GRADLE_BIN=%GRADLE_HOME%\bin\gradle.bat"
 
-if not exist "%GRADLE_BIN%" (
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%APP_HOME%ci\gradle_download_bootstrap.ps1" ^
-      -DistributionUrl "%NOUS_GRADLE_URL%" ^
-      -PropertiesPath "%WRAPPER_PROPERTIES%" ^
-      -CacheRoot "%DIST_CACHE%" ^
-      -GradleHomeName "%GRADLE_HOME_NAME%" ^
-      -TimeoutSeconds 300 ^
-      -MaxDownloadBytes 268435456
-    if errorlevel 1 (
-        echo ERROR: Could not download, verify or extract the pinned Gradle distribution.
-        exit /b 1
-    )
+rem Always enter the installer lock, even for an apparently warm cache.
+rem This prevents a concurrent launcher from observing a home that is still subject to rollback.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%APP_HOME%ci\gradle_download_bootstrap.ps1" ^
+  -DistributionUrl "%NOUS_GRADLE_URL%" ^
+  -PropertiesPath "%WRAPPER_PROPERTIES%" ^
+  -CacheRoot "%DIST_CACHE%" ^
+  -GradleHomeName "%GRADLE_HOME_NAME%" ^
+  -TimeoutSeconds 300 ^
+  -MaxDownloadBytes 268435456
+if errorlevel 1 (
+    echo ERROR: Could not download, verify or extract the pinned Gradle distribution.
+    exit /b 1
 )
 
 if not exist "%GRADLE_BIN%" (
