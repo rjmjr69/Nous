@@ -64,7 +64,6 @@ class OpenRouterFreeQuotaManagerTest {
                     Thread.yield()
                 }
                 assertEquals("Quota persistence must block on the credential rollback monitor.", Thread.State.BLOCKED, thread.state)
-                assertFalse(finished.count == 0L && prefs.getString(OpenRouterFreeQuotaManager.PREF_SNAPSHOT, null) != null)
                 assertNull(prefs.getString(OpenRouterFreeQuotaManager.PREF_SNAPSHOT, null))
             }
             assertTrue("Quota persistence did not resume after the shared lock was released.", finished.await(3, TimeUnit.SECONDS))
