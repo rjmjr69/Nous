@@ -5,13 +5,55 @@ import com.aetherai.app.data.NousSkillPack
 import com.aetherai.app.data.NousSkillPackEngine
 import com.aetherai.app.data.NousUiPlaybook
 import com.aetherai.app.data.McpSdkConnectorPolicy
+import com.aetherai.app.data.NousDeepControlGuard
+import com.aetherai.app.data.NoBackgroundStartupApplication
+import org.robolectric.annotation.Config
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import org.junit.After
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@RunWith(RobolectricTestRunner::class)
+@Config(application = NoBackgroundStartupApplication::class)
 class NousSkillPackEngineTest {
+
+    @After
+    fun resetAuditCommitHook() {
+        NousDeepControlGuard.auditCommitForTests = null
+    }
+
+    @Test
+    fun connectorDispatchIsBlockedWhenAuditCommitIsNotDurable() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val connector = NousRemoteConnector(
+            id = "audit-test",
+            name = "Audit Test Connector",
+            endpointUrl = "https://example.com/action",
+            method = "POST",
+            toolName = "",
+            readOnly = false,
+            enabled = true,
+            postSchema = "SLACK_DISCORD_TEXT"
+        )
+        NousDeepControlGuard.auditCommitForTests = { false }
+
+        val result = runCatching {
+            NousSkillPackEngine.requireDurableConnectorDispatchAudit(
+                context,
+                connector,
+                "POST (SLACK_DISCORD_TEXT) -> https://example.com/action"
+            )
+        }
+
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("no connector request was sent"))
+    }
 
     @Test
     fun slashCommandMatchesPackAndStripsPrefix() {
