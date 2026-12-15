@@ -68,6 +68,7 @@ object NousSkillPackEngine {
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()
+    @Volatile internal var httpClientForTests: OkHttpClient? = null
 
     val builtInPacks: List<NousSkillPack> = listOf(
         NousSkillPack(
@@ -740,7 +741,7 @@ object NousSkillPackEngine {
             ) {
                 "Owner authorization expired or changed before connector dispatch; approve the action again."
             }
-            httpClient.newCall(builder.build()).execute().use { response ->
+            (httpClientForTests ?: httpClient).newCall(builder.build()).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
                     NousDeepControlGuard.recordAudit(
