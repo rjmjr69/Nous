@@ -38,6 +38,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 url, destination = sys.argv[1], sys.argv[2]
