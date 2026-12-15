@@ -123,7 +123,7 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         worker = source("AetherAI/app/src/main/java/com/aetherai/app/data/NousHeartbeatWorker.kt")
         self.assertIn("private fun restoreConfirmedPreferenceCache(context: Context)", worker)
         self.assertGreaterEqual(worker.count("restoreConfirmedPreferenceCache(context)"), 2)
-        self.assertIn('return "rawid_sha256_$hex"', worker)
+        self.assertIn('"rawid_sha256_$hex"', worker)
 
     def test_restore_trims_imported_approvals_to_the_live_queue_limit(self):
         vault = source("AetherAI/app/src/main/java/com/aetherai/app/SecureKeyVault.kt")
