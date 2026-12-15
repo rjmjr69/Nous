@@ -71,17 +71,26 @@ jobs:
           if (-not (Test-Path -LiteralPath (Join-Path $cacheRoot 'gradle-9.9.4\bin\gradle.bat'))) {
             throw 'The preceding cold-cache launch did not leave a Gradle installation.'
           }
+          $readyPath = Join-Path $env:RUNNER_TEMP 'installer-lock-held.txt'
+          Remove-Item -LiteralPath $readyPath -Force -ErrorAction SilentlyContinue
           $holder = Start-Job -ScriptBlock {
-            param($Path)
+            param($Path, $ReadyPath)
             $stream = [System.IO.File]::Open(
               $Path,
               [System.IO.FileMode]::OpenOrCreate,
               [System.IO.FileAccess]::ReadWrite,
               [System.IO.FileShare]::None
             )
-            try { Start-Sleep -Seconds 3 } finally { $stream.Dispose() }
-          } -ArgumentList $lockPath
-          Start-Sleep -Milliseconds 400
+            try {
+              Set-Content -LiteralPath $ReadyPath -Value 'held'
+              Start-Sleep -Seconds 3
+            } finally { $stream.Dispose() }
+          } -ArgumentList $lockPath, $readyPath
+          $lockWait = [System.Diagnostics.Stopwatch]::StartNew()
+          while (-not (Test-Path -LiteralPath $readyPath)) {
+            if ($lockWait.Elapsed.TotalSeconds -gt 10) { throw 'Timed out waiting for the test process to hold the installer lock.' }
+            Start-Sleep -Milliseconds 50
+          }
           $timer = [System.Diagnostics.Stopwatch]::StartNew()
           & $wrapper --version | Out-File -FilePath (Join-Path $env:RUNNER_TEMP 'warm-cache-gradle.txt')
           $exitCode = $LASTEXITCODE
