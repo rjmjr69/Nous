@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T19:10:55.147Z",
+  "updated_at_utc": "2026-12-15T19:15:06.826Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "92a37c047928bec39ad022fbb25559702fd3e72a",
+    "latest_observed_main_sha": "e065daf2a2d81902b475a30613569bca953a5068",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main before PR200 snapshot publication race-test documentation sync: 92a37c047928bec39ad022fbb25559702fd3e72a. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on 92a37c047928bec39ad022fbb25559702fd3e72a. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
+    "note": "Observed main before PR201 Windows bootstrap parity documentation sync: e065daf2a2d81902b475a30613569bca953a5068. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on e065daf2a2d81902b475a30613569bca953a5068. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -383,14 +383,14 @@
     {
       "pr": 201,
       "branch": "deps/gradle-9-9-4-security-only",
-      "head": "abb854597d90bf69a68b35441a83efe04c9d6d27",
-      "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
+      "head": "040a6083eaca75c58eb8acbb9d65ae06f6029d3b",
+      "code_head_before_doc_sync": "f9bca0c94a6b6904ca998bf5c487c41e3e137830",
       "base": "main",
-      "base_sha": "92a37c047928bec39ad022fbb25559702fd3e72a",
+      "base_sha": "e065daf2a2d81902b475a30613569bca953a5068",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
-        "ahead": 74,
-        "behind": 47
+        "ahead": 86,
+        "behind": 48
       },
       "resolved_review_threads": 26,
       "unresolved_current_review_threads": 0,
@@ -443,9 +443,10 @@
       "owner_gates": [
         "All inline review threads are resolved; verify the resolution still matches current code and obtain fresh independent review/approval on current head.",
         "Current PR head has no matching workflow evidence; ancestor-SHA results are historical.",
-        "Reconcile branch with current main; do not merge until exact-head CI, review and conflict checks pass."
+        "Reconcile branch with current main; do not merge until exact-head CI, review and conflict checks pass.",
+        "Windows gradlew.bat previously used unbounded Invoke-WebRequest; current PowerShell replacement and Windows runtime workflow must pass on a Windows runner before merge."
       ],
-      "next": "Validate portable Gradle bootstrap, shared deadline, process-death result-read fix on code checkpoint 03b9c and current docs head abb854; validate recovery snapshots and obtain fresh review."
+      "next": "Validate Windows PowerShell bootstrap runtime workflow on a Windows runner, plus existing Gradle downloader/recovery and process-death gates. Current code checkpoint f9bca0c; docs head 040a608. No exact-head run yet."
     }
   ],
   "dropbox": {
@@ -481,7 +482,7 @@
     "Physical ARM64 acceptance is pending; CI is not device acceptance.",
     "Owner-admin GitHub branch protection/ruleset settings must be reviewed by an authorized owner; current integration cannot read or change them."
   ],
-  "next_action": "1) Re-fetch main and all branch heads. 2) Validate PR200's full credential writer fence, backup/restore snapshot read fence and snapshot-to-journal concurrency test on exact head; it is a prerequisite for #195. 3) Reconcile #195 on top of #200, preserving scheduler/restore changes and restore-selection scope fix; run exact-head Full/Lite and process-death. 4) Continue #199 parser and #203 GUI validation independently. 5) Continue #201 Gradle/recovery validation; keep #202 closed. 6) Obtain fresh independent review on updated heads and verify branch protection. 7) After each verified merge, validate exact main SHA; only then create/verify next Full/Lite APK. 8) Reconcile Dropbox artifacts and current docs.",
+  "next_action": "1) Re-fetch main and all branch heads. 2) Validate PR200's shared credential writer fence, backup/restore snapshot read fence and snapshot-to-journal concurrency test on exact head; it is a prerequisite for #195. 3) Reconcile #195 on top of #200, preserving scheduler/restore changes and restore-selection scope fix; run exact-head Full/Lite and process-death. 4) Continue #199 parser and #203 GUI validation independently. 5) Continue #201 Gradle/recovery validation and run the new Windows Gradle bootstrap workflow on a Windows runner; keep #202 closed. 6) Obtain fresh independent review on updated heads and verify branch protection. 7) After each verified merge, validate exact main SHA; only then create/verify next Full/Lite APK. 8) Reconcile Dropbox artifacts and current docs.",
   "mainline_artifacts": {
     "build": "Build378",
     "source_commit": "b3f969c62f8faea92257b52856cb43a7dbda673f",
@@ -554,7 +555,9 @@
       "PR200 backup/restore snapshot fence code repair 047f57d8dce3681347d15321ace46e5c83fb364a",
       "PR200 branch documentation successor 0ef127415393771f0561619cc97a479c5bcec1bb",
       "PR200 backup snapshot and restore journal race regression code checkpoint 0832dbeea2d04ab24bc66a293f10c8f464a1b628",
-      "PR200 current branch documentation head aa5f884c2561c01f4f0c798bf33f70d700194a54"
+      "PR200 current branch documentation head aa5f884c2561c01f4f0c798bf33f70d700194a54",
+      "PR201 Windows PowerShell bootstrap code checkpoint f9bca0c94a6b6904ca998bf5c487c41e3e137830",
+      "PR201 Windows runtime workflow and docs head 040a6083eaca75c58eb8acbb9d65ae06f6029d3b"
     ]
   },
   "mainline_validation": {
@@ -1095,7 +1098,7 @@
   },
   "live_observation": {
     "observed_at_utc": "2026-12-15T19:01:18.954Z",
-    "main_sha_before_ledger_commit": "92a37c047928bec39ad022fbb25559702fd3e72a",
+    "main_sha_before_ledger_commit": "e065daf2a2d81902b475a30613569bca953a5068",
     "open_prs": [
       {
         "pr": 195,
@@ -1103,7 +1106,7 @@
         "head_sha": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "ahead": 521,
-        "behind": 40,
+        "behind": 41,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 87,
         "unresolved_review_threads": 0,
@@ -1117,7 +1120,7 @@
         "head_sha": "4a9864b145fe123b495cd588eeafb31f610d899f",
         "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
         "ahead": 117,
-        "behind": 47,
+        "behind": 48,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 17,
         "unresolved_review_threads": 0,
@@ -1131,7 +1134,7 @@
         "head_sha": "aa5f884c2561c01f4f0c798bf33f70d700194a54",
         "code_head_before_doc_sync": "0832dbeea2d04ab24bc66a293f10c8f464a1b628",
         "ahead": 132,
-        "behind": 47,
+        "behind": 48,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 19,
         "unresolved_review_threads": 0,
@@ -1142,10 +1145,10 @@
       {
         "pr": 201,
         "branch": "deps/gradle-9-9-4-security-only",
-        "head_sha": "abb854597d90bf69a68b35441a83efe04c9d6d27",
-        "code_head_before_doc_sync": "03b9c887143a8d8313293f90617d513cf39a9a89",
-        "ahead": 74,
-        "behind": 47,
+        "head_sha": "040a6083eaca75c58eb8acbb9d65ae06f6029d3b",
+        "code_head_before_doc_sync": "f9bca0c94a6b6904ca998bf5c487c41e3e137830",
+        "ahead": 86,
+        "behind": 48,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 26,
         "unresolved_review_threads": 0,
@@ -1159,7 +1162,7 @@
         "head_sha": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "ahead": 63,
-        "behind": 47,
+        "behind": 48,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 9,
         "unresolved_review_threads": 0,
