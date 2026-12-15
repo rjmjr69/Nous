@@ -68,6 +68,7 @@ object NousSkillPackEngine {
         .connectTimeout(12, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()
+    @Volatile internal var httpClientForTests: OkHttpClient? = null
 
     val builtInPacks: List<NousSkillPack> = listOf(
         NousSkillPack(
@@ -513,16 +514,16 @@ object NousSkillPackEngine {
         return arr.toString()
     }
 
-    fun queuePlaybookForApproval(context: Context, playbook: NousUiPlaybook): PendingTriggerAction {
+    fun queuePlaybookForApproval(context: Context, playbook: NousUiPlaybook): PendingTriggerAction? {
         val bounded = playbook.steps.take(6)
         val encoded = "UI_SEQ:" + bounded.joinToString("->")
         val action = PendingTriggerAction(
-            id = "pb_${playbook.id}_${System.currentTimeMillis() / 1000L}",
-            ruleName = "UI Playbook: ${playbook.name}",
-            summary = "Bounded ${bounded.size}-step UI sequence${if (playbook.targetPackage.isNotBlank()) " (${playbook.targetPackage})" else ""}",
+            id = "pb_" + playbook.id + "_" + System.currentTimeMillis() / 1000L,
+            ruleName = "UI Playbook: " + playbook.name,
+            summary = "Bounded " + bounded.size + "-step UI sequence" + if (playbook.targetPackage.isNotBlank()) " (" + playbook.targetPackage + ")" else "",
             draftReply = encoded
         )
-        NousTriggerEngine.enqueuePendingAction(context, action)
+        if (!NousTriggerEngine.enqueuePendingAction(context, action)) return null
         NousDeepControlGuard.recordAudit(context, "PLAYBOOK_QUEUE", playbook.name, "QUEUED_FOR_CONFIRM")
         return action
     }
@@ -661,13 +662,46 @@ object NousSkillPackEngine {
         }
     }
 
+    /** Stable, bounded audit identity for the exact preview/payload approved for dispatch. */
+    internal fun connectorDispatchAuditTarget(connector: NousRemoteConnector, preview: String): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(preview.toByteArray(Charsets.UTF_8))
+            .joinToString("") { byte -> (byte.toInt() and 0xff).toString(16).padStart(2, '0') }
+        return "connector=${connector.id.take(48)};request_sha256=$digest"
+    }
+
+    /** Require a durable, action-specific audit record before any connector request is sent. */
+    internal fun requireDurableConnectorDispatchAudit(
+        context: Context,
+        connector: NousRemoteConnector,
+        preview: String
+    ) {
+        check(
+            NousDeepControlGuard.recordAudit(
+                context,
+                "CONNECTOR_EXEC",
+                connectorDispatchAuditTarget(connector, preview),
+                "DISPATCH_AUTHORIZED"
+            )
+        ) {
+            "The security audit could not be durably persisted; no connector request was sent. Approve the action again."
+        }
+    }
+
     /** Executes a connector action only after the user explicitly approves its queued action. */
     suspend fun executeApprovedConnectorAction(
         context: Context,
         connector: NousRemoteConnector,
-        actionText: String
+        actionText: String,
+        expectedOwnerSessionId: String
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
+            require(expectedOwnerSessionId.isNotBlank() &&
+                OwnerAccessController.isOwnerSessionActive(context) &&
+                OwnerAccessController.currentOwnerSessionId(context) == expectedOwnerSessionId
+            ) {
+                "Owner authorization changed before connector dispatch; approve the action again."
+            }
             require(connector.endpointUrl.startsWith("https://", ignoreCase = true)) {
                 "Insecure HTTP connector blocked. Reconfigure this connector using HTTPS."
             }
@@ -679,12 +713,7 @@ object NousSkillPackEngine {
             val cleanAction = actionText.trim()
             require(cleanAction.isNotEmpty()) { "Approved connector action cannot be empty." }
             val preview = buildApprovedConnectorPreview(connector, cleanAction)
-            NousDeepControlGuard.recordAudit(
-                context,
-                "CONNECTOR_EXEC",
-                "${connector.name}: ${preview.replace('\n', ' ')}",
-                "DISPATCHED"
-            )
+            requireDurableConnectorDispatchAudit(context, connector, preview)
             when (connector.method.uppercase()) {
                 "GET" -> builder.get()
                 "POST" -> {
@@ -703,7 +732,16 @@ object NousSkillPackEngine {
                     )
                 }
             }
-            httpClient.newCall(builder.build()).execute().use { response ->
+            // Durable audit persistence may block long enough for the owner session to expire.
+            // Revalidate the exact approving session at the final network-dispatch boundary.
+            require(
+                expectedOwnerSessionId.isNotBlank() &&
+                    OwnerAccessController.isOwnerSessionActive(context) &&
+                    OwnerAccessController.currentOwnerSessionId(context) == expectedOwnerSessionId
+            ) {
+                "Owner authorization expired or changed before connector dispatch; approve the action again."
+            }
+            (httpClientForTests ?: httpClient).newCall(builder.build()).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
                     NousDeepControlGuard.recordAudit(
@@ -751,13 +789,17 @@ object NousSkillPackEngine {
                 } else {
                     val preview = buildApprovedConnectorPreview(conn, cleanedQuery)
                     val pending = PendingTriggerAction(
-                        id = "mcp_${conn.id}_${System.currentTimeMillis() / 1000L}",
-                        ruleName = "Connector Write: ${conn.name}",
+                        id = "mcp_" + conn.id + "_" + System.currentTimeMillis() / 1000L,
+                        ruleName = "Connector Write: " + conn.name,
                         summary = preview,
-                        draftReply = "MCP_CALL:${conn.id}|$cleanedQuery"
+                        draftReply = "MCP_CALL:" + conn.id + "|" + cleanedQuery
                     )
-                    NousTriggerEngine.enqueuePendingAction(context, pending)
-                    queuedSummary = "Queued mutating connector '${conn.name}' for approval."
+                    val queued = NousTriggerEngine.enqueuePendingAction(context, pending)
+                    queuedSummary = if (queued) {
+                        "Queued mutating connector '" + conn.name + "' for approval."
+                    } else {
+                        "Could not persist connector approval; no external write was performed."
+                    }
                 }
             }
         }
@@ -765,8 +807,11 @@ object NousSkillPackEngine {
         matched.playbookId?.let { pbId ->
             val pb = loadPlaybooks(context).firstOrNull { it.id == pbId }
             if (pb != null) {
-                queuePlaybookForApproval(context, pb)
-                queuedSummary = "Queued UI playbook '${pb.name}' for confirmation."
+                queuedSummary = if (queuePlaybookForApproval(context, pb) != null) {
+                    "Queued UI playbook '" + pb.name + "' for confirmation."
+                } else {
+                    "Could not persist UI playbook approval; no steps were executed."
+                }
             }
         }
 
