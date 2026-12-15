@@ -89,3 +89,20 @@ The host test's `capture_diagnostics()` now records `dumpsys activity lastanr`, 
 
 - Added ANR stack, app exit history and guest CPU/memory/I/O pressure capture to `scripts/test-agent-process-death.sh` in commit `ee3f960165bd30be1ef27dea38d706161e920263`.
 - This instrumentation is diagnostic-only; it does not change app runtime behavior or weaken the process-death assertions.
+
+
+
+## Forensic review remediation — 2026-12-15
+
+The latest review pass found additional durability and authorization edges. The following repairs are now committed on the branch; exact-head CI and review are still required.
+
+- **Policy marker types:** policy persistence now repairs legacy/malformed scheduler generation and pending-marker value types before any typed `getLong`/`getBoolean` reads. If repair cannot be committed, policy persistence stops before scheduler handoff.
+- **Authorization audit durability:** audit records now use a checked synchronous `commit()`. An unreadable audit log is preserved rather than replaced with an empty array. `authorizeAndRecord` fails closed when the allowed-action audit cannot be durably persisted.
+- **SMS recipient routing:** owner-confirmed SMS drafts are bound to Android's user-selected default SMS package before the private draft body is attached. If no default SMS app is configured, no implicit untrusted handler is launched.
+- **UI action identity:** click/type/scroll/sequence/global-navigation approval IDs use UUIDs rather than millisecond timestamps, preventing same-millisecond requests from colliding.
+- **Restored rule IDs:** blank schedule IDs are rejected before reservation. Long restored IDs are reduced to a stable SHA-256-derived identity for bounded manual/scheduled occurrence keys; a 161-character ID no longer throws during Run Now.
+- **Occurrence tombstone serialization:** pending approval and completed-occurrence snapshots are published together while holding the shared preference persistence lock. A concurrent failed rules write can no longer restore an older tombstone snapshot after the occurrence commit.
+- **Restore recovery serialization:** startup recovery callers share one restore lock from journal inspection through rollback and cleanup. Policy readers, policy writers, authorization and scheduler handoff use that same lock; unresolved restore state exposes a default locked policy and blocks policy writes/authorization. Startup scheduler reconciliation is deferred while rollback remains unresolved. MainActivity withholds saved provider credentials and linked accounts while the journal remains unresolved.
+- **Regression tests:** added tests for malformed marker repair during policy saves, failed repair, durable-audit failure/corruption, trusted SMS package binding, long/blank rule IDs, tombstone survival and unresolved restore policy/authorization behavior.
+
+The latest branch head is `9c9d90acfd7a07ca6479ddc930105182d1c86adc` before this documentation update. These are code changes, not verified passes; the next exact-head Full/Lite, process-death, docs, continuity and review results are authoritative.
