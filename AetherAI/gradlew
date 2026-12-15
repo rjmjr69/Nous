@@ -5,7 +5,7 @@ set -eu
 APP_HOME="$(cd "$(dirname "$0")" && pwd)"
 PROPS="$APP_HOME/gradle/wrapper/gradle-wrapper.properties"
 DIST_URL="$(sed -n 's/^distributionUrl=//p' "$PROPS" | sed 's#\\:#:#g' | head -n1)"
-GRADLE_VER="$(printf '%s' "$DIST_URL" | sed -E 's#.*/gradle-([0-9][^/]*)-(bin|all)\\.zip#\\1#')"
+GRADLE_VER="$(printf '%s' "$DIST_URL" | sed -E 's#.*/gradle-([0-9][^/]*)-(bin|all)\.zip#\1#')"
 
 if [ -z "$GRADLE_VER" ] || [ "$GRADLE_VER" = "$DIST_URL" ]; then
   echo "Could not read Gradle version from $PROPS" >&2
@@ -73,7 +73,7 @@ while ! mkdir "$LOCK_DIR" 2>/dev/null; do
   sleep 1
 done
 LOCK_ACQUIRED=1
-printf '%s\\n' "$$" > "$LOCK_DIR/pid"
+printf '%s\n' "$" > "$LOCK_DIR/pid"
 
 # A launch script without its versioned launcher JAR is an incomplete cache.
 if [ -x "$GRADLE_BIN" ] && [ -s "$GRADLE_LAUNCHER_JAR" ]; then
