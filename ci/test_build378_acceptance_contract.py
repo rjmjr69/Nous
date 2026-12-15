@@ -61,6 +61,15 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("versionCode = 379", gradle)
         self.assertIn('versionName = "1.10.325"', gradle)
 
+    def test_route_details_are_collapsed_animated_and_actionable(self):
+        activity = source("AetherAI/app/src/main/java/com/aetherai/app/MainActivity.kt")
+        bubble = activity.split("private fun MessageBubble(", 1)[1]
+        self.assertIn("rememberSaveable(message.id) { mutableStateOf(false) }", bubble)
+        self.assertIn("AnimatedVisibility(", bubble)
+        self.assertIn("fadeIn(animationSpec = tween(180))", bubble)
+        self.assertIn("TextButton(", bubble)
+        self.assertIn("onClick = onCopyDiagnostics", bubble)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
