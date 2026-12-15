@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T19:15:06.826Z",
+  "updated_at_utc": "2026-12-15T19:16:04.324Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "e065daf2a2d81902b475a30613569bca953a5068",
+    "latest_observed_main_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,23 +31,23 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main before PR201 Windows bootstrap parity documentation sync: e065daf2a2d81902b475a30613569bca953a5068. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on e065daf2a2d81902b475a30613569bca953a5068. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
+    "note": "Observed main before final PR200 test-cleanup synchronization: 519e2e04f07daa14159ed18e6945c9f3249c6bac. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410. No Build379 APK is verified. Last successful process-death/no-replay pass remains on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Main docs hygiene/continuity/recovery snapshot passed on 519e2e04f07daa14159ed18e6945c9f3249c6bac. Physical ARM64 acceptance pending. Re-fetch main after this documentation commit."
   },
   "active_integration_candidate": {
     "pr": 200,
     "url": "https://github.com/rjmjr69/Nous/pull/200",
     "branch": "security/credential-commit-durability-20261214",
-    "code_head_before_ledger_commit": "0832dbeea2d04ab24bc66a293f10c8f464a1b628",
+    "code_head_before_ledger_commit": "59715a08bf02eeda493632e59a2e3263b5865c92",
     "base": "main",
     "main_is_ancestor": false,
     "mergeable_at_last_check": false,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
-    "head_sha": "aa5f884c2561c01f4f0c798bf33f70d700194a54",
-    "base_sha": "92a37c047928bec39ad022fbb25559702fd3e72a",
+    "head_sha": "3ba57c13e30ea26aaf64ace16fcc7ffb5e295460",
+    "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
     "ahead_behind": {
-      "ahead": 132,
-      "behind": 47
+      "ahead": 134,
+      "behind": 49
     },
     "checks": [
       {
@@ -99,9 +99,10 @@
       "Physical ARM64 acceptance and Dropbox archive verification remain separate release gates.",
       "PR #195 lacks the AetherSettingsPreferenceWriteLock and uses unwrapped aether_settings preferences; #200 must be integrated first or its tested writer fence must be ported into #195.",
       "Backup export and restore rollback snapshot reads were newly fenced at 047f57d; validate the concurrency regression test on exact head.",
-      "New deterministic regression test proves a credential writer cannot slip between restore snapshot capture and durable journal publication; exact-head CI still required."
+      "New deterministic regression test proves a credential writer cannot slip between restore snapshot capture and durable journal publication; exact-head CI still required.",
+      "Snapshot-publication race test now joins worker threads before journal cleanup; exact-head CI and fresh review still required."
     ],
-    "next": "Review code checkpoint 0832dbe and current docs head aa5f884; re-review snapshot/read-fence changes and concurrency tests, then run exact-head gates after branch/main reconciliation. Review #195 overlap before merge.",
+    "next": "Review code checkpoint 59715a0 and current docs head 3ba57c1; validate snapshot/read-fence changes, new concurrency tests and test cleanup, then run exact-head gates. Review #195 overlap before merge.",
     "code_head_before_doc_sync": "af6290d8afa074a16624424ff9d63bc6a039cb78"
   },
   "component_branch_evidence": {
@@ -184,11 +185,11 @@
       "head": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
       "base": "main",
-      "base_sha": "92a37c047928bec39ad022fbb25559702fd3e72a",
+      "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 521,
-        "behind": 40
+        "behind": 42
       },
       "resolved_review_threads": 87,
       "unresolved_current_review_threads": 0,
@@ -252,11 +253,11 @@
       "head": "4a9864b145fe123b495cd588eeafb31f610d899f",
       "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
       "base": "main",
-      "base_sha": "92a37c047928bec39ad022fbb25559702fd3e72a",
+      "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 117,
-        "behind": 47
+        "behind": 49
       },
       "resolved_review_threads": 17,
       "unresolved_current_review_threads": 0,
@@ -319,11 +320,11 @@
       "head": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
       "base": "main",
-      "base_sha": "92a37c047928bec39ad022fbb25559702fd3e72a",
+      "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 63,
-        "behind": 47
+        "behind": 49
       },
       "resolved_review_threads": 9,
       "unresolved_current_review_threads": 0,
@@ -386,11 +387,11 @@
       "head": "040a6083eaca75c58eb8acbb9d65ae06f6029d3b",
       "code_head_before_doc_sync": "f9bca0c94a6b6904ca998bf5c487c41e3e137830",
       "base": "main",
-      "base_sha": "e065daf2a2d81902b475a30613569bca953a5068",
+      "base_sha": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
       "status": "blocked_pending_exact_head_ci_and_fresh_review",
       "ahead_behind": {
         "ahead": 86,
-        "behind": 48
+        "behind": 49
       },
       "resolved_review_threads": 26,
       "unresolved_current_review_threads": 0,
@@ -557,7 +558,9 @@
       "PR200 backup snapshot and restore journal race regression code checkpoint 0832dbeea2d04ab24bc66a293f10c8f464a1b628",
       "PR200 current branch documentation head aa5f884c2561c01f4f0c798bf33f70d700194a54",
       "PR201 Windows PowerShell bootstrap code checkpoint f9bca0c94a6b6904ca998bf5c487c41e3e137830",
-      "PR201 Windows runtime workflow and docs head 040a6083eaca75c58eb8acbb9d65ae06f6029d3b"
+      "PR201 Windows runtime workflow and docs head 040a6083eaca75c58eb8acbb9d65ae06f6029d3b",
+      "PR200 test cleanup commit 59715a08bf02eeda493632e59a2e3263b5865c92",
+      "PR200 current docs head 3ba57c13e30ea26aaf64ace16fcc7ffb5e295460"
     ]
   },
   "mainline_validation": {
@@ -1098,7 +1101,7 @@
   },
   "live_observation": {
     "observed_at_utc": "2026-12-15T19:01:18.954Z",
-    "main_sha_before_ledger_commit": "e065daf2a2d81902b475a30613569bca953a5068",
+    "main_sha_before_ledger_commit": "519e2e04f07daa14159ed18e6945c9f3249c6bac",
     "open_prs": [
       {
         "pr": 195,
@@ -1106,7 +1109,7 @@
         "head_sha": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "code_head_before_doc_sync": "9001688dd5adae3a5642bdadd53065141506a6c6",
         "ahead": 521,
-        "behind": 41,
+        "behind": 42,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 87,
         "unresolved_review_threads": 0,
@@ -1120,7 +1123,7 @@
         "head_sha": "4a9864b145fe123b495cd588eeafb31f610d899f",
         "code_head_before_doc_sync": "9c639130ce4a5447c1a87c55ff522d214d41c84f",
         "ahead": 117,
-        "behind": 48,
+        "behind": 49,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 17,
         "unresolved_review_threads": 0,
@@ -1131,10 +1134,10 @@
       {
         "pr": 200,
         "branch": "security/credential-commit-durability-20261214",
-        "head_sha": "aa5f884c2561c01f4f0c798bf33f70d700194a54",
-        "code_head_before_doc_sync": "0832dbeea2d04ab24bc66a293f10c8f464a1b628",
-        "ahead": 132,
-        "behind": 48,
+        "head_sha": "3ba57c13e30ea26aaf64ace16fcc7ffb5e295460",
+        "code_head_before_doc_sync": "59715a08bf02eeda493632e59a2e3263b5865c92",
+        "ahead": 134,
+        "behind": 49,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 19,
         "unresolved_review_threads": 0,
@@ -1148,7 +1151,7 @@
         "head_sha": "040a6083eaca75c58eb8acbb9d65ae06f6029d3b",
         "code_head_before_doc_sync": "f9bca0c94a6b6904ca998bf5c487c41e3e137830",
         "ahead": 86,
-        "behind": 48,
+        "behind": 49,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 26,
         "unresolved_review_threads": 0,
@@ -1162,7 +1165,7 @@
         "head_sha": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "code_head_before_doc_sync": "e465e2a9f891b7c57738e41dd5f8bcef9773afa2",
         "ahead": 63,
-        "behind": 48,
+        "behind": 49,
         "mergeable": "dirty_or_unknown",
         "resolved_review_threads": 9,
         "unresolved_review_threads": 0,
