@@ -436,3 +436,45 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 4. Reconcile shared changes from #195/#200 before merging either; bring #203 forward only after MainActivity conflicts are understood.
 5. Run exact-head gates after final source/document updates, then merge only when GitHub confirms mergeability and all required checks pass.
 6. Preserve Build378 as baseline until resulting main SHA, APK metadata, sizes, SHA-256, artifact provenance and owner-device acceptance are independently verified.
+
+
+## Live continuation checkpoint — 2026-12-15 (latest branch state)
+
+### Current repository and integration state
+- Live main remains `1581f4a729154e373353f99d5e85ad1f86a67830`, Build378 (1.10.324 / code378) baseline.
+- Current PR #195 head: `376ee31e24ab9ee5a21ebdb76fe544509ad5243b`; comparison with live main is 514 ahead / 16 behind. All 87 inline review threads are resolved. GitHub mergeability is not yet confirmed for this latest head; the PR has a dirty/diverged base and is not merge-ready.
+- PR #199: `d1b253819c35540efc816d875345f0b71b4eddf3`, 115 ahead / 23 behind.
+- PR #200: `287f63ad5718b008276ef454b434908e6e6a8ba5`, 117 ahead / 23 behind.
+- PR #201: `e81994656e87261493acf7cc022f08bb3c1f1000`, 72 ahead / 23 behind.
+- PR #203: `72ffe74d756400be1809b10dc5f09364a4044ea8`, 58 ahead / 23 behind.
+- All five PRs currently have zero unresolved inline review threads. This does not imply CI passed or that any branch is mergeable.
+
+### Additional PR #195 repairs since the earlier checkpoint
+- Deep Control policy reads now use safe runtime type inspection; malformed policy JSON preference values no longer cause SharedPreferences type-cast exceptions. Failed policy commits restore the exact prior primitive type.
+- Scheduler generation and pending-marker reads fail closed on malformed types; completion refuses malformed marker state. Regression tests cover both.
+- Heartbeat worker carries the exact owner-session identity from private-context read through final queue publication. The queue boundary revalidates it after acquiring its lock, preventing an expired or replaced owner session from publishing a stale approval.
+- Run Now binds the click-time owner session into WorkManager input and reports distinct outcomes for queued work, unresolved restore, missing enabled rules, owner-session change and enqueue failure.
+- Final rule validation and durable approval publication now execute under the same rule lock as rule edits, preventing pause/delete from racing the queue commit.
+- Periodic retries do not restart already-completed rules when retry crosses an interval boundary. A new periodic cycle may advance the completed bucket; retry attempts may not.
+- Tombstone pruning preserves every still-incomplete occurrence ID while bounding completed-history entries.
+- Connector audit records use SHA-256 of the exact preview/request payload, avoiding collisions after target redaction/truncation. A fake OkHttp transport regression test asserts failed audit persistence produces zero network calls and successful audit permits one.
+- Pre-dispatch notification reply failures are typed and restore the original pending draft; failures after PendingIntent dispatch do not requeue, avoiding duplicate sends.
+- Restore now fails immediately if trigger-rule persistence returns false rather than accepting a matching in-memory readback.
+- Approval UI refreshes from the confirmed queue after recovery and after failed retirement/dismiss operations.
+- Corrected the reconciliation callback documentation: caught enqueue exceptions deliver `false` to a still-current callback; exceptions escaping the outer handler produce no callback. The pending marker remains the retry signal.
+- Test contract updates include malformed audit arrays, scheduler interval boundaries, rule lock serialization, owner-session binding, tombstone retention and trigger restore refusal.
+
+### Review and validation evidence
+- PR #195 review: 87/87 inline threads resolved.
+- PR #200 review: 19/19 inline threads resolved after correcting stale ancestry statements, the authoritative main SHA note and invalid candidate status.
+- PR #199: 17/17 resolved; PR #201: 26/26 resolved; PR #203: 9/9 resolved.
+- No exact-head workflow run is visible for current PR #195 head `376ee31`. GitHub connector commits do not appear to have started new Actions runs; do not infer CI success from source commits or resolved review threads.
+- Historical Android CI run `49446399921` on `5b75131` failed one unit test: `SystemRestoreTransactionTest.heartbeatCommitDefersWhileRestoreJournalIsUnresolved` (940 tests, one failure). This was a test assertion failure, not an emulator issue. The current test call contract has since been updated for the new owner-session and interval arguments.
+- Separate process-death run `49462671206`, job `152582071654`, on `0184a1f` failed at Android app startup with `ApplicationExitInfo reason=6 (ANR)`; the no-replay assertion was not reached. This is not proof of replay and not a passing no-replay result.
+
+### Next actions
+1. Obtain authorized exact-head Actions validation for PR #195 current head `376ee31`; run Full/Lite unit tests, lint, R8, size checks, docs hygiene, continuity and process-death/no-replay. Do not rerun only the old failed SHA and call it current validation.
+2. Inspect any new compile/test failures from the newly added Kotlin code before changing the source again.
+3. Reconcile PR #195's 16 commits behind main and the shared files with #200/#203. Preserve both credential and restore transaction protections; do not merge dirty branches.
+4. Keep parser (#199) and Gradle/recovery (#201) independent while integration proceeds.
+5. Build and verify new Full/Lite APKs only after merge and exact-main CI; retain Build378 as the only verified integrated baseline until then.
