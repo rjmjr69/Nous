@@ -141,3 +141,6 @@ This is intentionally a refinement of the existing chat surface, not a new dashb
 - The Show/Hide route details TextButton exposes an explicit Expanded/Collapsed state description for assistive technology.
 - Both disclosure and Copy diagnostics controls enforce a minimum 48dp height despite compact horizontal padding.
 - Source-contract coverage guards the minimum touch target and state description. Physical TalkBack and Switch Access verification remains required; source assertions do not prove runtime accessibility.
+
+
+- Build379 metadata also retains the requested model and configured provider label when actual model/provider or usage fields are not returned. The message shows the requested values and marks actual execution metadata as not reported rather than hiding the provenance row.
