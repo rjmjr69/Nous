@@ -90,6 +90,8 @@ class Build378AcceptanceContractTest(unittest.TestCase):
         self.assertIn("val hasProviderExecutionMetadata", metadata)
         self.assertIn("message.modelId.isNotBlank()", metadata)
         self.assertIn("message.providerName.isNotBlank()", metadata)
+        self.assertGreaterEqual(metadata.count("message.modelId.isNotBlank()"), 2)
+        self.assertGreaterEqual(metadata.count("message.providerName.isNotBlank()"), 2)
         self.assertIn("Served by:", metadata)
         self.assertIn('"Usage: ', metadata)
         self.assertNotIn("providerName.contains(\"OpenRouter\"", metadata)
