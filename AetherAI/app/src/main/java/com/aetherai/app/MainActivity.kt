@@ -5615,7 +5615,7 @@ private fun NousApp(
                                 appendLine("Configured provider: ${m.providerName}")
                                 appendLine("Requested model: ${m.modelId}")
                                 appendLine("Actual model: ${m.actualModelId.ifBlank { "Not reported by provider" }}")
-                                appendLine("Actual serving provider: ${m.actualProviderName.ifBlank { "Not reported" }}")
+                                appendLine("Actual serving provider: ${com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(m.actualProviderName)}")
                                 if(m.requestId.isNotBlank()) appendLine("OpenRouter request ID: ${m.requestId}")
                                 appendLine("Token usage: prompt=${m.promptTokens ?: "unknown"}, completion=${m.completionTokens ?: "unknown"}, total=${m.totalTokens ?: "unknown"}")
                                 appendLine("Reported cost: ${m.costCredits.takeIf { it.isNotBlank() }?.let { "$it credits" } ?: "Not reported"}")
@@ -10817,7 +10817,7 @@ private fun MessageBubble(
                             message.totalTokens != null
                     if (hasProviderExecutionMetadata) {
                         Text(
-                            "Requested: ${message.modelId.ifBlank { "not reported" }} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${message.actualProviderName.ifBlank { "not reported" }}",
+                            "Requested: ${message.modelId.ifBlank { "not reported" }} · Actual: ${message.actualModelId.ifBlank { "not reported" }} · Served by: ${com.aetherai.app.data.ProviderAttributionFormatter.actualServingProvider(message.actualProviderName)}",
                             color = Cyan,
                             fontSize = 11.sp,
                             lineHeight = 15.sp
