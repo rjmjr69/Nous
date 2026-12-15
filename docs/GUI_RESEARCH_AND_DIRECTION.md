@@ -134,3 +134,10 @@ The message surface should expose high-signal execution provenance without forci
 - The source-contract test checks provider-agnostic provenance, usage and route disclosure conditions. It is not a substitute for a Compose interaction/accessibility test or physical-device review.
 
 This is intentionally a refinement of the existing chat surface, not a new dashboard or a return to the crowded multi-panel GUI. Maintain the minimal conversation-first layout and the Full/Lite APK size budget.
+
+
+## Route disclosure accessibility hardening — 2026-12-15
+
+- The Show/Hide route details TextButton exposes an explicit Expanded/Collapsed state description for assistive technology.
+- Both disclosure and Copy diagnostics controls enforce a minimum 48dp height despite compact horizontal padding.
+- Source-contract coverage guards the minimum touch target and state description. Physical TalkBack and Switch Access verification remains required; source assertions do not prove runtime accessibility.
