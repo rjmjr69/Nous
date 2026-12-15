@@ -81,3 +81,66 @@ NOUS should offer pinch-to-zoom for assistant response text, not scale the entir
 - Test TalkBack and Switch Access, meaningful semantics/content descriptions, keyboard focus order, Android font scaling, high contrast and reduced-motion behavior. Accessibility Scanner is supplementary, not a replacement for manual testing.
 - For response-only pinch zoom, use a text-only transform (for example Compose `Modifier.transformable`) and reflow to the available width. Do not scale the composer, navigation, approvals or the entire window.
 - The 390dp/600dp/840dp policy tests are representative widths; also test around current window-size-class boundaries, split-screen, fold/unfold, landscape and keyboard-open states.
+
+## Progressive disclosure refinement — 2026-12-15
+
+The active chat transcript must keep provider/model provenance, routing mode, fallback status/reason, and any reported usage/cost visible. Verbose route plans and per-attempt traces are secondary diagnostics: collapsed by default and exposed through an explicit, accessible “Show route details” control. This reduces repeated technical noise without hiding cost, provenance, fallback or failure information. The disclosure state is per message and does not change task execution, provider selection, authorization, or diagnostic-copy behavior.
+
+Acceptance for this refinement:
+- New assistant messages start with verbose route details collapsed.
+- Route mode and provider/model identity remain visible.
+- Reported token usage/cost and fallback reason remain visible.
+- Expanding reveals planned route order and actual attempts; Copy diagnostics remains available.
+- Full/Lite CI, accessibility semantics, state restoration and owner-device visual acceptance are required before integration is claimed.
+
+
+## Build379 release identity — 2026-12-15
+
+The progressive route-detail disclosure refinement is intended for the next installable owner build. Keep the version identity monotonic from Build378: versionCode 379 and versionName 1.10.325. Full/Lite APK assembly and the existing 28 MiB Lite ceiling must pass on the exact final PR head. No production signing or physical-device acceptance is implied by CI artifact creation.
+
+
+## Progressive disclosure motion and accessibility — 2026-12-15
+
+- Route details now expand/collapse with a short fade + vertical size transition (180 ms in, 120–140 ms out); the disclosure state is saved per message ID and defaults collapsed.
+- The diagnostics copy action is a Material TextButton rather than a clickable text node, preserving button semantics and the framework touch target.
+- The top-bar brand treatment already uses a low-frequency 2.8 s glow and two restrained glints, gated by Android's animator setting. Do not add particle effects or always-on high-frequency motion; keep this treatment lightweight and reduced-motion aware.
+- The Build379 UI acceptance contract checks the collapsed default, animated disclosure and button action. Full/Lite CI and physical ARM64 visual acceptance remain required.
+
+
+## Process-death CI profile — 2026-12-15
+
+The isolated process-death/no-replay logic probe now uses Android API 30 AOSP ATD with animations disabled. Official Android ATD guidance describes a smaller automated-test image without unrelated telephony/UI services, reducing emulator startup pressure. This test verifies durable replay state and is not an OS-compatibility matrix; API 35+ behavior and physical ARM64 owner-device acceptance remain separate gates. The same CI-only profile is being validated on PR #200 before becoming the mainline default.
+
+
+## Route metadata legibility refinement — 2026-12-15
+
+- Increased compact route/provenance/fallback/usage labels from 10sp to 11sp and line-height from 14sp to 15sp within the assistant-message metadata block. This is a local readability adjustment; it does not enlarge global chrome or change the deliberately compact transcript hierarchy.
+- Keep the disclosure and copy actions as Material TextButtons so framework semantics and minimum touch targets remain intact. The metadata itself remains concise and route-attempt details remain collapsed by default.
+- Compose guidance recommends AnimatedVisibility for content that should be removed from composition/accessibility when hidden, rather than leaving alpha-zero content present. The current route details use AnimatedVisibility, and the saved per-message state defaults to collapsed. Avoid always-running animations; short transitions only on explicit interaction.
+- Reference: Android Developers, [Quick guide to Animations in Compose](https://developer.android.com/develop/ui/compose/animation/quick-guide) and [Compose accessibility API defaults](https://developer.android.com/develop/ui/compose/accessibility/api-defaults).
+- Acceptance: source-contract test guards 11sp metadata and 15sp line-height; Full/Lite CI and physical ARM64 visual/TalkBack acceptance remain required.
+
+
+## Build379 route metadata disclosure — 2026-12-15
+
+The message surface should expose high-signal execution provenance without forcing verbose routing diagnostics into every answer. The current progressive-disclosure contract is:
+
+- Keep requested model, actual model, actual serving provider, token usage and reported credit cost visible when those fields are available, regardless of provider (not OpenRouter-only).
+- Keep fallback state and its reason visible because they explain a material change in execution path.
+- Keep planned route order and per-attempt execution trace collapsed by default behind a clearly labeled Show route details control.
+- Animate disclosure with a short fade/vertical expansion; preserve the expanded state per message ID with saveable state so list recomposition does not unexpectedly reset the user choice.
+- Bound verbose trace text and retain Copy diagnostics so troubleshooting remains available without permanently consuming chat space.
+- Keep controls text-labeled and keyboard/screen-reader discoverable; do not rely on color alone to convey fallback or error state. Verify actual TalkBack touch-target behavior on device before release.
+- The source-contract test checks provider-agnostic provenance, usage and route disclosure conditions. It is not a substitute for a Compose interaction/accessibility test or physical-device review.
+
+This is intentionally a refinement of the existing chat surface, not a new dashboard or a return to the crowded multi-panel GUI. Maintain the minimal conversation-first layout and the Full/Lite APK size budget.
+
+
+## Route disclosure accessibility hardening — 2026-12-15
+
+- The Show/Hide route details TextButton exposes an explicit Expanded/Collapsed state description for assistive technology.
+- Both disclosure and Copy diagnostics controls enforce a minimum 48dp height despite compact horizontal padding.
+- Source-contract coverage guards the minimum touch target and state description. Physical TalkBack and Switch Access verification remains required; source assertions do not prove runtime accessibility.
+
+
+- Build379 metadata also retains the requested model and configured provider label when actual model/provider or usage fields are not returned. The message shows the requested values and marks actual execution metadata as not reported rather than hiding the provenance row.
