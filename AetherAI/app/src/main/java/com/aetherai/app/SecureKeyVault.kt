@@ -26,8 +26,11 @@ import com.aetherai.app.data.LinkedProviderAccount
 internal object AetherSettingsPreferenceWriteLock {
     val monitor = Any()
 
+    fun commit(editor: SharedPreferences.Editor): Boolean =
+        synchronized(monitor) { editor.commit() }
+
     fun commitBoolean(preferences: SharedPreferences, key: String, value: Boolean): Boolean =
-        synchronized(monitor) { preferences.edit().putBoolean(key, value).commit() }
+        commit(preferences.edit().putBoolean(key, value))
 }
 
 class SecureVaultReadException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
