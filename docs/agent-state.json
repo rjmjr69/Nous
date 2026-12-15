@@ -43,10 +43,10 @@
     "mergeable_at_last_check": false,
     "purpose": "Credential durability, SharedPreferences rollback integrity, shared writer serialization and an AOSP ATD process-death CI profile.",
     "status": "BLOCKED",
-    "head_sha": "168fdbcb5127fa6022508b3e041fbcce59dbca90",
+    "head_sha": "af6290d8afa074a16624424ff9d63bc6a039cb78",
     "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
     "ahead_behind": {
-      "ahead": 117,
+      "ahead": 121,
       "behind": 23
     },
     "checks": [
@@ -92,7 +92,7 @@
       "Resolve integration overlap with PR #195 in SecureKeyVault.kt, MainActivity.kt, handoff and process-death scripts before merging both workstreams.",
       "Physical ARM64 owner-device acceptance and Dropbox artifact archive are separate release gates."
     ],
-    "next": "Current PR #200 head 168fdbcb is documentation-only after its last code/harness change 5dba8c3. Exact-head Android Full/Lite, process-death, docs hygiene, continuity and review evidence is not available for 168fdbcb. Prior Full/Lite and process-death success belongs to 35cbcf8; do not attribute it to this head. Reconcile shared credential/restore files with PR #195 before merge."
+    "next": "Latest PR #200 head af6290d is continuity-ledger-only after handoff head 287f63a; 121 ahead / 23 behind live main 1581f4a. All 19 inline review threads resolved. GitHub reports dirty/not mergeable; exact-head checks unverified. Reconcile shared credential/restore files with PR #195 before integration."
   },
   "component_branch_evidence": {
     "gui_pr": 155,
@@ -171,12 +171,12 @@
     {
       "pr": 195,
       "branch": "feature/background-scheduler-reconciliation-current-mainline",
-      "head": "70ef8759ea3c663e59be8fd7904475d9c8abbcd7",
+      "head": "512854df259bdb5d3f87fa66c5edd63f9ce1329f",
       "base_sha": "1581f4a729154e373353f99d5e85ad1f86a67830",
       "status": "BLOCKED",
       "next": "Latest head 70ef875 is handoff documentation; latest code/test head is 376ee31. PR #195 has 87/87 review threads resolved, but no exact-head Actions run is visible for 70ef875. Historical Full/Lite and process-death outcomes are recorded in process_registry. Current PR is 515 ahead / 16 behind live main and remains diverged.",
       "ahead_behind": {
-        "ahead": 515,
+        "ahead": 517,
         "behind": 16
       },
       "checks": [
@@ -682,7 +682,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "PR #195 has all 87 inline review threads resolved. Latest code/test head 376ee31 and latest handoff head 70ef875 are recorded. No exact-head Actions validation is visible for the latest head; obtain authorized workflow validation, diagnose any failures, then reconcile the 16-commit mainline gap and shared files before merge. Keep other branches progressing independently.",
+  "next": "PR #195 review threads are all resolved; latest head 512854 is 517 ahead / 16 behind main. PR #200 review threads are all resolved; latest head af6290d is 121 ahead / 23 behind main. All five PRs remain diverged/dirty and no exact-head CI is visible for the newest heads. Continue source validation and integration reconciliation; do not merge or release without exact-head gates.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
