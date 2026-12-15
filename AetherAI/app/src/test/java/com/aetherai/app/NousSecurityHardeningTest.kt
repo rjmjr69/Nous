@@ -103,4 +103,12 @@ class NousSecurityHardeningTest {
             )
         )
     }
+
+    @Test
+    fun geminiFreeTierAttestationIsOwnerOnlyAndNeverInheritedByGuests() {
+        assertTrue(ProviderCatalog.isGeminiFreeTierVerifiedForSession(true, ownerUnlocked = true, guestMode = false))
+        assertFalse(ProviderCatalog.isGeminiFreeTierVerifiedForSession(true, ownerUnlocked = true, guestMode = true))
+        assertFalse(ProviderCatalog.isGeminiFreeTierVerifiedForSession(true, ownerUnlocked = false, guestMode = false))
+        assertFalse(ProviderCatalog.isGeminiFreeTierVerifiedForSession(false, ownerUnlocked = true, guestMode = false))
+    }
 }
