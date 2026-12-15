@@ -425,3 +425,33 @@ Do not ask the owner to repeat this operating directive. It is persistent projec
 - Uploaded build diagnostics at `/NOUS/Builds/Diagnostics/NOUS-Build378-diagnostics-run3554.zip` (86,297,085 bytes).
 - Uploaded supply-chain evidence at `/NOUS/Builds/Diagnostics/NOUS-Build378-supply-chain-evidence-run3554.zip` (67,012,076 bytes).
 - All four Dropbox uploads returned `completed`; the existing archive folders were used, and no new folder structure was created.
+
+## Live continuation report — 2026-12-15 17:20 UTC
+
+### Verified repository checkpoint
+- Live `main`: `1581f4a729154e373353f99d5e85ad1f86a67830` (Build378 baseline; no newer main commit observed during this inspection).
+- Five open PRs remain: #195, #199, #200, #201, #203. All currently report `mergeable=false`; none was merged in this continuation.
+- PR #200 and #195 have different base commits; #195/#199/#203 are not yet safely integrated. Rebase/merge-base reconciliation and exact-head CI are mandatory before merging.
+- Latest branch heads at inspection: #195 `10ed80503cac72faef9af32ddafbbec31d06a131`; #199 `d1b253819c35540efc816d875345f0b71b4eddf3`; #200 `168fdbcb5127fa6022508b3e041fbcce59dbca90`; #201 `e81994656e87261493acf7cc022f08bb3c1f1000`; #203 `8426709eb41b13eeabb486ad462f813427b15d60`.
+
+### Repairs committed during this continuation
+- PR #199: commit `d1b253819c35540efc816d875345f0b71b4eddf3` records the verified recovery snapshot artifact in the state ledger; it corrects an obsolete “first artifact not yet observed” status.
+- PR #203: commit `39e735c2bfa00f19403dd04cfcc9e601aa946492` marks the 03:50 UTC handoff checkpoint as historical rather than current.
+- PR #201: commits `059a5f4324fef39f12cdf65ec7ac7cbca69b2330`, `2ef8c489d5f2a6c76fd6391fd15ad421d241ebc3`, `136d57f614b4c351ff5dd5ac2aa9e371dc491946`, and `dcf82c3cd6e0a78705d5cf9c60484b7d9e918d25` add retry handling/tests for an empty HTTP-200 Gradle download and retain pending/requested GitHub Actions runs in recovery snapshots. These changes are present in the current #201 branch head. They have not yet been merged or validated on the exact latest head.
+- The #201 Android source CI passed at older head `7058f0fa338a6c8a9aeb749a3c0e0ae7611fa31f`; this is not exact-head evidence for current #201 head `e81994656e87261493acf7cc022f08bb3c1f1000`.
+
+### Outstanding blockers / issue register
+1. **PR #195 — scheduler/restore correctness (highest priority):** 13 unresolved review threads remain, including restore rollback gating, confirmed-vs-memory preference state after failed writes, credential replacement while startup reads are deferred, malformed policy/generation preference types, reservation serialization with restore, Run Now feedback during restore, interval-boundary retry behavior, and rule validity through approval publication. These are not closed by the present CI history; each requires code-level disposition and targeted tests.
+2. **PR #195 — process-death acceptance:** latest observed process-death job `152582071654` failed during emulator execution. Diagnostics show the app process exited with Android reason `ANR` and description “failed to complete startup”; emulator logs also show repeated ADB command failures and graphics/color-buffer errors. The host test did not reach a conclusive replay assertion. Treat this as a failed/blocked acceptance test, not proof of an app replay defect or proof of correctness. Capture the app ANR trace and isolate startup bottleneck; do not waive the gate.
+3. **PR #200 — credential durability:** fresh exact-head review and overlap analysis with #195 remain required before either is integrated. Do not merge both blindly because they touch shared persistence/restore paths.
+4. **PR #199 — parser/research integrity:** the state-ledger correction is documentation only. Re-run parser-specific tests and inspect the current exact-head CI before merge.
+5. **PR #201 — Gradle bootstrap/recovery:** the new empty-download retry and pending/requested-run coverage are committed but require exact-head CI. Confirm the Gradle distribution checksum remains independently pinned and the recovery collector keeps all active runs.
+6. **PR #203 — GUI:** the stale handoff checkpoint was corrected; current exact-head Android CI, visual review, accessibility checks, and conflict resolution remain open.
+7. **Mainline/release:** Build378 remains the last documented baseline. No new mainline Full/Lite APK, checksum, install test, or release was verified in this continuation. Do not label a newer build as released.
+
+### Immediate next actions
+- Re-fetch all five PR heads and main before every mutation; compare bases and inspect overlapping files.
+- Prioritize #195 restore/persistence findings with tests, while separately handling #201 and #199 exact-head validation.
+- For process-death, retain ANR diagnostics and make the host script emit the failing phase and app trace before exit; investigate startup ANR before accepting the no-replay gate.
+- Reconcile PR bases only after code-level review and exact-head checks. Merge in dependency order, verify each resulting main SHA, then build and verify Full/Lite artifacts from main.
+- Keep this handoff and `docs/agent-state.json` synchronized after each material change. Never claim a branch, issue, build, or test is complete without exact evidence.
