@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T00:19:00Z",
+  "updated_at_utc": "2026-12-15T00:20:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -584,8 +584,8 @@
       "branch": "fix/backup-restore-refresh-active-ui",
       "head": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570",
       "base_sha": "e7e5a30a68e43905a20ce7b09fcfb7a923f844ca",
-      "status": "restore_finality_ported_review_pending",
-      "next": "Draft reference branch. Its durable COMMITTED finality and UI refresh protections have been ported into PR #195. Reconcile any remaining unique UI work after #195; do not merge wholesale.",
+      "status": "closed_superseded_by_pr195_and_main",
+      "next": "Closed after file-by-file verification: restore COMMITTED finality and cache-reload protections are in PR #195; CredentialDraftMergePolicy and ResearchSourceIntelligence tests plus continuity validator hardening are already in main; newer parser work is tracked in PR #199. Do not reopen or merge this stale branch wholesale.",
       "ahead_behind": null,
       "checks": [
         {
@@ -609,9 +609,7 @@
           "head_sha": "d7ac63c73eff8ba50e195d09e813f1d70d0b9570"
         }
       ],
-      "owner_gates": [
-        "Do not overwrite PR #195's MainActivity/SecureKeyVault changes."
-      ]
+      "owner_gates": []
     },
     {
       "pr": 199,
@@ -910,5 +908,5 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "Continue PR #195 exact-head Android and process-death validation, diagnose the emulator startup failures independently, and complete PR #199/#200/#202 exact-head gates. Keep PR #197 only if a unique non-superseded change is found; otherwise close it with a documented supersession reason. Transfer verified Build378 APK/source/diagnostics artifacts to the accepted Dropbox archive folders when the file handoff is available."
+  "next": "Continue PR #195 exact-head Android and process-death validation; retry transient Gradle plugin resolution failure, diagnose emulator startup instability independently, and complete exact-head gates for PR #199/#200/#202. Preserve verified Build378 APK hashes and transfer artifacts to Dropbox when file handoff is available."
 }
