@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-15T21:35:00Z",
+  "updated_at_utc": "2026-12-15T21:40:00Z",
   "repository": "rjmjr69/Nous",
   "default_branch": "main",
   "authority": {
@@ -20,7 +20,7 @@
     "completion_definition": "A feature is complete only after its exact code is merged into main, exact resulting main SHA passes CI, APK provenance/metadata/checksums are verified, and owner device acceptance is recorded separately."
   },
   "main_checkpoint": {
-    "latest_observed_main_sha": "8bc6ec6b08f0dad3405125bb55b3da2191d568a5",
+    "latest_observed_main_sha": "c98064f00aad0914a3072f69c12bf989e41fe497",
     "latest_integrated_app_build": "Build378",
     "app_source_sha": "b3f969c62f8faea92257b52856cb43a7dbda673f",
     "version_name": "1.10.324",
@@ -31,7 +31,7 @@
       "conclusion": "success",
       "note": "Exact-main Full/Lite CI on b3f969c passed source verification, Full/Lite unit tests, lint, release minification, APK assembly, size checks and SBOM generation. The Full/Lite artifact was downloaded and both APK sizes and SHA-256 digests independently verified. Process-death/no-replay last passed on cb82bdb with unchanged app source."
     },
-    "note": "Observed main immediately before this documentation refresh: 8bc6ec6b08f0dad3405125bb55b3da2191d568a5. The handoff refresh was committed as 12838f1254a21bebb93470bc5a5a48a0e484b8d8; re-fetch main after this ledger commit. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410; Full/Lite APK sizes and SHA-256 values remain verified. No Build379 APK is verified. Latest successful process-death/no-replay remains 49373621544 on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Docs hygiene 49650300113, continuity 49650300147 and recovery snapshot 49650300133 passed on main 8bc6ec6b08f0dad3405125bb55b3da2191d568a5; artifact 16932615007 (nous-agent-recovery-snapshot-55) is available. Physical ARM64 acceptance pending; Dropbox current source/docs mirror not verified."
+    "note": "Observed main immediately before this ledger refresh: c98064f00aad0914a3072f69c12bf989e41fe497. Active handoff refresh commit d6410fef84102e0d2b8304c2f3481f9920596b4a; re-fetch main after this ledger commit. Build378 remains latest verified integrated app source b3f969c62f8faea92257b52856cb43a7dbda673f (1.10.324, versionCode 378), Android CI 49412900410; Full/Lite APK sizes and SHA-256 remain verified. No Build379 APK is verified. Latest successful process-death/no-replay remains 49373621544 on cb82bdb343488f97c329a5cf49917a461e891f6c, not Build378. Docs hygiene 49650300113, continuity 49650300147 and recovery snapshot 49650300133 passed on prior main 8bc6ec6b08f0dad3405125bb55b3da2191d568a5; artifact 16932615007 is available. Physical ARM64 acceptance pending; Dropbox current source/docs mirror not verified."
   },
   "active_integration_candidate": {
     "pr": 200,
@@ -538,7 +538,7 @@
     }
   },
   "last_completed": {
-    "action": "Refreshed canonical NOUS documentation and performed forensic code review; repaired process-death result-read handling, provider provenance and a critical PR195 restore-selection compile scope defect. Corrected review-thread status interpretation: 158 resolved, zero open.",
+    "action": "Refreshed live handoff/agent-state against main 8bc6ec6, confirmed all 158 inline review threads resolved, and documented the PR195 backup-restore UI publication repair on branch commit c289493229d0a9749bec01a4d8cf6eb755dba1bc. No merge or exact-head validation claimed.",
     "evidence": [
       "main audit commit fe5602e1a989484564e87e95fa75ec3ade114c3f",
       "main docs hygiene 49621591731 passed on main 82c78f710c3d79d889e1d040997b108874de3394",
@@ -557,7 +557,9 @@
       "PR201 Windows PowerShell bootstrap code checkpoint f9bca0c94a6b6904ca998bf5c487c41e3e137830",
       "PR201 Windows runtime workflow and docs head 040a6083eaca75c58eb8acbb9d65ae06f6029d3b",
       "PR200 test cleanup commit 59715a08bf02eeda493632e59a2e3263b5865c92",
-      "PR200 current docs head 3ba57c13e30ea26aaf64ace16fcc7ffb5e295460"
+      "PR200 current docs head 3ba57c13e30ea26aaf64ace16fcc7ffb5e295460",
+      "main handoff refresh d6410fef84102e0d2b8304c2f3481f9920596b4a",
+      "PR195 restore UI audit docs commit c289493229d0a9749bec01a4d8cf6eb755dba1bc"
     ]
   },
   "mainline_validation": {
@@ -649,7 +651,7 @@
       "docs/ACTIVE_HANDOFF.md"
     ]
   },
-  "next": "1) Re-fetch main after documentation commit 12838f1254a21bebb93470bc5a5a48a0e484b8d8. 2) Inspect/reconcile PR #200 credential durability against latest main, preserving the entire SharedPreferences writer/read fence; do not merge before exact-head Full/Lite, process-death/no-replay, docs/continuity and fresh review. 3) Reconcile #195 only after #200; review #199 parser, #201 Gradle bootstrap and #203 GUI independently while integration proceeds. 4) Resolve remaining review comments only after checking current code; all 158 threads are currently resolved. 5) Build and verify next Full/Lite artifacts only from resulting main SHA; update Dropbox and physical ARM64 acceptance separately.",
+  "next": "1) Re-fetch main after docs commit d6410fef84102e0d2b8304c2f3481f9920596b4a. 2) PR #195 backup restore UI publication fix is documented on branch head c289493229d0a9749bec01a4d8cf6eb755dba1bc; add a focused Compose-level regression assertion and obtain exact-head validation. 3) Continue #200 credential durability as the integration prerequisite for #195; preserve shared writer/read fence and exact restore-lock ordering. 4) Independently review #199 parser, #201 Gradle bootstrap and #203 GUI while conflicts are reconciled. 5) Merge only after exact-head Full/Lite, process-death/no-replay, docs/continuity and fresh review; then build and verify new Full/Lite APKs from resulting main.",
   "continuity_protocol": {
     "path": "docs/CONTINUITY_RECOVERY_PROTOCOL.md",
     "commit": "0e99e618c84590c15c9493e429effafd74c9368c",
@@ -802,15 +804,15 @@
     "note": "Snapshot workflow reads live open PR refs and Actions runs/jobs and uploads a 30-day artifact; it does not mutate main. Continuity ledger validator now checks process registry identity, status, exact SHA shape, job identifiers and next actions."
   },
   "live_observation": {
-    "observed_at_utc": "2026-12-15T21:35:00Z",
-    "main_sha_before_ledger_commit": "8bc6ec6b08f0dad3405125bb55b3da2191d568a5",
+    "observed_at_utc": "2026-12-15T21:40:00Z",
+    "main_sha_before_ledger_commit": "c98064f00aad0914a3072f69c12bf989e41fe497",
     "open_prs": [
       {
         "pr": 195,
         "branch": "feature/background-scheduler-reconciliation-current-mainline",
-        "head_sha": "10ed80503cac72faef9af32ddafbbec31d06a131",
-        "ahead": 473,
-        "behind": 47,
+        "head_sha": "c289493229d0a9749bec01a4d8cf6eb755dba1bc",
+        "ahead": 524,
+        "behind": 49,
         "mergeable": "false/non-mergeable",
         "resolved_review_threads": 87,
         "unresolved_review_threads": 0,
@@ -871,7 +873,7 @@
         "exact_head_ci": "not_found"
       }
     ],
-    "integration_status": "NO PR MERGE READY: all five open PRs are diverged and behind main; no exact-head workflow runs were found; all 158 inline review threads are resolved but latest review submissions are COMMENTED with zero approvals; branch-protection read remains 403.",
+    "integration_status": "NO PR MERGE READY: all five open PRs are diverged and behind main; exact-head workflow runs are not found for current heads; all 158 inline review threads are resolved but latest review submissions are COMMENTED with zero approvals; branch-protection read remains 403.",
     "forensic_report": "docs/FORENSIC_AUDIT_2026-12-15.md",
     "dropbox_mirror": "Build378 artifact archives were previously verified; current source/docs mirror is not verified against live main."
   },
